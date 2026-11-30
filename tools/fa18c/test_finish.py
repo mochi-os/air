@@ -541,6 +541,72 @@ class WeatheringTest(unittest.TestCase):
 		self.assertLess(means[1], 1.0)
 		self.assertGreater(means[2], 1 - WEAR["exhaust"]["amount"])
 
+	def test_a_clean_surface_takes_neither_grime_nor_staining(self):
+		# skin facing down at the nozzles, where both lie: stained (the
+		# default) darker than the mottle alone; clean (stained 0) the mottle
+		# alone, as at a station neither reaches; half stained between
+		p = sheet(0.5, 20.0)
+		down = -np.ones(len(p))
+		tone = np.ones(len(p))
+		w = dict(WEAR, mottle=0.0)
+		at = np.full(len(p), 690.0)
+		stained = finish.weathering(p, at, down, tone, w)
+		clean = finish.weathering(p, at, down, tone, w, np.zeros(len(p)))
+		half = finish.weathering(p, at, down, tone, w, np.full(len(p), 0.5))
+		self.assertLess(float(stained.mean()), 1 - 0.5 * WEAR["exhaust"]["amount"])
+		np.testing.assert_allclose(clean, 1.0)
+		self.assertTrue((half >= stained - 1e-12).all() and (half <= clean + 1e-12).all())
+		np.testing.assert_allclose(finish.weathering(p, at, down, tone, w, 1.0), stained)
+
+
+class BorderingTest(unittest.TestCase):
+	# A hinged surface's seam (finish.bordering()): a box of quads, its four
+	# sides round faces 0 (top) and 1 (bottom), faces 2-5; corners 0-3 the
+	# top's, 4-7 the bottom's
+	BOX = [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]]
+
+	def test_a_wall_lying_on_the_panel_is_ringed_by_its_four_edges(self):
+		# the side 2 against the panel, the rest in the open: the seam is the
+		# side's outline, where it meets the top, the bottom and both ends
+		lying = [0, 0, 1, 0, 0, 0]
+		self.assertEqual(sorted(finish.bordering(self.BOX, lying)), [(0, 1), (0, 4), (1, 5), (4, 5)])
+
+	def test_two_faces_lying_on_the_panel_share_no_seam(self):
+		# the side and an end both against it: the edge between them lies
+		# inside the cut, and the seam runs round the two
+		lying = [0, 0, 1, 1, 0, 0]
+		self.assertEqual(sorted(finish.bordering(self.BOX, lying)), [(0, 1), (0, 4), (1, 2), (2, 6), (4, 5), (5, 6)])
+
+	def test_a_face_on_a_part_that_draws_its_own_seam_borders_nothing(self):
+		# the end lying on a surface whose own seam it is: only the side on the
+		# panel draws, and not along the end
+		lying = [0, 0, 1, -1, 0, 0]
+		self.assertEqual(sorted(finish.bordering(self.BOX, lying)), [(0, 1), (0, 4), (4, 5)])
+
+	def test_a_surface_lying_on_nothing_has_no_seam(self):
+		self.assertEqual(finish.bordering(self.BOX, [0] * 6), [])
+
+	def test_settled_lays_a_seam_out_alike_however_it_came(self):
+		# the same three segments in another order, two of them turned and a
+		# corner a thousandth of an inch off: the same segments, each from its
+		# lesser end, in order; one of no length dropped
+		a, b, c, d = [500.0, 110.0, -60.0], [520.0, 110.5, -60.0], [520.0, 110.5, -80.0], [500.0, 110.0, -80.0]
+		first = np.array([[a, b], [b, c], [c, d], [d, d]])
+		second = np.array([[c, d], [np.add(c, 0.001), b], [b, a]])
+		one, kept = finish.settled(first)
+		two, order = finish.settled(second)
+		np.testing.assert_allclose(one, two)
+		self.assertEqual(kept.tolist(), [2, 0, 1])
+		self.assertEqual(order.tolist(), [0, 2, 1])
+		self.assertTrue(all(tuple(s[0]) < tuple(s[1]) for s in one))
+
+	def test_an_open_edge_is_no_seam(self):
+		# the top removed: its edges, each on one face now, draw nothing,
+		# though the side under them lies on the panel
+		faces = self.BOX[1:]
+		lying = [0, 1, 0, 0, 0]
+		self.assertEqual(sorted(finish.bordering(faces, lying)), [(0, 4), (1, 5), (4, 5)])
+
 
 if __name__ == "__main__":
 	unittest.main()

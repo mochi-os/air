@@ -519,10 +519,42 @@ def joined(segments, keys=None):
 
 
 def named(name):
-	# The key a door's seam steps the panels' tones by (tones(), draw()): its
-	# name's, past every line layout.panels gives, so the build and check.py
-	# key it alike however its outline's segments were laid
+	# The key a door's or a hinged surface's seam steps the panels' tones by
+	# (tones(), draw()): its name's, past every line layout.panels gives, so
+	# the build and check.py key it alike however its outline's segments were
+	# laid
 	return 1000000 + zlib.crc32(name.encode()) % 1000000
+
+
+def bordering(faces, lying):
+	# A hinged surface's seam as the edges of its faces (each a list of
+	# corner indices) that two faces share, one lying against the part the
+	# seam is drawn on (lying 1: the cut's wall, an end, on the panel the
+	# surface was cut from) and the other in the open (0); a face lying
+	# against a part whose own seam this is (-1) borders nothing here. Each
+	# edge as its corners' indices, the lower first, in the order met
+	owners = {}
+	for k, face in enumerate(faces):
+		for i in range(len(face)):
+			edge = tuple(sorted((face[i], face[(i + 1) % len(face)])))
+			owners.setdefault(edge, []).append(k)
+	return [edge for edge, ks in owners.items() if len(ks) == 2 and sorted(lying[k] for k in ks) == [0, 1]]
+
+
+def settled(segments, grid=0.01):
+	# Segments (M, 2, 3), source inches, laid out alike however they came: a
+	# hinged surface's seam comes from Blender's mesh in the build and from
+	# the exported triangles in check.py, each with its corners and edges in
+	# its own order, and the panels' tones run a line from its first segment
+	# (oriented()) and join lines by their ends (joined()). Each end on a
+	# grid of `grid`, each segment from its lesser end, those of no length
+	# dropped, in order of their ends; and the index each came from
+	s = np.round(np.asarray(segments, float).reshape(-1, 2, 3) / grid) * grid
+	swap = np.array([tuple(a) > tuple(b) for a, b in s], bool)
+	s[swap] = s[swap][:, ::-1]
+	keep = [i for i in range(len(s)) if np.abs(s[i, 0] - s[i, 1]).max() > grid / 2]
+	order = np.array(sorted(keep, key=lambda i: tuple(s[i].reshape(-1))), int)
+	return s[order] if len(order) else s[:0], order
 
 
 def oriented(segments):
@@ -650,18 +682,20 @@ def smoothstep(x, a, b):
 	return t * t * (3 - 2 * t)
 
 
-def weathering(inches, station, up, tone, wear):
+def weathering(inches, station, up, tone, wear, stained=1.0):
 	# The light weathering every skin is laid over (plan #8 Weathering), a
 	# factor on the paint a point: the panels' tones (tone, tones()); a fine
 	# mottle; grime in streaks along the stations under the aft fuselage,
 	# from wear.grime from to full (FS), on skin facing down past its
 	# facing; and the exhaust's staining, darker towards the nozzles, from
 	# wear.exhaust from to full. inches: each point in inches (any frame,
-	# for the noise); station: its FS; up: its normal's upward part
+	# for the noise); station: its FS; up: its normal's upward part;
+	# stained: 1 where the grime and staining may lie, 0 on the flying
+	# surfaces (wear.clean), which the photos show clean
 	g, e = wear["grime"], wear["exhaust"]
 	mottle = (missile.noise(inches, 4.0, 23) - 0.5) / missile.SPREAD
 	streak = missile.noise(inches * np.array([0.08, 1.0, 1.0]), 1.5, 29)   # features about 19 in along the stations and 1.5 in across
 	under = smoothstep(-up, -g["facing"], -g["facing"] + 0.3)
-	grime = g["amount"] * smoothstep(station, g["from"], g["full"]) * under * np.clip((streak - 0.35) / 0.4, 0, 1)
-	exhaust = e["amount"] * smoothstep(station, e["from"], e["full"]) * (0.6 + 0.4 * streak)
+	grime = g["amount"] * smoothstep(station, g["from"], g["full"]) * under * np.clip((streak - 0.35) / 0.4, 0, 1) * stained
+	exhaust = e["amount"] * smoothstep(station, e["from"], e["full"]) * (0.6 + 0.4 * streak) * stained
 	return tone * (1 + wear["mottle"] * mottle) * (1 - grime) * (1 - exhaust)

@@ -67,7 +67,7 @@ GUESSES = {
 	"layout.lights.gear.where": (1, "user, 2026-11-12: keep, under an inch and not seen at close range: the landing light box's facing angle"),
 	"layout.keel.note": (1, "user, 2026-11-12: keep; no photo can see it: the keel's forward end, rising to the body over FS 589-619 under the jet"),
 	"layout.nacelle.where": (1, "user, 2026-11-12: keep; no photo can see it: the nacelles' inboard sides in the tunnel, the section's own curve"),
-	"layout.panels.note": (1, "user, 2026-11-12: keep; no photo can see it: the spine panel joints' tops, continued over the crown"),
+	"layout.panels.note": (1, "user, 2026-11-25: as recommended: the 8 marked lines seen on one side only (frame joints at FS 556, 600 and 660, the nacelle side joint at FS 556-628, the fin-root castellated edge, the nacelle underside joint at BL 27; the LEX underside joint at FS 395 since dropped) drawn on both sides, the airframe symmetric"),
 	"layout.stores.pylon.note": (1, "user, 2026-11-12: keep; no photo can see it: the wing pylons' trailing edges rising to the wing"),
 	"layout.petals.where": (1, "user, 2026-11-12: keep; no photo can see it: the divergent flaps' length (nothing of known size at their depth)"),
 	"layout.petals.note": (1, "user, 2026-11-12: keep; no photo can see it: the divergent flaps' length"),
@@ -98,6 +98,7 @@ EXEMPT = {
 	"fittings.probe": "the research jet's probe doors (FS 128.5 to 188); the reference airframe's door is shorter (layout.probe, checked there)",
 	"lex.hardware": "the fleet fence's lengths (top 27.9 in) disagree with tp3111's model fence (22.58 in); the photos' top corners (layout.lex) stand 23.8 in apart, so the build follows tp3111 and the photos",
 	"model.scale": "the wind-tunnel model's scale, not a dimension",
+	"wing.areas": "cr201687's hinged surface areas, not built: the flaps', ailerons' and leading-edge flaps' edges stand on the hinge lines the photos show (layout.hinge, checked there)",
 	"reference.gravity": "a moment reference, not a shape",
 	"reference.station": "a moment reference; checked through reference.leading and reference.chord",
 	"surfaces.lef.ground": "a flap schedule the engine applies",
@@ -668,6 +669,56 @@ def seams(jet, name):
 	return np.array(out)[closest(np.array(across), faces_) >= 0.02]
 
 
+# Each side's hinged surfaces after the fixed panel they are cut from
+# (build.py HINGED): a seam two surfaces share is drawn by the one first here
+HINGED = [("wing_inner", ("flap_leading_inner", "flap_leading_outer", "flap_trailing", "aileron", "wing_outer")), ("fin", ("rudder",))]
+
+
+def hinged(jet, families=None):
+	# Each hinged surface's seam as built.py hinges() draws it: its edges
+	# between a triangle lying on the panel it was cut from or on a surface
+	# after it (HINGED; the triangle's middle within a hundredth of an inch
+	# of one) and a triangle in the open (finish.bordering()), as {surface:
+	# (segments (M, 2, 3), normals (M, 3))} in source coordinates, each
+	# segment with its open triangle's outward normal; of other families
+	# than HINGED if given
+	key = ("hinged", repr(families))
+	if key not in jet.cache:
+		finish = finishing()
+		rest = jet.model.parts(verify.pose(jet.joints, {}))
+		out = {}
+		for fixed, surfaces in families or HINGED:
+			for side in ("left", "right"):
+				family = [f"{fixed}_{side}"] + [f"{s}_{side}" for s in surfaces]
+				missing = [n for n in family if n not in rest]
+				if missing:
+					raise KeyError(f"not built: {missing}")
+				tris = {n: FRAME.source(rest[n].reshape(-1, 3)).reshape(-1, 3, 3) for n in family}
+				for k, name in enumerate(family[1:], 1):
+					t = tris[name]
+					drawn = {family[0], *family[k + 1:]}
+					centres = t.mean(1)
+					on = {n: closest(centres, tris[n]) < 0.01 for n in family if n != name}
+					lying = np.where(np.any([on[n] for n in drawn], 0), 1, np.where(np.any(list(on.values()), 0), -1, 0))
+					index = {}
+					faces = [[index.setdefault(tuple(np.round(v, 5)), len(index)) for v in tri] for tri in t]
+					corners = np.zeros((len(index), 3))
+					for v, i in index.items():
+						corners[i] = v
+					owners = {}
+					for j, f in enumerate(faces):
+						for i in range(3):
+							owners.setdefault(tuple(sorted((f[i], f[(i + 1) % 3]))), []).append(j)
+					edges = finish.bordering(faces, lying.tolist())
+					if not edges:
+						raise ValueError(f"{name} lies against none of {sorted(drawn)}: no seam round it")
+					open_ = [next(j for j in owners[e] if lying[j] == 0) for e in edges]
+					laid_, order = finish.settled([[corners[a], corners[b]] for a, b in edges])
+					out[name] = (laid_, outward(t[open_])[order])
+		jet.cache[key] = out
+	return jet.cache[key]
+
+
 TONES = {}
 
 
@@ -675,14 +726,13 @@ def laid(jet, points, normals):
 	# The panels' tones build.py lays (weathering(), finish.tones()) at points
 	# (N, 3) on skin of the normals given, source coordinates: stepping across
 	# the lines layout.panels gives, each keyed by its place among them
-	# (build.py given_lines()), and each closed door's seam, keyed by its
-	# name (finish.named()); in Blender's axes, whose handedness decides
-	# which side of a line steps up
+	# (build.py given_lines()), and each closed door's and hinged surface's
+	# seam, keyed by its name (finish.named()); in Blender's axes, whose
+	# handedness decides which side of a line steps up
 	finish = finishing()
 	wear = FACTS["layout"]["weathering"]
 	if jet.path not in TONES:
-		p = FACTS["layout"]["panels"]
-		given = p.get("lines", []) + p["mirrored"] + [[(a, w, -b) for a, w, b in l] for l in p["mirrored"]] + p.get("traced", [])
+		given = given_lines(FACTS["layout"]["panels"])
 		segments = [np.array([(a, b) for l in given for a, b in zip(l, l[1:])], float)]
 		keys = [np.concatenate([np.full(len(l) - 1, k) for k, l in enumerate(given)])]
 		for name, _ in FLUSH:
@@ -690,6 +740,9 @@ def laid(jet, points, normals):
 				door = seams(jet, name)
 				segments.append(door)
 				keys.append(np.full(len(door), finish.named(name)))
+		for name, (seam_, _) in hinged(jet).items():
+			segments.append(seam_)
+			keys.append(np.full(len(seam_), finish.named(name)))
 		segments, keys = np.concatenate(segments), np.concatenate(keys)
 		TONES[jet.path] = (segments, finish.joined(segments, keys))
 	segments, chains = TONES[jet.path]
@@ -866,6 +919,37 @@ def turns(h, noise=0.05):
 def interp(keys, x):
 	# a joint's schedule read at x: piecewise linear, held at the ends
 	return float(np.interp(x, [k[0] for k in keys], [k[1] for k in keys]))
+
+
+def swing(jet, stations, buttlines):
+	# How the skin's bottom bends along the stations under each buttline (both
+	# sides): its slope over 4 in, that slope's change over the next 8 in
+	# (deg), less its own mean over 4 ft, so a steady curve reads 0 and a line
+	# bending up and down reads its swing; the rms over every buttline and
+	# station, and the largest. The lowest crossing of each buttline below WL
+	# 95 in each station's cut of the fuselage, at 1 in steps
+	stations = np.asarray(stations, float)
+	cuts = [jet.cut(["fuselage"], [s, 100, 0], [1, 0, 0]).reshape(-1, 2, 3) for s in stations]
+	out = []
+	for b in buttlines:
+		for sign in (1.0, -1.0):
+			h = np.full(len(stations), np.nan)
+			for i, q in enumerate(cuts):
+				a, c = q[:, 0], q[:, 1]
+				across = (a[:, 2] - sign * b) * (c[:, 2] - sign * b) <= 0
+				f = (sign * b - a[across, 2]) / np.where(c[across, 2] != a[across, 2], c[across, 2] - a[across, 2], 1)
+				wl = a[across, 1] + f * (c[across, 1] - a[across, 1])
+				wl = wl[wl < 95]
+				if len(wl):
+					h[i] = wl.min()
+			if np.isnan(h).any():
+				raise KeyError(f"no skin under BL {sign * b:g} at FS {stations[np.isnan(h)][0]:g}")
+			slope = np.degrees(np.arctan((h[4:] - h[:-4]) / 4.0))           # at stations[2:-2]
+			bend = slope[8:] - slope[:-8]                                   # at stations[6:-6]
+			mean = np.array([bend[max(0, i - 24): i + 25].mean() for i in range(len(bend))])
+			out.append(bend - mean)
+	out = np.concatenate(out)
+	return float(np.sqrt(np.mean(out ** 2))), float(np.abs(out).max())
 
 
 def closest(points, tris, chunk=256, which=False):
@@ -1305,25 +1389,65 @@ def waves(H, stations, free, span=40.0, jump=0.6, step=None):
 	return out
 
 
+def given_lines(p):
+	# The panel lines layout.panels gives, in the order build.py
+	# given_lines() keys them: those cast by hand, the mirrored ones as given
+	# and mirrored, then those marked in the photos (cast) and the mirror
+	# images of those the jet carries on both sides
+	mirrored = p.get("mirrored", [])
+	cast = p.get("cast", [])
+	return (p.get("lines", []) + mirrored + [[(a, w, -b) for a, w, b in l] for l in mirrored]
+		+ [c["points"] for c in cast] + [[(a, w, -b) for a, w, b in c["points"]] for c in cast if c.get("mirror")])
+
+
 def panel_lines(skin, p):
-	# Each panel line layout.panels gives against the skin's triangles: the
-	# lines cast by hand and mirrored (both sides), then those the charts
-	# traced, keyed as build.py given_lines() counts them past the mirrored
-	# lines' two sides, each its furthest point off the skin
-	given = [(l, [1]) for l in p["lines"]] + [(l, [1, -1]) for l in p["mirrored"]] + [(l, [1]) for l in p.get("traced", [])]
-	keys = list(range(len(p["lines"]) + len(p["mirrored"]))) + [len(p["lines"]) + 2 * len(p["mirrored"]) + i for i in range(len(p.get("traced", [])))]
-	for k, (line, sides) in zip(keys, given):
-		worst = 0.0
-		for side in sides:
-			corners = np.array(line, float) * [1, 1, side]
-			dense = np.concatenate([np.linspace(q, r, max(2, int(np.ceil(np.linalg.norm(r - q) / 0.5)) + 1)) for q, r in zip(corners, corners[1:])])
-			low, high = dense.min(0) - 3, dense.max(0) + 3
-			# every triangle whose box meets the line's (a large one may have no corner near it)
-			near = skin[((skin.min(1) <= high) & (skin.max(1) >= low)).all(1)]
-			if not len(near):
-				raise KeyError(f"no skin near panel line {k}")
-			worst = max(worst, float(surface_distance(dense, near).max()))
-		yield result("layout.panels", f"panel line {k} (FS {line[0][0]:.0f}-{line[-1][0]:.0f}) off the skin, the furthest", 0.0, worst, 1.0)
+	# Each panel line layout.panels gives against the skin's triangles, keyed
+	# as build.py given_lines() counts them, each its furthest point off the
+	# skin (the build refuses a point more than an inch off: on_parts())
+	for k, line in enumerate(given_lines(p)):
+		corners = np.array(line, float)
+		dense = np.concatenate([np.linspace(q, r, max(2, int(np.ceil(np.linalg.norm(r - q) / 0.5)) + 1)) for q, r in zip(corners, corners[1:])])
+		low, high = dense.min(0) - 3, dense.max(0) + 3
+		# every triangle whose box meets the line's (a large one may have no corner near it)
+		near = skin[((skin.min(1) <= high) & (skin.max(1) >= low)).all(1)]
+		if not len(near):
+			raise KeyError(f"no skin near panel line {k}")
+		yield result("layout.panels", f"panel line {k} (FS {line[0][0]:.0f}-{line[-1][0]:.0f}) off the skin, the furthest", 0.0, float(surface_distance(dense, near).max()), 1.0)
+
+
+def skin_top(tris, station, buttline):
+	# The highest of the triangles (N, 3, 3; FS, WL, BL) over a station and
+	# buttline: where a vertical line there meets each, the highest
+	# waterline, or None where it meets none
+	a, b, c = tris[:, 0], tris[:, 1], tris[:, 2]
+	det = (b[:, 0] - a[:, 0]) * (c[:, 2] - a[:, 2]) - (c[:, 0] - a[:, 0]) * (b[:, 2] - a[:, 2])
+	ok = np.abs(det) > 1e-12
+	safe = np.where(ok, det, 1.0)
+	u = ((station - a[:, 0]) * (c[:, 2] - a[:, 2]) - (c[:, 0] - a[:, 0]) * (buttline - a[:, 2])) / safe
+	v = ((b[:, 0] - a[:, 0]) * (buttline - a[:, 2]) - (station - a[:, 0]) * (b[:, 2] - a[:, 2])) / safe
+	inside = ok & (u >= -1e-9) & (v >= -1e-9) & (u + v <= 1 + 1e-9)
+	if not inside.any():
+		return None
+	return float((a[:, 1] + u * (b[:, 1] - a[:, 1]) + v * (c[:, 1] - a[:, 1]))[inside].max())
+
+
+def thickness(q):
+	# A wing section's thickness as a share of its chord, and the chord
+	# fraction where it is thickest (q: a cut's points, FS and WL first):
+	# twice its lower skin's depth under the chord line from the leading edge
+	# to the trailing edge. The NACA 65A sections are symmetric, and near the
+	# root the upper skin stands above the airfoil (layout.wing root)
+	front, back = q[np.argmin(q[:, 0])], q[np.argmax(q[:, 0])]
+	chord = back[0] - front[0]
+	thickest, where = 0.0, 0.0
+	for x in np.linspace(front[0] + chord * 0.05, back[0] - chord * 0.05, 60):
+		near = q[np.abs(q[:, 0] - x) < chord * 0.012]
+		if not len(near):
+			continue
+		depth = 2 * (front[1] + (back[1] - front[1]) * (x - front[0]) / chord - near[:, 1].min())
+		if depth > thickest:
+			thickest, where = depth, (x - front[0]) / chord
+	return thickest / chord, where
 
 
 def surface_distance(points, tris, chunk=256):
@@ -1910,6 +2034,29 @@ def edges_red(jet):
 		yield result("paint.gear", f"{name}'s red edges ({len(middle)} faces): their colour's red over its green, the median", red[0] / red[1], float(np.median(rgb[:, 0] / np.maximum(rgb[:, 1], 1e-3))), 0.25 * red[0] / red[1], "share")
 
 
+def capped(jet):
+	# the radome's tip cap (layout.paint cap) its own colour ahead of its
+	# joint and the radome grey behind it: the atlas's colour at the middle
+	# of each fuselage face 1-8 in ahead of the joint (clear of the tip's
+	# point and the joint's line) and 2-12 in behind it, red over blue, the
+	# median (the shading alike on both: the cap's greige reads 1.06, the
+	# greys 0.78-0.80)
+	F = FACTS
+	cap, paint = F["layout"]["paint"]["cap"], F["layout"]["paint"]
+	colour = atlas(jet.path, colour=True)
+	tris, uvs = jet.textured(names=["fuselage"])
+	station = tris.mean(1)[:, 0]
+	ratio = lambda c: c[0] / c[2]
+	grey = (ratio(paint["upper"]) + ratio(paint["lower"])) / 2
+	for what, low, high, want in (("ahead of its joint", cap["station"] - 8, cap["station"] - 1, ratio(cap["colour"])), ("behind its joint", cap["station"] + 2, cap["station"] + 12, grey)):
+		pick = (station > low) & (station < high)
+		if not pick.any():
+			raise KeyError(f"no fuselage faces at FS {low:g}-{high:g}")
+		middle = uvs[pick].mean(1)
+		rgb = np.stack([sample(colour[..., c], middle) for c in range(3)], -1)
+		yield result("paint.cap", f"radome's tip cap: the paint {what} (FS {low:g}-{high:g}, {int(pick.sum())} faces), red over blue, the median", want, float(np.median(rgb[:, 0] / np.maximum(rgb[:, 2], 1e-3))), 0.08, "share")
+
+
 def fasteners_drawn(jet, image):
 	# Each row of fasteners (layout.fasteners) painted where it runs: its
 	# heads laid at its pitch along it as the build lays them, each read at
@@ -2260,36 +2407,54 @@ def weathered(jet, image):
 	# aside: a panel's step between half-inch neighbours is rare, and the
 	# steps more than four spreads off the median, a one-sided line's or
 	# fastener's, are left out), the slope of the one on the other
-	measured, expected = [], []
-	buttlines = np.arange(3.0, 40.01, 0.5)
-	for station in np.arange(600.0, 690.1, 3.0):
-		band = (high[:, 0] >= station - 1) & (low[:, 0] <= station + 1)
-		for height in (-200.0, 400.0):
-			direction = np.array([0.0, 1.0 if height < 0 else -1.0, 0.0])
-			sides = []
-			for sign in (1.0, -1.0):
-				origins = np.c_[np.full(len(buttlines), station), np.full(len(buttlines), height), sign * buttlines]
-				values, index, at = paint_at(tris, uvs, image, origins, direction, band)
-				up = np.where(index >= 0, facing[np.maximum(index, 0), 1], np.nan)
-				inches = np.c_[FRAME.origin[0] - at[:, 0], -at[:, 2], at[:, 1] - FRAME.origin[1]]   # the build's inches: x forward, y port, z up
-				ok = np.isfinite(values) & (values > 0)
-				factor = np.full(len(values), np.nan)
-				if ok.any():
-					factor[ok] = finish.weathering(inches[ok], at[ok, 0], up[ok], np.ones(int(ok.sum())), wear)   # the tones aside
-				sides.append((values, at, factor))
-			(right, a, wr), (left, b, wl) = sides
-			# the two hits each other's mirror
-			twin = np.isfinite(right) & np.isfinite(left) & (np.linalg.norm(a - b * [1, 1, -1], axis=1) < 0.05)
-			d, e = np.log(right) - np.log(left), np.log(wr) - np.log(wl)
-			pair = twin[1:] & twin[:-1]
-			measured += list(np.diff(d)[pair])
-			expected += list(np.diff(e)[pair])
-	measured, expected = np.array(measured), np.array(expected)
-	if len(measured) < 200:
-		raise ValueError(f"only {len(measured)} mirrored steps under and over the aft fuselage")
-	keep = np.abs(measured - np.median(measured)) < 4 * 1.4826 * np.median(np.abs(measured - np.median(measured)))
-	slope = float((measured[keep] * expected[keep]).sum() / max((expected[keep] ** 2).sum(), 1e-12))
-	yield result("layout.weathering", f"the aft fuselage's grime and exhaust staining: the paint's step between mirrored points against the facts' weathering's, over {int(keep.sum())} half-inch steps, the slope", 1.0, slope, 0.3, "share")
+	def mirrored(tris_, uvs_, stations, buttlines, what):
+		# the paint's step between mirrored points from one half-inch step to
+		# the next along cuts across the buttlines, from below and above, and
+		# the same of the grime and staining laid by station alone
+		# (finish.weathering(), stained everywhere); the slope of the one on
+		# the other
+		facing_, low_, high_ = outward(tris_), tris_.min(1), tris_.max(1)
+		measured, expected = [], []
+		for station in stations:
+			band = (high_[:, 0] >= station - 1) & (low_[:, 0] <= station + 1)
+			for height in (-200.0, 400.0):
+				direction = np.array([0.0, 1.0 if height < 0 else -1.0, 0.0])
+				sides = []
+				for sign in (1.0, -1.0):
+					origins = np.c_[np.full(len(buttlines), station), np.full(len(buttlines), height), sign * buttlines]
+					values, index, at = paint_at(tris_, uvs_, image, origins, direction, band)
+					up = np.where(index >= 0, facing_[np.maximum(index, 0), 1], np.nan)
+					inches = np.c_[FRAME.origin[0] - at[:, 0], -at[:, 2], at[:, 1] - FRAME.origin[1]]   # the build's inches: x forward, y port, z up
+					ok = np.isfinite(values) & (values > 0)
+					factor = np.full(len(values), np.nan)
+					if ok.any():
+						factor[ok] = finish.weathering(inches[ok], at[ok, 0], up[ok], np.ones(int(ok.sum())), wear)   # the tones aside
+					sides.append((values, at, factor))
+				(right, a, wr), (left, b, wl) = sides
+				# the two hits each other's mirror
+				twin = np.isfinite(right) & np.isfinite(left) & (np.linalg.norm(a - b * [1, 1, -1], axis=1) < 0.05)
+				d, e = np.log(right) - np.log(left), np.log(wr) - np.log(wl)
+				pair = twin[1:] & twin[:-1]
+				measured += list(np.diff(d)[pair])
+				expected += list(np.diff(e)[pair])
+		measured, expected = np.array(measured), np.array(expected)
+		if len(measured) < 200:
+			raise ValueError(f"only {len(measured)} mirrored steps on {what}")
+		keep = np.abs(measured - np.median(measured)) < 4 * 1.4826 * np.median(np.abs(measured - np.median(measured)))
+		return float((measured[keep] * expected[keep]).sum() / max((expected[keep] ** 2).sum(), 1e-12)), int(keep.sum())
+
+	slope, count = mirrored(tris, uvs, np.arange(600.0, 690.1, 3.0), np.arange(3.0, 40.01, 0.5), "the aft fuselage")
+	yield result("layout.weathering", f"the aft fuselage's grime and exhaust staining: the paint's step between mirrored points against the facts' weathering's, over {count} half-inch steps, the slope", 1.0, slope, 0.3, "share")
+	# the flying surfaces clean of both (layout.weathering clean): the
+	# stabilators' paint, below and above, against the grime and staining
+	# that laid by station alone would put there (it streaked their
+	# undersides, where dvids7487365 shows them even), the slope 0
+	stabilators = [n for n in ("stabilator_left", "stabilator_right") if jet.has(n)]
+	if len(stabilators) < 2:
+		raise KeyError("not built: both stabilators")
+	tris_, uvs_ = jet.textured(names=stabilators)
+	slope, count = mirrored(tris_, uvs_, np.arange(652.0, 726.1, 3.0), np.arange(48.0, 120.01, 0.5), "the stabilators")
+	yield result("layout.weathering", f"the stabilators' paint clean of the grime and staining laid by station alone: its step between mirrored points against theirs, over {count} half-inch steps, the slope", 0.0, slope, 0.3, "share")
 
 
 def marking_ink(spec, aft=False):
@@ -2579,6 +2744,24 @@ def across_at(points, waterline, inboard=False):
 	t = (waterline - a[hit, 1]) / (b[hit, 1] - a[hit, 1])
 	bl = a[hit, 2] + (b[hit, 2] - a[hit, 2]) * t
 	return float(bl.min() if inboard else bl.max()) if len(bl) else math.nan
+
+
+def cast_edge(section, cast):
+	# A closed door's free edge against the photos' casts of it ({photo:
+	# [[station, buttline], ...]}): (photo, station, the cast's buttline, the
+	# least buttline of the door's section there), one a cast point. section(fs)
+	# is the door cut across at that station (points, in stations, waterlines
+	# and buttlines), not its corners near it: a door whose edge runs along the
+	# skin's grid has none for feet. A station the door does not reach is a
+	# KeyError, never a pass
+	out = []
+	for photo, rows in cast.items():
+		for fs, bl in rows:
+			cut = section(fs)
+			if not len(cut):
+				raise KeyError(f"the door does not reach FS {fs:g} ({photo})")
+			out.append((photo, fs, bl, float(cut[:, 2].min())))
+	return out
 
 
 def chosen(fact, only):
@@ -3040,17 +3223,12 @@ def checks(jet, only=(), seen=None):
 		q = jet.cut(names, [400, 100, plane["buttline"]], [0, 0, 1])
 		front, back = q[np.argmin(q[:, 0])], q[np.argmax(q[:, 0])]
 		yield result("layout.wing", f"chord plane at BL {plane['buttline']}", plane["value"], (front[1] + back[1]) / 2, 0.5, "WL in")
-		# thickness: cr3608's stations (wing station taken as buttline)
+		# thickness: cr3608's stations (wing station taken as buttline), the
+		# airfoil's own, off its lower half (thickness())
 		for fact, station, expected in (("wing.airfoil.root", 56.876, value(w["airfoil"]["root"])), ("wing.airfoil.middle", 145.39, value(w["airfoil"]["middle"])),
 				("wing.airfoil.tip", semispan - 1, value(w["airfoil"]["tip"]))):
-			q = jet.cut(names, [400, 100, station], [0, 0, 1])
-			chord = q[:, 0].max() - q[:, 0].min()
-			thickest, where = 0.0, 0.0
-			for x in np.linspace(q[:, 0].min() + chord * 0.05, q[:, 0].max() - chord * 0.05, 60):
-				near = q[np.abs(q[:, 0] - x) < chord * 0.012]
-				if len(near) >= 2 and near[:, 1].max() - near[:, 1].min() > thickest:
-					thickest, where = near[:, 1].max() - near[:, 1].min(), (x - q[:, 0].min()) / chord
-			yield result(fact, f"BL {station:.1f} thickness", expected, 100 * thickest / chord, 0.15, "% chord")
+			share, where = thickness(jet.cut(names, [400, 100, station], [0, 0, 1]))
+			yield result(fact, f"BL {station:.1f} thickness", expected, 100 * share, 0.15, "% chord")
 			if fact == "wing.airfoil.middle":
 				yield result("airfoils", "NACA 65A's thickest point", 0.40, where, 0.06, "of chord")
 		fold = jet.hinge("wing_right")
@@ -3081,25 +3259,58 @@ def checks(jet, only=(), seen=None):
 		yield result("reference.leading", "mean chord's leading edge", value(F["reference"]["leading"]), f0 + f1 * ymac, 0.5, "FS in")
 		yield result("reference.span", "reference span (wingtip to wingtip)", value(F["reference"]["span"]) * 12, 2 * jet.points(names)[:, 2].max(), 1.0)
 		yield result("wing.sweep", "quarter-chord sweep", value(w["sweep"]), math.degrees(math.atan(f1 + 0.25 * c1)), 0.2, "deg")
-		# hinged surfaces: planform areas, both sides. The flaps' area is not
-		# built: their fronts stand on the hinge line (layout.hinge), below
-		areas = value(w["areas"])
-		for fact_key, nodes in (("aileron", ["aileron_{s}"]), ("lef", ["flap_leading_inner_{s}", "flap_leading_outer_{s}"])):
-			total = sum(verify.area(jet.tris([n.format(s=s)]), FRAME.axes @ [0, 1, 0]) / 2 for n in nodes for s in ("left", "right")) / 0.0254 ** 2 / 144
-			yield result("wing.areas", f"{fact_key} area, both sides", areas[fact_key], total, areas[fact_key] * 0.03, "ft2")
 		# the flap's and aileron's fronts, as shares of the wing's chord half-way
 		# along each, against the hinge line the photos from below show
+		# (layout.hinge, both built on it), and the leading-edge flaps' backs
+		# against the line the photos from above show (layout.hinge leading).
+		# The surfaces' areas (wing.areas) are not built
 		hinge = value(F["layout"]["hinge"])
-		# (the flap's built on it; the aileron's, set by its cited area, within an inch)
-		for part, reach_, tolerance in (("flap_trailing", F["layout"]["surfaces"]["tef"], 0.003), ("aileron", F["layout"]["surfaces"]["aileron"], 0.015)):
+		backs = value(F["layout"]["hinge"]["leading"])
+		lefs = F["layout"]["surfaces"]["lef"]
+		for part, reach_, want, edge in (("flap_trailing", F["layout"]["surfaces"]["tef"], hinge, np.min), ("aileron", F["layout"]["surfaces"]["aileron"], hinge, np.min),
+				("flap_leading_inner", lefs["inner"], backs, np.max), ("flap_leading_outer", lefs["outer"], backs, np.max)):
 			b = (reach_[0] + reach_[1]) / 2
 			chord = jet.cut([n.format(s="right") for n in WING], [0, 0, b], [0, 0, 1])
-			front = jet.cut([f"{part}_right"], [0, 0, b], [0, 0, 1])[:, 0].min()
-			yield result("layout.hinge", f"{part.split('_')[0]}'s front at BL {b:.0f}, share of the chord", hinge, (front - chord[:, 0].min()) / np.ptp(chord[:, 0]), tolerance, "of chord")
-		inner_area = verify.area(jet.tris(["flap_leading_inner_right"]), FRAME.axes @ [0, 1, 0]) / 2 / 0.0254 ** 2 / 144
-		yield result("wing.lef", "each inboard leading-edge flap's share of the total", value(w["lef"]), inner_area / areas["lef"], 0.01, "of total")
+			at_ = edge(jet.cut([f"{part}_right"], [0, 0, b], [0, 0, 1])[:, 0])
+			label = f"{part.split('_')[0]}'s front" if edge is np.min else f"{part.replace('flap_leading_', '')} leading-edge flap's back"
+			yield result("layout.hinge", f"{label} at BL {b:.0f}, share of the chord", want, (at_ - chord[:, 0].min()) / np.ptp(chord[:, 0]), 0.003, "of chord")
+		# each inboard leading-edge flap's share of the flaps' total, as the
+		# spans set it with both on the one line
+		lef = lambda names: sum(verify.area(jet.tris([n]), FRAME.axes @ [0, 1, 0]) / 2 for n in names)
+		total = lef([f"flap_leading_{p}_{s}" for p in ("inner", "outer") for s in ("left", "right")])
+		yield result("wing.lef", "each inboard leading-edge flap's share of the total", value(w["lef"]), lef(["flap_leading_inner_right"]) / total, 0.01, "of total")
 
 	yield from guard("wing", "wing", wing)
+
+	# The inner wing's upper skin near the root and the LEX's aft edge where
+	# the photos put them (layout.wing root, layout.lex aft): at each
+	# triangulated point the skin's top over its station and buttline
+	# (skin_top()), within the point's uncertainty, and along each buttline
+	# the LEX reaches between the edge's inner end and the flap's inner end,
+	# the station where the LEX ends
+	def root():
+		r = F["layout"]["wing"]["root"]
+		skin = jet.points(["fuselage", "lex_right", "wing_inner_right", "flap_leading_inner_right", "flap_trailing_right"]).reshape(-1, 3, 3)
+		for label, key in (("the FS 433 joint on the LEX's top", "front"), ("the spar joint", "spar"), ("the flap's gap", "hinge")):
+			for fs, wl, bl in r[key]:
+				top = skin_top(skin, fs, bl)
+				if top is None:
+					raise KeyError(f"no skin over FS {fs}, BL {bl}")
+				yield result("layout.wing", f"root's upper skin at {label}, BL {bl:g}", wl, top, r["uncertainty"][key], "WL in")
+		a = F["layout"]["lex"]["aft"]
+		inner, reach = min(p[2] for p in a["points"]), F["layout"]["surfaces"]["lef"]["inner"][0]
+		for fs, wl, bl in a["points"]:
+			top = skin_top(skin, fs, bl)
+			if top is None:
+				raise KeyError(f"no skin over FS {fs}, BL {bl}")
+			yield result("layout.lex", f"skin's top at the LEX's aft edge, BL {bl:g}", wl, top, a["uncertainty"]["waterline"], "WL in")
+			if inner < bl < reach:
+				q = jet.cut(["lex_right"], [0, 0, bl], [0, 0, 1])
+				if not len(q):
+					raise KeyError(f"no LEX at BL {bl}")
+				yield result("layout.lex", f"LEX's aft edge at BL {bl:g}, its station", fs, q[:, 0].max(), a["uncertainty"]["station"], "FS in")
+
+	yield from guard("layout.wing", "root's upper skin", root)
 
 	# The bend under load (layout.flex): the tips rise as the facts say at 1 g,
 	# along the span as the ground test bent, nothing inboard of the junction
@@ -3523,8 +3734,12 @@ def checks(jet, only=(), seen=None):
 			return float(near[:, 1].min())
 
 		aft = n["aft"]
-		# the outline follows the keel line until the doors' blister leaves it
-		high = min(high, n["door"][0][0])
+		# the outline follows the keel line until the doors' blister leaves it,
+		# at the line's low point ahead of the blister's first knot (the end of
+		# the trace's floor, which steps a pixel at a time)
+		ahead = range(int(low), int(min(high, n["door"][0][0])))
+		floor = min(keel[s] for s in ahead)
+		high = max(s for s in ahead if keel[s] == floor)
 		for side in ("left", "right"):
 			misses = [bottom(s, side) - keel[s] for s in range(int(low), int(high) + 1, 8)]
 			yield result("layout.nacelle", f"{side} nacelle's bottom off the HATP keel line, FS {low}-{high}, worst", 0.0, max(misses, key=abs), 1.0)
@@ -3536,6 +3751,15 @@ def checks(jet, only=(), seen=None):
 				yield result("layout.nacelle", f"{side} nacelle's bottom at FS {s:g} (the main gear doors' blister)", w, bottom(s, side), 0.5, "WL in")
 			for s, w in n["line"]:
 				yield result("layout.nacelle", f"{side} nacelle's bottom at FS {s:g} (the photos' lower outline)", w, bottom(s, side), 0.5, "WL in")
+		# the bottoms fair aft of the main gear doors' blister (layout.nacelle
+		# slack): passed exactly through every photo knot they bent up and
+		# down 2-4.5 deg every 8-20 in, soft blobs in grazing light. From
+		# clear of the blister's step (FS 574-580) to where the nacelles
+		# begin rounding into the nozzles' circle (layout.nacelle end round),
+		# a turn of their own
+		end = F["layout"]["nacelle"]["end"]["round"]
+		rms, worst = swing(jet, np.arange(582.0, end + 1.0, 1.0), (16.0, 24.0, 32.0))
+		yield result("layout.nacelle", f"nacelles' bottoms under BL 16-32, FS 588-{end - 6:g}: the lengthwise bending's swing about its 4 ft mean, rms (worst {worst:.1f})", 0.0, rms, 0.8, "deg over 8 in")
 		# the outer face between the flap and the stabilator through the photos'
 		# strips at its widest line and its lower corner seen from below
 		def outer(station, waterline, side):
@@ -3782,6 +4006,15 @@ def checks(jet, only=(), seen=None):
 		for s, bl, w in m["floor"]:
 			for side in (1, -1):
 				yield result("layout.band", f"belly at the inner door's inboard edge, FS {s:g}, BL {side * bl:g}", w, lowest(s, side * bl), m["tolerance"], "WL in")
+		# the band fair aft of the seam at FS 599 (layout.band slack), beside the
+		# keel: its knots there carry on from the nacelles' zig-zagging photo
+		# knots, and bent as they did. From where the seam's own bend, which
+		# the photos put there, has spread (to FS 605: the reading holds at
+		# 0.65-0.66 deg from any start past it) to where the nacelles begin
+		# rounding into the nozzles
+		end = F["layout"]["nacelle"]["end"]["round"]
+		rms, worst = swing(jet, np.arange(606.0, end + 1.0, 1.0), (6.0, 10.0, 14.0))
+		yield result("layout.band", f"belly band under BL 6-14, FS 612-{end - 6:g}: the lengthwise bending's swing about its 4 ft mean, rms (worst {worst:.1f})", 0.0, rms, 0.8, "deg over 8 in")
 
 	yield from guard("layout.band", "band", band)
 
@@ -3801,9 +4034,15 @@ def checks(jet, only=(), seen=None):
 		for station, waterline, buttline in sp["flank"]:
 			yield result("layout.spine", f"spine's flank at FS {station:g}, WL {waterline:g} (its panel joints' lower ends)", buttline, at("outboard", station, waterline), 1.0, "BL in")
 		# the side seam behind the canopy, triangulated by two photo pairs that part
-		# by 0.4-1.3 in along it: held to 0.75 in
+		# by 0.4-1.3 in along it: held to 0.75 in, as each point's distance from
+		# the skin, signed by the side of it the point lies on (read across at
+		# its waterline, the miss grows by the skin's slope: 1.6 times at FS
+		# 384, where the side turns toward the shoulder, 1.2-1.4 in of
+		# buttline an inch of waterline)
 		for station, waterline, buttline in sp["side"]:
-			yield result("layout.spine", f"spine's side seam behind the canopy at FS {station:g}, WL {waterline:g}", buttline, at("outboard", station, waterline), 0.75, "BL in")
+			off = float(closest(np.array([[station, waterline, buttline]], float), skin)[0])
+			sign = 1.0 if at("outboard", station, waterline) >= buttline else -1.0
+			yield result("layout.spine", f"spine's side seam behind the canopy at FS {station:g}, WL {waterline:g}: the skin's distance from it, outboard +", 0.0, sign * off, 0.75, "in")
 		for station, waterline, buttline in sp["rear"]:
 			yield result("layout.spine", f"spine's top between the fins at FS {station:g}, BL {buttline:g}", waterline, at("above", station, buttline), 1.0, "WL in")
 		for station, waterline in sp["deck"]:
@@ -4861,6 +5100,11 @@ def checks(jet, only=(), seen=None):
 				raise KeyError(f"no gear_nose_door_long near FS {fs}")
 			yield result("layout.gear", f"long nose door closed, its hinge at FS {fs:g}", hinge, near[:, 2].max(), 0.5, "BL in")
 			yield result("layout.gear", f"long nose door closed, its free edge at FS {fs:g}", free, near[:, 2].min(), 0.5, "BL in")
+		# and its free edge where each photo from below casts it (doors long
+		# cast), within the half inch the two photos agree to: the casts, not
+		# the build's own input, so a free edge moved again shows here
+		for photo, fs, want, got in cast_edge(lambda fs: jet.cut(["gear_nose_door_long"], [fs, 0.0, 0.0], [1.0, 0.0, 0.0]), doors["long"]["cast"]):
+			yield result("layout.gear", f"long nose door closed, its free edge at FS {fs:g} where {photo} casts it", want, got, 0.5, "BL in")
 		o = doors["outer"]
 		for side in ("left", "right"):
 			q = jet.points([f"gear_door_outer_{side}"])
@@ -5556,12 +5800,23 @@ def checks(jet, only=(), seen=None):
 		# root meets it) to inside the wing's root, and short of its square aft end
 		top = jet.points(["lex_right", "fuselage", "inlet_right", "wing_inner_right"]).reshape(-1, 3, 3)
 		end = float(jet.points(["lex_right"])[:, 0].max())
-		# (the fixed build's worst 4.5 deg, where it lands on the skin; 11.5 when
-		# it dived to the nacelle's top at JOIN and rose again, 6.9 settling twice).
-		# No step on it is an edge: one that stood level and dropped onto the
-		# skin at JOIN read as two surfaces meeting
-		found = bends(lines(top, "above", stations, np.arange(26.5, 36.0, 1.5)), 1.5, clear(glass, (end - 6, stations[-1])), jump=None)
-		yield result("shape.bend", "LEX's and its fairing's sharpest crease seen from above", 0.0, max((abs(f[3]) for f in found), default=np.inf), 5.0, "deg")
+		# (the fixed build's worst 3.3 deg, at FS 432 inside the aft edge's inner
+		# end; 11.5 when it dived to the nacelle's top at JOIN and rose again,
+		# 6.9 settling twice, 7-8.6 where its interior turned onto the wing's
+		# nose at the junction at once, 4.8 where its edge stepped 0.25 in
+		# inboard there). No step on it is an edge: one that stood level and
+		# dropped onto the skin at JOIN read as two surfaces meeting;
+		# out to 5 in short of its outer edge behind the junction (BL 54.25),
+		# each line held that far from the edge where it sweeps in along its
+		# triangulated aft edge (layout.lex aft), where the top lands on the
+		# wing: a column stood 2 in proud of its neighbours (FS 424, BL 48)
+		# while the row looked no further out than BL 35
+		across_ = np.arange(26.5, 50.0, 1.5)
+		swept = sorted((p[2], p[0]) for p in F["layout"]["lex"]["aft"]["points"])
+		base = clear(glass, (end - 6, stations[-1]))
+		free = np.array([base & (stations < np.interp(b + 5.0, [s[0] for s in swept], [s[1] for s in swept])) if b + 5.0 >= swept[0][0] else base for b in across_])
+		found = bends(lines(top, "above", stations, across_), 1.5, free, jump=None)
+		yield result("shape.bend", "LEX's and its fairing's sharpest crease seen from above", 0.0, max((abs(f[3]) for f in found), default=np.inf), 4.0, "deg")
 		# the belly from the nose to the inlets, where a traced line's pixel
 		# steps would lie as ledges, spread over inches rather than creased
 		found = bends(lines(skin, "below", stations, np.arange(0.0, 12.0, 1.5)), 1.5, clear(inlet) & (stations < lip - 8))
@@ -7046,6 +7301,34 @@ def checks(jet, only=(), seen=None):
 		# texels where smart_project folded faces over others)
 		count = coverage(uvs, size)
 		yield result("paint.overlap", "atlas texels two painted faces both lie on", 0, int((count >= 2).sum()), 0, "texels")
+		# the LEX top beside each fence as light as the LEX a few inches off:
+		# the bake's occlusion took it to 0.84 of the skin beyond at a fence's
+		# foot, fading over 8 in (build.py unshade()), where the photos show
+		# the paint even right up to the fence (dvids7487368). Read from above
+		# along the fence's middle, 1.5 in inboard of its foot and 1.5 in
+		# outboard of its leaning top, against the LEX 4 in further out (both
+		# within build.py's THIN_NEAR, where a fitting's share is taken off
+		# wholly: further off, the LEX darkens toward the fuselage's side by
+		# its own occlusion). No row holds the easing out to THIN_REACH: lifted
+		# wholly to a fixed reach, the LEX stepped about 2% once soften() had
+		# spread it, two levels of the 8-bit atlas, which neither a first nor
+		# a second difference told from the fuselage's own gradient
+		fence, top = FACTS["lex"]["fence"]["value"], FACTS["layout"]["lex"]["fence"]
+		lex, lex_uvs = jet.textured(names=["lex_left", "lex_right"])
+		stations = np.arange(fence["leading"] + 6, fence["trailing"] - 6, 1.0)
+		outer = max(abs(top["front"][2]), abs(top["aft"][2]))
+
+		def lex_paint(buttline):
+			points = np.c_[stations, np.full(len(stations), 200.0), np.full(len(stations), buttline)]
+			values = paint_at(lex, lex_uvs, image, points, np.array([0.0, -1.0, 0.0]), np.ones(len(lex), bool))[0]
+			if np.isnan(values).mean() > 0.5:
+				raise ValueError(f"the LEX's paint: rays at BL {buttline:g} missed the LEX")
+			return float(np.nanmedian(values))
+		for sign, name in ((-1, "left"), (1, "right")):
+			for label, near, far in (("1.5 in inboard of its foot", fence["buttline"] - 1.5, fence["buttline"] - 5.5),
+					("1.5 in outboard of its top", outer + 1.5, outer + 5.5)):
+				yield result("paint.fittings", f"{name} LEX fence: the LEX {label} against it 4 in further out", 1.0,
+					lex_paint(sign * near) / lex_paint(sign * far), 0.03, "ratio")
 		normals = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
 		area = np.linalg.norm(normals, axis=1)
 		normals = normals / np.maximum(area, 1e-12)[:, None]
@@ -7122,9 +7405,10 @@ def checks(jet, only=(), seen=None):
 			if not len(segments):
 				raise KeyError(f"no painted skin at the ring at FS {station}")
 			every_line += [s for s in segments]
-		# the lines cast by hand and the rings, then those the photos' charts
-		# found (layout.panels traced), each set on its own
-		for kind, chosen_lines in (("cast by hand", every_line), ("traced", [np.array(l, float) for l in p.get("traced", [])])):
+		# the lines cast by hand and the rings, then those marked in the photos
+		# (layout.panels cast) and their mirror images, each set on its own
+		marked = [np.array(c["points"], float) for c in p.get("cast", [])] + [np.array(c["points"], float) * [1, 1, -1] for c in p.get("cast", []) if c.get("mirror")]
+		for kind, chosen_lines in (("cast by hand", every_line), ("marked in the photos", marked)):
 			if not chosen_lines:
 				continue
 			gaps, total = 0, 0
@@ -7198,6 +7482,38 @@ def checks(jet, only=(), seen=None):
 				raise ValueError(f"{name}'s outline read nowhere off the paint")
 			yield result("layout.panels", f"{name}'s outline's share no darker than the door and skin beside it", 0.0, gaps / total, 0.05, "share")
 
+		# each hinged surface's seam painted the doors' way (build.py hinges()):
+		# a surface lies flush against the panel it was cut from, so the paint
+		# alone draws its edge (the flaps' and ailerons' read 0.99-1.00 of the
+		# skin beside them before it did, the body's lines 0.76). Read a
+		# quarter inch at a time along each edge, square to it on its open
+		# face: the darker of the paint a tenth of an inch either side against
+		# the brighter an inch either side
+		for name, (segments_, ups) in hinged(jet).items():
+			low, high = segments_.reshape(-1, 3).min(0) - 3, segments_.reshape(-1, 3).max(0) + 3
+			near = ((tris.min(1) <= high) & (tris.max(1) >= low)).all(1)
+			if not near.any():
+				raise KeyError(f"no painted skin near {name}")
+			gaps, total = 0, 0
+			for (a, b), up in zip(segments_, ups):
+				length = float(np.linalg.norm(b - a))
+				along = (b - a) / max(length, 1e-9)
+				beside = np.cross(up, along)
+				if length < 0.25 or np.linalg.norm(beside) < 1e-9:
+					continue
+				beside /= np.linalg.norm(beside)
+				for f in np.arange(0.125, length, 0.25) / length:
+					q = a + (b - a) * f
+					inner, outer, left, right = read(np.array([q + 0.1 * beside, q - 0.1 * beside, q + 1.0 * beside, q - 1.0 * beside]), up, near)
+					seam = np.nanmin([inner, outer]) if np.isfinite([inner, outer]).any() else np.nan
+					reference = np.nanmax([left, right]) if np.isfinite([left, right]).any() else np.nan
+					if np.isfinite(seam) and np.isfinite(reference):
+						total += 1
+						gaps += seam > 0.95 * reference
+			if not total:
+				raise ValueError(f"{name}'s seam read nowhere off the paint")
+			yield result("layout.panels", f"{name}'s seam's share no darker than the surface and skin beside it", 0.0, gaps / total, 0.05, "share")
+
 		# the LEX's root slot, cut through the LEX: its outboard wall an inch
 		# below its rim dark along its length against the LEX's top 4 in
 		# outboard of it (layout.lex slot)
@@ -7249,6 +7565,7 @@ def checks(jet, only=(), seen=None):
 		yield from guard("layout.weathering", "weathering", lambda: weathered(jet, image))
 		yield from guard("layout.fasteners", "fasteners", lambda: fasteners_drawn(jet, image))
 		yield from guard("paint.gear", "the inner forward doors' red edges", lambda: edges_red(jet))
+		yield from guard("paint.cap", "the radome's tip cap", lambda: capped(jet))
 
 	# The inlet ducts' walls in view keep the airframe's greys, shaded by the
 	# occlusion alone, never darker than its floor, 0.4 of the upper grey

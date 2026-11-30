@@ -43,8 +43,13 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
 - **`build.py`** - builds the model in Blender from `facts.json` and the traced references, into the
   plan's contract (Contract in `air-fa18c.md`): true metres in the engine's axes, origin FS 456, WL 105, each
   moving part a node on its hinge resting unrotated, and its joints in OUT.json. The lifting surfaces take
-  NACA 65A sections from TR-84's tables; the hinged surfaces' chord fractions follow from their published
-  areas over the spans in `facts.json` `layout`. The forebody lofts the cited sections over the HATP keel
+  NACA 65A sections from TR-84's tables; near the wing's root its upper skin stands above that section by
+  the lift three joint lines triangulated from the photos give it (`layout.wing` root, `root_lift()`,
+  `rooted()`): 4.5-7 in at BL 42-48, 1-1.5 in over BL 60-100, none from BL 132, and the LEX lands on it
+  along its triangulated aft edge (`layout.lex` aft). The leading-edge flaps' backs, the trailing-edge
+  flaps' fronts and the ailerons' fronts lie on the hinge lines the photos from above show (`layout.hinge`
+  and its `leading`), where cr201687's areas (`wing.areas`, not built) would put the leading-edge flaps'
+  backs 3.5-5 in behind theirs. The forebody lofts the cited sections over the HATP keel
   line, its nosecone on TM-101724's drooped axis; over FS 150-404 its bottom is flattened up onto the keel the
   photos' lower outline reads (`layout.belly`, `keeled()`), 0.3-2.1 in above that line, within 4-5 in of
   the keel only, its lower sides held; the LEX is a wedge whose span comes from TM-101724 and cr186938,
@@ -79,7 +84,9 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   nacelles smoothly with its edge inside their sides, and drawing in and down into them by FS 640. The loft has a ring every 3 in over the nose and every 4 in
   from the canopy's aft end to the nozzles. The fairing settles once onto the line the skin runs along where
   it lands (85% of `FAIRING` behind the junction), from the blade as it stands at the junction with its edge
-  riding the wing. Each inlet is a raked D-shaped mouth through the lip points the photos measure
+  riding the wing; inside that edge the top turns from the edge line onto the wing's nose over `EASE` (`eased()`),
+  as the edge itself climbs the nose at once. Only the columns inboard of the aft edge's
+  inner end settle onto that line; those outboard land on the wing along the aft edge. Each inlet is a raked D-shaped mouth through the lip points the photos measure
   (`layout.inlet`), its flat side inboard beside a splitter plate, its duct running from the mouth's D through
   the nacelle to the engine face at X/D 6.5 (TM-103703), the F404's 28 in circle on the engine's axis
   (`engine.face`): its sections, fitted for room, rise over the stowed main gear, and each main bay's roof stands
@@ -155,7 +162,15 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   hole kept up to 0.09 in inside their edges, still stand 0.15 in off: the door's aft edge, swinging out with the
   probe, clears the skin behind it no closer. The
   paint draws the seam round each closed door as a panel line (`rims()`: each cut panel's outline, the probe
-  door's curve and the forward door's rim); once the airframe is built, the skin under each door is cut away and a
+  door's curve and the forward door's rim), and round each hinged surface where it lies against the panel it was
+  cut from (`hinges()`, `HINGED`: the leading- and trailing-edge flaps, the ailerons, the rudders and the wing's
+  fold; the stabilators stand off the body and have none). A surface lies flush on its panel, so the bake has no gap
+  to darken and the paint alone draws its edge: before, the flaps' and ailerons' edges read 0.99-1.00 of the skin
+  beside them against the body's lines' 0.76. A seam is the surface's edges between a face lying on the panel or on a
+  surface after it in `HINGED` (the cut's wall or an end, its middle within a hundredth of an inch of it) and a face
+  in the open (`finish.bordering()`), so a seam two surfaces share is drawn once; check.py works it out again from
+  the exported triangles (`hinged()`), both laid out alike (`finish.settled()`) so the panels' tones run and join
+  it the same way, and reads the paint along it (`layout.panels` "seam's share"). Once the airframe is built, the skin under each door is cut away and a
   well stands behind the opening (`wells()`, `layout.wells`): each gear bay, the speedbrake's and the probe's,
   walls and a roof standing on the skin, their feet half of `UNDER` inside it (a main bay's roof under its inlet duct, sloping with it), sized to hold
   the parts that stow there, its faces turned in
@@ -294,7 +309,7 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   the door and skin beside it (each read on the face nearest it by distance, `face()`: by its nearest
   centre, a flap's end face 3 in off read a line on its top sideways), as is the LEX's root slot against the LEX
   beside it, and the left duct's walls in view no darker than the occlusion's floor, light near the lip and
-  darkening with depth (`shades()`). The traced lines are read apart from those cast by hand, and each
+  darkening with depth (`shades()`). The lines marked in the photos are read apart from those cast by hand, and each
   fastener row's heads against the paint half way between them, over the panels' tones laid there, held to the
   shade the build draws at the row's texel, sized as the build sizes it by its longer step (`drawn()`,
   `texel_of()`: a 0.28 in head on a 0.35 in texel darkens it only by its share; `layout.fasteners`). Heads and
@@ -356,11 +371,15 @@ The build also unwraps every part into one atlas and bakes its ambient occlusion
 beside OUT.glb), the shading the paint is laid over, its texel-to-texel noise smoothed within each island
 (`soften()`). An island too narrow to hold a texel centre of its own is lent the texels beside it, each the occlusion
 cast across the strip there (`lend()`, `finish.lent()`), which the smoothing keeps among their own kind and never takes
-for a buried sample. Faces of more than four corners are triangulated first (a
+for a buried sample. The skin round the thin fittings standing off it (the LEX fences, the blade antennas, the
+probes: `THIN`) has their share of the occlusion taken back off, wholly within 6 in and easing to none at 18 in
+(`unshade()`): the bake darkened the LEX top to 0.84 at a fence's foot, where the photos show the paint even right
+up to it. Faces of more than four corners are triangulated first (a
 long bent cap laid flat in one piece overlapped itself); faces the islands lay over others get islands of their
 own (`unfolded()`), and once packed the atlas is searched again at its own size, what it finds laid into a strip
 along its right side the packing leaves free (`STRIP`), never packed again. Each texel's surface normal picks the
-upper grey or, facing down, the lower (`layout.paint`, sampled in the reference photo). A texel of the 4096
+upper grey or, facing down, the lower (`layout.paint`, sampled in the reference photo), and ahead of the
+radome's tip cap joint the cap's greige (`layout.paint.cap`, its joint one of `layout.panels` rings). A texel of the 4096
 atlas is about 0.35 in on the jet: the skin under each stencil gets its own island four times as dense
 (`stencil_islands()`), the inlets' ducts behind their first fitted section, dark, islands 0.3 as dense
 (`coarsened()`: at the rest's density they pushed the stencils' coarsest texel past its limit), and the panel
@@ -392,8 +411,9 @@ a gap of no width against the hole's rim and show only through the crack the two
 the skin, takes the open pose's.
 
 Over the grey and its shading the paint lays (`paint()`, each a factor on the colour):
-- **the panel lines** (`panels()`): those cast by hand (`layout.panels` lines and mirrored), those traced off the
-  photos' charts (`traced`, `../verify/README.md` 5c) and the seam round every closed door;
+- **the panel lines** (`panels()`): those cast by hand (`layout.panels` lines and mirrored), those marked by hand
+  in the solved photos and cast onto the skin with their mirror images (`cast`, `../verify/lines.py`,
+  `../verify/README.md` 5c) and the seam round every closed door;
 - **the fasteners** (`fasteners()`): each row's heads at its pitch along it (`layout.fasteners`), a disc of the
   measured diameter and shade, each laid on the painted skin seen from outside (`outermost()`: along the
   canopy's sill the nearest surface was the fuselage 0.6 in under the canopy's frame, and the heads drawn there
@@ -404,7 +424,7 @@ Over the grey and its shading the paint lays (`paint()`, each a factor on the co
   (`finish.py`) in the ink they measure, each laid flat on the skin at its place and cast from its face;
 - **the weathering** (`weathering()`, `layout.weathering`): the panels' tones, the paint stepping across each
   line and door seam by as much as two panels' tones differ and easing away within `reach` (`finish.tones()`;
-  the traced lines seldom close a panel, and walled off by them one panel held nine tenths of the skin). Each
+  lines that seldom close a panel let one panel hold nine tenths of the skin). Each
   line's step is drawn by its key, the line's place among those `layout.panels` gives and each door's seam its
   door's name (`given_lines()`, `finish.named()`), through a mixing hash: a multiplicative one drew a line and
   its mirror image, a fixed count of keys apart, nearly the same step. Each joined line's segments are turned

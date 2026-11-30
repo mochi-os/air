@@ -317,36 +317,205 @@ class BuriedTest(unittest.TestCase):
 		self.assertAlmostEqual(self.share(((370.0, 117.6, 0.0), (400.0, 125.0, 51.0))), 0.5, places=6)
 
 
+class CastEdgeTest(unittest.TestCase):
+	# A closed door's free edge against the photos' casts (check.cast_edge):
+	# a flat door from FS 233 to 280, hinged at BL 6, its free edge at BL
+	# -8.25, or tapering in to -6.8 at its aft end as the old door did, cut
+	# across at a station as two corners only, the edge's ends, as a door
+	# whose edge runs along the skin's grid is
+	CAST = {"a": [[234.4, -8.33], [275.5, -8.31]], "b": [[241.1, -7.81], [278.9, -8.07]]}
+
+	def section(self, aft=-8.25):
+		def cut(fs):
+			if not 233.0 <= fs <= 280.0:
+				return np.zeros((0, 3))
+			return np.array([[fs, 87.0, -8.25 + (aft + 8.25) * (fs - 233.0) / 47.0], [fs, 87.0, 6.0]])
+		return cut
+
+	def test_reads_the_free_edge_at_each_cast(self):
+		rows = check.cast_edge(self.section(), self.CAST)
+		self.assertEqual([(p, fs) for p, fs, _, _ in rows], [("a", 234.4), ("a", 275.5), ("b", 241.1), ("b", 278.9)])
+		for _, _, want, got in rows:
+			self.assertAlmostEqual(got, -8.25, places=6)
+			self.assertLess(abs(got - want), 0.5)
+
+	def test_a_tapered_edge_misses_the_aft_casts(self):
+		rows = {(p, fs): got - want for p, fs, want, got in check.cast_edge(self.section(aft=-6.79), self.CAST)}
+		self.assertGreater(rows[("b", 278.9)], 0.5)
+		self.assertGreater(rows[("a", 275.5)], 0.5)
+
+	def test_a_station_the_door_does_not_reach_is_an_error(self):
+		with self.assertRaises(KeyError):
+			check.cast_edge(self.section(), {"a": [[300.0, -8.3]]})
+
+
+class HingedTest(unittest.TestCase):
+	# Each hinged surface's seam (check.hinged(), build.py hinges()): a panel
+	# FS 500-520 and two surfaces behind it side by side, FS 520-530, the
+	# first outboard (BL 80-100) and the second inboard (BL 60-80), each
+	# lying against the panel's aft face and against each other at BL 80;
+	# WL 110-112, on both sides
+	FAMILY = [("panel", ("first", "second"))]
+
+	def jet(self, folder, second=(520.0, 530.0), aft=0.0):
+		# the panel and surfaces as a jet in `folder`, `aft` inches further aft
+		nodes = []
+		for side, sign in (("left", -1), ("right", 1)):
+			ends = lambda a, b: (min(sign * a, sign * b), max(sign * a, sign * b))
+			for name, (f0, f1), (b0, b1) in (("panel", (500, 520), (60, 100)), ("first", (520, 530), (80, 100)), ("second", second, (60, 80))):
+				lo, hi = ends(b0, b1)
+				nodes.append({"name": f"{name}_{side}", "mesh": box_mesh([f0 + aft, 110, lo], [f1 + aft, 112, hi])})
+		path, points = Path(folder) / "m.glb", Path(folder) / "m.json"
+		glb(path, nodes)
+		points.write_text(json.dumps({"joints": {}, "points": {}}))
+		return check.Jet(path, points)
+
+	def seams(self, second=(520.0, 530.0)):
+		with tempfile.TemporaryDirectory() as d:
+			return check.hinged(self.jet(d, second), self.FAMILY)
+
+	def test_each_draws_its_edge_with_the_panel_and_the_first_the_edge_they_share(self):
+		# the first: round its face on the panel's (top, bottom and outer end;
+		# the inner corner lies between two faces lying on parts) and round
+		# its face on the second's; the second: round its face on the panel's
+		# alone, the edge the two share drawn once, by the first
+		seams = self.seams()
+		for side, sign in (("left", -1), ("right", 1)):
+			first, ups = seams[f"first_{side}"]
+			second, _ = seams[f"second_{side}"]
+			self.assertEqual((len(first), len(second)), (6, 3), side)
+			on_panel = lambda s: np.allclose(s[:, 0], 520.0)
+			on_second = lambda s: np.allclose(s[:, 2], sign * 80.0)
+			self.assertTrue(all(on_panel(s) or on_second(s) for s in first), first)
+			self.assertEqual(sum(on_second(s) for s in first), 3)
+			self.assertTrue(all(on_panel(s) and not on_second(s) for s in second), second)
+			# each with its open face's normal: up along the top, down along the bottom
+			for s, up in zip(first, ups):
+				if np.allclose(s[:, 1], 112.0):
+					np.testing.assert_allclose(up, [0.0, 1.0, 0.0], atol=1e-6)
+				if np.allclose(s[:, 1], 110.0):
+					np.testing.assert_allclose(up, [0.0, -1.0, 0.0], atol=1e-6)
+
+	def test_a_surface_standing_off_its_panel_is_refused(self):
+		# the second a tenth of an inch aft of the panel lies only on the first,
+		# whose seam that is: none of its own to draw
+		with self.assertRaisesRegex(ValueError, "second_left lies against none"):
+			self.seams(second=(520.1, 530.1))
+
+	def test_the_tones_step_across_a_seam_as_the_build_lays_them(self):
+		# the panels' tones check.py reads the paint over (laid()) step across
+		# the first's seam as finish.tones() steps them across the seams
+		# hinged() finds, keyed by each surface's name: the panel's top 2 in
+		# ahead of it and the first's 2 in behind it apart, the skin 30 in
+		# off both at 1. Far aft of the jet (FS 1200-1230), where no line
+		# layout.panels gives reaches
+		from unittest import mock
+		finish = check.finishing()
+		wear = check.FACTS["layout"]["weathering"]
+		points = np.array([[1218.0, 112.0, -90.0], [1222.0, 112.0, -90.0], [1260.0, 112.0, -90.0]])
+		normals = np.tile([0.0, 1.0, 0.0], (3, 1))
+		with tempfile.TemporaryDirectory() as d, mock.patch.object(check, "HINGED", self.FAMILY):
+			jet = self.jet(d, aft=700.0)
+			tone = check.laid(jet, points, normals)
+			seams = check.hinged(jet)
+		segments = np.concatenate([s for s, _ in seams.values()])
+		keys = np.concatenate([np.full(len(s), finish.named(n)) for n, (s, _) in seams.items()])
+		blender = lambda v: np.stack([-v[..., 0], -v[..., 2], v[..., 1]], -1)
+		want = finish.tones(blender(points), blender(normals), blender(segments), finish.joined(segments, keys), wear["tone"], wear["reach"])
+		np.testing.assert_allclose(tone, want, atol=1e-9)
+		self.assertGreater(abs(tone[0] - tone[1]), 0.001, tone)
+		self.assertAlmostEqual(tone[2], 1.0, places=9)
+
+
+class RootTest(unittest.TestCase):
+	# The wing root's rows (check.py root(), layout.wing root and layout.lex
+	# aft): the skin's top over a station and buttline is the highest surface
+	# there (skin_top()), and a section's thickness is read off its lower half,
+	# so the root's upper skin standing above its airfoil leaves the cited
+	# thickness as it is (thickness())
+	@staticmethod
+	def plate(waterline, fs=(400, 500), bl=(40, 60)):
+		a, b, c, d = [fs[0], waterline, bl[0]], [fs[1], waterline, bl[0]], [fs[1], waterline, bl[1]], [fs[0], waterline, bl[1]]
+		return np.array([[a, b, c], [a, c, d]], float)
+
+	def test_the_skin_top_is_the_highest_surface_over_the_point(self):
+		both = np.concatenate([self.plate(110.0), self.plate(115.0)])
+		self.assertAlmostEqual(check.skin_top(both, 450.0, 50.0), 115.0)
+		self.assertAlmostEqual(check.skin_top(self.plate(110.0), 450.0, 50.0), 110.0)
+
+	def test_a_sloping_skin_reads_its_height_at_the_point(self):
+		sloped = np.array([[[400, 100, 40], [500, 120, 40], [500, 120, 60]], [[400, 100, 40], [500, 120, 60], [400, 100, 60]]], float)
+		self.assertAlmostEqual(check.skin_top(sloped, 425.0, 50.0), 105.0)
+
+	def test_no_skin_over_the_point_reads_none(self):
+		self.assertIsNone(check.skin_top(self.plate(110.0), 450.0, 70.0))
+
+	@staticmethod
+	def section(bump=0.0):
+		# a symmetric 5% section of 100 in chord at WL 100 (its thickest at 0.4,
+		# a NACA 65A's), optionally a bump on its upper skin around 0.3
+		xs = np.linspace(0, 1, 201)
+		half = np.where(xs <= 0.4, 2.5 * np.sin(np.pi / 2 * xs / 0.4), 2.5 * np.cos(np.pi / 2 * (xs - 0.4) / 0.6))
+		upper = half + bump * np.exp(-((xs - 0.3) / 0.1) ** 2)
+		q = np.concatenate([np.stack([400 + 100 * xs, 100 + upper, np.full_like(xs, 56.9)], 1), np.stack([400 + 100 * xs, 100 - half, np.full_like(xs, 56.9)], 1)])
+		return q
+
+	def test_a_symmetric_section_reads_its_thickness_and_where(self):
+		share, where = check.thickness(self.section())
+		self.assertAlmostEqual(share, 0.05, places=3)
+		self.assertAlmostEqual(where, 0.4, delta=0.02)
+
+	def test_an_upper_skin_standing_above_the_airfoil_leaves_the_thickness_as_cited(self):
+		share, _ = check.thickness(self.section(bump=3.0))
+		self.assertAlmostEqual(share, 0.05, places=3)
+
+
 class PanelLinesTest(unittest.TestCase):
 	# Every panel line layout.panels gives against the skin (check.panel_lines()):
-	# those cast by hand and mirrored, and those the charts traced, each keyed
-	# as build.py given_lines() counts them, so a row names the line the paint
-	# would refuse; on a plate of skin at WL 120
+	# those cast by hand and mirrored, and those marked in the photos (cast)
+	# with the mirror images of those marked "mirror", each keyed as build.py
+	# given_lines() counts them, so a row names the line the paint would
+	# refuse; on a plate of skin at WL 120
 	plate = np.array([[[590, 120, -60], [710, 120, -60], [710, 120, 60]], [[590, 120, -60], [710, 120, 60], [590, 120, 60]]], float)
 	panels = {"lines": [[[610, 120, 10], [620, 120, 10]]], "mirrored": [[[630, 120, 20], [640, 120, 20]]],
-		"traced": [[[650, 120, 30], [660, 120, 30]], [[670, 122, 40], [680, 122, 40]]]}
+		"cast": [{"name": "on", "points": [[650, 120, 30], [660, 120, 30]], "mirror": True},
+			{"name": "off", "points": [[670, 122, 40], [680, 122, 40]], "mirror": False}]}
 
-	def rows(self, panels):
-		return {r["what"].split(" (")[0]: r for r in check.panel_lines(self.plate, panels)}
+	def rows(self, panels, plate=None):
+		return {r["what"].split(" (")[0]: r for r in check.panel_lines(self.plate if plate is None else plate, panels)}
 
-	def test_a_traced_line_off_the_skin_fails_under_the_key_the_build_gives_it(self):
+	def test_a_marked_line_off_the_skin_fails_under_the_key_the_build_gives_it(self):
+		# 0 the hand-cast line, 1 and 2 the mirrored one's two sides, 3 and 4
+		# the marked ones, 5 the first's mirror image
 		rows = self.rows(self.panels)
-		self.assertEqual(sorted(rows), ["panel line 0", "panel line 1", "panel line 3", "panel line 4"])
+		self.assertEqual(sorted(rows), [f"panel line {k}" for k in range(6)])
 		self.assertTrue(check.failed(rows["panel line 4"]))
 		self.assertAlmostEqual(rows["panel line 4"]["measured"], 2.0, places=6)
-		self.assertFalse(any(check.failed(rows[k]) for k in ("panel line 0", "panel line 1", "panel line 3")))
+		self.assertFalse(any(check.failed(rows[f"panel line {k}"]) for k in (0, 1, 2, 3, 5)))
 
 	def test_its_key_is_the_one_build_py_counts(self):
 		tree = ast.parse((HERE / "build.py").read_text())
 		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "given_lines"]
 		space = {"LAYOUT": {"panels": self.panels}}
 		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), space)
-		given = space["given_lines"]()
-		self.assertEqual([list(map(list, given[k])) for k in (3, 4)], self.panels["traced"])
+		built = [[list(map(float, q)) for q in line] for line in space["given_lines"]()]
+		checked = [[list(map(float, q)) for q in line] for line in check.given_lines(self.panels)]
+		self.assertEqual(built, checked)
+		self.assertEqual(built[4], [[670, 122, 40], [680, 122, 40]])
+		self.assertEqual(built[5], [[650, 120, -30], [660, 120, -30]])
+
+	def test_a_marked_lines_mirror_image_is_checked_on_its_own_side(self):
+		# on a plate on the right side only, the mirror image of a line marked
+		# on the right has no skin under it
+		right = self.plate.copy()
+		right[..., 2] = np.where(right[..., 2] < 0, 1.0, right[..., 2])
+		with self.assertRaises(KeyError):
+			self.rows({"lines": [], "mirrored": [], "cast": [{"name": "on", "points": [[650, 120, 30], [660, 120, 30]], "mirror": True}]}, right)
+		self.assertEqual(sorted(self.rows({"lines": [], "mirrored": [], "cast": [{"name": "on", "points": [[650, 120, 30], [660, 120, 30]], "mirror": False}]}, right)), ["panel line 0"])
 
 	def test_a_line_with_no_skin_near_it_is_missing(self):
 		with self.assertRaises(KeyError):
-			list(check.panel_lines(self.plate, {"lines": [], "mirrored": [], "traced": [[[900, 120, 0], [910, 120, 0]]]}))
+			list(check.panel_lines(self.plate, {"lines": [], "mirrored": [], "cast": [{"name": "far", "points": [[900, 120, 0], [910, 120, 0]]}]}))
 
 
 class LensesTest(unittest.TestCase):
