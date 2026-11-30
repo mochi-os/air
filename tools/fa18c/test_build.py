@@ -45,6 +45,50 @@ def changed(change):
 	return facts
 
 
+class FairedTest(unittest.TestCase):
+	# Knots moved within their slack to bend least (build.py faired()),
+	# without Blender: python3 -I test_build.py FairedTest
+	@classmethod
+	def setUpClass(cls):
+		tree = ast.parse((HERE / "build.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "faired"]
+		import numpy
+		space = {"np": numpy, "math": math}
+		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), space)
+		cls.faired = staticmethod(space["faired"])
+
+	@staticmethod
+	def bending(knots):
+		# the sum of the squares of the slope's change at each inner knot
+		import numpy
+		x, y = numpy.array(knots, float).T
+		s = numpy.diff(y) / numpy.diff(x)
+		return float((numpy.diff(s) ** 2).sum())
+
+	def test_a_zigzag_within_its_slack_comes_out_straight(self):
+		# a straight line with every other knot 0.3 in off: with 0.4 in of
+		# slack, the line again, each knot within its slack
+		import numpy
+		knots = [(float(x), 70.0 + 0.1 * x + (0.3 if k % 2 else -0.3) * (0 < k < 6)) for k, x in enumerate(range(0, 70, 10))]
+		out = self.faired(knots, [0.0] + [0.4] * 5 + [0.0])
+		numpy.testing.assert_allclose([y for _, y in out], [70.0 + 0.1 * x for x, _ in knots], atol=1e-3)
+		self.assertTrue(all(abs(a[1] - b[1]) <= 0.4 + 1e-9 for a, b in zip(knots, out)))
+
+	def test_held_knots_stay_and_a_step_past_the_slack_is_kept(self):
+		# the ends held; a 2 in step with 0.3 in of slack eases but stays a
+		# step, each knot no more than its slack off, and bends less than before
+		knots = [(0.0, 0.0), (10.0, 0.0), (20.0, 0.0), (30.0, 2.0), (40.0, 2.0), (50.0, 2.0)]
+		out = self.faired(knots, [0.0, 0.3, 0.3, 0.3, 0.3, 0.0])
+		self.assertEqual((out[0], out[-1]), ((0.0, 0.0), (50.0, 2.0)))
+		self.assertTrue(all(abs(a[1] - b[1]) <= 0.3 + 1e-9 for a, b in zip(knots, out)))
+		self.assertGreater(out[3][1] - out[2][1], 1.3)
+		self.assertLess(self.bending(out), self.bending(knots))
+
+	def test_no_slack_leaves_the_knots_as_given(self):
+		knots = [(0.0, 1.0), (5.0, 3.0), (12.0, 2.0)]
+		self.assertEqual(self.faired(knots, [0.0, 0.0, 0.0]), knots)
+
+
 class ThinnedTest(unittest.TestCase):
 	# A gear joint's keys (build.py thinned(), sequenced()): read piecewise
 	# linearly, every point of the motion they stand for within the
@@ -71,6 +115,50 @@ class ThinnedTest(unittest.TestCase):
 		self.assertLess(len(kept), len(curve) / 4)
 		# denser where it turns fastest: more keys in the last tenth than the first
 		self.assertGreater(sum(x > 0.9 for x, _ in kept), sum(x < 0.1 for x, _ in kept))
+
+
+class RootLiftTest(unittest.TestCase):
+	# The inner wing's upper skin over its airfoil near the root (build.py
+	# root_lift(), layout.wing root): through each line's lift at its chord
+	# fraction, none at the leading and trailing edges, none outside the
+	# root's reach, with no overshoot across the chord and no step along the
+	# span where a line's points end
+	@classmethod
+	def setUpClass(cls):
+		tree = ast.parse((HERE / "build.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("root_lift", "smooth", "between")]
+		cls.space = {"math": math}
+		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), cls.space)
+		cls.lines = {"from": 40.0, "to": 132.0, "lines": [
+			([(42.0, 0.2), (54.0, 0.18)], [(40.0, 5.5), (42.0, 7.0), (48.0, 5.4), (54.0, 3.2), (60.0, 1.9), (128.0, 0.2), (132.0, 0.0)]),
+			([(46.0, 0.57), (128.0, 0.56)], [(46.0, 5.3), (54.0, 3.1), (60.0, 1.9), (128.0, 0.17), (132.0, 0.0)]),
+			([(54.0, 0.71), (94.0, 0.70)], [(54.0, 1.45), (94.0, 0.5), (132.0, 0.0)])]}
+
+	def lift(self, u, x):
+		return self.space["root_lift"](self.lines, u, x)
+
+	def test_it_runs_through_each_line_at_its_chord_fraction(self):
+		self.assertAlmostEqual(self.lift(48.0, self.space["between"]([(42.0, 0.2), (54.0, 0.18)], 48.0)), 5.4, places=6)
+		self.assertAlmostEqual(self.lift(54.0, self.space["between"]([(46.0, 0.57), (128.0, 0.56)], 54.0)), 3.1, places=6)
+		self.assertAlmostEqual(self.lift(94.0, 0.70), 0.5, places=6)
+
+	def test_none_at_the_edges_or_outside_the_root(self):
+		for u in (40.0, 60.0, 100.0):
+			self.assertEqual(self.lift(u, 0.0), 0.0)
+			self.assertEqual(self.lift(u, 1.0), 0.0)
+		self.assertEqual(self.lift(39.9, 0.4), 0.0)
+		self.assertEqual(self.lift(132.0, 0.4), 0.0)
+
+	def test_no_overshoot_across_the_chord(self):
+		for u in (42.0, 50.0, 70.0, 120.0):
+			highest = max(self.space["smooth"](lifts, u) for _, lifts in self.lines["lines"])
+			self.assertLessEqual(max(self.lift(u, x / 200) for x in range(201)), highest + 1e-9)
+			self.assertGreaterEqual(min(self.lift(u, x / 200) for x in range(201)), 0.0)
+
+	def test_no_step_along_the_span(self):
+		for x in (0.1, 0.25, 0.5, 0.7, 0.85):
+			heights = [self.lift(40.0 + k * 0.1, x) for k in range(920)]
+			self.assertLess(max(abs(b - a) for a, b in zip(heights, heights[1:])), 0.1, x)
 
 
 class QuarterTest(unittest.TestCase):
@@ -568,6 +656,22 @@ class ExitTest(unittest.TestCase):
 		plain = self.exits((0.0, 0.0), ({"in": 1.0, "out": 1.0, "sign": 1}, 1.0, 1.0), {"in": 2.3, "out": 2.3}, (0.0, 0.0), directions, reach=2.0)
 		paired = self.exits((0.0, 0.0), ({"in": 1.0, "out": 1.0, "sign": 1}, 1.0, 1.0), {"in": 2.3, "out": (2.3, 2.3)}, (0.0, 0.0), directions, reach=2.0)
 		self.assertEqual(plain, paired)
+
+	def test_a_reach_lies_on_the_boundary_between_samples(self):
+		# a circle of radius 10.06 sampled every 1/8 in (reach 120): each ray
+		# reaches its rim, not the last sample inside it (10.0)
+		directions = [(math.cos(t), math.sin(t)) for t in (0.0, 0.7, 1.9, 3.3, 5.1)]
+		for r in self.exits((0.0, 0.0), (10.06, 10.06), 2.0, (0.0, 0.0), directions):
+			self.assertAlmostEqual(r, 10.06, delta=0.002)
+
+	def test_a_reach_grows_with_its_part_by_less_than_a_sample(self):
+		# a superellipse growing by 0.01 in at a time, its exponent with it,
+		# seen along a ray from off its centre (as the body's centre sees a
+		# nacelle): every step moves the reach, none by a whole sample
+		ray = [(math.sin(1.25), math.cos(1.25))]
+		reaches = [self.exits((22.7, 105.4), (20.0 + k * 0.01, 18.0, 26.0), 3.9 + k * 0.002, (0.0, 103.0), ray)[0] for k in range(30)]
+		steps = [b - a for a, b in zip(reaches, reaches[1:])]
+		self.assertTrue(all(0.0 < s < 0.03 for s in steps), steps)
 
 
 class WalledTest(unittest.TestCase):

@@ -134,6 +134,10 @@ class Surface:
 		self.up = self.aft.cross(span).normalized()
 		if self.up.dot(UP) < 0:
 			self.up = -self.up
+		# how far the upper skin stands above the airfoil, inches, at (span
+		# station, chord fraction), or None (the wing's root, root_lift()),
+		# and the span stations every piece puts a ring at as well
+		self.lift, self.rings = None, ()
 
 	def station(self, u):
 		f = u / self.length
@@ -149,7 +153,8 @@ class Surface:
 		leading, chord, thickness = self.station(u)
 		chord *= scale
 		y = half(airfoil(thickness), x) * side
-		return leading + self.aft * (x * chord * INCH) + self.up * (y * chord * INCH)
+		lift = self.lift(u, x) * side if side > 0 and self.lift else 0.0
+		return leading + self.aft * (x * chord * INCH) + self.up * ((y * chord + lift) * INCH)
 
 	def piece(self, spans, chord, steps=6, end=None, extra=(), back=None):
 		# The part between span stations spans[0]..spans[1] and chord fractions
@@ -161,7 +166,10 @@ class Surface:
 		# neighbouring piece shares their corners)
 		start, stop = chord
 		xs = sorted({start, stop} | {x for x in STATIONS if start < x < stop})
-		us = sorted({spans[0] + (spans[1] - spans[0]) * i / steps for i in range(steps + 1)} | {u for u in extra if spans[0] < u < spans[1]})
+		us = {spans[0] + (spans[1] - spans[0]) * i / steps for i in range(steps + 1)} | {u for u in extra if spans[0] < u < spans[1]}
+		# the surface's own rings (Surface.rings), each an inch or more from
+		# the piece's, so no strip between two rings is a sliver
+		us = sorted(us | {u for u in self.rings if spans[0] < u < spans[1] and min(abs(u - v) for v in us) >= 1.0})
 		rings = []
 		for u in us:
 			scale = end(u) if end else 1.0
@@ -205,13 +213,6 @@ class Surface:
 			back = min([1 - x for reach, x, edge in cuts if edge == "back" and reach[0] <= middle <= reach[1]], default=1.0)
 			pieces.append(self.piece((a, b), (front, back), steps=max(1, round((b - a) / 20))))
 		return merge(pieces)
-
-	def fraction(self, area, spans):
-		# The constant chord fraction a hinged surface needs for `area` (ft2)
-		# between span stations spans[0]..spans[1]
-		steps = 200
-		total = sum(self.station(spans[0] + (spans[1] - spans[0]) * (i + 0.5) / steps)[1] for i in range(steps))
-		return area * 144 / (total * (spans[1] - spans[0]) / steps)
 
 
 def loft(rings):
@@ -555,6 +556,62 @@ def leading_sweep(quarter, aspect, taper):
 	return math.degrees(math.atan(math.tan(math.radians(quarter)) + (4 / aspect) * 0.25 * (1 - taper) / (1 + taper)))
 
 
+# Span stations the wing's pieces ring at besides their own where its root's
+# upper skin stands above the airfoil (layout.wing root): every 2 in to BL 60,
+# 4 in to 100 and 6 in to 136, so the lift's run along the span is drawn in
+# short straight stretches, not chords 20 in long
+ROOT_RINGS = tuple(float(u) for u in list(range(42, 60, 2)) + list(range(60, 100, 4)) + list(range(100, 137, 6)))
+
+
+def root_lift(lines, u, x):
+	# How far the inner wing's upper skin stands above its airfoil near the
+	# root (layout.wing root), inches, at span station u and chord fraction x:
+	# each line's chord fraction and lift along the span, monotone cubics
+	# through its points (smooth()), then across the chord a monotone cubic
+	# through none at the leading edge, each line's lift at its chord fraction
+	# and none at the trailing edge; none outside lines["from"] to lines["to"]
+	if not lines["from"] <= u < lines["to"]:
+		return 0.0
+	knots = [(0.0, 0.0)] + [(between(xs, u), smooth(lifts, u)) for xs, lifts in lines["lines"]] + [(1.0, 0.0)]
+	return smooth(knots, x)
+
+
+def rooted(surface):
+	# The root's lines for root_lift() from layout.wing root: each point's
+	# chord fraction and its height over the airfoil (surface, its lift not
+	# yet set). Past the FS 433 joint's outer end the front line takes the
+	# LEX's aft edge's lift (layout.lex aft) and then the spar's, and past
+	# the flap gap's outer end that line keeps its share of the spar's;
+	# inboard the front and spar lines ease to layout's lifts at the root's
+	# end, the flap gap's holds its innermost
+	r = LAYOUT["wing"]["root"]
+
+	def read(points):
+		out = []
+		for fs, wl, bl in sorted(points, key=lambda p: p[2]):
+			leading, chord, _ = surface.station(bl)
+			x = (fs - (ORIGIN["station"] - leading.x / INCH)) / chord
+			out.append((bl, x, wl - (ORIGIN["waterline"] + surface.point(bl, x, 1).z / INCH)))
+		return out
+
+	front, spar, hinge = read(r["front"]), read(r["spar"]), read(r["hinge"])
+	aft = read(LAYOUT["lex"]["aft"]["points"])
+	end = r["end"]
+	start = r["inboard"]["buttline"]
+	carried = [(u, d) for u, _, d in aft if u > front[-1][0]]
+	lifts_front = [(start, r["inboard"]["front"])] + [(u, d) for u, _, d in front] + carried + [(u, d) for u, _, d in spar if u > carried[-1][0]] + [(end, 0.0)]
+	lifts_spar = [(start, r["inboard"]["spar"])] + [(u, d) for u, _, d in spar]
+	share = hinge[-1][2] / smooth(lifts_spar, hinge[-1][0])
+	lifts_hinge = [(start, hinge[0][2])] + [(u, d) for u, _, d in hinge] + [(u, share * d) for u, _, d in spar if u > hinge[-1][0]] + [(end, 0.0)]
+	return {"from": start, "to": end, "lines": [
+		([(u, x) for u, x, _ in front], lifts_front),
+		([(u, x) for u, x, _ in spar], lifts_spar + [(end, 0.0)]),
+		([(u, x) for u, x, _ in hinge], lifts_hinge)]}
+
+
+ROOT = {}   # each side's root lines (rooted()), for the record
+
+
 def wing(side):
 	name = side_name(side)
 	w = FACTS["wing"]
@@ -577,19 +634,25 @@ def wing(side):
 	airfoils = w["airfoil"]
 	thickness = [(56.876, value(airfoils["root"])), (145.39, value(airfoils["middle"])), (semispan, value(airfoils["tip"]))]
 	surface = Surface(root, span, sweep, (root_chord, tip_chord), thickness, semispan)
+	# the root's upper skin where the photos put it (layout.wing root), above
+	# the airfoil, and the rings that draw it
+	ROOT[name] = rooted(surface)
+	surface.lift = lambda u, x, lines=ROOT[name]: root_lift(lines, u, x)
+	surface.rings = ROOT_RINGS
 	# the bend under load (layout.flex), from the LEX-wing junction
 	flex = LAYOUT["flex"]
 	bend = Bend(surface, flex["root"], flex["rise"])
 	spans = LAYOUT["surfaces"]
 	fold = value(w["fold"])
-	areas = value(w["areas"])
-	share = value(w["lef"])   # each inboard leading-edge flap's share of the total; each outboard has (1 - 2 x share) / 2
-	inner_lef = surface.fraction(areas["lef"] * share, spans["lef"]["inner"])
-	outer_lef = surface.fraction(areas["lef"] * (1 - 2 * share) / 2, spans["lef"]["outer"])
-	aileron = surface.fraction(areas["aileron"] / 2, spans["aileron"])
-	# the flaps' fronts on the hinge line the photos show (layout.hinge), where
-	# cr201687's flap area would put them about 5 in behind it
+	# the leading-edge flaps' backs on the hinge line the photos from above
+	# show (layout.hinge leading), where cr201687's area would put them 3.5-5
+	# in behind it
+	inner_lef = outer_lef = LAYOUT["hinge"]["leading"]["value"]
+	# the flaps' and ailerons' fronts on the hinge line the photos show
+	# (layout.hinge), where cr201687's areas would put the flaps' about 5 in
+	# behind it and the ailerons' about 1 in ahead
 	tef = 1 - LAYOUT["hinge"]["value"]
+	aileron = tef
 	inside = 40.0   # the root buried in the fuselage
 	# the aileron starts inboard of the fold line: the inner panel stops at its
 	# hinge there, and that part of it folds with the outer panel. There the
@@ -1058,6 +1121,47 @@ def smooth(knots, x):
 	t = (x - xs[i]) / h
 	return (ys[i] * (2 * t ** 3 - 3 * t ** 2 + 1) + m[i] * h * (t ** 3 - 2 * t ** 2 + t)
 		+ ys[i + 1] * (-2 * t ** 3 + 3 * t ** 2) + m[i + 1] * h * (t ** 3 - t ** 2))
+
+
+def faired(knots, slack):
+	# The knots (x, value) moved within their slack (one per knot, in the
+	# value's units; 0 holds a knot) to bend least: the smallest sum, over
+	# each inner knot, of the square of the slope's change there per unit of
+	# x between its neighbours' midpoints. A line forced through every knot
+	# of a photo trace copies the trace's noise as bends of alternating sign
+	# (the nacelles' bottom aft of the main gear doors bent 3-10 deg every
+	# 8-20 in); within the photos' uncertainty the fairest line is
+	# taken instead. A convex quadratic over a box, solved by projected
+	# gradient descent from the knots as given
+	knots = sorted(knots)
+	x = np.array([k[0] for k in knots], float)
+	y0 = np.array([k[1] for k in knots], float)
+	slack = np.asarray(slack, float)
+	n = len(x)
+	if n < 3 or not slack.any():
+		return [(float(a), float(b)) for a, b in zip(x, y0)]
+	h = np.diff(x)
+	# the slope's change at each inner knot as a linear map of the values
+	D = np.zeros((n - 2, n))
+	for i in range(1, n - 1):
+		w = 1.0 / math.sqrt((x[i + 1] - x[i - 1]) / 2)
+		D[i - 1, i - 1] += w / h[i - 1]
+		D[i - 1, i] -= w / h[i - 1] + w / h[i]
+		D[i - 1, i + 1] += w / h[i]
+	# over the free knots alone, the held ones constants (spaced 4 in, they
+	# would slow the descent for the free ones 12-20 in apart)
+	H = D.T @ D
+	free = slack > 0
+	Hf = H[np.ix_(free, free)]
+	g = H[np.ix_(free, ~free)] @ y0[~free]
+	step = 1.0 / max(np.linalg.eigvalsh(Hf).max(), 1e-12)
+	low, high = (y0 - slack)[free], (y0 + slack)[free]
+	z = y0[free].copy()
+	for _ in range(50000):
+		z = np.clip(z - step * (Hf @ z + g), low, high)
+	y = y0.copy()
+	y[free] = z
+	return [(float(a), float(b)) for a, b in zip(x, y)]
 
 
 FORE = {}
@@ -2158,6 +2262,7 @@ def lex_fall(station, t):
 		LEX_FALLS[:] = [(sec["station"], section_fall(sec["station"])) for sec in FACTS["lex"]["underside"]["value"]]
 	return smooth([(s, smooth(fall, t)) for s, fall in LEX_FALLS], station)
 FAIRING = 60.0      # inches behind the junction the LEX takes to settle onto the wing root
+EASE = 20.0         # inches behind the junction its top's interior takes to turn from the edge line onto the wing's nose
 RIDE = 0.05   # inches the LEX's underside rides over the skin rising under it behind FS 357
 
 
@@ -2176,7 +2281,11 @@ def lex(side, widths):
 	# to the wing's lower surface by the wing root's leading edge (layout.lex
 	# underside), so the root lies inside it, and on aft just under that
 	# surface, riding just over the cowl and the nacelle where they rise
-	# above it. Its upper
+	# above it. Behind the junction its top comes down onto the wing root's
+	# upper skin (layout.wing root) along its aft edge, which the photos put
+	# on a diagonal (layout.lex aft), its outer side held at the flap's inner
+	# end until that edge; inboard of the edge it runs on as a fairing over
+	# the nacelle. Its upper
 	# surface never dips under what lies beneath it (the fuselage, the wing),
 	# so the two never cross in a ragged line where they run nearly level.
 	name = side_name(side)
@@ -2190,7 +2299,8 @@ def lex(side, widths):
 	ratio = [(s, span / smooth(graph, s)) for s, span in measured.items()]
 	junction = value(FACTS["wing"]["junction"])
 	reach = LAYOUT["surfaces"]["lef"]["inner"][0]   # the junction's buttline
-	meet = ORIGIN["waterline"] + wing.point(reach, 0).z / INCH
+	hold = reach - 0.25   # the edge's there and behind it, clear of the flap's inner end
+	meet = ORIGIN["waterline"] + wing.point(hold, 0).z / INCH
 	# Heights above the keel of the LEX's upper root and of its edge, read off
 	# the traced sections at FS 253, 296 and 357 (views.py), and at the apex.
 	# The edge's waterline is where the side photos see it, from the apex on
@@ -2244,9 +2354,11 @@ def lex(side, widths):
 		return ORIGIN["waterline"] + wing.point(bl, x, 1).z / INCH if 0 <= x <= 1 else None
 
 	# The edge's buttline: the root's plus the span forward of FS 357, then on
-	# to the junction's buttline
+	# to the junction's buttline, held as it runs on behind (along()): where
+	# it stepped 0.25 in inboard at the junction, the span's fall shifted at
+	# every column, a 0.11 in notch across the top 7 in inside the edge
 	knots = [(st, body_at(st, root_line(st)) + smooth(graph, st) * smooth(ratio, st)) for st in (apex, 205, 220, 240, 253, 270, 296, 320, 340, 357)]
-	knots.append((junction, reach))
+	knots.append((junction, hold))
 	# The descent behind FS 357, as a share of the way down to the roof: none
 	# at FS 357, through the splitter's top (its leading edge meets the
 	# underside there, layout.inlet), all of it by the wing root's leading
@@ -2261,18 +2373,92 @@ def lex(side, widths):
 	# to the last at or past the fairing's end: between its rings the fuselage
 	# runs straight, so a ring between them, set over the section the rings
 	# straddle, would lie off the skin the loft actually draws
+	# The LEX's top lands on the wing's upper skin (layout.wing root), or on
+	# the fuselage inboard, along its aft edge (layout.lex aft), each column
+	# at the edge's station at its buttline (held past the edge's ends); its
+	# outer side stays at the leading-edge flap's inner end until the edge,
+	# then follows the edge in to its inner end; inboard of that it runs on
+	# over the nacelle as its fairing, landed by the edge's inner end
+	aft = sorted((bl, fs) for fs, _, bl in LAYOUT["lex"]["aft"]["points"])
+	# where the fairing over the nacelle lands (settled), as it always has:
+	# landed earlier, where the nacelle still grows in fast behind JOIN, the
+	# line it settles toward dives under its top and the fairing troughs
+	land = junction + 0.85 * FAIRING
+
+	def landing(bl):
+		# the station a column has landed by: the aft edge's at its buttline,
+		# easing over 4 in inboard of the edge's inner end to the fairing's
+		return between([(aft[0][0] - 4.0, land)] + aft, bl)
+
+	def along(station):
+		# the aft edge's buttline at a station, outboard of it the edge held
+		lo, hi = aft[0][0], hold
+		if station <= landing(hi):
+			return hi
+		if station >= landing(lo):
+			return lo
+		for _ in range(40):
+			mid = (lo + hi) / 2
+			lo, hi = (mid, hi) if landing(mid) > station else (lo, mid)
+		return (lo + hi) / 2
+
+	def weight(station, bl):
+		# how far the top has come down onto what lies beneath at a column
+		f = max(0.0, min(1.0, (station - junction) / (landing(bl) - junction)))
+		return f * f * (3 - 2 * f)
+
+	def rides(station):
+		# the edge behind the junction: on the wing's upper skin, from its nose
+		bl = along(station)
+		return (wing_top(station, bl) or meet) - 0.1 * weight(station, bl)
+
+	def eased(station):
+		# the edge the top's interior falls to behind the junction: the edge
+		# line's run turned onto the wing over EASE in, matching both ends'
+		# heights and slopes. The edge itself climbs the wing's nose at once,
+		# and carried inboard by the fall that kink creased the top across
+		# its span at the junction (8.6 deg 7 in inside the edge)
+		far = junction + EASE
+		if station >= far:
+			return rides(station)
+		u = (station - junction) / EASE
+		p0, m0 = smooth(edge_line, junction), smooth(edge_line, junction) - smooth(edge_line, junction - 1.0)
+		p1, m1 = rides(far), rides(far + 0.5) - rides(far - 0.5)
+		return (2 * u ** 3 - 3 * u ** 2 + 1) * p0 + (u ** 3 - 2 * u ** 2 + u) * EASE * m0 + (3 * u ** 2 - 2 * u ** 3) * p1 + (u ** 3 - u ** 2) * EASE * m1
+
+	def meshed(station):
+		# the fuselage's half-ring as its loft draws it at a station: between
+		# two of its rings each column runs straight (the edge's rings stand
+		# between them, where the nacelle grows in fast)
+		if station in FUSELAGE_STATIONS:
+			return half_ring(station)
+		s0 = max(s for s in FUSELAGE_STATIONS if s < station)
+		s1 = min(s for s in FUSELAGE_STATIONS if s > station)
+		(c0, h0), (_, h1) = half_ring(s0), half_ring(s1)
+		f = (station - s0) / (s1 - s0)
+		return c0, [(b0 + (b1 - b0) * f, w0 + (w1 - w0) * f) for (b0, w0), (b1, w1) in zip(h0, h1)]
+
+	# the wing's upper skin across the span at a station as its pieces draw
+	# it, a straight run between their rings (Surface.piece), for lifted()
+	ringed = sorted({40.0, 50.0, reach} | {u for u in ROOT_RINGS if u < reach + 6})
+
+	def wing_line(station):
+		return [(u, w) for u in ringed for w in [wing_top(station, u)] if w is not None]
+
+	inner = landing(aft[0][0])
 	behind = [s for s in FUSELAGE_STATIONS if junction < s < junction + FAIRING]
 	behind += [min(s for s in FUSELAGE_STATIONS if s >= junction + FAIRING)]
+	# and a ring every inch along the edge's run, so the side follows it
+	behind = sorted(set(behind) | {float(s) for s in range(math.ceil(landing(hold)), math.floor(inner) + 1)} | {round(inner, 2)})
 	across = 16
-	# where the fairing lands on the fuselage (settled), and 2 in on
-	land = junction + 0.85 * FAIRING
+	# the line the fuselage runs along where the fairing lands, and 2 in on
 	_, landed = half_ring(land)
 	_, beyond = half_ring(land + 2)
 	rings, edges, tops, sections = [], [], [], []
 	for station in stations + behind:
 		keel = profile("keel", min(station, junction))
-		# settled by 85% of the way: its last stretch lies on the surface
-		f = max(0.0, min(1.0, (station - junction) / (0.85 * FAIRING)))
+		# its root column settled by 85% of the way: its last stretch lies on the surface
+		f = max(0.0, min(1.0, (station - junction) / (land - junction)))
 		e = f * f * (3 - 2 * f)
 		if station <= junction:
 			root = root_line(station)
@@ -2280,16 +2466,17 @@ def lex(side, widths):
 			edge = smooth(edge_line, station)
 			span = max(edge_bl - body_at(station, root), 0.0)
 		else:
-			# the outer side rides the inner wing just inboard of the junction
-			edge_bl = reach - 5.0 * e
-			edge = (wing_top(station, edge_bl) or meet) - 0.1 * e
+			# the outer side rides the inner wing at the flap's inner end, then
+			# along the aft edge
+			edge_bl = along(station)
+			edge, inside = rides(station), eased(station)
 		# behind the junction the root stays on the body's wall at the
 		# junction's root height, wherever the root itself has settled: the
 		# spine's wall, inboard of the deck that rises past that height under
 		# the fairing (the union's outline there jumps out to the deck's shoulder)
 		body = (body_at(station, root) if station <= junction else core_at(station, root_line(junction))) - 1.0
 		edge_bl = max(edge_bl, body + 1.0)
-		_, starboard = half_ring(station)
+		_, starboard = half_ring(station) if station <= junction else meshed(station)
 		inlet = inlet_slice(station)
 
 		def settle(bl):
@@ -2299,11 +2486,20 @@ def lex(side, widths):
 			# slope. (Settling toward the skin station by station, it dived to
 			# the nacelle's top at JOIN, 2.5 in below where it lands, and rose
 			# again with the nacelle's shoulder: a trough across the fairing)
+			here = beneath(starboard, bl)
 			if station >= land:
-				return beneath(starboard, bl)
+				return here
 			w, ahead = beneath(landed, bl), beneath(beyond, bl)
-			if w is None or ahead is None:
-				return beneath(starboard, bl)
+			# only for the columns that land on the fuselage, inboard of the
+			# aft edge's inner end: one outboard of it lands on the wing at
+			# the aft edge (landing()) and settles onto what lies under it
+			# at its own station, and the landing rings' edge, its slope
+			# carried 30 in forward, stood such a column 2 in proud (FS 424,
+			# BL 48). (Judged by what lay under each column instead, a column
+			# switched target as the inlet's edge passed under it: a 0.4 in
+			# step at FS 411, BL 38.5)
+			if w is None or ahead is None or bl >= aft[0][0]:
+				return here
 			return w + (station - land) * (ahead - w) / 2
 
 		def under(bl, level=False):
@@ -2331,21 +2527,27 @@ def lex(side, widths):
 			bl = body + (edge_bl - body) * t
 			# the blade's own upper surface: the traced sections' fall from root to edge
 			wl = root + 0.5 * share - (root + 0.5 * share - edge) * lex_fall(station, t)
+			gap = clearance
 			if station > junction:
 				# behind the junction it settles, once, onto what lies beneath, from
 				# the blade with its root as it stands at the junction (the root
 				# settling as well would settle it twice) and its edge riding the
-				# wing; its first column, inside the body's wall, onto its settled root
-				wl = root_line(junction) + 0.5 - (root_line(junction) + 0.5 - edge) * lex_fall(junction, t)
+				# wing, each column landed at the aft edge's station at its
+				# buttline; its first column, inside the body's wall, onto its
+				# settled root. Its interior falls to the eased edge, held
+				# above the wing's nose where that rises past it (below)
+				ek = e if k == 0 else weight(station, bl)
+				gap = 0.25 * (1 - ek) + 0.15 * ek
+				wl = root_line(junction) + 0.5 - (root_line(junction) + 0.5 - (edge if k == across else inside)) * lex_fall(junction, t)
 				floor = settled if k == 0 else max([w for w in (settle(bl), wing_top(station, bl)) if w is not None], default=wl)
-				wl = wl * (1 - e) + (floor + clearance) * e
+				wl = wl * (1 - ek) + (floor + gap) * ek
 			if 0 < k < across:
 				floor = max([w for w in (under(bl, level=True), wing_top(station, bl)) if w is not None], default=None)
 				if floor is not None and bl > body + 0.5:
-					wl = max(wl, floor + clearance)
+					wl = max(wl, floor + gap)
 			top.append((bl, wl))
 		if station > junction:
-			top = lifted(top, [starboard] + ([inlet] if inlet else []), clearance)
+			top = lifted(top, [starboard, wing_line(station)] + ([inlet] if inlet else []), clearance)
 
 		def underside(t, bl, wl):
 			# the underside under the upper surface's wl at a share of the
@@ -2366,12 +2568,16 @@ def lex(side, widths):
 			# go as hidden faces
 			skin = under(max(bl, body + 1.5)) if station > last else None
 			if skin is not None:
-				b = max(b, skin + RIDE)
+				b = max(b, skin + ride)
 			return min(b, wl - (0.3 * share if station <= junction else 0.1))
 
+		# between the fuselage's rings (the aft edge's own rings) its loft's
+		# quads, split across their diagonals where the nacelle grows in fast,
+		# stand up to 0.35 in above their columns' straight runs: ride over that
+		ride = RIDE if station <= junction or station in FUSELAGE_STATIONS else RIDE + 0.45
 		bottom = [(bl, underside(k / across, bl, wl)) for k, (bl, wl) in enumerate(top)]
 		if station > last:
-			bottom = lifted(bottom, [starboard] + ([inlet] if inlet else []), RIDE)
+			bottom = lifted(bottom, [starboard] + ([inlet] if inlet else []), ride)
 		# its root inside the body's wall at its own height too
 		wall = body_at(station, bottom[0][1]) if station <= junction else core_at(station, bottom[0][1])
 		bottom[0] = (min(body, wall - 1.0), bottom[0][1])
@@ -2451,7 +2657,7 @@ def fence(side, tops):
 
 def exit_distance(centre, half, exponent, origin, direction, reach=120.0):
 	# How far along a ray from origin a superellipse (|dx/a|^n + |dy/b|^n <= 1)
-	# extends: the farthest inside point, 0 if the ray misses it. half is (a,
+	# extends: the farthest boundary crossing, 0 if the ray misses it. half is (a,
 	# b), or (a, b above the centre, b below it); a may be a pair, (above the
 	# centre, below it), or {"in", "out", "sign"}, the half-widths inboard and
 	# outboard (outboard where dx has the sign), with the exponent then
@@ -2477,9 +2683,20 @@ def exit_distances(centre, half, exponent, origin, directions, reach=120.0):
 		exponent = np.where(out, split(exponent["out"]), split(exponent["in"]))
 	else:
 		a = np.where(y > 0, half[0][0], half[0][1]) if isinstance(half[0], tuple) else half[0]
-	inside = np.abs(x / a) ** exponent + np.abs(y / b) ** exponent <= 1.0
+	total = np.abs(x / a) ** exponent + np.abs(y / b) ** exponent
+	inside = total <= 1.0
 	last = len(t) - 1 - np.argmax(inside[:, ::-1], axis=1)
-	return [float(t[k]) if hit else 0.0 for k, hit in zip(last.tolist(), inside.any(axis=1).tolist())]
+	# the boundary between the last sample inside and the next, where the sum
+	# reaches 1 between them: the last sample alone stepped every reach by a
+	# sample (1/8 in), and a step moved from station to station as a part's
+	# size or exponent changed by a hair (0.1 in at FS 609-613, creasing the
+	# side 4.4 deg)
+	rows = np.arange(len(d))
+	beyond = np.minimum(last + 1, len(t) - 1)
+	low, high = total[rows, last], total[rows, beyond]
+	share = np.clip((1.0 - low) / np.where(high > low, high - low, 1.0), 0.0, 1.0) * (beyond > last)
+	far = t[last] + share * (t[1] - t[0])
+	return [float(r) if hit else 0.0 for r, hit in zip(far.tolist(), inside.any(axis=1).tolist())]
 
 
 def engine_buttline(station):
@@ -2697,6 +2914,7 @@ def rounding(station):
 # the end circle as the section is (rounding()); the crown, the side and the
 # lower half keep theirs
 QUARTER = LAYOUT["nacelle"]["shoulder"]
+HANDOVER = 1.2   # exponent's span over which the upper quarter turns from the flat side's exponent to the shoulder's (union_ring())
 
 
 def quarter(station, power):
@@ -2745,7 +2963,13 @@ def union_ring(station, angles=None, sided=True):
 				if outboard is None:
 					parts.append(((side * b, w), ({"in": a, "out": a, "sign": side}, up, down), {"in": power, "out": (upper, power)}))
 				else:
-					parts.append(((side * b, w), ({"in": a, "out": outboard, "sign": side}, up, down), {"in": power, "out": (max(upper, flat[1]), flat[1])}))
+					# the upper quarter's exponent the greater of the shoulder's
+					# and the side's, rounded within HANDOVER of where the
+					# shoulder fading in overtakes the side (plainly the
+					# greater, it creased the side 4.6-8.4 deg at FS 613)
+					gap = abs(upper - flat[1])
+					fuller = max(upper, flat[1]) + max(HANDOVER - gap, 0.0) ** 2 / (4 * HANDOVER)
+					parts.append(((side * b, w), ({"in": a, "out": outboard, "sign": side}, up, down), {"in": power, "out": (fuller, flat[1])}))
 			deck = deck_top(station)
 			if deck is not None and deck > w + 0.25:
 				wide = deck_half(station)
@@ -2961,7 +3185,7 @@ def doored(station, ring):
 	# band switching from a floor to a multiple of the depth, kinks the skin
 	# where a line along the stations crosses it (3.9 deg at FS 556)
 	n = LAYOUT["nacelle"]
-	door = [tuple(k) for k in n["door"]]
+	door = door_line()
 	if not door[0][0] < station < door[-1][0]:
 		return ring
 	own = nacelle_bottom(station)
@@ -3006,15 +3230,31 @@ def floored(station, centre, ring):
 		return ring
 	edge = min(crossings)
 	floor = band["floor"]
+	if not BAND_LINES:
+		# the centre's and the floor's heights faired within their slack aft
+		# of its station (layout.band slack), the last knot held: aft of the
+		# seam at FS 599 they carry on from the nacelles' lowest line, whose
+		# photo knots zig-zag within their uncertainty
+		start, give = band["slack"]
+
+		def slack(knots):
+			return [give if k[0] > start else 0.0 for k in knots[:-1]] + [0.0]
+		centre = [tuple(k[:2]) for k in band["centre"]]
+		heights = [(k[0], k[2]) for k in floor]
+		BAND_LINES["centre"] = faired(centre, slack(centre))
+		BAND_LINES["floor"] = faired(heights, slack(heights))
 	b = smooth([(k[0], k[1]) for k in floor], station)
-	w = smooth([(k[0], k[2]) for k in floor], station)
-	knots = [(0.0, smooth([tuple(k) for k in band["centre"]], station)), (b, w), (-b, w), (reach, edge), (-reach, edge)]
+	w = smooth(BAND_LINES["floor"], station)
+	knots = [(0.0, smooth(BAND_LINES["centre"], station)), (b, w), (-b, w), (reach, edge), (-reach, edge)]
 	out = []
 	for x, y in ring:
 		if y < below and abs(x) < reach:
 			y += (smooth(knots, abs(x)) - y) * weight
 		out.append((x, y))
 	return out
+
+
+BAND_LINES = {}   # the band's centre and floor heights' faired knots, worked out once (floored())
 
 
 BAYS = {}   # {(station, sided): the bay's (weight, polygon, corner) from the dense outline, or None}
@@ -3460,13 +3700,40 @@ def nacelle_bottom(station):
 	# onto the HATP side view's keel line and along it, through the photos'
 	# knots (line), then on to the nozzles, on a monotone cubic through the
 	# knots; the main gear doors' blister below it is the outline's (doored())
-	n = LAYOUT["nacelle"]
-	b, w, a, h = mouth_box()
-	low, high = n["keel"]
-	knots = [(LAYOUT["inlet"]["lip"]["bottom"][0], w - h)]
-	knots += [(float(s), profile("keel", s)) for s in range(int(low), int(high) + 1, 4)]
-	knots += [tuple(k) for k in n["line"]] + [tuple(k) for k in n["aft"]]
-	return smooth(knots, station)
+	if "bottom" not in NACELLE_LINE:
+		n = LAYOUT["nacelle"]
+		b, w, a, h = mouth_box()
+		low, high = n["keel"]
+		knots = [(LAYOUT["inlet"]["lip"]["bottom"][0], w - h)]
+		knots += [(float(s), profile("keel", s)) for s in range(int(low), int(high) + 1, 4)]
+		held = len(knots)
+		knots += [tuple(k) for k in n["line"]] + [tuple(k) for k in n["aft"]]
+		# the photos' knots faired within their slack (layout.nacelle slack),
+		# the lip, the HATP line and the last knot, at the nozzles, held
+		slack = [0.0] * held + [n["slack"]["line"]] * len(n["line"]) + [n["slack"]["aft"]] * (len(n["aft"]) - 1) + [0.0]
+		NACELLE_LINE["bottom"] = faired(knots, slack)
+	return smooth(NACELLE_LINE["bottom"], station)
+
+
+def door_line():
+	# layout.nacelle door: the doors' blister's knots, from where it leaves
+	# the own line at that line's low point ahead of the first knot (held
+	# there), each knot ahead of its deepest faired within the slack (layout.
+	# nacelle slack door), the deepest and those aft of it held: started at a
+	# knot of its own above the own line, the line rose into the blister's
+	# falling front, a 0.2 in ridge at FS 470
+	if "door" not in NACELLE_LINE:
+		n = LAYOUT["nacelle"]
+		knots = [tuple(k) for k in n["door"]]
+		low = min(np.arange(float(n["keel"][0]), knots[0][0], 0.5), key=nacelle_bottom)
+		knots = [(float(low), nacelle_bottom(low))] + knots
+		deepest = min(range(len(knots)), key=lambda k: knots[k][1])
+		slack = [n["slack"]["door"] if 0 < k < deepest else 0.0 for k in range(len(knots))]
+		NACELLE_LINE["door"] = faired(knots, slack)
+	return NACELLE_LINE["door"]
+
+
+NACELLE_LINE = {}   # the nacelles' bottom line's and the doors' blister's faired knots, worked out once (nacelle_bottom(), door_line())
 
 
 def nacelle_at(station):
@@ -3632,13 +3899,21 @@ def inlet_ring(depth, inset, blend=0.0):
 	# carrying the mouth's outline (at a depth and inset) as it stands off the
 	# target at the lip, that standing-off fading by `blend`, so where the D
 	# and the target agree (the bottom) the skin follows the target from the
-	# lip on; the rake fades by the same share, square at JOIN
+	# lip on; the rake fades by the same share, square at JOIN. Each point
+	# takes the target at its own station and at its own place on the lip:
+	# taken square across the mouth, the bottom, 12 in aft of the mouth's
+	# front, followed the nacelle as it lies 12 in further forward and ran
+	# level for 3 in behind the rim, where dvids6696790's outline falls at once
 	d = mouth_ring(depth, inset)
 	if blend <= 0:
 		return d
 	station = MOUTH["station"] + depth
-	return [(s_ * (1 - blend) + station * blend, tw + (w - lw) * (1 - blend), tb + (b - lb) * (1 - blend))
-		for (s_, w, b), (tw, tb), (lw, lb) in zip(d, target(station), target(MOUTH["station"]))]
+	out = []
+	for i, ((s_, w, b), (s0, _, _)) in enumerate(zip(d, mouth_ring(0, 0))):
+		own = s_ * (1 - blend) + station * blend
+		(tw, tb), (lw, lb) = target(own)[i], target(s0)[i]
+		out.append((own, tw + (w - lw) * (1 - blend), tb + (b - lb) * (1 - blend)))
+	return out
 
 
 def duct_run():
@@ -3730,15 +4005,17 @@ def inlet_slice(station):
 	if station < MOUTH["station"] or station > JOIN:
 		return []
 	out = []
-	lip = target(MOUTH["station"])
 	for i, (s0, w, b) in enumerate(mouth_ring(0, 0)):
 		depth = station - s0
 		for _ in range(8):
 			depth = station - s0 + outer_blend(depth) * (s0 - MOUTH["station"])
 		depth = min(max(depth, INLET_OUTER[0]), end)
 		f = outer_blend(depth)
-		tw, tb = target(MOUTH["station"] + depth)[i]
-		out.append((tb + (b - lip[i][1]) * (1 - f), tw + (w - lip[i][0]) * (1 - f)))
+		# the target at the point's own station and its own place on the lip,
+		# as inlet_ring() takes it
+		own = (s0 + depth) * (1 - f) + (MOUTH["station"] + depth) * f
+		(tw, tb), (lw, lb) = target(own)[i], target(s0)[i]
+		out.append((tb + (b - lb) * (1 - f), tw + (w - lw) * (1 - f)))
 	return out + out[:1]
 
 
@@ -7483,6 +7760,8 @@ def paint(directory, folder=None):
 	baked = cache.fetch(folder, "paint", keys[0], parts, lambda: bakes(parts, frames))
 	lent = lend(baked, parts)
 	print(f"lent: {int(lent.sum())} texels to UV islands too narrow to hold one")
+	lifted, most = unshade(baked, parts)
+	print(f"unshaded: {lifted} texels round the thin fittings, the most {most:.3f} lighter")
 	for m in MATERIALS.values():
 		next(n for n in m.node_tree.nodes if n.type == "TEX_IMAGE").image = image
 	# The two greys (layout.paint): each texel's surface normal, baked in the
@@ -7503,6 +7782,13 @@ def paint(directory, folder=None):
 	f = np.clip((up - start) / (end - start), 0, 1)
 	f = (f * f * (3 - 2 * f))[..., None]
 	grey = upper[None, None, :] * (1 - f) + lower[None, None, :] * f
+	# the radome's tip cap (layout.paint cap) ahead of its joint, one of the
+	# panel lines' rings
+	cap = p["cap"]
+	if cap["station"] not in LAYOUT["panels"].get("rings", []):
+		raise SystemExit(f"paint: the tip cap's joint at FS {cap['station']} is not among layout.panels rings")
+	ahead = (ORIGIN["station"] - where[..., 0] / INCH) < cap["station"]
+	grey = np.where(ahead[..., None], np.array(cap["colour"]) / 255, grey)
 	# each layer's factor taken into one in turn, so no two whole atlases of
 	# them are held at once
 	lines = panel_lines()
@@ -7637,6 +7923,62 @@ def baking(parts):
 # open shadows the belly it is stowed against
 OPENED = {"gear.doors": 1.0, "gear.nose": 1.0, "gear.main": 1.0, "speedbrake": 1.0, "probe": 1.0}
 OPEN_REACH = 24.0   # inches: the ambient occlusion's reach on what stands open
+# The thin fittings standing off the skin, whose own share of the ambient
+# occlusion is taken back off the skin round them (unshade()): wholly within
+# THIN_NEAR of one, easing to none at THIN_REACH, inches
+THIN = ("lex_fence_", "antenna_dorsal", "antenna_spine", "antenna_ventral", "antenna_chin", "blade_nose", "pitot_", "aoa_", "temperature")
+THIN_NEAR, THIN_REACH = 6.0, 18.0
+
+
+def unshade(baked, parts):
+	# The skin round each thin fitting standing off it (the LEX fences, the
+	# blade antennas, the probes) without that fitting's own share of the
+	# ambient occlusion: the bake darkened the LEX top to 0.84 of the skin
+	# beyond at a fence's foot, fading over 8 in, where the photos show the
+	# paint even right up to the fence (dvids7487368: only each fence's sharp
+	# sun shadow). Each atlased texel within THIN_REACH of a fitting and not
+	# on one gains the share of rays the fittings stop there (occlusion()
+	# with and without them, the same rays), wholly within THIN_NEAR and
+	# easing to none at THIN_REACH: a fitting's share falls off only as the
+	# distance, so lifted wholly to a fixed reach the LEX stepped 6% lighter
+	# inside it (0.357 against 0.337 just beyond 12 in). The rest of the
+	# jet's occlusion stays as baked; a fitting's own faces keep theirs.
+	# Changes baked in place; returns how many texels it lifted and their
+	# largest gain
+	thin = [o for o in parts if o.name.startswith(THIN)]
+	if not thin:
+		return 0, 0.0
+	fittings = surfaces(thin)
+	where = baked["where"].reshape(-1, 3).astype(np.float64)
+	normal = baked["normal"].reshape(-1, 3).astype(np.float64) * 2 - 1
+	reached = (np.abs(np.linalg.norm(normal, axis=-1) - 1) < 0.01) & (baked["finish"].reshape(-1) > 0) & ~baked["nozzle"].reshape(-1).astype(bool)
+	# the texels within reach of a fitting's box, then of its faces
+	reach = THIN_REACH * INCH
+	near = np.zeros(len(where), bool)
+	for o in thin:
+		points = cache.placed(o)
+		low, high = points.min(0) - reach, points.max(0) + reach
+		near |= reached & np.all((where >= low) & (where <= high), axis=1)
+	candidates = np.flatnonzero(near)
+	keep, distance = [], []
+	for i in candidates:
+		hit = fittings.find_nearest(Vector(where[i].tolist()))
+		if hit[0] is not None and 0.05 * INCH < hit[3] < reach:
+			keep.append(i)
+			distance.append(hit[3] / INCH)
+	keep = np.array(keep, int)
+	if not len(keep):
+		return 0, 0.0
+	whole = surfaces(parts)
+	rest = surfaces([o for o in parts if o not in thin])
+	t = np.clip((np.array(distance) - THIN_NEAR) / (THIN_REACH - THIN_NEAR), 0, 1)
+	share = 1 - t * t * (3 - 2 * t)
+	gain = share * (occlusion(rest, where[keep], normal[keep], 1e4) - occlusion(whole, where[keep], normal[keep], 1e4))
+	# written back whole: the bake's shade may be a strided view of its image
+	shade = np.array(baked["shade"], dtype=np.float64).reshape(-1)
+	shade[keep] = np.clip(shade[keep] + np.maximum(gain, 0), 0, 1)
+	baked["shade"] = shade.reshape(baked["shade"].shape).astype(baked["shade"].dtype)
+	return len(keep), float(gain.max())
 
 
 def exposed(name):
@@ -8134,6 +8476,53 @@ def rims():
 	return out, names
 
 
+# Each side's hinged surfaces after the fixed panel they are cut from (wing(),
+# fin()), the wing's outer panel among them for its fold: a seam two surfaces
+# share is drawn by the one first here (hinges())
+HINGED = [("wing_inner", ("flap_leading_inner", "flap_leading_outer", "flap_trailing", "aileron", "wing_outer")), ("fin", ("rudder",))]
+
+
+def hinges():
+	# The seam round each hinged surface (HINGED), which the paint draws as a
+	# panel line, as segments in the model frame, and the surface each
+	# closes: the surface's edges between a face lying on the panel it was
+	# cut from or on a surface after it (the cut's wall or an end, its middle
+	# within a hundredth of an inch of it) and a face in the open
+	# (finish.bordering()). A surface lies flush against its panel, with no
+	# gap for the bake to darken, so the paint alone draws its edge, as a
+	# closed door's (rims())
+	out, names = [], []
+	for fixed, surfaces in HINGED:
+		for side in ("left", "right"):
+			family = [f"{fixed}_{side}"] + [f"{s}_{side}" for s in surfaces]
+			trees = {n: built([n]) for n in family}
+			for k, name in enumerate(family[1:], 1):
+				data, hinge = NODES[name].data, HINGES[name]
+				drawn = {family[0], *family[k + 1:]}
+				lying = []
+				for polygon in data.polygons:
+					centre = polygon.center + hinge
+					on = set()
+					for n in family:
+						if n != name:
+							hit = trees[n].find_nearest(centre)
+							if hit[0] is not None and hit[3] < 0.01 * INCH:
+								on.add(n)
+					lying.append(1 if on & drawn else -1 if on else 0)
+				edges = finish.bordering([list(p.vertices) for p in data.polygons], lying)
+				if not edges:
+					raise SystemExit(f"panels: {name} lies against none of {', '.join(sorted(drawn))}: no seam drawn round it (hinges())")
+				# laid out on its corners in stations as check.py lays it out
+				# from the exported triangles (finish.settled()), so the panels'
+				# tones run and join it alike in both
+				source = lambda v: [ORIGIN["station"] - v.x / INCH, ORIGIN["waterline"] + v.z / INCH, -v.y / INCH]
+				corners = [source(v.co + hinge) for v in data.vertices]
+				laid, _ = finish.settled([[corners[a], corners[b]] for a, b in edges])
+				out += [(np.array(at(*a)), np.array(at(*b))) for a, b in laid]
+				names += [name] * len(laid)
+	return out, names
+
+
 def covering(gap, seam, texel, half):
 	# The share of each texel a panel line covers (panels()), by its centre's
 	# distance from the nearest traced line or ring (gap) and from the nearest
@@ -8153,10 +8542,11 @@ def covering(gap, seam, texel, half):
 
 def panel_lines():
 	# Every panel line laid on the skin as built, and the seam round each
-	# closed door, as segments (a, b) in Blender's axes (metres): the lines
-	# cast by hand (layout.panels lines, mirrored), those the photos' charts
-	# found (layout.panels traced: verify/charts.py, curate.py and snap.py),
-	# and the doors' outlines (a door lies flush in its opening: cut())
+	# closed door and hinged surface, as segments (a, b) in Blender's axes
+	# (metres): the lines cast by hand (layout.panels lines, mirrored), those
+	# marked in the photos (layout.panels cast: verify/lines.py), the doors'
+	# outlines (a door lies flush in its opening: cut()) and the hinged
+	# surfaces' (hinges())
 	skin = built([n for n, o in NODES.items() if o.type == "MESH"])
 	segments, keys = [], []
 	given = given_lines()
@@ -8167,21 +8557,26 @@ def panel_lines():
 	seams, doors = rims()
 	if not seams:
 		raise SystemExit("panels: no door's outline found on the skin")
+	hinged, surfaces = hinges()
+	seams, doors = seams + hinged, doors + surfaces
 	print("panels: seams round " + ", ".join(f"{n} ({doors.count(n)})" for n in sorted(set(doors))))
 	# each segment's key, the line it was given as (given_lines()), and each
-	# door's seam its door's name's (finish.named()): the panels' tones draw
-	# each line's step by its key (weathering()), which check.py works out
-	# again from the facts and the doors
+	# door's or surface's seam its name's (finish.named()): the panels' tones
+	# draw each line's step by its key (weathering()), which check.py works
+	# out again from the facts, the doors and the surfaces
 	return segments, seams, keys + [finish.named(n) for n in doors]
 
 
 def given_lines():
 	# The panel lines layout.panels gives, in the order their keys count:
 	# those cast by hand, the mirrored ones on the left (as given) and on the
-	# right, then those the photos' charts traced
+	# right, then those marked in the photos (cast, verify/lines.py) and the
+	# mirror images of those the jet carries on both sides
 	p = LAYOUT["panels"]
 	mirrored = p.get("mirrored", [])
-	return p.get("lines", []) + mirrored + [[(s, w, -b) for s, w, b in line] for line in mirrored] + p.get("traced", [])
+	cast = p.get("cast", [])
+	return (p.get("lines", []) + mirrored + [[(s, w, -b) for s, w, b in line] for line in mirrored]
+		+ [c["points"] for c in cast] + [[(s, w, -b) for s, w, b in c["points"]] for c in cast if c.get("mirror")])
 
 
 def panels(where, covered, size, normal=None, lines=None):
@@ -8736,6 +9131,7 @@ def weathering(where, covered, normal, lines):
 	print(f"weathering: the panels' tones step across {len(set(joins.tolist()))} lines and seams")
 	factor = np.ones(where.shape[:2])
 	up = normal[..., 2][covered]
+	stained = stains(where[covered], wear)
 	values = np.empty(len(inches))
 	# a million texels at a time: the noise's octaves over every texel at
 	# once took 1.2 GB on top of the composite, and the painted build ran out
@@ -8743,9 +9139,30 @@ def weathering(where, covered, normal, lines):
 	for start in range(0, len(inches), 1000000):
 		part = slice(start, start + 1000000)
 		chunk = inches[part].astype(np.float64)
-		values[part] = finish.weathering(chunk, ORIGIN["station"] - chunk[:, 0], up[part], tone[part], wear)
+		values[part] = finish.weathering(chunk, ORIGIN["station"] - chunk[:, 0], up[part], tone[part], wear, stained[part])
 	factor[covered] = values
 	return factor
+
+
+def stains(points, wear):
+	# Where the grime and the exhaust's staining may lie (finish.weathering()
+	# stained): 1 but on the flying surfaces (layout.weathering clean), which
+	# the photos show clean; each texel aft of where either starts judged by
+	# the part its place (points, Blender's axes, metres) lies on, within a
+	# fiftieth of an inch
+	out = np.ones(len(points))
+	clean = [n for n, o in NODES.items() if o.type == "MESH" and n.startswith(tuple(wear["clean"]))]
+	if not clean:
+		raise SystemExit(f"weathering: no part named as layout.weathering clean gives ({', '.join(wear['clean'])})")
+	start = min(wear["grime"]["from"], wear["exhaust"]["from"])
+	aft = np.flatnonzero(ORIGIN["station"] - points[:, 0] / INCH > start)
+	tree = built(clean)
+	for i in aft:
+		hit = tree.find_nearest(Vector(points[i]))
+		if hit[0] is not None and hit[3] < 0.02 * INCH:
+			out[i] = 0.0
+	print(f"weathering: {int((out == 0).sum())} texels on the flying surfaces kept clean of the grime and staining")
+	return out
 
 
 MARKING = 20   # pixels per inch the markings are drawn at before they are laid on the atlas

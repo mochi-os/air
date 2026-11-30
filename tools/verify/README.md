@@ -273,37 +273,50 @@ as a shape question.
 ### 5c. Paint: the lines and fasteners the photos show
 
     python3 -I resect.py CATALOGUE MODEL.glb POINTS.json FEATURES.json CAMERAS.json PHOTO ... [--overlays DIR] [--distortion]
+    python3 -I lines.py CATALOGUE MODEL.glb POINTS.json CAMERAS.json MARKS.json OUT.json [--sheets DIR] [--views DIR [--known FACTS]]
     blender -b --factory-startup --python-exit-code 1 -P rectify.py -- CATALOGUE MODEL.glb POINTS.json CAMERAS.json CHARTS.json RECTIFIED
     python3 -I charts.py RECTIFIED CHART LINES/CHART [--sheets [--known FACTS]]
     python3 -I curate.py RECTIFIED LINES FACTS CURATED.json --sheets SHEETS
-    python3 -I snap.py RECTIFIED LINES SKETCH.json SNAPPED.json
 
-Panel lines and fasteners are traced off the photos onto the skin, never drawn by eye. `resect.py` solves the
-cameras of photos taken for their paint (close views of one side, which add nothing to the shape and could
-move every other camera through the bundle: catalogue them `"solve": false`). `rectify.py` lays every solved
-photo onto four charts of the rest skin (each side, the top, the bottom), orthographic at a fixed scale (8
-px/in on the F/A-18C's sides, 6 on the top and bottom), so a line lies at the same chart pixel in every photo
-that sees it, in the frame's own coordinates. `charts.py` finds each photo's valleys (thin runs darker than the
-skin on both sides, so a lettering stroke's or a shadow's edge, dark on one side only, is passed over), keeps
-each pixel's from the photo that sees it most sharply, links them into lines and the fastener heads into rows
-(a row is heads at an even pitch along a straight or gently curved run, a head or two missing allowed), and
-draws the mosaic (each pixel the sharpest photo's) and its sheets. `curate.py` keeps each point on the chart
-that faces the skin most squarely there, drops short lines, lines one photo alone sees faintly, and lines the
-facts already hold, and draws its sheets: kept lines in green with their ids, held lines in orange, dropped in
-red, rows' heads in blue.
+Panel lines and fasteners come off the photos onto the skin, never drawn by eye. `resect.py` solves the cameras
+of photos taken for their paint (close views of one side, which add nothing to the shape and could move every
+other camera through the bundle: catalogue them `"solve": false`).
 
-The automatic pass finds about half the lines a person sees on the mosaic, and takes lettering edges, mosaic
-seams and stains for lines. Finish it by hand: on the sheets, list the kept ids that are not lines and sketch
-each missing line as a polyline in the mosaic's pixels (`"chart": NAME`) or a sheet's (`"sheet":
-NAME_ROW_COLUMN`), to a few pixels. `snap.py` moves every point of a sketch onto the strongest valley within 5
-px across it, the moves smoothed along the line so it cannot hop to a neighbour, and gives it the skin's place;
-a sketch with no valley near stands as drawn, and its share that found one is reported. The lines kept and
-sketched go into the facts' panels as `traced` polylines, the rows into `fasteners`, each with its photos.
+**Panel lines are marked by hand, as clean edges.** Mark each line in the photo that shows it most clearly as
+a polyline of a few pixels: its ends, its corners, and a point every 30-80 pixels along a curve, never the
+pixel wobble of the joint. End a line on the line it meets, so panels close. Mark it again in a second photo,
+or its twin on the other side in a photo of that side. `lines.py` casts every two pixels along each mark onto
+the model posed as its photo has it and carries it to the model at rest through the triangle it meets (a line
+marked on a deflected flap or a bent wing lands where the part rests). It measures the second mark against the
+first (aim for a median under 0.5 in, the largest under 1.5 in; mark the second view on the photo alone, never
+on the first's cast drawn back on it, which agrees by construction on the skin it was drawn on and reports a
+miss the moment that skin moves: two F/A-18C wing joints' second views lay on the old skin's cast, 5 and 9-10 px
+off the photo's own line, and read 1.3 in off once the root was raised, 2026-11-29), reports samples off the model and jumps onto
+something behind, and draws sheets of each line in its photos and views of whole photos with every cast line,
+a point hidden behind the model left out, and the facts' lines (`--known`). The lines go into the facts'
+panels as `cast` entries (name, photo, pixels, `mirror` when the jet carries the mirror image too, and the
+points), so a changed skin is met by casting the same pixels again. Each entry also keeps `also`, every second
+view's median and largest miss, and `assumed` when only one side is seen and the mirror copy rests on the
+airframe's symmetry. That copy is a guess the user signs off (the model's GUESSES). Before writing the lines in,
+check the set for one line marked twice by two helpers (mirror copies counted) and for a mark lying along a line
+the facts already give. Leave out what the model already draws as
+a part's edge (doors, flaps, the canopy, the fins' roots) and what is paint (lettering, walkway outlines, the
+camouflage's edges).
 
-On the F/A-18C (2026-11-23), 113 photo charts (33 photos on the right side, 29 on the left, 16 on the top, 35
-on the bottom) gave 1,052 lines and 149 rows; curating kept 663 lines (5,261 in) and 114 rows (881 heads). Two
-helpers, one for the sides and one for the top and bottom, dropped 372 of the kept lines and sketched 76, so
-372 lines (4,242 in) went into the facts.
+**Fastener rows** are still found on charts. `rectify.py` lays every solved photo onto four charts of the rest
+skin (each side, the top, the bottom), orthographic at a fixed scale (8 px/in on the F/A-18C's sides, 6 on the
+top and bottom), so a feature lies at the same chart pixel in every photo that sees it. `charts.py` finds each
+photo's valleys and fastener heads, keeps each pixel's from the photo that sees it most sharply, links the heads
+into rows (heads at an even pitch along a straight or gently curved run, a head or two missing allowed) and
+draws the mosaic and its sheets; `curate.py` keeps each row once, on the chart that faces the skin most
+squarely, and drops those the facts already hold. The rows go into the facts' `fasteners`.
+
+Lines traced automatically off the charts' valleys came out wrong on the F/A-18C (2026-11-23): 663 kept of
+1,052, half of what a person sees, with lettering edges, mosaic seams and stains among them; finished by hand,
+the sketches snapped point by point onto the strongest valley within 5 px, and cleaned of joints, they painted
+247 pieces with a median length of 6 in, broken, wobbling and scribbled, that the user called "completely
+wrong" (2026-11-25). A valley in a mosaic is noise along a line; a panel line is a clean edge between
+corners.
 
 ### 6. Comparison sheets: look
 
@@ -355,6 +368,15 @@ sketch to several inches. Say which in the facts table.
 
 What went wrong on the F/A-18C, each a rule now:
 
+- **Compute the cause of a finding; never sort the photos by their readings and name the groups after.** The
+  F/A-18C's lower side at FS 576-600 was noted as reading high "from below" and near nothing "level and high":
+  the groups had been made from the readings, and the solved cameras put two of the "from below" photos 50 deg
+  above. Take each camera's height from its solve (`camera.eye`). Its median rising past 1.0 was put down to
+  two changes to the build, where every photo read as before to within 0.3 in and one photo had dropped out
+  with too few places. Compare each photo's reading between the two builds before naming what moved a median.
+- **Look at the photo before calling a place a misread, and before calling it real.** Two photos agreeing at
+  +3.9 and +4.0 beside the LEX looked like a real 4 in error; in both, the model's points lay on the lit top's
+  own outline and the walk had run on to the dark edge under it.
 - **Read every place behind a small finding before moving the shape.** The upper side at FS 600-624 read 2.3
   in inside in three photos and held the speedbrake's triangulated edges in doubt for a day; read place by
   place, one photo's three places lay on a fin's strobe lens filed under the body, another's on mountains and
@@ -787,21 +809,33 @@ What went wrong on the F/A-18C, each a rule now:
   next on a chart, and a panel line is a pixel or two wide, so averaging the photos' valleys left the
   F/A-18C's right side 105 lines; taking each pixel's valley from the photo that sees it most sharply found
   266. Count how many photos agree as well, to curate with, but never average the depth.
-- **Automatic line finding finds about half.** The charts' first pass kept 663 lines on the F/A-18C, about
-  half of what a person sees on the mosaics, and among them the edges of the reference jet's MARINES
-  lettering, seams where one photo's patch of the mosaic meets the next, and stains. Finish it by hand
-  (5c), and check what it kept as closely as what it missed.
-- **A line on a chart can run off one surface onto another.** Seen from below, the F/A-18C's bottom chart
-  carried a hinge line from the nacelle's underside straight on onto the wing 20 in above it, where the two
-  meet in the view; neighbouring chart pixels lay a whole step apart on the skin, the simplified line cut a chord
-  through the air, and the build refused it (a point 1.9 in off the skin). `curate.py` and `snap.py` now end a
-  line wherever neighbouring points lie more than 2 in apart on the skin.
+- **Never trace a panel line along a valley.** The charts' automatic pass kept 663 lines on the F/A-18C,
+  about half of what a person sees on the mosaics, among them the edges of the reference jet's MARINES
+  lettering, seams where one photo's patch of the mosaic meets the next, and stains; sketches finished by hand
+  and snapped point by point onto the valleys took the valleys' wobble, and the paint showed broken, wavering
+  dashes. Mark lines by hand as clean edges between corners and cast them (5c, `lines.py`).
+- **Cast a line from a photo that looks across it, not along it.** A photo that sees a line nearly along one
+  axis leaves the cast loose in that axis. The F/A-18C's spine joints and side seam, cast from a side photo
+  (dvids9820801, looking along BL), lay at FS 385.5 and 420.7 and up to 1.5 in inboard. Two photos from above
+  put the joints at 383.1 and 419.8 and the seam outboard, agreeing with each other within 0.5 in.
+- **Two photos of one jet agree on its stains too.** A second view of the same airframe confirms a mark's
+  place, but the same stain or camouflage edge in both matches as well as a joint does. Tell joints from
+  stains by eye in the sharpest photo, or check against another airframe where one shows the area.
+- **A marked line beside a given one may be a second line.** Checked against the lines cast earlier, the
+  F/A-18C's lower forebody marks ran 0.8-1.7 in below the given seam along FS 129-204. The photo shows two
+  edges there: the seam with its fastener row, and the lower panel's edge under it. Look at the photo before
+  dropping either as a copy.
+- **A line can run off one surface onto another.** Seen from below, the F/A-18C's bottom chart carried a hinge
+  line from the nacelle's underside straight on onto the wing 20 in above it, where the two meet in the view;
+  neighbouring points lay a whole step apart on the skin, the line cut a chord through the air, and the build
+  refused it (a point 1.9 in off the skin). `lines.py` reports such a step as a jump (more than 3 in between
+  samples two pixels apart), and `curate.py` ends a line there.
 - **Change nothing a running chain reads.** A chain of charts.py runs, one chart after another, read the
   script as each began; an edit between them gave the first run's fastener rows from two versions of the
   row finder, and the whole run was done again.
 - **A script named like a standard module hides it.** `python3 -I` puts a script's own folder first on the
   path, so a `trace.py` there is what `import trace` finds, for every module that imports it: name scripts
-  for what they do in words the standard library does not use (it became `snap.py`).
+  for what they do in words the standard library does not use.
 
 ## Files
 
@@ -817,9 +851,12 @@ What went wrong on the F/A-18C, each a rule now:
 - `cast.py`: casts a solved photo's pixels onto the posed model's surface or a plane of the project's frame,
   and projects coordinates into a photo to find where to look.
 - `resect.py`: solves photos' cameras one at a time against a build, outside the shared solve (5c).
+- `lines.py`: casts panel lines marked by hand in solved photos onto the model at rest, checks each against a
+  second photo, and draws its sheets and views (5c).
 - `rectify.py`: Blender: lays solved photos onto charts of the rest skin (5c).
-- `charts.py`: the valleys, lines and fastener rows on each chart, its mosaic and sheets (5c).
-- `curate.py`: gathers the charts' lines and rows onto the skin once each, and drops the unlikely (5c).
-- `snap.py`: lays lines sketched by hand on the charts onto the valleys the photos show (5c).
+- `charts.py`: the valleys, lines and fastener rows on each chart, its mosaic and sheets (5c; only its rows
+  are used).
+- `curate.py`: gathers the charts' lines and rows onto the skin once each, and drops the unlikely (5c; only its
+  rows are used).
 - `test_verify.py`, `test_photos.py`, `test_skyline.py`, `test_poses.py`, `test_page.py`, `test_charts.py`,
-  `test_curate.py`, `test_snap.py`: `python3 -I test_verify.py`, and likewise.
+  `test_curate.py`, `test_lines.py`: `python3 -I test_verify.py`, and likewise.
