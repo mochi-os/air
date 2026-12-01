@@ -45,7 +45,10 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   moving part a node on its hinge resting unrotated, and its joints in OUT.json. The lifting surfaces take
   NACA 65A sections from TR-84's tables; near the wing's root its upper skin stands above that section by
   the lift three joint lines triangulated from the photos give it (`layout.wing` root, `root_lift()`,
-  `rooted()`): 4.5-7 in at BL 42-48, 1-1.5 in over BL 60-100, none from BL 132, and the LEX lands on it
+  `rooted()`, each line keyed on the span station whose lifted skin stands at the photo point's buttline,
+  about 0.25 in inboard of it, the up tilting outboard with the anhedral, and each drawn through by the
+  chord station nearest it, `Surface.lines`): 4.5-7 in at BL 42-48, 1-1.5 in over BL 60-100, none from
+  BL 132, and the LEX lands on it
   along its triangulated aft edge (`layout.lex` aft). The leading-edge flaps' backs, the trailing-edge
   flaps' fronts and the ailerons' fronts lie on the hinge lines the photos from above show (`layout.hinge`
   and its `leading`), where cr201687's areas (`wing.areas`, not built) would put the leading-edge flaps'
@@ -82,11 +85,16 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   side view runs up to 3 in above it), the spine's width above its centre runs through the triangulated
   lower ends of its panel joints, and the deck stands near the LEX root's height from JOIN aft, joining the
   nacelles smoothly with its edge inside their sides, and drawing in and down into them by FS 640. The loft has a ring every 3 in over the nose and every 4 in
-  from the canopy's aft end to the nozzles. The fairing settles once onto the line the skin runs along where
-  it lands (85% of `FAIRING` behind the junction), from the blade as it stands at the junction with its edge
-  riding the wing; inside that edge the top turns from the edge line onto the wing's nose over `EASE` (`eased()`),
-  as the edge itself climbs the nose at once. Only the columns inboard of the aft edge's
-  inner end settle onto that line; those outboard land on the wing along the aft edge. Each inlet is a raked D-shaped mouth through the lip points the photos measure
+  from the canopy's aft end to the nozzles. Behind the junction the LEX's top comes down from the blade as it
+  stands there, its edge riding the wing, and lands along the aft edge the photos show (`layout.lex` aft):
+  a diagonal over the wing root from FS 443 at BL 56.5 to the walkway's corner (FS 449, BL 42), then on over
+  the fuselage's shoulder to a square end at FS 452, where it lies `LANDED` (0.04 in) off the skin. Outboard of
+  that corner a column lands on the wing; inboard it comes down onto the skin where it lands, at the slope the
+  shoulder runs at behind the LEX, and the deck stands at its full height by FS 450.5, so the shoulder goes on
+  from the LEX's end. Inboard of the wing root's crest, where the root's skin falls to its end under the LEX, a
+  column settles onto the crest's height (`bridged()`) until the aft edge comes in to the crest, so the top
+  bridges the hidden fall instead of dipping into it. Inside the edge the top turns from the edge line onto the wing's nose over `EASE`
+  (`eased()`), as the edge itself climbs the nose at once. Each inlet is a raked D-shaped mouth through the lip points the photos measure
   (`layout.inlet`), its flat side inboard beside a splitter plate, its duct running from the mouth's D through
   the nacelle to the engine face at X/D 6.5 (TM-103703), the F404's 28 in circle on the engine's axis
   (`engine.face`): its sections, fitted for room, rise over the stowed main gear, and each main bay's roof stands
@@ -98,9 +106,13 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   duct, where the nacelles join the fuselage whole; each nacelle's bottom follows `layout.nacelle`:
   the HATP keel line to FS 500, the photos' lower outline over FS 606-630, and the profile photo's outline
   on to the nozzles. Below it the closed main gear doors stand as a long blister (`layout.nacelle` door,
-  FS 460-576, up to 3.8 in deep), which the HATP figure's wind-tunnel model lacks: `doored()` lowers the
+  FS 460-580, up to 3.8 in deep), which the HATP figure's wind-tunnel model lacks: `doored()` lowers the
   outline onto the doors' line across their span only (BL 16-42), so the tunnel between the nacelles keeps
-  its shape, and the blister ends in the step up the photos show at FS 574-578. On each nacelle's side over the
+  its shape, and the blister runs back onto the nacelle's own line without a corner behind FS 580. Under each
+  nacelle at FS 563.5-573.5 a raised box with a triangular scoop in its face stands on it (`boxes()`,
+  `layout.nacelle` scoop): the side views read its bottom as the skin's, and the skin once stepped up 2 in
+  across the doors' whole width behind it. The belly between the nacelles takes the photos' band
+  (`floored()`, `layout.band`), its knots each faired within what the photos leave them (`slack`). On each nacelle's side over the
   cheek station stands its fairing, one faired body, airframe (`fairing_cheek_*`, `layout.nacelle` cheek). Over the main gear bays
   the bottom runs nearly flat out to the bay's outboard edge, where the outer door hangs, and a band rises
   straight from it to a crease on the side (`layout.nacelle` bay): `bay()` joins that wedge to the sided
@@ -110,7 +122,8 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   strips and the lower corner seen from below): `nacelle_side()` solves the outboard half's width and
   exponent through both, `union_ring()` draws the deck's edge in to `DECK_SIDE`, where the union passes within
   0.1 in of the strips' line, and the plain and reshaped outlines are blended point by point, easing in from FS 480 and out by
-  FS 680. Aft, the upper outboard quarter of each nacelle takes a fuller exponent of its own (`layout.nacelle` shoulder,
+  FS 680. Behind the main gear bay the lower outboard quarter takes its own exponent (`side` lower, faded in over
+  FS 578-604), so the lower corner is as round as the views from below read it. Aft, the upper outboard quarter of each nacelle takes a fuller exponent of its own (`layout.nacelle` shoulder,
   `quarter()`), faded in from FS 620 and out into the end circle, the crown, the side and the lower half as they were. Behind the speedbrake the top's centreline falls into the V between the nacelles' tops and the
   body narrows to the strip between the nozzles (`layout.spine` tail, `narrowing()`), the steps round the
   section spaced along its legs between the nacelle's top, side and bottom (`spaced()`). The body's top there
@@ -268,8 +281,10 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   holding no other part (`layout.wells`); the gear in its finishes and each tyre's hub its share of the radius
   (`paint.gear`, `layout.gear`), and with the atlas the legs lit as they stand gear down; each left part the mirror
   image of its right twin, at rest and gear down; parts lying against each other (`SEAMS`: the inlets, the
-  LEX and its fairing, the wing root, the fuselage) never crossing back and forth where they show; nothing
-  poking through the LEX's fairing, which covers the wing's root end; nothing a mechanism moves passing through
+  LEX, the wing root, the fuselage) never crossing back and forth where they show; nothing
+  poking through the LEX's top, no groove or ridge across it behind the junction, its aft edge flush on what it
+  has landed on and on the fuselage's shoulder flush at its middle, the wing's root end covered by
+  it or by the fuselage's shoulder; nothing a mechanism moves passing through
   anything it neither carries nor rides (`SWEPT`: the gear at 41 steps of its stroke, the probe, the canopy,
   the fold, the speedbrake and the hook at 21, and the hook's sideways swing held down from stop to stop, the
   only way the wire swings it (`HELD`, `STROKES`); parts riding another mechanism's joints together are left to the
@@ -288,7 +303,7 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   (`head_on()`); the fuselage's store mounts on the skin; each fin, its rudder's lower end and its root piece standing on the skin all along the root, each
   face's foot (its lowest corners along the fin's span, either side of its mid-plane) on or in the skin
   (`shape.seated`); no crease in the skin away from its real edges (`shape.bend`: fixed lines on the skin seen from
-  above, below and outboard, and over the LEX and its fairing from above, each bend over 4 in either side
+  above, below and outboard, and over the LEX from above, each bend over 4 in either side
   counted where most of it lies within 2 in, so smooth curvature is not; the canopy is left out only on the
   lines that meet it; each view's tolerance lies between the fixed build and one with its rings spread out;
   on the fairing a step counts as a bend, not as an edge), and the canopy's aft end turning no sharper than
@@ -311,12 +326,14 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   beside it, and the left duct's walls in view no darker than the occlusion's floor, light near the lip and
   darkening with depth (`shades()`). The lines marked in the photos are read apart from those cast by hand, and each
   fastener row's heads against the paint half way between them, over the panels' tones laid there, held to the
-  shade the build draws at the row's texel, sized as the build sizes it by its longer step (`drawn()`,
-  `texel_of()`: a 0.28 in head on a 0.35 in texel darkens it only by its share; `layout.fasteners`). Heads and
+  shade the build draws at those reads: each read's texels darkened by the row's heads as the build darkens
+  them and read between texels, each texel sized as the build sizes it by its longer step (`phased()`,
+  `texel_of()`: a 0.28 in head on a 0.35 in texel darkens it only by its share, and a row whose pitch is near
+  a whole number of texels lays all its heads at one phase across them; `layout.fasteners`). Heads and
   midpoints are read only where nothing else is drawn within 0.6 in of them (a crossing line, a line's free end,
   a ring, another row's head, a marking or stencil), each row judged to what its own reads' scatter can tell;
-  rows whose dot would come to under three of the atlas's levels (the LEX slot's dark paint) or that are too
-  crowded to read are left to the median over all rows.
+  rows whose dot at random phases (`drawn()`) would come to under three of the atlas's levels (the LEX slot's
+  dark paint) or that are too crowded to read are left to the median over all rows.
   Each marking is read over its box and 2 in of paint round it against its ink blurred by a texel, their
   correlation; inside its box clear of its border the same, where the drawing varies at what a texel holds
   (the walkway's outline outweighed its stripes); and its ink against the paint round it, read clear of its

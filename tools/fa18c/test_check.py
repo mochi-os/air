@@ -1869,6 +1869,32 @@ class PaintTest(unittest.TestCase):
 		self.assertGreater(check.drawn(0.35, 0.2, 0.14, 0.71), 0.99)
 		self.assertEqual(check.drawn(0.35, 0.92, 0.14, 1.0), 1.0)        # undrawn heads read the paint
 
+	def test_a_row_reads_its_own_heads_phase_across_the_texels(self):
+		# a face whose texels are 0.35 in: heads on the texels' corners read
+		# the four round each at a share's tenth, on their centres the one
+		# under each at half; the paint between them 1; heads at random
+		# phases read as drawn() has them
+		size, t = 4096, 0.35
+		face = np.array([[0.0, 0.0, 0.0], [t * 100, 0.0, 0.0], [0.0, t * 100, 0.0]])
+		uv = np.array([[0.0, 0.0], [100.0, 0.0], [0.0, 100.0]]) / size
+		corners = np.array([[10 * t, 10 * t, 0.0], [16 * t, 10 * t, 0.0], [22 * t, 10 * t, 0.0]])
+		centres = corners + [0.5 * t, 0.5 * t, 0.0]
+		share = lambda gap: np.clip((0.14 - gap) / t + 0.5, 0, 1) * (0.28 / t) ** 2
+		np.testing.assert_allclose(check.phased(face, uv, size, corners, corners, 0.14, 0.71), 1 - 0.29 * share(t / math.sqrt(2)))
+		np.testing.assert_allclose(check.phased(face, uv, size, centres, centres, 0.14, 0.71), 1 - 0.29 * share(0.0))
+		self.assertAlmostEqual(check.phased(face, uv, size, corners, corners, 0.14, 0.71)[0], 0.964, delta=0.002)
+		np.testing.assert_allclose(check.phased(face, uv, size, corners[:2] + [3 * t, 0.0, 0.0], corners, 0.14, 0.71), 1.0)
+		np.testing.assert_allclose(check.phased(face, uv, size, corners, np.zeros((0, 3)), 0.14, 0.71), 1.0)   # undrawn
+		rng = np.random.default_rng(0)
+		heads, middles = [], []
+		for _ in range(300):
+			o, a = 30 * t + rng.random(2) * t, rng.random() * math.pi
+			d = np.array([math.cos(a), math.sin(a), 0.0])
+			row = np.array([o[0], o[1], 0.0]) + np.arange(-3, 4)[:, None] * 0.92 * d
+			heads.append(check.phased(face, uv, size, row[3:4], row, 0.14, 0.71)[0])
+			middles.append(check.phased(face, uv, size, row[3:4] + 0.46 * d, row, 0.14, 0.71)[0])
+		self.assertAlmostEqual(np.median(heads) / np.median(middles), check.drawn(t, 0.92, 0.14, 0.71), delta=0.005)
+
 	def test_eroded_keeps_only_what_holds_all_round(self):
 		mask = np.zeros((20, 20), bool)
 		mask[5:15, 5:15] = True

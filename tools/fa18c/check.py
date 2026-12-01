@@ -437,7 +437,7 @@ HULL = ["fuselage", "lex_left", "lex_right", "inlet_left", "inlet_right", "wing_
 	"fin_left", "fin_right",
 	# and the parts on the skin, where the hidden faces under them are gone
 	"fairings_left", "fairings_right", "fin_root_left", "fin_root_right", "fin_fairing_left", "fin_fairing_right", "keel", "fairing_cheek_left", "fairing_cheek_right",
-	"antenna_chin", "antenna_dome", "antenna_dorsal", "antenna_spine", "antenna_ventral", "blade_nose", "temperature", "aoa_left", "aoa_right",
+	"antenna_chin", "antenna_dome", "antenna_dorsal", "antenna_spine", "antenna_ventral", "blade_nose", "temperature", "scoops_nacelle", "aoa_left", "aoa_right",
 	"pitot_left", "pitot_right", "splitter_left", "splitter_right", "lex_fence_left", "lex_fence_right",
 	"formation_body_left", "formation_body_right", "formation_fin_left", "formation_fin_right", "formation_left", "formation_right",
 	"formation_tip_left", "formation_tip_right", "formation_undertip_left", "formation_undertip_right"]
@@ -2065,8 +2065,10 @@ def fasteners_drawn(jet, image):
 	# the midpoints the row's shade. A panel line under the row, the panels'
 	# tones and the skin's shading read alike at both and cancel; a row off
 	# its line reads the skin at both, 1. Its target is the shade the build
-	# draws at the row's texel (drawn()): a head 0.28 in across on a 0.35 in
-	# texel darkens it by its share of the texel, not to the photos' 0.71.
+	# draws at those reads (phased()): a head 0.28 in across on a 0.35 in
+	# texel darkens it by its share of the texel, not to the photos' 0.71,
+	# and by how the row's heads fall across the texels. drawn(), the same at
+	# random phases, says which rows a texel can show at all.
 	# A row on the wingtip rails reads the stores' own atlas, which the
 	# build draws their heads into
 	p = FACTS["layout"].get("fasteners")
@@ -2166,40 +2168,51 @@ def fasteners_drawn(jet, image):
 		heads, middles, step = head_points(row)
 		direction = corners[-1] - corners[0]
 		direction /= max(np.linalg.norm(direction), 1e-9)
-		reads, texels = {}, []
+		reads, texels, landed = {}, [], {}
 		for kind, points in (("heads", heads), ("middles", middles)):
-			values, normals = [], []
+			values, normals, met = [], [], []
 			for q in points:
 				near = ((low <= q + 3) & (high >= q - 3)).all(1)
-				value, normal = np.nan, np.array([0.0, 1.0, 0.0])
+				value, normal, hit = np.nan, np.array([0.0, 1.0, 0.0]), None
 				if near.any():
 					j = face(q, tris, near)
 					normal = facing[j]
 					texels.append(texel_of(tris[j], uvs[j], picture.shape[0]))
+					read, index, at = paint_at(tris, uvs, picture, (q + 2.0 * normal)[None], -normal, near)
+					if index[0] >= 0:
+						hit = (index[0], at[0])
 					if clear(q, direction, k):
-						value = paint_at(tris, uvs, picture, (q + 2.0 * normal)[None], -normal, near)[0][0]
+						value = read[0]
 				values.append(value if np.isfinite(value) and value > 0 else np.nan)
 				normals.append(normal)
+				met.append(hit)
 			# over the panels' tones laid there (laid()): a row crossing panel
 			# lines reads heads and midpoints in panels toned up to 2% apart
 			# (row 101, 22 in across the LEX's top), a third of a head's dot
 			reads[kind] = np.array(values) / laid(jet, np.array(points), np.array(normals))
+			landed[kind] = met
 		if not texels:
 			raise ValueError(f"layout.fasteners row {k}: no head or midpoint on the painted skin")
 		texel = float(np.median(texels))
-		expected = drawn(texel, step, p["diameter"] / 2, p["shade"])
-		if 1 - expected < 0.03:
+		typical = drawn(texel, step, p["diameter"] / 2, p["shade"])
+		if 1 - typical < 0.03:
 			coarse += 1   # a head on a texel this coarse darkens it less than the paint's own grain
 			continue
 		middle = np.nanmedian(np.r_[reads["heads"], reads["middles"]]) if np.isfinite(np.r_[reads["heads"], reads["middles"]]).any() else 0.0
-		if middle * (1 - expected) * 255 < 3:
+		if middle * (1 - typical) * 255 < 3:
 			dark += 1   # a dot under three of the atlas's levels: row 101 in the LEX slot's paint, 36 levels, its heads 2
 			continue
-		kept = {kind: v[np.isfinite(v) & (np.abs(v / max(middle, 1e-9) - 1) < 0.2)] for kind, v in reads.items()}
+		# what the build draws at each read: its texels round it, darkened by
+		# the row's heads where the reads met the skin (phased())
+		placed = np.array([hit[1] for hit in landed["heads"] if hit is not None]).reshape(-1, 3)
+		shades = {kind: np.array([phased(tris[hit[0]], uvs[hit[0]], picture.shape[0], hit[1][None], placed, p["diameter"] / 2, p["shade"])[0] if hit is not None else np.nan for hit in met]) for kind, met in landed.items()}
+		clean = {kind: np.isfinite(v) & np.isfinite(shades[kind]) & (np.abs(v / max(middle, 1e-9) - 1) < 0.2) for kind, v in reads.items()}
+		kept = {kind: reads[kind][mask] for kind, mask in clean.items()}
 		if len(kept["heads"]) < 3 or len(kept["middles"]) < 3:
 			crowded += 1
 			continue
 		measured = float(np.median(kept["heads"]) / np.median(kept["middles"]))
+		expected = float(np.median(shades["heads"][clean["heads"]]) / np.median(shades["middles"][clean["middles"]]))
 		# the reads' own scatter: each group's robust spread over its median,
 		# the medians' ratio's standard error from both (a median's is 1.25
 		# times the mean's); row 8 runs down the lower side where it turns
@@ -2208,7 +2221,7 @@ def fasteners_drawn(jet, image):
 		spread = lambda v: 1.4826 * np.median(np.abs(v / np.median(v) - 1))
 		error = 1.25 * math.sqrt(spread(kept["heads"]) ** 2 / len(kept["heads"]) + spread(kept["middles"]) ** 2 / len(kept["middles"]))
 		darkening.append((1 - measured) / max(1 - expected, 1e-6))
-		# lighter than drawn() by half the darkening the row's texel allows,
+		# lighter than phased() by half the darkening its texels allow,
 		# or twice what its reads can tell if more, fails (a row undrawn reads
 		# 1); darker passes down to the shade of a head covering its whole
 		# texel (the build's own texel, read off its atlas, can be finer than
@@ -2261,6 +2274,37 @@ def drawn(texel, pitch, radius, shade, count=256):
 				value += weight * (1 - (1 - shade) * share)
 		return value
 	return float(np.median(read(row[:, 3])) / np.median(read(row[:, 3] + 0.5 * pitch * along)))
+
+
+def phased(triangle, uv, size, points, heads, radius, shade):
+	# The atlas's reads at points (N, 3) on one face (its corners (3, 3) and
+	# their UVs (3, 2)) of a size-texel atlas, with heads (M, 3) drawn as
+	# build.py fasteners() draws them: each texel darkened by the share of
+	# it the nearest head's disc covers, by its centre's distance from the
+	# head (the centre laid on the face's plane through its UVs), and read
+	# between texels as sample() reads; the paint 1. A row's heads fall at
+	# one phase across the texels when its pitch is near a whole number of
+	# them: row 37's five, each within 0.2 px of a texel's corner, read 3.4%
+	# darker where drawn()'s heads at random phases read 6.6%
+	triangle, uv, points = np.asarray(triangle, float), np.asarray(uv, float) * size, np.asarray(points, float)
+	edges = np.stack([triangle[1] - triangle[0], triangle[2] - triangle[0]], 1)
+	steps = np.stack([uv[1] - uv[0], uv[2] - uv[0]], 1)
+	inches = edges @ np.linalg.inv(steps)   # a step of one pixel along each atlas axis, on the jet
+	texel = texel_of(triangle, uv / size, size)
+	local = np.linalg.lstsq(edges, (points - triangle[0]).T, rcond=None)[0]
+	pixel = uv[0] + (steps @ local).T - 0.5
+	base = np.floor(pixel)
+	fraction = pixel - base
+	heads = np.asarray(heads, float).reshape(-1, 3)
+	value = np.zeros(len(points))
+	for dx in (0, 1):
+		for dy in (0, 1):
+			centre = triangle[0] + (inches @ (base + [dx + 0.5, dy + 0.5] - uv[0]).T).T
+			gap = np.linalg.norm(centre[:, None] - heads[None], axis=2).min(1) if len(heads) else np.full(len(points), np.inf)
+			share = np.clip((radius - gap) / texel + 0.5, 0, 1) * min(1.0, (2 * radius / texel) ** 2)
+			weight = (fraction[:, 0] if dx else 1 - fraction[:, 0]) * (fraction[:, 1] if dy else 1 - fraction[:, 1])
+			value += weight * (1 - (1 - shade) * share)
+	return value
 
 
 def weathered(jet, image):
@@ -3144,18 +3188,75 @@ def checks(jet, only=(), seen=None):
 		# any at all: a skin a hundredth of an inch through shows as a speck
 		poke = blade & (U > L)
 		yield result("shape.lex", "LEX's upper surface something pokes through", 0.0, float(poke.sum()), 0.0, "sq in")
-		tail = blade & (stations[None, :] > end - 4)
-		# most of it: a cell on the wing's root rib sees the fuselage below the rib
-		gap = float(np.nanpercentile(np.where(tail, L - U, np.nan), 95)) if tail.any() else 0.0
-		yield result("shape.lex", "LEX's end standing above what lies beneath (a step), 95% of it", 0.0, gap, 0.6)
-		# the inner wing's root ends at BL 39.9 standing above the nacelle's shoulder: the fairing beside it
-		# covers it (the wing read half an inch out, clear of its root's edge)
+		# its aft edge lies flush on what it has landed on (layout.lex aft), all
+		# along it: each buttline's last covered station, and each station's
+		# outermost covered buttline from where the edge leaves the flap's inner
+		# end, read a quarter inch inside it and against what lies beneath
+		# there. Ended on the end's last 4 in alone, the row passed a patch run
+		# on 16 in past the edge whose side stood 0.4-0.5 in up a dark strip
+		edge = F["layout"]["lex"]["aft"]
+		outer = max(p[2] for p in edge["points"])
+		inner = min(b for _, b in edge["inboard"])
+		fine, across = np.arange(438.0, end + 0.2, 0.25), np.arange(inner - 6.0, 54.1, 0.25)
+		top = heights(jet.points(["lex_right"]).reshape(-1, 3, 3), fine, across)
+		low = heights(under, fine, across)
+		on = np.isfinite(top)
+		steps = []
+		for j in range(len(across)):
+			last = np.nonzero(on[j])[0]
+			if len(last) and fine[last[-1]] > 443.0:
+				steps.append((top[j, last[-1]] - low[j, last[-1]], fine[last[-1]], across[j]))
+		for i in np.nonzero(fine > np.interp(54.0, *zip(*sorted((p[2], p[0]) for p in edge["points"]))))[0]:
+			out = np.nonzero(on[:, i])[0]
+			if len(out) and across[out[-1]] < outer:
+				steps.append((top[out[-1], i] - low[out[-1], i], fine[i], across[out[-1]]))
+		steps = [s for s in steps if np.isfinite(s[0])]
+		if len(steps) < 40:
+			raise KeyError(f"only {len(steps)} places along the LEX's aft edge")
+		step = max(steps)
+		yield result("shape.lex", f"LEX's aft edge standing above what lies beneath it, the most (FS {step[1]:g}, BL {step[2]:g})", 0.0, float(step[0]), 0.25)
+		# and on the fuselage's shoulder, inboard of the walkway's corner,
+		# flush, as the photos show its joint there: the step at its middle,
+		# the skin's facets under it reaching 0.1 in here and there (the wing's
+		# facets beside it, turning to its nose, keep the edge outboard a
+		# little off the wing). Kept at its gap over the wing, it stood 0.15 in
+		shoulder = [s[0] for s in steps if s[2] < min(p[2] for p in edge["points"]) - 0.5]
+		if len(shoulder) < 20:
+			raise KeyError(f"only {len(shoulder)} places along the LEX's aft edge on the fuselage")
+		yield result("shape.lex", "LEX's aft edge on the fuselage's shoulder standing above it, the median", 0.0, float(np.median(shoulder)), 0.1)
+		# where the photos end it: inboard of the walkway's corner its last
+		# station at each buttline on the edge's run in to its square end
+		for fs, b in edge["inboard"]:
+			j = int(round((b - 0.5 - across[0]) / 0.25))
+			last = np.nonzero(on[j])[0]
+			yield result("layout.lex", f"LEX's aft edge at BL {b - 0.5:g} (the joint on the fuselage's shoulder)", float(np.interp(b - 0.5, *zip(*sorted([(q, f) for f, q in edge["inboard"]])))), float(fine[last[-1]]) if len(last) else math.nan, 0.75, "FS in")
+		# across its top behind the junction, short of where the aft edge comes
+		# in over the wing root's crest (FS 447), no groove or ridge 2 in
+		# either side of a buttline beyond its own fall over the crest: settled
+		# into the root's hidden fall inboard of the crest and lifted back out,
+		# it dipped 1.2 in at BL 40-41 and stood 1.0 in up at BL 42.5-43
+		over = np.arange(412.0, 447.0, 1.0)
+		across_ = np.arange(32.0, 50.01, 0.5)
+		h = heights(jet.points(["lex_right"]).reshape(-1, 3, 3), over, across_)
+		bend = h[4:-4] - (h[:-8] + h[8:]) / 2
+		if np.isfinite(bend).sum() < 200:
+			raise KeyError(f"only {int(np.isfinite(bend).sum())} places across the LEX's top behind the junction")
+		yield result("shape.lex", "LEX's top behind the junction, FS 412-446: its deepest groove 2 in either side of a buttline", 0.0, float(-np.nanmin(bend)), 0.7)
+		yield result("shape.lex", "LEX's top behind the junction, FS 412-446: its highest ridge 2 in either side of a buttline", 0.0, float(np.nanmax(bend)), 0.5)
+		# and behind it the fuselage's shoulder runs on level, not still rising
+		# to the deck's height (a dip along the LEX's end)
+		shoulder = jet.points(["fuselage"]).reshape(-1, 3, 3)
+		run = heights(shoulder, np.array([450.75, 452.75, 454.75, 456.75]), np.array([30.0, 32.0, 34.0, 36.0]))
+		yield result("shape.lex", "fuselage's shoulder rising behind the LEX's end, FS 450.75-456.75 over BL 30-36, the most", 0.0, float((run.max(1) - run[:, 0]).max()), 0.2)
+		# the inner wing's root ends at BL 39.9: the LEX beside it, and behind
+		# the LEX the fuselage's shoulder, covers it (the wing read half an
+		# inch out, clear of its root's edge)
 		cells = np.array([39.5, 40.5])
-		over = heights(jet.points(["lex_right"]).reshape(-1, 3, 3), stations, cells)[0]
+		over = np.fmax(heights(jet.points(["lex_right"]).reshape(-1, 3, 3), stations, cells)[0], heights(jet.points(["fuselage"]).reshape(-1, 3, 3), stations, cells)[0])
 		wing = heights(jet.points(["wing_inner_right"]).reshape(-1, 3, 3), stations, cells)[1]
 		span = (stations > junction) & np.isfinite(wing)
 		bare = np.where(span & np.isfinite(over), wing - over, np.where(span, np.inf, -np.inf))
-		yield result("shape.lex", "wing's root end standing above the LEX fairing beside it, the most", 0.0, max(float(bare.max()), 0.0), 0.05)
+		yield result("shape.lex", "wing's root end standing above the LEX or the fuselage beside it, the most", 0.0, max(float(bare.max()), 0.0), 0.05)
 		# no hollow under the LEX: the inner wing's leading edge inboard of the
 		# junction, every inch over BL 40-54, lies inside the LEX, the fuselage,
 		# the inlet and the splitter (a ray each way along each axis meets one),
@@ -3291,12 +3392,22 @@ def checks(jet, only=(), seen=None):
 	def root():
 		r = F["layout"]["wing"]["root"]
 		skin = jet.points(["fuselage", "lex_right", "wing_inner_right", "flap_leading_inner_right", "flap_trailing_right"]).reshape(-1, 3, 3)
+		fitted = []
 		for label, key in (("the FS 433 joint on the LEX's top", "front"), ("the spar joint", "spar"), ("the flap's gap", "hinge")):
 			for fs, wl, bl in r[key]:
 				top = skin_top(skin, fs, bl)
 				if top is None:
 					raise KeyError(f"no skin over FS {fs}, BL {bl}")
 				yield result("layout.wing", f"root's upper skin at {label}, BL {bl:g}", wl, top, r["uncertainty"][key], "WL in")
+				if key != "front":
+					fitted.append(abs(top - wl))
+		# the lift is fitted through these points (build.py rooted()), and
+		# the pieces draw the lines through (Surface.lines), so the skin
+		# passes through them but for the facets between its rings, 2 in
+		# apart near the root (0.07 in at BL 57); drawn across the spar line
+		# between the chord's stations at 55 and 60%, it stood 0.15 in under
+		# it (the FS 433 joint's line lies under the LEX's top)
+		yield result("layout.wing", "root's upper skin at the spar joint's and flap gap's points it is fitted through, the most", 0.0, max(fitted), 0.1, "in")
 		a = F["layout"]["lex"]["aft"]
 		inner, reach = min(p[2] for p in a["points"]), F["layout"]["surfaces"]["lef"]["inner"][0]
 		for fs, wl, bl in a["points"]:
@@ -3733,6 +3844,17 @@ def checks(jet, only=(), seen=None):
 				raise KeyError(f"nothing of the {side} nacelle at FS {station}")
 			return float(near[:, 1].min())
 
+		def edge(station, buttline, side):
+			# the skin's lowest waterline where the station's cut crosses the buttline
+			q = jet.cut(["fuselage"], [station, 100, 0], [1, 0, 0]).reshape(-1, 2, 3)
+			sign = 1 if side == "right" else -1
+			a, b = q[:, 0], q[:, 1]
+			hit = (a[:, 2] * sign - buttline) * (b[:, 2] * sign - buttline) < 0
+			if not hit.any():
+				raise KeyError(f"nothing of the {side} nacelle at FS {station}, BL {buttline}")
+			t = (buttline - a[hit, 2] * sign) / (b[hit, 2] * sign - a[hit, 2] * sign)
+			return float((a[hit, 1] + (b[hit, 1] - a[hit, 1]) * t).min())
+
 		aft = n["aft"]
 		# the outline follows the keel line until the doors' blister leaves it,
 		# at the line's low point ahead of the blister's first knot (the end of
@@ -3745,21 +3867,43 @@ def checks(jet, only=(), seen=None):
 			yield result("layout.nacelle", f"{side} nacelle's bottom off the HATP keel line, FS {low}-{high}, worst", 0.0, max(misses, key=abs), 1.0)
 			for s in (650, 666, 685):
 				yield result("layout.nacelle", f"{side} nacelle's bottom at FS {s}", float(np.interp(s, [k[0] for k in aft], [k[1] for k in aft])), bottom(s, side), 1.0, "WL in")
-			# the blister's knots, but its last, which only shapes its step up
-			# onto the nacelle's own line, crossing it before
-			for s, w in n["door"][:-1]:
+			for s, w in n["door"]:
 				yield result("layout.nacelle", f"{side} nacelle's bottom at FS {s:g} (the main gear doors' blister)", w, bottom(s, side), 0.5, "WL in")
 			for s, w in n["line"]:
 				yield result("layout.nacelle", f"{side} nacelle's bottom at FS {s:g} (the photos' lower outline)", w, bottom(s, side), 0.5, "WL in")
 		# the bottoms fair aft of the main gear doors' blister (layout.nacelle
 		# slack): passed exactly through every photo knot they bent up and
-		# down 2-4.5 deg every 8-20 in, soft blobs in grazing light. From
-		# clear of the blister's step (FS 574-580) to where the nacelles
-		# begin rounding into the nozzles' circle (layout.nacelle end round),
-		# a turn of their own
+		# down 2-4.5 deg every 8-20 in, soft blobs in grazing light. To where
+		# the nacelles begin rounding into the nozzles' circle (layout.nacelle
+		# end round), a turn of their own
 		end = F["layout"]["nacelle"]["end"]["round"]
 		rms, worst = swing(jet, np.arange(582.0, end + 1.0, 1.0), (16.0, 24.0, 32.0))
-		yield result("layout.nacelle", f"nacelles' bottoms under BL 16-32, FS 588-{end - 6:g}: the lengthwise bending's swing about its 4 ft mean, rms (worst {worst:.1f})", 0.0, rms, 0.8, "deg over 8 in")
+		yield result("layout.nacelle", f"nacelles' bottoms under BL 16-32, FS 588-{end - 6:g}: the lengthwise bending's swing about its 4 ft mean, rms (worst {worst:.1f})", 0.0, rms, 0.65, "deg over 8 in")
+		# and along the blister's rise out of the doors onto the nacelles' own
+		# line, clear of the scoop boxes (layout.nacelle scoop), whose aft step
+		# the side views read as the skin's: no bend of it turns over 8 in
+		# harder than the photos' knots ask (built through the boxes' step it
+		# turned 10 deg up and 10 deg down; that row began at FS 588, behind it)
+		box = n["scoop"]
+		for across_, most in (((30.0,), 0.85), ((33.0,), 0.75), ((15.0, 36.0), 1.9)):
+			rms, worst = swing(jet, np.arange(546.0, 607.0, 1.0), across_)
+			yield result("layout.nacelle", f"nacelles' bottoms under BL {' and '.join(f'{b:g}' for b in across_)}, FS 552-600, round the doors' aft end: the lengthwise bending's swing about its 4 ft mean, rms (worst {worst:.1f})", 0.0, rms, most, "deg over 8 in")
+		# the scoop box under each nacelle: its outline, and its face off the
+		# skin just ahead of it and just behind it
+		p = jet.points(["scoops_nacelle"])
+		middle = (box["inner"] + box["outer"]) / 2
+		for side in ("left", "right"):
+			q = p[(p[:, 2] < 0) == (side == "left")]
+			for label, want, got in (("front face", box["front"], q[:, 0].min()), ("aft face", box["aft"], q[:, 0].max())):
+				yield result("layout.nacelle", f"{side} nacelle's scoop box, its {label}", want, float(got), 0.1, "FS in")
+			for label, want, got in (("inboard side", box["inner"], np.abs(q[:, 2]).min()), ("outboard side", box["outer"], np.abs(q[:, 2]).max())):
+				yield result("layout.nacelle", f"{side} nacelle's scoop box, its {label}", want, float(got), 0.1, "BL in")
+			for label, s, beside, want in (("front", box["front"], -0.5, box["proud"][0]), ("aft end", box["aft"], 0.5, box["proud"][1])):
+				face = float(q[np.abs(q[:, 0] - s) < 0.05, 1].min())
+				yield result("layout.nacelle", f"{side} nacelle's scoop box's face off the skin at its {label}", want, edge(s + beside, middle, side) - face, 0.3)
+			# the ramp: open to the skin at its throat, the box's face either side
+			lip = q[(np.abs(q[:, 0] - box["throat"]) < 0.05) & (np.abs(np.abs(q[:, 2]) - middle) < box["half"] + 0.05)]
+			yield result("layout.nacelle", f"{side} nacelle's scoop box, its ramp's depth at the throat", box["proud"][0] + (box["proud"][1] - box["proud"][0]) * (box["throat"] - box["front"]) / (box["aft"] - box["front"]), float(np.ptp(lip[:, 1])) if len(lip) else math.nan, 0.15)
 		# the outer face between the flap and the stabilator through the photos'
 		# strips at its widest line and its lower corner seen from below
 		def outer(station, waterline, side):
@@ -3775,21 +3919,36 @@ def checks(jet, only=(), seen=None):
 				raise KeyError(f"nothing of the {side} nacelle's side at FS {station}, WL {waterline}")
 			return float(max(abs(x) for x in found))
 
+		# behind the main gear bay the lower corner no squarer than the photos'
+		# outlines have it (layout.nacelle side lower): how far the section
+		# reaches each way they face, the corner's own skin alone
+		lower = F["layout"]["nacelle"]["side"]["lower"]
+		for s, deg, want in lower["outline"]:
+			for side in ("left", "right"):
+				q = jet.cut(["fuselage"], [s, 100, 0], [1, 0, 0])
+				b = q[:, 2] * (1 if side == "right" else -1)
+				near = (b > 12) & (q[:, 1] < 100)
+				if not near.any():
+					raise KeyError(f"nothing of the {side} nacelle at FS {s}")
+				reach = float((b[near] * math.sin(math.radians(deg)) - q[near, 1] * math.cos(math.radians(deg))).max())
+				yield result("layout.nacelle", f"{side} nacelle's lower corner at FS {s:g}, its reach {deg:g} deg off straight down", want, reach, lower["tolerance"])
+		# and drawing in evenly between the bay and there: with the loft's
+		# pinned column (build.py BAY_COLUMN) run straight from the bay's
+		# corner to its own place it stood out of the rounded section, 0.7 in
+		# at FS 588, and turned in 13-15 deg over 8 in
+		facing = np.radians([17.5, 31.3, 42.0, 53.0])
+		reaches = []
+		for s in np.arange(566.0, 621.0, 2.0):
+			q = jet.cut(["fuselage"], [s, 100, 0], [1, 0, 0])
+			near = np.abs(q[:, 2]) > 12
+			reaches.append([max(b * math.sin(a) - w * math.cos(a) for w, b in q[near & (q[:, 1] < 100) & (q[:, 2] * sign > 0)][:, 1:] * [1, sign]) for sign in (1, -1) for a in facing])
+		slope = np.diff(np.array(reaches), axis=0) / 2
+		bend = np.degrees(np.arctan(slope[4:]) - np.arctan(slope[:-4]))
+		yield result("layout.nacelle", "nacelles' lower corners, FS 568-618, their reach 17-53 deg off straight down: its lengthwise bending, rms", 0.0, float(np.sqrt((bend ** 2).mean())), 6.4, "deg over 8 in")
 		# the main gear bay's corner (layout.nacelle bay): the bottom's outboard
 		# edge along its knots, where the eases leave it whole; the band above
 		# it at the outer door's hinge, and the crease
 		bay = F["layout"]["nacelle"]["bay"]
-
-		def edge(station, buttline, side):
-			# the skin's lowest waterline where the station's cut crosses the buttline
-			q = jet.cut(["fuselage"], [station, 100, 0], [1, 0, 0]).reshape(-1, 2, 3)
-			sign = 1 if side == "right" else -1
-			a, b = q[:, 0], q[:, 1]
-			hit = (a[:, 2] * sign - buttline) * (b[:, 2] * sign - buttline) < 0
-			if not hit.any():
-				raise KeyError(f"nothing of the {side} nacelle at FS {station}, BL {buttline}")
-			t = (buttline - a[hit, 2] * sign) / (b[hit, 2] * sign - a[hit, 2] * sign)
-			return float((a[hit, 1] + (b[hit, 1] - a[hit, 1]) * t).min())
 
 		f0, f1, f2, f3 = bay["fade"]
 		hinge = F["layout"]["gear"]["doors"]["outer"]["hinge"]
@@ -3802,8 +3961,8 @@ def checks(jet, only=(), seen=None):
 			for s in hinge[:2]:
 				yield result("layout.nacelle", f"{side} main gear bay's band at the outer door's hinge, FS {s:g}", across(s), outer(s, (edge(s, across(s) - 0.5, side) + crease) / 2, side), 1.0, "BL in")
 			yield result("layout.nacelle", f"{side} main gear bay's crease, FS {hinge[0]:g}", beside, outer(hinge[0], crease, side), 1.0, "BL in")
-			# aft of the door, where its buttline eases in
-			yield result("layout.nacelle", f"{side} main gear bay's corner at FS 594", across(594), outer(594, edge(594, across(594) - 0.5, side) + 1.0, side), 1.0, "BL in")
+			# aft of the door, where the wedge begins easing out
+			yield result("layout.nacelle", f"{side} main gear bay's corner at FS {f2:g}", across(f2), outer(f2, edge(f2, across(f2) - 0.5, side) + 1.0, side), 1.0, "BL in")
 		# and between them the face is not hollow: no point of it inside the
 		# chord from the line to the corner, wherever the side reshapes it (the
 		# union swelling the face at the line pinched it 0.6 in at FS 548)
@@ -3811,7 +3970,9 @@ def checks(jet, only=(), seen=None):
 		low = float(np.mean([p[1] for p in n["side"]["corner"]]))
 		start, end = n["side"]["fade"]
 		for side in ("left", "right"):
-			for s, w, b in n["side"]["line"] + n["side"]["corner"]:
+			# (its lower corner's point fixes the exponent above the centre;
+			# below it the lower outline's rows hold the face)
+			for s, w, b in n["side"]["line"]:
 				yield result("layout.nacelle", f"{side} nacelle's outer face at FS {s:g}, WL {w:g}", b, outer(s, w, side), 0.5, "BL in")
 			worst, where = 0.0, None
 			# where the LAU-116's fairing stands over the cheek box, the skin
@@ -4013,6 +4174,8 @@ def checks(jet, only=(), seen=None):
 		# 0.65-0.66 deg from any start past it) to where the nacelles begin
 		# rounding into the nozzles
 		end = F["layout"]["nacelle"]["end"]["round"]
+		rms, worst = swing(jet, np.arange(546.0, 607.0, 1.0), (5.0, 10.0, 14.0))
+		yield result("layout.band", f"belly band under BL 5-14, FS 552-600, ahead of and under the keel's front: the lengthwise bending's swing about its 4 ft mean, rms (worst {worst:.1f})", 0.0, rms, 0.8, "deg over 8 in")
 		rms, worst = swing(jet, np.arange(606.0, end + 1.0, 1.0), (6.0, 10.0, 14.0))
 		yield result("layout.band", f"belly band under BL 6-14, FS 612-{end - 6:g}: the lengthwise bending's swing about its 4 ft mean, rms (worst {worst:.1f})", 0.0, rms, 0.8, "deg over 8 in")
 
