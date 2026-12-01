@@ -161,6 +161,72 @@ class RootLiftTest(unittest.TestCase):
 			self.assertLess(max(abs(b - a) for a, b in zip(heights, heights[1:])), 0.1, x)
 
 
+class RootedTest(unittest.TestCase):
+	# The root's lines read off the photos' points (build.py rooted()): each
+	# point keyed on the span station whose upper skin, lifted along the
+	# surface's up to the point's height, stands at its buttline. On a wing
+	# with anhedral the up tilts outboard, so a point lifted 9 in stands about
+	# a quarter inch outboard of its station
+	@classmethod
+	def setUpClass(cls):
+		tree = ast.parse((HERE / "build.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("rooted", "smooth", "between")]
+		cls.space = {"math": math, "INCH": 0.0254, "ORIGIN": {"station": 456, "waterline": 105}}
+		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), cls.space)
+
+	class Point:
+		def __init__(self, x, y, z):
+			self.x, self.y, self.z = x, y, z
+
+		def __add__(self, o):
+			return RootedTest.Point(self.x + o.x, self.y + o.y, self.z + o.z)
+
+		def __mul__(self, k):
+			return RootedTest.Point(self.x * k, self.y * k, self.z * k)
+
+	class Wing:
+		# a right wing, chord falling outboard, swept, its section 6% thick,
+		# its span falling 1 in 20
+		def __init__(self):
+			norm = math.hypot(0.05, 1.0)
+			self.up = RootedTest.Point(0.0, -0.05 / norm, 1.0 / norm)
+
+		def station(self, u):
+			inch = 0.0254
+			return RootedTest.Point(-u * 0.6 * inch, -u * inch, -0.05 * u * inch), 150.0 - 0.3 * u, 0.06
+
+		def point(self, u, x, side=0.0):
+			leading, chord, thickness = self.station(u)
+			height = 0.06 * chord * math.sin(math.pi * x) * side
+			return leading + RootedTest.Point(-x * chord * 0.0254, 0.0, 0.0) + self.up * (height * 0.0254)
+
+	def placed(self, wing, u, x, lift):
+		# the photo's point of a known station, chord fraction and lift
+		p = wing.point(u, x, 1) + wing.up * (lift * 0.0254)
+		return [456 - p.x / 0.0254, 105 + p.z / 0.0254, -p.y / 0.0254]
+
+	def test_each_point_keys_on_the_station_its_lifted_skin_stands_at(self):
+		wing = self.Wing()
+		truth = {
+			"front": [(42.0, 0.2, 7.0), (46.0, 0.19, 5.5), (52.0, 0.18, 3.5)],
+			"spar": [(46.0, 0.57, 5.3), (51.0, 0.57, 3.4), (60.0, 0.565, 1.9), (90.0, 0.56, 0.8)],
+			"hinge": [(54.5, 0.71, 1.45), (70.0, 0.705, 1.0), (94.0, 0.70, 0.5)],
+		}
+		aft = [(54.0, 0.25, 3.0), (56.0, 0.25, 2.6)]
+		root = {key: [self.placed(wing, *k) for k in v] for key, v in truth.items()}
+		root.update({"end": 132.0, "inboard": {"buttline": 40.0, "front": 5.5, "spar": 6.0}})
+		self.space["LAYOUT"] = {"wing": {"root": root}, "lex": {"aft": {"points": [self.placed(wing, *k) for k in aft]}}}
+		lines = self.space["rooted"](wing)["lines"]
+		for (chords, lifts), key in zip(lines, ("front", "spar", "hinge")):
+			for u, x, lift in truth[key]:
+				# the photo's point stands outboard of its station
+				self.assertGreater(abs(self.placed(wing, u, x, lift)[2] - u), 0.15)
+				found = min(chords, key=lambda k: abs(k[0] - u))
+				self.assertAlmostEqual(found[0], u, places=3, msg=(key, u))
+				self.assertAlmostEqual(found[1], x, places=4, msg=(key, u))
+				self.assertAlmostEqual(dict(lifts)[found[0]], lift, places=3, msg=(key, u))
+
+
 class QuarterTest(unittest.TestCase):
 	# The nacelles' upper outboard quarter's exponent along the stations
 	# (build.py quarter()): the section's own before the fade, the shoulder's

@@ -1665,6 +1665,14 @@
 				"stabilator_tip_leading_left": [
 					3036,
 					3475
+				],
+				"belly_vent_right": [
+					3261.7,
+					3068.3
+				],
+				"belly_vent_left": [
+					3262.2,
+					3191.4
 				]
 			},
 			"edges": {
@@ -7727,6 +7735,10 @@
 				"hook_point": [
 					349,
 					1221
+				],
+				"belly_hole_starboard": [
+					937.9,
+					1234.1
 				]
 			},
 			"notes": "SIDE: the jet's right (starboard) side from below and behind, confirmed from the photo (nose to photo-right, the near wing seen from beneath carries a 330-gal tank and an AIM-9 at its tip, the fin's outer face shows 300/NK). Rough single-photo solve (rms 21 px): camera about 39 deg behind abeam and 19 deg below the wing plane, field of view about 52 deg. In flight, gear up. The starboard flap's outboard trailing corner (fold_trailing_right) sits about 15 px forward of the aileron's trailing-edge line extended, the aileron's inboard corner at about 1406,764 with the chordwise gap between them: a step at the fold line (planform or a small flap/aileron difference). Stabilator deflection not judged. Fin, stabilator and wingtip corners are intersections of line fits to both edges (the outlines themselves are rounded there). UNDERSIDE: there is no sky silhouette of the starboard nacelle's underside here; the station-7 tank hides the lip's outer and upper parts and the centreline tank the belly between the nacelles. underside_right is a tonal boundary inside the shadowed underside: the lower edge of a lit strip along the starboard nacelle's lower side, starting where the cited lip bottom projects (1690,1217) and running aft. It is probably the nacelle's lower occluding contour against the farther belly, but that cannot be checked, so it is labelled contour_right, not outline (photos.py would score an outline against the model's outer silhouette, which here is a different edge). From x 1450 aft the lowest light edge is panel_lower_right: the lower edge of a light panel with a seam along its top, a rounded aft end at x ~1260 and a raked forward edge (x 1395-1500), at about FS 485-530: probably the main landing-gear door, possibly a launcher on station 6; unresolved, so this part may be a door edge rather than the contour. Cast with the rough camera onto BL +26: WL 78.3 at the lip end (FS ~416), 76.7 at FS 442, 74.1 at FS 465, 73.4 at FS 481, about 72.5 at FS 489-499 (lowest), then 74.1-74.9 along the panel edge at FS 509-528. In this view 6 in of buttline equals about 2.5 in of waterline, so a contour drifting inboard aft would read as part of this descent: the photo rules out a rise behind the lip but alone cannot fix how far the bottom drops. NOT MARKED: inlet points (behind the tank), nozzle_exit_bottom_* (the exit lips' lower ends are not crisp; the left one runs into the left stabilator's outline), hook_point (not identified with certainty), blade_nose_bottom_* (the blade is visible at 2316-2338, 1194-1222 but its bottom edge is rounded and blurred, corners not to 3 px), wingtip_trailing_left, fin_tip_*_left. LEAST SURE: pitot_tip_left (faint streak, +-3 px); aoa_right (base of the cone, plate not visible); stabilator_tip_leading_right (rounded corner with a light tip strip; line-fit intersection); wingtip_trailing_right (rounded corner; intersection of the trailing edge with the tip edge's outer boundary). Left out of the catalogue: the two lines traced along the right nacelle's underside (the lit strip, which cannot fix its buttline, and the light panel's lower edge, a door or a store); facts.json layout.nacelle describes what they show. HOOK (2026-10-31): hook_pivot is the centre of the round end cap on the stowed hook's pivot fitting; hook_point the shoe's aft tip. The shoe is the bright white block by the right nozzle (+-4 px); the cap is seen from below (+-4 px). POSE: fitted by verify/poses.py once the sky check could read the blue sky (2026-11-01). The right stabilator (+4.3 deg) and right flap (+4.3 deg) fits are left out: this photo's own marks on those surfaces (stabilator_tip_leading_right, fold_trailing_right) fit at 3.0 px rms with them at rest and 4.3 px posed, and posed they moved the whole solve (dvids9820744's camera slid 17% along its depth; two fin leading edges in other photos went from 1.1-1.3 in to 1.7-1.8). The outline fits there soak up some other error. POSE (2026-11-20): stabilators left +0.01, right +0.01 rad, fitted with the sky check's own measure over -0.3 to +0.3 rad with the panel at WL 104 (layout.stabilator). POSE (2026-11-20): rudders right -0.225 -> -0.20 rad, fitted with the sky check's own measure over -0.6 to +0.6 rad (within the 30 deg travel, ending under 0.5 in). POSE (2026-11-20): stabilators right +0.000 -> +0.06 rad, fitted with the sky check's own measure over -0.3 to +0.3 rad (ending under 0.6 in).",
@@ -7862,6 +7874,26 @@
 				"hook_point": [
 					1413,
 					1551
+				],
+				"belly_hole_starboard": [
+					1811.1,
+					1457.2
+				],
+				"belly_hole_port": [
+					1795.8,
+					1633.2
+				],
+				"belly_slot_port": [
+					1771.3,
+					1603.3
+				],
+				"belly_vent_right": [
+					1760.7,
+					1465.6
+				],
+				"belly_vent_left": [
+					1753.5,
+					1627.9
 				]
 			},
 			"notes": "SIDES: the belly faces the camera (stores hang toward it; no canopy or fin tops), with the nose to photo-right. The photo is not mirrored: the crew-name stencils on the belly read normally, toward the nose, and text reading forward on a downward-facing surface has its top toward the aircraft's right. So the aircraft's RIGHT wing, stabilator and pitot are at the photo TOP, the same handedness as dvids9820744. Two checks agree: the only fin standing out beyond the outline is at the top (the right fin, as expected with the camera slightly to the jet's right), and the right pitot shows inside the nose outline while the left one shows beyond it. VIEW: not square-on. The camera is a little aft of vertical (about 20 px of each nozzle's interior shows through the exit) and to the right. Each pair's left member sits 50-90 px further aft in the photo (3-3.5% of the pair's spacing), and the near (right) side images a few percent larger. Stores (AGM-84D, AGM-88E, AIM-120D, AIM-9X on the tip rails, two tanks) carry no marks. MARKS: stabilator_tip_leading_*, wingtip_trailing_*, lex_wing_* and apex are the intersections of half-intensity edge fits; the visible corners are rounded by 1-3 px. wingtip_trailing_* is where the trailing edge meets the tip edge. The tip rails stand clear of these corners in this view: sky shows between rail and tip on the left, a dark band on the right. fold_trailing_* is the flap's outboard trailing corner at the flap/aileron gap, a dark line across the trailing edge (right: gap y 955-960, the flap below it; left: gap y 2061-2064, the flap above it). pitot_tip_* is the front end of each probe's forward-pointing tube. Right: the faint 2 px tube running forward along y 1418.5 from the dark strut; the darker line 11 px below it, ending at (3183, 1430), is its shadow. Left: the lit streak below the nose outline, ending at x 3183. Both match the L-shaped probes in navy090707N7665E003. hook_point: the lit shank ends at x 1422 in a short dark shoe whose aft edge against the sky is at x 1413 (y 1543-1562, merging into the lower nozzle beyond). y is on the shank's centreline, about 4 in forward of the nozzle lips as the model has it. NOT MARKED: lex_apex_* (the outline kinks at (3034, 1387) right and (2996, 1529) left are 38 px apart in x where the other pairs predict about 10. The model's apex is high on the side, WL 125 at BL 15.5, so from this angle at least one kink is where the LEX edge passes behind the fuselage outline, not the apex; neither is trusted). wingtip_leading_* (the launcher rails and AIM-9X lie along the tips over the forward corners). stabilator_tip_trailing_* (heavily rounded). nozzle_exit_bottom_* (each exit is seen nearly edge-on; the bottom point is the forward-most point of an exit ellipse that is flat to 2 px over +-30 px across). hook_pivot (the fitting at x 1640-1685, y 1545-1567 shows several dark holes; the end cap can't be told among them). aoa_* (the right probe is a faint short dark line at x 3164-3168, y 1391-1399 with no plate visible; the left is not seen). blade_nose_bottom_* and inlet points (not identified with certainty). DEFLECTIONS: stabilators can't be judged from below. The trailing edge runs straight through both fold gaps with no step (right x 1935.3 above the gap, 1935.1 below), so flaps and ailerons look to be at a common, probably small, angle. There is no step at either LEX-wing junction, so the leading-edge flaps are probably near neutral. Rudders not seen. LEAST SURE: lex_wing_left (+-4 px: a soft, low-contrast junction against the sky). pitot_tip_right (+-4 px: the tube fades out near its tip). hook_point (+-3 px in x, +-5 px in y: a dark shoe against blue sky, its lower end lost against the nozzle). The rest are +-3 px; the apex is +-2 px. POSE (2026-11-20): stabilators right +0.000 -> -0.06 rad, fitted with the sky check's own measure over -0.3 to +0.3 rad (ending under 0.6 in).",
@@ -8584,6 +8616,14 @@
 				"fin_tip_leading_left": [
 					910.9,
 					853.7
+				],
+				"belly_vent_right": [
+					892.2,
+					707.5
+				],
+				"belly_vent_left": [
+					891.5,
+					782.6
 				]
 			},
 			"notes": "The upper jet of the pair (nose near 1788, 746). SIDES: the belly faces the camera (tanks, pylons, tip launchers and the hook shank on the visible side; no canopy), nose to photo-right, so in an unmirrored photo the aircraft's RIGHT is at the photo TOP. The frame is not mirrored: the lower jet in the same frame (dvids931513b) wears the US star-and-bar under its photo-top wing (at 2235, 1152), and USN/USMC tactical schemes carry it under the right wing only (over the left). No insignia can be read on this softer jet; nothing on it contradicts the frame's handedness. VIEW: nearly square to the image: each left/right pair lies at the same x within 1 px (lex_wing 1232.1/1232.1, stabilators 769.3/768.4, tips 995.3/994.6, folds 985.6/986.3). Both canted fins stand out beyond the outline, the top (right, red tip) one further, so the camera is a little to the jet's right. Nozzle exits seen nearly edge-on. This jet is about 1.5 times softer than the lower one. MARKS: corners are intersections of half-intensity edge fits. apex: intersection of the radome's two edge lines fitted over the last 10 px (slopes +0.51/-0.50); the blurred tip's contour ends about 3 px short. aoa_*: the angle-of-attack cones show as faint 5 px spikes standing straight out of the nose outline at x 1618 on both sides; the mark is the cone's root, the plate centre (right: the spike continues about 2 px inside the lit silhouette, root at y 719; left: root on the dark outline at y 774.2). fold_trailing_*: the flap's outboard trailing corner at the flap/aileron gap, a light line across the control-surface chord from the trailing edge to the hinge line (right: line at y 497-500, the flap below it; left: line at y 989-990, the flap above it); the mark is the flap's trailing-edge line at the line's flap-side half-intensity edge. The flap's trailing edge lies 3.6 px (right) and 3.3 px (left) aft of the aileron's at the gaps. wingtip_trailing_*: the aileron's outer trailing corner; sky shows between the tip and its launcher rail at both corners. The tip edges next to the corners slope in the image (right -0.19, left +0.15 px per px) where a streamwise edge would be level: the ailerons look deflected. hook_point: the shoe's flat aft end, a dark 5 px wedge against the sky between the nozzles (aft edge x 740.9, y 742-747), y on the shank's centreline. fin_tip_leading_* (2026-11-25, #266, to hold the camera aft of the wing): each fin shows against the sky between the stabilator's leading edge and the wing's trailing edge, its tip edge level (right y 625.9 in the blue channel, the red tip band against the sky; left y 853.7 in grey, the shaded fin against the sky) running forward from behind the stabilator to the corner, where the leading edge turns down toward the root (slopes 0.41 and -0.34 px a column); the mark is the two fits' intersection, +-2 px along the tip. The trailing corners are behind the stabilators. Through the camera solved without them the pair stood 12 px (about 7.5 in) toward the jet's left of these corners, and the drains under the nacelles (FS 538) cast 2 in to the right of where navy040107N3799S002 and dvids7487365 put them; with them, all three within 0.9 in. LEAST SURE: aoa_right (+-3 px across: the spike's contrast is only 5-8 grey levels). aoa_left (+-3 px across: the root may lie up to 2.5 px inside the dark silhouette, where it cannot be seen, as the right one shows inside the lit one). apex (+-2.5 px along: blur; the edges steepen toward the tip, so the line fit may overshoot by about 1 px). hook_point (+-2 px each way). fold_trailing_right (+-1.5 px across: the gap line is 3 px wide). The rest +-2 px. NOT MARKED: pitot_tip_* (right: a dark strut root at (1603, 724) with a thin line running forward from it that fades at x 1610, about 8 px short of the length the sharper lower jet shows, so the tip cannot be placed; left: in the dark half of the nose, not seen). lex_apex_* (the model's apex is high on the side, WL 125 at BL 15.5, hidden from below behind the fuselage; the outline kink is where the LEX edge emerges a few inches aft). wingtip_leading_* (the launcher rails' lower bodies lie over the forward tip corners: each leading edge meets the rail's edge before the tip edge, and the aileron edges' slope rules out extrapolating the tip edge forward). stabilator_tip_trailing_* (rounded). nozzle_* (exits edge-on). hook_pivot, inlet and splitter points (not distinct). STORES: two wing tanks on the inboard pylons, empty outboard pylons, launchers with long slender bodies on the tips; none carries marks. No haze over the jet. STORES: left at the catalogue's full load, so every store box masks (the pair carry wing tanks and empty tip launchers, the lower jet a fuselage pod; the navy jet a centreline tank, a wing tank, a JDAM and a laser-guided bomb). POSE: unposed (2026-11-02): poses.py's leading-edge flap fits from this view were implausible or moved other photos' cameras",
@@ -8721,6 +8761,30 @@
 				"fin_tip_trailing_left": [
 					811.0,
 					116.0
+				],
+				"belly_hole_starboard": [
+					1100.0,
+					493.2
+				],
+				"belly_hole_port": [
+					955.1,
+					494.5
+				],
+				"belly_slot_starboard": [
+					1070.4,
+					474.0
+				],
+				"belly_slot_port": [
+					981.4,
+					477.1
+				],
+				"belly_vent_right": [
+					1092.8,
+					459.8
+				],
+				"belly_vent_left": [
+					954.6,
+					465.2
 				]
 			},
 			"notes": "SIDES: the belly faces the camera (the centreline tank, the wing stores, the hook and the open nozzles face it), tail at the photo top and nose at the photo bottom. Seen from below with the nose down, an unmirrored photo puts the aircraft's RIGHT at the photo RIGHT (the nose-right case, right side at the top, turned 90 deg). The photo is not mirrored: the star-and-bar is under the photo-right wing (at 1460, 605), and USN tactical schemes carry it under the right wing only (over the left). VIEW: from below and well behind, close, with strong fore-and-aft foreshortening; the nozzle exits show as open ellipses about 0.6 as tall as wide. The left stabilator's leading corner sits 28 px lower in the photo than the right's (the jet rolled relative to the camera, or the camera off to one side). MARKS: corners are intersections of half-intensity edge fits. apex: the radome tip is rounded in this view (about 5 px radius); the mark lies between the outline's extreme (y 1411.4) and the intersection of its two edge lines (y 1414.2). pitot_tip_*: the L-shaped probes show plainly: a dark strut from the skin running outboard and forward to a bend, then the tube pointing forward (photo down), ending at the mark (right: strut (1110, 1241) to (1118, 1255), tube to y 1267.2; left: strut (1044, 1244) to (1038, 1257), tube to y 1268, traced mainly in colour as a warm line against the blue-grey skin). The outline bulges just below both tubes (right near (1124, 1271), left near (1034, 1277)); those bulges are not the tubes. aoa_*: the angle-of-attack cones stand straight out of the outline, 8 px (right, y 1237.5) and 6 px (left, y 1240.9); the mark is the cone's root on the outline, where no part of the cone shows inside the silhouette. lex_wing_right: the wing's leading edge meets the LEX edge where the leading-edge flap's inboard edge (a dark line running aft up the wing) ends. fold_trailing_*: the flap's outboard trailing corner at the flap/aileron gap, a dark line across the trailing edge (left: gap at x 581-583, the flap to its right; right: gap at x 1481-1483, the flap to its left); the flap's trailing edge lies 4 px (left) and 3.3 px (right) forward (photo down) of the aileron's at the gaps. wingtip_trailing_*: the aileron's outer trailing corner; sky shows between the tip and its launcher at both corners. stabilator_tip_leading_*: where each tip edge meets the leading edge, at the bottom of the tip (the trailing edge is the top edge here). fin_tip_trailing_* (2026-11-25, #266, to hold the camera aft of the wing): both fins stand against the sky beyond the nozzles, each seen nearly edge on, its tip edge running down the photo from the apex and its trailing edge down and inboard; the mark is the apex. Right: the intersection of the half-intensity fits of the tip edge (x 1225.3 at y 116 to 1229.2 at 176) and the trailing edge (rising 1.7 px a column), 2.5 px beyond the visible tip at (1223.2, 103.0). Left: the faint tip itself (half intensity at x 810-812, y 116.5-117.5); its trailing edge is hidden behind the white antenna fairing at x 820-845, so no intersection, +-3 px along. LEAST SURE: pitot_tip_left (+-3 px along the tube: it is traced mostly in colour, which the JPEG stores at half resolution, and it lies along the silhouette). apex (+-2 px along: the rounded tip). pitot_tip_right (+-2 px along: the skin behind it is saturated, so the tube shows only as a 1 px dark line whose end is soft). aoa_* (+-2 px across). The rest +-1.5-2 px. NOT MARKED: lex_wing_left (hidden behind the targeting pod on the left fuselage station). lex_apex_* (high on the side, WL 125 at BL 15.5, hidden behind the fuselage from below). wingtip_leading_* (the launchers and the missiles' fins lie over the forward tip corners: each leading edge meets them 8-20 px short of the tip edge). stabilator_tip_trailing_* (rounded). nozzle_exit_bottom_* (the near lips show as a soft boundary between the dark interiors and the striped outer flaps, a few px wide, and the bottom point's x lies along the flat bottom of each exit ellipse; not trusted to 3 px). nozzle_root_bottom_* (forward of the exits the outer flaps end in a dark ring near y 297 and then a striped band to y 320; which is the petals' start is not clear). hook_point (the shoe is seen end-on as an 18 px ring at (1004-1022, 229-247); its aft tip cannot be placed to 3 px). hook_pivot (a round fitting with a dark centre at (1020, 410), at the shank's forward end, may be the pivot's end cap; not confirmed). inlet and splitter points (they face away from the camera). STORES: missiles on the tip launchers, a slender store on the left outboard pylon, a laser-guided bomb (olive, yellow bands) on the left inboard, a tank on the right inboard, a JDAM on the right outboard, a centreline tank and a targeting pod on the left fuselage station; none carries marks. The tanks and the pod hide the inboard wing leading edges and the belly; no haze (clear dark-blue sky); the sunlit right side of the nose is saturated. STORES: left at the catalogue's full load, so every store box masks (the pair carry wing tanks and empty tip launchers, the lower jet a fuselage pod; the navy jet a centreline tank, a wing tank, a JDAM and a laser-guided bomb). POSE: unposed (2026-11-02): poses.py's leading-edge flap fits from this view were implausible or moved other photos' cameras",
@@ -11333,6 +11397,14 @@
 				"pod_aft_right": [
 					4289.0,
 					1300.5
+				],
+				"belly_hole_starboard": [
+					3781.7,
+					2071.8
+				],
+				"belly_hole_port": [
+					3634.3,
+					2001.1
 				]
 			},
 			"notes": "SIDES: the nose points to the photo's left and the jet is upright (canopy and fins above the fuselage), so the side in view is its LEFT. The camera is below the wing plane: the near (left) wing stands up above the fuselage showing its underside (pylon fittings and a red light at (2500,1635)) with its empty tip rail at the top, and the far (right) wing hangs below the fuselage with its own empty rail at the bottom; the far fin shows aft of and about 210 px below the near one; the Spanish roundel is on the near side of the aft fuselage and '15-01' reads normally. VIEW: left rear quarter from about 12 deg below, about 30 deg aft of the beam (solve eye (-269, -110, -454) m). EXIF: Canon 1D X Mark II at 400 mm, the full 5472 px frame, FocalPlaneXResolution 3805 px/in, so f should be about 59900 px; the free fixed-mark solve takes f 140385 at 539 m (rms 5.32); held at f 59921 it gives rms 7.02 (eye (-115, -44, -193)), the apex then missing by 13.8 px. Sharp photo; edges fitted on blue-minus-red against sky. POSE: in flight, gear and hook up. Nozzles converge slightly from root to exit, no afterburner: nozzle 1, moderate confidence. Flaperons 0.1 (moderate-low): the near wing's flap outboard corner sits 13 px below the aileron's inboard corner (2958,1616) across the fold gap; with the fixed camera the model's fold point moves from (2957.4,1615.3) at flaperon 0 to (2955.0,1635.1) at 0.1; the aileron itself reads about 0 (wingtip_trailing_left's height matches flaperon 0 at load 1 to 0.9 px), so the flap and aileron differ; the right side is taken equal (its fold is hidden behind the fuselage). A posed solve with every mark prefers load 2 with flaperon 0.1 (rms 5.68) over load 1 (6.78 at flaperon 0). Stabilators about +0.08 TE down (low confidence): the far stabilator's rounded tip extreme sits at the height of the model's round at +0.10 and the near stabilator's tip edge (a grey shape with a cream highlight along it, right end rounding into its trailing edge at (4106,1736)) at about +0.07; both photo tips also stand about 30 px aft of the model's rounds at those angles. Slat about 0 (low-moderate): the left wing's leading edge at the root is a clean edge (light region to its left) running x = 2372 + 0.29 (y - 1666), parallel to the model's slat-0 line but 16 px aft; any droop would move the model's line the other way. MARKS: apex = leftmost point of the nose on row scans (round, 1 px). blade corners = intersections of fitted front/aft and bottom edges; the blade's front edge has a soft 10 px ramp (light grey blade against sky), half level at 1193.5; the blade measures 25 px long where the model projects 32. lex_apex_left = forward tip of the darker LEX underside region where its upper boundary meets its lower one (row-by-row crossings), +-3 px. antenna_dorsal_tip_front = left end of the blade's short top edge (y 1547.5); only the top 8 px of the blade show above the near wing's trailing edge and its front corner is rounded, +-2 px. Fin tips = intersections of fitted top, leading and trailing edges against sky (fin_tip_leading_right rounded, its line intersection 13 px outside the visible round; fin_tip_trailing_right re-read on the outline of the fin's dark tip cap, sharp). pod_aft_left = centre of the blunt aft end of the upper trailing-edge pod on the near fin (extreme x 3853 over y 1100-1106). pod_aft_right = centre of the far pod's aft end, which carries a white light (extreme x 4289 over y 1298-1303); the light may stand a few px proud of the pod. Moving: wingtip_trailing_left = intersection of the near tip edge (aft of the rail's end at 2690) and the aileron trailing edge (fitted 2740-2820, slope 0.434), sharp. fold_trailing_left = corner of the flap's outboard edge (y 1628.8) and its trailing edge (slope 0.33, fitted 2984-3056 against the lit region behind it), +-2 px. wingtip_trailing_right = intersection of the far aileron's trailing edge (fitted 4067-4122) and its tip edge (against a light band above the rail), 24 deg corner, rounded: the visible point is (4147.5,2146.5), +-5 px along the trailing edge. ASIDE: lex_wing_left = corner of the LEX edge (y 1779, matching the model's LEX edge) and the root leading-edge line above; 16 px aft of the model's slat-0 point, so not used as a fixed mark. stabilator_tip_trailing_right = visible extreme of the rounded far tip, not the corner of the edge lines. windscreen_base = where the dark windscreen frame wedge starts below the top silhouette's slope change; the windscreen glass is sky-coloured, so its outline is not measurable, +-10 px. STORES: empty wingtip launch rails on both tips (thin, pointed nose fairings, no missile body or fins), recorded as 'tip missile' as earlier helpers did for empty rails; no pylons under the near wing's visible underside or the far wing, no centreline or body stores. MASKS: a wire-loop antenna and two small blades under the aft fuselage that hang below the outline (Spanish-specific). NOT MARKED: canopy points (the glass is sky-coloured and its aft end and sills do not show; the bow region shows two overlapping arches, frame and HUD, so bow_top and bow_foot_left are ambiguous), radome_top and gun_port (no seam or slot visible), aoa_left (it would sit on the '15-01' dash), pitot_tip_left (not distinguishable), inlet and splitter points (the cowl lip makes no visible edge from aft; a faint vertical edge at x 2340 lies where the model puts the splitter, too faint to mark), the LEX fences (on the LEX top, hidden from below), fin_root_leading_left (behind the near wing's flap), the near stabilator corners, hook_pivot, nozzle exits, far wing's fold (where its trailing edge passes behind the fuselage). LEAST SURE: the stabilator angle, the dorsal antenna corner, pod_aft_right (light). Residuals over 7 px: fin_tip_trailing_right 8.5 (re-read on the outline of the dark tip cap, moved 1 px; the far fin's tip chord measures 243 px where the model projects 257 while the near fin's matches within 5, so the fin's projected chord, not the corner, differs; confirmed), blade_nose_bottom_front 7.5 (the blade is shorter than the model's, see MARKS; its aft corner fits to 2 px). With the fixed camera and the model posed at load 1, flaperon 0, the moving marks miss by 21.0 px (wingtip_trailing_left, all along x), 17.2 (fold_trailing_left; 14.5 at flaperon 0.1, then mostly along x) and 9.1 (wingtip_trailing_right). ASIDE (marked, left out of the solve): {\"lex_wing_left\": [2405.0, 1777.0], \"stabilator_tip_trailing_right\": [4847.4, 2055.5], \"windscreen_base\": [1393.0, 1721.5], \"wingtip_trailing_left\": [2721.3, 1512.1], \"fold_trailing_left\": [2968.1, 1628.8], \"wingtip_trailing_right\": [4157.2, 2148.2]} FOCAL: false, no prior: its free solve sets the lens near 140,000 px against the EXIF's 400 mm on a full 5472 px frame (60,000): an extender the EXIF does not record. STORE 5 (main session): a flat-bottomed fitting under the belly between the intakes, FS 360-405, its front sloped, 4-8 in deep (the sky check read it 6-7 in below the belly); the Blue Angels jets have none there, so it is entered as a store, the \"pod\" box covering FS 335-465 ahead of station 5's mount. POSE (2026-11-20): rudders left +0.000 -> +0.15 rad, fitted with the sky check's own measure over -0.6 to +0.6 rad (within the 30 deg travel, ending under 0.5 in). MASK (2026-11-24): the inner panel's streamwise aft edge at the left fold and the aileron's inboard end beside it: the photo's edge there is the aileron's trailing edge, which stands 2-3.5 in off the model's along its length (flaperons 0.1, moderate-low), and the sky check filed it under the fixed panel (wing FS 528-552, -1.6 to -2.4 in).",
@@ -11969,6 +12041,18 @@
 				"aoa_right": [
 					3548.0,
 					929.0
+				],
+				"belly_hole_starboard": [
+					1472.6,
+					1819.3
+				],
+				"belly_hole_port": [
+					1634.6,
+					1959.1
+				],
+				"belly_slot_port": [
+					1570.9,
+					1943.2
 				]
 			},
 			"stores": {
@@ -12161,6 +12245,10 @@
 				"pod_aft_right": [
 					620.5,
 					815.0
+				],
+				"belly_hole_starboard": [
+					959.7,
+					1459.6
 				]
 			},
 			"stores": {
@@ -17195,6 +17283,18 @@
 				"fin_tip_trailing_left": [
 					2897.0,
 					609.7
+				],
+				"belly_hole_starboard": [
+					2600.1,
+					1274.8
+				],
+				"belly_hole_port": [
+					2629.3,
+					1212.4
+				],
+				"belly_slot_starboard": [
+					2644.4,
+					1264.7
 				]
 			},
 			"stores": {
@@ -17344,6 +17444,22 @@
 				"fin_tip_trailing_left": [
 					3410.0,
 					909.2
+				],
+				"belly_hole_starboard": [
+					3141.6,
+					1679.7
+				],
+				"belly_hole_port": [
+					3162.9,
+					1555.2
+				],
+				"belly_slot_starboard": [
+					3185.5,
+					1655.5
+				],
+				"belly_slot_port": [
+					3196.3,
+					1578.4
 				]
 			},
 			"stores": {
@@ -18360,7 +18476,7 @@
 			"body FS 432-456 side": "Misreads (2026-11-30): the LEX's outer top beside its aft edge, FS 433-445, BL 49-54, on the outline since the LEX lands on the raised wing root there (layout.lex aft, layout.wing root, #268). dvids8559777's places (+3.8 to +3.9) and f52277001388's (+3.9 to +4.1) both walk past the LEX's lit top to its dark edge below: in the photos themselves the model's points lie on that lit top's outline (clear in f52277001388, blurred in dvids8559777). c8183843 reads the right side +0.6 to +1.25.",
 			"body FS 600-624 top": "The closed speedbrake's top, FS 597-621, BL 1-11 (2026-11-30): three photos, split by sign. dvids9393266 reads it +1.4 to +2.0 at BL 1-5, dvids6696790 (an F/A-18D) -1.0 to -1.2 at BL 2.5-4, and dvids3071258 (an F/A-18A) -0.9 to -1.3 at its forward outboard corner (BL 9-11), where body FS 600-624 upper side's note found it; its third place crossed from that sector on 2026-11-29, and three let a photo count here. The speedbrake's edges are triangulated from three rear-high photos (layout.speedbrake).",
 			"body FS 120-144 side": "The forebody's side ahead of the windscreen reads +0.8 to +1.5 in four photos (2026-11-30), a median of +1.10 where it was +0.84: dvids931513, solved again with its fin tips marked (#266), went from +0.65 to +1.52 over five places, the other three photos' readings within 0.13 of before; dvids7487365 and navy040107N3799S002 read +0.8, dvids9820744 +1.4.",
-			"body FS 576-600 lower side": "The nacelles' lower outer corner aft of the main gear doors, FS 577-599, BL 37-41, WL 78-82 (2026-11-30): 11 of 14 photos read it outside, from -0.6 to +3.5 in, and no camera height explains it: below -15 deg -0.6 to +1.9 (5 photos, median +1.6), within 15 deg of level -0.2 to +3.5 (5, +0.9), from above -0.2 to +2.0 (4, +0.9). Each photo reads as it did on 2026-11-25 to within 0.1 in (navy110715NDE843014 0.3); the median crossed 1.0 from +0.86 because navy040107N3799S002 fell from four places to two and stopped counting. Unexplained and not refitted: the lower line's refit of #239 covers FS 606-630 only.",
+			"body FS 576-600 lower side": "The nacelles' lower outer corner aft of the main gear doors, FS 577-599, BL 37-41, WL 78-82: 14 photos read it at a median of +0.06 in (-1.3 to +2.7, c8219137 the +2.7) since the lower outboard quarter takes its own exponent behind the main gear bay (2026-11-30, the README's rear fuselage). Before, 11 of the 14 read the corner outside, a median of +1.02 in, from every camera height.",
 			"slat FS 384-408": "As slat FS 432-456 (2026-11-30): f43326115074 reads the inner leading-edge flaps' leading edge at their inner ends (FS 404-408, BL 55-61) +1.2 to +2.8 on both sides, where dvids7487365 reads -0.3 to +0.6; that photo's flap poses split left from right (-9/+16 deg), so the droop, not the edge, is unsettled. Moving the flaps' backs onto the hinge line the photos show (#277) left it as it was (+1.47 to +1.44).",
 			"gear FS 528-552 down": "The open main gear doors' angles, not their shape (2026-11-24): c8219137 (a hook landing, from below) reads the left outer door's lower edge +1.8 to +2.2 in (+5.4 at its aft lower corner) and the left strip door +1.8; dvids9877274 (from behind and below, against grass) the left strip door's edge +0.5 to +1.45; navy100228N3038W197 reads the same strip door -0.4 to -2.1 and the right outer door -0.7 to -1.6 at the same stations. The sign splits by photo, as each one's doors hang. It reaches a finding only where dvids9877274 holds four places there (two on the builds before the deck's raise, four after).",
 			"gear FS 216-240 down": "Not a finding once its misreads are out (2026-11-24): dvids7847398 (-6.6) read crewmen, missiles on their carts and tarmac under the nose gear, dvids8842278 (-12.1) the runway's markings under the nose doors, dvids9820782 (-4.4) grass; masked. The other nine read the nose doors' lower edges, median -0.8: the right door 0.6-1.6 in inside, the left 1.7-2.6 in outside, in each photo that sees both (dvids8875634, f54337945831, usaf120903FRC891450); dvids7418477, a close wide-angle view, -3.6."

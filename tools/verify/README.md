@@ -830,6 +830,19 @@ What went wrong on the F/A-18C, each a rule now:
   neighbouring points lay a whole step apart on the skin, the line cut a chord through the air, and the build
   refused it (a point 1.9 in off the skin). `lines.py` reports such a step as a jump (more than 3 in between
   samples two pixels apart), and `curate.py` ends a line there.
+- **Take a nearby part's miss out of a photo, where its outline faces the same way.** A solved camera's error over
+  one end of the jet moves what is there together: seen level, the F/A-18C's aft nacelles and the keel beside them
+  missed by nearly the same in each of five photos (0.1-0.7 in apart, where the nacelles alone spread 3.6). That
+  tells the camera from the skin for outlines facing the same way only. It was first read as saying that the
+  nacelles' lower corner was camera error too: views from below, through cameras that holes and vents held within
+  0.3 in, then read that corner 1.6-1.9 in too full, facing 17-31 deg off straight down, under a bottom that was right.
+- **Tie cameras with small sharp features that need no model** (holes, slots, vents), read as the centroid of
+  their darkness and marked in every photo that shows them, spread over the whole body. Two that look like a
+  mirrored pair may not be one: name them apart (not `_left` and `_right`) until each is triangulated.
+- **A spread between photos can be in the marks.** With the cameras tied, one joint still cast 1.0-2.7 in apart.
+  Drawn over each photo, its cast from the sharpest one lay on the joint in all of them: the others' marks lay on
+  the edges of two plates 1.2 in ahead of it. Draw one photo's cast over the rest, and read the line's brightness
+  column by column, before calling a camera wrong.
 - **Change nothing a running chain reads.** A chain of charts.py runs, one chart after another, read the
   script as each began; an edit between them gave the first run's fastener rows from two versions of the
   row finder, and the whole run was done again.
