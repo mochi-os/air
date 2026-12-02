@@ -53,7 +53,7 @@ export const FRAME = 2.5 // s: the longest frame TWS scans, so each trackfile is
 const BURNTHROUGH = 9000 // m — inside this the skin echo beats the jammer
 const NOTCH = 60 // m/s — radial speed under this sits in the clutter gate
 const MEMORY = 4 // s — how long a track survives on memory before the lock drops
-const BASE = 55 * NM // beam-aspect detection range against the game's one fighter: 44 nm nose-on, so a head-on bandit paints before the AIM-120's ~38 nm head-on reach, within the APG-65/73's published 40-50 nm against a fighter
+const BASE = 55 * NM // beam-aspect range at which half the looks paint the game's one fighter, 44 nm nose-on: the APG-65/73's published 40-50 nm against a fighter
 const BRICK_AGE = 12 // seconds an RWS paint stays on the format
 const TRACK_AGE = 8 // seconds a TWS trackfile survives without a fresh paint
 export const GIMBAL = 1.222 // STT gimbal limit off the nose, rad (±70°)
@@ -144,14 +144,20 @@ export function notched(
   )
 }
 
-// detect_range: how far this target paints, this look.
+// detect_range: how far this target paints at all, this look - the edge past
+// which no look paints, where BASE, scaled the same way, is the range at
+// which half of them do.
 export function detect_range(
   own: RadarOwn,
   target: RadarTarget
 ): number {
   const look = 1 - CLUTTER * clutter(own, target) // look-down: sea clutter behind a target below the horizon
-  return BASE * aspect_factor(own, target) * look
+  return (BASE * aspect_factor(own, target) * look) / HALF
 }
+
+// HALF is where paint_probability gives even odds, as a fraction of the
+// detection edge.
+const HALF = 0.55 + (0.45 * (0.97 - 0.5)) / (0.97 - 0.15)
 
 // paint_probability: certain close in, fading toward the detection edge.
 export function paint_probability(range: number, detection: number): number {

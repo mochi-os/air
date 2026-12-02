@@ -37,6 +37,7 @@ export interface Suite {
   dispensed: number // when a programme last released a cartridge
   running: Running | null // the programme under way
   receiver: Receiver
+  painted: number // when a threat last painted the jet while the set listened: a lock, or a missile's seeker
 }
 // fresh: how a spawn finds the panel - in the air the dispenser on and the
 // jammer listening, on the deck both off. The RWR is on, as the pre-flight
@@ -44,7 +45,7 @@ export interface Suite {
 export function fresh(airborne: boolean): Suite {
   return {
     dispenser: airborne ? 'on' : 'off', jammer: airborne ? 'receive' : 'off', tested: -Infinity, dispensed: -Infinity, running: null,
-    receiver: { power: true, limit: false, offset: false, special: false, tested: -Infinity },
+    receiver: { power: true, limit: false, offset: false, special: false, tested: -Infinity }, painted: -Infinity,
   }
 }
 
@@ -167,9 +168,16 @@ export function toggle(s: Suite): void {
 export function operating(s: Suite, power: boolean): boolean {
   return power && (s.jammer === 'receive' || s.jammer === 'transmit')
 }
-// radiating: at XMIT it transmits only while a threat radar paints the jet.
-export function radiating(s: Suite, painted: boolean, power: boolean): boolean {
-  return power && s.jammer === 'transmit' && painted
+// HOLD: seconds the jammer keeps transmitting after the last threat painted
+// the jet - as long as the RWR keeps a contact it has stopped hearing, and the
+// world server's jam_hold. Without it the jammer fell quiet the moment the lock
+// it starved dropped, and the radar that had held it locked again at once.
+export const HOLD = 8
+// radiating: at XMIT it transmits while a threat radar paints the jet and for
+// HOLD seconds after the last paint the set heard, at REC or XMIT.
+export function radiating(s: Suite, painted: boolean, power: boolean, now: number): boolean {
+  if (painted && operating(s, power)) s.painted = now
+  return power && s.jammer === 'transmit' && now - s.painted <= HOLD
 }
 // lamps: the jammer's lights on the left warning/caution/advisory panel -
 // STBY at the knob's STBY, ASPJ ON while it operates, XMIT while it radiates
@@ -185,7 +193,7 @@ export interface Lamps {
 }
 // painted: a threat radar has the jet. power: the ac buses are up.
 export function lamps(s: Suite, painted: boolean, power: boolean, span: number, now: number): Lamps {
-  const loud = radiating(s, painted, power), up = operating(s, power)
+  const loud = radiating(s, painted, power, now), up = operating(s, power)
   return { standby: power && s.jammer === 'standby', on: up, receive: up && !loud, transmit: loud, go: power && s.jammer === 'test' && now - s.tested >= span }
 }
 

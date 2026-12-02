@@ -222,6 +222,10 @@ msgid "{victim} collided with {other}"
 msgstr "{victim} u përplas me {other}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} collided with a wreck"
+msgstr "{victim} u përplas me një avion të shkatërruar"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} u rrëzua"
 
@@ -1083,6 +1087,10 @@ msgstr "PËRPLASJE"
 msgid "COLLIDED WITH {callsign}"
 msgstr "PËRPLASJE ME {callsign}"
 
+#: src/components/GameCanvas.tsx
+msgid "COLLIDED WITH A WRECK"
+msgstr "PËRPLASJE ME NJË AVION TË SHKATËRRUAR"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Colour"
@@ -1206,6 +1214,7 @@ msgid "Copied"
 msgstr "U kopjua"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "U kopjua në kujtesën e fragmenteve"
@@ -1878,13 +1887,15 @@ msgid "Failed to add account"
 msgstr "Shtimi i llogarisë dështoi"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
 msgstr "Kopjimi dështoi"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Krijimi i lidhjes dështoi"
 
@@ -2627,10 +2638,6 @@ msgstr "DRITAT"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "Testi i dritave"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "Lidhje"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -4176,6 +4183,7 @@ msgstr "Hije"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "Shpërndaj"
 

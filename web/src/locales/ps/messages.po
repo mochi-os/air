@@ -222,6 +222,10 @@ msgid "{victim} collided with {other}"
 msgstr "{victim} د {other} سره ټکر وکړ"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} collided with a wreck"
+msgstr "{victim} د ماتې شوې الوتکې سره ټکر وکړ"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} ولوېد"
 
@@ -1083,6 +1087,10 @@ msgstr "ټکر"
 msgid "COLLIDED WITH {callsign}"
 msgstr "د {callsign} سره ټکر"
 
+#: src/components/GameCanvas.tsx
+msgid "COLLIDED WITH A WRECK"
+msgstr "د ماتې شوې الوتکې سره ټکر"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Colour"
@@ -1206,6 +1214,7 @@ msgid "Copied"
 msgstr "کاپي شو"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "په کلیپ بورډ کاپي شو"
@@ -1878,13 +1887,15 @@ msgid "Failed to add account"
 msgstr "د حساب اضافه کولو پاتې راغلل"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
 msgstr "د کاپي کولو پاتې راغلل"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "د لینک جوړولو پاتې راغلل"
 
@@ -2627,10 +2638,6 @@ msgstr "ډيوې"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "د څراغونو ازموینه"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "لینک"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -4176,6 +4183,7 @@ msgstr "سیوري"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "شریکه کړئ"
 

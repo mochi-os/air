@@ -570,6 +570,45 @@ it("records an AMRAAM's midcourse support, and its loss mid-flight", () => {
   expect(mine[3]).toContain('Seeker=active')
 })
 
+// The motor's burn (#205): a replay draws a round's flame from it, so it is
+// written while the motor burns and as it burns out, on the round's own object.
+it("records whether a round's motor still burns, and when it burns out", () => {
+  const round = (motor?: boolean): Sample['objects'][number] => ({
+    id: 167,
+    x: 0,
+    y: 1000,
+    z: -300,
+    roll: 0,
+    pitch: 0,
+    yaw: 0,
+    name: 'AIM-9M',
+    label: '9M',
+    colour: 'Blue',
+    kind: 'Weapon+Missile',
+    round: {
+      shooter: 1,
+      target: 2,
+      seeker: 'track',
+      ...(motor !== undefined ? { motor } : {}),
+    },
+  })
+  const text = acmi(
+    [
+      { time: 0, objects: [round(true)] },
+      { time: 0.1, objects: [round(true)] }, // unchanged: suppressed
+      { time: 0.2, objects: [round(false)] }, // burnt out
+    ],
+    new Date(0),
+    't'
+  )
+  const mine = text.split('\n').filter((l) => l.startsWith('a7,T='))
+  expect(mine[0]).toContain('Motor=1')
+  expect(mine[1]).not.toContain('Motor=')
+  expect(mine[2]).toContain('Motor=0')
+  const old = acmi([{ time: 0, objects: [round()] }], new Date(0), 't')
+  expect(old).not.toContain('Motor=') // a round that does not say writes nothing
+})
+
 it('never writes Support for a heater, which has no midcourse phase to lose', () => {
   const text = acmi(
     [
@@ -1456,6 +1495,15 @@ describe('what a replay draws is recorded', () => {
     expect(count(text, 'Eject')).toBe(1)
   })
 
+  // A pull the server's kill overtook leaves the seat unfired: held, the 1
+  // read as an ejection to the death and past it.
+  it('writes the seat clearing, and a later life’s ejection again', () => {
+    const text = lines([{ eject: true }, { eject: true }, {}, {}, { eject: true }])
+    expect(text.map((line) => /,Eject=(\d)/.exec(line)?.[1] ?? null)).toEqual(
+      ['1', null, '0', null, '1']
+    )
+  })
+
   it('writes the coaching as it changes, and its clearing', () => {
     const text = lines([
       { coach: ['Gear down', 'Hook down'] },
@@ -1745,7 +1793,7 @@ describe("the ownship's death in the recording", () => {
   // drives them: crash_ownship starts a death, a respawn ends it.
   const life = () =>
     new Function(
-      `let crash_t=0, own_written=false;\n${lift('own_record')}\nreturn { record:own_record, crash:()=>{ crash_t=3; own_written=false }, respawn:()=>{ crash_t=0 } };`
+      `let crash_t=0, own_written=false, own_missed=true;\n${lift('own_record')}\nreturn { record:own_record, crash:()=>{ crash_t=3; own_written=false }, respawn:()=>{ crash_t=0 } };`
     )() as { record(due: boolean): string; crash(): void; respawn(): void }
 
   it('writes a flying jet every sample, its death once, and nothing after', () => {
@@ -1769,12 +1817,27 @@ describe("the ownship's death in the recording", () => {
     expect([own.record(true), own.record(true)]).toEqual(['death', 'gone']) // a second life's death is written too
   })
 
+  // A replay reads the end of a life from the first sample without the jet, and
+  // a tab hidden through the wait takes none.
+  it('leaves the jet out of at least one sample between two lives', () => {
+    const own = life()
+    own.crash()
+    expect(own.record(true)).toBe('death')
+    own.respawn()
+    expect([own.record(false), own.record(true), own.record(true)]).toEqual([
+      'gone',
+      'gone',
+      'alive',
+    ])
+  })
+
   it('is wired where the engine samples and where the jet dies', () => {
-    expect(source).toMatch(/function crash_ownship\(why,killer\)\{ if\(lost\(\)\) return; crash_t=3\.0; own_written=false;/)
+    expect(source).toMatch(/function crash_ownship\(why,killer,intact=false,wreck=0\)\{ if\(lost\(\)\) return; crash_t=3\.0; own_written=false;/)
     const sample = lift('recording_sample')
     expect(sample).toMatch(/const due=recorder\.due\(sim_time\);[^\n]*\n\tif\(!due\) return;[^\n]*\n\tconst own=own_record\(due\);/)
     expect(sample).toMatch(/tas:own==="death"\?undefined:airspeed\(out\[STATE\.mach\]\|\|0,ownship\.pos\.y\)/)
     expect(sample).toMatch(/\n\tif\(own!=="gone"\) add\(ownship,1,/)
+    expect(source).toContain('recorder.clear(); own_missed=true;') // a fresh recording opens on the jet
   })
 
   it('leaves the zeroed speed out of the death sample, so the file keeps the last true reading', () => {
@@ -1790,6 +1853,16 @@ describe("the ownship's death in the recording", () => {
     expect(lines[0]).toContain('TAS=120')
     expect(lines[1]).toContain('Fate=missile')
     expect(lines[1]).not.toContain('TAS=')
+  })
+
+  // A death a wreck claimed keeps its own mechanism in Fate and names the wreck
+  // beside it; a death no wreck claimed names none.
+  it('names the wreck that claimed a death beside its Fate', () => {
+    const line = (data: Record<string, unknown>) =>
+      acmi([{ time: 0, objects: [jet({ data })] }], new Date(0), 't').split('\n').find((l) => l.startsWith('1,')) ?? ''
+    expect(line({ fate: 'eject', wreck: 7 })).toMatch(/Fate=eject[^\n]*,Wreck=7/)
+    expect(line({ fate: 'eject' })).not.toContain('Wreck=')
+    expect(line({ fate: 'eject', wreck: 0 })).not.toContain('Wreck=')
   })
 })
 
@@ -1831,5 +1904,24 @@ describe('a store fire is recorded', () => {
   it('carries a remote jet\'s burning rounds', () => {
     expect(channels({ cooking: ['9m2', '120c4'] }).cooking).toBe('9m2+120c4')
     expect(channels({}).cooking).toBe('')
+  })
+})
+
+// Two objects under one id are one object to a replay and to Tacview, so each
+// kind a match's recording carries has a range of its own: the ownship, the
+// bandit and the carrier below 10, another pilot's jet 10 past his slot (seven
+// bits on the wire), a missile MISSILE_OBJECT past its pool slot × 64 and its
+// shot, a wreck one of 4096 past WRECK_OBJECT, and a splash past SPLASH_OBJECT.
+describe('the recorded ids', () => {
+  const constant = (name: string) => Number(new RegExp(`\\b${name}=(\\d+)[;,]`).exec(source)?.[1])
+  it('give the jets, the missiles, the wrecks and the splashes ranges of their own', () => {
+    expect(source).toContain('return { id:10+slot, label:')
+    expect(source).toContain('list.push({ id:MISSILE_OBJECT+k*64+(m.shot%64), ')
+    expect(source).toContain('recorded:WRECK_OBJECT+(wreck_count++%4096)')
+    expect(source).toContain('id:SPLASH_OBJECT+splash_count++')
+    const pool = constant('MSL_MAX'), missile = constant('MISSILE_OBJECT'), wreck = constant('WRECK_OBJECT'), splash = constant('SPLASH_OBJECT')
+    for (const value of [pool, missile, wreck, splash]) expect(Number.isInteger(value)).toBe(true)
+    const ranges = [[1, 3], [10, 10 + 127], [missile, missile + (pool - 1) * 64 + 63], [wreck, wreck + 4095], [splash, Infinity]]
+    for (let k = 1; k < ranges.length; k++) expect(ranges[k][0], `range ${k}`).toBeGreaterThan(ranges[k - 1][1])
   })
 })

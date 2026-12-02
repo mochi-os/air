@@ -27,6 +27,14 @@ export interface Sample {
   objects: Recorded[]
 }
 
+// WRECK_KIND is a pilotless wreck's type (#185): not Air, which a debrief and a
+// replay read as a jet someone flies.
+export const WRECK_KIND = 'Misc+Shrapnel'
+// SPLASH_KIND is where a wreck met the sea: an object of one sample, since the
+// server names the place and not the wreck. A replay made before it skips it,
+// as it skips every type it does not know.
+export const SPLASH_KIND = 'Misc+Explosion'
+
 export interface Recorded {
   id: number // stable per object for the whole recording
   x: number // world frame metres (earth.ts EARTH): Earth-centred, Earth-fixed
@@ -69,6 +77,7 @@ interface Round {
   // distinction Reason draws for a heater's broken lock, drawn here for the
   // radar round's own midcourse support.
   support?: boolean
+  motor?: boolean // the motor still burns this step (#205): a replay lights the round's flame from it
   burst?: number // the fuse's CONTINUOUS closest approach, metres — written with the fate (#58)
   closure?: number // relative speed at detonation, m/s
   when?: number // exact sim time of the fuse, s (the frame grid is ~9 Hz)
@@ -128,10 +137,12 @@ interface Flight {
   wing?: number // wing loss the aero flies: what a performance claim rests on
   leak?: number // fuel loss, kg/s
   cooking?: string // the rounds whose motors burn on the rails, catalog names joined by '+', empty when none
-  fate?: string // how this life ended: pilot / fire / sea / midair / building / post / island / verdict / probe / battle / surface
+  fate?: string // how this life ended: pilot / eject / fire / sea / midair / wreck / building / post / island / verdict / probe / battle / surface; a wreck's own, shatter
+  intact?: boolean // with the fate: the pilot alone was lost, and the airframe flew on as a wreck, so a replay draws no fireball
   // Who ended it, when anyone is credited: the debrief keeps the mechanism in
   // Fate and gains the attribution here, the way a missile carries Parent.
   killer?: string
+  wreck?: number // with the fate: the wreck whose doing the death was, when one claimed it - a joust's winner its pieces or a clip killed, whatever the mechanism
   stick?: number // pitch stick input: shipped, for handling debriefs (it was developer-only)
   stabilator?: number // degrees, developer builds
   // The weapons channels (#33). Missiles is the stores count, so a launch is a
@@ -636,7 +647,9 @@ export function writer(): (sample: Sample, out: string[]) => void {
           if (d.cooking !== undefined)
             battle += `,Cooking=${field(d.cooking)}`
           if (d.fate !== undefined) battle += `,Fate=${field(d.fate)}`
+          if (d.intact !== undefined) battle += `,Intact=${d.intact ? 1 : 0}` // with its Fate, in each life it ends: a replay forgets the last life's
           if (d.killer) battle += `,Killer=${field(d.killer)}`
+          if (d.wreck && Number.isInteger(d.wreck)) battle += `,Wreck=${d.wreck}`
           if (battle && battled.get(o.id) !== battle) {
             battled.set(o.id, battle)
             line += battle
@@ -703,7 +716,13 @@ export function writer(): (sample: Sample, out: string[]) => void {
           const value = d.damage.map((v) => round(v, 2)).join('|')
           if (changed('Damage', value)) line += `,Damage=${value}`
         }
-        if (d.eject && changed('Eject', '1')) line += ',Eject=1'
+        // The seat as it fires, and its clearing when the server's kill of the
+        // pilot overtook the pull: held, the 1 was read as an ejection. A
+        // later life's ejection is written again.
+        if (!d.eject) {
+          if (held.get(`${o.id}:Eject`) === '1') line += ',Eject=0'
+          held.delete(`${o.id}:Eject`)
+        } else if (changed('Eject', '1')) line += ',Eject=1'
         if (d.coach !== undefined) {
           const value = list(d.coach)
           if (changed('Coach', value)) line += `,Coach=${value}`
@@ -812,6 +831,7 @@ export function writer(): (sample: Sample, out: string[]) => void {
       if (r) {
         let guide = `,Seeker=${field(r.seeker)}`
         if (r.support !== undefined) guide += `,Support=${r.support ? 1 : 0}`
+        if (r.motor !== undefined) guide += `,Motor=${r.motor ? 1 : 0}`
         if (r.least !== undefined) guide += `,Least=${round(r.least, 1)}`
         if (r.reason) {
           guide += `,Reason=${field(r.reason)}`

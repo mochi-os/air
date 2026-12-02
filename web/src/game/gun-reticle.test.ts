@@ -244,7 +244,7 @@ describe('the breakaway X', () => {
   it('is the only X: no weapon draws its own', () => {
     expect(source).not.toMatch(/breakaway X[^\n]*\n[^\n]*const R=2\.2\*ppd/)
     expect(source).not.toMatch(/inside the heater's own minimum: the breakaway X/)
-    expect(source).not.toMatch(/const r=28;   \/\/ breakaway X/)
+    expect(source).not.toMatch(/const r=28; {3}\/\/ breakaway X/)
     expect(source.match(/(?<!function )breakaway\((hctx|x),/g)?.length).toBe(2)
   })
 

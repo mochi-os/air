@@ -222,6 +222,10 @@ msgid "{victim} collided with {other}"
 msgstr "{victim} შეეჯახა {other}-ს"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} collided with a wreck"
+msgstr "{victim} შეეჯახა ნამსხვრევებს"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} ჩამოვარდა"
 
@@ -1083,6 +1087,10 @@ msgstr "შეჯახება"
 msgid "COLLIDED WITH {callsign}"
 msgstr "შეჯახება {callsign}-თან"
 
+#: src/components/GameCanvas.tsx
+msgid "COLLIDED WITH A WRECK"
+msgstr "შეჯახება ნამსხვრევებთან"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Colour"
@@ -1206,6 +1214,7 @@ msgid "Copied"
 msgstr "დაკოპირდა"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "ბუფერში დაკოპირდა"
@@ -1878,13 +1887,15 @@ msgid "Failed to add account"
 msgstr "ანგარიშის დამატება ვერ მოხერხდა"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
 msgstr "კოპირება ვერ მოხერხდა"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "ბმულის შექმნა ვერ მოხერხდა"
 
@@ -2627,10 +2638,6 @@ msgstr "შუქები"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "შუქების ტესტი"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "ბმული"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -4176,6 +4183,7 @@ msgstr "ჩრდილები"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "გაზიარება"
 

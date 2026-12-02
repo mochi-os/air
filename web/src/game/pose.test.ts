@@ -86,6 +86,24 @@ function feed(s: Net, blob: Uint8Array, tick = 60) {
   })
 }
 
+// A pilot who leaves goes at once (#462): his last pose, alive even when he was
+// already lost, drew his jet for the two seconds it took to age out.
+describe('a pilot who leaves', () => {
+  const leave = (s: Net, slot: unknown) =>
+    (s as unknown as { handle(m: Record<string, unknown>): void }).handle({ kind: 'event', tick: 61, event: { kind: 'leave', slot, name: 'x' } })
+  it('is listed, drawn and heard no more, and nobody else goes with him', () => {
+    const s = session(3)
+    feed(s, concat([pose({ slot: 3 }), pose({ slot: 7 }), pose({ slot: 8 })]))
+    s.remote(7) // its glide is kept from here
+    expect([s.slots().sort(), [...s.emitters.keys()].sort()]).toEqual([[7, 8], [3, 7, 8]])
+    leave(s, 7)
+    expect([s.slots(), s.remote(7), [...s.emitters.keys()].sort()]).toEqual([[8], null, [3, 8]])
+    expect((s as unknown as { glide: Map<number, unknown> }).glide.has(7)).toBe(false)
+    leave(s, 'x')
+    expect(s.slots()).toEqual([8])
+  })
+})
+
 describe('self pose', () => {
   it('surfaces the ownship damage the cockpit annunciates (#40)', () => {
     const s = session(3)

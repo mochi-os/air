@@ -222,6 +222,10 @@ msgid "{victim} collided with {other}"
 msgstr "{victim} kọlu {other}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} collided with a wreck"
+msgstr "{victim} kọlu àwókù ọkọ̀ òfurufú"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} ṣubú"
 
@@ -1083,6 +1087,10 @@ msgstr "ÌJÀMBÁ"
 msgid "COLLIDED WITH {callsign}"
 msgstr "ÌJÀMBÁ PẸ̀LÚ {callsign}"
 
+#: src/components/GameCanvas.tsx
+msgid "COLLIDED WITH A WRECK"
+msgstr "ÌJÀMBÁ PẸ̀LÚ ÀWÓKÙ ỌKỌ̀ ÒFURUFÚ"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Colour"
@@ -1206,6 +1214,7 @@ msgid "Copied"
 msgstr "Ti dàkọ"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "A ti ṣe àdàkọ sí clipboard"
@@ -1878,13 +1887,15 @@ msgid "Failed to add account"
 msgstr "Kò lè fi àkántì kún"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
 msgstr "Kò lè dà"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Kò lè dá ìjápọ̀"
 
@@ -2627,10 +2638,6 @@ msgstr "FÌTÍLÀ"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "Àyẹ̀wò àwọn ìmọ́lẹ̀"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "Ọna asopọ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -4176,6 +4183,7 @@ msgstr "Àwọn òjìji"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "Pín"
 

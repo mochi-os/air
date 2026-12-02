@@ -386,6 +386,7 @@ describe("the LSO's wave-off call", () => {
       'ownship',
       'calls',
       `const carrier_ols = { ramp: 0 }, GROOVE = { slope: 3.5 }, D2R = Math.PI / 180, HOOK_AFT = 9, deck_closed = false, HINT = { wave: 'wave', abort: 'abort' }
+       const abandoned = () => false // a pilot in his jet (midair.test.ts has the one who left)
        let sim_time = 0
        const ols_dev = () => ({ along: 900, lat: 0, dist: 900, dev: 0 })
        const pass_start = () => ({}), pass_end = () => {}, pass_sample = () => {}, pass_ramp = () => {}

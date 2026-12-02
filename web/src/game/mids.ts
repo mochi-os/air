@@ -58,13 +58,21 @@ export function read(event: Record<string, unknown>, slots: number): Status {
   return { reply: event.reply === true, challenge: event.challenge === true, link: event.link === true, antenna: event.antenna === 'upper' || event.antenna === 'lower' ? event.antenna : 'both', tracks }
 }
 
-// pack writes a status as an input datagram carries it: one array, its first
+// Report is the pilot's own status as his client sends it: what the session
+// relays, and whether his jammer set is deaf - not listening - which is the
+// server's alone (it remembers no threat's paint for a deaf set) and is never
+// relayed, so nobody reads it back.
+export interface Report extends Status {
+  deaf: boolean
+}
+
+// pack writes a report as an input datagram carries it: one array, its first
 // number the flags - reply 1, challenge 2, link 4, the upper antenna 8, the
-// lower 16 - and the rest the tracks. The datagram has room for a dozen bytes
-// of it, not for five named fields.
-export function pack(s: Status): number[] {
-  const flags = (s.reply ? 1 : 0) | (s.challenge ? 2 : 0) | (s.link ? 4 : 0) | (s.antenna === 'upper' ? 8 : s.antenna === 'lower' ? 16 : 0)
-  return [flags, ...s.tracks]
+// lower 16, deaf 32 - and the rest the tracks. The datagram has room for a
+// dozen bytes of it, not for six named fields.
+export function pack(r: Report): number[] {
+  const flags = (r.reply ? 1 : 0) | (r.challenge ? 2 : 0) | (r.link ? 4 : 0) | (r.antenna === 'upper' ? 8 : r.antenna === 'lower' ? 16 : 0) | (r.deaf ? 32 : 0)
+  return [flags, ...r.tracks]
 }
 
 // One aircraft as the net carries it: its slot, its side, whether it is

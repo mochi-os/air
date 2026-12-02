@@ -414,7 +414,7 @@ describe("the carrier's island", () => {
 
 describe('the carrier under way in recordings', () => {
   it('records the ship by its compass heading, and a replay turns that back into the heading it steamed on', () => {
-    const recorded = /yaw:(\(degrees\(Math\.atan2\(CARRIER_C,CARRIER_S\)\)\+360\)%360),[^\n]*\n\t\tname:"Gerald R\. Ford", label:SHIP\.ident, colour:"Blue", kind:"Sea\+Watercraft\+AircraftCarrier" \}\);\n\tfor\(const o of list\)[^\n]*\n\trecorder\.add\(sim_time,list\); \}/.exec(source)?.[1]
+    const recorded = /yaw:(\(degrees\(Math\.atan2\(CARRIER_C,CARRIER_S\)\)\+360\)%360),[^\n]*\n\t\tname:"Gerald R\. Ford", label:SHIP\.ident, colour:"Blue", kind:"Sea\+Watercraft\+AircraftCarrier" \}\);\n\tfor\(const o of list\)[^\n]*\n\tif\(MULTIPLAYER\)\{ wreck_ends_record[^\n]*\n\trecorder\.add\(sim_time,list\); \}/.exec(source)?.[1]
     const replayed = /if\(type\.includes\("Watercraft"\)\)\{ carrier_place\(pose,([^;]*)\); continue; \}/.exec(source)?.[1]
     expect(recorded).toBeTruthy()
     expect(replayed).toBe('pose.yaw*D2R') // the compass heading, which carrier_place turns back into the engine's
@@ -602,7 +602,7 @@ describe.skipIf(!built)('the temporary carrier speed select', () => {
 
   it('is kept from mission to mission, and offered only in developer mode where single player steers the ship', () => {
     const client = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
-    expect(client).toMatch(/export function flight_plan\(\): void \{\n  core\?\.plan\?\.\(\)\n  if \(held > 0\) core\?\.speed\?\.\(held\)\n\}/)
+    expect(client).toMatch(/export function flight_plan\(\): void \{\n {2}core\?\.plan\?\.\(\)\n {2}if \(held > 0\) core\?\.speed\?\.\(held\)\n\}/)
     expect(client).toMatch(/if \(speed && speed > 0\) held = speed\n/)
     expect(source).toMatch(/speed: \(knots\) => \{ if \(!DEV_MODE \|\| MULTIPLAYER \|\| playback\) return null; const now = flight_speed\(knots \? knots \* 0\.514444 : undefined\); return now === null \? null : now \/ 0\.514444 \},/)
   })

@@ -31,6 +31,14 @@ export function demise(
   ejected: boolean
 ): Demise {
   if (ejected) return { text: 'EJECTED' }
+  // A pilotless wreck is nobody's: whoever flew it is not the other party. A
+  // jet the fight was already killing that rams one is its damager's kill,
+  // and the banner names him as any battle death's does.
+  if (fate === 'wreck') {
+    return callsign
+      ? { text: 'DESTROYED BY {callsign}', callsign }
+      : { text: 'COLLIDED WITH A WRECK' }
+  }
   if (fate === 'midair') {
     return callsign
       ? { text: 'COLLIDED WITH {callsign}', callsign }
@@ -71,6 +79,11 @@ export function report(
   victim: string
 ): Line | null {
   if (!victim) return null
+  if (fate === 'wreck') {
+    return killer
+      ? { text: '{killer} destroyed {victim}', values: { killer, victim } }
+      : { text: '{victim} collided with a wreck', values: { victim } }
+  }
   if (fate === 'midair' && killer) {
     return {
       text: '{victim} collided with {other}',

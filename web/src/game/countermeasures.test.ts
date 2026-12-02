@@ -171,19 +171,50 @@ describe('the ECM knob', () => {
     for (let k = 0; k < 6; k++) C.turn(s, -1, 10)
     expect(s.jammer).toBe('off')
   })
-  it('radiates only at XMIT and only while painted', () => {
+  it('radiates only at XMIT, and only once a threat has painted the jet', () => {
     const s = air()
-    expect(C.radiating(s, true, true)).toBe(false)
+    expect(C.radiating(s, true, true, 10)).toBe(false)
     s.jammer = 'transmit'
-    expect(C.radiating(s, true, true)).toBe(true)
-    expect(C.radiating(s, false, true)).toBe(false)
+    expect(C.radiating(air(), false, true, 10)).toBe(false)
+    const armed = air()
+    armed.jammer = 'transmit'
+    expect(C.radiating(armed, false, true, 10)).toBe(false) // armed, nothing has painted it
+    expect(C.radiating(armed, true, true, 10)).toBe(true)
+  })
+  it('keeps radiating for its hold after the last paint, and no longer', () => {
+    // The lock it starves drops after the radar's memory; quiet at once, it
+    // let that radar lock straight back.
+    const s = air()
+    s.jammer = 'transmit'
+    C.radiating(s, true, true, 100)
+    expect(C.radiating(s, false, true, 107.99)).toBe(true) // eight seconds: as long as the RWR keeps a contact it has stopped hearing
+    expect(C.radiating(s, false, true, 108.01)).toBe(false)
+    expect(C.radiating(s, true, true, 120)).toBe(true) // a fresh paint starts it again
+  })
+  it('remembers a paint it heard at REC, and none it could not hear', () => {
+    const s = air()
+    C.radiating(s, true, true, 100) // listening at REC
+    s.jammer = 'transmit'
+    expect(C.radiating(s, false, true, 103)).toBe(true)
+    const off = air()
+    off.jammer = 'standby'
+    C.radiating(off, true, true, 100) // standing by: nothing listens
+    off.jammer = 'transmit'
+    expect(C.radiating(off, false, true, 103)).toBe(false)
   })
   it('neither listens nor radiates without ac power', () => {
     const s = air()
     s.jammer = 'transmit'
     expect(C.operating(s, true)).toBe(true)
     expect(C.operating(s, false)).toBe(false)
-    expect(C.radiating(s, true, false)).toBe(false)
+    expect(C.radiating(s, true, false, 10)).toBe(false)
+  })
+  it('forgets the last life\'s paint at a fresh spawn', () => {
+    const s = air()
+    s.jammer = 'transmit'
+    C.radiating(s, true, true, 100)
+    Object.assign(s, C.fresh(true), { jammer: 'transmit' })
+    expect(C.radiating(s, false, true, 101)).toBe(false)
   })
   it('goes to XMIT on its key from any position, and back to REC', () => {
     const s = C.fresh(false)

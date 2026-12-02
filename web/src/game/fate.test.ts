@@ -21,6 +21,15 @@ describe('demise', () => {
     }
   })
 
+  // A wreck's pilot is gone, and he is never the other party: the name the
+  // banner is given for a wreck is the damager the server credits with a jet
+  // already alight, or with its pilot dead, that rammed one.
+  it('names nobody for a wreck itself, and the damager credited with a jet the fight was killing', () => {
+    expect(demise('wreck', '', false)).toEqual({ text: 'COLLIDED WITH A WRECK' })
+    expect(demise('wreck', 'BANDIT', false)).toEqual({ text: 'DESTROYED BY {callsign}', callsign: 'BANDIT' })
+    expect(demise('wreck', '', true)).toEqual({ text: 'EJECTED' })
+  })
+
   it('names the other aircraft in a midair', () => {
     expect(demise('midair', 'BANDIT', false)).toEqual({
       text: 'COLLIDED WITH {callsign}',
@@ -115,6 +124,24 @@ describe('report', () => {
     })
   })
 
+  it('reports a collision with a wreck, naming the credited damager as the killer', () => {
+    expect(report('wreck', '', 'CHRIS')).toEqual({
+      text: '{victim} collided with a wreck',
+      values: { victim: 'CHRIS' },
+    })
+    expect(report('wreck', 'BANDIT', 'CHRIS')).toEqual({
+      text: '{killer} destroyed {victim}',
+      values: { killer: 'BANDIT', victim: 'CHRIS' },
+    })
+    expect(report('wreck', '', '')).toBeNull()
+  })
+
+  it('words every line in the catalogue the canvas translates with', () => {
+    const canvas = readFileSync(fileURLToPath(new URL('../components/GameCanvas.tsx', import.meta.url)), 'utf8')
+    for (const text of [demise('wreck', '', false).text, report('wreck', '', 'CHRIS')!.text])
+      expect(canvas, text).toContain(`'${text}': msg`)
+  })
+
   it('says nothing at all when the victim has no name', () => {
     // A roster entry that has not arrived must not print " crashed".
     expect(report('battle', 'NUMAN', '')).toBeNull()
@@ -154,7 +181,7 @@ describe('the ejection', () => {
   const canvas = readFileSync(fileURLToPath(new URL('../components/GameCanvas.tsx', import.meta.url)), 'utf8')
   it('ends the life with the fate "eject"', () => {
     const branch = /else if\(ch===key_of\("eject"\)[\s\S]*?crash_ownship\(([^)]*)\); \}/.exec(engine)
-    expect(branch?.[1]).toBe('"eject"')
+    expect(branch?.[1]).toBe('"eject",""') // a match's ends at the server's kill, whose eject event gives the fate (net_event)
   })
   it('reads as Ejected on the game-over panel', () => {
     expect(canvas).toMatch(/over\.fate === 'eject' \? \(\s*<Trans>Ejected<\/Trans>/)

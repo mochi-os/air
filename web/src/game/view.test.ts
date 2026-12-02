@@ -187,7 +187,7 @@ describe('each match start (#138)', () => {
 
   it('runs at every match start: a new flight, and a joust\'s match-starting respawn in the flight already running', () => {
     expect(source).toMatch(/on_config=onConfig\|\|null; on_over=onOver\|\|null; views_fresh\(\);/)
-    expect(source).toMatch(/case "respawn":\n\t\tif\(net&&slot===net\.slot\)\{ if\(net_waiting\) views_fresh\(\);/)
+    expect(source).toMatch(/case "respawn": fallen\.delete\(slot\);\n\t\tif\(net&&slot===net\.slot\)\{ if\(net_waiting\) views_fresh\(\);/)
   })
 
 })

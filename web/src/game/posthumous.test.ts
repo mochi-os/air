@@ -451,7 +451,7 @@ describe('a life that is over', () => {
     const eject = /\n\t\telse if\((ch===key_of\("eject"\) && [^\n]*?)\)\{\n/.exec(source)?.[1] ?? ''
     expect(eject).not.toBe('')
     const fired = (done: boolean) => {
-      const vars = { crash_t: 0, mission_done: done, dev_parked: false, ejected: false, fired: false, ch: 'E', key_of: () => 'E' }
+      const vars = { crash_t: 0, mission_done: done, dev_parked: false, ejected: false, net_waiting: false, fired: false, ch: 'E', key_of: () => 'E' }
       sandbox(`${lost} fired = (${eject})`, vars)
       return vars.fired
     }

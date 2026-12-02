@@ -120,6 +120,9 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   'DESTROYED BY {callsign}': msg({ message: 'DESTROYED BY {callsign}' }),
   COLLIDED: msg`COLLIDED`,
   'COLLIDED WITH {callsign}': msg({ message: 'COLLIDED WITH {callsign}' }),
+  // Flown into the pilotless airframe of a jet whose pilot was killed or
+  // ejected, which nobody flies and nobody is credited with
+  'COLLIDED WITH A WRECK': msg`COLLIDED WITH A WRECK`,
   // The same events in the third person, for the comms log: the banner
   // is gone in three seconds and tells only the pilot who died, so the log
   // carries who did what to whom for everyone still flying. Lower case because
@@ -130,6 +133,9 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   }),
   '{victim} collided with {other}': msg({
     message: '{victim} collided with {other}',
+  }),
+  '{victim} collided with a wreck': msg({
+    message: '{victim} collided with a wreck',
   }),
   '{victim} crashed': msg({ message: '{victim} crashed' }),
   // The launch prompt on the catapult: {key} is the key the player has bound

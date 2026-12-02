@@ -247,7 +247,7 @@ describe('the electrical power panel (#21, #116)', () => {
     expect(source).toMatch(/l\.transit\.material\.opacity=!buses\.essential\?0:wheels_warning\(\)/)
     expect(source).toMatch(/if\(e\) e\.intensity=\(unpowered&&buses\.essential&&cfg\.view==="cockpit"\)\?EMERGENCY_LIGHT:0;/)
     expect(source).toMatch(/const sym=symbology\(\);[^\n]*\n\tconst flight_symbols=sym>0&&\(/)
-    expect(source).toMatch(/adi_face\(faces\.adi,[^\n]*sari_testing\(\),!buses\.essential\|\|!fed\(2,\"b\"\)\|\|caged,sari_trim\);/)
+    expect(source).toMatch(/adi_face\(faces\.adi,[^\n]*sari_testing\(\),!buses\.essential\|\|!fed\(2,"b"\)\|\|caged,sari_trim\);/)
     expect(source).toMatch(/power_step\(out\); start_step\(out,step\); displays_light\(\); bezel_turn\(\); centre_turn\(\); plates_turn\(\); wing_step\(lbs,step\); cabin_step\(out,step\); spin_step\(out\);/)
     const radar = readFileSync(fileURLToPath(new URL('./radar.ts', import.meta.url)), 'utf8')
     expect(radar).toMatch(/return this\.sil \|\| this\.emcon \|\| this\.unpowered/)
@@ -405,7 +405,7 @@ describe('the start systems (#133)', () => {
       ['2B IFF reply', /identification\.replying\(squawk,\{ power:buses\.ac&&fed\(2,"b"\),/],
       ['2B Link 16', /function link_sense\(\)\{ return \{ power:buses\.ac&&fed\(2,"b"\),/],
       ['3A jammer', /function jammer_armed\(\)\{ return buses\.ac&&fed\(3,"a"\)&&suite\.jammer==="transmit"; \}/],
-      ['3A jammer radiating', /countermeasures\.radiating\(suite,RWR\.locked\(\)\|\|RWR\.warned\(\),buses\.ac&&fed\(3,"a"\)\)/],
+      ['3A jammer radiating', /countermeasures\.radiating\(suite,RWR\.locked\(\)\|\|RWR\.warned\(\),buses\.ac&&fed\(3,"a"\),sim_time\)/],
       ['3A jammer lights', /countermeasures\.lamps\(suite,RWR\.locked\(\)\|\|RWR\.warned\(\),buses\.ac&&fed\(3,"a"\),/],
       ['3A RWR AI light', /lamp_set\(l\.ai,suite\.receiver\.power&&buses\.ac&&fed\(3,"a"\)&&/],
       ['3A anti-skid', /function guarded\(\)\{ return antiskid&&fed\(3,"a"\)&&!pulled&&!parking; \}/],
@@ -604,7 +604,7 @@ describe('the display and lights knobs (#11, #23, #115)', () => {
   })
 
   it('dark the azimuth indicator without ac power', () => {
-    expect(source).toMatch(/if\(u\.rwr\) u\.rwr\.mesh\.material\.color\.setScalar\(buses\.ac&&fed\(3,\"a\"\)&&suite\.receiver\.power\?1:0\);/) // and with the control indicator's POWER off (#9)
+    expect(source).toMatch(/if\(u\.rwr\) u\.rwr\.mesh\.material\.color\.setScalar\(buses\.ac&&fed\(3,"a"\)&&suite\.receiver\.power\?1:0\);/) // and with the control indicator's POWER off (#9)
   })
 
   it('light the UFC and the IFEI from their BRT knobs, the IFEI\'s under NITE only', () => {

@@ -538,11 +538,11 @@ describe('the fuel low BIT', () => {
 // The FCS status display against figure 2-16 (C/D) and 2.8.4.7. The core's words:
 // STAB 0/1, AIL 2/3, RUD 4, LEF 5, the flap readout 6, TEF 7/8, the rudders' toe-in 9,
 // jams from 10 in the harness's layout.
-function fcspage(words: number[], o: { gross?: number; fuel?: number; aoa?: number; jams?: number[]; reference?: string } = {}): Drawn {
+function fcspage(words: number[], o: { gross?: number; fuel?: number; aoa?: number; jams?: number[]; reference?: string; fold?: string } = {}): Drawn {
   const out = [...words.map((w) => w * Math.PI / 180), 0, 0, 0]
   for (const j of o.jams ?? []) out[10 + j] = 0.9
   return page('ddi_fcs', `const STATE={ stabilator:0, aileron:2, rudder:4, slat:5, flap:6, trailing:7, toe:9, jam:10 }, last_out=${JSON.stringify(out)}; ${lift('rudder_angle')}
-    const ownship={ aoa:${o.aoa ?? 4.2}, gauges:{ fuelRaw:${o.fuel ?? 9000}, externalRaw:0 } }, gross_weight=()=>${o.gross ?? 30000}, reference=${JSON.stringify(o.reference ?? 'auto')};`)
+    const ownship={ aoa:${o.aoa ?? 4.2}, gauges:{ fuelRaw:${o.fuel ?? 9000}, externalRaw:0 } }, gross_weight=()=>${o.gross ?? 30000}, reference=${JSON.stringify(o.reference ?? 'auto')}, fold_handle=${JSON.stringify(o.fold ?? 'lock')};`)
 }
 describe('the FCS status display', () => {
   const words = [3, -4, 15, -15, 5, 1, 0, 0, 0, 0] // STAB 3 TED / 4 TEU, AIL 15 TED / 15 TEU, RUD 5 left, LEF 1 LED, the flaps up
@@ -599,6 +599,18 @@ describe('the FCS status display', () => {
     expect(line(d, [186, 117, 216, 139])).toBe(true) // the left AIL
     expect(line(d, [310, 117, 340, 139])).toBe(false)
     expect(line(fcspage(words), [186, 117, 216, 139])).toBe(false)
+  })
+
+  // NATOPS 2.11 and the before-taxi FCS check: "If wings folded verify both ailerons Xd out". The ailerons are
+  // faired from the handle out of LOCK until the wings are spread and locked again.
+  it('puts the X through both ailerons while the wings are unlocked or folded', () => {
+    for (const fold of ['spread', 'hold', 'fold']) {
+      const d = fcspage(words, { fold })
+      expect([line(d, [186, 117, 216, 139]), line(d, [310, 117, 340, 139])]).toEqual([true, true]) // the left and right AIL
+      expect(line(d, [186, 165, 216, 187])).toBe(false) // and nothing else: the left STAB
+    }
+    const locked = fcspage(words, { fold: 'lock' })
+    expect([line(locked, [186, 117, 216, 139]), line(locked, [310, 117, 340, 139])]).toEqual([false, false])
   })
 
   it('boxes the channels: LEF, AIL and RUD on 1 and 4 at the left and 2 and 3 at the right, TEF and STAB on all four', () => {
@@ -1977,7 +1989,7 @@ describe('the radar silence the game reads', () => {
       'if(RADAR.sil) rows.push([GR,"SIL"]);',
       'RADAR.sil=false; RADAR.width=0; RADAR.bars=2; RADAR.stt=null; RADAR.ls=null; RADAR.memory=0; RADAR.auto=false; RADAR.acm="bst";',
     ])
-    expect(source.match(/RADAR\.silent\(\)/g)?.length).toBe(12) // the tenth: whether the radar can give an inflight alignment its velocities; the eleventh: whether the ACM cone skips a jet in the clutter notch; the twelfth: whether RWS acquires for an AMRAAM by itself
+    expect(source.match(/RADAR\.silent\(\)/g)?.length).toBe(13) // the tenth: whether the radar can give an inflight alignment its velocities; the eleventh: whether the ACM cone skips a jet in the clutter notch; the twelfth: whether RWS acquires for an AMRAAM by itself; the thirteenth: whether acquire leaves a lock held outside the ACM conditions
   })
 })
 

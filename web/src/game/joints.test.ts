@@ -280,15 +280,15 @@ describe('the wires the hooks hold', () => {
     pos: new THREE.Vector3(x, 0, z), fwd: new THREE.Vector3(1, 0, 0), right: new THREE.Vector3(0, 0, 1),
     group: { visible: true, updateMatrixWorld() {} }, ...extra,
   })
-  const run = (ownship: Jet, remotes: Map<number, Jet>) => {
+  const run = (ownship: Jet, remotes: Map<number, Jet>, lost = false) => {
     const wires = [0, 1, 2].map((i) => ({ ax: -10 * i, az: -15, bx: -10 * i, bz: 15, mesh: { visible: true }, vsegs: [mesh(), mesh()] }))
     const carrier = { wires, dy: 0 }
-    const update = new Function('THREE', 'ownship', 'remotes', 'carrier_ols', 'claw_world', 'rig_local', '_wireApex', 'carrier_rig', 'MOTION', 'D2R', '_swing_q', '_swing_fwd', '_swing_right',
+    const update = new Function('THREE', 'ownship', 'remotes', 'carrier_ols', 'claw_world', 'rig_local', '_wireApex', 'carrier_rig', 'MOTION', 'D2R', '_swing_q', '_swing_fwd', '_swing_right', 'lost',
       `${lift('seg_between')}\n${lift('wire_holders')}\n${lift('hook_swing')}\n${lift('update_wire_drag')}\nreturn update_wire_drag`)(
       THREE, ownship, remotes, carrier,
       (st: { pos: THREE.Vector3 }, out: THREE.Vector3) => out.set(st.pos.x - 6, 0, st.pos.z),   // the claw 6 m aft of each jet
       (v: THREE.Vector3) => v, new THREE.Vector3(), { getWorldQuaternion: (q: THREE.Quaternion) => q.identity() },
-      { swing: 20 }, D2R, new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3()
+      { swing: 20 }, D2R, new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3(), () => lost
     ) as () => void
     update()
     return wires
@@ -310,6 +310,13 @@ describe('the wires the hooks hold', () => {
     expect(own.pull).toBeCloseTo(0, 6)   // on the middle: straight aft
     expect(other.pull!).toBeLessThan(0)   // the port leg's longer pull leans it to port
     expect(idle.pull).toBe(0)
+  })
+  it('lets go of the pilot\'s wire once his jet is lost, so it is not drawn out to where the jet is put away', () => {
+    const own = jet(30, 0, { trapped: true, wire: 1, pull: 0.3 })
+    const other = jet(40, 4, { wire: 3 })
+    const wires = run(own, new Map([[5, other]]), true)
+    expect(wires.map((w) => w.mesh.visible)).toEqual([true, true, false])
+    expect(own.pull).toBe(0)
   })
   it('centres the hook of a jet not drawn, and gives it no wire', () => {
     const own = jet(30, 0, { trapped: false, wire: 0 })
