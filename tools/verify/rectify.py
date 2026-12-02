@@ -190,12 +190,13 @@ def window(frame, rest, normals, camera, centre, size):
 def registered(frame, rendered_place, rest, r0, c0):
 	# Where a window's render sits in the chart: the offset within a pixel of
 	# (r0, c0) at which its places best match the chart's places at rest
-	# (Blender rounds a render border to whole pixels its own way)
+	# (Blender rounds a render border to whole pixels its own way), and the
+	# median miss there, source units (0 for a render with nothing on the model)
 	h, w = rendered_place.shape[:2]
 	on = rendered_place[..., 3] > 0.5
 	ys, xs = np.nonzero(on)
 	if not len(ys):
-		return r0, c0
+		return (r0, c0), 0.0
 	pick = np.random.default_rng(0).choice(len(ys), min(20000, len(ys)), replace=False)
 	ys, xs = ys[pick], xs[pick]
 	places = frame.source(rendered_place[ys, xs, :3] @ np.asarray(GLTF.transposed(), np.float32).T)
@@ -210,7 +211,7 @@ def registered(frame, rendered_place, rest, r0, c0):
 			miss = float(np.nanmedian(d)) if np.isfinite(d).any() else np.inf
 			if miss < best:
 				best, where = miss, (r0 + dy, c0 + dx)
-	return where
+	return where, best
 
 
 def photo_grey(path):
@@ -314,10 +315,9 @@ def main():
 		centre = np.array(entry["size"], float) / 2
 		for chart in charts:
 			folder = work / chart["name"]
-			# a camera behind the chart's middle sees none of it
-			box = np.array(chart["box"], float)
-			if (frame.source(eye) - box.mean(1)) @ np.asarray(chart["normal"], float) <= 0:
-				continue
+			# whether the camera sees the chart's skin is window()'s to say, pixel
+			# by pixel: one below the box's middle may still stand over the skin
+			# (a test of the box's middle skipped it there, laying nothing)
 			chart_camera(scene, frame, chart)
 			rested = RESTS[chart["name"]]
 			win = window(frame, rested, NORMALS[chart["name"]], np.array(entry["camera"], float), centre, entry["size"])
@@ -332,7 +332,13 @@ def main():
 			light.hide_render = True
 			layer.material_override = place
 			p = rendered(scene, folder / "p.exr")
-			y0, x0 = registered(frame, p, rested, r0, c0)
+			(y0, x0), miss = registered(frame, p, rested, r0, c0)
+			# at its best offset the render's places meet the chart's (the
+			# posed parts aside, a minority the median passes over); half a
+			# pixel off or more, it lies further from its cut than the pixel
+			# Blender's border can move it, and would be laid there unremarked
+			if miss > 0.5 / chart["scale"]:
+				raise SystemExit(f"{entry['photo']} on {chart['name']}: the window's render misses the chart's places by {miss:.2f} at best, past half a pixel ({0.5 / chart['scale']:.2f}), at {(y0, x0)} for its cut at {(r0, c0)}")
 			rested = rested[y0:y0 + p.shape[0], x0:x0 + p.shape[1]]
 			if rested.shape[:2] != p.shape[:2]:
 				raise SystemExit(f"{entry['photo']} on {chart['name']}: the window's render {p.shape[:2]} runs past the chart at {(y0, x0)}")
@@ -361,15 +367,19 @@ def main():
 			value[on] = np.where(keep, sample(grey, pixels), np.nan)
 			face[on] = np.where(keep, facing, np.nan)
 			# the photo's pixels per chart pixel: how far apart two neighbouring
-			# chart pixels land in the photo
+			# chart pixels land in the photo, the neighbour each way along each
+			# axis (the next one alone left the last row and column a side
+			# short, and the corner pixel with none at all: reach 0, which
+			# charts.py weights to nothing)
 			px = np.full(shape + (2,), np.nan, np.float32)
 			px[on] = pixels
 			del pixels
 			step = np.zeros(shape, np.float32)
 			for axis in (0, 1):
-				d = np.diff(px, axis=axis, append=np.nan)
-				step = np.fmax(step, np.sqrt((d ** 2).sum(-1)))
-				del d
+				gap = np.sqrt((np.diff(px, axis=axis) ** 2).sum(-1))
+				edge = np.full(tuple(1 if a == axis else n for a, n in enumerate(shape)), np.nan, np.float32)
+				step = np.fmax(step, np.fmax(np.concatenate([gap, edge], axis), np.concatenate([edge, gap], axis)))
+				del gap
 			reach[on] = np.where(keep, step[on], np.nan)
 			del px, step
 			np.savez_compressed(folder / f"{entry['photo']}.npz", grey=value.astype(np.float16), facing=face.astype(np.float16), reach=reach.astype(np.float16), origin=np.array([x0, y0]))

@@ -83,6 +83,46 @@ class EntriesTest(unittest.TestCase):
 		self.assertFalse(unsigned + stale + grown, "\n" + "\n".join(unsigned + stale + grown))
 
 
+class ResultTest(unittest.TestCase):
+	# A row fails on a NaN wherever it stands, its measurement, its expected
+	# value or its tolerance (one taken off the model), as it does off tolerance;
+	# within tolerance it passes
+	def test_a_nan_anywhere_fails(self):
+		nan = float("nan")
+		self.assertFalse(check.failed(check.result("x", "within", 1.0, 1.05, 0.1)))
+		self.assertTrue(check.failed(check.result("x", "off", 1.0, 1.2, 0.1)))
+		for expected, measured, tolerance in ((nan, 1.0, 0.1), (1.0, nan, 0.1), (1.0, 1.0, nan)):
+			self.assertTrue(check.failed(check.result("x", "nan", expected, measured, tolerance)), (expected, measured, tolerance))
+
+
+class SwingTest(unittest.TestCase):
+	# swing()'s worst reading against check.BENT: a level bottom bends none,
+	# a bump of 0.05 in passes, and one of 0.35 in, 12 in long, fails
+	class Bottom:
+		# a flat skin at WL 70 across BL -45 to 45, a cosine bump `height`
+		# inches deep and 12 in long centred on FS 576 under every buttline
+		def __init__(self, height):
+			self.height = height
+
+		def cut(self, names, point, normal):
+			s = point[0]
+			across = np.linspace(-45.0, 45.0, 91)
+			wl = 70.0 - (self.height * 0.5 * (1 + math.cos(math.pi * (s - 576.0) / 6.0)) if abs(s - 576.0) < 6.0 else 0.0)
+			q = np.stack([np.full_like(across, s), np.full_like(across, wl), across], 1)
+			return np.stack([q[:-1], q[1:]], 1).reshape(-1, 3)
+
+	def read(self, height):
+		return check.swing(self.Bottom(height), np.arange(546.0, 607.0, 1.0), (16.0, 30.0))
+
+	def test_a_level_bottom_bends_none(self):
+		rms, worst = self.read(0.0)
+		self.assertLess(worst, 1e-6)
+
+	def test_a_twentieth_of_an_inch_passes_and_a_third_fails(self):
+		self.assertLess(self.read(0.05)[1], check.BENT)
+		self.assertGreater(self.read(0.35)[1], check.BENT)
+
+
 class ProvenanceTest(unittest.TestCase):
 	# Our model's scripts never open the old model or the vendor downloads (the
 	# plan's Provenance check): no line of their code names them. far.py,

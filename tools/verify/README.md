@@ -305,7 +305,10 @@ camouflage's edges).
 
 **Fastener rows** are still found on charts. `rectify.py` lays every solved photo onto four charts of the rest
 skin (each side, the top, the bottom), orthographic at a fixed scale (8 px/in on the F/A-18C's sides, 6 on the
-top and bottom), so a feature lies at the same chart pixel in every photo that sees it. `charts.py` finds each
+top and bottom), so a feature lies at the same chart pixel in every photo that sees it. Each window's render is
+registered on the chart within a pixel of where it was cut, and a photo whose render still misses the chart's
+places by half a pixel at its best offset is refused, not laid a pixel off (its pose pulling the match, or a
+cut that is wrong). `charts.py` finds each
 photo's valleys and fastener heads, keeps each pixel's from the photo that sees it most sharply, links the heads
 into rows (heads at an even pitch along a straight or gently curved run, a head or two missing allowed) and
 draws the mosaic and its sheets; `curate.py` keeps each row once, on the chart that faces the skin most
