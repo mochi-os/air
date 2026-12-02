@@ -26,7 +26,9 @@ LEAST = 6   # marks a camera needs: seven unknowns, two equations a mark
 
 
 def resect(features, entry, size):
-	# (camera, misses {name: pixels}) from a photo's marks
+	# What a photo's camera is solved from: the names of its marks that have
+	# landmarks, the landmarks posed as the photo has the jet, the marks'
+	# pixels and the photo's centre
 	drives = entry.get("pose", {})
 	names = [n for n in entry.get("marks", {}) if n in features.landmarks]
 	if len(names) < LEAST:
@@ -57,8 +59,11 @@ def overlay(path, image, camera, centre, features, drives, entry, width=1600):
 		draw.line([x - 4, y, x + 4, y], fill=(255, 40, 40))
 		draw.line([x, y - 4, x, y + 4], fill=(255, 40, 40))
 		if name in features.landmarks:
-			(p,), _ = cam.project(camera, features.landmark(name, drives)[None], centre)
-			draw.line([x, y, p[0] * scale, p[1] * scale], fill=(255, 40, 40))
+			(p,), (d,) = cam.project(camera, features.landmark(name, drives)[None], centre)
+			# joined only to a landmark in front of the camera: behind it the
+			# projection lands mirrored through the photo's centre
+			if d > 0:
+				draw.line([x, y, p[0] * scale, p[1] * scale], fill=(255, 40, 40))
 			draw.text((x + 5, y - 12), name, fill=(255, 220, 0))
 	out.save(path, quality=88)
 
@@ -83,7 +88,8 @@ def main():
 	out = []
 	for photo in photos:
 		entry = catalogue["photos"][photo]
-		image = Image.open(references / entry["file"])
+		with Image.open(references / entry["file"]) as opened:
+			image = opened.copy()
 		size = [image.width, image.height]
 		names, points, pixels, centre = resect(features, entry, size)
 		camera, misses = cam.solve(points, pixels, centre, image.width, distortion=distortion)

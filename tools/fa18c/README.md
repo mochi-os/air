@@ -92,7 +92,9 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   from the canopy's aft end to the nozzles. Behind the junction the LEX's top comes down from the blade as it
   stands there, its edge riding the wing, and lands along the aft edge the photos show (`layout.lex` aft):
   a diagonal over the wing root from FS 443 at BL 56.5 to the walkway's corner (FS 449, BL 42), then on over
-  the fuselage's shoulder to a square end at FS 452, where it lies `LANDED` (0.04 in) off the skin. Outboard of
+  the fuselage's shoulder to a square end at FS 452, where it lies `LANDED` (0.04 in) off the skin's own line; the
+  fuselage's facets between its rings stand up to 0.07 in over that line, so in places the top lies up to 0.03 in
+  under the built skin, and its bottom a quarter inch under the top, inside the skin. Outboard of
   that corner a column lands on the wing; inboard it comes down onto the skin where it lands, at the slope the
   shoulder runs at behind the LEX, and the deck stands at its full height by FS 450.5, so the shoulder goes on
   from the LEX's end. Inboard of the wing root's crest, where the root's skin falls to its end under the LEX, a
@@ -290,8 +292,9 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   has landed on and on the fuselage's shoulder flush at its middle, the wing's root end covered by
   it or by the fuselage's shoulder; nothing a mechanism moves passing through
   anything it neither carries nor rides (`SWEPT`: the gear at 41 steps of its stroke, the probe, the canopy,
-  the fold, the speedbrake and the hook at 21, and the hook's sideways swing held down from stop to stop, the
-  only way the wire swings it (`HELD`, `STROKES`); parts riding another mechanism's joints together are left to the
+  the fold, the speedbrake and the hook at 21, the hook's sideways swing held down from stop to stop, the
+  only way the wire swings it, and the fold again with the flaps at full droop, the ailerons at neutral, where the
+  real jet fairs and locks them before the wings fold (NATOPS 2.11) (`HELD`, `STROKES`); parts riding another mechanism's joints together are left to the
   static checks, and a door keeps its seat wherever it stands as it rests), each moving part pulled in by a
   seam first (`clearance()`, `shrunk()`, `through()`: designed contacts, `JOINED`, are judged by where they
   meet at the sweep's first pose, gear down, a door's crossings near its hinge are its hinge's, a closed door's seat is the wells'

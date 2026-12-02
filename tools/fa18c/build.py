@@ -2673,8 +2673,11 @@ def lex(side, widths):
 			bottom = lifted(bottom, [starboard] + ([inlet] if inlet else []), ride)
 		if station > junction:
 			# where its top has come down onto the skin, inside the skin under
-			# it: ridden clear of the skin's quads it stood 0.5 in over the top
-			bottom = [(bl, min(wl, top[k][1] - 0.06)) for k, (bl, wl) in enumerate(bottom)]
+			# it: ridden clear of the skin's quads it stood 0.5 in over the top.
+			# A quarter inch under it: 0.06 in under, the last section's top and
+			# bottom faces folded through each other at the square end, and the
+			# mesh came out with two open loops there (FS 451.3-452, BL 19-28)
+			bottom = [(bl, min(wl, top[k][1] - 0.25)) for k, (bl, wl) in enumerate(bottom)]
 		# its root inside the body's wall at its own height too
 		wall = body_at(station, bottom[0][1]) if station <= junction else core_at(station, bottom[0][1])
 		bottom[0] = (min(body, wall - 1.0), bottom[0][1])
