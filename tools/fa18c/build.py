@@ -702,7 +702,10 @@ def wing(side):
 	stub = spans["aileron"][0]
 	lead = lambda u: ORIGIN["station"] - surface.station(u)[0].x / INCH
 	edge = lead(stub) + (1 - aileron) * surface.station(stub)[1] - SEAM
-	node(f"wing_inner_{name}", mesh=merge([surface.panel((inside, stub), [(spans["lef"]["inner"], inner_lef, "front"), (spans["tef"], tef, "back")]),
+	# its back cut on the hinge line from the flap's inner end to the
+	# aileron's, so the slot between the flap and the aileron stays open
+	# behind it, as the photos show sky through it (layout.surfaces)
+	node(f"wing_inner_{name}", mesh=merge([surface.panel((inside, stub), [(spans["lef"]["inner"], inner_lef, "front"), ((spans["tef"][0], stub), tef, "back")]),
 		surface.piece((stub, fold), (inner_lef, 1 - aileron), steps=1, back=lambda u: (edge - lead(u)) / surface.station(u)[1])]))
 	bent(f"wing_inner_{name}", bend)
 

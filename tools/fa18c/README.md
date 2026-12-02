@@ -52,7 +52,11 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   along its triangulated aft edge (`layout.lex` aft). The leading-edge flaps' backs, the trailing-edge
   flaps' fronts and the ailerons' fronts lie on the hinge lines the photos from above show (`layout.hinge`
   and its `leading`), where cr201687's areas (`wing.areas`, not built) would put the leading-edge flaps'
-  backs 3.5-5 in behind theirs. The forebody lofts the cited sections over the HATP keel
+  backs 3.5-5 in behind theirs. The trailing-edge flap ends and the aileron begins either side of a slot
+  0.6 in wide about BL 154.5, open behind the hinge line (the inner panel's back cut on the line across it),
+  as the photos from above and below read it and show sky through it (`layout.surfaces`); both hinge on one
+  line swept 6 deg, so over their travel their ends' faces turn across the span by at most a few hundredths
+  of an inch near the hinge, which the check holds. The forebody lofts the cited sections over the HATP keel
   line, its nosecone on TM-101724's drooped axis; over FS 150-404 its bottom is flattened up onto the keel the
   photos' lower outline reads (`layout.belly`, `keeled()`), 0.3-2.1 in above that line, within 4-5 in of
   the keel only, its lower sides held; the LEX is a wedge whose span comes from TM-101724 and cr186938,

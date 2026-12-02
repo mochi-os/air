@@ -745,6 +745,12 @@ What went wrong on the F/A-18C, each a rule now:
   a shape (a chord, a span) from the two sides averaged, or from each side against its own other edges (above).
   One side at a time, the F/A-18C's stabilator chord read 2.5 in long; averaged, the three views from straight
   above and below read it within 1 in. The free points' version of this is "Anchor what symmetry gives" above.
+- **A moving part's `aside` point can triangulate tight and still be wrong.** The match carries each mark from
+  its photo's pose, so a photo posed wrong pulls the point, and the sigma, taken from how well the marks agree,
+  does not show it. The F/A-18C's flap outer trailing corner triangulated at BL 153.3, sigma 0.18 in, over 10 photos.
+  Measured along the posed trailing edge photo by photo, with each photo's two sides averaged, seven photos read
+  154.05 (152.7-154.9); the three that pulled it had their marks 11-50 px off the posed edge. Read such a point
+  per photo along its posed edge, and leave out any photo whose mark stands off that edge.
   The sky check's misses are + where the model stands outside the photo's edge.
 - **A measurement of nothing must fail.** NaN compares false against any tolerance, so a check that reads
   NaN off a missed surface passes. The F/A-18C's `check.result()` turns a non-finite measurement into a

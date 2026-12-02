@@ -5392,6 +5392,26 @@ def checks(jet, only=(), seen=None):
 		yield result("layout.surfaces", "aileron's outer end", L["surfaces"]["aileron"][1], jet.points(["aileron_right"])[:, 2].max(), 0.5, "BL in")
 		yield result("layout.surfaces", "aileron's inner end", L["surfaces"]["aileron"][0], jet.points(["aileron_right"])[:, 2].min(), 0.5, "BL in")
 		yield result("layout.surfaces", "trailing-edge flap's outer end", L["surfaces"]["tef"][1], jet.points(["flap_trailing_right"])[:, 2].max(), 0.5, "BL in")
+		# The slot between the flap and the aileron (layout.surfaces): as wide
+		# as the photos read it, open behind the hinge line (the inner
+		# panel's back cut across it on the line), and kept open through
+		# each surface's travel to its limits (tp209033), where the hinge
+		# line's sweep turns their ends' faces across the span
+		flap_, aileron_ = L["surfaces"]["tef"][1], L["surfaces"]["aileron"][0]
+		wide = jet.points(["aileron_right"])[:, 2].min() - jet.points(["flap_trailing_right"])[:, 2].max()
+		yield result("layout.surfaces", "slot between the trailing-edge flap and the aileron, its width", aileron_ - flap_, wide, 0.1, "BL in")
+		fronts = [jet.cut([part], [0, 0, bl], [0, 0, 1]) for part, bl in (("flap_trailing_right", flap_ - 0.05), ("aileron_right", aileron_ + 0.05))]
+		inner = jet.cut(["wing_inner_right"], [0, 0, (flap_ + aileron_) / 2], [0, 0, 1])
+		yield result("layout.surfaces", "slot between the trailing-edge flap and the aileron open behind the hinge line: the inner panel's aft edge in its middle",
+			float(np.mean([f[:, 0].min() for f in fronts])) if all(len(f) for f in fronts) else 999.0, float(inner[:, 0].max()) if len(inner) else -999.0, 0.05, "FS in")
+		limits = F["surfaces"]["limits"]
+		least = np.inf
+		for flap_angle in (-limits["tef"]["up"], 0.0, limits["tef"]["down"]):
+			for aileron_angle in (-limits["aileron"]["up"], 0.0, limits["aileron"]["down"]):
+				posed = verify.pose(jet.joints, {"trailing.right": math.radians(flap_angle), "aileron.right": math.radians(aileron_angle)})
+				one, other = (FRAME.source(jet.model.triangles(posed, include=[part]).reshape(-1, 3)).reshape(-1, 3, 3) for part in ("flap_trailing_right", "aileron_right"))
+				least = min(least, apart(one, other))
+		yield result("layout.surfaces", "slot between the trailing-edge flap and the aileron over their travel to its limits, the least, as a share of its width", 1.0, least / wide if wide > 0 else 0.0, 0.25, "share")
 		# where the aileron runs inboard of the fold line, the inner panel stops
 		# at its hinge, its aft edge streamwise (parallel to the fold's axis) a
 		# seam ahead of the aileron's leading edge at its inner end, so the
