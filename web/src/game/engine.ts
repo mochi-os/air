@@ -7158,6 +7158,10 @@ const exterior={ position:1, formation:1, strobe:"bright", landing:false };
 // the nose strut's lamps' colours (NATOPS 2.6.1.5-6): the landing light's white and the approach lights' green
 // (high angle of attack), amber (optimum) and red (low), lit through their lenses as their light is on
 const GEAR_LAMPS={ landing:[1,0.95,0.85], green:[0.25,1,0.35], amber:[1,0.62,0.12], red:[1,0.12,0.08] };
+// the exterior's lenses by the finish each wears (#262): painted their glass's own colour unlit, each lit in its
+// light's colour with that light, the position lights' red (port), green (starboard) and white (tail) on the
+// POSITION knob (2.6.1.2) and the strobes' red as they flash (2.6.1.4)
+const LENSES={ port:{ hue:[1,0.125,0.125], light:"position" }, starboard:{ hue:[0.125,1,0.125], light:"position" }, tail:{ hue:[1,1,1], light:"position" }, strobe:{ hue:[1,0.125,0.125], light:"strobe" } };
 ownship.group=make_jet(); bandit.group=make_jet(); scene.add(ownship.group,bandit.group);
 ownship.group.userData.player=true; layer_own_group(ownship.group);
 build_aircraft_lights(); layer_own_group(ownship.group);   // the nav lights/strobes/landing spot just joined the group — layer them too
@@ -7169,10 +7173,6 @@ async function generate_world(){
 	try{
 		const base=new URL("maps/midway/",location.href).href;   // web/public/maps/<name>/ (served via the app.json "maps" route)
 		const map=await (await fetch(base+"map.json")).json();
-// the exterior's lenses by the finish each wears (#262): painted their glass's own colour unlit, each lit in its
-// light's colour with that light, the position lights' red (port), green (starboard) and white (tail) on the
-// POSITION knob (2.6.1.2) and the strobes' red as they flash (2.6.1.4)
-const LENSES={ port:{ hue:[1,0.125,0.125], light:"position" }, starboard:{ hue:[0.125,1,0.125], light:"position" }, tail:{ hue:[1,1,1], light:"position" }, strobe:{ hue:[1,0.125,0.125], light:"strobe" } };
 		if(Array.isArray(map.origin)) sky_place(map.origin[0],map.origin[1]);   // the stars stand over the map's real position
 		map_name=String(map.name||"").toUpperCase();   // the name is the memory unit's identifier (#97)
 		// --- single Sentinel-2 texture for the ocean AND the islands (reef/lagoon/breakers + land) ---
@@ -8243,17 +8243,6 @@ function update_gauges(out){   // instrument channels for the cockpit rig (#99)
 		ind.fast.opacity = ind.bands.fast?glow:0;
 		ind.donut.opacity= ind.bands.donut?glow:0; }
 	approach_lights(ind&&!(INDEXER_TEST||lamps_testing)?ind.bands:null); }
-// approach_lights lights the nose strut's green, amber and red approach lights
-// (NATOPS 2.6.1.6) from the AOA indexer's bands, dimmed whenever the warning,
-// caution and advisory lights are; dark with no bands or, as the indexer, no ac power
-function approach_lights(bands){ const lamps=ownship.group.userData.gearLamps; if(!lamps) return;
-	const power=!!buses.ac, on={ green:power&&!!bands?.slow, amber:power&&!!bands?.donut, red:power&&!!bands?.fast };
-	for(const hue of ["green","amber","red"]) if(lamps[hue]) lamps[hue].emissiveIntensity=on[hue]?3*lighting.warn:0; }
-generate_world();
-// ---- input ----
-const input={ pitch:0, roll:0, yaw:0, guns:false, brake:false };
-const keys=new Set();
-let cam_az=0, cam_el=0.22, cam_dist=24, cam_psi=0;
 // strobing: whether the strobes' flash is on now; they flash about once a second (NATOPS 2.6.1.4)
 function strobing(){ return (sim_time*1000%1100)<70; }
 // lenses_own gives a jet its own copy of each lens's finish (LENSES), its emissive the light's colour and dark
@@ -8271,6 +8260,17 @@ function lenses_update(g,own){ const l=g.userData.lenses; if(!l) return;
 	const on=own?!!ownship.lights:cfg.tod!=="day", position=on?(own?exterior.position:1):0, strobe=on&&(!own||exterior.strobe!=="off")&&strobing()?(own&&exterior.strobe==="dim"?0.35:1):0;
 	for(const m of l.position) m.emissiveIntensity=3*position;
 	for(const m of l.strobe) m.emissiveIntensity=3*strobe; }
+// approach_lights lights the nose strut's green, amber and red approach lights
+// (NATOPS 2.6.1.6) from the AOA indexer's bands, dimmed whenever the warning,
+// caution and advisory lights are; dark with no bands or, as the indexer, no ac power
+function approach_lights(bands){ const lamps=ownship.group.userData.gearLamps; if(!lamps) return;
+	const power=!!buses.ac, on={ green:power&&!!bands?.slow, amber:power&&!!bands?.donut, red:power&&!!bands?.fast };
+	for(const hue of ["green","amber","red"]) if(lamps[hue]) lamps[hue].emissiveIntensity=on[hue]?3*lighting.warn:0; }
+generate_world();
+// ---- input ----
+const input={ pitch:0, roll:0, yaw:0, guns:false, brake:false };
+const keys=new Set();
+let cam_az=0, cam_el=0.22, cam_dist=24, cam_psi=0;
 const CHASE_NEAR=14, CHASE_FAR=5000;   // the chase camera's distance: no nearer than clears the airframe (#116), and as far as shows a whole ship and her wake
 let buffet_env=0;   // low-passed buffet intensity (#234): the seat cue's shared envelope — the camera writes it each frame, draw_hud reads it
 const PIT_REST=-8*D2R;   // the cockpit view's resting head pitch: from the design eye the waterline runs through the upper HUD, and a level gaze leaves the displays half under the frame; a pilot's rest is a few degrees down, with the HUD high and the DDIs whole. head_el is the look relative to it
@@ -12120,6 +12120,7 @@ function apply_anim(st,dt){ const g=st.group; if(!g||!g.userData.gearMixer||!g.u
 	if(st===ownship&&g.userData.grip) for(const p of g.userData.grip){ const [forward,up,right]=p.move(); p.object.position.set(p.rest.x-right,p.rest.y+up,p.rest.z+forward); }   // the loose grip switches (GRIP)
 	if(g.userData.glow&&g.userData.glow.length){ const level=(st===ownship)?(ownship.lights?exterior.formation:0):(cfg.tod!=="day"?1:0);   // the formation strips: the ownship's on the FORMATION knob under the master switch (2.6.1.3); other jets' follow day and night
 		for(const mm of g.userData.glow){ const want=level*mm.userData.glowmax; if(mm.emissiveIntensity!==want) mm.emissiveIntensity=want; } }
+	lenses_update(g,st===ownship);
 	if(g.userData.burner&&g.userData.burner.length){   // nozzle glow: dark at idle, a dull ember approaching military power, alight with the ACHIEVED reheat stage (the core's ~0.5 s light/quench lag comes free) — no external plume by design
 		let want=1.1;   // non-ownship aircraft have no engine core: keep the constant glow as a spotting cue
 		if(st===ownship){ const stage=ownship.stage??0, spool=ownship.spool??0;
@@ -12133,7 +12134,6 @@ function apply_anim(st,dt){ const g=st.group; if(!g||!g.userData.gearMixer||!g.u
 			// while the drawn aircraft is one rigid group hung off the same origin —
 			// so a loaded wheel sinks into the runway with the airframe, and a hard
 			// arrival buries it to the bottoming-out clamp. Seat each tyre on the
-	lenses_update(g,st===ownship);
 			// surface beneath ITS OWN wheel: the mains sink ~4.6 cm deeper than the
 			// nose, so no single shared scrub can seat both.
 			const w=s.object.getWorldPosition(oleo_at);   // (also refreshes g.matrixWorld, which the attach point below rides on)
