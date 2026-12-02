@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import fa18c_points from '../assets/fa18c.json'
-import { engine, fa18c, flight, nozzle, stroke } from './cycle'
+import { engine, fa18c, faired, flight, nozzle, stroke } from './cycle'
 
 const DEGREE = Math.PI / 180
 const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
@@ -198,10 +198,19 @@ describe('the F/A-18C', () => {
     const { gear } = (fa18c_points as unknown as { motion: { gear: Record<'down', Record<'doors' | 'nose' | 'main', number[]>> } }).motion
     for (const m of ['doors', 'nose', 'main'] as const) expect(read(`gear.${m}`, gear.down[m][1] * 5 + 0.05), m).toBeCloseTo(1, 9)
     expect(read('speedbrake', 2.5)).toBeCloseTo(1, 9)
-    for (const drive of ['probe', 'fold', 'hook', 'scoop', 'cabin']) {
+    for (const drive of ['probe', 'hook', 'scoop', 'cabin']) {
       expect(read(drive, seconds[drive] / 2), drive).toBeCloseTo(0.5, 9)
       expect(read(drive, seconds[drive]), drive).toBeCloseTo(1, 9)
     }
+    // the fold after the ailerons' stroking and fairing (faired)
+    const motion = fa18c()
+    let start = 0
+    while (motion.value('fold', '') === 0) {
+      motion.step(1 / 600)
+      start += 1 / 600
+    }
+    expect(read('fold', start + seconds.fold / 2)).toBeCloseTo(0.5, 2)
+    expect(read('fold', start + seconds.fold)).toBeCloseTo(1, 2)
     expect(read('canopy', seconds.canopy)).toBeCloseTo(1, 9)
     expect(read('canopy', seconds.canopy + canopy.fall)).toBeCloseTo(canopy.unlatch, 9)
     expect(read('canopy', seconds.canopy + canopy.fall + canopy.lock)).toBeCloseTo(0, 9)
@@ -252,5 +261,63 @@ describe('the F/A-18C', () => {
       else swung = Math.max(swung, Math.abs(swing))
     }
     expect(swung).toBeGreaterThan(0)
+  })
+  it('folds the wings only with the ailerons faired at neutral, as the flight core holds them once the handle is unlocked (NATOPS 2.11)', () => {
+    const motion = fa18c()
+    let low = 0
+    let high = 0
+    let folded = 0
+    let spread = 0
+    for (let i = 0; i < 60 * 60; i++) {
+      motion.step(1 / 60)
+      const fold = motion.value('fold', '')!
+      const left = motion.value('aileron.left', '')!
+      const right = motion.value('aileron.right', '')!
+      if (fold > 0) {
+        expect(left, `aileron.left at fold ${fold}`).toBe(0)
+        expect(right, `aileron.right at fold ${fold}`).toBe(0)
+      }
+      low = Math.min(low, left)
+      high = Math.max(high, left)
+      folded = Math.max(folded, fold)
+      if (folded === 1 && fold === 0) spread++
+    }
+    // the ailerons still go through their throws, and the wings fold and spread again
+    expect(low).toBeCloseTo(-25 * DEGREE, 9)
+    expect(high).toBeCloseTo(45 * DEGREE, 9)
+    expect(folded).toBe(1)
+    expect(spread).toBeGreaterThan(0)
+  })
+})
+
+describe('faired', () => {
+  const throw_ = { low: -25 * DEGREE, high: 45 * DEGREE, rate: 100 * DEGREE }
+  // the ailerons stroke 0 -> 45 (0.45 s) -> -25 (1.15) -> 45 (1.85) -> -25
+  // (2.55) and rise again, so at 3 s they stand at 20 deg and fair in 0.2 s
+  const at = (seconds: number) => {
+    const wings = faired(8, throw_, 3, 1)
+    wings.fold.step(seconds)
+    return [wings.fold.value, wings.aileron.value]
+  }
+  it('strokes the ailerons with the wings spread, then fairs them at their rate before the fold', () => {
+    expect(at(0.45)).toEqual([0, expect.closeTo(45 * DEGREE, 9)])
+    expect(at(3)[1]).toBeCloseTo(20 * DEGREE, 9)
+    expect(at(3.1)).toEqual([0, expect.closeTo(10 * DEGREE, 9)])
+    expect(at(3.2)).toEqual([0, 0])
+  })
+  it('folds and spreads in its own seconds, holds folded, and lets the ailerons go once spread', () => {
+    expect(at(3.2 + 4)).toEqual([expect.closeTo(0.5, 9), 0])
+    expect(at(3.2 + 8)).toEqual([1, 0])
+    expect(at(3.2 + 8 + 1 + 4)).toEqual([expect.closeTo(0.5, 9), 0])
+    expect(at(3.2 + 8 + 1 + 8)).toEqual([0, 0])
+    expect(at(3.2 + 8 + 1 + 8 + 0.45)).toEqual([0, expect.closeTo(45 * DEGREE, 9)])
+  })
+  it('reads the same stepped in one go as in frames', () => {
+    const one = faired(8, throw_, 3, 1)
+    const frames = faired(8, throw_, 3, 1)
+    one.fold.step(25)
+    for (let i = 0; i < 25 * 60; i++) frames.fold.step(1 / 60)
+    expect(frames.fold.value).toBeCloseTo(one.fold.value, 6)
+    expect(frames.aileron.value).toBeCloseTo(one.aileron.value, 6)
   })
 })
