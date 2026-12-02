@@ -964,6 +964,38 @@ def swing(jet, stations, buttlines):
 	return float(np.sqrt(np.mean(out ** 2))), float(np.abs(out).max())
 
 
+def crosswise(jet, stations, reach):
+	# How the skin's bottom bends across the buttlines at each station, from
+	# BL -reach to reach: the lowest crossing below WL 95 every inch, its
+	# slope over 2 in, that slope's change over the next 2 in (deg); the rms
+	# over every place, the largest and where (FS, BL). A soft groove's
+	# curve reads a few degrees; a fold, a step or a flat band's edge reads
+	# tens
+	buttlines = np.arange(-reach, reach + 0.01, 1.0)
+	out, worst, where = [], 0.0, None
+	for s in stations:
+		q = jet.cut(["fuselage"], [s, 100, 0], [1, 0, 0]).reshape(-1, 2, 3)
+		a, c = q[:, 0], q[:, 1]
+		h = np.full(len(buttlines), np.nan)
+		for i, b in enumerate(buttlines):
+			hit = (a[:, 2] - b) * (c[:, 2] - b) <= 0
+			f = (b - a[hit, 2]) / np.where(c[hit, 2] != a[hit, 2], c[hit, 2] - a[hit, 2], 1)
+			wl = a[hit, 1] + f * (c[hit, 1] - a[hit, 1])
+			wl = wl[wl < 95]
+			if len(wl):
+				h[i] = wl.min()
+		if np.isnan(h).any():
+			raise KeyError(f"no skin under BL {buttlines[np.isnan(h)][0]:g} at FS {s:g}")
+		slope = np.degrees(np.arctan((h[2:] - h[:-2]) / 2.0))
+		bend = np.abs(slope[2:] - slope[:-2])                        # at buttlines[2:-2]
+		out.append(bend)
+		k = int(np.argmax(bend))
+		if bend[k] > worst:
+			worst, where = float(bend[k]), (float(s), float(buttlines[k + 2]))
+	out = np.concatenate(out)
+	return float(np.sqrt(np.mean(out ** 2))), worst, where
+
+
 def closest(points, tris, chunk=256, which=False):
 	# Each point's distance (N) to the nearest of the triangles (M, 3, 3): the
 	# closest point on each triangle by Ericson's regions, taken in his order,
@@ -3292,8 +3324,11 @@ def checks(jet, only=(), seen=None):
 		yield result("shape.lex", "LEX's top behind the junction, FS 412-446: its deepest groove 2 in either side of a buttline", 0.0, float(-np.nanmin(bend)), 0.7)
 		yield result("shape.lex", "LEX's top behind the junction, FS 412-446: its highest ridge 2 in either side of a buttline", 0.0, float(np.nanmax(bend)), 0.5)
 		# and behind it the fuselage's shoulder runs on level, not still rising
-		# to the deck's height (a dip along the LEX's end)
-		shoulder = jet.points(["fuselage"]).reshape(-1, 3, 3)
+		# to the deck's height (a dip along the LEX's end), read on the top as
+		# seen: the skin under the LEX's end is culled where the LEX covers it
+		# (FS 450.25-451.25 at BL 30 once the loft's columns moved, #298), and
+		# read alone it gave the belly there
+		shoulder = jet.points(["fuselage", "lex_right"]).reshape(-1, 3, 3)
 		run = heights(shoulder, np.array([450.75, 452.75, 454.75, 456.75]), np.array([30.0, 32.0, 34.0, 36.0]))
 		yield result("shape.lex", "fuselage's shoulder rising behind the LEX's end, FS 450.75-456.75 over BL 30-36, the most", 0.0, float((run.max(1) - run[:, 0]).max()), 0.2)
 		# the inner wing's root ends at BL 39.9: the LEX beside it, and behind
@@ -3991,10 +4026,10 @@ def checks(jet, only=(), seen=None):
 					raise KeyError(f"nothing of the {side} nacelle at FS {s}")
 				reach = float((b[near] * math.sin(math.radians(deg)) - q[near, 1] * math.cos(math.radians(deg))).max())
 				yield result("layout.nacelle", f"{side} nacelle's lower corner at FS {s:g}, its reach {deg:g} deg off straight down", want, reach, lower["tolerance"])
-		# and drawing in evenly between the bay and there: with the loft's
-		# pinned column (build.py BAY_COLUMN) run straight from the bay's
-		# corner to its own place it stood out of the rounded section, 0.7 in
-		# at FS 588, and turned in 13-15 deg over 8 in
+		# and drawing in evenly from the doors' aft end to there: with a loft
+		# column pinned to the bays' corner, since gone, run straight from it
+		# to its own place, it stood out of the rounded section, 0.7 in at FS
+		# 588, and turned in 13-15 deg over 8 in
 		facing = np.radians([17.5, 31.3, 42.0, 53.0])
 		reaches = []
 		for s in np.arange(566.0, 621.0, 2.0):
@@ -4008,24 +4043,6 @@ def checks(jet, only=(), seen=None):
 		# facing at FS 596-608 that kinked it 15.9 deg (a corner drawing in
 		# this fast reads 13.2 at its worst as built, 2026-12-01)
 		yield result("layout.nacelle", "nacelles' lower corners, FS 568-618, their reach 17-53 deg off straight down: its lengthwise bending, the worst", 0.0, float(np.abs(bend).max()), 14.5, "deg over 8 in")
-		# the main gear bay's corner (layout.nacelle bay): the bottom's outboard
-		# edge along its knots, where the eases leave it whole; the band above
-		# it at the outer door's hinge, and the crease
-		bay = F["layout"]["nacelle"]["bay"]
-
-		f0, f1, f2, f3 = bay["fade"]
-		hinge = F["layout"]["gear"]["doors"]["outer"]["hinge"]
-		across = lambda s: float(np.interp(s, [k[0] for k in bay["buttline"]], [k[1] for k in bay["buttline"]]))
-		crease, beside = bay["crease"]
-		for side in ("left", "right"):
-			for s, w in bay["edge"]:
-				if f1 <= s <= f2:
-					yield result("layout.nacelle", f"{side} main gear bay's outboard edge at FS {s:g}", w, edge(s, across(s) - 0.5, side), 1.0, "WL in")
-			for s in hinge[:2]:
-				yield result("layout.nacelle", f"{side} main gear bay's band at the outer door's hinge, FS {s:g}", across(s), outer(s, (edge(s, across(s) - 0.5, side) + crease) / 2, side), 1.0, "BL in")
-			yield result("layout.nacelle", f"{side} main gear bay's crease, FS {hinge[0]:g}", beside, outer(hinge[0], crease, side), 1.0, "BL in")
-			# aft of the door, where the wedge begins easing out
-			yield result("layout.nacelle", f"{side} main gear bay's corner at FS {f2:g}", across(f2), outer(f2, edge(f2, across(f2) - 0.5, side) + 1.0, side), 1.0, "BL in")
 		# and between them the face is not hollow: no point of it inside the
 		# chord from the line to the corner, wherever the side reshapes it (the
 		# union swelling the face at the line pinched it 0.6 in at FS 548)
@@ -4204,13 +4221,12 @@ def checks(jet, only=(), seen=None):
 
 	yield from guard("layout.nacelle", "cheek box's face with the stores", clear)
 
-	# The band between the nacelles: the skin's lowest point at each measured
+	# The groove between the nacelles: the skin's lowest point at each measured
 	# drain, grille corner, hole, pin and seam (both sides where off the
 	# centreline) and at the inner doors' triangulated inboard corners, within
 	# the photos' spread
-	def band():
-		b = F["layout"]["band"]
-		m = b["measured"]
+	def groove():
+		m = F["layout"]["groove"]["measured"]
 
 		def lowest(station, buttline):
 			# the section's segments across the buttline, the lowest crossing
@@ -4226,11 +4242,11 @@ def checks(jet, only=(), seen=None):
 
 		for s, w, bl, what in m["centre"]:
 			for side in ((1, -1) if abs(bl) > 1 else (1,)):
-				yield result("layout.band", f"belly at the {what}, FS {s:g}, BL {side * abs(bl):g}", w, lowest(s, side * abs(bl)), m["tolerance"], "WL in")
+				yield result("layout.groove", f"belly at the {what}, FS {s:g}, BL {side * abs(bl):g}", w, lowest(s, side * abs(bl)), m["tolerance"], "WL in")
 		for s, bl, w in m["floor"]:
 			for side in (1, -1):
-				yield result("layout.band", f"belly at the inner door's inboard edge, FS {s:g}, BL {side * bl:g}", w, lowest(s, side * bl), m["tolerance"], "WL in")
-		# the band fair aft of the seam at FS 599 (layout.band slack), beside the
+				yield result("layout.groove", f"belly at the inner door's inboard edge, FS {s:g}, BL {side * bl:g}", w, lowest(s, side * bl), m["tolerance"], "WL in")
+		# the centreline fair aft of the seam at FS 599 (layout.groove slack), beside the
 		# keel: its knots there carry on from the nacelles' zig-zagging photo
 		# knots, and bent as they did. From where the seam's own bend, which
 		# the photos put there, has spread (to FS 605: the reading holds at
@@ -4238,13 +4254,20 @@ def checks(jet, only=(), seen=None):
 		# rounding into the nozzles
 		end = F["layout"]["nacelle"]["end"]["round"]
 		rms, worst = swing(jet, np.arange(546.0, 607.0, 1.0), (5.0, 10.0, 14.0))
-		yield result("layout.band", f"belly band under BL 5-14, FS 552-600, ahead of and under the keel's front: the lengthwise bending's swing about its 4 ft mean, rms", 0.0, rms, 0.8, "deg over 8 in")
-		yield result("layout.band", f"belly band under BL 5-14, FS 552-600, ahead of and under the keel's front: the lengthwise bending's swing about its 4 ft mean, the worst", 0.0, worst, BENT, "deg over 8 in")
+		yield result("layout.groove", f"belly under BL 5-14, FS 552-600, ahead of and under the keel's front: the lengthwise bending's swing about its 4 ft mean, rms", 0.0, rms, 0.8, "deg over 8 in")
+		yield result("layout.groove", f"belly under BL 5-14, FS 552-600, ahead of and under the keel's front: the lengthwise bending's swing about its 4 ft mean, the worst", 0.0, worst, BENT, "deg over 8 in")
 		rms, worst = swing(jet, np.arange(606.0, end + 1.0, 1.0), (6.0, 10.0, 14.0))
-		yield result("layout.band", f"belly band under BL 6-14, FS 612-{end - 6:g}: the lengthwise bending's swing about its 4 ft mean, rms", 0.0, rms, 0.8, "deg over 8 in")
-		yield result("layout.band", f"belly band under BL 6-14, FS 612-{end - 6:g}: the lengthwise bending's swing about its 4 ft mean, the worst", 0.0, worst, BENT, "deg over 8 in")
+		yield result("layout.groove", f"belly under BL 6-14, FS 612-{end - 6:g}: the lengthwise bending's swing about its 4 ft mean, rms", 0.0, rms, 0.8, "deg over 8 in")
+		yield result("layout.groove", f"belly under BL 6-14, FS 612-{end - 6:g}: the lengthwise bending's swing about its 4 ft mean, the worst", 0.0, worst, BENT, "deg over 8 in")
+		# and across: one soft groove from nacelle to nacelle, eased in by FS
+		# 452, no fold or step in it to the tail's V. Built as the photos' flat
+		# band with the bays' wedges and the doors' blister it bent 22 deg
+		# over 2 in at the band's edge (FS 452, BL 18), rms 3.1 (#298)
+		rms, worst, where = crosswise(jet, np.arange(452.0, 651.0, 2.0), 20.0)
+		yield result("layout.groove", "belly across BL -20 to 20, FS 452-650: its bending over 2 in, rms", 0.0, rms, 2.5, "deg over 2 in")
+		yield result("layout.groove", f"belly across BL -20 to 20, FS 452-650: its bending over 2 in, the worst (FS {where[0]:g}, BL {where[1]:g})", 0.0, worst, 12.0, "deg over 2 in")
 
-	yield from guard("layout.band", "band", band)
+	yield from guard("layout.groove", "groove", groove)
 
 	# The spine and the deck behind the LEX where the photos place them: the
 	# crown in the profile, the spine's flank at its panel joints' lower ends,

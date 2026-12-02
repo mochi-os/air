@@ -111,25 +111,26 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   difference fading out by `JOIN` (FS 440), where it hands over to the rear fuselage on one ring, round the
   duct, where the nacelles join the fuselage whole; each nacelle's bottom follows `layout.nacelle`:
   the HATP keel line to FS 500, the photos' lower outline over FS 606-630, and the profile photo's outline
-  on to the nozzles. Below it the closed main gear doors stand as a long blister (`layout.nacelle` door,
-  FS 460-580, up to 3.8 in deep), which the HATP figure's wind-tunnel model lacks: `doored()` lowers the
-  outline onto the doors' line across their span only (BL 16-42), so the tunnel between the nacelles keeps
-  its shape, and the blister runs back onto the nacelle's own line without a corner behind FS 580. Under each
+  on to the nozzles. Over the main gear doors the section reaches down to the doors' line (`layout.nacelle` door,
+  FS 460-580, up to 3.8 in below the nacelle's own line), which the HATP figure's wind-tunnel model lacks, so
+  each nacelle rounds whole under its doors and runs back onto its own line without a corner behind FS 580. Under each
   nacelle at FS 563.5-573.5 a raised box with a triangular scoop in its face stands on it (`boxes()`,
   `layout.nacelle` scoop): the side views read its bottom as the skin's, and the skin once stepped up 2 in
-  across the doors' whole width behind it. The belly between the nacelles takes the photos' band
-  (`floored()`, `layout.band`), its knots each faired within what the photos leave them (`slack`). On each nacelle's side over the
-  cheek station stands its fairing, one faired body, airframe (`fairing_cheek_*`, `layout.nacelle` cheek). Over the main gear bays
-  the bottom runs nearly flat out to the bay's outboard edge, where the outer door hangs, and a band rises
-  straight from it to a crease on the side (`layout.nacelle` bay): `bay()` joins that wedge to the sided
-  outline, and one of the loft's columns (`BAY_COLUMN`) is pinned to the corner, which columns 4-5 in apart
-  otherwise cut off by more or less from station to station. Between the flaps and the
+  across the doors' whole width behind it. Between the nacelles the belly is one soft groove (`grooved()`,
+  `layout.groove`): from the photos' centreline (`belly()`, its knots faired within what the photos leave them,
+  `slack`) to each nacelle's lowest point on a smoothstep, level at both ends. This departs from the photos by
+  the user's ruling (2026-12-02, #298), as the old model does: they show the bays' bottoms nearly flat out to
+  their outboard edges, a band rising from there to a crease on the side; built so, with the belly a flat band
+  and the doors a blister under the nacelles' own sections, the underside folded at every edge and read as
+  wrinkled beside the convex skin elsewhere. The photos' centreline and the inner doors' inboard edges still
+  hold within 0.8 in. On each nacelle's side over the
+  cheek station stands its fairing, one faired body, airframe (`fairing_cheek_*`, `layout.nacelle` cheek). Between the flaps and the
   stabilators each nacelle's outer side is flatter than its section (`layout.nacelle` side, from the body
   strips and the lower corner seen from below): `nacelle_side()` solves the outboard half's width and
   exponent through both, `union_ring()` draws the deck's edge in to `DECK_SIDE`, where the union passes within
   0.1 in of the strips' line, and the plain and reshaped outlines are blended point by point, easing in from FS 480 and out by
   FS 680. Behind the main gear bay the lower outboard quarter takes its own exponent (`side` lower, faded in over
-  FS 578-604), so the lower corner is as round as the views from below read it. Aft, the upper outboard quarter of each nacelle takes a fuller exponent of its own (`layout.nacelle` shoulder,
+  FS 586-616, behind the doors), so the lower corner is as round as the views from below read it; beside the main legs' stowed shock struts (FS 444-482) the lower outboard quarter is a little squarer than the section's own (`layout.nacelle` bay, `bay_power()`), room for them under the inner doors. Aft, the upper outboard quarter of each nacelle takes a fuller exponent of its own (`layout.nacelle` shoulder,
   `quarter()`), faded in from FS 620 and out into the end circle, the crown, the side and the lower half as they were. Behind the speedbrake the top's centreline falls into the V between the nacelles' tops and the
   body narrows to the strip between the nozzles (`layout.spine` tail, `narrowing()`), the steps round the
   section spaced along its legs between the nacelle's top, side and bottom (`spaced()`). The body's top there
@@ -389,7 +390,15 @@ it is drawn as, then every triangle lying inside or against another part that mo
 on what each rides (a surface, a door, a store the loadout shows, a mesh with shape keys each its own). They are
 the skin under the windscreen's and canopy sill's fittings and under the fins' root fairings, the fairings' caps
 inside the fins, the pilot inside the seat and the like: about 2,100 triangles, drawn and painted for nothing.
-`check.py`'s `shape.hidden` holds the build to none.
+`check.py`'s `shape.hidden` holds the build to none. Cut into the triangles it is drawn as, a part can carry some
+on the same corners as others, back to back: where two pieces merged across a ring each close it with their own
+polygon (the inner wings' roots, the right outer wing's tip, the fins) and in folds a cut or a boolean leaves. The
+glTF exporter keeps the first of each such pair and drops the other, whichever way it faces, so `doubled()`
+settles them before the cull judges (a wall between merged pieces goes whole, as does a fold; a doubled cap keeps
+its outer face): a wall left inside a part, or a fold leaving it open, kept the cull from seeing what lies inside
+it (the fuselage's skin in the wings' roots; the left LEX's lens and fence and the left tip rail's strips kept
+buried faces their right-hand twins had lost). `validated()` then fails the build if the exporter would still
+change a mesh.
 
 The build also unwraps every part into one atlas and bakes its ambient occlusion in Cycles (`paint.png`
 beside OUT.glb), the shading the paint is laid over, its texel-to-texel noise smoothed within each island
