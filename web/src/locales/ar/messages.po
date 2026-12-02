@@ -222,6 +222,10 @@ msgid "{victim} collided with {other}"
 msgstr "{victim} اصطدم بـ {other}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} collided with a wreck"
+msgstr "{victim} اصطدم بحطام"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} تحطّم"
 
@@ -1083,6 +1087,10 @@ msgstr "اصطدام"
 msgid "COLLIDED WITH {callsign}"
 msgstr "اصطدام بـ {callsign}"
 
+#: src/components/GameCanvas.tsx
+msgid "COLLIDED WITH A WRECK"
+msgstr "اصطدام بحطام"
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Colour"
@@ -1206,6 +1214,7 @@ msgid "Copied"
 msgstr "تم النسخ"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "تم النسخ إلى الحافظة"
@@ -1878,13 +1887,15 @@ msgid "Failed to add account"
 msgstr "فشل إضافة الحساب"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
 msgstr "فشل النسخ"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "فشل إنشاء الرابط"
 
@@ -2627,10 +2638,6 @@ msgstr "الأضواء"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "اختبار الأضواء"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "رابط"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -4176,6 +4183,7 @@ msgstr "الظلال"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "مشاركة"
 

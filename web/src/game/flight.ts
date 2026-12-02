@@ -99,6 +99,7 @@ export interface Controls {
   reverted: boolean // mission computer 1 lost: the g limiter at 7.5 g whatever the weight, and no roll rate limiting for stores (NATOPS 2.8.2.2, 25.1)
   held: number // internal wing fuel the INTR WING switch at INHIBIT holds out of the feed, kg (NATOPS 2.2.3.3)
   flap: number // flap switch: 0 AUTO, 1 HALF, 2 FULL
+  unlocked: boolean // the wing fold handle out of LOCK: the ailerons faired at neutral, the roll on the differential stabilators (NATOPS 2.11)
   brake: boolean
   bypass: boolean // the ANTI SKID switch OFF: the pedals get the full pressure, and the core blows the main tyres braking at speed
   gear: boolean
@@ -314,6 +315,7 @@ function fill(controls: Controls, count: number): void {
     (controls.emergency ? 4096 : 0) |
     (controls.mechanical ? 8192 : 0) |
     (controls.spin ? 131072 : 0) |
+    (controls.unlocked ? 1048576 : 0) |
     (controls.hook ? 8 : 0) |
     (controls.launch ? 16 : 0) |
     (controls.retract ? 65536 : 0) |
@@ -872,7 +874,7 @@ export function battle_progress(
 
 const round_input = new Float64Array(17)
 const round_input_bytes = new Uint8Array(round_input.buffer)
-const round_output = new Float64Array(18)
+const round_output = new Float64Array(19)
 const round_output_bytes = new Uint8Array(round_output.buffer)
 
 export interface Aimed {
@@ -897,6 +899,7 @@ export interface RoundState {
   mach: number
   least: number // closest approach to the target so far, m
   struck: { x: number; y: number; z: number } // where the target stood as the warhead fired: the burst is read against him there
+  burning: boolean // the motor still burns: the flame drawn at its nozzle
 }
 
 export function round_launch(
@@ -978,6 +981,7 @@ export function round_step(
     mach: o[13],
     least: o[14],
     struck: { x: o[15], y: o[16], z: o[17] },
+    burning: o[18] > 0.5,
   }
 }
 

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { existsSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
   Radar,
@@ -67,17 +69,20 @@ describe('detection', () => {
     )
     expect(aspect_factor(own, nose)).toBeCloseTo(0.8, 2)
   })
-  it("paints a head-on fighter before it reaches the AIM-120's ~38 nm head-on reach", () => {
-    // The BVR joust starts the jets the AIM-120's head-on Rmax (~38 nm) plus
-    // a 15 nm buffer apart, nose to nose at the same height.
+  it('paints half its looks at the published range: 44 nm nose-on, 55 nm beam-on', () => {
+    // At 20,000 ft, the same height, the sky behind each (the earth's curve
+    // puts them below level, well above the horizon's dip).
     const own = { x: 0, y: 6096, z: 0, heading: 0 }
-    const nose = { id: 7, x: 0, y: 6096, z: -38 * NM, vx: 0, vy: 0, vz: 272 }
-    expect(detect_range(own, nose)).toBeGreaterThanOrEqual(44 * NM - 1)
-    expect(paint_probability(38 * NM, detect_range(own, nose))).toBeGreaterThan(0.35) // better than a third a crossing: a paint within a few sweeps
+    const nose = { id: 7, x: 0, y: curved(6096, 44 * NM), z: -44 * NM, vx: 0, vy: 0, vz: 272 }
+    const side = { id: 8, x: 0, y: curved(6096, 55 * NM), z: -55 * NM, vx: 272, vy: 0, vz: 0 }
+    expect(clutter(own, nose)).toBe(0)
+    expect(clutter(own, side)).toBe(0)
+    expect(paint_probability(44 * NM, detect_range(own, nose))).toBeCloseTo(0.5, 3)
+    expect(paint_probability(55 * NM, detect_range(own, side))).toBeCloseTo(0.5, 3)
     const radar = new Radar()
-    for (let i = 0; i < 4 * 60; i++)
-      radar.step(1 / 60, own, [nose], () => 0.35)
-    expect(radar.bricks.some((b) => b.id === 7)).toBe(true) // painted at 38 nm, a crossing in three landing
+    for (let i = 0; i < 8 * 60; i++)
+      radar.step(1 / 60, own, [nose], () => 0.49)
+    expect(radar.bricks.some((b) => b.id === 7)).toBe(true) // a look at even odds paints
   })
   it('pays the look-down penalty only for a target seen against the sea, below the horizon', () => {
     const at = (y: number, z: number) => detect_range(own, { ...beam, y: curved(y, z), z })
@@ -316,6 +321,82 @@ describe('TWS', () => {
   })
 })
 
+// The server's bots fly the same radar (world games/air/hunt.go, extent and
+// probability), and the two must agree on where a jet paints: a client that
+// saw a bandit past the bot's edge, or short of it, fought a different radar
+// from the one the bot was flying. Worked here from the server's own formula,
+// in its own terms, so either side's drift fails: where the monorepo has
+// hunt.go beside this app its text is held to the same formula too.
+describe("the detection edge the server's bots hold", () => {
+  const radar_base = 55 * 1852, radar_clutter = 0.35, earth = 6371000, edge = 0.005
+  const radar_half = 0.55 + (0.45 * (0.97 - 0.5)) / (0.97 - 0.15)
+  type Point = { x: number; y: number; z: number }
+  const aspect = (line: number[], velocity: number[]) => {
+    const speed = Math.hypot(velocity[0], velocity[1], velocity[2])
+    if (speed < 20) return 0.85
+    return 1 - (0.2 * Math.abs(velocity[0] * line[0] + velocity[1] * line[1] + velocity[2] * line[2])) / speed
+  }
+  const sea = (own: Point, target: Point) => {
+    const across = Math.hypot(target.x - own.x, target.z - own.z)
+    const below = Math.atan2(own.y - target.y, across)
+    const horizon = Math.acos(earth / (earth + Math.max(0, own.y)))
+    const t = Math.max(0, Math.min(1, (below - horizon + edge) / (2 * edge)))
+    return t * t * (3 - 2 * t)
+  }
+  const extent = (own: Point, target: RadarTarget) => {
+    const d = [target.x - own.x, target.y - own.y, target.z - own.z], span = Math.hypot(d[0], d[1], d[2])
+    return (radar_base * aspect(d.map((c) => c / span), [target.vx, target.vy, target.vz]) * (1 - radar_clutter * sea(own, target))) / radar_half
+  }
+  const probability = (span: number, detection: number) => {
+    if (span >= detection) return 0
+    if (span < 0.55 * detection) return 0.97
+    return 0.97 - ((0.97 - 0.15) * (span - 0.55 * detection)) / (0.45 * detection)
+  }
+  const high = { x: 0, y: 6096, z: 0, heading: 0 }
+  const at = (z: number, y: number, v: [number, number, number]): RadarTarget => ({ id: 1, x: 0, y: curved(y, z), z, vx: v[0], vy: v[1], vz: v[2] })
+  const cases: [string, RadarTarget][] = [
+    ['beam', at(-40 * NM, 6096, [272, 0, 0])],
+    ['nose', at(-40 * NM, 6096, [0, 0, 272])],
+    ['tail', at(-40 * NM, 6096, [0, 0, -272])],
+    ['quartering', at(-40 * NM, 6096, [192, 0, 192])],
+    ['still', at(-40 * NM, 6096, [5, 0, 0])],
+    ['the horizon behind', at(-20000, 5221, [272, 0, 0])],
+    ['the sea behind', at(-15 * NM, 300, [0, 0, 272])],
+  ]
+
+  it('is where the server puts it, for every aspect and look', () => {
+    const looks = cases.map(([, t]) => sea(high, t))
+    expect(looks.some((s) => s > 0.05 && s < 0.95), 'a look against the horizon band').toBe(true)
+    expect(looks.some((s) => s === 1) && looks.some((s) => s === 0)).toBe(true)
+    for (const [name, target] of cases) {
+      const server = extent(high, target), client = detect_range(high, target)
+      expect(Math.abs(client - server) / server, name).toBeLessThan(1e-12)
+      for (const share of [0.3, 0.55, 0.7, 0.9, 0.999, 1.001, 1.2])
+        expect(paint_probability(share * server, client), `${name} at ${share}`).toBeCloseTo(probability(share * server, server), 12)
+    }
+  })
+
+  it('reaches 54.5 nm nose-on in clear sky, 68 nm beam-on', () => {
+    expect(detect_range(high, cases[1][1]) / NM).toBeCloseTo(54.5, 1)
+    expect(detect_range(high, cases[0][1]) / NM).toBeCloseTo(68.1, 1)
+  })
+
+  const hunt = fileURLToPath(new URL('../../../../../world/games/air/hunt.go', import.meta.url))
+  it.skipIf(!existsSync(hunt))("matches the formula hunt.go flies", () => {
+    const text = readFileSync(hunt, 'utf8')
+    for (const line of [
+      'radar_base    = 55 * 1852.0',
+      'radar_clutter = 0.35',
+      'const radar_half = 0.55 + 0.45*(0.97-0.5)/(0.97-0.15)',
+      'return radar_base * aspect(line, velocity) * (1 - radar_clutter*sea) / radar_half',
+      'return 1 - 0.2*math.Abs(velocity.Dot(line))/speed',
+      'if span < 0.55*detection {\n\t\treturn 0.97',
+      'return 0.97 - (0.97-0.15)*(span-0.55*detection)/(0.45*detection)',
+    ])
+      expect(text, line).toContain(line)
+  })
+})
+
 // A HOT target: closing fast, radial velocity far above the clutter notch - the
 // geometry where a tracker holds. The crossing `beam` target above has the sky
 // behind it, so nothing shares its doppler; flown low, the sea behind it, it
@@ -382,7 +463,7 @@ describe('STT', () => {
     radar.designate(7)
     swept(radar, [beam], 1)
     expect(radar.stt).toBe(7)
-    const far = { ...beam, z: -90 * NM } // dead ahead still (azimuth 0, no gimbal break), far past HOLD * detect_range (~63 nmi at best aspect)
+    const far = { ...beam, z: -90 * NM } // dead ahead still (azimuth 0, no gimbal break), past HOLD * detect_range (~78 nmi at best aspect)
     radar.step(1 / 60, own, [far], always)
     expect(radar.stt).toBe(null)
     expect(radar.breakReason).toBe('range')

@@ -36,10 +36,17 @@ describe('a status off the wire', () => {
     expect(M.read({ tracks: 'all' }, 63).tracks).toEqual([])
   })
   it('packs its flags and tracks into one array for the input datagram', () => {
-    const s = (over: Partial<M.Status>): M.Status => ({ reply: false, challenge: false, link: false, antenna: 'both', tracks: [], ...over })
+    const s = (over: Partial<M.Report>): M.Report => ({ reply: false, challenge: false, link: false, antenna: 'both', tracks: [], deaf: false, ...over })
     expect(M.pack(s({}))).toEqual([0]); expect(M.pack(s({ reply: true }))).toEqual([1]); expect(M.pack(s({ challenge: true }))).toEqual([2]); expect(M.pack(s({ link: true }))).toEqual([4])
     expect(M.pack(s({ antenna: 'upper' }))).toEqual([8]); expect(M.pack(s({ antenna: 'lower' }))).toEqual([16])
-    expect(M.pack({ reply: true, challenge: true, link: true, antenna: 'upper', tracks: [3, 12] })).toEqual([15, 3, 12])
+    expect(M.pack(s({ reply: true, challenge: true, link: true, antenna: 'upper', tracks: [3, 12] }))).toEqual([15, 3, 12])
+    expect(M.pack(s({ deaf: true }))).toEqual([32])
+    expect(M.pack(s({ reply: true, challenge: true, link: true, antenna: 'lower', tracks: [3], deaf: true }))).toEqual([55, 3])
+  })
+  it('reads nothing of another jet\'s jammer set, which the server keeps to itself', () => {
+    const told = M.read({ reply: true, challenge: true, link: true, antenna: 'both', tracks: [], deaf: true }, 63)
+    expect(told).toEqual(M.STANDING)
+    expect('deaf' in told).toBe(false)
   })
   it('stands at everything on for an aircraft nobody has reported for', () => {
     expect(M.STANDING).toEqual({ reply: true, challenge: true, link: true, antenna: 'both', tracks: [] })

@@ -5,17 +5,20 @@
 import { describe, it, expect } from 'vitest'
 import { parseDarts, DART_STRIDE, DART_MOST } from './darts'
 
-// dart packs one 25-byte record: position f32x3, velocity f32x3, shooter u8 (LE).
+// dart packs one 26-byte record: position f32x3, velocity f32x3, shooter u8,
+// flags u8 (LE).
 function dart(
   position: [number, number, number],
   velocity: [number, number, number],
-  shooter: number
+  shooter: number,
+  flags = 0
 ): Uint8Array {
   const b = new Uint8Array(DART_STRIDE)
   const v = new DataView(b.buffer)
   position.forEach((n, i) => v.setFloat32(i * 4, n, true))
   velocity.forEach((n, i) => v.setFloat32(12 + i * 4, n, true))
   v.setUint8(24, shooter)
+  v.setUint8(25, flags)
   return b
 }
 
@@ -31,19 +34,25 @@ describe('parseDarts', () => {
       concat([dart([1, 2, 3], [4, 5, 6], 7), dart([8, 9, 10], [11, 12, 13], 2)])
     )
     expect(out).toEqual([
-      { position: [1, 2, 3], velocity: [4, 5, 6], shooter: 7, radar: false },
+      {
+        position: [1, 2, 3],
+        velocity: [4, 5, 6],
+        shooter: 7,
+        radar: false,
+        burning: false,
+      },
       {
         position: [8, 9, 10],
         velocity: [11, 12, 13],
         shooter: 2,
         radar: false,
+        burning: false,
       },
     ])
   })
 
   it('reads the round kind from the shooter byte high bit (#27)', () => {
-    // Slots stop at 62, so the bit is free: an AIM-120 rides the same
-    // 25-byte record as a heater and an older client just draws it as one.
+    // The server's slots stop at 127, so the bit is free.
     const out = parseDarts(
       concat([
         dart([1, 2, 3], [4, 5, 6], 7 | 0x80),
@@ -54,6 +63,17 @@ describe('parseDarts', () => {
       [7, true],
       [62, false],
     ])
+  })
+
+  it('reads whether the motor still burns from the flags byte', () => {
+    const out = parseDarts(
+      concat([
+        dart([1, 2, 3], [4, 5, 6], 7 | 0x80, 1),
+        dart([8, 9, 10], [11, 12, 13], 3, 0),
+        dart([8, 9, 10], [11, 12, 13], 4, 0xfe), // only bit 0 says it
+      ])
+    )
+    expect(out.map((d) => d.burning)).toEqual([true, false, false])
   })
 
   it('drops any dart with a non-finite float (NaN/Inf from an opaque byte string)', () => {

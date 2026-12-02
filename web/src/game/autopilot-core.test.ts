@@ -294,5 +294,13 @@ describe.skipIf(!built)('the autopilot against the flight core', () => {
       expect(onspeed.left).toEqual([0, onspeed.walked[1]])
       expect(reset.left).toEqual([0, 0])
     }, 60000)
+
+    it('fairs both ailerons at neutral, the droop too, while the wing fold handle is out of LOCK (NATOPS 2.11)', () => {
+      const AILERON = 24, UNLOCKED = 1048576
+      const ailerons = (flag: number) => { start(600, 72, 2000); input[3] = 0.5; input[5] = GEAR | flag; input[10] = 2; input[1] = 1; run(60); return [out[AILERON], out[AILERON + 1]] }
+      const [left, right] = ailerons(0), faired = ailerons(UNLOCKED)
+      expect(Math.abs(left - right)).toBeGreaterThan(5 * D) // locked: full stick rolls them apart, about the flaps' droop
+      expect(faired).toEqual([0, 0]) // THE POINT: the flag bit reaches the core, which holds both at neutral
+    }, 60000)
   })
 })

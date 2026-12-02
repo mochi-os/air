@@ -240,6 +240,32 @@ describe('the helmet display', () => {
     expect(show(`glance=0.3; const boxed={ pos:at(40,0,2000) };`, 'draw_hmd(null,false,boxed,0,null,null)').rects).toHaveLength(0)
     expect(show(`glance=0.3; const boxed={ pos:at(3,0,2000) };`, 'draw_hmd(null,false,boxed,0,null,null)').rects).toHaveLength(1)
   })
+  it('leaves the target to the HUD while the HUD\'s own box is on him: no box, locator or SHOOT of its own', () => {
+    // Two squares for one jet, the helmet's parked flashing at its field's edge beside the HUD's on him, distracted.
+    const framed = (degrees: number, on: boolean) => show(`master='120c'; const attack_cue=()=>({ shoot:true, brk:false }); const boxed={ pos:at(${degrees},0,2000) };`, `draw_hmd(null,false,boxed,0,null,null,${on})`)
+    for (const degrees of [3, 18, 40]) {
+      const own = framed(degrees, false), deferred = framed(degrees, true)
+      expect(own.text, `${degrees}°`).toContain('SHOOT')
+      expect([deferred.rects.length, deferred.text.includes('SHOOT'), deferred.text.includes(String(degrees))], `${degrees}°`).toEqual([0, false, false])
+      expect(deferred.cluster, `${degrees}°`).toHaveLength(1) // its repeat of the HUD's windows keeps the range and closure
+    }
+    expect(framed(18, false).rects).toHaveLength(1) // without the HUD's box, its own, held at the field's edge
+    expect(framed(18, false).text).toContain('18')
+    // draw_hud says so only for its box on the jet, never for the box it holds flashing at the field's edge with the 9M
+    expect(source).toContain('hctx.strokeRect(box[0]-14*hs,box[1]-14*hs,28*hs,28*hs); framed=hud_framed(edge,box); }')
+    expect(source).toContain('draw_hmd(glass,pa,boxed,vc,ranged?rng:null,heat_shown,framed);')
+  })
+  it('keeps its own box when the head is turned until the HUD\'s is off the screen', () => {
+    // The target 3° off the nose, inside the HUD's field, as the head turns away from it: framed while its box is in view.
+    const turned = (azimuth: number) => pit<boolean>(`${lift('proj_point')} ${lift('hud_framed')} look(${azimuth}); const box=proj_point(at(3,0,2000)); return !!box&&hud_framed({ limited:false },box);`)
+    expect([0, 20, 35].map(turned)).toEqual([true, true, true]) // the view is 36° to its side edge
+    expect([-40, 45, 55, 70].map(turned)).toEqual([false, false, false, false])
+    const tilted = (elevation: number) => pit<boolean>(`${lift('proj_point')} ${lift('hud_framed')} look(0,${elevation}); return hud_framed({ limited:false },proj_point(at(0,0,2000)));`)
+    expect([-34, -20, 20, 34].map(tilted)).toEqual([false, true, true, false]) // and 30° to its top and its bottom
+    expect(pit<boolean>(`${lift('hud_framed')} return hud_framed({ limited:true },[500,400]);`)).toBe(false) // held at the field's edge
+    const helmet = (azimuth: number) => show(`look(${azimuth}); const boxed={ pos:at(3,0,2000) };`, `draw_hmd(null,false,boxed,0,null,null,${turned(azimuth)})`).rects.length
+    expect([helmet(20), helmet(55)]).toEqual([0, 1])
+  })
   it('writes the AMRAAM\'s SHOOT over its box, as the HUD does over its own, and leaves it to the HUD through the glass', () => {
     const shoot = (lit: boolean, setup = '', call = 'draw_hmd(null,false,boxed,0,null,null)') => show(`master='120c'; const attack_cue=()=>({ shoot:${lit}, brk:false }); const boxed={ pos:at(3,0,2000) }; ${setup}`, call).text.includes('SHOOT')
     expect([shoot(true), shoot(false)]).toEqual([true, false])
@@ -621,7 +647,7 @@ describe('the wiring', () => {
     expect(lift('bit_press')).toContain('hmd.patterns=-1;')
   })
   it('draws in the first-person views only, and the HUD draws the AIM-9 circle only when the helmet does not', () => {
-    expect(lift('draw_hud')).toContain('if(cfg.view==="hud"||cfg.view==="cockpit") draw_hmd(glass,pa,boxed,vc,ranged?rng:null,heat_shown);')
+    expect(lift('draw_hud')).toContain('if(cfg.view==="hud"||cfg.view==="cockpit") draw_hmd(glass,pa,boxed,vc,ranged?rng:null,heat_shown,framed);')
     expect(lift('draw_hud')).toContain('const worn=hmd_seeker();')
     expect(lift('draw_hud')).toContain('if(!worn&&(!spot.limited||blink)){ hctx.strokeStyle=GR;')
     expect(lift('draw_hud')).toContain('if(!worn&&heat_shown.shoot){') // its SHOOT goes with it

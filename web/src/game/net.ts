@@ -13,8 +13,9 @@ import { parseDarts, type Dart } from './darts'
 import { SIZE, STATE } from './flight'
 import { frame, frames } from './framing'
 import { queue, type Queued } from './batch'
-import { read as status_read, type Status } from './mids'
+import { read as status_read, type Report, type Status } from './mids'
 import { attitude as earth_attitude, point as earth_point, theatre, vector as earth_vector } from './earth'
+import { parseWrecks, type Wreck } from './wrecks'
 
 export { crossHost } from './host'
 
@@ -517,12 +518,18 @@ export interface WorldPoll {
   chat: { lines: WorldChatLine[]; sequence: number }
 }
 
-// Servers that answered the three separate reads when /poll failed: they
-// predate it, and are asked the old way from then on. An unknown path on such a
-// server answers without the CORS header, so the browser reports it as a
-// failed fetch, not a 404 - the separate reads succeeding is what tells it
-// apart from a server that is simply down.
-const unpolled = new Set<string>()
+// Servers whose /poll went unanswered while the three separate reads were
+// answered: most likely they predate it. An unknown path on such a server
+// answers without the CORS header, so the browser reports it as a failed
+// fetch, not a 404 - the separate reads succeeding is what tells it apart from
+// a server that is down. But a server at its connection cap, or one that
+// dropped the one request, fails a fetch the same way, and its status cannot
+// say which it is (its protocol was the same before /poll), so each is asked
+// the old way only for a while: /poll is tried again after the wait, which
+// doubles from REPROBE to REPROBE_MOST while it stays unanswered.
+const unpolled = new Map<string, { until: number; wait: number }>()
+const REPROBE = 60000 // ms
+const REPROBE_MOST = 15 * 60000
 
 // world_poll asks a server for its status, match list and chat since a cursor
 // in one read: the page's polls cost one read of the server's per-address
@@ -535,7 +542,8 @@ export async function world_poll(
   signal?: AbortSignal,
   pilot?: string
 ): Promise<WorldPoll> {
-  if (!unpolled.has(server)) {
+  const held = unpolled.get(server)
+  if (!held || Date.now() >= held.until) {
     const query =
       '/poll?game=' +
       encodeURIComponent(game) +
@@ -547,19 +555,20 @@ export async function world_poll(
       response = await lobby_fetch(server + query, {}, signal)
     } catch (e) {
       if (signal?.aborted) throw e
+      // A timeout is a server too slow to answer, which three reads would
+      // only load three times over: it is the poll's failure.
+      if (e instanceof LobbyError && e.kind === 'timeout') throw e
       // No answer at all: an older server, or one that is down. The separate
       // reads tell them apart, and fail with what is wrong when it is down.
-      const [status, sessions, chat] = await Promise.all([
-        world_status(server, signal),
-        world_sessions(server, game, signal, pilot),
-        world_chat(server, since, signal),
-      ])
-      unpolled.add(server)
-      return { status, sessions, chat }
+      const answer = await world_reads(server, game, since, signal, pilot)
+      const wait = held ? Math.min(2 * held.wait, REPROBE_MOST) : REPROBE
+      unpolled.set(server, { until: Date.now() + wait, wait })
+      return answer
     }
     // Any status at all is this server answering /poll: an error is the
     // poll's, never a reason to ask three times over - a server refusing a
     // rate-limited caller would be asked three times as often.
+    unpolled.delete(server)
     if (!response.ok) throw await refusal(response)
     const body = fields(await lobby_json(response, signal))
     if (!body) throw new LobbyError('malformed', response.status)
@@ -569,6 +578,17 @@ export async function world_poll(
       chat: lobby_chat(body.chat, since),
     }
   }
+  return world_reads(server, game, since, signal, pilot)
+}
+
+// world_reads is a poll the old way, for a server that has not answered /poll.
+async function world_reads(
+  server: string,
+  game: string,
+  since: number,
+  signal?: AbortSignal,
+  pilot?: string
+): Promise<WorldPoll> {
   const [status, sessions, chat] = await Promise.all([
     world_status(server, signal),
     world_sessions(server, game, signal, pilot),
@@ -798,6 +818,7 @@ export interface InputSample {
   lean: number // and roll, + right wing down
   reset: boolean // the trim reset, an edge
   flap: number // the flap switch: 0 AUTO, 1 HALF, 2 FULL
+  unlocked: boolean // the wing fold handle out of LOCK: the server fairs the ailerons; a server that predates it reads nothing, and a sample without it keeps them
   gear: boolean
   hook: boolean
   probe: boolean // the refuelling probe out
@@ -818,7 +839,7 @@ export interface InputSample {
   onspeed: boolean // the pitch trim alone back to on-speed, an edge; a server that predates it leaves the trim where it was
   reverted: boolean // mission computer 1 lost: false in a match, where the server models no such failure and ignores it (#30) - it dropped the limiter's weight schedule and the stores' roll limit for free
   held: number // wing fuel held at INHIBIT, kg; a server that predates it burns the wings' fuel with the rest
-  status: Status // this aircraft's identification and link status, relayed to the session (mids.ts): a server that predates it reads nothing
+  status: Report // this aircraft's identification and link status, relayed to the session, and whether its jammer set is deaf, which is not (mids.ts): a server that predates it reads nothing
   seeker: [number, number] | null // the 9M seeker's line while the helmet slaves it (helmet.ts pack: world azimuth and elevation, hundredths of a degree), else null; a server that predates it searches the nose cone
   // How many fixed 1/60 steps the core integrated this sample for (#176). The
   // client has always recorded it against the mark ring; sending it lets the
@@ -865,6 +886,7 @@ export interface Handlers {
 }
 
 const DELAY = 100 // remote interpolation delay, ms
+const SHATTER_HOLD = 120 // ticks past the newest snapshot a shattered wreck's number may be kept from coming back
 
 export class Net {
   slot = -1
@@ -900,6 +922,9 @@ export class Net {
   score: Record<string, number> = {} // teams mode running score (welcome + kill events)
   darts: Dart[] = [] // the recipient's nearest server missiles, from the poses datagram — the engine renders every dart another player fired
   dartsAt = 0 // arrival time of the dart set (performance.now()), for dead reckoning
+  wrecks: Wreck[] = [] // the match's pilotless wrecks, from the newest snapshot (#185), in the server's world frame
+  wrecksTick = -Infinity // the tick that snapshot holds them at: each is carried on along its velocity from tick / 60, the time render() keeps
+  private shattered = new Map<number, number>() // wreck number -> the tick a ram broke it up at, until a snapshot past that tick arrives
   emitters = new Map<number, { mode: number; target: number }>() // slot -> radar emitter state from the pose records (#30): 0 silent / 1 search / 2 STT with the locked slot — the RWR's feed (#28)
   private tallies = new Map<number, { kills: number; deaths: number }>() // counted from kill events
   private corrected = 0 // highest acknowledged sequence already reconciled
@@ -1101,10 +1126,12 @@ export class Net {
   }
 
   // radar reports the own emitter state (#30) on change: 0 silent, 1 search,
-  // 2 STT with the locked slot (-1 none). The server validates and stamps it
-  // into everyone's pose records — what their RWR reacts to (#28).
-  radar(mode: number, target: number) {
-    this.send(this.writer, frame(cbor_encode({ kind: 'radar', mode, target })))
+  // 2 STT with the locked slot (-1 none), numbered so the unlock the server
+  // sends when it breaks a lock can name the report it judged. The server
+  // validates and stamps it into everyone's pose records — what their RWR
+  // reacts to (#28).
+  radar(mode: number, target: number, sequence: number) {
+    this.send(this.writer, frame(cbor_encode({ kind: 'radar', mode, target, sequence })))
   }
 
   leave() {
@@ -1234,10 +1261,10 @@ export class Net {
           ring.push({ at, tick, pose })
           if (ring.length > 20) ring.shift()
         }
-        // The missile block: 25-byte darts (position, velocity, shooter), the
-        // recipient's nearest server missiles, capped at 6. The stride must
-        // match the server's snapshot assembly; parseDarts drops non-finite
-        // floats the CBOR guard cannot see.
+        // The missile block: 26-byte darts (position, velocity, shooter, the
+        // motor's burn), the recipient's nearest server missiles, capped at 6.
+        // The stride must match the server's snapshot assembly; parseDarts
+        // drops non-finite floats the CBOR guard cannot see.
         const missiles = message.missiles as Uint8Array | undefined
         if (missiles instanceof Uint8Array) {
           this.darts = parseDarts(missiles).map((d) => ({
@@ -1251,6 +1278,19 @@ export class Net {
       case 'snapshot': {
         const tick = Number(message.tick)
         if (!Number.isFinite(tick)) break
+        // The wrecks (#185) ride every snapshot whole, at their offsets from
+        // its anchor: a wreck missing from one is gone. An older snapshot
+        // arriving late is not the newest word on them, and a server that
+        // sends no wrecks has none.
+        if (tick > this.wrecksTick) {
+          const records = message.wrecks, anchor = vector3(message.anchor)
+          const wrecks = records instanceof Uint8Array && anchor ? parseWrecks(records, anchor) : []
+          // A wreck a ram broke up is gone from the tick the shatter came at;
+          // a snapshot from before it, overtaken by the event, still holds it.
+          for (const [number, at] of this.shattered) if (tick > at) this.shattered.delete(number)
+          this.wrecks = this.shattered.size ? wrecks.filter((w) => !this.shattered.has(w.number)) : wrecks
+          this.wrecksTick = tick
+        }
         const core = wire_expand(message.core)
         if (core) this.cored = true
         this.snapshots.push({
@@ -1280,6 +1320,25 @@ export class Net {
           }
         }
         if (ev.kind === 'status' && validSlot(ev.slot)) this.statuses.set(ev.slot as number, status_read(ev, MAX_SLOT))
+        if (ev.kind === 'leave' && validSlot(ev.slot)) {
+          // Nothing of a pilot who has gone: his last pose, alive or lost, would
+          // otherwise be drawn until it aged out.
+          const slot = ev.slot as number
+          this.rings.delete(slot)
+          this.glide.delete(slot)
+          this.emitters.delete(slot)
+        }
+        if (ev.kind === 'shatter') {
+          // A ram broke a wreck up (#185): it goes now, not at the next snapshot.
+          // Bounded, as the server is untrusted: a wreck's number is one byte,
+          // and no word of it holds for more than SHATTER_HOLD past the newest
+          // snapshot, however far ahead the event says it came.
+          const number = Number(ev.wreck), tick = Number(message.tick)
+          if (Number.isInteger(number) && number > 0 && number <= 255) {
+            this.shattered.set(number, Math.min(Number.isFinite(tick) ? tick : this.wrecksTick, this.wrecksTick + SHATTER_HOLD))
+            this.wrecks = this.wrecks.filter((w) => w.number !== number)
+          }
+        }
         if (ev.kind === 'kill' && ev.score) this.score = finiteScore(ev.score)
         if (ev.kind === 'kill' && validSlot(ev.slot)) {
           // scores are counted, not shipped per snapshot (#81)
@@ -1445,9 +1504,27 @@ export async function connect(join: Join, handlers: Handlers, signal?: AbortSign
     options.serverCertificateHashes = [{ algorithm: 'sha-256', value }]
   }
   const transport = new WebTransport(join.address, options)
+  // close shuts the transport once, whichever of the abort and a failed step
+  // gets there first.
+  let shut = false
+  const close = () => {
+    if (shut) return
+    shut = true
+    try {
+      transport.close()
+    } catch {
+      /* already closing */
+    }
+  }
+  // An abort closes the transport at once, so anything still waiting on it -
+  // the map's fetch, a step about to begin - is let go rather than holding the
+  // connection open.
   let quit = () => {}
   const aborted = new Promise<never>((_, reject) => {
-    quit = () => reject(signal?.reason ?? new DOMException('aborted', 'AbortError'))
+    quit = () => {
+      close()
+      reject(signal?.reason ?? new DOMException('aborted', 'AbortError'))
+    }
     signal?.addEventListener('abort', quit, { once: true })
   })
   aborted.catch(() => {}) // raced at each step; an abort after the last is no one's error
@@ -1464,23 +1541,30 @@ export async function connect(join: Join, handlers: Handlers, signal?: AbortSign
       stream.writable.getWriter() as WritableStreamDefaultWriter<Uint8Array>
     const reader =
       stream.readable.getReader() as ReadableStreamDefaultReader<Uint8Array>
-    await writer.write(
-      frame(
-        cbor_encode({
-          kind: 'join',
-          session: join.session,
-          name: join.name,
-          team: join.team ?? '',
-          // Fuel rides in the stores map rather than a field of its own (#221):
-          // the world server passes Stores through verbatim to the game, and
-          // air's normalizer walks stations 1..9 and ignores every other key —
-          // so the request reached the game with no protocol change at all.
-          stores: join.fuel
-            ? { ...(join.stores ?? {}), fuel: join.fuel }
-            : (join.stores ?? {}),
-          protocol: PROTOCOL,
-        })
-      )
+    // The join is a step like the others: a server that never grants the
+    // stream credit for it fails the dial at the deadline, and an abort lets
+    // it go.
+    await step(
+      writer.write(
+        frame(
+          cbor_encode({
+            kind: 'join',
+            session: join.session,
+            name: join.name,
+            team: join.team ?? '',
+            // Fuel rides in the stores map rather than a field of its own (#221):
+            // the world server passes Stores through verbatim to the game, and
+            // air's normalizer walks stations 1..9 and ignores every other key —
+            // so the request reached the game with no protocol change at all.
+            stores: join.fuel
+              ? { ...(join.stores ?? {}), fuel: join.fuel }
+              : (join.stores ?? {}),
+            protocol: PROTOCOL,
+          })
+        )
+      ),
+      CONNECT_DEADLINE,
+      'join'
     )
     // The handshake and the established connection share ONE bounded frame
     // reader (the same size caps and chunk-queue apply to the welcome/refuse):
@@ -1523,26 +1607,22 @@ export async function connect(join: Join, handlers: Handlers, signal?: AbortSign
       try {
         const response = await fetch(join.server + '/maps/' + encodeURIComponent(chart.name), {
           mode: 'cors',
-          signal: withTimeout(),
+          signal: withTimeout(signal),
         })
         if (!response.ok) throw new Error('map ' + response.status)
         net.geometry = (await response.json()) as Record<string, unknown>
       } catch (error) {
-        console.warn('map geometry:', error)
+        if (!signal?.aborted) console.warn('map geometry:', error)
       }
     }
-    signal?.throwIfAborted() // the geometry's fetch is bounded by its own timeout; the abort is read once it is in
+    signal?.throwIfAborted() // the geometry's fetch ends with its own timeout or the abort; an abort is read once it is in
     net.start(writer, messages)
     return net
   } catch (error) {
     // Any failure before the Net takes ownership — timeout, refuse, protocol,
     // bad welcome — must close the partially-opened transport so nothing is
     // left dangling.
-    try {
-      transport.close()
-    } catch {
-      /* already closing */
-    }
+    close()
     throw error
   } finally {
     signal?.removeEventListener('abort', quit)

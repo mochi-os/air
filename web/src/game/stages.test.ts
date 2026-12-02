@@ -64,21 +64,25 @@ interface Harness {
   carrier(far: unknown): void
 }
 
-function harness(): Harness {
-  const part = () => ({ visible: true })
-  const stages: Stages = {
-    root: part(),
-    parts: [part(), part()],
-    albedo: new THREE.Color(0.27, 0.27, 0.27),
-    airframe: part(),
-    up: part(),
-    down: part(),
-    burner: part(),
-    far: part(),
-  }
+const part = () => ({ visible: true })
+const staged = (): Stages => ({
+  root: part(),
+  parts: [part(), part()],
+  albedo: new THREE.Color(0.27, 0.27, 0.27),
+  airframe: part(),
+  up: part(),
+  down: part(),
+  burner: part(),
+  far: part(),
+})
+
+// harness runs the stages over the bandit and, where given, the wrecks (#185)
+function harness(wrecks: Jet[] = []): Harness {
+  const stages = staged()
   return new Function(
     'THREE',
     'stages',
+    'wrecks',
     `${line(/^const STAGES=[^\n]*/m)}
     ${line(/^const DOT_SIZE=[^\n]*/m)}
     ${line(/^const CARRIER_LIMIT=[^\n]*/m)}
@@ -96,9 +100,10 @@ function harness(): Harness {
     ${lift('dots_build')}
     ${line(/^const _stage_sky=[^\n]*/m)}
     const jets_other=()=>[...new Set([bandit,...remotes.values()])];
+    ${lift('stage_pass')}
     ${lift('update_stages')}
     return { update_stages, stage_for, screen_size, jet:bandit, posed, dots:()=>stage_dots, carrier:(far)=>{ carrier_far=far; } };`
-  )(THREE, stages) as Harness
+  )(THREE, stages, wrecks) as Harness
 }
 
 // the jet's on-screen length in reference pixels, at a 45-degree view
@@ -211,6 +216,22 @@ describe('distance stages', () => {
     h.jet.group.visible = false // a jet that is not there
     at(h, 15000)
     expect(h.dots()!.geometry.drawRange.count).toBe(0)
+  })
+
+  // A wreck the server collides the living with is an airframe like any other
+  // at range: the full model close in, a dot far out, after the jets' dots.
+  it('stages a wreck as it stages a jet, its dot after theirs', () => {
+    const wreck: Jet = { gear: 1, group: { visible: true, position: new THREE.Vector3(18000, 0, 0), userData: { stages: staged(), stage: -1, hasModel: 'fa18c' } } }
+    const h = harness([wreck])
+    at(h, 15000)
+    expect(h.dots()!.geometry.drawRange.count).toBe(2)
+    expect(h.dots()!.geometry.attributes.position.getX(1)).toBe(18000)
+    wreck.group.position.set(100, 0, 0)
+    h.jet.group.visible = false
+    at(h, 15000)
+    expect(wreck.group.userData.stage).toBe(0)
+    expect(h.dots()!.geometry.drawRange.count).toBe(0)
+    expect(h.posed).toContain(wreck) // posed afresh coming back into full view, as a jet is
   })
 
   it('swaps the carrier to its far model under 150 px and back past the margin, keeping the deck parts', () => {

@@ -146,17 +146,39 @@ function rig(contacts: { id: string; x: number; y: number; z: number; vx?: numbe
 // where the scan points, the sector's edges about its centre, and the
 // altitudes the bars span at the cursor's range.
 describe('a new mission sets the radar up afresh', () => {
-  const spawn = (task: string, duel: string, master: string) =>
+  // welcome: a match's, whose rules say how it starts; null for single player.
+  // A match flies cfg.task "joust" whatever its mode, as the engine sets it.
+  type Welcome = { spawn: { mode: string }; parameters: Record<string, unknown> }
+  const spawn = (task: string, duel: string, master: string, welcome: Welcome | null = null) =>
     new Function(
       'Radar',
       'boresight',
+      'welcome',
       `const NM=1852, cfg={ task:'${task}', duel:'${duel}' }, master='${master}';
+       const MULTIPLAYER=welcome!==null, net=welcome&&{ welcome };
        const RADAR=new Radar(); const radar_cursor={ azimuth:0, range:0 };
-       ${[lift('merge_joust'), lift('radar_scale'), lift('rdr_reset'), lift('default_radar')].join('\n')}
+       ${[lift('joust_duel'), lift('bvr_start'), lift('merge_joust'), lift('radar_scale'), lift('rdr_reset'), lift('default_radar')].join('\n')}
        RADAR.bars=0; RADAR.elevation=0.3;
        default_radar();
        return RADAR;`
-    )(Radar, boresight) as Radar
+    )(Radar, boresight, welcome) as Radar
+  const match = (mode: string, parameters: Record<string, unknown>): Welcome => ({ spawn: { mode }, parameters })
+  it('starts a BVR joust on the 80 nm scale, where the format draws the bandit its opening puts 50-65 nm off', () => {
+    expect(spawn('joust', 'bvr', '120c').scale).toBe(80)
+    expect(spawn('joust', 'merge', '9m').scale).toBe(10)
+    expect(spawn('furball', '', '120c').scale).toBe(40)
+    expect(spawn('free', 'bvr', '120c').scale).toBe(40) // the menu remembers the joust's start through free flight
+  })
+  it("reads a match's start from its rules, never from the menu's single-player choice", () => {
+    for (const welcome of [match('joust', { start: 'bvr' }), match('teams', { spaced: true })]) {
+      const radar = spawn('joust', 'merge', '120c', welcome)
+      expect([radar.scale, radar.mode, radar.auto], welcome.spawn.mode).toEqual([80, 'rws', false])
+    }
+    for (const welcome of [match('joust', {}), match('teams', {}), match('furball', { start: 'bvr' })]) {
+      const radar = spawn('joust', 'bvr', '120c', welcome)
+      expect([radar.scale, radar.auto], welcome.spawn.mode).toEqual([10, true]) // the visual arena: boresight, as a merge joust
+    }
+  })
   it('scans four bars level, whatever the last mission left', () => {
     const radar = spawn('joust', 'bvr', '120c')
     expect(radar.bars).toBe(2)
@@ -396,17 +418,27 @@ describe('acquire (Enter / the stick\'s acquire button)', () => {
     expect(r.events()).toEqual([])
   })
 
-  // The real, surprising consequence of Enter always running the ACM flow
-  // once RADAR.stt is set (#27/#30's own comment: "every other state runs the
-  // ACM flow"): a press meant to reacquire, with the bandit outside the
-  // boresight cone at that instant, drops the STT you already had. This is
-  // existing engine behaviour, not something this change introduces - the
-  // Input channel is what finally makes it visible in a debrief.
-  it('pressing acquire again after STT, with the target outside the cone, drops the lock', () => {
-    const r = rig() // empty cone: nothing in contacts()
-    r.RADAR.mode = 'tws'
+  // A lock held at range is what a round in flight rides on: the boresight
+  // cone reaches 10 nm, so running its flow on a press there would find it
+  // empty and drop the lock.
+  it('pressing acquire again with a lock held outside the ACM conditions keeps the lock, whatever the cone holds', () => {
+    for (const mode of ['tws', 'rws'] as const) {
+      const r = rig() // empty cone: nothing in contacts()
+      r.RADAR.mode = mode
+      r.RADAR.stt = 'bandit'
+      r.RADAR.ls = 'bandit'
+      r.clock(20)
+      r.press()
+      expect(r.RADAR.stt, mode).toBe('bandit')
+      expect(r.events(), mode).toEqual([])
+    }
+  })
+
+  it('inside the ACM conditions a press on an empty cone still drops the lock: the change-of-target flow', () => {
+    const r = rig()
+    r.RADAR.mode = 'rws'
+    r.RADAR.auto = true
     r.RADAR.stt = 'bandit'
-    r.RADAR.ls = 'bandit'
     r.clock(20)
     r.press()
     expect(r.RADAR.stt).toBeNull()
@@ -455,6 +487,91 @@ describe("undesignate (Backspace / the stick's undesignate button)", () => {
     r.clock(1)
     r.undesignate()
     expect(r.events()).toEqual([])
+  })
+})
+
+// The match server judges each lock on its own copy of the fight (#231). When
+// it breaks one first, it tells the client, whose radar drops to search as the
+// pilot's own Backspace drops it: a lock the client kept showing was one every
+// AMRAAM launch on it was refused.
+describe("the server's unlock event", () => {
+  const unlock = /\n\tcase "unlock":[\s\S]*?break;[^\n]*\n/.exec(source)?.[0] ?? ''
+  // heard runs the event against a radar holding a lock (or not), the client
+  // on slot 4, and answers the radar and the breaks recorded
+  function heard(event: Record<string, unknown>, held: number | null, latest = 0) {
+    return new Function(
+      'Radar',
+      'event',
+      'held',
+      'radar_sequence',
+      `const RADAR=new Radar(); let designated=-1, sim_time=31.2, radar_sent={ mode:2, target:9 }; const radar_breaks=[]; const net={ slot:4 };
+       if(held){ RADAR.mode='tws'; RADAR.stt=held; RADAR.ls=held; designated=held; }
+       ${lift('radar_undesignate')}
+       const e=event, slot=Number(e.slot);
+       switch(e.kind){ ${unlock.trim()}
+       }
+       return { stt:RADAR.stt, ls:RADAR.ls, mode:RADAR.mode, designated, breaks:radar_breaks, sent:radar_sent };`
+    )(Radar, event, held, latest) as { stt: unknown; ls: unknown; mode: string; designated: unknown; breaks: string[]; sent: unknown }
+  }
+  // The unlock names the report the server judged. One older than the last
+  // report sent has been overtaken: the server will judge the newer report
+  // itself, and acting on the old one would drop a lock just retaken. One with
+  // no number comes from a server that sends none, and is acted on as before.
+  it('ignores an unlock older than the last report, and acts on one that answers it', () => {
+    expect(heard({ kind: 'unlock', slot: 4, target: 9, sequence: 7 }, 9, 8)).toMatchObject({ stt: 9, breaks: [] })
+    expect(heard({ kind: 'unlock', slot: 4, target: 9, sequence: 8 }, 9, 8)).toMatchObject({ stt: null, breaks: ['31.2|server'], sent: { mode: -1, target: -1 } })
+    expect(heard({ kind: 'unlock', slot: 4, target: 9 }, 9, 8)).toMatchObject({ stt: null, breaks: ['31.2|server'] })
+  })
+  it('drops our own lock to search, keeping the L&S, and records why it went', () => {
+    expect(unlock).not.toBe('')
+    expect(heard({ kind: 'unlock', slot: 4, target: 9 }, 9)).toMatchObject({ stt: null, ls: 9, mode: 'tws', designated: 9, breaks: ['31.2|server'] })
+  })
+  it("leaves the radar alone for another pilot's lock, and with no lock held", () => {
+    expect(heard({ kind: 'unlock', slot: 5, target: 9 }, 9)).toMatchObject({ stt: 9, breaks: [], sent: { mode: 2, target: 9 } })
+    expect(heard({ kind: 'unlock', slot: 4, target: 9 }, null)).toMatchObject({ stt: null, breaks: [] })
+  })
+  it('keeps a lock already on another jet: the one broken is the target the event names', () => {
+    expect(heard({ kind: 'unlock', slot: 4, target: 9 }, 11)).toMatchObject({ stt: 11, breaks: [] })
+    expect(heard({ kind: 'unlock', slot: 4, target: null }, null).breaks).toEqual([]) // no target named, and no lock: the two are not the same jet
+    for (const target of [undefined, null, '9']) expect(heard({ kind: 'unlock', slot: 4, target }, 9)).toMatchObject({ stt: 9, sent: { mode: 2, target: 9 } })
+  })
+  // The server broke the lock it was last told of, and may since have taken a
+  // retake of it sent before the unlock arrived: the client forgets what it
+  // told, so the next radar step reports its real state, whatever that is.
+  it('forgets what it told the server, so the next radar step reports the real state', () => {
+    expect(heard({ kind: 'unlock', slot: 4, target: 9 }, 9).sent).toEqual({ mode: -1, target: -1 })
+    expect(heard({ kind: 'unlock', slot: 4, target: 9 }, null).sent).toEqual({ mode: -1, target: -1 }) // the pilot had let go, and not yet said so
+    expect(heard({ kind: 'unlock', slot: 4, target: 8 }, 8).sent).toEqual({ mode: -1, target: -1 }) // told of another lock since: told again, the server judges it again
+  })
+  // An unlock older than the last report names a report the server judged
+  // before the newer ones, which may never have reached it: its inbox drops
+  // what does not fit. Ignored and left matching, the lock the server dropped
+  // stays on the client's screen and is never told again. The next radar step
+  // reports it under a new number, and the server judges it afresh.
+  it('tells the server again of the lock a stale unlock leaves standing', () => {
+    const step = /if\(mode!==radar_sent\.mode\|\|target!==radar_sent\.target\)\{.*?; \}/.exec(source)?.[0] ?? ''
+    expect(step).not.toBe('')
+    const told = new Function(
+      'radar_sent', 'mode', 'target',
+      `const sends=[]; let radar_sequence=8; const net={ radar:(m,t,s)=>sends.push([m,t,s]) }; ${step.trim()} return sends;`,
+    ) as (sent: { mode: number; target: number }, mode: number, target: number) => number[][]
+    const stale = heard({ kind: 'unlock', slot: 4, target: 9, sequence: 6 }, 9, 8)
+    expect(stale).toMatchObject({ stt: 9, breaks: [], sent: { mode: -1, target: -1 } })
+    expect(told(stale.sent as { mode: number; target: number }, 2, 9)).toEqual([[2, 9, 9]])
+  })
+  // The cross the review found: the server broke lock 9 and the pilot's ACM
+  // retook it before the unlock arrived, and the server took the retake. The
+  // unlock then drops the client to search; the next radar step must tell the
+  // server so, or it holds STT on a lock the cockpit has dropped.
+  it('tells the server of the search after an unlock that crossed a retake', () => {
+    const step = /if\(mode!==radar_sent\.mode\|\|target!==radar_sent\.target\)\{.*?; \}/.exec(source)?.[0] ?? '' // the report, without the brace that closes its multiplayer block
+    expect(step).not.toBe('')
+    const told = new Function(
+      'radar_sent', 'mode', 'target',
+      `const sends=[]; let radar_sequence=8; const net={ radar:(m,t,s)=>sends.push([m,t,s]) }; ${step.trim()} return sends;`,
+    ) as (sent: { mode: number; target: number }, mode: number, target: number) => number[][]
+    const after = heard({ kind: 'unlock', slot: 4, target: 9 }, 9).sent as { mode: number; target: number }
+    expect(told(after, 1, -1)).toEqual([[1, -1, 9]]) // numbered after the last report sent
   })
 })
 
@@ -658,12 +775,12 @@ describe('the known picture: what the SA page and the map draw', () => {
   // The identification and link helpers run as they are, on the real modules; statuses is what the session has relayed
   // of each slot, none for an aircraft nobody has reported for. The teammate flies level, 1,000 m below the pilot.
   type Mark = { x: number; z: number; fx: number; fz: number; team: string; name: string }
-  type Page = { RADAR: Radar; known(): Mark[]; statuses: Map<number, mids.Status>; squawk: identification.Identification; terminal: mids.Terminal; power(ac: boolean): void; emission(on: boolean): void; challenges(): { challenged: boolean; answered: boolean }; status(): mids.Status; lit(slot: number, visible: boolean): void }
+  type Page = { RADAR: Radar; known(): Mark[]; statuses: Map<number, mids.Status>; squawk: identification.Identification; terminal: mids.Terminal; power(ac: boolean): void; emission(on: boolean): void; challenges(): { challenged: boolean; answered: boolean }; status(): mids.Report; lit(slot: number, visible: boolean): void; suite: countermeasures.Suite; dark(bus: string): void }
   function page(multiplayer: boolean, night = false, far = 100000) {
     return new Function(
-      'Radar', 'identification', 'mids',
-      `const RADAR=new Radar(), statuses=new Map(), squawk=identification.fresh(), terminal=mids.fresh(), world_up={ x:0, y:1, z:0 };
-       let buses={ ac:true }, emcon=false; const fed=()=>true;
+      'Radar', 'identification', 'mids', 'countermeasures',
+      `const RADAR=new Radar(), statuses=new Map(), squawk=identification.fresh(), terminal=mids.fresh(), suite=countermeasures.fresh(true), world_up={ x:0, y:1, z:0 };
+       let buses={ ac:true }, emcon=false, unfed=''; const fed=(bus,half)=>bus+half!==unfed;
        const MULTIPLAYER=${multiplayer}, net=MULTIPLAYER?{ slot:1, teams:new Map([[1,'blue'],[2,'blue'],[3,'red']]), statuses }:null;
        const cfg={ tod:${night}?'night':'day' }, ownship={ pos:{ x:0, y:0, z:0 }, up:{ x:0, y:1, z:0 } }, wrap_axis=(v)=>v;
        const jets=MULTIPLAYER
@@ -672,8 +789,8 @@ describe('the known picture: what the SA page and the map draw', () => {
        const contacts=()=>jets, remotes=new Map(jets.map(j=>[j.id,{ pos:{ x:j.x, y:j.y, z:j.z }, up:{ x:0, y:1, z:0 }, group:{ visible:true } }]));
        ${['own_team', 'status_of', 'link_sense', 'LINK_NONE', 'link_picture16', 'overhead', 'identified', 'challenges', 'status_own'].map(lift).join('\n')}
        const SIGHT=12000; ${/\nconst _known=\[\];\nfunction known\(\)\{[\s\S]*?\nfunction known_newer\([^\n]*\n/.exec(source)?.[0] ?? ''}
-       return { RADAR, known, statuses, squawk, terminal, power(ac){ buses={ ac }; }, emission(on){ emcon=on; }, challenges, status:status_own, lit(slot,visible){ remotes.get(slot).group.visible=visible; } };`
-    )(Radar, identification, mids) as Page
+       return { RADAR, known, statuses, squawk, terminal, power(ac){ buses={ ac }; }, emission(on){ emcon=on; }, challenges, status:status_own, lit(slot,visible){ remotes.get(slot).group.visible=visible; }, suite, dark(bus){ unfed=bus; } };`
+    )(Radar, identification, mids, countermeasures) as Page
   }
   const standing = (over: Partial<mids.Status> = {}): mids.Status => ({ ...mids.STANDING, ...over })
   const track = (id: number | string, z: number, at = 0) => ({ id, x: 0, y: 0, z, vx: 0, vy: 0, vz: 250, at, hits: 1 })
@@ -824,13 +941,25 @@ describe('the known picture: what the SA page and the map draw', () => {
   it('reports its own transponder, interrogator, terminal, antenna and radar tracks', () => {
     const p = page(true)
     p.RADAR.tracks = [track(2, -50000)]; p.RADAR.stt = 3 // a trackfile, and the single target track
-    expect(p.status()).toEqual({ reply: true, challenge: true, link: true, antenna: 'both', tracks: [2, 3] })
+    expect(p.status()).toEqual({ reply: true, challenge: true, link: true, antenna: 'both', tracks: [2, 3], deaf: false })
     p.RADAR.tracks = [track(3, -30000), track(2, -50000)]
     expect(p.status().tracks).toEqual([3, 2]) // each once
     p.emission(true); p.squawk.antenna = 'upper'
-    expect(p.status()).toEqual({ reply: false, challenge: false, link: false, antenna: 'upper', tracks: [3, 2] })
+    expect(p.status()).toEqual({ reply: false, challenge: false, link: false, antenna: 'upper', tracks: [3, 2], deaf: false })
     p.emission(false); p.terminal.on = false; p.squawk.transponder.modes.four = false
     expect(p.status()).toMatchObject({ reply: false, challenge: true, link: false })
+  })
+  it('reports its jammer set deaf at every position it does not listen at, and with its power gone', () => {
+    const p = page(true)
+    const flag = () => mids.pack(p.status())[0] & 32
+    const heard = countermeasures.JAMMER.map((position) => { p.suite.jammer = position; return [position, flag()] })
+    expect(heard).toEqual([['off', 32], ['standby', 32], ['test', 32], ['receive', 0], ['transmit', 0]])
+    p.power(false)
+    expect(flag()).toBe(32) // at XMIT, and no ac power
+    p.power(true); p.dark('3a')
+    expect(flag()).toBe(32) // nor its own breaker's feed, as jammer_loud() reads it
+    p.dark('')
+    expect([flag(), p.status().tracks]).toEqual([0, []])
   })
   it('reports no more than sixteen tracks, and none that is not a slot', () => {
     const p = page(true)

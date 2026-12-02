@@ -298,3 +298,14 @@ describe('the spin recovery switch and IR COOL in the flight core (#141)', () =>
     expect(source).toMatch(/ir_cool="norm"; spin_switch="norm";/)
   })
 })
+
+describe('the wing fold handle in the flight core (NATOPS 2.11)', () => {
+  const bridge = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8'), wire = readFileSync(fileURLToPath(new URL('./net.ts', import.meta.url)), 'utf8')
+  it('reaches the core as unlocked, flag bit 1048576, and the server as unlocked in every sample, from the handle out of LOCK', () => {
+    expect(bridge).toMatch(/\n {2}unlocked: boolean/)
+    expect(bridge).toMatch(/\n {4}\(controls\.unlocked \? 1048576 : 0\)/)
+    expect(wire).toMatch(/\n {2}unlocked: boolean/)
+    expect(source).toMatch(/flap:flap_select, unlocked:fold_handle!=="lock",/) // the core's own controls
+    expect(source).toMatch(/retract:bar_switch==="retract"&&!!ownship\.grounded, unlocked:fold_handle!=="lock",/) // and the server's sample
+  })
+})

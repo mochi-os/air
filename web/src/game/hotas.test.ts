@@ -287,9 +287,56 @@ describe('the seat and the canopy\'s emergency controls', () => {
     expect(source).toMatch(/if\(ch===key_of\("canopy\.jettison"\)&&!playback\) pit_press\("canopy\.jettison",0\);/)
   })
 
+  // The ejection chord as the key handler runs it.
+  const chord = /\n\t\tif\(ch===key_of\("eject"\)[\s\S]*?else crash_ownship\("eject",""\); \}/.exec(source)?.[0] ?? ''
+  const pull = (state: { armed?: boolean; waiting?: boolean; multiplayer?: boolean; dialing?: boolean }) => {
+    expect(chord).not.toBe('')
+    return new Function('state', `let seat_armed=state.armed??true, net_waiting=!!state.waiting, ejected=false, canopy_gone=false, eject_flag=false; const notices=[], crashes=[];
+      const ch="E", dev_parked=false, MULTIPLAYER=state.multiplayer??true, net=state.dialing?null:{ slot:0 }; const key_of=()=>"E", lost=()=>false, notice=n=>notices.push(n), translate=s=>s, audio_eject=()=>{}, crash_ownship=(...a)=>crashes.push(a);
+      ${chord}
+      return { canopy_gone, ejected, eject_flag, notices, crashes };`)(state)
+  }
+
   it('refuses the ejection handle at SAFE, and fires the canopy away first when it pulls', () => {
-    expect(source).toMatch(/if\(ch===key_of\("eject"\) && !dev_parked && !lost\(\) && !ejected && !seat_armed\) notice\(translate\("SEAT SAFE"\)\);/)
-    expect(source).toMatch(/else if\(ch===key_of\("eject"\) && !dev_parked && !lost\(\) && !ejected\)\{\n\t\t\tcanopy_gone=true;/)
+    expect(pull({ armed: false })).toMatchObject({ canopy_gone: false, ejected: false, notices: ['SEAT SAFE'], crashes: [] })
+    expect(pull({ armed: true, multiplayer: false })).toMatchObject({ canopy_gone: true, ejected: true, eject_flag: false, notices: [], crashes: [['eject', '']] })
+  })
+
+  // In a match the handle fires the seat and tells the server, and the life
+  // ends when the server's kill event comes (net_event), naming the wreck that
+  // claimed him or whoever is credited. Ended here first, it ignored that
+  // event, and his recording named neither.
+  it('leaves a match’s life to the server’s kill, and tells the pilot meanwhile', () => {
+    expect(pull({ armed: true })).toMatchObject({ canopy_gone: true, ejected: true, eject_flag: true, notices: ['EJECTED'], crashes: [] })
+  })
+
+  // A joust's waiting room holds the jet frozen at the ring, and its server
+  // ignores an eject there: the chord does nothing, at SAFE or ARMED (#520).
+  it('ignores the ejection handle in a joust\'s waiting room', () => {
+    for (const armed of [true, false]) expect(pull({ armed, waiting: true })).toMatchObject({ canopy_gone: false, ejected: false, eject_flag: false, notices: [], crashes: [] })
+  })
+
+  // A match's seat needs its server, which there is none of on the loading
+  // screen, through the dial or after the match ends. Pulled before the match
+  // began, the handle was held through the waiting room, which ignores it, and
+  // ejected the fresh jet on the match's first sample.
+  it('ignores the ejection handle in a match with no server to tell', () => {
+    for (const armed of [true, false]) expect(pull({ armed, dialing: true })).toMatchObject({ canopy_gone: false, ejected: false, eject_flag: false, notices: [], crashes: [] })
+    expect(pull({ armed: true, dialing: true, multiplayer: false })).toMatchObject({ ejected: true, crashes: [['eject', '']] }) // single player has none to wait for
+  })
+
+  // A match's respawn is a fresh jet: the seat armed and the canopy on, as
+  // reset_ownship leaves a new flight, whatever the last life fired (#520).
+  it('gives a match respawn its seat and canopy back', () => {
+    const respawn = /\n\tcase "respawn":[\s\S]*?\n\t\tbreak;\n/.exec(source)?.[0] ?? ''
+    expect(respawn).not.toBe('')
+    const after = new Function(`let seat_armed=false, canopy_gone=true, cranked=true, net_waiting=false, own_killer="x", ejected=true, eject_flag=true, crash_t=4;
+      const fallen=new Map(), remotes=new Map(), net={ slot:3 }, ownship={ group:{ visible:false }, msl:2 }, hmd={}, helmet={ fresh:()=>({}) };
+      const views_fresh=()=>{}, apply_own_state=()=>{}, arrival=s=>s, flight_push=()=>{}, latch=()=>{}, rearm_order=()=>{}, update_rails=()=>{}, systems_fresh=()=>{}, remote_magazine=()=>0;
+      const e={ kind:"respawn", slot:3, state:{} }, slot=3;
+      switch(e.kind){ ${respawn} }
+      return { seat_armed, canopy_gone, cranked, ejected, eject_flag, visible:ownship.group.visible };`)()
+    expect(after).toEqual({ seat_armed: true, canopy_gone: false, cranked: false, ejected: false, eject_flag: false, visible: true })
   })
 
   it('hides every canopy the model carries once it has gone, leaving the actuator arm, and puts it back for a fresh jet', () => {
