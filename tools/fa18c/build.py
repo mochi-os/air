@@ -2814,7 +2814,8 @@ def engine_buttline(station):
 # to meet the wing root by FS 445 (the HATP fit's section there, which
 # nothing measures yet), runs aft and inboard onto the engine axis by the
 # engine face, and ends at the nozzles: these are its knots from FS 445.
-# Below its centre it reaches down to layout.nacelle's line (nacelle_bottom()).
+# Below its centre it reaches down to layout.nacelle's line (nacelle_bottom()),
+# and over the main gear doors to their blister (door_line()).
 # The body's top is the spine's crown the profile measures (layout.spine), to
 # FS 500, then on to the tail as fitted: the HATP side view's top line runs
 # 1.8-2.9 in above it over FS 455-500. Above its centre the body is narrower
@@ -3035,6 +3036,18 @@ def quarter(station, power):
 JOIN = 440.0
 
 
+def bay_power(station, power):
+	# The nacelle's lower outboard quarter's exponent beside the main gear
+	# legs' stowed shock struts (layout.nacelle bay): its section's own
+	# `power` eased up to the bay's over the fade's first stations and back
+	# over its last, so each strut's foot keeps its room under the inner door:
+	# the section rounded whole at 2.3 laid the door on it (#298). Held over
+	# the whole bay at 2.6, it moved the cheek box's slot 0.35 in
+	bay = LAYOUT["nacelle"]["bay"]
+	f0, f1, f2, f3 = bay["fade"]
+	return power + (bay["exponent"] - 2.3) * ease((station - f0) / (f1 - f0)) * ease((f3 - station) / (f3 - f2))
+
+
 def union_ring(station, angles=None, sided=True):
 	# The rear fuselage at a station: the smooth union of the central body and
 	# the two nacelles, sampled at ANGLES round the central body's mid-height.
@@ -3059,9 +3072,13 @@ def union_ring(station, angles=None, sided=True):
 			b, w, a, up, down = nacelle_at(station)
 			power = 2.3 + (2.0 - 2.3) * rounding(station)   # a circle at the end
 			upper = quarter(station, power)   # the upper outboard quarter's
+			# the lower outboard quarter's, on the sided outline alone: the
+			# columns are spaced along the unsided one (along()), and
+			# squarer there it moved every column round the section
+			below = bay_power(station, power) if sided else power
 			for side in (1, -1):
 				if outboard is None:
-					parts.append(((side * b, w), ({"in": a, "out": a, "sign": side}, up, down), {"in": power, "out": (upper, power)}))
+					parts.append(((side * b, w), ({"in": a, "out": a, "sign": side}, up, down), {"in": power, "out": (upper, below)}))
 				else:
 					# the upper quarter's exponent the greater of the shoulder's
 					# and the side's, rounded within HANDOVER of where the
@@ -3069,7 +3086,7 @@ def union_ring(station, angles=None, sided=True):
 					# greater, it creased the side 4.6-8.4 deg at FS 613)
 					gap = abs(upper - flat[1])
 					fuller = max(upper, flat[1]) + max(HANDOVER - gap, 0.0) ** 2 / (4 * HANDOVER)
-					parts.append(((side * b, w), ({"in": a, "out": outboard, "sign": side}, up, down), {"in": power, "out": (fuller, flat[4])}))
+					parts.append(((side * b, w), ({"in": a, "out": outboard, "sign": side}, up, down), {"in": power, "out": (fuller, max(flat[4], below))}))
 			deck = deck_top(station)
 			if deck is not None and deck > w + 0.25:
 				wide = deck_half(station)
@@ -3108,17 +3125,8 @@ def union_ring(station, angles=None, sided=True):
 		# nacelles' lower sides (walked from the keel, upside down)
 		ring = walled(ring, centre, nacelle_at(station)[0], ease((station - TAIL["narrows"][0]) / TAIL_EASE), rounding(station))
 		ring = [(x, -y) for x, y in reversed(valley([(x, -y) for x, y in reversed(ring)], (centre[0], -centre[1])))]
-	ring = doored(station, ring)
-	if sided:
-		# the band on the sided outline alone: the columns are spaced along
-		# the unsided one (along()), and shortened by the tunnel's walls it
-		# moved every column round the section, the upper skin's with them
-		ring = floored(station, centre, ring)
-	shape = bay(station, centre, ring) if sided else None
-	if angles is DENSE:
-		BAYS[(round(station, 4), sided)] = shape
-	if shape is not None:
-		ring = bayed(centre, ring, shape)
+	if station >= JOIN - 1e-6:
+		ring = grooved(station, ring)
 	if default and station >= JOIN - 1e-6:
 		# from JOIN aft the steps below the sill are points evenly along the
 		# outline itself, its leaps included: where the centre cannot see into
@@ -3142,23 +3150,6 @@ def union_ring(station, angles=None, sided=True):
 			turn = lambda p: math.atan2(p[0] - centre[0], p[1] - centre[1])
 			turns = [turn(a) + (turn(b) - turn(a)) * weight for a, b in zip(ring, spaced(station, len(ring)))]
 			ring = [(float(np.interp(a, theta, path[:, 0])), float(np.interp(a, theta, path[:, 1]))) for a in turns]
-		# one column pinned to the bay's corner (from the dense outline,
-		# which along() has just built): between columns 4-5 in apart the
-		# corner was cut off by up to 4 in, by more or less from station to
-		# station
-		shape = BAYS.get((round(station, 4), True)) if sided else None
-		if shape is not None:
-			# (the corner of the outline as eased: pinned toward the whole
-			# wedge's, the column stood outside the outline by up to a quarter
-			# of the wedge through its fades)
-			weight, _, corner = shape
-			x, y = ring[BAY_COLUMN]
-			_, path, _ = outline(station, 0.0)
-			outer = path[path[:, 0] > 30.0]
-			turns = np.arctan2(outer[:, 0] - centre[0], outer[:, 1] - centre[1])
-			if weight < 0.999:
-				corner = outer[int(np.argmin(np.abs(turns - math.atan2(corner[0] - centre[0], corner[1] - centre[1]))))]
-			ring[BAY_COLUMN] = (x + (corner[0] - x) * weight, y + (corner[1] - y) * weight)
 	return centre, ring
 
 
@@ -3287,165 +3278,65 @@ def nacelle_side(station):
 	return width, n, lw, weight, lower
 
 
-def doored(station, ring):
-	# layout.nacelle door: closed, the main gear doors stand below each
-	# nacelle as a long blister, which the HATP figure's wind-tunnel model
-	# lacks. Across the doors' span the outline under the nacelle is lowered
-	# onto the doors' line, the lowering easing out over 4 in inside each edge
-	# and over a band above the bottom (4 in and 1.5 times the depth), so the
-	# tunnel between the nacelles and their outer sides keep their shape. The
-	# fades are eased and the band grows smoothly: a clamped linear fade, or a
-	# band switching from a floor to a multiple of the depth, kinks the skin
-	# where a line along the stations crosses it (3.9 deg at FS 556)
-	n = LAYOUT["nacelle"]
-	door = door_line()
-	if not door[0][0] < station < door[-1][0]:
-		return ring
-	own = nacelle_bottom(station)
-	depth = own - smooth(door, station)
-	if depth <= 0:
-		return ring
-	inner, outer = n["span"]
-	band = 4.0 + 1.5 * depth
-	out = []
-	for x, y in ring:
-		across = ease((abs(x) - inner) / 4.0) * ease((outer - abs(x)) / 4.0)
-		height = 1.0 - ease((y - own) / band)
-		out.append((x, y - depth * across * height))
-	return out
+def belly(station):
+	# layout.groove: the belly's height on the centreline between the
+	# nacelles, the photos' line (centre, faired within its slack: each
+	# knot's own from FS 555, and one for all behind the seam at FS 599,
+	# where they carry on from the nacelles' lowest line, whose photo knots
+	# zig-zag within their uncertainty), eased in from the body's own bottom
+	# and back out to it over the fade's first and last stations
+	groove = LAYOUT["groove"]
+	if not BELLY:
+		start, give = groove["slack"]["aft"]
+		own = {s: g for s, g in groove["slack"]["centre"]}
+		knots = [tuple(k[:2]) for k in groove["centre"]]
+		if not set(own) <= {k[0] for k in knots}:
+			raise SystemExit(f"layout.groove slack names a station with no knot: {sorted(set(own) - {k[0] for k in knots})}")
+		BELLY.extend(faired(knots, [own.get(k[0], give if k[0] > start else 0.0) for k in knots[:-1]] + [0.0]))
+	f0, f1, f2, f3 = groove["fade"]
+	weight = ease((station - f0) / (f1 - f0)) * ease((f3 - station) / (f3 - f2))
+	body = smooth(CORE["bottom"], station)
+	return body + (smooth(BELLY, station) - body) * weight
 
 
-def floored(station, centre, ring):
-	# layout.band: between the nacelles the photos see the belly as a nearly
-	# flat band level with the main gear inner doors' inboard edges, crowned on
-	# the centreline, where the HATP fit hollowed a tunnel 6-8 in deeper. Under
-	# the nacelles' inner halves (out to the band's reach) the outline takes a
-	# line across the buttlines through the band's centre, the doors' inboard
-	# edges where they run and the outline's own height at the reach, a
-	# monotone cubic, mirrored so the crown is level; eased in from the
-	# forebody and out to the tail over the band's fades, the edge held past
-	# its ends (a knot that came and went with the station creased the skin
-	# 6 deg there). Ahead of the first drain the centre runs on from the
-	# forebody's keel (layout.belly)
-	band = LAYOUT["band"]
-	f0, f1, f2, f3 = band["fade"]
-	if not f0 < station < f3:
-		return ring
-	weight = ease((station - f0) / (f1 - f0)) if station < f1 else ease((f3 - station) / (f3 - f2)) if station > f2 else 1.0
-	reach = band["reach"]
-	# the lower outline: below the nacelles' centre line (the core's mid-height
-	# lies above the nacelles' tops aft, which lie inside the reach)
-	below = nacelle_at(station)[1]
-	lower = [(x, y) for x, y in ring if y < below]
-	# the outline's own height at the reach: the lowest crossing of that buttline
-	crossings = [y0 + (y1 - y0) * (reach - x0) / (x1 - x0) for (x0, y0), (x1, y1) in zip(lower, lower[1:]) if (x0 - reach) * (x1 - reach) <= 0 and x0 != x1]
-	if not crossings:
-		return ring
-	edge = min(crossings)
-	floor = band["floor"]
-	if not BAND_LINES:
-		# the centre's and the floor's heights faired within their slack
-		# (layout.band slack: each knot's own from FS 555, and one for all
-		# behind the seam at FS 599, where they carry on from the nacelles'
-		# lowest line, whose photo knots zig-zag within their uncertainty),
-		# the last knot held
-		start, give = band["slack"]["aft"]
-
-		def slack(knots, line):
-			own = {s: g for s, g in band["slack"][line]}
-			if not set(own) <= {k[0] for k in knots}:
-				raise SystemExit(f"layout.band slack {line} names a station with no knot: {sorted(set(own) - {k[0] for k in knots})}")
-			return [own.get(k[0], give if k[0] > start else 0.0) for k in knots[:-1]] + [0.0]
-		centre = [tuple(k[:2]) for k in band["centre"]]
-		heights = [(k[0], k[2]) for k in floor]
-		BAND_LINES["centre"] = faired(centre, slack(centre, "centre"))
-		BAND_LINES["floor"] = faired(heights, slack(heights, "floor"))
-	b = smooth([(k[0], k[1]) for k in floor], station)
-	w = smooth(BAND_LINES["floor"], station)
-	knots = [(0.0, smooth(BAND_LINES["centre"], station)), (b, w), (-b, w), (reach, edge), (-reach, edge)]
-	out = []
-	for x, y in ring:
-		if y < below and abs(x) < reach:
-			y += (smooth(knots, abs(x)) - y) * weight
-		out.append((x, y))
-	return out
+BELLY = []   # the centreline's faired knots, worked out once (belly())
 
 
-BAND_LINES = {}   # the band's centre and floor heights' faired knots, worked out once (floored())
-
-
-BAYS = {}   # {(station, sided): the bay's (weight, polygon, corner) from the dense outline, or None}
-BAY_COLUMN = 36   # the half-ring's column nearest the bay's corner all along it (FS 444-612)
-
-
-def bay(station, centre, ring):
-	# layout.nacelle bay: under each nacelle the main gear bay's bottom runs
-	# nearly flat out to its outboard edge, where the outer door hangs, and a
-	# band rises from that edge to a crease on the nacelle's side, where the
-	# section's superellipse rounds 4-8 in higher. A wedge joined to the
-	# outline (along each ray from the centre the farther of the two): its
-	# bottom eased from the nacelle's lowest point, level there, up to the
-	# edge, level again at the edge; straight from the edge to the crease,
-	# then up at the crease's buttline until it meets the skin; eased in and
-	# out over the fades, point by point.
-	# The sided outline only: the loft's columns are spaced on the outline
-	# without it (along()). Returns the wedge's weight, its polygon and the
-	# corner (the edge's buttline and height), or None
-	place = LAYOUT["nacelle"]["bay"]
-	f0, f1, f2, f3 = place["fade"]
-	if not f0 < station < f3:
-		return None
-	weight = ease((station - f0) / (f1 - f0)) if station < f1 else ease((f3 - station) / (f3 - f2)) if station > f2 else 1.0
-	edge = smooth([tuple(k) for k in place["buttline"]], station)
-	points = np.array(ring, float)
-	under = points[(points[:, 0] > 12.0) & (points[:, 0] < edge) & (points[:, 1] < centre[1])]
-	if not len(under):
-		return None
-	low = under[np.argmin(under[:, 1])]
-	height = max(smooth([tuple(k) for k in place["edge"]], station), low[1])
-	crease, beside = place["crease"]
-	crease = max(crease, height + 0.5)
-	# where the skin, rising outboard of the low point, reaches the crease's
-	# buttline: the wedge's top
-	top = None
+def grooved(station, ring, step=0.05):
+	# layout.groove: between the nacelles the outline below their centres
+	# runs from the belly's centreline (belly()) to each nacelle's lowest
+	# point on a smoothstep, level at both ends, so each nacelle rounds
+	# whole into a single soft groove (user, 2026-12-02, #298: round
+	# nacelles as the old model's, departing from the photos' flat bays). The
+	# union of the body and the nacelles met in a V 8-10 in deep at the
+	# body's corners, and rounded off at a fixed radius it left the body's
+	# bottom bulging between two ridges; the photos' points on the inner
+	# doors' inboard edges lie within 0.4 in of the smoothstep. The ring's
+	# points there each moved onto it at their own buttline
+	b, w = nacelle_at(station)[:2]
+	xs = np.arange(0.0, b + 4.0, step)
+	low = np.full(len(xs), np.inf)
 	for (x0, y0), (x1, y1) in zip(ring, ring[1:]):
-		if (x0 - beside) * (x1 - beside) <= 0 and x0 != x1:
-			y = y0 + (y1 - y0) * (beside - x0) / (x1 - x0)
-			if y > crease and y < centre[1] and (top is None or y < top):
-				top = y
-	if edge <= low[0]:
-		return None
-	if top is None:
-		top = crease   # the skin already outboard of the crease's buttline there
-	polygon = [(x, low[1] + (height - low[1]) * ease((x - low[0]) / (edge - low[0]))) for x in np.linspace(low[0], edge, 13)]
-	polygon += [(beside, crease), (beside, top + 0.5), (low[0], top + 0.5)]
-	return weight, polygon, (edge, height)
-
-
-def bayed(centre, ring, shape):
-	# the outline joined with the bay's wedge (bay()), eased by its weight
-	weight, polygon, _ = shape
+		if max(y0, y1) > w or x0 == x1:
+			continue
+		i0, i1 = np.searchsorted(xs, min(x0, x1)), np.searchsorted(xs, max(x0, x1), side="right")
+		if i1 > i0:
+			low[i0:i1] = np.minimum(low[i0:i1], y0 + (y1 - y0) * (xs[i0:i1] - x0) / (x1 - x0))
+	k = int(np.argmin(np.where(xs > 0.5 * b, low, np.inf)))
+	if not np.isfinite(low[k]):
+		return ring
+	touch, floor, centre = float(xs[k]), float(low[k]), belly(station)
+	# eased in over the fade's first stations, as the centreline is: at JOIN
+	# the ring is the inlets' outer skins' end (inlets()), and grooved there
+	# it stood 10.8 in out of them
+	f0, f1 = LAYOUT["groove"]["fade"][:2]
+	weight = ease((station - f0) / (f1 - f0))
 	out = []
 	for x, y in ring:
-		dx, dy = x - centre[0], y - centre[1]
-		r = math.hypot(dx, dy)
-		if r < 1e-9:
-			out.append((x, y))
-			continue
-		d = (dx / r, dy / r)
-		far = 0.0
-		for (ax, ay), (bx, by) in zip(polygon, polygon[1:] + polygon[:1]):
-			ex, ey = bx - ax, by - ay
-			den = d[0] * ey - d[1] * ex
-			if abs(den) < 1e-12:
-				continue
-			ox, oy = ax - centre[0], ay - centre[1]
-			t = (ox * ey - oy * ex) / den
-			u = (ox * d[1] - oy * d[0]) / den
-			if t > 0 and -1e-9 <= u <= 1 + 1e-9:
-				far = max(far, t)
-		reach = r + (max(r, far) - r) * weight
-		out.append((centre[0] + d[0] * reach, centre[1] + d[1] * reach))
+		if abs(x) < touch and y < w:
+			u = abs(x) / touch
+			y += (centre + (floor - centre) * u * u * (3 - 2 * u) - y) * weight
+		out.append((x, y))
 	return out
 
 
@@ -3816,7 +3707,8 @@ def nacelle_bottom(station):
 	# layout.nacelle: the nacelle's own lowest line, from the lip's bottom down
 	# onto the HATP side view's keel line and along it, through the photos'
 	# knots (line), then on to the nozzles, on a monotone cubic through the
-	# knots; the main gear doors' blister below it is the outline's (doored())
+	# knots; the main gear doors' blister below it is the section's own over
+	# the doors' span (nacelle_at())
 	if "bottom" not in NACELLE_LINE:
 		n = LAYOUT["nacelle"]
 		b, w, a, h = mouth_box()
@@ -3869,7 +3761,10 @@ def nacelle_at(station):
 	knots = [(MOUTH["station"], b0, w0, a0, h0)]
 	knots += [(s, b if b is not None else engine_buttline(s), w, a, h) for s, b, w, a, h in NACELLE]
 	b, w, a, up = (smooth([(k[0], k[i]) for k in knots], station) for i in (1, 2, 3, 4))
-	down = w - nacelle_bottom(station)
+	# over the main gear doors their blister is the section's own bottom
+	# (layout.nacelle door), so the nacelle rounds whole under them
+	door = door_line()
+	down = w - (min(nacelle_bottom(station), smooth(door, station)) if door[0][0] < station < door[-1][0] else nacelle_bottom(station))
 	# eased into the circle it ends on, round the engine's axis (layout.nacelle
 	# end), LIP outside it all round (with the bottom kept inside it, the
 	# skin crossed the flaps' forward ends round the lower outboard quarter,
@@ -6187,13 +6082,14 @@ def gear():
 		# the forward panel and the corner panel outboard of its edge, where
 		# the leg's top meets the skin, which opens with it
 		e = doors["inner"]["forward"]
-		# the corner panel only where the nacelle's bottom still faces down by
-		# 60 deg or more: its closed edge stays below the hinge's height, off
-		# the side the bottom turns up into, as it starts to open
+		# the corner panel only where the nacelle's skin still faces down by
+		# 66 deg or more: its closed edge stays off the side the bottom turns
+		# up into, as it starts to open; at 60 deg, under the nacelle rounded
+		# whole (#298), it left the shock strut's top in solid skin at BL 40
 		# its edges red, as deep as the photos see them (layout.gear doors
 		# inner forward edge, layout.paint gear edge)
 		door(f"gear_door_inner_{name}", f"main_{name}", [plan(e["outline"])] + [plan(snapped(piece, e["outline"])) for piece in e["corner"]], axis_(e["hinge"]), None, pairs=fitted(e["free"]),
-			least=[0.3] + [0.5] * len(e["corner"]), depth=e["edge"], edge="edge", beyond=e["beyond"],
+			least=[0.3] + [0.4] * len(e["corner"]), depth=e["edge"], edge="edge", beyond=e["beyond"],
 			corners={f"gear_door_inner_{k}_{name}": [fs, side * bl] for k, (fs, bl) in zip(("front_inboard", "front_outboard", "bend", "aft_outboard", "aft_inboard"), e["outline"])})
 		e = doors["inner"]["strip"]
 		door(f"gear_door_strip_{name}", f"main_{name}", [plan(e["outline"])], axis_(e["hinge"]), None, pairs=fitted(e["free"]),
@@ -10255,9 +10151,114 @@ def cull():
 	# Removes the faces no view can see: inside another part or against one
 	# that moves with it (hidden.py), such as the skin under the windscreen's
 	# and canopy sill's fittings, the fin roots' caps inside the fins and the
-	# pilot inside the seat
+	# pilot inside the seat. Every face is first cut into the triangles it is
+	# drawn as (a quad across its first corner's diagonal, as hidden.remove()
+	# cuts it), and where two pieces merged across a ring each close it (the
+	# inner wing's root, the outer wing's tip, a fin's) with its own polygon,
+	# some of those triangles come out on the same corners back to back; so do
+	# the folds a cut or a boolean leaves. The exporter drops one of each such
+	# pair whichever way it faces: doubled() settles them before the cull
+	# judges, since a wall left inside a part hides what lies beyond it from
+	# the test of what lies inside (the fuselage's skin buried in the wings'
+	# roots, about 1,000 triangles, stayed when the walls went after it)
+	pairs = 0
+	for o in bpy.data.objects:
+		if o.type != "MESH":
+			continue
+		bm = bmesh.new()
+		bm.from_mesh(o.data)
+		bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3], quad_method="FIXED")
+		pairs += doubled(bm)
+		bm.to_mesh(o.data)
+		bm.free()
+	print("faces on the same corners as another removed:", pairs)
 	counts = hidden.remove([o for o in bpy.data.objects if o.type == "MESH"], rider)
 	print("hidden faces removed:", sum(counts.values()))
+
+
+def validated():
+	# The glTF exporter validates each mesh in place as it writes it, drops
+	# what it finds invalid and only warns (a face on the same corners as
+	# another goes, whichever way it faces): the build fails first instead
+	for o in bpy.data.objects:
+		if o.type != "MESH":
+			continue
+		copy = o.data.copy()
+		changed = copy.validate()
+		bpy.data.meshes.remove(copy)
+		if changed:
+			raise SystemExit(f"{o.name}: the glTF exporter's validate() would change it as it writes it")
+
+
+def doubled(bm):
+	# One mesh's faces lying on the same corners (cull()): where two closed
+	# pieces are merged across the ring they share (the inner wing's root, the
+	# outer wing's tip, a fin's), each keeps its end cap, and a boolean or a
+	# cut can leave a fold of no thickness, the two faces back to back. The
+	# glTF exporter keeps the first of such a pair and drops the other,
+	# whichever way it faces. Here both go, and one comes back only where an
+	# edge is left with a single face beside it: the copy running along that
+	# edge against its neighbour, so the skin stays closed and turned one way.
+	# A wall between merged pieces goes whole, as does a fold; a doubled cap
+	# keeps its outer face; a copy the same way round goes. Returns how many
+	# faces went
+	bm.faces.ensure_lookup_table()
+	groups = {}
+	for f in bm.faces:
+		groups.setdefault(frozenset(v.index for v in f.verts), []).append(f.index)
+
+	def loop(i):
+		return [v.index for v in bm.faces[i].verts]
+
+	def turned(i):
+		# the face's corners from its least, so two copies the same way round match
+		vs = loop(i)
+		k = vs.index(min(vs))
+		return tuple(vs[k:] + vs[:k])
+
+	gone, pairs = set(), []
+	for faces in groups.values():
+		if len(faces) < 2:
+			continue
+		ways = {}
+		for i in faces:
+			ways.setdefault(turned(i), []).append(i)
+		for copies in ways.values():
+			gone.update(copies[1:])
+		firsts = [copies[0] for copies in ways.values()]
+		if len(firsts) == 2 and turned(firsts[1]) == turned(firsts[0])[:1] + tuple(reversed(turned(firsts[0])[1:])):
+			pairs.append(tuple(firsts))
+		else:
+			gone.update(firsts[1:])
+	if not gone and not pairs:
+		return 0
+	out = {i for p in pairs for i in p}
+	used = {}
+	for f in bm.faces:
+		if f.index not in gone and f.index not in out:
+			vs = loop(f.index)
+			for a, b in zip(vs, vs[1:] + vs[:1]):
+				used.setdefault(frozenset((a, b)), []).append((a, b))
+	waiting, back = list(pairs), set()
+	moved = True
+	while moved:
+		moved = False
+		for p in list(waiting):
+			vs = loop(p[0])
+			for a, b in zip(vs, vs[1:] + vs[:1]):
+				beside = used.get(frozenset((a, b)), [])
+				if len(beside) == 1:
+					keep = p[1] if beside[0] == (a, b) else p[0]
+					kept = loop(keep)
+					for c, d in zip(kept, kept[1:] + kept[:1]):
+						used.setdefault(frozenset((c, d)), []).append((c, d))
+					back.add(keep)
+					waiting.remove(p)
+					moved = True
+					break
+	drop = sorted(gone | (out - back))
+	bmesh.ops.delete(bm, geom=[bm.faces[i] for i in drop], context="FACES")
+	return len(drop)
 
 
 def mend(bm):
@@ -10370,6 +10371,7 @@ def main():
 	wells()
 	mended()
 	cull()
+	validated()
 	if keys:
 		# the keys the atlases would bake under, and nothing more (test_build.py)
 		stored, parts = painted_parts()

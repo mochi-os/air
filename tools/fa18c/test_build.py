@@ -25,6 +25,7 @@
 #
 # usage: systemd-run --user --scope --slice=probe.slice -p MemoryMax=6G -p MemorySwapMax=0 python3 -I test_build.py
 import ast, json, math, os, re, struct, subprocess, tempfile, unittest
+import numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -787,6 +788,59 @@ class WalledTest(unittest.TestCase):
 		self.assertEqual(self.walled(flat, (0.0, 0.0), 10.0, 1.0, 0.0), flat)
 
 
+class GroovedTest(unittest.TestCase):
+	# The groove between the nacelles (build.py grooved()), without Blender:
+	# python3 -I test_build.py GroovedTest. A half section from the top
+	# round to the keel, as union_ring() walks it: over the nacelle's top and
+	# down its outer side from its centre (WL 100) to its lowest point at x 24
+	# (WL 74), up its inner flank into a V with the body at x 12 (WL 84), and
+	# along the body's bottom to the keel (WL 82); the belly's centreline at
+	# WL 80
+	@classmethod
+	def setUpClass(cls):
+		tree = ast.parse((HERE / "build.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("grooved", "ease")]
+		import numpy
+		cls.space = {"np": numpy, "math": math, "LAYOUT": {"groove": {"fade": [440.0, 452.0, 619.0, 692.0]}},
+			"nacelle_at": lambda station: (24.0, 100.0, 18.0, 20.0, 26.0), "belly": lambda station: 80.0}
+		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), cls.space)
+
+	def section(self):
+		top = [(0.0, 125.0), (10.0, 124.0), (20.0, 120.0), (30.0, 115.0), (38.0, 108.0)]
+		outer = [(24.0 + 18.0 * math.cos(math.pi / 2 * k / 12), 100.0 - 26.0 * math.sin(math.pi / 2 * k / 12)) for k in range(13)]   # to (24, 74)
+		flank = [(24.0 - 12.0 * math.sin(math.pi / 2 * k / 10), 74.0 + 10.0 * (1 - math.cos(math.pi / 2 * k / 10))) for k in range(1, 11)]   # to (12, 84)
+		bottom = [(12.0 - 1.2 * k, 84.0 - 0.2 * k) for k in range(1, 11)]   # to the keel (0, 82)
+		return top + outer + flank + bottom
+
+	def test_the_groove_runs_level_from_the_centreline_to_the_nacelles_lowest_point(self):
+		ring = self.section()
+		out = self.space["grooved"](500.0, ring, 0.05)
+		low = [(x, y) for x, y in out if y < 100.0 and x <= 24.0]
+		self.assertAlmostEqual(out[-1][1], 80.0, places=9)   # the keel on the centreline
+		# monotone down to the nacelle's bottom, level at both ends, no fold
+		xs = np.array([x for x, _ in low]); ys = np.array([y for _, y in low])
+		order = np.argsort(xs); xs, ys = xs[order], ys[order]
+		self.assertTrue((np.diff(ys) <= 1e-9).all())
+		slopes = np.diff(ys) / np.maximum(np.diff(xs), 1e-9)
+		self.assertLess(abs(slopes[0]), 0.1)
+		self.assertLess(abs(slopes[-1]), 0.15)
+		self.assertLess(float(np.abs(np.diff(slopes)).max()), 0.2)
+
+	def test_the_outline_above_the_nacelles_centre_and_outboard_is_left_alone(self):
+		ring = self.section()
+		out = self.space["grooved"](500.0, ring, 0.05)
+		for (x, y), (u, v) in zip(ring, out):
+			if y >= 100.0 or x >= 24.0:
+				self.assertEqual((x, y), (u, v))
+
+	def test_it_eases_in_from_join(self):
+		ring = self.section()
+		self.assertEqual(self.space["grooved"](440.0, ring, 0.05), ring)
+		full, half = self.space["grooved"](500.0, ring, 0.05), self.space["grooved"](446.0, ring, 0.05)
+		for (x, y), (u, v), (a, b) in zip(ring, half, full):
+			self.assertAlmostEqual(v, y + (b - y) * 0.5, places=9)
+
+
 class StraightTest(unittest.TestCase):
 	# A face with a straight corner (build.py mend(), in Blender): a cut's
 	# point on an edge of a face the cut did not reach. Split into triangles as
@@ -927,6 +981,119 @@ print("result " + json.dumps(out))
 	def test_an_open_island_is_left_as_given(self):
 		given, tidied = self.result["open"]
 		self.assertAlmostEqual(given, tidied, places=9)
+
+
+class DoubledTest(unittest.TestCase):
+	# doubled() (build.py, in Blender) settles faces on the same corners, cut
+	# into triangles as the cull cuts them, before the glTF exporter drops one
+	# of each pair whichever way it faces; validated() fails the build on a
+	# mesh the exporter would change. Two boxes merged across the face they
+	# share lose the wall whole; a box whose end is capped twice, back to
+	# back, keeps the outward cap; a fold off an edge goes whole; a face's copy
+	# the same way round goes. Each comes out closed and turned outward
+	SCRIPT = """
+import bmesh, bpy, json, sys
+from mathutils import Vector
+exec(sys.argv[sys.argv.index("--") + 1])
+
+QUADS = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]   # outward; 0 the low end, 1 the high
+
+def corners(x0, x1):
+	return [(a, b, c) for a in (x0, x1) for b in (0.0, 1.0) for c in (0.0, 1.0)]
+
+def solid(faces):
+	# faces as lists of corner coordinates, corners at one place shared, laid
+	# as the build lays a part (bmesh refuses a face on another's corners)
+	at = {}
+	for f in faces:
+		for c in f:
+			at.setdefault(c, len(at))
+	data = bpy.data.meshes.new("given")
+	data.from_pydata(list(at), [], [[at[c] for c in f] for f in faces])
+	bm = bmesh.new()
+	bm.from_mesh(data)
+	bpy.data.meshes.remove(data)
+	bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3], quad_method="FIXED")
+	return bm
+
+def box(x0, x1):
+	c = corners(x0, x1)
+	return [[c[i] for i in q] for q in QUADS]
+
+def measure(bm):
+	volume = sum(f.verts[0].co.dot(f.verts[1].co.cross(f.verts[2].co)) for f in bm.faces) / 6
+	return {"triangles": len(bm.faces), "open": sum(1 for e in bm.edges if len(e.link_faces) == 1),
+		"crowded": sum(1 for e in bm.edges if len(e.link_faces) > 2), "volume": volume}
+
+def exported(bm):
+	# would the exporter's validate() change it, as built
+	data = bpy.data.meshes.new("part")
+	bm.to_mesh(data)
+	obj = bpy.data.objects.new("part", data)
+	bpy.context.scene.collection.objects.link(obj)
+	try:
+		validated()
+		refused = False
+	except SystemExit:
+		refused = True
+	bpy.data.objects.remove(obj)
+	return refused
+
+cap = box(0.0, 1.0)[1]
+cases = {
+	"wall": box(0.0, 1.0) + box(1.0, 2.0),
+	# turned from the same corner, so the cull splits both on one diagonal, as
+	# the doubled caps the build makes come out
+	"cap": box(0.0, 1.0) + [cap[:1] + cap[:0:-1]],
+	"fold": box(0.0, 1.0) + [[(0.0, 0.0, 1.0), (1.0, 0.0, 1.0), (0.5, 0.0, 2.0)], [(0.5, 0.0, 2.0), (1.0, 0.0, 1.0), (0.0, 0.0, 1.0)]],
+	"copy": box(0.0, 1.0) + [box(0.0, 1.0)[3]],
+}
+out = {}
+for name, faces in cases.items():
+	bm = solid(faces)
+	before, refused = measure(bm), exported(bm)
+	removed = doubled(bm)
+	out[name] = {"before": before, "refused": refused, "removed": removed, "after": measure(bm), "passed": not exported(bm)}
+	bm.free()
+print("result " + json.dumps(out))
+"""
+
+	@classmethod
+	def setUpClass(cls):
+		tree = ast.parse((HERE / "build.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("doubled", "validated")]
+		with tempfile.TemporaryDirectory() as d:
+			script = Path(d) / "doubled.py"
+			script.write_text(cls.SCRIPT)
+			run = subprocess.run(["blender", "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(script), "--", ast.unparse(ast.Module(body=found, type_ignores=[]))], capture_output=True, text=True, timeout=600)
+		if run.returncode or "Traceback" in run.stdout + run.stderr:
+			raise RuntimeError(run.stdout[-3000:] + run.stderr[-3000:])
+		cls.result = json.loads(re.search(r"^result (.*)$", run.stdout, re.M)[1])
+
+	def test_the_exporter_would_change_each_as_built(self):
+		for name, r in self.result.items():
+			self.assertTrue(r["refused"], name)
+			self.assertGreater(r["before"]["crowded"], 0, name)
+
+	def test_each_comes_out_closed_outward_and_as_the_exporter_takes_it(self):
+		volumes = {"wall": 2.0, "cap": 1.0, "fold": 1.0, "copy": 1.0}
+		for name, r in self.result.items():
+			self.assertEqual(r["after"]["open"], 0, name)
+			self.assertEqual(r["after"]["crowded"], 0, name)
+			self.assertAlmostEqual(r["after"]["volume"], volumes[name], places=5, msg=name)
+			self.assertTrue(r["passed"], name)
+
+	def test_a_wall_between_merged_pieces_goes_whole(self):
+		r = self.result["wall"]
+		self.assertEqual(r["removed"], 4)
+		self.assertEqual(r["after"]["triangles"], 20)
+
+	def test_a_doubled_cap_keeps_one_face_and_a_fold_or_copy_none(self):
+		self.assertEqual(self.result["cap"]["removed"], 2)
+		self.assertEqual(self.result["fold"]["removed"], 2)
+		self.assertEqual(self.result["copy"]["removed"], 2)
+		for name in ("cap", "fold", "copy"):
+			self.assertEqual(self.result[name]["after"]["triangles"], 12, name)
 
 
 class BakingTest(unittest.TestCase):

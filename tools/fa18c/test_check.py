@@ -123,6 +123,40 @@ class SwingTest(unittest.TestCase):
 		self.assertGreater(self.read(0.35)[1], check.BENT)
 
 
+class CrosswiseTest(unittest.TestCase):
+	# crosswise()'s worst reading: a level belly bends none, a soft groove 3 in
+	# deep across BL -24 to 24 stays under the row's 12 deg, a V 3 in deep
+	# over 8 in across exceeds it
+	class Belly:
+		def __init__(self, profile):
+			self.profile = profile
+
+		def cut(self, names, point, normal):
+			s = point[0]
+			across = np.linspace(-45.0, 45.0, 361)
+			q = np.stack([np.full_like(across, s), self.profile(across), across], 1)
+			return np.stack([q[:-1], q[1:]], 1).reshape(-1, 3)
+
+	def read(self, profile):
+		return check.crosswise(self.Belly(profile), np.arange(500.0, 511.0, 2.0), 20.0)
+
+	def test_a_level_belly_bends_none(self):
+		rms, worst, _ = self.read(lambda b: np.full_like(b, 76.0))
+		self.assertLess(worst, 1e-6)
+
+	def test_a_soft_groove_passes_and_a_v_fails(self):
+		def groove(b):
+			u = np.clip(np.abs(b) / 24.0, 0, 1)
+			return 77.0 - 3.0 * u * u * (3 - 2 * u)
+		self.assertLess(self.read(groove)[1], 12.0)
+		self.assertGreater(self.read(lambda b: 77.0 - 3.0 * np.clip(np.abs(b) / 4.0, 0, 1))[1], 12.0)
+
+	def test_it_says_where(self):
+		_, _, where = self.read(lambda b: 77.0 - 3.0 * np.clip(np.abs(b - 6.0) / 4.0, 0, 1))
+		self.assertEqual(where[0] % 2, 0.0)
+		self.assertLess(abs(where[1] - 6.0), 4.5)
+
+
 class ProvenanceTest(unittest.TestCase):
 	# Our model's scripts never open the old model or the vendor downloads (the
 	# plan's Provenance check): no line of their code names them. far.py,
