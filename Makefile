@@ -24,16 +24,23 @@ all: vendor web/dist/index.html
 # was removed. The release zip materialises it through zip -r.
 vendor:
 	mkdir -p lib
-	ln -sf ../../../lib/starlark/attachments.star lib/attachments.star
+	ln -sfn ../../../lib/starlark/attachments.star lib/attachments.star
 
 clean:
 	rm -rf web/dist
+
+# Only paths made of these characters go in a list of prerequisites. make
+# reads a ';' in the expanded list as the start of a recipe, so a file the
+# build named `x;command;#.ts` would have make, which runs outside the
+# sandbox, run that command; whitespace would split a name. Every name the
+# apps use (TanStack's $param routes included) is made of them.
+plain = ! -path '*[!A-Za-z0-9._/@+,$$~-]*'
 
 # Everything the web build reads: the source and public trees, the shared
 # library (its build configuration included), the files at the top of web/
 # (index.html, package.json, the vite and tsconfig files) and the workspace
 # lockfile.
-web/dist/index.html: web/src/assets/flight.wasm $(shell find web/src web/public ../../lib/web/src -type f 2>/dev/null) $(shell find web -maxdepth 1 -type f 2>/dev/null) $(wildcard ../../pnpm-lock.yaml)
+web/dist/index.html: web/src/assets/flight.wasm $(shell LC_ALL=C find web/src web/public ../../lib/web/src -type f $(plain) 2>/dev/null) $(shell LC_ALL=C find web -maxdepth 1 -type f $(plain) 2>/dev/null) $(wildcard ../../pnpm-lock.yaml)
 	bash -c 'cd web && if [ -x "$(SAFE_PNPM)" ]; then "$(SAFE_PNPM)" run build; else pnpm run build; fi'
 
 wasm: web/src/assets/flight.wasm
@@ -44,12 +51,17 @@ wasm: web/src/assets/flight.wasm
 # world names the world repo to build it from, so a worktree of this app can
 # build against a worktree of the world.
 world ?= ../../world
-web/src/assets/flight.wasm: $(shell find $(world)/games/air $(world)/wasm -name '*.go' 2>/dev/null)
+web/src/assets/flight.wasm: $(addprefix $(world)/,$(shell cd $(world) && LC_ALL=C find games/air wasm -name '*.go' $(plain) 2>/dev/null))
 	mkdir -p web/src/assets
 	cd $(world) && GOOS=js GOARCH=wasm CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o $(CURDIR)/web/src/assets/flight.wasm ./wasm
 	cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" web/src/assets/
 
+# A zip made in the build sandbox, as the umbrella's `make zip` makes it: zip
+# follows links, and outside the sandbox one the build left could copy a file
+# from anywhere into release/, where the next build reads it. deploy.sh zips a
+# checked copy of its own.
 release: vendor web/dist/index.html
+	@test -d /run/mochi-sandbox || { echo "release: run it in the build sandbox (make -C ../.. zip), or deploy with deploy.sh" >&2; exit 2; }
 	rm -f $(RELEASE)/$(APP)_*.zip
 	# The head-tracking runtime (tracking-1.0.1, 10 MB of MediaPipe wasm and
 	# model) stays out while head tracking is parked: no code can load it, and
@@ -64,8 +76,13 @@ deploy:
 install:
 	bash -c 'cd web && $(SAFE_PNPM) install'
 
+# The dev server runs in the build sandbox, whose network is its own: the
+# sandbox forwards PORT to it from this machine's loopback alone, and vite is
+# held to that port rather than moving to the next free one, which nothing
+# would forward.
+PORT ?= 5173
 dev:
-	bash -c 'cd web && $(SAFE_PNPM) run dev'
+	bash -c 'cd web && BWRAP_PORTS=$(PORT) $(SAFE_PNPM) run dev --port $(PORT) --strictPort'
 
 i18n-extract:
 	bash -c 'cd web && $(SAFE_PNPM) i18n:extract --clean'
