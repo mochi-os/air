@@ -6041,7 +6041,7 @@ const muzzle=1050; const gun={};
 const ROUND_LENGTH=2600;
 function round_length(alt){ return ROUND_LENGTH*Math.exp(Math.max(alt,0)/8500); }
 const MAGAZINE=578;   // the M61's load: the ownship's magazine, and the nominal the bandit's expenditure is reported against
-const FLARE_LOAD=40, CHAFF_LOAD=20;   // the legacy Hornet's two ALE-47 buckets: 60 cartridges between them, loaded for the air-to-air fight (#43) — the same figures the server arms every jet with
+function dispenser_fill(st){ const c=countermeasures.load(dispenser_programme()); st.flares=c.flare; st.chaff=c.chaff; }   // the legacy Hornet's two ALE-47 buckets: 60 cartridges, flares and chaff in the ratio of the match's default programme (countermeasures.load), the load the server arms every jet with
 // The weapon and defensive panels, the radios and the identification equipment (armament.ts, countermeasures.ts,
 // communication.ts, identification.ts, mids.ts): arms is the master arm panel with the selective jettison controls
 // (#7); suite the dispenser, the jammer and the RWR's control indicator (#10, #9); uhf comm 1 and comm 2, the
@@ -6732,8 +6732,7 @@ function launch_amraam(st,target,track){ const m=missiles.find(x=>!x.active); if
 	m.vx=velocity.x; m.vy=velocity.y; m.vz=velocity.z;
 	m.kind="120c"; dress_round(m.mesh,m.kind); m.target=target; m.track=track??null; m.enemy=false; m.smoke_acc=0; m.flew=0; m.mask=-1; m.killed=false; m.phase=0; m.stale=0; m.mach=0; m.took=0; m.fate=undefined; m.fated=0; m.burst=undefined; m.closure=undefined; m.off=undefined; m.judged=undefined; m.spot=undefined; m.neared=undefined; m.heard=false; m.shot=(m.shot||0)+1; m.launcher=st; m.supported=undefined; m.motor=true;
 	m.slot=missiles.indexOf(m);
-	const estimate=(track!=null&&target)?{ position:{x:target.pos.x,y:target.pos.y,z:target.pos.z},
-		velocity:{x:target.velx??target.fwd.x*target.speed,y:target.vely??target.fwd.y*target.speed,z:target.velz??target.fwd.z*target.speed} }:null;
+	const file=filed(track), estimate=file?{ position:file.position, velocity:file.velocity }:null;   // the round is handed what the radar holds of him, not where he is
 	round_launch(m.slot,{x:m.px,y:m.py,z:m.pz},{x:m.vx,y:m.vy,z:m.vz},estimate,!!estimate);
 	return true; }
 // launch_bandit_heater (#33): the bandit's AIM-9M, flown by the client at the
@@ -6757,8 +6756,10 @@ function launch_bandit_round(){ const m=missiles.find(x=>!x.active); if(!m||!has
 	{ const a=airflow(bandit); m.vx=a.wind.x+bandit.fwd.x*(a.speed+30); m.vy=a.wind.y+bandit.fwd.y*(a.speed+30); m.vz=a.wind.z+bandit.fwd.z*(a.speed+30); }   // its rail, at its airspeed in the air it flies
 	m.kind="120c"; dress_round(m.mesh,m.kind); m.target=null; m.track=null; m.enemy=true; m.smoke_acc=0; m.flew=0; m.mask=-1; m.killed=false; m.phase=0; m.stale=0; m.mach=0; m.took=0; m.fate=undefined; m.fated=0; m.burst=undefined; m.closure=undefined; m.off=undefined; m.judged=undefined; m.spot=undefined; m.neared=undefined; m.heard=false; m.shot=(m.shot||0)+1; m.launcher=bandit; m.supported=undefined; m.motor=true;
 	m.slot=missiles.indexOf(m);
+	const fix=bandit_fed?null:bandit_fix, age=fix?sim_time-fix.t:0;   // a lock on memory hands the round its last fed look at us, carried on, not where we are
 	round_launch(m.slot,{x:m.px,y:m.py,z:m.pz},{x:m.vx,y:m.vy,z:m.vz},
-		{ position:{x:ownship.pos.x,y:ownship.pos.y,z:ownship.pos.z}, velocity:{x:ownship.velx,y:ownship.vely,z:ownship.velz} },true);
+		fix?{ position:{x:fix.x+fix.vx*age,y:fix.y+fix.vy*age,z:fix.z+fix.vz*age}, velocity:{x:fix.vx,y:fix.vy,z:fix.vz} }
+			:{ position:{x:ownship.pos.x,y:ownship.pos.y,z:ownship.pos.z}, velocity:{x:ownship.velx,y:ownship.vely,z:ownship.velz} },true);
 	bandit.amraam=Math.max(0,(bandit.amraam??0)-1); update_rails(bandit,bandit.msl??bandit_remaining());   // its cheek round leaves the drawn jet and the hulk's rack, port first as the player's do
 	}   // no launch sound (#66): enemy launches are seen, never heard
 // drifted: where a jet's last chaff cloud hangs at a round's time, behind seconds behind the frame's
@@ -6772,7 +6773,8 @@ function drifted(st,behind=0){ const b=st.bloom, w=flight_wind(b.x,b.y,b.z), age
 // frame's first step, 4 m of a 250 m/s jet against a heater's 12 m fuse. The
 // fuse, the seeker and the radar round's core all read him at the round's
 // time, as the server's rounds do (air.go pursue and fly_radar).
-function stood(t,behind){ const lead=behind-(t===ownship?flight_debt():t===bandit?bandit_acc:behind);
+function ahead(t,behind){ return behind-(t===ownship?flight_debt():t===bandit?bandit_acc:behind); }   // seconds jet t stands ahead of a round's step: the debt the round carries less his own
+function stood(t,behind){ const lead=ahead(t,behind);
 	return { x:t.pos.x-(t.velx??t.fwd.x*t.speed)*lead, y:t.pos.y-(t.vely??t.fwd.y*t.speed)*lead, z:t.pos.z-(t.velz??t.fwd.z*t.speed)*lead }; }
 // sunk: a point of the engine's frame at or under the sea. Its height over the water, which the frame's own y
 // is only beneath the frame's anchor: 40 km out the frame's level stands 125 m above the sea, and a round
@@ -6786,19 +6788,20 @@ function sunk(x,y,z){ _sunk.x=x; _sunk.y=y; _sunk.z=z; return theatre.frame.alti
 // package's.
 function step_amraam(m,dt,behind=0){
 	const t=m.target;
-	let truth,supported;
+	let truth,support;
 	if(m.enemy){   // the bandit's round (#33): it chases US — truth is the ownship, support is the bandit's real STT, and our dispense is the defence
 		truth=crash_t<=0?{ position:stood(ownship,behind),   // the jet at the round's time: the core flies him on from there across the step (round.go Advance)
 			velocity:{x:ownship.velx,y:ownship.vely,z:ownship.velz} }:null;
-		supported=truth&&bandit_locked&&has_enemy;
+		support=truth&&bandit_fed&&has_enemy?truth:null;   // only a fed lock supports: on memory the bandit's radar paints nothing, and the round flies on its own last estimate
 		if(truth&&ownship.chaffed!==undefined&&sim_time-ownship.chaffed<2.0){ if(round_distract(m.slot,drifted(ownship,behind),truth)) m.took=(m.took||0)+1; } }
 	else{
 	truth=(t&&t.group&&t.group.visible)?{ position:stood(t,behind),
 		velocity:{x:t.velx??t.fwd.x*t.speed,y:t.vely??t.fwd.y*t.speed,z:t.velz??t.fwd.z*t.speed} }:null;
-	supported=truth&&crash_t<=0&&!RADAR.silent()&&(RADAR.stt===m.track||RADAR.tracks.some(k=>k.id===m.track));   // the shooter's radar still holds this trackfile: the crank works, turning cold drops support, and a pilot shot down supports nothing (the server's datalink needs its shooter alive)
+	const file=truth&&crash_t<=0&&!RADAR.silent()&&radar_target(m.track)?filed(m.track):null, gap=file?ahead(t,behind):0;   // the shooter's radar still holds this trackfile, freshly enough to range: the crank works, turning cold drops support, and a pilot shot down supports nothing (the server's datalink needs its shooter alive)
+	support=file?{ position:{x:file.position.x-file.velocity.x*gap,y:file.position.y-file.velocity.y*gap,z:file.position.z-file.velocity.z*gap}, velocity:file.velocity }:null;   // what the trackfile holds of him, carried to the round's time as stood carries the truth: a lock on memory or a file between scans has only its last paint
 	if(truth&&t.chaffed!==undefined&&sim_time-t.chaffed<2.0){ if(round_distract(m.slot,drifted(t,behind),truth)) m.took=(m.took||0)+1; } }   // a fresh bloom from the target (#29): the core's doppler gate decides whether it seduces; took counts the ones that did (dev telemetry)
-	m.supported=!!supported;   // (#33 debrief): whether THIS step still had midcourse support, so a shot that goes long can be told apart from one whose shooter lost the track first - recorded every step, so the ACMI's own delta-suppression on the missile's combined data catches the transition
-	const state=round_step(m.slot,dt,supported?truth:null,truth,m.enemy&&!!truth&&jammer_loud());   // our jammer radiating draws the bandit's round to home on it, as the server's rounds do
+	m.supported=!!support;   // (#33 debrief): whether THIS step still had midcourse support, so a shot that goes long can be told apart from one whose shooter lost the track first - recorded every step, so the ACMI's own delta-suppression on the missile's combined data catches the transition
+	const state=round_step(m.slot,dt,support,truth,m.enemy&&!!truth&&jammer_loud());   // our jammer radiating draws the bandit's round to home on it, as the server's rounds do
 	if(!state){ m.active=false; m.mesh.visible=false; round_drop(m.slot); post_round(m,"lost"); return; }
 	m.px=state.x; m.py=state.y; m.pz=state.z; m.vx=state.vx; m.vy=state.vy; m.vz=state.vz;
 	m.phase=state.phase; m.stale=state.stale; m.flew=state.time; m.mach=state.mach; m.rangeToGo=state.range; m.least=state.least;
@@ -7018,7 +7021,7 @@ const _body_right=new THREE.Vector3();
 const ownship=make_state(new THREE.Vector3(CARRIER.x+70,CARRIER.deckY+1.8,CARRIER.z-6),new THREE.Vector3(1,0,0),0);
 ownship.player=true; ownship.q=new THREE.Quaternion(); ownship.up=new THREE.Vector3(0,1,0); ownship.right=new THREE.Vector3(0,0,1);
 function magazine(){ return stores_rounds(ownship.loadout||loadout()).length; }   // the flown loadout's round count in SMS firing order (#17): six for Fox 2, zero for Gun or a guns-only match
-ownship.vel_dir=ownship.fwd.clone(); ownship.throttle=0.85; ownship.burner=0; ownship.rounds=MAGAZINE; ownship.msl=magazine(); ownship.amraam=stores_amraams(loadout()).length; ownship.flares=FLARE_LOAD; ownship.chaff=CHAFF_LOAD; ownship.aoa=0; ownship.gload=1;
+ownship.vel_dir=ownship.fwd.clone(); ownship.throttle=0.85; ownship.burner=0; ownship.rounds=MAGAZINE; ownship.msl=magazine(); ownship.amraam=stores_amraams(loadout()).length; ownship.flares=0; ownship.chaff=0; ownship.aoa=0; ownship.gload=1;
 ownship.launching=false;
 // init quaternion from initial fwd
 (()=>{ const r=new THREE.Vector3().crossVectors(ownship.fwd,world_up).normalize(); const u=new THREE.Vector3().crossVectors(r,ownship.fwd).normalize();
@@ -7114,7 +7117,7 @@ function bandit_racks(){ const book=stores_catalog(); if(!book||!battle_rigged) 
 	if(bandit_rack_memo.key!==key) bandit_rack_memo={ key, value:stores_mask(lo, order.heaters.length-left, book, order.amraams.length-aleft, order) };
 	battle_racks(0,bandit_rack_memo.value); }
 function battle_rig(){ battle_rigged=battle_hulk(0,"fa18c");   // battle_rigged: mission start races the async wasm load and battle_hulk silently no-ops until the core lands — the frame loop retries until the rig takes (an unrigged hulk made the bandit UNHITTABLE: every gun burst and missile blast on him no-opped for the whole mission)
-	bandit.harm={thrust:0,wing:0,killed:false,burning:false,fire:[0,0],leak:0}; battle_reset=true; bandit_dispensed=0; bandit_words=null;
+	bandit.harm={thrust:0,wing:0,killed:false,burning:false,fire:[0,0],leak:0}; battle_reset=true; bandit_dispensed=0; bandit_words=null; bandit_fed=false; bandit_fix=null;   // a fresh fight: its radar has seen nothing of us yet
 	for(const m of impact_marks.splice(0)) m.parent?.remove(m); }   // a fresh fight starts unscarred — marks otherwise survive the respawn on the persistent bandit group
 // bandit_destroy ends the duel: the bandit does not respawn; the pilot ends the
 // mission from the menu. `why` names the cause, as crash_ownship(why) does; the
@@ -7123,7 +7126,7 @@ function bandit_destroy(why){ bandit.fate=bandit.fate||why||"fire"; bandit.fated
 	if(crash_t>0) traded=true;   // the pilot fell first, and what he left flying downed it (joust_pending): a mutual kill
 	if(why==="verdict"||why==="fire"||why==="midair"){ flight_debris_lay(bandit.pos,{ x:bandit.velx??0, y:bandit.vely??0, z:bandit.velz??0 }); bandit.wrecked=sim_time; }   // killed in the air, its wreckage hangs there a few seconds: fly through it and the pieces strike (debris_struck). A jet that met the ground or the sea left none in the air
 	has_enemy=false; bandit.group.visible=false; audio_remote_drop("bandit");   // its roar goes with it: left, it played on from the point of the kill for the rest of the mission
-	if(bandit.fate!=="midair") feed(opponent(bandit.fate), cfg.callsign||"701", BANDIT);   // a midair kills both, and the ownship's own crash reports that one, naming both jets
+	if(bandit.fate!=="midair") feed(opponent(bandit.fate,bandit.harm?.damaged), cfg.callsign||"701", BANDIT);   // a midair kills both, and the ownship's own crash reports that one, naming both jets
 	notice(translate("KILL")); }
 // bandit_struck draws where the pilot's gun rounds landed on the bandit in a
 // battle step and counts them, and keeps how many of each side's are still
@@ -7133,11 +7136,11 @@ function bandit_struck(flown){
 		hit_sparks(w.x,w.y,w.z,bandit.velx??bandit.fwd.x*bandit.speed,bandit.vely??bandit.fwd.y*bandit.speed,bandit.velz??bandit.fwd.z*bandit.speed,bandit,p); }
 	bandit.struck=(bandit.struck||0)+flown.bandit;   // cumulative rounds taken, for the recording (#238): the total survives 10 Hz sampling losslessly
 	own_aloft=flown.aloft.own; bandit_aloft=flown.aloft.bandit; }
-// bandit_wounds reads one step of the damage cascade into the bandit's harm,
+// bandit_harm reads one step of the damage cascade into the bandit's harm,
 // and destroys it when its tank vapour goes up.
-function bandit_wounds(battle){ const h=bandit.harm; h.thrust=battle[11]; h.wing=battle[12]; h.killed=battle[9]>0; h.burning=battle[8]>0;
+function bandit_harm(battle){ const h=bandit.harm; h.thrust=battle[11]; h.wing=battle[12]; h.killed=battle[9]>0; h.burning=battle[8]>0;
 	h.fire=[battle[6]||0,battle[7]||0]; h.leak=battle[14]||0;   // per-engine fire intensity (always exported, never read until #244) and the hulk leak (new wasm row)
-	h.wreck=battle[13]; if(h.killed&&!bandit.fate) bandit.fate="pilot";
+	h.wreck=battle[13]; h.damaged=battle[60]; if(h.killed&&!bandit.fate) bandit.fate="pilot";   // damaged: seconds since the pilot last hurt it, -1 never
 	if(battle[10]&BATTLE.explode){ own_kills++; bandit_destroy("fire"); } }   // the tank-vapour detonation: the one place "fire" is the honest word
 // joust_pending: a joust's first kill decides it only once nothing the fallen
 // jet left behind can still down the other, as the server's reckon has it.
@@ -7166,7 +7169,7 @@ function bandit_pending(){ if(MULTIPLAYER||cfg.task!=="joust"||has_enemy||!bandi
 function battle_after(dt){
 	bandit_struck(battle_fly(Math.min(dt,0.1), true, battle_aim(bandit), burst_tick));
 	battle_acc+=dt; let due=Math.floor(battle_acc*60+1e-9); battle_acc-=due/60;
-	for(;due>0&&has_enemy;due--){ const battle=battle_progress(ownship.throttle,battle_tick++,false,0); cooked(bandit,battle[63]); bandit_wounds(battle); }
+	for(;due>0&&has_enemy;due--){ const battle=battle_progress(ownship.throttle,battle_tick++,false,0); cooked(bandit,battle[63]); bandit_harm(battle); }
 	if(has_enemy) bandit_racks(); }
 let aircraft_lights=null;
 // The exterior lights panel (NATOPS 2.6.1): the POSITION and FORMATION knobs, 0 OFF to 1 BRT; the STROBE
@@ -9984,7 +9987,7 @@ function recording_sample(){
 	// kg straight from the state (the gauge is what multiplies to pounds).
 	const data=out?{ aoa:(out[STATE.alpha]||0)/D2R, beta:(out[STATE.beta]||0)/D2R, g:out[STATE.nz]||0, tas:own==="death"?undefined:airspeed(out[STATE.mach]||0,ownship.pos.y),   // TAS through the air, not ownship.speed over the ground: the trades blow up to 60 kt at a joust's height. The death sample leaves TAS out, so the file keeps the last true reading: crash_ownship has already zeroed the speed, and the rest of the tail is the core's last step, which stopped with the jet
 		ias:out[STATE.cas]||0, mach:out[STATE.mach]||0,
-		fuel:out[STATE.fuel]||0, rounds:ownship.rounds??0,
+		fuel:out[STATE.fuel]||0, pylon:out[STATE.wing]||0, centre:out[STATE.centre]||0, rounds:ownship.rounds??0,   // the external tanks too: they burn first, and the transfer keeps the internal tanks full while they last
 		stress:out[STATE.stress]||0,   // (#33 debrief): overstress exposure, g·s beyond the airframe's own limit - already fed the STRUCTURE caution, now also recorded
 		yawrate:-(out[STATE.omega+1]||0)*57.29578,   // (#33 debrief): real-world sign (nose right positive) - the same raw rate departure_drive proxies its tone from; not a departure flag, see acmi.ts's own caveat on this field
 		missiles:(ownship.msl|0)+Math.max(0,ownship.amraam|0), cue:hud_cue,   // stores and the HUD's advice (#33 debrief)
@@ -10044,7 +10047,7 @@ function recording_sample(){
 				// carries the same telemetry the ownship records: TacView graphs
 				// both, and a debrief judges its plays from its inputs.
 				...(bandit_words?{ aoa:(bandit_words[STATE.alpha]||0)/D2R, beta:(bandit_words[STATE.beta]||0)/D2R, g:bandit_words[STATE.nz]||0, tas:airspeed(bandit_words[STATE.mach]||0,bandit.pos.y),
-					ias:bandit_words[STATE.cas]||0, mach:bandit_words[STATE.mach]||0, fuel:bandit_words[STATE.fuel]||0,
+					ias:bandit_words[STATE.cas]||0, mach:bandit_words[STATE.mach]||0, fuel:bandit_words[STATE.fuel]||0, pylon:bandit_words[STATE.wing]||0, centre:bandit_words[STATE.centre]||0,
 					spool:Math.max(bandit_words[STATE.engine]||0,bandit_words[STATE.engine+2]||0), burner:bandit.reheat||0,   // Afterburner, the name TacView plots — the bandit used to write a Mochi-only Reheat, invisible to every other tool and a silent empty read for anything looking on the standard channel
 					stabilator:(bandit_words[STATE.stabilator]||0)/D2R,
 					surfaces:[bandit_words[STATE.stabilator]||0,bandit_words[STATE.stabilator+1]||0,bandit_words[STATE.aileron]||0,bandit_words[STATE.aileron+1]||0,bandit_words[STATE.rudder]||0,bandit_words[STATE.slat]||0,bandit_words[STATE.trailing]||0,bandit_words[STATE.trailing+1]||0,bandit_words[STATE.toe]||0],
@@ -10458,9 +10461,9 @@ if(DEV_MODE) (dev_global as any).dev_playback=()=>{ if(!playback) return null;
 	return { clock:+playback_clock.toFixed(2), duration:+playback.duration.toFixed(2), own:playback.own, jets:[...playback_jets.entries()].filter(([,st])=>st.group.visible).map(([id])=>id), running, record:!!cfg.record, samples:recorder.length,   // i18n-format-ok: developer telemetry, never shown to a user
 		at:at?{ x:+at.x.toFixed(1), y:+at.y.toFixed(1), z:+at.z.toFixed(1), yaw:+at.yaw.toFixed(1) }:null,   // i18n-format-ok: developer telemetry, never shown to a user
 		jet:{ x:+ownship.pos.x.toFixed(1), y:+ownship.pos.y.toFixed(1), z:+ownship.pos.z.toFixed(1), yaw:+((Math.atan2(ownship.fwd.x,-ownship.fwd.z)*180/Math.PI+360)%360).toFixed(1), gear:+(ownship.gear??1).toFixed(2), speed:+(ownship.speed||0).toFixed(1), handle:ownship.gearTarget??1, brake:+(ownship.speedbrake??0).toFixed(2) }, darts:playback_darts, view:cfg.view, held:playback_held, braked:!!playback.tracks.get(playback.own)?.frames.some(f=>playback_number(f.properties,"SpeedBrake",0)>0.5),   // i18n-format-ok: developer telemetry, never shown to a user
-		recorded:at?{ surfaces:at.properties.Surfaces??null, master:at.properties.Master??null, stores:at.properties.Stores??null, heaters:at.properties.Heaters??null, lights:at.properties.Lights??null, canopy:at.properties.Canopy??null, catapult:at.properties.Catapult??null, wire:at.properties.Wire??null, spool:at.properties.Spool??null, stick:at.properties.Stick??null, coach:at.properties.Coach??null, damage:at.properties.Damage??null, beta:at.properties.Beta??null, yawrate:at.properties.YawRate??null }:null, messages:(playback.tracks.get(playback.own)?.frames||[]).filter(f=>f.properties.Radio!==undefined||f.properties.Notice!==undefined).length,
+		recorded:at?{ surfaces:at.properties.Surfaces??null, master:at.properties.Master??null, stores:at.properties.Stores??null, heaters:at.properties.Heaters??null, lights:at.properties.Lights??null, canopy:at.properties.Canopy??null, catapult:at.properties.Catapult??null, wire:at.properties.Wire??null, spool:at.properties.Spool??null, stick:at.properties.Stick??null, coach:at.properties.Coach??null, radar:at.properties.Radar??null, lock:at.properties.Lock??null, target:at.properties.Target??null, damage:at.properties.Damage??null, beta:at.properties.Beta??null, yawrate:at.properties.YawRate??null }:null, messages:(playback.tracks.get(playback.own)?.frames||[]).filter(f=>f.properties.Radio!==undefined||f.properties.Notice!==undefined).length,
 		effects:{ sparks:_spark_count, bursts:spawn_report.burst, flares:flares.activeList.length }, expect:(playback_expect??=playback_expected()),
-		drawn:{ surfaces:ownship.surfaces?[ownship.surfaces.stabL,ownship.surfaces.stabR,ownship.surfaces.aileronL,ownship.surfaces.aileronR,ownship.surfaces.rudder,ownship.surfaces.slat,ownship.surfaces.trailingL,ownship.surfaces.trailingR,ownship.surfaces.toe].map(r=>Math.round(r/D2R)).join("|"):null, master, declutter, stores:JSON.stringify(ownship.loadout||{}), heaters:ownship.msl|0, lights:!!ownship.lights, canopy:+(ownship.canopy??0).toFixed(2), catapult:core_catapult, launching:!!ownship.launching, wire:ownship.trapped?ownship.wire:0, spool:+(ownship.spool??0).toFixed(2), stick:last_controls?+last_controls.pitch.toFixed(3):null, hints:hint_rows?[...hint_rows]:null, comms:comms.map(c=>c.text), banner:net_notice_t>0?net_notice:"", fate:ownship.fate??null, crashed:crash_t>0, heard:playback_heard, damage:last_out?damage_words(last_out).join("|"):null, beta:last_out?(last_out[STATE.beta]||0)/D2R:null, yawrate:last_out?-(last_out[STATE.omega+1]||0)/D2R:null } }; };   // i18n-format-ok: developer telemetry, never shown to a user. dev: the replay's clock, where the recording has the jet and where it is drawn
+		drawn:{ surfaces:ownship.surfaces?[ownship.surfaces.stabL,ownship.surfaces.stabR,ownship.surfaces.aileronL,ownship.surfaces.aileronR,ownship.surfaces.rudder,ownship.surfaces.slat,ownship.surfaces.trailingL,ownship.surfaces.trailingR,ownship.surfaces.toe].map(r=>Math.round(r/D2R)).join("|"):null, master, declutter, stores:JSON.stringify(ownship.loadout||{}), heaters:ownship.msl|0, lights:!!ownship.lights, canopy:+(ownship.canopy??0).toFixed(2), catapult:core_catapult, launching:!!ownship.launching, wire:ownship.trapped?ownship.wire:0, spool:+(ownship.spool??0).toFixed(2), stick:last_controls?+last_controls.pitch.toFixed(3):null, hints:hint_rows?[...hint_rows]:null, comms:comms.map(c=>c.text), banner:net_notice_t>0?net_notice:"", fate:ownship.fate??null, crashed:crash_t>0, heard:playback_heard, damage:last_out?damage_words(last_out).join("|"):null, beta:last_out?(last_out[STATE.beta]||0)/D2R:null, yawrate:last_out?-(last_out[STATE.omega+1]||0)/D2R:null, radar:RADAR.silent()?"sil":(RADAR.stt!=null?"stt":RADAR.mode), lock:RADAR.stt, target:hud_target()?designated:null } }; };   // i18n-format-ok: developer telemetry, never shown to a user. dev: the replay's clock, where the recording has the jet and where it is drawn
 // playback_expected counts, for the developer hook, what a recording should
 // make a replay draw: the hits taken, the flares dispensed, the missiles that
 // fused, and how the pilot's own jet ended.
@@ -11411,7 +11414,7 @@ function playback_own(pose,dt){
 	const q=playback_attitude(pose,_q); o[STATE.attitude]=q.w; o[STATE.attitude+1]=q.x; o[STATE.attitude+2]=q.y; o[STATE.attitude+3]=q.z;
 	const lever=n("Throttle",0.8), heat=n("Afterburner",0), spool=n("Spool",NaN);
 	playback_spool=Number.isFinite(spool)?spool:(playback_snap?lever:playback_spool+(lever-playback_spool)*Math.min(1,dt/1.2));   // the recorded spool; before it was recorded, the engines follow the lever at their own pace and a seek lands on it
-	o[STATE.fuel]=n("FuelWeight",ownship.fuel??0);
+	o[STATE.fuel]=n("FuelWeight",ownship.fuel??0); o[STATE.wing]=n("FuelWeight2",0); o[STATE.centre]=n("FuelWeight3",0);   // the externals, so the IFEI reads the total the pilot saw
 	o[STATE.engine]=playback_spool; o[STATE.engine+1]=heat; o[STATE.engine+2]=playback_spool; o[STATE.engine+3]=heat;
 	o[STATE.engine_harm]=o[STATE.engine_harm+1]=n("Thrust",0);
 	o[STATE.extension]=1-n("Gear",1);   // Gear is the retraction fraction, 0 down
@@ -11471,6 +11474,24 @@ function playback_jet(pose,dt){ const p=pose.properties, n=(key,fallback)=>playb
 	const rx=st.pos.x-ownship.pos.x, ry=st.pos.y-ownship.pos.y, rz=st.pos.z-ownship.pos.z, range=Math.hypot(rx,ry,rz)||1;
 	audio_pass("p"+pose.id, range, Math.hypot(st.velx-ownship.velx,st.vely-ownship.vely,st.velz-ownship.velz), st.reheat>0.3, st.pos.x, st.pos.y, st.pos.z);
 	audio_remote("p"+pose.id, st.pos.x, st.pos.y, st.pos.z, -((st.velx-ownship.velx)*rx+(st.vely-ownship.vely)*ry+(st.velz-ownship.velz)*rz)/range, st.reheat>0.3); }
+// playback_sensor puts the pilot's recorded radar picture back, once the step
+// has placed every jet: whether the set radiated, the jet its hard lock held
+// (Lock, while Radar reads stt), and the jet the HUD boxed (Target), by their
+// recorded ids. A box under a radiating radar without a lock is its L&S
+// trackfile, as radar_held keeps it in flight. The held jet gets a trackfile
+// at its recorded place and velocity. The radar does not step in a replay, so
+// the box, the ranging and every weapon's zone and cue are worked from these
+// as they were in the flight.
+function playback_sensor(pose){ const p=pose?pose.properties:{}, radar=p.Radar||"";
+	const shown=(key)=>{ const id=p[key]?parseInt(p[key],16):NaN, st=remotes.get(id); return st&&st.group.visible?id:null; };   // ids in hex, as the recorder writes every object reference
+	RADAR.sil=radar==="sil"; if(radar==="rws"||radar==="tws") RADAR.mode=radar;
+	const target=shown("Target");
+	RADAR.stt=radar==="stt"?shown("Lock"):null;
+	RADAR.ls=radar!=="stt"&&radar!=="sil"&&radar!==""?target:null;
+	RADAR.memory=0;
+	const held=RADAR.stt??RADAR.ls, st=held==null?null:remotes.get(held);
+	RADAR.tracks=st?[{ id:held, x:st.pos.x, y:st.pos.y, z:st.pos.z, vx:st.velx, vy:st.vely, vz:st.velz, at:RADAR.time, hits:1 }]:[];
+	designated=target??-1; }
 // playback_seek moves the replay to a moment, clamped to the recording.
 // Everything read as a step between frames - a burst, a dispense, a hit, a
 // jettison, a message - is re-armed, so a jump across one does not draw it,
@@ -11515,6 +11536,7 @@ function playback_step(frame){ const dt=playback_held?0:frame;
 	for(const [id,st] of playback_jets) if(!seen.has(id)&&st.group.visible){ st.group.visible=false; audio_remote_drop("p"+id); }
 	draw_darts(darts,0,dt); playback_darts=darts.length;
 	falling_update(dt);   // jettisoned stores falling away
+	playback_sensor(own);
 	playback_messages(); playback_life(own); playback_fallen();
 	afterburner(ownship.group,cfg.afterburner&&(ownship.stage??0)>0.15);
 	for(const st of playback_jets.values()) if(st.group.visible) afterburner(st.group,cfg.afterburner&&(st.reheat??0)>0.15);
@@ -11644,7 +11666,7 @@ function sync_core(out){   // core state -> the ownship object every consumer re
 	const wire=out[STATE.wire];
 	if(wire>=0&&prev_wire<0&&!abandoned()){ ownship.trapped=true; ownship.wire=wire+1; pass_end("trap"); ownship.turned=false; ownship.taxied=false; notice(grade_text(ownship.grade)+", "+translate(ownship.wire+" WIRE"), 8); }   // a jet its pilot has left in a match flies no pass: no grade, no wire called
 	if(!MULTIPLAYER&&ownship.trapped&&!ownship.turned&&ownship.speed<0.5){ ownship.turned=true;   // chocked and chained: the deck crew turn the jet around and service it (#128). Single player only: in a match the server holds the rounds and the fuel, and rearms only at a spawn
-		ownship.rounds=MAGAZINE; ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||loadout()).length; ownship.flares=FLARE_LOAD; ownship.chaff=CHAFF_LOAD; rearm_order(ownship); update_rails(ownship,ownship.msl);
+		ownship.rounds=MAGAZINE; ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||loadout()).length; dispenser_fill(ownship); rearm_order(ownship); update_rails(ownship,ownship.msl);
 		const b=flight_get(); b[STATE.fuel]=FUEL(); external_fill(b); flight_set(b); }   // the deck crew top the externals too — every spawn and service is a full-tank fill (#17)
 	if(ownship.turned&&!ownship.taxied&&ownship.speed>4){ ownship.taxied=true; notice(translate("REARMED")); }   // announce the rearm only once the player TAXIES clear of the trap — so it never lands on top of the LSO grade at the stop (#72)   // end the LSO grade banner so REARMED replaces it cleanly instead of overprinting it (#72)
 	else if(wire<0&&prev_wire>=0){ ownship.trapped=false; }
@@ -11656,7 +11678,7 @@ function sync_core(out){   // core state -> the ownship object every consumer re
 	if(!ownship.grounded && ownship.speed>50) ownship.flown=true;
 	if(!MULTIPLAYER && ownship.flown && ownship.grounded && !ownship.trapped && ownship.speed<0.5 && on_strip(ownship.pos)){
 		ownship.flown=false; ownship.turned=true; ownship.taxied=false;
-		ownship.rounds=MAGAZINE; ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||loadout()).length; ownship.flares=FLARE_LOAD; ownship.chaff=CHAFF_LOAD; rearm_order(ownship); update_rails(ownship,ownship.msl);
+		ownship.rounds=MAGAZINE; ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||loadout()).length; dispenser_fill(ownship); rearm_order(ownship); update_rails(ownship,ownship.msl);
 		const b=flight_get(); b[STATE.fuel]=FUEL(); external_fill(b); flight_set(b); }
 }
 function on_strip(p){   // point inside any paved capsule (the airfield strips; the carrier deck is not one)
@@ -11854,7 +11876,7 @@ function fly_player(dt){
 		for(;due>0;due--){ const battle=battle_progress(ownship.throttle,battle_tick++,battle_reset,(secured[0]?1:0)|(secured[1]?2:0)|(extinguish_flag?4:0)); battle_reset=false; extinguish_flag=false;   // bit 4: the fire extinguisher discharged this step (2.14.2)
 			own_burn[0]=battle[0]; own_burn[1]=battle[1]; own_burning=battle[2]>0; own_leak=battle[5];
 			cooked(ownship,battle[62]); if(has_enemy) cooked(bandit,battle[63]);   // a round's motor alight on a rail: it jumps the launch order, and its fire is drawn at the station
-			if(has_enemy) bandit_wounds(battle);
+			if(has_enemy) bandit_harm(battle);
 			if(battle[4]&BATTLE.explode) exploded=true;   // the fuel fire's fuse ran out
 			if(battle[3]>0) downed=true; }
 		shed_panels(ownship,last_out);   // our own wing too: in any external view a lost panel is the loudest damage cue there is
@@ -12029,7 +12051,8 @@ function fly_bandit(dt){
 		if(step){
 			if(freed) merge();   // the brain saw the crossing: open the client's hold BEFORE its rounds are flown, so none is ever refused
 			const w=step.state; step.fire=pulled; step.flare=popped; step.chaff=bloomed;
-			bandit_radar=step.emitter; bandit_locked=step.locked;   // the brain's real radar state (#33): the RWR and the round's datalink read truth
+			bandit_radar=step.emitter; bandit_locked=step.locked; bandit_fed=step.fed;   // the brain's real radar state (#33): the RWR reads the lock, the round's datalink only a fed one
+			if(bandit_fed) bandit_fix={ x:ownship.pos.x, y:ownship.pos.y, z:ownship.pos.z, vx:ownship.velx, vy:ownship.vely, vz:ownship.velz, t:sim_time };   // its radar's last fed look at us, which a shot on memory is handed
 			bandit_words=w;   // the brain bandit's full model tail, for the recorder's telemetry channels (#33 debrief)
 			if(loosed) launch_bandit_round();   // an AMRAAM left the bandit's rail in ANY substep: the client owns the round from here, same core the player's shots fly
 			if(heated) launch_bandit_heater();   // and the same for a 9M: the brain fired it, the client flies it at us
@@ -12417,7 +12440,7 @@ function reset_ownship(){
 	bandit.spent=0; bandit.rounds=MAGAZINE; assign_loadout(bandit, bandit_fit()); bandit.msl=bandit_remaining(); bandit.amraam=stores_amraams(bandit.loadout).length;   // a fresh fight rearms the bandit: full belt, full rails, clean expenditure. The counts carried the last fight's launches into the next until 2026-10-12
 	bandit.struck=0; bandit.fate=undefined; bandit.fated=undefined; bandit.wrecked=undefined; ownship.struck=0; ownship.fate=undefined;   // and starts clean battle channels (#238)
 	ownship.q.set(0,0,0,1); ownship.fwd.set(1,0,0); ownship.up.set(0,1,0); ownship.right.set(0,0,1); ownship.vel_dir.set(1,0,0);
-	ownship.rounds=MAGAZINE; ownship.msl=magazine(); rearm_order(ownship); ownship.flares=FLARE_LOAD; ownship.chaff=CHAFF_LOAD; ownship.aoa=0; ownship.gload=1; ownship.launching=false; ownship.trapped=false; ownship.pull=0; ownship.swing=0; ownship.wire=0; atc_on=false; atc_flash=-Infinity; atc_speed=null; ownship.lights=(cfg.tod!=="day");
+	ownship.rounds=MAGAZINE; ownship.msl=magazine(); rearm_order(ownship); dispenser_fill(ownship); ownship.aoa=0; ownship.gload=1; ownship.launching=false; ownship.trapped=false; ownship.pull=0; ownship.swing=0; ownship.wire=0; atc_on=false; atc_flash=-Infinity; atc_speed=null; ownship.lights=(cfg.tod!=="day");
 	master=default_master(); default_radar();   // the match's own weapon is already selected at spawn, and the radar set for it: a dead trigger at the merge is a trap, and so is arriving with the gun up in a heater fight   // lights default on at night, off by day; the magazine is the flown loadout's round count (#17)
 	update_rails(ownship, ownship.msl); update_rails(bandit, bandit_remaining());
 	ownship.grounded=false; ownship.touch=null; ownship.pass=pass_start(); ownship.grade=""; ownship.remarks=""; ownship.waved=false; ownship.groove=false; ownship.ended=false; ownship.closing=null; ownship.turned=false; ownship.taxied=false;   // landing / LSO pass state
@@ -12972,6 +12995,15 @@ function picture_call(){ const dx=bandit.pos.x-ownship.pos.x, dz=bandit.pos.z-ow
 	const aspect=Math.atan2(Math.abs(vz*dx-vx*dz),-(vx*dx+vz*dz))*180/Math.PI;   // his track against the line from him to the pilot: 0 pointing at him
 	const word=aspect<=30?"HOT":aspect<=70?"FLANK":aspect<=110?"BEAM":"DRAG";
 	return translate("SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}",{ bearing:compass(dx,dz), range, altitude:height, aspect:translate(word) }); }
+// filed is what the radar's trackfile holds of jet track, carried on by its own
+// velocity to the frame's clock: its last paint is its age old on the radar's
+// clock, and the world has stepped since the radar last did (radar_stamp). What
+// a round is handed at launch and supported with in flight, so a lock on memory
+// or a file between scans gives the shot his last painted motion, not where he
+// is. null with no trackfile.
+function filed(track){ const f=track==null?null:RADAR.tracks.find(k=>k.id===track); if(!f) return null;
+	const age=RADAR.time-f.at+sim_time-radar_stamp;
+	return { position:{x:f.x+f.vx*age,y:f.y+f.vy*age,z:f.z+f.vz*age}, velocity:{x:f.vx,y:f.vy,z:f.vz} }; }
 // radar_target is what the radar holds of the locked or L&S contact, which the
 // launch zones fly against: its trackfile's last fix carried on by that fix's
 // velocity for the track's age. A tracking STT refreshes it every frame, a TWS
@@ -14187,12 +14219,15 @@ function hud_symbols(hctx,GR,bore,fpm,fpm_limited,ghost,ghost_limited,pa,ppd,hs)
 const RADAR=new Radar();
 const radar_cursor={ azimuth:0, range:20*1852 };   // the TDC's position on the format
 let radar_sent={ mode:-1, target:-1 };             // last emitter state told to the server
+let radar_stamp=0;                                 // the sim time the radar last stepped: the world steps first, so its rounds read a picture a step old (filed)
 let radar_sequence=0;                              // the number of the last report sent: an unlock names the report it broke, and one older than this our newer report has overtaken
 let bandit_emitter=0;                              // SP bandit: 0 silent / 1 search / 2 STT — what the RWR will read
 let bandit_radar=-1;                               // the BRAIN's reported emitter state (#33): -1 until the wasm reports, then it replaces the derived geometry below
 let bandit_words=null;                             // the brain bandit's latest model output words (its own STATE tail), for the recorder
 let bandit_dispensed=0;                            // cumulative flare dispenses by the bandit this mission, for the recording (its magazine of 60 lives in the brain, #43)
-let bandit_locked=false;                           // the brain's STT holds us: datalink support for a bandit-shot round
+let bandit_locked=false;                           // the brain's STT holds us, fed or on memory: what the recording says
+let bandit_fed=false;                              // the brain's STT was fed this frame: datalink support for a bandit-shot round
+let bandit_fix=null;                               // where its radar last saw us fed, and when (sim time): a shot on memory is handed this, carried on
 // contacts: the one list every target consumer reads — the SA page, the
 // acquire flow, the radar's truth feed. Furball feeds it from truth
 // (omniscient by design); the BVR match rules (#32) will gate it by sensor
@@ -14239,7 +14274,7 @@ function radar_held(){ if(!RADAR.silent()&&designated!==-1&&designated!==RADAR.s
 // hud_target is the jet the HUD boxes: the pilot's designation, while it
 // flies - not whatever is out there. Designate, step and undesignate on the
 // acquire key, like the real ACM flow.
-function hud_target(){ const dst=designated==="bandit"?(has_enemy?bandit:null):(MULTIPLAYER&&net?remotes.get(designated):null);
+function hud_target(){ const dst=designated==="bandit"?(has_enemy?bandit:null):((MULTIPLAYER&&net)||playback?remotes.get(designated):null);   // a replay's jets are remotes under their recorded ids
 	if(dst&&dst.group.visible) return dst;
 	designated=-1; return null; }
 // The 9M's seeker each frame (#73, #103, #143): the line it looks along, the jet whose heat it has, and how
@@ -14289,7 +14324,7 @@ function seeker_look(boxed,pa){ const o=seeker_seen;
 function seeker_uncage(){ if(seeker_track){ seeker_track=null; return; } if(seeker_now.quarry) seeker_track=seeker_now.quarry; }
 let acm_clock=0;
 function radar_step(dt){ if(!running) return;
-	RADAR.step(dt,radar_own(),contacts());
+	RADAR.step(dt,radar_own(),contacts()); radar_stamp=sim_time;
 	radar_held();
 	if(RADAR.breakReason) radar_breaks.push(`${sim_time.toFixed(1)}|${RADAR.breakReason}`);   // i18n-format-ok: ACMI event timestamp, not display text
 	// A commanded ACM condition runs its own cone: with no lock held the radar
@@ -14610,7 +14645,7 @@ function net_event(e){ const slot=Number(e.slot);
 	case "respawn": fallen.delete(slot);
 		if(net&&slot===net.slot){ if(net_waiting) views_fresh();   // a joust's match starts here, in the flight already running (#138)
 			ownship.fate=undefined; ownship.intact=false; own_killer=""; own_wreck=0; ejected=false; eject_flag=false; seat_armed=true; canopy_gone=false; cranked=false;   // the last life's end goes with it: kept, it named every later death, and the seat stayed fired and the canopy gone. A handle still held, pulled before the match began, would eject the fresh jet on its first sample
-			apply_own_state(arrival(e.state)); flight_push(); crash_t=0; ownship.group.visible=true; net_waiting=false; latch(false,"auto"); rearm_order(ownship); update_rails(ownship, ownship.msl); systems_fresh(true); Object.assign(hmd,helmet.fresh(true,hmd.error,hmd.direction)); }   // in a joust the match-starting double-respawn releases the waiting room
+			apply_own_state(arrival(e.state)); flight_push(); crash_t=0; ownship.group.visible=true; net_waiting=false; latch(false,"auto"); rearm_order(ownship); dispenser_fill(ownship); update_rails(ownship, ownship.msl); systems_fresh(true); Object.assign(hmd,helmet.fresh(true,hmd.error,hmd.direction)); }   // in a joust the match-starting double-respawn releases the waiting room
 		else { const st=remotes.get(slot); if(st){ st.msl=remote_magazine(st); rearm_order(st); update_rails(st,st.msl); st.downed=false; } }   // a fresh jet comes with fresh rails: his own loadout's, not the player's
 		break;
 	case "store": { const st=(net&&slot===net.slot)?ownship:remotes.get(slot); if(st&&e.name) ignite(st,String(e.name)); break; }   // a round's motor caught fire on that jet's rail: it goes first in the launch order, and its fire is drawn until it leaves
@@ -14929,7 +14964,7 @@ function net_connect(){
 		if(typeof rules.clouds==="string"&&(rules.clouds==="none"||CLOUDS[rules.clouds])){
 			cfg.clouds=rules.clouds; apply_clouds(); if(cloud_active()) size_rt(); }   // apply_clouds runs even for "none": it zeroes the overcast/shadow uniforms on the ocean and sky. Validated against the TABLES, not a hand-copied list: the second list had drifted and silently refused mid_stratus, a preset the match-creation form offers
 		weapons_rule=(rules.weapons==="guns"||rules.weapons==="fox2"||rules.weapons==="open")?rules.weapons:(rules.missiles===true?"open":"guns");   // the creator's rule clamps the FLOWN loadout (#17/#32), the persisted choice untouched. Old servers and old rows send only the boolean: derive the class it always meant, exactly as the server's Create does
-		assign_loadout(ownship, loadout()); ownship.msl=magazine(); update_rails(ownship, ownship.msl); master=default_master(); default_radar();   // the rule decides the flown loadout, and the loadout decides the weapon that is up when the fight starts, and the radar mode with it
+		assign_loadout(ownship, loadout()); ownship.msl=magazine(); update_rails(ownship, ownship.msl); master=default_master(); default_radar(); dispenser_fill(ownship);   // the rule decides the flown loadout, and with the start the dispenser's mix; and the loadout decides the weapon that is up when the fight starts, and the radar mode with it
 		cfg.cheats=(rules.cheats&&typeof rules.cheats==="object")?rules.cheats:{};   // the creator's match cheats: the server enforces them; the client mirrors the ammo gates so the HUD counters and the launch gate agree
 		})
 	.catch((error)=>{ if(signal.aborted||session_over) return;   // a dial the engine abandoned is no failure to report

@@ -588,6 +588,7 @@ export function bandit_step(rounds: number): {
   launch: boolean
   emitter: number
   locked: boolean
+  fed: boolean
   heater: boolean
   chaff: boolean
   free: boolean
@@ -602,6 +603,7 @@ export function bandit_step(rounds: number): {
     launch: (flags & 4) !== 0,
     emitter: (flags >> 3) & 3,
     locked: (flags & 32) !== 0,
+    fed: (flags & 512) !== 0, // the lock was fed this frame: on memory it paints nothing a round could be told
     heater: (flags & 64) !== 0,
     chaff: (flags & 128) !== 0,
     free: (flags & 256) !== 0, // the brain's joust weapons are free: the merge is made, or there was no hold

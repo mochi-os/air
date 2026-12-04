@@ -8,6 +8,7 @@ import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import { aim, GRAVITY, length, MUZZLE } from './pipper'
 import { SEEKERS, seeker_break, seeker_sight, seeker_steer } from './seeker'
+import { FRAME } from './radar'
 
 // The sea and the clouds follow the weather's wind: the wind sea and its foam
 // travel downwind, the long swell crosses them from the north-west, and the
@@ -352,17 +353,36 @@ describe('the weapons fly through the air', () => {
     }
   })
 
-  it("leave the bandit's rail the same way", () => {
+  type Estimate = { position: W; velocity: W }
+  const rail = (fed: boolean, fix: Record<string, number> | null) => {
     const missiles = [{ active: false, mesh: { visible: false } } as Record<string, unknown>]
-    let launched: W | null = null
+    let launched: W | null = null, estimate: Estimate | null = null
     const dressed: unknown[][] = []
     const bandit = { ...jet(gale), amraam: 2, msl: 2 }
-    new Function('missiles', 'has_enemy', 'MULTIPLAYER', 'local_offset', 'launch_puff', 'airflow', 'round_launch', 'update_rails', 'bandit_remaining', 'bandit', 'ownship', 'WORLD_WRAP', 'dress_round',
+    new Function('missiles', 'has_enemy', 'MULTIPLAYER', 'local_offset', 'launch_puff', 'airflow', 'round_launch', 'update_rails', 'bandit_remaining', 'bandit', 'ownship', 'WORLD_WRAP', 'dress_round', 'bandit_fed', 'bandit_fix', 'sim_time',
       `${lift('launch_bandit_round')}\nlaunch_bandit_round();`)(
-      missiles, true, false, () => ({ x: 0, y: 3000, z: 0 }), () => {}, airflow(gale), (_slot: number, _at: W, velocity: W) => { launched = velocity }, () => {}, () => 2, bandit,
-      { pos: { x: 30000, y: 3000, z: 0 }, velx: -250, vely: 0, velz: 0 }, 0, (...a: unknown[]) => dressed.push(a))
+      missiles, true, false, () => ({ x: 0, y: 3000, z: 0 }), () => {}, airflow(gale), (_slot: number, _at: W, velocity: W, handed: Estimate) => { launched = velocity; estimate = handed }, () => {}, () => 2, bandit,
+      { pos: { x: 30000, y: 3000, z: 0 }, velx: -250, vely: 0, velz: 0 }, 0, (...a: unknown[]) => dressed.push(a), fed, fix, 20)
+    return { missiles, launched: launched as W | null, estimate: estimate as Estimate | null, dressed }
+  }
+  it("leave the bandit's rail the same way", () => {
+    const { missiles, launched, dressed } = rail(true, null)
     expect(size(minus(minus(launched!, gale), { x: 280, y: 0, z: 0 }))).toBeLessThan(1e-9)
     expect(dressed).toEqual([[missiles[0].mesh, '120c']]) // drawn as the AIM-120's own model
+  })
+  it("hand the bandit's round its radar's last fed look at us when its lock is on memory", () => {
+    expect(rail(true, null).estimate?.position.x).toBe(30000) // a fed lock: where we are
+    // fed 3 s ago at 31,000 m flying west at 250 m/s, then starved; we have since turned away
+    const { estimate } = rail(false, { x: 31000, y: 3000, z: 0, vx: -250, vy: 0, vz: 0, t: 17 })
+    expect(estimate?.position.x).toBe(31000 - 750)
+    expect(estimate?.velocity.x).toBe(-250)
+  })
+  it("read the bandit's fed lock from the bit its core sets", () => {
+    const bridge = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
+    const bit = Number(/\n\s+fed: \(flags & (\d+)\) !== 0,/.exec(bridge)?.[1])
+    expect(bit).toBe(512)
+    const world = fileURLToPath(new URL('../../../../../world/wasm/bandit.go', import.meta.url))
+    if (existsSync(world)) expect(readFileSync(world, 'utf8')).toMatch(new RegExp(`if bandit\\.Fed\\(\\) \\{\\n\\t\\tflags \\|= ${bit} `)) // where the world tree is beside this one
   })
 
   it("judge the BVR start's separation as the server does: the round off the rail, in still air", () => {
@@ -426,6 +446,7 @@ describe("the heater's step through the air", () => {
      const MULTIPLAYER=false, DEV_MODE=false, has_enemy=false, wrap_axis=(v)=>v, wrap_distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
      const step_amraam=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0;   // a flat test world: the frame's level is the sea
      const burn=()=>{}, MOTOR_EXIT={ "9m":0, "120c":0 }, camera={ position:{ distanceTo:()=>0 } };   // the motor's flame is weapons.test.ts's
+     ${lift('ahead')}
      ${lift('stood')}
      ${lift('step_missiles').replace(/ as any/g, '')}
      return { missiles, step_missiles, blow:(w)=>{ blowing=w; } };`)
@@ -556,6 +577,7 @@ describe('the rounds read the jets at their own time', () => {
      const MULTIPLAYER=false, DEV_MODE=false, has_enemy=false;
      const step_amraam=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0;   // a flat test world: the frame's level is the sea
      const burn=()=>{}, MOTOR_EXIT={ "9m":0, "120c":0 }, camera={ position:{ distanceTo:()=>0 } };   // the motor's flame is weapons.test.ts's
+     ${lift('ahead')}
      ${lift('stood')}
      ${lift('step_missiles').replace(/ as any/g, '')}
      return (at, round, behind)=>{ bandit.pos={ ...at };
@@ -592,8 +614,10 @@ describe('the rounds read the jets at their own time', () => {
   // was flown a tick too far.
   const radar = new Function(
     'THREE',
-    `let sim_time=10, crash_t=0, bandit_acc=0, debt=0, bandit_locked=true, has_enemy=true, own_kills=0, battle_tick=0, next=null;
-     const MULTIPLAYER=false, WARHEAD={ radar:2 }, RADAR={ silent:()=>false, stt:7, tracks:[] };
+    'RADAR_FRAME',
+    `let sim_time=10, crash_t=0, bandit_acc=0, debt=0, bandit_locked=true, bandit_fed=true, has_enemy=true, own_kills=0, battle_tick=0, next=null, radar_stamp=10;
+     const MULTIPLAYER=false, WARHEAD={ radar:2 }, remotes=new Map();
+     const RADAR={ silent:()=>false, stt:7, time:50, tracks:[{ id:7, x:5000, y:3000, z:0, vx:-250, vy:0, vz:0, at:50 }] };   // painted this frame where he stands
      const ownship={ pos:{ x:0, y:3000, z:0 }, velx:250, vely:0, velz:0, fwd:{ x:1, y:0, z:0 }, up:{ x:0, y:1, z:0 }, right:{ x:0, y:0, z:1 } };
      const bandit={ pos:{ x:5000, y:3000, z:0 }, velx:-250, vely:0, velz:0, fwd:{ x:-1, y:0, z:0 }, up:{ x:0, y:1, z:0 }, right:{ x:0, y:0, z:-1 }, speed:250, group:{ visible:true } };
      const flight_debt=()=>debt, flight_wind=()=>({ x:0, y:0, z:0 }), cheat=()=>false, jammer_loud=()=>false, trail_puff=()=>true;
@@ -604,9 +628,12 @@ describe('the rounds read the jets at their own time', () => {
      const explosion_at=(x,y,z)=>booms.push({ x, y, z }), battle_aim=(st)=>({ position:{ ...st.pos } });
      const battle_blast=(target,burst)=>{ blasts.push({ target, burst }); return { judged:0, spot:null, mask:0, kill:false, impacts:[] }; };
      ${lift('drifted')}
+     ${lift('ahead')}
      ${lift('stood')}
+     ${lift('filed')}
+     ${lift('radar_target')}
      ${lift('step_amraam')}
-     return { ownship, bandit, handed, blasts, booms, fly:(enemy, behind, own, state)=>{ debt=own; next=state;
+     return { ownship, bandit, handed, blasts, booms, RADAR, feed:(fed)=>{ bandit_fed=fed; }, fly:(enemy, behind, own, state)=>{ debt=own; next=state;
        const m={ active:true, kind:'120c', enemy, target:enemy?null:bandit, track:7, slot:0, smoke_acc:0, mesh:{ visible:true, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() } };
        step_amraam(m, 1/60, behind); return m; } };`
   )
@@ -629,13 +656,40 @@ describe('the rounds read the jets at their own time', () => {
     struck: { x: 0, y: 0, z: 0 },
   }
   it("hands an AMRAAM's core the bandit as he stood at the round's time", () => {
-    const world = radar(THREE)
+    const world = radar(THREE, FRAME)
     world.fly(false, 1 / 60, 0, flying) // the bandit flew the tick before the round stepped; his own debt is none
     expect(world.handed[0].truth.position.x).toBeCloseTo(5000 + 250 / 60, 9)
     expect(world.handed[0].support.position.x).toBeCloseTo(5000 + 250 / 60, 9) // the datalink's estimate is of him at the same time
   })
+  it("supports an AMRAAM with what the radar's trackfile holds of the bandit, not where he is", () => {
+    const world = radar(THREE, FRAME)
+    // last painted 2 s ago flying west along z=0; he has turned 600 m north since
+    world.RADAR.tracks[0] = { id: 7, x: 5500, y: 3000, z: 0, vx: -250, vy: 0, vz: 0, at: 48 }
+    world.bandit.pos.z = 600
+    world.fly(false, 1 / 60, 0, flying)
+    expect(world.handed[0].truth.position.z).toBe(600)
+    expect(world.handed[0].support.position.z).toBe(0)
+    expect(world.handed[0].support.position.x).toBeCloseTo(5000 + 250 / 60, 9) // the file carried on its two seconds, to the round's time
+  })
+  it('supports nothing once the trackfile has missed a scan frame', () => {
+    const world = radar(THREE, FRAME)
+    world.RADAR.tracks[0].at = 50 - FRAME - 0.1
+    world.fly(false, 1 / 60, 0, flying)
+    expect(world.handed[0].truth).not.toBeNull()
+    expect(world.handed[0].support).toBeNull()
+  })
+  it("supports the bandit's AMRAAM only while his lock is fed", () => {
+    const world = radar(THREE, FRAME)
+    world.feed(false) // his STT coasts on memory: the notch or our jammer starves it
+    world.fly(true, 1 / 60, 0, flying)
+    expect(world.handed[0].truth).not.toBeNull()
+    expect(world.handed[0].support).toBeNull()
+    world.feed(true)
+    world.fly(true, 1 / 60, 0, flying)
+    expect(world.handed[1].support).toEqual(world.handed[1].truth)
+  })
   it("hands the bandit's AMRAAM the pilot as he stood at the round's time, his own debt counted", () => {
-    const world = radar(THREE)
+    const world = radar(THREE, FRAME)
     world.fly(true, 1 / 60, 0.002, flying) // the pilot's core stepped to within 2 ms of the frame's clock
     expect(world.handed[0].truth.position.x).toBeCloseTo(
       -250 * (1 / 60 - 0.002),
@@ -643,7 +697,7 @@ describe('the rounds read the jets at their own time', () => {
     )
   })
   it("judges an AMRAAM's burst against the jet as he stood as it burst", () => {
-    const world = radar(THREE)
+    const world = radar(THREE, FRAME)
     world.fly(false, 1 / 60, 0, {
       ...flying,
       fused: true,

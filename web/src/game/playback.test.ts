@@ -158,6 +158,27 @@ describe('parse', () => {
     expect(number(late.properties, 'Hook', 0)).toBe(1)
   })
 
+  it('reads the sensor picture as the recorder writes it, whole: a lock or a box left out has gone', () => {
+    const sensed = [
+      { radar: 'stt', lock: 0x1b, target: 0x1b },
+      { radar: 'stt', lock: 0x1b, target: 0x1b }, // unchanged: not written
+      { radar: 'rws', target: 0x1b }, // the lock dropped, the box held
+      { radar: 'rws' }, // the box gone
+      { radar: 'rws' },
+    ]
+    const text = record(sensed.map((d, i) => ({ time: i / 10, objects: [jet({ data: { gear: 0, ...d } })] })))
+    expect(text.match(/Lock=1b/g)?.length).toBe(1) // in hex, as every object reference
+    const p = parse(text)
+    const at = (time: number) => {
+      const [pose] = scene(p, time)
+      return [pose.properties.Radar, pose.properties.Lock, pose.properties.Target, pose.properties.Gear]
+    }
+    expect(at(0.1)).toEqual(['stt', '1b', '1b', '0'])
+    expect(at(0.2)).toEqual(['rws', undefined, '1b', '0'])
+    expect(at(0.3)).toEqual(['rws', undefined, undefined, '0'])
+    expect(at(0.4)).toEqual(['rws', undefined, undefined, '0'])
+  })
+
   it('writes the speed brake only as it moves, and reads it back blended between samples', () => {
     const board = [0, 0, 0.4, 0.8, 1, 1, 1]
     const text = record(
@@ -366,6 +387,25 @@ describe('scene', () => {
     expect(number(pose.properties, 'YawRate', 0)).toBeCloseTo(20, 5)
     expect(number(pose.properties, 'G', 0)).toBeCloseTo(1.5, 5)
     expect(number(pose.properties, 'Flaps', -1)).toBe(0)
+  })
+
+  it('blends the external tanks, and carries one that held still', () => {
+    const p = parse(
+      record([
+        {
+          time: 0,
+          objects: [jet({ data: { fuel: 2000, pylon: 1000, centre: 600 } })],
+        },
+        {
+          time: 0.1,
+          objects: [jet({ data: { fuel: 1990, pylon: 1000, centre: 580 } })],
+        },
+      ])
+    )
+    const [pose] = scene(p, 0.05)
+    expect(number(pose.properties, 'FuelWeight', 0)).toBeCloseTo(1995, 5)
+    expect(number(pose.properties, 'FuelWeight2', -1)).toBeCloseTo(1000, 5)
+    expect(number(pose.properties, 'FuelWeight3', 0)).toBeCloseTo(590, 5)
   })
 
   it('blends the control surfaces number by number, and the hands on the controls', () => {

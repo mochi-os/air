@@ -96,11 +96,31 @@ export function report(
   return { text: '{victim} crashed', values: { victim } }
 }
 
-// The single-player bandit's fates read differently from the ownship's in one
-// place: its "verdict" is the battle model judging the airframe dead, which is
-// the player's kill, where the ownship's is a wrecked landing. Everything else
-// - the sea, a building, the fuel fire - means on the bandit exactly what it
-// means on the player.
-export function opponent(fate: string | undefined): string | undefined {
-  return fate === 'verdict' ? 'battle' : fate
+// How long a jet's fall stays the kill of whoever last damaged it: the server
+// credits a death to the last player to damage the jet within the minute, the
+// sea included (world/games/air credit).
+export const CREDIT = 60
+
+// The single-player bandit's fates read differently from the ownship's in two
+// places. Its "verdict" is the battle model judging the airframe dead, which
+// is the player's kill, where the ownship's is a wrecked landing. And a bandit
+// the pilot damaged inside the credit window that then meets the sea, a
+// building or a mast is his kill, as a match names it; damaged is the seconds
+// since he last hurt it, negative or absent if he never has. The fate itself
+// stays the mechanism, for the recording.
+export function opponent(
+  fate: string | undefined,
+  damaged?: number
+): string | undefined {
+  if (fate === 'verdict') return 'battle'
+  if (
+    damaged !== undefined &&
+    damaged >= 0 &&
+    damaged < CREDIT &&
+    fate !== 'midair' &&
+    fate !== 'wreck' &&
+    !(fate && BATTLE.has(fate))
+  )
+    return 'battle'
+  return fate
 }

@@ -292,6 +292,28 @@ describe('Recorder', () => {
     expect(lines[1]).not.toContain('Rounds=')
     expect(lines[2]).toContain('Rounds=520')
   })
+  it('carries the external tanks as ACMI tanks 2 and 3, written when they change', () => {
+    const text = acmi(
+      [
+        { time: 0, objects: [jet({ data: { fuel: 4900, pylon: 1400, centre: 1000 } })] },
+        { time: 0.1, objects: [jet({ data: { fuel: 4900, pylon: 1400, centre: 999.5 } })] },
+        { time: 0.2, objects: [jet({ data: { fuel: 4900, pylon: 1400, centre: 999.5 } })] },
+      ],
+      new Date('2026-07-29T00:00:00Z'),
+      'debrief'
+    )
+    const lines = text.split('\n').filter((l) => l.startsWith('1,T='))
+    expect(lines[0]).toContain('FuelWeight2=1400')
+    expect(lines[0]).toContain('FuelWeight3=1000')
+    expect(lines[1]).not.toContain('FuelWeight2=') // a full tank holds still
+    expect(lines[1]).toContain('FuelWeight3=999.5')
+    expect(lines[2]).not.toContain('FuelWeight3=')
+    for (const line of lines) expect(line).toContain('FuelWeight=4900') // the internal tanks every sample, as before
+  })
+  it("records both jets' external tanks from their own core state", () => {
+    expect(source).toMatch(/fuel:out\[STATE\.fuel\]\|\|0, pylon:out\[STATE\.wing\]\|\|0, centre:out\[STATE\.centre\]\|\|0,/)
+    expect(source).toMatch(/fuel:bandit_words\[STATE\.fuel\]\|\|0, pylon:bandit_words\[STATE\.wing\]\|\|0, centre:bandit_words\[STATE\.centre\]\|\|0,/)
+  })
 
   // The bandit's gun on the same channel as mine, so a debrief can tell a
   // bandit that shot and missed from one that never fired.

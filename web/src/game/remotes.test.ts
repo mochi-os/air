@@ -533,7 +533,7 @@ describe('a kill by a wreck', () => {
        const wreck_look=(slot)=>({ look:slot }), wreck_end=(...a)=>seen.ended.push(a), splash_note=(p)=>seen.splashed.push(p), apply_own_state=()=>{}, arrival=(s)=>s, flight_push=()=>{}, latch=()=>{}, systems_fresh=()=>{};
        const crash_ownship=(...a)=>seen.crashed.push(a), feed=(...a)=>seen.fed.push(a), notice=()=>{}, translate=(s)=>s;
        const theatre_point=(p)=>p, explosion_at=()=>seen.blasts++, fall_note=()=>{};
-       const remote_magazine=()=>2, rearm_order=()=>{}, update_rails=()=>{};
+       const remote_magazine=()=>2, rearm_order=()=>{}, dispenser_fill=()=>{}, update_rails=()=>{};
        ${lift('net_event')}
        for(const e of events) net_event(e);
        return { own_killer, ejected, crash_t };`

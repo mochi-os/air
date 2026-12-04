@@ -118,7 +118,7 @@ describe('an ejection in a match', () => {
       const key_of=()=>"E", lost=()=>crash_t>0, notice=()=>{}, translate=(t)=>t, audio_eject=()=>{};
       const remotes=new Map(), fallen=new Map(), explosion_at=()=>{}, feed=()=>{}, wreck_look=()=>({});
       const ownship={ group:{ visible:true }, msl:2 }, hmd={}, helmet={ fresh:()=>({}) };
-      const views_fresh=()=>{}, apply_own_state=()=>{}, arrival=(s)=>s, flight_push=()=>{}, latch=()=>{}, rearm_order=()=>{}, update_rails=()=>{}, systems_fresh=()=>{}, remote_magazine=()=>0;
+      const views_fresh=()=>{}, apply_own_state=()=>{}, arrival=(s)=>s, flight_push=()=>{}, latch=()=>{}, rearm_order=()=>{}, dispenser_fill=()=>{}, update_rails=()=>{}, systems_fresh=()=>{}, remote_magazine=()=>0;
       const crash_ownship=(why,killer,intact=false,wreck=0)=>{ if(lost()) return; crash_t=3; end={ why, killer, intact, wreck }; };
       ${chord}
       const before=end, carried=[];

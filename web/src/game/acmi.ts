@@ -127,6 +127,12 @@ interface Flight {
   ias?: number // indicated/calibrated airspeed, m/s
   mach?: number
   fuel?: number // kilograms remaining — ACMI's standard FuelWeight, which TacView plots like any other channel
+  // The external tanks, kilograms: ACMI's second and third tanks, FuelWeight2
+  // and FuelWeight3. The transfer keeps the internal tanks full while they
+  // last, so FuelWeight alone reads a jet burning from its externals as
+  // burning nothing.
+  pylon?: number // the wing pylon tanks
+  centre?: number // the centreline tank
   rounds?: number // gun rounds remaining
   // The battle channels (#238), from the wasm battle module. Struck is
   // CUMULATIVE rounds taken, so sampling loses nothing: its steps are the hits.
@@ -589,6 +595,7 @@ export function writer(): (sample: Sample, out: string[]) => void {
   const bloomed = new Map<number, number>() // last written chaff, per object
   const sensed_last = new Map<number, string>() // last written sensor group, per object
   const guided = new Map<number, string>() // last written seeker channels, per missile object
+  const tanked = new Map<string, string>() // last written external tank weight, per object and tank
   return (sample: Sample, out: string[]) => {
     out.push(`#${round(sample.time, 2)}`)
     for (const o of sample.objects) {
@@ -613,6 +620,14 @@ export function writer(): (sample: Sample, out: string[]) => void {
         if (d.ias !== undefined) line += `,IAS=${round(d.ias, 1)}`
         if (d.mach !== undefined) line += `,Mach=${round(d.mach, 3)}`
         if (d.fuel !== undefined) line += `,FuelWeight=${round(d.fuel, 1)}`
+        // The external tanks on change: one full or dry holds still for minutes.
+        for (const [tank, weight] of [[2, d.pylon], [3, d.centre]] as const) {
+          if (weight === undefined) continue
+          const text = `${round(weight, 1)}`
+          if (tanked.get(`${o.id}|${tank}`) === text) continue
+          tanked.set(`${o.id}|${tank}`, text)
+          line += `,FuelWeight${tank}=${text}`
+        }
         // Overstress exposure (#33 debrief): g·s beyond the airframe's OWN
         // limit, whether or not the g-limit override raised the commanded
         // ceiling - it accrues in that 7.5-10 g band precisely because the

@@ -164,6 +164,21 @@ describe('the dispense switch', () => {
     expect(chosen('const MULTIPLAYER=false, cfg={ task:"joust", duel:"merge" }, missiles_on=()=>true;')).toEqual(['fox2', false])
     expect(chosen('const MULTIPLAYER=false, cfg={ task:"free" }, missiles_on=()=>false;')).toEqual(['guns', false])
   })
+  it('loads the dispenser in the match\'s programme ratio, the split the server arms the jet with, at every fill', () => {
+    const filled = (body: string) => new Function('countermeasures', `const st={ flares:-1, chaff:-1 }; ${body}
+      ${lift('dispenser_programme')}
+      ${lift('dispenser_fill')}
+      dispenser_fill(st); return st;`)(countermeasures)
+    expect(filled('const MULTIPLAYER=true, weapons_rule="open", net={ welcome:{ parameters:{ start:"bvr" } } }, cfg={};')).toEqual({ flares: 24, chaff: 36 })
+    expect(filled('const MULTIPLAYER=true, weapons_rule="open", net={ welcome:{ parameters:{} } }, cfg={};')).toEqual({ flares: 36, chaff: 24 })
+    expect(filled('const MULTIPLAYER=true, weapons_rule="fox2", net={ welcome:{ parameters:{} } }, cfg={};')).toEqual({ flares: 60, chaff: 0 })
+    expect(filled('const MULTIPLAYER=false, cfg={ task:"joust", duel:"bvr" }, missiles_on=()=>true;')).toEqual({ flares: 24, chaff: 36 })
+    expect(filled('const MULTIPLAYER=false, cfg={ task:"joust", duel:"merge" }, missiles_on=()=>true;')).toEqual({ flares: 60, chaff: 0 })
+    expect(lift('reset_ownship')).toMatch(/dispenser_fill\(ownship\);/) // every single-player start and respawn
+    expect(source.match(/ownship\.amraam=stores_amraams\(ownship\.loadout\|\|loadout\(\)\)\.length; dispenser_fill\(ownship\);/g)).toHaveLength(2) // the deck crew's and the strip's service
+    expect(source).toMatch(/master=default_master\(\); default_radar\(\); dispenser_fill\(ownship\);/) // a match's welcome: its rule and start set the mix
+    expect(source).not.toMatch(/FLARE_LOAD|CHAFF_LOAD/)
+  })
 
   it('keeps each half of the programme on its own magazine, and does nothing empty or on the wheels', () => {
     expect(dispense(-1, { flares: 0 }).dropped).toEqual(['chaff'])
@@ -332,11 +347,11 @@ describe('the seat and the canopy\'s emergency controls', () => {
     expect(respawn).not.toBe('')
     const after = new Function(`let seat_armed=false, canopy_gone=true, cranked=true, net_waiting=false, own_killer="x", ejected=true, eject_flag=true, crash_t=4;
       const fallen=new Map(), remotes=new Map(), net={ slot:3 }, ownship={ group:{ visible:false }, msl:2 }, hmd={}, helmet={ fresh:()=>({}) };
-      const views_fresh=()=>{}, apply_own_state=()=>{}, arrival=s=>s, flight_push=()=>{}, latch=()=>{}, rearm_order=()=>{}, update_rails=()=>{}, systems_fresh=()=>{}, remote_magazine=()=>0;
+      const views_fresh=()=>{}, apply_own_state=()=>{}, arrival=s=>s, flight_push=()=>{}, latch=()=>{}, rearm_order=()=>{}, update_rails=()=>{}, systems_fresh=()=>{}, remote_magazine=()=>0, filled=[], dispenser_fill=(st)=>filled.push(st===ownship);
       const e={ kind:"respawn", slot:3, state:{} }, slot=3;
       switch(e.kind){ ${respawn} }
-      return { seat_armed, canopy_gone, cranked, ejected, eject_flag, visible:ownship.group.visible };`)()
-    expect(after).toEqual({ seat_armed: true, canopy_gone: false, cranked: false, ejected: false, eject_flag: false, visible: true })
+      return { seat_armed, canopy_gone, cranked, ejected, eject_flag, visible:ownship.group.visible, filled };`)()
+    expect(after).toEqual({ seat_armed: true, canopy_gone: false, cranked: false, ejected: false, eject_flag: false, visible: true, filled: [true] }) // the dispenser refilled, as the server rearms the jet
   })
 
   it('hides every canopy the model carries once it has gone, leaving the actuator arm, and puts it back for a fresh jet', () => {

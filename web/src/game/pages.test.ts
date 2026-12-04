@@ -1976,7 +1976,8 @@ describe('the ILS needles', () => {
 
 // EMCON silences the radar (2.13.5.2) wherever the game asks whether it transmits:
 // those reads go through RADAR.silent(), and RADAR.sil, the radar's own silence, is
-// read only for SIL's legends and the knob that sets it.
+// read only for SIL's legends and the knob that sets it, and set back from the
+// recording in a replay.
 describe('the radar silence the game reads', () => {
   it('asks RADAR.silent(), leaving RADAR.sil to the SIL legends and the knob', () => {
     const reads = source.split('\n').filter((l) => /RADAR\.sil\b/.test(l)).map((l) => l.replace(/\s*\/\/.*$/, '').trim())
@@ -1985,11 +1986,12 @@ describe('the radar silence the game reads', () => {
       'ddi_legend(x,8,"SIL",true,RADAR.sil);',
       'if(RADAR.sil){ x.font="22px monospace"; x.textAlign="center"; x.fillText("SIL",256,108); }',
       'case "radar": RADAR.sil=d>0?false:d<0?true:!RADAR.sil; break;',
+      'RADAR.sil=radar==="sil"; if(radar==="rws"||radar==="tws") RADAR.mode=radar;',
       'case "radaropr": f=(st===ownship&&RADAR.sil)?1/3:2/3; break;',
       'if(RADAR.sil) rows.push([GR,"SIL"]);',
       'RADAR.sil=false; RADAR.width=0; RADAR.bars=2; RADAR.stt=null; RADAR.ls=null; RADAR.memory=0; RADAR.auto=false; RADAR.acm="bst";',
     ])
-    expect(source.match(/RADAR\.silent\(\)/g)?.length).toBe(13) // the tenth: whether the radar can give an inflight alignment its velocities; the eleventh: whether the ACM cone skips a jet in the clutter notch; the twelfth: whether RWS acquires for an AMRAAM by itself; the thirteenth: whether acquire leaves a lock held outside the ACM conditions
+    expect(source.match(/RADAR\.silent\(\)/g)?.length).toBe(14) // the tenth: whether the radar can give an inflight alignment its velocities; the eleventh: whether the ACM cone skips a jet in the clutter notch; the twelfth: whether RWS acquires for an AMRAAM by itself; the thirteenth: whether acquire leaves a lock held outside the ACM conditions; the fourteenth: the radar picture a replay draws, for the replay probe
   })
 })
 
