@@ -651,8 +651,9 @@ export function writer(): (sample: Sample, out: string[]) => void {
             battle += `,Struck=${Math.round(d.struck)}`
           if (d.burning !== undefined) battle += `,Burning=${d.burning ? 1 : 0}`
           if (d.thrust !== undefined) battle += `,Thrust=${round(d.thrust, 2)}`
-          // Structure is the whole-airframe element total; Wing is the
-          // aero-relevant wing loss the flight model actually flies. These were
+          // Structure is the whole-airframe element total; Wing is the worse
+          // wing's outboard loss, which the bot's spiral logic reads (the
+          // Damage vector carries every element the flight model flies). These were
           // one channel named `Wing` carrying the total (#103), which is what
           // made a fight's damage impossible to attribute from the recording.
           if (d.structure !== undefined)
