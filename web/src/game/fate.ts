@@ -124,3 +124,17 @@ export function opponent(
     return 'battle'
   return fate
 }
+
+// The name the comms log credits with the single-player bandit's death, for
+// its recording to carry as Killer beside the mechanism its Fate keeps: the
+// pilot's callsign wherever report() reads "{killer} destroyed {victim}",
+// empty where it reads a crash or a collision.
+export function credit(
+  fate: string | undefined,
+  damaged: number | undefined,
+  callsign: string
+): string {
+  return report(opponent(fate, damaged), callsign, 'BANDIT')?.values?.killer
+    ? callsign
+    : ''
+}

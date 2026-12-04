@@ -70,7 +70,7 @@ import { slopes as spectrum_slopes, CASCADES } from './spectrum'
 import { tables as atmosphere_tables, radiance as sky_radiance, haze as aerosol_haze, baking as atmosphere_baking, ATMOSPHERE, FOG as AIR_FOG, SKY as SKY_SIZE, TRANSMITTANCE, SCATTERING, SKY_VIEW_VERTEX, SKY_VIEW_FRAGMENT } from './atmosphere'
 import { shellStorage } from '@mochi/web'
 import { deviceDefaults, unreachable } from '../lib/config'
-import { demise, opponent, report } from './fate'
+import { credit, demise, opponent, report } from './fate'
 import { geometry_canonical, geometry_hash } from './geometry'
 import { audio_pace, audio_pass, audio_gesture, audio_enable, audio_state, audio_volumes, audio_frame, audio_view, audio_gun, audio_hit, audio_explosion, audio_launch, audio_flare, audio_catapult, audio_trap, audio_touchdown, audio_servo, audio_gear, audio_gearlock, audio_geardoor, audio_eject, audio_caution, audio_voice, audio_voiced, audio_horn, audio_seeker, audio_tacan, audio_departure, audio_law, audio_remote, audio_remote_drop, audio_reset, audio_listener, audio_rwr, audio_rwr_paint, audio_flyby } from './audio'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -7122,7 +7122,7 @@ function battle_rig(){ battle_rigged=battle_hulk(0,"fa18c");   // battle_rigged:
 // bandit_destroy ends the duel: the bandit does not respawn; the pilot ends the
 // mission from the menu. `why` names the cause, as crash_ownship(why) does; the
 // fallback is for a caller that cannot say.
-function bandit_destroy(why){ bandit.fate=bandit.fate||why||"fire"; bandit.fated=sim_time; bandit.written=false; explosion_at(bandit.pos.x,bandit.pos.y,bandit.pos.z);
+function bandit_destroy(why){ bandit.fate=bandit.fate||why||"fire"; bandit.fated=sim_time; bandit.written=false; bandit.killer=credit(bandit.fate,bandit.harm?.damaged,cfg.callsign||"701"); explosion_at(bandit.pos.x,bandit.pos.y,bandit.pos.z);
 	if(crash_t>0) traded=true;   // the pilot fell first, and what he left flying downed it (joust_pending): a mutual kill
 	if(why==="verdict"||why==="fire"||why==="midair"){ flight_debris_lay(bandit.pos,{ x:bandit.velx??0, y:bandit.vely??0, z:bandit.velz??0 }); bandit.wrecked=sim_time; }   // killed in the air, its wreckage hangs there a few seconds: fly through it and the pieces strike (debris_struck). A jet that met the ground or the sea left none in the air
 	has_enemy=false; bandit.group.visible=false; audio_remote_drop("bandit");   // its roar goes with it: left, it played on from the point of the kill for the rest of the mission
@@ -7140,7 +7140,7 @@ function bandit_struck(flown){
 // and destroys it when its tank vapour goes up.
 function bandit_harm(battle){ const h=bandit.harm; h.thrust=battle[11]; h.wing=battle[12]; h.killed=battle[9]>0; h.burning=battle[8]>0;
 	h.fire=[battle[6]||0,battle[7]||0]; h.leak=battle[14]||0;   // per-engine fire intensity (always exported, never read until #244) and the hulk leak (new wasm row)
-	h.wreck=battle[13]; h.damaged=battle[60]; if(h.killed&&!bandit.fate) bandit.fate="pilot";   // damaged: seconds since the pilot last hurt it, -1 never
+	h.wreck=battle[13]; h.damaged=battle[60]; if(h.killed&&!bandit.fate){ bandit.fate="pilot"; bandit.killer=credit("pilot",h.damaged,cfg.callsign||"701"); }   // damaged: seconds since the pilot last hurt it, -1 never
 	if(battle[10]&BATTLE.explode){ own_kills++; bandit_destroy("fire"); } }   // the tank-vapour detonation: the one place "fire" is the honest word
 // joust_pending: a joust's first kill decides it only once nothing the fallen
 // jet left behind can still down the other, as the server's reckon has it.
@@ -10039,7 +10039,7 @@ function recording_sample(){
 			{ rounds:bandit.rounds??0,   // the true belt (#233), same counter as the ownship's — no longer a nominal derived from expenditure
 				speedbrake:bandit.speedbrake??0,   // the board, for a replay to draw
 				struck:bandit.struck||0, burning:!!bandit.harm.burning, thrust:bandit.harm.thrust||0, cooking:burning_stores(bandit).join("+"),
-				structure:bandit.harm.wreck||0, wing:bandit.harm.wing||0, ...(bandit.fate?{fate:bandit.fate,intact:!bandit.fated}:{}),   // its pilot killed, the jet flies on until it is destroyed (bandit_destroy). #103: the element TOTAL and the aero-relevant wing loss are different numbers, and only the total used to be recorded — under the name Wing, which is what made a fight's damage unattributable
+				structure:bandit.harm.wreck||0, wing:bandit.harm.wing||0, ...(bandit.fate?{fate:bandit.fate,intact:!bandit.fated,...(bandit.killer?{killer:bandit.killer}:{})}:{}),   // its pilot killed, the jet flies on until it is destroyed (bandit_destroy); killer is whom the comms log credited, beside the mechanism. #103: the element TOTAL and the worse wing's outboard loss (what the bot's spiral logic reads) are different numbers, and only the total used to be recorded — under the name Wing, which is what made a fight's damage unattributable
 				flares:bandit_dispensed,   // cumulative dispenses (bottomless dispenser): its steps are the dispenses
 				missiles:Math.max(0,(bandit.msl??bandit_remaining())|0)+Math.max(0,bandit.amraam|0), radar:bandit_emitter>=2?"stt":(bandit_emitter>=1?"rws":"sil"),   // heaters AND radar rounds, like the ownship's: a heater launch must read as a stores step
 				...(bandit_locked?{lock:1}:{}), ...(bandit_brain?{target:1}:{}),   // the brain bandit only ever fights the ownship
@@ -12438,7 +12438,7 @@ function reset_ownship(){
 	compression=1;   // a respawn, and a new mission, fly in real time
 	designated=-1; latch(false,"auto");   // a respawn drops the acquisition and the padlock
 	bandit.spent=0; bandit.rounds=MAGAZINE; assign_loadout(bandit, bandit_fit()); bandit.msl=bandit_remaining(); bandit.amraam=stores_amraams(bandit.loadout).length;   // a fresh fight rearms the bandit: full belt, full rails, clean expenditure. The counts carried the last fight's launches into the next until 2026-10-12
-	bandit.struck=0; bandit.fate=undefined; bandit.fated=undefined; bandit.wrecked=undefined; ownship.struck=0; ownship.fate=undefined;   // and starts clean battle channels (#238)
+	bandit.struck=0; bandit.fate=undefined; bandit.fated=undefined; bandit.killer=undefined; bandit.wrecked=undefined; ownship.struck=0; ownship.fate=undefined;   // and starts clean battle channels (#238)
 	ownship.q.set(0,0,0,1); ownship.fwd.set(1,0,0); ownship.up.set(0,1,0); ownship.right.set(0,0,1); ownship.vel_dir.set(1,0,0);
 	ownship.rounds=MAGAZINE; ownship.msl=magazine(); rearm_order(ownship); dispenser_fill(ownship); ownship.aoa=0; ownship.gload=1; ownship.launching=false; ownship.trapped=false; ownship.pull=0; ownship.swing=0; ownship.wire=0; atc_on=false; atc_flash=-Infinity; atc_speed=null; ownship.lights=(cfg.tod!=="day");
 	master=default_master(); default_radar();   // the match's own weapon is already selected at spawn, and the radar set for it: a dead trigger at the merge is a trap, and so is arriving with the gun up in a heater fight   // lights default on at night, off by day; the magazine is the flown loadout's round count (#17)

@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { demise, opponent, report } from './fate'
+import { credit, demise, opponent, report } from './fate'
 
 // Reported from live testing: shot down twice by the bandit's missiles, nowhere
 // near the ground, and the banner read CRASHED both times. The engine knew - it
@@ -186,6 +186,37 @@ describe('opponent', () => {
     }
     for (const fate of ['fire', 'pilot', 'missile', 'midair', 'wreck'])
       expect(opponent(fate, 5), `${fate} names itself`).toBe(fate)
+  })
+})
+
+// The comms log credited the pilot with a bandit he shot up that then fell
+// into the sea, but its recording kept only Fate=sea, so a debrief read
+// "flew into the sea" for his kill. The recording now carries the name the
+// log gave, by the same rule.
+describe('credit', () => {
+  it('names the pilot exactly where the comms log does', () => {
+    const fates = ['sea', 'ground', 'building', 'post', 'island', 'fire', 'pilot', 'missile', 'verdict', 'midair', 'wreck', undefined]
+    for (const fate of fates)
+      for (const damaged of [undefined, -1, 0, 14.7, 59.9, 60, 300]) {
+        const credited = report(opponent(fate, damaged), 'CHRIS', 'BANDIT')?.text === '{killer} destroyed {victim}'
+        expect(credit(fate, damaged, 'CHRIS'), `${fate} ${damaged}`).toBe(credited ? 'CHRIS' : '')
+      }
+  })
+
+  it('credits the sea inside the minute and no later', () => {
+    expect(credit('sea', 14.7, 'Little Nellie')).toBe('Little Nellie')
+    expect(credit('sea', 60, 'Little Nellie')).toBe('')
+    expect(credit('sea', -1, 'Little Nellie')).toBe('')
+    expect(credit('pilot', -1, 'Little Nellie')).toBe('Little Nellie')
+    expect(credit('midair', 5, 'Little Nellie')).toBe('')
+  })
+
+  it('is what the bandit recording carries, set wherever its fate is', () => {
+    const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+    expect(engine).toMatch(/function bandit_destroy\(why\)\{ bandit\.fate=[^\n]*bandit\.killer=credit\(bandit\.fate,bandit\.harm\?\.damaged,/)
+    expect(engine).toMatch(/bandit\.fate="pilot"; bandit\.killer=credit\("pilot",h\.damaged,/)
+    expect(engine).toMatch(/bandit\.fate=undefined;[^\n]*bandit\.killer=undefined;/)
+    expect(engine).toMatch(/fate:bandit\.fate,intact:!bandit\.fated,\.\.\.\(bandit\.killer\?\{killer:bandit\.killer\}:\{\}\)/)
   })
 })
 
