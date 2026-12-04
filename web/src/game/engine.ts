@@ -138,7 +138,7 @@ export interface GameHandle {
   say: (text: string) => void                   // send one line to everyone on the server: the lobby ring beside the match list
   scope: () => string                           // what the chat key opens: "team" in a teams match, else "match"
   key: (action: string) => string               // an action's key chord as configured, so the open prompt can tell the chat keys apart
-  speed: (knots?: number) => number | null      // the temporary carrier speed select, developer mode only: hold single player's ship to a speed on her straight runs; her speed into the wind, knots, or null where it is not offered (outside developer mode, a match, a replay)
+  speed: (knots?: number) => number | null      // developer code's carrier speed, developer mode only: hold single player's ship to a speed on her straight runs; her speed into the wind, knots, or null where it is not offered (outside developer mode, a match, a replay)
 }
 
 // The recording accessor lives in replay.ts, not here, so the log route can

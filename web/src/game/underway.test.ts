@@ -536,12 +536,12 @@ describe('the carrier under way in the engine', () => {
   })
 })
 
-// The temporary carrier speed select, run in the flight core itself: the
+// The carrier speed developer code sets, run in the flight core itself: the
 // built wasm under node, as autopilot-core.test.ts runs it, skipped without
 // one. Single player's ship is planned into the trades at steerage way; a
-// speed chosen is taken at once and held on her straight runs, and a
-// fresh mission's plan starts her at steerage way again. The client keeps the
-// choice from mission to mission and offers it only in developer mode, where
+// speed set is taken at once and held on her straight runs, and a fresh
+// mission's plan starts her at steerage way again. The client keeps the
+// speed from mission to mission and takes it only in developer mode, where
 // it steers the ship.
 const assets = fileURLToPath(new URL('../assets/', import.meta.url))
 const built = existsSync(assets + 'flight.wasm') && existsSync(assets + 'wasm_exec.js')
@@ -555,7 +555,7 @@ interface Core {
   carrier(time: number): number[]
 }
 
-describe.skipIf(!built)('the temporary carrier speed select', () => {
+describe.skipIf(!built)('the carrier speed developer code sets', () => {
   let core: Core
   beforeAll(async () => {
     createRequire(import.meta.url)(assets + 'wasm_exec.js')
@@ -593,7 +593,7 @@ describe.skipIf(!built)('the temporary carrier speed select', () => {
     expect(core.speed(0)).toBeCloseTo(steerage, 9)
     expect(core.speed(20 * knots)).toBeCloseTo(20 * knots, 9)
     fly(1)
-    expect(way()).toBeCloseTo(20 * knots, 6) // at once, as the select is resumed from
+    expect(way()).toBeCloseTo(20 * knots, 6) // at once, as a held speed is resumed from
     start()
     expect(core.speed(0)).toBeCloseTo(steerage, 9)
     fly(10)
