@@ -85,6 +85,17 @@ export function programme(rule: string, apart: boolean): Programme {
 export function bingo(p: Programme): { chaff: number; flare: number } {
   return { chaff: 2 * p.chaff.count, flare: 2 * p.flare.count }
 }
+// CARTRIDGES: the legacy Hornet's two ALE-47 buckets hold 60 between them.
+export const CARTRIDGES = 60
+// load: the flares and chaff a jet carries, the cartridges split in the ratio
+// its default programme releases them, so the two run dry on the same press.
+// The radar programme loads 24 flares and 36 chaff, the mixed programme 36 and
+// 24, and the heat programme all 60 as flares, since chaff decoys only a radar
+// round. The world server arms every jet of a match with the same split.
+export function load(p: Programme): { flare: number; chaff: number } {
+  const flare = Math.round((CARTRIDGES * p.flare.count) / (p.flare.count + p.chaff.count))
+  return { flare, chaff: CARTRIDGES - flare }
+}
 // A programme under way: what it is, when it started, and what of each
 // category it has released.
 export interface Running {

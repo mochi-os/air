@@ -169,7 +169,23 @@ describe('opponent', () => {
       undefined,
     ]) {
       expect(opponent(fate)).toBe(fate)
+      expect(opponent(fate, -1), 'never damaged').toBe(fate)
     }
+  })
+
+  it('credits the pilot with a bandit he shot up that then meets the sea, inside the minute a match gives', () => {
+    // A bandit his gun leaves uncontrollable can fall for most of a minute
+    // before the sea takes it, and the fall is still his kill.
+    for (const fate of ['sea', 'ground', 'building', 'post', 'island']) {
+      expect(report(opponent(fate, 43.5), 'CHRIS', 'BANDIT')?.text, fate).toBe(
+        '{killer} destroyed {victim}'
+      )
+      expect(opponent(fate, 0), fate).toBe('battle')
+      expect(opponent(fate, 60), `${fate}: a minute on, the sea's own`).toBe(fate)
+      expect(opponent(fate), `${fate}: never damaged`).toBe(fate)
+    }
+    for (const fate of ['fire', 'pilot', 'missile', 'midair', 'wreck'])
+      expect(opponent(fate, 5), `${fate} names itself`).toBe(fate)
   })
 })
 

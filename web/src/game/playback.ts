@@ -71,6 +71,19 @@ const ENDINGS = ['Fate', 'Killer', 'Intact', 'Eject', 'Wreck']
 // LISTS hold several texts joined by semicolons (acmi.ts list), kept escaped
 // so items can split them.
 const LISTS = ['Coach', 'Radio', 'Notice']
+// SENSED is the sensor picture, which the recorder writes whole whenever any
+// part of it changes (acmi.ts): a line carrying any of it carries every part
+// that holds, so a part it leaves out - the lock, the boxed jet - has gone.
+const SENSED = [
+  'Radar',
+  'Antenna',
+  'Bars',
+  'Lock',
+  'RwrLock',
+  'RwrMissile',
+  'Jammer',
+  'Target',
+]
 
 // split cuts a line at the separators a backslash does not escape.
 function split(line: string, separator: string): string[] {
@@ -150,7 +163,10 @@ export function parse(text: string): Playback {
     const seen = tracks.get(id)?.samples
     if (seen && seen[seen.length - 1] < times.length - 2)
       for (const ending of ENDINGS) delete frame.properties[ending]
-    for (const part of split(line.slice(comma + 1), ',')) {
+    const parts = split(line.slice(comma + 1), ',')
+    if (parts.some((part) => SENSED.includes(part.slice(0, part.indexOf('=')))))
+      for (const key of SENSED) delete frame.properties[key]
+    for (const part of parts) {
       const at = part.indexOf('=')
       if (at < 1) continue
       const key = part.slice(0, at)
@@ -315,6 +331,8 @@ const CONTINUOUS = [
   'IAS',
   'Mach',
   'FuelWeight',
+  'FuelWeight2',
+  'FuelWeight3',
   'Throttle',
   'Afterburner',
   'Gear',

@@ -56,6 +56,16 @@ describe('the programmes', () => {
     expect(C.bingo(mixed)).toEqual({ flare: 6, chaff: 4 })
     expect(C.bingo(radar)).toEqual({ flare: 4, chaff: 6 })
   })
+  it('loads the 60 cartridges in the ratio the programme releases them, so flares and chaff run dry on the same press', () => {
+    expect(C.load(radar)).toEqual({ flare: 24, chaff: 36 })
+    expect(C.load(mixed)).toEqual({ flare: 36, chaff: 24 })
+    expect(C.load(heat)).toEqual({ flare: 60, chaff: 0 })
+    for (const p of [heat, mixed, radar]) {
+      const c = C.load(p)
+      expect(c.flare + c.chaff).toBe(C.CARTRIDGES)
+      if (p.chaff.count) expect(c.flare / p.flare.count).toBe(c.chaff / p.chaff.count)
+    }
+  })
 })
 
 describe('the DISPENSER switch', () => {

@@ -687,7 +687,7 @@ describe('the HUD box: what the pilot has designated, and nothing else', () => {
     return new Function(
       'Radar',
       `const RADAR=new Radar();
-       const MULTIPLAYER=${multiplayer}, has_enemy=!MULTIPLAYER, net=MULTIPLAYER?{}:null;
+       const MULTIPLAYER=${multiplayer}, has_enemy=!MULTIPLAYER, net=MULTIPLAYER?{}:null, playback=null;
        const bandit={ group:{ visible:true }, name:'bandit' };
        const remotes=new Map([[3,{ group:{ visible:true }, name:'three' }]]);
        let designated=-1;
@@ -755,7 +755,7 @@ describe('the HUD box: what the pilot has designated, and nothing else', () => {
     expect(lift('seeker_look')).not.toMatch(/0\.866/) // no cone on the client: the seeker's own 2.5° field about its line
     expect(lift('seeker_look')).toMatch(/if\(master!=="9m"\|\|pa\|\|!seeker_aboard\(\)\)/)
     expect(hud).toMatch(/const look=lockon\?quarry\.pos:seeker_now\.line\?_seek_look\.copy\(camera\.position\)\.addScaledVector\(seeker_now\.line,1000\):null;/) // the seeker circle on its heat, boxed or not
-    expect(lift('radar_step')).toMatch(/RADAR\.step\(dt,radar_own\(\),contacts\(\)\);\n\tradar_held\(\);/)
+    expect(lift('radar_step')).toMatch(/RADAR\.step\(dt,radar_own\(\),contacts\(\)\); radar_stamp=sim_time;\n\tradar_held\(\);/) // stamped with the world's clock, which filed carries a trackfile on from
   })
 
   it('designates the bandit alone as a match designates its remotes: the acquire key, the TWS L&S, the ACM cone', () => {
@@ -1152,6 +1152,32 @@ describe('the launch zones fly the radar trackfile, not the jet', () => {
     expect(lift('launch_amraam')).toContain('const { name, velocity }=amraam_departure(st);')
     expect(lift('launch_amraam')).toContain('m.vx=velocity.x; m.vy=velocity.y; m.vz=velocity.z;')
   })
+  it("hands a fresh AMRAAM what the radar's trackfile holds of the target, not where he is", () => {
+    const shoot = (tracks: object[], clock = 10) => {
+      const handed: unknown[][] = []
+      new Function(
+        'missiles',
+        'RADAR',
+        'round_launch',
+        `let sim_time=${clock}, radar_stamp=10;
+         const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:280, y:0, z:0 } }), store_position=()=>null, launch_puff=()=>{}, dress_round=()=>{};
+         ${lift('filed')}
+         ${lift('launch_amraam')}
+         launch_amraam({}, { pos:{ x:9000, y:3000, z:600 }, velx:0, vely:0, velz:250 }, 7);`
+      )([{ active: false, mesh: {} }], { time: 50, tracks }, (...a: unknown[]) => handed.push(a))
+      return handed[0]
+    }
+    // painted 2 s ago at 9,500 m flying west at 250 m/s; he has since turned north
+    const [, , , estimate, supported] = shoot([{ id: 7, x: 9500, y: 3000, z: 0, vx: -250, vy: 0, vz: 0, at: 48 }])
+    expect(estimate).toEqual({ position: { x: 9000, y: 3000, z: 0 }, velocity: { x: -250, y: 0, z: 0 } })
+    expect(supported).toBe(true)
+    // the world has stepped half a second since the radar last did: the file is carried on to the world's clock
+    const [, , , later] = shoot([{ id: 7, x: 9500, y: 3000, z: 0, vx: -250, vy: 0, vz: 0, at: 48 }], 10.5)
+    expect((later as { position: { x: number } }).position.x).toBe(9500 - 250 * 2.5)
+    const [, , , none, blind] = shoot([]) // no trackfile: a visual shot
+    expect(none).toBeNull()
+    expect(blind).toBe(false)
+  })
   it("flies the 9M's zone against it too, with the jet's own plume", () => {
     const z = zones()
     z.RADAR.tracks = [held]
@@ -1492,5 +1518,84 @@ describe('the sensor control switch and the TDC', () => {
     r.rdrPress(11)
     expect(r.levers.antenna.armed).toBe(false)
     expect(r.RADAR.elevation).toBeCloseTo(5 * Math.PI / 180)
+  })
+})
+
+// A replay runs no radar: the pilot's recorded picture (Radar, and the Lock and
+// Target ids, in hex as the recorder writes them) is put back each step, so
+// the HUD boxes the jet he boxed and ranges it as his radar did.
+describe('the HUD box in a replay: the recorded lock and target', () => {
+  type Jet = { group: { visible: boolean }; pos: THREE.Vector3; velx: number; vely: number; velz: number; reheat: number }
+  function replay() {
+    return new Function(
+      'Radar',
+      'THREE',
+      `const RADAR=new Radar(), RADAR_FRAME=${FRAME};
+       const MULTIPLAYER=false, has_enemy=false, net=null, playback={};
+       const bandit={ group:{ visible:false } };
+       const jet=(x)=>({ group:{ visible:true }, pos:new THREE.Vector3(x,3000,0), velx:-200, vely:0, velz:0, reheat:0 });
+       const remotes=new Map([[2,jet(1500)],[15,jet(6000)]]);
+       let designated=-1;
+       ${lift('hud_target')}
+       ${lift('radar_target')}
+       ${lift('playback_sensor')}
+       return { RADAR, remotes, hud_target, radar_target, step:(properties)=>playback_sensor(properties&&{ properties }) };`
+    )(Radar, THREE) as {
+      RADAR: Radar
+      remotes: Map<number, Jet>
+      hud_target(): Jet | null
+      radar_target(track: number): { position: { x: number }; velocity: { x: number } } | null
+      step(properties: Record<string, string> | null): void
+    }
+  }
+
+  it('boxes and ranges the jet his radar held locked', () => {
+    const r = replay()
+    r.step({ Radar: 'stt', Lock: '2', Target: '2' })
+    expect(r.hud_target()).toBe(r.remotes.get(2))
+    expect(r.RADAR.stt).toBe(2)
+    expect(r.radar_target(2)?.position.x).toBe(1500) // a trackfile where the recording has him
+    expect(r.radar_target(2)?.velocity.x).toBe(-200)
+  })
+
+  it('reads the ids as the recorder writes them, in hex', () => {
+    const r = replay()
+    r.step({ Radar: 'stt', Lock: 'f', Target: 'f' })
+    expect(r.hud_target()).toBe(r.remotes.get(15))
+    expect(r.radar_target(15)?.position.x).toBe(6000)
+  })
+
+  it("holds a box without a lock as the radar's L&S, and a silent radar's as visual only", () => {
+    const r = replay()
+    r.step({ Radar: 'tws', Target: '2' })
+    expect([r.RADAR.stt, r.RADAR.ls, r.RADAR.mode]).toEqual([null, 2, 'tws'])
+    expect(r.hud_target()).toBe(r.remotes.get(2))
+    expect(r.radar_target(2)).not.toBeNull()
+    r.step({ Radar: 'sil', Target: '2' })
+    expect(r.RADAR.silent()).toBe(true)
+    expect(r.hud_target()).toBe(r.remotes.get(2)) // boxed by eye
+    expect(r.radar_target(2)).toBeNull() // and nothing to range it with
+  })
+
+  it('boxes nothing he had not boxed, nothing gone, and nothing once the lock is recorded broken', () => {
+    const r = replay()
+    r.step({ Radar: 'rws' })
+    expect(r.hud_target()).toBeNull()
+    r.step({ Radar: 'stt', Lock: '2', Target: '2' })
+    r.remotes.get(2)!.group.visible = false
+    r.step({ Radar: 'stt', Lock: '2', Target: '2' })
+    expect(r.hud_target()).toBeNull()
+    expect(r.RADAR.stt).toBeNull()
+    r.remotes.get(2)!.group.visible = true
+    r.step({ Radar: 'stt', Lock: '2', Target: '2' })
+    r.step({ Radar: 'rws' }) // the lock dropped
+    expect([r.RADAR.stt, r.RADAR.tracks.length, r.hud_target()]).toEqual([null, 0, null])
+    r.step(null) // no jet of his at this moment
+    expect(r.hud_target()).toBeNull()
+  })
+
+  it('is put back once every jet of the step is placed', () => {
+    const step = lift('playback_step')
+    expect(step).toMatch(/seen\.add\(pose\.id\); playback_jet\(pose,dt\); \}[\s\S]*\n\tplayback_sensor\(own\);/)
   })
 })
