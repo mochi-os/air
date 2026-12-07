@@ -66,6 +66,16 @@ describe('the programmes', () => {
       if (p.chaff.count) expect(c.flare / p.flare.count).toBe(c.chaff / p.chaff.count)
     }
   })
+  it("loads the pilot's chosen split, whole cartridges inside the dispenser, and the programme's ratio where none was chosen (#233)", () => {
+    expect(C.split(50, radar)).toEqual({ flare: 10, chaff: 50 })
+    expect(C.split(0, radar)).toEqual({ flare: 60, chaff: 0 }) // all flares is a choice
+    expect(C.split(60, heat)).toEqual({ flare: 0, chaff: 60 })
+    expect(C.split(12.6, mixed)).toEqual({ flare: 47, chaff: 13 })
+    expect(C.split(-4, mixed)).toEqual({ flare: 60, chaff: 0 })
+    expect(C.split(99, mixed)).toEqual({ flare: 0, chaff: 60 })
+    expect(C.split(undefined, radar)).toEqual(C.load(radar))
+    expect(C.split(Number.NaN, mixed)).toEqual(C.load(mixed))
+  })
 })
 
 describe('the DISPENSER switch', () => {

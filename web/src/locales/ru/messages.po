@@ -656,6 +656,10 @@ msgstr "Лучшее планирование (двигатели выключе
 msgid "Best sustained turn speed"
 msgstr "Скорость наилучшего установившегося разворота"
 
+#: src/components/MissionSetup.tsx
+msgid "Beyond visual range"
+msgstr "За пределами визуальной видимости"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
 msgstr "Двоичный файл не отображается"
@@ -768,10 +772,6 @@ msgstr "Назначения кнопок"
 #: src/components/Multiplayer.tsx
 msgid "BVR — weapons free from spawn"
 msgstr "BVR — огонь разрешён с самого старта"
-
-#: src/components/MissionSetup.tsx
-msgid "BVR, fight's on from the start"
-msgstr "BVR, огонь разрешён с самого старта"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -1626,6 +1626,10 @@ msgstr "Отображает мобильную боковую панель."
 msgid "Does not match the required pattern"
 msgstr "Не соответствует требуемому шаблону"
 
+#: src/components/MissionSetup.tsx
+msgid "Dogfight, weapons disabled until the merge"
+msgstr "Ближний воздушный бой, оружие отключено до сближения"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: src/components/SettingsDialog.tsx
@@ -2065,6 +2069,10 @@ msgstr "закрылки"
 #: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "тепловые ловушки"
+
+#: src/components/MissionSetup.tsx
+msgid "Flares"
+msgstr "Тепловые ловушки"
 
 #: src/components/GameCanvas.tsx
 msgid "FLARES"
@@ -4996,10 +5004,6 @@ msgstr "Сервер мира"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Сервер мира недоступен"
-
-#: src/components/MissionSetup.tsx
-msgid "WVR, fight's on at the pass"
-msgstr "WVR, огонь разрешён при расхождении"
 
 #: src/components/GameCanvas.tsx
 msgid "yaw"

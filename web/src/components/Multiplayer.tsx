@@ -170,6 +170,7 @@ export function Multiplayer({
   onRules,
   stores,
   fuel,
+  chaff,
   loadout,
   sharing,
   onFly,
@@ -186,6 +187,7 @@ export function Multiplayer({
   onRules?: (rules: Record<string, unknown>) => void
   stores?: Record<string, { fixture: string; stores: string[] }> // the player's persisted loadout, sent as the join request (#17)
   fuel?: number // the player's own spawn fuel in pounds (#221), sent with the loadout; the server bounds it by the tank and nothing else
+  chaff?: number // the player's own dispenser split (#233), chaff bundles of the 60 cartridges, sent with the loadout
   loadout?: React.ReactNode // the loadout editor, rendered in this panel's own dialog — the page below owns it, and passing the node avoids importing the mission setup back into here
   sharing?: React.ReactNode // the recordings question, shown in the same dialog until the player has answered it: every join and every create passes through there
   onFly?: () => void // that dialog's Join or Create and fly was pressed: flying with the question shown answers it as shown, as the single-player Fly does
@@ -288,12 +290,12 @@ export function Multiplayer({
       // only, so the extra key needs no protocol change to carry. Both are read
       // HERE rather than captured when the dialog opened, so the jet that flies
       // is the one the pilot just finished arming.
-      const request = { ...params, stores, fuel }
+      const request = { ...params, stores, fuel, chaff }
       const other = crossHost(params.address, address)
       if (other) setRedirect({ host: other, proceed: () => onJoin(request) })
       else onJoin(request)
     },
-    [address, onJoin, stores, fuel]
+    [address, onJoin, stores, fuel, chaff]
   )
 
   const join = useCallback(

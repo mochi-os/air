@@ -656,6 +656,10 @@ msgstr "ಅತ್ಯುತ್ತಮ ಜಾರುವಿಕೆ (ಎಂಜಿನ್
 msgid "Best sustained turn speed"
 msgstr "ಅತ್ಯುತ್ತಮ ನಿರಂತರ ತಿರುವು ವೇಗ"
 
+#: src/components/MissionSetup.tsx
+msgid "Beyond visual range"
+msgstr "ದೃಷ್ಟಿ ವ್ಯಾಪ್ತಿಯ ಆಚೆ"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
 msgstr "ಬೈನರಿ ಫೈಲ್ ತೋರಿಸಲಾಗಿಲ್ಲ"
@@ -768,10 +772,6 @@ msgstr "ಬಟನ್ ಮ್ಯಾಪಿಂಗ್‌ಗಳು"
 #: src/components/Multiplayer.tsx
 msgid "BVR — weapons free from spawn"
 msgstr "BVR — ಆರಂಭದಿಂದಲೇ ಶಸ್ತ್ರ ಮುಕ್ತ"
-
-#: src/components/MissionSetup.tsx
-msgid "BVR, fight's on from the start"
-msgstr "BVR, ಆರಂಭದಿಂದಲೇ ಶಸ್ತ್ರ ಮುಕ್ತ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -1626,6 +1626,10 @@ msgstr "ಮೊಬೈಲ್ ಸೈಡ್‌ಬಾರ್ ಪ್ರದರ್ಶಿ�
 msgid "Does not match the required pattern"
 msgstr "ಅಗತ್ಯವಿರುವ ಮಾದರಿಗೆ ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ"
 
+#: src/components/MissionSetup.tsx
+msgid "Dogfight, weapons disabled until the merge"
+msgstr "ಡಾಗ್‌ಫೈಟ್, ಮರ್ಜ್‌ವರೆಗೆ ಶಸ್ತ್ರಗಳು ನಿಷ್ಕ್ರಿಯ"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: src/components/SettingsDialog.tsx
@@ -2064,6 +2068,10 @@ msgstr "ಫ್ಲ್ಯಾಪ್"
 
 #: src/components/GameCanvas.tsx
 msgid "flares"
+msgstr "ಜ್ವಾಲೆಗಳು"
+
+#: src/components/MissionSetup.tsx
+msgid "Flares"
 msgstr "ಜ್ವಾಲೆಗಳು"
 
 #: src/components/GameCanvas.tsx
@@ -4996,10 +5004,6 @@ msgstr "ವರ್ಲ್ಡ್ ಸರ್ವರ್"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "ವರ್ಲ್ಡ್ ಸರ್ವರ್ ತಲುಪಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ"
-
-#: src/components/MissionSetup.tsx
-msgid "WVR, fight's on at the pass"
-msgstr "WVR, ಹಾದುಹೋಗುವಾಗ ಶಸ್ತ್ರ ಮುಕ್ತ"
 
 #: src/components/GameCanvas.tsx
 msgid "yaw"

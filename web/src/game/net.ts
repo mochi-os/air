@@ -14,6 +14,7 @@ import { SIZE, STATE } from './flight'
 import { frame, frames } from './framing'
 import { queue, type Queued } from './batch'
 import { read as status_read, type Report, type Status } from './mids'
+import { request } from './stores'
 import { attitude as earth_attitude, point as earth_point, theatre, vector as earth_vector } from './earth'
 import { parseWrecks, type Wreck } from './wrecks'
 
@@ -749,6 +750,7 @@ export interface Join {
   team?: string // teams mode side choice ('red'/'blue'); absent = the server assigns the smaller side
   stores?: Record<string, { fixture: string; stores: string[] }> // the requested loadout (#17); the server validates against the catalog and the match rules and spawns the granted result
   fuel?: number // the requested spawn fuel in POUNDS (#221), like the IFEI; the server bounds it by the airframe's tank. Absent takes the match's own default
+  chaff?: number // the requested dispenser split (#233): chaff bundles of the 60 cartridges, the rest flares; the server clamps it. Absent takes the match's own load
 }
 
 // ---------------------------------------------------------------- connection
@@ -1552,13 +1554,7 @@ export async function connect(join: Join, handlers: Handlers, signal?: AbortSign
             session: join.session,
             name: join.name,
             team: join.team ?? '',
-            // Fuel rides in the stores map rather than a field of its own (#221):
-            // the world server passes Stores through verbatim to the game, and
-            // air's normalizer walks stations 1..9 and ignores every other key —
-            // so the request reached the game with no protocol change at all.
-            stores: join.fuel
-              ? { ...(join.stores ?? {}), fuel: join.fuel }
-              : (join.stores ?? {}),
+            stores: request(join.stores, join.fuel, join.chaff), // the fuel and the dispenser split ride in the stores map (stores.ts request)
             protocol: PROTOCOL,
           })
         )

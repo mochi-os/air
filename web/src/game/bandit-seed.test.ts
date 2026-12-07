@@ -81,10 +81,10 @@ describe('the single-player bandit carries the fit its brain flies', () => {
     )
   }
 
-  it('flies the Fox 3 preset beyond visual range, tank included', () => {
+  it('flies the Fox 3 preset beyond visual range, ten AMRAAMs and no tank (#234)', () => {
     expect(fit('bvr', true)).toEqual(normalize(PRESETS.fox3))
     expect(fit('bvr', false)).toEqual(normalize(PRESETS.fox3))
-    expect(amraams(fit('bvr', true))).toHaveLength(6)
+    expect(amraams(fit('bvr', true))).toHaveLength(10)
   })
 
   it('flies the twin-rail heaters or the gun within visual range', () => {

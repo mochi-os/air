@@ -656,6 +656,10 @@ msgstr "最良滑空 (エンジン停止)"
 msgid "Best sustained turn speed"
 msgstr "最良持続旋回速度"
 
+#: src/components/MissionSetup.tsx
+msgid "Beyond visual range"
+msgstr "視程外"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
 msgstr "バイナリファイルは表示されません"
@@ -768,10 +772,6 @@ msgstr "ボタン割り当て"
 #: src/components/Multiplayer.tsx
 msgid "BVR — weapons free from spawn"
 msgstr "BVR — 開始直後から攻撃自由"
-
-#: src/components/MissionSetup.tsx
-msgid "BVR, fight's on from the start"
-msgstr "BVR、開始直後から攻撃自由"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -1626,6 +1626,10 @@ msgstr "モバイルサイドバーを表示します。"
 msgid "Does not match the required pattern"
 msgstr "必要なパターンと一致しません"
 
+#: src/components/MissionSetup.tsx
+msgid "Dogfight, weapons disabled until the merge"
+msgstr "ドッグファイト、マージまで兵装無効"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: src/components/SettingsDialog.tsx
@@ -2064,6 +2068,10 @@ msgstr "フラップ"
 
 #: src/components/GameCanvas.tsx
 msgid "flares"
+msgstr "フレア"
+
+#: src/components/MissionSetup.tsx
+msgid "Flares"
 msgstr "フレア"
 
 #: src/components/GameCanvas.tsx
@@ -4996,10 +5004,6 @@ msgstr "ワールドサーバー"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "ワールドサーバーに接続できません"
-
-#: src/components/MissionSetup.tsx
-msgid "WVR, fight's on at the pass"
-msgstr "WVR、すれ違いで戦闘開始"
 
 #: src/components/GameCanvas.tsx
 msgid "yaw"
