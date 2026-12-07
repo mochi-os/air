@@ -8568,7 +8568,12 @@ let hint_since=0;   // the wall time (glance) the slot's line went up, so a set 
 // outside the sets (spawn briefs, bolter, wave-off, the ball) take the last set.
 let hinting="carrier", hint_set=null;
 let hint_rows=null, hint_key=null;   // the coaching slot (#70 round 2): ONE hint at a time, held on screen until the next replaces it — four fading rows at the spawn were unreadable mid-flight. hint_key is what it is showing, so a set that has ended can take its own line down without touching another's (#189)
-function hint(key,values){ if(cfg.hints===false||hinted[key]) return; hinted[key]=1;
+// Coaching is free flight's. A joust, and every multiplayer match, which runs
+// as one, is a fight: the pattern lines read a low turn over the field as a
+// circuit, and the bolter and wave-off lines a recovery nothing briefed. The
+// stick line is about the hardware, not the flying, and a fight is where a
+// dead trigger costs most, so it stands in every mission.
+function hint(key,values){ if(cfg.hints===false||hinted[key]||(mission_start()==="joust"&&key!==HINT.stick)) return; hinted[key]=1;
 	// One row where it fits; the longer teachings wrap at clause marks to at
 	// most two. The slot never fades, so there is no clock to outrun.
 	// The line is translated whole, then split: the constant is the catalogue
@@ -8628,7 +8633,7 @@ function hints_runway(st){ hinting="runway";
 	if(on_ground()){
 		if((hinted[HINT.papi]||hinted[HINT.donut])&&ownship.speed>35){ hint(HINT.rollout); return; }   // donut as well as papi: an arrival that was coached on-speed but never got a final still touches down, and the aerobrake line is the one that matters on the rollout. Neither can have fired before a takeoff roll - the arrival chain is unreachable on the ground - so this cannot mistake a departure for a landing
 		if(ownship.speed<4) hint_retire(HINT.rollout);   // stopped: the aerobrake is flown and the line is stale
-		if(st!=="runway"||hinted[HINT.rollout]) return;
+		if((st!=="runway"&&st!=="apron")||hinted[HINT.rollout]) return;   // the field's departures: lined up from its end or taxied out from the apron
 		if(ownship.speed<4&&over_runway(own)) hint(HINT.lineup);
 		if(hinted[HINT.lineup]&&kt>110) hint(HINT.rotate);
 		return;
@@ -8657,7 +8662,7 @@ function hints_runway(st){ hinting="runway";
 	// the arrival set still held for a jet taking off.
 	if((hinted[HINT.depart]&&feet>1200)||fdot<-0.5||range>6*1852||feet>3000) field_left=true;
 	if(range>6*1852||feet>3000){ hint_retire(HINT.depart,HINT.rollout); return; }   // clear of the field: the takeoff set is finished and nothing downstream can replace its last line
-	if(st==="runway"&&hinted[HINT.rotate]&&!field_left) return;   // still departing: the arrival set belongs to the pilot coming back (#196)
+	if((st==="runway"||st==="apron")&&hinted[HINT.rotate]&&!field_left) return;   // still departing: the arrival set belongs to the pilot coming back (#196)
 	// A go-around re-arms the pattern, and its own upwind then met the initial's
 	// geometry passing 500 ft, so a closed pattern was coached as an overhead
 	// break. The overhead entry waits for the crosswind turn.
@@ -8736,7 +8741,7 @@ function hints_watch(){ if(cfg.hints===false||!running) return;
 	// decide. Without that the Case I set would open on a jet in the holdback
 	// and tell it to break over a bow it has not crossed; ended at 3 NM or
 	// 1,500 ft, it also dropped a departure that runs at 500' to 7 miles.
-	if(st==="carrier"&&!ship_left) return hints_launch(ship);
+	if((st==="carrier"||st==="deck")&&!ship_left) return hints_launch(ship);   // the ship's departures: spotted on a catapult or taxied to one from the deck park
 	if(field<=ship) hints_runway(st); else hints_carrier(st);
 }
 // The catapult launch, from the holdback to the end of the departure. Keyed on

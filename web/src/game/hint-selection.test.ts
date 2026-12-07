@@ -54,7 +54,7 @@ describe('the arrival set follows the jet, not the Start selector (#204)', () =>
     // the ship analogue of #196, where the arrival set armed during the
     // takeoff climb-out and told a departing pilot to lower the gear. The deck
     // is the LAUNCH set's, and it keeps it through the departure it coaches.
-    expect(watch).toMatch(/st==="carrier"&&!ship_left\) return hints_launch\(ship\)/)
+    expect(watch).toMatch(/\(st==="carrier"\|\|st==="deck"\)&&!ship_left\) return hints_launch\(ship\)/)
   })
 
   it('counts a departure flown clear of the field as having left it', () => {
@@ -390,5 +390,84 @@ describe('the visual pattern script', () => {
   it('reads the handle through the one predicate', () => {
     expect(handle).toMatch(/^unction handle_down\(st\)\{ return \(st\.gearTarget\?\?1\)<0\.5; \}/)
     expect(source.match(/gearTarget(?:\?\?[01]\))?\s*(?:<|>|>=)\s*0\.5/g)).toEqual(['gearTarget??1)<0.5']) // handle_down's own, and no other
+  })
+})
+
+// A function's body as new Function can run it: the casts are the only
+// TypeScript these bodies carry.
+const script = (name: string) => body(name).replace(/\s+as\s+any\b/g, '')
+
+describe('coaching is free flight\'s, and every departure start is coached', () => {
+  // Raises each key through hint() in the given mission start, and returns the
+  // keys that reached the slot and the one-shots spent.
+  const raise = (start: string, keys: string[]) =>
+    new Function('start', 'keys', `const cfg={ hints:true }, HINT={ stick:"stick", brk:"brk", bolt:"bolt" }, translate=(k)=>k, mission_start=()=>start, DEV_MODE=false, glance=0, hinting="runway";
+      let hinted={}, hint_rows=null, hint_key=null, hint_since=0, hint_set=null; const slot=[];
+      f${script('hint')}
+      for(const key of keys){ hint(key); if(hint_key===key) slot.push(key); }
+      return { slot, spent:Object.keys(hinted) };`)(start, keys) as { slot: string[]; spent: string[] }
+
+  it('coaches in free flight', () => {
+    expect(raise('air', ['brk', 'bolt', 'stick']).slot).toEqual(['brk', 'bolt', 'stick'])
+  })
+
+  it('shows a joust, and so every match, only the stick line, and spends none of the others', () => {
+    // The pattern lines read a low turn over the field as a circuit, and a line
+    // spent in the fight would be missing from a real approach afterwards.
+    expect(raise('joust', ['brk', 'bolt', 'stick'])).toEqual({ slot: ['stick'], spent: ['stick'] })
+  })
+
+  // Runs hints_watch once from the given start, with the jet just off the ship's
+  // bow and the field 20 km away, and returns the sets it handed the frame to.
+  const handed = (start: string) =>
+    new Function('start', `const cfg={ hints:true }, running=true, presenting=false, HINT={ stick:"stick", bar:"bar", side:"side" }, WAITING=new Set(), HINT_DWELL=5, glance=0,
+      CARRIER={ x:0, z:0 }, airports=[{ start:{ x:20000, z:0 } }], _watch_home={}, homeward_into=(p)=>p, ownship={ pos:{ x:200, y:20, z:0 }, squish:0, launching:false },
+      cold_start=false, bar_switch="extend", CIRCUIT=[], LAUNCH=[], RUNWAY=[], mission_start=()=>start, on_cat_spot=()=>-1;
+      let hinted={}, hint_key=null, hint_rows=null, hint_since=0, hint_set=null, ship_left=false; const sets=[];
+      const hint=()=>{}, hint_retire=()=>{}, hints_start=()=>false, read_gamepad=()=>null, pad_bindings=()=>[], unreachable=()=>"",
+        hints_launch=()=>sets.push("launch"), hints_runway=()=>sets.push("runway"), hints_carrier=()=>sets.push("carrier");
+      f${script('hints_watch')}
+      hints_watch(); return sets;`)(start) as string[]
+
+  it('hands a jet launched from the deck park to the launch set, as it does a catapult start', () => {
+    // Handed to the recovery set instead, the jet just off the catapult is
+    // inside 950 m of the ship and below the pattern, and is told to break.
+    expect(handed('carrier')).toEqual(['launch'])
+    expect(handed('deck')).toEqual(['launch'])
+    expect(handed('air')).toEqual(['carrier'])
+  })
+
+  interface Frame { ground: boolean; kt: number; along: number; feet: number }
+  // Flies hints_runway through the frames from the given start, along the
+  // runway in use, and returns the lines each frame raised.
+  const field = (start: string, frames: Frame[]) =>
+    new Function('start', 'frames', `const HINT={ lineup:"lineup", rotate:"rotate", cleanup:"cleanup", depart:"depart", initial:"initial", brk:"brk", downwind:"downwind", dirty:"dirty", donut:"donut", numbers:"numbers", ninety:"ninety", papi:"papi", rollout:"rollout", around:"around" };
+      const airports=[{ start:{ x:0, z:0 }, dir:{ x:1, z:0 }, sy:0 }], _runway_home={}, homeward_into=(p)=>p;
+      const ownship={ pos:{ x:0, y:0, z:0 }, fwd:{ x:1, y:0, z:0 }, cas:0, speed:0 };
+      let hinted={}, hinting=null, field_left=false, upwind=false, grounded=true; const said=[];
+      const hint=(key)=>{ if(hinted[key]) return; hinted[key]=1; said.push(key); }, hint_retire=()=>{}, handle_down=()=>false, on_ground=()=>grounded, over_runway=()=>true,
+        runway_heading=()=>"060", runway_reciprocal=()=>"240", runway_recoach=()=>{};
+      f${script('hints_runway')}
+      return frames.map((f)=>{ said.length=0; grounded=f.ground; ownship.cas=ownship.speed=f.kt/1.9438; ownship.pos.x=f.along; ownship.pos.y=f.feet/3.28084; hints_runway(start); return [...said]; });`)(start, frames) as string[][]
+  // Stopped on the runway, the roll, the lift-off, and the climb-out through the
+  // pattern's height band inside its 2,200 m box.
+  const takeoff: Frame[] = [
+    { ground: true, kt: 0, along: 200, feet: 0 },
+    { ground: true, kt: 120, along: 800, feet: 0 },
+    { ground: false, kt: 200, along: 1200, feet: 100 },
+    { ground: false, kt: 290, along: 1600, feet: 700 },
+    { ground: false, kt: 300, along: 2000, feet: 900 },
+  ]
+
+  it('coaches a jet taxied out from the apron through its takeoff, as it does one lined up on the runway', () => {
+    const coached = [['lineup'], ['rotate'], ['cleanup'], ['depart'], []]
+    expect(field('runway', takeoff)).toEqual(coached)
+    expect(field('apron', takeoff)).toEqual(coached)
+  })
+
+  it('holds the arrival set off the climb-out, whose height and line meet the initial\'s window', () => {
+    // A jet over the same ground that did not take off here is an arrival.
+    expect(field('air', takeoff.slice(2)).flat()).toContain('initial')
+    expect(field('apron', takeoff).flat()).not.toContain('initial')
   })
 })
