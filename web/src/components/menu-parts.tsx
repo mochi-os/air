@@ -91,6 +91,61 @@ export function SliderRow({
   )
 }
 
+// SplitRow divides a whole between two loads with one slider (#233, the
+// dispenser's chaff and flares): the track left of the thumb is the left load
+// and the rest the right, so the thumb all the way right is all of the left
+// one. Each is named with its count at its own end.
+export function SplitRow({
+  left,
+  right,
+  value,
+  total,
+  tight,
+  onChange,
+}: {
+  left: ReactNode
+  right: ReactNode
+  value: number // the left load
+  total: number
+  tight?: boolean
+  onChange: (value: number) => void
+}) {
+  const { formatNumber } = useFormat()
+  const labelId = useId()
+  const count = (n: number) => (
+    <span
+      className='text-foreground bg-muted border-border rounded border px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums'
+      style={{ fontFamily: 'var(--air-mono)' }}
+    >
+      {formatNumber(n)}
+    </span>
+  )
+  return (
+    <div className={tight ? 'space-y-2 px-3 py-1' : 'space-y-2 p-3'}>
+      <div className='flex items-center justify-between gap-2 text-sm'>
+        <span className='flex items-center gap-1.5'>
+          <Label id={labelId} className='text-card-foreground font-medium'>
+            {left}
+          </Label>
+          {count(value)}
+        </span>
+        <span className='flex items-center gap-1.5'>
+          <span className='text-card-foreground font-medium'>{right}</span>
+          {count(total - value)}
+        </span>
+      </div>
+      <Slider
+        aria-labelledby={labelId}
+        value={[value]}
+        min={0}
+        max={total}
+        step={1}
+        onValueChange={([v]) => onChange(v)}
+      />
+    </div>
+  )
+}
+
 // A number box that can actually be typed into. Clamping on every keystroke
 // rewrote the value mid-entry: in a field with a floor of 1500, the first digit
 // of 2000 became 1500, and emptying the box snapped it to a default. The draft

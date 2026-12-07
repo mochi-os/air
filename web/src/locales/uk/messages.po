@@ -656,6 +656,10 @@ msgstr "Найкраще планування (двигуни вимкнено)"
 msgid "Best sustained turn speed"
 msgstr "Швидкість найкращого усталеного розвороту"
 
+#: src/components/MissionSetup.tsx
+msgid "Beyond visual range"
+msgstr "За межами візуальної видимості"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
 msgstr "Двійковий файл не відображається"
@@ -768,10 +772,6 @@ msgstr "Призначення кнопок"
 #: src/components/Multiplayer.tsx
 msgid "BVR — weapons free from spawn"
 msgstr "BVR — вогонь вільний від самого старту"
-
-#: src/components/MissionSetup.tsx
-msgid "BVR, fight's on from the start"
-msgstr "BVR, вогонь вільний від самого старту"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -1626,6 +1626,10 @@ msgstr "Відображає мобільну бічну панель."
 msgid "Does not match the required pattern"
 msgstr "Не відповідає потрібному шаблону"
 
+#: src/components/MissionSetup.tsx
+msgid "Dogfight, weapons disabled until the merge"
+msgstr "Ближній повітряний бій, зброю вимкнено до зближення"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: src/components/SettingsDialog.tsx
@@ -2065,6 +2069,10 @@ msgstr "закрилки"
 #: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "теплові пастки"
+
+#: src/components/MissionSetup.tsx
+msgid "Flares"
+msgstr "Теплові пастки"
 
 #: src/components/GameCanvas.tsx
 msgid "FLARES"
@@ -4996,10 +5004,6 @@ msgstr "Сервер світу"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Сервер світу недоступний"
-
-#: src/components/MissionSetup.tsx
-msgid "WVR, fight's on at the pass"
-msgstr "WVR, вогонь вільний на розходженні"
 
 #: src/components/GameCanvas.tsx
 msgid "yaw"

@@ -135,15 +135,17 @@ export const PRESETS: Record<string, Loadout> = {
     8: { fixture: 'rail', stores: ['9m'] },
     9: { fixture: 'rail', stores: ['9m'] },
   }),
+  // Ten AMRAAMs and no tank (#234): twins on both wing stations each side and
+  // the cheeks. The server's beyond-visual-range bot flies the same fit
+  // (world/games/air/stores.go bots_loadout).
   fox3: normalize({
     1: { fixture: 'rail', stores: ['9m'] },
-    2: { fixture: 'rail', stores: ['120c'] },
-    3: { fixture: 'pylon', stores: ['120c'] },
+    2: { fixture: 'twin', stores: ['120c', '120c'] },
+    3: { fixture: 'twin', stores: ['120c', '120c'] },
     4: { fixture: 'rail', stores: ['120c'] },
-    5: { fixture: 'pylon', stores: ['tank'] },
     6: { fixture: 'rail', stores: ['120c'] },
-    7: { fixture: 'pylon', stores: ['120c'] },
-    8: { fixture: 'rail', stores: ['120c'] },
+    7: { fixture: 'twin', stores: ['120c', '120c'] },
+    8: { fixture: 'twin', stores: ['120c', '120c'] },
     9: { fixture: 'rail', stores: ['9m'] },
   }),
 }
@@ -176,6 +178,42 @@ export const FUEL: Record<string, number> = {
   fox3: 10800,
 }
 
+// CHAFF is the chaff each preset loads of the dispenser's 60 cartridges, the
+// rest flares (#233): none where nothing in the fight is radar-guided, and the
+// radar programme's 36 for the Fox 3 fit, whose fight opens beyond visual
+// range (countermeasures.ts load).
+export const CHAFF: Record<string, number> = {
+  gun: 0,
+  fox2: 0,
+  fox3: 36,
+}
+
+// bundles is the chaff a loadout saved before the slider loads: its preset's,
+// or for a fit of the player's own the Fox 3 figure where it carries an AMRAAM
+// and none otherwise.
+export function bundles(loadout: Loadout): number {
+  const name = matches(loadout)
+  if (name) return CHAFF[name]
+  return amraams(loadout).length ? CHAFF.fox3 : 0
+}
+
+// request is the stores map a join carries (#17): the stations, with the fuel
+// (#221) and the dispenser split (#233) riding in the same map rather than
+// fields of their own - the world server passes it through verbatim, and air's
+// normalizer walks stations 1..9 and ignores every other key, so neither needed
+// a protocol change. A value left out takes the match's own.
+export function request(
+  loadout: Record<string, { fixture: string; stores: string[] }> | undefined,
+  fuel?: number,
+  chaff?: number
+): Record<string, unknown> {
+  return {
+    ...(loadout ?? {}),
+    ...(fuel ? { fuel } : {}),
+    ...(chaff !== undefined ? { chaff } : {}),
+  }
+}
+
 // migrate maps the retired boolean to its preset: armed configs become
 // Fox 2, guns-only becomes Gun.
 export function migrate(missiles: boolean): Loadout {
@@ -195,9 +233,9 @@ export function matches(loadout: Loadout): string {
 // chosen is the preset button the setup highlights, without storing a name:
 // the fit and the fuel both as that button loads them, so a preset whose fuel
 // has been moved off its figure reads as a fill of the player's own.
-export function chosen(loadout: Loadout, fuel: number): string {
+export function chosen(loadout: Loadout, fuel: number, chaff: number): string {
   const name = matches(loadout)
-  return name && FUEL[name] === fuel ? name : ''
+  return name && FUEL[name] === fuel && CHAFF[name] === chaff ? name : ''
 }
 
 // missiles_loaded: the derived predicate that replaced cfg.missiles — it

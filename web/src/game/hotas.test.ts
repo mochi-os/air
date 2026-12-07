@@ -12,7 +12,8 @@ import { describe, expect, it } from 'vitest'
 // nosewheel steering modes, the ejection seat's SAFE/ARMED handle and the
 // canopy's emergency controls. engine.ts cannot be imported (WebGL at module
 // scope), so the pieces are lifted as text and run against stand-ins.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 function lift(name: string): string {
   const start = ((at: number) => (at >= 0 ? at : source.search(new RegExp(`\\n(?:const|let) ${name}=`)) + 1))(source.indexOf(`function ${name}(`)) // a function, or a scratch record declared on a line of its own
   if (start < 0) throw new Error(`${name} not found in engine.ts`)
@@ -174,6 +175,10 @@ describe('the dispense switch', () => {
     expect(filled('const MULTIPLAYER=true, weapons_rule="fox2", net={ welcome:{ parameters:{} } }, cfg={};')).toEqual({ flares: 60, chaff: 0 })
     expect(filled('const MULTIPLAYER=false, cfg={ task:"joust", duel:"bvr" }, missiles_on=()=>true;')).toEqual({ flares: 24, chaff: 36 })
     expect(filled('const MULTIPLAYER=false, cfg={ task:"joust", duel:"merge" }, missiles_on=()=>true;')).toEqual({ flares: 60, chaff: 0 })
+    // The pilot's own split, chosen in the loadout (#233), is the load in single
+    // player and in a match alike - the split the server arms his jet with.
+    expect(filled('const MULTIPLAYER=true, weapons_rule="open", net={ welcome:{ parameters:{ start:"bvr" } } }, cfg={ chaff:50 };')).toEqual({ flares: 10, chaff: 50 })
+    expect(filled('const MULTIPLAYER=false, cfg={ task:"joust", duel:"bvr", chaff:0 }, missiles_on=()=>true;')).toEqual({ flares: 60, chaff: 0 })
     expect(lift('reset_ownship')).toMatch(/dispenser_fill\(ownship\);/) // every single-player start and respawn
     expect(source.match(/ownship\.amraam=stores_amraams\(ownship\.loadout\|\|loadout\(\)\)\.length; dispenser_fill\(ownship\);/g)).toHaveLength(2) // the deck crew's and the strip's service
     expect(source).toMatch(/master=default_master\(\); default_radar\(\); dispenser_fill\(ownship\);/) // a match's welcome: its rule and start set the mix

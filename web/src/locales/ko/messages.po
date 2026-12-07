@@ -656,6 +656,10 @@ msgstr "최적 활공 (엔진 정지)"
 msgid "Best sustained turn speed"
 msgstr "최적 지속 선회 속도"
 
+#: src/components/MissionSetup.tsx
+msgid "Beyond visual range"
+msgstr "가시거리 밖"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
 msgstr "바이너리 파일은 표시되지 않습니다"
@@ -768,10 +772,6 @@ msgstr "버튼 매핑"
 #: src/components/Multiplayer.tsx
 msgid "BVR — weapons free from spawn"
 msgstr "BVR — 시작부터 무기 자유"
-
-#: src/components/MissionSetup.tsx
-msgid "BVR, fight's on from the start"
-msgstr "BVR, 시작부터 무기 자유"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -1626,6 +1626,10 @@ msgstr "모바일 사이드바를 표시해요."
 msgid "Does not match the required pattern"
 msgstr "필요한 패턴과 일치하지 않습니다"
 
+#: src/components/MissionSetup.tsx
+msgid "Dogfight, weapons disabled until the merge"
+msgstr "도그파이트, 머지까지 무장 비활성"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: src/components/SettingsDialog.tsx
@@ -2064,6 +2068,10 @@ msgstr "플랩"
 
 #: src/components/GameCanvas.tsx
 msgid "flares"
+msgstr "플레어"
+
+#: src/components/MissionSetup.tsx
+msgid "Flares"
 msgstr "플레어"
 
 #: src/components/GameCanvas.tsx
@@ -4996,10 +5004,6 @@ msgstr "월드 서버"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "월드 서버에 연결할 수 없습니다"
-
-#: src/components/MissionSetup.tsx
-msgid "WVR, fight's on at the pass"
-msgstr "WVR, 교차 시 무기 자유"
 
 #: src/components/GameCanvas.tsx
 msgid "yaw"

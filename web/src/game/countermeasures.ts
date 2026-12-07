@@ -96,6 +96,15 @@ export function load(p: Programme): { flare: number; chaff: number } {
   const flare = Math.round((CARTRIDGES * p.flare.count) / (p.flare.count + p.chaff.count))
   return { flare, chaff: CARTRIDGES - flare }
 }
+// split: the load the pilot chose for the flight (#233) - that many chaff
+// bundles of the 60 cartridges, the rest flares - or, where none was chosen,
+// the programme's own ratio (load). A choice is whole cartridges inside the
+// dispenser.
+export function split(chaff: number | undefined, p: Programme): { flare: number; chaff: number } {
+  if (typeof chaff !== 'number' || !Number.isFinite(chaff)) return load(p)
+  const bundles = Math.min(CARTRIDGES, Math.max(0, Math.round(chaff)))
+  return { flare: CARTRIDGES - bundles, chaff: bundles }
+}
 // A programme under way: what it is, when it started, and what of each
 // category it has released.
 export interface Running {

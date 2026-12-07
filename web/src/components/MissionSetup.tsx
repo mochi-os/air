@@ -96,7 +96,9 @@ import {
   type LobbyWatch,
   type WorldChatLine,
 } from '../game/net'
+import { CARTRIDGES } from '../game/countermeasures'
 import {
+  CHAFF,
   FUEL,
   PRESETS,
   asymmetry,
@@ -116,7 +118,7 @@ import { LobbyFailure, Multiplayer } from './Multiplayer'
 import { ServerList, ServerRow } from './ServerList'
 import { SettingsDialog } from './SettingsDialog'
 import { CLOUD_ICONS, START_ICONS, TOD_ICONS } from './menu-icons'
-import { SliderRow, SwitchRow, MenuDialog } from './menu-parts'
+import { SliderRow, SplitRow, SwitchRow, MenuDialog } from './menu-parts'
 import { FeedbackDialog } from './Feedback'
 
 const LoadoutPreview = lazy(() =>
@@ -344,17 +346,21 @@ const FULL_FUEL = 10800
 function Armament({
   stores,
   fuel,
+  chaff,
   catapult,
   onChange,
   onFuel,
+  onChaff,
   onPreset,
 }: {
   stores: Record<string, StationSlot>
   fuel: number
+  chaff: number // the dispenser's chaff bundles, the rest of its cartridges flares (#233)
   catapult: boolean
   onChange: (stores: Record<string, StationSlot>) => void
   onFuel: (fuel: number) => void
-  onPreset: (stores: Record<string, StationSlot>, fuel: number) => void
+  onChaff: (chaff: number) => void
+  onPreset: (stores: Record<string, StationSlot>, fuel: number, chaff: number) => void
 }) {
   // Through the app's formatter, not the browser's: the flight log and the
   // server list already group their numbers on the account's locale, and this
@@ -376,7 +382,7 @@ function Armament({
     }
   }, [book])
   const loadout = normalize(stores)
-  const preset = chosen(loadout, fuel)
+  const preset = chosen(loadout, fuel, chaff)
   const positions: Record<number, ReactNode> = {
     1: <Trans>Left wingtip</Trans>,
     2: <Trans>Left wing</Trans>,
@@ -460,7 +466,11 @@ function Armament({
                 active && 'bg-primary/10 text-primary'
               )}
               onClick={() =>
-                onPreset(structuredClone(PRESETS[entry.name]), FUEL[entry.name])
+                onPreset(
+                  structuredClone(PRESETS[entry.name]),
+                  FUEL[entry.name],
+                  CHAFF[entry.name]
+                )
               }
             >
               {active && <Check className='size-3.5' />}
@@ -538,6 +548,18 @@ function Armament({
         suffix=' lb'
         tight
         onChange={onFuel}
+      />
+
+      {/* One slider across the dispenser's cartridges (#233): the track left of
+          the thumb is chaff, the rest flares, so more of one is less of the
+          other. */}
+      <SplitRow
+        left={<Trans>Chaff</Trans>}
+        right={<Trans>Flares</Trans>}
+        value={chaff}
+        total={CARTRIDGES}
+        tight
+        onChange={onChaff}
       />
 
       {book && (
@@ -1452,6 +1474,7 @@ function ServerFlow({
             onRules={(rules) => set('rules', rules)}
             stores={config.stores}
             fuel={Number(config.fuel) || FULL_FUEL}
+            chaff={config.chaff}
             /* The same editor the mission panel uses, so a match is armed and
                fuelled exactly as single player is (2026-09-15). Every join
                carries it — the creator's as much as anyone else's — and the
@@ -1462,11 +1485,13 @@ function ServerFlow({
               <Armament
                 stores={config.stores}
                 fuel={Number(config.fuel) || FULL_FUEL}
+                chaff={config.chaff}
                 catapult={false}
                 onChange={(v) => set('stores', v)}
                 onFuel={(v) => set('fuel', v)}
-                onPreset={(stores, fuel) =>
-                  onChange({ ...config, stores, fuel })
+                onChaff={(v) => set('chaff', v)}
+                onPreset={(stores, fuel, chaff) =>
+                  onChange({ ...config, stores, fuel, chaff })
                 }
               />
             }
@@ -1589,12 +1614,12 @@ function MissionPanel({
                     options={[
                       {
                         value: 'merge',
-                        label: <Trans>WVR, fight's on at the pass</Trans>,
+                        label: <Trans>Dogfight, weapons disabled until the merge</Trans>,
                         icon: START_ICONS.merge,
                       },
                       {
                         value: 'bvr',
-                        label: <Trans>BVR, fight's on from the start</Trans>,
+                        label: <Trans>Beyond visual range</Trans>,
                         icon: START_ICONS.bvr,
                       },
                     ]}
@@ -1760,10 +1785,14 @@ function MissionPanel({
         <Armament
           stores={config.stores}
           fuel={Number(config.fuel) || FULL_FUEL}
+          chaff={config.chaff}
           catapult={config.start === 'carrier'}
           onChange={(v) => set('stores', v)}
           onFuel={(v) => set('fuel', v)}
-          onPreset={(stores, fuel) => onChange({ ...config, stores, fuel })}
+          onChaff={(v) => set('chaff', v)}
+          onPreset={(stores, fuel, chaff) =>
+            onChange({ ...config, stores, fuel, chaff })
+          }
         />
       </section>
     </div>

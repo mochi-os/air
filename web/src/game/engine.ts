@@ -6041,7 +6041,7 @@ const muzzle=1050; const gun={};
 const ROUND_LENGTH=2600;
 function round_length(alt){ return ROUND_LENGTH*Math.exp(Math.max(alt,0)/8500); }
 const MAGAZINE=578;   // the M61's load: the ownship's magazine, and the nominal the bandit's expenditure is reported against
-function dispenser_fill(st){ const c=countermeasures.load(dispenser_programme()); st.flares=c.flare; st.chaff=c.chaff; }   // the legacy Hornet's two ALE-47 buckets: 60 cartridges, flares and chaff in the ratio of the match's default programme (countermeasures.load), the load the server arms every jet with
+function dispenser_fill(st){ const c=countermeasures.split(cfg.chaff,dispenser_programme()); st.flares=c.flare; st.chaff=c.chaff; }   // the legacy Hornet's two ALE-47 buckets: 60 cartridges, split as the pilot chose in the loadout (#233), the split the server arms his jet with; where none was chosen, in the ratio of the match's default programme (countermeasures.load)
 // The weapon and defensive panels, the radios and the identification equipment (armament.ts, countermeasures.ts,
 // communication.ts, identification.ts, mids.ts): arms is the master arm panel with the selective jettison controls
 // (#7); suite the dispenser, the jammer and the RWR's control indicator (#10, #9); uhf comm 1 and comm 2, the

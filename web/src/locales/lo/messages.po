@@ -656,6 +656,10 @@ msgstr "ຮ່ອນດີສຸດ (ເຄື່ອງຈັກດັບ)"
 msgid "Best sustained turn speed"
 msgstr "ຄວາມໄວການລ້ຽວຕໍ່ເນື່ອງທີ່ດີສຸດ"
 
+#: src/components/MissionSetup.tsx
+msgid "Beyond visual range"
+msgstr "ເກີນໄລຍະສາຍຕາ"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
 msgstr "ບໍ່ສະແດງໄຟລ໌ຖານສອງ"
@@ -768,10 +772,6 @@ msgstr "ການກຳນົດປຸ່ມ"
 #: src/components/Multiplayer.tsx
 msgid "BVR — weapons free from spawn"
 msgstr "BVR — ອາວຸດເສລີແຕ່ຕົ້ນ"
-
-#: src/components/MissionSetup.tsx
-msgid "BVR, fight's on from the start"
-msgstr "BVR, ອາວຸດເສລີແຕ່ຕົ້ນ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -1626,6 +1626,10 @@ msgstr "ສະແດງແຖບຂ້າງມືຖື."
 msgid "Does not match the required pattern"
 msgstr "ບໍ່ກົງກັບຮູບແບບທີ່ຕ້ອງການ"
 
+#: src/components/MissionSetup.tsx
+msgid "Dogfight, weapons disabled until the merge"
+msgstr "ການສູ້ຮົບທາງອາກາດໃກ້ຊິດ, ປິດອາວຸດຈົນກວ່າຈະພົບກັນ"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: src/components/SettingsDialog.tsx
@@ -2064,6 +2068,10 @@ msgstr "ຟລັບ"
 
 #: src/components/GameCanvas.tsx
 msgid "flares"
+msgstr "ພະລຸ"
+
+#: src/components/MissionSetup.tsx
+msgid "Flares"
 msgstr "ພະລຸ"
 
 #: src/components/GameCanvas.tsx
@@ -4996,10 +5004,6 @@ msgstr "ເຊີບເວີໂລກ"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "ບໍ່ສາມາດເຊື່ອມຕໍ່ຫາເຊີບເວີໂລກໄດ້"
-
-#: src/components/MissionSetup.tsx
-msgid "WVR, fight's on at the pass"
-msgstr "WVR, ອາວຸດເສລີເມື່ອຜ່ານກັນ"
 
 #: src/components/GameCanvas.tsx
 msgid "yaw"

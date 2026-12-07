@@ -9,7 +9,7 @@
 // the seed on a fresh account, and persist it), a saved config -> APPLY,
 // nothing saved -> SEED the server from local. A load that failed is no
 // answer: it is asked again, and until one comes the account is unknown.
-import { migrate, normalize } from '../game/stores'
+import { bundles, migrate, normalize } from '../game/stores'
 import { DEFAULT_CONFIG, type MissionConfig } from './config'
 
 export type LoadOutcome = 'keep' | 'flush' | 'apply' | 'seed'
@@ -102,7 +102,8 @@ const TIERS = new Map<string, MissionConfig['bandit']>([
 // absorb turns what config/load returned into a whole config: the defaults
 // under it, every retired key gone, the stores map normalized (a legacy save
 // carries the retired missiles boolean and no stores map, and migrates to the
-// matching preset, #17), and a bandit saved under a tier's former name renamed.
+// matching preset, #17), a bandit saved under a tier's former name renamed, and
+// a save from before the dispenser split (#233) given its loadout's (bundles).
 // Read `missiles` BEFORE stripping: it still decides the preset, and
 // stripRetired copies, so it survives here.
 export function absorb(saved: Partial<MissionConfig>): MissionConfig {
@@ -111,7 +112,8 @@ export function absorb(saved: Partial<MissionConfig>): MissionConfig {
   const kept = stripRetired(legacy) as Partial<MissionConfig>
   const bandit = TIERS.get(String(kept.bandit))
   if (bandit) kept.bandit = bandit
-  return { ...DEFAULT_CONFIG, ...kept, stores } as MissionConfig
+  const chaff = typeof kept.chaff === 'number' ? kept.chaff : bundles(stores)
+  return { ...DEFAULT_CONFIG, ...kept, stores, chaff } as MissionConfig
 }
 
 // The settings a new account takes from the browser it first signs in on: the
