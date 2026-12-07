@@ -1540,7 +1540,7 @@ describe('the HUD box in a replay: the recorded lock and target', () => {
       `const RADAR=new Radar(), RADAR_FRAME=${FRAME}, RADAR_BARS=${JSON.stringify(BARS)}, D2R=Math.PI/180, RWR=new Rwr();
        const suite=countermeasures.fresh(true), tones={ paints:0, lock:false };
        const rwr_level=()=>1, audio_rwr_paint=()=>{ tones.paints++; }, audio_rwr=(lock)=>{ tones.lock=lock; };
-       let playback_radiating=false, playback_contacts=0, playback_alarm=null;
+       let playback_radiating=false, playback_dispensing=false, playback_contacts=0, playback_alarm=null;
        ${lift('rwr_alarm')}
        const MULTIPLAYER=false, has_enemy=false, net=null, playback={};
        const bandit={ group:{ visible:false } };
@@ -1551,7 +1551,8 @@ describe('the HUD box in a replay: the recorded lock and target', () => {
        ${lift('radar_target')}
        ${lift('playback_sensor')}
        ${lift('jammer_loud')}
-       return { RADAR, RWR, suite, tones, remotes, hud_target, radar_target, jammer_loud, step:(properties)=>playback_sensor(properties&&{ properties }) };`
+       ${lift('dispenser_lit')}
+       return { RADAR, RWR, suite, tones, remotes, hud_target, radar_target, jammer_loud, dispenser_lit, step:(properties)=>playback_sensor(properties&&{ properties }) };`
     )(Radar, THREE, Rwr, rwr_read, countermeasures) as {
       RADAR: Radar
       RWR: Rwr
@@ -1561,6 +1562,7 @@ describe('the HUD box in a replay: the recorded lock and target', () => {
       hud_target(): Jet | null
       radar_target(track: number): { position: { x: number }; velocity: { x: number } } | null
       jammer_loud(): boolean
+      dispenser_lit(): boolean
       step(properties: Record<string, string> | null): void
     }
   }
@@ -1625,6 +1627,20 @@ describe('the HUD box in a replay: the recorded lock and target', () => {
     expect(r.suite.jammer).toBe('receive')
     r.step({ Radar: 'rws', Jammer: '1' })
     expect(r.suite.jammer).toBe('transmit')
+  })
+
+  it('puts the DISPENSER switch and the DISP light back, leaving the switch alone on an older recording', () => {
+    const r = replay()
+    r.suite.dispenser = 'off' // the replaying client's own
+    r.step({ Radar: 'rws', Dispenser: 'bypass', Dispensing: '0' })
+    expect([r.suite.dispenser, r.dispenser_lit()]).toEqual(['bypass', false])
+    r.step({ Radar: 'rws', Dispenser: 'on', Dispensing: '1' }) // a programme running
+    expect([r.suite.dispenser, r.dispenser_lit()]).toEqual(['on', true])
+    r.step({ Radar: 'rws', Dispenser: 'on', Dispensing: '0' })
+    expect(r.dispenser_lit()).toBe(false)
+    r.suite.dispenser = 'off'
+    r.step({ Radar: 'rws' }) // a recording from before the switch was recorded
+    expect([r.suite.dispenser, r.dispenser_lit()]).toEqual(['off', false])
   })
 
   it('draws the RWR contacts recorded, aged as they were, and sounds a new one', () => {
