@@ -16,6 +16,9 @@ import {
   stamp,
   channels,
   airspeed,
+  rwr_read,
+  rwr_text,
+  type Heard,
 } from './acmi'
 import { EARTH, HOME, between, point } from './earth'
 
@@ -953,7 +956,7 @@ it('records flares, throttle, the sensor picture, and the match rules', () => {
       ...(lock !== undefined ? { lock } : {}),
       rwrlock: false,
       rwrmissile: lock !== undefined,
-      jammer: false,
+      jammer: 'receive',
       ...(target !== undefined ? { target } : {}),
     },
   })
@@ -1036,6 +1039,58 @@ it('records the antenna elevation and bars with the sensor picture', () => {
   expect(mine[2]).toContain('Antenna=-4') // the antenna alone moving writes the group
   expect(mine[3]).toContain('Bars=4')
   expect(lift('recording_sample')).toContain('antenna:Math.round(RADAR.centre.elevation/D2R), bars:RADAR.count()') // the engine records the scan it flew
+})
+
+// The jammer and the RWR as the replay draws them back: the ECM knob and
+// whether the set radiated ride in the sensor group; the RWR's contacts ride
+// on their own channel, since every turn moves their bearings.
+it('records the ECM knob, whether the jammer radiated and the RWR contacts', () => {
+  const jet = (jammer: string, radiating: boolean, rwr: Heard[]): Sample['objects'][number] => ({
+    id: 1,
+    x: 0,
+    y: 1000,
+    z: 0,
+    roll: 0,
+    pitch: 0,
+    yaw: 0,
+    name: 'FA-18C',
+    label: 'P',
+    colour: 'Blue',
+    kind: 'Air+FixedWing',
+    data: { radar: 'tws', jammer, radiating, rwr },
+  })
+  const east = { bearing: Math.PI / 2, locked: true, missile: false, age: 0 }
+  const south = { bearing: Math.PI, locked: false, missile: false, age: 3.2 }
+  const text = acmi(
+    [
+      { time: 0, objects: [jet('receive', false, [])] },
+      { time: 0.1, objects: [jet('transmit', false, [east])] },
+      { time: 0.2, objects: [jet('transmit', true, [east])] },
+      { time: 0.3, objects: [jet('transmit', true, [east, south])] },
+      { time: 0.4, objects: [jet('transmit', true, [east, south])] },
+      { time: 0.5, objects: [jet('transmit', false, [])] },
+    ],
+    new Date(0),
+    't'
+  )
+  const mine = text.split('\n').filter((l) => l.startsWith('1,T='))
+  expect(mine[0]).toContain('Jammer=receive')
+  expect(mine[0]).toContain('Radiating=0')
+  expect(mine[0]).toContain('Rwr=') // no contacts yet: written once, empty
+  expect(mine[1]).toContain('Jammer=transmit')
+  expect(mine[1]).toContain('Rwr=90l')
+  expect(mine[2]).toContain('Radiating=1')
+  expect(mine[2]).not.toContain('Rwr=') // unchanged: suppressed
+  expect(mine[3]).toContain('Rwr=90l;180@3')
+  expect(mine[3]).not.toContain('Jammer=') // the sensor group unchanged
+  expect(mine[4]).not.toContain('Rwr=')
+  expect(mine[5]).toMatch(/Rwr=(,|$)/) // the contacts gone: an empty field
+  expect(rwr_read('90l;180@3;270m')).toEqual([
+    { bearing: Math.PI / 2, locked: true, missile: false, age: 0 },
+    { bearing: Math.PI, locked: false, missile: false, age: 3 },
+    { bearing: (3 * Math.PI) / 2, locked: false, missile: true, age: 0 },
+  ])
+  expect(rwr_text(rwr_read('90l;180@3;270m'))).toBe('90l;180@3;270m')
 })
 
 // A flight saves itself every minute (#16), so the recorder renders the same

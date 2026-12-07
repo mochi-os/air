@@ -406,7 +406,7 @@ describe('the start systems (#133)', () => {
       ['2B Link 16', /function link_sense\(\)\{ return \{ power:buses\.ac&&fed\(2,"b"\),/],
       ['3A jammer', /function jammer_armed\(\)\{ return buses\.ac&&fed\(3,"a"\)&&suite\.jammer==="transmit"; \}/],
       ['3A jammer radiating', /countermeasures\.radiating\(suite,RWR\.locked\(\)\|\|RWR\.warned\(\),buses\.ac&&fed\(3,"a"\),sim_time\)/],
-      ['3A jammer lights', /countermeasures\.lamps\(suite,RWR\.locked\(\)\|\|RWR\.warned\(\),buses\.ac&&fed\(3,"a"\),/],
+      ['3A jammer lights', /const alarm=rwr_alarm\(\), j=countermeasures\.lamps\(suite,alarm\.lock\|\|alarm\.missile,buses\.ac&&fed\(3,"a"\),/],
       ['3A RWR AI light', /lamp_set\(l\.ai,suite\.receiver\.power&&buses\.ac&&fed\(3,"a"\)&&/],
       ['3A anti-skid', /function guarded\(\)\{ return antiskid&&fed\(3,"a"\)&&!pulled&&!parking; \}/],
       ['4A intercom: voice alerts', /if\(!audio_voiced\(message\)\|\|!buses\.essential\|\|!fed\(4,"a"\)\|\|/],

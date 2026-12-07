@@ -15,7 +15,8 @@ import * as countermeasures from './countermeasures'
 // FULL selected above 250 kt, or any flap off; none of them reads flap
 // position. engine.ts cannot be imported (WebGL at module scope), so the flap
 // lines of lamps_update are read as text and stepped against stand-ins.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 const block = /\n\tif\(l\.half\)\{ const slow=[\s\S]*?lamp_set\(l\.flaps,[^\n]*\n/.exec(source)?.[0] ?? ''
 
 interface Case { flap: number; kt: number; jam?: number; hyd?: [number, number] }
@@ -78,15 +79,17 @@ describe('the flap position lights', () => {
 // jammer: the ECM knob's position; painted: a radar has the jet locked or a missile is guiding; tested: seconds since
 // the knob came to BIT; dispensed: seconds since a programme ran; contacts: what
 // the RWR holds, each a lock or a search paint, a missile's seeker or not, heard that long ago; receiver: its POWER.
-interface Panel { speedbrake?: number; bar?: number; target?: number; extend?: boolean; jammer?: string; painted?: boolean; tested?: number; dispensed?: number; contacts?: { locked?: boolean; missile?: boolean; age?: number }[]; receiver?: boolean; ac?: boolean; master?: string; taping?: string }
+interface Panel { speedbrake?: number; bar?: number; target?: number; extend?: boolean; jammer?: string; painted?: boolean; tested?: number; dispensed?: number; contacts?: { locked?: boolean; missile?: boolean; age?: number }[]; receiver?: boolean; playback?: boolean; alarm?: { lock: boolean; missile: boolean }; ac?: boolean; master?: string; taping?: string }
 function panel(p: Panel): string[] {
   const block = /\n\t\/\/ glareshield panels \(#12\)[\s\S]*?lamp_set\(l\.rcdr,[^\n]*\n/.exec(source)?.[0] ?? ''
   const recording = /\nfunction recording\(\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
-  if (!block || !recording) throw new Error('glareshield panel block not found in engine.ts')
+  const alarm = /\nfunction rwr_alarm\(\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
+  if (!block || !recording || !alarm) throw new Error('glareshield panel block not found in engine.ts')
   const run = new Function('p', 'countermeasures', `const STATE={speedbrake:0}, out=[p.speedbrake||0], ownship={bar:p.bar||0, barTarget:p.target??p.bar??0}, bar_switch=p.extend?"extend":"retract", sim_time=100, ASPJ_TEST=20;
     const suite=countermeasures.fresh(true); suite.jammer=p.jammer||"off"; suite.tested=100-(p.tested??0); if(p.dispensed!==undefined) suite.dispensed=100-p.dispensed; suite.receiver.power=p.receiver??true;
     const RWR={ time:100, contacts:(p.contacts||[]).map(c=>({ locked:!!c.locked, missile:!!c.missile, at:100-(c.age||0) })), locked:()=>!!p.painted, warned:()=>false };
     const buses={ ac:p.ac??true }, fed=()=>true, master=p.master||"nav", taping=p.taping||"automatic"; ${recording}
+    const playback=p.playback?{}:null, playback_alarm=p.alarm??null; ${alarm}
     const l={spdbrk:{},lbar:{},aspj:{},xmit:{},rec:{},stby:{},go:{},nogo:{},disp:{},ai:{},rcdr:{}}, lamp_set=(m,on)=>{ m.on=!!on; }; ${block}
     return Object.keys(l).filter((k)=>l[k].on);`)
   return run(p, countermeasures) as string[]
@@ -187,6 +190,14 @@ describe('the glareshield panels', () => {
     expect(panel({ contacts: [{}, {}] })).toEqual([]); expect(panel({ contacts: [{ locked: true, missile: true }] })).toEqual([])
     expect(panel({ contacts: [{ locked: true, age: 1 }] })).toEqual([]) // a lock no longer heard
     expect(panel({ contacts: [{ locked: true }], receiver: false })).toEqual([]); expect(panel({ contacts: [{ locked: true }], ac: false })).toEqual([])
+  })
+
+  it('light AI and XMIT in a replay of a recording that carries the lock warning but no contacts', () => {
+    const lock = { lock: true, missile: false }
+    expect(panel({ playback: true, alarm: lock })).toEqual(['ai'])
+    expect(panel({ playback: true, alarm: lock, jammer: 'transmit' })).toEqual(['aspj', 'xmit', 'ai'])
+    expect(panel({ playback: true, alarm: { lock: false, missile: true }, jammer: 'transmit' })).toEqual(['aspj', 'xmit']) // a missile's seeker: XMIT, not AI
+    expect(panel({ alarm: lock, jammer: 'transmit' })).toEqual(['aspj', 'rec']) // left over once the replay has ended: the live set decides
   })
 
   it('kept the gear unit as it was', () => {
@@ -696,13 +707,14 @@ describe('the lights test', () => {
   const test = /\nfunction lights_switch\(\)\{[^\n]*\nfunction lights_test\(\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
   const set = /\nfunction lamp_set\(m,on\)\{[^\n]*\n[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
   const down = /\nfunction handle_down\(st\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
+  const alarm = /\nfunction rwr_alarm\(\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
   interface Light { on: boolean; swaps: number }
   interface Rig { frame(held: boolean): Record<string, Light> }
   const rig = (c: { unpowered?: boolean; playback?: boolean; caution?: boolean; clicked?: number; fire?: boolean; essential?: boolean; batt?: boolean; seat?: boolean; spin?: string; ready?: boolean } = {}): Rig => {
-    for (const [name, text] of [['lamps_update', update], ['lights_test', test], ['lamp_set', set], ['handle_down', down]]) if (!text) throw new Error(name + ' not found in engine.ts')
-    return new Function('c', 'countermeasures', `let lamps_testing=false, unpowered=!!c.unpowered, handle_lit=-1, lights_clicked=c.clicked??-Infinity; const playback=c.playback?{}:null;
+    for (const [name, text] of [['lamps_update', update], ['lights_test', test], ['lamp_set', set], ['handle_down', down], ['rwr_alarm', alarm]]) if (!text) throw new Error(name + ' not found in engine.ts')
+    return new Function('c', 'countermeasures', `let lamps_testing=false, unpowered=!!c.unpowered, handle_lit=-1, lights_clicked=c.clicked??-Infinity; const playback=c.playback?{}:null, playback_alarm=null;
       const keys=new Set(), key_of=(a)=>a==="lights.test"?"Shift+KeyL":"None", held=(a)=>keys.has(key_of(a));
-      ${test}${set}${down}
+      ${test}${set}${down}${alarm}
       const lens=()=>{ const m={ userData:{ lens:{ on:"on", off:"off" }, on:false }, swaps:0 }; let map="off"; m.material={ get map(){ return map; }, set map(v){ map=v; m.swaps++; } }; return m; };
       const plain=()=>({ userData:{ lit:0x2fd24a }, material:{ opacity:0 }, swaps:0 });
       const l={}; for(const n of ["fireL","fireR","caution","apufire","go","nogo","stby","disp","rcdr","spdbrk","lbar","aspj","xmit","rec","ai","hook","fuello","genL","genR","fces","lock","shoot","bleedL","bleedR","battsw","ckseat","apuacc","gentie","spin","ready"]) l[n]=lens();
