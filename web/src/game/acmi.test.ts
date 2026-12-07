@@ -24,7 +24,8 @@ import { EARTH, HOME, between, point } from './earth'
 
 // engine.ts cannot be imported (WebGL at module scope): the recorder's engine
 // half is read from its source, and lift cuts one top-level function out of it.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 function lift(name: string): string {
   const start = ((at: number) => (at >= 0 ? at : source.search(new RegExp(`\\n(?:const|let) ${name}=`)) + 1))(source.indexOf(`function ${name}(`)) // a function, or a scratch record declared on a line of its own
   expect(start, `${name} in engine.ts`).toBeGreaterThan(0)
@@ -1091,6 +1092,44 @@ it('records the ECM knob, whether the jammer radiated and the RWR contacts', () 
     { bearing: (3 * Math.PI) / 2, locked: false, missile: true, age: 0 },
   ])
   expect(rwr_text(rwr_read('90l;180@3;270m'))).toBe('90l;180@3;270m')
+  const sample = lift('recording_sample') // the engine records the knob, the set and the display
+  expect(sample).toContain('jammer:suite.jammer, radiating:jammer_loud()')
+  expect(sample).toContain('rwr:RWR.contacts.map(c=>({ bearing:c.bearing, locked:c.locked, missile:!!c.missile, age:RWR.time-c.at }))')
+})
+
+it('records the DISPENSER switch and the DISP light with the sensor group', () => {
+  const jet = (dispenser: string, dispensing: boolean): Sample['objects'][number] => ({
+    id: 1,
+    x: 0,
+    y: 1000,
+    z: 0,
+    roll: 0,
+    pitch: 0,
+    yaw: 0,
+    name: 'FA-18C',
+    label: 'P',
+    colour: 'Blue',
+    kind: 'Air+FixedWing',
+    data: { radar: 'tws', dispenser, dispensing },
+  })
+  const text = acmi(
+    [
+      { time: 0, objects: [jet('on', false)] },
+      { time: 0.1, objects: [jet('on', true)] },
+      { time: 0.2, objects: [jet('on', true)] },
+      { time: 0.3, objects: [jet('bypass', false)] },
+    ],
+    new Date(0),
+    't'
+  )
+  const mine = text.split('\n').filter((l) => l.startsWith('1,T='))
+  expect(mine[0]).toContain('Dispenser=on')
+  expect(mine[0]).toContain('Dispensing=0')
+  expect(mine[1]).toContain('Dispensing=1') // a programme running
+  expect(mine[2]).not.toContain('Dispens') // unchanged: the group suppressed
+  expect(mine[3]).toContain('Dispenser=bypass')
+  expect(mine[3]).toContain('Dispensing=0')
+  expect(lift('recording_sample')).toContain('dispenser:suite.dispenser, dispensing:dispenser_lit()') // the engine records the switch and the light
 })
 
 // A flight saves itself every minute (#16), so the recorder renders the same

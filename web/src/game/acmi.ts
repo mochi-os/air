@@ -205,9 +205,9 @@ interface Flight {
   burner?: number
   // The sensor picture: radar mode (rws / tws / stt / sil), the L&S target's
   // recorded id, whether the RWR held a hard-lock warning and a MISSILE call,
-  // the ECM knob and whether the jammer radiated, and the pilot's
-  // designated/boxed target — "no shot" and "shooting at the wrong thing" are
-  // different findings.
+  // the ECM knob and whether the jammer radiated, the DISPENSER switch and the
+  // DISP light, and the pilot's designated/boxed target — "no shot" and
+  // "shooting at the wrong thing" are different findings.
   radar?: string
   antenna?: number // the scan's centre, whole degrees off the horizontal
   bars?: number // the bars the scan swept
@@ -216,6 +216,8 @@ interface Flight {
   rwrmissile?: boolean
   jammer?: string // the ECM knob: off, standby, test, receive or transmit
   radiating?: boolean // the jammer transmitting: on transmit and painted, or inside the hold after
+  dispenser?: string // the DISPENSER switch: off, on or bypass
+  dispensing?: boolean // the DISP light: a programme running, or its last release under a second ago
   rwr?: Heard[] // what the RWR display draws
   target?: number // recorded id of the boxed target the HUD was flying against, if any
   // Acquire/undesignate presses that actually changed the lock state (#33
@@ -876,6 +878,10 @@ export function writer(): (sample: Sample, out: string[]) => void {
           if (d.jammer !== undefined) sensed += `,Jammer=${field(d.jammer)}`
           if (d.radiating !== undefined)
             sensed += `,Radiating=${d.radiating ? 1 : 0}`
+          if (d.dispenser !== undefined)
+            sensed += `,Dispenser=${field(d.dispenser)}`
+          if (d.dispensing !== undefined)
+            sensed += `,Dispensing=${d.dispensing ? 1 : 0}`
           if (d.target !== undefined)
             sensed += `,Target=${d.target.toString(16)}`
           if (sensed && sensed_last.get(o.id) !== sensed) {

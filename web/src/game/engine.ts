@@ -3131,7 +3131,7 @@ function lamps_update(out){
 	lamp_set(l.lbar,bar_switch==="extend");   // green with the launch bar switch at EXTEND, out when it goes to RETRACT, which on this jet it does not do by itself at MIL (2.10.4, #11, #127); the red L BAR needs a retraction fault the game has none of
 	{ const alarm=rwr_alarm(), j=countermeasures.lamps(suite,alarm.lock||alarm.missile,buses.ac&&fed(3,"a"),ASPJ_TEST,sim_time);   // the jammer's lights follow the ECM knob (countermeasures.ts, #10): STBY, ASPJ ON, REC and XMIT, and GO from its test at BIT; NO GO stays dark, the jammer having no failure to find
 		lamp_set(l.aspj,j.on); lamp_set(l.xmit,j.transmit); lamp_set(l.rec,j.receive); lamp_set(l.stby,j.standby); lamp_set(l.go,j.go); }
-	lamp_set(l.disp,countermeasures.dispensing(suite,sim_time));   // DISP while a dispenser programme runs
+	lamp_set(l.disp,dispenser_lit());   // DISP while a dispenser programme runs
 	lamp_set(l.ai,suite.receiver.power&&buses.ac&&fed(3,"a")&&(playback&&playback_alarm?playback_alarm.lock:RWR.contacts.some(c=>c.locked&&!c.missile&&RWR.time-c.at<0.5)));   // AI: an air intercept radar locked on, as the RWR hears it; a search radar's paint does not light it
 	lamp_set(l.rcdr,recording());   // RCDR ON while the video recording system records (2.13.8.10)
 	lamp_set(l.spin,spin_switch==="rcvy");   // SPN RCVY with the spin recovery switch at RCVY (2.8.2.6.1)
@@ -6711,6 +6711,7 @@ const VISUAL=7.5*D2R;
 function amraam_field(){ return master==="120c"&&(amraam_visual||(RADAR.stt==null&&RADAR.ls==null)); }
 let caged=false;   // the same switch in the NAV master mode: the velocity vector caged to the HUD centreline (NATOPS I-2-102 item 10)
 function jammer_armed(){ return buses.ac&&fed(3,"a")&&suite.jammer==="transmit"; }   // XMIT (#31): the ECM knob's standing decision, on ac power; jammer_loud() is whether it radiates right now
+function dispenser_lit(){ if(playback) return playback_dispensing; return countermeasures.dispensing(suite,sim_time); }   // DISP: a programme running, or its last release under a second ago; a replay's as recorded
 function jammer_loud(){ if(playback) return playback_radiating; return countermeasures.radiating(suite,RWR.locked()||RWR.warned(),buses.ac&&fed(3,"a"),sim_time); }   // armed AND painted, or within the hold after: the threat picture decides the radiation, so forgetting it armed is a carried risk, not a constant beacon
 // launch_amraam (#27 phase 2): the round separates off its rail or ejector
 // and is handed to the Go core with the datalink's first estimate — or with
@@ -10018,6 +10019,7 @@ function recording_sample(){
 		// infer the merge from geometry against the first 3/9 crossing.
 		...(due&&merge_events.length?{merge:merge_events.splice(0).join(";")}:{}),
 		rwrlock:RWR.locked(), rwrmissile:RWR.warned(), jammer:suite.jammer, radiating:jammer_loud(),   // the ECM knob and whether the set radiated, which a replay draws back
+		dispenser:suite.dispenser, dispensing:dispenser_lit(),   // the DISPENSER switch and the DISP light, which tell a programme from a single release
 		rwr:RWR.contacts.map(c=>({ bearing:c.bearing, locked:c.locked, missile:!!c.missile, age:RWR.time-c.at })),   // what the RWR display drew, for the replay's
 		...(hud_boxed?{target:recorded_state(hud_boxed)}:{}),
 		// battle channels (#238): what the fight did to ME, from the same
@@ -11488,7 +11490,27 @@ function playback_jet(pose,dt){ const p=pose.properties, n=(key,fallback)=>playb
 // at its recorded place and velocity. The radar does not step in a replay, so
 // the box, the ranging and every weapon's zone and cue are worked from these
 // as they were in the flight.
+// The jammer, the RWR, the dispenser and the scan as the flight had them: the
+// ECM knob, whether the set radiated, the contacts the RWR drew, aged as they
+// were, the DISPENSER switch and the DISP light, and where the antenna pointed
+// with the bars it swept. A recording from before
+// these carries Jammer as 1 or 0 (on transmit or not) and no contacts. The
+// RWR does not step in a replay, so its tones are sounded here.
+let playback_radiating=false, playback_dispensing=false, playback_contacts=0, playback_alarm=null;   // whether the set radiated and DISP was lit, how many contacts the RWR drew, and an older recording's bare lock and missile warnings, at the replay's last frame
+function rwr_alarm(){ return playback&&playback_alarm?playback_alarm:{ lock:RWR.locked(), missile:RWR.warned() }; }   // the lock and missile warnings the set gives, which a recording without contacts carries alone
 function playback_sensor(pose){ const p=pose?pose.properties:{}, radar=p.Radar||"";
+	const knob=p.Jammer==="1"?"transmit":p.Jammer==="0"?"receive":p.Jammer;
+	if(countermeasures.JAMMER.includes(knob)) suite.jammer=knob;
+	playback_radiating=p.Radiating==="1";
+	if(countermeasures.DISPENSER.includes(p.Dispenser)) suite.dispenser=p.Dispenser;
+	playback_dispensing=p.Dispensing==="1";
+	RWR.contacts=rwr_read(String(p.Rwr??"")).map((c,k)=>({ id:"p"+k, bearing:c.bearing, locked:c.locked, missile:c.missile, at:RWR.time-c.age }));
+	playback_alarm=p.Rwr===undefined&&(p.RwrLock!==undefined||p.RwrMissile!==undefined)?{ lock:p.RwrLock==="1", missile:p.RwrMissile==="1" }:null;   // no bearings to draw: the lamps and the lock tone alone
+	if(p.Antenna!==undefined&&p.Antenna!==""){ const elevation=Number(p.Antenna)*D2R; RADAR.elevation=elevation; RADAR.centre={ azimuth:RADAR.centre.azimuth, elevation }; }
+	if(p.Bars!==undefined){ const k=RADAR_BARS.indexOf(Number(p.Bars)); if(k>=0) RADAR.bars=k; }
+	const level=rwr_level();
+	if(RWR.contacts.length>playback_contacts) audio_rwr_paint(level);
+	audio_rwr(rwr_alarm().lock,level); playback_contacts=RWR.contacts.length;
 	const shown=(key)=>{ const id=p[key]?parseInt(p[key],16):NaN, st=remotes.get(id); return st&&st.group.visible?id:null; };   // ids in hex, as the recorder writes every object reference
 	RADAR.sil=radar==="sil"; if(radar==="rws"||radar==="tws") RADAR.mode=radar;
 	const target=shown("Target");
@@ -11549,24 +11571,7 @@ function playback_step(frame){ const dt=playback_held?0:frame;
 	visuals(dt);
 	playback_snap=false; }
 // ============================================================ flight core host glue
-// The jammer, the RWR and the scan as the flight had them: the ECM knob,
-// whether the set radiated, the contacts the RWR drew, aged as they were, and
-// where the antenna pointed with the bars it swept. A recording from before
-// these carries Jammer as 1 or 0 (on transmit or not) and no contacts. The
-// RWR does not step in a replay, so its tones are sounded here.
-let playback_radiating=false, playback_contacts=0, playback_alarm=null;   // whether the set radiated, how many contacts the RWR drew, and an older recording's bare lock and missile warnings, at the replay's last frame
-function rwr_alarm(){ return playback&&playback_alarm?playback_alarm:{ lock:RWR.locked(), missile:RWR.warned() }; }   // the lock and missile warnings the set gives, which a recording without contacts carries alone
 // The wasm blade-element core owns the ownship physics; this section feeds it
-	const knob=p.Jammer==="1"?"transmit":p.Jammer==="0"?"receive":p.Jammer;
-	if(countermeasures.JAMMER.includes(knob)) suite.jammer=knob;
-	playback_radiating=p.Radiating==="1";
-	RWR.contacts=rwr_read(String(p.Rwr??"")).map((c,k)=>({ id:"p"+k, bearing:c.bearing, locked:c.locked, missile:c.missile, at:RWR.time-c.age }));
-	playback_alarm=p.Rwr===undefined&&(p.RwrLock!==undefined||p.RwrMissile!==undefined)?{ lock:p.RwrLock==="1", missile:p.RwrMissile==="1" }:null;   // no bearings to draw: the lamps and the lock tone alone
-	if(p.Antenna!==undefined&&p.Antenna!==""){ const elevation=Number(p.Antenna)*D2R; RADAR.elevation=elevation; RADAR.centre={ azimuth:RADAR.centre.azimuth, elevation }; }
-	if(p.Bars!==undefined){ const k=RADAR_BARS.indexOf(Number(p.Bars)); if(k>=0) RADAR.bars=k; }
-	const level=rwr_level();
-	if(RWR.contacts.length>playback_contacts) audio_rwr_paint(level);
-	audio_rwr(rwr_alarm().lock,level); playback_contacts=RWR.contacts.length;
 // the world, delivers state on spawns/resets, and syncs its output back onto
 // the ownship object every rendered frame.
 const physics_strips=[];   // paved capsules (taxiways, stopways, aprons), collected as the airfields build
@@ -14402,6 +14407,7 @@ function rwr_step(dt){ if(!running) return;
 	rwr_fresh=0; rwr_missile=false;
 	audio_rwr(RWR.locked(),level); }
 let rwr_called=-9, rwr_fresh=0, rwr_missile=false;
+function rwr_level(){ return suite.receiver.power&&buses.ac&&fed(3,"a")&&fed(4,"a")?uhf.panel.volume.receiver:0; }   // the set's tones, at the RWR volume control's level (23.1.1); none with it off or unpowered (#116)
 // acquire_press: Enter is monotonic - it only ever commits harder (#27/#30). In
 // TWS it takes the nearest trackfile as the L&S or escalates the L&S to STT; in
 // RWS with the AIM-120 up and the ACM conditions off, it locks the return under
@@ -14463,7 +14469,6 @@ function acquire_acm(auto){
 			const side=ownship.right.x*fx+ownship.right.y*fy+ownship.right.z*fz;
 			const elevation=Math.atan2(lift,nose);
 			if(d>9260||Math.abs(side)>0.105||elevation<-0.14||elevation>0.96) continue; }
-function rwr_level(){ return suite.receiver.power&&buses.ac&&fed(3,"a")&&fed(4,"a")?uhf.panel.volume.receiver:0; }   // the set's tones, at the RWR volume control's level (23.1.1); none with it off or unpowered (#116)
 		cone.push({ id:c.id, off:nose }); }
 	cone.sort((a,b)=>b.off-a.off);
 	// `auto` is radar_step's own periodic re-acquire (#133), not a key press: it
