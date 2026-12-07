@@ -50,7 +50,7 @@ describe('the launch bar switch', () => {
 
   it('reaches the flight core as retract, flag bit 65536, in both samples', () => {
     expect(source).toMatch(/\n\t\tlaunch:launch_flag, retract:bar_switch==="retract", override:/)
-    expect(source).toMatch(/override:c\?c\.override:false, retract:bar_switch==="retract"&&!!ownship\.grounded, dump:/) // on the wheels alone, where the crew could hook up: the airborne datagrams, the full ones, carry none of it
+    expect(source).toMatch(/override:c\?c\.override:false, retract:bar_switch==="retract"&&!!ownship\.grounded, unlocked:fold_handle!=="lock", dump:/) // on the wheels alone, where the crew could hook up: the airborne datagrams, the full ones, carry none of it
     expect(bridge).toMatch(/\n {2}retract: boolean/)
     expect(bridge).toMatch(/\n {4}\(controls\.retract \? 65536 : 0\) \|\n/)
     expect(wire).toMatch(/\n {2}retract: boolean/)

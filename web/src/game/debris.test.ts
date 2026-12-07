@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { credit } from './fate'
 
 // Debris: a kill's wreckage strikes a jet flying through it (world
 // battle/debris.go decides it). engine.ts cannot be imported (WebGL at module
@@ -24,12 +25,13 @@ describe('the bandit falls', () => {
     const laid: unknown[][] = []
     new Function(
       'flight_debris_lay',
+      'credit',
       `const bandit={ pos:{x:1,y:2000,z:3}, velx:150, vely:-5, velz:0, group:{ visible:true } };
        let has_enemy=true, sim_time=12, crash_t=0, traded=false; const cfg={}; const BANDIT="Bandit";
        const explosion_at=()=>{}, feed=()=>{}, opponent=()=>"", notice=()=>{}, translate=(t)=>t, audio_remote_drop=()=>{};
        ${lift('bandit_destroy')}
        bandit_destroy(${JSON.stringify(why)});`
-    )((...args: unknown[]) => laid.push(args))
+    )((...args: unknown[]) => laid.push(args), credit)
     return laid
   }
 

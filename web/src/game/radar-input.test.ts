@@ -10,6 +10,8 @@ import { Radar, SCALES, BARS, GIMBAL, FRAME, boresight, geometry, pick, notched,
 import * as identification from './identification'
 import * as mids from './mids'
 import * as countermeasures from './countermeasures'
+import { Rwr } from './rwr'
+import { rwr_read } from './acmi'
 import * as helmet from './helmet'
 import { shown } from './navigation'
 import { amraams as stores_amraams, eject as stores_eject, sequence, departed } from './stores'
@@ -24,7 +26,9 @@ import { amraams as stores_amraams, eject as stores_eject, sequence, departed } 
 //
 // engine.ts cannot be imported (WebGL at module scope): the functions are read
 // as text and run against the real Radar class, as acmi.test.ts's lift() does.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts,
+// so the pre-fix text never has to be swapped into the shared tree.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 function lift(name: string): string {
   const start = ((at: number) => (at >= 0 ? at : source.search(new RegExp(`\\n(?:const|let) ${name}=`)) + 1))(source.indexOf(`function ${name}(`)) // a function, or a scratch record declared on a line of its own
   expect(start, `${name} in engine.ts`).toBeGreaterThan(0)
@@ -1530,7 +1534,14 @@ describe('the HUD box in a replay: the recorded lock and target', () => {
     return new Function(
       'Radar',
       'THREE',
-      `const RADAR=new Radar(), RADAR_FRAME=${FRAME};
+      'Rwr',
+      'rwr_read',
+      'countermeasures',
+      `const RADAR=new Radar(), RADAR_FRAME=${FRAME}, RADAR_BARS=${JSON.stringify(BARS)}, D2R=Math.PI/180, RWR=new Rwr();
+       const suite=countermeasures.fresh(true), tones={ paints:0, lock:false };
+       const rwr_level=()=>1, audio_rwr_paint=()=>{ tones.paints++; }, audio_rwr=(lock)=>{ tones.lock=lock; };
+       let playback_radiating=false, playback_contacts=0, playback_alarm=null;
+       ${lift('rwr_alarm')}
        const MULTIPLAYER=false, has_enemy=false, net=null, playback={};
        const bandit={ group:{ visible:false } };
        const jet=(x)=>({ group:{ visible:true }, pos:new THREE.Vector3(x,3000,0), velx:-200, vely:0, velz:0, reheat:0 });
@@ -1539,12 +1550,17 @@ describe('the HUD box in a replay: the recorded lock and target', () => {
        ${lift('hud_target')}
        ${lift('radar_target')}
        ${lift('playback_sensor')}
-       return { RADAR, remotes, hud_target, radar_target, step:(properties)=>playback_sensor(properties&&{ properties }) };`
-    )(Radar, THREE) as {
+       ${lift('jammer_loud')}
+       return { RADAR, RWR, suite, tones, remotes, hud_target, radar_target, jammer_loud, step:(properties)=>playback_sensor(properties&&{ properties }) };`
+    )(Radar, THREE, Rwr, rwr_read, countermeasures) as {
       RADAR: Radar
+      RWR: Rwr
+      suite: countermeasures.Suite
+      tones: { paints: number; lock: boolean }
       remotes: Map<number, Jet>
       hud_target(): Jet | null
       radar_target(track: number): { position: { x: number }; velocity: { x: number } } | null
+      jammer_loud(): boolean
       step(properties: Record<string, string> | null): void
     }
   }
@@ -1592,6 +1608,51 @@ describe('the HUD box in a replay: the recorded lock and target', () => {
     expect([r.RADAR.stt, r.RADAR.tracks.length, r.hud_target()]).toEqual([null, 0, null])
     r.step(null) // no jet of his at this moment
     expect(r.hud_target()).toBeNull()
+  })
+
+  // The jammer, the RWR and the scan come back as the flight had them: the
+  // HUD's XMIT and JAM ARM, the RWR's symbols, lamps and tones, and the RDR
+  // page's antenna and bars are drawn from what was recorded.
+  it('puts the ECM knob and whether the jammer radiated back, older recordings reading 1 and 0', () => {
+    const r = replay()
+    r.step({ Radar: 'rws', Jammer: 'transmit', Radiating: '1' })
+    expect([r.suite.jammer, r.jammer_loud()]).toEqual(['transmit', true])
+    r.step({ Radar: 'rws', Jammer: 'transmit' }) // armed, nothing painting him
+    expect([r.suite.jammer, r.jammer_loud()]).toEqual(['transmit', false])
+    r.step({ Radar: 'rws', Jammer: 'standby' })
+    expect(r.suite.jammer).toBe('standby')
+    r.step({ Radar: 'rws', Jammer: '0' })
+    expect(r.suite.jammer).toBe('receive')
+    r.step({ Radar: 'rws', Jammer: '1' })
+    expect(r.suite.jammer).toBe('transmit')
+  })
+
+  it('draws the RWR contacts recorded, aged as they were, and sounds a new one', () => {
+    const r = replay()
+    r.step({ Radar: 'rws', Rwr: '90l;180@3;270m' })
+    expect(r.RWR.contacts.map((c) => [Math.round((c.bearing * 180) / Math.PI), c.locked, !!c.missile, r.RWR.time - c.at]))
+      .toEqual([[90, true, false, 0], [180, false, false, 3], [270, false, true, 0]])
+    expect([r.RWR.locked(), r.RWR.warned(), r.tones.lock, r.tones.paints]).toEqual([true, true, true, 1])
+    r.step({ Radar: 'rws', Rwr: '92l;180@3;270m' }) // the same three: no new paint
+    expect(r.tones.paints).toBe(1)
+    r.step({ Radar: 'rws', RwrLock: '0', RwrMissile: '0', Rwr: '' }) // the contacts gone
+    expect([r.RWR.contacts.length, r.RWR.locked(), r.tones.lock]).toEqual([0, false, false])
+  })
+
+  it('sounds a recording without contacts by its bare lock warning, with no symbol to draw', () => {
+    const r = replay()
+    r.step({ Radar: 'rws', RwrLock: '1', RwrMissile: '0' })
+    expect([r.RWR.contacts.length, r.tones.lock]).toEqual([0, true])
+    r.step({ Radar: 'rws', RwrLock: '0', RwrMissile: '0' })
+    expect(r.tones.lock).toBe(false)
+  })
+
+  it('points the antenna and sets the bars as they were', () => {
+    const r = replay()
+    r.step({ Radar: 'rws', Antenna: '-10', Bars: '4' })
+    expect(r.RADAR.elevation).toBeCloseTo((-10 * Math.PI) / 180)
+    expect(r.RADAR.centre.elevation).toBeCloseTo((-10 * Math.PI) / 180)
+    expect(r.RADAR.count()).toBe(4)
   })
 
   it('is put back once every jet of the step is placed', () => {

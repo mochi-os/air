@@ -1002,7 +1002,7 @@ describe('the deaths in a replay', () => {
     expect(record([{ enemy: true }, { enemy: false }])).toEqual(['alive', 'gone']) // stood down, not destroyed
     expect(lift('bandit_destroy')).toContain('bandit.fated=sim_time; bandit.written=false;')
     expect(lift('recording_sample')).toMatch(/\n\tif\(!MULTIPLAYER&&bandit\.group&&bandit_record\(\)!=="gone"\)\n\t\tadd\(bandit,2,/)
-    expect(lift('recording_sample')).toContain('...(bandit.fate?{fate:bandit.fate,intact:!bandit.fated}:{})')
+    expect(lift('recording_sample')).toContain('...(bandit.fate?{fate:bandit.fate,intact:!bandit.fated,...(bandit.killer?{killer:bandit.killer}:{})}:{})')
     expect(lift('reset_ownship')).toContain('bandit.fate=undefined; bandit.fated=undefined;')
     const coasting = { struck: 8, fate: 'pilot', intact: true }
     const fight = (end: Life[]) => {

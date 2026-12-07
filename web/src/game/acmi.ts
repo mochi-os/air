@@ -22,6 +22,16 @@ const FLAT = { latitude: 28.2072, longitude: -177.3735 } // degrees
 // EARTH is the header line a recording on the ellipsoid carries.
 export const EARTH = 'WGS84'
 
+// Heard is one RWR contact as a recording carries it: its bearing over the
+// ground in radians, whether it locked or is a missile's seeker, and the
+// seconds since its last paint, which the search symbols fade by.
+export interface Heard {
+  bearing: number
+  locked: boolean
+  missile: boolean
+  age: number
+}
+
 export interface Sample {
   time: number // seconds since the recording started
   objects: Recorded[]
@@ -195,15 +205,18 @@ interface Flight {
   burner?: number
   // The sensor picture: radar mode (rws / tws / stt / sil), the L&S target's
   // recorded id, whether the RWR held a hard-lock warning and a MISSILE call,
-  // the jammer's standing state, and the pilot's designated/boxed target —
-  // "no shot" and "shooting at the wrong thing" are different findings.
+  // the ECM knob and whether the jammer radiated, and the pilot's
+  // designated/boxed target — "no shot" and "shooting at the wrong thing" are
+  // different findings.
   radar?: string
   antenna?: number // the scan's centre, whole degrees off the horizontal
   bars?: number // the bars the scan swept
   lock?: number // recorded id of the STT / L&S target, if any
   rwrlock?: boolean
   rwrmissile?: boolean
-  jammer?: boolean
+  jammer?: string // the ECM knob: off, standby, test, receive or transmit
+  radiating?: boolean // the jammer transmitting: on transmit and painted, or inside the hold after
+  rwr?: Heard[] // what the RWR display draws
   target?: number // recorded id of the boxed target the HUD was flying against, if any
   // Acquire/undesignate presses that actually changed the lock state (#33
   // debrief): "sim time|acquire or undesignate|effect", effect one of ls / stt
@@ -335,6 +348,35 @@ const round = (v: number, places: number) => {
 // from the network today - "escape the untrusted ones" is the rule that let
 // nine of eleven sites go unescaped.
 const field = (v: string) => v.replace(/\\/g, '\\\\').replace(/[,\n\r]/g, ' ')
+
+// rwr_text writes the RWR's contacts as the Rwr channel carries them:
+// "bearing[l][m][@age];...", the bearing in whole degrees over the ground, l
+// for a lock, m for a missile's seeker, and the age in whole seconds when a
+// contact has gone a second or more without a paint. rwr_read reads it back.
+export function rwr_text(contacts: readonly Heard[]): string {
+  return contacts
+    .map((c) => {
+      const degrees = ((Math.round((c.bearing * 180) / Math.PI) % 360) + 360) % 360
+      const age = Math.round(c.age)
+      const flags = (c.locked ? 'l' : '') + (c.missile ? 'm' : '')
+      return `${degrees}${flags}${age >= 1 ? `@${age}` : ''}`
+    })
+    .join(';')
+}
+export function rwr_read(text: string): Heard[] {
+  const out: Heard[] = []
+  for (const item of text.split(';')) {
+    const m = /^(\d+)(l?)(m?)(?:@(\d+))?$/.exec(item.trim())
+    if (!m) continue
+    out.push({
+      bearing: (Number(m[1]) * Math.PI) / 180,
+      locked: m[2] === 'l',
+      missile: m[3] === 'm',
+      age: m[4] ? Number(m[4]) : 0,
+    })
+  }
+  return out
+}
 
 // The AI's hand: the bandit's chosen manoeuvre and its decision journal. Every
 // recording carries them, for the developers a player lets read their
@@ -594,6 +636,7 @@ export function writer(): (sample: Sample, out: string[]) => void {
   const countered = new Map<number, number>() // last written flares, per object
   const bloomed = new Map<number, number>() // last written chaff, per object
   const sensed_last = new Map<number, string>() // last written sensor group, per object
+  const heard_last = new Map<number, string>() // last written RWR contacts, per object
   const guided = new Map<number, string>() // last written seeker channels, per missile object
   const tanked = new Map<string, string>() // last written external tank weight, per object and tank
   return (sample: Sample, out: string[]) => {
@@ -830,12 +873,23 @@ export function writer(): (sample: Sample, out: string[]) => void {
           if (d.rwrlock !== undefined) sensed += `,RwrLock=${d.rwrlock ? 1 : 0}`
           if (d.rwrmissile !== undefined)
             sensed += `,RwrMissile=${d.rwrmissile ? 1 : 0}`
-          if (d.jammer !== undefined) sensed += `,Jammer=${d.jammer ? 1 : 0}`
+          if (d.jammer !== undefined) sensed += `,Jammer=${field(d.jammer)}`
+          if (d.radiating !== undefined)
+            sensed += `,Radiating=${d.radiating ? 1 : 0}`
           if (d.target !== undefined)
             sensed += `,Target=${d.target.toString(16)}`
           if (sensed && sensed_last.get(o.id) !== sensed) {
             sensed_last.set(o.id, sensed)
             line += sensed
+          }
+        }
+        // The RWR's contacts, on their own channel: bearings move with every
+        // turn, and riding in the sensor group they would rewrite it whole.
+        if (d.rwr !== undefined) {
+          const heard = rwr_text(d.rwr)
+          if (heard_last.get(o.id) !== heard) {
+            heard_last.set(o.id, heard)
+            line += `,Rwr=${heard}`
           }
         }
       }

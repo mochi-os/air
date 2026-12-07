@@ -17,6 +17,7 @@ import {
   shellSaveBlob,
   toast,
   useFormat,
+  useLocale,
 } from '@mochi/web'
 import { Button } from '@mochi/web/components/ui/button'
 import {
@@ -44,6 +45,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import { conceal } from '../game/acmi'
+import { filename } from '../game/replay'
 import { points } from '../game/lso'
 import {
   log,
@@ -68,16 +70,10 @@ export interface Replay {
 async function save(
   replay: Replay,
   started: number,
+  timezone: string,
   done: (ok: boolean) => void
 ) {
-  // YYYYMMDD_HHMMSS in LOCAL time: the name should match the clock the player
-  // flew by, and sorts chronologically in a downloads folder.
-  const at = new Date(started)
-  const pad = (v: number) => String(v).padStart(2, '0')
-  const stamp =
-    `${at.getFullYear()}${pad(at.getMonth() + 1)}${pad(at.getDate())}` +
-    `_${pad(at.getHours())}${pad(at.getMinutes())}${pad(at.getSeconds())}`
-  const name = `${stamp}.acmi`
+  const name = filename(started, timezone)
   // The player's copy leaves out the bot's hand; a developer's keeps it.
   const developer =
     (new URLSearchParams(window.location.search).get('developer') ?? '').replace(/"/g, '') === '1'
@@ -150,6 +146,7 @@ export function MatchLog({
     (m.recording ? await recording_load(m.recording) : null) ??
     (replay && replay.session === m.session ? replay.text : null)
   const { formatDateTime, formatNumber } = useFormat()
+  const { locale } = useLocale()
   const [matches, setMatches] = useState<MatchRow[] | null>(null)
   const [more, setMore] = useState(false) // older flights remain on the server
   const [loading, setLoading] = useState(false) // the next page is on its way
@@ -653,6 +650,7 @@ export function MatchLog({
                         save(
                           { text, session: m.session, kind: m.mode },
                           m.started,
+                          locale.timezone,
                           (ok) =>
                             ok
                               ? toast.success(t`Recording saved`)

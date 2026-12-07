@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { opponent, report } from './fate'
+import { credit, opponent, report } from './fate'
 import { FRAME } from './radar'
 
 // A single-player joust the pilot has lost is decided only once nothing he
@@ -419,12 +419,13 @@ describe('a mutual kill', () => {
   // wreckage was laid in the air.
   const destroyed = (crash_t: number, why = 'verdict') =>
     new Function(
+      'credit',
       `let crash_t = ${crash_t}, traded = false, has_enemy = true;
        const bandit = { pos: { x: 0, y: 0, z: 0 }, group: { visible: true } }, sim_time = 5, cfg = {}, BANDIT = 'Bandit';
        const explosion_at = () => {}, flight_debris_lay = () => {}, feed = () => {}, opponent = () => '', notice = () => {}, translate = (t) => t, audio_remote_drop = () => {};
        ${lift('bandit_destroy')}
        bandit_destroy(${JSON.stringify(why)}); return { traded, wrecked: bandit.wrecked };`
-    )() as { traded: boolean; wrecked?: number }
+    )(credit) as { traded: boolean; wrecked?: number }
 
   it('is the bandit downed after the pilot, by what he left flying', () => {
     expect(destroyed(3).traded).toBe(true)
@@ -504,6 +505,7 @@ describe("the bandit's fall in the log", () => {
       'report',
       'damaged',
       'fate',
+      'credit',
       `let own_kills = 0, has_enemy = true, traded = false;
        const crash_t = 0, sim_time = 110, BATTLE = { explode: 1 }, BANDIT = 'BANDIT', cfg = { callsign: 'CHRIS' };
        const bandit = { harm: {}, pos: { x: 0, y: 0, z: 0 }, group: { visible: true } };
@@ -515,7 +517,7 @@ describe("the bandit's fall in the log", () => {
        bandit_harm(row);
        bandit_destroy(fate);
        if (bandit.fate !== fate) throw new Error('the recorded fate is ' + bandit.fate);`
-    )(lines, opponent, report, damaged, fate)
+    )(lines, opponent, report, damaged, fate, credit)
     return lines
   }
 

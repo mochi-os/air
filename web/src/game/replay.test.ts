@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { identity, publish, recording, settle } from './replay'
+import { filename, identity, publish, recording, settle } from './replay'
 
 // The recording has to carry the key of the history row it belongs to, and the
 // two kinds of row are keyed differently (#118). Getting this wrong is silent:
@@ -72,5 +72,17 @@ describe('a recording after its engine stops', () => {
     const at = engine.indexOf('  function stop() {')
     const stop = engine.slice(at, engine.indexOf('\n  }\n', at))
     expect(stop).toMatch(/exit_match\(\)[^\n]*\n\s*if\(!playback\) settle_recording\(recording_file\(\)\)/)
+  })
+})
+
+// A downloaded recording is named in the player's time zone setting, the zone
+// the flight log's Date column reads, not the browser's, so the file and the
+// row it came from tell the same time.
+describe('the downloaded recording is named in the player\'s time zone', () => {
+  const started = Date.UTC(2026, 11, 5, 15, 55, 3)
+  it('names the flight in the zone the setting holds', () => {
+    expect(filename(started, 'Asia/Tokyo')).toBe('20261206_005503.acmi')
+    expect(filename(started, 'America/Chicago')).toBe('20261205_095503.acmi')
+    expect(filename(started, 'UTC')).toBe('20261205_155503.acmi')
   })
 })
