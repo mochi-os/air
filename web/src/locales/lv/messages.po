@@ -43,6 +43,7 @@ msgstr "(jūs)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[nav iestatīts]"
@@ -79,7 +80,7 @@ msgstr "{0, plural, zero {# rezultātu} one {# rezultāts} other {# rezultāti}}
 msgid "{0, plural, one {# round taken} other {# rounds taken}}"
 msgstr "{0, plural, zero {Saņemti # trāpījumu} one {Saņemts # trāpījums} other {Saņemti # trāpījumi}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -161,10 +162,6 @@ msgstr "{count, plural, one {#ned} other {#ned}}"
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, no {from} līdz {to}"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel} nosaukums"
 
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -436,10 +433,6 @@ msgstr "Visi režīmi"
 msgid "All servers"
 msgstr "Visi serveri"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Atļaut ikvienam meklēt: {entityLabel}"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Allow developers to read your flight recordings to improve the game"
@@ -448,6 +441,11 @@ msgstr "Atļaut izstrādātājiem lasīt jūsu lidojumu ierakstus, lai uzlabotu 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Atļaut kārtot pēc"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Dzintara"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ambient"
@@ -668,10 +666,18 @@ msgstr "Binārais fails netiek rādīts"
 msgid "BINGO FUEL"
 msgstr "BINGO DEGVIELA"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Melna"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "Bloķēt {name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Bloķēt dalībnieku"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -692,6 +698,11 @@ msgstr "Bloki"
 #: src/components/Multiplayer.tsx
 msgid "Blue"
 msgstr "Zilie"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Zila"
 
 #: src/components/GameCanvas.tsx
 msgid "BLUE {score}"
@@ -897,6 +908,7 @@ msgstr "Kategorija atjaunināta"
 msgid "Centreline"
 msgstr "Centrālā līnija"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chaff"
 msgstr "Dipola atstarotāji"
@@ -980,9 +992,15 @@ msgstr "Izvēlieties laiku"
 msgid "Choose language"
 msgstr "Izvēlies valodu"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Klase"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -998,10 +1016,6 @@ msgstr "Notīrīt"
 msgctxt "weather"
 msgid "Clear"
 msgstr "Skaidrs"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "Notīrīt visu"
 
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
@@ -1028,13 +1042,9 @@ msgstr "Aizvērt"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Aizvērt navigāciju"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Aizvērt paneli"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1188,10 +1198,6 @@ msgstr "Saturs nav atrasts."
 msgid "Content not modified"
 msgstr "Saturs nav mainīts"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Konteksta informācija un detaļas."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/components/Multiplayer.tsx
 msgid "Continue"
@@ -1316,10 +1322,6 @@ msgstr "AVARĒJA"
 msgid "Create"
 msgstr "Izveidot"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Izveidot {entityLabel}"
-
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
@@ -1358,10 +1360,6 @@ msgstr "Veidotāji"
 msgid "Cumulus"
 msgstr "Gubu mākoņi"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Pašreizējā atrašanās vieta"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
@@ -1371,6 +1369,11 @@ msgstr "Pielāgots"
 #: src/components/MatchLog.tsx
 msgid "CUT"
 msgstr "BĪSTAMI"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Ciāna"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cycle view"
@@ -1538,10 +1541,6 @@ msgstr "Detalizācija"
 msgid "Details"
 msgstr "Detaļas"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Detaļu panelis"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Detect"
@@ -1665,6 +1664,10 @@ msgstr "ATTĀLINĀS"
 #: src/components/Multiplayer.tsx
 msgid "Drone"
 msgstr "Drons"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Dublēja"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1896,6 +1899,10 @@ msgstr "Neizdevās pievienot kontu"
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
 msgstr "Neizdevās kopēt"
+
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Neizdevās izveidot vienumu"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
@@ -2257,6 +2264,11 @@ msgstr "Grafika"
 msgid "Graphics preset"
 msgstr "Grafikas priekšiestatījums"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Zaļa"
+
 #: src/components/MissionSetup.tsx
 msgid "Gross weight"
 msgstr "Kopējais svars"
@@ -2314,6 +2326,10 @@ msgstr "Iestatīt kursu pa kreisi"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Iestatīt kursu pa labi"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Heksadecimālais kods"
 
 #: src/components/SettingsDialog.tsx
 msgid "High"
@@ -2378,6 +2394,8 @@ msgid "HUD view"
 msgstr "HUD skats"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -2619,6 +2637,10 @@ msgstr "Kreisais spārns"
 msgid "Left wingtip"
 msgstr "Kreisā spārna gals"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Tikai burti, cipari, defises un pasvītras"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Tikai burti, cipari, atstarpes, defises un slīpsvītras"
@@ -2648,6 +2670,8 @@ msgid "Lights test"
 msgstr "Gaismu pārbaude"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Saites"
@@ -2848,6 +2872,7 @@ msgid "menu"
 msgstr "izvēlne"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Menu"
 msgstr "Izvēlne"
@@ -2948,9 +2973,19 @@ msgstr "Mēnesis"
 msgid "Moon from the <0>CGI Moon Kit</0> by <1>NASA’s Scientific Visualization Studio</1>, built from the <2>Lunar Reconnaissance Orbiter</2> camera mosaic (public domain); positions from <3>JPL Horizons</3>. Modified: rendered as the near side seen from Midway at the game’s day and night times."
 msgstr "Mēness no <1>NASA Scientific Visualization Studio</1> komplekta <0>CGI Moon Kit</0>, kas veidots no <2>Lunar Reconnaissance Orbiter</2> kameras mozaīkas (publiskais īpašums); pozīcijas no <3>JPL Horizons</3>. Mainīts: attēlota redzamā puse, kā tā redzama no Midvejas spēles dienas un nakts laikā."
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Vairāk darbību"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "Vairāk opciju"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Pārvietot uz"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -2984,6 +3019,7 @@ msgstr "SAVSTARPĒJA NOTRIEKŠANA"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Name"
 msgstr "Nosaukums"
 
@@ -3162,6 +3198,7 @@ msgstr "BEZ VĒRTĒJUMA"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3268,10 +3305,6 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Ieslēgts"
-
 #: src/components/GameCanvas.tsx
 msgid "On catapult: extend launch bar to hook up"
 msgstr "Uz katapultas: nolaid palaišanas stieni, lai piekabinātos"
@@ -3303,7 +3336,6 @@ msgid "Open menu"
 msgstr "Atvērt izvēlni"
 
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Atvērt navigāciju"
 
@@ -3333,6 +3365,11 @@ msgstr "Iespējas nosaukums"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "Iespējas"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Oranža"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -3439,6 +3476,11 @@ msgstr "PILOTS KRITIS"
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
 msgstr "Pilots nogalināts"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Rozā"
 
 #: src/components/GameCanvas.tsx
 msgid "pitch"
@@ -3571,6 +3613,10 @@ msgid "Profile saved"
 msgstr "Profils saglabāts"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Pamudinājums atiestatīts uz noklusējumu"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Pamudinājums saglabāts"
 
@@ -3676,6 +3722,11 @@ msgstr "Ieraksts saglabāts"
 msgid "Red"
 msgstr "Sarkanie"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Sarkana"
+
 #: src/components/GameCanvas.tsx
 msgid "RED {score}"
 msgstr "SARKANIE {score}"
@@ -3733,19 +3784,13 @@ msgstr "Atgādinājums"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Remove"
 msgstr "Noņemt"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Noņemt {0} filtru"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3784,6 +3829,10 @@ msgstr "Noņemt vienumu"
 msgid "Remove link"
 msgstr "Noņemt saiti"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Noņemt dalībnieku"
+
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 msgid "Rename"
@@ -3808,10 +3857,11 @@ msgstr "Atkārtojas"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "Atbildēt"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "Atbildēt {0}"
@@ -3939,12 +3989,9 @@ msgid "RSS access revoked"
 msgstr "RSS piekļuve atsaukta"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "RSS plūsma"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS URL nokopēts starpliktuvē"
 
 #: src/components/GameCanvas.tsx
 msgid "RUN UP ENGINE"
@@ -3983,7 +4030,6 @@ msgstr "Jūras līmenis no <1>National Geospatial-Intelligence Agency</1> modeļ
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -4244,6 +4290,11 @@ msgstr "Tikai viena teksta rinda"
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Labākais kāpums ar vienu dzinēju (Vyse, pēcdedzinātājs)"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Šīfera pelēka"
+
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
 msgstr "Palēnināt laiku"
@@ -4425,6 +4476,11 @@ msgstr "REDZU IENAIDNIEKU"
 msgid "Task"
 msgstr "Uzdevums"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr ""
+
 #: src/components/GameCanvas.tsx
 msgid "Team"
 msgstr "Komanda"
@@ -4601,13 +4657,6 @@ msgstr "Uz"
 msgid "Toggle section"
 msgstr "Pārslēgt sadaļu"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Pārslēgt sānjoslu"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "Pārslēgt skata opcijas"
@@ -4750,9 +4799,10 @@ msgstr "Amerikas Savienotās Valstis"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4884,6 +4934,11 @@ msgstr "Skata vadīklas"
 msgid "views"
 msgstr "skati"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr ""
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "Balss ierakstīšana šajā pārlūkā netiek atbalstīta"
@@ -4906,7 +4961,6 @@ msgid "Watch a bot fly it"
 msgstr "Skatīties, kā bots to lido"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Skatīts"
 
@@ -4957,6 +5011,11 @@ msgstr "Trešdiena"
 #: src/components/SettingsDialog.tsx
 msgid "Wheel brakes"
 msgstr "Riteņu bremzes"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Balta"
 
 #: src/components/SettingsDialog.tsx
 msgid "Wind"

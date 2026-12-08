@@ -43,6 +43,7 @@ msgstr "(మీరు)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[సెట్ చేయలేదు]"
@@ -79,7 +80,7 @@ msgstr "{0, plural, one {# ఫలితం} other {# ఫలితాలు}}"
 msgid "{0, plural, one {# round taken} other {# rounds taken}}"
 msgstr "{0, plural, one {# తూటా తగిలింది} other {# తూటాలు తగిలాయి}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -161,10 +162,6 @@ msgstr "{count, plural, one {#వా} other {#వా}}"
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} నుండి {to} వరకు"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel} పేరు"
 
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -436,10 +433,6 @@ msgstr "అన్ని మోడ్‌లు"
 msgid "All servers"
 msgstr "అన్ని సర్వర్‌లు"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "{entityLabel} కోసం వెతకడానికి ఎవరినైనా అనుమతించు"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Allow developers to read your flight recordings to improve the game"
@@ -448,6 +441,11 @@ msgstr "గేమ్‌ను మెరుగుపరచడానికి డ�
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "వీటి ద్వారా క్రమబద్ధీకరణను అనుమతించండి"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "అంబర్"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ambient"
@@ -668,10 +666,18 @@ msgstr "బైనరీ ఫైల్ చూపబడలేదు"
 msgid "BINGO FUEL"
 msgstr "బింగో ఇంధనం"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "నలుపు"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "{name}ని బ్లాక్ చేయండి"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "సభ్యుడిని బ్లాక్ చేయండి"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -690,6 +696,11 @@ msgid "Blocks"
 msgstr "నిరోధిస్తుంది"
 
 #: src/components/Multiplayer.tsx
+msgid "Blue"
+msgstr "నీలం"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
 msgid "Blue"
 msgstr "నీలం"
 
@@ -897,6 +908,7 @@ msgstr "వర్గం నవీకరించబడింది"
 msgid "Centreline"
 msgstr "కేంద్ర రేఖ"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chaff"
 msgstr "చాఫ్"
@@ -980,9 +992,15 @@ msgstr "సమయాన్ని ఎంచుకోండి"
 msgid "Choose language"
 msgstr "భాషను ఎంచుకోండి"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "తరగతి"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -998,10 +1016,6 @@ msgstr "క్లియర్ చేయండి"
 msgctxt "weather"
 msgid "Clear"
 msgstr "నిర్మలం"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "అన్నీ క్లియర్ చేయండి"
 
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
@@ -1028,13 +1042,9 @@ msgstr "మూసివేయండి"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "నావిగేషన్‌ను మూసివేయండి"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "ప్యానెల్‌ను మూసివేయండి"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1188,10 +1198,6 @@ msgstr "కంటెంట్ కనుగొనబడలేదు."
 msgid "Content not modified"
 msgstr "కంటెంట్ సవరించబడలేదు"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "సందర్భోచిత సమాచారం మరియు వివరాలు."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/components/Multiplayer.tsx
 msgid "Continue"
@@ -1316,10 +1322,6 @@ msgstr "కూలిపోయింది"
 msgid "Create"
 msgstr "సృష్టించండి"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "{entityLabel} సృష్టించు"
-
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
@@ -1358,10 +1360,6 @@ msgstr "క్రెడిట్స్"
 msgid "Cumulus"
 msgstr "క్యుములస్"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "ప్రస్తుత స్థానం"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
@@ -1371,6 +1369,11 @@ msgstr "అనుకూల"
 #: src/components/MatchLog.tsx
 msgid "CUT"
 msgstr "ప్రమాదకరం"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "సయాన్"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cycle view"
@@ -1538,10 +1541,6 @@ msgstr "వివరాల స్థాయి"
 msgid "Details"
 msgstr "వివరాలు"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "వివరాల ప్యానెల్"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Detect"
@@ -1665,6 +1664,10 @@ msgstr "దూరమవుతోంది"
 #: src/components/Multiplayer.tsx
 msgid "Drone"
 msgstr "డ్రోన్"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "నకలు చేసినది"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1896,6 +1899,10 @@ msgstr "ఖాతాను జోడించడంలో విఫలమైం�
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
 msgstr "కాపీ చేయడంలో విఫలమైంది"
+
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "అంశాన్ని సృష్టించడంలో విఫలమైంది"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
@@ -2257,6 +2264,11 @@ msgstr "గ్రాఫిక్స్"
 msgid "Graphics preset"
 msgstr "గ్రాఫిక్స్ ప్రీసెట్"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "ఆకుపచ్చ"
+
 #: src/components/MissionSetup.tsx
 msgid "Gross weight"
 msgstr "మొత్తం బరువు"
@@ -2314,6 +2326,10 @@ msgstr "హెడింగ్ సెట్ ఎడమకు"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "హెడింగ్ సెట్ కుడికి"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "హెక్స్ కోడ్"
 
 #: src/components/SettingsDialog.tsx
 msgid "High"
@@ -2378,6 +2394,8 @@ msgid "HUD view"
 msgstr "HUD వీక్షణ"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ఐడీ"
 
@@ -2619,6 +2637,10 @@ msgstr "ఎడమ రెక్క"
 msgid "Left wingtip"
 msgstr "ఎడమ రెక్క కొన"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "అక్షరాలు, సంఖ్యలు, హైఫన్‌లు, అండర్‌స్కోర్‌లు మాత్రమే"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "అక్షరాలు, సంఖ్యలు, ఖాళీలు, హైఫన్‌లు, స్లాష్‌లు మాత్రమే"
@@ -2648,6 +2670,8 @@ msgid "Lights test"
 msgstr "దీపాల పరీక్ష"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "లింక్‌లు"
@@ -2848,6 +2872,7 @@ msgid "menu"
 msgstr "మెను"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Menu"
 msgstr "మెనూ"
@@ -2948,9 +2973,19 @@ msgstr "నెల"
 msgid "Moon from the <0>CGI Moon Kit</0> by <1>NASA’s Scientific Visualization Studio</1>, built from the <2>Lunar Reconnaissance Orbiter</2> camera mosaic (public domain); positions from <3>JPL Horizons</3>. Modified: rendered as the near side seen from Midway at the game’s day and night times."
 msgstr "చంద్రుడు <1>NASA Scientific Visualization Studio</1> యొక్క <0>CGI Moon Kit</0> నుండి, <2>Lunar Reconnaissance Orbiter</2> కెమెరా మొజాయిక్ నుండి నిర్మించబడింది (పబ్లిక్ డొమైన్); స్థానాలు <3>JPL Horizons</3> నుండి. సవరించబడింది: ఆట యొక్క పగలు మరియు రాత్రి సమయాల్లో మిడ్‌వే నుండి కనిపించే సమీప వైపుగా రెండర్ చేయబడింది."
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "మరిన్ని చర్యలు"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "మరిన్ని ఎంపికలు"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "దీనికి తరలించు"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -2984,6 +3019,7 @@ msgstr "పరస్పర కిల్"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Name"
 msgstr "పేరు"
 
@@ -3162,6 +3198,7 @@ msgstr "గ్రేడ్ లేదు"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3268,10 +3305,6 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "ఆన్"
-
 #: src/components/GameCanvas.tsx
 msgid "On catapult: extend launch bar to hook up"
 msgstr "కేటాపుల్ట్‌పై: కట్టడానికి ప్రయోగ కడ్డీని దించు"
@@ -3303,7 +3336,6 @@ msgid "Open menu"
 msgstr "మెనుని ఓపెన్ చేయండి"
 
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "నావిగేషన్‌ను ఓపెన్ చేయండి"
 
@@ -3333,6 +3365,11 @@ msgstr "ఆప్షన్ పేరు"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "ఆప్షన్‌లు"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "నారింజ"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -3439,6 +3476,11 @@ msgstr "పైలట్ మృతి"
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
 msgstr "పైలట్ మరణించారు"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "గులాబీ"
 
 #: src/components/GameCanvas.tsx
 msgid "pitch"
@@ -3571,6 +3613,10 @@ msgid "Profile saved"
 msgstr "ప్రొఫైల్ సేవ్ చేయబడింది"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "ప్రాంప్ట్ డిఫాల్ట్‌కు రీసెట్ చేయబడింది"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "ప్రాంప్ట్ సేవ్ చేయబడింది"
 
@@ -3676,6 +3722,11 @@ msgstr "రికార్డింగ్ సేవ్ చేయబడింద�
 msgid "Red"
 msgstr "ఎరుపు"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "ఎరుపు"
+
 #: src/components/GameCanvas.tsx
 msgid "RED {score}"
 msgstr "ఎరుపు {score}"
@@ -3733,19 +3784,13 @@ msgstr "రిమైండర్"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Remove"
 msgstr "తొలగించండి"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "{0} ఫిల్టర్‌ను తొలగించండి"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3784,6 +3829,10 @@ msgstr "ఐటెంను తొలగించండి"
 msgid "Remove link"
 msgstr "లింక్‌ను తీసివేయి"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "సభ్యుడిని తొలగించండి"
+
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 msgid "Rename"
@@ -3808,10 +3857,11 @@ msgstr "పునరావృతమవుతుంది"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "రిప్లై"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "{0} కి ప్రత్యుత్తరం"
@@ -3939,12 +3989,9 @@ msgid "RSS access revoked"
 msgstr "RSS యాక్సెస్ ఉపసంహరించబడింది"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "RSS ఫీడ్"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS URL క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది"
 
 #: src/components/GameCanvas.tsx
 msgid "RUN UP ENGINE"
@@ -3983,7 +4030,6 @@ msgstr "సముద్ర మట్టం <1>National Geospatial-Intelligence A
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -4244,6 +4290,11 @@ msgstr "ఒకే లైన్ టెక్స్ట్ మాత్రమే"
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "ఒకే ఇంజిన్‌తో ఉత్తమ ఆరోహణ (Vyse, ఆఫ్టర్‌బర్నర్)"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "స్లేట్"
+
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
 msgstr "సమయాన్ని నెమ్మదించు"
@@ -4425,6 +4476,11 @@ msgstr "శత్రువు కనబడ్డాడు"
 msgid "Task"
 msgstr "టాస్క్"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr ""
+
 #: src/components/GameCanvas.tsx
 msgid "Team"
 msgstr "టీమ్"
@@ -4601,13 +4657,6 @@ msgstr "కు"
 msgid "Toggle section"
 msgstr "విభాగాన్ని మార్చు"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "సైడ్‌బార్‌ను టోగుల్ చేయండి"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "వీక్షణ ఎంపికలను టోగుల్ చేయి"
@@ -4750,9 +4799,10 @@ msgstr "యునైటెడ్ స్టేట్స్"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4884,6 +4934,11 @@ msgstr "కంట్రోల్‌లను వీక్షించండి"
 msgid "views"
 msgstr "వీక్షణలు"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr ""
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "ఈ బ్రౌజర్‌లో వాయిస్ రికార్డింగ్‌కు మద్దతు లేదు"
@@ -4906,7 +4961,6 @@ msgid "Watch a bot fly it"
 msgstr "బాట్ ఎగరడాన్ని చూడండి"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "వాచ్ చేయబడింది"
 
@@ -4957,6 +5011,11 @@ msgstr "బుధవారం"
 #: src/components/SettingsDialog.tsx
 msgid "Wheel brakes"
 msgstr "చక్రం బ్రేకులు"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "తెలుపు"
 
 #: src/components/SettingsDialog.tsx
 msgid "Wind"
