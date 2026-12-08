@@ -560,11 +560,13 @@ export function bandit_mirror(
   state: Float64Array,
   firing: boolean,
   alive: boolean,
-  radiating = false // the player's jammer, armed and painted: the bandit's radar starves on it
+  radiating = false, // the player's jammer, armed and painted: the bandit's radar starves on it
+  locked = false // the player's STT holds the bandit, fed or on memory: its warning receiver's spike, which its own jammer answers (#246)
 ): void {
   if (!core?.bandit_mirror) return
   mirror.set(state.subarray(0, SIZE))
-  mirror[SIZE] = (firing ? 1 : 0) | (alive ? 2 : 0) | (radiating ? 4 : 0)
+  mirror[SIZE] =
+    (firing ? 1 : 0) | (alive ? 2 : 0) | (radiating ? 4 : 0) | (locked ? 8 : 0)
   core.bandit_mirror(mirror_bytes)
 }
 
@@ -592,6 +594,8 @@ export function bandit_step(rounds: number): {
   heater: boolean
   chaff: boolean
   free: boolean
+  loud: boolean
+  armed: boolean
 } | null {
   if (!core?.bandit_step) return null
   const flags = core.bandit_step(bandit_bytes, rounds)
@@ -607,6 +611,8 @@ export function bandit_step(rounds: number): {
     heater: (flags & 64) !== 0,
     chaff: (flags & 128) !== 0,
     free: (flags & 256) !== 0, // the brain's joust weapons are free: the merge is made, or there was no hold
+    loud: (flags & 1024) !== 0, // its jammer radiates (#246): the player's radar strobes and starves on it, and his AMRAAM homes on it
+    armed: (flags & 2048) !== 0, // its ECM knob at XMIT, for the recording
   }
 }
 

@@ -176,13 +176,21 @@ describe('the AI light', () => {
 // server applies the same truth itself.
 describe('the jammer in single player', () => {
   const flight = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
-  it('tells the bandit when it radiates, so its radar starves on it', () => {
-    expect(source).toMatch(/bandit_mirror\(flight_get\(\), input\.guns, crash_t<=0, jammer_loud\(\)\)/)
-    expect(flight).toMatch(/mirror\[SIZE\] = \(firing \? 1 : 0\) \| \(alive \? 2 : 0\) \| \(radiating \? 4 : 0\)/)
+  it('tells the bandit when it radiates, so its radar starves on it, and when our STT holds it (#246)', () => {
+    expect(source).toMatch(/bandit_mirror\(flight_get\(\), input\.guns, crash_t<=0, jammer_loud\(\), RADAR\.stt==="bandit"&&!RADAR\.silent\(\)\)/)
+    expect(flight).toMatch(/\(firing \? 1 : 0\) \| \(alive \? 2 : 0\) \| \(radiating \? 4 : 0\) \| \(locked \? 8 : 0\)/)
   })
-  it('lets the bandit\'s round home on it while it radiates', () => {
-    expect(source).toMatch(/round_step\(m\.slot,dt,support,truth,m\.enemy&&!!truth&&jammer_loud\(\)\)/)
+  it('lets a round home on its target\'s jammer: the bandit\'s on ours, ours on the bandit\'s or a remote\'s (#246)', () => {
+    expect(source).toMatch(/round_step\(m\.slot,dt,support,truth,!!truth&&\(m\.enemy\?jammer_loud\(\):!!t\?\.jamming\)\)/)
     expect(flight).toMatch(/r\[16\] = beacon \? 1 : 0/)
+  })
+  it('reads the bandit\'s jammer back as a remote\'s pose flag, which the radar strobes and starves on (#246)', () => {
+    expect(flight).toMatch(/loud: \(flags & 1024\) !== 0,/)
+    expect(flight).toMatch(/armed: \(flags & 2048\) !== 0,/)
+    expect(source).toMatch(/bandit\.jamming=step\.loud; bandit\.armed=step\.armed;/)
+    expect(source).toMatch(/contact_put\(bandit,"bandit","",""\)/)
+    expect(source).toMatch(/c\.jamming=!!st\.jamming;/)
+    expect(source).toMatch(/jammer:bandit\.armed\?"transmit":"receive", radiating:!!bandit\.jamming/) // and the recording's Jammer and Radiating, as the ownship's
   })
 })
 
