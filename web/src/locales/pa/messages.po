@@ -43,6 +43,7 @@ msgstr "(ਤੁਸੀਂ)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[ਸੈੱਟ ਨਹੀਂ]"
@@ -79,7 +80,7 @@ msgstr "{0, plural, one {# ਨਤੀਜਾ} other {# ਨਤੀਜੇ}}"
 msgid "{0, plural, one {# round taken} other {# rounds taken}}"
 msgstr "{0, plural, one {# ਗੋਲੀ ਲੱਗੀ} other {# ਗੋਲੀਆਂ ਲੱਗੀਆਂ}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -161,10 +162,6 @@ msgstr "{count, plural, one {#ਹ} other {#ਹ}}"
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} ਤੋਂ {to} ਤੱਕ"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel} ਨਾਮ"
 
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -436,10 +433,6 @@ msgstr "ਸਾਰੇ ਮੋਡ"
 msgid "All servers"
 msgstr "ਸਾਰੇ ਸਰਵਰ"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "ਕਿਸੇ ਨੂੰ ਵੀ {entityLabel} ਖੋਜਣ ਦੀ ਆਗਿਆ ਦਿਓ"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Allow developers to read your flight recordings to improve the game"
@@ -448,6 +441,11 @@ msgstr "ਗੇਮ ਨੂੰ ਬਿਹਤਰ ਬਣਾਉਣ ਲਈ ਡਿਵੈ�
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "ਇਸ ਅਨੁਸਾਰ ਛਾਂਟਣ ਦੀ ਆਗਿਆ ਦਿਓ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "ਅੰਬਰ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ambient"
@@ -668,10 +666,18 @@ msgstr "ਬਾਈਨਰੀ ਫਾਈਲ ਨਹੀਂ ਦਿਖਾਈ ਗਈ"
 msgid "BINGO FUEL"
 msgstr "ਬਿੰਗੋ ਈਂਧਨ"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "ਕਾਲਾ"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "{name} ਨੂੰ ਬਲੌਕ ਕਰੋ"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "ਮੈਂਬਰ ਨੂੰ ਬਲੌਕ ਕਰੋ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -690,6 +696,11 @@ msgid "Blocks"
 msgstr "ਬਲੌਕ ਕਰਦਾ ਹੈ"
 
 #: src/components/Multiplayer.tsx
+msgid "Blue"
+msgstr "ਨੀਲਾ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
 msgid "Blue"
 msgstr "ਨੀਲਾ"
 
@@ -897,6 +908,7 @@ msgstr "ਸ਼੍ਰੇਣੀ ਅੱਪਡੇਟ ਕੀਤੀ ਗਈ"
 msgid "Centreline"
 msgstr "ਕੇਂਦਰੀ ਰੇਖਾ"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chaff"
 msgstr "ਚੈਫ"
@@ -980,9 +992,15 @@ msgstr "ਸਮਾਂ ਚੁਣੋ"
 msgid "Choose language"
 msgstr "ਭਾਸ਼ਾ ਚੁਣੋ"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "ਕਲਾਸ"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -998,10 +1016,6 @@ msgstr "ਸਾਫ਼ ਕਰੋ"
 msgctxt "weather"
 msgid "Clear"
 msgstr "ਸਾਫ਼ ਅਸਮਾਨ"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "ਸਭ ਸਾਫ਼ ਕਰੋ"
 
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
@@ -1028,13 +1042,9 @@ msgstr "ਬੰਦ ਕਰੋ"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "ਨੈਵੀਗੇਸ਼ਨ ਬੰਦ ਕਰੋ"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "ਪੈਨਲ ਬੰਦ ਕਰੋ"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1188,10 +1198,6 @@ msgstr "ਸਮੱਗਰੀ ਨਹੀਂ ਮਿਲੀ।"
 msgid "Content not modified"
 msgstr "ਸਮੱਗਰੀ ਸੋਧੀ ਨਹੀਂ ਗਈ"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "ਪ੍ਰਸੰਗਿਕ ਜਾਣਕਾਰੀ ਅਤੇ ਵੇਰਵੇ।"
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/components/Multiplayer.tsx
 msgid "Continue"
@@ -1316,10 +1322,6 @@ msgstr "ਡਿੱਗ ਪਿਆ"
 msgid "Create"
 msgstr "ਬਣਾਓ"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "{entityLabel} ਬਣਾਓ"
-
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
@@ -1358,10 +1360,6 @@ msgstr "ਸਿਹਰਾ"
 msgid "Cumulus"
 msgstr "ਕਿਊਮੁਲਸ"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "ਮੌਜੂਦਾ ਟਿਕਾਣਾ"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
@@ -1371,6 +1369,11 @@ msgstr "ਕਸਟਮ"
 #: src/components/MatchLog.tsx
 msgid "CUT"
 msgstr "ਖ਼ਤਰਨਾਕ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "ਸਾਇਨ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cycle view"
@@ -1538,10 +1541,6 @@ msgstr "ਵੇਰਵਾ"
 msgid "Details"
 msgstr "ਵੇਰਵੇ"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "ਵੇਰਵੇ ਪੈਨਲ"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Detect"
@@ -1665,6 +1664,10 @@ msgstr "ਦੂਰ ਜਾ ਰਿਹਾ"
 #: src/components/Multiplayer.tsx
 msgid "Drone"
 msgstr "ਡਰੋਨ"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "ਦੁਆਰਾ ਡੁਪਲੀਕੇਟ ਕੀਤਾ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1896,6 +1899,10 @@ msgstr "ਖਾਤਾ ਜੋੜਨ ਵਿੱਚ ਅਸਫਲ"
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
 msgstr "ਕਾਪੀ ਕਰਨ ਵਿੱਚ ਅਸਫਲ"
+
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "ਆਈਟਮ ਬਣਾਉਣ ਵਿੱਚ ਅਸਫਲ"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
@@ -2257,6 +2264,11 @@ msgstr "ਗ੍ਰਾਫਿਕਸ"
 msgid "Graphics preset"
 msgstr "ਗ੍ਰਾਫਿਕਸ ਪ੍ਰੀਸੈੱਟ"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "ਹਰਾ"
+
 #: src/components/MissionSetup.tsx
 msgid "Gross weight"
 msgstr "ਕੁੱਲ ਭਾਰ"
@@ -2314,6 +2326,10 @@ msgstr "ਹੈਡਿੰਗ ਸੈੱਟ ਖੱਬੇ"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "ਹੈਡਿੰਗ ਸੈੱਟ ਸੱਜੇ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "ਹੈਕਸ ਕੋਡ"
 
 #: src/components/SettingsDialog.tsx
 msgid "High"
@@ -2378,6 +2394,8 @@ msgid "HUD view"
 msgstr "HUD ਦ੍ਰਿਸ਼"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ਆਈਡੀ"
 
@@ -2619,6 +2637,10 @@ msgstr "ਖੱਬਾ ਖੰਭ"
 msgid "Left wingtip"
 msgstr "ਖੱਬੇ ਖੰਭ ਦੀ ਨੋਕ"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "ਸਿਰਫ਼ ਅੱਖਰ, ਅੰਕ, ਹਾਈਫ਼ਨ ਅਤੇ ਅੰਡਰਸਕੋਰ"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "ਸਿਰਫ਼ ਅੱਖਰ, ਅੰਕ, ਖਾਲੀ ਥਾਂਵਾਂ, ਹਾਈਫਨ ਅਤੇ ਸਲੈਸ਼"
@@ -2648,6 +2670,8 @@ msgid "Lights test"
 msgstr "ਬੱਤੀ ਜਾਂਚ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "ਲਿੰਕ"
@@ -2848,6 +2872,7 @@ msgid "menu"
 msgstr "ਮੀਨੂ"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Menu"
 msgstr "ਮੀਨੂ"
@@ -2948,9 +2973,19 @@ msgstr "ਮਹੀਨਾ"
 msgid "Moon from the <0>CGI Moon Kit</0> by <1>NASA’s Scientific Visualization Studio</1>, built from the <2>Lunar Reconnaissance Orbiter</2> camera mosaic (public domain); positions from <3>JPL Horizons</3>. Modified: rendered as the near side seen from Midway at the game’s day and night times."
 msgstr "ਚੰਦ <1>NASA Scientific Visualization Studio</1> ਦੇ <0>CGI Moon Kit</0> ਤੋਂ, <2>Lunar Reconnaissance Orbiter</2> ਕੈਮਰਾ ਮੋਜ਼ੇਕ ਤੋਂ ਬਣਾਇਆ ਗਿਆ (ਜਨਤਕ ਡੋਮੇਨ); ਸਥਿਤੀਆਂ <3>JPL Horizons</3> ਤੋਂ। ਸੋਧਿਆ ਗਿਆ: ਖੇਡ ਦੇ ਦਿਨ ਅਤੇ ਰਾਤ ਦੇ ਸਮੇਂ ਮਿਡਵੇ ਤੋਂ ਦਿਖਾਈ ਦੇਣ ਵਾਲੇ ਨੇੜਲੇ ਪਾਸੇ ਵਜੋਂ ਰੈਂਡਰ ਕੀਤਾ ਗਿਆ।"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "ਹੋਰ ਕਾਰਵਾਈਆਂ"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "ਹੋਰ ਵਿਕਲਪ"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "ਇੱਥੇ ਭੇਜੋ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -2984,6 +3019,7 @@ msgstr "ਆਪਸੀ ਕਿੱਲ"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Name"
 msgstr "ਨਾਮ"
 
@@ -3162,6 +3198,7 @@ msgstr "ਕੋਈ ਗ੍ਰੇਡ ਨਹੀਂ"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3268,10 +3305,6 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "ਚਾਲੂ"
-
 #: src/components/GameCanvas.tsx
 msgid "On catapult: extend launch bar to hook up"
 msgstr "ਕੈਟਾਪਲਟ 'ਤੇ: ਹੁੱਕ ਲਗਾਉਣ ਲਈ ਲਾਂਚ ਬਾਰ ਹੇਠਾਂ ਕਰੋ"
@@ -3303,7 +3336,6 @@ msgid "Open menu"
 msgstr "ਮੇਨੂ ਖੋਲ੍ਹੋ"
 
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "ਨੈਵੀਗੇਸ਼ਨ ਖੋਲ੍ਹੋ"
 
@@ -3333,6 +3365,11 @@ msgstr "ਵਿਕਲਪ ਦਾ ਨਾਮ"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "ਵਿਕਲਪ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "ਸੰਤਰੀ"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -3439,6 +3476,11 @@ msgstr "ਪਾਇਲਟ ਮਾਰਿਆ ਗਿਆ"
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
 msgstr "ਪਾਇਲਟ ਮਾਰਿਆ ਗਿਆ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "ਗੁਲਾਬੀ"
 
 #: src/components/GameCanvas.tsx
 msgid "pitch"
@@ -3571,6 +3613,10 @@ msgid "Profile saved"
 msgstr "ਪ੍ਰੋਫਾਈਲ ਸੇਵ ਹੋ ਗਈ"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "ਪ੍ਰਾਂਪਟ ਡਿਫਾਲਟ 'ਤੇ ਰੀਸੈੱਟ ਹੋ ਗਿਆ"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "ਪ੍ਰਾਂਪਟ ਸੇਵ ਹੋ ਗਿਆ"
 
@@ -3676,6 +3722,11 @@ msgstr "ਰਿਕਾਰਡਿੰਗ ਸੰਭਾਲੀ ਗਈ"
 msgid "Red"
 msgstr "ਲਾਲ"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "ਲਾਲ"
+
 #: src/components/GameCanvas.tsx
 msgid "RED {score}"
 msgstr "ਲਾਲ {score}"
@@ -3733,19 +3784,13 @@ msgstr "ਰਿਮਾਈਂਡਰ"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Remove"
 msgstr "ਹਟਾਓ"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "{0} ਫਿਲਟਰ ਹਟਾਓ"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3784,6 +3829,10 @@ msgstr "ਆਈਟਮ ਹਟਾਓ"
 msgid "Remove link"
 msgstr "ਲਿੰਕ ਹਟਾਓ"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "ਮੈਂਬਰ ਹਟਾਓ"
+
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 msgid "Rename"
@@ -3808,10 +3857,11 @@ msgstr "ਦੁਹਰਾਇਆ ਜਾਂਦਾ ਹੈ"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "ਜਵਾਬ"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "{0} ਨੂੰ ਜਵਾਬ ਦਿਓ"
@@ -3939,12 +3989,9 @@ msgid "RSS access revoked"
 msgstr "RSS ਪਹੁੰਚ ਵਾਪਸ ਲੈ ਲਈ ਗਈ"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "RSS ਫੀਡ"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS URL ਕਲਿੱਪਬੋਰਡ ਵਿੱਚ ਕਾਪੀ ਹੋ ਗਿਆ"
 
 #: src/components/GameCanvas.tsx
 msgid "RUN UP ENGINE"
@@ -3983,7 +4030,6 @@ msgstr "ਸਮੁੰਦਰ ਤਲ <1>National Geospatial-Intelligence Agency</1>
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -4244,6 +4290,11 @@ msgstr "ਸਿਰਫ਼ ਟੈਕਸਟ ਦੀ ਇੱਕ ਲਾਈਨ"
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "ਇੱਕ ਇੰਜਣ ਨਾਲ ਸਭ ਤੋਂ ਵਧੀਆ ਚੜ੍ਹਾਈ (Vyse, ਆਫਟਰਬਰਨਰ)"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "ਸਲੇਟੀ"
+
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
 msgstr "ਸਮਾਂ ਹੌਲੀ ਕਰੋ"
@@ -4425,6 +4476,11 @@ msgstr "ਦੁਸ਼ਮਣ ਨਜ਼ਰ ਵਿੱਚ"
 msgid "Task"
 msgstr "ਕਾਰਜ"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr ""
+
 #: src/components/GameCanvas.tsx
 msgid "Team"
 msgstr "ਟੀਮ"
@@ -4601,13 +4657,6 @@ msgstr "ਵੱਲ"
 msgid "Toggle section"
 msgstr "ਸੈਕਸ਼ਨ ਟੌਗਲ ਕਰੋ"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "ਸਾਈਡਬਾਰ ਟੌਗਲ ਕਰੋ"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "ਦ੍ਰਿਸ਼ ਵਿਕਲਪ ਟੌਗਲ ਕਰੋ"
@@ -4750,9 +4799,10 @@ msgstr "ਸੰਯੁਕਤ ਰਾਜ"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4884,6 +4934,11 @@ msgstr "ਨਿਯੰਤਰਣ ਦੇਖੋ"
 msgid "views"
 msgstr "ਦ੍ਰਿਸ਼"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr ""
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਵੌਇਸ ਰਿਕਾਰਡਿੰਗ ਸਮਰਥਿਤ ਨਹੀਂ"
@@ -4906,7 +4961,6 @@ msgid "Watch a bot fly it"
 msgstr "ਬੋਟ ਨੂੰ ਉਡਾਉਂਦੇ ਵੇਖੋ"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "ਨਿਗਰਾਨੀ ਅਧੀਨ"
 
@@ -4957,6 +5011,11 @@ msgstr "ਬੁੱਧਵਾਰ"
 #: src/components/SettingsDialog.tsx
 msgid "Wheel brakes"
 msgstr "ਪਹੀਆ ਬ੍ਰੇਕ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "ਚਿੱਟਾ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Wind"
