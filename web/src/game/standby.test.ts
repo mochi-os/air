@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import * as countermeasures from './countermeasures'
+import { live } from './rwr'
 import { DEGREE } from './earth'
 import * as magnetic from './magnetic'
 import { warns } from './proximity'
@@ -86,7 +87,7 @@ function ew_calls(cx: number, cy: number, R: number, contacts: Emitter[], receiv
   const symbol = /\nfunction rwr_symbol\(x,c,px,py,size\)\{[\s\S]*?\n\tx\.globalAlpha=1; \}\n/.exec(source)?.[0] ?? ''
   const flash = /\nfunction rwr_flash\(\)\{[^\n]*/.exec(source)?.[0] ?? ''
   if (!fn || !symbol || !flash) throw new Error('ew_draw, rwr_symbol or rwr_flash not found in engine.ts')
-  const run = new Function('cx', 'cy', 'R', 'contacts', 'countermeasures', 'receiver', 'size', 'glance', `const D2R=Math.PI/180, RWR={contacts:contacts.map(c=>({ at:10, ...c })), time:10}, ownship={gauges:{heading:0}};
+  const run = new Function('cx', 'cy', 'R', 'contacts', 'countermeasures', 'receiver', 'size', 'glance', 'live', `const D2R=Math.PI/180, RWR={contacts:contacts.map(c=>({ at:10, ...c })), time:10, live(c){ return live(c,this.time); }}, ownship={gauges:{heading:0}};
     const suite=countermeasures.fresh(true); Object.assign(suite.receiver,receiver);
     const text=[], arcs=[];
     const x=new Proxy({}, { get:(t,k)=>{ if(k==='fillText') return (s,px,py)=>text.push([s,px,py]); if(k==='arc') return (ax,ay,r)=>arcs.push([ax,ay,r]); return ()=>{}; }, set:()=>true });
@@ -94,7 +95,7 @@ function ew_calls(cx: number, cy: number, R: number, contacts: Emitter[], receiv
     ${symbol}
     ${flash}
     ew_draw(x,cx,cy,R,size); return { text, arcs };`)
-  return run(cx, cy, R, contacts, countermeasures, receiver, size, glance) as { text: [string, number, number][]; arcs: [number, number, number][] }
+  return run(cx, cy, R, contacts, countermeasures, receiver, size, glance, live) as { text: [string, number, number][]; arcs: [number, number, number][] }
 }
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-6
 
@@ -137,6 +138,21 @@ describe('the ALR-67 azimuth indicator', () => {
     expect(dark.text.map((t) => t[0])).toEqual(['18', '18']) // the steady lock and the search radar
     expect(dark.arcs.slice(2)).toHaveLength(1)
   })
+  // A lock no longer heard (#248): the radar dropped it, or died. The symbol
+  // stays up for the contact's age, but leaves the lock band and its ring, and
+  // stops flashing, as the tones and the AI light stop.
+  it('draws a lock no longer heard as a fading search mark on the outer band, unringed and steady', () => {
+    const stale: Emitter[] = [{ bearing: 0, locked: true, engaged: true, at: 9 }, { bearing: Math.PI, missile: true, engaged: true, at: 8.5 }]
+    for (const glance of [0, 0.5]) {
+      const d = ew_calls(80, 80, 68, stale, {}, 11, glance)
+      expect(d.text.map((t) => t[0])).toEqual(['M', '18']) // both drawn, lit or dark: nothing flashes
+      expect(d.arcs.slice(2)).toEqual([]) // no ring on either
+      expect(near(d.text[1][2], 80 - 0.74 * 68)).toBe(true) // the lock back on the outer band
+    }
+    const fresh = ew_calls(80, 80, 68, [{ bearing: 0, locked: true, at: 9.6 }], {}, 11)
+    expect(near(fresh.text[0][2], 80 - 0.34 * 68)).toBe(true) // heard 0.4 s ago: still a lock
+    expect(fresh.arcs.slice(2)).toHaveLength(1)
+  })
 
   // The control indicator's switches (#9): POWER, DISPLAY's LIMIT and OFFSET.
   it('draws nothing with the set\'s POWER off', () => {
@@ -144,7 +160,7 @@ describe('the ALR-67 azimuth indicator', () => {
     expect(ew_calls(80, 80, 68, [{ bearing: 0, locked: true }]).text).toHaveLength(1)
   })
   it('draws the six emitters of the highest priority with LIMIT, a missile and a lock before the search radars', () => {
-    const many: Emitter[] = [...Array.from({ length: 7 }, (_, k) => ({ bearing: k * 0.5, at: k })), { bearing: 4, missile: true, at: 0 }, { bearing: 5, locked: true, at: 0 }]
+    const many: Emitter[] = [...Array.from({ length: 7 }, (_, k) => ({ bearing: k * 0.5, at: k })), { bearing: 4, missile: true, at: 10 }, { bearing: 5, locked: true, at: 10 }]
     expect(ew_calls(80, 80, 68, many).text).toHaveLength(9)
     const limited = ew_calls(80, 80, 68, many, { limit: true })
     expect(limited.text).toHaveLength(6)

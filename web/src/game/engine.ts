@@ -4754,7 +4754,7 @@ function challenges(){ const mine=own_team(), list=[]; if(!MULTIPLAYER||!net||!m
 function status_own(){ const power=buses.ac, tracks=[...new Set([...RADAR.tracks.map(t=>t.id),RADAR.stt].filter(id=>typeof id==="number"))].slice(0,16);
 	return { reply:identification.answering(squawk,{ power, emission:emcon }), challenge:identification.challenging(squawk,{ power, emission:emcon }), link:mids.sending(terminal,link_sense()), antenna:squawk.antenna, tracks, deaf:!countermeasures.operating(suite,buses.ac&&fed(3,"a")) }; }
 function ddi_sa(x,display,panel=false){ const gz=ownship.gauges||{}; const hdg=gz.heading||0;   // panel: drawn for the HUD view's SA panel (#236), which nothing presses, so its bezel legends are left off
-	const scale=sa_state.scale, cy=256, R=152, rim=R+44, ppm=R/(scale*NM/2);   // the RWR's bearings ride a band of their own outside the ring (#236), between the heading above and MENU below, so a track at the ring, its STT circle, star and height included, never touches them
+	const scale=sa_state.scale, cy=256, R=150, rim=R+48, ppm=R/(scale*NM/2), text=panel?22:14;   // the RWR's bearings ride a band of their own outside the ring (#236), between the heading above and MENU below, so a track at the ring, its STT circle, star and height included, never touches them
 	const colour=display==="center";   // team colours on the AMPCD; the DDIs stay monochrome green
 	x.fillText(String(Math.round(navigate.shown(nav,hdg)/D2R+360)%360).padStart(3,"0"),256,30);   // the heading, and the rose's north below, as the HSI reads them: magnetic with HDG MAG (24.2.5.7)
 	x.save(); x.translate(256,cy);
@@ -4777,11 +4777,11 @@ function ddi_sa(x,display,panel=false){ const gz=ownship.gauges||{}; const hdg=g
 		if(held){ x.lineWidth=2.5; x.beginPath(); x.arc(dx,dz,16,0,Math.PI*2); x.stroke(); }
 		const label=c.name||(c.y!=null?String(Math.round(theatre.frame.altitude(c)*3.281/1000)):"");   // a friend's callsign; otherwise the height in thousands of feet, as the radar page prints a trackfile's, where the picture holds one (#236)
 		if(label||designated){ x.save(); x.translate(dx,dz); x.rotate(hdg);   // labels unrotate to stay upright
-			if(label){ x.font="14px monospace"; x.fillText(label,0,24); }
+			if(label){ x.font=text+"px monospace"; x.fillText(label,0,24); }   // larger on the HUD view's panel (#247), whose disc shows the face at about half size: some 12 px on the screen
 			if(designated) rdr_star(x,0,-18);
 			x.restore(); } };
 	{ const kx=(CARRIER.x-ownship.pos.x)*ppm, kz=(CARRIER.z-ownship.pos.z)*ppm;   // the boat
-		if(Math.hypot(kx,kz)<=R){ x.fillStyle=colour?"#ffd27a":"#39e07a"; x.fillRect(kx-5,kz-5,10,10); } }
+		if(Math.hypot(kx,kz)<=R){ x.fillStyle=colour?"#5a86ff":"#39e07a"; x.fillRect(kx-5,kz-5,10,10); } }   // in its side's blue (#247), under the tracks and their labels: in the amber of an unidentified track it read as part of one beside it
 	for(const c of known()) jet(c,colour?(c.team==="red"?"#ff5a48":c.team==="blue"?"#5a86ff":"#ffb04a"):"#39e07a");
 	{ const w=hsi_state.air===null?null:navigate.spot(nav,hsi_state.air);   // the air-to-air waypoint (A/A WP, #110): a ring with an arrow to north. NATOPS names the option and leaves the SA format to the NATIP: the mark is ours
 		if(w){ const dx=(w.x-ownship.pos.x)*ppm, dz=(w.z-ownship.pos.z)*ppm;
@@ -5435,10 +5435,10 @@ function ew_draw(x,cx,cy,R,size){ const s=R/190;   // line weights and symbol ri
 	x.beginPath(); x.moveTo(cx,cy-14*s); x.lineTo(cx-8*s,cy+12*s); x.lineTo(cx+8*s,cy+12*s); x.closePath(); x.stroke();   // ownship
 	const hdg=(ownship.gauges||{}).heading||0;
 	x.font=size+"px monospace"; x.textAlign="center";   // real-format proportion: small alphanumerics, the ring hugging the character — the tube holds MANY of these
-	const heard=countermeasures.shown(suite.receiver,RWR.contacts), band=c=>c.missile?0:c.locked?1:2;   // what the control indicator lets through (#9): nothing with the power off, the six of highest priority with LIMIT
+	const heard=countermeasures.shown(suite.receiver,RWR.contacts), band=c=>c.missile?0:c.locked&&RWR.live(c)?1:2;   // what the control indicator lets through (#9): nothing with the power off, the six of highest priority with LIMIT
 	const drawn=new Map(); for(const k of [0,1,2]){ const ring=heard.filter(c=>band(c)===k); countermeasures.spread(suite.receiver,ring.map(c=>c.bearing-hdg)).forEach((at,i)=>drawn.set(ring[i],at)); }   // and OFFSET moves overlapping symbols on a ring apart
 	for(const c of heard){ const rel=drawn.get(c);   // heading-up: nose at the top
-		const r=c.missile?Math.max(R*0.18,14*s+19*size/18):c.locked?R*0.34:R*0.74;   // an active seeker sits innermost: nothing is more lethal than a round already looking at you. Its rings clear the ownship symbol, which the azimuth indicator's larger symbols would otherwise cross
+		const r=[Math.max(R*0.18,14*s+19*size/18),R*0.34,R*0.74][band(c)];   // an active seeker sits innermost: nothing is more lethal than a round already looking at you. Its rings clear the ownship symbol, which the azimuth indicator's larger symbols would otherwise cross
 		rwr_symbol(x,c,cx+Math.sin(rel)*r,cy-Math.cos(rel)*r,size); }
 	x.globalAlpha=1; }
 // rwr_symbol draws one RWR contact centred at px, py with symbols size px high (#241): "18" or a seeker's "M"
@@ -5447,12 +5447,12 @@ function ew_draw(x,cx,cy,R,size){ const s=R/190;   // line weights and symbol ri
 // they circle it at every scale: sized from the scope's ring, they fell inside the "18" on the azimuth
 // indicator. Search symbols live between his sweep crossings and fade toward the next; a threat engaging us
 // flashes, as the ALR-67 flashes it.
-function rwr_symbol(x,c,px,py,size){ const u=size/18;
-	if(c.engaged&&!rwr_flash()) return;
-	x.globalAlpha=c.locked?1:Math.max(0.25,1-(RWR.time-c.at)/8);
+function rwr_symbol(x,c,px,py,size){ const u=size/18, live=RWR.live(c);   // only a lock still heard is ringed and flashes (#248): the symbol outlives it by AGE, fading as a search mark does
+	if(c.engaged&&live&&!rwr_flash()) return;
+	x.globalAlpha=c.locked&&live?1:Math.max(0.25,1-(RWR.time-c.at)/8);
 	x.fillText(c.missile?"M":"18",px,py);
-	if(c.missile){ x.lineWidth=2.5*u; x.beginPath(); x.arc(px,py,13*u,0,Math.PI*2); x.stroke(); x.beginPath(); x.arc(px,py,17*u,0,Math.PI*2); x.stroke(); }
-	else if(c.locked){ x.lineWidth=2*u; x.beginPath(); x.arc(px,py,13*u,0,Math.PI*2); x.stroke(); }
+	if(c.missile&&live){ x.lineWidth=2.5*u; x.beginPath(); x.arc(px,py,13*u,0,Math.PI*2); x.stroke(); x.beginPath(); x.arc(px,py,17*u,0,Math.PI*2); x.stroke(); }
+	else if(c.locked&&live){ x.lineWidth=2*u; x.beginPath(); x.arc(px,py,13*u,0,Math.PI*2); x.stroke(); }
 	x.globalAlpha=1; }
 function rwr_flash(){ return (glance*3)%2<1; }   // the RWR's flashing (#241), its symbols and the AI light together: lit a third of a second, dark a third
 function gross_pounds(){ const gz=ownship.gauges||{}; const book=stores_catalog();   // empty jet + loadout hardware + internal + external, lb — the honest live gross (#8, #51)
@@ -8591,6 +8591,7 @@ function ship_groove(){ const a=carrier_world(...SHIP.landing.line[0]), b=carrie
 // configuration column and the odd 12 px step between the cautions and the
 // stores counters (#186): the pitch has to be stated once.
 const STACK_PITCH=18;
+function stores_lift(){ return stores_amraams(ownship.loadout||{}).length||ownship.amraam>0?STACK_PITCH:0; }   // the AMRAAM count's own row above 9M (#242) lifts GUN, and the stack above it, one pitch
 const hud_ladder={horizon:null,marker:null,limited:false,bore:null,axis:[],caged:false,ghost:null};   // dev: where the horizon bar, the ladder's centre line and the velocity vector were drawn this frame, so a probe can see the ladder leave its marker
 const hud_stack={pitch:STACK_PITCH,left:[],right:[]};   // dev (#186): what each stack laid out this frame, and the step it should be using, so a probe can measure the spacing a canvas will not report
 function stack_draw(rows,x,base){ const laid=[]; let cy=base;
@@ -12834,6 +12835,14 @@ function hud_field(glass){ const outline=glass?glass.corners:_window;
 	for(let i=0;i<outline.length;i++){ const a=outline[i], b=outline[(i+1)%outline.length], ex=b[0]-a[0], ey=b[1]-a[1], l=Math.hypot(ex,ey)||1, e=_field[i]||(_field[i]={ a:null, nx:0, ny:0 });
 		e.a=a; e.nx=-ey/l*side; e.ny=ex/l*side; }
 	return _field; }
+// hud_inside: where a label w by h pixels, centred at x, y (textBaseline middle), stands wholly inside the field
+// (#243): pushed in along each edge it crosses, the box's reach toward an edge being half its extent along that
+// edge's normal. The field is convex, so a second pass settles a corner.
+const _hud_inside=[0,0];
+function hud_inside(x,y,w,h,field){ let px=x, py=y;
+	for(let pass=0;pass<2;pass++) for(const e of field){ const room=(px-e.a[0])*e.nx+(py-e.a[1])*e.ny-(w*Math.abs(e.nx)+h*Math.abs(e.ny))/2;
+		if(room<0){ px-=e.nx*room; py-=e.ny*room; } }
+	_hud_inside[0]=px; _hud_inside[1]=py; return _hud_inside; }
 function hud_room(q,field){ let room=Infinity; for(const e of field) room=Math.min(room,(q[0]-e.a[0])*e.nx+(q[1]-e.a[1])*e.ny); return room; }
 const _hud_eye=new THREE.Vector3(), _hud_edge_at=[0,0];   // hud_edge's line from the eye, and the point's projection
 // hud_framed: whether the HUD's box is on him where the pilot can see it: inside the field, not held at its edge,
@@ -13485,7 +13494,8 @@ function draw_hud(){
 	if(master==="120c"&&edge&&attack_cue().shoot){   // the AMRAAM's SHOOT over the TD box (the AVM AIM-120 guide), at the field's edge with the box while he is off it, under it against the top
 		const above=edge.at[1]-26*hs, room=hud_room([edge.at[0],above-10*hs],field)>=0;
 		hctx.fillStyle=GR; hctx.font=(18*hs).toFixed(1)+"px 'Hornet Display', monospace"; hctx.textAlign="center";   // i18n-format-ok: a CSS font size
-		hctx.fillText("SHOOT",edge.at[0],room?above:edge.at[1]+34*hs); hud_shoot=true; }
+		const at=hud_inside(edge.at[0],room?above:edge.at[1]+34*hs,hctx.measureText("SHOOT").width,18*hs,field);   // the whole word on the field (#243): centred on a box held at the window's edge, half of it ran off
+		hctx.fillText("SHOOT",at[0],at[1]); hud_shoot=true; }
 	if(edge&&edge.limited){   // target locator line (NATIP): the boxed target is off the HUD — a line from the boresight points the shortest way to it, angle-off at the tip
 		const to=_hud_to.set((boxed.pos.x-ownship.pos.x),boxed.pos.y-ownship.pos.y,(boxed.pos.z-ownship.pos.z)).normalize();
 		const off=Math.acos(THREE.MathUtils.clamp(ownship.fwd.dot(to),-1,1))*57.29578;
@@ -13558,7 +13568,8 @@ function draw_hud(){
 		if(lockon&&!brk&&!weapons_hold&&ownship.msl>0) hud_cue=(cue==="steady"||cue==="flash")?"9m":(cue==="break"?"break":"tone");
 		if(!worn&&heat_shown.shoot){ hctx.fillStyle=GR; hctx.font=(16*hs).toFixed(1)+"px 'Hornet Display', monospace"; hctx.textAlign="center";   // i18n-format-ok: a CSS font size. Commanding a launch the trigger will refuse just confuses the merge
 			const above=at[1]-seeker-16*hs, room=hud_room([at[0],above-8*hs],field)>=0;   // over the circle, or under it when the circle is limited against the field's top
-			hctx.fillText("SHOOT",at[0],room?above:at[1]+seeker+16*hs); hud_shoot=true; }
+			const word=hud_inside(at[0],room?above:at[1]+seeker+16*hs,hctx.measureText("SHOOT").width,16*hs,field);   // the whole word on the field (#243), the circle limited at its edge or not
+			hctx.fillText("SHOOT",word[0],word[1]); hud_shoot=true; }
 	}
 	if(brk) hud_cue="break";   // the 9M can't arm, a gun pass this close eats debris: break off (the X is drawn with the cluster)
 	hctx.globalAlpha=1; if(glass) hctx.restore(); }
@@ -13673,7 +13684,7 @@ function draw_hud(){
 			rows.push(["#5a86ff",score_text("blue")]);
 			rows.push(["#ff5a48",score_text("red")]); }
 		if(authentic) hud_stack.left=[];   // the pit shows its cautions on the left DDI (#5), not as screen text
-		else hud_stack.left=stack_draw(rows,40,HH-106-STACK_PITCH);   // one pitch above GUN, the top of the counters
+		else hud_stack.left=stack_draw(rows,40,HH-106-stores_lift()-STACK_PITCH);   // one pitch above GUN, the top of the counters
 		hctx.fillStyle=GR;
 	}
 	// The low-altitude break-X and its ALTITUDE banner are GONE (#187, ruled
@@ -13725,9 +13736,10 @@ function draw_hud(){
 		hctx.restore(); }
 	if(!authentic){   // stores furniture (hud view): the FULL counter set — the authentic data block shows only the selected weapon, so without these the other weapon's count is invisible; the IFEI fuel belongs to the cockpit panel, kept here for the fullscreen view
 	hctx.fillStyle=input.guns?AM:GR;
-	hctx.fillText(translate("GUN")+"  "+(cheat("ammunition")?"∞":ownship.rounds),40,HH-106); hctx.fillStyle=GR;
+	const lift=stores_lift();
+	hctx.fillText(translate("GUN")+"  "+(cheat("ammunition")?"∞":ownship.rounds),40,HH-106-lift); hctx.fillStyle=GR;
+	if(lift) hctx.fillText("120C  "+(cheat("ammunition")?"∞":Math.max(0,ownship.amraam|0)),40,HH-106);   // its own row above the 9M count (#242), only when the loadout carries them (#27)
 	hctx.fillText("9M  "+(cheat("ammunition")?"∞":ownship.msl),40,HH-88);
-	if(stores_amraams(ownship.loadout||{}).length||ownship.amraam>0) hctx.fillText("120C  "+(cheat("ammunition")?"∞":Math.max(0,ownship.amraam|0)),150,HH-88);   // #27: beside the 9M count — only when the loadout actually carries them
 	hctx.fillText(translate("FLARES")+"  "+(cheat("ammunition")?"∞":ownship.flares),40,HH-70);
 	hctx.fillText(translate("CHAFF")+"  "+(cheat("ammunition")?"∞":ownship.chaff),40,HH-52);   // its own line, like every other counter in the stack
 	if(cheat("fuel")) hctx.fillText(translate("FUEL")+"  ∞",40,HH-34);   // the tank is frozen: no pounds, no LO/BINGO colours

@@ -3,7 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { describe, expect, it } from 'vitest'
-import { Rwr, NM, incoming, threats } from './rwr'
+import { Rwr, NM, incoming, threats, live } from './rwr'
 
 const own = { x: 0, z: 0 }
 const steady = () => 0 // no jitter: his sweep revisits every 2.2 s exactly
@@ -257,6 +257,14 @@ describe('missile warning', () => {
     expect(rwr.warned()).toBe(false)
   })
 
+  // live (#248): one window for every warning and every picture.
+  it('hears a radar as live for half a second and a seeker for a second', () => {
+    const at = 10
+    expect(live({ id: 1, bearing: 0, locked: true, at }, at + 0.4)).toBe(true)
+    expect(live({ id: 1, bearing: 0, locked: true, at }, at + 0.6)).toBe(false)
+    expect(live({ id: 2, bearing: 0, locked: true, missile: true, at }, at + 0.9)).toBe(true)
+    expect(live({ id: 2, bearing: 0, locked: true, missile: true, at }, at + 1.1)).toBe(false)
+  })
   it('a lock alone is never a missile warning', () => {
     const rwr = new Rwr()
     rwr.step(1 / 60, own, [{ ...facing, mode: 2, locked: true }], steady)

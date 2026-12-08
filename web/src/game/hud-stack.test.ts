@@ -13,7 +13,8 @@ import { describe, expect, it } from 'vitest'
 // so the last caution crowded the first counter (#186). engine.ts reaches for
 // WebGL at module scope and cannot be imported, so it is read as text, as
 // hud-catalogue.test.ts does.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 
 const pitch = () => {
   const found = source.match(/const STACK_PITCH=(\d+)/)
@@ -21,17 +22,20 @@ const pitch = () => {
 }
 
 // The stores counters, in the order they are drawn: each names its own offset
-// from the bottom of the HUD.
-const counters = () => {
+// from the bottom of the HUD. With AMRAAMs aboard 120C takes its own row above
+// 9M and GUN rises one pitch over it (#242, stores_lift); without, the column
+// closes up and 120C is not drawn.
+const counters = (amraams: boolean) => {
   const rows: { label: string; offset: number }[] = []
   // The first draw of each counter at the left margin. Matched by line rather
-  // than by one regex over the call: GUN reads translate('GUN') and 9M is a
-  // bare literal, and 120C shares 9M's row at x=150 so it is not one of these.
+  // than by one regex over the call: GUN reads translate('GUN') and the others
+  // are bare literals.
   const lines = source.split('\n').filter((line) => line.includes(',40,HH-'))
-  for (const label of ['GUN', '9M', 'FLARES', 'CHAFF', 'FUEL']) {
-    const line = lines.find((at) => at.includes(`"${label}`) || at.includes(`translate("${label}")`))
-    const found = line?.match(/,40,HH-(\d+)\)/)
-    if (found) rows.push({ label, offset: Number(found[1]) })
+  for (const label of ['GUN', '120C', '9M', 'FLARES', 'CHAFF', 'FUEL']) {
+    if (label === '120C' && !amraams) continue
+    const line = lines.find((at) => at.includes(`"${label} `) || at.includes(`translate("${label}")`))
+    const found = line?.match(/,40,HH-(\d+)(-lift)?\)/)
+    if (found) rows.push({ label, offset: Number(found[1]) + (found[2] && amraams ? (pitch() ?? 0) : 0) })
   }
   return rows
 }
@@ -41,21 +45,34 @@ describe('the bottom-left legend steps evenly', () => {
     expect(pitch()).toBeGreaterThan(0)
   })
 
-  it('finds every stores counter', () => {
-    expect(counters().map((c) => c.label)).toEqual(['GUN', '9M', 'FLARES', 'CHAFF', 'FUEL'])
+  it('finds every stores counter, 120C on its own row above 9M with AMRAAMs aboard', () => {
+    expect(counters(true).map((c) => c.label)).toEqual(['GUN', '120C', '9M', 'FLARES', 'CHAFF', 'FUEL'])
+    expect(counters(false).map((c) => c.label)).toEqual(['GUN', '9M', 'FLARES', 'CHAFF', 'FUEL'])
   })
 
-  it('steps one pitch between counters', () => {
-    const rows = counters()
-    const steps = rows.slice(1).map((row, at) => rows[at].offset - row.offset)
-    expect(steps).toEqual(steps.map(() => pitch()))
+  it('steps one pitch between counters, with AMRAAMs aboard or without', () => {
+    for (const amraams of [true, false]) {
+      const rows = counters(amraams)
+      const steps = rows.slice(1).map((row, at) => rows[at].offset - row.offset)
+      expect(steps, String(amraams)).toEqual(steps.map(() => pitch()))
+    }
+  })
+
+  it('draws 120C only with AMRAAMs aboard, and lifts GUN for it', () => {
+    expect(source).toMatch(/\n\tif\(lift\) hctx\.fillText\("120C  "[^\n]*,40,HH-106\);/)
+    const lift = new Function('loadout', 'amraam', `const STACK_PITCH=${pitch()}, ownship={ loadout, amraam }, stores_amraams=(l)=>l.rounds||[];
+      ${/\nfunction stores_lift\(\)[^\n]*/.exec(source)?.[0] ?? ''}
+      return stores_lift();`) as (loadout: object, amraam: number) => number
+    expect(lift({ rounds: ['120c'] }, 0)).toBe(pitch()) // carried, even with none left
+    expect(lift({}, 2)).toBe(pitch())
+    expect(lift({}, 0)).toBe(0)
   })
 
   it('starts the caution stack one pitch above the top counter', () => {
-    const top = counters()[0]
-    // Written as an expression against the same counter and the same constant,
-    // so the two cannot drift apart the way the hard-coded pair did.
-    expect(source).toContain(`hud_stack.left=stack_draw(rows,40,HH-${top.offset}-STACK_PITCH)`)
+    const top = counters(false)[0]
+    // Written as an expression against the same counter, the same lift and the
+    // same constant, so the two cannot drift apart the way the hard-coded pair did.
+    expect(source).toContain(`hud_stack.left=stack_draw(rows,40,HH-${top.offset}-stores_lift()-STACK_PITCH)`)
   })
 })
 

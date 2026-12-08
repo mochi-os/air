@@ -2164,7 +2164,7 @@ describe("the HUD view's SA panel", () => {
     expect(run(false, true)).toEqual([['translate', 856 - 256 * k, 656 - 256 * k], ['scale', k, k], ['text', 'STANDBY', 256, 256]]) // no mission computer: the format's own STANDBY
     expect(250).toBeGreaterThanOrEqual(Math.hypot(256 - 14, 256 - 216)) // the scale's figure inside the disc
     expect(250).toBeGreaterThanOrEqual(256 - 30 + 13) // the heading's figures over the rose
-    expect(250).toBeGreaterThanOrEqual(196 + 17 * 15 / 18 + 2) // the RWR's band, a seeker's outer ring included
+    expect(250).toBeGreaterThanOrEqual(198 + 17 * 15 / 18 + 2) // the RWR's band, a seeker's outer ring included
     expect(311).toBeGreaterThanOrEqual(Math.hypot(256 - 40, 256 - 46)) // and the Link 4 blocks' far corner
   })
   it("starts the SA scale at the match's own: wide enough for a BVR start, today's 20 otherwise, set at every spawn", () => {

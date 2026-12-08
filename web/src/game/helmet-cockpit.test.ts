@@ -17,7 +17,8 @@ import * as plates from './plates'
 // the helmet display. engine.ts cannot be imported (WebGL at module scope), so
 // its functions are lifted as text and run around the real helmet and avionics
 // modules and a real three.js camera for the pilot's eye.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 function lift(name: string): string {
   const start = ((at: number) => (at >= 0 ? at : source.search(new RegExp(`\\n(?:const|let) ${name}=`)) + 1))(source.indexOf(`function ${name}(`)) // a function, or a scratch record declared on a line of its own
   if (start < 0) throw new Error(`${name} not found in engine.ts`)
@@ -549,6 +550,17 @@ describe('a symbol limited to the HUD\'s field', () => {
     expect(top.at[1]).toBeCloseTo(320, 6)
     expect(edge(`${glass} return hud_edge(at(5,0,2000),[500,400],hud_field(glass),20,{ at:[0,0], limited:false }).limited;`)).toBe(false)
   })
+  // SHOOT over a symbol held at the field's edge (#243): centred on it, half the word ran off the window.
+  it('keeps a label wholly inside the field, pushed in from any edge it crosses', () => {
+    const inside = (body: string) => edge(`${line('_hud_inside')} ${lift('hud_inside')} ${body}`) as unknown as number[]
+    expect(inside('return [...hud_inside(990,400,90,18,hud_field(null))];')).toEqual([955, 400]) // the window's right edge
+    expect(inside('return [...hud_inside(5,3,90,18,hud_field(null))];')).toEqual([45, 9]) // its corner
+    expect(inside('return [...hud_inside(500,400,90,18,hud_field(null))];')).toEqual([500, 400]) // already inside: untouched
+    expect(inside(`${glass} return [...hud_inside(590,305,90,18,hud_field(glass))];`)).toEqual([555, 309]) // the glass in the pit, its right edge and its top
+    for (const word of [/\n\t\tconst at=hud_inside\(edge\.at\[0\],room\?above:edge\.at\[1\]\+34\*hs,hctx\.measureText\("SHOOT"\)\.width,18\*hs,field\);[^\n]*\n\t\thctx\.fillText\("SHOOT",at\[0\],at\[1\]\);/,
+      /\n\t\t\tconst word=hud_inside\(at\[0\],room\?above:at\[1\]\+seeker\+16\*hs,hctx\.measureText\("SHOOT"\)\.width,16\*hs,field\);[^\n]*\n\t\t\thctx\.fillText\("SHOOT",word\[0\],word\[1\]\);/])
+      expect(source).toMatch(word) // the AMRAAM's SHOOT and the 9M's both go through it
+  })
   it('is where the HUD draws the 9M\'s circle and box, flashing while limited, SHOOT kept on the glass, and the locator line then', () => {
     const hud = lift('draw_hud')
     expect(hud).toContain('const spot=look?hud_edge(look,bore,field,seeker,_hud_seeker_edge):(_hud_resting.at=bore,_hud_resting), at=spot.at;')
@@ -556,7 +568,7 @@ describe('a symbol limited to the HUD\'s field', () => {
     expect(hud).toContain('if(!worn&&(!spot.limited||blink)){ hctx.strokeStyle=GR;')
     expect(hud).toContain('const box=edge?(edge.limited?(master==="9m"&&blink?edge.at:null):edge.at):null;')
     expect(hud).toContain('if(edge&&edge.limited){   // target locator line')
-    expect(hud).toContain('hctx.fillText("SHOOT",at[0],room?above:at[1]+seeker+16*hs);')
+    expect(hud).toContain('const word=hud_inside(at[0],room?above:at[1]+seeker+16*hs,hctx.measureText("SHOOT").width,16*hs,field);') // over the circle or under it, then kept on the field (#243)
   })
 })
 
