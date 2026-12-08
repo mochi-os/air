@@ -6837,7 +6837,7 @@ function step_amraam(m,dt,behind=0){
 	support=file?{ position:{x:file.position.x-file.velocity.x*gap,y:file.position.y-file.velocity.y*gap,z:file.position.z-file.velocity.z*gap}, velocity:file.velocity }:null;   // what the trackfile holds of him, carried to the round's time as stood carries the truth: a lock on memory or a file between scans has only its last paint
 	if(truth&&t.chaffed!==undefined&&sim_time-t.chaffed<2.0){ if(round_distract(m.slot,drifted(t,behind),truth)) m.took=(m.took||0)+1; } }   // a fresh bloom from the target (#29): the core's doppler gate decides whether it seduces; took counts the ones that did (dev telemetry)
 	m.supported=!!support;   // (#33 debrief): whether THIS step still had midcourse support, so a shot that goes long can be told apart from one whose shooter lost the track first - recorded every step, so the ACMI's own delta-suppression on the missile's combined data catches the transition
-	const state=round_step(m.slot,dt,support,truth,m.enemy&&!!truth&&jammer_loud());   // our jammer radiating draws the bandit's round to home on it, as the server's rounds do
+	const state=round_step(m.slot,dt,support,truth,!!truth&&(m.enemy?jammer_loud():!!t?.jamming));   // a radiating target draws the round to home on it, as the server's rounds do: ours on the bandit's round, and the bandit's or a remote's on ours (#246)
 	if(!state){ m.active=false; m.mesh.visible=false; round_drop(m.slot); post_round(m,"lost"); return; }
 	m.px=state.x; m.py=state.y; m.pz=state.z; m.vx=state.vx; m.vy=state.vy; m.vz=state.vz;
 	m.phase=state.phase; m.stale=state.stale; m.flew=state.time; m.mach=state.mach; m.rangeToGo=state.range; m.least=state.least;
@@ -7153,7 +7153,7 @@ function bandit_racks(){ const book=stores_catalog(); if(!book||!battle_rigged) 
 	if(bandit_rack_memo.key!==key) bandit_rack_memo={ key, value:stores_mask(lo, order.heaters.length-left, book, order.amraams.length-aleft, order) };
 	battle_racks(0,bandit_rack_memo.value); }
 function battle_rig(){ battle_rigged=battle_hulk(0,"fa18c");   // battle_rigged: mission start races the async wasm load and battle_hulk silently no-ops until the core lands — the frame loop retries until the rig takes (an unrigged hulk made the bandit UNHITTABLE: every gun burst and missile blast on him no-opped for the whole mission)
-	bandit.harm={thrust:0,wing:0,killed:false,burning:false,fire:[0,0],leak:0}; battle_reset=true; bandit_dispensed=0; bandit_words=null; bandit_fed=false; bandit_fix=null;   // a fresh fight: its radar has seen nothing of us yet
+	bandit.harm={thrust:0,wing:0,killed:false,burning:false,fire:[0,0],leak:0}; battle_reset=true; bandit_dispensed=0; bandit_words=null; bandit_fed=false; bandit_fix=null; bandit.jamming=false; bandit.armed=false;   // a fresh fight: its radar has seen nothing of us yet, nor we its jammer
 	for(const m of impact_marks.splice(0)) m.parent?.remove(m); }   // a fresh fight starts unscarred — marks otherwise survive the respawn on the persistent bandit group
 // bandit_destroy ends the duel: the bandit does not respawn; the pilot ends the
 // mission from the menu. `why` names the cause, as crash_ownship(why) does; the
@@ -10086,7 +10086,7 @@ function recording_sample(){
 				structure:bandit.harm.wreck||0, wing:bandit.harm.wing||0, ...(bandit.fate?{fate:bandit.fate,intact:!bandit.fated,...(bandit.killer?{killer:bandit.killer}:{})}:{}),   // its pilot killed, the jet flies on until it is destroyed (bandit_destroy); killer is whom the comms log credited, beside the mechanism. #103: the element TOTAL and the worse wing's outboard loss (what the bot's spiral logic reads) are different numbers, and only the total used to be recorded — under the name Wing, which is what made a fight's damage unattributable
 				flares:bandit_dispensed,   // cumulative dispenses (bottomless dispenser): its steps are the dispenses
 				missiles:Math.max(0,(bandit.msl??bandit_remaining())|0)+Math.max(0,bandit.amraam|0), radar:bandit_emitter>=2?"stt":(bandit_emitter>=1?"rws":"sil"),   // heaters AND radar rounds, like the ownship's: a heater launch must read as a stores step
-				...(bandit_locked?{lock:1}:{}), ...(bandit_brain?{target:1}:{}),   // the brain bandit only ever fights the ownship
+				...(bandit_locked?{lock:1}:{}), ...(bandit_brain?{target:1, jammer:bandit.armed?"transmit":"receive", radiating:!!bandit.jamming}:{}),   // the brain bandit only ever fights the ownship; its ECM knob and whether it radiated (#246), as the ownship's
 				// The brain bandit flies the real model, so its own STATE tail
 				// carries the same telemetry the ownship records: TacView graphs
 				// both, and a debrief judges its plays from its inputs.
@@ -12081,6 +12081,7 @@ function fly_bandit(dt){
 		// the scripted descent below — stick free, levers held, a standing roll.
 		// The script held one speed and one angle to the water (measured at a
 		// constant 233 kt down 26.6 degrees, wings level, for 79 s).
+		bandit.jamming=false;   // its pilot dead or its wing gone: nothing works its jammer
 		if(bandit_brain){
 			bandit.lean ??= 0.10*(2*((Math.imul(bandit_seeded,2654435761)>>>0)%1000)/1000-1);   // drawn from the mission's seed, deterministic: a replay reproduces the fall
 			const steps=Math.min(4,Math.floor((bandit_debt+=dt)*60)); bandit_debt-=steps/60;
@@ -12108,7 +12109,7 @@ function fly_bandit(dt){
 		else console.error("bandit brain arming failed; retrying");   // never silent: a pacifist bandit reads exactly like a fight the doctrine chose not to have
 	}
 	if(bandit_brain){   // the wasm brain: mirror the player in, step the second core, read the bandit back (#125 phase 2)
-		bandit_mirror(flight_get(), input.guns, crash_t<=0, jammer_loud());   // our jammer radiating starves the bandit's lock outside burnthrough, as a server bot's
+		bandit_mirror(flight_get(), input.guns, crash_t<=0, jammer_loud(), RADAR.stt==="bandit"&&!RADAR.silent());   // our jammer radiating starves the bandit's lock outside burnthrough, as a server bot's; our STT on it is the spike its crank and its own jammer answer (#246)
 		const shots=menace_words(missiles as any, bandit);   // the wire lives in menace.ts, where it can be tested: the phase word carries the heater's fate (-2 beaten) as well as the radar round's guidance phase
 		bandit_menace(shots);   // every round in the air, eight words each: the brain defends against ours and paces its own by phase (#33)
 		// The brain advances fixed 1/60 s frames: run it through an accumulator like
@@ -12123,6 +12124,7 @@ function fly_bandit(dt){
 			if(freed) merge();   // the brain saw the crossing: open the client's hold BEFORE its rounds are flown, so none is ever refused
 			const w=step.state; step.fire=pulled; step.flare=popped; step.chaff=bloomed;
 			bandit_radar=step.emitter; bandit_locked=step.locked; bandit_fed=step.fed;   // the brain's real radar state (#33): the RWR reads the lock, the round's datalink only a fed one
+			bandit.jamming=step.loud; bandit.armed=step.armed;   // its jammer (#246), as a remote's pose flag: our radar strobes it, our lock starves on it outside burnthrough, our AMRAAM homes on it
 			if(bandit_fed) bandit_fix={ x:ownship.pos.x, y:ownship.pos.y, z:ownship.pos.z, vx:ownship.velx, vy:ownship.vely, vz:ownship.velz, t:sim_time };   // its radar's last fed look at us, which a shot on memory is handed
 			bandit_words=w;   // the brain bandit's full model tail, for the recorder's telemetry channels (#33 debrief)
 			if(loosed) launch_bandit_round();   // an AMRAAM left the bandit's rail in ANY substep: the client owns the round from here, same core the player's shots fly
