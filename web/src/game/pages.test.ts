@@ -2167,11 +2167,12 @@ describe("the HUD view's SA panel", () => {
     expect(250).toBeGreaterThanOrEqual(198 + 17 * 15 / 18 + 2) // the RWR's band, a seeker's outer ring included
     expect(311).toBeGreaterThanOrEqual(Math.hypot(256 - 40, 256 - 46)) // and the Link 4 blocks' far corner
   })
-  it("starts the SA scale at the match's own: wide enough for a BVR start, today's 20 otherwise, set at every spawn", () => {
-    const reset = (bvr: boolean) => new Function('bvr', `const sa_state={ scale:5 }, bvr_start=()=>bvr;
+  it("starts the SA scale at the radar's own, so one number is one reach on both (#249), set at every spawn", () => {
+    const reset = (bvr: boolean, merge: boolean) => new Function('bvr', 'merge', `const sa_state={ scale:5 }, bvr_start=()=>bvr, merge_joust=()=>merge;
+      ${lift('radar_scale')}
       ${lift('sa_reset')}
-      sa_reset(); return sa_state.scale;`)(bvr)
-    expect([reset(true), reset(false)]).toEqual([80, 20])
+      sa_reset(); return sa_state.scale;`)(bvr, merge)
+    expect([reset(true, false), reset(false, true), reset(false, false)]).toEqual([80, 10, 40]) // BVR, a dogfight joust, anything else
     expect(source.match(/master=default_master\(\); default_radar\(\); sa_reset\(\);/g)).toHaveLength(2) // the first spawn and every respawn
   })
   it('lifts the status stack and the beacons above the panel while it is up, and leaves them in the corner otherwise', () => {

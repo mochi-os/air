@@ -14,7 +14,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 // sees for its recoil is the same answer fire_gun acts on, and follows the
 // magazine. engine.ts cannot be imported (WebGL at module scope), so the
 // functions are lifted out of the source and run against stand-ins.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 const bridge = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
 
 // lift cuts one top-level function out of the source: from its head to the
@@ -373,6 +374,27 @@ describe('the BVR joust start', () => {
     s.set(null)
     s.joust_place() // the merge ring: 1.5 nm either side at 15,000 ft
     expect([s.ownship.pos.x, s.ownship.pos.y, s.bandit.pos.x, s.bandit.pos.y, s.ownship.speed]).toEqual([-2778, 4572, 2778, 4572, 220])
+  })
+  // The pilot's end of a single-player BVR joust is the one nearer his
+  // carrier (#250): the bandit started 11-16 nm from the boat in two of three
+  // recorded fights. A dogfight joust and a match keep the coin toss.
+  it('starts the pilot at the end nearer his carrier in a single-player BVR joust, and tosses for it otherwise', () => {
+    const end = (bvr: boolean, x: number, multiplayer = false, toss = 0.9): number =>
+      new Function('bvr', 'MULTIPLAYER', 'Math', `const CHART={ x:${x}, z:7500 };
+        ${lift('joust_end')}
+        return joust_end(bvr);`)(bvr, multiplayer, { random: () => toss })
+    const nearer = (x: number) => {
+      const s = start('', drawn)
+      s.set(drawn, end(true, x))
+      s.joust_place()
+      const from = (p: { x: number; z: number }) => Math.hypot(p.x - x, p.z - 7500)
+      return from(s.ownship.pos) < from(s.bandit.pos)
+    }
+    expect([nearer(-18500), nearer(18500)]).toEqual([true, true]) // the boat west of the atoll, and east
+    expect([end(true, -18500), end(true, -18500, false, 0.1)]).toEqual([1, 1]) // whatever the toss
+    expect([end(false, -18500), end(false, -18500, false, 0.1)]).toEqual([-1, 1]) // a dogfight joust tosses
+    expect([end(true, -18500, true), end(true, -18500, true, 0.1)]).toEqual([-1, 1]) // so does a match
+    expect(lift('reset_ownship')).toContain('joust_side=joust_end(bvr);')
   })
   it('draws the start the spawn could not once the core binds, and places both ends on it', () => {
     const s = start('', null)
