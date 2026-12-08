@@ -3132,7 +3132,7 @@ function lamps_update(out){
 	{ const alarm=rwr_alarm(), j=countermeasures.lamps(suite,alarm.lock||alarm.missile,buses.ac&&fed(3,"a"),ASPJ_TEST,sim_time);   // the jammer's lights follow the ECM knob (countermeasures.ts, #10): STBY, ASPJ ON, REC and XMIT, and GO from its test at BIT; NO GO stays dark, the jammer having no failure to find
 		lamp_set(l.aspj,j.on); lamp_set(l.xmit,j.transmit); lamp_set(l.rec,j.receive); lamp_set(l.stby,j.standby); lamp_set(l.go,j.go); }
 	lamp_set(l.disp,dispenser_lit());   // DISP while a dispenser programme runs
-	lamp_set(l.ai,suite.receiver.power&&buses.ac&&fed(3,"a")&&(playback&&playback_alarm?playback_alarm.lock:RWR.contacts.some(c=>c.locked&&!c.missile&&RWR.time-c.at<0.5)));   // AI: an air intercept radar locked on, as the RWR hears it; a search radar's paint does not light it
+	{ const ai=rwr_ai(); lamp_set(l.ai,ai===1||(ai===2&&rwr_flash())); }   // AI: steady for an air intercept radar locked on, flashing for a threat engaging us (#241)
 	lamp_set(l.rcdr,recording());   // RCDR ON while the video recording system records (2.13.8.10)
 	lamp_set(l.spin,spin_switch==="rcvy");   // SPN RCVY with the spin recovery switch at RCVY (2.8.2.6.1)
 	faces_update();   // the faces' lights and switches: the master arm panel, the station select buttons, the dispenser/EMC panel and the RWR control indicator (#7, #10, #9)
@@ -3165,7 +3165,7 @@ function lamps_update(out){
 		const surface=ground_height(ownship.pos.x,ownship.pos.z);
 		radalt_draw(r, (ownship.pos.y-(surface>-1e8?Math.max(surface,0):0))*3.28084, law_index, radalt_inhibited(), radalt_on&&sim_time-radalt_test<5); } }   // feet, as the dial, the index and the 5,000 ft limit are, and as the aural reads it
 	const w=ownship.group.userData.rwr;   // the ALR-67 azimuth indicator (#28), refreshed like the radar altimeter
-	if(w){ const now=performance.now(); if(now-w.last>250){ w.last=now; rwr_draw(w); } }
+	if(w){ const now=performance.now(); if(now-w.last>(RWR.engaging()?80:250)){ w.last=now; rwr_draw(w); } }   // faster while a symbol flashes (#241), or the refresh would beat against the flash
 	const bk=ownship.group.userData.brake;   // the brake accumulator gauge, redrawn as its pressure moves
 	if(bk&&bk.psi!==Math.round(brake_accumulator)) brake_draw(bk,brake_accumulator);
 	const cb=ownship.group.userData.cabin, cabin=cabin_feet===null?null:Math.round(cabin_feet/50)*50;   // the cockpit altimeter, redrawn as the cockpit's altitude moves (#14)
@@ -3844,12 +3844,34 @@ function spin_draw(x,out){ const direction=Math.sign(out[STATE.spin]||0), engage
 	x.font="24px monospace"; x.fillText("\u03b1 "+((out[STATE.alpha]||0)/D2R).toFixed(1),256,340); }   // i18n-format-ok: canvas-drawn instrument readout, fixed-format like the real display
 const DDI_STEPS=[256,512,1024,2048];
 let screens_last=0;
-let repeat="";   // HUD-view corner repeater (#12): "" off, else the display it shows
+// The displays in each master mode family's order of usefulness (#236): the 3
+// key's head-down view steps through them, A/A leading with the radar and NAV
+// with the HSI. Each step is a physical display, showing whatever page it is on.
+const DISPLAY_ORDER={ aa:["right","center","left"], nav:["center","right","left"], ag:["center","right","left"] };
+function display_order(){ return DISPLAY_ORDER[ddi_family()]; }
+// The HUD view's SA panel (#236): the I key toggles the SA format's picture in
+// the corner, drawn on its own whatever the displays show. The choice is saved,
+// so the next flight opens with it; a display the key's earlier cycle saved
+// reads as on.
+const REPEAT_GLASS="rgba(0,0,0,0.3)";   // smoked glass behind the panel: the world shows through at 70%, and the symbology keeps its contrast over bright cloud
+let repeat=cfg.repeater==="sa"||["left","right","center","rwr"].includes(cfg.repeater);
 function repeat_size(){ return Math.round(Math.min(HW,HH)*0.30); }
+function repeat_shown(){ return repeat&&!map_on; }   // the HUD view's SA panel is up: chosen, and the map down
+// sa_panel draws the SA format's picture into the HUD view's panel, a disc size
+// across centred at cx, cy: the page itself (ddi_sa) in the AMPCD's team colours,
+// its 512 face scaled so the disc holds the heading over the rose and the scale
+// beside it, and with the Link 4 display up its corner blocks too. With neither
+// mission computer running the format is a flashing STANDBY, as on the displays
+// (2.13.4.2.1).
+const SA_REACH=250, SA_REACH_LINK=311;   // face units from the rose's centre that the disc's edge holds: the heading and the scale; the Link 4 blocks' far corners
+function sa_panel(x,cx,cy,size){ const k=size/2/(link.selected?SA_REACH_LINK:SA_REACH);
+	x.save(); x.translate(cx-256*k,cy-256*k); x.scale(k,k);   // the rose sits at the face's centre
+	x.globalAlpha=1; x.strokeStyle="#39e07a"; x.fillStyle="#39e07a"; x.lineWidth=2; x.font="26px monospace"; x.textAlign="center"; x.textBaseline="middle";
+	if(avionics.standby(mc())){ if(Math.floor(glance*2)%2===0) x.fillText("STANDBY",256,256); }
+	else ddi_sa(x,"center",true);
+	x.restore(); }
 function screens_update(){
-	const list=ownship.group.userData.screens; if(!list) return;
-	const pit=cfg.view==="cockpit", rep=(cfg.view==="hud"&&!map_on)?repeat:"";
-	if(!pit&&!rep) return;   // pages redraw only while some consumer is on screen
+	const list=ownship.group.userData.screens; if(!list||cfg.view!=="cockpit") return;   // pages redraw only while the pit is on screen: the HUD view's panel draws its SA picture itself (#236)
 	// The 120 ms economy holds for the static instrument pages; a display
 	// showing an ANIMATED page (the radar's sweep) redraws every frame — the
 	// stale gate is per-cycle, the spend per-screen, so the other MFDs stay cheap.
@@ -3857,21 +3879,18 @@ function screens_update(){
 	if(stale){ screens_last=now; ddi_dirty=false; }
 	const dpr=Math.min(devicePixelRatio||1,2);
 	for(const sc of list){
-		if(!pit&&sc.display!==rep) continue;   // repeating: only the shown display spends
 		{ const st=ddi_state[sc.display];
 			if(!stale&&!(st&&!st.menu&&DDI_PAGES[st.page]&&DDI_PAGES[st.page].animated)) continue; }
-		// variable resolution: the canvas follows the consumer — the longer of the
-		// quad's projected sides in the pit (stepped, with hysteresis against zoom
-		// flutter, and the smallest step off screen), the panel's size when repeating
-		let px;
-		if(pit){ const e=face_extent(sc.mesh,dpr); px=e?Math.max(e[0],e[1]):0; }
-		else px=repeat_size()*dpr;
+		// variable resolution: the canvas follows the longer of the quad's projected
+		// sides (stepped, with hysteresis against zoom flutter, and the smallest step
+		// off screen)
+		const e=face_extent(sc.mesh,dpr), px=e?Math.max(e[0],e[1]):0;
 		const cur=sc.canvas.width;
 		if(px>cur*1.15||px<cur*0.45){ const want=DDI_STEPS.find(v=>v>=px)||DDI_STEPS[DDI_STEPS.length-1];
 			if(want!==cur){ sc.canvas.width=sc.canvas.height=want;
 				sc.tex.dispose(); } }   // WebGL2 canvas textures get immutable texStorage2D storage at first upload; without a dispose a resized canvas texSubImage2Ds into one corner of the old allocation and the rest of the face keeps stale texels
 		ddi_blit(sc); }
-	if(pit){ if(stale) faces_sharpen(dpr); ifei_update(stale); ufc_update(stale); } }   // the IFEI and the UFC share the 120 ms economy; a button press redraws at once through their dirty flags
+	if(stale) faces_sharpen(dpr); ifei_update(stale); ufc_update(stale); }   // the IFEI and the UFC share the 120 ms economy; a button press redraws at once through their dirty flags
 // Pages may declare optional handlers beyond draw: press(pb,display) for
 // page-owned bezel buttons, and range(direction)/reset() which the DDI view
 // routes the wheel, −/= and 0 into (wheel-up = range in, the map's wheel
@@ -4153,7 +4172,7 @@ function data_press(pb,display){ const tab=hsi_state.data, count=navigate.WAYPOI
 const sa_state={ scale:20 };
 function sa_range(direction){ const i=HSI_SCALES.indexOf(sa_state.scale);
 	sa_state.scale=HSI_SCALES[THREE.MathUtils.clamp(i-Math.sign(direction),0,HSI_SCALES.length-1)]; }
-function sa_reset(){ sa_state.scale=20; }
+function sa_reset(){ sa_state.scale=bvr_start()?80:20; }   // the match's spawn default, set at every start (#236): a BVR start's bandit is first painted near 40 nm, the ring at half the scale, and every other start fights inside 10
 function sa_press(pb){
 	if(pb===4){ sa_range(-1); return true; }
 	if(pb===3){ sa_range(1); return true; }
@@ -4686,16 +4705,16 @@ const SIGHT=12000;   // m
 const _known=[];
 function known(){
 	const all=contacts(), mine=own_team(), reach=cfg.tod==="night"?SIGHT/2:SIGHT, picture=link_picture16(); let n=0;
-	for(let i=0;i<all.length;i++){ const c=all[i]; if(known_friend(picture,c)) n=known_put(n,c.x,c.z,c.fwd.x,c.fwd.z,c.team,c.name); }
-	for(let i=0;i<all.length;i++){ const c=all[i]; if(known_eyes(picture,c,reach)) n=known_put(n,c.x,c.z,c.fwd.x,c.fwd.z,c.team,""); }
+	for(let i=0;i<all.length;i++){ const c=all[i]; if(known_friend(picture,c)) n=known_put(n,c.id,c.x,c.y,c.z,c.fwd.x,c.fwd.z,c.team,c.name); }
+	for(let i=0;i<all.length;i++){ const c=all[i]; if(known_eyes(picture,c,reach)) n=known_put(n,c.id,c.x,c.y,c.z,c.fwd.x,c.fwd.z,c.team,""); }
 	for(let i=0;i<RADAR.tracks.length;i++){ const t=RADAR.tracks[i]; if(known_held(all,picture,reach,t.id)) continue; const age=RADAR.time-t.at;
-		n=known_put(n,t.x+t.vx*age,t.z+t.vz*age,t.vx,t.vz,known_team(all,mine,t.id),""); }
+		n=known_put(n,t.id,t.x+t.vx*age,t.y+t.vy*age,t.z+t.vz*age,t.vx,t.vz,known_team(all,mine,t.id),""); }
 	for(let i=0;i<RADAR.bricks.length;i++){ const b=RADAR.bricks[i]; if(known_held(all,picture,reach,b.id)||known_tracked(b.id)||known_newer(b)) continue;   // the newest paint of each, and none a trackfile already shows
-		n=known_put(n,b.x,b.z,0,0,known_team(all,mine,b.id),""); }
+		n=known_put(n,b.id,b.x,null,b.z,0,0,known_team(all,mine,b.id),""); }   // an RWS paint carries no height, as the radar page draws it with none
 	for(let i=0;i<picture.donated.length;i++){ const slot=picture.donated[i]; if(known_held(all,picture,reach,slot)||known_tracked(slot)||known_painted(slot)) continue;   // a member's radar track given to the net, where the pilot holds nothing of his own
-		const c=known_find(all,slot); if(c) n=known_put(n,c.x,c.z,c.fwd.x,c.fwd.z,"",""); }
+		const c=known_find(all,slot); if(c) n=known_put(n,slot,c.x,c.y,c.z,c.fwd.x,c.fwd.z,"",""); }
 	_known.length=n; return _known; }
-function known_put(n,x,z,fx,fz,team,name){ const r=_known[n]||(_known[n]={ x:0, z:0, fx:0, fz:0, team:"", name:"" }); r.x=x; r.z=z; r.fx=fx; r.fz=fz; r.team=team; r.name=name; return n+1; }
+function known_put(n,id,x,y,z,fx,fz,team,name){ const r=_known[n]||(_known[n]={ id:null, x:0, y:null, z:0, fx:0, fz:0, team:"", name:"" }); r.id=id; r.x=x; r.y=y; r.z=z; r.fx=fx; r.fz=fz; r.team=team; r.name=name; return n+1; }   // y the height the picture holds, null for a paint with none (#236: the SA page prints it)
 function known_friend(picture,c){ return picture.members.includes(c.id); }   // a member of the side on Link 16, by its own report (#99)
 function known_eyes(picture,c,reach){ return !known_friend(picture,c)&&Math.hypot((c.x-ownship.pos.x),c.y-ownship.pos.y,(c.z-ownship.pos.z))<=reach; }
 function known_find(all,id){ for(let i=0;i<all.length;i++) if(all[i].id===id) return all[i]; return null; }
@@ -4734,8 +4753,8 @@ function challenges(){ const mine=own_team(), list=[]; if(!MULTIPLAYER||!net||!m
 // heard and no others, as radiating() does (countermeasures.ts).
 function status_own(){ const power=buses.ac, tracks=[...new Set([...RADAR.tracks.map(t=>t.id),RADAR.stt].filter(id=>typeof id==="number"))].slice(0,16);
 	return { reply:identification.answering(squawk,{ power, emission:emcon }), challenge:identification.challenging(squawk,{ power, emission:emcon }), link:mids.sending(terminal,link_sense()), antenna:squawk.antenna, tracks, deaf:!countermeasures.operating(suite,buses.ac&&fed(3,"a")) }; }
-function ddi_sa(x,display){ const gz=ownship.gauges||{}; const hdg=gz.heading||0;
-	const scale=sa_state.scale, cy=266, R=196, ppm=R/(scale*NM/2);
+function ddi_sa(x,display,panel=false){ const gz=ownship.gauges||{}; const hdg=gz.heading||0;   // panel: drawn for the HUD view's SA panel (#236), which nothing presses, so its bezel legends are left off
+	const scale=sa_state.scale, cy=256, R=152, rim=R+44, ppm=R/(scale*NM/2);   // the RWR's bearings ride a band of their own outside the ring (#236), between the heading above and MENU below, so a track at the ring, its STT circle, star and height included, never touches them
 	const colour=display==="center";   // team colours on the AMPCD; the DDIs stay monochrome green
 	x.fillText(String(Math.round(navigate.shown(nav,hdg)/D2R+360)%360).padStart(3,"0"),256,30);   // the heading, and the rose's north below, as the HSI reads them: magnetic with HDG MAG (24.2.5.7)
 	x.save(); x.translate(256,cy);
@@ -4745,29 +4764,35 @@ function ddi_sa(x,display){ const gz=ownship.gauges||{}; const hdg=gz.heading||0
 	x.beginPath(); x.arc(0,0,R/2,0,Math.PI*2); x.stroke();
 	x.strokeStyle="#39e07a"; x.fillStyle="#39e07a"; x.lineWidth=2; x.font="18px monospace"; x.textAlign="center";
 	for(let d=0;d<360;d+=30){ const a=(d*D2R)+(nav.magnetic?nav.variation:0)-hdg-Math.PI/2;
-		x.beginPath(); x.moveTo(Math.cos(a)*196,Math.sin(a)*196); x.lineTo(Math.cos(a)*184,Math.sin(a)*184); x.stroke();
-		if(d===0) x.fillText("N",Math.cos(a)*166,Math.sin(a)*166+6); }
+		x.beginPath(); x.moveTo(Math.cos(a)*R,Math.sin(a)*R); x.lineTo(Math.cos(a)*(R-12),Math.sin(a)*(R-12)); x.stroke();
+		if(d===0) x.fillText("N",Math.cos(a)*(R-30),Math.sin(a)*(R-30)+6); }
 	x.rotate(-hdg);   // heading-up frame: contacts draw at their north-up offsets
-	const jet=(wx,wz,fx,fz,c,label)=>{ const dx=(wx-ownship.pos.x)*ppm, dz=(wz-ownship.pos.z)*ppm;
-		if(Math.hypot(dx,dz)>R+14) return;   // outside the scale: not shown, like the real format
-		if(!fx&&!fz){ x.strokeStyle=c; x.lineWidth=2; x.beginPath(); x.arc(dx,dz,6,0,Math.PI*2); x.stroke(); return; }   // a paint with no heading: a plain mark
-		const fl=Math.hypot(fx,fz)||1, ux=fx/fl, uz=fz/fl, rx=-uz, rz=ux;
-		x.fillStyle=c; x.beginPath();
-		x.moveTo(dx+ux*11,dz+uz*11); x.lineTo(dx-ux*7+rx*6,dz-uz*7+rz*6); x.lineTo(dx-ux*7-rx*6,dz-uz*7-rz*6); x.closePath(); x.fill();
-		if(label){ x.save(); x.translate(dx,dz); x.rotate(hdg); x.font="14px monospace"; x.fillText(label,0,24); x.restore(); } };   // labels unrotate to stay upright
+	const jet=(c,colour)=>{ const dx=(c.x-ownship.pos.x)*ppm, dz=(c.z-ownship.pos.z)*ppm;
+		if(Math.hypot(dx,dz)>R) return;   // outside the scale: not shown, like the real format; beyond the ring is the RWR's band
+		x.strokeStyle=colour; x.fillStyle=colour; x.lineWidth=2;
+		if(!c.fx&&!c.fz){ x.beginPath(); x.arc(dx,dz,6,0,Math.PI*2); x.stroke(); }   // a paint with no heading: a plain mark
+		else { const fl=Math.hypot(c.fx,c.fz)||1, ux=c.fx/fl, uz=c.fz/fl, rx=-uz, rz=ux;
+			x.beginPath(); x.moveTo(dx+ux*11,dz+uz*11); x.lineTo(dx-ux*7+rx*6,dz-uz*7+rz*6); x.lineTo(dx-ux*7-rx*6,dz-uz*7-rz*6); x.closePath(); x.fill(); }
+		const held=c.id!=null&&c.id===RADAR.stt, designated=!held&&RADAR.stt==null&&c.id!=null&&c.id===RADAR.ls;   // the radar page's own marks (#236): its circle about the jet the STT holds, its star over the L&S
+		if(held){ x.lineWidth=2.5; x.beginPath(); x.arc(dx,dz,16,0,Math.PI*2); x.stroke(); }
+		const label=c.name||(c.y!=null?String(Math.round(theatre.frame.altitude(c)*3.281/1000)):"");   // a friend's callsign; otherwise the height in thousands of feet, as the radar page prints a trackfile's, where the picture holds one (#236)
+		if(label||designated){ x.save(); x.translate(dx,dz); x.rotate(hdg);   // labels unrotate to stay upright
+			if(label){ x.font="14px monospace"; x.fillText(label,0,24); }
+			if(designated) rdr_star(x,0,-18);
+			x.restore(); } };
 	{ const kx=(CARRIER.x-ownship.pos.x)*ppm, kz=(CARRIER.z-ownship.pos.z)*ppm;   // the boat
-		if(Math.hypot(kx,kz)<=R+14){ x.fillStyle=colour?"#ffd27a":"#39e07a"; x.fillRect(kx-5,kz-5,10,10); } }
-	for(const c of known()) jet(c.x,c.z,c.fx,c.fz,colour?(c.team==="red"?"#ff5a48":c.team==="blue"?"#5a86ff":"#ffb04a"):"#39e07a",c.name);
+		if(Math.hypot(kx,kz)<=R){ x.fillStyle=colour?"#ffd27a":"#39e07a"; x.fillRect(kx-5,kz-5,10,10); } }
+	for(const c of known()) jet(c,colour?(c.team==="red"?"#ff5a48":c.team==="blue"?"#5a86ff":"#ffb04a"):"#39e07a");
 	{ const w=hsi_state.air===null?null:navigate.spot(nav,hsi_state.air);   // the air-to-air waypoint (A/A WP, #110): a ring with an arrow to north. NATOPS names the option and leaves the SA format to the NATIP: the mark is ours
 		if(w){ const dx=(w.x-ownship.pos.x)*ppm, dz=(w.z-ownship.pos.z)*ppm;
-			if(Math.hypot(dx,dz)<=R+14){ x.strokeStyle="#39e07a"; x.lineWidth=2; x.beginPath(); x.arc(dx,dz,8,0,Math.PI*2); x.moveTo(dx,dz-8); x.lineTo(dx,dz-20); x.moveTo(dx-4,dz-15); x.lineTo(dx,dz-20); x.lineTo(dx+4,dz-15); x.stroke(); } } }
-	x.fillStyle="#39e07a"; x.font="15px monospace";
-	for(const c of countermeasures.shown(suite.receiver,RWR.contacts)){   // the bearings the RWR hears, at the rim (#110): the format is the NATIP's, which we do not hold, so the mark is the azimuth indicator's own symbol
-		x.save(); x.translate(Math.sin(c.bearing)*(R-16),-Math.cos(c.bearing)*(R-16)); x.rotate(hdg); x.globalAlpha=c.locked?1:Math.max(0.25,1-(RWR.time-c.at)/8); x.fillText(c.missile?"M":"18",0,0); x.restore(); }
+			if(Math.hypot(dx,dz)<=R){ x.strokeStyle="#39e07a"; x.lineWidth=2; x.beginPath(); x.arc(dx,dz,8,0,Math.PI*2); x.moveTo(dx,dz-8); x.lineTo(dx,dz-20); x.moveTo(dx-4,dz-15); x.lineTo(dx,dz-20); x.lineTo(dx+4,dz-15); x.stroke(); } } }
+	x.fillStyle="#39e07a"; x.strokeStyle="#39e07a"; x.font="15px monospace"; x.textBaseline="middle";
+	for(const c of countermeasures.shown(suite.receiver,RWR.contacts)){   // the bearings the RWR hears, in the band outside the ring (#110, #236): the format is the NATIP's, which we do not hold, so the mark is the azimuth indicator's own symbol, ringed for a lock and flashing for a threat engaging us as it is there (#241)
+		x.save(); x.translate(Math.sin(c.bearing)*rim,-Math.cos(c.bearing)*rim); x.rotate(hdg); rwr_symbol(x,c,0,0,15); x.restore(); }
 	x.restore();
 	x.strokeStyle=colour?"#ffffff":"#39e07a"; x.lineWidth=3;   // ownship
 	x.beginPath(); x.moveTo(256,cy-14); x.lineTo(248,cy+12); x.lineTo(264,cy+12); x.closePath(); x.stroke();
-	ddi_legend(x,4,"↑",true,false); ddi_legend(x,3,"↓",true,false);
+	if(!panel){ ddi_legend(x,4,"↑",true,false); ddi_legend(x,3,"↓",true,false); }
 	x.fillStyle="#39e07a"; x.font="20px monospace"; x.textAlign="left";
 	x.fillText(String(scale),14,216);
 	if(link.selected) link_draw(x,cy,R,hdg); }
@@ -5413,13 +5438,23 @@ function ew_draw(x,cx,cy,R,size){ const s=R/190;   // line weights and symbol ri
 	const heard=countermeasures.shown(suite.receiver,RWR.contacts), band=c=>c.missile?0:c.locked?1:2;   // what the control indicator lets through (#9): nothing with the power off, the six of highest priority with LIMIT
 	const drawn=new Map(); for(const k of [0,1,2]){ const ring=heard.filter(c=>band(c)===k); countermeasures.spread(suite.receiver,ring.map(c=>c.bearing-hdg)).forEach((at,i)=>drawn.set(ring[i],at)); }   // and OFFSET moves overlapping symbols on a ring apart
 	for(const c of heard){ const rel=drawn.get(c);   // heading-up: nose at the top
-		const r=c.missile?R*0.18:c.locked?R*0.34:R*0.74;   // an active seeker sits innermost: nothing is more lethal than a round already looking at you
-		const px=cx+Math.sin(rel)*r, py=cy-Math.cos(rel)*r;
-		x.globalAlpha=c.locked?1:Math.max(0.25,1-(RWR.time-c.at)/8);   // search symbols live between his sweep crossings and fade toward the next
-		x.fillText(c.missile?"M":"18",px,py);   // baseline is middle and alignment centre: text and ring share ONE centre
-		if(c.missile){ x.lineWidth=2.5*s; x.beginPath(); x.arc(px,py,13*s,0,Math.PI*2); x.stroke(); x.beginPath(); x.arc(px,py,17*s,0,Math.PI*2); x.stroke(); }   // the doubled ring: the MISSILE symbol the pilot reacts to without reading it
-		else if(c.locked){ x.lineWidth=2*s; x.beginPath(); x.arc(px,py,13*s,0,Math.PI*2); x.stroke(); } }
+		const r=c.missile?Math.max(R*0.18,14*s+19*size/18):c.locked?R*0.34:R*0.74;   // an active seeker sits innermost: nothing is more lethal than a round already looking at you. Its rings clear the ownship symbol, which the azimuth indicator's larger symbols would otherwise cross
+		rwr_symbol(x,c,cx+Math.sin(rel)*r,cy-Math.cos(rel)*r,size); }
 	x.globalAlpha=1; }
+// rwr_symbol draws one RWR contact centred at px, py with symbols size px high (#241): "18" or a seeker's "M"
+// (baseline middle and alignment centre, so text and ring share ONE centre), ringed for a lock and doubly for
+// a seeker, the MISSILE symbol the pilot reacts to without reading it. The rings are sized from the symbol so
+// they circle it at every scale: sized from the scope's ring, they fell inside the "18" on the azimuth
+// indicator. Search symbols live between his sweep crossings and fade toward the next; a threat engaging us
+// flashes, as the ALR-67 flashes it.
+function rwr_symbol(x,c,px,py,size){ const u=size/18;
+	if(c.engaged&&!rwr_flash()) return;
+	x.globalAlpha=c.locked?1:Math.max(0.25,1-(RWR.time-c.at)/8);
+	x.fillText(c.missile?"M":"18",px,py);
+	if(c.missile){ x.lineWidth=2.5*u; x.beginPath(); x.arc(px,py,13*u,0,Math.PI*2); x.stroke(); x.beginPath(); x.arc(px,py,17*u,0,Math.PI*2); x.stroke(); }
+	else if(c.locked){ x.lineWidth=2*u; x.beginPath(); x.arc(px,py,13*u,0,Math.PI*2); x.stroke(); }
+	x.globalAlpha=1; }
+function rwr_flash(){ return (glance*3)%2<1; }   // the RWR's flashing (#241), its symbols and the AI light together: lit a third of a second, dark a third
 function gross_pounds(){ const gz=ownship.gauges||{}; const book=stores_catalog();   // empty jet + loadout hardware + internal + external, lb — the honest live gross (#8, #51)
 	const hardware=book?stores_weight(ownship.loadout||loadout(),book).hardware:0;   // pylons, rails, rounds, dry tanks — the flown loadout's hardware (#17)
 	return ((book?book.empty:10700)+hardware)*2.2046+(gz.fuelRaw||0)+(gz.externalRaw||0); }
@@ -8902,7 +8937,7 @@ addEventListener("keydown",e=>{ if(e.target instanceof HTMLInputElement||e.targe
 		if(ch===key_of("view.flypast")) set_view("flypast",source);   // 5 Flypast
 		if(ch===key_of("view.padlock")) set_view("padlock",source);   // 6 Padlock — head-forward views on 1-3, external on 4-6
 		if(ch===key_of("view")) set_view(cfg.view==="cockpit"?"hud":"cockpit",source);   // Cockpit↔HUD fast-swap (any other view → Cockpit); unbound by default since the number row selects views
-		if(ch===key_of("repeater")&&cfg.view==="hud"){ repeat=repeat===""?"left":repeat==="left"?"right":repeat==="right"?"center":""; ddi_dirty=true; }   // I: corner DDI repeater panel — off -> left DDI -> right DDI -> AMPCD -> off (#12); HUD view only, game furniture by policy
+		if(ch===key_of("repeater")&&cfg.view==="hud"){ repeat=!repeat; cfg.repeater=repeat?"sa":""; if(on_config) on_config({ repeater:cfg.repeater }); }   // I: the SA panel on and off, saved (#12, #236); HUD view only, game furniture by policy
 		if(ch===key_of("view.reset")){ view_reset(source); if(!playback) compression=1; }   // 0: put THIS view back to its defaults — zoom, head, and the chase orbit — and the world back to real time
 		if(!MULTIPLAYER&&!playback&&running){ if(ch===key_of("time.faster")) compression=faster(compression); if(ch===key_of("time.slower")) compression=slower(compression); }   // Home and End: single player's time compression, ¼× to 64×
 		if(ch===key_of("look.target")) look_press(source);   // Y: latch the padlock on the target, or release it
@@ -10018,9 +10053,9 @@ function recording_sample(){
 		// When weapons went free, and why (#33 debrief): removes the need to
 		// infer the merge from geometry against the first 3/9 crossing.
 		...(due&&merge_events.length?{merge:merge_events.splice(0).join(";")}:{}),
-		rwrlock:RWR.locked(), rwrmissile:RWR.warned(), jammer:suite.jammer, radiating:jammer_loud(),   // the ECM knob and whether the set radiated, which a replay draws back
+		rwrlock:RWR.locked(), rwrmissile:RWR.warned(), rwrengaged:RWR.engaging(), jammer:suite.jammer, radiating:jammer_loud(),   // the RWR's warnings (#241: engaged), and the ECM knob and whether the set radiated, which a replay draws back
 		dispenser:suite.dispenser, dispensing:dispenser_lit(),   // the DISPENSER switch and the DISP light, which tell a programme from a single release
-		rwr:RWR.contacts.map(c=>({ bearing:c.bearing, locked:c.locked, missile:!!c.missile, age:RWR.time-c.at })),   // what the RWR display drew, for the replay's
+		rwr:RWR.contacts.map(c=>({ bearing:c.bearing, locked:c.locked, missile:!!c.missile, engaged:!!c.engaged, age:RWR.time-c.at })),   // what the RWR display drew, for the replay's
 		...(hud_boxed?{target:recorded_state(hud_boxed)}:{}),
 		// battle channels (#238): what the fight did to ME, from the same
 		// state the CAS alerts and damage visuals read
@@ -11497,20 +11532,27 @@ function playback_jet(pose,dt){ const p=pose.properties, n=(key,fallback)=>playb
 // these carries Jammer as 1 or 0 (on transmit or not) and no contacts. The
 // RWR does not step in a replay, so its tones are sounded here.
 let playback_radiating=false, playback_dispensing=false, playback_contacts=0, playback_alarm=null;   // whether the set radiated and DISP was lit, how many contacts the RWR drew, and an older recording's bare lock and missile warnings, at the replay's last frame
-function rwr_alarm(){ return playback&&playback_alarm?playback_alarm:{ lock:RWR.locked(), missile:RWR.warned() }; }   // the lock and missile warnings the set gives, which a recording without contacts carries alone
+function rwr_alarm(){ return playback&&playback_alarm?playback_alarm:{ lock:RWR.locked(), missile:RWR.warned(), engaged:RWR.engaging() }; }   // the lock, missile and engagement warnings the set gives, which a recording without contacts carries alone
+// rwr_ai: the AI light's state (#241), which the HUD view's status stack repeats, that view having no
+// glareshield: 0 out; 1 steady, an air intercept radar locked on us as the RWR hears it (a search radar's
+// paint does not light it); 2 flashing, a threat engaging us - his STT guiding a round at us, or a round's
+// own seeker. Dark with the set unpowered.
+function rwr_ai(){ if(!(suite.receiver.power&&buses.ac&&fed(3,"a"))) return 0;
+	if(rwr_alarm().engaged) return 2;
+	return (playback&&playback_alarm?playback_alarm.lock:RWR.contacts.some(c=>c.locked&&!c.missile&&RWR.time-c.at<0.5))?1:0; }
 function playback_sensor(pose){ const p=pose?pose.properties:{}, radar=p.Radar||"";
 	const knob=p.Jammer==="1"?"transmit":p.Jammer==="0"?"receive":p.Jammer;
 	if(countermeasures.JAMMER.includes(knob)) suite.jammer=knob;
 	playback_radiating=p.Radiating==="1";
 	if(countermeasures.DISPENSER.includes(p.Dispenser)) suite.dispenser=p.Dispenser;
 	playback_dispensing=p.Dispensing==="1";
-	RWR.contacts=rwr_read(String(p.Rwr??"")).map((c,k)=>({ id:"p"+k, bearing:c.bearing, locked:c.locked, missile:c.missile, at:RWR.time-c.age }));
-	playback_alarm=p.Rwr===undefined&&(p.RwrLock!==undefined||p.RwrMissile!==undefined)?{ lock:p.RwrLock==="1", missile:p.RwrMissile==="1" }:null;   // no bearings to draw: the lamps and the lock tone alone
+	RWR.contacts=rwr_read(String(p.Rwr??"")).map((c,k)=>({ id:"p"+k, bearing:c.bearing, locked:c.locked, missile:c.missile, engaged:c.engaged, at:RWR.time-c.age }));
+	playback_alarm=p.Rwr===undefined&&(p.RwrLock!==undefined||p.RwrMissile!==undefined)?{ lock:p.RwrLock==="1", missile:p.RwrMissile==="1", engaged:p.RwrEngaged==="1" }:null;   // no bearings to draw: the lamps and the tones alone
 	if(p.Antenna!==undefined&&p.Antenna!==""){ const elevation=Number(p.Antenna)*D2R; RADAR.elevation=elevation; RADAR.centre={ azimuth:RADAR.centre.azimuth, elevation }; }
 	if(p.Bars!==undefined){ const k=RADAR_BARS.indexOf(Number(p.Bars)); if(k>=0) RADAR.bars=k; }
 	const level=rwr_level();
 	if(RWR.contacts.length>playback_contacts) audio_rwr_paint(level);
-	audio_rwr(rwr_alarm().lock,level); playback_contacts=RWR.contacts.length;
+	{ const alarm=rwr_alarm(); audio_rwr(alarm.engaged?2:alarm.lock?1:0,level); } playback_contacts=RWR.contacts.length;
 	const shown=(key)=>{ const id=p[key]?parseInt(p[key],16):NaN, st=remotes.get(id); return st&&st.group.visible?id:null; };   // ids in hex, as the recorder writes every object reference
 	RADAR.sil=radar==="sil"; if(radar==="rws"||radar==="tws") RADAR.mode=radar;
 	const target=shown("Target");
@@ -12469,7 +12511,7 @@ function reset_ownship(){
 	bandit.struck=0; bandit.fate=undefined; bandit.fated=undefined; bandit.killer=undefined; bandit.wrecked=undefined; ownship.struck=0; ownship.fate=undefined;   // and starts clean battle channels (#238)
 	ownship.q.set(0,0,0,1); ownship.fwd.set(1,0,0); ownship.up.set(0,1,0); ownship.right.set(0,0,1); ownship.vel_dir.set(1,0,0);
 	ownship.rounds=MAGAZINE; ownship.msl=magazine(); rearm_order(ownship); dispenser_fill(ownship); ownship.aoa=0; ownship.gload=1; ownship.launching=false; ownship.trapped=false; ownship.pull=0; ownship.swing=0; ownship.wire=0; atc_on=false; atc_flash=-Infinity; atc_speed=null; ownship.lights=(cfg.tod!=="day");
-	master=default_master(); default_radar();   // the match's own weapon is already selected at spawn, and the radar set for it: a dead trigger at the merge is a trap, and so is arriving with the gun up in a heater fight   // lights default on at night, off by day; the magazine is the flown loadout's round count (#17)
+	master=default_master(); default_radar(); sa_reset();   // the match's own weapon is already selected at spawn, and the radar set for it: a dead trigger at the merge is a trap, and so is arriving with the gun up in a heater fight; the SA scale the match's too, the HUD view's panel having no key to change it (#236)   // lights default on at night, off by day; the magazine is the flown loadout's round count (#17)
 	update_rails(ownship, ownship.msl); update_rails(bandit, bandit_remaining());
 	ownship.grounded=false; ownship.touch=null; ownship.pass=pass_start(); ownship.grade=""; ownship.remarks=""; ownship.waved=false; ownship.groove=false; ownship.ended=false; ownship.closing=null; ownship.turned=false; ownship.taxied=false;   // landing / LSO pass state
 	test_active=null; demonstration=null;   // a test scenario must not keep driving across a crash respawn (it would fly the fresh spawn straight into the deck, forever); the demonstration pilot is re-seated below by the Case I spawn alone
@@ -12583,7 +12625,7 @@ function reset_ownship(){
 		weapons_hold=!bvr;   // #87: fight's on at the merge, not before — except the BVR start, which is free from spawn
 		joust_side=Math.random()<0.5?1:-1;
 		joust_start=bvr?bvr_opening():null; joust_place(); ownship.throttle=0.85;
-		picture_due=bvr?sim_time+PICTURE_AFTER:-1;
+		picture_due=bvr?sim_time+PICTURE_AFTER:-1; picture_line=null;
 		if(bvr){ notice(translate("FIGHT'S ON")); merge_events.push(`${sim_time.toFixed(1)}|start`); } }   // the rule difference announced at the calmest moment: this joust has no hold — i18n-format-ok: ACMI event timestamp, not display text
 	else {   // air start (free flight): ~15 km ENE of the runway at 5000 ft, heading at the carrier
 		const rwy=airports.length?airports[0]:{x:-1125,z:2898};   // Sand Island runway (fallback = its known centroid, since the map loads async)
@@ -13013,10 +13055,17 @@ function joust_drawn(){ if(MULTIPLAYER||!joust_start||!joust_start.pending) retu
 // his height in thousands of feet and his aspect: HOT inside 30 degrees of
 // pointing at the pilot, FLANK to 70, BEAM to 110, then DRAG. Called from the
 // jets as they are then, so a start the core drew late is called right.
+// The call stays on screen for the run-in it is made for (#236): until the
+// radar first holds a contact, and PICTURE_HOLD at most, past any radio lines
+// that follow it, then fades as any line does.
 const PICTURE_AFTER=3;   // s of the world's time after the start
-let picture_due=-1;   // when the picture is called, or -1
-function picture_watch(){ if(picture_due<0||sim_time<picture_due) return; picture_due=-1;
-	if(has_enemy&&bandit.group.visible) radio("AWACS: "+picture_call()); }
+const PICTURE_HOLD=60;   // s the call stays up at most
+let picture_due=-1, picture_line=null;   // when the picture is called, or -1; and its line in the log while it holds
+function picture_watch(){
+	if(picture_line&&(radar_contact()||picture_line.until<=performance.now())){ picture_line.held=false; picture_line.until=Math.min(picture_line.until,performance.now()+2000); picture_line=null; }   // the log's two-second fade
+	if(picture_due<0||sim_time<picture_due) return; picture_due=-1;
+	if(has_enemy&&bandit.group.visible){ picture_line=radio("AWACS: "+picture_call(),PICTURE_HOLD); if(picture_line) picture_line.held=true; } }
+function radar_contact(){ return RADAR.stt!=null||RADAR.tracks.length>0||RADAR.bricks.length>0; }   // the radar holds a contact: a lock, a trackfile or a paint
 function picture_call(){ const dx=bandit.pos.x-ownship.pos.x, dz=bandit.pos.z-ownship.pos.z;
 	const range=Math.round(Math.hypot(dx,bandit.pos.y-ownship.pos.y,dz)/NM), height=Math.round(theatre.frame.altitude(bandit.pos)*3.281/1000);
 	const vx=bandit.velx??bandit.fwd.x, vz=bandit.velz??bandit.fwd.z;
@@ -13218,16 +13267,17 @@ function hud_launch_zone(hctx,GR,cx,cy,ppdv,lx){
 // ---- DDI view (#99): one display fills the screen, drawn by the same
 // size-agnostic page renderers at screen resolution on its own canvas; the
 // bezel bands become large click targets. The world is not rendered behind it;
-// the sim and audio run on. Re-press 3 cycles the display (cfg.ddi).
+// the sim and audio run on. Re-press 3 cycles the display (cfg.ddi), in the
+// master mode family's order (display_order, #236).
 const DDI_ORDER=["left","right","center"];
 function ddi_focus(){ return DDI_ORDER.includes(cfg.ddi)?cfg.ddi:"left"; }
-// The first 3 of a mission opens the display carrying the radar page - the
-// right DDI in A/A - whichever was looked at last; with no radar up it keeps
-// the remembered one. After that 3 returns to the display last shown. The pick
-// is the game's, not the pilot's, so it is not saved.
+// The first 3 of a mission opens the family's first display - the right DDI and
+// its radar in A/A, the AMPCD and its HSI in NAV (#236). After that 3 returns
+// to the display last shown, and a re-press steps on in the family's order. The
+// display is kept for the flight only: each flight's first 3 picks it again.
 let ddi_fresh=true;
-function ddi_open(){ if(!ddi_fresh) return; ddi_fresh=false;
-	const d=[ddi_focus(),...DDI_ORDER].find(k=>ddi_state[k].page==="rdr"); if(d) cfg.ddi=d; }
+function ddi_open(){ if(!ddi_fresh) return; ddi_fresh=false; cfg.ddi=ddi_next(""); }
+function ddi_next(shown){ const order=display_order(); return order[(order.indexOf(shown)+1)%order.length]; }   // the display after `shown`, the first for none
 const ddi_face=document.createElement("canvas");
 let ddi_view_last=0, ddi_view_rect=null;
 function draw_ddi_view(){
@@ -13551,8 +13601,10 @@ function draw_hud(){
 	// Built bottom-up so GEAR and HOOK, the two that matter on every approach,
 	// keep the place they have always had.
 	hctx.textAlign="right"; hctx.font="13px 'Hornet Display', monospace";
+	const raise=!authentic&&repeat_shown()?repeat_size()+30:0;   // the SA panel owns the corner while it is up (#236): the stack and the beacons stand above it
 	{ const rows=[];   // bottom of the stack first
 		if(!authentic){   // hud-view furniture: the real HUD carries no configuration legend (#133), and the cockpit has the gear and HOOK lights
+			{ const ai=rwr_ai(); if(ai) rows.push([AM,ai===1||rwr_flash()?"AI":""]); }   // the glareshield's AI light, which this view has no glareshield to show (#241): steady for a lock, flashing for a threat engaging us, its row kept through a dark flash so the stack does not jump
 			if((ownship.hook??0)>0.01) rows.push([(ownship.hook??0)>0.98?GR:AM,translate("HOOK")]);
 			if(ownship.gear<0.99) rows.push([ownship.gear<0.02?GR:AM,translate("GEAR")]);   // a gear-up trap is a game-ender, and the HUD view has no panel
 			if((ownship.speedbrake??0)>0.02) rows.push([AM,translate("SPD BK")]);
@@ -13584,11 +13636,11 @@ function draw_hud(){
 			if(jammer_armed()) rows.push(jammer_loud()?[AM,"XMIT"]:[GR,"JAM ARM"]);
 			if(RADAR.auto) rows.push([GR,"ACM "+RADAR.acm.toUpperCase()]);
 			if(declutter>0) rows.push([GR,"REJ "+declutter]); }
-		hud_stack.right=stack_draw(rows,HW-40,HH-52); }
+		hud_stack.right=stack_draw(rows,HW-40,HH-52-raise); }
 	if(!authentic){   // the beacons keep their own group below the configuration, at their own tighter pitch
-	if(ownship.lights){ hctx.fillStyle=GR; hctx.fillText(translate("LIGHTS"),HW-40,HH-34); }   // below HOOK
-	if((ownship.probe??0)>0.02){ hctx.fillStyle=GR; hctx.fillText(translate("PROBE"),HW-40,HH-22); }   // below LIGHTS
-	if((ownship.canopy??0)>0.02||canopy_gone){ hctx.fillStyle=GR; hctx.fillText(translate("CANOPY"),HW-40,HH-10); } }   // below PROBE
+	if(ownship.lights){ hctx.fillStyle=GR; hctx.fillText(translate("LIGHTS"),HW-40,HH-34-raise); }   // below HOOK
+	if((ownship.probe??0)>0.02){ hctx.fillStyle=GR; hctx.fillText(translate("PROBE"),HW-40,HH-22-raise); }   // below LIGHTS
+	if((ownship.canopy??0)>0.02||canopy_gone){ hctx.fillStyle=GR; hctx.fillText(translate("CANOPY"),HW-40,HH-10-raise); } }   // below PROBE
 
 	// The HUD's side of the helmet (2.21.12): while aligning, its alignment cross crossing on the boresight
 	// (alignment_cross), for the helmet's to be laid on (figures 2-56, 2-57); otherwise, the helmet working, a
@@ -13664,15 +13716,13 @@ function draw_hud(){
 			hctx.fillStyle="#00000090"; hctx.fillText(c.text,41,cy+1);
 			hctx.fillStyle=c.colour; hctx.fillText(c.text,40,cy); cy+=19; }
 		hctx.restore(); }
-	if(!authentic&&repeat&&!map_on){   // DDI repeater panel (#12): one display's live face in the corner — game furniture, HUD view only; the same canvas the pit textures, sized for the panel by screens_update
-		const sc=(ownship.group.userData.screens||[]).find(s=>s.display===repeat);
-		if(sc){ const size=repeat_size(), ox=HW-size-24, oy=HH-size-24;   // bottom-right: the stores counters own the bottom-left
-			hctx.save(); hctx.shadowBlur=0;
-			hctx.drawImage(sc.canvas,ox,oy,size,size);
-			hctx.strokeStyle="#2a2f33"; hctx.lineWidth=2; hctx.strokeRect(ox-1,oy-1,size+2,size+2);
-			hctx.fillStyle="#8fa0aa"; hctx.font="12px monospace"; hctx.textAlign="left"; hctx.textBaseline="middle";
-			hctx.fillText(repeat==="center"?"AMPCD":repeat==="left"?"LEFT DDI":"RIGHT DDI",ox,oy-10);
-			hctx.restore(); } }
+	if(!authentic&&repeat_shown()){   // the SA panel (#236): the SA format's picture in a round smoked-glass disc in the corner — game furniture, HUD view only, no caption: the picture says what it is
+		const size=repeat_size(), cx=HW-size/2-24, cy=HH-size/2-24;   // bottom-right: the stores counters own the bottom-left; the status stack stands above it while it is up
+		hctx.save(); hctx.shadowBlur=0;
+		hctx.beginPath(); hctx.arc(cx,cy,size/2,0,Math.PI*2); hctx.fillStyle=REPEAT_GLASS; hctx.fill();
+		hctx.save(); hctx.clip(); sa_panel(hctx,cx,cy,size); hctx.restore();
+		hctx.globalAlpha=1; hctx.beginPath(); hctx.arc(cx,cy,size/2+1,0,Math.PI*2); hctx.strokeStyle="#2a2f33"; hctx.lineWidth=2; hctx.stroke();
+		hctx.restore(); }
 	if(!authentic){   // stores furniture (hud view): the FULL counter set — the authentic data block shows only the selected weapon, so without these the other weapon's count is invisible; the IFEI fuel belongs to the cockpit panel, kept here for the fullscreen view
 	hctx.fillStyle=input.guns?AM:GR;
 	hctx.fillText(translate("GUN")+"  "+(cheat("ammunition")?"∞":ownship.rounds),40,HH-106); hctx.fillStyle=GR;
@@ -13770,8 +13820,8 @@ if(BENCH_PARAMS&&BENCH_PARAMS.get("bench")){
 // ============================================================================ UI / menu
 function cockpit_hidden(){ for(const o of ownship.group.userData.cockpitHide||[]) o.visible = cfg.view!=="cockpit"; }   // hide the pilot in first person - the jet's own stick and throttles stay, drawn wherever the head looks; every external view keeps him
 function set_view(v,source){
-	if(v==="ddi" && cfg.view==="ddi"){ const d=DDI_ORDER[(DDI_ORDER.indexOf(ddi_focus())+1)%DDI_ORDER.length];   // re-press cycles left -> right -> AMPCD; the choice persists like zoom_<view>
-		cfg.ddi=d; if(on_config) on_config({ ddi:d }); ddi_view_last=0; view_note("display",d,source); return; }
+	if(v==="ddi" && cfg.view==="ddi"){ const d=ddi_next(ddi_focus());   // re-press steps through the displays in the master mode family's order (#236), kept for the flight only
+		cfg.ddi=d; ddi_view_last=0; view_note("display",d,source); return; }
 	if(v==="ddi"){ ddi_open(); ddi_view_last=0; }   // entering: draw the display's face this frame
 	if(v==="chase" && cfg.view!=="chase") cam_psi=Math.atan2(ownship.fwd.x,ownship.fwd.z);   // entering chase: reference the orbit to the current heading (no half-compass ease-in)
 	if(v==="chase" && cfg.view==="chase"){ cam_az=0; cam_el=0.22; cam_dist=24; }   // re-press recentres the orbit (keys.md §4)
@@ -13800,10 +13850,15 @@ const comms=[];   // the radio/chat log (#84): {text, colour, until} — top-lef
 // radio is a call on the ship's and the field's frequencies, heard on comm 1 (#20): with the radio on - its volume
 // control off the bottom - and the COMM 1 antenna selected in view of a station on the surface - the lower one unless the jet is on its back,
 // ANT SEL's AUTO taking whichever it is. The pilot's own calls go out the same way.
-function radio(text){ const inverted=ownship.up.y<0;   // a station on the surface is above the wings only of a jet upside down
-	if(uhf.one.on&&buses.essential&&fed(2,"b")&&(uhf.panel.antenna==="auto"||(uhf.panel.antenna==="upper")===inverted)) comm(text,"#9fd0ff"); }
-function comm(text,colour){ comms.push({ text:String(text).slice(0,80), colour, until:performance.now()+10000 }); while(comms.length>5) comms.shift();
-	if(cfg.record&&!playback&&record_radio.length<20) record_radio.push((colour&&String(colour).startsWith("#")?colour+" ":"")+String(text).slice(0,80)); if(DEV_MODE){ const log=((dev_global as any).dev_comms??=[]); log.push(String(text)); } }   // dev_comms: the un-fading log — the live rows expire in ten seconds, which is faster than a headless probe can attach
+function radio(text,secs){ const inverted=ownship.up.y<0;   // a station on the surface is above the wings only of a jet upside down
+	return uhf.one.on&&buses.essential&&fed(2,"b")&&(uhf.panel.antenna==="auto"||(uhf.panel.antenna==="upper")===inverted)?comm(text,"#9fd0ff",secs):null; }   // the line, which a caller may hold up (picture_watch), or null when the call is not heard
+// comm adds a line to the log for secs, ten by default. A held line stays past
+// any lines that follow it until its holder lets it go: past five, the oldest
+// line not held makes way.
+function comm(text,colour,secs=10){ const line={ text:String(text).slice(0,80), colour, until:performance.now()+secs*1000, held:false }; comms.push(line);
+	while(comms.length>5){ const k=comms.findIndex(c=>!c.held); comms.splice(k<0?0:k,1); }
+	if(cfg.record&&!playback&&record_radio.length<20) record_radio.push((colour&&String(colour).startsWith("#")?colour+" ":"")+String(text).slice(0,80)); if(DEV_MODE){ const log=((dev_global as any).dev_comms??=[]); log.push(String(text)); }
+	return line; }   // dev_comms: the un-fading log — the live rows expire in ten seconds, which is faster than a headless probe can attach
 function chat_scope(){ return chat_opening(net?.welcome?.spawn?.mode==="teams"); }   // the tested rule (chat.ts)
 function exit_match(){ if(!running) return; running=false; /* #57 parked: head_close(); */
 	if(playback){ if(onExit) onExit(); return; }   // a replay is watched, not flown: it leaves no history row and uploads nothing
@@ -14379,11 +14434,11 @@ const RWR=new Rwr();
 function rwr_step(dt){ if(!running) return;
 	const emitters=[];
 	if(!MULTIPLAYER){ if(bandit_emitter>0&&has_enemy&&bandit.group.visible){ const f=Math.hypot(bandit.fwd.x,bandit.fwd.z)||1;
-		emitters.push({ id:"bandit", x:bandit.pos.x, z:bandit.pos.z, nosex:bandit.fwd.x/f, nosez:bandit.fwd.z/f, mode:bandit_emitter, locked:bandit_emitter===2 }); } }
+		emitters.push({ id:"bandit", x:bandit.pos.x, z:bandit.pos.z, nosex:bandit.fwd.x/f, nosez:bandit.fwd.z/f, mode:bandit_emitter, locked:bandit_emitter===2, guiding:bandit_emitter===2&&bandit_guiding() }); } }
 	else if(net){ for(const [slot,st] of remotes.entries()){ if(!st.group||!st.group.visible) continue;
 		const e=net.emitters.get(slot); if(!e||e.mode<1||slot===net.slot) continue;
 		const f=Math.hypot(st.fwd.x,st.fwd.z)||1;
-		emitters.push({ id:slot, x:st.pos.x, z:st.pos.z, nosex:st.fwd.x/f, nosez:st.fwd.z/f, mode:e.mode, locked:e.mode===2&&e.target===net.slot }); } }
+		emitters.push({ id:slot, x:st.pos.x, z:st.pos.z, nosex:st.fwd.x/f, nosez:st.fwd.z/f, mode:e.mode, locked:e.mode===2&&e.target===net.slot, guiding:!!e.guiding }); } }   // guiding: the server's flag (#241), his STT guiding a round of his at the slot it holds
 	// Active seekers hunting us (#27): a round's own radar, not its shooter's.
 	// Multiplayer darts carry the kind bit and their closure says which to fear;
 	// in single player the bandit's own rounds feed it while their seeker is
@@ -14399,14 +14454,17 @@ function rwr_step(dt){ if(!running) return;
 		if(closing<100) continue;   // not coming at us: someone else's problem
 		seekers.push({ id:"m"+d.shooter+"-"+Math.round(reach/500), x:at.x, z:at.z }); } }
 	const events=RWR.step(dt,{ x:ownship.pos.x, z:ownship.pos.z },emitters,Math.random,seekers);
-	rwr_fresh+=events.fresh; rwr_missile=rwr_missile||events.missile;   // what every chunk of a compressed frame heard, sounded once a frame
+	rwr_fresh+=events.fresh;   // what every chunk of a compressed frame heard, sounded once a frame
 	if(!presenting) return;
 	const level=rwr_level();
-	if(rwr_fresh>0) audio_rwr_paint(level);
-	if(rwr_missile&&level>0&&glance-rwr_called>3){ rwr_called=glance; notice(translate("MISSILE")); }   // the third voice: nails, spike, MISSILE
-	rwr_fresh=0; rwr_missile=false;
-	audio_rwr(RWR.locked(),level); }
-let rwr_called=-9, rwr_fresh=0, rwr_missile=false;
+	if(rwr_fresh>0) audio_rwr_paint(level);   // the single short tone: a new symbol, or one moved to another band
+	rwr_fresh=0;
+	audio_rwr(RWR.alarm(),level); }   // the warble, slow for a lock and fast for a threat engaging us (#241): the set's own warnings, with the flashing symbols and AI light, in place of a MISSILE banner
+let rwr_fresh=0;
+// bandit_guiding: the single-player bandit has a radar round of its own in flight that still takes its
+// datalink, in midcourse or its seeker hunting (#241) - what its STT on us guides, as the server's
+// guidance() judges a multiplayer jet's. Every bandit round is aimed at the pilot.
+function bandit_guiding(){ return missiles.some(m=>m.active&&m.enemy&&m.kind==="120c"&&(m.phase??0)<=1); }
 function rwr_level(){ return suite.receiver.power&&buses.ac&&fed(3,"a")&&fed(4,"a")?uhf.panel.volume.receiver:0; }   // the set's tones, at the RWR volume control's level (23.1.1); none with it off or unpowered (#116)
 // acquire_press: Enter is monotonic - it only ever commits harder (#27/#30). In
 // TWS it takes the nearest trackfile as the L&S or escalates the L&S to STT; in
@@ -14993,7 +15051,7 @@ function net_connect(){
 		if(typeof rules.clouds==="string"&&(rules.clouds==="none"||CLOUDS[rules.clouds])){
 			cfg.clouds=rules.clouds; apply_clouds(); if(cloud_active()) size_rt(); }   // apply_clouds runs even for "none": it zeroes the overcast/shadow uniforms on the ocean and sky. Validated against the TABLES, not a hand-copied list: the second list had drifted and silently refused mid_stratus, a preset the match-creation form offers
 		weapons_rule=(rules.weapons==="guns"||rules.weapons==="fox2"||rules.weapons==="open")?rules.weapons:(rules.missiles===true?"open":"guns");   // the creator's rule clamps the FLOWN loadout (#17/#32), the persisted choice untouched. Old servers and old rows send only the boolean: derive the class it always meant, exactly as the server's Create does
-		assign_loadout(ownship, loadout()); ownship.msl=magazine(); update_rails(ownship, ownship.msl); master=default_master(); default_radar(); dispenser_fill(ownship);   // the rule decides the flown loadout, and with the start the dispenser's mix; and the loadout decides the weapon that is up when the fight starts, and the radar mode with it
+		assign_loadout(ownship, loadout()); ownship.msl=magazine(); update_rails(ownship, ownship.msl); master=default_master(); default_radar(); sa_reset(); dispenser_fill(ownship);   // the rule decides the flown loadout, and with the start the dispenser's mix; and the loadout decides the weapon that is up when the fight starts, and the radar mode with it
 		cfg.cheats=(rules.cheats&&typeof rules.cheats==="object")?rules.cheats:{};   // the creator's match cheats: the server enforces them; the client mirrors the ammo gates so the HUD counters and the launch gate agree
 		})
 	.catch((error)=>{ if(signal.aborted||session_over) return;   // a dial the engine abandoned is no failure to report

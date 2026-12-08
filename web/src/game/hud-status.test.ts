@@ -13,14 +13,15 @@ import { describe, expect, it } from 'vitest'
 // engine.ts cannot be imported (WebGL at module scope), so the status stack
 // and the configuration cautions are read as text and run against a stand-in
 // jet, as trim-law.test.ts does.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 const catalogue = readFileSync(fileURLToPath(new URL('../components/GameCanvas.tsx', import.meta.url)), 'utf8')
 
-const stackCode = /\n\t\{ const rows=\[\]; {3}\/\/ bottom of the stack first\n[\s\S]*?\n\t\thud_stack\.right=stack_draw\(rows,HW-40,HH-52\); \}\n/.exec(source)?.[0] ?? ''
+const stackCode = /\n\t\{ const rows=\[\]; {3}\/\/ bottom of the stack first\n[\s\S]*?\n\t\thud_stack\.right=stack_draw\(rows,HW-40,HH-52-raise\); \}\n/.exec(source)?.[0] ?? ''
 const cautionCode = /\n\tif\(fold_handle!=="lock"\) push\("WING UNLK"\);[\s\S]*?push\("PROBE UNLK"\);/.exec(source)?.[0] ?? ''
 
 interface Jet { hook?: number; gear?: number; speedbrake?: number; fold?: number; foldTarget?: number; canopy?: number; canopyTarget?: number; probe?: number; probeTarget?: number; gauges?: { rpmL: number; rpmR: number } }
-interface World { jet?: Jet; handle?: string; parking?: boolean; gone?: boolean; dump?: boolean; secured?: [boolean, boolean]; sil?: boolean; acm?: string | null; jammer?: 'off' | 'armed' | 'loud'; declutter?: number; authentic?: boolean }
+interface World { jet?: Jet; handle?: string; parking?: boolean; gone?: boolean; dump?: boolean; secured?: [boolean, boolean]; sil?: boolean; acm?: string | null; jammer?: 'off' | 'armed' | 'loud'; declutter?: number; authentic?: boolean; ai?: 0 | 1 | 2; lit?: boolean }
 
 // The rows the stack draws for a world, as [colour, text] with GR/AM as names.
 function stack(world: World): string[] {
@@ -28,7 +29,7 @@ function stack(world: World): string[] {
   const run = new Function('w', `const ownship={gear:1,hook:0,...w.jet}, authentic=!!w.authentic, GR="GR", AM="AM", STATE={datum:0,bank:1}, last_out=null, trim_manual=false, stab_cycle=0, flap_select=0;
     const parking=!!w.parking, fuel_dump=!!w.dump, secured=w.secured||[false,false], declutter=w.declutter||0, fold_handle=w.handle||"lock";
     const RADAR={sil:!!w.sil, auto:!!w.acm, acm:w.acm||"bst"}, jammer_armed=()=>(w.jammer||"off")!=="off", jammer_loud=()=>w.jammer==="loud";
-    const translate=t=>t, hud_stack={}, hctx={}, HW=0, HH=0; let drawn=[];
+    const translate=t=>t, hud_stack={}, hctx={}, HW=0, HH=0, raise=0, rwr_ai=()=>w.ai||0, rwr_flash=()=>w.lit!==false; let drawn=[];
     const stack_draw=(rows)=>{ drawn=rows.map(([c,t])=>c+":"+t); return drawn; };
     ${/\nfunction trim_text\(pitch,roll\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''}
     ${stackCode}
@@ -149,3 +150,24 @@ describe('the gear and hook legends', () => {
   })
 })
 
+// The glareshield's AI light (#241), which the HUD view has no glareshield to
+// show: the status stack carries it at its foot, steady for an air intercept
+// radar locked on and flashing for a threat engaging us, its row held through
+// a dark flash so the rows above do not jump.
+describe('the AI light in the HUD view', () => {
+  it('stands at the foot of the stack, steady for a lock', () => {
+    expect(stack({ ai: 1, sil: true })).toEqual(['AM:AI', 'GR:SIL'])
+    expect(stack({ ai: 1, lit: false })).toEqual(['AM:AI']) // a lock does not flash
+  })
+  it('flashes for a threat engaging us, keeping its row while dark', () => {
+    expect(stack({ ai: 2, sil: true })).toEqual(['AM:AI', 'GR:SIL'])
+    expect(stack({ ai: 2, sil: true, lit: false })).toEqual(['AM:', 'GR:SIL'])
+  })
+  it('is gone with nothing locked on, and never in the cockpit view, whose glareshield has the light itself', () => {
+    expect(stack({ ai: 0 })).toEqual([])
+    expect(stack({ ai: 2, authentic: true })).toEqual([])
+  })
+  it('follows the light: the lamp and the row read one state', () => {
+    expect(source).toMatch(/\{ const ai=rwr_ai\(\); lamp_set\(l\.ai,ai===1\|\|\(ai===2&&rwr_flash\(\)\)\); \}/)
+  })
+})

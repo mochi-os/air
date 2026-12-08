@@ -8,6 +8,8 @@ import { describe, expect, it } from 'vitest'
 import * as countermeasures from './countermeasures'
 import * as communication from './communication'
 import { KEY_DEFAULTS } from './keys'
+import { RWR_WARBLE, rwr_pitch } from './audio'
+import { Rwr } from './rwr'
 
 // The cockpit's side of the dispenser/EMC panel and the RWR control indicator
 // (G5: #10, #9): the DISPENSER switch, the ECM knob and the indicator's
@@ -15,7 +17,8 @@ import { KEY_DEFAULTS } from './keys'
 // the game, and the RWR's tones at its volume control's level. engine.ts cannot
 // be imported (WebGL at module scope), so its functions are lifted as text and
 // run around the real modules.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 function lift(name: string): string {
   const start = source.indexOf(`function ${name}(`)
   if (start < 0) throw new Error(`${name} not found in engine.ts`)
@@ -104,13 +107,65 @@ describe('the RWR\'s tones', () => {
   it('sound at the RWR volume control\'s level, and not at all with the set off or without ac power', () => {
     // One level for the live set and a replay's, which sounds the recorded contacts.
     expect(source).toMatch(/\nfunction rwr_level\(\)\{ return suite\.receiver\.power&&buses\.ac&&fed\(3,"a"\)&&fed\(4,"a"\)\?uhf\.panel\.volume\.receiver:0; \}/)
-    expect(source).toMatch(/\n\tconst level=rwr_level\(\);\n\tif\(rwr_fresh>0\) audio_rwr_paint\(level\);\n\tif\(rwr_missile&&level>0&&glance-rwr_called>3\)\{ rwr_called=glance; notice\(translate\("MISSILE"\)\); \}[^\n]*\n\trwr_fresh=0; rwr_missile=false;\n\taudio_rwr\(RWR\.locked\(\),level\); \}/)
+    expect(source).toMatch(/\n\tconst level=rwr_level\(\);\n\tif\(rwr_fresh>0\) audio_rwr_paint\(level\);[^\n]*\n\trwr_fresh=0;\n\taudio_rwr\(RWR\.alarm\(\),level\); \}/)
   })
-  it('scale the lock warble and the new-threat chirp by that level', () => {
+  // The set's own warnings replace the MISSILE banner (#241): no notice rises from the receiver.
+  it('raise no banner: the warble, the flashing symbols and the AI light give the warning', () => {
+    expect(lift('rwr_step')).not.toMatch(/notice\(/)
+  })
+  it('scale the warble and the new-threat tone by that level', () => {
     const audio = readFileSync(fileURLToPath(new URL('./audio.ts', import.meta.url)), 'utf8')
-    expect(audio).toMatch(/lock \? \(Math\.floor\(t \* 8\) % 2 \? 0\.1 : 0\.015\) \* level : 0,/)
+    expect(audio).toMatch(/alr\.gain\.gain\.setTargetAtTime\(alarm > 0 \? 0\.08 \* level : 0, t, 0\.02\)/)
     expect(audio).toMatch(/export function audio_rwr_paint\(level: number\): void \{\n {2}if \(!context \|\| context\.state !== 'running' \|\| level <= 0\) return/)
-    expect(audio).toMatch(/gain\.gain\.exponentialRampToValueAtTime\(0\.001 \+ 0\.109 \* level, t \+ s \+ 0\.02\)/)
+    expect(audio).toMatch(/gain\.gain\.exponentialRampToValueAtTime\(0\.001 \+ 0\.109 \* level, t \+ 0\.02\)/)
+  })
+  // The ALR-67's slow warbling, alternating tone for a lock and its fast one
+  // for a threat engaging us (#241); the single short tone for a new symbol.
+  it('alternate two pitches, slowly for a lock and quickly for a threat engaging us', () => {
+    const changes = (alarm: number) => { let n = 0; for (let t = 0.001; t < 1; t += 0.001) if (rwr_pitch(alarm, t) !== rwr_pitch(alarm, t - 0.001)) n++; return n }
+    expect(new Set(Array.from({ length: 100 }, (_, k) => rwr_pitch(1, k / 100)))).toEqual(new Set([RWR_WARBLE.low, RWR_WARBLE.high]))
+    expect(changes(1)).toBe(RWR_WARBLE.slow - 1) // within one second: the changes inside it, not its edges
+    expect(changes(2)).toBe(RWR_WARBLE.fast - 1)
+    expect(RWR_WARBLE.fast).toBeGreaterThanOrEqual(2 * RWR_WARBLE.slow)
+  })
+  it('sound the new-threat tone once, not the two beeps it used to be', () => {
+    const audio = readFileSync(fileURLToPath(new URL('./audio.ts', import.meta.url)), 'utf8')
+    const paint = /export function audio_rwr_paint\(level: number\): void \{[\s\S]*?\n\}\n/.exec(audio)?.[0] ?? ''
+    expect(paint).not.toBe('')
+    expect(paint).not.toMatch(/for \(const s of/)
+    expect(paint.match(/exponentialRampToValueAtTime/g)).toHaveLength(2) // up and down, once
+  })
+})
+
+// The AI light (#241): steady for an air intercept radar locked on, flashing
+// for a threat engaging us, dark with the set off or unpowered; a replay of a
+// recording without contacts reads its bare warnings.
+describe('the AI light', () => {
+  function ai(feed: (rwr: Rwr) => void, o: { power?: boolean; ac?: boolean; alarm?: { lock: boolean; missile: boolean; engaged: boolean } | null } = {}): number {
+    const rwr = new Rwr(); feed(rwr)
+    return new Function('RWR', 'o', `const suite={ receiver:{ power:o.power??true } }, buses={ ac:o.ac??true }, fed=()=>true, playback=!!o.alarm, playback_alarm=o.alarm??null;
+      ${lift('rwr_alarm')}
+      ${lift('rwr_ai')}
+      return rwr_ai();`)(rwr, o) as number
+  }
+  const north = { id: 1, x: 0, z: -20000, nosex: 0, nosez: 1, mode: 2 as const, locked: true }
+  const own = { x: 0, z: 0 }
+  it('is steady for a lock and flashes while he guides a round at us', () => {
+    expect(ai((r) => r.step(0.1, own, [north]))).toBe(1)
+    expect(ai((r) => r.step(0.1, own, [{ ...north, guiding: true }]))).toBe(2)
+  })
+  it('flashes for a round\'s own seeker, his lock gone', () => {
+    expect(ai((r) => r.step(0.1, own, [], () => 0, [{ id: 'm', x: 0, z: -9000 }]))).toBe(2)
+  })
+  it('is out for a search radar, with the set off, and without ac power', () => {
+    expect(ai((r) => r.step(0.1, own, [{ ...north, mode: 1, locked: false }], () => 0))).toBe(0)
+    expect(ai((r) => r.step(0.1, own, [{ ...north, guiding: true }]), { power: false })).toBe(0)
+    expect(ai((r) => r.step(0.1, own, [{ ...north, guiding: true }]), { ac: false })).toBe(0)
+  })
+  it('reads an older recording\'s bare warnings in a replay', () => {
+    expect(ai(() => {}, { alarm: { lock: true, missile: false, engaged: false } })).toBe(1)
+    expect(ai(() => {}, { alarm: { lock: true, missile: true, engaged: true } })).toBe(2)
+    expect(ai(() => {}, { alarm: { lock: false, missile: false, engaged: false } })).toBe(0)
   })
 })
 
@@ -128,5 +183,30 @@ describe('the jammer in single player', () => {
   it('lets the bandit\'s round home on it while it radiates', () => {
     expect(source).toMatch(/round_step\(m\.slot,dt,support,truth,m\.enemy&&!!truth&&jammer_loud\(\)\)/)
     expect(flight).toMatch(/r\[16\] = beacon \? 1 : 0/)
+  })
+})
+
+// Who is guiding a round at us (#241): in single player the bandit, while its
+// STT holds us and a radar round of its own still takes the datalink - in
+// midcourse or its seeker hunting, not once the seeker holds us; in a match the
+// server's flag, beside the lock on us it rides with.
+describe('the RWR\'s guiding feed', () => {
+  const guiding = (rounds: { active: boolean; enemy: boolean; kind: string; phase?: number }[]) =>
+    new Function('missiles', `${lift('bandit_guiding')} return bandit_guiding();`)(rounds) as boolean
+  it('finds the bandit guiding a radar round of its own before the round\'s seeker holds us', () => {
+    const amraam = { active: true, enemy: true, kind: '120c' }
+    expect(guiding([{ ...amraam, phase: 0 }])).toBe(true) // midcourse
+    expect(guiding([{ ...amraam, phase: 1 }])).toBe(true) // the seeker hunting, the datalink still correcting
+    expect(guiding([{ ...amraam }])).toBe(true) // fired this frame, its phase not yet stepped
+    expect(guiding([{ ...amraam, phase: 2 }])).toBe(false) // pitbull: the shooter is free
+    expect(guiding([{ ...amraam, phase: 3 }])).toBe(false) // loose
+    expect(guiding([{ ...amraam, kind: '9m', phase: 0 }])).toBe(false) // a heater guides itself
+    expect(guiding([{ ...amraam, enemy: false, phase: 0 }])).toBe(false) // the pilot's own
+    expect(guiding([{ ...amraam, active: false, phase: 0 }])).toBe(false)
+  })
+  it('feeds the receiver his guiding with his lock on us, the bandit\'s and a match\'s', () => {
+    const step = lift('rwr_step')
+    expect(step).toContain('mode:bandit_emitter, locked:bandit_emitter===2, guiding:bandit_emitter===2&&bandit_guiding() }')
+    expect(step).toContain('mode:e.mode, locked:e.mode===2&&e.target===net.slot, guiding:!!e.guiding }')
   })
 })

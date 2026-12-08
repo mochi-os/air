@@ -110,7 +110,7 @@ describe('stripRetired', () => {
   })
 
   it('names every retired key in one place', () => {
-    expect([...RETIRED]).toEqual(['missiles', 'sens'])
+    expect([...RETIRED]).toEqual(['missiles', 'sens', 'ddi'])
   })
 })
 

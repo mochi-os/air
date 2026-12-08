@@ -927,7 +927,7 @@ export class Net {
   wrecks: Wreck[] = [] // the match's pilotless wrecks, from the newest snapshot (#185), in the server's world frame
   wrecksTick = -Infinity // the tick that snapshot holds them at: each is carried on along its velocity from tick / 60, the time render() keeps
   private shattered = new Map<number, number>() // wreck number -> the tick a ram broke it up at, until a snapshot past that tick arrives
-  emitters = new Map<number, { mode: number; target: number }>() // slot -> radar emitter state from the pose records (#30): 0 silent / 1 search / 2 STT with the locked slot — the RWR's feed (#28)
+  emitters = new Map<number, { mode: number; target: number; guiding: boolean }>() // slot -> radar emitter state from the pose records (#30): 0 silent / 1 search / 2 STT with the locked slot, and whether that STT is guiding a round of his in flight at its target (#241) — the RWR's feed (#28)
   private tallies = new Map<number, { kills: number; deaths: number }>() // counted from kill events
   private corrected = 0 // highest acknowledged sequence already reconciled
   cored = false // the server has sent at least one own-state core
@@ -1250,10 +1250,13 @@ export class Net {
           // Byte 34 is the radar: with the high bit set, STT locked on the slot
           // in the low seven bits, a server bot's included; clear, the mode
           // alone (0 silent, 1 search, 2 STT holding nothing).
+          // The flags' high bit (#241): his STT is guiding a radar round of his
+          // in flight at the slot it holds, what the RWR flashes for.
           const emitter = view.getUint8(base + 34)
           this.emitters.set(slot, {
             mode: emitter & 0x80 ? 2 : emitter & 3,
             target: emitter & 0x80 ? emitter & 0x7f : -1,
+            guiding: !!(emitter & 0x80) && !!(flags & 128),
           })
           let ring = this.rings.get(slot)
           if (!ring) {

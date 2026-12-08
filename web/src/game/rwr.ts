@@ -8,6 +8,13 @@
 // us is continuous, an STT on someone else is silence; contacts age off when
 // the paints stop. The feeds are #30's emitters, and a missile is heard only
 // when its own seeker wakes, about ten miles out.
+//
+// A threat actively engaging us (#241) is the set's third state after search
+// and lock: an STT on us guiding a round of his in flight, or a round's own
+// seeker on us. The ALR-67 flashes its symbol and its category light and
+// sounds the fast warble for it; a lock is the critical band, the light steady
+// and the slow warble; a new emitter or a threat moving to another band is the
+// single short tone.
 
 export const NM = 1852
 
@@ -19,12 +26,14 @@ export type RwrEmitter = {
   nosez: number
   mode: 1 | 2 // search / STT
   locked: boolean // STT with US as the target
+  guiding?: boolean // that STT is guiding a round of his in flight at us (#241)
 }
 export type RwrContact = {
   id: number | string
   bearing: number
   locked: boolean
   missile?: boolean
+  engaged?: boolean // actively engaging us: guiding a round at us, or a round's own seeker (#241)
   at: number
 }
 
@@ -129,7 +138,8 @@ export class Rwr {
     this.paints = 0
   }
 
-  // step returns how many NEW symbols appeared (the new-threat chirp).
+  // step returns how many symbols appeared or moved to another band, which is
+  // what the single short tone announces (#241), and whether a seeker paints us.
   step(
     dt: number,
     own: { x: number; z: number },
@@ -154,6 +164,7 @@ export class Rwr {
           bearing,
           locked: true,
           missile: true,
+          engaged: true, // a round's own seeker on us engages us whoever launched it
           at: this.time,
         })
         fresh++
@@ -166,7 +177,7 @@ export class Rwr {
       const range = Math.hypot(dx, dz) || 1
       const bearing = toward(own, e.x, e.z)
       if (e.locked) {
-        fresh += this.heard(e.id, bearing, true)
+        fresh += this.heard(e.id, bearing, true, !!e.guiding)
         continue
       }
       const facing = (-dx * e.nosex + -dz * e.nosez) / range // him toward us, against his nose
@@ -181,24 +192,48 @@ export class Rwr {
     return { fresh, missile: this.warned() }
   }
 
-  // warned: an active seeker is painting us right now — the MISSILE alert.
+  // warned: an active seeker is painting us right now.
   warned(): boolean {
     return this.contacts.some((c) => c.missile && this.time - c.at < 1.0)
   }
 
-  private heard(id: number | string, bearing: number, locked: boolean): number {
+  // engaging: a threat is actively engaging us right now (#241) - an STT on us
+  // guiding a round, held as a lock is, or a seeker, held as warned() holds one.
+  engaging(): boolean {
+    return this.contacts.some(
+      (c) => c.engaged && this.time - c.at < (c.missile ? 1.0 : 0.5)
+    )
+  }
+
+  // heard refreshes an emitter's contact, or adds it. It answers 1 for a new
+  // symbol or one moved between the search and lock bands, the moves the
+  // single short tone announces, and 0 otherwise.
+  private heard(
+    id: number | string,
+    bearing: number,
+    locked: boolean,
+    engaged = false
+  ): number {
     const existing = this.contacts.find((c) => c.id === id)
     if (existing) {
+      const moved = existing.locked !== locked
       existing.bearing = bearing
       existing.locked = locked
+      existing.engaged = engaged
       existing.at = this.time
-      return 0
+      return moved ? 1 : 0
     }
-    this.contacts.push({ id, bearing, locked, at: this.time })
+    this.contacts.push({ id, bearing, locked, engaged, at: this.time })
     return 1
   }
 
   locked(): boolean {
     return this.contacts.some((c) => c.locked && this.time - c.at < 0.5)
+  }
+
+  // alarm is the set's state for its tones and its category light: 2 while a
+  // threat engages us, 1 while one only locks us, 0 otherwise.
+  alarm(): 0 | 1 | 2 {
+    return this.engaging() ? 2 : this.locked() ? 1 : 0
   }
 }

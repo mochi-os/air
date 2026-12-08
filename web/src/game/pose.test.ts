@@ -25,6 +25,7 @@ function pose(options: {
   alive?: boolean
   burning?: boolean
   jamming?: boolean
+  guiding?: boolean
   fire?: [number, number]
   leak?: number
   emitter?: number
@@ -50,6 +51,7 @@ function pose(options: {
   flags |= 16 // pilot alive
   if (options.burning) flags |= 32
   if (options.jamming) flags |= 64 // #31: the radiating-jammer bit
+  if (options.guiding) flags |= 128 // #241: his STT guiding a round at the slot he holds
   v.setUint8(26, flags)
   const fire = (level: number) => Math.ceil(level * 15) // rounded up, as the server does
   v.setUint8(29, (fire(options.fire?.[0] ?? 0) << 4) | fire(options.fire?.[1] ?? 0))
@@ -252,9 +254,9 @@ describe('emitters (#30)', () => {
         pose({ slot: 5, emitter: 1 }), // slot 5 is searching
       ])
     )
-    expect(s.emitters.get(3)).toEqual({ mode: 2, target: 0 })
-    expect(s.emitters.get(5)).toEqual({ mode: 1, target: -1 })
-    expect(s.emitters.get(0)).toEqual({ mode: 0, target: -1 })
+    expect(s.emitters.get(3)).toEqual({ mode: 2, target: 0, guiding: false })
+    expect(s.emitters.get(5)).toEqual({ mode: 1, target: -1, guiding: false })
+    expect(s.emitters.get(0)).toEqual({ mode: 0, target: -1, guiding: false })
   })
   it('names any slot, a server bot from 99 down included', () => {
     const s = session(0)
@@ -266,15 +268,25 @@ describe('emitters (#30)', () => {
         pose({ slot: 4, emitter: 2 }), // STT holding nothing
       ])
     )
-    expect(s.emitters.get(0)).toEqual({ mode: 2, target: 99 })
-    expect(s.emitters.get(99)).toEqual({ mode: 2, target: 0 })
-    expect(s.emitters.get(4)).toEqual({ mode: 2, target: -1 })
+    expect(s.emitters.get(0)).toEqual({ mode: 2, target: 99, guiding: false })
+    expect(s.emitters.get(99)).toEqual({ mode: 2, target: 0, guiding: false })
+    expect(s.emitters.get(4)).toEqual({ mode: 2, target: -1, guiding: false })
   })
   it('a later record replaces the state — a broken lock goes quiet', () => {
     const s = session(0)
     feed(s, concat([pose({ slot: 3, emitter: 2, target: 0 })]), 60)
     feed(s, concat([pose({ slot: 3, emitter: 1 })]), 120)
-    expect(s.emitters.get(3)).toEqual({ mode: 1, target: -1 })
+    expect(s.emitters.get(3)).toEqual({ mode: 1, target: -1, guiding: false })
+  })
+  // The flags' high bit (#241): his STT is guiding a round of his at the slot it
+  // holds, which that slot's RWR flashes for. A bit with no lock beside it is
+  // read as nothing: there is no one it could be guiding a round at.
+  it('reads the guiding bit beside an STT, and only beside one', () => {
+    const s = session(0)
+    feed(s, concat([pose({ slot: 3, emitter: 2, target: 0, guiding: true }), pose({ slot: 5, emitter: 1, guiding: true }), pose({ slot: 6, emitter: 2, target: 0 })]))
+    expect(s.emitters.get(3)).toEqual({ mode: 2, target: 0, guiding: true })
+    expect(s.emitters.get(5)).toEqual({ mode: 1, target: -1, guiding: false })
+    expect(s.emitters.get(6)).toEqual({ mode: 2, target: 0, guiding: false })
   })
 })
 

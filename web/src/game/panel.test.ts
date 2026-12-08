@@ -397,7 +397,7 @@ describe('the start systems (#133)', () => {
       ['2A radar', /\tRADAR\.unpowered=!ac\|\|!fed\(2,"a"\); \}/],
       ['2A INS', /brake:parking, power:buses\.ac&&fed\(2,"a"\), computer:mc\(\)\.one,/],
       ['2B TACAN', /if\(!t\.on\|\|t\.air\|\|!fed\(2,"b"\)\|\|t\.channel!==SHIP\.tacan\.channel/],
-      ['2B UHF', /if\(uhf\.one\.on&&buses\.essential&&fed\(2,"b"\)&&/],
+      ['2B UHF', /return uhf\.one\.on&&buses\.essential&&fed\(2,"b"\)&&/],
       ['2B radar altimeter', /function radalt_inhibited\(\)\{ return emcon\|\|!radalt_on\|\|!buses\.ac\|\|!fed\(2,"b"\); \}/],
       ['2B data link and beacon', /link:!!o&&radios\.link\.on&&buses\.ac&&fed\(2,"b"\)&&!emcon, beacon:radios\.beacon\.on&&buses\.ac&&fed\(2,"b"\)&&!emcon,/],
       ['2B IFF', /identification\.step\(squawk,buses\.essential&&fed\(2,"b"\),/],
@@ -407,7 +407,7 @@ describe('the start systems (#133)', () => {
       ['3A jammer', /function jammer_armed\(\)\{ return buses\.ac&&fed\(3,"a"\)&&suite\.jammer==="transmit"; \}/],
       ['3A jammer radiating', /countermeasures\.radiating\(suite,RWR\.locked\(\)\|\|RWR\.warned\(\),buses\.ac&&fed\(3,"a"\),sim_time\)/],
       ['3A jammer lights', /const alarm=rwr_alarm\(\), j=countermeasures\.lamps\(suite,alarm\.lock\|\|alarm\.missile,buses\.ac&&fed\(3,"a"\),/],
-      ['3A RWR AI light', /lamp_set\(l\.ai,suite\.receiver\.power&&buses\.ac&&fed\(3,"a"\)&&/],
+      ['3A RWR AI light', /function rwr_ai\(\)\{ if\(!\(suite\.receiver\.power&&buses\.ac&&fed\(3,"a"\)\)\) return 0;/], // the light, and the HUD view's row that repeats it
       ['3A anti-skid', /function guarded\(\)\{ return antiskid&&fed\(3,"a"\)&&!pulled&&!parking; \}/],
       ['4A intercom: voice alerts', /if\(!audio_voiced\(message\)\|\|!buses\.essential\|\|!fed\(4,"a"\)\|\|/],
       ['4A intercom: caution tone', /if\(toned&&!battery&&fed\(4,"a"\)&&/],

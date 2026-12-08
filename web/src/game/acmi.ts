@@ -23,12 +23,13 @@ const FLAT = { latitude: 28.2072, longitude: -177.3735 } // degrees
 export const EARTH = 'WGS84'
 
 // Heard is one RWR contact as a recording carries it: its bearing over the
-// ground in radians, whether it locked or is a missile's seeker, and the
-// seconds since its last paint, which the search symbols fade by.
+// ground in radians, whether it locked, is a missile's seeker or engages us
+// (#241), and the seconds since its last paint, which the search symbols fade by.
 export interface Heard {
   bearing: number
   locked: boolean
   missile: boolean
+  engaged?: boolean
   age: number
 }
 
@@ -214,6 +215,7 @@ interface Flight {
   lock?: number // recorded id of the STT / L&S target, if any
   rwrlock?: boolean
   rwrmissile?: boolean
+  rwrengaged?: boolean // a threat engaging us (#241): the flashing symbol, light and fast warble
   jammer?: string // the ECM knob: off, standby, test, receive or transmit
   radiating?: boolean // the jammer transmitting: on transmit and painted, or inside the hold after
   dispenser?: string // the DISPENSER switch: off, on or bypass
@@ -352,15 +354,17 @@ const round = (v: number, places: number) => {
 const field = (v: string) => v.replace(/\\/g, '\\\\').replace(/[,\n\r]/g, ' ')
 
 // rwr_text writes the RWR's contacts as the Rwr channel carries them:
-// "bearing[l][m][@age];...", the bearing in whole degrees over the ground, l
-// for a lock, m for a missile's seeker, and the age in whole seconds when a
-// contact has gone a second or more without a paint. rwr_read reads it back.
+// "bearing[l][m][e][@age];...", the bearing in whole degrees over the ground, l
+// for a lock, m for a missile's seeker, e for a threat engaging us (#241), and
+// the age in whole seconds when a contact has gone a second or more without a
+// paint. rwr_read reads it back; a recording older than e reads none engaged.
 export function rwr_text(contacts: readonly Heard[]): string {
   return contacts
     .map((c) => {
       const degrees = ((Math.round((c.bearing * 180) / Math.PI) % 360) + 360) % 360
       const age = Math.round(c.age)
-      const flags = (c.locked ? 'l' : '') + (c.missile ? 'm' : '')
+      const flags =
+        (c.locked ? 'l' : '') + (c.missile ? 'm' : '') + (c.engaged ? 'e' : '')
       return `${degrees}${flags}${age >= 1 ? `@${age}` : ''}`
     })
     .join(';')
@@ -368,13 +372,14 @@ export function rwr_text(contacts: readonly Heard[]): string {
 export function rwr_read(text: string): Heard[] {
   const out: Heard[] = []
   for (const item of text.split(';')) {
-    const m = /^(\d+)(l?)(m?)(?:@(\d+))?$/.exec(item.trim())
+    const m = /^(\d+)(l?)(m?)(e?)(?:@(\d+))?$/.exec(item.trim())
     if (!m) continue
     out.push({
       bearing: (Number(m[1]) * Math.PI) / 180,
       locked: m[2] === 'l',
       missile: m[3] === 'm',
-      age: m[4] ? Number(m[4]) : 0,
+      engaged: m[4] === 'e',
+      age: m[5] ? Number(m[5]) : 0,
     })
   }
   return out
@@ -875,6 +880,8 @@ export function writer(): (sample: Sample, out: string[]) => void {
           if (d.rwrlock !== undefined) sensed += `,RwrLock=${d.rwrlock ? 1 : 0}`
           if (d.rwrmissile !== undefined)
             sensed += `,RwrMissile=${d.rwrmissile ? 1 : 0}`
+          if (d.rwrengaged !== undefined)
+            sensed += `,RwrEngaged=${d.rwrengaged ? 1 : 0}`
           if (d.jammer !== undefined) sensed += `,Jammer=${field(d.jammer)}`
           if (d.radiating !== undefined)
             sensed += `,Radiating=${d.radiating ? 1 : 0}`

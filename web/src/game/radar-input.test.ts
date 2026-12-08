@@ -234,9 +234,9 @@ describe('the picture at a BVR start', () => {
   it('is called once, three seconds of the world in, and only while there is a bandit', () => {
     const run = (enemy: boolean) =>
       new Function(
-        `let sim_time=0, picture_due=-1; const calls=[], has_enemy=${enemy}, bandit={ group:{ visible:true } };
-         const radio=(text)=>calls.push(text), picture_call=()=>'PICTURE';
-         ${/\nconst PICTURE_AFTER=[^\n]*\n/.exec(source)?.[0] ?? ''}${lift('picture_watch')}
+        `let sim_time=0, picture_due=-1, picture_line=null; const calls=[], has_enemy=${enemy}, bandit={ group:{ visible:true } }, performance={ now:()=>0 };
+         const radio=(text)=>{ calls.push(text); return { until:1e9, held:false }; }, picture_call=()=>'PICTURE', radar_contact=()=>false;
+         ${/\nconst PICTURE_AFTER=[^\n]*\n/.exec(source)?.[0] ?? ''}${/\nconst PICTURE_HOLD=[^\n]*\n/.exec(source)?.[0] ?? ''}${lift('picture_watch')}
          picture_due=sim_time+PICTURE_AFTER;
          const heard=[];
          for(let k=0;k<6*15;k++){ sim_time+=1/15; picture_watch(); heard.push(calls.length); }
@@ -248,8 +248,45 @@ describe('the picture at a BVR start', () => {
     expect(live.first).toBeLessThanOrEqual(3 * 15)
     expect(run(false).calls).toEqual([])
   })
+  // The call stays up for the run-in it is made for (#236): until the radar
+  // first holds a contact, a minute at most, past the lines that follow it;
+  // every other line keeps its ten seconds.
+  const log = () =>
+    new Function(`let now=0, sim_time=0, picture_due=-1, picture_line=null, contact=false; const comms=[], cfg={ record:false }, playback=false, record_radio=[], DEV_MODE=false, dev_global={};
+      const performance={ now:()=>now }, has_enemy=true, bandit={ group:{ visible:true } }, picture_call=()=>'PICTURE', radar_contact=()=>contact;
+      const ownship={ up:{ y:1 } }, uhf={ one:{ on:true }, panel:{ antenna:'auto' } }, buses={ essential:true }, fed=()=>true;
+      ${/\nconst PICTURE_AFTER=[^\n]*\n/.exec(source)?.[0] ?? ''}${/\nconst PICTURE_HOLD=[^\n]*\n/.exec(source)?.[0] ?? ''}
+      ${lift('radio')}
+      ${lift('comm').replace(/ as any/g, '')}
+      ${lift('picture_watch')}
+      return { start(){ picture_due=sim_time+PICTURE_AFTER; }, tick(s){ now+=s*1000; sim_time+=s; picture_watch(); }, say(t){ comm(t,'#fff'); }, contact(){ contact=true; },
+        shown(){ return comms.filter(c=>c.until>now).map(c=>c.text); } };`)() as { start(): void; tick(s: number): void; say(t: string): void; contact(): void; shown(): string[] }
+  it('holds the call past ten seconds and past the lines that follow it, until the radar first holds a contact', () => {
+    const l = log()
+    l.start(); l.tick(3.1)
+    expect(l.shown()).toEqual(['AWACS: PICTURE'])
+    for (const t of ['a', 'b', 'c', 'd', 'e']) l.say(t)
+    expect(l.shown()).toEqual(['AWACS: PICTURE', 'b', 'c', 'd', 'e']) // past five lines, the oldest one not held makes way
+    l.tick(15)
+    expect(l.shown()).toEqual(['AWACS: PICTURE']) // the others had their ten seconds
+    l.contact(); l.tick(0.1)
+    expect(l.shown()).toEqual(['AWACS: PICTURE']) // fading over the log's two seconds
+    l.tick(2.1)
+    expect(l.shown()).toEqual([])
+  })
+  it('lets the call go after a minute with no contact, as any line', () => {
+    const l = log()
+    l.start(); l.tick(3.1)
+    for (let k = 0; k < 59; k++) l.tick(1)
+    expect(l.shown()).toEqual(['AWACS: PICTURE'])
+    l.tick(1.1)
+    expect(l.shown()).toEqual([])
+    l.say('later')
+    for (const t of ['a', 'b', 'c', 'd', 'e']) l.say(t)
+    expect(l.shown()).toEqual(['a', 'b', 'c', 'd', 'e']) // no longer held: it makes way like any other
+  })
   it('is set at a BVR joust start and cleared at any other', () => {
-    expect(source).toMatch(/\n\t\tpicture_due=bvr\?sim_time\+PICTURE_AFTER:-1;\n\t\tif\(bvr\)\{ notice\(translate\("FIGHT'S ON"\)\)/)
+    expect(source).toMatch(/\n\t\tpicture_due=bvr\?sim_time\+PICTURE_AFTER:-1; picture_line=null;\n\t\tif\(bvr\)\{ notice\(translate\("FIGHT'S ON"\)\)/)
     expect(source).toMatch(/function step_world\(dt\)\{[^\n]*\n\t[^\n]*picture_watch\(\);/)
   })
 })
@@ -778,7 +815,7 @@ describe('the known picture: what the SA page and the map draw', () => {
   // blue teammate (slot 2) and a red hostile (slot 3); the pilot at the origin.
   // The identification and link helpers run as they are, on the real modules; statuses is what the session has relayed
   // of each slot, none for an aircraft nobody has reported for. The teammate flies level, 1,000 m below the pilot.
-  type Mark = { x: number; z: number; fx: number; fz: number; team: string; name: string }
+  type Mark = { id: number | string | null; x: number; y: number | null; z: number; fx: number; fz: number; team: string; name: string }
   type Page = { RADAR: Radar; known(): Mark[]; statuses: Map<number, mids.Status>; squawk: identification.Identification; terminal: mids.Terminal; power(ac: boolean): void; emission(on: boolean): void; challenges(): { challenged: boolean; answered: boolean }; status(): mids.Report; lit(slot: number, visible: boolean): void; suite: countermeasures.Suite; dark(bus: string): void }
   function page(multiplayer: boolean, night = false, far = 100000) {
     return new Function(
@@ -804,7 +841,7 @@ describe('the known picture: what the SA page and the map draw', () => {
     expect(page(false).known()).toEqual([])
   })
   it('shows a hostile close enough to see as it is, unnamed, radar or none', () => {
-    expect(page(false, false, 11000).known()).toEqual([{ x: 0, z: -11000, fx: 0, fz: 1, team: '', name: '' }])
+    expect(page(false, false, 11000).known()).toEqual([{ id: 'bandit', x: 0, y: 0, z: -11000, fx: 0, fz: 1, team: '', name: '' }])
     expect(page(false, false, 13000).known()).toEqual([])
   })
   it("names no hostile in sight in a match: the eyes read no callsign", () => {
@@ -818,17 +855,17 @@ describe('the known picture: what the SA page and the map draw', () => {
     const p = page(false)
     p.RADAR.tracks = [track('bandit', -80000)]
     p.RADAR.time = 4
-    expect(p.known()).toEqual([{ x: 0, z: -79000, fx: 0, fz: 250, team: '', name: '' }])
+    expect(p.known()).toEqual([{ id: 'bandit', x: 0, y: 0, z: -79000, fx: 0, fz: 250, team: '', name: '' }])
   })
   it('draws a seen hostile once, as seen, over its trackfile', () => {
     const p = page(false, false, 9000)
     p.RADAR.tracks = [track('bandit', -9500)]
-    expect(p.known()).toEqual([{ x: 0, z: -9000, fx: 0, fz: 1, team: '', name: '' }])
+    expect(p.known()).toEqual([{ id: 'bandit', x: 0, y: 0, z: -9000, fx: 0, fz: 1, team: '', name: '' }])
   })
   it('marks an RWS paint without a heading: its newest paint, and none beside a trackfile', () => {
     const p = page(false)
     p.RADAR.bricks = [paint('bandit', -90000, 0), paint('bandit', -89500, 2)]
-    expect(p.known()).toEqual([{ x: 0, z: -89500, fx: 0, fz: 0, team: '', name: '' }])
+    expect(p.known()).toEqual([{ id: 'bandit', x: 0, y: null, z: -89500, fx: 0, fz: 0, team: '', name: '' }]) // a paint carries no height
     p.RADAR.tracks = [track('bandit', -89000, 2)]
     p.RADAR.time = 2
     expect(p.known().map((m) => m.fz)).toEqual([250])
@@ -838,8 +875,8 @@ describe('the known picture: what the SA page and the map draw', () => {
     expect(p.known().map((m) => m.name)).toEqual(['two'])
     p.RADAR.tracks = [track(3, -30000), track(2, -50000)] // the teammate's own trackfile adds nothing
     expect(p.known()).toEqual([
-      { x: 100, z: -50000, fx: 1, fz: 0, team: 'blue', name: 'two' },
-      { x: 0, z: -30000, fx: 0, fz: 250, team: '', name: '' }, // the radar gives a track no side
+      { id: 2, x: 100, y: -1000, z: -50000, fx: 1, fz: 0, team: 'blue', name: 'two' },
+      { id: 3, x: 0, y: 0, z: -30000, fx: 0, fz: 250, team: '', name: '' }, // the radar gives a track no side
     ])
   })
 
@@ -865,7 +902,7 @@ describe('the known picture: what the SA page and the map draw', () => {
   it('adds the tracks a member\'s radar holds, where the pilot holds nothing of his own, with no side and no name', () => {
     const p = page(true)
     p.statuses.set(2, standing({ tracks: [3, 1, 2] })) // the hostile, the pilot himself and the member
-    expect(p.known()).toEqual([{ x: 100, z: -50000, fx: 1, fz: 0, team: 'blue', name: 'two' }, { x: 0, z: -100000, fx: 0, fz: 1, team: '', name: '' }])
+    expect(p.known()).toEqual([{ id: 2, x: 100, y: -1000, z: -50000, fx: 1, fz: 0, team: 'blue', name: 'two' }, { id: 3, x: 0, y: 0, z: -100000, fx: 0, fz: 1, team: '', name: '' }])
     p.RADAR.tracks = [track(3, -30000)]
     expect(p.known().map((m) => m.z)).toEqual([-50000, -30000]) // his own trackfile, once
     p.RADAR.tracks = []; p.statuses.set(2, standing({ tracks: [3], link: false }))
@@ -877,7 +914,7 @@ describe('the known picture: what the SA page and the map draw', () => {
     const p = page(true)
     p.statuses.set(2, standing({ link: false }))
     p.RADAR.tracks = [track(2, -50000)]
-    expect(p.known()).toEqual([{ x: 0, z: -50000, fx: 0, fz: 250, team: 'blue', name: '' }])
+    expect(p.known()).toEqual([{ id: 2, x: 0, y: 0, z: -50000, fx: 0, fz: 250, team: 'blue', name: '' }])
   })
   it('gives it no side when it does not answer: its transponder off, or the answering antenna on the far side', () => {
     const p = page(true)
@@ -986,39 +1023,45 @@ describe('the known picture: what the SA page and the map draw', () => {
       const jet=(id,x,team,name,answered)=>({ id, x, y:0, z:0, fwd:{ x:1, z:0 }, team, name, answered });
       const all=[jet(1,50000,"blue","WING"), jet(2,5000,"red","BAD"), jet(3,30000,"red","C",true), jet(4,40000,"red","D"), jet(5,60000,"blue","E"), jet(6,70000,"red","F")];
       const contacts=()=>all, link_picture16=()=>({ members:[1], donated:[5,1,99] });
-      const RADAR={ time:10, tracks:[{ id:2, x:5000, z:0, vx:1, vz:0, at:9 }, { id:3, x:30000, z:0, vx:10, vz:0, at:8 }],
+      const RADAR={ time:10, tracks:[{ id:2, x:5000, y:0, z:0, vx:1, vy:0, vz:0, at:9 }, { id:3, x:30000, y:1000, z:0, vx:10, vy:-5, vz:0, at:8 }],
         bricks:[{ id:4, x:40000, z:0, at:5 }, { id:4, x:41000, z:0, at:7 }, { id:3, x:30000, z:0, at:9 }] };
       ${block} const first=known(), again=known(); return { list:first.map((c)=>({ ...c })), same:first===again };`)
     const { list, same } = run() as { list: unknown[]; same: boolean }
     expect(list).toEqual([
-      { x: 50000, z: 0, fx: 1, fz: 0, team: 'blue', name: 'WING' }, // on the link, by its own report
-      { x: 5000, z: 0, fx: 1, fz: 0, team: 'red', name: '' }, // seen, no name
-      { x: 30020, z: 0, fx: 10, fz: 0, team: 'red', name: '' }, // a trackfile, carried on, its side by its mode 4 answer
-      { x: 41000, z: 0, fx: 0, fz: 0, team: '', name: '' }, // the newest paint, no heading
-      { x: 60000, z: 0, fx: 1, fz: 0, team: '', name: '' }, // a member's donated track
+      { id: 1, x: 50000, y: 0, z: 0, fx: 1, fz: 0, team: 'blue', name: 'WING' }, // on the link, by its own report
+      { id: 2, x: 5000, y: 0, z: 0, fx: 1, fz: 0, team: 'red', name: '' }, // seen, no name
+      { id: 3, x: 30020, y: 990, z: 0, fx: 10, fz: 0, team: 'red', name: '' }, // a trackfile, carried on in height too, its side by its mode 4 answer
+      { id: 4, x: 41000, y: null, z: 0, fx: 0, fz: 0, team: '', name: '' }, // the newest paint, no heading and no height
+      { id: 5, x: 60000, y: 0, z: 0, fx: 1, fz: 0, team: '', name: '' }, // a member's donated track
     ])
     expect(same).toBe(true)
   })
   it('draws the SA page and the map from it, a paint with no heading as a plain mark', () => {
     const sa = lift('ddi_sa'), map = lift('draw_map')
-    expect(sa).toContain('for(const c of known()) jet(c.x,c.z,c.fx,c.fz,')
-    expect(sa).toMatch(/if\(!fx&&!fz\)\{ [^\n]*x\.arc\(dx,dz,6,0,Math\.PI\*2\); x\.stroke\(\); return; \}/)
+    expect(sa).toContain('for(const c of known()) jet(c,')
+    expect(sa).toMatch(/if\(!c\.fx&&!c\.fz\)\{ x\.beginPath\(\); x\.arc\(dx,dz,6,0,Math\.PI\*2\); x\.stroke\(\); \}/)
     expect(map).toContain('for(const c of known()){ const q=engine(theatre.frame.sea(c.x,c.z).point); if(q.seen) jet(q.x,q.y,c.fx,c.fz,')
     expect(map).toMatch(/if\(!fx&&!fz\)\{ [^\n]*mctx\.arc\(x2,y2,5,0,Math\.PI\*2\); mctx\.stroke\(\); return; \}/)
     expect(map).not.toMatch(/remotes\.entries\(\)|bandit\.pos/)
   })
 
-  // The SA page's other marks (#110): the air-to-air waypoint, and at the rim the bearings the RWR hears. The page
-  // runs against a recording context, the picture empty, at the 40 nm scale: 196 px to 20 nm.
-  type Emitter = { bearing: number; at: number; locked?: boolean; missile?: boolean }
-  function sa(o: { air?: number | null; waypoint?: { x: number; z: number } | null; emitters?: Emitter[]; power?: boolean; limit?: boolean; heading?: number; magnetic?: boolean; variation?: number } = {}) {
-    return new Function('o', 'countermeasures', 'shown', `const NM=1852, D2R=Math.PI/180, sa_state={ scale:40 }, wrap_axis=(v)=>v, CARRIER={ x:1e7, z:1e7 }, known=()=>[], link={ selected:false }, ddi_legend=()=>{};
+  // The SA page's other marks (#110): the air-to-air waypoint, and in a band outside the ring the bearings the RWR
+  // hears (#236). The page runs against a recording context, the picture empty, at the 40 nm scale: 152 px to 20 nm,
+  // the band at 196.
+  type Emitter = { bearing: number; at: number; locked?: boolean; missile?: boolean; engaged?: boolean }
+  type Known = { id: number | string | null; x: number; y: number | null; z: number; fx: number; fz: number; team: string; name: string }
+  function sa(o: { air?: number | null; waypoint?: { x: number; z: number } | null; emitters?: Emitter[]; power?: boolean; limit?: boolean; heading?: number; magnetic?: boolean; variation?: number; known?: Known[]; stt?: number | string | null; ls?: number | string | null; glance?: number; panel?: boolean; carrier?: { x: number; z: number } } = {}) {
+    return new Function('o', 'countermeasures', 'shown', `const NM=1852, D2R=Math.PI/180, sa_state={ scale:40 }, wrap_axis=(v)=>v, CARRIER=o.carrier||{ x:1e7, z:1e7 }, known=()=>o.known||[], link={ selected:false }, legends=[], ddi_legend=(x,pb,label)=>legends.push(label);
       const ownship={ pos:{ x:0, y:0, z:0 }, gauges:{ heading:o.heading||0 } }, hsi_state={ air:o.air??null }, nav={ magnetic:!!o.magnetic, variation:o.variation??0 }, navigate={ spot:(n,i)=>i===3?o.waypoint:null, shown };
       const suite=countermeasures.fresh(true); suite.receiver.power=o.power??true; suite.receiver.limit=!!o.limit; const RWR={ time:10, contacts:o.emitters||[] };
-      const arcs=[], text=[], shifts=[], turns=[];
-      const x=new Proxy({}, { get:(t,k)=>k==="arc"?(ax,ay,r)=>arcs.push([Math.round(ax),Math.round(ay),r]):k==="fillText"?(w,px,py)=>text.push([String(w),px,py]):k==="translate"?(px,py)=>shifts.push([Math.round(px)+0,Math.round(py)+0]):k==="rotate"?(a)=>turns.push(a):()=>{}, set:()=>true });
+      const RADAR={ stt:o.stt??null, ls:o.ls??null }, theatre={ frame:{ altitude:(p)=>p.y } }, glance=o.glance??0;
+      const arcs=[], text=[], shifts=[], turns=[], strokes=[], boxes=[];
+      const x=new Proxy({}, { get:(t,k)=>k==="fillRect"?(bx,by)=>boxes.push([Math.round(bx),Math.round(by)]):k==="arc"?(ax,ay,r)=>arcs.push([Math.round(ax),Math.round(ay),r]):k==="fillText"?(w,px,py)=>text.push([String(w),px,py]):k==="translate"?(px,py)=>shifts.push([Math.round(px)+0,Math.round(py)+0]):k==="rotate"?(a)=>turns.push(a):k==="moveTo"?(px,py)=>strokes.push([px,py]):()=>{}, set:()=>true });
+      ${lift('rwr_symbol')}
+      ${lift('rwr_flash')}
+      ${lift('rdr_star')}
       ${lift('ddi_sa')}
-      ddi_sa(x,"left"); return { arcs, text, shifts, turns };`)(o, countermeasures, shown) as { arcs: number[][]; text: [string, number, number][]; shifts: number[][]; turns: number[] }
+      ddi_sa(x,"left",!!o.panel); return { arcs, text, shifts, turns, strokes, legends, boxes };`)(o, countermeasures, shown) as { arcs: number[][]; text: [string, number, number][]; shifts: number[][]; turns: number[]; strokes: number[][]; legends: string[]; boxes: number[][] }
   }
   const rings = (d: ReturnType<typeof sa>) => d.arcs.filter((a) => a[2] === 8)
   it('reads the heading and puts north as the HSI does: magnetic with HDG MAG, true with HDG TRUE (24.2.5.7)', () => {
@@ -1027,23 +1070,24 @@ describe('the known picture: what the SA page and the map draw', () => {
     const truly = sa({ heading, variation }), magnetic = sa({ heading, variation, magnetic: true })
     expect(truly.text[0][0]).toBe('092')
     expect(magnetic.text[0][0]).toBe('085')
-    expect(north(truly)).toEqual([Math.round(Math.cos(-heading - Math.PI / 2) * 166), Math.round(Math.sin(-heading - Math.PI / 2) * 166 + 6)])
-    expect(north(magnetic)).toEqual([Math.round(Math.cos(variation - heading - Math.PI / 2) * 166), Math.round(Math.sin(variation - heading - Math.PI / 2) * 166 + 6)]) // magnetic north, the variation east of true
+    expect(north(truly)).toEqual([Math.round(Math.cos(-heading - Math.PI / 2) * 122), Math.round(Math.sin(-heading - Math.PI / 2) * 122 + 6)])
+    expect(north(magnetic)).toEqual([Math.round(Math.cos(variation - heading - Math.PI / 2) * 122), Math.round(Math.sin(variation - heading - Math.PI / 2) * 122 + 6)]) // magnetic north, the variation east of true
   })
   it('marks the air-to-air waypoint with a ring where it lies, north up the page', () => {
     expect(rings(sa())).toEqual([])
-    expect(rings(sa({ air: 3, waypoint: { x: 10 * 1852, z: -10 * 1852 } }))).toEqual([[98, -98, 8]]) // ten miles east and ten north: half the scale each way
+    expect(rings(sa({ air: 3, waypoint: { x: 10 * 1852, z: -10 * 1852 } }))).toEqual([[76, -76, 8]]) // ten miles east and ten north: half the scale each way
   })
   it('marks none with no waypoint made the A/A waypoint, one that holds nothing, or one off the scale', () => {
     expect(rings(sa({ air: null, waypoint: { x: 0, z: -18520 } }))).toEqual([])
     expect(rings(sa({ air: 3, waypoint: null }))).toEqual([])
     expect(rings(sa({ air: 3, waypoint: { x: 0, z: -25 * 1852 } }))).toEqual([])
+    expect(rings(sa({ air: 3, waypoint: { x: 0, z: -20.5 * 1852 } }))).toEqual([]) // just past the ring, in the RWR's band
   })
   // each emitter is written at a translate of its own: the first is the page's centre
   const emitters = (d: ReturnType<typeof sa>) => d.shifts.slice(1).map((at, k) => [d.text.filter((t) => t[0] === '18' || t[0] === 'M')[k][0], ...at])
-  it('writes each bearing the RWR hears just inside the rim, at its true bearing, a missile as M', () => {
+  it('writes each bearing the RWR hears in the band outside the ring, at its true bearing, a missile as M', () => {
     const d = sa({ emitters: [{ bearing: Math.PI / 2, at: 10 }, { bearing: Math.PI, at: 10, missile: true }] })
-    expect(emitters(d)).toEqual([['M', 0, 180], ['18', 180, 0]]) // the missile first, by priority: due south, and the search radar due east
+    expect(emitters(d)).toEqual([['M', 0, 196], ['18', 196, 0]]) // the missile first, by priority: due south, and the search radar due east
   })
   it('keeps the bearings upright as the page turns with the heading', () => {
     expect(sa({ heading: 0.5, emitters: [{ bearing: 0, at: 10 }] }).turns).toEqual([-0.5, 0.5]) // the page turned to the heading, the symbol turned back
@@ -1053,6 +1097,74 @@ describe('the known picture: what the SA page and the map draw', () => {
     expect(emitters(sa({ emitters: eight }))).toHaveLength(8)
     expect(emitters(sa({ emitters: eight, power: false }))).toEqual([])
     expect(emitters(sa({ emitters: eight, limit: true }))).toHaveLength(6)
+  })
+  // The RWR's own marks on the rim (#241): ringed for a lock and doubly for a
+  // seeker, as the azimuth indicator draws them, and flashing for a threat
+  // engaging us.
+  it('rings a lock once and a seeker twice at the rim, sized to the 15 px symbol', () => {
+    const d = sa({ emitters: [{ bearing: 0, at: 10, locked: true }, { bearing: Math.PI, at: 10, missile: true, locked: true }] })
+    const symbol = d.arcs.filter((a) => a[0] === 0 && a[1] === 0 && a[2] < 20).map((a) => a[2]) // each drawn at its own translate's origin, not the page's range rings about the centre
+    const want = [13 * 15 / 18, 13 * 15 / 18, 17 * 15 / 18]
+    expect(symbol).toHaveLength(3)
+    symbol.sort((a, b) => a - b).forEach((r, k) => expect(r).toBeCloseTo(want[k], 9))
+  })
+  it('flashes a threat engaging us at the rim, and holds a lock steady', () => {
+    const marks: Emitter[] = [{ bearing: 0, at: 10, locked: true, engaged: true }, { bearing: 2, at: 10, locked: true }]
+    expect(emitters(sa({ emitters: marks, glance: 0 })).map((e) => e[0])).toEqual(['18', '18'])
+    expect(sa({ emitters: marks, glance: 0.5 }).text.filter((t) => t[0] === '18')).toHaveLength(1)
+  })
+
+  // The SA page's own marks for the picture (#236): a hostile's height, the
+  // radar page's STT circle and L&S star.
+  const jet = (over: Partial<Known>): Known => ({ id: 'bandit', x: 0, y: 7620, z: -10 * 1852, fx: 0, fz: 1, team: '', name: '', ...over })
+  it('prints each hostile track\'s height in thousands of feet under it, a friend\'s callsign instead, and nothing for a paint with no height', () => {
+    expect(sa({ known: [jet({})] }).text.map((t) => t[0])).toContain('25') // 7,620 m
+    expect(sa({ known: [jet({ name: 'two', id: 2 })] }).text.map((t) => t[0])).toContain('two')
+    const paint = sa({ known: [jet({ y: null, fx: 0, fz: 0 })] }).text.map((t) => t[0])
+    expect(paint).not.toContain('25')
+    expect(paint.filter((t) => /^\d+$/.test(t))).toEqual(['000', '40']) // only the heading and the scale
+  })
+  it('circles the jet the STT holds, as the radar page does, and nothing else', () => {
+    const held = sa({ known: [jet({}), jet({ id: 7, z: -5 * 1852 })], stt: 'bandit' })
+    expect(held.arcs.filter((a) => a[2] === 16)).toEqual([[0, -76, 16]]) // ten miles north at 152 px to 20
+    expect(sa({ known: [jet({})] }).arcs.filter((a) => a[2] === 16)).toEqual([])
+  })
+  it('stars the L&S with no STT, and leaves the star off once the radar holds it', () => {
+    const star = (o: Parameters<typeof sa>[0]) => sa(o).strokes.length
+    const plain = star({ known: [jet({})] })
+    expect(star({ known: [jet({})], ls: 'bandit' })).toBe(plain + 4) // the star's four strokes
+    expect(star({ known: [jet({})], ls: 'bandit', stt: 'bandit' })).toBe(plain)
+  })
+  // The ring is the scale's edge and the band outside it the RWR's (#236): a
+  // track sitting at the ring keeps its marks clear of a bearing heard on the
+  // same line, so the two never read as one symbol.
+  it('shows no track or boat past the ring, where the RWR\'s band begins', () => {
+    const heights = (z: number) => sa({ known: [jet({ z: z * 1852 })] }).text.filter((t) => t[0] === '25')
+    expect(heights(-19.9)).toHaveLength(1)
+    expect(heights(-20.5)).toEqual([])
+    expect(sa({ carrier: { x: 0, z: -19.9 * 1852 } }).boxes).toHaveLength(1)
+    expect(sa({ carrier: { x: 0, z: -20.5 * 1852 } }).boxes).toEqual([])
+  })
+  it('keeps a track at the ring clear of a lock heard on its bearing: its STT circle, the height under it and the L&S star over it', () => {
+    const lock = 13 * 15 / 18 + 1 // the mark's lock ring, half its line included
+    const ahead = { bearing: 0, at: 10, locked: true }, astern = { bearing: Math.PI, at: 10, locked: true }
+    const held = sa({ known: [jet({ z: -20 * 1852 })], stt: 'bandit', emitters: [ahead] })
+    const circle = held.arcs.find((a) => a[2] === 16)!, mark = held.shifts[held.shifts.length - 1]
+    expect(circle).toEqual([0, -152, 16])
+    expect(mark).toEqual([0, -196])
+    expect(Math.hypot(mark[0] - circle[0], mark[1] - circle[1]) - 16 - 1.25 - lock).toBeGreaterThan(2)
+    const plain = sa({ known: [jet({ z: -20 * 1852 })], emitters: [ahead] }).strokes.length
+    const star = sa({ known: [jet({ z: -20 * 1852 })], ls: 'bandit', emitters: [ahead] }).strokes.slice(plain) // drawn at the track's own origin
+    expect(star).toHaveLength(4)
+    const top = Math.min(...star.map((p) => p[1])) - 1 // the star's highest point over the track, its line included
+    expect(-152 + top - (-196 + lock)).toBeGreaterThan(2)
+    const below = sa({ known: [jet({ z: 20 * 1852 })], emitters: [astern] })
+    const height = below.text.find((t) => t[0] === '25')!
+    expect(196 - lock - (152 + height[2] + 7)).toBeGreaterThan(0) // the 14 px figure's lower edge
+  })
+  it('leaves the range legends off the HUD view\'s panel, which nothing presses', () => {
+    expect(sa().legends).toEqual(['↑', '↓'])
+    expect(sa({ panel: true }).legends).toEqual([])
   })
 })
 
@@ -1538,8 +1650,8 @@ describe('the HUD box in a replay: the recorded lock and target', () => {
       'rwr_read',
       'countermeasures',
       `const RADAR=new Radar(), RADAR_FRAME=${FRAME}, RADAR_BARS=${JSON.stringify(BARS)}, D2R=Math.PI/180, RWR=new Rwr();
-       const suite=countermeasures.fresh(true), tones={ paints:0, lock:false };
-       const rwr_level=()=>1, audio_rwr_paint=()=>{ tones.paints++; }, audio_rwr=(lock)=>{ tones.lock=lock; };
+       const suite=countermeasures.fresh(true), tones={ paints:0, alarm:0 };
+       const rwr_level=()=>1, audio_rwr_paint=()=>{ tones.paints++; }, audio_rwr=(alarm)=>{ tones.alarm=alarm; };
        let playback_radiating=false, playback_dispensing=false, playback_contacts=0, playback_alarm=null;
        ${lift('rwr_alarm')}
        const MULTIPLAYER=false, has_enemy=false, net=null, playback={};
@@ -1557,7 +1669,7 @@ describe('the HUD box in a replay: the recorded lock and target', () => {
       RADAR: Radar
       RWR: Rwr
       suite: countermeasures.Suite
-      tones: { paints: number; lock: boolean }
+      tones: { paints: number; alarm: number }
       remotes: Map<number, Jet>
       hud_target(): Jet | null
       radar_target(track: number): { position: { x: number }; velocity: { x: number } } | null
@@ -1648,19 +1760,29 @@ describe('the HUD box in a replay: the recorded lock and target', () => {
     r.step({ Radar: 'rws', Rwr: '90l;180@3;270m' })
     expect(r.RWR.contacts.map((c) => [Math.round((c.bearing * 180) / Math.PI), c.locked, !!c.missile, r.RWR.time - c.at]))
       .toEqual([[90, true, false, 0], [180, false, false, 3], [270, false, true, 0]])
-    expect([r.RWR.locked(), r.RWR.warned(), r.tones.lock, r.tones.paints]).toEqual([true, true, true, 1])
+    expect([r.RWR.locked(), r.RWR.warned(), r.tones.alarm, r.tones.paints]).toEqual([true, true, 1, 1]) // a recording from before the engagement flag: the lock's slow warble
     r.step({ Radar: 'rws', Rwr: '92l;180@3;270m' }) // the same three: no new paint
     expect(r.tones.paints).toBe(1)
     r.step({ Radar: 'rws', RwrLock: '0', RwrMissile: '0', Rwr: '' }) // the contacts gone
-    expect([r.RWR.contacts.length, r.RWR.locked(), r.tones.lock]).toEqual([0, false, false])
+    expect([r.RWR.contacts.length, r.RWR.locked(), r.tones.alarm]).toEqual([0, false, 0])
+  })
+  it('draws and sounds a recorded engagement (#241): the contact flagged, the fast warble', () => {
+    const r = replay()
+    r.step({ Radar: 'rws', Rwr: '90le;270lme' })
+    expect(r.RWR.contacts.map((c) => !!c.engaged)).toEqual([true, true])
+    expect(r.tones.alarm).toBe(2)
+    r.step({ Radar: 'rws', Rwr: '90l' }) // he stopped guiding: the lock alone
+    expect(r.tones.alarm).toBe(1)
   })
 
   it('sounds a recording without contacts by its bare lock warning, with no symbol to draw', () => {
     const r = replay()
     r.step({ Radar: 'rws', RwrLock: '1', RwrMissile: '0' })
-    expect([r.RWR.contacts.length, r.tones.lock]).toEqual([0, true])
+    expect([r.RWR.contacts.length, r.tones.alarm]).toEqual([0, 1])
+    r.step({ Radar: 'rws', RwrLock: '1', RwrMissile: '1', RwrEngaged: '1' })
+    expect(r.tones.alarm).toBe(2)
     r.step({ Radar: 'rws', RwrLock: '0', RwrMissile: '0' })
-    expect(r.tones.lock).toBe(false)
+    expect(r.tones.alarm).toBe(0)
   })
 
   it('points the antenna and sets the bars as they were', () => {

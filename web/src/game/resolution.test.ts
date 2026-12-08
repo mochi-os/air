@@ -148,7 +148,7 @@ describe('the DDIs', () => {
   it('step to 2048 on a large screen, and to the smallest step off screen', () => {
     expect(line('DDI_STEPS')).toBe('\nconst DDI_STEPS=[256,512,1024,2048];\n')
     const update = lift('screens_update')
-    expect(update).toMatch(/if\(pit\)\{ const e=face_extent\(sc\.mesh,dpr\); px=e\?Math\.max\(e\[0\],e\[1\]\):0; \}/)
+    expect(update).toMatch(/const e=face_extent\(sc\.mesh,dpr\), px=e\?Math\.max\(e\[0\],e\[1\]\):0;/)
     expect(update).toMatch(/const want=DDI_STEPS\.find\(v=>v>=px\)\|\|DDI_STEPS\[DDI_STEPS\.length-1\];/)
   })
 })

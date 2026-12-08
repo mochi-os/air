@@ -1087,14 +1087,31 @@ it('records the ECM knob, whether the jammer radiated and the RWR contacts', () 
   expect(mine[4]).not.toContain('Rwr=')
   expect(mine[5]).toMatch(/Rwr=(,|$)/) // the contacts gone: an empty field
   expect(rwr_read('90l;180@3;270m')).toEqual([
-    { bearing: Math.PI / 2, locked: true, missile: false, age: 0 },
-    { bearing: Math.PI, locked: false, missile: false, age: 3 },
-    { bearing: (3 * Math.PI) / 2, locked: false, missile: true, age: 0 },
+    { bearing: Math.PI / 2, locked: true, missile: false, engaged: false, age: 0 },
+    { bearing: Math.PI, locked: false, missile: false, engaged: false, age: 3 },
+    { bearing: (3 * Math.PI) / 2, locked: false, missile: true, engaged: false, age: 0 },
   ])
   expect(rwr_text(rwr_read('90l;180@3;270m'))).toBe('90l;180@3;270m')
+  // A threat engaging us (#241) is an e after the lock and missile letters,
+  // and a recording from before it reads none engaged.
+  expect(rwr_text([{ bearing: Math.PI / 2, locked: true, missile: false, engaged: true, age: 0 }, { bearing: Math.PI, locked: true, missile: true, engaged: true, age: 1 }])).toBe('90le;180lme@1')
+  expect(rwr_read('90le;180lme@1').map((c) => c.engaged)).toEqual([true, true])
+  expect(rwr_read('90l;270m').map((c) => c.engaged)).toEqual([false, false])
   const sample = lift('recording_sample') // the engine records the knob, the set and the display
-  expect(sample).toContain('jammer:suite.jammer, radiating:jammer_loud()')
-  expect(sample).toContain('rwr:RWR.contacts.map(c=>({ bearing:c.bearing, locked:c.locked, missile:!!c.missile, age:RWR.time-c.at }))')
+  expect(sample).toContain('rwrlock:RWR.locked(), rwrmissile:RWR.warned(), rwrengaged:RWR.engaging(), jammer:suite.jammer, radiating:jammer_loud()')
+  expect(sample).toContain('rwr:RWR.contacts.map(c=>({ bearing:c.bearing, locked:c.locked, missile:!!c.missile, engaged:!!c.engaged, age:RWR.time-c.at }))')
+})
+
+// The set's engagement warning rides the sensor group beside the lock and
+// missile warnings (#241), for a replay and a debrief to read back.
+it('records the RWR engagement warning with the sensor group', () => {
+  const jet = (rwrengaged: boolean): Sample['objects'][number] => ({
+    id: 1, x: 0, y: 1000, z: 0, roll: 0, pitch: 0, yaw: 0, name: 'FA-18C', label: 'P', colour: 'Blue', kind: 'Air+FixedWing',
+    data: { radar: 'tws', rwrlock: true, rwrmissile: false, rwrengaged },
+  })
+  const mine = acmi([{ time: 0, objects: [jet(false)] }, { time: 0.1, objects: [jet(true)] }], new Date(0), 't').split('\n').filter((l) => l.startsWith('1,T='))
+  expect(mine[0]).toContain('RwrLock=1,RwrMissile=0,RwrEngaged=0')
+  expect(mine[1]).toContain('RwrEngaged=1')
 })
 
 it('records the DISPENSER switch and the DISP light with the sensor group', () => {
