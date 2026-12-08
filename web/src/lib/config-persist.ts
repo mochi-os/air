@@ -81,7 +81,7 @@ export function disclosed(pilot: unknown): boolean {
 // per-account config keeps every key ever written. Retiring a setting means
 // three things - delete the control, delete the reads, and add the key here so
 // the stored value stops travelling.
-export const RETIRED = ['missiles', 'sens'] as const
+export const RETIRED = ['missiles', 'sens', 'ddi'] as const // ddi: the 3 key's display, kept for the flight only since #236
 
 // stripRetired returns the saved config without any retired key. It copies
 // rather than mutating: the caller reads `missiles` to migrate the loadout, and

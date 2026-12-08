@@ -16,7 +16,8 @@ import { warns } from './proximity'
 // drive them, while the HUD needles and the ADI page keep their deviation.
 // engine.ts cannot be imported (WebGL at module scope), so the spec is read as
 // text, as the IFEI wiring test does.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 
 describe('the standby attitude indicator', () => {
   it('hides the ILS bar carriages and nothing else on the instrument', () => {
@@ -77,17 +78,23 @@ describe('the standby attitude indicator', () => {
 // function at the DDI's geometry and at the disc's in the right vertical
 // panel's housing, so the two cannot drift. The function runs against a
 // recording context.
-interface Emitter { bearing: number; at?: number; locked?: boolean; missile?: boolean }
+interface Emitter { bearing: number; at?: number; locked?: boolean; missile?: boolean; engaged?: boolean }
 // receiver: the control indicator's switches (#9), as countermeasures.ts holds them; the set is on by default.
-function ew_calls(cx: number, cy: number, R: number, contacts: Emitter[], receiver: Partial<countermeasures.Receiver> = {}): { text: [string, number, number][]; arcs: [number, number, number][] } {
+// size is the symbols' height; glance the flash clock, at which a threat engaging us is lit at 0 and dark at 0.5.
+function ew_calls(cx: number, cy: number, R: number, contacts: Emitter[], receiver: Partial<countermeasures.Receiver> = {}, size = 18, glance = 0): { text: [string, number, number][]; arcs: [number, number, number][] } {
   const fn = /\nfunction ew_draw\(x,cx,cy,R,size\)\{[\s\S]*?\n\tx\.globalAlpha=1; \}\n/.exec(source)?.[0] ?? ''
-  if (!fn) throw new Error('ew_draw not found in engine.ts')
-  const run = new Function('cx', 'cy', 'R', 'contacts', 'countermeasures', 'receiver', `const D2R=Math.PI/180, RWR={contacts:contacts.map(c=>({ at:10, ...c })), time:10}, ownship={gauges:{heading:0}};
+  const symbol = /\nfunction rwr_symbol\(x,c,px,py,size\)\{[\s\S]*?\n\tx\.globalAlpha=1; \}\n/.exec(source)?.[0] ?? ''
+  const flash = /\nfunction rwr_flash\(\)\{[^\n]*/.exec(source)?.[0] ?? ''
+  if (!fn || !symbol || !flash) throw new Error('ew_draw, rwr_symbol or rwr_flash not found in engine.ts')
+  const run = new Function('cx', 'cy', 'R', 'contacts', 'countermeasures', 'receiver', 'size', 'glance', `const D2R=Math.PI/180, RWR={contacts:contacts.map(c=>({ at:10, ...c })), time:10}, ownship={gauges:{heading:0}};
     const suite=countermeasures.fresh(true); Object.assign(suite.receiver,receiver);
     const text=[], arcs=[];
     const x=new Proxy({}, { get:(t,k)=>{ if(k==='fillText') return (s,px,py)=>text.push([s,px,py]); if(k==='arc') return (ax,ay,r)=>arcs.push([ax,ay,r]); return ()=>{}; }, set:()=>true });
-    ${fn} ew_draw(x,cx,cy,R,18); return { text, arcs };`)
-  return run(cx, cy, R, contacts, countermeasures, receiver) as { text: [string, number, number][]; arcs: [number, number, number][] }
+    ${fn}
+    ${symbol}
+    ${flash}
+    ew_draw(x,cx,cy,R,size); return { text, arcs };`)
+  return run(cx, cy, R, contacts, countermeasures, receiver, size, glance) as { text: [string, number, number][]; arcs: [number, number, number][] }
 }
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-6
 
@@ -101,13 +108,34 @@ describe('the ALR-67 azimuth indicator', () => {
     }
   })
 
-  it('draws a lock on the inner band with one ring and a missile innermost with two, scaled to the ring', () => {
-    const lock = ew_calls(80, 80, 68, [{ bearing: 0, locked: true }])
-    expect(near(lock.text[0][1], 80) && near(lock.text[0][2], 80 - 0.34 * 68)).toBe(true)
-    expect(lock.arcs.slice(2)).toEqual([[80, 80 - 0.34 * 68, 13 * 68 / 190]]) // after the two band rings
-    const missile = ew_calls(80, 80, 68, [{ bearing: 0, missile: true }])
-    expect(missile.text[0][0]).toBe('M')
-    expect(missile.arcs.slice(2).map((a) => a[2])).toEqual([13 * 68 / 190, 17 * 68 / 190])
+  // The rings are sized from the symbol (#241), so they circle it at every scale: sized from the
+  // ring, the azimuth indicator's ring around its 11 px "18" was 9.3 px across, inside the digits.
+  it('draws a lock on the inner band with one ring and a missile innermost with two, each ring sized to circle its symbol', () => {
+    for (const [R, size] of [[190, 18], [68, 11]]) {
+      const lock = ew_calls(80, 80, R, [{ bearing: 0, locked: true }], {}, size)
+      expect(near(lock.text[0][1], 80) && near(lock.text[0][2], 80 - 0.34 * R)).toBe(true)
+      expect(lock.arcs.slice(2)).toEqual([[80, 80 - 0.34 * R, 13 * size / 18]]) // after the two band rings
+      expect(13 * size / 18).toBeGreaterThan(0.6 * size) // wider than the two-character "18", whose half is 0.6 of the size in monospace
+      const missile = ew_calls(80, 80, R, [{ bearing: 0, missile: true }], {}, size)
+      expect(missile.text[0][0]).toBe('M')
+      expect(missile.arcs.slice(2).map((a) => a[2])).toEqual([13 * size / 18, 17 * size / 18])
+    }
+  })
+  it('seats a missile innermost on the EW page, and on the azimuth indicator far enough out that its rings clear the ownship symbol', () => {
+    const page = ew_calls(256, 266, 190, [{ bearing: 0, missile: true }])
+    expect(near(page.text[0][2], 266 - 0.18 * 190)).toBe(true) // the page's band, as it always was
+    const disc = ew_calls(80, 80, 68, [{ bearing: 0, missile: true }], {}, 11)
+    const r = 80 - disc.text[0][2]
+    expect(r).toBeGreaterThan(0.18 * 68)
+    expect(r - 17 * 11 / 18).toBeGreaterThan(14 * 68 / 190) // the outer ring's near edge beyond the ownship symbol's nose
+  })
+  it('flashes a threat engaging us, symbol and rings together, and holds a lock or a search steady', () => {
+    const engaged: Emitter[] = [{ bearing: 0, locked: true, engaged: true }, { bearing: 2, missile: true, engaged: true }, { bearing: 4, locked: true }, { bearing: 5, at: 10 }]
+    const lit = ew_calls(80, 80, 68, engaged, {}, 11, 0), dark = ew_calls(80, 80, 68, engaged, {}, 11, 0.5)
+    expect(lit.text).toHaveLength(4)
+    expect(lit.arcs.slice(2)).toHaveLength(4) // the engaged lock's ring, the seeker's two, the steady lock's one
+    expect(dark.text.map((t) => t[0])).toEqual(['18', '18']) // the steady lock and the search radar
+    expect(dark.arcs.slice(2)).toHaveLength(1)
   })
 
   // The control indicator's switches (#9): POWER, DISPLAY's LIMIT and OFFSET.
@@ -142,7 +170,7 @@ describe('the ALR-67 azimuth indicator', () => {
     expect(source).toMatch(/build_radalt\(g\); build_rwr\(g\);/)
     expect(source).toMatch(/new THREE\.CircleGeometry\(RWR_FACE\.r,36\)/)
     expect(source).toMatch(/surface_pose\(mesh,RWR_FACE\.x,0,RWR_FACE\.y,RWR_FACE\.z\); mesh\.layers\.set\(LAYER_OWN\);/)
-    expect(source).toMatch(/if\(w\)\{ const now=performance\.now\(\); if\(now-w\.last>250\)\{ w\.last=now; rwr_draw\(w\); \} \}\n/)
+    expect(source).toMatch(/if\(w\)\{ const now=performance\.now\(\); if\(now-w\.last>\(RWR\.engaging\(\)\?80:250\)\)\{ w\.last=now; rwr_draw\(w\); \} \}/) // and faster while a symbol flashes, which a 250 ms refresh would beat against
   })
 })
 

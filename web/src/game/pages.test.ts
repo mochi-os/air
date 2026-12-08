@@ -18,7 +18,8 @@ import * as mids from './mids'
 // display (2.1.1.7.6) and the HSI (2.13.4.7). engine.ts cannot be imported
 // (WebGL at module scope), so each page's draw is lifted as text and run
 // against a recording context with stand-ins for the engine's state.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 function lift(name: string): string {
   const start = source.indexOf(`function ${name}(`)
   if (start < 0) throw new Error(`${name} not found in engine.ts`)
@@ -1946,7 +1947,7 @@ describe('the UFC pushbuttons', () => {
 
   it('are wired: built with the faces, redrawn on the 120 ms economy, clicked on the key caps, ATC on the throttle\'s key, and powered up clear with the radios tuned', () => {
     expect(source).toMatch(/build_ifei\(g\); build_ufc\(g\); build_faces\(g\); build_rivets\(g\); \}/)
-    expect(source).toMatch(/if\(pit\)\{ if\(stale\) faces_sharpen\(dpr\); ifei_update\(stale\); ufc_update\(stale\); \}/)
+    expect(source).toMatch(/\n\tif\(stale\) faces_sharpen\(dpr\); ifei_update\(stale\); ufc_update\(stale\); \}/) // in screens_update, which runs for the pit alone
     expect(source).toMatch(/\{ const button=ownship\.group\.userData\.ufc&&ufc_key_at\(e\.clientX,e\.clientY\);[^\n]*\n\t\tif\(button\)\{ ufc_press\(button\); return; \} \}/)
     expect(source).toMatch(/if\(ch===key_of\("atc"\)\)\{ hotas\.atc=glance; pit_press\("atc",0\); \}/)
     expect(source).toMatch(/case "atc": if\(atc_on\)\{ atc_on=false; atc_flash=-Infinity; \} else \{ const mode=atc_engage\(\); if\(mode\)\{ atc_on=true;/)
@@ -2053,73 +2054,157 @@ describe('the TIMEUFC page', () => {
 })
 
 
-// The DDI view (#12): the first 3 of a mission opens the display carrying the
-// radar page, so a BVR fight starts on the attack format whichever display the
-// pilot last looked at; after that 3 returns to the display last shown.
+// The DDI view (#12): the 3 key steps through the displays in the master mode
+// family's order of usefulness (#236), each step a physical display - A/A leads
+// with the radar's right DDI, NAV with the HSI's AMPCD. The display is the game's
+// pick at each flight's first press and kept for the flight only.
+const order = /\nconst DISPLAY_ORDER=[^\n]*\n/.exec(source)?.[0] ?? ''
 describe('the DDI view', () => {
   const start = source.indexOf('function set_view(v,source){')
   const view = source.slice(start, source.indexOf('\n}\n', start) + 2)
-  function rig(pages: Record<string, string>, remembered: string) {
-    const run = new Function('pages', 'remembered', `
-      const DDI_ORDER=["left","right","center"];
+  function rig(family: string, remembered: string) {
+    const run = new Function('family', 'remembered', `
+      const DDI_ORDER=["left","right","center"], ddi_family=()=>family;
       const cfg={ view:"hud", ddi:remembered }, saved=[];
-      const ddi_state={ left:{page:pages.left,menu:""}, right:{page:pages.right,menu:""}, center:{page:pages.center,menu:""} };
-      const on_config=(c)=>saved.push(c.ddi);
+      const ddi_state={ left:{page:"chklst",menu:""}, right:{page:"fuel",menu:""}, center:{page:"hsi",menu:""} };
+      const on_config=(c)=>saved.push(c);
       let ddi_view_last=0, cam_psi=0, cam_az=0, cam_el=0, cam_dist=0, flyby_pos=null, hist_valid=true, zoom_target=1, view_zoom=1;
       const ownship={ fwd:{x:0,z:1} }, zoom_recall=()=>1, cockpit_hidden=()=>{}, view_note=()=>{}, looks={};
       let ddi_fresh=true, head_az=0, head_el=0, look_home=false;
-      ${lift('ddi_focus')} ${lift('ddi_open')} ${view}
-      return { press:(v)=>set_view(v), shown:()=>cfg.view==="ddi"?ddi_focus():null, saved, spawn:()=>{ ddi_fresh=true; if(cfg.view==="ddi") ddi_open(); }, move:(d,p)=>{ ddi_state[d].page=p; } };`)
-    return run(pages, remembered) as { press(v: string): void; shown(): string | null; saved: string[]; spawn(): void; move(d: string, p: string): void }
+      ${order}
+      ${lift('display_order')}
+      ${lift('ddi_focus')}
+      ${lift('ddi_open')}
+      ${lift('ddi_next')}
+      ${view}
+      return { press:(v)=>set_view(v), shown:()=>cfg.view==="ddi"?ddi_focus():null, saved, spawn:()=>{ ddi_fresh=true; if(cfg.view==="ddi") ddi_open(); } };`)
+    return run(family, remembered) as { press(v: string): void; shown(): string | null; saved: unknown[]; spawn(): void }
   }
-  const aa = { left: 'sms', right: 'rdr', center: 'sa' }
+  const steps = (r: ReturnType<typeof rig>, n: number) => Array.from({ length: n }, () => (r.press('ddi'), r.shown()))
 
-  it('opens the radar on the first 3 of a mission, whichever display was looked at last', () => {
-    const r = rig(aa, 'left')
-    r.press('ddi')
-    expect(r.shown()).toBe('right')
+  it("opens the family's first display on the first 3 of a mission, whichever was looked at last: the radar's DDI in A/A, the HSI's AMPCD in NAV", () => {
+    for (const remembered of ['left', 'right', 'center', '']) {
+      expect(steps(rig('aa', remembered), 1)).toEqual(['right'])
+      expect(steps(rig('nav', remembered), 1)).toEqual(['center'])
+      expect(steps(rig('ag', remembered), 1)).toEqual(['center'])
+    }
   })
-  it('does not save that pick: it is the game\'s, not the pilot\'s', () => {
-    const r = rig(aa, 'left')
-    r.press('ddi')
+  it("steps on through the family's displays on a re-press", () => {
+    expect(steps(rig('aa', 'left'), 4)).toEqual(['right', 'center', 'left', 'right'])
+    expect(steps(rig('nav', 'left'), 4)).toEqual(['center', 'right', 'left', 'center'])
+  })
+  it('saves nothing: the display is kept for the flight only', () => {
+    const r = rig('aa', 'left')
+    steps(r, 4)
     expect(r.saved).toEqual([])
   })
-  it('cycles from the radar on a re-press, and saves the pilot\'s choice', () => {
-    const r = rig(aa, 'left')
-    r.press('ddi'); r.press('ddi')
-    expect(r.shown()).toBe('center')
-    expect(r.saved).toEqual(['center'])
-  })
-  it('returns to the display last shown after that, not to the radar', () => {
-    const r = rig(aa, 'left')
+  it('returns to the display last shown after that, not to the first', () => {
+    const r = rig('aa', 'left')
     r.press('ddi'); r.press('ddi'); r.press('hud'); r.press('ddi')
     expect(r.shown()).toBe('center')
   })
-  it('follows the radar page to whichever display carries it', () => {
-    const r = rig({ left: 'rdr', right: 'fuel', center: 'sa' }, 'center')
-    r.press('ddi')
-    expect(r.shown()).toBe('left')
-  })
-  it('keeps the remembered display when it carries the radar too', () => {
-    const r = rig({ left: 'rdr', right: 'rdr', center: 'sa' }, 'right')
-    r.press('ddi')
-    expect(r.shown()).toBe('right')
-  })
-  it('keeps the remembered display when no display carries the radar', () => {
-    const r = rig({ left: 'chklst', right: 'fuel', center: 'hsi' }, 'center')
-    r.press('ddi')
-    expect(r.shown()).toBe('center')
-  })
-  it('opens the radar again on the first 3 of the next mission, and at once if the view is already up', () => {
-    const r = rig(aa, 'left')
+  it("opens the family's first display again on the first 3 of the next mission, and at once if the view is already up", () => {
+    const r = rig('aa', 'left')
     r.press('ddi'); r.press('ddi'); r.press('hud')
     r.spawn(); r.press('ddi')
     expect(r.shown()).toBe('right')
     r.press('ddi'); r.spawn()
     expect(r.shown()).toBe('right')
   })
-  it('re-arms at every spawn, after the spawn\'s display set is recalled', () => {
+  it("re-arms at every spawn, after the spawn's display set is recalled", () => {
     expect(source).toMatch(/\tddi_recall\(\);[^\n]*\n\tddi_fresh=true; if\(cfg\.view==="ddi"\) ddi_open\(\);/)
+  })
+})
+
+// The HUD view's SA panel (#236): the I key toggles the SA format's picture in
+// a round smoked-glass disc in the corner, drawn on its own whatever the
+// displays show, and saved, so the next flight opens with it.
+describe("the HUD view's SA panel", () => {
+  const restored = (repeater?: string) => new Function('repeater', `const cfg={ repeater };
+      ${/\nlet repeat=[^\n]*\n/.exec(source)?.[0] ?? ''}
+      return repeat;`)(repeater) as boolean
+
+  it('toggles on the I key, saving its choice, in the HUD view only', () => {
+    expect(source).toContain('if(ch===key_of("repeater")&&cfg.view==="hud"){ repeat=!repeat; cfg.repeater=repeat?"sa":""; if(on_config) on_config({ repeater:cfg.repeater }); }')
+  })
+  it('opens the next flight on with it saved on, or with a display the earlier cycle saved, and off for anything else', () => {
+    for (const saved of ['sa', 'left', 'right', 'center', 'rwr']) expect(restored(saved)).toBe(true)
+    for (const saved of [undefined, '', 'radar', 'toString']) expect(restored(saved)).toBe(false)
+  })
+  it('is up while chosen with the map down', () => {
+    const shown = (repeat: boolean, map_on: boolean) => new Function('repeat', 'map_on', `${lift('repeat_shown')}
+      return repeat_shown();`)(repeat, map_on)
+    expect([shown(true, false), shown(true, true), shown(false, false)]).toEqual([true, false, false])
+  })
+  it('draws the SA picture in a smoked-glass disc in the corner, clipped to it, uncaptioned', () => {
+    const panel = /\n\tif\(!authentic&&repeat_shown\(\)\)\{[\s\S]*?\n\t\thctx\.restore\(\); \}\n/.exec(source)?.[0] ?? ''
+    expect(panel).not.toBe('')
+    const ops = new Function(`const ops=[], HW=1000, HH=800, authentic=false, map_on=false, repeat=true;
+      const sa_panel=(x,cx,cy,size)=>ops.push(["sa",cx,cy,size]);
+      const hctx={ save(){}, restore(){}, beginPath(){}, stroke(){ ops.push(["stroke"]); }, clip(){ ops.push(["clip"]); }, arc:(...a)=>ops.push(["arc",...a.slice(0,3)]), fill(){ ops.push(["fill",this.fillStyle]); }, fillText:(t)=>ops.push(["caption",t]) };
+      ${/\nconst REPEAT_GLASS=[^\n]*\n/.exec(source)?.[0] ?? ''}
+      ${lift('repeat_size')}
+      ${lift('repeat_shown')}
+      ${panel}
+      return ops;`)() as unknown[][]
+    // a 1000 x 800 window: a 240 disc centred on 856, 656
+    expect(ops).toEqual([['arc', 856, 656, 120], ['fill', 'rgba(0,0,0,0.3)'], ['clip'], ['sa', 856, 656, 240], ['arc', 856, 656, 121], ['stroke']])
+  })
+  it("draws the SA page itself in the AMPCD's colours without its legends, scaled so the disc holds the heading and scale, or the Link 4 blocks too", () => {
+    const run = (selected: boolean, standby = false) => new Function('selected', 'standby', `const calls=[], link={ selected }, glance=0;
+      const avionics={ standby:()=>standby }, mc=()=>({});
+      const ddi_sa=(x,display,panel)=>calls.push(["sa",display,panel]);
+      const x={ save(){}, restore(){}, translate:(a,b)=>calls.push(["translate",a,b]), scale:(a,b)=>calls.push(["scale",a,b]), fillText:(t,a,b)=>calls.push(["text",t,a,b]) };
+      ${/\nconst SA_REACH=[^\n]*\n/.exec(source)?.[0] ?? ''}
+      ${lift('sa_panel')}
+      sa_panel(x,856,656,240); return calls;`)(selected, standby) as unknown[][]
+    const k = 120 / 250, linked = 120 / 311
+    expect(run(false)).toEqual([['translate', 856 - 256 * k, 656 - 256 * k], ['scale', k, k], ['sa', 'center', true]]) // the rose at the face's centre
+    expect(run(true)).toEqual([['translate', 856 - 256 * linked, 656 - 256 * linked], ['scale', linked, linked], ['sa', 'center', true]])
+    expect(run(false, true)).toEqual([['translate', 856 - 256 * k, 656 - 256 * k], ['scale', k, k], ['text', 'STANDBY', 256, 256]]) // no mission computer: the format's own STANDBY
+    expect(250).toBeGreaterThanOrEqual(Math.hypot(256 - 14, 256 - 216)) // the scale's figure inside the disc
+    expect(250).toBeGreaterThanOrEqual(256 - 30 + 13) // the heading's figures over the rose
+    expect(250).toBeGreaterThanOrEqual(196 + 17 * 15 / 18 + 2) // the RWR's band, a seeker's outer ring included
+    expect(311).toBeGreaterThanOrEqual(Math.hypot(256 - 40, 256 - 46)) // and the Link 4 blocks' far corner
+  })
+  it("starts the SA scale at the match's own: wide enough for a BVR start, today's 20 otherwise, set at every spawn", () => {
+    const reset = (bvr: boolean) => new Function('bvr', `const sa_state={ scale:5 }, bvr_start=()=>bvr;
+      ${lift('sa_reset')}
+      sa_reset(); return sa_state.scale;`)(bvr)
+    expect([reset(true), reset(false)]).toEqual([80, 20])
+    expect(source.match(/master=default_master\(\); default_radar\(\); sa_reset\(\);/g)).toHaveLength(2) // the first spawn and every respawn
+  })
+  it('lifts the status stack and the beacons above the panel while it is up, and leaves them in the corner otherwise', () => {
+    const raised = /\n\tconst raise=[^\n]*\n/.exec(source)?.[0] ?? ''
+    const beacons = /\n\tif\(!authentic\)\{ {3}\/\/ the beacons[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
+    expect(raised).not.toBe('')
+    expect(beacons).not.toBe('')
+    expect(source).toContain('hud_stack.right=stack_draw(rows,HW-40,HH-52-raise); }')
+    const at = (shown: boolean, authentic = false) => new Function('shown', 'authentic', `const HW=1920, HH=941, GR="GR", written=[], canopy_gone=false;
+      const ownship={ lights:true, probe:1, canopy:1 }, translate=t=>t, repeat_shown=()=>shown, hctx={ fillText:(t,x,y)=>written.push([t,y]) };
+      ${lift('repeat_size')}
+      ${raised}
+      ${beacons}
+      return { raise, written };`)(shown, authentic) as { raise: number; written: [string, number][] }
+    expect(at(false)).toEqual({ raise: 0, written: [['LIGHTS', 907], ['PROBE', 919], ['CANOPY', 931]] })
+    expect(at(true, true).raise).toBe(0) // the cockpit view has no panel
+    // a 941 high window: a 282 panel whose top is at 635
+    const up = at(true)
+    expect(up).toEqual({ raise: 312, written: [['LIGHTS', 595], ['PROBE', 607], ['CANOPY', 619]] })
+    expect(619 + 7).toBeLessThan(635 - 6) // the lowest beacon's 13 px type clears the panel
+  })
+  it('redraws the pit\'s displays in the cockpit view only: the panel draws its picture itself', () => {
+    const run = new Function(`let ddi_dirty=false, screens_last=0, now=1000; const cfg={ view:"hud" }, drawn=[];
+      const performance={ now:()=>now }, devicePixelRatio=1, DDI_STEPS=[256,512,1024,2048], face_extent=()=>[400,400];
+      const ddi_state={ left:{ page:"sms", menu:"" }, right:{ page:"fuel", menu:"" } }, DDI_PAGES={ sms:{}, fuel:{} };
+      const screen=(display)=>({ display, canvas:{ width:256 }, tex:{ dispose(){} }, mesh:{} });
+      const ownship={ group:{ userData:{ screens:[screen("left"), screen("right")] } } };
+      const ddi_blit=(sc)=>drawn.push(sc.display), faces_sharpen=()=>{}, ifei_update=()=>{}, ufc_update=()=>{};
+      ${lift('screens_update')}
+      const step=(ms)=>{ now+=ms; drawn.length=0; screens_update(); return [...drawn]; };
+      return { hud:step(200), pit:(cfg.view="cockpit", step(200)), quiet:step(10) };`)
+    expect(run()).toEqual({ hud: [], pit: ['left', 'right'], quiet: [] })
+    expect(lift('ddi_render')).toMatch(/^function ddi_render\(x,size,display\)\{/) // one consumer: the lit screen
   })
 })
 

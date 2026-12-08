@@ -68,13 +68,62 @@ describe('lock', () => {
     run(rwr, [other], 5)
     expect(rwr.contacts.length).toBe(0)
   })
-  it('a broken lock demotes to periodic paints without a fresh chirp', () => {
+  // The ALR-67's single short tone marks a new emitter or a threat moved to
+  // another band (#241): a lock breaking moves it out of the critical band.
+  it('a broken lock demotes to periodic paints, one short tone for the move between bands', () => {
     const rwr = new Rwr()
     run(rwr, [{ ...facing, mode: 2 as const, locked: true }], 1)
     const fresh = run(rwr, [facing], 1)
-    expect(fresh).toBe(0) // same symbol, quieter life
+    expect(fresh).toBe(1) // same symbol, a band further out
     expect(rwr.contacts[0].locked).toBe(false)
     expect(rwr.locked()).toBe(false)
+    expect(run(rwr, [facing], 5)).toBe(0) // its later paints are the same band: no tone
+  })
+  it('a search radar that locks moves into the lock band with one short tone', () => {
+    const rwr = new Rwr()
+    expect(run(rwr, [facing], 1)).toBe(1) // the new emitter
+    expect(run(rwr, [{ ...facing, mode: 2 as const, locked: true }], 1)).toBe(1) // the move
+    expect(run(rwr, [{ ...facing, mode: 2 as const, locked: true }], 2)).toBe(0)
+  })
+})
+
+// A threat actively engaging us (#241): an STT on us guiding a round of his,
+// or a round's own seeker. The set flashes it and sounds the fast warble.
+describe('engagement', () => {
+  const guiding = { ...facing, mode: 2 as const, locked: true, guiding: true }
+  it('an STT guiding a round at us engages us, and the alarm rises from the lock to the engagement', () => {
+    const rwr = new Rwr()
+    run(rwr, [{ ...facing, mode: 2 as const, locked: true }], 1)
+    expect(rwr.alarm()).toBe(1)
+    expect(rwr.engaging()).toBe(false)
+    expect(run(rwr, [guiding], 1)).toBe(0) // still the lock band: the flash and the fast warble say it, not the short tone
+    expect(rwr.contacts[0].engaged).toBe(true)
+    expect(rwr.engaging()).toBe(true)
+    expect(rwr.alarm()).toBe(2)
+  })
+  it('falls back to the lock once he stops guiding, and to nothing once his lock goes', () => {
+    const rwr = new Rwr()
+    run(rwr, [guiding], 1)
+    run(rwr, [{ ...facing, mode: 2 as const, locked: true }], 1)
+    expect(rwr.engaging()).toBe(false)
+    expect(rwr.alarm()).toBe(1)
+    run(rwr, [], 1)
+    expect(rwr.alarm()).toBe(0)
+  })
+  it('guiding a round at someone else is no engagement of us: his lock is not on us', () => {
+    const rwr = new Rwr()
+    run(rwr, [{ ...facing, mode: 2 as const, locked: false, guiding: true }], 2)
+    expect(rwr.contacts).toHaveLength(0)
+    expect(rwr.alarm()).toBe(0)
+  })
+  it("a round's own seeker on us engages us, and goes as warned() does", () => {
+    const rwr = new Rwr()
+    rwr.step(1 / 60, own, [], steady, [{ id: 'm1', x: 0, z: -6 * NM }])
+    expect(rwr.contacts[0].engaged).toBe(true)
+    expect(rwr.alarm()).toBe(2)
+    for (let i = 0; i < 90; i++) rwr.step(1 / 60, own, [], steady)
+    expect(rwr.engaging()).toBe(false)
+    expect(rwr.alarm()).toBe(0)
   })
 })
 

@@ -181,7 +181,7 @@ describe('the dispense switch', () => {
     expect(filled('const MULTIPLAYER=false, cfg={ task:"joust", duel:"bvr", chaff:0 }, missiles_on=()=>true;')).toEqual({ flares: 60, chaff: 0 })
     expect(lift('reset_ownship')).toMatch(/dispenser_fill\(ownship\);/) // every single-player start and respawn
     expect(source.match(/ownship\.amraam=stores_amraams\(ownship\.loadout\|\|loadout\(\)\)\.length; dispenser_fill\(ownship\);/g)).toHaveLength(2) // the deck crew's and the strip's service
-    expect(source).toMatch(/master=default_master\(\); default_radar\(\); dispenser_fill\(ownship\);/) // a match's welcome: its rule and start set the mix
+    expect(source).toMatch(/master=default_master\(\); default_radar\(\); sa_reset\(\); dispenser_fill\(ownship\);/) // a match's welcome: its rule and start set the mix
     expect(source).not.toMatch(/FLARE_LOAD|CHAFF_LOAD/)
   })
 
