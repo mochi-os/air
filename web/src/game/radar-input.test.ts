@@ -10,7 +10,7 @@ import { Radar, SCALES, BARS, GIMBAL, FRAME, boresight, geometry, pick, notched,
 import * as identification from './identification'
 import * as mids from './mids'
 import * as countermeasures from './countermeasures'
-import { Rwr } from './rwr'
+import { Rwr, live } from './rwr'
 import { rwr_read } from './acmi'
 import * as helmet from './helmet'
 import { shown } from './navigation'
@@ -1046,36 +1046,36 @@ describe('the known picture: what the SA page and the map draw', () => {
   })
 
   // The SA page's other marks (#110): the air-to-air waypoint, and in a band outside the ring the bearings the RWR
-  // hears (#236). The page runs against a recording context, the picture empty, at the 40 nm scale: 152 px to 20 nm,
-  // the band at 196.
+  // hears (#236). The page runs against a recording context, the picture empty, at the 40 nm scale: 150 px to 20 nm,
+  // the band at 198.
   type Emitter = { bearing: number; at: number; locked?: boolean; missile?: boolean; engaged?: boolean }
   type Known = { id: number | string | null; x: number; y: number | null; z: number; fx: number; fz: number; team: string; name: string }
-  function sa(o: { air?: number | null; waypoint?: { x: number; z: number } | null; emitters?: Emitter[]; power?: boolean; limit?: boolean; heading?: number; magnetic?: boolean; variation?: number; known?: Known[]; stt?: number | string | null; ls?: number | string | null; glance?: number; panel?: boolean; carrier?: { x: number; z: number } } = {}) {
-    return new Function('o', 'countermeasures', 'shown', `const NM=1852, D2R=Math.PI/180, sa_state={ scale:40 }, wrap_axis=(v)=>v, CARRIER=o.carrier||{ x:1e7, z:1e7 }, known=()=>o.known||[], link={ selected:false }, legends=[], ddi_legend=(x,pb,label)=>legends.push(label);
+  function sa(o: { air?: number | null; waypoint?: { x: number; z: number } | null; emitters?: Emitter[]; power?: boolean; limit?: boolean; heading?: number; magnetic?: boolean; variation?: number; known?: Known[]; stt?: number | string | null; ls?: number | string | null; glance?: number; panel?: boolean; carrier?: { x: number; z: number }; display?: string } = {}) {
+    return new Function('o', 'countermeasures', 'shown', 'live', `const NM=1852, D2R=Math.PI/180, sa_state={ scale:40 }, wrap_axis=(v)=>v, CARRIER=o.carrier||{ x:1e7, z:1e7 }, known=()=>o.known||[], link={ selected:false }, legends=[], ddi_legend=(x,pb,label)=>legends.push(label);
       const ownship={ pos:{ x:0, y:0, z:0 }, gauges:{ heading:o.heading||0 } }, hsi_state={ air:o.air??null }, nav={ magnetic:!!o.magnetic, variation:o.variation??0 }, navigate={ spot:(n,i)=>i===3?o.waypoint:null, shown };
-      const suite=countermeasures.fresh(true); suite.receiver.power=o.power??true; suite.receiver.limit=!!o.limit; const RWR={ time:10, contacts:o.emitters||[] };
+      const suite=countermeasures.fresh(true); suite.receiver.power=o.power??true; suite.receiver.limit=!!o.limit; const RWR={ time:10, contacts:o.emitters||[], live(c){ return live(c,this.time); } };
       const RADAR={ stt:o.stt??null, ls:o.ls??null }, theatre={ frame:{ altitude:(p)=>p.y } }, glance=o.glance??0;
-      const arcs=[], text=[], shifts=[], turns=[], strokes=[], boxes=[];
-      const x=new Proxy({}, { get:(t,k)=>k==="fillRect"?(bx,by)=>boxes.push([Math.round(bx),Math.round(by)]):k==="arc"?(ax,ay,r)=>arcs.push([Math.round(ax),Math.round(ay),r]):k==="fillText"?(w,px,py)=>text.push([String(w),px,py]):k==="translate"?(px,py)=>shifts.push([Math.round(px)+0,Math.round(py)+0]):k==="rotate"?(a)=>turns.push(a):k==="moveTo"?(px,py)=>strokes.push([px,py]):()=>{}, set:()=>true });
+      const arcs=[], text=[], shifts=[], turns=[], strokes=[], boxes=[], style={};
+      const x=new Proxy(style, { get:(t,k)=>k==="fillRect"?(bx,by)=>boxes.push([Math.round(bx),Math.round(by),style.fillStyle]):k==="arc"?(ax,ay,r)=>arcs.push([Math.round(ax),Math.round(ay),r]):k==="fillText"?(w,px,py)=>text.push([String(w),px,py,style.font]):k==="translate"?(px,py)=>shifts.push([Math.round(px)+0,Math.round(py)+0]):k==="rotate"?(a)=>turns.push(a):k==="moveTo"?(px,py)=>strokes.push([px,py]):()=>{}, set:(t,k,v)=>{ style[k]=v; return true; } });
       ${lift('rwr_symbol')}
       ${lift('rwr_flash')}
       ${lift('rdr_star')}
       ${lift('ddi_sa')}
-      ddi_sa(x,"left",!!o.panel); return { arcs, text, shifts, turns, strokes, legends, boxes };`)(o, countermeasures, shown) as { arcs: number[][]; text: [string, number, number][]; shifts: number[][]; turns: number[]; strokes: number[][]; legends: string[]; boxes: number[][] }
+      ddi_sa(x,o.display||"left",!!o.panel); return { arcs, text, shifts, turns, strokes, legends, boxes };`)(o, countermeasures, shown, live) as { arcs: number[][]; text: [string, number, number, string][]; shifts: number[][]; turns: number[]; strokes: number[][]; legends: string[]; boxes: [number, number, string][] }
   }
   const rings = (d: ReturnType<typeof sa>) => d.arcs.filter((a) => a[2] === 8)
   it('reads the heading and puts north as the HSI does: magnetic with HDG MAG, true with HDG TRUE (24.2.5.7)', () => {
     const D = Math.PI / 180, heading = 92 * D, variation = 7 * D
-    const north = (d: ReturnType<typeof sa>) => d.text.find((t) => t[0] === 'N')!.slice(1).map((v) => Math.round(Number(v)))
+    const north = (d: ReturnType<typeof sa>) => d.text.find((t) => t[0] === 'N')!.slice(1, 3).map((v) => Math.round(Number(v)))
     const truly = sa({ heading, variation }), magnetic = sa({ heading, variation, magnetic: true })
     expect(truly.text[0][0]).toBe('092')
     expect(magnetic.text[0][0]).toBe('085')
-    expect(north(truly)).toEqual([Math.round(Math.cos(-heading - Math.PI / 2) * 122), Math.round(Math.sin(-heading - Math.PI / 2) * 122 + 6)])
-    expect(north(magnetic)).toEqual([Math.round(Math.cos(variation - heading - Math.PI / 2) * 122), Math.round(Math.sin(variation - heading - Math.PI / 2) * 122 + 6)]) // magnetic north, the variation east of true
+    expect(north(truly)).toEqual([Math.round(Math.cos(-heading - Math.PI / 2) * 120), Math.round(Math.sin(-heading - Math.PI / 2) * 120 + 6)])
+    expect(north(magnetic)).toEqual([Math.round(Math.cos(variation - heading - Math.PI / 2) * 120), Math.round(Math.sin(variation - heading - Math.PI / 2) * 120 + 6)]) // magnetic north, the variation east of true
   })
   it('marks the air-to-air waypoint with a ring where it lies, north up the page', () => {
     expect(rings(sa())).toEqual([])
-    expect(rings(sa({ air: 3, waypoint: { x: 10 * 1852, z: -10 * 1852 } }))).toEqual([[76, -76, 8]]) // ten miles east and ten north: half the scale each way
+    expect(rings(sa({ air: 3, waypoint: { x: 10 * 1852, z: -10 * 1852 } }))).toEqual([[75, -75, 8]]) // ten miles east and ten north: half the scale each way
   })
   it('marks none with no waypoint made the A/A waypoint, one that holds nothing, or one off the scale', () => {
     expect(rings(sa({ air: null, waypoint: { x: 0, z: -18520 } }))).toEqual([])
@@ -1087,7 +1087,7 @@ describe('the known picture: what the SA page and the map draw', () => {
   const emitters = (d: ReturnType<typeof sa>) => d.shifts.slice(1).map((at, k) => [d.text.filter((t) => t[0] === '18' || t[0] === 'M')[k][0], ...at])
   it('writes each bearing the RWR hears in the band outside the ring, at its true bearing, a missile as M', () => {
     const d = sa({ emitters: [{ bearing: Math.PI / 2, at: 10 }, { bearing: Math.PI, at: 10, missile: true }] })
-    expect(emitters(d)).toEqual([['M', 0, 196], ['18', 196, 0]]) // the missile first, by priority: due south, and the search radar due east
+    expect(emitters(d)).toEqual([['M', 0, 198], ['18', 198, 0]]) // the missile first, by priority: due south, and the search radar due east
   })
   it('keeps the bearings upright as the page turns with the heading', () => {
     expect(sa({ heading: 0.5, emitters: [{ bearing: 0, at: 10 }] }).turns).toEqual([-0.5, 0.5]) // the page turned to the heading, the symbol turned back
@@ -1108,6 +1108,11 @@ describe('the known picture: what the SA page and the map draw', () => {
     expect(symbol).toHaveLength(3)
     symbol.sort((a, b) => a - b).forEach((r, k) => expect(r).toBeCloseTo(want[k], 9))
   })
+  it('rings no lock the RWR no longer hears, and flashes none (#248)', () => {
+    const d = sa({ emitters: [{ bearing: 0, at: 9, locked: true, engaged: true }] }) // heard a second ago
+    expect(d.arcs.filter((a) => a[0] === 0 && a[1] === 0 && a[2] < 20)).toEqual([])
+    expect(sa({ emitters: [{ bearing: 0, at: 9, locked: true, engaged: true }], glance: 0.5 }).text.filter((t) => t[0] === '18')).toHaveLength(1)
+  })
   it('flashes a threat engaging us at the rim, and holds a lock steady', () => {
     const marks: Emitter[] = [{ bearing: 0, at: 10, locked: true, engaged: true }, { bearing: 2, at: 10, locked: true }]
     expect(emitters(sa({ emitters: marks, glance: 0 })).map((e) => e[0])).toEqual(['18', '18'])
@@ -1126,7 +1131,7 @@ describe('the known picture: what the SA page and the map draw', () => {
   })
   it('circles the jet the STT holds, as the radar page does, and nothing else', () => {
     const held = sa({ known: [jet({}), jet({ id: 7, z: -5 * 1852 })], stt: 'bandit' })
-    expect(held.arcs.filter((a) => a[2] === 16)).toEqual([[0, -76, 16]]) // ten miles north at 152 px to 20
+    expect(held.arcs.filter((a) => a[2] === 16)).toEqual([[0, -75, 16]]) // ten miles north at 150 px to 20
     expect(sa({ known: [jet({})] }).arcs.filter((a) => a[2] === 16)).toEqual([])
   })
   it('stars the L&S with no STT, and leaves the star off once the radar holds it', () => {
@@ -1148,19 +1153,34 @@ describe('the known picture: what the SA page and the map draw', () => {
   it('keeps a track at the ring clear of a lock heard on its bearing: its STT circle, the height under it and the L&S star over it', () => {
     const lock = 13 * 15 / 18 + 1 // the mark's lock ring, half its line included
     const ahead = { bearing: 0, at: 10, locked: true }, astern = { bearing: Math.PI, at: 10, locked: true }
-    const held = sa({ known: [jet({ z: -20 * 1852 })], stt: 'bandit', emitters: [ahead] })
+    const held = sa({ known: [jet({ z: -19.99 * 1852 })], stt: 'bandit', emitters: [ahead] })
     const circle = held.arcs.find((a) => a[2] === 16)!, mark = held.shifts[held.shifts.length - 1]
-    expect(circle).toEqual([0, -152, 16])
-    expect(mark).toEqual([0, -196])
+    expect(circle).toEqual([0, -150, 16])
+    expect(mark).toEqual([0, -198])
     expect(Math.hypot(mark[0] - circle[0], mark[1] - circle[1]) - 16 - 1.25 - lock).toBeGreaterThan(2)
-    const plain = sa({ known: [jet({ z: -20 * 1852 })], emitters: [ahead] }).strokes.length
-    const star = sa({ known: [jet({ z: -20 * 1852 })], ls: 'bandit', emitters: [ahead] }).strokes.slice(plain) // drawn at the track's own origin
+    const plain = sa({ known: [jet({ z: -19.99 * 1852 })], emitters: [ahead] }).strokes.length
+    const star = sa({ known: [jet({ z: -19.99 * 1852 })], ls: 'bandit', emitters: [ahead] }).strokes.slice(plain) // drawn at the track's own origin
     expect(star).toHaveLength(4)
     const top = Math.min(...star.map((p) => p[1])) - 1 // the star's highest point over the track, its line included
-    expect(-152 + top - (-196 + lock)).toBeGreaterThan(2)
-    const below = sa({ known: [jet({ z: 20 * 1852 })], emitters: [astern] })
+    expect(-150 + top - (-198 + lock)).toBeGreaterThan(2)
+    const below = sa({ known: [jet({ z: 19.99 * 1852 })], emitters: [astern] })
     const height = below.text.find((t) => t[0] === '25')!
-    expect(196 - lock - (152 + height[2] + 7)).toBeGreaterThan(0) // the 14 px figure's lower edge
+    expect(198 - lock - (150 + height[2] + 7)).toBeGreaterThan(0) // the 14 px figure's lower edge
+    const panel = sa({ known: [jet({ z: 19.99 * 1852 })], emitters: [astern], panel: true }).text.find((t) => t[0] === '25')!
+    expect(198 - lock - (150 + panel[2] + 11)).toBeGreaterThan(0) // and the panel's 22 px one (#247)
+  })
+  // The panel shows the face at about half size (#247): its labels are drawn
+  // larger so they read at some 12 px on the screen, and the carrier is in its
+  // side's blue, apart from an unidentified track's amber.
+  it('labels the panel\'s tracks at 22 px and the page\'s at 14', () => {
+    const font = (panel: boolean) => sa({ known: [jet({})], panel }).text.find((t) => t[0] === '25')![3]
+    expect(font(false)).toBe('14px monospace')
+    expect(font(true)).toBe('22px monospace')
+  })
+  it('draws the carrier in its side\'s blue on the AMPCD, and green on a DDI', () => {
+    const boat = (display: string) => sa({ carrier: { x: 0, z: -10 * 1852 }, display }).boxes[0][2]
+    expect(boat('center')).toBe('#5a86ff')
+    expect(boat('left')).toBe('#39e07a')
   })
   it('leaves the range legends off the HUD view\'s panel, which nothing presses', () => {
     expect(sa().legends).toEqual(['↑', '↓'])

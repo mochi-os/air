@@ -51,6 +51,16 @@ export type RwrMotion = {
   vz: number
 }
 
+// live reports whether a contact is still being heard as it was last heard
+// (#248): within half a second for a radar, a second for a seeker - the
+// windows the warnings count by. The symbol stays up for AGE after its last
+// paint, but only a live lock is ringed, flashes or sits in the lock band: a
+// radar that dropped its lock, or died, otherwise went on reading as locked
+// and engaging for eight seconds after its tones and its light had stopped.
+export function live(c: RwrContact, time: number): boolean {
+  return time - c.at < (c.missile ? 1.0 : 0.5)
+}
+
 // incoming reports whether a radar round is a threat to us, judged as the
 // world server's bots judge one: its seeker awake (phase 1 and on: active,
 // pitbull or loose) and the round still closing, its velocity relative to ours
@@ -194,15 +204,18 @@ export class Rwr {
 
   // warned: an active seeker is painting us right now.
   warned(): boolean {
-    return this.contacts.some((c) => c.missile && this.time - c.at < 1.0)
+    return this.contacts.some((c) => c.missile && live(c, this.time))
   }
 
   // engaging: a threat is actively engaging us right now (#241) - an STT on us
   // guiding a round, held as a lock is, or a seeker, held as warned() holds one.
   engaging(): boolean {
-    return this.contacts.some(
-      (c) => c.engaged && this.time - c.at < (c.missile ? 1.0 : 0.5)
-    )
+    return this.contacts.some((c) => c.engaged && live(c, this.time))
+  }
+
+  // live is the module's live() at the set's own clock: what the pictures ask.
+  live(c: RwrContact): boolean {
+    return live(c, this.time)
   }
 
   // heard refreshes an emitter's contact, or adds it. It answers 1 for a new
@@ -228,7 +241,7 @@ export class Rwr {
   }
 
   locked(): boolean {
-    return this.contacts.some((c) => c.locked && this.time - c.at < 0.5)
+    return this.contacts.some((c) => c.locked && live(c, this.time))
   }
 
   // alarm is the set's state for its tones and its category light: 2 while a
