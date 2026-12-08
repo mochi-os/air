@@ -1046,12 +1046,12 @@ describe('the known picture: what the SA page and the map draw', () => {
   })
 
   // The SA page's other marks (#110): the air-to-air waypoint, and in a band outside the ring the bearings the RWR
-  // hears (#236). The page runs against a recording context, the picture empty, at the 40 nm scale: 150 px to 20 nm,
-  // the band at 198.
+  // hears (#236). The page runs against a recording context, the picture empty, at the 20 nm scale: its ring 150 px out
+  // at 20 nm, the band at 198.
   type Emitter = { bearing: number; at: number; locked?: boolean; missile?: boolean; engaged?: boolean }
   type Known = { id: number | string | null; x: number; y: number | null; z: number; fx: number; fz: number; team: string; name: string }
-  function sa(o: { air?: number | null; waypoint?: { x: number; z: number } | null; emitters?: Emitter[]; power?: boolean; limit?: boolean; heading?: number; magnetic?: boolean; variation?: number; known?: Known[]; stt?: number | string | null; ls?: number | string | null; glance?: number; panel?: boolean; carrier?: { x: number; z: number }; display?: string } = {}) {
-    return new Function('o', 'countermeasures', 'shown', 'live', `const NM=1852, D2R=Math.PI/180, sa_state={ scale:40 }, wrap_axis=(v)=>v, CARRIER=o.carrier||{ x:1e7, z:1e7 }, known=()=>o.known||[], link={ selected:false }, legends=[], ddi_legend=(x,pb,label)=>legends.push(label);
+  function sa(o: { air?: number | null; waypoint?: { x: number; z: number } | null; emitters?: Emitter[]; power?: boolean; limit?: boolean; heading?: number; magnetic?: boolean; variation?: number; known?: Known[]; stt?: number | string | null; ls?: number | string | null; glance?: number; panel?: boolean; carrier?: { x: number; z: number }; display?: string; scale?: number } = {}) {
+    return new Function('o', 'countermeasures', 'shown', 'live', `const NM=1852, D2R=Math.PI/180, sa_state={ scale:o.scale??20 }, wrap_axis=(v)=>v, CARRIER=o.carrier||{ x:1e7, z:1e7 }, known=()=>o.known||[], link={ selected:false }, legends=[], ddi_legend=(x,pb,label)=>legends.push(label);
       const ownship={ pos:{ x:0, y:0, z:0 }, gauges:{ heading:o.heading||0 } }, hsi_state={ air:o.air??null }, nav={ magnetic:!!o.magnetic, variation:o.variation??0 }, navigate={ spot:(n,i)=>i===3?o.waypoint:null, shown };
       const suite=countermeasures.fresh(true); suite.receiver.power=o.power??true; suite.receiver.limit=!!o.limit; const RWR={ time:10, contacts:o.emitters||[], live(c){ return live(c,this.time); } };
       const RADAR={ stt:o.stt??null, ls:o.ls??null }, theatre={ frame:{ altitude:(p)=>p.y } }, glance=o.glance??0;
@@ -1127,7 +1127,7 @@ describe('the known picture: what the SA page and the map draw', () => {
     expect(sa({ known: [jet({ name: 'two', id: 2 })] }).text.map((t) => t[0])).toContain('two')
     const paint = sa({ known: [jet({ y: null, fx: 0, fz: 0 })] }).text.map((t) => t[0])
     expect(paint).not.toContain('25')
-    expect(paint.filter((t) => /^\d+$/.test(t))).toEqual(['000', '40']) // only the heading and the scale
+    expect(paint.filter((t) => /^\d+$/.test(t))).toEqual(['000', '20']) // only the heading and the scale
   })
   it('circles the jet the STT holds, as the radar page does, and nothing else', () => {
     const held = sa({ known: [jet({}), jet({ id: 7, z: -5 * 1852 })], stt: 'bandit' })
@@ -1143,6 +1143,15 @@ describe('the known picture: what the SA page and the map draw', () => {
   // The ring is the scale's edge and the band outside it the RWR's (#236): a
   // track sitting at the ring keeps its marks clear of a bearing heard on the
   // same line, so the two never read as one symbol.
+  // The scale is the distance to the ring (#249), as the HSI's is to its rose
+  // and the radar's its reach: at 80 the radar showed a bandit 50 nm out that
+  // the SA, its ring then at 40, left off.
+  it('puts a jet at the scale\'s distance on the ring, and one at half of it halfway', () => {
+    const height = (scale: number, nm: number) => sa({ scale, known: [jet({ z: -nm * 1852 })], stt: 'bandit' }).arcs.find((a) => a[2] === 16)
+    expect(height(80, 79.9)).toEqual([0, -150, 16]) // on the ring at 80
+    expect(height(80, 40)).toEqual([0, -75, 16])
+    expect(height(40, 50)).toBeUndefined() // past the ring at 40
+  })
   it('shows no track or boat past the ring, where the RWR\'s band begins', () => {
     const heights = (z: number) => sa({ known: [jet({ z: z * 1852 })] }).text.filter((t) => t[0] === '25')
     expect(heights(-19.9)).toHaveLength(1)

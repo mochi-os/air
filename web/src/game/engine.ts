@@ -4172,7 +4172,7 @@ function data_press(pb,display){ const tab=hsi_state.data, count=navigate.WAYPOI
 const sa_state={ scale:20 };
 function sa_range(direction){ const i=HSI_SCALES.indexOf(sa_state.scale);
 	sa_state.scale=HSI_SCALES[THREE.MathUtils.clamp(i-Math.sign(direction),0,HSI_SCALES.length-1)]; }
-function sa_reset(){ sa_state.scale=bvr_start()?80:20; }   // the match's spawn default, set at every start (#236): a BVR start's bandit is first painted near 40 nm, the ring at half the scale, and every other start fights inside 10
+function sa_reset(){ sa_state.scale=radar_scale(); }   // the match's spawn default, set at every start (#236): the radar's own (#249), so one number is one reach on both - 80 nm at a BVR start, whose bandit is first painted near 50, 10 in a dogfight joust, 40 otherwise
 function sa_press(pb){
 	if(pb===4){ sa_range(-1); return true; }
 	if(pb===3){ sa_range(1); return true; }
@@ -4754,7 +4754,7 @@ function challenges(){ const mine=own_team(), list=[]; if(!MULTIPLAYER||!net||!m
 function status_own(){ const power=buses.ac, tracks=[...new Set([...RADAR.tracks.map(t=>t.id),RADAR.stt].filter(id=>typeof id==="number"))].slice(0,16);
 	return { reply:identification.answering(squawk,{ power, emission:emcon }), challenge:identification.challenging(squawk,{ power, emission:emcon }), link:mids.sending(terminal,link_sense()), antenna:squawk.antenna, tracks, deaf:!countermeasures.operating(suite,buses.ac&&fed(3,"a")) }; }
 function ddi_sa(x,display,panel=false){ const gz=ownship.gauges||{}; const hdg=gz.heading||0;   // panel: drawn for the HUD view's SA panel (#236), which nothing presses, so its bezel legends are left off
-	const scale=sa_state.scale, cy=256, R=150, rim=R+48, ppm=R/(scale*NM/2), text=panel?22:14;   // the RWR's bearings ride a band of their own outside the ring (#236), between the heading above and MENU below, so a track at the ring, its STT circle, star and height included, never touches them
+	const scale=sa_state.scale, cy=256, R=150, rim=R+48, ppm=R/(scale*NM), text=panel?22:14;   // the scale is the distance to the ring, as the HSI's is to its rose and the radar's its reach (#249). the RWR's bearings ride a band of their own outside the ring (#236), between the heading above and MENU below, so a track at the ring, its STT circle, star and height included, never touches them
 	const colour=display==="center";   // team colours on the AMPCD; the DDIs stay monochrome green
 	x.fillText(String(Math.round(navigate.shown(nav,hdg)/D2R+360)%360).padStart(3,"0"),256,30);   // the heading, and the rose's north below, as the HSI reads them: magnetic with HDG MAG (24.2.5.7)
 	x.save(); x.translate(256,cy);
@@ -12621,10 +12621,10 @@ function reset_ownship(){
 		timer.cd.seconds=MARSHAL_PUSH; timer_run("cd",true); timer.shown="cd";   // the push time on the CD timer, running on the HUD, as a pilot sets it at marshal
 		radio("MARSHAL: "+translate("PUSH TIME")+" "+clock_text(MARSHAL_PUSH));
 		hint(HINT.stack,{heading:ship_groove()}); }
-	else if(st==="joust"){   // 1v1 merge: head-on east-west directly over the atoll at 15,000 ft, 1 NM either side, equal AIRSPEED — symmetric in every respect (island below both at all fight orientations, sun/moon abeam both noses); the side is a coin flip so the sun-left/sun-right mirror can't systematically favour one player
+	else if(st==="joust"){   // 1v1 merge: head-on east-west directly over the atoll at 15,000 ft, 1 NM either side, equal AIRSPEED — symmetric in every respect (island below both at all fight orientations, sun/moon abeam both noses); the side is a coin flip so the sun-left/sun-right mirror can't systematically favour one player - except a single-player BVR joust, whose pilot takes the carrier's end (joust_end, #250)
 		const bvr=cfg.duel==="bvr";   // #32: the BVR start — the same head-on symmetry across the DERIVED separation, at the block, weapons free (the distance is the hold)
 		weapons_hold=!bvr;   // #87: fight's on at the merge, not before — except the BVR start, which is free from spawn
-		joust_side=Math.random()<0.5?1:-1;
+		joust_side=joust_end(bvr);
 		joust_start=bvr?bvr_opening():null; joust_place(); ownship.throttle=0.85;
 		picture_due=bvr?sim_time+PICTURE_AFTER:-1; picture_line=null;
 		if(bvr){ notice(translate("FIGHT'S ON")); merge_events.push(`${sim_time.toFixed(1)}|start`); } }   // the rule difference announced at the calmest moment: this joust has no hold — i18n-format-ok: ACMI event timestamp, not display text
@@ -13041,6 +13041,15 @@ function bvr_separation(){ if(bvr_apart>0) return bvr_apart;
 function bvr_opening(){ const apart=bvr_separation(), head={ altitude:[6096,6096], speed:272, flank:0, apart:apart||91700 };
 	if(DEV_MODE&&new URLSearchParams(location.search).get("opening")==="head") return apart?head:{ ...head, pending:true };
 	return joust_opening(Math.floor(Math.random()*2147483647))||{ ...head, pending:true }; }
+// joust_end picks the end a joust's pilot starts at, as joust_side counts it
+// (+1 the west end). In a single-player BVR joust it is the end nearer his
+// carrier (#250), so the bandit comes in from the open sea toward the boat
+// rather than starting beside it. Read from the ship's charted station: at a
+// spawn the ship is not yet planned, and CARRIER holds wherever it was last
+// posed. A dogfight joust's ends sit 1.5 nm either side of the atoll, about as
+// far from the boat, and keep the coin toss that puts the sun on his left or
+// his right; a match's pair the world server places.
+function joust_end(bvr){ return bvr&&!MULTIPLAYER?(CHART.x<0?1:-1):Math.random()<0.5?1:-1; }
 // joust_heading is the heading an end of the joust starts on: along the line
 // toward the other end (side +1 east), turned the flank off it - the same way
 // for both ends, so each sees the other the same angle off its nose.
