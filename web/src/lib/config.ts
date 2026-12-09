@@ -3,7 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { KEY_DEFAULTS } from '../game/keys'
-import { CHAFF, FUEL, PRESETS, matches } from '../game/stores'
+import { FUEL, PRESETS, matches } from '../game/stores'
 
 // One joystick's bindings: which pad axis drives each aircraft axis ('' = none),
 // and which pad button provides each action ('' = none). Missing entries fall
@@ -339,7 +339,7 @@ export function rebind(
 export interface MissionConfig {
   task: 'free' | 'joust' // multiplayer is no longer a task: a MATCH is joined from the server page (#77)
   fuel: number
-  chaff: number // the dispenser's chaff bundles of its 60 cartridges, the rest flares (#233): set with the stores presets and the loadout's slider
+  chaff?: number | null // the dispenser's chaff bundles of its 60 cartridges, the rest flares (#233), as the pilot set them on the loadout's slider; null or none for the fight's own split, which a preset leaves it to (#221). A preset stores null, not undefined: a save sends JSON, which drops an undefined key, and config/save keeps the stored number it never hears replaced
   record: boolean // record flights for replay download
   sharing?: boolean // whether the developers may read this player's flight recordings: unset reads as allowed, and only false leaves the player out (claude/scripts/recordings.py reads it the same way)
   hints: boolean // in-flight coaching (#70/#91). Consumers all test `!== false`, so the effective default has always been ON
@@ -385,6 +385,7 @@ export interface MissionConfig {
     | Record<string, unknown>
     | Record<string, StickBindings>
     | Record<string, StationSlot>
+    | null // chaff, which a preset leaves to the fight
     | undefined // sharing, which is unset until the player changes it
 }
 
@@ -449,7 +450,6 @@ export const DEFAULT_CONFIG: MissionConfig = {
   task: 'free', // a first-time player starts in free flight, in the air; a returning player's saved task and start stand
   bandit: 'expert',
   fuel: FUEL.fox2, // the load of the Fox 2 preset the default stores carry
-  chaff: CHAFF.fox2, // and its dispenser split
   record: true, // flight recorder (#212): always running, saved from the log
   hints: true, // ON, matching the `!== false` idiom every consumer already used while this key was undeclared (#116)
   aircraft: 'fa18c',

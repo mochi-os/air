@@ -750,7 +750,7 @@ export interface Join {
   team?: string // teams mode side choice ('red'/'blue'); absent = the server assigns the smaller side
   stores?: Record<string, { fixture: string; stores: string[] }> // the requested loadout (#17); the server validates against the catalog and the match rules and spawns the granted result
   fuel?: number // the requested spawn fuel in POUNDS (#221), like the IFEI; the server bounds it by the airframe's tank. Absent takes the match's own default
-  chaff?: number // the requested dispenser split (#233): chaff bundles of the 60 cartridges, the rest flares; the server clamps it. Absent takes the match's own load
+  chaff?: number | null // the requested dispenser split (#233): chaff bundles of the 60 cartridges, the rest flares; the server clamps it. Absent takes the match's own load
 }
 
 // ---------------------------------------------------------------- connection
@@ -1266,8 +1266,9 @@ export class Net {
           ring.push({ at, tick, pose })
           if (ring.length > 20) ring.shift()
         }
-        // The missile block: 26-byte darts (position, velocity, shooter, the
-        // motor's burn), the recipient's nearest server missiles, capped at 6.
+        // The missile block: DART_STRIDE-byte darts (position, velocity,
+        // shooter, the motor's burn, the round's number), the recipient's
+        // nearest server missiles, capped at 6.
         // The stride must match the server's snapshot assembly; parseDarts
         // drops non-finite floats the CBOR guard cannot see.
         const missiles = message.missiles as Uint8Array | undefined

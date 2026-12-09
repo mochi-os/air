@@ -6,13 +6,11 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
-  CHAFF,
   FUEL,
   LIMITS,
   RELEASE,
   PRESETS,
   amraams,
-  bundles,
   chosen,
   asymmetry,
   eject,
@@ -218,39 +216,25 @@ describe('presets', () => {
     custom['2'].stores[0] = ''
     expect(matches(custom)).toBe('')
   })
-  it('chosen needs the preset fuel and dispenser split as well as the fit', () => {
+  it('chosen needs the preset fuel, and the split left to the fight, as well as the fit (#221)', () => {
     for (const [name, fuel] of Object.entries(FUEL)) {
-      expect(chosen(PRESETS[name], fuel, CHAFF[name])).toBe(name)
-      expect(chosen(PRESETS[name], fuel - 500, CHAFF[name])).toBe('')
-      expect(chosen(PRESETS[name], fuel, CHAFF[name] + 1)).toBe('') // the slider moved off the preset's split
+      expect(chosen(PRESETS[name], fuel)).toBe(name)
+      expect(chosen(PRESETS[name], fuel, null)).toBe(name) // as a preset stores it, a key the save keeps
+      expect(chosen(PRESETS[name], fuel - 500)).toBe('')
+      expect(chosen(PRESETS[name], fuel, 36)).toBe('') // the slider moved: a split of the pilot's own
+      expect(chosen(PRESETS[name], fuel, 0)).toBe('')
     }
     const custom = structuredClone(PRESETS.fox2)
     custom['2'].stores[0] = ''
-    expect(chosen(custom, FUEL.fox2, CHAFF.fox2)).toBe('')
-  })
-  it('loads the radar programme split with the Fox 3 fit and flares alone with the others (#233)', () => {
-    expect(CHAFF).toEqual({ gun: 0, fox2: 0, fox3: 36 })
-  })
-  it("gives a save from before the dispenser split its loadout's chaff (#233)", () => {
-    for (const name of Object.keys(PRESETS)) expect(bundles(PRESETS[name])).toBe(CHAFF[name])
-    const six = normalize({ // the Fox 3 fit before #234, now a fit of the player's own
-      1: { fixture: 'rail', stores: ['9m'] },
-      2: { fixture: 'rail', stores: ['120c'] },
-      4: { fixture: 'rail', stores: ['120c'] },
-      5: { fixture: 'pylon', stores: ['tank'] },
-      9: { fixture: 'rail', stores: ['9m'] },
-    })
-    expect(matches(six)).toBe('')
-    expect(bundles(six)).toBe(CHAFF.fox3) // carries an AMRAAM: the radar programme's split
-    const heaters = structuredClone(PRESETS.fox2)
-    heaters['2'].stores[0] = ''
-    expect(bundles(heaters)).toBe(0)
+    expect(chosen(custom, FUEL.fox2)).toBe('')
   })
   it('carries the fuel and the dispenser split in the join\'s stores map, each only when chosen', () => {
     const lo = PRESETS.fox3
     expect(request(lo, 10800, 36)).toEqual({ ...lo, fuel: 10800, chaff: 36 })
     expect(request(lo, 10800, 0)).toEqual({ ...lo, fuel: 10800, chaff: 0 }) // all flares is a choice, not an absence
     expect(request(lo)).toEqual({ ...lo })
+    expect(request(lo, 10800, null)).toEqual({ ...lo, fuel: 10800 }) // a preset's: the match's own load (#221)
+    expect(request(lo, 10800, Number.NaN)).toEqual({ ...lo, fuel: 10800 })
     expect(request(undefined, undefined, 12)).toEqual({ chaff: 12 })
   })
   it('wires the dispenser split from the dialog to the join and the presets', () => {
@@ -258,9 +242,17 @@ describe('presets', () => {
     const setup = read('../components/MissionSetup.tsx'), lobby = read('../components/Multiplayer.tsx'), parts = read('../components/menu-parts.tsx')
     expect(setup.match(/chaff=\{config\.chaff\}/g)).toHaveLength(3) // both armament editors and the lobby
     expect(setup.match(/onPreset=\{\(stores, fuel, chaff\) =>\s*onChange\(\{ \.\.\.config, stores, fuel, chaff \}\)/g)).toHaveLength(2)
-    expect(setup).toMatch(/FUEL\[entry\.name\],\s*CHAFF\[entry\.name\]/) // a preset sets the split with the fit and the fuel
+    expect(setup).toMatch(/FUEL\[entry\.name\],\s*null \/\/ the fight's own split/) // a preset leaves the split to the fight (#221), as null: JSON drops an undefined key, and the save would keep the number before it
     expect(setup).toMatch(/const preset = chosen\(loadout, fuel, chaff\)/)
-    expect(setup).toMatch(/<SplitRow\s+left=\{<Trans>Chaff<\/Trans>\}\s+right=\{<Trans>Flares<\/Trans>\}\s+value=\{chaff\}\s+total=\{CARTRIDGES\}/)
+    // The slider shows what the jet loads in this fight (#221): his own split
+    // where chaff is carried, the fight's where he set none, and none,
+    // unmovable, where nothing radar-guided flies.
+    expect(setup).toMatch(/<SplitRow\s+left=\{<Trans>Chaff<\/Trans>\}\s+right=\{<Trans>Flares<\/Trans>\}\s+value=\{countermeasures\.split\(chaff \?\? undefined, fight\)\.chaff\}\s+total=\{countermeasures\.CARTRIDGES\}\s+tight\s+disabled=\{fight\.chaff\.count === 0\}/)
+    expect(setup).toMatch(/fight=\{solo\(config\)\}/)
+    expect(setup).toMatch(/loadout=\{\(fight\) => \(\s*<Armament[^]*?fight=\{rival\(fight\)\}/) // the match the dialog opens on
+    expect(setup).toMatch(/fight\.mode === 'joust' && rules\.start === 'bvr'/) // a start counts in a joust alone, as the server's
+    expect(lobby).toMatch(/parameters: target\?\.parameters,\s*mode: target\?\.mode,/)
+    expect(lobby).toMatch(/parameters: \{ weapons, \.\.\.\(mode === 'joust' \? \{ start \} : \{\}\) \},\s*mode,/)
     expect(lobby).toMatch(/const request = \{ \.\.\.params, stores, fuel, chaff \}/)
     // The thumb divides the whole: the track left of it is the left load, so the
     // slider's value is that load and the right one is the remainder.

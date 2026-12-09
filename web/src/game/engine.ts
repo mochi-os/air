@@ -54,8 +54,8 @@ import { rig as joints_rig, pose as joints_pose, roll as wheel_roll, schedule as
 import { advance as gear_advance, settled as gear_settled, type Timeline as GearTimeline } from './gear'
 import { rounds as hang_rounds, parts as hang_parts, place as hang_place, KINDS as round_kinds } from './hang'
 // #57 parked: import { start as head_start, shape as head_shape, Euro as HeadEuro } from './head'
-import { Radar, boresight, notched as radar_notched, geometry as radar_geometry, pick as radar_pick, WIDTHS as RADAR_WIDTHS, SCALES as RADAR_SCALES, BARS as RADAR_BARS, TILT as RADAR_TILT, GIMBAL as RADAR_GIMBAL, FRAME as RADAR_FRAME } from './radar'
-import { Rwr, threats } from './rwr'
+import { Radar, boresight, notched as radar_notched, fixes as radar_fixes, geometry as radar_geometry, pick as radar_pick, WIDTHS as RADAR_WIDTHS, SCALES as RADAR_SCALES, BARS as RADAR_BARS, TILT as RADAR_TILT, GIMBAL as RADAR_GIMBAL, FRAME as RADAR_FRAME } from './radar'
+import { Rwr, threats, arrived as rwr_arrived, band as rwr_band } from './rwr'
 import { attained, chunking, faster, shortfall, slower, stepping, written } from './compression'
 import { words as menace_words } from './menace'
 import { opening as chat_opening } from './chat'
@@ -2118,7 +2118,7 @@ function release(drop){ if(!drop) return;
 // can be fired at the jet (countermeasures.programme). A match's rule and its start come from its parameters; in
 // single player the threat is the bandit's, armed as the joust arms it.
 function dispenser_programme(){
-	if(MULTIPLAYER){ const rules=(net&&net.welcome&&net.welcome.parameters)||{}; return countermeasures.programme(weapons_rule,rules.start==="bvr"); }
+	if(MULTIPLAYER){ const rules=(net&&net.welcome&&net.welcome.parameters)||{}, joust=net?.welcome?.spawn?.mode==="joust"; return countermeasures.programme(weapons_rule,joust&&rules.start==="bvr"); }   // the start counts in a joust alone, as the server's beyond (#221)
 	return countermeasures.programme(cfg.duel==="bvr"?"open":(missiles_on()?"fox2":"guns"),cfg.task==="joust"&&cfg.duel==="bvr"); }
 // The ejection seat (2.15.3, #112): the SAFE/ARMED handle forward on the right armrest pins the
 // sears at SAFE, so the ejection handle cannot fire the seat. A jet spawns ARMED, as it is flown.
@@ -3129,7 +3129,7 @@ function lamps_update(out){
 	// glareshield panels (#12): SAM, AAA and CW stay dark, the world having no missile site, gun radar or continuous-wave illuminator to light them, and the BLEEDs and APU FIRE light only in the fire test
 	lamp_set(l.spdbrk,(out[STATE.speedbrake]||0)>0.02);   // any time the board is off its stop (NATOPS 2.8.4.8.2, #9)
 	lamp_set(l.lbar,bar_switch==="extend");   // green with the launch bar switch at EXTEND, out when it goes to RETRACT, which on this jet it does not do by itself at MIL (2.10.4, #11, #127); the red L BAR needs a retraction fault the game has none of
-	{ const alarm=rwr_alarm(), j=countermeasures.lamps(suite,alarm.lock||alarm.missile,buses.ac&&fed(3,"a"),ASPJ_TEST,sim_time);   // the jammer's lights follow the ECM knob (countermeasures.ts, #10): STBY, ASPJ ON, REC and XMIT, and GO from its test at BIT; NO GO stays dark, the jammer having no failure to find
+	{ const j=jammer_lamps();
 		lamp_set(l.aspj,j.on); lamp_set(l.xmit,j.transmit); lamp_set(l.rec,j.receive); lamp_set(l.stby,j.standby); lamp_set(l.go,j.go); }
 	lamp_set(l.disp,dispenser_lit());   // DISP while a dispenser programme runs
 	{ const ai=rwr_ai(); lamp_set(l.ai,ai===1||(ai===2&&rwr_flash())); }   // AI: steady for an air intercept radar locked on, flashing for a threat engaging us (#241)
@@ -6747,7 +6747,15 @@ function amraam_field(){ return master==="120c"&&(amraam_visual||(RADAR.stt==nul
 let caged=false;   // the same switch in the NAV master mode: the velocity vector caged to the HUD centreline (NATOPS I-2-102 item 10)
 function jammer_armed(){ return buses.ac&&fed(3,"a")&&suite.jammer==="transmit"; }   // XMIT (#31): the ECM knob's standing decision, on ac power; jammer_loud() is whether it radiates right now
 function dispenser_lit(){ if(playback) return playback_dispensing; return countermeasures.dispensing(suite,sim_time); }   // DISP: a programme running, or its last release under a second ago; a replay's as recorded
-function jammer_loud(){ if(playback) return playback_radiating; return countermeasures.radiating(suite,RWR.locked()||RWR.warned(),buses.ac&&fed(3,"a"),sim_time); }   // armed AND painted, or within the hold after: the threat picture decides the radiation, so forgetting it armed is a carried risk, not a constant beacon
+// jammer_lamps: the jammer's lights, which follow the ECM knob (countermeasures.ts, #10): STBY, ASPJ ON,
+// REC and XMIT, and GO from its test at BIT; NO GO stays dark, the jammer having no failure to find. A
+// replay's XMIT and REC are what the recording says the set did (#221), as jammer_loud's are: the threat
+// picture it rebuilds from the RWR channel loses the 8 s hold, and lit XMIT under a HUD reading REC. A
+// recording from before the set's radiation was recorded (#237) has only that picture to go on.
+function jammer_lamps(){ const alarm=rwr_alarm(), j=countermeasures.lamps(suite,alarm.lock||alarm.missile,buses.ac&&fed(3,"a"),ASPJ_TEST,sim_time);
+	if(playback&&playback_radiating!==null){ j.transmit=j.on&&playback_radiating; j.receive=j.on&&!playback_radiating; }
+	return j; }
+function jammer_loud(){ if(playback&&playback_radiating!==null) return playback_radiating; const alarm=rwr_alarm(); return countermeasures.radiating(suite,alarm.lock||alarm.missile,buses.ac&&fed(3,"a"),sim_time); }   // armed AND painted, or within the hold after: the threat picture decides the radiation, so forgetting it armed is a carried risk, not a constant beacon
 // launch_amraam (#27 phase 2): the round separates off its rail or ejector
 // and is handed to the Go core with the datalink's first estimate — or with
 // none at all for a VISUAL shot, which starts the seeker hot. The slot is
@@ -6768,7 +6776,7 @@ function launch_amraam(st,target,track){ const m=missiles.find(x=>!x.active); if
 	m.vx=velocity.x; m.vy=velocity.y; m.vz=velocity.z;
 	m.kind="120c"; dress_round(m.mesh,m.kind); m.target=target; m.track=track??null; m.enemy=false; m.smoke_acc=0; m.flew=0; m.mask=-1; m.killed=false; m.phase=0; m.stale=0; m.mach=0; m.took=0; m.fate=undefined; m.fated=0; m.burst=undefined; m.closure=undefined; m.off=undefined; m.judged=undefined; m.spot=undefined; m.neared=undefined; m.heard=false; m.shot=(m.shot||0)+1; m.launcher=st; m.supported=undefined; m.motor=true;
 	m.slot=missiles.indexOf(m);
-	const file=filed(track), estimate=file?{ position:file.position, velocity:file.velocity }:null;   // the round is handed what the radar holds of him, not where he is
+	const file=filed(track)??sighted(target,track), estimate=file?{ position:file.position, velocity:file.velocity }:null;   // the round is handed what the radar holds of him, not where he is
 	round_launch(m.slot,{x:m.px,y:m.py,z:m.pz},{x:m.vx,y:m.vy,z:m.vz},estimate,!!estimate);
 	return true; }
 // launch_bandit_heater (#33): the bandit's AIM-9M, flown by the client at the
@@ -11532,7 +11540,7 @@ function playback_jet(pose,dt){ const p=pose.properties, n=(key,fallback)=>playb
 // with the bars it swept. A recording from before
 // these carries Jammer as 1 or 0 (on transmit or not) and no contacts. The
 // RWR does not step in a replay, so its tones are sounded here.
-let playback_radiating=false, playback_dispensing=false, playback_contacts=0, playback_alarm=null;   // whether the set radiated and DISP was lit, how many contacts the RWR drew, and an older recording's bare lock and missile warnings, at the replay's last frame
+let playback_radiating=null, playback_dispensing=false, playback_symbols=[], playback_alarm=null;   // whether the set radiated (null where the recording does not say) and DISP was lit, the symbols the RWR drew (each its band and bearing), and an older recording's bare lock and missile warnings, at the replay's last frame
 function rwr_alarm(){ return playback&&playback_alarm?playback_alarm:{ lock:RWR.locked(), missile:RWR.warned(), engaged:RWR.engaging() }; }   // the lock, missile and engagement warnings the set gives, which a recording without contacts carries alone
 // rwr_ai: the AI light's state (#241), which the HUD view's status stack repeats, that view having no
 // glareshield: 0 out; 1 steady, an air intercept radar locked on us as the RWR hears it (a search radar's
@@ -11544,7 +11552,7 @@ function rwr_ai(){ if(!(suite.receiver.power&&buses.ac&&fed(3,"a"))) return 0;
 function playback_sensor(pose){ const p=pose?pose.properties:{}, radar=p.Radar||"";
 	const knob=p.Jammer==="1"?"transmit":p.Jammer==="0"?"receive":p.Jammer;
 	if(countermeasures.JAMMER.includes(knob)) suite.jammer=knob;
-	playback_radiating=p.Radiating==="1";
+	playback_radiating=p.Radiating===undefined?null:p.Radiating==="1";   // null on a recording from before it was recorded (#237)
 	if(countermeasures.DISPENSER.includes(p.Dispenser)) suite.dispenser=p.Dispenser;
 	playback_dispensing=p.Dispensing==="1";
 	RWR.contacts=rwr_read(String(p.Rwr??"")).map((c,k)=>({ id:"p"+k, bearing:c.bearing, locked:c.locked, missile:c.missile, engaged:c.engaged, at:RWR.time-c.age }));
@@ -11552,8 +11560,9 @@ function playback_sensor(pose){ const p=pose?pose.properties:{}, radar=p.Radar||
 	if(p.Antenna!==undefined&&p.Antenna!==""){ const elevation=Number(p.Antenna)*D2R; RADAR.elevation=elevation; RADAR.centre={ azimuth:RADAR.centre.azimuth, elevation }; }
 	if(p.Bars!==undefined){ const k=RADAR_BARS.indexOf(Number(p.Bars)); if(k>=0) RADAR.bars=k; }
 	const level=rwr_level();
-	if(RWR.contacts.length>playback_contacts) audio_rwr_paint(level);
-	{ const alarm=rwr_alarm(); audio_rwr(alarm.engaged?2:alarm.lock?1:0,level); } playback_contacts=RWR.contacts.length;
+	{ const symbols=RWR.contacts.map(c=>({ band:rwr_band(c), bearing:c.bearing }));   // the single short tone for a new symbol or one moved to another band, as the live set sounds it (rwr.ts heard and arrived, #221)
+		if(rwr_arrived(playback_symbols,symbols)>0) audio_rwr_paint(level); playback_symbols=symbols; }
+	{ const alarm=rwr_alarm(); audio_rwr(alarm.engaged?2:alarm.lock?1:0,level); }
 	const shown=(key)=>{ const id=p[key]?parseInt(p[key],16):NaN, st=remotes.get(id); return st&&st.group.visible?id:null; };   // ids in hex, as the recorder writes every object reference
 	RADAR.sil=radar==="sil"; if(radar==="rws"||radar==="tws") RADAR.mode=radar;
 	const target=shown("Target");
@@ -13076,15 +13085,16 @@ function joust_drawn(){ if(MULTIPLAYER||!joust_start||!joust_start.pending) retu
 // pointing at the pilot, FLANK to 70, BEAM to 110, then DRAG. Called from the
 // jets as they are then, so a start the core drew late is called right.
 // The call stays on screen for the run-in it is made for (#236): until the
-// radar first holds a contact, and PICTURE_HOLD at most, past any radio lines
-// that follow it, then fades as any line does.
+// radar first holds a contact, PICTURE_LEAST at least and PICTURE_HOLD at most,
+// past any radio lines that follow it, then fades as any line does.
 const PICTURE_AFTER=3;   // s of the world's time after the start
 const PICTURE_HOLD=60;   // s the call stays up at most
+const PICTURE_LEAST=10;   // s it stays up at least, as any line does
 let picture_due=-1, picture_line=null;   // when the picture is called, or -1; and its line in the log while it holds
 function picture_watch(){
-	if(picture_line&&(radar_contact()||picture_line.until<=performance.now())){ picture_line.held=false; picture_line.until=Math.min(picture_line.until,performance.now()+2000); picture_line=null; }   // the log's two-second fade
+	if(picture_line&&(radar_contact()||picture_line.until<=performance.now())){ picture_line.held=false; picture_line.until=Math.min(picture_line.until,Math.max(performance.now()+2000,picture_line.said+PICTURE_LEAST*1000)); picture_line=null; }   // the log's two-second fade, and never before the call has had a line's ten seconds (#221): a radar holding a contact as the call is made cut it to two
 	if(picture_due<0||sim_time<picture_due) return; picture_due=-1;
-	if(has_enemy&&bandit.group.visible){ picture_line=radio("AWACS: "+picture_call(),PICTURE_HOLD); if(picture_line) picture_line.held=true; } }
+	if(has_enemy&&bandit.group.visible){ picture_line=radio("AWACS: "+picture_call(),PICTURE_HOLD); if(picture_line){ picture_line.held=true; picture_line.said=performance.now(); } } }
 function radar_contact(){ return RADAR.stt!=null||RADAR.tracks.length>0||RADAR.bricks.length>0; }   // the radar holds a contact: a lock, a trackfile or a paint
 function picture_call(){ const dx=bandit.pos.x-ownship.pos.x, dz=bandit.pos.z-ownship.pos.z;
 	const range=Math.round(Math.hypot(dx,bandit.pos.y-ownship.pos.y,dz)/NM), height=Math.round(theatre.frame.altitude(bandit.pos)*3.281/1000);
@@ -13101,6 +13111,15 @@ function picture_call(){ const dx=bandit.pos.x-ownship.pos.x, dz=bandit.pos.z-ow
 function filed(track){ const f=track==null?null:RADAR.tracks.find(k=>k.id===track); if(!f) return null;
 	const age=RADAR.time-f.at+sim_time-radar_stamp;
 	return { position:{x:f.x+f.vx*age,y:f.y+f.vy*age,z:f.z+f.vz*age}, velocity:{x:f.vx,y:f.vy,z:f.vz} }; }
+// sighted is what a lock formed since the radar last stepped holds of jet st (#221): the
+// radar fixes a new STT, and opens its trackfile, at its next step, which reads the jet as
+// he is then, so a round fired before it is handed that first fix. null for anything but
+// a lock on him, a silent radar, and a lock that step would break or starve instead: off
+// the gimbal, past the hold range, drowned by his jammer or in the notch.
+function sighted(st,track){ if(!st||track==null||RADAR.stt!==track||RADAR.silent()) return null;
+	const own=radar_own(), t={ id:track, x:st.pos.x, y:st.pos.y, z:st.pos.z, vx:st.velx??st.fwd.x*st.speed, vy:st.vely??st.fwd.y*st.speed, vz:st.velz??st.fwd.z*st.speed, jamming:!!st.jamming };
+	if(!radar_fixes(own,t)) return null;
+	return { position:{x:t.x,y:t.y,z:t.z}, velocity:{x:t.vx,y:t.vy,z:t.vz} }; }
 // radar_target is what the radar holds of the locked or L&S contact, which the
 // launch zones fly against: its trackfile's last fix carried on by that fix's
 // velocity for the track's age. A tracking STT refreshes it every frame, a TWS
@@ -14475,7 +14494,7 @@ function rwr_step(dt){ if(!running) return;
 		if(reach>18000) continue;   // the seeker wakes at ~10 nmi: beyond that it is not looking at anyone
 		const closing=-((v.x*dx+v.y*dy+v.z*dz)/reach);
 		if(closing<100) continue;   // not coming at us: someone else's problem
-		seekers.push({ id:"m"+d.shooter+"-"+Math.round(reach/500), x:at.x, z:at.z }); } }
+		seekers.push({ id:"m"+d.number, x:at.x, z:at.z }); } }   // one symbol per round, by its own number (#253): keyed by its range, one round drew a trail of symbols and a new tone every 500 m
 	const events=RWR.step(dt,{ x:ownship.pos.x, z:ownship.pos.z },emitters,Math.random,seekers);
 	rwr_fresh+=events.fresh;   // what every chunk of a compressed frame heard, sounded once a frame
 	if(!presenting) return;

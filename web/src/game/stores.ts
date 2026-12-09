@@ -178,25 +178,6 @@ export const FUEL: Record<string, number> = {
   fox3: 10800,
 }
 
-// CHAFF is the chaff each preset loads of the dispenser's 60 cartridges, the
-// rest flares (#233): none where nothing in the fight is radar-guided, and the
-// radar programme's 36 for the Fox 3 fit, whose fight opens beyond visual
-// range (countermeasures.ts load).
-export const CHAFF: Record<string, number> = {
-  gun: 0,
-  fox2: 0,
-  fox3: 36,
-}
-
-// bundles is the chaff a loadout saved before the slider loads: its preset's,
-// or for a fit of the player's own the Fox 3 figure where it carries an AMRAAM
-// and none otherwise.
-export function bundles(loadout: Loadout): number {
-  const name = matches(loadout)
-  if (name) return CHAFF[name]
-  return amraams(loadout).length ? CHAFF.fox3 : 0
-}
-
 // request is the stores map a join carries (#17): the stations, with the fuel
 // (#221) and the dispenser split (#233) riding in the same map rather than
 // fields of their own - the world server passes it through verbatim, and air's
@@ -205,12 +186,12 @@ export function bundles(loadout: Loadout): number {
 export function request(
   loadout: Record<string, { fixture: string; stores: string[] }> | undefined,
   fuel?: number,
-  chaff?: number
+  chaff?: number | null
 ): Record<string, unknown> {
   return {
     ...(loadout ?? {}),
     ...(fuel ? { fuel } : {}),
-    ...(chaff !== undefined ? { chaff } : {}),
+    ...(typeof chaff === 'number' && Number.isFinite(chaff) ? { chaff } : {}), // none, null or garbage: the match's own load
   }
 }
 
@@ -231,11 +212,15 @@ export function matches(loadout: Loadout): string {
 }
 
 // chosen is the preset button the setup highlights, without storing a name:
-// the fit and the fuel both as that button loads them, so a preset whose fuel
-// has been moved off its figure reads as a fill of the player's own.
-export function chosen(loadout: Loadout, fuel: number, chaff: number): string {
+// the fit, the fuel and the split all as that button loads them, so a preset
+// whose fuel or split has been moved off it reads as a fill of the player's
+// own. A preset leaves the split to the fight (#221): chaff undefined, the
+// programme's own load where radar rounds fly and all flares where none do
+// (countermeasures.ts split), so a Fox 2 pilot in a BVR joust still carries
+// chaff against the bandit's AMRAAMs.
+export function chosen(loadout: Loadout, fuel: number, chaff?: number | null): string {
   const name = matches(loadout)
-  return name && FUEL[name] === fuel && CHAFF[name] === chaff ? name : ''
+  return name && FUEL[name] === fuel && chaff == null ? name : ''
 }
 
 // missiles_loaded: the derived predicate that replaced cfg.missiles — it

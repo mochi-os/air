@@ -144,6 +144,21 @@ export function notched(
   )
 }
 
+// jammed: his jammer drowns his echo, which it does beyond BURNTHROUGH. With
+// notched, what starves a tracker of its fix.
+export function jammed(own: RadarOwn, target: RadarTarget): boolean {
+  return !!target.jamming && geometry(own, target).range > BURNTHROUGH
+}
+
+// fixes: whether a lock on the target takes a fix this step - inside the
+// gimbal and the hold range, and neither drowned by his jammer nor in the
+// notch: the conditions step() breaks or starves a lock on.
+export function fixes(own: RadarOwn, target: RadarTarget): boolean {
+  const g = geometry(own, target)
+  if (Math.abs(g.azimuth) > GIMBAL || g.range > HOLD * detect_range(own, target)) return false
+  return !jammed(own, target) && !notched(own, target)
+}
+
 // detect_range: how far this target paints at all, this look - the edge past
 // which no look paints, where BASE, scaled the same way, is the range at
 // which half of them do.
@@ -350,14 +365,13 @@ export class Radar {
       // MEMORY (#31): a starved tracker coasts on the track's last state (no
       // fix), the display says MEM, and the lock drops if the condition
       // outlasts the window.
-      const jammed = target.jamming && g.range > BURNTHROUGH
-      const starved = jammed || notched(own, target)
-      if (starved) {
+      const drowned = jammed(own, target)
+      if (drowned || notched(own, target)) {
         this.memory += dt
         if (this.memory > MEMORY) {
           this.stt = null
           this.memory = 0
-          this.breakReason = jammed ? 'jam' : 'notch' // the condition AT EXPIRY: the one that finally starved it, not whichever opened the window
+          this.breakReason = drowned ? 'jam' : 'notch' // the condition AT EXPIRY: the one that finally starved it, not whichever opened the window
         }
         return
       }

@@ -96,13 +96,13 @@ import {
   type LobbyWatch,
   type WorldChatLine,
 } from '../game/net'
-import { CARTRIDGES } from '../game/countermeasures'
+import * as countermeasures from '../game/countermeasures'
 import {
-  CHAFF,
   FUEL,
   PRESETS,
   asymmetry,
   chosen,
+  missiles_loaded,
   normalize,
   outcome,
   outcomes,
@@ -343,10 +343,49 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
 // config that has none.
 const FULL_FUEL = 10800
 
+// The dispenser programme of the fight a loadout is armed for (#221), which
+// decides the split a preset leaves to it and whether chaff is carried at all,
+// read as the engine's dispenser_programme reads the fight: single player's
+// BVR duel is the radar programme's, a joust or free flight inside it is
+// heaters or guns by the loadout; a match is its weapons class and, in a
+// joust, its start, the class derived from the missiles boolean for an old
+// server's match as the world server's Create derives it.
+function solo(config: MissionConfig): countermeasures.Programme {
+  const rule =
+    config.duel === 'bvr'
+      ? 'open'
+      : missiles_loaded(normalize(config.stores))
+        ? 'fox2'
+        : 'guns'
+  return countermeasures.programme(
+    rule,
+    config.task === 'joust' && config.duel === 'bvr'
+  )
+}
+function rival(fight: {
+  parameters: Record<string, unknown>
+  mode: string
+}): countermeasures.Programme {
+  const rules = fight.parameters
+  const weapons =
+    rules.weapons === 'guns' ||
+    rules.weapons === 'fox2' ||
+    rules.weapons === 'open'
+      ? rules.weapons
+      : rules.missiles === true
+        ? 'open'
+        : 'guns'
+  return countermeasures.programme(
+    weapons,
+    fight.mode === 'joust' && rules.start === 'bvr'
+  )
+}
+
 function Armament({
   stores,
   fuel,
   chaff,
+  fight,
   catapult,
   onChange,
   onFuel,
@@ -355,12 +394,13 @@ function Armament({
 }: {
   stores: Record<string, StationSlot>
   fuel: number
-  chaff: number // the dispenser's chaff bundles, the rest of its cartridges flares (#233)
+  chaff?: number | null // the dispenser's chaff bundles the pilot set, the rest of its cartridges flares (#233); null or none for the fight's own
+  fight: countermeasures.Programme // the programme of the fight the loadout is armed for (#221): the slider shows what the jet loads in it
   catapult: boolean
   onChange: (stores: Record<string, StationSlot>) => void
   onFuel: (fuel: number) => void
   onChaff: (chaff: number) => void
-  onPreset: (stores: Record<string, StationSlot>, fuel: number, chaff: number) => void
+  onPreset: (stores: Record<string, StationSlot>, fuel: number, chaff: number | null) => void
 }) {
   // Through the app's formatter, not the browser's: the flight log and the
   // server list already group their numbers on the account's locale, and this
@@ -469,7 +509,7 @@ function Armament({
                 onPreset(
                   structuredClone(PRESETS[entry.name]),
                   FUEL[entry.name],
-                  CHAFF[entry.name]
+                  null // the fight's own split (#221)
                 )
               }
             >
@@ -556,9 +596,10 @@ function Armament({
       <SplitRow
         left={<Trans>Chaff</Trans>}
         right={<Trans>Flares</Trans>}
-        value={chaff}
-        total={CARTRIDGES}
+        value={countermeasures.split(chaff ?? undefined, fight).chaff}
+        total={countermeasures.CARTRIDGES}
         tight
+        disabled={fight.chaff.count === 0}
         onChange={onChaff}
       />
 
@@ -1481,11 +1522,12 @@ function ServerFlow({
                match's weapons class clamps the result at the server. There is
                no catapult in multiplayer (every spawn is airborne on the merge
                ring), so that warning is not passed. */
-            loadout={
+            loadout={(fight) => (
               <Armament
                 stores={config.stores}
                 fuel={Number(config.fuel) || FULL_FUEL}
                 chaff={config.chaff}
+                fight={rival(fight)}
                 catapult={false}
                 onChange={(v) => set('stores', v)}
                 onFuel={(v) => set('fuel', v)}
@@ -1494,7 +1536,7 @@ function ServerFlow({
                   onChange({ ...config, stores, fuel, chaff })
                 }
               />
-            }
+            )}
             /* The recordings question rides the dialog every join and create
                passes through, until it is answered, as single player's Fly
                asks it (#106). */
@@ -1786,6 +1828,7 @@ function MissionPanel({
           stores={config.stores}
           fuel={Number(config.fuel) || FULL_FUEL}
           chaff={config.chaff}
+          fight={solo(config)}
           catapult={config.start === 'carrier'}
           onChange={(v) => set('stores', v)}
           onFuel={(v) => set('fuel', v)}

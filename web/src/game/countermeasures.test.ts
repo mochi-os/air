@@ -69,12 +69,17 @@ describe('the programmes', () => {
   it("loads the pilot's chosen split, whole cartridges inside the dispenser, and the programme's ratio where none was chosen (#233)", () => {
     expect(C.split(50, radar)).toEqual({ flare: 10, chaff: 50 })
     expect(C.split(0, radar)).toEqual({ flare: 60, chaff: 0 }) // all flares is a choice
-    expect(C.split(60, heat)).toEqual({ flare: 0, chaff: 60 })
+    expect(C.split(60, heat)).toEqual(C.load(heat)) // where nothing radar-guided flies, flares alone whatever was chosen (#221)
     expect(C.split(12.6, mixed)).toEqual({ flare: 47, chaff: 13 })
     expect(C.split(-4, mixed)).toEqual({ flare: 60, chaff: 0 })
     expect(C.split(99, mixed)).toEqual({ flare: 0, chaff: 60 })
     expect(C.split(undefined, radar)).toEqual(C.load(radar))
     expect(C.split(Number.NaN, mixed)).toEqual(C.load(mixed))
+    // The fight's own split, which a preset leaves the dispenser to (#221).
+    expect(C.split(undefined, C.programme('open', true)).chaff).toBe(36)
+    expect(C.split(undefined, C.programme('open', false)).chaff).toBe(24)
+    expect(C.split(undefined, C.programme('fox2', true)).chaff).toBe(0)
+    expect(C.split(undefined, C.programme('guns', false)).chaff).toBe(0)
   })
 })
 
@@ -172,10 +177,13 @@ describe('the dispenser advisories', () => {
     expect(C.advisories(s, { chaff: 4, flare: 7 }, mixed)).toEqual(['D LOW'])
     expect(C.advisories(s, { chaff: 5, flare: 6 }, mixed)).toEqual(['D LOW'])
   })
-  it('show D LOW for a category the programme leaves alone only once it is empty', () => {
+  it('never show D LOW for a category the programme releases none of (#221)', () => {
+    // A heat fight loads no chaff at all: lit at an empty chaff bucket, D LOW
+    // showed from the first frame of every heaters and guns flight.
     const s = air()
     expect(C.advisories(s, { chaff: 1, flare: 9 }, heat)).toEqual([])
-    expect(C.advisories(s, { chaff: 0, flare: 9 }, heat)).toEqual(['D LOW'])
+    expect(C.advisories(s, { chaff: 0, flare: 9 }, heat)).toEqual([])
+    expect(C.advisories(s, { chaff: 0, flare: 2 }, heat)).toEqual(['D LOW'])
   })
   it('show nothing from a set that is off', () => {
     const s = air(); s.dispenser = 'off'

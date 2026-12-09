@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { afterEach, describe, it, expect, vi } from 'vitest'
-import { CHAFF, PRESETS, migrate, normalize } from '../game/stores'
+import { PRESETS, migrate, normalize } from '../game/stores'
 import { DEFAULT_CONFIG, TAB_FIELDS, type MissionConfig } from './config'
 import {
   absorb,
@@ -210,13 +210,15 @@ describe('the partial a flush applies', () => {
     for (const tier of ['novice', 'intermediate', 'expert', 'superhuman']) expect(former(tier)).toBe(tier)
     expect(absorb({ callsign: 'x' }).bandit).toBe(DEFAULT_CONFIG.bandit)
   })
-  it("gives a save from before the dispenser split its loadout's, and keeps a split the player chose (#233)", () => {
-    expect(absorb({ stores: PRESETS.fox3 }).chaff).toBe(CHAFF.fox3)
-    expect(absorb({ stores: PRESETS.fox2 }).chaff).toBe(CHAFF.fox2)
-    expect(absorb({ callsign: 'x' }).chaff).toBe(CHAFF.fox2) // a legacy save migrates to Fox 2
+  it("keeps a split the player chose, and leaves any other to the fight (#233, #221)", () => {
+    expect(absorb({ stores: PRESETS.fox3 }).chaff).toBeUndefined()
+    expect(absorb({ callsign: 'x' }).chaff).toBeUndefined()
     expect(absorb({ stores: PRESETS.fox3, chaff: 12 }).chaff).toBe(12)
     expect(absorb({ stores: PRESETS.fox3, chaff: 0 }).chaff).toBe(0) // all flares is a choice
-    expect(DEFAULT_CONFIG.chaff).toBe(CHAFF.fox2) // the defaults carry the Fox 2 stores
+    expect(absorb({ stores: PRESETS.fox3, chaff: Number.NaN } as Partial<MissionConfig>).chaff).toBeUndefined()
+    expect(absorb({ stores: PRESETS.fox3, chaff: null }).chaff).toBeUndefined() // a preset pressed after the slider moved: the save kept null
+    expect(absorb({ stores: PRESETS.fox3, chaff: '12' } as unknown as Partial<MissionConfig>).chaff).toBeUndefined()
+    expect('chaff' in DEFAULT_CONFIG).toBe(false) // the defaults leave it to the fight
   })
 })
 

@@ -405,7 +405,7 @@ describe('the start systems (#133)', () => {
       ['2B IFF reply', /identification\.replying\(squawk,\{ power:buses\.ac&&fed\(2,"b"\),/],
       ['2B Link 16', /function link_sense\(\)\{ return \{ power:buses\.ac&&fed\(2,"b"\),/],
       ['3A jammer', /function jammer_armed\(\)\{ return buses\.ac&&fed\(3,"a"\)&&suite\.jammer==="transmit"; \}/],
-      ['3A jammer radiating', /countermeasures\.radiating\(suite,RWR\.locked\(\)\|\|RWR\.warned\(\),buses\.ac&&fed\(3,"a"\),sim_time\)/],
+      ['3A jammer radiating', /const alarm=rwr_alarm\(\); return countermeasures\.radiating\(suite,alarm\.lock\|\|alarm\.missile,buses\.ac&&fed\(3,"a"\),sim_time\)/],
       ['3A jammer lights', /const alarm=rwr_alarm\(\), j=countermeasures\.lamps\(suite,alarm\.lock\|\|alarm\.missile,buses\.ac&&fed\(3,"a"\),/],
       ['3A RWR AI light', /function rwr_ai\(\)\{ if\(!\(suite\.receiver\.power&&buses\.ac&&fed\(3,"a"\)\)\) return 0;/], // the light, and the HUD view's row that repeats it
       ['3A anti-skid', /function guarded\(\)\{ return antiskid&&fed\(3,"a"\)&&!pulled&&!parking; \}/],

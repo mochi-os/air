@@ -101,6 +101,7 @@ export function SplitRow({
   value,
   total,
   tight,
+  disabled,
   onChange,
 }: {
   left: ReactNode
@@ -108,6 +109,7 @@ export function SplitRow({
   value: number // the left load
   total: number
   tight?: boolean
+  disabled?: boolean // nothing the slider sets would change the load
   onChange: (value: number) => void
 }) {
   const { formatNumber } = useFormat()
@@ -140,6 +142,7 @@ export function SplitRow({
         min={0}
         max={total}
         step={1}
+        disabled={disabled}
         onValueChange={([v]) => onChange(v)}
       />
     </div>

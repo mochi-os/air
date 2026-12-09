@@ -37,6 +37,45 @@ export type RwrContact = {
   at: number
 }
 
+// band is the azimuth indicator's ring a contact is drawn in: 0 a search
+// paint, 1 a radar locked on, 2 a missile's seeker.
+export function band(c: { locked: boolean; missile?: boolean }): number {
+  return c.missile ? 2 : c.locked ? 1 : 0
+}
+
+// NEAR is how far a symbol moves between a recording's samples and is still
+// the same symbol: a jet crossing at 10 km moves under 2 degrees a sample.
+const NEAR = (10 * Math.PI) / 180
+
+// arrived counts the symbols a replay's step brings (#221): each of the
+// recorded picture with no symbol of the same band within NEAR of it at the
+// last step, matched one to one, which is what the live set's single short
+// tone announces (heard: a new symbol, or one moved to another band). The
+// recording names no emitter, so a symbol is known by its band and where it
+// sits.
+export function arrived(
+  before: { band: number; bearing: number }[],
+  after: { band: number; bearing: number }[]
+): number {
+  const left = [...before]
+  let count = 0
+  for (const s of after) {
+    let best = -1
+    let gap = NEAR
+    left.forEach((b, k) => {
+      if (b.band !== s.band) return
+      const d = Math.abs(Math.atan2(Math.sin(b.bearing - s.bearing), Math.cos(b.bearing - s.bearing)))
+      if (d <= gap) {
+        gap = d
+        best = k
+      }
+    })
+    if (best < 0) count++
+    else left.splice(best, 1)
+  }
+  return count
+}
+
 // RwrSeeker is an active missile seeker painting us — the round's own radar,
 // not its shooter's. Bearing is all a receiver gets.
 export type RwrSeeker = { id: number | string; x: number; z: number }
@@ -62,16 +101,19 @@ export function live(c: RwrContact, time: number): boolean {
 }
 
 // incoming reports whether a radar round is a threat to us, judged as the
-// world server's bots judge one: its seeker awake (phase 1 and on: active,
-// pitbull or loose) and the round still closing, its velocity relative to ours
-// along the line to us. One that has gone by flies on until its battery dies,
-// and warning of it told the pilot to keep defending a round that had missed.
+// world server's bots judge one: its seeker painting us (phase 1 or 2: active
+// or pitbull; a loose round, 3, has nothing in its seeker and flies ballistic)
+// and the round still closing, its velocity relative to ours along the line to
+// us. One that has gone by flies on until its battery dies, and warning of it
+// told the pilot to keep defending a round that had missed. A loose round's
+// warning also set the jammer radiating, which drew the round back onto us
+// through its home-on-jam (#221).
 export function incoming(
   phase: number,
   round: RwrMotion,
   own: RwrMotion
 ): boolean {
-  if (phase < 1) return false
+  if (phase !== 1 && phase !== 2) return false
   const dx = own.x - round.x
   const dy = own.y - round.y
   const dz = own.z - round.z

@@ -187,8 +187,8 @@ export function Multiplayer({
   onRules?: (rules: Record<string, unknown>) => void
   stores?: Record<string, { fixture: string; stores: string[] }> // the player's persisted loadout, sent as the join request (#17)
   fuel?: number // the player's own spawn fuel in pounds (#221), sent with the loadout; the server bounds it by the tank and nothing else
-  chaff?: number // the player's own dispenser split (#233), chaff bundles of the 60 cartridges, sent with the loadout
-  loadout?: React.ReactNode // the loadout editor, rendered in this panel's own dialog — the page below owns it, and passing the node avoids importing the mission setup back into here
+  chaff?: number | null // the player's own dispenser split (#233), chaff bundles of the 60 cartridges, sent with the loadout; null or none for the match's own
+  loadout?: (fight: { parameters: Record<string, unknown>; mode: string }) => React.ReactNode // the loadout editor, rendered in this panel's own dialog for the match it opens on (its parameters and mode: the weapons class, and a joust's start, decide the dispenser split a preset leaves to the fight, #221) — the page below owns it, and passing a render function avoids importing the mission setup back into here
   sharing?: React.ReactNode // the recordings question, shown in the same dialog until the player has answered it: every join and every create passes through there
   onFly?: () => void // that dialog's Join or Create and fly was pressed: flying with the question shown answers it as shown, as the single-player Fly does
 }) {
@@ -215,7 +215,13 @@ export function Multiplayer({
   // through the editor, because a loadout is a decision about THIS fight and a
   // button you have to remember to press beforehand is one nobody presses.
   const [pending, setPending] = useState<
-    | { kind: 'join'; params: Join; withdraw: string | null }
+    | {
+        kind: 'join'
+        params: Join
+        withdraw: string | null
+        parameters?: Record<string, unknown>
+        mode?: string
+      }
     | { kind: 'create' }
     | null
   >(null)
@@ -320,7 +326,13 @@ export function Multiplayer({
       // rather than a flag keeps "whose offer" and "whether" one decision.
       const withdraw = pilot && !target?.mine ? pilot : null
       if (loadout) {
-        setPending({ kind: 'join', params, withdraw })
+        setPending({
+          kind: 'join',
+          params,
+          withdraw,
+          parameters: target?.parameters,
+          mode: target?.mode,
+        })
         return
       }
       if (withdraw) void world_withdraw(address, withdraw)
@@ -456,7 +468,17 @@ export function Multiplayer({
                 <Trans>Loadout</Trans>
               </ResponsiveDialogTitle>
             </ResponsiveDialogHeader>
-            {loadout}
+            {loadout(
+              pending?.kind === 'join'
+                ? {
+                    parameters: pending.parameters ?? {},
+                    mode: pending.mode ?? '',
+                  }
+                : {
+                    parameters: { weapons, ...(mode === 'joust' ? { start } : {}) },
+                    mode,
+                  }
+            )}
             {sharing}
             <ResponsiveDialogFooter>
               <Button variant='outline' onClick={() => setPending(null)}>
