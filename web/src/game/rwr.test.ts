@@ -3,7 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { describe, expect, it } from 'vitest'
-import { Rwr, NM, incoming, threats, live } from './rwr'
+import { Rwr, NM, incoming, threats, live, arrived, band } from './rwr'
 
 const own = { x: 0, z: 0 }
 const steady = () => 0 // no jitter: his sweep revisits every 2.2 s exactly
@@ -204,6 +204,9 @@ describe('missile warning', () => {
   it('a round still in midcourse is silent: its own radar is not on yet', () => {
     expect(incoming(0, ahead, jet)).toBe(false)
   })
+  it('a loose round paints no one, even closing: nothing in its seeker, ballistic (#221)', () => {
+    expect(incoming(3, ahead, jet)).toBe(false)
+  })
   it('judges the closure relative to us: a round we outrun is not closing', () => {
     const chasing = { x: 0, y: 5000, z: 3000, vx: 0, vy: 0, vz: -200 } // behind us, slower than we fly
     expect(incoming(1, chasing, jet)).toBe(false)
@@ -270,5 +273,28 @@ describe('missile warning', () => {
     rwr.step(1 / 60, own, [{ ...facing, mode: 2, locked: true }], steady)
     expect(rwr.locked()).toBe(true)
     expect(rwr.warned()).toBe(false)
+  })
+})
+
+// A replay's RWR knows each symbol only by its band and where it sits (#221).
+describe('the symbols a replay step brings', () => {
+  const D = Math.PI / 180
+  const at = (b: number, degrees: number) => ({ band: b, bearing: degrees * D })
+  it('counts a new symbol and one moved to another band, not one that moved a little', () => {
+    expect(arrived([], [at(0, 90)])).toBe(1)
+    expect(arrived([at(0, 90)], [at(0, 92)])).toBe(0)
+    expect(arrived([at(0, 90)], [at(1, 90)])).toBe(1) // locked on
+    expect(arrived([at(1, 90)], [at(0, 90)])).toBe(1) // and back to search
+  })
+  it('counts a symbol that replaces another in the same band, which a count of each band cannot see', () => {
+    expect(arrived([at(0, 90)], [at(0, 200)])).toBe(1)
+  })
+  it('matches one to one across north and among neighbours', () => {
+    expect(arrived([at(0, 359)], [at(0, 2)])).toBe(0)
+    expect(arrived([at(0, 90)], [at(0, 91), at(0, 92)])).toBe(1) // two where one was
+    expect(arrived([at(0, 90), at(0, 95)], [at(0, 91), at(0, 96)])).toBe(0)
+  })
+  it('bands a contact as the indicator draws it', () => {
+    expect([band({ locked: false }), band({ locked: true }), band({ locked: true, missile: true })]).toEqual([0, 1, 2])
   })
 })

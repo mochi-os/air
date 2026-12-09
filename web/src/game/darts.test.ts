@@ -5,13 +5,14 @@
 import { describe, it, expect } from 'vitest'
 import { parseDarts, DART_STRIDE, DART_MOST } from './darts'
 
-// dart packs one 26-byte record: position f32x3, velocity f32x3, shooter u8,
-// flags u8 (LE).
+// dart packs one 28-byte record: position f32x3, velocity f32x3, shooter u8,
+// flags u8, number u16 (LE).
 function dart(
   position: [number, number, number],
   velocity: [number, number, number],
   shooter: number,
-  flags = 0
+  flags = 0,
+  number = 0
 ): Uint8Array {
   const b = new Uint8Array(DART_STRIDE)
   const v = new DataView(b.buffer)
@@ -19,6 +20,7 @@ function dart(
   velocity.forEach((n, i) => v.setFloat32(12 + i * 4, n, true))
   v.setUint8(24, shooter)
   v.setUint8(25, flags)
+  v.setUint16(26, number, true)
   return b
 }
 
@@ -40,6 +42,7 @@ describe('parseDarts', () => {
         shooter: 7,
         radar: false,
         burning: false,
+        number: 0,
       },
       {
         position: [8, 9, 10],
@@ -47,8 +50,15 @@ describe('parseDarts', () => {
         shooter: 2,
         radar: false,
         burning: false,
+        number: 0,
       },
     ])
+  })
+
+  it("reads the round's own number, which names its RWR symbol (#253)", () => {
+    const out = parseDarts(concat([dart([1, 2, 3], [4, 5, 6], 7 | 0x80, 1, 4471), dart([8, 9, 10], [11, 12, 13], 2, 0, 9)]))
+    expect(out.map((d) => d.number)).toEqual([4471, 9])
+    expect(DART_STRIDE).toBe(28) // world air.go dart_record, in the same release
   })
 
   it('reads the round kind from the shooter byte high bit (#27)', () => {

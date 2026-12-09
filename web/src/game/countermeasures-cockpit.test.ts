@@ -30,8 +30,9 @@ const press = /\nfunction pit_press\(action,direction\)\{ const d=[\s\S]*?\n\t\}
 interface Jet { airborne?: boolean; ac?: boolean; painted?: boolean; warned?: boolean }
 function cockpit<T>(body: string, o: Jet = {}): T {
   if (!press) throw new Error('pit_press not found in engine.ts')
-  return new Function('o', 'countermeasures', 'communication', `let sim_time=50; const playback=null, buses={ ac:o.ac??true }, fed=()=>true, RWR={ locked:()=>!!o.painted, warned:()=>!!o.warned };
+  return new Function('o', 'countermeasures', 'communication', `let sim_time=50; const playback=null, buses={ ac:o.ac??true }, fed=()=>true, RWR={ locked:()=>!!o.painted, warned:()=>!!o.warned, engaging:()=>false }, playback_alarm=null, playback_radiating=null;
     const suite=countermeasures.fresh(o.airborne??true), ran=[], dispense=(way)=>ran.push(way);
+    ${lift('rwr_alarm')}
     ${lift('jammer_armed')}
     ${lift('jammer_loud')}
     ${press}

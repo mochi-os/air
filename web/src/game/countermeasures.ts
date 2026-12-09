@@ -99,9 +99,11 @@ export function load(p: Programme): { flare: number; chaff: number } {
 // split: the load the pilot chose for the flight (#233) - that many chaff
 // bundles of the 60 cartridges, the rest flares - or, where none was chosen,
 // the programme's own ratio (load). A choice is whole cartridges inside the
-// dispenser.
+// dispenser. A fight where nothing radar-guided flies (the heat programme)
+// loads flares alone whatever was chosen, as the world server arms such a
+// match and clamps its stores to the class (#221).
 export function split(chaff: number | undefined, p: Programme): { flare: number; chaff: number } {
-  if (typeof chaff !== 'number' || !Number.isFinite(chaff)) return load(p)
+  if (typeof chaff !== 'number' || !Number.isFinite(chaff) || p.chaff.count === 0) return load(p)
   const bundles = Math.min(CARTRIDGES, Math.max(0, Math.round(chaff)))
   return { flare: CARTRIDGES - bundles, chaff: bundles }
 }
@@ -162,7 +164,10 @@ export function due(s: Suite, now: number, grounded: boolean): Drop | null {
 // raise it: no cartridge in the game fails to fire.
 export function advisories(s: Suite, left: { chaff: number; flare: number }, p: Programme): string[] {
   const level = bingo(p)
-  return s.dispenser !== 'off' && (left.chaff <= level.chaff || left.flare <= level.flare) ? ['D LOW'] : []
+  // A category the programme releases none of has no bingo to fall to: a heat
+  // fight's empty chaff bucket lit D LOW from the first frame (#221).
+  const low = (k: 'chaff' | 'flare') => level[k] > 0 && left[k] <= level[k]
+  return s.dispenser !== 'off' && (low('chaff') || low('flare')) ? ['D LOW'] : []
 }
 // FLASH: how long the DISP light stays on after a programme's last release,
 // seconds; it is on while the programme runs.

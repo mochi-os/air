@@ -6,11 +6,11 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { Radar, SCALES, BARS, GIMBAL, FRAME, boresight, geometry, pick, notched, type Track } from './radar'
+import { Radar, SCALES, BARS, GIMBAL, FRAME, boresight, geometry, pick, notched, fixes, type Track } from './radar'
 import * as identification from './identification'
 import * as mids from './mids'
 import * as countermeasures from './countermeasures'
-import { Rwr, live } from './rwr'
+import { Rwr, live, arrived, band } from './rwr'
 import { rwr_read } from './acmi'
 import * as helmet from './helmet'
 import { shown } from './navigation'
@@ -236,7 +236,7 @@ describe('the picture at a BVR start', () => {
       new Function(
         `let sim_time=0, picture_due=-1, picture_line=null; const calls=[], has_enemy=${enemy}, bandit={ group:{ visible:true } }, performance={ now:()=>0 };
          const radio=(text)=>{ calls.push(text); return { until:1e9, held:false }; }, picture_call=()=>'PICTURE', radar_contact=()=>false;
-         ${/\nconst PICTURE_AFTER=[^\n]*\n/.exec(source)?.[0] ?? ''}${/\nconst PICTURE_HOLD=[^\n]*\n/.exec(source)?.[0] ?? ''}${lift('picture_watch')}
+         ${/\nconst PICTURE_AFTER=[^\n]*\n/.exec(source)?.[0] ?? ''}${/\nconst PICTURE_HOLD=[^\n]*\n/.exec(source)?.[0] ?? ''}${/\nconst PICTURE_LEAST=[^\n]*\n/.exec(source)?.[0] ?? ''}${lift('picture_watch')}
          picture_due=sim_time+PICTURE_AFTER;
          const heard=[];
          for(let k=0;k<6*15;k++){ sim_time+=1/15; picture_watch(); heard.push(calls.length); }
@@ -255,7 +255,7 @@ describe('the picture at a BVR start', () => {
     new Function(`let now=0, sim_time=0, picture_due=-1, picture_line=null, contact=false; const comms=[], cfg={ record:false }, playback=false, record_radio=[], DEV_MODE=false, dev_global={};
       const performance={ now:()=>now }, has_enemy=true, bandit={ group:{ visible:true } }, picture_call=()=>'PICTURE', radar_contact=()=>contact;
       const ownship={ up:{ y:1 } }, uhf={ one:{ on:true }, panel:{ antenna:'auto' } }, buses={ essential:true }, fed=()=>true;
-      ${/\nconst PICTURE_AFTER=[^\n]*\n/.exec(source)?.[0] ?? ''}${/\nconst PICTURE_HOLD=[^\n]*\n/.exec(source)?.[0] ?? ''}
+      ${/\nconst PICTURE_AFTER=[^\n]*\n/.exec(source)?.[0] ?? ''}${/\nconst PICTURE_HOLD=[^\n]*\n/.exec(source)?.[0] ?? ''}${/\nconst PICTURE_LEAST=[^\n]*\n/.exec(source)?.[0] ?? ''}
       ${lift('radio')}
       ${lift('comm').replace(/ as any/g, '')}
       ${lift('picture_watch')}
@@ -272,6 +272,17 @@ describe('the picture at a BVR start', () => {
     l.contact(); l.tick(0.1)
     expect(l.shown()).toEqual(['AWACS: PICTURE']) // fading over the log's two seconds
     l.tick(2.1)
+    expect(l.shown()).toEqual([])
+  })
+  it("keeps a line's ten seconds when the radar already holds a contact as the call is made (#221)", () => {
+    const l = log()
+    l.contact()
+    l.start(); l.tick(3.1)
+    expect(l.shown()).toEqual(['AWACS: PICTURE'])
+    l.tick(0.1) // the next frame lets it go
+    l.tick(9.7)
+    expect(l.shown()).toEqual(['AWACS: PICTURE']) // not cut to the fade's two seconds
+    l.tick(0.3)
     expect(l.shown()).toEqual([])
   })
   it('lets the call go after a minute with no contact, as any line', () => {
@@ -1297,21 +1308,24 @@ describe('the launch zones fly the radar trackfile, not the jet', () => {
     expect(lift('launch_amraam')).toContain('const { name, velocity }=amraam_departure(st);')
     expect(lift('launch_amraam')).toContain('m.vx=velocity.x; m.vy=velocity.y; m.vz=velocity.z;')
   })
+  const shoot = (tracks: object[], clock = 10, radar: object = {}, jet: object = {}) => {
+    const handed: unknown[][] = []
+    new Function(
+      'missiles',
+      'RADAR',
+      'round_launch',
+      'radar_fixes',
+      `let sim_time=${clock}, radar_stamp=10;
+       const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:280, y:0, z:0 } }), store_position=()=>null, launch_puff=()=>{}, dress_round=()=>{};
+       const radar_own=()=>({ x:0, y:3000, z:0, heading:Math.PI/2 }); // the nose east, toward him
+       ${lift('filed')}
+       ${lift('sighted')}
+       ${lift('launch_amraam')}
+       launch_amraam({}, { pos:{ x:9000, y:3000, z:600 }, velx:0, vely:0, velz:250, ...${JSON.stringify(jet)} }, 7);`
+    )([{ active: false, mesh: {} }], { time: 50, tracks, silent: () => false, ...radar }, (...a: unknown[]) => handed.push(a), fixes)
+    return handed[0]
+  }
   it("hands a fresh AMRAAM what the radar's trackfile holds of the target, not where he is", () => {
-    const shoot = (tracks: object[], clock = 10) => {
-      const handed: unknown[][] = []
-      new Function(
-        'missiles',
-        'RADAR',
-        'round_launch',
-        `let sim_time=${clock}, radar_stamp=10;
-         const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:280, y:0, z:0 } }), store_position=()=>null, launch_puff=()=>{}, dress_round=()=>{};
-         ${lift('filed')}
-         ${lift('launch_amraam')}
-         launch_amraam({}, { pos:{ x:9000, y:3000, z:600 }, velx:0, vely:0, velz:250 }, 7);`
-      )([{ active: false, mesh: {} }], { time: 50, tracks }, (...a: unknown[]) => handed.push(a))
-      return handed[0]
-    }
     // painted 2 s ago at 9,500 m flying west at 250 m/s; he has since turned north
     const [, , , estimate, supported] = shoot([{ id: 7, x: 9500, y: 3000, z: 0, vx: -250, vy: 0, vz: 0, at: 48 }])
     expect(estimate).toEqual({ position: { x: 9000, y: 3000, z: 0 }, velocity: { x: -250, y: 0, z: 0 } })
@@ -1322,6 +1336,18 @@ describe('the launch zones fly the radar trackfile, not the jet', () => {
     const [, , , none, blind] = shoot([]) // no trackfile: a visual shot
     expect(none).toBeNull()
     expect(blind).toBe(false)
+  })
+  it('hands a round fired before a fresh lock is first fixed the jet as that fix reads him (#221)', () => {
+    const [, , , first, supported] = shoot([], 10, { stt: 7 }) // locked this frame: no trackfile until the radar steps
+    expect(first).toEqual({ position: { x: 9000, y: 3000, z: 600 }, velocity: { x: 0, y: 0, z: 250 } })
+    expect(supported).toBe(true)
+    expect(shoot([], 10, { stt: 7, silent: () => true })[3]).toBeNull() // a silent radar fixes nothing
+    expect(shoot([], 10, { stt: 8 })[3]).toBeNull() // a lock on another jet
+    expect(shoot([], 10, { stt: null })[3]).toBeNull() // no lock
+    expect(shoot([], 10, { stt: 7 }, { jamming: true })[3]).toBeNull() // his jammer, beyond burn-through, starves the fix
+    expect(shoot([], 10, { stt: 7 }, { jamming: true, pos: { x: 5000, y: 3000, z: 600 } })[3]).not.toBeNull() // inside it, the skin echo wins
+    expect(shoot([], 10, { stt: 7 }, { pos: { x: -9000, y: 3000, z: 600 } })[3]).toBeNull() // behind: off the gimbal, the step breaks the lock
+    expect(shoot([], 10, { stt: 7 }, { pos: { x: 400000, y: 3000, z: 600 } })[3]).toBeNull() // past the hold range
   })
   it("flies the 9M's zone against it too, with the jet's own plume", () => {
     const z = zones()
@@ -1678,10 +1704,13 @@ describe('the HUD box in a replay: the recorded lock and target', () => {
       'Rwr',
       'rwr_read',
       'countermeasures',
+      'rwr_arrived',
+      'rwr_band',
       `const RADAR=new Radar(), RADAR_FRAME=${FRAME}, RADAR_BARS=${JSON.stringify(BARS)}, D2R=Math.PI/180, RWR=new Rwr();
        const suite=countermeasures.fresh(true), tones={ paints:0, alarm:0 };
        const rwr_level=()=>1, audio_rwr_paint=()=>{ tones.paints++; }, audio_rwr=(alarm)=>{ tones.alarm=alarm; };
-       let playback_radiating=false, playback_dispensing=false, playback_contacts=0, playback_alarm=null;
+       const buses={ ac:true }, fed=()=>true, ASPJ_TEST=2, sim_time=100;
+       let playback_radiating=null, playback_dispensing=false, playback_symbols=[], playback_alarm=null;
        ${lift('rwr_alarm')}
        const MULTIPLAYER=false, has_enemy=false, net=null, playback={};
        const bandit={ group:{ visible:false } };
@@ -1692,9 +1721,10 @@ describe('the HUD box in a replay: the recorded lock and target', () => {
        ${lift('radar_target')}
        ${lift('playback_sensor')}
        ${lift('jammer_loud')}
+       ${lift('jammer_lamps')}
        ${lift('dispenser_lit')}
-       return { RADAR, RWR, suite, tones, remotes, hud_target, radar_target, jammer_loud, dispenser_lit, step:(properties)=>playback_sensor(properties&&{ properties }) };`
-    )(Radar, THREE, Rwr, rwr_read, countermeasures) as {
+       return { RADAR, RWR, suite, tones, remotes, hud_target, radar_target, jammer_loud, jammer_lamps, dispenser_lit, step:(properties)=>playback_sensor(properties&&{ properties }) };`
+    )(Radar, THREE, Rwr, rwr_read, countermeasures, arrived, band) as {
       RADAR: Radar
       RWR: Rwr
       suite: countermeasures.Suite
@@ -1703,6 +1733,7 @@ describe('the HUD box in a replay: the recorded lock and target', () => {
       hud_target(): Jet | null
       radar_target(track: number): { position: { x: number }; velocity: { x: number } } | null
       jammer_loud(): boolean
+      jammer_lamps(): { transmit: boolean; receive: boolean }
       dispenser_lit(): boolean
       step(properties: Record<string, string> | null): void
     }
@@ -1770,6 +1801,18 @@ describe('the HUD box in a replay: the recorded lock and target', () => {
     expect(r.suite.jammer).toBe('transmit')
   })
 
+  it('lights XMIT and REC as the recording says the set radiated, whatever the rebuilt threat picture says (#221)', () => {
+    const r = replay()
+    r.step({ Radar: 'rws', Jammer: 'transmit', Radiating: '0', Rwr: '90l' }) // a lock on him, and the set silent: in its hold, or the lock seen too late
+    expect([r.jammer_lamps().transmit, r.jammer_lamps().receive]).toEqual([false, true])
+    r.step({ Radar: 'rws', Jammer: 'transmit', Radiating: '1', Rwr: '' }) // radiating through the hold after the lock went
+    expect([r.jammer_lamps().transmit, r.jammer_lamps().receive]).toEqual([true, false])
+    r.step({ Radar: 'rws', Jammer: 'standby', Radiating: '0' })
+    expect([r.jammer_lamps().transmit, r.jammer_lamps().receive]).toEqual([false, false])
+    r.step({ Radar: 'rws', Jammer: '1', RwrLock: '1', RwrMissile: '0' }) // a recording from before the radiation was recorded: the threat picture decides
+    expect([r.jammer_loud(), r.jammer_lamps().transmit]).toEqual([true, true])
+  })
+
   it('puts the DISPENSER switch and the DISP light back, leaving the switch alone on an older recording', () => {
     const r = replay()
     r.suite.dispenser = 'off' // the replaying client's own
@@ -1794,6 +1837,27 @@ describe('the HUD box in a replay: the recorded lock and target', () => {
     expect(r.tones.paints).toBe(1)
     r.step({ Radar: 'rws', RwrLock: '0', RwrMissile: '0', Rwr: '' }) // the contacts gone
     expect([r.RWR.contacts.length, r.RWR.locked(), r.tones.alarm]).toEqual([0, false, 0])
+  })
+  it("keys a match's seeker by its round, so one round keeps one symbol and one tone as it closes (#253)", () => {
+    expect(source).toMatch(/seekers\.push\(\{ id:"m"\+d\.number, x:at\.x, z:at\.z \}\)/)
+    const rwr = new Rwr()
+    const own = { x: 0, z: 0 }
+    let fresh = 0
+    for (let reach = 18000; reach > 2000; reach -= 250) fresh += rwr.step(0.1, own, [], () => 0, [{ id: 'm' + 9, x: 0, z: -reach }]).fresh
+    expect([fresh, rwr.contacts.length]).toEqual([1, 1])
+  })
+  it('sounds the short tone for a symbol moved between the search and lock bands, as the live set does (#221)', () => {
+    const r = replay()
+    r.step({ Radar: 'rws', Rwr: '90' })
+    expect(r.tones.paints).toBe(1)
+    r.step({ Radar: 'rws', Rwr: '91l' }) // the same radar, now locked on
+    expect(r.tones.paints).toBe(2)
+    r.step({ Radar: 'rws', Rwr: '92' }) // and back to search
+    expect(r.tones.paints).toBe(3)
+    r.step({ Radar: 'rws', Rwr: '93' })
+    expect(r.tones.paints).toBe(3)
+    r.step({ Radar: 'rws', Rwr: '200' }) // one search radar gone and another heard in the same step: the count holds, the symbol is new
+    expect(r.tones.paints).toBe(4)
   })
   it('draws and sounds a recorded engagement (#241): the contact flagged, the fast warble', () => {
     const r = replay()

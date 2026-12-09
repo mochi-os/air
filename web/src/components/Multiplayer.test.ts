@@ -55,7 +55,7 @@ describe('a lobby failure', () => {
 // create passes through the loadout dialog, so it is asked there.
 describe('the loadout dialog', () => {
   it('asks the recordings question, and its Join or Create and fly answers it', () => {
-    expect(source).toMatch(/\{loadout\}\s*\{sharing\}\s*<ResponsiveDialogFooter>/)
+    expect(source).toMatch(/\{loadout\([^]*?\)\}\s*\{sharing\}\s*<ResponsiveDialogFooter>/)
     expect(source).toMatch(/const fly = \(\) => \{\s*const now = pending\s*setPending\(null\)\s*if \(!now\) return\s*onFly\?\.\(\)/)
   })
 })
