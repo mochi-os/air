@@ -13033,7 +13033,7 @@ function tones_update(){ const pa=hud_landing(), dead=crash_t>0;
 	seeker_now=seeker_look(hud_target(),pa);   // the 9M's seeker is the jet's, not the camera's; only the helmet's slaving needs the pilot's head (seeker_look)
 	hud_boxed=hud_target();   // recorded as the Target channel (#33 debrief)
 	if(growl_force&&sim_time<growl_force.until&&!dead) audio_seeker(growl_force.state,growl_force.strength);
-	else audio_seeker(dead||!fed(4,"a")||!seeker_now.line?0:(seeker_now.lockon?2:1),seeker_now.drinking,uhf.panel.volume.weapon);   // the WPN volume control sets the tone's level (23.1.1)
+	else audio_seeker(dead||!fed(4,"a")||!arms.arm||!seeker_now.line?0:(seeker_now.lockon?2:1),seeker_now.drinking,uhf.panel.volume.weapon);   // the WPN volume control sets the tone's level (23.1.1); silent at MASTER ARM SAFE (#268), where the seeker still looks and its circles still draw
 	audio_tacan(!dead&&buses.ac&&fed(4,"a")&&!!tacan()&&communication.sounding(SHIP.ident,sim_time),uhf.panel.volume.tacan);   // the ship's TACAN identity in Morse, at the TCN volume control's level (23.1.1): heard while the set receives her
 	// Departure / AoA warning tone (NATOPS 2.8.2.5, #53): yaw-rate intensity
 	// from the 40°/s onset to the 60°/s ceiling, steady above 35° AoA. Ground

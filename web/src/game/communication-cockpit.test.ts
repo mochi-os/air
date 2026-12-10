@@ -18,7 +18,8 @@ import * as plates from './plates'
 // video record switches with what they drive. engine.ts cannot be imported
 // (WebGL at module scope), so its functions are lifted as text and run around
 // the real modules.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 function lift(name: string): string {
   const start = source.indexOf(`function ${name}(`)
   if (start < 0) throw new Error(`${name} not found in engine.ts`)
@@ -105,7 +106,7 @@ describe('the volume controls', () => {
   it('move the model\'s RWR and WPN knobs with their levels, and set the Sidewinder tone\'s', () => {
     expect(source).toMatch(/\{ name:"volumereceiver", track:\/\^KNOB_RWR_VOL_LEFTPANEL_AN\/i, +drive:"volumereceiver" \},\n\t +\{ name:"volumeweapon", +track:\/\^KNOB_WPN_VOL_LEFTPANEL_AN\/i, +drive:"volumeweapon" \},/)
     expect(source).toMatch(/case "volumereceiver": f=st===ownship\?uhf\.panel\.volume\.receiver:1; break; case "volumeweapon": f=st===ownship\?uhf\.panel\.volume\.weapon:1; break;/)
-    expect(source).toMatch(/\telse audio_seeker\(dead\|\|!fed\(4,"a"\)\|\|!seeker_now\.line\?0:\(seeker_now\.lockon\?2:1\),seeker_now\.drinking,uhf\.panel\.volume\.weapon\);/)
+    expect(source).toMatch(/\telse audio_seeker\(dead\|\|!fed\(4,"a"\)\|\|!arms\.arm\|\|!seeker_now\.line\?0:\(seeker_now\.lockon\?2:1\),seeker_now\.drinking,uhf\.panel\.volume\.weapon\);/)
     const audio = readFileSync(fileURLToPath(new URL('./audio.ts', import.meta.url)), 'utf8')
     expect(audio).toMatch(/state === 0 \? 0 : \(lock \? 0\.09 : 0\.13\) \* \(0\.7 \+ 0\.5 \* heat\) \* level,/)
   })
@@ -316,13 +317,13 @@ describe('the left console\'s click spots', () => {
 // drawn, they froze in the display, chase, flypast and padlock views and
 // played on through a crash.
 describe('the headset\'s tones, stepped with the jet', () => {
-  interface Step { crash?: number; master?: string; lockon?: boolean; tacan?: boolean; yaw?: number; alpha?: number; grounded?: boolean; view?: string; gear?: number; looking?: boolean }
+  interface Step { crash?: number; master?: string; lockon?: boolean; tacan?: boolean; yaw?: number; alpha?: number; grounded?: boolean; view?: string; gear?: number; looking?: boolean; arm?: boolean }
   interface Heard { seeker: unknown[]; tacan: unknown[]; departure: unknown[]; boxed: boolean }
   const step = (o: Step = {}) => new Function('o', `const heard={}; const audio_seeker=(...a)=>{ heard.seeker=a; }, audio_tacan=(...a)=>{ heard.tacan=a; }, audio_departure=(...a)=>{ heard.departure=a; };
     let crash_t=o.crash??0, master=o.master??"9m", seeker_now=null, hud_boxed=null, departure_drive=[0,0], growl_force=null, sim_time=10;
     const cfg={ view:o.view??"chase" }, STATE={ omega:0, alpha:3 }, last_out=[0,(o.yaw??0)/57.2958,0,(o.alpha??0)/57.2958], ownship={ gear:o.gear??1, grounded:!!o.grounded };
     const target={ name:"bandit" }, hud_target=()=>target, hud_landing=()=>(ownship.gear??1)<0.02, seeker_look=()=>o.looking===false?{ line:null, quarry:null, lockon:false, drinking:0 }:{ line:{ x:0, y:0, z:-1 }, quarry:o.lockon?target:null, lockon:!!o.lockon, drinking:o.lockon?0.5:0 };
-    const fed=()=>true, buses={ ac:true }, tacan=()=>!!o.tacan, communication={ sounding:()=>true }, SHIP={ ident:"CVN" }, uhf={ panel:{ volume:{ weapon:0.8, tacan:0.6 } } };
+    const fed=()=>true, buses={ ac:true }, arms={ arm:o.arm??true }, tacan=()=>!!o.tacan, communication={ sounding:()=>true }, SHIP={ ident:"CVN" }, uhf={ panel:{ volume:{ weapon:0.8, tacan:0.6 } } };
     ${lift('tones_update')} tones_update(); return { ...heard, boxed:hud_boxed===target };`)(o) as Heard
   const loud = { lockon: true, tacan: true, yaw: 50, alpha: 40 }
 
@@ -342,7 +343,14 @@ describe('the headset\'s tones, stepped with the jet', () => {
 
   it('give the growl to a seeker that looks, and none to one that returns nothing: out of 9M, under the landing symbology, or with no round aboard', () => {
     expect(step({ ...loud, looking: false }).seeker[0]).toBe(0)
-    expect(lift('tones_update')).toMatch(/audio_seeker\(dead\|\|!fed\(4,"a"\)\|\|!seeker_now\.line\?0:/)
+    expect(lift('tones_update')).toMatch(/audio_seeker\(dead\|\|!fed\(4,"a"\)\|\|!arms\.arm\|\|!seeker_now\.line\?0:/)
+  })
+
+  it('keep the seeker silent at MASTER ARM SAFE, growl and lock tone alike, and the other tones sounding (#268)', () => {
+    const safe = step({ ...loud, arm: false })
+    expect(safe.seeker[0]).toBe(0)
+    expect(step({ ...loud, lockon: false, arm: false }).seeker[0]).toBe(0)
+    expect([safe.tacan, safe.departure, safe.boxed]).toEqual([[true, 0.6], [0.5, true], true]) // the TACAN ident, the departure tone and the recorder's target go on
   })
 
   it('are stepped beside cautions_update and in the crash branch, and draw_hud only draws', () => {
