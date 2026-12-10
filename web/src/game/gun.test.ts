@@ -444,6 +444,27 @@ describe('the joust hold in single player', () => {
     expect(merge(false)).toEqual({ hold: false, notices: [], events: [] })
   })
 
+  // FIGHT'S ON is the dogfight start's hold opening: a BVR start has no hold,
+  // in single player or a match, and announces nothing (the user, 2026-12-09).
+  const released = (duel: string) =>
+    new Function(
+      'duel',
+      `let weapons_hold=true; let sim_time=4; let merge_events=[]; const notices=[]; const notice=(text)=>notices.push(text); const translate=(text)=>text; const joust_duel=()=>duel;\n${lift('fight_on')}\nfight_on();\nreturn { hold: weapons_hold, notices, events: merge_events };`
+    )(duel) as { hold: boolean; notices: string[]; events: string[] }
+
+  it("announces a match's release with FIGHT'S ON at the merge, and records a BVR match's as its silent start", () => {
+    expect(released('merge')).toEqual({ hold: false, notices: ["FIGHT'S ON"], events: ['4.0|merge'] })
+    expect(released('bvr')).toEqual({ hold: false, notices: [], events: ['4.0|start'] })
+    expect(source).toMatch(/case "fighton": fight_on\(\); break;/)
+  })
+
+  it("starts a single-player BVR joust weapons free with no FIGHT'S ON", () => {
+    const reset = lift('reset_ownship')
+    expect(reset).toContain('weapons_hold=!bvr;')
+    expect(reset).toMatch(/\n\t\tif\(bvr\) merge_events\.push\(`\$\{sim_time\.toFixed\(1\)\}\|start`\); \}/)
+    expect(reset).not.toContain('notice(translate("FIGHT\'S ON"))')
+  })
+
   it("binds the bandit's brain by the same rule, and opens on its report before its rounds fly", () => {
     // The brain is told the hold when it is armed...
     expect(source).toMatch(/weapons: bandit_class\(\), hold: weapons_hold, air: weather\(\) \}\);/)
@@ -469,10 +490,10 @@ describe('the joust hold in single player', () => {
       /notice\(translate\("FIGHT'S ON"\)\); merge_events\.push\(`\$\{sim_time\.toFixed\(1\)\}\|merge`\); \}/
     ) // merge(): an actual 3/9 crossing, SP or MP-triggered through the same function
     expect(source).toMatch(
-      /if\(bvr\)\{ notice\(translate\("FIGHT'S ON"\)\); merge_events\.push\(`\$\{sim_time\.toFixed\(1\)\}\|start`\); \} \}/
+      /if\(bvr\) merge_events\.push\(`\$\{sim_time\.toFixed\(1\)\}\|start`\); \}/
     ) // the BVR joust that never held at all
     expect(source).toMatch(
-      /case "fighton": weapons_hold=false; notice\(translate\("FIGHT'S ON"\)\); merge_events\.push\(`\$\{sim_time\.toFixed\(1\)\}\|merge`\); break;/
-    ) // MP: the server's own report of the merge
+      /function fight_on\(\)\{ weapons_hold=false; if\(joust_duel\(\)==="bvr"\)\{ merge_events\.push\(`\$\{sim_time\.toFixed\(1\)\}\|start`\); return; \} notice\(translate\("FIGHT'S ON"\)\); merge_events\.push\(`\$\{sim_time\.toFixed\(1\)\}\|merge`\); \}/
+    ) // MP: the server's own report of the merge, or of a BVR match's start
   })
 })

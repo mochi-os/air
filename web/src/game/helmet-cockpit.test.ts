@@ -659,7 +659,7 @@ describe('the wiring', () => {
     expect(lift('bit_press')).toContain('hmd.patterns=-1;')
   })
   it('draws in the first-person views only, and the HUD draws the AIM-9 circle only when the helmet does not', () => {
-    expect(lift('draw_hud')).toContain('if(cfg.view==="hud"||cfg.view==="cockpit") draw_hmd(glass,pa,boxed,vc,ranged?rng:null,heat_shown,framed);')
+    expect(lift('draw_hud')).toContain('if(cfg.view==="cockpit"||(cfg.view==="hud"&&overlay_shows(overlay,"symbology"))) draw_hmd(glass,pa,boxed,vc,ranged?rng:null,heat_shown,framed);') // and not in the HUD view's bare overlay (#260)
     expect(lift('draw_hud')).toContain('const worn=hmd_seeker();')
     expect(lift('draw_hud')).toContain('if(!worn&&(!spot.limited||blink)){ hctx.strokeStyle=GR;')
     expect(lift('draw_hud')).toContain('if(!worn&&heat_shown.shoot){') // its SHOOT goes with it

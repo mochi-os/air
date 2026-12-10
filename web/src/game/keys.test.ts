@@ -162,7 +162,11 @@ describe('key bindings', () => {
       'view.displays',
       'view.chase',
       'view.flypast',
-      'view.padlock',
+      'view.weapon',
+      'option.cockpit',
+      'option.hud',
+      'option.displays',
+      'option.weapon',
       'look.up',
       'look.down',
       'look.left',
@@ -299,9 +303,16 @@ describe('key bindings', () => {
         'view.displays',
         'view.chase',
         'view.flypast',
-        'view.padlock',
+        'view.weapon',
       ].map((action) => KEY_DEFAULTS[action])
     ).toEqual(['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6'])
+    // and with Shift, each view's minor option (#260): the I key that toggled the SA panel is free
+    expect(
+      ['option.cockpit', 'option.hud', 'option.displays', 'option.weapon'].map((action) => KEY_DEFAULTS[action])
+    ).toEqual(['Shift+Digit1', 'Shift+Digit2', 'Shift+Digit3', 'Shift+Digit6'])
+    expect(Object.values(KEY_DEFAULTS)).not.toContain('KeyI')
+    expect(KEY_DEFAULTS).not.toHaveProperty('repeater')
+    expect(KEY_DEFAULTS).not.toHaveProperty('view.padlock')
     expect(
       ['look.up', 'look.down', 'look.left', 'look.right'].map(
         (action) => KEY_DEFAULTS[action]
@@ -324,15 +335,22 @@ describe('key bindings', () => {
       'view.displays': 'ddi',
       'view.chase': 'chase',
       'view.flypast': 'flypast',
-      'view.padlock': 'padlock',
     }
     for (const [action, view] of Object.entries(views))
       expect(engine).toContain(
         `if(ch===key_of("${action}")) set_view("${view}",source);`
       )
     expect(engine).toMatch(
-      /if\(ch===key_of\("view\.hud"\)\)\{ if\(cfg\.view==="hud"\) pit_press\("reject",0\); else set_view\("hud",source\); \}/
+      /if\(ch===key_of\("view\.hud"\)\)\{ if\(cfg\.view==="hud"\) overlay_press\(source\); else set_view\("hud",source\); \}/
     )
+    expect(engine).toContain('if(ch===key_of("view.weapon")) weapon_press(source);')
+    for (const press of [
+      'if(ch===key_of("option.cockpit")){ if(cfg.view==="cockpit"){ if(!playback) pit_press("reject",0); } else set_view("cockpit",source); }',
+      'if(ch===key_of("option.hud")){ if(cfg.view==="hud"){ if(!playback) pit_press("reject",0); } else set_view("hud",source); }',
+      'if(ch===key_of("option.displays")){ if(cfg.view==="ddi") page_press(); else set_view("ddi",source); }',
+    ])
+      expect(engine).toContain(press)
+    expect(engine).toContain('if(ch===key_of("option.weapon")){ if(cfg.view==="weapon") vantage_press(source); else weapon_press(source); }')
     for (const action of ['look.up', 'look.down', 'look.left', 'look.right'])
       expect(
         engine.match(
@@ -369,7 +387,7 @@ describe('key bindings', () => {
     const canvas = read('../components/GameCanvas.tsx')
     const block = /const HINTS: \{[\s\S]*?\n\]/.exec(canvas)![0]
     expect(block).toMatch(
-      /actions: \[\s*'view\.cockpit',\s*'view\.hud',\s*'view\.displays',\s*'view\.chase',\s*'view\.flypast',\s*'view\.padlock',\s*\]/
+      /actions: \[\s*'view\.cockpit',\s*'view\.hud',\s*'view\.displays',\s*'view\.chase',\s*'view\.flypast',\s*'view\.weapon',\s*\]/
     )
     for (const [name, actions] of Object.entries({
       orbit: "pretty(binding('look.left')) + pretty(binding('look.right'))",
@@ -575,9 +593,9 @@ describe('the prompts that name a key', () => {
   const key_of = /\nfunction key_of\(action\)\{[^\n]*\n/.exec(engine)?.[0] ?? ''
   // translate as the engine's: the catalogue key with its placeholders filled
   const run = (code: string, keys: Record<string, string>) => new Function('pretty', 'KEYS', 'keys', `const cfg={ keys, hints:false }, translate=(t,v)=>t.replace(/\\{(\\w+)\\}/g,(_,n)=>v[n]), shown=[];
-    const hud_message=(t)=>shown.push(t), launch_status=()=>2, net_notice_t=0, mctx={ fillText:(t)=>shown.push(t) }, hinted={ }, HINT={ salute:"Hand off stick; press {key} to salute and launch", tension:"" }, hint=(k,v)=>shown.push(translate(k,v));
+    const hud_message=(t)=>shown.push(t), launch_status=()=>2, net_notice_t=0, messages_shown=()=>true, mctx={ fillText:(t)=>shown.push(t) }, hinted={ }, HINT={ salute:"Hand off stick; press {key} to salute and launch", tension:"" }, hint=(k,v)=>shown.push(translate(k,v));
     ${key_of} ${code} return shown;`)(pretty, KEY_DEFAULTS, keys) as string[]
-  const banner = /\n\tif\(net_notice_t<=0&&cfg\.hints===false\)\{[^\n]*\n/.exec(engine)?.[0] ?? ''
+  const banner = /\n\tif\(net_notice_t<=0&&cfg\.hints===false&&messages_shown\(\)\)\{[^\n]*\n/.exec(engine)?.[0] ?? ''
   const map = /mctx\.fillText\(translate\("\{key\} to close"[^;]*;/.exec(engine)?.[0] ?? ''
   const salute = /if\(ls===2\)\{ delete hinted\[HINT\.tension\]; hint\(HINT\.salute[^\n]*?\); \}/.exec(engine)?.[0] ?? ''
 

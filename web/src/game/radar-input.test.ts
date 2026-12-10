@@ -297,7 +297,7 @@ describe('the picture at a BVR start', () => {
     expect(l.shown()).toEqual(['a', 'b', 'c', 'd', 'e']) // no longer held: it makes way like any other
   })
   it('is set at a BVR joust start and cleared at any other', () => {
-    expect(source).toMatch(/\n\t\tpicture_due=bvr\?sim_time\+PICTURE_AFTER:-1; picture_line=null;\n\t\tif\(bvr\)\{ notice\(translate\("FIGHT'S ON"\)\)/)
+    expect(source).toMatch(/\n\t\tpicture_due=bvr\?sim_time\+PICTURE_AFTER:-1; picture_line=null;\n\t\tif\(bvr\) merge_events\.push/)
     expect(source).toMatch(/function step_world\(dt\)\{[^\n]*\n\t[^\n]*picture_watch\(\);/)
   })
 })
@@ -1066,13 +1066,14 @@ describe('the known picture: what the SA page and the map draw', () => {
       const ownship={ pos:{ x:0, y:0, z:0 }, gauges:{ heading:o.heading||0 } }, hsi_state={ air:o.air??null }, nav={ magnetic:!!o.magnetic, variation:o.variation??0 }, navigate={ spot:(n,i)=>i===3?o.waypoint:null, shown };
       const suite=countermeasures.fresh(true); suite.receiver.power=o.power??true; suite.receiver.limit=!!o.limit; const RWR={ time:10, contacts:o.emitters||[], live(c){ return live(c,this.time); } };
       const RADAR={ stt:o.stt??null, ls:o.ls??null }, theatre={ frame:{ altitude:(p)=>p.y } }, glance=o.glance??0;
-      const arcs=[], text=[], shifts=[], turns=[], strokes=[], boxes=[], style={};
-      const x=new Proxy(style, { get:(t,k)=>k==="fillRect"?(bx,by)=>boxes.push([Math.round(bx),Math.round(by),style.fillStyle]):k==="arc"?(ax,ay,r)=>arcs.push([Math.round(ax),Math.round(ay),r]):k==="fillText"?(w,px,py)=>text.push([String(w),px,py,style.font]):k==="translate"?(px,py)=>shifts.push([Math.round(px)+0,Math.round(py)+0]):k==="rotate"?(a)=>turns.push(a):k==="moveTo"?(px,py)=>strokes.push([px,py]):()=>{}, set:(t,k,v)=>{ style[k]=v; return true; } });
+      const arcs=[], spans=[], frames=[], text=[], shifts=[], turns=[], strokes=[], boxes=[], style={};
+      ${/\nconst SA_REACH=[^\n]*\n/.exec(source)?.[0] ?? ''}
+      const x=new Proxy(style, { get:(t,k)=>k==="fillRect"?(bx,by)=>boxes.push([Math.round(bx),Math.round(by),style.fillStyle]):k==="arc"?(ax,ay,r,a0,a1)=>{ arcs.push([Math.round(ax),Math.round(ay),r]); spans.push([r,a0,a1]); }:k==="strokeRect"?(bx,by,bw,bh)=>frames.push([bx,by,bw,bh]):k==="fillText"?(w,px,py)=>text.push([String(w),px,py,style.font]):k==="translate"?(px,py)=>shifts.push([Math.round(px)+0,Math.round(py)+0]):k==="rotate"?(a)=>turns.push(a):k==="moveTo"?(px,py)=>strokes.push([px,py]):()=>{}, set:(t,k,v)=>{ style[k]=v; return true; } });
       ${lift('rwr_symbol')}
       ${lift('rwr_flash')}
       ${lift('rdr_star')}
       ${lift('ddi_sa')}
-      ddi_sa(x,o.display||"left",!!o.panel); return { arcs, text, shifts, turns, strokes, legends, boxes };`)(o, countermeasures, shown, live) as { arcs: number[][]; text: [string, number, number, string][]; shifts: number[][]; turns: number[]; strokes: number[][]; legends: string[]; boxes: [number, number, string][] }
+      ddi_sa(x,o.display||"left",!!o.panel); return { arcs, spans, frames, text, shifts, turns, strokes, legends, boxes };`)(o, countermeasures, shown, live) as { arcs: number[][]; spans: number[][]; frames: number[][]; text: [string, number, number, string][]; shifts: number[][]; turns: number[]; strokes: number[][]; legends: string[]; boxes: [number, number, string][] }
   }
   const rings = (d: ReturnType<typeof sa>) => d.arcs.filter((a) => a[2] === 8)
   it('reads the heading and puts north as the HSI does: magnetic with HDG MAG, true with HDG TRUE (24.2.5.7)', () => {
@@ -1186,12 +1187,55 @@ describe('the known picture: what the SA page and the map draw', () => {
     const below = sa({ known: [jet({ z: 19.99 * 1852 })], emitters: [astern] })
     const height = below.text.find((t) => t[0] === '25')!
     expect(198 - lock - (150 + height[2] + 7)).toBeGreaterThan(0) // the 14 px figure's lower edge
-    const panel = sa({ known: [jet({ z: 19.99 * 1852 })], emitters: [astern], panel: true }).text.find((t) => t[0] === '25')!
-    expect(198 - lock - (150 + panel[2] + 11)).toBeGreaterThan(0) // and the panel's 22 px one (#247)
+    const panel = sa({ known: [jet({ z: 19.99 * 1852 })], emitters: [astern], panel: true })
+    const label = panel.text.find((t) => t[0] === '25')!
+    expect(panel.shifts[panel.shifts.length - 1]).toEqual([0, 234]) // the panel's band, 48 outside its wider ring (#265)
+    expect(234 - lock - (186 + label[2] + 11)).toBeGreaterThan(0) // and the panel's 22 px figure (#247)
+    const above = sa({ known: [jet({ z: -19.99 * 1852 })], stt: 'bandit', emitters: [ahead], panel: true })
+    expect(above.arcs.find((a) => a[2] === 16)).toEqual([0, -186, 16])
+    expect(above.shifts[above.shifts.length - 1]).toEqual([0, -234])
   })
   // The panel shows the face at about half size (#247): its labels are drawn
   // larger so they read at some 12 px on the screen, and the carrier is in its
   // side's blue, apart from an unidentified track's amber.
+  // The panel lays the page out for its disc (#265): the ring three quarters of
+  // the way out, the RWR's band outside it as on the page, the heading boxed on
+  // the ring's top and the scale, the distance to the ring, in a gap at its bottom.
+  it('draws the panel\'s ring at 186 of its disc\'s 250, with the RWR\'s band and a seeker\'s outer ring inside the disc', () => {
+    const on = (nm: number) => sa({ panel: true, scale: 40, known: [jet({ z: -nm * 1852 })], stt: 'bandit' }).arcs.find((a) => a[2] === 16)
+    expect(on(39.9)).toEqual([0, -186, 16]) // at the scale's distance: on the ring
+    expect(on(20)).toEqual([0, -93, 16])
+    expect(on(40.5)).toBeUndefined()
+    expect(sa({ emitters: [{ bearing: 0, at: 10 }], panel: true }).shifts[1]).toEqual([0, -234])
+    expect(250).toBeGreaterThanOrEqual(234 + 17 * 15 / 18 + 1)
+  })
+  it('boxes the panel\'s heading on the ring\'s top and writes its scale in a gap at the bottom; the page keeps both beside the rose', () => {
+    const panel = sa({ panel: true, heading: 92 * Math.PI / 180, scale: 160 })
+    const at = (d: ReturnType<typeof sa>, w: string) => d.text.filter((t) => t[0] === w).map((t) => [t[1], t[2], t[3]])
+    expect(at(panel, '092')).toEqual([[0, -186, '22px monospace']])
+    expect(at(panel, '160')).toEqual([[0, 186, '22px monospace']])
+    const digit = 22 * 0.6, [bx, by, bw, bh] = panel.frames[0]
+    expect(panel.frames).toHaveLength(1)
+    expect([bx + bw / 2, by + bh / 2]).toEqual([0, -186]) // centred on the ring's top
+    expect(bw).toBeGreaterThan(3 * digit); expect(bh).toBeGreaterThan(22)
+    const ring = panel.spans.filter((a) => a[0] === 186)
+    expect(ring).toHaveLength(2) // two halves of the ring, broken at the top and the bottom
+    const top = -Math.PI / 2 + Math.asin(bw / 2 / 186) - 0.01, bottom = Math.PI / 2 - Math.asin((3 * digit / 2 + 2) / 186) + 0.01
+    expect(ring[0][1]).toBeGreaterThan(top); expect(ring[0][2]).toBeLessThan(bottom) // the right half clear of the box and of the scale's three figures
+    expect(ring[1][1]).toBeCloseTo(Math.PI - ring[0][2], 9); expect(ring[1][2]).toBeCloseTo(Math.PI - ring[0][1], 9) // the left half its mirror
+    const page = sa({ heading: 92 * Math.PI / 180, scale: 160 })
+    expect(at(page, '092').map((t) => t.slice(0, 2))).toEqual([[256, 30]])
+    expect(at(page, '160').map((t) => t.slice(0, 2))).toEqual([[14, 216]])
+    expect(page.frames).toEqual([])
+    expect(page.spans.filter((a) => a[0] === 150)).toEqual([[150, 0, Math.PI * 2]])
+  })
+  it('leaves the panel\'s rose ticks out of its gaps, and the page\'s all in', () => {
+    const ticks = (o: Parameters<typeof sa>[0]) => sa(o).strokes.filter((p) => Math.abs(Math.hypot(p[0], p[1]) - (o?.panel ? 186 : 150)) < 1e-6).length
+    expect(ticks({})).toBe(12)
+    expect(ticks({ panel: true })).toBe(10) // north under the heading's box, south in the scale's gap
+    expect(ticks({ panel: true, heading: 15 * Math.PI / 180 })).toBe(12) // turned 15 degrees: both clear of the gaps
+    expect(sa({ panel: true }).text.map((t) => t[0])).toContain('N') // north is still named
+  })
   it('labels the panel\'s tracks at 22 px and the page\'s at 14', () => {
     const font = (panel: boolean) => sa({ known: [jet({})], panel }).text.find((t) => t[0] === '25')![3]
     expect(font(false)).toBe('14px monospace')

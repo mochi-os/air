@@ -127,6 +127,32 @@ describe('engagement', () => {
   })
 })
 
+// A launch at us from his lock (#257): his running count of radar rounds fired
+// at us rises, and the set sounds the single short tone for it - even while it
+// already warbles fast for his first round, where nothing else changes.
+describe('launch', () => {
+  const guiding = { ...facing, mode: 2 as const, locked: true, guiding: true }
+  it('a second round from a shooter already engaging us sounds the short tone', () => {
+    const rwr = new Rwr()
+    run(rwr, [{ ...guiding, launched: 1 }], 1) // his first round, guided: the fast warble
+    expect(rwr.alarm()).toBe(2)
+    expect(run(rwr, [{ ...guiding, launched: 1 }], 1)).toBe(0) // nothing new
+    expect(run(rwr, [{ ...guiding, launched: 2 }], 1)).toBe(1) // the second leaves his rail: one tone, once
+  })
+  it('a round fired from no lock on us is not heard, and the lock that follows sounds once, for its band', () => {
+    const rwr = new Rwr()
+    run(rwr, [{ ...facing, launched: 0 }], 3) // his search paints
+    expect(run(rwr, [{ ...facing, launched: 1 }], 3)).toBe(0) // a round fired on his trackfile: the set hears no guidance
+    expect(run(rwr, [{ ...facing, mode: 2 as const, locked: true, launched: 1 }], 1)).toBe(1) // his lock: the move to the lock band, not a launch as well
+  })
+  it('a count that falls is another jet behind the symbol: no tone, and its next launch sounds', () => {
+    const rwr = new Rwr()
+    run(rwr, [{ ...guiding, launched: 3 }], 1)
+    expect(run(rwr, [{ ...guiding, launched: 0 }], 1)).toBe(0)
+    expect(run(rwr, [{ ...guiding, launched: 1 }], 1)).toBe(1)
+  })
+})
+
 describe('aging', () => {
   it('a contact whose paints stop ages off the ring', () => {
     const rwr = new Rwr()

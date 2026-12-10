@@ -27,6 +27,7 @@ export type RwrEmitter = {
   mode: 1 | 2 // search / STT
   locked: boolean // STT with US as the target
   guiding?: boolean // that STT is guiding a round of his in flight at us (#241)
+  launched?: number // how many radar rounds he has fired at us, a running count (#257): a rise while his STT holds us is a launch the set hears
 }
 export type RwrContact = {
   id: number | string
@@ -34,6 +35,7 @@ export type RwrContact = {
   locked: boolean
   missile?: boolean
   engaged?: boolean // actively engaging us: guiding a round at us, or a round's own seeker (#241)
+  launched?: number // his launch count when last heard (#257)
   at: number
 }
 
@@ -190,8 +192,9 @@ export class Rwr {
     this.paints = 0
   }
 
-  // step returns how many symbols appeared or moved to another band, which is
-  // what the single short tone announces (#241), and whether a seeker paints us.
+  // step returns how many symbols appeared or moved to another band, or
+  // launched at us from a lock (#257), which is what the single short tone
+  // announces (#241), and whether a seeker paints us.
   step(
     dt: number,
     own: { x: number; z: number },
@@ -229,7 +232,7 @@ export class Rwr {
       const range = Math.hypot(dx, dz) || 1
       const bearing = toward(own, e.x, e.z)
       if (e.locked) {
-        fresh += this.heard(e.id, bearing, true, !!e.guiding)
+        fresh += this.heard(e.id, bearing, true, !!e.guiding, e.launched ?? 0)
         continue
       }
       const facing = (-dx * e.nosex + -dz * e.nosez) / range // him toward us, against his nose
@@ -238,7 +241,7 @@ export class Rwr {
       if (this.time < due) continue
       this.next.set(e.id, this.time + REVISIT + random() * JITTER)
       this.paints++
-      fresh += this.heard(e.id, bearing, false)
+      fresh += this.heard(e.id, bearing, false, false, e.launched ?? 0)
     }
     this.contacts = this.contacts.filter((c) => this.time - c.at < AGE)
     return { fresh, missile: this.warned() }
@@ -261,24 +264,31 @@ export class Rwr {
   }
 
   // heard refreshes an emitter's contact, or adds it. It answers 1 for a new
-  // symbol or one moved between the search and lock bands, the moves the
-  // single short tone announces, and 0 otherwise.
+  // symbol, one moved between the search and lock bands, or a launch at us
+  // from his lock (#257), which the single short tone announces, and 0
+  // otherwise. A launch is a rise in his count: one already engaging us, his
+  // first round still guided, makes no other change the ear could catch, and
+  // the warble already running for it cannot rise. A count that falls is a
+  // new jet behind the same symbol, and only resets it.
   private heard(
     id: number | string,
     bearing: number,
     locked: boolean,
-    engaged = false
+    engaged = false,
+    launched = 0
   ): number {
     const existing = this.contacts.find((c) => c.id === id)
     if (existing) {
       const moved = existing.locked !== locked
+      const fired = locked && launched > (existing.launched ?? 0)
       existing.bearing = bearing
       existing.locked = locked
       existing.engaged = engaged
+      existing.launched = launched
       existing.at = this.time
-      return moved ? 1 : 0
+      return moved || fired ? 1 : 0
     }
-    this.contacts.push({ id, bearing, locked, engaged, at: this.time })
+    this.contacts.push({ id, bearing, locked, engaged, launched, at: this.time })
     return 1
   }
 

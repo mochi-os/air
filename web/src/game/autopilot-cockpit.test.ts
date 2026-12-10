@@ -15,7 +15,8 @@ import * as datalink from './datalink'
 // and the HUD show of it. engine.ts cannot be imported (WebGL at module scope),
 // so its functions are lifted as text and run around the real modules, with
 // stand-ins for the jet.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 function lift(name: string): string {
   const start = ((at: number) => (at >= 0 ? at : source.search(new RegExp(`\\n(?:const|let) ${name}=`)) + 1))(source.indexOf(`function ${name}(`)) // a function, or a scratch record declared on a line of its own
   if (start < 0) throw new Error(`${name} not found in engine.ts`)
@@ -35,7 +36,7 @@ const world = `const D2R=Math.PI/180, HOOK_AFT=9, HOOK_DROP=4; let MULTIPLAYER=f
   const nav=navigate.fresh(1); navigate.ready(nav,{ x:0, z:0 }); nav.gps.error={ x:0, z:0 }; nav.ins.error={ x:0, z:0 }; nav.steer="tcn";
   const nav_sense=()=>({ dt:0, x:ownship.pos.x, z:ownship.pos.z, east:0, south:-70, tas:70, heading:60*D2R, pitch:0, bank:0, airborne:true, brake:false, power:true, radar:false, deck:false, tacan:null });`
 const state = /\nconst hold=autopilot\.fresh\(\), link=datalink\.fresh\(\); let coupled="";\nlet hold_was=false, onspeed_flag=false, onspeed_owed=false;[^\n]*\n/.exec(source)?.[0] ?? ''
-const functions = ['link_picture', 'couple_now', 'autopilot_sense', 'acl_select', 'panel_seen', 'panel_take', 'panel_moved', 'autopilot_frame', 'link_draw', 'hud_link', 'hud_coupled'].map(lift).join('\n')
+const functions = ['link_picture', 'couple_now', 'autopilot_sense', 'acl_select', 'panel_seen', 'panel_take', 'panel_moved', 'autopilot_frame', 'LINK_PAGE', 'LINK_PANEL', 'link_draw', 'hud_link', 'hud_coupled'].map(lift).join('\n')
 function cockpit<T>(body: string): T {
   if (!state) throw new Error('the autopilot state not found in engine.ts')
   return new Function('navigate', 'autopilot', 'datalink', `${world} ${state} ${functions}
@@ -341,7 +342,33 @@ describe('the Link 4 display', () => {
     expect(Math.round(right.lines[0][2])).toBe(Math.round(256 + Math.sin(30 * D) * 204)); expect(Math.round(right.lines[0][3])).toBe(Math.round(266 - Math.cos(30 * D) * 204))
   })
   it('comes up on the SA display while ACL is boxed', () => {
-    expect(source).toMatch(/\n\tif\(link\.selected\) link_draw\(x,cy,R,hdg\); \}/)
+    expect(source).toMatch(/\n\tif\(link\.selected\) link_draw\(x,cy,R,hdg,panel\); \}/)
+  })
+  // The HUD view's panel (#265) is a disc: the blocks sit inside the top of its
+  // ring, under the heading's box, and the command heading's chevrons between the
+  // ring and the RWR's band, 48 outside it.
+  it('lays the blocks inside the top of the panel\'s ring, under the heading, and the chevrons short of the RWR\'s band', () => {
+    const R = 186, cy = 256, size = 18, digit = size * 0.6
+    const d = cockpit<Drawn & { fonts: string[] }>(`picture.groove.along=4*1852; boxed(); link.ten=95; link.changed="altitude";
+      const text=[], lines=[], fills=[], fonts=[]; let at=[0,0], align="";
+      const x=new Proxy({}, { get:(t,k)=>k==="fillText"?(s,px,py)=>text.push([String(s),px,py,align]):k==="fillRect"?(a,b,c,d)=>fills.push([a,b,c,d]):k==="moveTo"?(px,py)=>{ at=[px,py]; }:k==="lineTo"?(px,py)=>{ lines.push([at[0],at[1],px,py]); at=[px,py]; }
+        :k==="measureText"?(s)=>({ width:${digit}*String(s).length }):()=>{}, set:(t,k,v)=>{ if(k==="textAlign") align=v; if(k==="font") fonts.push(v); return true; } });
+      link_draw(x,${cy},${R},60*D2R,true); return { text, lines, fills, fonts };`)
+    expect(d.fonts).toContain('18px monospace')
+    const items = d.text.filter(([s]) => s !== '')
+    expect(items.map(([s]) => s)).toEqual(['CMD A/S', 'CMD ALT', 'CMD ROD', '130', '1200', '2000', 'ACL RDY', 'MODE 1', '10 SEC', 'ACL 1'])
+    const inside = (px: number, py: number) => Math.hypot(px - 256, py - cy) < R - 2
+    for (const [s, px, py, align] of items) {
+      const w = digit * s.length, left = align === 'left' ? px : align === 'right' ? px - w : px - w / 2
+      for (const [ex, ey] of [[left, py - size / 2], [left + w, py - size / 2], [left, py + size / 2], [left + w, py + size / 2]]) expect(inside(ex, ey), s).toBe(true)
+      expect(py - size / 2).toBeGreaterThan(cy - R + 15) // under the heading's box on the ring
+    }
+    for (const [fx, fy, fw, fh] of d.fills) for (const [ex, ey] of [[fx, fy], [fx + fw, fy], [fx, fy + fh], [fx + fw, fy + fh]]) expect(inside(ex, ey)).toBe(true)
+    const underline = d.lines.find((l) => l[1] === l[3] && l[1] < cy)!
+    expect(underline[1]).toBe(152 + 11) // under the altitude, the item that last changed
+    const chevrons = d.lines.filter((l) => l !== underline)
+    expect(chevrons).toHaveLength(4)
+    for (const [ax, ay, bx, by] of chevrons) for (const r of [Math.hypot(ax - 256, ay - cy), Math.hypot(bx - 256, by - cy)]) { expect(r).toBeGreaterThan(R); expect(r).toBeLessThan(R + 48 - 17 * 15 / 18 - 1) }
   })
 })
 

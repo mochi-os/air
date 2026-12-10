@@ -1083,8 +1083,8 @@ export function heater_ladder(
 }
 
 // round_distract offers the seeker a chaff bloom (#29). The core's doppler
-// gate decides: in the notch it seduces, out of it the velocity gate
-// rejects it. Returns whether it took.
+// gate decides: a jet beaming the cloud seduces it, whatever is behind him
+// (#258), and any other the velocity gate rejects. Returns whether it took.
 export function round_distract(
   slot: number,
   bloom: { x: number; y: number; z: number },

@@ -15,8 +15,9 @@ import { FRAME } from './radar'
 // cloud streets lie along the wind and drift down it. engine.ts cannot be
 // imported (WebGL at module scope), so the shader's own expressions are run
 // from their source, with GLSL's vec2 standing in as {x, y}.
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
 const source = readFileSync(
-  fileURLToPath(new URL('./engine.ts', import.meta.url)),
+  process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)),
   'utf8'
 )
 
@@ -363,8 +364,11 @@ describe('the weapons fly through the air', () => {
       `${lift('launch_bandit_round')}\nlaunch_bandit_round();`)(
       missiles, true, false, () => ({ x: 0, y: 3000, z: 0 }), () => {}, airflow(gale), (_slot: number, _at: W, velocity: W, handed: Estimate) => { launched = velocity; estimate = handed }, () => {}, () => 2, bandit,
       { pos: { x: 30000, y: 3000, z: 0 }, velx: -250, vely: 0, velz: 0 }, 0, (...a: unknown[]) => dressed.push(a), fed, fix, 20)
-    return { missiles, launched: launched as W | null, estimate: estimate as Estimate | null, dressed }
+    return { missiles, launched: launched as W | null, estimate: estimate as Estimate | null, dressed, bandit }
   }
+  it('count each launch on the bandit, which the RWR hears rise under its lock (#257)', () => {
+    expect((rail(true, null).bandit as { launched?: number }).launched).toBe(1)
+  })
   it("leave the bandit's rail the same way", () => {
     const { missiles, launched, dressed } = rail(true, null)
     expect(size(minus(minus(launched!, gale), { x: 280, y: 0, z: 0 }))).toBeLessThan(1e-9)

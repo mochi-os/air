@@ -251,8 +251,10 @@ interface Flight {
   // Event-encoded like Input and Break.
   merge?: string
   // What the screen showed and what changed it (#70): "sim time|kind|value|
-  // source", kind one of view (cockpit, hud, ddi, chase, flypast, padlock),
-  // display (the DDI view's display), zoom (the view's optical zoom target),
+  // source", kind one of view (cockpit, hud, ddi, chase, flypast, weapon; padlock
+  // before #262), display (the DDI view's display), overlay (the HUD view's:
+  // full, edge, clean or bare), weapon (the weapon view's weapon), vantage (its
+  // camera: weapon, behind or target), zoom (the view's optical zoom target),
   // reset, padlock (on / off) or map (open / closed); source one of start, key,
   // stick, wheel, axis, mouse, look, view (the zoom a view switch recalls),
   // reset, dev or auto. The first entry of a match is its starting view and
