@@ -8,9 +8,10 @@ import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 
 // The cockpit's text when the view is zoomed in (#121). The faces the game draws over the model follow their size
-// on screen, as the DDIs do, and the model's own panel atlases keep the codec that keeps their lettering. engine.ts
-// cannot be imported (WebGL at module scope), so its functions are lifted as text and run against stand-ins.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// on screen, as the DDIs do. engine.ts cannot be imported (WebGL at module scope), so its functions are lifted as
+// text and run against stand-ins.
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 function lift(name: string): string {
   const start = source.indexOf(`function ${name}(`)
   if (start < 0) throw new Error(`${name} not found in engine.ts`)
@@ -119,28 +120,42 @@ describe('the faces the game draws over the model', () => {
     expect(f.canvas.calls[0]).toEqual(['setTransform', 2, 0, 0, 2, 0, 0])
   })
 
-  it('are every face built over the model: made by face_canvas, drawn through face_context, and listed to sharpen', () => {
-    for (const name of ['build_faces', 'build_standby', 'build_rwr', 'build_radalt', 'build_brake', 'build_cabin', 'build_clock', 'build_ifei', 'build_ufc']) {
-      expect(lift(name), name).toMatch(/face_canvas\(/)
-      expect(lift(name), name).not.toMatch(/createElement\("canvas"\)/)
-    }
-    for (const name of ['face_start', 'rwr_draw', 'radalt_draw', 'brake_draw', 'cabin_draw', 'clock_draw', 'faces_update', 'ifei_update', 'ufc_update']) {
+  // pit_faces lays them on the detailed cockpit (#308): each IFEI and UFC window and each dial on a canvas of its own;
+  // the displays' pages keep theirs, stepped with DDI_STEPS (below).
+  it('are every face laid on the cockpit: made by face_canvas, drawn through face_context, and listed to sharpen', () => {
+    const laid = lift('pit_faces')
+    expect(laid.match(/face_canvas\(/g)?.length).toBe(2)
+    expect(laid).toMatch(/const p=pit_pane\(q\), f=face_canvas\(/) // the IFEI's and the UFC's windows
+    expect(laid).toMatch(/const dial=\(name,size,material\)=>\{ const d=dials\[name\]; if\(!d\) return null; const f=face_canvas\(size,size\)/) // and every dial
+    expect(laid.match(/createElement\("canvas"\)/g)?.length).toBe(1) // the displays' pages alone
+    for (const name of ['face_start', 'rwr_draw', 'radalt_draw', 'brake_draw', 'cabin_draw', 'ifei_update', 'ufc_update']) {
       expect(lift(name), name).toMatch(/face_context\(/)
       expect(lift(name), name).not.toMatch(/getContext\(/)
     }
+    for (const name of ['clock_draw', 'hyd_face', 'volt_face', 'asi_face', 'alt_face', 'vsi_face', 'adi_face']) { // through face_start
+      expect(lift(name), name).toMatch(/face_start\(/)
+      expect(lift(name), name).not.toMatch(/getContext\(/)
+    }
+    // every face pit_faces keeps for its owner is one sharp_faces steps, and the windows with them
+    const kept = [...laid.matchAll(/\bu\.(\w+)=/g)].map((m) => m[1]).filter((k) => k !== 'screens' && k !== 'emergency')
+    expect(kept.sort()).toEqual(['battery', 'brake', 'cabin', 'clock', 'hydraulic', 'radalt', 'rwr', 'standby'])
+    for (const k of kept) expect(lift('sharp_faces'), k).toMatch(new RegExp(`u\\.${k}\\b`))
+    expect(lift('sharp_faces')).toMatch(/\.\.\.pit_new\.windows\.map\(w=>\["window\."\+w\.name,w,/)
   })
 
   it('are redrawn by their owners once they step', () => {
-    const run = new Function(`let ufc_dirty=false, ifei_dirty=false, faces_key="drawn", clocked=0; const clock_draw=()=>{ clocked++; }, face_sharpen=()=>true;
-      const u={ ufc:{}, ifei:{}, radalt:{ last:9 }, rwr:{ last:9 }, brake:{ psi:3000 }, cabin:{ feet:8000 }, clock:{},
-        standby:{ asi:{}, alt:{}, vsi:{}, adi:{}, last:9 }, faces:{ arm:{}, emergency:{}, stations:{}, defence:{} } }, ownship={ group:{ userData:u } };
+    const run = (windows: { name: string; kind: string }[], given = true) => new Function('windows', 'given', `let ufc_dirty=false, ifei_dirty=false, clocked=0; const clock_draw=()=>{ clocked++; }, face_sharpen=()=>true;
+      const u=given?{ radalt:{ last:9 }, rwr:{ last:9 }, brake:{ psi:3000 }, cabin:{ feet:8000 }, clock:{ shown:"1|2|3" }, hydraulic:{ one:2.83, two:2.83 }, battery:{ e:28, u:28 },
+        standby:{ asi:{}, alt:{}, vsi:{}, adi:{}, last:9 } }:{}, ownship={ group:{ userData:u } }, pit_new={ windows };
       ${lift('sharp_faces')} ${lift('faces_sharpen')}
       const names=sharp_faces(u).map(([name])=>name); faces_sharpen(1);
-      return { names, ufc_dirty, ifei_dirty, faces_key, clocked, radalt:u.radalt.last, rwr:u.rwr.last, psi:u.brake.psi, feet:u.cabin.feet, standby:u.standby.last };`)
-    expect(run()).toEqual({
-      names: ['ufc', 'ifei', 'radalt', 'rwr', 'brake', 'cabin', 'clock', 'asi', 'alt', 'vsi', 'adi', 'arm', 'emergency', 'stations', 'defence'],
-      ufc_dirty: true, ifei_dirty: true, faces_key: '', clocked: 1, radalt: 0, rwr: 0, psi: null, feet: null, standby: 0,
+      return { names, ufc_dirty, ifei_dirty, clocked, shown:u.clock?.shown, radalt:u.radalt?.last, rwr:u.rwr?.last, psi:u.brake?.psi, feet:u.cabin?.feet, one:u.hydraulic?.one, volts:u.battery?.e, standby:u.standby?.last };`)(windows, given)
+    expect(run([{ name: 'indicator_fuel', kind: 'ifei' }, { name: 'upfront_scratchpad', kind: 'ufc' }])).toEqual({
+      names: ['radalt', 'rwr', 'brake', 'cabin', 'clock', 'hydraulic', 'battery', 'asi', 'alt', 'vsi', 'adi', 'window.indicator_fuel', 'window.upfront_scratchpad'],
+      ufc_dirty: true, ifei_dirty: true, clocked: 1, shown: '', radalt: 0, rwr: 0, psi: null, feet: null, one: null, volts: null, standby: 0,
     })
+    expect(run([{ name: 'indicator_time', kind: 'ifei' }])).toMatchObject({ ifei_dirty: true, ufc_dirty: false }) // a window's own unit
+    expect(run([], false).names).toEqual([]) // nothing laid, nothing to step
   })
 })
 
@@ -150,46 +165,5 @@ describe('the DDIs', () => {
     const update = lift('screens_update')
     expect(update).toMatch(/const e=face_extent\(sc\.mesh,dpr\), px=e\?Math\.max\(e\[0\],e\[1\]\):0;/)
     expect(update).toMatch(/const want=DDI_STEPS\.find\(v=>v>=px\)\|\|DDI_STEPS\[DDI_STEPS\.length-1\];/)
-  })
-})
-
-describe('the annunciator lenses', () => {
-  // a lens's two canvases and the scale its legend was laid out at
-  const lens = (w: number, h: number) => new Function('THREE', `${canvases} ${line('LEGEND_DENSITY')} ${lift('legend')}
-    const m=legend("GO","#2fd24a",${w},${h}), off=m.userData.lens.off.image, on=m.userData.lens.on.image;
-    return { off:[off.width,off.height], on:[on.width,on.height], scale:off.calls.find((c)=>c[0]==="scale") };`)(THREE) as { off: number[]; on: number[]; scale: unknown[] }
-
-  it('lay out at 8,000 canvas pixels a metre of their height, and never under their 160 x 64', () => {
-    expect(lens(0.026, 0.010)).toEqual({ off: [200, 80], on: [200, 80], scale: ['scale', 1.25, 1.25] })
-    expect(lens(0.028, 0.016)).toEqual({ off: [320, 128], on: [320, 128], scale: ['scale', 2, 2] })
-    expect(lens(0.016, 0.008)).toEqual({ off: [160, 64], on: [160, 64], scale: ['scale', 1, 1] })
-  })
-})
-
-// The model's panel lettering is a few texels tall in 1024 px atlases. ETC1S codes them in 4x4 blocks that smear
-// it; UASTC keeps what the source has. tools/texswap.py encodes the cockpit's atlases so.
-describe('the cockpit\'s panel atlases', () => {
-  const glb = readFileSync(fileURLToPath(new URL('../assets/fa18c-old.glb', import.meta.url)))   // the old model's cockpit, the pilot's in first person until ours is built
-  const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8'))
-  const bin = glb.subarray(28 + glb.readUInt32LE(12))
-  // the KTX2 colour model of a texture's image: 163 ETC1S, 166 UASTC
-  const codec = (texture: number) => {
-    const t = json.textures[texture], view = json.bufferViews[json.images[t.extensions.KHR_texture_basisu.source].bufferView]
-    const ktx = bin.subarray(view.byteOffset, view.byteOffset + view.byteLength)
-    return ktx[ktx.readUInt32LE(48) + 12]
-  }
-  const textures = (name: string) => {
-    const m = json.materials.find((k: { name: string }) => k.name === name)
-    return [m.pbrMetallicRoughness?.baseColorTexture?.index, m.emissiveTexture?.index].filter((i) => i !== undefined) as number[]
-  }
-
-  it('are UASTC, the lit placards\' emissive map with them', () => {
-    const cockpit = ['Material_12', 'Material_13.001', 'Material_19', 'Material_20', 'EMISSIVE_LIGHTS'].flatMap(textures)
-    expect(cockpit).toHaveLength(6)
-    for (const t of cockpit) expect(codec(t), `texture ${t}`).toBe(166)
-  })
-
-  it('leave the airframe\'s livery in ETC1S', () => {
-    for (const t of ['Fuselage', 'Nose', 'WingL'].map((name) => textures(name)[0])) expect(codec(t), `texture ${t}`).toBe(163) // their base colour; the formation lights' emissive maps are small PNGs left as they are
   })
 })

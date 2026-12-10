@@ -112,7 +112,7 @@ describe('the engine', () => {
   const frame = (st: { mechanisms?: Mechanisms }, down: number) => block(st, down, FRAME, 1 / STROKE, { gear: LINE }, settled, advance)
   it('is found in exterior_pose', () => {
     expect(start).toBeGreaterThan(engine.indexOf('function exterior_pose('))
-    expect(end).toBeLessThan(engine.indexOf('// shift_node moves a node'))
+    expect(end).toBeLessThan(engine.indexOf('\n// _pose holds what exterior_value reads'))
   })
   it('draws a jet first seen with its gear down, all down', () => {
     const st: { mechanisms?: Mechanisms } = {}

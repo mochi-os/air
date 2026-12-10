@@ -3,7 +3,7 @@
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 #
 # usage: python3 -I test_check.py
-import ast, json, math, re, subprocess, sys, tempfile, unittest
+import ast, json, math, re, struct, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -74,12 +74,12 @@ class EntriesTest(unittest.TestCase):
 
 	def test_no_fact_is_a_guess(self):
 		# A shape no source shows is asked about, never guessed: any facts.json
-		# text saying it is guessed ("by eye", "estimated", "not measured", "unseen": verify's GUESS) is a guess unless the user signed it off
+		# text saying it is guessed ("by eye", "estimated", "not measured", "unseen": verify's GUESS) is a guess, which check.GUESSES must count
 		# (check.GUESSES), and a sign-off names a text that still says it
 		counts = guess_counts(check.FACTS)
-		unsigned = [f"{p}: says it is guessed (verify's GUESS words), no source measured it and the user has not signed it off (check.GUESSES)" for p in sorted(set(counts) - set(check.GUESSES))]
+		unsigned = [f"{p}: says it is guessed (verify's GUESS words), no source measured it and check.GUESSES does not enter it with what was guessed and why" for p in sorted(set(counts) - set(check.GUESSES))]
 		stale = [f"{p}: signed off in check.GUESSES but no longer says it is guessed" for p in sorted(set(check.GUESSES) - set(counts))]
-		grown = [f"{p}: holds {counts[p]} guesses where the sign-off covers {check.GUESSES[p][0]}: ask the user about the new one" for p in sorted(set(counts) & set(check.GUESSES)) if counts[p] != check.GUESSES[p][0]]
+		grown = [f"{p}: holds {counts[p]} guesses where the sign-off covers {check.GUESSES[p][0]}: enter the new one in check.GUESSES" for p in sorted(set(counts) & set(check.GUESSES)) if counts[p] != check.GUESSES[p][0]]
 		self.assertFalse(unsigned + stale + grown, "\n" + "\n".join(unsigned + stale + grown))
 
 
@@ -159,8 +159,8 @@ class CrosswiseTest(unittest.TestCase):
 
 class ProvenanceTest(unittest.TestCase):
 	# Our model's scripts never open the old model or the vendor downloads (the
-	# plan's Provenance check): no line of their code names them. far.py,
-	# fresh.py and pose.json serve the old model until the swap retires them.
+	# plan's Provenance check): no line of their code names them. fresh.py
+	# serves the old model until #312 retires it.
 	OURS = ["build.py", "stages.py", "check.py", "outline.py", "views.py", "fetch.py", "render.py",
 		"../verify/model.py", "../verify/camera.py", "../verify/photos.py", "../verify/cast.py", "../verify/crop.py", "../verify/view.py"]
 	FORBIDDEN = re.compile(r"downloads|fa18c-far|stores\.glb|fa18c\.glb|pose\.json|far\.py|fresh\.py")
@@ -590,6 +590,96 @@ class PanelLinesTest(unittest.TestCase):
 	def test_a_line_with_no_skin_near_it_is_missing(self):
 		with self.assertRaises(KeyError):
 			list(check.panel_lines(self.plate, {"lines": [], "mirrored": [], "cast": [{"name": "far", "points": [[900, 120, 0], [910, 120, 0]]}]}))
+
+
+def rewrite(path, change):
+	# rewrite a GLB's JSON chunk through change(document), its binary as it was
+	data = Path(path).read_bytes()
+	length = int.from_bytes(data[12:16], "little")
+	document, rest = json.loads(data[20:20 + length]), data[20 + length:]
+	change(document)
+	text = json.dumps(document).encode()
+	text += b" " * (-len(text) % 4)
+	Path(path).write_bytes(struct.pack("<III", 0x46546C67, 2, 20 + len(text) + len(rest)) + struct.pack("<II", len(text), 0x4E4F534A) + text + rest)
+
+
+class GlassTest(unittest.TestCase):
+	# The glass (check.glass()), on a model of boxes: the fixed windscreen in
+	# its gold, the canopy's glass and its frame's paint, each glass carrying
+	# its pane's measured transmission and marked see-through, the
+	# windscreen's reflection its measured colour; then each broken in turn
+	G = check.FACTS["layout"]["glass"]
+
+	def results(self, broken=None):
+		parts = {"windscreen": ("windscreen", box((1, 0, -0.3), (2, 0.5, 0.3))), "canopy": ("glass", box((-1, 0, -0.3), (1, 0.5, 0.3)))}
+		face = 2 * self.G["index"] / (self.G["index"] ** 2 + 1)
+		colours = {name: tuple(c * face for c in self.G[name]) for name in ("glass", "windscreen")}
+		index = {"glass": self.G["index"], "windscreen": self.G["index"]}
+		blend = {"glass", "windscreen"}
+		frame = {"canopy": "paint"}
+		specular = {"windscreen": tuple(self.G["reflection"])}
+		if broken:
+			broken(parts, colours, blend, frame, specular, index)
+		with tempfile.TemporaryDirectory() as d:
+			path = Path(d) / "m.glb"
+			glb(path, [{"name": n, "mesh": m, "material": f} for n, (f, m) in parts.items()], colours)
+
+			def change(document):
+				names = [m["name"] for m in document["materials"]]
+				for m in document["materials"]:
+					if m["name"] in blend:
+						m["alphaMode"] = "BLEND"
+					if m["name"] in specular:
+						m.setdefault("extensions", {})["KHR_materials_specular"] = {"specularColorFactor": list(specular[m["name"]])}
+					if m["name"] in index:
+						m.setdefault("extensions", {})["KHR_materials_ior"] = {"ior": index[m["name"]]}
+				for node in document["nodes"]:
+					if node["name"] in frame:
+						primitive = document["meshes"][node["mesh"]]["primitives"][0]
+						document["meshes"][node["mesh"]]["primitives"].append({**primitive, "material": names.index(frame[node["name"]])})
+			rewrite(path, change)
+			(Path(d) / "m.json").write_text(json.dumps({"joints": {}, "points": {}}))
+			rows = list(check.glass(check.Jet(path, Path(d) / "m.json")))
+		return [r["what"] for r in rows if check.failed(r)], len(rows)
+
+	def test_glass_built_to_the_photos_passes(self):
+		self.assertEqual(self.results(), ([], 10))
+
+	def test_a_windscreen_off_its_measured_tint_fails(self):
+		def broken(parts, colours, blend, frame, specular, index):
+			colours["windscreen"] = colours["glass"]
+		self.assertEqual(self.results(broken)[0], ["windscreen's base colour off its face-on transmission, linear"])
+
+	def test_a_pane_at_its_measured_colour_unscaled_by_the_physics_fails(self):
+		def broken(parts, colours, blend, frame, specular, index):
+			colours["glass"] = tuple(self.G["glass"])
+		self.assertEqual(self.results(broken)[0], ["glass's base colour off its face-on transmission, linear"])
+
+	def test_a_pane_without_its_index_fails(self):
+		def broken(parts, colours, blend, frame, specular, index):
+			del index["windscreen"]
+		self.assertEqual(self.results(broken)[0], ["windscreen's refractive index (IOR)"])
+
+	def test_glass_drawn_opaque_fails(self):
+		def broken(parts, colours, blend, frame, specular, index):
+			blend.discard("glass")
+		self.assertEqual(self.results(broken)[0], ["glass marked see-through (OPAQUE)"])
+
+	def test_a_windscreen_in_the_canopy_glass_fails(self):
+		def broken(parts, colours, blend, frame, specular, index):
+			parts["windscreen"] = ("glass", parts["windscreen"][1])
+		failed = self.results(broken)[0]
+		self.assertIn("windscreen wearing windscreen (it wears glass)", failed)
+
+	def test_a_windscreen_reflecting_uncoloured_fails(self):
+		def broken(parts, colours, blend, frame, specular, index):
+			del specular["windscreen"]
+		self.assertEqual(self.results(broken)[0], ["windscreen's reflection colour off its measured reflection, linear"])
+
+	def test_a_canopy_reflecting_the_windscreen_gold_fails(self):
+		def broken(parts, colours, blend, frame, specular, index):
+			specular["glass"] = specular["windscreen"]
+		self.assertEqual(self.results(broken)[0], ["glass's reflection colour off its measured reflection, linear"])
 
 
 class LensesTest(unittest.TestCase):
@@ -1968,6 +2058,38 @@ class PaintTest(unittest.TestCase):
 			heads.append(check.phased(face, uv, size, row[3:4], row, 0.14, 0.71)[0])
 			middles.append(check.phased(face, uv, size, row[3:4] + 0.46 * d, row, 0.14, 0.71)[0])
 		self.assertAlmostEqual(np.median(heads) / np.median(middles), check.drawn(t, 0.92, 0.14, 0.71), delta=0.005)
+
+	def test_a_fasteners_read_by_a_proud_edge_is_refused_and_one_on_a_curve_kept(self):
+		# a sheet of skin with a frame 0.6 in proud of it from x 0.3 on, as
+		# the canopy's frame over the sill: a read 0.3 in from its edge on
+		# the skin, or on the frame, is refused; one 1.3 in off is kept
+		def sheet(x0, x1, z, n=8):
+			xs, ys = np.linspace(x0, x1, n + 1), np.linspace(-3, 3, n + 1)
+			out = []
+			for i in range(n):
+				for j in range(n):
+					a, b, c, d = ([xs[i], ys[j], z], [xs[i + 1], ys[j], z], [xs[i + 1], ys[j + 1], z], [xs[i], ys[j + 1], z])
+					out += [[a, b, c], [a, c, d]]
+			return np.array(out, float)
+		skin = sheet(-3.0, 3.0, 0.0)
+		up, along = np.array([0.0, 0.0, 1.0]), np.array([0.0, 1.0, 0.0])
+		framed = np.concatenate([skin, sheet(0.3, 3.0, 0.6)])
+		near = np.ones(len(framed), bool)
+		self.assertTrue(check.stepped(np.zeros(3), up, along, framed, near))
+		self.assertTrue(check.stepped(np.array([0.6, 0.0, 0.6]), up, along, framed, near))
+		self.assertFalse(check.stepped(np.array([-1.0, 0.0, 0.0]), up, along, framed, near))
+		self.assertFalse(check.stepped(np.zeros(3), up, along, skin, np.ones(len(skin), bool)))
+		# a hole in the skin within reach (glass, an opening) counts as an edge
+		holed = skin[~((skin.mean(1)[:, 0] > 0.4) & (skin.mean(1)[:, 0] < 1.2) & (np.abs(skin.mean(1)[:, 1]) < 1.0))]
+		self.assertTrue(check.stepped(np.zeros(3), up, along, holed, np.ones(len(holed), bool)))
+		# a fillet curving 0.27 in over the reach (rows 45 and 50), and a
+		# 2 in radius whose nearest face leans 5 deg off it, keep their reads
+		angles = np.linspace(-1.2, 1.2, 25)
+		ring = np.c_[2 * np.sin(angles), 2 * np.cos(angles) - 2]
+		corner = lambda i, y: [ring[i, 0], y, ring[i, 1]]
+		curved = np.array([t for i in range(len(ring) - 1) for t in ([corner(i, -3), corner(i + 1, -3), corner(i + 1, 3)], [corner(i, -3), corner(i + 1, 3), corner(i, 3)])], float)
+		leaning = np.array([math.sin(math.radians(5)), 0.0, math.cos(math.radians(5))])
+		self.assertFalse(check.stepped(np.zeros(3), leaning, along, curved, np.ones(len(curved), bool)))
 
 	def test_eroded_keeps_only_what_holds_all_round(self):
 		mask = np.zeros((20, 20), bool)

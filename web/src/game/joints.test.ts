@@ -134,6 +134,17 @@ describe('rig and pose', () => {
     pose(posed, (drive) => (drive === 'gear' ? 0.2 : undefined))
     expect(root.getObjectByName('brace')!.visible).toBe(false)
   })
+  // A skinned mesh draws a bone's vertices whatever the bone's visible says (the cockpit's flags and stowed parts, #335)
+  it('collapses a shown bone to its head instead, and opens it again', () => {
+    const root = new THREE.Group(), bone = new THREE.Bone()
+    bone.name = 'flag'
+    root.add(bone)
+    const posed = rig(root, { flag: { motion: 'show', drive: 'flag', keys: [[0, 0], [1, 1]] } })
+    pose(posed, () => 0)
+    expect([bone.visible, bone.scale.x, bone.scale.y, bone.scale.z].map((v) => +v)).toEqual([1, 1e-4, 1e-4, 1e-4])
+    pose(posed, () => 1)
+    expect(bone.scale.toArray()).toEqual([1, 1, 1])
+  })
 })
 
 // The points file is the build's (tools/fa18c/build.py), copied beside the
@@ -182,32 +193,34 @@ function lift(name: string): string {
 }
 
 describe('the airframe each view draws', () => {
+  // our model's airframe: a part, a painted part, the simple cockpit and pilot (simple), and the canopy's glass (a pane, model.ts)
   const jet = (player: boolean) => {
-    const node = () => ({ visible: true })
-    return { userData: { player, exterior: { object: node(), airframe: [node(), node()] }, legacy: [node(), node()], pit: [node()], cockpitHide: [node()] } }
+    const node = (material?: object, simple = false) => ({ visible: true, userData: { simple }, material })
+    return { userData: { player, exterior: { object: node(), airframe: [node(), node([{ name: 'paint', userData: {} }]), node({ name: 'pilot', userData: {} }, true), node({ name: 'glass', userData: { pane: true } })] },
+      pitnew: [{ visible: false }] } }
   }
   const run = new Function(`const cfg={ view:"chase" };
     ${lift('airframe_show')}
-    return (g,view,force)=>{ cfg.view=view; airframe_show(g,force); const u=g.userData; return { ours:u.exterior.object.visible, frame:u.exterior.airframe.map((o)=>o.visible), old:u.legacy.map((o)=>o.visible), pit:u.pit[0].visible, pilot:u.cockpitHide[0].visible }; };`)() as (
-    g: ReturnType<typeof jet>, view: string, force?: boolean) => { ours: boolean; frame: boolean[]; old: boolean[]; pit: boolean; pilot: boolean }
-  it('draws our model outside and the old cockpit in first person on the pilot\'s jet, our stores in both', () => {
+    return (g,view,force)=>{ cfg.view=view; airframe_show(g,force); const u=g.userData; return { ours:u.exterior.object.visible, frame:u.exterior.airframe.map((o)=>o.visible), pit:u.pitnew[0].visible }; };`)() as (
+    g: ReturnType<typeof jet>, view: string, force?: boolean) => { ours: boolean; frame: boolean[]; pit: boolean }
+  it('draws our whole model outside, and in first person on the pilot\'s jet the detailed cockpit in place of the simple one and the pilot, through no glass', () => {
     const g = jet(true)
-    expect(run(g, 'chase', true)).toEqual({ ours: true, frame: [true, true], old: [false, false], pit: false, pilot: false })
-    // in first person our airframe's meshes hide behind the old one, our model (its stores and rounds) still drawn;
-    // the figure is cockpit_hidden's to hide
-    expect(run(g, 'cockpit')).toEqual({ ours: true, frame: [false, false], old: [true, true], pit: true, pilot: false })
-    expect(run(g, 'hud')).toEqual({ ours: true, frame: [true, true], old: [false, false], pit: false, pilot: false })
+    expect(run(g, 'chase', true)).toEqual({ ours: true, frame: [true, true, true, true], pit: false })
+    expect(run(g, 'cockpit')).toEqual({ ours: true, frame: [true, true, false, false], pit: true })
+    expect(run(g, 'hud')).toEqual({ ours: true, frame: [true, true, true, true], pit: false })
   })
-  it('hides the old pilot every frame outside, whoever showed him', () => {
+  it('redraws only when the view crosses into or out of the cockpit, or is made to', () => {
     const g = jet(true)
     run(g, 'chase', true)
-    g.userData.cockpitHide[0].visible = true   // cockpit_hidden on a switch between two outside views
-    expect(run(g, 'flypast').pilot).toBe(false)
+    g.userData.exterior.airframe[2].visible = false
+    expect(run(g, 'flypast').frame[2]).toBe(false)   // outside to outside: left as it is
+    expect(run(g, 'flypast', true).frame[2]).toBe(true)
   })
-  it('never draws the old airframe on another jet, and leaves its model to the distance stages', () => {
+  it('never touches another jet\'s meshes, and leaves its model to the distance stages', () => {
     const g = jet(false)
     g.userData.exterior.object.visible = false   // a distant stage has it hidden
-    expect(run(g, 'cockpit', true)).toEqual({ ours: false, frame: [true, true], old: [false, false], pit: false, pilot: false })
+    g.userData.exterior.airframe[3].visible = true
+    expect(run(g, 'cockpit', true)).toEqual({ ours: false, frame: [true, true, true, true], pit: false })
   })
 })
 

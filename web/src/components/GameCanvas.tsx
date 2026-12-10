@@ -73,9 +73,6 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   RWD: msg`RWD`,
   // Left wing down, after the roll trim's figure in the trim row
   LWD: msg`LWD`,
-  // The developer's stabilator calibration step in the same stack: {cycle} is
-  // its number, 1 to 7
-  'STAB {cycle}': msg({ message: 'STAB {cycle}' }),
   // A teams match's running score, on the map and in the HUD view: {score}
   // is the side's total
   'RED {score}': msg({ message: 'RED {score}' }),
@@ -167,7 +164,6 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   'MASTER ARM SAFE': msg`MASTER ARM SAFE`,
   // The AIM-120's refusals: no radar track to give it, or only a track where it
   // needs the single-target track the lock gives
-  'NO RADAR LOCK': msg`NO RADAR LOCK`,
   'DISPENSER OFF': msg`DISPENSER OFF`,
   'PILOT DOWN': msg`PILOT DOWN`,
   WINS: msg`WINS`,

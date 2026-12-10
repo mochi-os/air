@@ -5,14 +5,51 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
+import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
-import * as plates from './plates'
+import * as cockpit from './cockpit'
 
 // A remote jet's speed brake is animated from the target the wire carries,
 // eased at the actuator's own travel (2.5 s stowed to full, the flight
 // core's Rate.Brake) so a wingman's panel opens at the pace the ownship's
 // does. engine.ts cannot be imported (WebGL at module scope).
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// the detailed cockpit's points file: each control's joint, and the dials
+const points = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c-cockpit.json', import.meta.url)), 'utf8')) as cockpit.Points & {
+  cockpit: { dials: Record<string, { centre: number[]; radius: number }> }
+}
+
+// The cockpit's controls tied to the game (#308): pit_wiring() gives each joint the game has a state for its wire,
+// read every frame to fly the control and set by a click (pit_new_click). They are lifted together, from PitWire to
+// pit_new_wheel, their types stripped, and run against a scope that hands every name they reach a stand-in,
+// cockpit.ts stepping the controls.
+// a stand-in that answers every property and every call with itself
+const loose: unknown = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPrimitive ? () => 0 : loose), apply: () => loose })
+interface Wire { read?: () => number; set?: (v: number) => void }
+interface Wiring { wires: Record<string, Wire>; click: (f: unknown, r: unknown, d: number) => boolean }
+function pit(scope: Record<string, unknown>): Wiring {
+  const start = source.indexOf('\ntype PitWire=')
+  const end = source.indexOf('\nif(DEV_MODE) (dev_global as any).dev_pitclick=', start)
+  expect(start, 'PitWire in engine.ts').toBeGreaterThan(0)
+  expect(end, 'pit_new_wheel ends in engine.ts').toBeGreaterThan(start)
+  const text = ts.transpileModule(source.slice(start, end), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
+  const given = { pit_step: cockpit.step, pit_turn: cockpit.turn, pit_work: cockpit.press, pit_let: cockpit.release, pit_roll: cockpit.wheel, setTimeout: (f: () => void) => f() }   // a click's spring lets go at once
+  for (const [k, v] of Object.entries(given)) if (!(k in scope)) scope[k] = v
+  const world = new Proxy(scope as Record<string | symbol, unknown>, {
+    has: (t, k) => k in t || !(k in globalThis),   // every free name the functions reach is the scope's
+    get: (t, k) => (k in t ? t[k] : k === Symbol.unscopables ? undefined : loose),   // with() asks for unscopables first: none
+    set: (t, k, v) => { t[k] = v; return true },
+  })
+  return new Function('world', `with(world){ ${text}\n return { wires:pit_wiring(), click:pit_new_click }; }`)(world) as Wiring
+}
+// clicks one control through its wire, d +1 the right button and -1 the left, its sense +1: a cockpit with no meshes
+function click(scope: Record<string, unknown>, name: string, d: number): boolean {
+  const rests: Record<string, number> = {}
+  for (const c of Object.values(points.joints)) if (c.drive) rests[c.drive] = c.rest ?? rests[c.drive] ?? 0
+  const f = { root: new THREE.Object3D(), points, posed: [], values: { ...rests }, rests, held: null, sense: { [name]: 1 } }
+  return pit(scope).click(f, { name, x: 0, y: 0, radius: 1, depth: 1, world: new THREE.Vector3() }, d)
+}
 
 describe('the remote speed brake', () => {
   it("opens at the actuator's pace", () => {
@@ -88,10 +125,15 @@ describe('the ANTI SKID switch', () => {
     expect(['runway', 'apron', 'final', 'air', 'joust'].map(spawn)).toEqual([true, true, true, true, true])
   })
 
-  it('is rigged OFF level and ON up, and a click throws it', () => {
-    expect(source).toMatch(/\{ name:"antiskid", track:\/\^Switch_FULL_ANTISKID_LeftPanel_AN\/i, drive:"antiskid" \}/)
-    expect(source).toMatch(/case "antiskid": f=\(st===ownship&&antiskid\)\?1:0; break;/)
-    expect(/const PIT_SWITCHES=\{([\s\S]*?)\};/.exec(source)?.[1] ?? '').toContain('antiskid:"antiskid"')
+  it('is wired to the cockpit\'s switch, ON then OFF, and a click throws it', () => {
+    expect(points.joints.brake_skid.positions).toBe(2)
+    const scope: Record<string, unknown> = { antiskid: true }, w = pit(scope).wires.brake_skid
+    expect(w.read!()).toBe(0)
+    for (const [d, on] of [[1, false], [1, true], [-1, false], [-1, true]] as [number, boolean][]) {
+      expect(click(scope, 'brake_skid', d)).toBe(true)
+      expect(scope.antiskid, `${d}`).toBe(on) // either button throws it
+      expect(w.read!()).toBe(on ? 0 : 1)
+    }
     if (!pressfn) throw new Error('pit_press not found in engine.ts')
     const press = new Function('on', `let antiskid=on; ${pressfn} pit_press("antiskid",1); return antiskid;`)
     expect(press(true)).toBe(false)
@@ -208,10 +250,19 @@ describe('the emergency/parking brake handle', () => {
     expect([handle(0, 'norm'), handle(0, 'park'), handle(0, 'emerg')]).toEqual(['park', 'norm', 'park'])
   })
 
+  // The cockpit's handle is two joints, brake_handle drawn out to its detent and brake_handle_twist turned on it:
+  // each reads the brake's state, and a click on either ring steps the whole handle (#338): out NORM, EMERG, PARK
+  // on the right button, back in on the left, which releases it.
   it('draws the handle out for EMERG and PARK and turns it for PARK alone', () => {
-    expect(source).toMatch(/\{ name:"parkpull",\s+track:\/\^LANDING_GEAR_Switch_ParkingBrake_AN_287\/i,\s+drive:"parkpull" \}/)
-    expect(source).toMatch(/case "parkbrake": f=\(st===ownship&&parking\)\?1:0; break;/)
-    expect(source).toMatch(/case "parkpull": f=\(st===ownship&&\(parking\|\|pulled\)\)\?1:0; break;/)
+    const at = (s: Record<string, unknown>) => (s.parking && s.pulled ? 'both' : s.parking ? 'park' : s.pulled ? 'emerg' : 'norm')
+    const state = (from: string) => ({ parking: from === 'park', pulled: from === 'emerg' })
+    const shown = (from: string) => { const w = pit(state(from)).wires; return [w.brake_handle.read!(), w.brake_handle_twist.read!()] }
+    expect([shown('norm'), shown('emerg'), shown('park')]).toEqual([[0, 0], [1, 0], [1, 1]]) // STOWED, OUT; and turned
+    expect(points.joints.brake_handle_twist).toMatchObject({ parent: 'brake_handle', positions: 3 }) // EMERG, PARK, and past PARK to release
+    const clicked = (name: string, from: string, d: number) => { const s: Record<string, unknown> = state(from); click(s, name, d); return at(s) }
+    expect([clicked('brake_handle', 'norm', 1), clicked('brake_handle', 'emerg', 1), clicked('brake_handle', 'park', 1)]).toEqual(['emerg', 'park', 'park']) // stepped out NORM, EMERG, PARK on the right button, held at PARK
+    expect([clicked('brake_handle', 'park', -1), clicked('brake_handle', 'emerg', -1), clicked('brake_handle', 'norm', -1)]).toEqual(['emerg', 'norm', 'norm']) // and back in on the left
+    expect([clicked('brake_handle_twist', 'emerg', 1), clicked('brake_handle_twist', 'park', -1), clicked('brake_handle_twist', 'park', 1)]).toEqual(['park', 'emerg', 'park']) // the twist's ring works the handle as the handle's does
   })
 })
 
@@ -235,196 +286,16 @@ describe('the brake pressure gauge', () => {
     expect(needle(2891.6).psi).toBe(2892)
   })
 
-  it('is built on the ownship and redrawn as the accumulator moves', () => {
-    expect(source).toMatch(/build_standby\(g\); build_brake\(g\); build_cabin\(g\); build_clock\(g\); build_screens\(g\);/)
+  it('is laid on the cockpit\'s brake pressure dial, lit as its gauges, and redrawn as the accumulator moves', () => {
+    const line = /\n\t\{ const f=dial\("brake_pressure",128,gauge_material\);[^\n]*\n/.exec(source)?.[0] ?? '' // in pit_faces, where the cockpit's dials are laid
+    expect(line).not.toBe('')
+    const laid = (has: boolean) => new Function('has', `const u={}, drawn=[], brake_accumulator=2891.6, gauge_material=()=>"gauge", brake_draw=(b,psi)=>drawn.push([b,psi]);
+      const dial=(name,size,material)=>has?{ name, size, material:material() }:null; ${line} return { u, drawn };`)(has) as { u: { brake?: Record<string, unknown> }; drawn: unknown[][] }
+    const { u, drawn } = laid(true)
+    expect(u.brake).toEqual({ name: 'brake_pressure', size: 128, material: 'gauge', psi: null })
+    expect(drawn).toEqual([[u.brake, 2891.6]]) // drawn as it is laid
+    expect(laid(false)).toEqual({ u: {}, drawn: [] }) // nothing on a cockpit with no such dial
+    expect(points.cockpit.dials.brake_pressure.radius).toBeGreaterThan(0)
     expect(source).toMatch(/\n\tif\(bk&&bk\.psi!==Math\.round\(brake_accumulator\)\) brake_draw\(bk,brake_accumulator\);/)
-  })
-})
-
-// The cockpit shell (Object_1372) is a low-detail copy of the pit, and over the
-// lower left panel it stood as a block 4 cm in front of the modelled one. The
-// cut is checked on the real model: the shell's triangles are read from the
-// GLB, cut by model_cut, and the lines from the design eye to the gauge and the
-// controls the block hid are traced through what is left of it.
-describe('the cockpit shell over the lower left panel', () => {
-  const glb = readFileSync(fileURLToPath(new URL('../assets/fa18c-old.glb', import.meta.url)))   // the old model's cockpit, the pilot's in first person until ours is built
-  const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8'))
-  const bin = glb.subarray(28 + glb.readUInt32LE(12))
-  const read = (i: number) => {
-    const a = json.accessors[i], view = json.bufferViews[a.bufferView], n = { SCALAR: 1, VEC3: 3 }[a.type as 'SCALAR' | 'VEC3'] ?? 1
-    const start = (view.byteOffset ?? 0) + (a.byteOffset ?? 0), data = bin.buffer.slice(bin.byteOffset + start, bin.byteOffset + start + a.count * n * (a.componentType === 5126 || a.componentType === 5125 ? 4 : 2))
-    return a.componentType === 5126 ? new Float32Array(data) : a.componentType === 5125 ? new Uint32Array(data) : new Uint16Array(data)
-  }
-  const parent = new Map<number, number>()
-  json.nodes.forEach((n: { children?: number[] }, i: number) => (n.children ?? []).forEach((c) => parent.set(c, i)))
-  const matrix = (i: number | undefined): THREE.Matrix4 => {
-    if (i === undefined) return new THREE.Matrix4()
-    const n = json.nodes[i], m = n.matrix ? new THREE.Matrix4().fromArray(n.matrix) : new THREE.Matrix4().compose(new THREE.Vector3(...(n.translation ?? [0, 0, 0])), new THREE.Quaternion(...(n.rotation ?? [0, 0, 0, 1])), new THREE.Vector3(...(n.scale ?? [1, 1, 1])))
-    return matrix(parent.get(i)).multiply(m)
-  }
-  // a node's mesh as model_cut meets it: one mesh named for its node, in the GLB's scene frame; the shell by default
-  const scene = (name = 'Object_1372') => {
-    const node = json.nodes.findIndex((n: { name?: string }) => n.name === name), primitive = json.meshes[json.nodes[node].mesh].primitives[0]
-    const geometry = new THREE.BufferGeometry()
-    geometry.setAttribute('position', new THREE.BufferAttribute(read(primitive.attributes.POSITION) as Float32Array, 3))
-    geometry.setIndex(new THREE.BufferAttribute(read(primitive.indices), 1))
-    const mesh = new THREE.Mesh(geometry); mesh.name = name; mesh.applyMatrix4(matrix(node))
-    const root = new THREE.Group(); root.add(mesh); root.updateMatrixWorld(true); return { root, mesh }
-  }
-  const cutfn = /\nfunction model_cut\(scene, cut\)\{[\s\S]*?\n\treturn \(index\.length-kept\.length\)\/3; \}\n/.exec(source)?.[0] ?? ''
-  const spec = /\n\t\tcut:\[ (\{ node:"Object_1372", boxes:\[[\s\S]*?\} \] \}),/.exec(source)?.[1] ?? ''
-  const levers = /\n\t\t\t(\{ node:"Object_1101", boxes:\[[\s\S]*?\} \] \}),/.exec(source)?.[1] ?? ''   // the second cut: the fixed levers under the faces (G5)
-  const coaming = /\n\t\t\t(\{ node:"Object_1095", boxes:\[[\s\S]*?\} \] \}) \],/.exec(source)?.[1] ?? ''   // the third: the glare shield's lower edge over the DDIs' outer top corners (#132)
-  const cut = (box: string, name?: string) => { const s = scene(name); const n = new Function('THREE', 'scene', `${cutfn} return model_cut(scene, ${box});`)(THREE, s.root) as number; return { ...s, n } }
-  // the first shell triangle between the design eye and a point, if any
-  const eye = new THREE.Vector3(0, 1.379, 3.971)
-  const blocked = (mesh: THREE.Mesh, point: number[]) => {
-    const target = new THREE.Vector3(...point), ray = new THREE.Raycaster(eye, target.clone().sub(eye).normalize(), 0, eye.distanceTo(target) - 0.004)
-    mesh.material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })
-    return ray.intersectObject(mesh).length > 0
-  }
-  // in the GLB's frame: the brake gauge's centre (fitted to FO-5's layout) and the controls the lower left block hid;
-  // the clock's hub and the cockpit altimeter under the pedestal block; AV COOL under the right one
-  const hidden: Record<string, number[]> = { gauge: [0.331, 0.675, 4.45], hookbypass: [0.376, 0.675, 4.424], ldg: [0.358, 0.711, 4.457], parkbrake: [0.306, 0.664, 4.494], firetest: [0.293, 0.648, 4.433], apu: [0.353, 0.654, 4.378], ground: [0.384, 0.659, 4.386],
-    clock: [-0.068, 0.615, 4.529], cabin: [-0.066, 0.56, 4.515], avcool: [-0.404, 0.709, 4.434],
-    // and the fuel panel's legends under the slate that stood over it (#146): PROBE, EXTEND, WINGS and EXT TANKS
-    probe: [0.369, 0.6635, 4.1484], extend: [0.3518, 0.6605, 4.1122], wings: [0.3269, 0.6561, 4.1442], tanks: [0.2997, 0.6513, 4.1525] }
-
-  // the glare shield's strip across each DDI's outer top corner, in front of the panel: the top row's outer pushbutton
-  // caps, in the GLB's frame, which it hid from the eye; and the next caps in, which it never did
-  it('hid the DDIs\' outer top pushbuttons and the glareshield\'s lights with the glare shield\'s lower edge, and is cut clear of them', () => {
-    expect(coaming).not.toBe('')
-    const whole = scene('Object_1095'), open = cut(coaming, 'Object_1095')
-    expect(open.n).toBe(13 + 73) // the two strips, six triangles a side, and one behind the panel the right box takes with them; and where the strip crosses the glareshield's light panels (#140), 35 left and 37 right, and one more behind on the right
-    for (const [name, point] of Object.entries({ left: [0.2553, 1.1504, 4.4533], right: [-0.2545, 1.1509, 4.4533],
-      // the lights' faces it crossed (#140): the two FIRE lights, GO and L BLEED on the left, RCDR ON on the right
-      fireL: [0.2092, 1.1951, 4.452], fireR: [-0.2054, 1.1956, 4.452], go: [0.1558, 1.2174, 4.452], lbleed: [0.1558, 1.2071, 4.452], rcdr: [-0.1312, 1.2174, 4.452] })) {
-      expect(blocked(whole.mesh, point), name).toBe(true)
-      expect(blocked(open.mesh, point), name).toBe(false)
-    }
-    for (const point of [[0.233, 1.1504, 4.4533], [-0.2321, 1.1509, 4.4533]]) expect(blocked(whole.mesh, point)).toBe(false)
-  })
-
-  it('is cut once, on load, before the model is normalised', () => {
-    expect(spec).not.toBe('')
-    expect(source).toMatch(/\n\t\t\t\tfor\(const cut of spec\.cut\|\|\[\]\) model_cut\(gltf\.scene, cut\);\n\t\t\t\tconst proto=normalise_model\(gltf\.scene, spec\);/)
-  })
-
-  it('stood in front of the gauge and the controls, and is cut clear of them', () => {
-    const whole = scene(), open = cut(spec)
-    for (const [name, point] of Object.entries(hidden)) {
-      expect(blocked(whole.mesh, point), name).toBe(true)
-      expect(blocked(open.mesh, point), name).toBe(false)
-    }
-  })
-
-  // The side consoles' plates (#146) sit on the panels' faces, which stand 3-6 mm proud of the console: from the design
-  // eye nothing of the console's own mesh lies in front of their legends. From the jet's frame to the GLB's is
-  // normalise_model's for this model: a scale, the GLB's z forward and x to the left, and an offset.
-  it('has nothing of the consoles in front of the console plates\' legends', () => {
-    const s = 1.029842, t = [1.573411, -0.731255, -0.000983]
-    const glb = (p: number[]) => new THREE.Vector3(-(p[2] - t[2]) / s, (p[1] - t[1]) / s, (p[0] - t[0]) / s)
-    const eye = glb([5.6777, 0.669, 0]), consoles = { left: scene('Object_1089').mesh, right: scene('Object_1092').mesh }
-    for (const m of Object.values(consoles)) m.material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })
-    let checked = 0
-    for (const [name, p] of Object.entries(plates.PLATES)) {
-      if (p.lighting !== 'console' || name === 'tie') continue // the GEN TIE plate is on the shell's wall, where the model has no panel
-      const mesh = p.origin[2] < 0 ? consoles.left : consoles.right
-      const gaps = p.legends.map((l) => {
-        const target = glb(plates.point(p, l.at, 0.0004)), d = eye.distanceTo(target)
-        const hit = new THREE.Raycaster(eye, target.clone().sub(eye).normalize(), 0, d).intersectObject(mesh)[0]
-        return hit ? d - hit.distance : 0
-      }).sort((a, b) => a - b)
-      expect(gaps[Math.floor(gaps.length / 2)], name).toBeLessThan(0.001)
-      checked++
-    }
-    expect(checked).toBe(22)
-  })
-
-  it('takes only those blocks: 202 of the shell\'s 2,226 triangles, none outside the boxes, and leaves the main panel\'s face', () => {
-    const open = cut(spec)
-    expect(open.n).toBe(136 + 66) // the three blocks, and the rest of the fuel panel's slate (#146)
-    expect(open.mesh.geometry.index?.count).toBe((2226 - 202) * 3)
-    // the AMPCD's aperture on the shell's panel face, which the AMPCD's screen is seated on, stays
-    expect(blocked(open.mesh, [0, 0.85, 4.47])).toBe(true)
-  })
-
-  // The levers the model stands on the panels a face is drawn over (faces.ts, G5): the MASTER ARM switch's beside the
-  // left DDI, and the earlier dispenser panel's switches and ECM knob on the pedestal. within counts the mesh's
-  // triangles wholly inside a box, in the GLB's frame; behind are points on the pedestal panel behind three of them.
-  const within = (mesh: THREE.Mesh, lo: number[], hi: number[]) => {
-    const at = mesh.geometry.attributes.position, index = mesh.geometry.index?.array ?? [], box = new THREE.Box3(new THREE.Vector3(...lo), new THREE.Vector3(...hi)), v = new THREE.Vector3()
-    let n = 0
-    for (let t = 0; t < index.length; t += 3) if ([0, 1, 2].every((k) => box.containsPoint(v.fromBufferAttribute(at, index[t + k]).applyMatrix4(mesh.matrixWorld)))) n++
-    return n
-  }
-  const arm = [[0.3107, 1.0068, 4.3864], [0.3495, 1.0699, 4.4738]], pedestal = [[-0.0194, 0.5262, 4.4641], [0.0922, 0.6524, 4.5369]]
-  const behind: Record<string, number[]> = { mode: [-0.0055, 0.615, 4.5369], receiver: [0.0364, 0.589, 4.5369], jammer: [0.0713, 0.602, 4.5369] }
-  // and the parts the plates build to move (plates.ts, #144-#146): the SELECT JETT knob, the canopy jettison handle in two
-  // boxes, and the side consoles' eleven levers - INTR WING, MC, HYD ISOL, RLY, G XMT, ILS, CRYPTO, MODE 4, MASTER and the
-  // two antenna selects
-  const built = [...levers.matchAll(/\{ lo:\[([-\d.,]+)\], hi:\[([-\d.,]+)\] \}/g)].map((m) => [m[1], m[2]].map((v) => v.split(',').map(Number))).slice(2)
-  it('takes the fixed levers off the panels the faces are drawn on: 826 of that mesh\'s 5,572 triangles', () => {
-    expect(levers).not.toBe('')
-    expect(levers).toContain(JSON.stringify(arm[0]).replace(/"/g, '')); expect(levers).toContain(JSON.stringify(pedestal[1]).replace(/"/g, ''))   // the boxes checked are the boxes cut
-    const whole = scene('Object_1101'), open = cut(levers, 'Object_1101')
-    expect(within(whole.mesh, arm[0], arm[1])).toBeGreaterThan(0); expect(within(open.mesh, arm[0], arm[1])).toBe(0)
-    expect(within(whole.mesh, pedestal[0], pedestal[1])).toBeGreaterThan(0); expect(within(open.mesh, pedestal[0], pedestal[1])).toBe(0)
-    for (const [name, point] of Object.entries(behind)) {
-      expect(blocked(whole.mesh, point), name).toBe(true)
-      expect(blocked(open.mesh, point), name).toBe(false)
-    }
-    expect(built).toHaveLength(14)
-    for (const [lo, hi] of built) { expect(within(whole.mesh, lo, hi), `${lo}`).toBeGreaterThan(0); expect(within(open.mesh, lo, hi), `${lo}`).toBe(0) }
-    expect(open.n).toBe(242 + 584)
-    expect(open.mesh.geometry.index?.count).toBe((5572 - 826) * 3)   // the rest of the cockpit's levers stay
-  })
-})
-
-// The canopy sills' rivet heads (#147) are built as geometry where the texture paints
-// them, in the frame of the canopy frame mesh (Object_1329), so they open and jettison
-// with it. Each must sit on that mesh's surface and face out of it, 25 to a sill.
-describe('the canopy sill rivets', () => {
-  const glb = readFileSync(fileURLToPath(new URL('../assets/fa18c-old.glb', import.meta.url)))   // the old model's cockpit, the pilot's in first person until ours is built
-  const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8'))
-  const bin = glb.subarray(28 + glb.readUInt32LE(12))
-  const read = (i: number) => {
-    const a = json.accessors[i], view = json.bufferViews[a.bufferView], n = { SCALAR: 1, VEC2: 2, VEC3: 3 }[a.type as 'SCALAR' | 'VEC2' | 'VEC3'] ?? 1
-    const start = (view.byteOffset ?? 0) + (a.byteOffset ?? 0), data = bin.buffer.slice(bin.byteOffset + start, bin.byteOffset + start + a.count * n * (a.componentType === 5126 || a.componentType === 5125 ? 4 : 2))
-    return a.componentType === 5126 ? new Float32Array(data) : a.componentType === 5125 ? new Uint32Array(data) : new Uint16Array(data)
-  }
-  const node = json.nodes.find((n: { name?: string }) => n.name === 'Object_1329')
-  const triangles: THREE.Triangle[] = []
-  for (const p of json.meshes[node.mesh].primitives) {
-    const pos = read(p.attributes.POSITION), index = read(p.indices)
-    const at = (k: number) => new THREE.Vector3(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2])
-    for (let t = 0; t < index.length; t += 3) triangles.push(new THREE.Triangle(at(index[t]), at(index[t + 1]), at(index[t + 2])))
-  }
-  const table = /\nconst RIVETS=\[\n([\s\S]*?)\];\n/.exec(source)?.[1] ?? ''
-  const rivets = [...table.matchAll(/\[([-\d.,]+)\]/g)].map((m) => m[1].split(',').map(Number))
-
-  it('number 25 to each sill', () => {
-    expect(rivets).toHaveLength(50)
-    expect(rivets.filter((r) => r[0] > 0)).toHaveLength(25)
-  })
-
-  it('sit on the canopy frame and face out of it', () => {
-    const closest = new THREE.Vector3(), normal = new THREE.Vector3()
-    for (const [x, y, z, nx, ny, nz] of rivets) {
-      const p = new THREE.Vector3(x, y, z)
-      let best = Infinity, facing = 0
-      for (const tri of triangles) {
-        tri.closestPointToPoint(p, closest); const d = closest.distanceTo(p)
-        if (d < best) { best = d; tri.getNormal(normal); facing = Math.abs(normal.dot(new THREE.Vector3(nx, ny, nz).normalize())) }
-      }
-      expect(best, `rivet at ${x},${y},${z}`).toBeLessThan(0.0005)
-      expect(facing, `rivet at ${x},${y},${z}`).toBeGreaterThan(0.99)
-    }
-  })
-
-  it('are children of the canopy frame', () => {
-    expect(source).toMatch(/const frame=g\.getObjectByName\("Object_1329"\);[^\n]*\n/)
-    expect(source).toMatch(/frame\.add\(heads\);/)
-    expect(source).toMatch(/build_faces\(g\); build_rivets\(g\); \}/)
   })
 })

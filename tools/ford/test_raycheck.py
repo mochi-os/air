@@ -112,7 +112,7 @@ class LoadTest(unittest.TestCase):
 		"needs node, ~/bin/bwrap-build and ../gltfpack-native")
 	def test_load_reads_the_game_s_packed_model_as_built(self):
 		# the game's model is meshopt-compressed (pack.py): the same triangles, faces and sides
-		work = HERE / "references" / "pack" / "test"
+		work = pack.WORK / "test"
 		work.mkdir(parents=True, exist_ok=True)
 		glb(work / "model.glb")
 		pack.sandboxed([str(pack.GLTFPACK), "-i", str(work / "model.glb"), "-o", str(work / "packed.glb"), "-cc", "-noq", "-kn", "-km", "-ke"])

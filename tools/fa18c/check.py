@@ -35,12 +35,14 @@ WING = ["wing_inner_{s}", "wing_outer_{s}", "flap_leading_inner_{s}", "flap_lead
 PAINTED = {"layout.stencils"}   # facts only the paint's atlas shows
 TONES_BIAS = 0.25   # what the bake's own side-to-side shading adds to the panels' tones' slope (weathering())
 
-# A shape no source shows is asked about, never guessed: every facts.json
-# text saying it is guessed (verify's GUESS words: "by eye", "estimated",
-# "not measured", "unseen" and the like) is listed here with the user's
-# sign-off (its path, how many guesses the text held when they signed it, the
-# date and what they approved), or test_check fails; a text that gains a
-# guess fails again until it is signed again
+# A shape no source shows is guessed only once the sources and photos are
+# exhausted, and every guess is counted here: every facts.json text saying it
+# is guessed (verify's GUESS words: "by eye", "estimated", "not measured",
+# "unseen" and the like) is listed with its path, how many guesses the text
+# held when entered, the date and what was guessed and why (the user's
+# sign-off before 2026-12-07; since then their standing permission), or
+# test_check fails; a text that gains a guess fails again until it is entered
+# again
 GUESSES = {
 	"layout.lights.lenses.note": (1, "user, 2026-11-24: as recommended: the fold fairings' position lights' lenses 1.2 in across in the LEX lenses' measured colours, no photo showing them unlit (#262)"),
 	"layout.motion.cabin.note":(1, "user, 2026-11-20: as recommended: the cabin ram air scoop door's stroke 1 s; no source times it"),
@@ -90,10 +92,62 @@ GUESSES = {
 	"layout.gear.note": (13, "user, 2026-11-16: the nose holdback folding evenly with the oleo's stroke from out to standing, its fold between estimated; user, 2026-11-16: the main pivot nut's 0.8 in thickness; the nose post's eye rings' 0.6 in stock; the nose post's port wiring, read by eye; user, 2026-11-16: the main wheels' 0.6 in web, their holes' 2 in reach, the cap plate's 0.2 in thickness and the sidewall widest 0.45 of the way to the tread; the main lower casting's 1 in pocket over half its length; the nose leg's two hydraulic hoses, their bearings, the waterline they leave the bay at and their fittings, read by eye; user, 2026-11-14: the main shock turning about the boss dvids8678626 shows where it meets the skin, its white upper cylinder running on up its line into the bay as far as the piston's travel needs, so the 12 in stroke and the approach photos' droop hold with the eye where three solved photos put it; user, 2026-11-14: the planing rod riding the arm from a pin on the pivot's axis to the axle's fitting"),
 	"layout.motion.stowed.note": (2, "user, 2026-11-13: the main gear as the source has its mechanism (no turn about the post, the shrink link, the axle's quarter turn) in a bay as deep as that needs; user, 2026-11-14: the trunnion axis, swing and axle turn fitted to the take-off photos, the bay deepened to WL 107.4 and out to BL 42.7 to hold it, the stowed wheel left 27.8 deg off flat"),
 	"layout.eye.note": (1, "user, 2026-11-12: keep; no photo can see it: the design eye on the pilot's helmet in the reference photo"),
-	"layout.cockpit.note": (1, "user, 2026-11-12: keep; no photo can see it: the simple cockpit's tub, panel and pilot's limbs, seen only through the canopy and replaced in first person"),
+	"layout.pilot.gear.seams.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the flight suit's and survival vest's seams, zips, pouches and folds the pilot's atlas paints, their places, widths and shades, the photos through the canopy showing the vest, its pouches and the harness but no measure of them (2026-12-08)"),
+	"layout.pilot.note": (1,"standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the pilot's helmet shell, rim and visor housing, the visor's band, the mask, the hose's and harness's routes and the joints' places in the trunk, the photos showing the gear's kinds and colours but no measure of them (2026-12-08)"),
+	"layout.panel.finishes.where": (3, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the pilot's suit at three quarters of its sunlit reading for the canopy's shade, his visor's dark smoke and his skin's tone, no photo showing them in the cockpit's own light (2026-12-08)"),
+	"layout.cockpit.note": (1, "user, 2026-11-12: keep; no photo can see it: the pilot's limbs, seen only through the canopy and hidden in first person"),
+	"layout.panel.glareshield.note": (1, "user, 2026-12-04: as recommended: the glareshield's top drawn straight from the lip to the windscreen's base, hidden by the lip from the seat and covered by the exterior from outside"),
+	"layout.panel.surfaces.note": (1, "user, 2026-12-06: dark floor, no pedals, as recommended: the knee well's floor and front and the walls below the consoles plain dark surfaces below everything the photos see, every photo looking there showing black shadow; the pedals left out until a photo shows them"),
+	"layout.panel.stick.note": (5, "user, 2026-12-06: as recommended: the grip's fore-aft depth, which no photo sees from the side, kept as built (the handle 0.8 of its measured width, the switch head two thirds), to revisit if a side photo turns up; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the stick's pivot 12 in below its floor fitting, its fore and aft travel and its boot, no photo or source showing them (NATOPS 11.1.7 gives only the lateral travel); and the grip's switches' places but the release button's; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the sensor switch's left and right as up and down its face (2026-12-07)"),
+	"layout.panel.seat.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the seat's cushion behind its measured front corner, the notch, bucket, side plates, back pad, the headbox's depth, width and bottom, the headrest, the ejection handle loop's size and bands, and the emergency oxygen, SAFE/ARMED and manual override handles' places, the photos fixing only the cushion's corner and the headbox's front and top, and the handle's top bar read off c1715390 against that corner (0.4 in under it); standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the bucket's travel about its built height, the backpad handle's place and every new handle's, switch's and tab's place and size (2026-12-07)"),
+	"layout.panel.canopy.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the canopy's three mirrors' places, size, frames and stalks and the chart light's place and size, NATOPS naming the light's mount only as the canopy arch"),
+	"layout.panel.pedals.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the rudder pedals' places, plates, arms and travel, no photo seeing them in the knee well; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the pedal reach adjustment's 4 in range"),
+	"layout.panel.modules.console_left_front.note": (3, "user, 2026-12-07: as recommended: the throttle quadrant's legend strips ending 0.3 in ahead of their first screws, as the FRICTION strip ends past its last; the MAX/MIL/IDLE strip's and the outboard slot's aft ends, under the grips in every photo, level with the FRICTION strip's and the inboard slot's; and the friction lever's arm (0.15 in wide) and knob (0.15 by 0.3 in, 0.5 in proud) on its root and tip; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the POSITION knob, STROBE and INTR WING switches, the PROBE and GAIN guards and the friction lever's swing (2026-12-07); standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): FIRE TEST's knob and legends 0.6 in aft, clear of the left vertical panel's refitted foot (#319)"),
+	"layout.panel.compass.note": (1, "standing permission (user, 2026-12-07: research exhausted, guess without asking): the standby compass flange's depth, its bowl's size, its top plate's overhang, its bracket's reach and web, and its card's size, no photo showing them"),
+	"layout.panel.modules.console_left_aft.note": (3, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the aft panels (COMM, OXYGEN) copied from the old model's layouts, their places 13.8 in aft of the old model's as its front panels lie against ours, no solved photo seeing the aft console (#318); and the anti-G valve's and communication connector's places and sizes on the panel behind them; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the MIDS comm panel's added volume knobs, ILS channel knob, OXY FLOW and vent suit knobs' places and sizes (2026-12-07)"),
+	"layout.panel.modules.console_right_aft.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the aft panels (KY-58, the fixed panel, AMAC) copied from the old model's layouts, their places 14.1 in aft of the old model's, no solved photo seeing the aft console (#318); standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): which copied AMAC control is which and the STA SEL knob's place (2026-12-07)"),
+	"layout.panel.modules.dispense.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): its place on the wall and its size, NATOPS naming where it lies only roughly and no photo showing it"),
+	"layout.panel.modules.crank.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): its place on the wall and its size, NATOPS naming where it lies only roughly and no photo showing it; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the fitted crank handle's arm and grip"),
+	"layout.panel.modules.breakers_left.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): its place on the wall and its size, NATOPS naming where it lies only roughly and no photo showing it"),
+	"layout.panel.modules.stowage.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): its place on the wall and its size, NATOPS naming where it lies only roughly and no photo showing it"),
+	"layout.panel.modules.sensor_left.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): its place on the wall and its size, NATOPS naming where it lies only roughly and no photo showing it"),
+	"layout.panel.modules.monitor_oxygen.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): its place on the wall and its size, NATOPS naming where it lies only roughly and no photo showing it"),
+	"layout.panel.modules.canopy_switch.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): its place on the wall and its size, NATOPS naming where it lies only roughly and no photo showing it"),
+	"layout.panel.modules.video_camera.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): its place on the wall and its size, NATOPS naming where it lies only roughly and no photo showing it"),
+	"layout.panel.modules.breakers_right.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): its place on the wall and its size, NATOPS naming where it lies only roughly and no photo showing it; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the FCS BIT consent switch's place beside the breakers"),
+	"layout.panel.modules.sensor_right.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): its place on the wall and its size, NATOPS naming where it lies only roughly and no photo showing it"),
+	"layout.panel.modules.utility.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): its place on the wall and its size, NATOPS naming where it lies only roughly and no photo showing it; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the lens selector ring and the full-intensity button"),
+	"layout.panel.modules.fan.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): its place on the wall and its size, NATOPS naming where it lies only roughly and no photo showing it"),
+	"layout.panel.modules.case.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): its place on the wall and its size, NATOPS naming where it lies only roughly and no photo showing it"),
+	"layout.panel.modules.lights_left.note": (6, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the lamp colours NATOPS does not state (GO green, NO GO amber, STBY, REC and XMIT green, which L BAR cell is red), the left FIRE light's height, the panel's outline mirrored from the right's (the glareshield's lip hiding its top in every photo), and the grab handle's depth and the legends' heights; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the FIRE light guard's hinge on its top edge and its 80 deg swing; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the FIRE light's barber pole, a yellow and black strip under its legend copied from the old model, its size and place (#335)"),
+	"layout.panel.modules.lights_right.note": (6, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the lamp colours NATOPS does not state (RCDR ON and DISP green; SAM, AI, AAA and CW red, their entries in the classified volume), the grab handle's depth and the legends' heights; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the FIRE light guard's hinge on its top edge and its 80 deg swing; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the FIRE light's barber pole, a yellow and black strip under its legend copied from the old model, its size and place (#335)"),
+	"layout.panel.modules.indexer.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the indexer's symbol sizes, drawn as rectangles where the jet has chevrons and a ring; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the AOA indexer raised 1.5 in above its triangulated place so the design eye sees its lamps over the HUD video box, as c129590 shows it beside the left post (#336)"),
+	"layout.panel.modules.antenna.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the antenna select panel copied from the old model's layouts onto the left wall's lower part, the old model's ledge lying outside our skin (#317)"),
+	"layout.panel.modules.computer.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the MC and HYD ISOL panel copied from the old model's layouts onto the left wall's lower part, as the antenna select panel"),
+	"layout.panel.modules.generator.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the GEN TIE switch copied from the old model's layouts onto the left wall beside the APU switch; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the generator tie guard's size and swing"),
+	"layout.panel.modules.defog.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the defog panel copied from the old model's layouts onto the right wall's lower part, the old model's ledge lying outside our skin; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the DEFOG handle's size and which end of its slot is HIGH"),
+	"layout.panel.modules.console_right_front.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the INS knob's IFA detent midway between NAV's and GYRO's, its legend not cast; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): a knob's flange square (1.4 in, so it stays on the panel) and its proud"),
+	"layout.panel.rests.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the rests NATOPS does not give: the canopy switch at HOLD, the video recorder mode at OFF, the strobe at OFF, the rudder trim centred, the external power switch at NORM, the ground power switches at AUTO, the speedbrake switch at OFF, the HDG switch centred and sprung as the CRS switch"),
+	"layout.panel.modules.spin.note": (3, "user, 2026-12-07: as recommended: the spin recovery switch's guard hinged on a barrel along its top edge, opening 100 deg toward the pilot, 0.5 in deep, and the switch under it level with the SPN RCVY light, every photo showing the guard closed; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the SPN RCVY light amber, NATOPS not giving its colour"),
+	"layout.panel.throttles.note": (6, "user, 2026-12-07: as recommended: each throttle lever swinging its grip about a pivot below its slot at the cockpit floor (WL 118.5), the grip square on its lever, no photo or public source showing the lever; the photos' pose OFF (parked jets) and IDLE a tenth of the IDLE to MAX travel forward of it; each lever a flat bar 0.25 in thick rising from its slot, turning outboard under the grips to the drawing's bracket in the gap and up into its grip; and the left grip's crest at mid-length, its forward face meeting its top's curve at 2.12 in and its connector centred under its base, no photo seeing its front; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): which of the right grip's photographed switches is which beyond the TDC, its ATC button's place, and the left grip's switches and finger lifts; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the left grip's ATC and RAID/FLIR FOV buttons' places and the finger lifts' size and swing on the grips' fronts (2026-12-07)"),
+	"layout.panel.hud.note": (1, "user, 2026-12-04: as recommended: the HUD glass plates' lower edges, behind the box above the UFC from the eye and in every photo, drawn as their sides carried straight down to the box; and the combiner's blue taken equal to its green, clipped in the one photo that reads its tint"),
+	"layout.panel.note": (1, "user, 2026-12-04: as recommended: the toggles' throw (20 deg either side), the knobs' turn (270 deg) and the DDI selector's three positions' spread, which no photo or NATOPS figure gives"),
+	"layout.panel.modules.canopy_handle.note": (3, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the jettison handle's mount size, T grip and 45 deg aft pull (the lower-left helper's estimates) and its unlock button's size, no photo showing them; the stripes' band length"),
+	"layout.panel.modules.gear.note": (3, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the gear handle's axle height, arm pivot, UP 50 deg above DN and wheel size, the DOWN LOCK ORIDE button's place, some legends and stripes (the lower-left helper's estimates), and the emergency twist's direction"),
+	"layout.panel.modules.louver_left.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the louver's opening, its three slats and their 30 deg swing"),
+	"layout.panel.modules.pedestal.note": (7, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the ECM mode knob, AUX REL switch and centre louver, the clock on the blank cover plate every photographed jet carries there, its knobs, and the pedal adjust lever (FO-5's places), no photo showing them"),
+	"layout.panel.modules.pedestal.where": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the clock's place, FO-5's, no photographed jet carrying one"),
+	"layout.panel.modules.recorder.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the IFEI brightness knob's place, no photo showing it"),
+	"layout.panel.modules.standby.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the standby attitude indicator's TEST button, the azimuth indicator's INT knob and the standby altimeter's set knob, at their cases' corners, no photo showing them"),
+	"layout.panel.modules.starter.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the APU panel's place on the left wall, inboard of #317's points outside the skin, and its switches' places"),
+	"layout.panel.modules.station.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the HALF, FULL and FLAPS lamps (unlit in every photo, at the measured row pitch), the keys' and lamps' sizes and the keys' lit colour"),
+	"layout.panel.modules.vertical_left.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the brake handle's stem, pull and T's depth, and the brake pressure gauge laid on the plate (its depth undetermined by three near-parallel views); standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the SELECT JETT knob's well radius and depth and its rim's height, the photos fixing only the JETT button's top (#320)"),
+	"layout.panel.modules.vertical_right.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the plate's upper slanted outline (FO-5's shape), the hook handle's pivot, swing and grip, the wing fold handle's paddle, pull and detent, the louver's slats and the static source lever's place"),
 }
 
 EXEMPT = {
+	"layout.around": "the joints the cockpit's pointer reaches round (the stick, the throttles, the seat), the user's decision of 2026-12-09 (#337): names built into fa18c-cockpit.json's cockpit.around and tested in test_cockpit.py, not a dimension",
+	"layout.panel": "the detailed cockpit's instrument panel, built into fa18c-cockpit.glb by cockpit.py from these numbers and tested there (test_cockpit.py), not part of the exterior this check measures",
 	"overall.span.missiles": "needs the wingtip launchers and missiles (step 5, stores)",
 	"nose.junction": "the radome's joint is a paint line, not a shape",
 	"fittings.probe": "the research jet's probe doors (FS 128.5 to 188); the reference airframe's door is shorter (layout.probe, checked there)",
@@ -448,7 +502,11 @@ HULL = ["fuselage", "lex_left", "lex_right", "inlet_left", "inlet_right", "wing_
 STOWED = [f"gear_{leg}_{piece}" for leg in ("left", "right", "nose") for piece in ("strut", "oleo", "wheel")] + [
 	f"gear_{leg}_{piece}" for leg in ("left", "right") for piece in ("axle", "shock", "shock_can", "brace", "brace_upper", "brace_fittings", "spool", "link", "crank", "casting")] + ["gear_nose_brace", "gear_nose_brace_rod", "gear_nose_holdback"] + [
 	"launch_bar", "gear_nose_lamps", "gear_nose_block", "lamp_gear_nose", "lamp_approach_green", "lamp_approach_amber", "lamp_approach_red", "probe",
-	"speedbrake_actuator", "speedbrake_actuator_middle", "speedbrake_actuator_inner", "speedbrake_hose", "speedbrake_lug", "cockpit_tub", "cockpit_panel", "cockpit_seat", "cockpit_stick", "cockpit_hud", "pilot"]
+	"speedbrake_actuator", "speedbrake_actuator_middle", "speedbrake_actuator_inner", "speedbrake_hose", "speedbrake_lug"]
+# (the simple cockpit and pilot are held inside the hull by their own row,
+# layout.cockpit's sections: their parts hug the glass, where a ray along an
+# axis can slip through a seam of the hull's at the canopy's arch or its
+# centreline and call a point inside it outside)
 # how far a door's outer face stands off the skin it was cut from (build.py
 # cut(): on it, flush; the probe's doors, a loft over the skin's rings, 0.15
 # in off), and its inner face, or a well's wall's foot, inside it (UNDER)
@@ -459,11 +517,12 @@ EDGED = ("gear_door_inner_left", "gear_door_inner_right")
 EDGE_BAND = 0.1
 FLUSH = [("speedbrake", False), ("gear_nose_door_left", True), ("gear_nose_door_right", True), ("gear_nose_door_long", True), ("gear_nose_door_brace", True),
 	("gear_door_inner_left", True), ("gear_door_inner_right", True), ("gear_door_strip_left", True), ("gear_door_strip_right", True), ("gear_door_outer_left", True), ("gear_door_outer_right", True), ("probe_door", False), ("probe_door_forward", False)]
-# The parts with no twin that stand to one side; every other one is
-# symmetric about the centreline
+# The parts with no twin that stand to one side (what the canopy carries: the
+# chart light on its left, the LOCK and SHOOT lights' box on its right); every
+# other one is symmetric about the centreline
 # a store part's name, its station and its side of a twin (the contract's Stores)
 STATION = re.compile(r"^((?:pylon|rack|rail|launcher|ejector|tank))_([1-9])([ab]?)$")
-ONE_SIDED = {"antenna_dome", "antenna_ventral", "temperature", "gear_nose_door_long", "gear_nose_lamps", "gear_nose_block", "lamp_gear_nose", "lamp_approach_green", "lamp_approach_amber", "lamp_approach_red", "lamp_position_tail", "pilot", "probe", "probe_door", "probe_door_forward", "scoop", "scoop_cabin", "speedbrake_hose", "well_probe"}
+ONE_SIDED = {"antenna_dome", "antenna_ventral", "temperature", "gear_nose_door_long", "gear_nose_lamps", "gear_nose_block", "lamp_gear_nose", "lamp_approach_green", "lamp_approach_amber", "lamp_approach_red", "lamp_position_tail", "pilot", "cockpit_canopy", "probe", "probe_door", "probe_door_forward", "scoop", "scoop_cabin", "speedbrake_hose", "well_probe"}
 # Each well (layout.wells): the doors that close its opening and the parts it
 # holds at rest
 WELLS = {f"main_{side}": ([f"gear_door_{d}_{side}" for d in ("inner", "strip", "outer")], [f"gear_{side}_{p}" for p in ("strut", "oleo", "wheel", "axle", "shock", "shock_can", "brace", "brace_upper", "brace_fittings", "spool", "link", "crank", "casting", "rod")]) for side in ("left", "right")}
@@ -1686,6 +1745,36 @@ def colours(path):
 	return {m.get("name"): tuple(m.get("pbrMetallicRoughness", {}).get("baseColorFactor", (1.0, 1.0, 1.0, 1.0))[:3]) for m in gltf.get("materials", [])}
 
 
+def glass(jet):
+	# The glass (layout.glass): the canopy's clear acrylic and the
+	# windscreen's gold each carry their face-on transmission as their base
+	# colour (their measured colour at the share a pane of the plastic's
+	# index passes face on, 2n/(n^2+1); linear, as the engine reads it), the
+	# index as their IOR (KHR_materials_ior), and are marked see-through; the
+	# windscreen's reflection carries its measured colour as the material's
+	# specular colour (KHR_materials_specular), the canopy's none (white); the
+	# fixed windscreen wears only its own glass, the canopy the clear glass
+	# and its frame's paint
+	data = Path(jet.path).read_bytes()
+	length = int.from_bytes(data[12:16], "little")
+	materials = {m.get("name"): m for m in json.loads(data[20:20 + length]).get("materials", [])}
+	index = FACTS["layout"]["glass"]["index"]
+	for name in ("glass", "windscreen"):
+		want = np.asarray(FACTS["layout"]["glass"][name], float) * 2 * index / (index * index + 1)
+		m = materials.get(name, {})
+		got = np.asarray(m.get("pbrMetallicRoughness", {}).get("baseColorFactor", (math.inf,) * 4)[:3], float)
+		yield result("layout.glass", f"{name}'s base colour off its face-on transmission, linear", 0.0, float(np.abs(got - want).max()), 0.002, "")
+		got = m.get("extensions", {}).get("KHR_materials_ior", {}).get("ior", 1.5)
+		yield result("layout.glass", f"{name}'s refractive index (IOR)", index, got, 0.0005, "")
+		yield result("layout.glass", f"{name} marked see-through ({m.get('alphaMode', 'OPAQUE')})", 1, int(m.get("alphaMode") == "BLEND"), 0, "")
+		want = np.asarray(FACTS["layout"]["glass"]["reflection"] if name == "windscreen" else (1.0, 1.0, 1.0), float)
+		got = np.asarray(m.get("extensions", {}).get("KHR_materials_specular", {}).get("specularColorFactor", (1.0, 1.0, 1.0)), float)
+		yield result("layout.glass", f"{name}'s reflection colour off its measured reflection, linear", 0.0, float(np.abs(got - want).max()), 0.002, "")
+	for part, worn in (("windscreen", ["windscreen"]), ("canopy", ["glass", "paint"])):
+		got = wears(jet, part)
+		yield result("layout.glass", f"{part} wearing {', '.join(worn)}" + ("" if got == worn else f" (it wears {', '.join(got)})"), 1, int(got == worn), 0, "")
+
+
 def wears(jet, name):
 	# the materials a part's faces wear, by name
 	mesh = jet.model.nodes[jet.model.index[name]]["mesh"]
@@ -1927,7 +2016,7 @@ def atlas(path, material="paint", colour=False):
 	return np.asarray(Image.open(io.BytesIO(raw)).convert("RGB" if colour else "L"), float) / 255
 
 
-UNTEXTURED = ("glass", "lights", "burner", "display") + tuple(FACTS["layout"]["lights"]["lenses"]["colours"])   # the materials the engine draws itself: the lenses' too
+UNTEXTURED = ("glass", "windscreen", "lights", "burner", "display") + tuple(FACTS["layout"]["lights"]["lenses"]["colours"])   # the materials the engine draws itself: the lenses' too
 
 MARKING = 20   # pixels per inch the markings' ink is drawn at (build.py's)
 MARGIN = 2.0   # inches of paint round a marking's box its check reads
@@ -2225,7 +2314,7 @@ def fasteners_drawn(jet, image):
 					read, index, at = paint_at(tris, uvs, picture, (q + 2.0 * normal)[None], -normal, near)
 					if index[0] >= 0:
 						hit = (index[0], at[0])
-					if clear(q, direction, k):
+					if clear(q, direction, k) and not stepped(q, normal, direction, tris, near):
 						value = read[0]
 				values.append(value if np.isfinite(value) and value > 0 else np.nan)
 				normals.append(normal)
@@ -2288,6 +2377,39 @@ def fasteners_drawn(jet, image):
 
 
 CLEAR = 0.6   # inches round a fastener's head or midpoint nothing else drawn may come (fasteners_drawn())
+STEP = 0.25   # inches the painted skin seen from outside may jump between reads 0.15 in apart within CLEAR of a fastener's read (stepped())
+
+
+def stepped(q, normal, along, tris, near, reach=CLEAR, step=STEP, spacing=0.15):
+	# Whether the painted skin seen from outside steps within `reach` of a
+	# point q on it: an edge of a part standing proud of the skin, along
+	# which the bake draws the part's contact shadow, black where the part
+	# covers the skin and falling off over a texel or two beside it. Row 12
+	# runs along the canopy frame's lower edge, 0.6 in proud of the sill,
+	# its two aft heads and midpoints on that falling shade and its two
+	# forward ones on the frame's own edge, and read their heads 0.975 of
+	# the paint where 0.945 is drawn. Cast in along the normal from 2 in out
+	# every `spacing` across `reach` either side of q, along the row, across
+	# it and on both diagonals: an edge jumps its height between two
+	# neighbours, where a curve or a fillet spreads its change over the
+	# whole span (rows 45 and 50, on a fillet whose nearest face leans 5 deg
+	# off it, change 0.1-0.27 in end to end, 0.03-0.05 between
+	# neighbours); a miss (glass, a hole, the skin's own edge) counts as an
+	# edge
+	along = np.asarray(along, float) - normal * float(np.dot(along, normal))
+	along = along / max(np.linalg.norm(along), 1e-12)
+	side = np.cross(normal, along)
+	ways = [along, side, (along + side) / math.sqrt(2), (along - side) / math.sqrt(2)]
+	offsets = np.linspace(-reach, reach, int(round(2 * reach / spacing)) + 1)
+	origins = np.array([q + 2.0 * normal + s * way for way in ways for s in offsets])
+	pick = np.flatnonzero(near)
+	index, bary = hits(tris[pick], origins, -normal)
+	t = tris[pick][np.maximum(index, 0)]
+	at = t[:, 0] + (t[:, 1] - t[:, 0]) * bary[:, :1] + (t[:, 2] - t[:, 0]) * bary[:, 1:]
+	depth = np.where(index >= 0, ((origins - at) * normal).sum(1), np.inf).reshape(len(ways), -1)
+	if not np.isfinite(depth).all():
+		return True
+	return bool((np.abs(np.diff(depth, axis=1)) > step).any())
 
 
 def texel_of(triangle, uv, size):
@@ -4572,33 +4694,57 @@ def checks(jet, only=(), seen=None):
 			yield result("layout.formation", f"{name} aft end", f["to"], p[:, 0].max(), 0.5, "FS in")
 			yield result("layout.formation", f"{name} middle", f["waterline"], (p[:, 1].min() + p[:, 1].max()) / 2, 0.5, "WL in")
 			yield result("layout.formation", f"{name} height", f["height"], p[:, 1].max() - p[:, 1].min(), 0.4)
-		# the simple cockpit, placed by what the reference photo shows through the canopy
+		# the simple cockpit (the detailed one's pieces, from the cockpit
+		# photos) against what the exterior's photos see of it through the
+		# canopy: the seat's headbox, the HUD frame's tops and the helmet. The
+		# tolerances are the cockpit's precision tiers (the plan's step 6:
+		# the seat to 0.5 in, the HUD to 0.1 in) widened by the exterior's
+		# rays' own misses there (0.1-1.8 in)
 		ck = F["layout"]["cockpit"]
-		seat = jet.points(["cockpit_seat"])
-		head = seat[seat[:, 1] > ck["headbox"][3][1] + 0.5]
-		yield result("layout.cockpit", "seat's headbox top", max(p[1] for p in ck["headbox"]), seat[:, 1].max(), 0.3, "WL in")
-		yield result("layout.cockpit", "seat's headbox front", min(p[0] for p in ck["headbox"]), head[:, 0].min(), 0.4, "FS in")
-		yield result("layout.cockpit", "seat's headbox aft", max(p[0] for p in ck["headbox"]), head[:, 0].max(), 0.4, "FS in")
+		panels = jet.points(["cockpit_panels"])
+		box = ck["headbox"]
+		near = panels[(panels[:, 0] > min(p[0] for p in box) - 6) & (panels[:, 0] < max(p[0] for p in box) + 1) & (np.abs(panels[:, 2]) < ck["widths"]["headbox"] + 2) & (panels[:, 1] > box[0][1])]
+		yield result("layout.cockpit", "seat's headbox top", max(p[1] for p in box), near[:, 1].max(), 0.6, "WL in")
+		head = near[near[:, 1] > max(p[1] for p in box) - 0.5]   # its top face, above the headrest pad's top (0.7 in under it)
+		yield result("layout.cockpit", "seat's headbox top's front", box[1][0], head[:, 0].min(), 0.8, "FS in")
+		yield result("layout.cockpit", "seat's headbox top's aft end", box[2][0], head[:, 0].max(), 0.8, "FS in")
+		yield result("layout.cockpit", "seat's headbox top, either side", ck["widths"]["headbox"], float(np.abs(head[:, 2]).max()), 0.6, "BL in")
+		# the helmet: the figure is ANSUR II's median pilot with his eyes on the
+		# design eye, the photos' pilots whoever flew that day, their helmets'
+		# tops 1.5 in apart (157.8-159.3) and their fronts and backs 1.4-3 in
+		# (layout.cockpit helmet's where), and seated heights spread 1.4 in
+		# (ANSUR II's standard deviation): the tolerances are those spreads
 		pilot = jet.points(["pilot"])
 		helmet = pilot[pilot[:, 1] > ck["helmet"]["bottom"] + 1.0]
-		yield result("layout.cockpit", "helmet's top", ck["helmet"]["top"], pilot[:, 1].max(), 0.3, "WL in")
-		yield result("layout.cockpit", "helmet's front", ck["helmet"]["front"], helmet[:, 0].min(), 0.5, "FS in")
-		yield result("layout.cockpit", "helmet's back", ck["helmet"]["back"], helmet[:, 0].max(), 0.5, "FS in")
-		hud = jet.points(["cockpit_hud"])
-		yield result("layout.cockpit", "HUD frame's top", ck["hud"][1][1], hud[:, 1].max(), 0.5, "WL in")
-		yield result("layout.cockpit", "HUD frame's foot", ck["hud"][0][0], hud[:, 0].min(), 0.5, "FS in")
-		posts = np.abs(hud[:, 2])
-		yield result("layout.cockpit", "HUD frame's posts off the centreline", ck["widths"]["hud"], float(posts[posts > ck["widths"]["hud"] / 2].mean()), 0.3, "BL in")
-		top = seat[seat[:, 1] > min(p[1] for p in ck["headbox"][1:3]) - 1.0]
-		yield result("layout.cockpit", "seat's headbox top, either side", ck["widths"]["headbox"], float(np.abs(top[:, 2]).max()), 0.3, "BL in")
-		panel = jet.points(["cockpit_panel"])
-		hood = panel[panel[:, 1] > ck["glareshield"][1] + 0.2]   # the glareshield, above the panel that meets it
-		yield result("layout.cockpit", "glareshield's aft edge", ck["glareshield"][0], hood[:, 0].max(), 0.3, "FS in")
-		# the cockpit lies under the canopy: nothing of it stands outside the fuselage's and canopy's sections
+		yield result("layout.cockpit", "helmet's top", ck["helmet"]["top"], pilot[:, 1].max(), 2.5, "WL in")
+		yield result("layout.cockpit", "helmet's front", ck["helmet"]["front"], helmet[:, 0].min(), 3.0, "FS in")
+		yield result("layout.cockpit", "helmet's back", ck["helmet"]["back"], helmet[:, 0].max(), 3.0, "FS in")
+		# the pilot (layout.pilot): his crown over the seat's reference point
+		# (where the back pad's face meets the cushion's top) against ANSUR
+		# II's median sitting height and the helmet's shell. His head is placed
+		# by the design eye and his trunk by the seat, so this holds the two to
+		# one another, within the shell's and the posture's slack
+		pl, st = F["layout"]["pilot"], F["layout"]["panel"]["seat"]
+		(f0, w0), (f1, w1) = st["back"]["foot"], st["back"]["head"]
+		(c0, v0), (c1, v1) = st["cushion"]["front"], st["cushion"]["back"]
+		slope, lean = (v1 - v0) / (c1 - c0), (f1 - f0) / (w1 - w0)
+		srp = (v0 + slope * (f0 - lean * w0 - c0)) / (1 - slope * lean)
+		yield result("layout.pilot", "pilot's crown over the seat's reference point", pl["body"]["sittingheight"] / 25.4 + pl["gear"]["helmet"]["shell"], pilot[:, 1].max() - srp, 1.5, "in")
+		# the HUD frame's forward top corners, which the exterior's photos
+		# mark: the posts' bars within 3 in ahead of them and 2.5 in aft, the
+		# highest of those and the ones within half an inch of it
+		station, top = ck["hud"]
+		frame = panels[(panels[:, 0] > station - 3) & (panels[:, 0] < station + 2.5) & (np.abs(panels[:, 2]) < ck["widths"]["hud"] + 1.5) & (panels[:, 1] > top - 3)]
+		tops = frame[frame[:, 1] > frame[:, 1].max() - 0.5]
+		yield result("layout.cockpit", "HUD frame's forward top corners' height", top, frame[:, 1].max(), 0.6, "WL in")
+		yield result("layout.cockpit", "HUD frame's forward top corners' station", station, tops[:, 0].min(), 0.6, "FS in")
+		yield result("layout.cockpit", "HUD frame's posts off the centreline", ck["widths"]["hud"], float(np.abs(tops[:, 2]).max()), 0.4, "BL in")
+		# the cockpit lies under the canopy: nothing of it, nor of what the
+		# canopy carries, stands outside the fuselage's and canopy's sections
 		inside = 0.0
-		for s in np.arange(236.0, 300.0, 2.0):
-			hull = jet.cut(["fuselage", "canopy"], [s, 100, 0], [1, 0, 0])
-			parts = jet.cut(["cockpit_tub", "cockpit_panel", "cockpit_seat", "pilot"], [s, 100, 0], [1, 0, 0])
+		for s in np.arange(220.0, 300.0, 2.0):
+			hull = jet.cut(["fuselage", "canopy", "windscreen"], [s, 100, 0], [1, 0, 0])
+			parts = jet.cut(["cockpit_panels", "cockpit_canopy", "cockpit_combiner", "pilot"], [s, 100, 0], [1, 0, 0])
 			if not len(hull) or not len(parts):
 				continue
 			for wl, bl in parts[:, 1:]:
@@ -7599,6 +7745,7 @@ def checks(jet, only=(), seen=None):
 
 	yield from guard("layout.wells", "wells", wells)
 	yield from guard("layout.lights", "lenses", lambda: lenses(jet))
+	yield from guard("layout.glass", "glass", lambda: glass(jet))
 
 	for drive, steps in SWEPT.items():
 		for variant in HELD.get(drive, [("", {})]):

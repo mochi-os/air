@@ -9,7 +9,6 @@ import * as THREE from 'three'
 import * as communication from './communication'
 import * as identification from './identification'
 import * as mids from './mids'
-import * as plates from './plates'
 
 // The cockpit's side of the radios and the left console's panels (G5: #20,
 // #81, #15): the communication and antenna select panels' switches, the volume
@@ -103,9 +102,7 @@ describe('the volume controls', () => {
       .toEqual([[[0.8, true], [0.6, true], [0.4, true], [0.2, true], [0, false], [0.2, true]], true, true])
     expect(cockpit('pit_press("comm.two.volume",-1); return [uhf.one.volume,uhf.two.volume];')).toEqual([1, 0.8])
   })
-  it('move the model\'s RWR and WPN knobs with their levels, and set the Sidewinder tone\'s', () => {
-    expect(source).toMatch(/\{ name:"volumereceiver", track:\/\^KNOB_RWR_VOL_LEFTPANEL_AN\/i, +drive:"volumereceiver" \},\n\t +\{ name:"volumeweapon", +track:\/\^KNOB_WPN_VOL_LEFTPANEL_AN\/i, +drive:"volumeweapon" \},/)
-    expect(source).toMatch(/case "volumereceiver": f=st===ownship\?uhf\.panel\.volume\.receiver:1; break; case "volumeweapon": f=st===ownship\?uhf\.panel\.volume\.weapon:1; break;/)
+  it('set the Sidewinder tone\'s level from the WPN knob (its wiring: controls.test.ts)', () => {
     expect(source).toMatch(/\telse audio_seeker\(dead\|\|!fed\(4,"a"\)\|\|!arms\.arm\|\|!seeker_now\.line\?0:\(seeker_now\.lockon\?2:1\),seeker_now\.drinking,uhf\.panel\.volume\.weapon\);/)
     const audio = readFileSync(fileURLToPath(new URL('./audio.ts', import.meta.url)), 'utf8')
     expect(audio).toMatch(/state === 0 \? 0 : \(lock \? 0\.09 : 0\.13\) \* \(0\.7 \+ 0\.5 \* heat\) \* level,/)
@@ -130,11 +127,7 @@ describe('the comm channel selector knobs', () => {
   it('clear a half-keyed entry and its error whichever way they move', () => {
     expect(cockpit('ufc.entry="3051"; ufc.error=true; pit_press("comm.one.channel",1); return [ufc.entry,ufc.error];')).toEqual(['', false])
   })
-  it('are a click to turn and a middle click to pull, on each side of the UFC', () => {
-    expect(source).toMatch(/"comm\.one\.channel":\["row",0\.3397,-0\.0889,[\d.]+,[\d.]+\]/) // on the centre panel's function row (#139), each a knob a click turns
-    expect(source).toMatch(/"comm\.two\.channel":\["row",0\.3390,0\.0840,[\d.]+,[\d.]+\]/)
-    expect(source).toMatch(/\.\.\.\(a\.endsWith\("\.channel"\)\?\{ hold:a \}:\{\}\)/) // and a middle click pulls
-  })
+
 })
 
 // A ship's or a field's call is a line in the radio log, heard on comm 1.
@@ -258,7 +251,6 @@ describe('the APU accumulator', () => {
   it('is stepped each frame, and raises the DDI\'s APU ACCUM caution', () => {
     expect(source).toMatch(/\n\taccumulator_step\(dt\);/)
     expect(source).toMatch(/\n\tif\(accumulator_low\(\)\) captions\.push\("APU ACCUM"\);/)
-    expect(plates.PLATES.computer.toggles!['hydraulic.isolate'].positions).toEqual(['oride', 'norm']) // its lever on the MC/HYD ISOL plate (#146)
   })
 })
 
@@ -273,43 +265,7 @@ describe('the video record mode selector', () => {
     expect([on('manual', { master: '9m' }), on('automatic', { master: '9m' }), on('off', { master: '9m' })]).toEqual([true, true, false])
     expect(on('manual', { ac: false })).toBe(false)
   })
-  it('has its switch on the left of the main panel, the paddle on the plate under the IFEI (#142)', () => {
-    const p = plates.PLATES.record, k = p.knobs!.recorder, at = plates.point(p, k.at, 0)
-    expect(k.shape).toBe('lever')
-    expect(at[2]).toBeLessThan(-0.15); expect(at[0]).toBeCloseTo(6.2111, 3)
-    expect(source).not.toMatch(/\{ action:"recorder", at:\[/)
-  })
-})
 
-describe('the left console\'s click spots', () => {
-  it('put each switch of the communication and antenna select panels where FO-5 draws it', () => {
-    // the switches stand on their plates (#146), each within 8 mm across the panel of where the model paints it
-    const painted: Record<string, [string, number[]]> = { 'antenna.comm': ['antenna', [5.565, -0.04, -0.431]], 'antenna.identification': ['antenna', [5.619, -0.041, -0.431]], 'comm.relay': ['comm', [5.556, -0.05, -0.373]],
-      'comm.guard': ['comm', [5.628, -0.049, -0.38]], 'comm.landing': ['comm', [5.649, -0.057, -0.331]], 'identification.crypto': ['comm', [5.558, -0.065, -0.283]], 'identification.alert': ['comm', [5.601, -0.066, -0.284]],
-      'identification.master': ['comm', [5.641, -0.065, -0.282]] }
-    for (const [action, [plate, at]] of Object.entries(painted)) {
-      const p = plates.PLATES[plate], t = p.toggles![action], q = plates.point(p, t.at, 0)
-      expect(Math.hypot(q[0] - at[0], q[2] - at[2]), action).toBeLessThan(0.008)
-      expect(source, action).not.toMatch(new RegExp(`\\{ action:"${action.replace(/\./g, '\\.')}", at:\\[`))
-    }
-    expect(source).toMatch(/\{ action:"comm\.channel", at:\[5\.592,-0\.056,-0\.338\] \}/) // the ILS channel thumbwheels stay a spot
-    expect(source).toMatch(/volumetacan:"volume\.tacan"/) // and the TCN volume knob is the model's own, rigged (#146)
-  })
-  it('put the radios\' volume controls at the UFC\'s lower corners', () => {
-    expect(source).toMatch(/"comm\.one\.volume":\["ufc",0\.4165,-0\.0889,/); expect(source).toMatch(/"comm\.two\.volume":\["ufc",0\.4165,0\.0853,/) // the centre panel's (#139)
-  })
-  it('give every click spot an action pit_press answers', () => {
-    const centre = ['CENTRE_KNOBS', 'CENTRE_TOGGLES'].flatMap((n) => [...(new RegExp(`\\nconst ${n}=([\\s\\S]*?)\\};\\n`).exec(source)?.[1] ?? '').matchAll(/"?([a-z.]+)"?:\["(?:ufc|row|hud)"/g)].map((m) => m[1])) // the centre panel's spots (#139)
-    expect(centre).toHaveLength(15)
-    const seated = Object.values(plates.PLATES).flatMap((p) => [...Object.keys(p.knobs ?? {}), ...Object.keys(p.toggles ?? {})]) // the plates' controls (plate_spots, #141-#146)
-    expect(seated).toHaveLength(18)
-    const spots = [...source.matchAll(/\{ action:"([a-z.0-9]+)", at:[^\n]*?, r:[\d.]+(?:, hold:"([a-z.]+)")? \}|\{ action:"([a-z.0-9]+)", at:\[[^\]]*\](?:, hold:"([a-z.]+)")? \}/g)].flatMap((m) => [m[1], m[2], m[3], m[4]].filter(Boolean)).concat(centre, seated)
-    expect(spots.length).toBeGreaterThan(30)
-    for (const action of new Set(spots)) {
-      const prefix = ['knob.', 'travel.', 'display.', 'jettison.station.', 'receiver.'].some((p) => action.startsWith(p))
-      expect(prefix || press.includes(`case "${action}":`), action).toBe(true)
-    }
-  })
 })
 
 // The headset's standing tones hold until the next call, so they are stepped

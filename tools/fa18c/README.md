@@ -158,7 +158,23 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   fin, its foot on the fin root's traced line, aft), the rudders' outline the photos' (`layout.rudder`); under each outer panel hangs the fairing at the fold hinge that carries the position
   light (`underwing()`, `layout.wing_fairing`: pointed in plan, a blunt nose, square at the aileron's hinge and
   a shallower tail piece on the aileron, both folding and flexing with the panel), and a simple cockpit with
-  its pilot sits under the canopy (`layout.cockpit`). Each nozzle
+  its pilot sits under the canopy: the detailed cockpit's own pieces (`cockpit.py` `simple()`), each where its
+  controls rest, those under `layout.cockpit` smallest dropped, merged into `cockpit_panels` (the material
+  `cockpit`, the detailed cockpit's swatches, out of the paint's atlas) and `cockpit_combiner`, the mirrors and
+  chart light riding the canopy as `cockpit_canopy`, held `layout.cockpit` clear inside the skin (a piece wider
+  than its trimmed taken in at that line point by point, a smaller one moved in whole); and the pilot (`figure()`, `layout.pilot`): ANSUR II's
+  median male in the seat, eyes on the design eye, hands on the stick and throttles, feet on the pedals (the
+  trunk's shoulders rounding over the acromions to the neck, the harness and hose draped on it: `draped()`; each
+  arm and leg one tube bent round its elbow or knee, `rounded()`, where two tubes crossed in a jagged crease the
+  occlusion bake drew dark), in a
+  material of his own (`pilot`): the same swatches in a draft, and in the painted build an atlas of his own
+  (`paint_pilot()`, `layout.pilot` paint): unique UVs, the finish each face wears, shaded by his ambient
+  occlusion among the simple cockpit's parts alone, with the suit's and vest's seams, zips, pouches and the
+  waist's folds (`cockpit.py` `lines()`, `layout.pilot` gear seams), each line laid on its own piece of the suit,
+  the trunk or an arm (`laid()`: on the nearest of the whole figure the zip snapped onto the hose and the sleeves'
+  seams onto the trunk, in dashes), and drawn by each suit texel's distance from them
+  (`stitched()`). The elbows and knees carry no folds: painted there they read as smudges. `layout.cockpit` holds what the exterior's photos see of them, which the check holds the two
+  photo sets to. Each nozzle
   is twelve flaps, each its own joint (`layout.petals`): a curved outer flap with its stepped tab, and inside
   it the divergent and convergent flaps of the gas path, closing together; the burner's dark duct lies beyond
   the throat, and the paint gives the flaps bare metal outside, the divergent flaps' cooling holes and a dark
@@ -267,7 +283,8 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   output, the features file, names points and curves on the model with the node each rides on, for the photo
   match. `--draft` leaves out the paint bake (seconds instead of minutes). `--cache DIR` keeps the atlases'
   UVs and bakes between builds (`../cache.py`): the jet's under a key of every part's faces, the stencils'
-  frames, the atlas's layout, the nozzles' flaps and the code that unwraps and bakes; the stores' under their
+  frames, the atlas's layout, the nozzles' flaps, the glass (its see-through share, colour and index: the
+  occlusion's rays reach the cockpit through the canopy) and the code that unwraps and bakes; the stores' under their
   own faces, the airframe's within 13 in of them and that reach, their atlas's size and their code. Both keys
   are taken before either bakes. A build whose key an entry holds takes the UVs and bakes from it and makes
   the model a cold build makes, byte for byte: a painted build of 11 min takes 51 s when nothing the bakes
@@ -339,7 +356,8 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   `texel_of()`: a 0.28 in head on a 0.35 in texel darkens it only by its share, and a row whose pitch is near
   a whole number of texels lays all its heads at one phase across them; `layout.fasteners`). Heads and
   midpoints are read only where nothing else is drawn within 0.6 in of them (a crossing line, a line's free end,
-  a ring, another row's head, a marking or stencil), each row judged to what its own reads' scatter can tell;
+  a ring, another row's head, a marking or stencil, or an edge of a part standing proud of the skin, whose
+  contact shadow the bake draws beside it, `stepped()`), each row judged to what its own reads' scatter can tell;
   rows whose dot at random phases (`drawn()`) would come to under three of the atlas's levels (the LEX slot's
   dark paint) or that are too crowded to read are left to the median over all rows.
   Each marking is read over its box and 2 in of paint round it against its ink blurred by a texel, their
@@ -432,7 +450,12 @@ picks its colour, shaded, with no panel lines or stencils. The lamps' lenses sta
 plain finish named for its light (`port`, `starboard`, `strobe`, `tail`) and coloured as its glass reads unlit in
 the photos, white-balanced against the paint beside it (`layout.lights.lenses`; #262); each is laid flush on its
 face by `flush()` with the outline the photos show (`taper()`, `pill()`, `disc()`), and the engine lights each in
-its own light's colour. What is seen only open (the gear, its doors and bays,
+its own light's colour. The glass stays out of the atlas too (`GLASS`, `REFLECTION`): the canopy's `glass` and the
+windscreen's `windscreen`, each its face-on transmission as its base colour (its measured colour at the share a pane
+of the plastic's refractive index passes face on, `INDEX`, written as the IOR beside glTF's transmission), alpha its mean share stopped, and the
+windscreen's reflection colour as its specular colour (`layout.glass`). The engine draws each pane in two passes
+(`game/model.ts`): `pane()` lets through less as the line of sight meets the pane at a shallower angle, by Fresnel's
+equations for that index, and `glaze()` adds the reflection. What is seen only open (the gear, its doors and bays,
 the speedbrake, the probe and their wells, `exposed()`) takes its occlusion from a second bake with the gear down,
 the speedbrake up and the probe out (`OPENED`, `posed()`): baked stowed behind closed doors it sat at the
 occlusion's floor, sRGB 32, 37, 42 whatever its colour. That bake reaches 24 in (`OPEN_REACH`), so the legs are
@@ -469,28 +492,6 @@ Over the grey and its shading the paint lays (`paint()`, each a factor on the co
 The inner forward main gear doors are as deep as the photos see their edges, and those edges red
 (`layout.gear` doors inner forward edge, `layout.paint.gear` edge, `cut(edge=)`).
 
-Our model's distant stages wait until the model is finished (the user, 2026-11-02): the first set was
-deleted. These scripts stay for then, building from the painted model (the old model's own pipeline is below):
-
-```
-python3 -I stages.py OUT.glb OUT.json PARTS.glb POSE.json   # coloured parts and the posed jet, gear up and down
-blender -b --factory-startup --python-exit-code 1 -P decimate.py -- PARTS.glb FAR.glb
-python3 -I farcheck.py [-v] FAR.glb POSE.json                 # -v writes views.png here: move it out
-cp FAR.glb far-unpacked.glb                                  # gltfpack runs sandboxed, seeing only this repository
-~/bin/bwrap-build ../gltfpack-native -i far-unpacked.glb -o ../../web/src/assets/fa18c-far-new.glb -cc -kn
-rm far-unpacked.glb
-```
-
-- **`stages.py`** - poses our model gear up and gear down through its points file, colours every corner
-  from the paint atlas, splits what moves with the gear from the airframe, and drops the faces a flood from
-  outside never reaches. It writes the parts for `decimate.py` and the posed jet in the form `farcheck.py`
-  reads. `test_check.py` holds a provenance test: none of our model's scripts names the old model, its
-  stages or the vendor downloads.
-
-- **gltfpack** - compresses and quantises the stages (`-cc`) and keeps their node names (`-kn`), which the
-  engine finds them by: about 60 KB, against 250 KB unpacked. `farcheck.py` reads the unpacked file. The
-  engine can draw the stages only with the model they were built from: they hang inside its glTF scene.
-
 ### Wing flex
 
 The wing bends up with the lift (facts `layout.flex`; plan, Wing flex). `build.py` (`Bend`) bends it as a
@@ -508,8 +509,9 @@ peak). Each wing mesh carries the rest as the shape key
 The game flies this model (claude/plans/air-fa18c.md, step 4). After a painted build that passes its checks,
 copy the model and its points file in together, `cp OUT.glb ../../web/src/assets/fa18c.glb` and
 `cp OUT.json ../../web/src/assets/fa18c.json`, then `/build air`: the engine reads its joints and points from the
-JSON, so the two must come from one build. Until the cockpit and distant stages are rebuilt, the old model stays
-as `fa18c-old.glb`: the pilot's jet in first person and the frame its cockpit is measured in.
+JSON, so the two must come from one build. The old model (`fa18c-old.glb`) is no longer loaded: the pilot's
+cockpit is ours (`fa18c-cockpit.glb`), and only the distant stages, cut from it until they are rebuilt from ours,
+still stand in its frame (`AIRCRAFT_MODELS.fa18c.stages` in `engine.ts`).
 
 The model carries its own stores (claude/plans/air-fa18c.md #9; `stores()` in `build.py`): the SUU-63 and SUU-62
 pylons, the LAU-115C/As with a LAU-7 and a LAU-127 on each side, the LAU-116s (a hook on each hanger of its round,
@@ -552,7 +554,7 @@ it, and its aft face leaving the skin where the photos put it, halfway along its
 
 ## Factory-fresh paint
 
-`web/src/assets/fa18c-old.glb` (`fa18c.glb` until our model replaced it) is the JPEG model from before #200 with its atlases repainted clean (#147), then
+`web/src/assets/fa18c-old.glb` (`fa18c.glb` until our model replaced it; no longer used since 2026-12-09, kept until #312 retires it) is the JPEG model from before #200 with its atlases repainted clean (#147), then
 encoded to KTX2. The source atlases carry a service jet's wear: grime on the skin, and chipped paint on the
 cockpit's sills, walls and throttle grips.
 
@@ -581,33 +583,127 @@ python3 ../texswap.py /tmp/fresh.glb ../../web/src/assets/fa18c-old.glb etc1s 15
 
 ## Distant stages
 
-Builds `web/src/assets/fa18c-far.glb`, the stages the engine draws another jet with once it is small
-on screen (engine.ts, distance stages): a merged **medium** model of about 5,000 triangles from 80 down
-to 8 reference pixels long (1/1080 of the view's height; 280 m to 2.8 km at normal zoom), a **far**
-silhouette of 400 from 8 to 2, then a dot, cut from the old model (`fa18c-old.glb`) in its frame until they are
-rebuilt from ours. The old model is never rewritten: its rig finds parts by name, so nothing here round-trips it.
+Builds `web/src/assets/fa18c-far.glb` and `web/src/assets/rounds-far.glb`, what the engine draws another jet and a
+flying round with once they are small on screen (engine.ts, distance stages): a merged **medium** stage from 80
+down to 8 reference pixels long (1/1080 of the view's height; 280 m to 2.8 km for the jet at normal zoom), a
+**far** silhouette from 8 to 2, then a dot; a round has its distant stage from 80 px to 2 and then only its trail.
+Both are cut from our own models in their own frames, so the engine hangs them where it hangs the models.
 
 ```
-cd ../../web && pnpm exec tsx tools/pose.ts ../tools/fa18c/pose.json   # posed as the engine draws it
-cd ../tools/fa18c
-python3 far.py                                                         # coloured parts, interior dropped
-PYTHONPATH=$HOME/.local/lib/python3.14/site-packages blender -b --factory-startup \
-  --python-use-system-env -P decimate.py -- parts.glb fa18c-far.glb   # each part to its budget
-python3 farcheck.py -v                                                 # and views.png to look at
-../gltfpack-native -i fa18c-far.glb -o ../../web/src/assets/fa18c-far.glb -cc -kn
+python3 -I stages.py OUT.glb OUT.json PARTS.glb POSE.json                      # the jet's coloured parts, posed
+python3 -I stages.py rounds ROUNDS.glb ../../web/src/assets/aim9m.glb ../../web/src/assets/aim120c.glb
+blender -b --factory-startup --python-exit-code 1 -P decimate.py -- PARTS.glb FAR.glb      # through heavy.py
+blender -b --factory-startup --python-exit-code 1 -P decimate.py -- ROUNDS.glb ROUNDSFAR.glb
+python3 -I farcheck.py -v FAR.glb POSE.json --rounds ROUNDSFAR.glb ../../web/src/assets/aim9m.glb ../../web/src/assets/aim120c.glb
+cp FAR.glb far-unpacked.glb; cp ROUNDSFAR.glb rounds-unpacked.glb             # gltfpack runs sandboxed, seeing only this repository
+~/bin/bwrap-build ../gltfpack-native -i far-unpacked.glb -o ../../web/src/assets/fa18c-far.glb -cc -kn
+~/bin/bwrap-build ../gltfpack-native -i rounds-unpacked.glb -o ../../web/src/assets/rounds-far.glb -cc -kn
+rm far-unpacked.glb rounds-unpacked.glb
 ```
 
-- **`web/tools/pose.ts`** — poses the shipped jet with model.ts's own `posed()` (the static fixes,
-  every scrubbed family at neutral, the surfaces at neutral: gear up) and again with the gear family
-  at the end of its moving span (gear down), and writes every mesh in the model's own frame.
-- **`far.py`** — splits the meshes into the airframe, what moves with the gear (in each pose) and
-  the burner's glowing faces; colours every corner from the original download's textures by
-  material name (the shipped KTX2 cannot be decoded here; the UVs are the same); makes glass a dark
-  opaque tint and leaves out the near-invisible helpers and the decal overlays; and drops the faces
-  a voxel flood from outside never reaches (the cockpit behind the closed canopy, the engine cans).
-- **`decimate.py`** — welds and collapses each part to its budget; the far silhouette is first
-  remeshed to one watertight shell, since a collapse cannot merge the jet's separate panels.
-- **`farcheck.py`** — every stage present and within budget, nearly every vertex on the posed jet,
-  the airframe and far stages spanning the jet, and the far colours matching the airframe's.
+- **`stages.py`** - poses our model gear up and gear down through its points file, every store part shown, and
+  colours every corner from its material's own image. It splits the airframe, what moves with the gear, the
+  nozzles' glow, and each store part (named as its "show" joint: `pylon_2`, `tank_5` ...), and drops the faces
+  a voxel flood from outside never reaches; a store part is flooded with the airframe round it alone, since
+  another part beside it is not always hung. It also writes the solids the flood leaves, as closed surfaces on
+  its 8 cm grid: `hull` (the airframe alone, its wells open for the gear's parts) and `outline` (the airframe
+  with the gear up). `rounds` writes each missile whole at rest, one part per file.
+- **`decimate.py`** - collapses each part to its budget. The airframe and the far silhouette are shaped from
+  `hull` and `outline`, remeshed (8 and 20 cm grids), each vertex projected along its normal onto the skin,
+  collapsed, and painted from the skin's own colours by rays from outside. Collapsed as they are, the
+  airframe's hundreds of separate panels break into shards; remeshed as they are, the open skin thickens into
+  two walls a grid apart, which the collapse pushes through each other, holes from outside (both seen
+  2026-12-09). Snapped to the nearest point instead of along the normal, a thin slab's edge gathers onto one
+  line in faces of no area. The jet's own parts collapse symmetrically about the centreline. Loose pieces
+  under a hundredth of the file's size are dropped, never a part's largest. A part left over its budget fails
+  the run.
+- **`farcheck.py`** - every stage and every store part present and within budget, nearly every vertex on the
+  posed jet (a store part on its own part), the airframe and far stages spanning the bare jet with equal areas
+  either side of the centreline, the far colours matching the airframe's; and each round on its model.
+  `-v` writes `views.png` (side, top and front of each stage beside the full jet): look at it, and at the
+  stages in the model viewer (`fa18c-far.glb`, with the Stores button; `rounds-far.glb`), before calling a
+  build done, and at the sizes the engine draws them (80, 32 and 8 px long) beside the full model, where a
+  stage must not change the jet's look as it switches in. `test_stages.py` holds its checks, `stages.py`'s
+  part ownership and its hull.
+- **gltfpack** - compresses and quantises the stages (`-cc`) and keeps their node names (`-kn`), which the
+  engine finds them by. `farcheck.py` reads the unpacked file.
 
-The burner keeps its own glow; the formation strips' night glow is not carried into the stages.
+The engine shows the store parts the loadout shows and lays each hung round's distant stage where the full
+model lays it (`stages_loadout`), so a distant jet carries its pylons, racks, tanks and rounds; the nozzles'
+glow is the burner part's; the formation strips' night glow is not carried into the stages.
+
+## The detailed cockpit
+
+Builds `fa18c-cockpit.glb` and its points file (`air-fa18c.md`, decision 6, the Contract's Joints and step 6), in
+the exterior's frame and origin. Every control is a bone of one armature, its head on the control's hinge and its
+rest unrotated, so the engine poses it from its joint's schedule as it poses the exterior's nodes; the cockpit is
+drawn as one skinned mesh a material (`panels`, `lenses`), each vertex following one bone wholly. The points file
+adds a `cockpit` table: each control's grip (centre and radius in its joint's frame, or in the frame of the joint
+`on` names: an outer knob's grip lies on its ring beside the knob or button standing in its middle, on the eye's side
+or, for a knob down in a well, the far one, and rides the knob's mount so the knob's turn does not carry it behind that
+part) and ring size (`small`, `medium`, `large`, grouped from the grips' radii at their two widest gaps); `around`,
+every joint of the parts a hand reaches round (`layout.around`: the stick, the throttles, the seat), which never hide a
+control from the pointer; and the legends the engine draws as vector text (wording, place, height, lighting group, the
+joint they ride). A part wholly within a dial's flange stands on the flange's face, the instrument's case.
+`test_cockpit.py` `SightTest` holds that the eye sees every control's grip from somewhere in the seat's travel, but
+those it names with why. Each joint says how a hand works it:
+`positions` (its detents), `smooth` (a knob over 0 to 1) or `momentary`. A `show` joint (a stowed part, a flag such as the
+FIRE lights' barber poles) is hidden by collapsing its bone to its head (`joints.ts` `pose`): the skinned mesh draws a
+bone's vertices whatever the bone's own visibility says.
+
+```
+blender -b --factory-startup --python-exit-code 1 -P cockpit.py -- OUT.glb OUT.json [--layout FILE] [--prototype [--copies N] [--parts]]   # under the probe.slice memory cap
+python3 -m unittest test_cockpit                                                                             # runs Blender
+```
+
+It builds the cockpit from `layout.panel` (#305):
+- `modules`: each panel a flat face on its four triangulated corners, as a plate (cut to an `outline` where a
+  corner is chamfered), a bezel round a window, or separate panels with their fasteners; its controls (keys,
+  buttons, knobs, toggles, dials, lenses, blocks) placed on it, unnamed ones fixed; its legends printed on the face
+  or on a control's cap. A toggle may sit in a `bezel`, its first position up (or, thrown across, left); a block or
+  a `guard` (a switch's cover, hinged on a barrel along its top or bottom edge, lifting toward the pilot) may carry
+  black warning `stripes`. A `lever` stands from its pivot with a wheel, ball or T grip and swings toward the face's
+  down; a `pull` handle (a T or a D-ring) slides straight out; a `vent` is an eyeball outlet; a `lamp` is a warning
+  light's lens, recorded with its colour (`cockpit.lamps`) for the engine to light, and a key carrying a `lamp` is a
+  push light whose own top is the lens. Compound controls ride one another: a knob's `slide` pulls or pushes it
+  (momentary or held), its `centre` is a button in its cap, its `inner` a second knob on its shaft, its `crank` a
+  handle shown only when fitted and its `paddle` a grip turning with it; a guard's `bars` make it an open frame; a
+  pull's `twist` turns it about its stem; a lever's `twist`, `pull` and `button` ride it in turn and `momentary`
+  springs it back; a `louver`'s slats turn together; a `slider` runs along its slot; a block's `show` hides or shows
+  it (a stowed handle); a strip's `swing` makes it a lever lying on the face. Every joint takes the name the rig
+  contract gives it (`claude/plans/air-cockpit-inventory.md`, Joints);
+- `units`: a module's parts shared by several (the two DDIs);
+- `faces`: the flat panel round the modules, open where a module stands in it;
+- `surfaces`: the shell (sills, walls, the knee well, the floor), each ruled between two lines;
+- `compass`: the standby compass, a flange and bowl turned and tilted as its facts say, its card a flown drum
+  (`compass_card`) turning about the jet's vertical to the heading the engine reads off it (`gauges.compass`);
+- `seat`: the ejection seat's thigh pads round their notch, bucket, side plates, back pad and headbox, and its
+  handles on joints: the ejection handle's banded loop pulled up, the emergency oxygen ring and its reset, SAFE/ARMED
+  and its locking lever, the manual override and its thumb button, the harness handle lifted then moved, the bucket
+  switch and the snubber tabs; all but the headbox ride the bucket's flown slide (`seat_bucket`), the back pad its
+  handle's three detents;
+- `pedals`: the rudder pedals sliding fore and aft with the flown rudder (`cockpit.rudder`) on the reach
+  adjustment's slide, each plate tipping forward for its toe brake;
+- `canopy`: the mirrors, the chart light (swivelling and tilting) and the LOCK and SHOOT lights' box on joints copying the canopy's own slide and swing (layout.motion canopy,
+  `cockpit.canopy`), carried out of sight when it is jettisoned (`cockpit.canopy_gone`);
+- `glareshield`, `hud`, `stick` (pitch and roll joints about a pivot below its fitting, flown from the hands, and
+  its grip's `switches`, each placed by its share up the grip and its side), and `throttles`, each grip a cast body lofted from its side, end and plan
+  outlines on its stem (`hull`). A grip's `lever` makes it the joint `throttle_<name>`, swung through its
+  `slot` about a pivot below where it crosses at `rest` (a stop's drive value), the grip square on it; each
+  stop lies level with its legend along the slot (`swing` solves its turn from where the lever crosses the
+  face), and the lever's `bar` rises through the slot, runs under the grip to its bracket and up into it. A module's parts include
+  `strip` (a raised bar with screw heads, a quadrant's legend strip) and `brush` (a slot's brushes), and a
+  module legend can stand `out` on such a part. A grip's named part is a switch on a joint riding its lever
+  (`press`, `rock` or `wheel`; `hat`, two rocking joints springing back to the middle; `slew`, two smooth turns and
+  a press; `squeeze`, a trigger or paddle swung into the grip about its top edge; `lift`, a finger lift swung out
+  of it). A throttle is `flown`: no grip
+  ring, its drive set each frame from the engine's lever travel (`fly` in `game/cockpit.ts`).
+
+Each display's glass (`screens`) goes into the points file for the engine to draw on: the DDIs' and the AMPCD's
+pages, and the IFEI's and UFC's readouts, each window on a canvas of its own (`cockpit.ts` WINDOWS). Each legend's
+lighting group is lit by its interior lights knob in the engine: instrument panel, consoles, warning and caution.
+`--prototype` builds the prototype (#302) instead: six stand-in controls of every kind on a plate, and a toggle on
+a level console beside the seat. With it, `--copies N` lays N sets of them, for the cost of a whole cockpit's worth
+of joints, and `--parts` builds each control as a node of its own, the comparison. Shown in the model viewer as `fa18c-cockpit-new.glb` (with `fa18c-cockpit-new.json`; both kept out
+of git); the game flies `fa18c-cockpit.glb` and `fa18c-cockpit.json`, copied in together from one build as the
+exterior's are.

@@ -116,6 +116,10 @@ const turn = new THREE.Quaternion()
 // pose sets every joint from its drive's value: value(drive, joint name)
 // returns the drive's value, or undefined to hold the joint where it is (an
 // aircraft whose state carries no such channel).
+// COLLAPSED: the scale a hidden bone takes, small enough that its vertices
+// gather at its head and draw nothing, and not zero, which leaves no inverse
+const COLLAPSED = 1e-4
+
 export function pose(
   posed: Posed[],
   value: (drive: string, name: string) => number | undefined
@@ -132,9 +136,13 @@ export function pose(
           case 'slide':
             if (p.axis) p.object.position.copy(p.position).addScaledVector(p.axis, schedule(j.keys, v))
             break
-          case 'show':
-            p.object.visible = schedule(j.keys, v) > 0.5
+          case 'show': {
+            const shown = schedule(j.keys, v) > 0.5
+            // a bone's vertices are its skinned mesh's, which hiding the bone leaves drawn: they collapse to its head
+            if ((p.object as THREE.Bone).isBone) p.object.scale.setScalar(shown ? 1 : COLLAPSED)
+            else p.object.visible = shown
             break
+          }
           case 'bend':
             if (p.axis) p.object.quaternion.copy(p.quaternion).multiply(turn.setFromAxisAngle(p.axis, schedule(j.keys, v, 1)))
             if (p.direction) p.object.position.copy(p.position).addScaledVector(p.direction, schedule(j.keys, v, 2))

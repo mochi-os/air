@@ -9,7 +9,6 @@ import * as THREE from 'three'
 import * as helmet from './helmet'
 import * as avionics from './avionics'
 import * as navigate from './navigation'
-import * as plates from './plates'
 
 // The cockpit's side of the helmet (#103, #82, NATOPS 2.21): its frame - power,
 // alignment, the exits, the IBIT's patterns, HACQ's fall back to VACQ - where it
@@ -596,21 +595,22 @@ describe('the AIM-120\'s field-of-view circle (the DCS guide, figure 154)', () =
     expect(lift('draw_hud')).toContain('hctx.arc(c[0],c[1],VISUAL/D2R*ppd,0,Math.PI*2);')
   })
   it('takes alone what lies inside it with a VISUAL shot, and nothing outside it', () => {
-    const shot = (az: number, visual: boolean, burning = false) => pit<string | null>(`let aim='unset'; amraam_visual=${visual}; const weapons_hold=false, notice=()=>{}, cheat=()=>false, audio_launch=()=>{}, update_rails=()=>{};
+    const shot = (az: number, visual: boolean, burning = false, locked = !visual && !burning) => pit<string | null>(`let aim='unset'; amraam_visual=${visual}; const weapons_hold=false, notice=()=>{}, cheat=()=>false, audio_launch=()=>{}, update_rails=()=>{};
       const amraam_departure=()=>({ name:'120c4' }), burning_stores=()=>${burning ? "['120c4']" : '[]'};
-      ownship.amraam=2; RADAR.stt=${visual || burning ? 'null' : '"bandit"'}; const launch_amraam=(st,target)=>{ aim=target&&target.name; return true; };
+      ownship.amraam=2; RADAR.stt=${locked ? '"bandit"' : 'null'}; RADAR.ls=null; const launch_amraam=(st,target)=>{ aim=target&&target.name; return true; };
       bandit.name='bandit'; bandit.pos.copy(at(${az},0,4000)); ${lift('trigger_amraam')}
 } trigger_amraam(); return aim;`)
     expect([shot(5, true), shot(10, true), shot(20, false)]).toEqual(['bandit', null, 'bandit']) // a supported shot is the radar's, wherever it points
     expect([shot(5, false, true), shot(10, false, true)]).toEqual(['bandit', null]) // a round burning on its rail goes off as a VISUAL shot, no lock needed
+    expect([shot(5, false, false, false), shot(10, false, false, false)]).toEqual(['bandit', null]) // no target designated: the maddog the circle shows, without UNCAGE (#269)
   })
-  it('in a match, says a VISUAL shot is one with the trigger edge, names the L&S for a TWS shot with no lock (#270), and refuses one with neither (#155)', () => {
+  it('in a match, says a VISUAL shot is one with the trigger edge, names the L&S for a TWS shot with no lock (#270), and fires one with neither as VISUAL (#155, #269)', () => {
     const edge = (visual: boolean, stt: string, burning = false, ls = 'null') => pit<[boolean, boolean, number, number]>(`let fox3_flag=false, fox3_visual=false, fox3_track=-1; MULTIPLAYER=true; amraam_visual=${visual}; RADAR.stt=${stt}; RADAR.ls=${ls};
       const amraam_departure=()=>({ name:'120c4' }), burning_stores=()=>${burning ? "['120c4']" : '[]'};
       const weapons_hold=false, notice=()=>{}, translate=(t)=>t, cheat=()=>false, audio_launch=()=>{}, update_rails=()=>{}; ownship.amraam=2; ${lift('trigger_amraam')}
 } trigger_amraam(); return [fox3_flag,fox3_visual,ownship.amraam,fox3_track];`)
     expect(edge(true, 'null')).toEqual([true, true, 1, -1])
-    expect(edge(false, 'null')).toEqual([false, false, 2, -1]) // no lock and no L&S: nothing to shoot
+    expect(edge(false, 'null')).toEqual([true, true, 1, -1]) // no lock and no L&S: a VISUAL shot, as the field-of-view circle shown then says (#269)
     expect(edge(false, '3')).toEqual([true, false, 1, -1]) // the STT's shot names no track: the server reads the lock
     expect(edge(false, 'null', false, '3')).toEqual([true, false, 1, 3]) // TWS: the L&S's slot, which the server checks its search paints
     expect(edge(false, 'null', true)).toEqual([true, true, 1, -1]) // a burning round goes off as a VISUAL shot: the server fires it, lock or none
@@ -642,8 +642,8 @@ describe('the heading scale on the helmet (the DCS guide)', () => {
 })
 
 describe('the wiring', () => {
-  it('has its OFF/BRT knob on the spin recovery panel, where the model paints MAP GAIN, OFF on the wheels', () => {
-    expect(plates.PLATES.spin.knobs!['knob.hmd']).toMatchObject({ at: [0.3403, 0.341], shape: 'round' }) // the plate's own knob, clicked where it stands (#141)
+  it('has its OFF/BRT knob on the spin recovery panel, OFF on the wheels', () => {
+    expect(source).toMatch(/\n\tw\.helmet_brightness=level\("hmd"\);/) // the cockpit's knob, wired to the brightness (pit_wiring)
     expect(source).not.toMatch(/\{ action:"knob\.hmd", at:\[/)
     expect(line('knobs')).toContain('hmd:null')
     expect(lift('reset_ownship')).toMatch(/Object\.assign\(hmd,helmet\.fresh\(air,[^\n]*\); if\(!air\) knobs\.hmd=0; \}/)

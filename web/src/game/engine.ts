@@ -44,9 +44,11 @@ import { SEEKERS, seeker_sight, seeker_break, seeker_steer } from './seeker'
 import { decoy_aspect, decoy_chance, decoy_lure } from './decoy'
 import { normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, PRESETS as stores_presets, jettison as stores_jettison, LIMITS as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, masked as stores_masked, revised as stores_revised } from './stores'
 import { burn, dress, holder, motor } from './weapons'
-import { split as model_split, repack as model_repack, POSE as model_pose, GEAR as model_gear } from './model'
+import { split as model_split, repack as model_repack, glazed as model_glazed } from './model'
+import { WINDOWS as PIT_WINDOWS, disc as pit_disc, glass as pit_glass, pane as pit_pane, fit as pit_fit, point as pit_point, press as pit_work, release as pit_let, wheel as pit_roll, shade as pit_shade, rings as pit_rings, fly as pit_fly, shine as pit_shine, wired as pit_wired, step as pit_step, turn as pit_turn } from './cockpit'
+import { clone as skinned_clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { model as model_stock } from './library'
-import { fresh as ifei_fresh, press as ifei_press, face as ifei_face, test as ifei_test, reset as ifei_reset, settle as ifei_settle, zulu as ifei_zulu, BUTTONS as ifei_buttons } from './ifei'
+import { fresh as ifei_fresh, press as ifei_press, face as ifei_face, test as ifei_test, reset as ifei_reset, settle as ifei_settle, zulu as ifei_zulu } from './ifei'
 import { reconcile as cautions_reconcile, restack as cautions_restack, lines as cautions_lines, host as cautions_host, dedicated as cautions_dedicated } from './cautions'
 import { diagnose } from '../lib/graphics'
 import { oleo, flatten, REACH } from './oleo'
@@ -77,7 +79,6 @@ import { audio_pace, audio_pass, audio_gesture, audio_enable, audio_state, audio
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 // Model binaries are content-hashed bundle assets (assets/ford-<hash>.glb):
 // the URL changes when the bytes do, so there is no version constant to bump on
@@ -89,8 +90,10 @@ import { layout as ship_layout, lit as ship_lit, glide as ship_glide, view as sh
 import fa18c_model_url from '../assets/fa18c.glb?url'   // our own F/A-18C (tools/fa18c), drawn on every jet and in every external view
 import fa18c_points from '../assets/fa18c.json'   // its points file, written beside it by tools/fa18c/build.py: the joints and their schedules, and the points the engine draws
 const MOTION=(fa18c_points as any).motion as { seconds:{ canopy:number, probe:number, bar:number, fold:number, hook:number, scoop:number, cabin:number, swing:number }, toe:number, swing:number, canopy:{ unlatch:number, fall:number, lock:number }, gear:GearTimeline };   // the mechanisms' stroke times (the swing's from centre to either stop), the rudders' toe-in, the hook's sideways travel each way, deg, and the gear's mechanisms' timeline each way (tools/fa18c facts layout.motion; gear.ts)
-import fa18c_old_url from '../assets/fa18c-old.glb?url'   // the model it replaces: the player's own jet in first person, whose cockpit the engine's cockpit tables are measured on, until our cockpit is built (claude/plans/air-fa18c.md, step 4)
-import fa18c_far_url from '../assets/fa18c-far.glb?url'   // the distant stages (#3): tools/fa18c
+import fa18c_cockpit_url from '../assets/fa18c-cockpit.glb?url'   // its detailed cockpit (tools/fa18c/cockpit.py), the pilot's in first person
+import fa18c_cockpit_points from '../assets/fa18c-cockpit.json'   // and its points file: each control's joint, schedule and grip, the legends, the displays' glass and the dials
+import fa18c_far_url from '../assets/fa18c-far.glb?url'   // its distant stages (#49): tools/fa18c stages.py, in its own frame
+import rounds_far_url from '../assets/rounds-far.glb?url'   // the rounds' distant stage, one part per missile in its own frame: tools/fa18c stages.py rounds
 import amraam_model_url from '../assets/aim120c.glb?url'   // our own missiles (tools/missiles), each with its points file: the mount its launcher seats
 import aim120c_points from '../assets/aim120c.json'
 import aim9m_model_url from '../assets/aim9m.glb?url'
@@ -114,12 +117,9 @@ import * as communication from './communication'
 import * as identification from './identification'
 import * as mids from './mids'
 import * as helmet from './helmet'
-import * as faces from './faces'
-import * as plates from './plates'
 import { humidity, vapour as vapour_show } from './vapour'
 import { decode as sky_decode, direction as sky_direction, light as sky_light, moon as sky_moon, planet as sky_planet, seen as sky_seen, sidereal as sky_sidereal, tint as sky_tint } from './sky'
 import { STAR_COUNT, STAR_DATA } from './stars'
-import { subdivide } from './subdivide'
 import { bank as proximity_bank, escape as proximity_escape, PROXIMITY, warns as proximity_warns } from './proximity'
 import { MIRROR_CLEAR, MIRROR_HEIGHT, MIRROR_MARGIN, MIRROR_PIECE, MIRROR_PIECES, MIRROR_STALE, MIRROR_WIDTH, MirrorClock, mirror_aim, mirror_carried, mirror_clear, mirror_live, mirror_material, mirror_normal, mirror_pieces, mirror_setting, mirror_view, mirror_virtual } from './mirror'
 
@@ -357,6 +357,11 @@ scene.add(sun,sun.target); const hemi=new THREE.HemisphereLight(0xbcd6ec,0x35506
 for(const o of [sun,sun.target,hemi,amb]) o.userData.framed=true;   // laid in the engine's frame, not on the earth: a move of the frame leaves the light where the local sky has it (theatre_carry)
 sun.layers.enable(LAYER_OWN); hemi.layers.enable(LAYER_OWN); amb.layers.enable(LAYER_OWN);   // lights are layer-filtered: without these the cockpit pass renders black
 sun.layers.enable(LAYER_MIRROR); hemi.layers.enable(LAYER_MIRROR); amb.layers.enable(LAYER_MIRROR);   // and the mirrors' airframe pass
+// The detailed cockpit's own sun (claude/plans/air-fa18c.md step 6, Sun and shadow; cockpit.ts shade): a shadow map
+// fitted to a box round the cockpit, drawn in the cockpit pass alone while the world's sun, whose one map spreads
+// over kilometres, stands aside (pit_new_light).
+const pit_sun=new THREE.DirectionalLight(0xfff4e0,2.4); pit_sun.castShadow=true; pit_sun.shadow.mapSize.set(2048,2048); pit_sun.shadow.bias=-0.0005; pit_sun.shadow.normalBias=0.002;
+pit_sun.layers.set(LAYER_OWN); pit_sun.visible=false; pit_sun.userData.framed=true; pit_sun.target.userData.framed=true; scene.add(pit_sun,pit_sun.target);
 
 // ============================================================================ sky + ocean (proven)
 // The sea is drawn about one axis: its wind sea, the swell crossing it, its foam and its detail
@@ -1542,7 +1547,10 @@ function render_frame(){
 	mirror_frame();   // before the near pass, which draws the mirrors' faces
 	if(pit){   // the near pass: ownship only, depth cleared, drawn OVER the composited world+clouds — clouds can never bleed onto the panel, and the world shows through the glass
 		cockpit_cam.position.copy(camera.position); cockpit_cam.quaternion.copy(camera.quaternion);
+		const shaded=pit_new_light(), began=performance.now();   // the detailed cockpit's own sun, where it has one
 		renderer.autoClear=false; renderer.clearDepth(); renderer.render(scene,cockpit_cam); renderer.autoClear=true;
+		if(pit_new.fitted){ const ms=performance.now()-began, was=pit_new.info; pit_new.info={ calls:renderer.info.render.calls, triangles:renderer.info.render.triangles, ms:was&&was.ms!==undefined?was.ms+0.02*(ms-was.ms):ms }; }   // the cockpit pass's cost, its shadow map's included (#302): its calls, and the time its render call takes to submit them, smoothed over about 50 frames
+		if(shaded){ sun.visible=true; pit_sun.visible=false; }
 	}
 	glare_render();
 }
@@ -1613,17 +1621,18 @@ function mirror_set(g){ const eye=g.userData.eye; if(!eye||!mirror.pieces.length
 // for the mirrors alone: on LAYER_MIRROR, which only their rear view draws, casting no shadow, and without its
 // canopy glass (mirror_clear), which the stage paints as an opaque tint.
 const mirror_glassless=new WeakMap();   // a stage geometry -> its copy without the glass, made once
-function mirror_jet_attach(g,kind){ const far=fleet_far[kind], m=model_of(g);
-	if(!g.userData.player||g.userData.mirror_jet||!far||far==="loading"||m===g) return;
-	const inner=m.children[0]&&m.children[0].children[0]; if(!inner) return;
+function mirror_jet_attach(g,kind){ const far=fleet_far[kind];
+	if(!g.userData.player||g.userData.mirror_jet||!far||far==="loading"||!g.userData.exterior) return;
+	const holder=new THREE.Group(); holder.position.copy(g.userData.exterior.frame); holder.userData.mirror=true; holder.layers.set(LAYER_MIRROR); g.add(holder);
 	const root=far.clone(true); root.traverse(o=>{ o.userData.mirror=true; o.layers.set(LAYER_MIRROR); if(!o.isMesh) return; o.castShadow=false;
 		const geo=o.geometry, colour=geo.attributes.color; if(!colour) return;
 		if(!mirror_glassless.has(geo)){ const triangles=geo.index?Array.from({ length:geo.index.count },(_,i)=>geo.index.getX(i)):Array.from({ length:geo.attributes.position.count },(_,i)=>i);
 			const clear=geo.clone(); clear.setIndex(mirror_clear(triangles,v=>[colour.getX(v),colour.getY(v),colour.getZ(v)])); clear.userData.glass=(triangles.length-clear.index.count)/3; mirror_glassless.set(geo,clear); }
 		o.geometry=mirror_glassless.get(geo); });
-	inner.add(root);
+	holder.add(root);
 	const silhouette=root.getObjectByName("far"); if(silhouette) silhouette.visible=false;   // the stage drawn only far off
-	g.userData.mirror_jet={ root, up:root.getObjectByName("up"), down:root.getObjectByName("down") }; }
+	const stores=stages_stores(root,g.userData.exterior); stores.loadout.layers.set(LAYER_MIRROR); stores.loadout.userData.mirror=true;
+	g.userData.mirror_jet={ holder, root, up:root.getObjectByName("up"), down:root.getObjectByName("down"), ...stores }; }
 function mirror_targets(){ if(mirror.world) return; const W=MIRROR_WIDTH, H=MIRROR_HEIGHT;
 	// Drawn as the canvas is: three tone-maps and encodes its lit materials only for the screen or a target it takes
 	// for an XR one, and the sky, sea and cloud shaders write display values into any target. The values are held as
@@ -1740,357 +1749,40 @@ function make_jet(){ const g=new THREE.Group();   // afterburner cones only — 
 	for(const side of [1,-1]){ const ab=new THREE.Mesh(ab_geo,ab_mat); ab.position.set(nozzle.x,nozzle.y,side*nozzle.z); ab.userData.ab=true; g.add(ab); } return g; }   // at the Hornet's twin nozzles (Y raised from -0.95 after the gear extended the model bbox, shifting normalise's centre up ~0.58)
 
 // ============================================================================
-// aircraft GLB models (cosmetic only) Per-aircraft models and animation rigs.
-// Orientation fixes: flies backwards -> yaw 180; on its side -> roll ±90; nose
-// pitched -> pitch ±90; upside down -> roll 180. A rig entry matches whole
-// clips by name or partitions a single timeline by track name; "drive" picks
-// the state channel, min/max normalise a signed deflection (rad) onto the clip
-// span, flip reverses it.
+// aircraft models (cosmetic only): each aircraft's model and its points file (claude/plans/air-fa18c.md, the
+// Contract), the distant stages, and the physics' contacts its drawing follows.
 const AIRCRAFT_MODELS={
-	fa18c:{ url:fa18c_old_url, far:fa18c_far_url, length:17.07, yaw:90, pitch:0, roll:0,
-		// Our own model, hung in the old one's frame until the cockpit, stores and distant stages that frame carries are
-		// rebuilt (claude/plans/air-fa18c.md, step 4): every jet's group keeps the old model's frame, and the new model sits
-		// at the place in it where its main wheels stand on the old one's (seat: the old mains' contact, as the spin
-		// table's attach and the flight model's gear give it).
-		exterior:{ url:fa18c_model_url, points:fa18c_points, seat:[-0.5,-2.63] },
-		muzzle:2.4,   // the M61 port: on the nose top, centreline, this far aft of the radome tip - gun_profile finds the skin there
-		shift:[{ node:"Column_Base_383", by:[-0.15,0,0] }],   // the stick's assembly, 15 cm aft: the model stands it with its grip flush with the AMPCD, where no forward stick fits, and the pilot figure's hand held it here
-		cockpitHide:/^(Pilot_Head_769|Object_1357|Object_1369)$/,   // first person: the pilot's head subtree (head, helmet, visor, mask), his arms and his body - a figure posed for another cockpit, whose right hand holds a stick of its own 15 cm behind the jet's
-		cut:[ { node:"Object_1372", boxes:[   // see model_cut: the cockpit shell's blocks over the modelled panels
-			{ lo:[0.275,0.325,4.165], hi:[0.525,0.852,4.508] },     // the lower left panel: brake gauge, HOOK BYPASS, LDG/TAXI, fire test and ground power
-			{ lo:[-0.125,0.320,4.340], hi:[0.125,0.715,4.800] },    // the pedestal under the AMPCD: the clock and the cockpit altimeter
-			{ lo:[-0.525,0.325,4.165], hi:[-0.275,0.910,4.508] },   // the lower right panel: AV COOL and the landing checklist
-			{ lo:[0.2775,0.6073,4.0939], hi:[0.4083,0.6899,4.2155] } ] },   // and a blank slate standing 35 mm proud of the fuel panel, over its PROBE switch and EXT TANKS legends, whose forward part the first box takes (#146)
-			{ node:"Object_1101", boxes:[   // the levers the model stands, fixed, on panels a face is drawn over (FACE_SEATS), which draws them where they are thrown
-			{ lo:[0.3107,1.0068,4.3864], hi:[0.3495,1.0699,4.4738] },     // the MASTER ARM switch's
-			{ lo:[-0.0194,0.5262,4.4641], hi:[0.0922,0.6524,4.5369] },   // and the earlier dispenser panel's switches and ECM knob on the pedestal
-			{ lo:[0.2559,0.6997,4.4699], hi:[0.3002,0.7440,4.5132] },   // the SELECT JETT knob and its JETT button, fixed, which build_plates builds to turn (#145)
-			{ lo:[0.3193,1.0254,4.3987], hi:[0.3377,1.0533,4.4345] }, { lo:[0.3012,0.8684,4.3487], hi:[0.3377,1.0533,4.4204] },   // and the canopy jettison handle, which it builds to pull (#144)
-			// and the side consoles' switches, which the console plates stand as levers to throw (#146): INTR WING, MC and HYD ISOL,
-			// the comm panel's RLY, G XMT and ILS, the IFF's CRYPTO, MODE 4 and MASTER, and the antenna selects for COMM 1 and IFF
-			{ lo:[0.3522,0.6594,4.1762], hi:[0.3690,0.6862,4.1969] }, { lo:[0.4329,0.6735,3.7177], hi:[0.4420,0.6934,3.7258] }, { lo:[0.4329,0.6735,3.7783], hi:[0.4420,0.6934,3.7864] },
-			{ lo:[0.3561,0.6602,3.8580], hi:[0.3711,0.6884,3.8714] }, { lo:[0.3632,0.6592,3.9313], hi:[0.3829,0.6862,3.9447] }, { lo:[0.3171,0.6534,3.9485], hi:[0.3322,0.6817,3.9619] },
-			{ lo:[0.2700,0.6447,3.8610], hi:[0.2823,0.6687,3.8716] }, { lo:[0.2734,0.6459,3.9036], hi:[0.2826,0.6658,3.9118] }, { lo:[0.2678,0.6449,3.9415], hi:[0.2829,0.6732,3.9549] },
-			{ lo:[0.4155,0.6705,3.8736], hi:[0.4247,0.6904,3.8818] }, { lo:[0.4155,0.6705,3.9228], hi:[0.4247,0.6904,3.9310] } ] },
-			{ node:"Object_1095", boxes:[   // the glare shield's lower edge, whose strip across each DDI's outer top corner stands in front of the panel and hid the top row's outer pushbutton from the eye (#132)
-			{ lo:[0.2128,1.0836,4.4299], hi:[0.3061,1.1908,4.5887] },     // the left DDI's
-			{ lo:[-0.3141,1.0623,4.4299], hi:[-0.2183,1.1904,4.6194] },   // and the right DDI's
-			// and where the same strip crosses the glareshield's light panels (#140), in front of FIRE, MASTER CAUTION or APU FIRE
-			// and the grids' top rows: every triangle a sightline from the design eye meets before the panels' faces, sampled at
-			// 1.5 mm across them, boxed tight (one other triangle with them, on the right)
-			{ lo:[0.1365,1.0840,4.4274], hi:[0.3057,1.2248,4.6548] }, { lo:[0.0994,1.1718,4.4303], hi:[0.1415,1.2248,4.6537] },   // the left panel's
-			{ lo:[-0.2252,1.1598,4.4277], hi:[-0.0904,1.2249,4.5935] }, { lo:[-0.1604,1.1544,4.4338], hi:[-0.0904,1.2249,4.6583] }, { lo:[-0.1336,1.1550,4.4336], hi:[-0.0904,1.2190,4.6537] },   // and the right's
-			{ lo:[-0.1340,1.1719,4.4336], hi:[-0.0904,1.2249,4.6537] }, { lo:[-0.2252,1.1349,4.4314], hi:[-0.1531,1.2161,4.5957] }, { lo:[-0.1861,1.1836,4.4340], hi:[-0.1602,1.2222,4.5971] },
-			{ lo:[-0.2814,1.0627,4.4340], hi:[-0.2114,1.1824,4.6190] } ] } ],
-		hide:/^(RPMNeedle|EGT2?_\d|FuelFlowAction|Fuel_Flow1|Fuel_Needle|FuelNeedleAction|Fuel_Drum_|Nozzle[LR]|INSTRUMENT_AttitudeIndicator_(Glide|Localizer)|INSTRUMENT_Needle_CabinPress_AN_CabinPress_526$|Object_1057$)/,   // the A/B drum engine monitor and pointer-counter fuel gauge (NATOPS 2.1.1.7.4, 2.2.9): the C carries the IFEI LCD there, drawn over the face by build_ifei. The ILS bars on the standby attitude indicator: the C's has pitch, roll, an OFF flag and a needle and ball only (2.12.2) — ILS deviation is on the HUD and the ADI page. Object_1057: an opaque display plate the model hangs 8 mm in front of the combining glass (Object_1042), which hid the world behind the HUD. The CabinPress needle: it turns on the radar altimeter's dial, over the face build_radalt draws
-		twins:[{ node:"INSTRUMENT_Needle_HydPressure_AN_HydPressure_529", name:"INSTRUMENT_Needle_HydPressure_HYD2" }],   // the hydraulic pressure indicator's second pointer (NATOPS 2.7.1: a transducer in each reservoir; #150): the model draws one, so it is copied onto the same pivot
-		pose:model_pose,   // the stabs' mid-animation-flipped parent correction — SHARED with the setup preview (model.ts POSE) so both prepare the same jet. A GLOBAL end-prime is wrong: other subtrees (the left flap family) end DEPLOYED
-
-		lights:{ lex:[1.25,-0.21,1.45], hinge:[-0.79,-0.50,4.13] },   // the starboard LEX and wingfold hinge position lights (NATOPS 2.6.1.2), measured on the model's LEX edge forward of the wing root and under the wing at the fold pivot; the port pair mirrors them
-		nose:4.9, wheel:2.85, stance:2.57, squat:0.08, flames:true,   // the model's own glow discs carry the burner look, procedural cones stay off (the nozzle helper-cube mesh was removed from the GLB itself — #94)   // physics nose-gear x + the DEPLOYED drawn nose-wheel x and wheel-bottom drop (three.js pose of the gear animation — the STATIC pose is gear-up on this model and lies about both); squat = clip-fraction scrubbed back under weight so the drawn oleo compresses (~0.4 m of wheel travel per unit fraction at the clip tail)
-		swivel:{ node:"c_gear_AN_lower_134", axis:[0.0012,0.0934,0.9956] },
-		spin:[ { node:"l_tire_anim_AN_Tire_35",     axis:[-0.043,-0.991,-0.130], radius:0.375, attach:[-0.5,-2.63,-1.55], travel:0.5,  strut:9e5,   tyre:1.17e6, limit:0.048 },   // wheel spin: node-local axles measured in the DEPLOYED gear pose (the static pose stows the mains FLAT — never measure there); +rotation about each axis rolls forward. Radii match the real 30x11.5 mains / 22x6.6 nose tires
-		       { node:"r_tire_anim_AN__287",        axis:[-0.124,0.992,0.029],   radius:0.377, attach:[-0.5,-2.63,1.55],  travel:0.5,  strut:9e5,   tyre:1.17e6, limit:0.048 },
-		       { node:"c_tire_anim_AN_Wheels_132",  axis:[1,0,0],                radius:0.296, attach:[4.9,-2.63,0],      travel:0.45, strut:4.5e5, tyre:9.0e5, limit:0.008 } ],   // attach/travel/strut MIRROR flight/fa18c.go Gear.{Left,Right,Nose} — the contact point the physics presses below the surface, and the spring that carries the jet there (same duplication as `nose` above, which copies Gear.Nose.Attach.X). tyre = the TYRE's own stiffness, N/m: the mains anchored so the published 30x11.5-14.5 deflection (~6 cm, 32% of section height) falls out at their measured 70.2 kN static load, the nose so it uses about a third of its 22x6.6 rated 4.9 cm at the 14.3 kN it actually carries   // the nose PAIR's axle is exactly local +x (0.63 m across the pair, circular 0.59 m discs about it) — the deployed-pose world-x read was 13.7° off and made the wheels wobble ("ploughed field"). (Fan-face rotation was implemented and REMOVED: the S-ducts hide the fans from every outside sightline — verified by render — so it was invisible machinery)
-		flame:[ "Afterburner_can_flamesAction_AN_flames_1", "Afterburner_can_flames_rightAction_AN_right_4" ],   // the can-interior flame discs: the modeller's authored effect is a spin about the engine axis (local z) — a radial flame texture churning inside the can. Hidden dry, spinning with each engine's reheat   // nosewheel steering: the lower strut + scissor + wheels swivel about this node-local axis (the strut line in the DEPLOYED gear pose — measured; the gear clip re-poses the node every frame so the steering twist is post-multiplied after the mixer). Axis SIGN set empirically: the offline tire-PCA direction read was ambiguous and picked the wrong sense — the user saw the wheel steer opposite the turn
-		rig:[ { name:"gear",     track:model_gear, drive:"gear" },   // track family shared with the preview (model.ts GEAR)
-		      { name:"hook",     track:/^Hook_AN_/i, drive:"hook" },
-		      { name:"probe",    track:/^RefuelDoorAction_AN/i, drive:"probe" },   // in-flight refueling probe (starboard nose): door + arm + probe swing on one sequence; Shift+F toggles, ~5 s travel (the cockpit Refuel_Switch tracks have a different prefix and stay untouched)
-		      { name:"canopy",   track:/^Canopy_ParentAction_AN/i, drive:"canopy" },
-		      { name:"petals",   track:/^EXHAUSTS_/i, drive:"nozzle" },
-		      { name:"fold",     track:/wing_outer_AN/i, drive:"fold" },
-		      { name:"bar",      track:/^c_launch_bar_AN/i, drive:"bar" },   // launch bar: rides the nose-gear subtree (retracts with the gear); its own track swings it 133° from stowed-along-strut (authored) to the deck hookup (end). Automatic: down when captured by a catapult, up after the shot   // wing fold: both outer-panel tracks (left +100°, right -110° — the clip owns the asymmetric sweeps), authored = spread, track end = folded. The panels carry ailerons, covers, droop stages and outer slats   // 24 nozzle petals, one shared sweep: authored = closed, track end = open (+7.2°, tip radius 25->32 cm, measured). Driven by the F404 area schedule, not a toggle   // canopy shells + actuator arm + linkage; Shift+C on the ground, ~6 s stroke, auto-closes on the takeoff roll (the cockpit Canopy_Switch has a different prefix)
-		      { name:"stabL",    node:"Elevator_Left_94",  axis:"x", base:[0.96593,0,0,0.25882], drive:"stabL" },   // neutral base calibrated three ways: the user's Shift+E bracket (position 3 ≈ neutral), the thin-axis minimum (surface vertical thickness minimized at +130° from the old base), and NATOPS throws (+10.5°/−24°) mapping full stick inside the user's positions 2..4
-		      { name:"stabR",    node:"Elevator_right_97", axis:"x", base:[0.96502,0,0,0.26219], drive:"stabR" },
-		      { name:"slatLI",    node:"Left_Slat_Inner_63",   axis:"x", drive:"slat" },   // leading-edge flaps: static nodes in the GLB (no authored animation), direct-driven about their own local X — the modeller aligned each node frame with the swept LE hinge (within 3°), and +rotation droops the LE on BOTH sides (mirrored frames). Drive = the core's alpha-scheduled slat state (word 27)
-		      { name:"slatLO",    node:"Left_slat_outer_77",   axis:"x", drive:"slat" },
-		      { name:"slatRI",    node:"Right_Slat_inner_300", axis:"x", drive:"slat" },
-		      { name:"slatRO",    node:"Right_Slat_Outer_315", axis:"x", drive:"slat" },
-		      { name:"flapL",     node:"FlapL_12",           axis:"x", sign:-1, drive:"trailingL" },   // flap droop percent keys sweep 0..-40° with 0 = 0% droop, so the authored pose IS flush — no base needed (unlike the aileron roll stage, whose keys are roll ±20° around a -20° flush centre)
-		      { name:"flapR",     node:"FlapR_15",           axis:"x", sign:-1, drive:"trailingR" },
-		      // Left_Flaperon_74 / Right_Flaperon_312 are the droop stage of the
-		      // aileron chains, not separate surfaces: driving them alongside the
-		      // aileron entries doubles the droop. The aileron entries carry the full
-		      // signal.
-		      { name:"aileronL",  node:"AileronL_69",        axis:"x", sign:-1, base:[-0.17365,0,0,0.98481], drive:"aileronL" },   // both ailerons: flush (TE continues the wing; ailerons are faired with flaps up) = -20° local, the centre of each side's 0..±40° roll percent-key sweep — matches the right's silhouette-bisected hand calibration to 0.02°. The authored static poses are asymmetric (left full-up 0°, right full-down -40°), so neither is neutral
-		      { name:"aileronR",  node:"AileronR_309",       axis:"x", sign:-1, base:[-0.17365,0,0,0.98481], drive:"aileronR" },
-		      { name:"coverL",    node:"l_aileron_percent_key_AN_Cover_65",  axis:"x", sign:-1, max:0, drive:"aileronL" },   // aileron shroud covers: separate follower nodes outside the aileron subtrees, seated on the wing at their authored statics and floored there via the node-drive max cap (they ride up with an up-deflected aileron so it never pokes through, and never follow the droop down). The original left plate was a different, smaller ride-on-the-aileron design that leaked a gap at every pose; its mesh was replaced in the GLB by a mirrored copy of the right cover baked closed at the authored static, so both wings now share the validated seated design
-		      { name:"coverR",    node:"r_aileron_percent_key_AN_Cover_302", axis:"x", sign:-1, max:0, drive:"aileronR" },
-		      { name:"rudderL",  node:"rudder_percent_key_AN_Left_319",  axis:"y", base:[0,0.15471,0,0.98796], sign:-1, toe:-0.5236, min:-0.5236, max:0.5236, drive:"rudder" },   // rudder neutral: trailing-edge-in-fin-plane (PCA fin plane, rotate until the TE's mean plane distance is zero) — sharper than the lateral-extent minimum, which sat ~6° off; re-verified 2026-07-06 (TE residual under 4 mm). toe = the Hornet's rudder toe-in: with the gear down both trailing edges deflect 30° INBOARD (the canted fins turn that into nose-up pitch for takeoff rotation), active with weight on wheels (washing out at liftoff via the squish signal); min/max clamp the sum of toe + yaw command at the ±30° physical throw
-		      { name:"rudderR",  node:"rudder_percent_key_AN_Right_322", axis:"y", base:[0,0.19423,0,0.98096], sign:-1, toe:0.5236, min:-0.5236, max:0.5236, drive:"rudder" },   // sign -1 on both: the core's aero convention is +rudder = nose LEFT (tail pushed right), and these hinges deflect the TEs starboard for +local rotation — so nose-right (negative) commands must show TE-starboard rudders. The toe values are pre-sign, hence flipped
-		      { name:"brake",    track:/^SPOILER_L/i, drive:"speedbrake" },
-	      // Cockpit instruments (#99): direct drives, never clip scrubs - the
-	      // GLB's percent-key tracks are eased 0-360° sweeps that cannot wrap.
-	      // None of these nodes may be matched by a scrubbed-clip track regex, or
-	      // the mixer fights the writes.
-	      { name:"adiPitch",  node:"INSTRUMENT_AttitudeIndicator_Pitch_AN_Pitch_503",        axis:"x", gauge:"pitch" },
-	      { name:"adiBank",   node:"INSTRUMENT_AttitudeIndicator_Bank_AN_Bank_505",          axis:"z", gauge:"bank" },
-	      { name:"compass",   node:"INSTRUMENT_MagneticCompass_AN_MagneticCompass_517",      axis:"y", gauge:"compass" },   // the card's own reading, magnetic, as it swings (compass_card)
-	      { name:"throttleA", node:"ThrottleLever_LeftAction_AN_throttle0_579",              axis:"x", gain:0.698, gauge:"throttleL" },   // 0.698 rad, 40°: the clip's whole travel, IDLE to MAX
-	      { name:"throttleB", node:"Throttle_Lever_RightAction_AN_throttle1_585",            axis:"x", gain:0.698, gauge:"throttleR" },
-	      { name:"stickPitch",node:"Stick_ForeAft_Action_AN_Base_382",                       axis:"x", gain:-0.164, gauge:"stickPitch" },   // 3 in at the grip either way: the grip 0.466 m above this pivot. The manual gives the lateral throw (11.1.7) and no pitch figure; more forward travel puts the grip into the panel
-	      { name:"stickRoll", node:"Stick_LR_Action_AN_Column_379",                          axis:"z", gain:0.188, gauge:"stickRoll" },    // full lateral stick, 3 in at the grip (NATOPS 11.1.7): the grip 0.405 m above this pivot
-	      { name:"adiSlip",   node:"INSTRUMENT_AttitudeIndicator_Slip_AN_Slip_514",          trans:[-1,-0.02,0],  gain:0.0276, min:-1, max:1, gauge:"slip" },   // the model's glideslope and localizer carriages stay hidden (spec.hide): the pointers are stowed, and adi_face draws them centred under TEST (25.2.4.2)
-	      // ---- #99 batch 2: needles are shaped in update_gauges (nonlinear dials measured off the
-	      // face textures — the GLB's needle tracks are uncalibrated double-spins, useless beyond
-	      // axis+sign); drums are plain place-value gains (full turn per 10 units of their place).
-	      // Needle +z = clockwise and drum -x = digits ascending, verified against the live pit.
-	      { name:"asi",       node:"Airspeed_Action_AN__350",                        axis:"z", gauge:"asi" },
-	      { name:"altNeedle", node:"needle_altitude_thousand_AN_thousand_594",       axis:"z", gain:6.2832/1000,   gauge:"altitude" },
-	      { name:"altH",      node:"digits_altitude_hundred_AN_hundred_388",         axis:"x", sign:-1, gain:6.2832/1000,   gauge:"altitude" },
-	      { name:"altT",      node:"digits_altitude_thousand_AN_thousand_394",       axis:"x", sign:-1, gain:6.2832/10000,  gauge:"altitude" },
-	      { name:"altTT",     node:"digits_altitude_tenthousand_AN_tenthousand_391", axis:"x", sign:-1, gain:6.2832/100000, gauge:"altitude" },
-	      // the barometric setting window (NATOPS 2.12.4, #16): four continuous drums reading the setting in hundredths of inHg, tens first
-	      { name:"baro1",     node:"Drum_Baro_1_AN_1_397",                           axis:"x", sign:-1, gain:6.2832/10000,  gauge:"baro" },
-	      { name:"baro2",     node:"Drum_Baro_2_AN_2_400",                           axis:"x", sign:-1, gain:6.2832/1000,   gauge:"baro" },
-	      { name:"baro3",     node:"Drum_Baro_3_AN_3_403",                           axis:"x", sign:-1, gain:6.2832/100,    gauge:"baro" },
-	      { name:"baro4",     node:"Drum_Baro_4_AN_4_406",                           axis:"x", sign:-1, gain:6.2832/10,     gauge:"baro" },
-	      { name:"vsi",       node:"VSINeedleAction_AN__736",                        axis:"z", gauge:"vsi" },
-	      // engine and fuel readouts are the IFEI quad (build_ifei), not this rig: the GLB's
-	      // drum counters and pointer fuel gauge are the A/B fit and stay hidden (spec.hide)
-	      // the clock (FO-5 item 37, #129): the model names its 17 mm hand for the hours and its 9.7 mm one for the minutes, so each drives the other's gauge
-	      { name:"clockH",    node:"ClockMinutesAction_AN__367",   axis:"z", gain:6.2832/12, gauge:"clockH" },
-	      { name:"clockM",    node:"Clock_hourAction_AN_Hour_364", axis:"z", gain:6.2832/60, gauge:"clockM" },
-	      { name:"clockS",    node:"ClockSecondsAction_AN__370",   axis:"z", gain:6.2832/60, gauge:"clockS" },
-	      // right-console gauges: batteries are calibrated ±143° y-axis sweeps; hyd follows
-	      // the needle family's clock-anchored +z convention with a game-plausible drive. The
-	      // model's CabinPress needle turns on the radar altimeter's dial (FO-5 item 41), whose
-	      // face build_radalt draws, needle and all: it is hidden
-	      { name:"hyd1",      node:"INSTRUMENT_Needle_HydPressure_AN_HydPressure_529", axis:"z", gauge:"hyd1" },   // HYD 1 and HYD 2, each its own pointer (2.7.1, #150): the second is the model's needle copied (spec.twins)
-	      { name:"hyd2",      node:"INSTRUMENT_Needle_HydPressure_HYD2",               axis:"z", gauge:"hyd2" },
-	      { name:"voltE",     node:"INSTRUMENT_Needle_Battery_AN_BatteryE_520",  axis:"y", sign:-1, gauge:"voltsE" },
-	      { name:"voltU",     node:"INSTRUMENT_Needle_BatteryUAction_AN_BatteryU_523", axis:"y", gauge:"voltsU" },
-	      // cockpit levers ride their authored clips (single calibrated sweeps), scrubbed from state
-	      { name:"gearlever", track:/^Gear_handle_AN/i, drive:"gearlever" },
-	      { name:"hooklever", track:/^LANDING_Gear_Lever_Hook_AN/i, drive:"hooklever" },
-	      { name:"hookbypass", track:/^SWITCH_HOOKBYPASS_LEFTPANEL_AN/i, drive:"hookbypass" },   // the hook bypass switch: authored = CARRIER, track end = FIELD (#7)
-	      { name:"antiskid", track:/^Switch_FULL_ANTISKID_LeftPanel_AN/i, drive:"antiskid" },   // the ANTI SKID switch (2.10.3.2): authored = OFF, the lever level; track end = ON, up (#114)
-	      // the interior lights panel (2.6.2, #21) in the model's older layout: the four knobs scrub their clips from the lighting
-	      // levels; the FLOOD COCKPIT/CHART switch (2.6.2.5, the model's Knob_CHART: its rest forward, COCKPIT) and the LT TEST switch
-	      // (2.6.2.11, the model's PEDESTAL_LIGHT: its rest aft, OFF) are toggles. The panel has no MODE switch: MODE_C_AN is the KY-58's MODE knob
-	      { name:"instpnl",   track:/^Knob_INSTPNL_RightPanel_AN/i,     drive:"instpnl" },
-	      { name:"consoles",  track:/^Knob_CONSOLES_RIGHTPANEL_AN/i,    drive:"consoles" },
-	      { name:"flood",     track:/^Knob_FLOOD_RightPanel_AN/i,       drive:"flood" },
-	      { name:"floodswitch", track:/^Knob_CHART_RightPanel_AN/i,     drive:"travel", flip:true },
-	      { name:"warncaut",  track:/^Knob_WARN_CAUT_RightPanel_AN/i,   drive:"warncaut" },
-	      { name:"lttest",    track:/^PEDESTAL_LIGHT_AN/i,              drive:"lttest" },
-	      // the switches the game has state for (#18), each scrubbing its clip from that state so it reads back its setting as the levers do
-	      { name:"canopyswitch", track:/^Canopy_Switch_AN/i,                            drive:"canopyswitch" },   // 2.15.1.1.1: the clip runs CLOSE (its rest, the lever down) to OPEN, HOLD between
-	      { name:"foldswitch",   track:/^Wing_Fold_Switch_AN/i,                         drive:"foldswitch" },     // 2.11.1: the clip turns SPREAD (its rest) counterclockwise to FOLD, HOLD between...
-	      { name:"foldpull",     node:"Wing_Fold_Switch_AN_Switch_743", trans:[0,0,-1], gain:0.015, gauge:"foldpull" },   // ...and out of LOCK the handle stands 1.5 cm proud along its shaft, which the model does not animate
-	      { name:"parkbrake",    track:/^LANDING_GEAR_Switch_ParkingBrake_AN_ParkingBrake/i, drive:"parkbrake" },   // the emergency/parking brake handle (2.10.3.3, 2.10.3.4): this node turns it 90° for PARK...
-	      { name:"parkpull",     track:/^LANDING_GEAR_Switch_ParkingBrake_AN_287/i,     drive:"parkpull" },      // ...and this one draws it 18 mm out to its detent, for EMERG and PARK
-	      { name:"barswitch",    track:/^Switch_LAUNCHBAR_LeftPanel_AN/i,               drive:"barswitch", flip:true },   // 2.10.4: the clip runs EXTEND (its rest, lever down) to RETRACT
-	      { name:"probeswitch",  track:/^Refuel_Switch_Action_AN/i,                     drive:"probeswitch" },    // 2.2.11: the clip runs EMERG EXTD (aft, its rest) to EXTEND (forward), RETRACT between (FO-5)
-	      { name:"altswitch",    track:/^Switch_ALT_HudPanel_AN/i,                      drive:"altswitch" },      // BARO / RDR
-	      { name:"rejswitch",    track:/^Switch_REJ2_HudPanel_AN/i,                     drive:"rejswitch" },      // 2.13.4.8.1: NORM / REJ 1 / REJ 2
-	      { name:"ldglight",     track:/^Switch_LDG_Light_LeftPanel_AN/i,               drive:"ldglight" },    // 2.6.1.5: the clip runs OFF (its rest) to ON, the lever up
-	      { name:"strobe",       track:/^Switch_Strobe_LeftPanel_AN/i,                  drive:"strobe" },      // 2.6.1.4: the clip runs aft to forward, DIM to BRT with OFF between
-	      { name:"formation",    track:/^FormationLightsAction_AN/i,                    drive:"formation" },   // 2.6.1.3 and 2.6.1.2: the two knobs turn with their clips OFF to BRT, as the interior panel's do
-	      { name:"position",     track:/^Knob_POS_LeftPanel_AN/i,                       drive:"position" },
-	      { name:"dumpswitch",   track:/^Fuel_Dump_AN/i,                                drive:"dumpswitch" },
-	      { name:"radaropr",     track:/^RADAR_OPR_AN/i,                                drive:"radaropr" },       // OFF / STBY / OPR / EMERG: radar silence is STBY
-	      // the HUD control panel (#11, #115): SYM BRT, the AoA indexer's dimmer and the ATT switch; the UFC's BRT knob
-	      { name:"symbology",    track:/^HUD_BRT_AN/i,                                  drive:"symbology" },
-	      { name:"indexer",      track:/^Knob_AOA_HudPanelAction_AN/i,                  drive:"indexer" },
-	      { name:"attswitch",    track:/^Switch_ATT_HudPanel_AN/i,                      drive:"attswitch" },
-	      { name:"ufcbrt",       track:/^Knob_BRT_TopComp_AN/i,                         drive:"ufcbrt" },
-	      // the communication panel's RWR and WPN volume controls (23.1.1, #20)
-	      { name:"volumereceiver", track:/^KNOB_RWR_VOL_LEFTPANEL_AN/i,                 drive:"volumereceiver" },
-	      { name:"volumeweapon",   track:/^KNOB_WPN_VOL_LEFTPANEL_AN/i,                 drive:"volumeweapon" },
-	      { name:"volumetacan",    track:/^HANDLING_Knob_RudderTrim\.?001_AN/i,         drive:"volumetacan" },   // the TCN volume knob: a copy of the RUD TRIM knob's part, with its own clip (#146)
-	      // the electrical power panel (#21): BATT (the model's UNKNOWN_ELEC) and the two GEN switches
-	      { name:"battery",      track:/^Switch_UNKNOWN_ELEC_RightPanel_AN/i,           drive:"battery" },
-	      { name:"genleft",      track:/^Switch_L-GEN_RightPanel_AN/i,                  drive:"genleft" },
-	      { name:"genright",     track:/^Switch_R-GE_ELEC_RightPanel_AN/i,              drive:"genright" },
-	      { name:"bleed",        track:/^Knob_BLEEDAIR_RightPanel_Parent_AN/i,          drive:"bleed" },      // the ECS panel's BLEED AIR knob (#22)
-	      { name:"firetest",     track:/^AON1\.?001_AN/i,                              drive:"firetest" },   // the fire test switch (#17): TEST A, NORM, TEST B
-	      { name:"ruddertrim",   track:/^HANDLING_Knob_RudderTrim_AN/i,                 drive:"ruddertrim" }, // the FCS panel's RUD TRIM knob (#19)
-	      { name:"wingtanks",    track:/^Wings_Tanks_AN/i,                              drive:"wingtanks" },  // the fuel panel's EXT TANKS switches (#18)
-	      { name:"centretank",   track:/^CTR_Tank_AN/i,                                 drive:"centretank" },
-	      // controls without a drive of their own (#16, #17, #22, #25): TRAVEL
-	      { name:"apu",          track:/^ELECTRICAL_Switch_APU_Generator_AN/i,          drive:"travel" },
-	      { name:"crank",        track:/^Switch_ENG_CRANK_LeftPanel_AN/i,               drive:"travel" },
-	      { name:"extpwr",       track:/^RESET_AN/i,                                    drive:"travel" },     // the ground power panel (2.5.4): EXT PWR and GND PWR 1 to 4
-	      { name:"groundone",    track:/^AON_AN/i,                                      drive:"travel" },
-	      { name:"groundtwo",    track:/^AON1_AN/i,                                     drive:"travel" },
-	      { name:"groundtwo",    track:/^AON1\.?002_AN/i,                              drive:"travel" },     // a second copy of the same switch, in the same place
-	      { name:"groundthree",  track:/^GND_PWRB_AN/i,                                 drive:"travel" },
-	      { name:"groundfour",   track:/^GND_PWR_AN/i,                                  drive:"travel" },
-	      { name:"antiice",      track:/^Switch_ENG_ECS_RightPanel_AN/i,                drive:"travel" },
-	      { name:"pitot",        track:/^Switch_PITOT_RightPanel_AN/i,                  drive:"travel" },
-	      { name:"avcool",       track:/^Switch_AVCOOL_RightPanel_AN/i,                 drive:"travel" },
-	      { name:"cabintemp",    track:/^Knob_TEMPCABIN_RightPanel_AN/i,                drive:"travel" },
-	      { name:"windshield",   track:/^Switch_Windshield_Deice_AN/i,                  drive:"travel" },
-	      { name:"windlever",    track:/^Windshield_Deice_LeverAction_AN/i,             drive:"travel" },
-	      { name:"kymode",       track:/^MODE_C_AN/i,                                   drive:"travel" },     // the KY-58 panel's MODE, fill and power knobs; its VOLUME knob has no node
-	      { name:"kyfill",       track:/^ALL_AN/i,                                      drive:"travel" },
-	      { name:"kypower",      track:/^TD_AN/i,                                       drive:"travel" },
-	      { name:"insknob",      track:/^GYRO_TEST_AN/i,                                drive:"insknob" },    // the sensor panel's INS mode select knob (24.1.6.1, #24), beside the RADAR knob
-	      { name:"oxygen",       track:/^PRESSURIZATION_SWITCH_OXYGEN_AN/i,             drive:"travel", flip:true },   // its clip runs right to left
-	      { name:"chains",       track:/^Switch_Chains_AN/i,                            drive:"travel" },     // the right console's aft row
-	      { name:"mask",         track:/^Switch_Mask_AN/i,                              drive:"travel" },
-	      { name:"smoke",        track:/^Switch_Smoke_AN/i,                             drive:"travel" },
-	      { name:"spare",        track:/^Switch_Spare_AN/i,                             drive:"travel" },
-	      { name:"visors",       track:/^Switch_Visors_AN/i,                            drive:"travel" },
-	      // the stick's trigger and the rudder pedals (#26, #35), from the hands and feet on them (hotas)
-	      { name:"trigger",      track:/^node95_AN/i,                                   drive:"trigger" },     // figure 2-13: the gun/missile trigger, its clip squeezing it 2.7 cm aft to the second detent
-	      { name:"pedalleft",    track:/^Rudder_Left_AN/i,                              drive:"pedals" },      // the authored pose is full left rudder: the left pedal's clip runs it 10.6 cm aft, the right's 12 cm forward
-	      { name:"pedalright",   track:/^Rudder_Right_AN/i,                             drive:"pedals" },
-	      { name:"flaplever", track:/^lever_flap_AN/i, drive:"flaplever" } ] } };
+	fa18c:{ far:fa18c_far_url, length:17.07,
+		// Our own model (tools/fa18c), on every jet in every view. Its origin, the true frame's (FS 456, WL 105), goes
+		// where its main wheels' contact meets the flight model's (seat: the mains' contact, as contacts gives it), the
+		// frame the physics' points are given in until the server takes the true one (#98).
+		exterior:{ url:fa18c_model_url, points:fa18c_points, seat:[-0.5,-2.63] },   // its distant stages (far) are cut from it in its own frame (tools/fa18c stages.py), hung where it hangs
+		nose:4.9, stance:2.57, flames:true,   // physics nose-gear x; the resting height the drawn jet stands at (#203); the model's own glow carries the burner look, the procedural cones stay off
+		// Each leg's contact (#203): the point the physics presses below the surface, its oleo's travel and spring
+		// and the tyre's (the strut, tyre and limit the drawn tyre flattens by), and the real tyre's radius
+		// (30x11.5 mains, 22x6.6 nose). attach, travel and strut MIRROR flight/fa18c.go Gear.{Nose,Left,Right}.
+		contacts:{ nose:{ attach:[4.9,-2.63,0], radius:0.296, travel:0.45, strut:4.5e5, tyre:9.0e5, limit:0.008 },
+			left:{ attach:[-0.5,-2.63,-1.55], radius:0.375, travel:0.5, strut:9e5, tyre:1.17e6, limit:0.048 },
+			right:{ attach:[-0.5,-2.63,1.55], radius:0.377, travel:0.5, strut:9e5, tyre:1.17e6, limit:0.048 } } } };
 // The clickable rig entries (#19): each names the action a click on its node fires
 // through pit_press.
 // TRAVEL: the controls without a drive of their own (#16, #17, #22, #25), each with its number of
 // positions; a click throws one a position, right toward its clip's end and left back (travel_press).
 // What one acts on reads its position (travel_at): the start systems, the ground power switches, the engine
-// anti-ice, AV COOL and the FLOOD switch; the rest act on nothing the game has.
+// anti-ice and AV COOL; the rest act on nothing the game has.
 const TRAVEL={ apu:2, crank:3, extpwr:3, groundone:3, groundtwo:3, groundthree:3, groundfour:3, antiice:3, pitot:2, avcool:2, cabintemp:5, windshield:3, windlever:2,
-	kymode:4, kyfill:5, kypower:3, oxygen:2, chains:2, mask:2, smoke:2, spare:2, visors:2, floodswitch:2 };
+	kymode:4, kyfill:5, kypower:3, oxygen:2, chains:2, mask:2, smoke:2, spare:2, visors:2 };
 // TRAVEL_REST: where the pre-flight leaves one that does not rest where the model draws it - the three-position
 // switches centred (ENG CRANK OFF, EXT PWR NORM, GND PWR AUTO, the anti-ice switches OFF), and the two whose
 // clips run the other way (flip) at their drawn end
-const TRAVEL_REST={ crank:1, extpwr:1, groundone:1, groundtwo:1, groundthree:1, groundfour:1, antiice:1, windshield:1, oxygen:1, floodswitch:1 };
-const PIT_SWITCHES={ canopyswitch:"canopy", foldswitch:"fold", parkbrake:"brake.parking", parkpull:"brake.parking", barswitch:"launch.bar", probeswitch:"probe",
-	altswitch:"altitude", rejswitch:"reject", ldglight:"landing", strobe:"strobe", formation:"formation", position:"position", dumpswitch:"dump", radaropr:"radar",
-	hookbypass:"hook.bypass", antiskid:"antiskid", gearlever:"gear", hooklever:"hook", flaplever:"flaps", lttest:"lights.test",
-	instpnl:"knob.instrument", consoles:"knob.consoles", flood:"knob.flood", warncaut:"knob.warn", symbology:"knob.symbology", indexer:"knob.indexer", ufcbrt:"knob.ufc",
-	volumereceiver:"volume.receiver", volumeweapon:"volume.weapon", volumetacan:"volume.tacan", attswitch:"attitude", insknob:"ins", battery:"battery", genleft:"generator.left", genright:"generator.right", bleed:"bleed", firetest:"fire.test", ruddertrim:"rudder.trim",
-	wingtanks:"transfer.wing", centretank:"transfer.centre", ...Object.fromEntries(Object.keys(TRAVEL).map(k=>[k,"travel."+k])) };
-const DDI_BUTTON=0.006, DDI_PANEL=6.163;   // m: a pushbutton cap's half width, and the panel face the caps sit on
-// The displays' knobs and rockers (#132), mapped from the shell's atlas into the jet's frame through its texture
-// coordinates, a knob's centre from its painted outline (the same mapping lands the painted pushbuttons within
-// 2.4 mm of DDI_BUTTONS): each DDI's brightness selector over its top row, its BRT knob at the lower left and its
-// contrast knob at the lower right (NATOPS 2.13.4.1.1-2.13.4.1.3), alike in size as the paint has them; the AMPCD's
-// OFF/BRT knob over its top row, which the model leaves unpainted (2.13.4.6.1), and the heading and course set
-// switches either side of it (2.13.4.9, 2.13.4.10, 2.9.2.4); and the AMPCD's four rockers, NGT/DAY and SYM across
-// its upper corners and GAIN and contrast upright at its lower (2.13.4.6.2-2.13.4.6.5). A knob is [y, z, radius],
-// a rocker [y, z, length, width, degrees clockwise from upright]. A knob's face stands BEZEL.knob proud of the
-// panel, a rocker's and a pushbutton cap's BEZEL.cap.
-const BEZEL={ margin:0.005, lift:0.0004, cap:0.003, knob:0.007, corner:0.010, plate:0x2f322f, light:0xd9dad7, dark:0x3a3634 };   // m, and the colours the paint has
-const DDI_KNOBS={
-	left:{ selector:[0.4659,-0.2199,0.006], brt:[0.2879,-0.3045,0.0075], contrast:[0.2879,-0.1325,0.0075] },
-	right:{ selector:[0.4660,0.2153,0.006], brt:[0.2879,0.1296,0.0075], contrast:[0.2879,0.2985,0.0075] },
-	center:{ brt:[0.2140,-0.0010,0.0065], heading:[0.2112,-0.0938,0.0095], course:[0.2120,0.0927,0.0095] } };
-const DDI_ROCKERS={ center:{ mode:[0.1854,-0.0723,0.020,0.007,45], symbology:[0.1846,0.0712,0.020,0.007,-45], gain:[0.0399,-0.0826,0.020,0.008,0], contrast:[0.0399,0.0803,0.020,0.008,0] } };
-// The centre panel (#139): the UFC's face, its function row stepped 1.3 cm in below it and the HUD control panel
-// under that (NATOPS 2.13.5, figure 2-28; 2.13.4.8, figure 2-25), each a plane of the shell's, x = x + slope*y in the
-// jet's frame, with its outline [y, z] measured off the shell's own geometry; the HUD control panel's lower row
-// stands on a narrower extension, below. The model paints all of it at about 550 texels a metre, so, as with the
-// displays' bezels (#132), each face gets a plate with its legends drawn sharp and its controls as geometry, each
-// centred on its paint mapped into the jet's frame through the shell's texture coordinates.
-const CENTRE={ ufc:{ x:6.1727, slope:-0.0796, y:[0.364,0.4974], z:[-0.1016,0.0994] },
-	row:{ x:6.15694, slope:0, y:[0.3234,0.3636], z:[-0.1016,0.0994] },
-	hud:{ x:6.16582, slope:0, y:[0.2731,0.3231], z:[-0.1016,0.0994], below:{ y:[0.2454,0.2731], z:[-0.0521,0.0499] } } };
-// CENTRE_KEYS: the UFC's pushbuttons by ufc_press's names, each [face, y, z, width, height, legend lines]: the keypad, a
-// letter over four of its digits (2.13.5.9); the option selects beside their windows (2.13.5.5), round, a width of 0;
-// I/P and EMCON at the heads of the side columns (2.13.5.2, 2.13.5.3); and the function selectors along the row (2.13.5.10).
-const CENTRE_KEYS={
-	"1":["ufc",0.4490,-0.0628,0.013,0.0115,["1"]], "2":["ufc",0.4490,-0.0405,0.013,0.0115,["N","2"]], "3":["ufc",0.4490,-0.0183,0.013,0.0115,["3"]],
-	"4":["ufc",0.4262,-0.0628,0.013,0.0115,["W","4"]], "5":["ufc",0.4262,-0.0405,0.013,0.0115,["5"]], "6":["ufc",0.4262,-0.0183,0.013,0.0115,["E","6"]],
-	"7":["ufc",0.4035,-0.0628,0.013,0.0115,["7"]], "8":["ufc",0.4035,-0.0405,0.013,0.0115,["S","8"]], "9":["ufc",0.4035,-0.0183,0.013,0.0115,["9"]],
-	clr:["ufc",0.3829,-0.0628,0.013,0.0115,["CLR"]], "0":["ufc",0.3829,-0.0405,0.013,0.0115,["0"]], ent:["ufc",0.3829,-0.0183,0.013,0.0115,["ENT"]],
-	opt0:["ufc",0.477,0.0065,0,0.008,[]], opt1:["ufc",0.456,0.0065,0,0.008,[]], opt2:["ufc",0.434,0.0065,0,0.008,[]], opt3:["ufc",0.412,0.0065,0,0.008,[]], opt4:["ufc",0.389,0.0065,0,0.008,[]],
-	ip:["ufc",0.4700,-0.0883,0,0.011,["I/P"]], emcon:["ufc",0.4487,0.0854,0.015,0.011,["EMCON"]],
-	ap:["row",0.3500,-0.0648,0.014,0.011,["A/P"]], iff:["row",0.3500,-0.0438,0.014,0.011,["IFF"]], tcn:["row",0.3500,-0.0231,0.014,0.011,["TCN"]], ils:["row",0.3500,-0.0018,0.014,0.011,["ILS"]],
-	dl:["row",0.3500,0.0192,0.014,0.011,["D/L"]], bcn:["row",0.3500,0.0406,0.014,0.011,["BCN"]], onoff:["row",0.3500,0.0625,0.014,0.011,["ON","OFF"]] };
-// CENTRE_KNOBS: the knobs by the actions a click on them sends, each [face, y, z, radius, height], turned to what they set
-// (centre_turn): the UFC's BRT knob (2.13.5.1), its comm volume controls and the channel selectors below them on the row
-// (2.13.5.11, 2.13.5.12), and on the HUD control panel SYM BRT, black level, balance and the AOA indexer's (2.13.4.8.2,
-// 2.13.4.8.5-2.13.4.8.7). CENTRE_TOGGLES: its toggle switches, each [face, y, z, positions top to bottom] - the ADF switch
-// (2.13.5.4), and symbology reject, the brightness selector, video, ALT and ATT (2.13.4.8.1, 2.13.4.8.3, 2.13.4.8.4,
-// 2.13.4.8.8, 2.13.4.8.9). The paint stands the AOA knob, ALT and ATT on the lower row, as figure 2-25 does, and black
-// level, video and balance in their places on the upper, where the model's hidden parts put the three it has.
-const CENTRE_KNOBS={ "knob.ufc":["ufc",0.4686,0.0853,0.0065,0.007], "comm.one.volume":["ufc",0.4165,-0.0889,0.0065,0.007], "comm.two.volume":["ufc",0.4165,0.0853,0.0065,0.007],
-	"comm.one.channel":["row",0.3397,-0.0889,0.0095,0.009], "comm.two.channel":["row",0.3390,0.0840,0.0095,0.009],
-	"knob.symbology":["hud",0.2978,-0.0434,0.0065,0.007], "knob.black":["hud",0.2978,0.0129,0.0065,0.007], "knob.balance":["hud",0.2978,0.0694,0.0065,0.007], "knob.indexer":["hud",0.2620,-0.0255,0.0065,0.007] };
-const CENTRE_TOGGLES={ finder:["ufc",0.4456,-0.0861,["one","off","two"]], reject:["hud",0.2978,-0.0719,["norm","one","two"]], "hud.range":["hud",0.2978,-0.0152,["day","night"]],
-	"hud.video":["hud",0.2978,0.0403,["polarity","video","off"]], altitude:["hud",0.2620,-0.0028,["baro","radar"]], attitude:["hud",0.2620,0.0250,["ins","auto","stby"]] };
-const CENTRE_LEVER={ nut:0.0045, depth:0.003, length:0.012, base:0.0013, tip:0.0019, throw:25 };   // m: a toggle's hex nut across its flats' circle, how proud it stands, the lever and its ends; degrees each side of centre
-// CENTRE_LEGENDS: what the plates print, each [face, y, z, text] centred there - each control's name, and its positions'
-// at the ends of a lever's travel or a knob's.
-const CENTRE_LEGENDS=[ ["ufc",0.4568,-0.0861,"ADF"], ["ufc",0.4510,-0.0782,"1"], ["ufc",0.4402,-0.0782,"2"], ["ufc",0.4270,-0.0889,"COMM 1"], ["ufc",0.4060,-0.0950,"OFF"],
-	["ufc",0.4790,0.0853,"BRT"], ["ufc",0.4270,0.0853,"COMM 2"], ["ufc",0.4060,0.0790,"OFF"],
-	["hud",0.3125,-0.0719,"NORM"], ["hud",0.2978,-0.0905,"REJ 1"], ["hud",0.2835,-0.0719,"REJ 2"], ["hud",0.3125,-0.0434,"SYM BRT"], ["hud",0.2835,-0.0500,"OFF"], ["hud",0.2835,-0.0368,"BRT"],
-	["hud",0.3125,-0.0152,"DAY"], ["hud",0.2835,-0.0152,"NIGHT"], ["hud",0.3125,0.0129,"BLK LVL"], ["hud",0.3125,0.0403,"W/B"], ["hud",0.2978,0.0535,"VID"], ["hud",0.2835,0.0403,"OFF"],
-	["hud",0.3125,0.0694,"BAL"], ["hud",0.2835,0.0628,"VID"], ["hud",0.2835,0.0760,"SYM"],
-	["hud",0.2745,-0.0255,"AOA"], ["hud",0.2745,-0.0028,"BARO"], ["hud",0.2505,-0.0028,"RDR"], ["hud",0.2745,0.0250,"ATT"], ["hud",0.2700,0.0405,"INS"], ["hud",0.2620,0.0405,"AUTO"], ["hud",0.2540,0.0405,"STBY"] ];
-// centre_point: the point w metres proud of a face at [y, z] on it, in the jet's frame, along the face's normal.
-function centre_point(face,y,z,w){ const f=CENTRE[face], n=Math.hypot(1,f.slope); return [f.x+f.slope*y-w/n, y+f.slope*w/n, z]; }
-// centre_seat: where a click works a centre control, and its reach: a knob's face, or a toggle's lever halfway out.
-function centre_seat(action){ if(action in CENTRE_KNOBS){ const [face,y,z,r,height]=CENTRE_KNOBS[action]; return { at:centre_point(face,y,z,BEZEL.lift+height), r }; }
-	const [face,y,z]=CENTRE_TOGGLES[action]; return { at:centre_point(face,y,z,BEZEL.lift+CENTRE_LEVER.depth+CENTRE_LEVER.length/2), r:0.008 }; }
-// centre_spots: the click spots of the centre controls the rig has no switch for, as PIT_SPOTS holds them; a channel
-// selector is pulled by a middle click (2.13.5.12).
-function centre_spots(){ return [ ...["comm.one.volume","comm.two.volume","comm.one.channel","comm.two.channel","knob.black","knob.balance","finder","hud.range","hud.video"].map(a=>({ action:a, ...centre_seat(a), ...(a.endsWith(".channel")?{ hold:a }:{}) })) ]; }
-// SWITCH_SEATS: the switches whose model parts lie wholly behind the panel face, where no head sees
-// them - the five on the HUD control panel under the UFC and the UFC's BRT knob - seated on the
-// controls the centre panel models over the paint (#139), so a click and the pointer's ring work
-// there and not over the hidden parts: each centre in the group frame, and its radius in metres.
-const SWITCH_SEATS={ rejswitch:centre_seat("reject"), symbology:centre_seat("knob.symbology"), indexer:centre_seat("knob.indexer"),
-	altswitch:centre_seat("altitude"), attswitch:centre_seat("attitude"), ufcbrt:centre_seat("knob.ufc") };
-// display_spots: the click spots of the displays' controls that work (#115), on their faces, which build_bezels stands
-// proud of the panel, so a click on a knob and the pointer's ring meet it there (#132): each DDI's selector, BRT and
-// contrast knobs, and the AMPCD's OFF/BRT knob and its NGT/DAY and contrast rockers. The SYM and GAIN rockers and the
-// heading and course set switches act on nothing drawn.
-function display_spots(){ const face=([y,z],depth)=>[DDI_PANEL-BEZEL.lift-depth,y,z];
-	return [ ...["left","right"].flatMap(d=>["selector","brt","contrast"].map(k=>({ action:`display.${d}.${k==="selector"?"mode":k}`, at:face(DDI_KNOBS[d][k],BEZEL.knob), r:DDI_KNOBS[d][k][2] }))),
-		{ action:"display.center.brt", at:face(DDI_KNOBS.center.brt,BEZEL.knob), r:DDI_KNOBS.center.brt[2] },
-		...["mode","contrast"].map(k=>({ action:`display.center.${k}`, at:face(DDI_ROCKERS.center[k],BEZEL.cap), r:DDI_ROCKERS.center[k][2]/2 })) ]; }
-// plate_spots: the click spots of the controls on the plates (plates.ts, #141, #142), as PIT_SPOTS holds them: a knob's
-// face and its radius; a toggle's lever halfway out, or over a guard, the guard's closed cover, which a click lifts with
-// the lever.
-function plate_spots(){ const out=[];
-	for(const p of Object.values(plates.PLATES)){
-		for(const [action,k] of Object.entries(p.knobs||{})) out.push({ action, at:plates.point(p,k.at,BEZEL.lift+k.height), r:k.radius });
-		for(const [action,t] of Object.entries(p.toggles||{})){ const guard=p.guards&&p.guards[action];
-			const k=t.scale||1;
-			out.push(guard?{ action, at:plates.point(p,guard.at,BEZEL.lift+guard.height), r:Math.max(...guard.size)/2 }:{ action, at:plates.point(p,t.at,BEZEL.lift+k*(CENTRE_LEVER.depth+CENTRE_LEVER.length/2)), r:0.008*k }); } }
-	return out; }
-// Controls with no animated node (#115, #19, #18, #129), each a point on the panel, group frame: a
-// click within a few pixels of it, or on its face where that is larger, works it as a switch's click
-// does. r is the face's radius in metres where it is not PIT_SPOT_RADIUS's 8 mm toggle, measured on
-// zoomed captures.
-const PIT_SPOT_RADIUS=0.008;
-const PIT_SPOTS=[
-	...display_spots(),   // the displays' knobs and NGT/DAY rocker, on their faces
-	...centre_spots(),   // the centre panel's comm knobs, black level, balance, the ADF switch, the brightness selector and the video switch (#139)
-	...plate_spots(),   // the plates' knobs and toggles: the spin recovery panel's and those under the IFEI (#141, #142)
-	{ action:"clock", at:[6.231,-0.069,0.077], r:0.005 }, { action:"fcs.reset", at:[5.736,-0.059,-0.29] },
-	{ action:"canopy.jettison", at:[6.0921,0.2508,-0.3196], r:0.017 },   // the canopy jettison handle on the left sill (2.15.1.2.1), pulled aft by a middle click, on the face toward the pilot halfway up (plates.HANDLE, #144)
-	{ action:"canopy.crank", at:[5.46,0.28,-0.377] },   // the canopy hand crank under the left sill (2.15.1.1.3, FO-5 sheet 2 item 19), where the model draws only the wall
-	{ action:"seat", at:[5.6,0.22,0.25] },
-	{ action:"heading.set", at:[6.163,0.211,-0.095], r:0.006 }, { action:"course.set", at:[6.163,0.209,0.091], r:0.006 },
-	// the standby instruments' controls, outside their dials: the altimeter's baro set knob at its lower left (2.12.4); the height indicator's
-	// knob at its lower right, pushed to test by a middle click (2.12.5.4.1); and on the attitude indicator, the pull to cage knob at the lower
-	// right, turned to trim the miniature airplane and pulled by a middle click, and the TEST switch at the lower left (figure 25-1)
-	{ action:"baro", at:[6.211,0.049,0.192], r:0.0055 }, { action:"index", at:[6.193,0.005,0.296], r:0.005, hold:"radalt.test" },
-	{ action:"sari.trim", at:[6.211,0.126,0.203], r:0.0075, hold:"sari.cage" }, { action:"sari.test", at:[6.211,0.129,0.103], r:0.004 },
-	{ action:"jettison.select", at:plates.point({ origin:plates.SELECT.centre, right:plates.SELECT.right, up:plates.SELECT.up },[0,0],plates.SELECT.skirt.height), r:0.016, hold:"jettison.release" },   // the SELECT JETT knob (2.17.1.2.2, FO-5 item 32): turned by a click, its JETT button pushed by a middle click; built to turn (plates.SELECT, #145)
-	{ action:"dispense", at:[5.863,0.196,-0.326], r:0.02 },   // the dispense button on the left sill (FO-5 sheet 2 left console item 16)
-	// the communication panel's ILS channel (FO-5 sheet 2 left console item 7, #20); its switches, INTR WING, MC, HYD ISOL, the antenna selects and GEN TIE are the plates' (plates.ts, #146)
-	{ action:"comm.channel", at:[5.592,-0.056,-0.338] },   // the ILS channel thumbwheels, between their windows on the comm plate (plates.ts)
-	];   // the heading and course set switches at the AMPCD's upper corners (2.13.4.9, 2.13.4.10, #8), painted on the shell: the model's own pair are an older panel's, behind it   // the seat's SAFE/ARMED handle, forward on the right armrest (2.15.3.5), under the pilot's forearm in the model
+const TRAVEL_REST={ crank:1, extpwr:1, groundone:1, groundtwo:1, groundthree:1, groundfour:1, antiice:1, windshield:1, oxygen:1 };
 // THROTTLE_OFF: a lever's place at OFF, as a fraction of its 40° IDLE to MAX travel: the finger lift raised,
 // it comes 4° aft of IDLE (2.1.1.7.2, #34). The lifts themselves are merged into the grip meshes
 const THROTTLE_OFF=-0.1;
-// PEDALS: each pedal's clip fraction at full left rudder, centred and at full right rudder (#35), read
-// off the clips, which ease in and out: centred puts the two level, and full rudder moves each 4.3 cm,
-// inside the 4.9 cm the clips leave either way
-const PEDALS={ left:[0.143,0.473,0.768], right:[0.134,0.439,0.687] };
 // hotas: the hands and feet on the controls, as the pit draws them - the pedals' own deflection
 // before the rudder trim, which biases the flight computers and not the pedals (#19); the trigger
 // and paddle held; and when the dispense switch, the ATC button and the TDC were last worked
-const hotas={ pedals:0, trigger:false, paddle:false, dispense:{ way:0, at:-Infinity }, atc:-Infinity, tdc:{ x:0, y:0, at:-Infinity } };
-// GRIP: the grip switches the model draws as loose parts (#26, #30), each sliding a few millimetres
-// from its drawn place with the hand on it, given as [forward, up, right] in metres. Their levers'
-// frames are the group's turned: forward is local +z, up +y, right -x. The grips' other switches
-// are merged into the grip meshes and cannot move.
-const GRIP=[
-	{ node:"node95001_376", move:()=>[hotas.paddle?-0.008:0,0,0] },   // the paddle switch under the trigger (figure 2-13), drawn aft to the grip
-	{ node:"node100_581", move:()=>[0.0015*hotas.tdc.y,-0.0015*hotas.tdc.x,glance-hotas.tdc.at<0.25?-0.0015:0] },   // the TDC on the right grip's inboard face: thumb forward slews up and down slews right; pressed, it sinks in
-	{ node:"Push_Spoiler_584", move:()=>[0.004*speedbrake_switch(),0,0] },   // the speedbrake switch under it (2.8.4.8.1)
-	{ node:"node102_582", move:()=>[glance-hotas.dispense.at<0.25?0.003*hotas.dispense.way:0,0,0] },   // the dispense switch, top inboard (2.1.1.7.3): forward chaff, aft flares, sprung to the centre
-	{ node:"node98_577", move:()=>[glance-hotas.atc<0.25?-0.002:0,0,0] } ];   // the ATC button on the left grip's face (figure 2-2), pressed aft
+const hotas={ pedals:0, trigger:false, paddle:false, dispense:{ way:0, at:-Infinity }, atc:-Infinity, tdc:{ x:0, y:0, at:-Infinity, slewed:-Infinity } };
 // speedbrake_switch: where the speedbrake switch sits (2.8.4.8.1) - aft (-1) while the brake
 // extends, its spring returning it to the centre (0), which holds the brake where it stands, and
 // forward (+1) once the brake is commanded in, its detent keeping it there
@@ -2123,8 +1815,22 @@ function dispenser_programme(){
 	return countermeasures.programme(cfg.duel==="bvr"?"open":(missiles_on()?"fox2":"guns"),cfg.task==="joust"&&cfg.duel==="bvr"); }
 // The ejection seat (2.15.3, #112): the SAFE/ARMED handle forward on the right armrest pins the
 // sears at SAFE, so the ejection handle cannot fire the seat. A jet spawns ARMED, as it is flown.
-// The seat's height, the harness lock and the manual override handle are not modelled.
+// The harness lock and the manual override handle are not modelled.
 let seat_armed=true;
+// The seat's bucket rides its rails under the position switch on its left (2.15.3.12): a click runs the motor a
+// second, up with the right button and down with the left, and the eye rides the bucket, the design eye
+// (layout.eye) at the travel's middle. The pilot raises it to see past the HUD's video box to the AOA indexer
+// (#336). The travel is the cockpit build's (seat_bucket's keys); a full stroke in 6 s is a guess, no source
+// giving the motor's speed.
+const SEAT_RATE=1/3, SEAT_RUN=1;   // the bucket's travel a second, on its -1 to 1, and a click's run, seconds
+let seat_lift=0, seat_aim=0, seat_fit=0, seat_clock=0;   // where the bucket stands and where its motor is taking it, -1 lowest to 1 highest; where the HUD was last fitted from; the glance it last moved at
+// seat_rise: metres the bucket stands above the middle at the top of its travel
+function seat_rise(){ const k=(PIT_NEW_POINTS as any)?.joints?.seat_bucket?.keys; return k?k[k.length-1][1]:0; }
+// seat_move runs the bucket's motor dt seconds toward its aim and stands the eye of g on it; whether it has come
+// to rest at a height the HUD was not fitted from
+function seat_move(g,dt){ if(seat_lift!==seat_aim){ const step=SEAT_RATE*dt; seat_lift=seat_aim>seat_lift?Math.min(seat_aim,seat_lift+step):Math.max(seat_aim,seat_lift-step); }
+	const d=g.userData.design, e=g.userData.eye; if(d&&e) e.y=d.y+seat_lift*seat_rise();
+	return seat_lift===seat_aim&&seat_fit!==seat_lift; }
 // check_seat: the CK SEAT caution (2.15.3.5.1): the right throttle at MIL or above, weight on the
 // wheels, and the seat not armed
 function check_seat(){ return !seat_armed&&!!ownship.grounded&&!secured[1]&&(ownship.throttle??0)>=1; }
@@ -2136,7 +1842,7 @@ let canopy_gone=false;
 let cranked=false;   // the canopy last moved by the crank, which leaves the canopy switch at HOLD
 function canopy_crank(d){ if(canopy_gone) return;
 	if(!((ownship.squish??0)>0.5&&ownship.speed<15)){ notice(translate("CANOPY LOCKED")); return; }
-	cranked=true; ownship.canopyTarget=THREE.MathUtils.clamp((ownship.canopy??0)-0.05*d,0,1); }
+	ownship.canopyTarget=THREE.MathUtils.clamp((cranked?ownship.canopyTarget??0:ownship.canopy??0)-0.05*d,0,1); cranked=true; }   // a turn made before the canopy catches up adds to the last (#339); the first from where the canopy stands
 const D2R=Math.PI/180;
 // fleet: aircraft name -> { proto, rig:[{clip, t0, t1, drive, min, max, flip}] } once loaded.
 const fleet={}; const fleet_loading={};
@@ -2145,29 +1851,6 @@ const GEAR_RATE=0.2;   // extend/retract speed of the 0..1 visual progress for a
 const FLAPS={ trailing:30*D2R, aileron:30*D2R };   // the flaps' and the ailerons' droop at HALF (NATOPS 2.8.4.1: 30° each, as on deck) — the rest pose of the flap family for gear-down aircraft the core doesn't fly
 const SLAT_PA=12*D2R;  // parked/gear-down LEF droop for aircraft without FCS data (NATOPS flaps HALF: LEF 12°) — the ownship's comes live from the alpha schedule
 const _NWS=75*D2R;      // nosewheel steering throw, NWS HI's 75° (Gear.Nose.Steer in the flight core); LOW's 16° is the core's Strut.limit
-// model_cut drops the triangles of one mesh lying wholly inside any of its boxes,
-// given in the GLB's own scene frame. The cockpit shell (Object_1372) is a
-// low-detail copy of the whole pit with one coarse texture. On the main panel it
-// is the face the DDIs, UFC and standby instruments are seated on, but below it
-// it stands as blocks several centimetres in front of the modelled panels, hiding
-// the gauges and switches FO-5 draws there; cut away, the modelled panels show.
-function model_cut(scene, cut){ scene.updateMatrixWorld(true);
-	const mesh=scene.getObjectByName(cut.node); if(!mesh||!mesh.geometry||!mesh.geometry.index) return 0;
-	const boxes=cut.boxes.map(b=>new THREE.Box3(new THREE.Vector3(...b.lo),new THREE.Vector3(...b.hi))), at=mesh.geometry.attributes.position, index=mesh.geometry.index.array, v=new THREE.Vector3(), kept=[];
-	const point=i=>v.fromBufferAttribute(at,i).applyMatrix4(mesh.matrixWorld).clone();
-	const inside=t=>{ const a=point(index[t]), b=point(index[t+1]), c=point(index[t+2]); return boxes.some(x=>x.containsPoint(a)&&x.containsPoint(b)&&x.containsPoint(c)); };
-	for(let t=0;t<index.length;t+=3) if(!inside(t)) kept.push(index[t],index[t+1],index[t+2]);
-	mesh.geometry.setIndex(kept);
-	return (index.length-kept.length)/3; }
-function normalise_model(scene, spec){ scene.updateMatrixWorld(true);
-	const box=new THREE.Box3().setFromObject(scene), size=box.getSize(new THREE.Vector3()), ctr=box.getCenter(new THREE.Vector3());
-	const s=spec.length/Math.max(size.x,size.y,size.z,1e-3);
-	scene.scale.setScalar(s); scene.position.set(-ctr.x*s,-ctr.y*s,-ctr.z*s);
-	const proto=new THREE.Group(); proto.add(scene);
-	proto.rotation.set(spec.pitch*D2R, spec.yaw*D2R, spec.roll*D2R);
-	proto.position.x=(spec.nose||0)-(spec.wheel||spec.nose||0);   // align the drawn nose wheel onto the physics nose gear: wheels, physics, and the shuttle coincide
-	const outer=new THREE.Group(); outer.add(proto); outer.updateMatrixWorld(true); return outer; }
-
 // gun_profile measures the drawn jet for the gun's signature: the port on the
 // nose skin (spec.muzzle aft of the radome tip, centreline, a whisker above
 // the surface), and the skin's top line from there back over the windscreen
@@ -2181,145 +1864,63 @@ function gun_profile(outer, spec){ outer.updateMatrixWorld(true);
 	const top=[]; for(let x=station;x>=station-7;x-=0.5){ const h=skin(x); if(h!==null) top.push([x,h]); }
 	return { port:{ x:station, y:height+0.04, z:0 }, top, tip:box.max.x }; }
 
-// rig_build partitions a model's animations into per-subsystem clips by clip
-// name or by track name. moving_span finds where a track's values actually
-// change: on a shared timeline every track carries keys across the whole file,
-// so keyframe extents lie about a subsystem's range.
-function moving_span(track){
-	const n=track.times.length, w=track.getValueSize();
-	let first=-1, last=-1;
-	for(let i=1;i<n;i++){ let moved=false;
-		for(let k=0;k<w;k++){ if(Math.abs(track.values[i*w+k]-track.values[(i-1)*w+k])>1e-5){ moved=true; break; } }
-		if(moved){ if(first<0) first=track.times[i-1]; last=track.times[i]; } }
-	return first<0?null:[first,last];
-}
-function rig_build(spec, animations){
-	const rig=[];
-	for(const entry of spec.rig||[]){
-		if(entry.node){ rig.push({ ...entry, axis:entry.axis||"x", sign:entry.sign||1 }); continue; }   // direct hinge drive, all spec fields carried (toe/min/max included — an explicit field list here silently dropped them once) — resolved against each clone in apply_model_to
-		let tracks=[], duration=0;
-		if(entry.clip){ for(const c of animations){ if(entry.clip.test(c.name||"")){ tracks=tracks.concat(c.tracks); duration=Math.max(duration,c.duration||0); } } }
-		else { for(const c of animations) for(const t of c.tracks){ const node=t.name.slice(0,t.name.lastIndexOf(".")); if(entry.track.test(node)) tracks.push(t); } }
-		if(!tracks.length) continue;
-		let t0=1e9, t1=-1e9;
-		for(const t of tracks){ const span=moving_span(t); if(!span) continue; if(span[0]<t0) t0=span[0]; if(span[1]>t1) t1=span[1]; }
-		if(t1<t0){ t0=tracks[0].times[0]; t1=tracks[0].times[tracks[0].times.length-1]; } // nothing moves: fall back to extents
-		if(entry.clip){ t0=0; t1=duration||t1; }
-		rig.push({ name:entry.name, clip:new THREE.AnimationClip("rig_"+entry.name, -1, tracks), t0, t1, drive:entry.drive, min:entry.min, max:entry.max, flip:!!entry.flip });
-	}
-	return rig;
-}
-// The cockpit's knobs, switches and buttons (#132): small parts on the cockpit's atlases, 35 triangles on the median
-// and polygons in outline zoomed in. The ownship's are subdivided into curved surfaces (subdivide.ts), about 3,000
-// triangles becoming 50,000, and keep the model's own vertices, so pivots and the measured click spots hold; a
-// bandit's cockpit is never seen that close and keeps the model's. CONTROL_SIZE: a part's longest side, metres.
-const CONTROL_MATERIALS=/^Material_(12|12\.001|13\.001|20)$/, CONTROL_SIZE=0.06, CONTROL_LEVELS=2;
-const control_shapes=new WeakMap();   // the model's geometry -> its subdivision, shared by every ownship built from it
-function controls_round(g,m){ g.updateMatrixWorld(true); const scale=g.matrixWorld.getMaxScaleOnAxis(), size=new THREE.Vector3();
-	m.traverse(o=>{ if(!o.isMesh||Array.isArray(o.material)||!CONTROL_MATERIALS.test(o.material.name||"")) return;
-		if(!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-		o.geometry.boundingBox.getSize(size); if(Math.max(size.x,size.y,size.z)*o.matrixWorld.getMaxScaleOnAxis()/scale>=CONTROL_SIZE) return;
-		let shape=control_shapes.get(o.geometry); if(!shape){ shape=subdivide(o.geometry,CONTROL_LEVELS); control_shapes.set(o.geometry,shape); }
-		o.geometry=shape; }); }
 function apply_model_to(g, kind){ kind=kind||g.userData.aircraft||"fa18c";
-	const loaded=fleet[kind]; if(!loaded||g.userData.hasModel===kind) return; g.userData.hasModel=kind;
+	const x=fleet_exterior[kind]; if(!fleet[kind]||!x||g.userData.hasModel===kind) return; g.userData.hasModel=kind;
 	g.children.forEach(c=>{ if(c.userData.body||c.userData.glass) c.visible=false; });   // hide procedural shell, keep afterburner cones
-	if(g.children.some(c=>c.userData&&(c.userData.model||c.userData.exterior))){ for(const mm of jet_owned(g)) mm.dispose(); g.userData.gearLamps=null; g.userData.lenses=null; }   // aircraft swap: release what the old airframe made for itself, as remote_drop does
-	const previous=g.children.find(c=>c.userData&&c.userData.model); if(previous) g.remove(previous);   // aircraft swap: drop the old airframe
-	const outside=g.children.find(c=>c.userData&&c.userData.exterior); if(outside) g.remove(outside);   // and our own model hung beside it
-	g.userData.exterior=null; g.userData.legacy=null; g.userData.pit=null;
-	g.userData.stages=null; g.userData.stage=undefined; g.userData.mirror_jet=null;   // its distant stages went with it, and the mirrors' copy
+	const previous=g.children.find(c=>c.userData&&c.userData.exterior);
+	if(previous){ for(const mm of jet_owned(g)) mm.dispose(); g.userData.gearLamps=null; g.userData.lenses=null; g.remove(previous); }   // aircraft swap: release what the old airframe made for itself, as remote_drop does
+	if(g.userData.stages) g.userData.stages.holder.removeFromParent();
+	if(g.userData.mirror_jet) g.userData.mirror_jet.holder.removeFromParent();
+	g.userData.exterior=null; g.userData.stages=null; g.userData.stage=undefined; g.userData.mirror_jet=null;   // its distant stages went with it, and the mirrors' copy
 	// No team tint on the airframe (#210): identification is the HUD box, locator
 	// line and map colours, not paint.
-	const m=loaded.proto.clone(true); m.userData.model=true;
-	m.traverse(o=>{ if(o.isMesh){ o.userData.modelmesh=true; o.castShadow=cfg.shadows; } });
 	const spec=AIRCRAFT_MODELS[kind]||{};
-	if(spec.hide) m.traverse(o=>{ if(o.name&&spec.hide.test(o.name)) o.visible=false; });   // per-aircraft junk meshes (helper cubes etc.)
 	g.userData.flames=spec.flames||undefined;
 	if(spec.flames) g.children.forEach(c=>{ if(c.userData&&c.userData.ab) c.visible=false; });   // this model's own glow replaces the procedural cones
-	g.userData.swivel=null;
-	if(spec.swivel){ const sw=m.getObjectByName(spec.swivel.node); if(sw) g.userData.swivel={ object:sw, axis:new THREE.Vector3(...spec.swivel.axis).normalize() }; }
-	g.userData.spin=(spec.spin||[]).map(s=>{ const o=m.getObjectByName(s.node); return o?{ object:o, axis:new THREE.Vector3(...s.axis).normalize(), radius:s.radius, base:o.quaternion.clone(), rest:o.position.clone(), lift:0, attach:s.attach, travel:s.travel, strut:s.strut, tyre:s.tyre, limit:s.limit, sink:0, depth:0 }:null; }).filter(Boolean);   // rest/lift: the authored wheel position and the drawn oleo's live travel off it (#203). The tyre nodes are outside the gear clip (it matches [clr]_(gear|wheel)_AN_, these are [clr]_tire_anim_AN_), so the mixer never rewrites this and the offset cannot compound the way the steering swivel's did
-	g.userData.flame=(spec.flame||[]).map(n=>{ const o=m.getObjectByName(n); return o?{ object:o, base:o.quaternion.clone() }:null; }).filter(Boolean);
-	const glow=new Map(), burner=new Map();   // emissive materials cloned per aircraft: the formation strips follow the FORMATION knob; the afterburner can + exit-disc glow follows the achieved engine power (no external plume — the glow lives inside the nozzles)
-	m.traverse(o=>{ if(!o.isMesh||!o.material) return; (Array.isArray(o.material)?o.material:[o.material]).forEach((mm,ix)=>{
-		if(!mm.emissiveMap||instrument_mats.includes(mm)) return;   // the panel's placards and gauge atlases stay the model's, lit from INST PNL
-		const pool=/afterburner/i.test(mm.name||"")?burner:glow;
-		if(!pool.has(mm)){ const c=mm.clone(); c.userData.glowmax=/^(nose|fuselage|tails)$/i.test(mm.name||"")?4.0:(mm.emissiveIntensity??1); pool.set(mm,c); }   // the formation strips are pale PAINT in the baseColor — at night the off state already reflects moonlight, so the on state must overdrive well past it to read as a powered light under ACES
-		if(Array.isArray(o.material)) o.material[ix]=pool.get(mm); else o.material=pool.get(mm);
-	}); });
-	g.userData.glow=[...glow.values()]; g.userData.burner=[...burner.values()];
-	if(spec.cockpitHide){ const hide=[]; m.traverse(o=>{ if(o.name&&spec.cockpitHide.test(o.name)) hide.push(o); });
-		g.userData.cockpitHide=hide; }   // first-person set: the pilot's head subtree (visible cascades down, so one node hides head+helmet+visor+mask), arms and body
-	g.add(m);
-	for(const s of spec.shift||[]){ const o=m.getObjectByName(s.node); if(o) shift_node(g,o,s.by); }
+	const e=x.proto.clone(true); e.userData.exterior=true;
+	e.traverse(o=>{ if(o.isMesh){ o.userData.modelmesh=true; o.castShadow=cfg.shadows; } });
+	g.add(e);
+	g.userData.exterior={ object:e, frame:x.frame, points:x.points, joints:joints_rig(e,x.joints), canopy:e.getObjectByName("canopy") };
+	{ // its airframe: every mesh but the store parts under the wings and on the fuselage, which the loadout shows and hides (claude/plans/air-fa18c.md, step 5)
+		const stored=new Set(); for(const n of x.points.stores||[]){ const o=e.getObjectByName(n); if(o) o.traverse(c=>stored.add(c)); }
+		g.userData.exterior.airframe=[]; e.traverse(o=>{ if(o.isMesh&&!stored.has(o)) g.userData.exterior.airframe.push(o); }); }
+	g.userData.exterior.legs=exterior_legs(g.userData.exterior, spec); g.userData.exterior.deck=exterior_deck(g.userData.exterior);
+	{ const glow=new Map(), burner=new Map();   // its formation strips and lenses (lights) glow with the FORMATION knob, its flames (burner) with the engine's reheat; neither carries an emissive map, so each takes its colour here
+		// the nose strut's lamps (NATOPS 2.6.1.5-6) are their own lights, not the formation strips': the landing
+		// light's lens with the LDG/TAXI light, the approach lights' green, amber and red with the angle of attack
+		const lamps={}; e.traverse(o=>{ const kind=o.name==="lamp_gear_nose"?"landing":/^lamp_approach_(green|amber|red)$/.exec(o.name)?.[1]; if(!kind||!o.isMesh) return;
+			const hue=GEAR_LAMPS[kind], m=o.material.clone(); m.color=new THREE.Color(...hue).multiplyScalar(0.45); m.emissive=new THREE.Color(...hue); m.emissiveIntensity=0; o.material=m; lamps[kind]=m; });
+		g.userData.gearLamps=lamps; g.userData.lenses=lenses_own(e);
+		e.traverse(o=>{ if(!o.isMesh||!o.material) return; (Array.isArray(o.material)?o.material:[o.material]).forEach((mm,ix)=>{
+			const pool=mm.name==="burner"?burner:mm.name==="lights"?glow:null; if(!pool||Object.values(lamps).includes(mm)) return;
+			if(!pool.has(mm)){ const c=mm.clone(); c.emissive=pool===burner?new THREE.Color(1,0.42,0.12):new THREE.Color(0.55,1,0.45); c.emissiveIntensity=0; c.userData.glowmax=pool===burner?1:4.0; pool.set(mm,c); }   // the strips' electroluminescent green; the flames' orange
+			if(Array.isArray(o.material)) o.material[ix]=pool.get(mm); else o.material=pool.get(mm); }); });
+		g.userData.glow=[...glow.values()]; g.userData.burner=[...burner.values()]; }
 	stages_attach(g,kind);
-	if(fleet_exterior[kind]){ const x=fleet_exterior[kind], e=x.proto.clone(true); e.userData.exterior=true;
-		e.traverse(o=>{ if(o.isMesh){ o.userData.modelmesh=true; o.castShadow=cfg.shadows; } });
-		g.add(e);
-		// The old airframe's own meshes, drawn only on the player's jet in first person, but its wingtip rounds, which
-		// retire: our own stores are drawn in every view (airframe_show). So are the parts other code shows and hides:
-		// the pilot (cockpitHide), the flame discs, the distant stages hung in its scene, and the meshes spec.hide put away.
-		for(const n of OLD_TIPS){ const o=m.getObjectByName(n); if(o) o.visible=false; }
-		const apart=new Set();
-		for(const o of [...(g.userData.cockpitHide||[]),...g.userData.flame.map(f=>f.object),...(g.userData.stages?[g.userData.stages.root]:[])]) o.traverse(c=>apart.add(c));
-		const legacy=[]; m.traverse(o=>{ if(o.isMesh&&o.visible&&!apart.has(o)) legacy.push(o); });
-		g.userData.legacy=legacy;
-		g.userData.exterior={ object:e, frame:x.frame, points:x.points, joints:joints_rig(e,x.joints), canopy:e.getObjectByName("canopy") };
-		{ // its airframe: every mesh but the store parts under the wings and on the fuselage, which the old airframe in
-			// first person lacks; the wingtip rails are the airframe's, the old one has its own (claude/plans/air-fa18c.md, step 5)
-			const stored=new Set(); for(const n of x.points.stores||[]){ const o=e.getObjectByName(n); if(o) o.traverse(c=>stored.add(c)); }
-			g.userData.exterior.airframe=[]; e.traverse(o=>{ if(o.isMesh&&!stored.has(o)) g.userData.exterior.airframe.push(o); }); }
-		g.userData.exterior.legs=exterior_legs(g.userData.exterior, spec); g.userData.exterior.deck=exterior_deck(g.userData.exterior);
-		if(g.userData.stages){ g.userData.stages.parts.push(e); e.visible=g.userData.stage===0; }   // another jet's stage shows our model as it showed the old one's parts
-		{ const glow=new Map(), burner=new Map();   // its formation strips and lenses (lights) glow with the FORMATION knob, its flames (burner) with the engine's reheat, as the old model's emissive maps did; neither carries an emissive map, so each takes its colour here
-			// the nose strut's lamps (NATOPS 2.6.1.5-6) are their own lights, not the formation strips': the landing
-			// light's lens with the LDG/TAXI light, the approach lights' green, amber and red with the angle of attack
-			const lamps={}; e.traverse(o=>{ const kind=o.name==="lamp_gear_nose"?"landing":/^lamp_approach_(green|amber|red)$/.exec(o.name)?.[1]; if(!kind||!o.isMesh) return;
-				const hue=GEAR_LAMPS[kind], m=o.material.clone(); m.color=new THREE.Color(...hue).multiplyScalar(0.45); m.emissive=new THREE.Color(...hue); m.emissiveIntensity=0; o.material=m; lamps[kind]=m; });
-			g.userData.gearLamps=lamps; g.userData.lenses=lenses_own(e);
-			e.traverse(o=>{ if(!o.isMesh||!o.material) return; (Array.isArray(o.material)?o.material:[o.material]).forEach((mm,ix)=>{
-				const pool=mm.name==="burner"?burner:mm.name==="lights"?glow:null; if(!pool||Object.values(lamps).includes(mm)) return;
-				if(!pool.has(mm)){ const c=mm.clone(); c.emissive=pool===burner?new THREE.Color(1,0.42,0.12):new THREE.Color(0.55,1,0.45); c.emissiveIntensity=0; c.userData.glowmax=pool===burner?1:4.0; pool.set(mm,c); }   // the strips' electroluminescent green; the flames' orange
-				if(Array.isArray(o.material)) o.material[ix]=pool.get(mm); else o.material=pool.get(mm); }); });
-			g.userData.glow=[...(g.userData.glow||[]),...glow.values()]; g.userData.burner=[...(g.userData.burner||[]),...burner.values()]; }
-		airframe_show(g,true); }
-	if(g.userData.player){ layer_own_group(g); cockpit_hidden(); controls_round(g,m); mirror_faces_find(m); mirror_jet_attach(g,kind); }   // the ownship renders in the cockpit pass; re-layer on every model (re)apply
-	if(loaded.rig.length){ const mixer=new THREE.AnimationMixer(m); g.userData.gearMixer=mixer;   // per-subsystem scrub actions, driven by state in update_anim()
-		g.userData.rig=loaded.rig.map(r=>{
-			if(r.node){ const o=m.getObjectByName(r.node); if(!o) return null;
-				return { ...r, object:o, quaternion:r.base?new THREE.Quaternion(...r.base):o.quaternion.clone(),
-					position:o.position.clone(), transDir:r.trans?new THREE.Vector3(...r.trans).normalize():null }; }   // direct hinge drive from the authored pose (or an explicit clean base); trans entries slide from the rest position
-			const a=mixer.clipAction(r.clip); a.play(); a.paused=true; return { ...r, action:a }; }).filter(Boolean);
-		g.userData.switches=g.userData.rig.filter(r=>r.clip&&r.name in PIT_SWITCHES).map(r=>{   // the click targets (#19): the clip's nodes and every mesh under them
-			const objects=[...new Set(r.clip.tracks.map(t=>m.getObjectByName(t.name.split(".")[0])))].filter(Boolean), meshes=[];
-			for(const o of objects) o.traverse(c=>{ if(c.isMesh) meshes.push(c); });
-			return { name:r.name, action:PIT_SWITCHES[r.name], objects, meshes, seat:SWITCH_SEATS[r.name]||null }; });
-		g.userData.handle=["node_50_480","node_51_481"].map(n=>m.getObjectByName(n)).filter(Boolean);   // the gear handle's lever and grip, under its clip's node, for the emergency turn and pull (#128)
-		g.userData.canopy=[]; m.traverse(o=>{ if(/^Canopy_ParentAction_AN_Parent/i.test(o.name)) for(const c of o.children) if(!/^Canopy_Arm/i.test(c.name)) g.userData.canopy.push(c); });   // the canopies the model carries (outside, cockpit and its low detail copy), less the actuator arm that stays with the jet, for the jettison (#113)
-		g.userData.grip=GRIP.map(p=>{ const o=m.getObjectByName(p.node); return o?{ ...p, object:o, rest:o.position.clone() }:null; }).filter(Boolean);
-		{ const o=m.getObjectByName(INS_KNOB.node); g.userData.insknob=o?{ object:o, rest:o.quaternion.clone() }:null; } } }
-// airframe_show draws one airframe per jet (claude/plans/air-fa18c.md, step 4): our own model on every jet and in
-// every external view, and the old one, with the cockpit the engine builds over it, on the player's own jet in
-// first person. Another jet's model shows at its full stage only (stage_show). The pilot's follows the view: the
-// joint drive calls this every frame, and it redraws only when the view has crossed into or out of the cockpit.
+	airframe_show(g,true);
+	if(g.userData.player){ layer_own_group(g); mirror_jet_attach(g,kind); void pit_new_attach(g); } }   // the ownship renders in the cockpit pass; re-layer on every model (re)apply
+// airframe_show draws our model on every jet and in every view (claude/plans/air-fa18c.md, step 6): on the player's
+// own jet in first person less its simple cockpit and pilot, which the detailed cockpit stands in for, and less the
+// canopy's and windscreen's panes, which the pilot looks out through as though through no glass. Another jet's model
+// shows at its full stage only (stage_show). The pilot's follows the view: the joint drive calls this every frame,
+// and it redraws only when the view has crossed into or out of the cockpit.
 function airframe_show(g,force){ const u=g.userData, x=u.exterior; if(!x) return;
 	const pit=!!u.player&&cfg.view==="cockpit";
-	if(!pit) for(const o of u.cockpitHide||[]) o.visible=false;   // the old pilot, whose model is not drawn: cockpit_hidden shows him in every other view
 	if(!force&&u.shown===pit) return; u.shown=pit;
-	if(u.player){ x.object.visible=true; for(const o of x.airframe||[]) o.visible=!pit; }   // in first person the old airframe stands in for ours, its stores and rounds still ours; another jet's follows its distance stage (stage_show: it is among the stage's parts)
-	for(const o of u.legacy||[]) o.visible=pit;
-	for(const o of u.pit||[]) o.visible=pit; }
+	if(!u.player) return;
+	const clear=o=>pit&&(Array.isArray(o.material)?o.material:[o.material]).some(m=>m&&m.userData.pane);   // model.ts pane
+	x.object.visible=true; for(const o of x.airframe||[]) o.visible=!(pit&&o.userData.simple)&&!clear(o);
+	for(const o of u.pitnew||[]) o.visible=pit; }
 // exterior_legs finds each leg's wheel on our own model and how far its oleo lifts the wheel per unit of travel,
 // measured on the model with the gear down: the per-leg seating (#203) turns the lift a wheel needs into its oleo's
 // drive. contact is the flight model's contact point in the group's frame (the spin table's attach, which mirrors
 // fa18c.go's gear), the depth of whose penetration is the strut's load.
-const EXTERIOR_LEGS={ nose:"c_tire_anim_AN_Wheels_132", left:"l_tire_anim_AN_Tire_35", right:"r_tire_anim_AN__287" };   // each leg's spin entry, for the flight model's contact and the tyre's load
+const EXTERIOR_LEGS=["nose","left","right"];   // each leg's spin entry, for the flight model's contact and the tyre's load
 function exterior_legs(x, spec){ const legs=[], e=x.object, at=new THREE.Vector3();
 	const lift=(leg,travel)=>{ joints_pose(x.joints,(drive)=>drive.startsWith("gear.")?1:drive===`oleo.${leg}`?travel:undefined); e.updateMatrixWorld(true);
 		const wheel=e.getObjectByName(`gear_${leg}_wheel`); return wheel?e.worldToLocal(wheel.getWorldPosition(at)).y:NaN; };
-	for(const [leg,tyre] of Object.entries(EXTERIOR_LEGS)){ const wheel=e.getObjectByName(`gear_${leg}_wheel`), oleo=x.joints.find(j=>j.name===`gear_${leg}_oleo`), point=x.points.gear[leg];
-		const spin=(spec.spin||[]).find(s=>s.node===tyre); if(!wheel||!oleo||!point) continue;
+	for(const leg of EXTERIOR_LEGS){ const wheel=e.getObjectByName(`gear_${leg}_wheel`), oleo=x.joints.find(j=>j.name===`gear_${leg}_oleo`), point=x.points.gear[leg];
+		const spin=(spec.contacts||{})[leg]; if(!wheel||!oleo||!point) continue;
 		const rate=(lift(leg,0.1)-lift(leg,0))/0.1;   // metres the wheel rises per unit of oleo drive
 		const r=rate>1e-3?rate:1;
 		legs.push({ leg, wheel, oleo, radius:point.radius, rate:r, lift:0, reach:point.full!==undefined?point.full*r:REACH+(point.static||0)*r, contact:spin?spin.attach:null, strut:spin?spin.strut:0, tyre:spin?spin.tyre:0, travel:spin?spin.travel:0, limit:spin?spin.limit:0 }); }   // reach: the leg's own stroke from its length in flight to fully in (the points file's full: the nose's 17 in, a main arm's droop and the inch and a half its shock absorber has left), so the drawn oleo never pushes past what its parts allow; a points file without it, the default bound on a bad terrain sample plus the leg's static stroke
@@ -2373,8 +1974,9 @@ function exterior_pose(st,g,dt){ const x=g.userData.exterior; if(!x) return;
 		for(const l of legs){ l.wheel.getWorldPosition(_exterior_wheel);
 			let plane=-1e9;
 			if(seated&&l.contact){ const c=_exterior_contact.set(l.contact[0],l.contact[1],l.contact[2]).applyMatrix4(g.matrixWorld), under=ground_height(c.x,c.z), surface=ground_height(_exterior_wheel.x,_exterior_wheel.z);
-				const depth=under>-1e8?under-c.y:0;
+				const depth=under>-1e8?under-c.y:0; l.depth=depth;
 				if(depth>0&&surface>-1e8) plane=surface-flatten(depth,l.strut,l.tyre,l.travel,l.limit); }
+			else l.depth=0;
 			l.lift=oleo(_exterior_wheel.y-l.radius,plane,l.lift,dt,l.reach); }
 		joints_pose(x.oleos??=legs.map(l=>l.oleo),exterior_value); } }
 // _pose holds what exterior_value reads of the jet exterior_pose is posing: the one record, filled per jet, in
@@ -2420,16 +2022,7 @@ function exterior_value(drive,name){ const { st, s, x, down, toe, hook, open, lo
 		case "load": return load;
 		case "stores": return x.shown&&x.shown.has(name)?1:0;   // each store part the loadout shows (apply_stores)
 		default: return undefined; } }
-// shift_node moves a node of the model by an offset in the group frame (forward x, up y, right z),
-// whatever frames the model's own nodes are in (spec.shift).
-function shift_node(g,o,by){ g.updateMatrixWorld(true); const at=o.getWorldPosition(new THREE.Vector3()), to=g.localToWorld(g.worldToLocal(at.clone()).add(new THREE.Vector3(...by)));
-	o.position.add(o.parent.worldToLocal(to).sub(o.parent.worldToLocal(at))); o.updateMatrixWorld(true); }
 function own_aircraft(){ return MULTIPLAYER ? ((net&&net.welcome&&net.welcome.spawn&&net.welcome.spawn.aircraft)||"fa18c") : (cfg.aircraft||"fa18c"); }   // multiplayer flies what the SERVER spawned; the name still travels on the wire so a second type needs no protocol change
-// model_of is the airframe the model load hung on the group: the pit's sightline
-// casts test only it. The group also carries effects - the gun's flash, plume
-// and bloom - that are no structure to see through or past, and a sprite
-// cannot be ray-cast without a camera, which these casts have none of.
-function model_of(g){ return g.children.find(c=>c.userData&&c.userData.model)||g; }
 // Distance stages (#3). Another aircraft is drawn in full only while it is big on screen; smaller,
 // it is a merged model of a few thousand triangles in two or three draw calls (medium), then a
 // silhouette of a few hundred (far), then a dot. Sizes are reference pixels, 1/1080 of the view's
@@ -2445,7 +2038,8 @@ const STAGES=["full","medium","far","dot"], STAGE_LIMITS=[80,8,2], STAGE_MARGIN=
 const DOT_SIZE=3, DOT_RANGE=25000, DOT_FADE=5000, DOT_GAIN=0.42, DOT_MAX=128;   // DOT_SIZE: POINT_HEIGHT pixels, 2 reference pixels
 const CARRIER_LIMIT=150, CARRIER_KEEP=/^deck(_baked|_underside|_skirt)?$/;
 const fleet_exterior={};   // aircraft kind -> our own model hung in the old one's frame (exterior_load), beside fleet's old model
-const fleet_far={};   // aircraft kind -> its distant stages (fa18c-far.glb: airframe, up, down, burner, far), or "loading"
+const fleet_far={};   // aircraft kind -> its distant stages (fa18c-far.glb: airframe, up, down, burner, far and each store part), or "loading"
+const rounds_far={};   // a round's kind (aim9m, aim120c) -> its distant stage (rounds-far.glb), in its own frame, held in a group so a clone placed or turned keeps the packed mesh's own transform
 // carrier_depth draws the carrier into the sun's shadow map pushed back from the sun in proportion to how
 // slanted each face is to it, three texels' worth of its slope and never more than 4 m: the underside of her
 // flight deck lies too close below its top for the map's metre-and-a-half texels, so the deck shadowed itself
@@ -2468,29 +2062,50 @@ function stage_for(size,current){ let i=STAGE_LIMITS.findIndex(min=>size>=min); 
 	return i; }
 function far_parse(bytes){ return new Promise((resolve,reject)=>{ const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); loader.parse(bytes,"",resolve,reject); }); }
 async function init_far_model(kind){ const spec=AIRCRAFT_MODELS[kind]; if(!spec||!spec.far||fleet_far[kind]) return; fleet_far[kind]="loading";
-	try{ const gltf=await far_parse(await asset_bytes(spec.far));
+	try{ const [gltf,rounds]=await Promise.all([far_parse(await asset_bytes(spec.far)),far_parse(await asset_bytes(rounds_far_url))]);
 		const body=new THREE.MeshStandardMaterial({ vertexColors:true, roughness:0.7, metalness:0.1 }), glow=new THREE.MeshBasicMaterial({ vertexColors:true });   // the jet's colours are baked into the stages' vertices; the burner glows unlit, as the full model's nozzles do on another jet
 		const albedo=new THREE.Color(0,0,0); let corners=0;
 		gltf.scene.traverse(o=>{ if(!o.isMesh) return; let p=o; while(p&&!["airframe","up","down","burner","far"].includes(p.name)) p=p.parent;
 			o.material=p&&p.name==="burner"?glow:body; o.castShadow=cfg.shadows; o.userData.modelmesh=true;
 			if(p&&p.name==="far"){ const c=o.geometry.attributes.color; for(let i=0;i<c.count;i++){ albedo.r+=c.getX(i); albedo.g+=c.getY(i); albedo.b+=c.getZ(i); corners++; } } });
 		gltf.scene.userData.albedo=corners?albedo.multiplyScalar(1/corners):new THREE.Color(0.27,0.27,0.27);   // the dot's colour: the far silhouette's mean
+		for(const name of ["aim9m","aim120c"]){ const part=rounds.scene.getObjectByName(name); if(!part) continue;
+			part.traverse(o=>{ if(o.isMesh){ o.material=body; o.castShadow=cfg.shadows; o.userData.modelmesh=true; } });
+			const held=new THREE.Group(); held.name=name; held.add(part); rounds_far[name]=held; }
 		fleet_far[kind]=gltf.scene;
-		for(const st of jets_other()) if(st.group&&st.group.userData.hasModel===kind) stages_attach(st.group,kind);
-		if(ownship.group.userData.hasModel===kind) mirror_jet_attach(ownship.group,kind); }   // the player's jet carries a copy for its mirrors
+		for(const st of jets_other()) if(st.group&&st.group.userData.hasModel===kind){ stages_attach(st.group,kind); stages_loadout(st); }
+		if(ownship.group.userData.hasModel===kind){ mirror_jet_attach(ownship.group,kind); stages_loadout(ownship); } }   // the player's jet carries a copy for its mirrors
 	catch(e){ fleet_far[kind]=null; console.warn("aircraft model: no distant stages for "+kind+" ("+((e&&e.message)||e)+")"); } }   // without them the jet is drawn in full at every range
-// stages_attach hangs a jet's distant stages beside its model's own nodes, in the glTF scene they were
-// built in (tools/fa18c), so normalise_model's scale, centring, rotation and stance place them too.
-function stages_attach(g,kind){ const far=fleet_far[kind], m=g.children.find(c=>c.userData&&c.userData.model);
-	if(g.userData.player||!far||far==="loading"||!m) return;
-	const inner=m.children[0]&&m.children[0].children[0]; if(!inner) return;   // outer > proto (rotation, stance) > the glTF scene (scale, centring)
-	const root=far.clone(true); inner.add(root);
-	g.userData.stages={ root, parts:inner.children.filter(c=>c!==root).concat(g.userData.exterior?[g.userData.exterior.object]:[]), albedo:far.userData.albedo,
+// stages_attach hangs a jet's distant stages where its model hangs (exterior_load's frame): they are cut from our model
+// in its own frame (tools/fa18c stages.py), so they need no placing of their own. The store parts go in a group of
+// their own, which shows on the medium stage only, each part as the loadout shows it (stages_loadout).
+function stages_attach(g,kind){ const far=fleet_far[kind];
+	if(g.userData.player||!far||far==="loading"||!g.userData.exterior) return;
+	const holder=new THREE.Group(), root=far.clone(true); holder.position.copy(g.userData.exterior.frame); holder.add(root); g.add(holder);
+	g.userData.stages={ holder, root, parts:[g.userData.exterior.object], albedo:far.userData.albedo, ...stages_stores(root,g.userData.exterior),
 		airframe:root.getObjectByName("airframe"), up:root.getObjectByName("up"), down:root.getObjectByName("down"), burner:root.getObjectByName("burner"), far:root.getObjectByName("far") };
 	g.userData.stage=-1; stage_show(g,0,1); }
+// stages_stores gathers a stage's store parts (the points file's stores, each named as its joint) into a group of
+// their own beside the airframe, and the rounds hung on them: { loadout, pieces:{ name:part }, rounds:{ name:round } }
+function stages_stores(root,x){ const loadout=new THREE.Group(), pieces={}; loadout.name="loadout"; root.add(loadout);
+	for(const name of x.points.stores||[]){ const o=root.getObjectByName(name); if(o){ loadout.add(o); pieces[name]=o; } }
+	return { loadout, pieces, rounds:{} }; }
+// stages_loadout shows a jet's distant stages carrying its loadout as the full model carries it (apply_stores): the
+// store parts it shows, and each round its own distant stage laid where the full model lays the round, shown as
+// update_rails shows that round. The mirrors' copy (mirror_jet) carries it too, on the mirrors' layer.
+function stages_loadout(st){ const g=st.group, x=g&&g.userData.exterior; if(!x) return;
+	for(const [s,layer] of [[g.userData.stages,null],[g.userData.mirror_jet,LAYER_MIRROR]]){ if(!s||!s.loadout) continue;
+		for(const [name,o] of Object.entries(s.pieces)) o.visible=!!(x.shown&&x.shown.has(name));
+		for(const o of Object.values(s.rounds)) o.removeFromParent();
+		s.rounds={};
+		for(const r of x.rounds||[]){ const proto=rounds_far[r.kind]; if(!proto) continue;
+			const o=proto.clone(true); o.position.copy(r.position); o.quaternion.copy(r.quaternion); o.name=`round_${r.name}`;
+			o.traverse(c=>{ if(layer!==null){ c.layers.set(layer); c.userData.mirror=true; if(c.isMesh) c.castShadow=false; } });
+			const full=st.racks&&st.racks.nodes&&st.racks.nodes[r.name]; o.visible=!full||full.visible;
+			s.loadout.add(o); s.rounds[r.name]=o; } } }
 function stage_show(g,i,gear){ const s=g.userData.stages, down=gear<0.5;   // gear: 1 = up
 	if(g.userData.stage!==i){ for(const p of s.parts) p.visible=i===0; s.root.visible=i===1||i===2; g.userData.stage=i; }
-	s.airframe.visible=s.burner.visible=i===1; s.up.visible=i===1&&!down; s.down.visible=i===1&&down; s.far.visible=i===2; }
+	s.airframe.visible=s.burner.visible=s.loadout.visible=i===1; s.up.visible=i===1&&!down; s.down.visible=i===1&&down; s.far.visible=i===2; }
 function dots_build(){ const g=new THREE.BufferGeometry();
 	g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(DOT_MAX*3),3).setUsage(THREE.DynamicDrawUsage));
 	g.setAttribute("color",new THREE.BufferAttribute(new Float32Array(DOT_MAX*4),4).setUsage(THREE.DynamicDrawUsage));
@@ -2531,138 +2146,20 @@ async function init_carrier_far(grp,gscene){ if(!SHIP.far) return;
 		const near=[]; grp.traverse(o=>{ if(!o.isMesh) return; for(let p=o;p&&p!==grp;p=p.parent) if(CARRIER_KEEP.test(p.name||"")) return; near.push(o); });
 		carrier_far={ group:far, near, far:false }; }
 	catch(e){ console.warn("carrier model: no far model ("+((e&&e.message)||e)+")"); } }   // without it the carrier is drawn in full at every range
-if(DEV_MODE) (dev_global as any).dev_stages=()=>({ jets:[...new Set([bandit,...remotes.values()])].filter(st=>st.group&&st.group.userData.stages).map(st=>({ stage:STAGES[Math.max(st.group.userData.stage,0)], size:+screen_size((AIRCRAFT_MODELS[st.group.userData.hasModel]||AIRCRAFT_MODELS.fa18c).length,_stage_eye.distanceTo(st.group.position)).toFixed(2), distance:Math.round(_stage_eye.distanceTo(st.group.position)), visible:st.group.visible, at:[st.group.position.x,st.group.position.y,st.group.position.z].map(Math.round), screen:(v=>[v.x,v.y].map(c=>+c.toFixed(4)))(st.group.position.clone().project(camera)) })),   // i18n-format-ok: developer probe values
+// stages_fit: the distant stages' airframe and our model, each boxed in the jet's group (minimum and maximum, metres),
+// so a probe sees the stages sit where the model they stand in for is drawn
+function stages_fit(g){ const u=g.userData, inverse=new THREE.Matrix4().copy(g.matrixWorld).invert();
+	const box=o=>{ if(!o) return null; const b=new THREE.Box3(), m=new THREE.Matrix4(), v=new THREE.Vector3(); g.updateMatrixWorld(true);   // every vertex taken into the group's frame, so a turned jet's box is not the box of its box
+		o.traverse(c=>{ const pa=c.isMesh&&c.geometry.attributes.position; if(!pa) return; m.multiplyMatrices(inverse,c.matrixWorld); for(let i=0;i<pa.count;i++) b.expandByPoint(v.fromBufferAttribute(pa,i).applyMatrix4(m)); });
+		return [b.min.toArray(),b.max.toArray()].map(w=>w.map(n=>+n.toFixed(2))); };   // i18n-format-ok: developer probe values
+	return { stages:box(u.stages.airframe), model:box(u.exterior&&u.exterior.object) }; }
+if(DEV_MODE) (dev_global as any).dev_stages=()=>({ jets:[...new Set([bandit,...remotes.values()])].filter(st=>st.group&&st.group.userData.stages).map(st=>({ stage:STAGES[Math.max(st.group.userData.stage,0)], fit:stages_fit(st.group), size:+screen_size((AIRCRAFT_MODELS[st.group.userData.hasModel]||AIRCRAFT_MODELS.fa18c).length,_stage_eye.distanceTo(st.group.position)).toFixed(2), distance:Math.round(_stage_eye.distanceTo(st.group.position)), visible:st.group.visible, at:[st.group.position.x,st.group.position.y,st.group.position.z].map(Math.round), screen:(v=>[v.x,v.y].map(c=>+c.toFixed(4)))(st.group.position.clone().project(camera)) })),   // i18n-format-ok: developer probe values
 	carrier:carrier_far?{ stage:carrier_far.far?"far":"full", size:+screen_size(SHIP.length,_stage_eye.distanceTo(carrier_far.group.getWorldPosition(_carrier_at))).toFixed(1), screen:(v=>[v.x,v.y].map(c=>+c.toFixed(4)))(carrier_far.group.getWorldPosition(new THREE.Vector3()).project(camera)) }:null, dots:stage_dots?stage_dots.geometry.drawRange.count:0, dot:stage_dots?+stage_dots.material.size.toFixed(2):null });   // i18n-format-ok: developer probe values
-function calibrate_eye(){ const head=ownship.group.getObjectByName("Pilot_Head_769"); if(!head) return;
-	const g=ownship.group; g.updateMatrixWorld(true);
-	const p=new THREE.Vector3(); head.getWorldPosition(p);
-	g.worldToLocal(p);
-	g.userData.eye={ x:p.x+0.17, y:p.y+0.17 };   // head origin -> eye: x forward of the head, where the canopy bow is thinnest for the windshield it frames - further aft thins the band but pulls it in over the windshield and costs the HUD its floor, further forward swells it; y is the fallback until the glass calibrates below; z forced to the centreline by the camera branch
-	const pane=g.getObjectByName("Object_1042");   // the combining glass: the only small transparent pane centred just forward-above the eye line (identified by geometry — the GLB leaves it anonymous)
-	let mesh=null; if(pane) pane.traverse(o=>{ if(!mesh&&o.isMesh&&o.geometry) mesh=o; });
-	if(mesh){
-		mesh.geometry.computeBoundingBox();   // the node's OWN geometry only — setFromObject would sweep in child meshes and fatten the pane
-		const box=mesh.geometry.boundingBox;
-		const lo=new THREE.Vector3(Infinity,Infinity,Infinity), hi=new THREE.Vector3(-Infinity,-Infinity,-Infinity), c=new THREE.Vector3();
-		for(let k=0;k<8;k++){ c.set(k&1?box.max.x:box.min.x, k&2?box.max.y:box.min.y, k&4?box.max.z:box.min.z);
-			c.applyMatrix4(mesh.matrixWorld); g.worldToLocal(c); lo.min(c); hi.max(c); }
-		const glass={ x:(lo.x+hi.x)/2, y:(lo.y+hi.y)/2, hw:(hi.z-lo.z)/2, hh:(hi.y-lo.y)/2 };   // body-frame pane: x fore-aft, y up, half-extents across the span and vertically
-		g.userData.glass=glass;
-		// The design eye, from the HUD. The aircraft waterline is 4° up from the
-		// HUD's optical centre and the field is 20° (NATOPS 2.13.4.8.11 item 2),
-		// so it runs from 6° above the waterline to 14° below; the heading scale
-		// rides its top. The modeled pane is shorter than that field and its
-		// lower part is hidden by the HUD housing, so the eye takes the field's
-		// top from the pane's top edge, 6.5° above the waterline, and the
-		// housing sets the floor, near 10.5° below: room for the approach's
-		// velocity vector at 8° with its bracket and needles. The modeled pilot
-		// sits over ten centimetres lower, which put the waterline at the foot
-		// of the glass and the velocity vector, the horizon and the gun cross
-		// under the glareshield in level flight.
-		const eye=g.userData.eye;
-		{ const pos=mesh.geometry.attributes.position, top=new THREE.Vector3(0,-Infinity,0);
-			for(let k=0;k<pos.count;k++){ c.set(pos.getX(k),pos.getY(k),pos.getZ(k)).applyMatrix4(mesh.matrixWorld); g.worldToLocal(c); if(c.y>top.y) top.copy(c); }
-			eye.y=top.y-(top.x-eye.x)*Math.tan(6.5*D2R); }
-		{ const at=DEV_MODE&&new URLSearchParams(location.search).get("eye"); if(at){ const [ex,ey]=at.split(",").map(Number); if(isFinite(ex)&&isFinite(ey)){ eye.x=ex; eye.y=ey; } } }   // &eye=x,y (dev): try an eye point
-		// Clip to the pane's outline, not its box: the combining glass is an octagon
-		// and a rectangular clip lets symbology float on sky at the sloped corners
-		// (#16). Convex-hull the pane's vertices, pre-clipped at the visible glass
-		// line: the lowest point of the pane the eye sees over the HUD housing,
-		// raycast down the pane's centreline, since the 2D overlay cannot be
-		// occluded by geometry.
-		// What the eye sees of the pane: a ray to a pane point is clear when it
-		// meets the pane before anything opaque - the housing below, the frame
-		// posts at the sides. The floor is the lowest clear point down the
-		// centreline; each side, the last clear point out from the centre along
-		// the waterline's row and the floor's row, whichever is narrower. The
-		// clip outline is the pane's hull cut to that window, since the 2D
-		// overlay cannot be occluded by geometry.
-		const rc=new THREE.Raycaster(); rc.layers.mask=-1; rc.far=3;
-		const from=g.localToWorld(new THREE.Vector3(eye.x,eye.y,0)), toward=new THREE.Vector3();
-		const clear=(y,z)=>{ toward.copy(g.localToWorld(new THREE.Vector3(glass.x,y,z))).sub(from).normalize(); rc.set(from,toward);
-			const hits=rc.intersectObject(model_of(g),true).filter(h=>h.distance>0.15&&shown(h.object)&&!h.object.userData.overlay);   // past the pilot's own head, which is still drawn outside the cockpit view
-			const onto=hits.find(h=>h.object===mesh); if(!onto) return null;   // off the pane
-			const blocked=hits.some(h=>h.distance<onto.distance-0.002&&!(((Array.isArray(h.object.material)?h.object.material[0]:h.object.material)||{}).transparent));
-			return blocked?false:g.worldToLocal(onto.point.clone()); };
-		let floor=hi.y, base=null;
-		for(let y=hi.y-0.004;y>lo.y;y-=0.002){ const at=clear(y,0); if(at===null) continue; if(at===false) break; floor=at.y; base=at; }
-		glass.floor=floor;
-		const angle=(v,x)=>Math.atan2(v,x-eye.x)/D2R;
-		let left=-hi.z, right=hi.z, side=Infinity;   // the window's z edges, and its narrowest half-width in degrees
-		for(const row of [eye.y,floor+0.006]) for(const sign of [-1,1]){ let last=null;
-			for(let z=0;z<hi.z+0.01;z+=0.002){ const at=clear(row,sign*z); if(!at) break; last=at; }
-			if(!last) continue;
-			if(sign<0) left=Math.max(left,last.z); else right=Math.min(right,last.z);
-			side=Math.min(side,angle(Math.abs(last.z),last.x)); }
-		{ const pos=mesh.geometry.attributes.position, pts=[];
-			for(let k=0;k<pos.count;k++){ c.set(pos.getX(k),pos.getY(k),pos.getZ(k));
-				c.applyMatrix4(mesh.matrixWorld); g.worldToLocal(c); pts.push([c.z,c.y,c.x]); }
-			pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
-			const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
-			const half=(list)=>{ const out=[]; for(const p of list){
-				while(out.length>1&&cross(out[out.length-2],out[out.length-1],p)<=0) out.pop(); out.push(p); } return out; };
-			const lower=half(pts), upper=half(pts.slice().reverse());
-			let clipped=lower.slice(0,-1).concat(upper.slice(0,-1));
-			const cut=(poly,axis,bound,above)=>{ const out=[], inside=(p)=>above?p[axis]>=bound:p[axis]<=bound;   // one half-plane of the window
-				for(let k=0;k<poly.length;k++){ const a=poly[k], b=poly[(k+1)%poly.length];
-					if(inside(a)) out.push(a);
-					if(inside(a)!==inside(b)){ const f=(bound-a[axis])/(b[axis]-a[axis]); out.push(a.map((v,i)=>v+(b[i]-v)*f)); } }
-				return out; };
-			clipped=cut(cut(cut(clipped,1,floor,true),0,left,true),0,right,false);
-			if(clipped.length>=3) g.userData.outline=clipped;   // [z, y, x] per hull vertex, group frame
-			// The field the pilot sees through the glass, in degrees from the
-			// waterline: up to the pane's top, down to the housing, and the
-			// narrower side. draw_hud fits the symbology to it.
-			let up=-Infinity; for(const p of clipped) up=Math.max(up,angle(p[1]-eye.y,p[2]));
-			glass.field={ top:up, floor:angle(eye.y-floor,base?base.x:glass.x), side:isFinite(side)?side:angle(glass.hw,glass.x) }; } }
-	try{ build_indexer(g); }catch(e){ build_error=String(e&&e.message||e); }
-	console.warn("cockpit eye", g.userData.eye.x.toFixed(3), g.userData.eye.y.toFixed(3), "glass floor", g.userData.glass&&g.userData.glass.floor.toFixed(3)); }   // i18n-format-ok: developer console output, never shown to a user
-// AoA indexer (#99): three shapes (green chevron slow, amber donut on-speed, red
-// chevron fast), driven from alpha in update_gauges; LAYER_OWN so only the cockpit
-// pass pays for it. The model paints the unit's three lamps lit, on Object_1066,
-// the main panel's self-lit placards (#119), so on the calibrated model an opaque
-// plate covers them and the shapes light on it at the painted lamps' centres,
-// measured headless on the painted face (dev_pick): the face leans from x 6.2488 at
-// the green lamp to 6.2484 at the red, and the shelf that crosses the unit stands at
-// 6.2473, so the plate sits at 6.2480, proud of the paint, and the shapes at 6.2476,
-// behind the shelf, which hides them where it hides the paint. INDEXER_PLATE: its size,
-// z then y, in metres. The paint also spills the lamps' glow down the unit's left inner
-// wall, between the bezel (x 6.2407) and the face, which leans from z -0.1128 at the top
-// to -0.1113 at the bottom and 0.07 m in z per metre aft: INDEXER_WALL lies along it 0.3 mm
-// proud, its centre, its size (x then y) and its lean (about x, then y, radians).
-const INDEXER={ x:6.2476, y:0.570, z:-0.107, rows:[0.012,0,-0.011] }, INDEXER_PLATE=[0.016,0.036], INDEXER_WALL={ x:6.2446, z:-0.1117, size:[0.0086,0.036], lean:[-0.045,-0.07] };
 // shown: visible up the whole parent chain. three.js raycasts hidden meshes
 // (visible=false cascades for rendering only), so every cockpit ray that picks
 // a surface must skip them - the hidden pilot head's oxygen hose sits a
 // centimetre from the eye and otherwise wins every click aimed up or right.
 function shown(o){ let n=o; while(n){ if(n.visible===false) return false; n=n.parent; } return true; }
-function build_indexer(g){
-	if(g.userData.indexer&&g.userData.indexerGroup&&g.userData.indexerGroup.parent===g) return;
-	const glass=g.userData.glass, eye=g.userData.eye;
-	if(!glass||!eye) return;
-	const box=new THREE.Group();
-	const mat=c=>new THREE.MeshBasicMaterial({ color:c, transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false });
-	const chevron=(down)=>{ const sh=new THREE.Shape();   // a V of thickness t, apex on the centreline, pointing at the donut
-		const w=0.0065, h=0.004, t=0.0021, dir=down?-1:1;   // sized to the modeled unit's own lamp apertures — the old doubled sizes read as cartoons drawn over the lamps once the stack mounted ON the unit
-		sh.moveTo(-w,dir*(h+t)); sh.lineTo(0,dir*t); sh.lineTo(w,dir*(h+t)); sh.lineTo(w,dir*h); sh.lineTo(0,0); sh.lineTo(-w,dir*h);
-		sh.closePath(); return new THREE.ShapeGeometry(sh); };
-	const parts={ slow:mat(0x2fd24a), donut:mat(0xffb03a), fast:mat(0xe23b2e) };
-	const geoms=[ chevron(false), new THREE.RingGeometry(0.0026,0.0046,24), chevron(true) ];   // chevrons point AT the donut: green slow (top) apex-down, red fast (bottom) apex-up — the first cut had them mirrored
-	["slow","donut","fast"].forEach((k,i)=>{ const m=new THREE.Mesh(geoms[i],parts[k]);
-		m.rotateY(Math.PI/2);   // face the shapes aft toward the pilot (DoubleSide covers the sign)
-		m.position.set(0,(g.userData.outline?INDEXER.rows[i]:0.012-0.012*i),0); m.layers.set(LAYER_OWN); box.add(m); });   // the painted lamps' rows, or 12 mm, the unit's lamp pitch
-	let iy=glass.y-glass.hh*0.35, edge=-(glass.hw-0.008), depth=glass.x-0.055;   // pane box conventions — pre-outline fallback
-	if(g.userData.outline){   // calibrated model: ON the modeled unit's painted lamps (#16, #119), tucked at the glass's lower-left against the frame, almost masked from boresight like the real unit, which is exactly why it is a bright-lamp instrument
-		depth=INDEXER.x; iy=INDEXER.y; edge=INDEXER.z;
-		const plate=new THREE.Mesh(new THREE.PlaneGeometry(INDEXER_PLATE[0],INDEXER_PLATE[1]), new THREE.MeshBasicMaterial({ color:0x0b0c0b, side:THREE.DoubleSide, toneMapped:false }));
-		plate.rotateY(Math.PI/2); plate.position.set(0.0004,0,0); plate.layers.set(LAYER_OWN); box.add(plate);   // 0.4 mm behind the shapes; added after them, so the donut stays children[1]
-		const wall=new THREE.Mesh(new THREE.PlaneGeometry(INDEXER_WALL.size[0],INDEXER_WALL.size[1]), plate.material);
-		wall.rotation.set(INDEXER_WALL.lean[0],INDEXER_WALL.lean[1],0); wall.position.set(INDEXER_WALL.x-INDEXER.x,0,INDEXER_WALL.z-INDEXER.z); wall.layers.set(LAYER_OWN); box.add(wall); }
-	box.position.set(depth, iy, edge);
-	if(INDEXER_TEST==="2"){ for(const k of ["slow","donut","fast"]) parts[k].depthTest=false; box.traverse(o=>{ o.renderOrder=999; }); }
-	g.add(box); g.userData.indexer=parts; g.userData.indexerGroup=box;
-	build_lamps(g);
-	build_radalt(g); build_rwr(g); build_standby(g); build_brake(g); build_cabin(g); build_clock(g); build_screens(g); build_bezels(g); build_centre(g); build_plates(g); build_ifei(g); build_ufc(g); build_faces(g); build_rivets(g); }
 // A drawn face's resolution follows its size on screen (#121), as the DDIs' does: face_canvas makes its canvas and
 // texture at the face's own pixels, the units its drawing works in, and face_sharpen, every 120 ms in the pit, steps
 // the canvas to the screen pixels the face covers, with the DDIs' hysteresis, and back to its own pixels once it is
@@ -2692,57 +2189,15 @@ function face_sharpen(f,dpr){ const e=face_extent(f.mesh,dpr), [w,h]=f.pixels;
 	canvas.getContext("2d").drawImage(f.canvas,0,0,canvas.width,canvas.height);   // the old picture until the owner redraws
 	f.canvas=canvas; f.scale=next; f.tex.dispose(); f.tex.image=canvas; f.tex.needsUpdate=true; return true; }   // WebGL2 canvas textures get immutable storage: a new size needs a new allocation
 // sharp_faces: every drawn face but the DDIs, named, with what its owner does to redraw it once it has stepped.
-function sharp_faces(u){ return [["ufc",u.ufc,()=>{ ufc_dirty=true; }],["ifei",u.ifei,()=>{ ifei_dirty=true; }],["radalt",u.radalt,f=>{ f.last=0; }],["rwr",u.rwr,f=>{ f.last=0; }],
-	["brake",u.brake,f=>{ f.psi=null; }],["cabin",u.cabin,f=>{ f.feet=null; }],["clock",u.clock,clock_draw],
+function sharp_faces(u){ return [["radalt",u.radalt,f=>{ f.last=0; }],["rwr",u.rwr,f=>{ f.last=0; }],
+	["brake",u.brake,f=>{ f.psi=null; }],["cabin",u.cabin,f=>{ f.feet=null; }],["clock",u.clock,f=>{ f.shown=""; clock_draw(f); }],["hydraulic",u.hydraulic,f=>{ f.one=null; }],["battery",u.battery,f=>{ f.e=null; }],
 	...["asi","alt","vsi","adi"].map(k=>[k,u.standby&&u.standby[k],()=>{ u.standby.last=0; }]),
-	...Object.entries(u.faces||{}).map(([k,f])=>[k,f,()=>{ faces_key=""; }]),
-	...Object.entries((u.centre&&u.centre.userData.plates)||{}).map(([k,f])=>["centre."+k,f,centre_plate_draw]),
-	...Object.entries((u.plates&&u.plates.userData.faces)||{}).map(([k,f])=>["plate."+k,f,plates_draw])].filter(([,f])=>f); }
+	...pit_new.windows.map(w=>["window."+w.name,w,()=>{ if(w.kind==="ifei") ifei_dirty=true; else ufc_dirty=true; }])].filter(([,f])=>f); }
 function faces_sharpen(dpr){ for(const [,f,redraw] of sharp_faces(ownship.group.userData)) if(face_sharpen(f,dpr)) redraw(f); }
-// The faces (faces.ts): panels the model paints too coarsely to read or as an earlier aircraft's, drawn over it as FO-5
-// draws them, each seated on the panel it replaces - its centre, the panel's normal toward the pilot and its up, and
-// its size in metres, measured on the model (dev_pick). The master arm panel beside the left DDI and the emergency
-// jettison button under it; the station jettison select buttons left of the IFEI; and on the pedestal under the
-// AMPCD, over the earlier dispenser panel, the dispenser/EMC panel with the RWR control indicator, which the model
-// leaves no room for where FO-5 has it, above the clock. The pedestal face's top quarter is behind the AMPCD from
-// the pilot's eye and is left bare.
-const FACE_SEATS={
-	arm:{ centre:[6.167,0.3475,-0.3445], normal:[-1,0,0], up:[0,1,0], size:[0.051,0.109] },
-	emergency:{ centre:[6.184,0.255,-0.339], normal:[-1,0,0], up:[0,1,0], size:[0.034,0.034] },
-	stations:{ centre:[6.211,0.075,-0.3505], normal:[-1,0,0], up:[0,1,0], size:[0.04,0.046] },
-	defence:{ centre:[6.2182,-0.1254,-0.0375], normal:[-0.951,0.309,0.001], up:[0.309,0.951,0], size:[0.109,0.113] } };
-function build_faces(g){
-	if(g.userData.faces&&Object.values(g.userData.faces).every(f=>f.mesh.parent===g)) return;
-	const built={};
-	for(const [name,seat] of Object.entries(FACE_SEATS)){ const face=faces.FACES[name];
-		const f=face_canvas(face.width,face.height);
-		const mesh=new THREE.Mesh(new THREE.PlaneGeometry(seat.size[0],seat.size[1]), new THREE.MeshBasicMaterial({ map:f.tex, toneMapped:false, transparent:name==="emergency", side:THREE.DoubleSide }));
-		seat_pose(mesh,seat,0.002); mesh.userData.overlay=true; mesh.layers.set(LAYER_OWN); g.add(mesh);
-		built[name]={ mesh, ...f, face }; }
-	g.userData.faces=built; faces_key=""; faces_update(); }
-// faces_shown: what the faces show now (faces.ts Shown). faces_update redraws them when it changes.
-let faces_key="";
+// faces_shown: what the master arm panel, the station select buttons and the RWR control indicator show now
+// (faces.ts Shown), for the cockpit's lights (lamps_update)
 function faces_shown(){ return { power:buses.essential, test:lamps_testing, arm:arms.arm, air:master!=="nav"&&master!=="ag", ground:master==="ag", ready:armament.ready(secured), discharged:arms.discharged, stations:arms.stations,
 	dispenser:suite.dispenser, jammer:suite.jammer, indicator:countermeasures.indicator(suite.receiver,sim_time) }; }
-function faces_update(){ const u=ownship.group.userData; if(!u.faces) return;
-	const shown=faces_shown(), key=JSON.stringify(shown); if(key===faces_key) return; faces_key=key;
-	for(const [name,f] of Object.entries(u.faces)){ faces.draw(name,face_context(f),shown); f.tex.needsUpdate=true; } }
-// face_target: the face control under the click ray, as a switch's click target is found - the point on the face,
-// in the face's pixels, and the control whose reach holds it.
-function face_target(){ const built=ownship.group.userData.faces; if(!built) return null;
-	const list=Object.values(built), hit=_click_ray.intersectObjects(list.map(f=>f.mesh),false)[0]; if(!hit||!hit.uv) return null;
-	const f=list.find(k=>k.mesh===hit.object);
-	return faces.control(f.face,hit.uv.x*f.face.width,(1-hit.uv.y)*f.face.height); }
-// The standby flight instruments (#32): the model hides its mechanical airspeed,
-// altimeter, vertical speed and attitude parts 8 cm behind opaque black discs
-// painted on the cockpit tub, so, like the radar altimeter, each gets a canvas
-// face proud of its disc, drawn from the gauges. The seats are the discs the
-// pilot sees, not the hidden needles' pivots, which sit up to 5 cm off them:
-// each disc's edge fitted as a circle on a head-on luminance map of the bare
-// tub (dev_overlays, dev_screen), the tub at x 6.211. The climb indicator's
-// disc is half behind the lever in front of it, so it takes the row's height,
-// pitch and radius.
-const STANDBY={ x:6.207, asi:{ y:0.082, z:0.132, r:0.031 }, alt:{ y:0.083, z:0.218, r:0.031 }, vsi:{ y:0.083, z:0.304, r:0.031 }, adi:{ y:0.177, z:0.158, r:0.043 } };   // radii a millimetre inside each disc's edge, so the painted rim frames the face
 const STANDBY_C=128, STANDBY_R=118;   // the faces' canvas centre and dial radius
 const ADI_PIXELS=STANDBY_R*0.22/10;   // pixels per degree of pitch on the standby ball: 10° is 0.22 of the radius
 // A mechanical instrument's face: lit by the cockpit like the model's own gauges,
@@ -2750,15 +2205,6 @@ const ADI_PIXELS=STANDBY_R*0.22/10;   // pixels per degree of pitch on the stand
 // displays (DDIs, IFEI, UFC, RWR) are self-lit and stay basic.
 function gauge_material(tex){ const m=new THREE.MeshStandardMaterial({ map:tex, emissiveMap:tex, emissive:new THREE.Color(0xffffff), emissiveIntensity:lighting.instrument, roughness:0.85, metalness:0, side:THREE.DoubleSide });
 	instrument_mats.push(m); return m; }
-function build_standby(g){
-	if(g.userData.standby&&g.userData.standby.asi.mesh.parent) return;
-	const faces={};
-	for(const name of ["asi","alt","vsi","adi"]){ const seat=STANDBY[name];
-		const f=face_canvas(256,256);
-		const mesh=new THREE.Mesh(new THREE.CircleGeometry(seat.r,48), gauge_material(f.tex));
-		surface_pose(mesh,STANDBY.x,0,seat.y,seat.z); mesh.layers.set(LAYER_OWN); mesh.name=name+"face"; g.add(mesh);
-		faces[name]={ mesh, ...f }; }
-	g.userData.standby=faces; standby_draw(faces,{}); }
 function standby_draw(faces,gz){
 	const caged=sari_caged();
 	asi_face(faces.asi,gz.asi||0); alt_face(faces.alt,gz.altitude||0,gz.baro||2992); vsi_face(faces.vsi,gz.vsi||0); adi_face(faces.adi,caged?SARI_CAGE:gz.pitch||0,caged?0:gz.bank||0,gz.yaw||0,gz.slip||0,sari_testing(),!buses.essential||!fed(2,"b")||caged,sari_trim);
@@ -2850,40 +2296,9 @@ function adi_face(f,pitch,bank,yaw=0,slip=0,test=false,off=false,trim=0){ const 
 		x.save(); x.beginPath(); x.rect(fx,fy,fw,fh); x.clip(); x.fillStyle="#e8e8e0"; x.fillRect(fx,fy,fw,fh);
 		x.fillStyle="#d8342a"; for(let k=-fh;k<fw+fh;k+=12){ x.beginPath(); x.moveTo(fx+k,fy); x.lineTo(fx+k+6,fy); x.lineTo(fx+k+6-fh,fy+fh); x.lineTo(fx+k-fh,fy+fh); x.closePath(); x.fill(); }
 		x.restore(); x.fillStyle="#141514"; x.fillRect(fx+2,fy+fh/2-9,fw-4,18); x.fillStyle="#e8e8e0"; x.font="bold 13px monospace"; x.fillText("OFF",fx+fw/2,fy+fh/2); } }
-// The ALR-67 azimuth indicator (#28): NATOPS foldout FO-5 item 26, the upper
-// right of the standby cluster beside the attitude indicator (25), over the
-// ASI, altimeter and climb indicator (27-29). The seat is the tub's disc there,
-// fitted like the standby faces'. The clock is item 37, the model's rigged dial
-// on the pedestal under the AMPCD.
-const RWR_FACE={ x:6.207, y:0.177, z:0.277, r:0.042 };
-function build_rwr(g){
-	if(g.userData.rwr&&g.userData.rwr.mesh.parent) return;
-	const f=face_canvas(160,160);
-	const mesh=new THREE.Mesh(new THREE.CircleGeometry(RWR_FACE.r,36), new THREE.MeshBasicMaterial({ map:f.tex, side:THREE.DoubleSide, toneMapped:false }));
-	surface_pose(mesh,RWR_FACE.x,0,RWR_FACE.y,RWR_FACE.z); mesh.layers.set(LAYER_OWN); g.add(mesh);
-	g.userData.rwr={ mesh, ...f, last:0, count:0 };
-	rwr_draw(g.userData.rwr); }
 function rwr_draw(w){ const x=face_context(w);
 	x.fillStyle="#0b120d"; x.fillRect(0,0,160,160); x.globalAlpha=1; x.textBaseline="middle";
 	ew_draw(x,80,80,68,11); w.count=RWR.contacts.length; w.tex.needsUpdate=true; }
-// The standby magnetic compass (NATOPS 2.12.9, FO-5 item 19) is the model's own:
-// the card turns in its housing on the right windshield arch's foot beside the
-// right DDI, where the foldout draws it, driven by the rig's compass entry.
-// legend makes an annunciator lens: the legend painted dark on the face until
-// lit, then in its colour, as the real backlit lenses read. Annunciator text
-// is English by policy. lamp_set drives either kind of lamp - a lens by its
-// painted state, a plain quad by its opacity.
-const LEGEND_DENSITY=8000;   // a lens's canvas pixels per metre of its height at the least (#121): what the glareshield's lenses cover at zoom 4 on a 1440-line screen
-function legend(text,colour,w=0.026,h=0.010){
-	const scale=Math.max(1,LEGEND_DENSITY*h/64);   // the legend is laid out on 160 x 64
-	const make=(on)=>{ const c=document.createElement("canvas"); c.width=Math.round(160*scale); c.height=Math.round(64*scale); const x=c.getContext("2d"); x.scale(scale,scale);
-		x.fillStyle=on?"#262826":"#141614"; x.fillRect(0,0,160,64);
-		x.fillStyle=on?colour:"#3a3c38"; x.font="bold 24px monospace"; x.textAlign="center"; x.textBaseline="middle";
-		const lines=text.split("\n"); lines.forEach((t,i)=>x.fillText(t,80,32+(i-(lines.length-1)/2)*26));
-		const tex=new THREE.CanvasTexture(c); tex.minFilter=THREE.LinearFilter; tex.generateMipmaps=false; tex.colorSpace=THREE.SRGBColorSpace; return tex; };
-	const off=make(false), on=make(true);
-	const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshBasicMaterial({ map:off, side:THREE.DoubleSide, toneMapped:false, depthWrite:false }));
-	m.userData.lens={ off, on }; m.userData.on=false; return m; }
 // The lights test (NATOPS 2.6.2.11): lights_switch is the LT TEST switch at TEST, spring-loaded off, so while its
 // key is held or for two seconds from a click on it (lights_clicked, sim_time), as a click cannot be held; a replay
 // has no switches. lights_test adds AC power on the aircraft (a generator on the line). lamps_update reads it once
@@ -2899,211 +2314,6 @@ let sari_trim=0, sari_pulled=-Infinity;
 function sari_caged(){ return glance-sari_pulled<2; }
 function lights_switch(){ return !playback&&(held("lights.test")||glance-lights_clicked<2); }
 function lights_test(){ return lights_switch()&&!unpowered; }
-function lamp_set(m,on){ if(!m) return; on=(!!on||lamps_testing)&&buses.essential;   // every warning, caution and advisory light is on the essential bus (#116)
-	if(m.userData.lens){ if(m.userData.on!==on){ m.userData.on=on; m.material.map=on?m.userData.lens.on:m.userData.lens.off; m.material.needsUpdate=true; } }
-	else m.material.opacity=on?1:0; }
-// The glareshield's warning/caution/advisory panels (FO-5 items 6 and 8), rows top
-// down and each row left to right as the foldout draws it: outboard first on the
-// left panel, inboard first on the right. An entry is [lamp, legend, colour]; a
-// null name is a lens with no legend, where the foldout draws a dash, and null
-// is a place with no lens.
-const GLARESHIELD={
-	left:[[["go","GO","#2fd24a"],["nogo","NO GO","#ffc23a"]],[["bleedL","L BLEED","#e23b2e"],["bleedR","R BLEED","#e23b2e"]],[["spdbrk","SPD BRK","#2fd24a"],["stby","STBY","#ffc23a"]],
-		[["lbar","L BAR","#2fd24a"],["rec","REC","#2fd24a"]],[["lbarfault","L BAR","#e23b2e"],["xmit","XMIT","#2fd24a"]],[null,["aspj","ASPJ ON","#2fd24a"]]],
-	right:[[["rcdr","RCDR ON","#2fd24a"],["disp","DISP","#2fd24a"]],[[null,""],[null,""]],[[null,""],[null,""]],[[null,""],["sam","SAM","#ffc23a"]],
-		[["ai","AI","#ffc23a"],["aaa","AAA","#ffc23a"]],[["cw","CW","#ffc23a"],null]] };
-// BROW: the glareshield's lights where the model paints them (#140), on the aft face that carries the DDIs' bezels
-// (x 6.163, picked in the cockpit and mapped through the shell's texture coordinates): each panel's six rows top down
-// from y 0.5225, 10.6 mm apart, in two columns, inboard then outboard; and MASTER CAUTION, FIRE and APU FIRE beside them,
-// each [y, z, width, height]. The model's panels are not mirror images: the right one stands 5 mm further in. BROW_EDGE
-// is the face's outline above the DDIs, [|z|, y] from the top of each side's own inner edge out and down to its bottom
-// outboard corner, a millimetre or so inside the edge the glareshield's chamfer meets; it closes along y 0.465, over the
-// DDI bezels' plates. The lens grids stand on the plate,
-// and the three push-button lights on bodies BROW_BUTTON proud of it, the two FIRE lights inside guards (2.14.1).
-const BROW={ x:6.163, top:0.5225, pitch:0.0106, lens:[0.019,0.0085], left:[-0.140,-0.1615], right:[0.134,0.159],
-	caution:[0.5005,-0.1885,0.020,0.014], fireL:[0.4995,-0.2165,0.020,0.015], apufire:[0.500,0.181,0.018,0.014], fireR:[0.500,0.2105,0.020,0.015] };
-const BROW_EDGE={ inner:{ left:0.1115, right:0.1100 }, bottom:0.465, outline:[[0.150,0.538],[0.160,0.5306],[0.170,0.5285],[0.180,0.5263],[0.190,0.5242],[0.200,0.5242],
-	[0.210,0.5167],[0.220,0.5167],[0.230,0.5068],[0.240,0.5068],[0.243,0.498],[0.243,0.465]] };
-const BROW_BUTTON=0.0045, BROW_GUARD={ wall:0.0015, height:0.007 };   // m: a push-button light's body proud of the plate; the FIRE guards' walls and how far they stand out
-// HUD_FACE: the face of the HUD's body under its combiner, over the UFC (x 6.0979, its outline [y, z] measured off the
-// shell), painted plain but for a toggle switch and a knob at its right end, which the plate keeps as geometry: neither
-// is named in NATOPS's text or worked by the game.
-const HUD_FACE={ x:6.0979, y:[0.504,0.5555], z:[-0.0955,0.0930], toggle:[0.5355,0.0595], knob:[0.527,0.0775,0.0055] };
-const BROW_TRAVEL=0.002;   // m: how far a pushed FIRE light stays in
-// The caution lights panel (FO-5 item 46, aircraft 163985 and up), four rows by
-// three, top down and left to right; a null name is a lens with no legend. The
-// model paints the earlier aircraft's order (FO-3) on its lenses, which the
-// quads cover.
-const CAUTION_LIGHTS=[[["ckseat","CK SEAT"],["apuacc","APU ACC"],["battsw","BATT SW"]],[["fcshot","FCS HOT"],["gentie","GEN TIE"],[null,""]],
-	[["fuello","FUEL LO"],["fces","FCES"],[null,""]],[["genL","L GEN"],["genR","R GEN"],[null,""]]];
-// CAUTION_GRID is the model's painted lens grid for that panel in the group frame:
-// the top-left lens's centre and the step to the next column and to the next row,
-// fitted to the twelve lens centres the model's texture places on the panel (the
-// largest residual a quarter of a millimetre). The panel leans aft going down and
-// is canted, its rows climbing outboard.
-const CAUTION_GRID={ origin:[6.178,-0.0123,0.323], across:[-0.00953,0.00716,0.0242], down:[-0.00569,-0.00931,0.0005] };
-function caution_place(r,c){ const G=CAUTION_GRID; return G.origin.map((v,i)=>v+c*G.across[i]+r*G.down[i]); }
-// Cockpit lamps (#99 realism): the GLB models no annunciators, so the indexer's
-// unlit-quad pattern extends to the fire/caution row on the glareshield and the
-// gear lights beside the handle. All state the lamps need already exists.
-// build_brow lays the glareshield's faces over their paint (#140), as build_bezels does the displays': on each side a
-// plate to BROW_EDGE's outline with a darker frame behind each lens grid, the push-button lights' bodies - MASTER
-// CAUTION, APU FIRE and the two FIRE lights, these inside their guards (2.14.1) and sinking when pushed (lamps_update) -
-// and the face of the HUD's body over the UFC with its toggle and knob (HUD_FACE). Every part is an overlay on the
-// ownship's cockpit layer, out of the pit's raycasts; the lenses themselves are build_lamps's.
-// RIVETS: the canopy sills' fastener heads (#147), 25 a side where the model's texture paints them, each [x, y, z,
-// nx, ny, nz] in the frame of Object_1329, the canopy frame that rises and jettisons with the canopy: the texture's
-// are three texels across and stretch to soft dashes, so the heads are built here and the paint under them cleared
-// (tools/fa18c/fresh.py). RIVET sizes a head in metres.
-const RIVETS=[
-	[0.34325,-0.16541,-0.84744,0.000,0.999,-0.052],[0.34342,-0.16272,-0.79622,-0.001,0.999,-0.052],[0.34239,-0.15997,-0.74409,0.000,0.999,-0.053],[0.34276,-0.15717,-0.69255,0.000,0.996,-0.086],[0.34247,-0.15309,-0.64538,0.000,0.996,-0.086],
-	[0.34235,-0.14855,-0.59285,0.000,0.996,-0.086],[0.34253,-0.14410,-0.54140,0.000,0.996,-0.086],[0.34267,-0.13947,-0.48851,0.000,0.994,-0.106],[0.34179,-0.13396,-0.43693,0.000,0.994,-0.106],[0.34329,-0.12889,-0.38942,0.000,0.994,-0.106],
-	[0.34247,-0.12326,-0.33670,0.000,0.994,-0.106],[0.34350,-0.11821,-0.28930,0.000,0.994,-0.106],[0.33698,-0.11126,-0.22813,0.000,0.994,-0.113],[0.33713,-0.10541,-0.17667,0.000,0.994,-0.113],[0.33714,-0.09953,-0.12499,0.000,0.994,-0.113],
-	[0.33712,-0.09255,-0.07334,-0.065,0.987,-0.144],[0.33657,-0.08556,-0.02529,-0.065,0.987,-0.144],[0.33732,-0.07791,0.02731,0.000,0.993,-0.118],[0.33708,-0.07069,0.07943,0.000,0.987,-0.160],[0.33702,-0.06231,0.13120,0.000,0.987,-0.160],
-	[0.33657,-0.05382,0.18357,0.000,0.987,-0.160],[0.33233,-0.04641,0.22935,0.000,0.987,-0.160],[0.32813,-0.03731,0.28172,0.000,0.983,-0.184],[0.32320,-0.02859,0.32821,0.000,0.983,-0.184],[0.31825,-0.01964,0.37587,0.000,0.983,-0.184],
-	[-0.34217,-0.16542,-0.84778,0.000,0.999,-0.052],[-0.34243,-0.16271,-0.79613,0.001,0.999,-0.052],[-0.34260,-0.15997,-0.74407,0.000,0.999,-0.053],[-0.34231,-0.15714,-0.69224,0.000,0.996,-0.086],[-0.34207,-0.15312,-0.64573,0.000,0.996,-0.086],
-	[-0.34282,-0.14857,-0.59311,0.000,0.996,-0.086],[-0.34290,-0.14406,-0.54096,0.000,0.996,-0.086],[-0.34243,-0.13954,-0.48921,0.000,0.994,-0.106],[-0.34264,-0.13396,-0.43688,0.000,0.994,-0.106],[-0.34273,-0.12885,-0.38907,0.000,0.994,-0.106],
-	[-0.34267,-0.12324,-0.33651,0.000,0.994,-0.106],[-0.34291,-0.11822,-0.28947,0.000,0.994,-0.106],[-0.33659,-0.11128,-0.22828,0.000,0.994,-0.113],[-0.33681,-0.10540,-0.17660,0.000,0.994,-0.113],[-0.33668,-0.09952,-0.12488,0.000,0.994,-0.113],
-	[-0.33667,-0.09250,-0.07284,0.065,0.987,-0.144],[-0.33610,-0.08557,-0.02513,0.065,0.987,-0.144],[-0.33597,-0.07790,0.02749,0.065,0.987,-0.144],[-0.33619,-0.07057,0.08018,0.000,0.987,-0.160],[-0.33628,-0.06189,0.13379,0.000,0.987,-0.160],
-	[-0.33652,-0.05398,0.18259,0.000,0.987,-0.160],[-0.33193,-0.04628,0.23013,0.000,0.987,-0.160],[-0.32707,-0.03687,0.28410,0.000,0.983,-0.184],[-0.32252,-0.02856,0.32838,0.000,0.983,-0.184],[-0.31811,-0.01982,0.37495,0.000,0.983,-0.184]];
-const RIVET={ radius:0.004, height:0.0013, sunk:0.0002, colour:0x4a4d50 };
-// build_rivets sets the heads on the canopy frame as one instanced dome, a child of the frame so they open and go
-// with it; an overlay, out of the pit's raycasts.
-function build_rivets(g){
-	const frame=g.getObjectByName("Object_1329"); if(!frame||frame.userData.rivets) return;
-	g.updateMatrixWorld(true); const local=new THREE.Matrix4().copy(g.matrixWorld).invert().multiply(frame.matrixWorld), scale=new THREE.Vector3().setFromMatrixScale(local).x;   // metres in the group frame to the frame's own units
-	const r=RIVET.radius/scale, h=RIVET.height/scale, dome=new THREE.SphereGeometry(1,16,5,0,Math.PI*2,0,Math.PI/2).scale(r,h,r).translate(0,-RIVET.sunk/scale,0);
-	const heads=new THREE.InstancedMesh(dome,new THREE.MeshStandardMaterial({ color:RIVET.colour, roughness:0.45, metalness:0.3 }),RIVETS.length);
-	const up=new THREE.Vector3(0,1,0), q=new THREE.Quaternion(), m=new THREE.Matrix4(), one=new THREE.Vector3(1,1,1);
-	RIVETS.forEach(([x,y,z,nx,ny,nz],i)=>{ q.setFromUnitVectors(up,new THREE.Vector3(nx,ny,nz).normalize()); heads.setMatrixAt(i,m.compose(new THREE.Vector3(x,y,z),q,one)); });
-	heads.name="rivets"; heads.userData.overlay=true; heads.layers.mask=frame.layers.mask; frame.add(heads); frame.userData.rivets=heads; }
-function build_brow(g,lamps){
-	const plates=[], frames=[], bodies=[], guards=[], nuts=[], light=[], fires=[];
-	const at=(geo,y,z,depth)=>{ if(geo.index) geo=geo.toNonIndexed(); geo.clearGroups(); return geo.translate(z,y,depth); };   // a part in a face's frame: x across (the jet's z), y up, z toward the pilot
-	const group=new THREE.Group(); group.rotation.y=-Math.PI/2; group.position.x=BROW.x; group.name="brow";
-	for(const side of ["left","right"]){ const s=side==="left"?-1:1, inner=BROW_EDGE.inner[side], shape=new THREE.Shape();
-		shape.moveTo(s*inner,BROW_EDGE.bottom).lineTo(s*inner,BROW_EDGE.outline[0][1]); for(const [z,y] of BROW_EDGE.outline) shape.lineTo(s*z,y); shape.closePath();
-		plates.push(at(new THREE.ShapeGeometry(shape),0,0,BEZEL.lift));
-		const [a,b]=BROW[side], [w,h]=BROW.lens, top=BROW.top+h/2+0.0015, bottom=Math.max(BROW.top-5*BROW.pitch-h/2-0.0015,BROW_EDGE.bottom);   // the frame: round the grid's lenses, no lower than the plate
-		frames.push(at(new THREE.PlaneGeometry(Math.abs(b-a)+w+0.003,top-bottom),(top+bottom)/2,(a+b)/2,BEZEL.lift+0.0001)); }
-	for(const name of ["caution","apufire","fireL","fireR"]){ const [y,z,w,h]=BROW[name], body=at(new RoundedBoxGeometry(w+0.002,h+0.002,BROW_BUTTON,2,0.001),y,z,BEZEL.lift+BROW_BUTTON/2);
-		if(name.startsWith("fire")){ const W=BROW_GUARD.wall, D=BROW_GUARD.height, left=z-w/2-0.001-W/2, right=z+w/2+0.001+W/2, high=y+h/2+0.001+W/2, low=y-h/2-0.0055-W/2;   // the guard: a wall round the light and the pole below it
-			for(const [cy,cz,gw,gh] of [[high,z,right-left+W,W],[low,z,right-left+W,W],[(high+low)/2,left,W,high-low],[(high+low)/2,right,W,high-low]]) guards.push(at(new THREE.BoxGeometry(gw,gh,D),cy,cz,BEZEL.lift+D/2));
-			const mesh=new THREE.Mesh(body,null); mesh.name="brow.fire"; fires.push({ lens:lamps[name], body:mesh }); }
-		else bodies.push(body); }
-	const dark=new THREE.MeshStandardMaterial({ color:0x232523, roughness:0.5, metalness:0 });
-	for(const f of fires){ f.body.material=dark; group.add(f.body); }
-	// the face of the HUD's body: a plate, the toggle's nut and its lever down, and the knob with its pointer up
-	const hud=new THREE.Group(); hud.rotation.y=-Math.PI/2; hud.position.x=HUD_FACE.x; hud.name="brow.hud";
-	{ const [y0,y1]=HUD_FACE.y, [z0,z1]=HUD_FACE.z; plates.push(at(new THREE.PlaneGeometry(z1-z0,y1-y0),(y0+y1)/2,(z0+z1)/2,BEZEL.lift-(HUD_FACE.x-BROW.x)));   // in the brow's frame, BROW.x - HUD_FACE.x nearer the pilot
-		const [ty,tz]=HUD_FACE.toggle, [ky,kz,kr]=HUD_FACE.knob, near=BROW.x-HUD_FACE.x;
-		nuts.push(at(new THREE.CylinderGeometry(CENTRE_LEVER.nut,CENTRE_LEVER.nut,CENTRE_LEVER.depth,6).rotateX(Math.PI/2),ty,tz,near+BEZEL.lift+CENTRE_LEVER.depth/2));
-		const pivot=new THREE.Group(); pivot.position.set(tz,ty,BEZEL.lift+CENTRE_LEVER.depth); pivot.rotation.x=CENTRE_LEVER.throw*D2R;   // down
-		const lever=new THREE.Mesh(centre_lever(),new THREE.MeshStandardMaterial({ color:CENTRE_COLOURS.lever, roughness:0.25, metalness:0.7 })); lever.name="brow.lever"; pivot.add(lever); hud.add(pivot);
-		light.push(at(new THREE.CylinderGeometry(kr,kr,0.006,40).rotateX(Math.PI/2),ky,kz,near+BEZEL.lift+0.003));
-		const pointer=new THREE.Mesh(new THREE.BoxGeometry(0.001,kr*0.8,0.0004).translate(0,kr*0.45,0),new THREE.MeshStandardMaterial({ color:BEZEL.dark, roughness:0.6, metalness:0 }));
-		pointer.position.set(kz,ky,BEZEL.lift+0.0062); pointer.name="brow.pointer"; hud.add(pointer); }
-	for(const [name,list,material] of [["brow.plates",plates,new THREE.MeshStandardMaterial({ color:BEZEL.plate, roughness:0.85, metalness:0 })],["brow.frames",frames,new THREE.MeshStandardMaterial({ color:0x1b1d1b, roughness:0.85, metalness:0 })],
-		["brow.buttons",bodies,dark],["brow.guards",guards,new THREE.MeshStandardMaterial({ color:0x2a2c2a, roughness:0.6, metalness:0 })],["brow.nuts",nuts,new THREE.MeshStandardMaterial({ color:CENTRE_COLOURS.nut, roughness:0.35, metalness:0.6 })],
-		["brow.knobs",light,new THREE.MeshStandardMaterial({ color:BEZEL.light, roughness:0.6, metalness:0 })]])
-		if(list.length){ const mesh=new THREE.Mesh(mergeGeometries(list),material); mesh.name=name; group.add(mesh); }
-	for(const o of [group,hud]){ o.traverse(m=>{ if(m.isMesh){ m.userData.overlay=true; m.layers.set(LAYER_OWN); } }); g.add(o); }
-	g.userData.brow=group; g.userData.fires=fires; }
-function build_lamps(g){
-	if(g.userData.lamps&&g.userData.lampsGroup&&g.userData.lampsGroup.parent===g) return;
-	const glass=g.userData.glass; if(!glass) return;
-	const lamp=(c,w,h)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(w||0.016,h||0.009),
-		new THREE.MeshBasicMaterial({ color:c, transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false })); m.userData.lit=c; return m; };   // lit: its colour at full brightness, which WARN/CAUT and NITE scale
-	const lamps={};
-	const brow=new THREE.Group();
-	// The glareshield (FO-5 items 4-10, NATOPS 2.14.1, 2.17.2, #12): outboard to
-	// inboard on the left, the guarded FIRE light, MASTER CAUTION and the left
-	// warning/caution/advisory panel, two columns by six rows; on the right the
-	// right panel, APU FIRE and FIRE. Each lens stands where the model paints it
-	// on the glareshield's aft face (BROW, #140): a grid's on the plate build_brow
-	// lays over the paint, a push-button light's on its body.
-	const LENS=BEZEL.lift+0.0003, PUSHBUTTON=BEZEL.lift+BROW_BUTTON+0.0002;   // m: how far a grid's lens and a push-button light's stand off the face
-	const grid=(side,rows)=>rows.forEach((row,r)=>row.forEach((entry,c)=>{ if(!entry) return; const [name,text,colour]=entry, columns=side<0?BROW.left:BROW.right;
-		const m=legend(text,colour||"#2fd24a",BROW.lens[0],BROW.lens[1]); if(name) lamps[name]=m; m.position.set(-LENS,BROW.top-r*BROW.pitch,columns[side<0?1-c:c]); brow.add(m); }));   // the left panel's rows outboard first, the right's inboard first (GLARESHIELD)
-	grid(-1,GLARESHIELD.left); grid(1,GLARESHIELD.right);
-	for(const [name,text,colour] of [["caution","MASTER\nCAUTION","#ffc23a"],["fireL","FIRE","#e23b2e"],["apufire","APU\nFIRE","#e23b2e"],["fireR","FIRE","#e23b2e"]]){
-		const [y,z,w,h]=BROW[name]; lamps[name]=legend(text,colour,w,h); lamps[name].position.set(-PUSHBUTTON,y,z); lamps[name].userData.rest=-PUSHBUTTON; brow.add(lamps[name]); }
-	brow.position.set(BROW.x,0,0);
-	brow.children.forEach(m=>{ m.rotateY(-Math.PI/2); m.layers.set(LAYER_OWN); m.renderOrder=1; m.name="brow.lens"; });   // the painted face aft, toward the eye: the back of a lens reads mirrored; drawn after the plate behind it, as a lens writes no depth
-	g.add(brow); build_brow(g,lamps);
-	const handle=g.getObjectByName("Gear_handle_483"); const gear=new THREE.Group();
-	if(handle){ const p=new THREE.Vector3(); handle.getWorldPosition(p); g.worldToLocal(p);
-		lamps.transit=lamp(0xe23b2e,0.011,0.011); lamps.transit.position.set(0,0.045,0); lamps.transit.name="transitlamp";   // the lollipop: red while the gear travels
-		// The position lights are lenses carrying their legends (FO-5 item 21: NOSE, LEFT RIGHT, HALF FULL, FLAPS),
-		// dark until lit as the other lenses are, so the unit reads which light is which lit or not
-		lamps.nose=legend("NOSE","#2fd24a",0.016,0.008); lamps.nose.position.set(0,0.022,0);
-		lamps.left=legend("LEFT","#2fd24a",0.016,0.008); lamps.left.position.set(0,0.008,-0.009);
-		lamps.right=legend("RIGHT","#2fd24a",0.016,0.008); lamps.right.position.set(0,0.008,0.009);
-		// The flap lights complete the unit: green HALF and FULL read the switch below 250 kt, amber FLAPS the switch
-		// above it or a flap off (NATOPS 2.8.4.3, #8)
-		lamps.half=legend("HALF","#2fd24a",0.016,0.008); lamps.half.position.set(0,-0.006,-0.009);
-		lamps.full=legend("FULL","#2fd24a",0.016,0.008); lamps.full.position.set(0,-0.006,0.009);
-		lamps.flaps=legend("FLAPS","#ffc23a",0.016,0.008); lamps.flaps.position.set(0,-0.020,0);
-		gear.add(lamps.transit,lamps.nose,lamps.left,lamps.right,lamps.half,lamps.full,lamps.flaps);
-		// the warning tone silence button (FO-5 item 31, #20): a small black button below the unit, a click target rather than a lamp
-		const silence=new THREE.Mesh(new THREE.PlaneGeometry(0.012,0.012), new THREE.MeshBasicMaterial({ color:0x1a1a1a, side:THREE.DoubleSide }));
-		silence.position.set(0,-0.036,0); silence.name="silencebutton"; gear.add(silence); g.userData.silence=silence;
-		gear.position.copy(p); gear.position.x-=0.02; gear.position.z+=0.02;   // just inboard of the handle, proud of its panel
-		gear.children.forEach(m=>{ m.rotateY(-Math.PI/2); m.layers.set(LAYER_OWN); }); g.add(gear);   // the painted faces aft, toward the eye, as the glareshield's: the back of a lens reads mirrored
-		// The handle light is in the handle (NATOPS 2.10.1.4): seated on its knob at rest, then handed to
-		// the handle's animated node (the clip moves the _AN_ child) so it travels with the handle.
-		const lever=handle.children.find(o=>/^Gear_handle_AN/.test(o.name)); if(lever){ g.updateMatrixWorld(true); lever.attach(lamps.transit); } }
-	// The HOOK light (NATOPS 2.10.5.1, #10), a red warning light (figure 12-1, 2.17.2.2). FO-5 item 43
-	// draws it above the arresting hook handle; this model seats the handle in front of the standby
-	// climb dial with the azimuth indicator above it, leaving no panel face there, so the lens is
-	// seated on the knob's aft face (Object_986, the handle's second mesh; the first is the lever) in
-	// the group frame, then handed to the animated handle node (the clip moves the _AN_ child, not
-	// its parent) so it drops with the lever.
-	const hook=g.getObjectByName("LANDING_Gear_Lever_Hook_AN_Hook_569"), knob=hook&&hook.getObjectByName("Object_986");
-	if(knob){ g.updateMatrixWorld(true); const b=node_box(g,knob);
-		if(b){ lamps.hook=legend("HOOK","#e23b2e",0.020,0.012); lamps.hook.name="hooklamp";
-			lamps.hook.position.set(b.lo.x-0.003,(b.lo.y+b.hi.y)/2,(b.lo.z+b.hi.z)/2); lamps.hook.rotateY(-Math.PI/2); lamps.hook.layers.set(LAYER_OWN);
-			g.add(lamps.hook); g.updateMatrixWorld(true); hook.attach(lamps.hook); } }
-	// The caution lights panel (FO-5 item 46, NATOPS 2.17.2, #13): twelve yellow lights four by three at
-	// the lower right of the main panel, one on each of the model's painted lenses (CAUTION_GRID). Each
-	// quad lies a millimetre and a half proud of its lens, facing along the panel's normal toward the
-	// pilot with its legend upright on the panel, and a lens's size, so the lit legends the texture
-	// paints on the lenses stay covered as the head moves.
-	const across=new THREE.Vector3(...CAUTION_GRID.across), down=new THREE.Vector3(...CAUTION_GRID.down);
-	const right=across.clone().normalize(), up=down.clone().negate().normalize(), aft=new THREE.Vector3().crossVectors(right,up);   // the fitted steps are square to a tenth of a degree; aft: the panel's normal toward the pilot
-	const face=new THREE.Matrix4().makeBasis(right,up,aft), cautions=new THREE.Group();
-	CAUTION_LIGHTS.forEach((row,r)=>row.forEach(([name,text],c)=>{ const m=legend(text,"#ffc23a",0.026,0.0095);
-		if(name){ m.name=name+"lamp"; lamps[name]=m; }
-		m.position.set(...caution_place(r,c)).addScaledVector(aft,0.0015); m.setRotationFromMatrix(face); cautions.add(m); }));
-	cautions.children.forEach(m=>{ m.layers.set(LAYER_OWN); }); g.add(cautions);
-	// The emergency instrument light (NATOPS 2.6.2.8, #17): a white light on the right side of the
-	// instrument panel that lights the standby flight instruments on a double generator failure, with
-	// no cockpit control. The standby cluster sits on the panel face at x 6.29, y 0.09 to 0.21,
-	// z 0.12 to 0.28 (measured by dev_box on its needles), so the lamp is seated above and outboard
-	// of it and aimed at its centre. Off until the generators are, driven by lamps_update.
-	const emergency=new THREE.SpotLight(0xffffff,0,0.9,0.55,0.6,2); emergency.position.set(6.10,0.34,0.42);
-	emergency.target.position.set(6.30,0.13,0.19); emergency.layers.set(LAYER_OWN); g.add(emergency); g.add(emergency.target);
-	g.userData.emergency=emergency;
-	// The LOCK and SHOOT lights (FO-5 item 1, NATOPS 2.6.2.2, #14) are the pendant under the right
-	// windshield arch, LOCK over SHOOT painted on its aft face, which panel clicks put at x 6.04,
-	// y 0.715 to 0.726, z 0.143 to 0.170; the painted window reads a centimetre above those hits,
-	// so the lenses sit at 0.740 and 0.729.
-	const PENDANT={ x:6.033, y:0.740, z:0.160, pitch:0.011 };
-	const bow=new THREE.Group();
-	lamps.lock=legend("LOCK","#2fd24a",0.026,0.010); lamps.lock.position.set(0,0,0);
-	lamps.shoot=legend("SHOOT","#2fd24a",0.026,0.010); lamps.shoot.position.set(0,-PENDANT.pitch,0);
-	bow.add(lamps.lock,lamps.shoot); bow.position.set(PENDANT.x,PENDANT.y,PENDANT.z);
-	bow.children.forEach(m=>{ m.rotateY(-Math.PI/2); m.layers.set(LAYER_OWN); }); g.add(bow);
-	// The barber poles in the FIRE lights' guards (NATOPS 2.14.4), shown while a light is pushed in: a strip under each lens,
-	// inside its guard, in their own group so the lights test and the dimming, which walk the lenses, leave them alone.
-	{ const c=document.createElement("canvas"); c.width=64; c.height=8; const x=c.getContext("2d");
-		x.fillStyle="#f2c12e"; x.fillRect(0,0,64,8); x.fillStyle="#141414"; for(let k=-8;k<64;k+=8){ x.beginPath(); x.moveTo(k,8); x.lineTo(k+4,8); x.lineTo(k+8,0); x.lineTo(k+4,0); x.fill(); }
-		const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; const guard=new THREE.Group(), poles=[];
-		for(const name of ["fireL","fireR"]){ const [y,z,w,h]=BROW[name], m=new THREE.Mesh(new THREE.PlaneGeometry(w,0.004),new THREE.MeshBasicMaterial({ map:t, side:THREE.DoubleSide, toneMapped:false }));
-			m.position.set(-LENS,y-h/2-0.0028,z); m.rotateY(-Math.PI/2); m.layers.set(LAYER_OWN); m.visible=false; guard.add(m); poles.push(m); }
-		guard.position.copy(brow.position); g.add(guard); g.userData.poles=poles; }
-	g.userData.tested=[...new Set([...brow.children,...cautions.children,...Object.values(lamps)])];   // every light the lights test brings on: each lens on the glareshield and the caution panel, those with no legend too, and the rest of the lamps
-	g.userData.lamps=lamps; backlight_state=""; g.userData.lampsGroup=brow; }
 // The actuator channels the FCES light and the FCS caution watch (NATOPS 2.8.4.5.1, 2.8.4.7): the stabilators,
 // the flaperons, the rudder and the leading-edge flaps, the surfaces the flight control computers command. The
 // speedbrake (channel 6) is not among them: its throttle switch and HYD 2A drive it outside the FCS (2.8.4.8), and
@@ -3114,53 +2324,55 @@ function fcs_jammed(words){ return FCS_CHANNELS.some(c=>(words[STATE.jam+c]||0)>
 // One pair, read at once by every caller: asked every step, it allocates nothing. GENERATING is both on the line.
 const _generators=[false,false], GENERATING=[true,true];
 function generators(out){ _generators[0]=turning(out,0)&&electrics.switches[0]; _generators[1]=turning(out,1)&&electrics.switches[1]; return _generators; }
+// pit_lamps: each light of the detailed cockpit's the game lights, by its name in the points file (cockpit.lamps, and
+// the push lights' lit legends), as lamps_update last found it; pit_new_light shows them, gated by power and the
+// lights test
+const pit_lamps={};
+// The jettison station select buttons by their stations (faces.ts STATIONS): CTR, LI, RI, LO and RO
+const PIT_STATIONS={ 5:"jettison_station_centre", 3:"jettison_station_left_inboard", 7:"jettison_station_right_inboard", 2:"jettison_station_left_outboard", 8:"jettison_station_right_outboard" };
 function lamps_update(out){
-	const l=ownship.group.userData.lamps; if(!l) return;
-	const tested=ownship.group.userData.tested||[], was=lamps_testing; lamps_testing=lights_test();
-	if(was&&!lamps_testing) for(const m of tested) lamp_set(m,false);   // the test released: the lights no condition drives go out, and the rest re-light below
-	const ext=out[STATE.extension]||0;   // the gear lamps' one input; the engine-harm, fuel and leak reads that sat here went unused once the FIRE lamps below stopped deriving from thrust loss (#40)
+	lamps_testing=lights_test();
+	const lit=pit_lamps, ext=out[STATE.extension]||0;   // the gear lamps' one input
 	// The FIRE warnings read FIRE, not thrust loss (#40): three cannon hits on a
 	// turbine reach full harm with nothing alight, and the red light is the most
 	// action-forcing cue in the cockpit — it must not cry wolf.
 	const loop=fire_testing();   // the fire and bleed air test (#17, 2.14.5): all three FIRE lights and both BLEEDs
-	lamp_set(l.fireL,own_burn[0]>0||own_burning||loop); lamp_set(l.fireR,own_burn[1]>0||own_burning||loop); lamp_set(l.apufire,loop); lamp_set(l.bleedL,loop); lamp_set(l.bleedR,loop);
-	{ const p=ownship.group.userData.poles; if(p){ p[0].visible=secured[0]; p[1].visible=secured[1]; } }   // a FIRE light pushed in shows its barber pole
-	{ const f=ownship.group.userData.fires; if(f) f.forEach((k,i)=>{ const d=secured[i]?BROW_TRAVEL:0; k.lens.position.x=k.lens.userData.rest+d; k.body.position.z=-d; }); }   // and stays in (2.14.4, #140)
-	lamp_set(l.caution,caution_lamp);   // the latched MASTER CAUTION (#47) — its OWN conditions disagreed with the stack (a pounds/kg mix left FUEL LO dark)
-	// glareshield panels (#12): SAM, AAA and CW stay dark, the world having no missile site, gun radar or continuous-wave illuminator to light them, and the BLEEDs and APU FIRE light only in the fire test
-	lamp_set(l.spdbrk,(out[STATE.speedbrake]||0)>0.02);   // any time the board is off its stop (NATOPS 2.8.4.8.2, #9)
-	lamp_set(l.lbar,bar_switch==="extend");   // green with the launch bar switch at EXTEND, out when it goes to RETRACT, which on this jet it does not do by itself at MIL (2.10.4, #11, #127); the red L BAR needs a retraction fault the game has none of
-	{ const j=jammer_lamps();
-		lamp_set(l.aspj,j.on); lamp_set(l.xmit,j.transmit); lamp_set(l.rec,j.receive); lamp_set(l.stby,j.standby); lamp_set(l.go,j.go); }
-	lamp_set(l.disp,dispenser_lit());   // DISP while a dispenser programme runs
-	{ const ai=rwr_ai(); lamp_set(l.ai,ai===1||(ai===2&&rwr_flash())); }   // AI: steady for an air intercept radar locked on, flashing for a threat engaging us (#241)
-	lamp_set(l.rcdr,recording());   // RCDR ON while the video recording system records (2.13.8.10)
-	lamp_set(l.spin,spin_switch==="rcvy");   // SPN RCVY with the spin recovery switch at RCVY (2.8.2.6.1)
-	faces_update();   // the faces' lights and switches: the master arm panel, the station select buttons, the dispenser/EMC panel and the RWR control indicator (#7, #10, #9)
-	lamp_set(l.hook,Math.abs((ownship.hook??0)-(ownship.hookTarget??0))>0.02||((ownship.hookTarget??0)>0.5&&ownship.grounded));   // HOOK (2.10.5.1, #10): the hook disagreeing with the handle, or down on deck where the point rests short of the down switch
+	lit.fire_left=own_burn[0]>0||own_burning||loop; lit.fire_right=own_burn[1]>0||own_burning||loop; lit.fire_auxiliary=loop; lit.bleed_left=loop; lit.bleed_right=loop;
+	lit.master_caution=caution_lamp;   // the latched MASTER CAUTION (#47)
+	// glareshield panels (#12): SAM, AAA and CW stay dark, the world having no missile site, gun radar or continuous-wave
+	// illuminator to light them; ASPJ OH and the red L BAR have no fault in the game to light them
+	lit.speed_brake=(out[STATE.speedbrake]||0)>0.02;   // any time the board is off its stop (NATOPS 2.8.4.8.2, #9)
+	lit.launch_bar_advisory=bar_switch==="extend";   // green with the launch bar switch at EXTEND (2.10.4, #11, #127)
+	{ const j=jammer_lamps(); lit.advisory_transmit=j.transmit; lit.advisory_receive=j.receive; lit.advisory_standby=j.standby; lit.go=j.go; }
+	lit.dispenser_advisory=dispenser_lit();   // DISP while a dispenser programme runs
+	{ const ai=rwr_ai(); lit.threat_interceptor=ai===1||(ai===2&&rwr_flash()); }   // AI: steady for an air intercept radar locked on, flashing for a threat engaging us (#241)
+	lit.recorder_on=recording();   // RCDR ON while the video recording system records (2.13.8.10)
+	lit.spin_recovery_light=spin_switch==="rcvy";   // SPN RCVY with the spin recovery switch at RCVY (2.8.2.6.1)
+	{ const s=faces_shown(), ind=s.indicator;   // the master arm panel's push lights, the station select buttons and the RWR control indicator (#7, #10, #9)
+		lit.mode_air=s.air; lit.mode_ground=s.ground; lit.extinguisher_ready=s.ready; lit.extinguisher_discharged=s.discharged;
+		for(const [station,name] of Object.entries(PIT_STATIONS)) lit[name]=s.stations.includes(Number(station));
+		lit.threat_fail=ind.fail; lit.threat_offset_enable=ind.offset; lit.threat_special_enable=ind.special; lit.threat_limit=ind.limit; lit.threat_on=ind.power; }
+	lit.hook_light=Math.abs((ownship.hook??0)-(ownship.hookTarget??0))>0.02||((ownship.hookTarget??0)>0.5&&ownship.grounded);   // HOOK (2.10.5.1, #10): the hook disagreeing with the handle, or down on deck where the point rests short of the down switch
 	// the caution lights panel (#13): FUEL LO is the feed-tank hardware caution; a generator light follows its engine's health-weighted spool, the voltmeter's rule,
 	// and neither comes on in a dual failure (NATOPS 2.5.1.1); FCES lights with any FCS caution (2.8.4.5.1); BATT SW and CK SEAT on their conditions (2.5.3.3, 2.15.3.5.1); APU ACC with the APU accumulator low
 	// (2.4.2.2) and GEN TIE with the bus tie open (2.5.1.1); FCS HOT stays dark, NATOPS giving its meaning (2.8.2.7.1) and no condition for it
-	lamp_set(l.fuello,fuel_low()); lamp_set(l.battsw,battery_switch()); lamp_set(l.ckseat,check_seat()); lamp_set(l.apuacc,accumulator_low()); lamp_set(l.gentie,!electrics.tie&&buses.ac);   // GEN TIE: the bus tie open, a caution light with no DDI display; not in a dual generator failure (2.5.1.1)
-	{ const [genL,genR]=generators(out); lamp_set(l.genL,!genL&&genR); lamp_set(l.genR,!genR&&genL);
+	lit.caution_fuel=fuel_low(); lit.caution_battery=battery_switch(); lit.caution_seat=check_seat(); lit.caution_accumulator=accumulator_low(); lit.caution_generator_tie=!electrics.tie&&buses.ac;
+	{ const [genL,genR]=generators(out); lit.caution_generator_left=!genL&&genR; lit.caution_generator_right=!genR&&genL;
 		unpowered=!genL&&!genR&&!ground_power();   // both generators off the line and no cart (#17, #133): the integral lighting goes with them and the emergency instrument light comes on
-		const e=ownship.group.userData.emergency; if(e) e.intensity=(unpowered&&buses.essential&&cfg.view==="cockpit")?EMERGENCY_LIGHT:0; }   // the emergency light is on the essential bus   // only spends when the pit is on screen, like the flood
-	lamp_set(l.fces,fcs_jammed(out));
-	lamp_set(l.ready,apu_ready());   // the APU panel's green READY (2.4.2, #133)
+		const e=ownship.group.userData.emergency; if(e) e.intensity=(unpowered&&buses.essential&&cfg.view==="cockpit")?EMERGENCY_LIGHT:0; }   // the emergency light is on the essential bus, and only spends when the pit is on screen, like the flood
+	lit.caution_electronics=fcs_jammed(out);
+	lit.auxiliary_ready=apu_ready();   // the APU panel's green READY (2.4.2, #133)
 	// the canopy bow lights (#14): LOCK while the radar holds a single target track; SHOOT whenever the HUD draws its SHOOT cue, flash phase included
-	lamp_set(l.lock,RADAR.stt!=null); lamp_set(l.shoot,hud_shoot&&!(lighting.mode==="nite"&&lighting.instrument>0));   // the strobe SHOOT light does not light with the instrument lights on (2.6.2.4): INST PNL is up at night, and the dim wash the game keeps by day is not the lights on
-	if(l.transit){ const locked=[0,1,2].map(leg=>ext>0.98&&(out[STATE.gear_harm+leg]||0)<GEAR_COLLAPSE), unsafe=handle_down(ownship)?!locked.every(Boolean):ext>0.02;
+	lit.lock=RADAR.stt!=null; lit.shoot=hud_shoot&&!(lighting.mode==="nite"&&lighting.instrument>0);   // the strobe SHOOT light does not light with the instrument lights on (2.6.2.4)
+	{ const locked=[0,1,2].map(leg=>ext>0.98&&(out[STATE.gear_harm+leg]||0)<GEAR_COLLAPSE), unsafe=handle_down(ownship)?!locked.every(Boolean):ext>0.02;
 		// NATOPS 2.10.1.4 (#22): the handle light is on while the gear travels and, with DN selected, until all three are
 		// down and locked, so a folded strut keeps it on; once on for 15 s it brings the aural tone (gear_tone); under the
 		// wheels warning it flashes with the beep, at the horn's 1.1 s repeat. Each green is its own leg down and locked (2.10.1.5).
 		handle_lit=unsafe?(handle_lit<0?sim_time:handle_lit):-1;
-		l.transit.material.opacity=!buses.essential?0:wheels_warning()?((glance%1.1)<0.55?1:0):(unsafe?1:0);
-		lamp_set(l.nose,locked[0]); lamp_set(l.left,locked[1]); lamp_set(l.right,locked[2]); }
-	if(l.half){ const slow=(out[STATE.cas]||0)*1.944<250, off=(out[STATE.jam+5]||0)>0.5||!((((ownship.gauges||{}).hyd1??0)+((ownship.gauges||{}).hyd2??0))>0);   // the flap lights read the SWITCH, never the flaps (NATOPS 2.8.4.3): HALF/FULL green below 250 kt; FLAPS amber with HALF or FULL selected above 250 kt, or a flap off (the LEF jam word the FCS page Xs) or without hydraulic pressure
-		lamp_set(l.half,flap_select===1&&slow);
-		lamp_set(l.full,flap_select===2&&slow);
-		lamp_set(l.flaps,(flap_select>0&&!slow)||off); }
-	if(lamps_testing) for(const m of tested) lamp_set(m,true);   // the lights no condition drives, and the gear handle's, set by opacity above
+		lit.gear_warning=wheels_warning()?(glance%1.1)<0.55:unsafe;
+		lit.gear_nose=locked[0]; lit.gear_left=locked[1]; lit.gear_right=locked[2]; }
+	{ const slow=(out[STATE.cas]||0)*1.944<250, off=(out[STATE.jam+5]||0)>0.5||!((((ownship.gauges||{}).hyd1??0)+((ownship.gauges||{}).hyd2??0))>0);   // the flap lights read the SWITCH, never the flaps (NATOPS 2.8.4.3): HALF/FULL green below 250 kt; FLAPS amber with HALF or FULL selected above 250 kt, or a flap off (the LEF jam word the FCS page Xs)
+		lit.flap_half=flap_select===1&&slow; lit.flap_full=flap_select===2&&slow; lit.flaps=(flap_select>0&&!slow)||off; }
 	const r=ownship.group.userData.radalt;
 	if(r){ const now=performance.now(); if(now-r.last>250){ r.last=now;
 		const surface=ground_height(ownship.pos.x,ownship.pos.z);
@@ -3171,74 +2383,14 @@ function lamps_update(out){
 	if(bk&&bk.psi!==Math.round(brake_accumulator)) brake_draw(bk,brake_accumulator);
 	const cb=ownship.group.userData.cabin, cabin=cabin_feet===null?null:Math.round(cabin_feet/50)*50;   // the cockpit altimeter, redrawn as the cockpit's altitude moves (#14)
 	if(cb&&cabin!==null&&cb.feet!==cabin) cabin_draw(cb,cabin);
-	const ck=ownship.group.userData.clock;   // the clock's elapsed time hand (#129), clockwise
-	if(ck) ck.mesh.quaternion.copy(ck.base).multiply(CLOCK_TURN.setFromAxisAngle(CLOCK_AXIS,-clock_elapsed()/3600*Math.PI*2));
+	const ck=ownship.group.userData.clock;   // the clock (#129), redrawn as its second moves
+	if(ck) clock_draw(ck);
 	const sb=ownship.group.userData.standby;   // the standby flight instruments (#32): needles want ten frames a second
 	if(sb){ const now=performance.now(); if(now-(sb.last||0)>100){ sb.last=now; standby_draw(sb,ownship.gauges||{}); } } }
 // Radar altimeter (#99 realism): the modeled gauge has its needle and OFF flag
 // painted into the face texture, so a live canvas disc covers it — APN-194
 // style dial measured from that face, needle below 5000 ft, OFF flag above.
 const RADALT_DIAL=[[0,0],[100,40.2],[200,79.2],[300,118.2],[400,159.1],[500,174.1],[600,189.2],[700,206.5],[800,223.5],[900,240.6],[1000,257.6],[2000,272.6],[3000,287.6],[4000,303],[5000,319.9]];   // FO-5 item 41, measured from the dial's fitted centre: 0 at twelve o'clock, 1,000 ft at 258°, 5,000 at 320°
-// node_box: the node's own geometry corners in the group frame. A world Box3
-// tilts with the parked heading and centres inside the housing depth, which
-// buries quads placed from it behind the painted faces.
-function node_box(g,node){
-	const lo=new THREE.Vector3(Infinity,Infinity,Infinity), hi=new THREE.Vector3(-Infinity,-Infinity,-Infinity), c=new THREE.Vector3(); let any=false;
-	node.traverse(o=>{ if(!o.isMesh||!o.geometry) return; any=true;
-		o.geometry.computeBoundingBox(); const b=o.geometry.boundingBox;
-		for(let k=0;k<8;k++){ c.set(k&1?b.max.x:b.min.x, k&2?b.max.y:b.min.y, k&4?b.max.z:b.min.z);
-			c.applyMatrix4(o.matrixWorld); g.worldToLocal(c); lo.min(c); hi.max(c); } });
-	return any?{lo,hi}:null; }
-// surface_fit: the surface the pilot sees over an aperture, by raycast from the
-// calibrated eye. The named plates sit behind a smoked cover glass in a
-// different node, so a quad placed on the plate loses the depth test and
-// renders buried. Three rays (top/centre/bottom) give the cover's x and the
-// panel's lean.
-function surface_fit(g,box){
-	const eye=g.userData.eye; if(!eye) return null;
-	const cy=(box.lo.y+box.hi.y)/2, cz=(box.lo.z+box.hi.z)/2, hh=Math.max((box.hi.y-box.lo.y)/2,0.02);
-	const rc=new THREE.Raycaster(); rc.layers.mask=-1; rc.far=3;
-	const eyeW=g.localToWorld(new THREE.Vector3(eye.x,eye.y,0));
-	let cover=null;
-	const probe=(y)=>{ const pW=g.localToWorld(new THREE.Vector3(box.lo.x,y,cz));
-		rc.set(eyeW,pW.sub(eyeW).normalize());
-		for(const h of rc.intersectObject(model_of(g),true)){ if(h.object.userData.overlay||!shown(h.object)) continue;
-			const p=g.worldToLocal(h.point.clone());
-			if(p.x>=box.lo.x-0.12&&p.x<=box.hi.x+0.02){ cover=cover||h.object; return p.x; } }   // the full-panel smoked cover sits up to ~9 cm proud of the recessed plates; hits nearer still (stick, levers) are REAL occluders — the overlay belongs behind them
-		return null; };
-	const xm=probe(cy); if(xm==null) return null;
-	const xt=probe(cy+hh*0.8)??xm, xb=probe(cy-hh*0.8)??xm;
-	const pW=g.localToWorld(new THREE.Vector3(box.lo.x,cy,cz)); rc.set(eyeW,pW.sub(eyeW).normalize());   // diagnostic: the full surface stack on the centre sightline
-	const stack=rc.intersectObject(model_of(g),true).slice(0,8).map(h=>{ const p=g.worldToLocal(h.point.clone());
-		return +p.x.toFixed(3)+" "+(h.object.name||h.object.type)+"/"+(((h.object as THREE.Mesh).material as THREE.Material&{name?:string})?.name||"?"); });   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
-	return { x:xm, tilt:Math.atan2(xt-xb,1.6*hh), stack, cover }; }
-// surface_pose orients a +Z-facing geometry onto the fitted surface: width
-// along the span, height up the measured lean, normal toward the pilot. The
-// centre comes from aperture_fit at the cover depth, never slid or scaled
-// toward the eye - that lands the overlay off the bezel.
-function surface_pose(mesh,x,tilt,cy,cz){
-	const X=new THREE.Vector3(0,0,1), Y=new THREE.Vector3(Math.sin(tilt),Math.cos(tilt),0), N=new THREE.Vector3().crossVectors(X,Y);
-	mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,N));
-	mesh.position.set(x,cy,cz).addScaledVector(N,0.003);
-	mesh.userData.overlay=true; mesh.layers.set(LAYER_OWN); }
-// The radar altimeter (NATOPS 2.12.5, FO-5 item 41) is the dial on the right
-// vertical panel above the hydraulic pressure indicator (47): the model paints
-// its face - the x100 FT scale, the OFF flag, the BIT and low-altitude lights -
-// on a panel turned up and inboard toward the pilot. The seat is that dial's
-// centre, face normal and up, from a head-on luminance map in the panel's own
-// plane (dev_pick, dev_screen).
-const RADALT_SEAT={ centre:[6.222,0.010,0.285], normal:[-0.762,0.503,-0.408], up:[0.615,0.761,-0.209], r:0.0185 };
-function build_radalt(g){
-	if(g.userData.radalt&&g.userData.radalt.mesh.parent) return;
-	const f=face_canvas(160,160);
-	const mesh=new THREE.Mesh(new THREE.CircleGeometry(RADALT_SEAT.r,36), gauge_material(f.tex));
-	const N=new THREE.Vector3(...RADALT_SEAT.normal).normalize(), Y=new THREE.Vector3(...RADALT_SEAT.up).normalize(), X=new THREE.Vector3().crossVectors(Y,N).normalize();
-	mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,N));
-	mesh.position.set(...RADALT_SEAT.centre).addScaledVector(N,0.001);   // over the painted dial, under its cover glass
-	mesh.userData.overlay=true; mesh.layers.set(LAYER_OWN);
-	g.add(mesh);
-	g.userData.radalt={ mesh, ...f, last:0 };
-	radalt_draw(g.userData.radalt, 1e9, law_index, radalt_inhibited(), false); }
 function radalt_draw(r, agl, index, silent, test){   // index: the low-altitude setting the aural fires on (law_index), so the face and the warning agree; silent: the set off or inhibited by radar silence (2.12.5, #29); test: its push-to-test BIT running
 	const x=face_context(r), W=160, C=80;
 	x.fillStyle="#101210"; x.fillRect(0,0,W,W);
@@ -3264,25 +2416,6 @@ function radalt_draw(r, agl, index, silent, test){   // index: the low-altitude 
 		x.beginPath(); x.moveTo(C-Math.cos(ang)*10,C-Math.sin(ang)*10); x.lineTo(C+Math.cos(ang)*54,C+Math.sin(ang)*54); x.stroke(); }
 	r.index=index; r.lamp=lamp; r.off=off;   // what the face shows, for dev_probe
 	r.tex.needsUpdate=true; }
-// The brake accumulator pressure gauge (FO-5 item 33, NATOPS 2.10.3.3) in the lower
-// left corner of the main panel: psi x1000, 3 at the top and 45° a thousand, red
-// below the 2,000 psi redline. The modelled dial (under Object_1060's glass,
-// measured with dev_pick once model_cut had cleared the shell off it) is painted
-// with its pointer at 3; the face is laid over it, behind the gauge's front plate,
-// which shows it through a window across its upper half and carries the PSI X
-// legend itself. The pointer pivots low in the window, as the painted one does.
-const BRAKE_SEAT={ centre:[6.162,-0.038,-0.342], normal:[-0.779,0.449,0.437], up:[0.530,0.847,0.047], r:0.0165 };
-function build_brake(g){
-	if(g.userData.brake&&g.userData.brake.mesh.parent) return;
-	const f=face_canvas(128,128);
-	const mesh=new THREE.Mesh(new THREE.CircleGeometry(BRAKE_SEAT.r,36), gauge_material(f.tex));
-	const N=new THREE.Vector3(...BRAKE_SEAT.normal).normalize(), up=new THREE.Vector3(...BRAKE_SEAT.up), Y=up.addScaledVector(N,-up.dot(N)).normalize(), X=new THREE.Vector3().crossVectors(Y,N).normalize();
-	mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,N));
-	mesh.position.set(...BRAKE_SEAT.centre).addScaledVector(N,0.001);   // over the painted dial, under its cover glass
-	mesh.userData.overlay=true; mesh.layers.set(LAYER_OWN);
-	g.add(mesh);
-	g.userData.brake={ mesh, ...f, psi:null };
-	brake_draw(g.userData.brake, brake_accumulator); }
 function brake_draw(b, psi){ const x=face_context(b), W=128, C=64, P=C+22, R=50;   // P: the pointer's pivot, low in the window
 	const angle=p=>((p/1000-3)*45-90)*D2R;   // 3,000 psi straight up, 45° a thousand
 	x.fillStyle="#101210"; x.fillRect(0,0,W,W);
@@ -3297,19 +2430,6 @@ function brake_draw(b, psi){ const x=face_context(b), W=128, C=64, P=C+22, R=50;
 	x.strokeStyle="#f0f0e8"; x.lineWidth=4; x.beginPath(); x.moveTo(C-Math.cos(a)*6,P-Math.sin(a)*6); x.lineTo(C+Math.cos(a)*(R-3),P+Math.sin(a)*(R-3)); x.stroke();
 	x.fillStyle="#303030"; x.beginPath(); x.arc(C,P,4,0,7); x.fill();
 	b.psi=Math.round(psi); b.tex.needsUpdate=true; }
-// The cockpit altimeter (FO-5 item 39, #14): CABIN PRESS ALT, feet x1000, 0 at the bottom and 6° a
-// thousand clockwise to 50, 30 at the top, below the clock on the pedestal. The modelled dial is painted
-// with its pointer at 0; the face is laid over it as the brake gauge's is, and reads cabin_feet.
-const CABIN_SEAT={ centre:[6.2125,-0.151,0.057], normal:[-0.966,0.237,-0.014], up:[0.238,0.970,0.02], r:0.0265 };
-function seat_pose(mesh,seat,lift){ const N=new THREE.Vector3(...seat.normal).normalize(), up=new THREE.Vector3(...seat.up), Y=up.addScaledVector(N,-up.dot(N)).normalize(), X=new THREE.Vector3().crossVectors(Y,N).normalize();
-	mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,N)); mesh.position.set(...seat.centre).addScaledVector(N,lift); }
-function build_cabin(g){
-	if(g.userData.cabin&&g.userData.cabin.mesh.parent) return;
-	const f=face_canvas(160,160);
-	const mesh=new THREE.Mesh(new THREE.CircleGeometry(CABIN_SEAT.r,40), gauge_material(f.tex));
-	seat_pose(mesh,CABIN_SEAT,0.001); mesh.userData.overlay=true; mesh.layers.set(LAYER_OWN); g.add(mesh);
-	g.userData.cabin={ mesh, ...f, feet:null };
-	cabin_draw(g.userData.cabin,0); }
 function cabin_draw(c,feet){ const x=face_context(c), W=160, C=80, R=76;
 	const angle=f=>(90+THREE.MathUtils.clamp(f,0,50000)/1000*6)*D2R;   // canvas angle: 0 ft straight down
 	x.fillStyle="#1b1d1b"; x.fillRect(0,0,W,W); x.strokeStyle="#e4e4dc"; x.fillStyle="#e4e4dc";
@@ -3321,45 +2441,6 @@ function cabin_draw(c,feet){ const x=face_context(c), W=160, C=80, R=76;
 	const a=angle(feet); x.lineWidth=5; x.beginPath(); x.moveTo(C-Math.cos(a)*8,C-Math.sin(a)*8); x.lineTo(C+Math.cos(a)*(R-6),C+Math.sin(a)*(R-6)); x.stroke();
 	x.fillStyle="#303030"; x.beginPath(); x.arc(C,C,5,0,7); x.fill();
 	c.feet=feet; c.tex.needsUpdate=true; }
-// The clock's elapsed time hand (FO-5 item 37, #129): the model's clock carries the hour, minute and
-// sweep second hands; the arrow-tipped elapsed time hand is a quad over them, under the glass, turning
-// a revolution an hour from clock_elapsed.
-const CLOCK_SEAT={ centre:[6.236,-0.095,0.057], normal:[-0.958,0.276,-0.021], up:[0.277,0.961,0], r:0.019 };
-const CLOCK_TURN=new THREE.Quaternion(), CLOCK_AXIS=new THREE.Vector3(0,0,1);
-function build_clock(g){
-	if(g.userData.clock&&g.userData.clock.mesh.parent) return;
-	const f=face_canvas(128,128);
-	const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2*CLOCK_SEAT.r,2*CLOCK_SEAT.r), new THREE.MeshBasicMaterial({ map:f.tex, transparent:true, depthWrite:false, toneMapped:false, side:THREE.DoubleSide }));
-	seat_pose(mesh,CLOCK_SEAT,0.002); mesh.userData.overlay=true; mesh.layers.set(LAYER_OWN); g.add(mesh);
-	g.userData.clock={ mesh, ...f, base:mesh.quaternion.clone() }; clock_draw(g.userData.clock); }
-function clock_draw(ck){ const x=face_context(ck), C=64;
-	x.clearRect(0,0,128,128); x.fillStyle="#f2f2ea"; x.fillRect(C-1.5,C-46,3,52);   // the hand, from a stub below the hub to its arrowhead
-	x.beginPath(); x.moveTo(C,C-60); x.lineTo(C-6,C-46); x.lineTo(C+6,C-46); x.closePath(); x.fill(); ck.tex.needsUpdate=true; }
-// DDI/AMPCD screens (#99): each display gets a canvas quad on the dark screen
-// the pilot sees, drawn by the shared page renderers below. left/right are the
-// monochrome DDIs, center the colour-capable AMPCD. The visible screens are
-// painted on the cockpit shell's panel face (x 6.163); the GLB's screen plates
-// (Object_1045/1048/1051) sit 8 cm behind it, hidden, and are offset from the
-// painted apertures, so a quad sized and centred on a plate's box landed a
-// quarter too small and 2-3 cm off its bezel. DDI_FACE holds the painted
-// apertures, measured by thresholding a capture of the bare panel and picking
-// the edges into the group frame (dev_overlays, dev_pick).
-const DDI_FACE={ left:{ y:[0.295,0.441], z:[-0.293,-0.137] }, right:{ y:[0.295,0.442], z:[0.137,0.294] }, center:{ y:[0.053,0.191], z:[-0.072,0.072] } };
-// ddi_rect: a display's screen in the panel's plane (#132): centred in its pushbuttons' ring, as the measured
-// aperture is not by up to 8 mm (a screen on the aperture covered the buttons and knobs on one side), and a hair
-// inside the aperture's size, against which the pages lay out the legends beside the pushbuttons, or DDI_CLEAR
-// inside the ring where that is less: the AMPCD's ring is the tighter.
-const DDI_CLEAR=0.005;   // m
-function ddi_rect(display){ const face=DDI_FACE[display], ring=DDI_BUTTONS[display], inside=2*(DDI_BUTTON+DDI_CLEAR);
-	return { y:(ring.top+ring.bottom)/2, z:(ring.left+ring.right)/2,
-		w:Math.min((face.z[1]-face.z[0])*0.97,ring.right-ring.left-inside), h:Math.min((face.y[1]-face.y[0])*0.97,ring.top-ring.bottom-inside) }; }
-// ampcd_corners: the AMPCD screen's mask, its top corners cut DDI_CUT along each edge, where its rockers sit (#132).
-const DDI_CUT=0.016;   // m
-function ampcd_corners(w,h){ const c=document.createElement("canvas"); c.width=c.height=256; const x=c.getContext("2d"), a=256*DDI_CUT/w, b=256*DDI_CUT/h;
-	x.fillStyle="#fff"; x.fillRect(0,0,256,256); x.fillStyle="#000";
-	x.beginPath(); x.moveTo(0,0); x.lineTo(a,0); x.lineTo(0,b); x.closePath(); x.fill();
-	x.beginPath(); x.moveTo(256,0); x.lineTo(256-a,0); x.lineTo(256,b); x.closePath(); x.fill();
-	const t=new THREE.CanvasTexture(c); t.minFilter=THREE.LinearFilter; t.generateMipmaps=false; return t; }
 // screen_contrast: a screen's contrast control in its shader (#132, NATOPS 2.13.4.1.3): the face mixed toward a veil of the
 // display's own light, raising the dark background as it lowers the symbology, under the brightness the material's colour
 // sets. A DDI's veil is its symbology's green, the colour AMPCD's grey. The contrast uniform is material.userData.contrast.
@@ -3368,26 +2449,6 @@ function screen_contrast(material,display){ const uniforms={ u_contrast:{ value:
 	material.onBeforeCompile=(sh)=>{ Object.assign(sh.uniforms,uniforms);
 		sh.fragmentShader="uniform float u_contrast;\nuniform vec3 u_veil;\n"+sh.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n\tdiffuseColor.rgb=mix(diffuse*u_veil,diffuseColor.rgb,u_contrast);"); };
 	material.userData.contrast=uniforms.u_contrast; return material; }
-function build_screens(g){
-	if(g.userData.screens&&g.userData.screens.every(sc=>sc.mesh.parent)) return;
-	const list=[];
-	for(const display of ["left","right","center"]){ const face=DDI_FACE[display];
-		const box={ lo:new THREE.Vector3(6.16,face.y[0],face.z[0]), hi:new THREE.Vector3(6.2,face.y[1],face.z[1]) };
-		const fit=surface_fit(g,box);
-		const tilt=fit?fit.tilt:0;
-		const r=ddi_rect(display), cy=r.y, cz=r.z, w=r.w, h=r.h/Math.cos(tilt);
-		const canvas=document.createElement("canvas"); canvas.width=canvas.height=512;
-		const tex=new THREE.CanvasTexture(canvas); tex.minFilter=THREE.LinearFilter; tex.generateMipmaps=false; tex.colorSpace=THREE.SRGBColorSpace;   // the default filter would REGENERATE mipmaps on every upload
-		const flat=DEV_MODE&&new URLSearchParams(location.search).get("ddiflat");   // &ddiflat=1: untextured magenta quads — separates a mesh-render problem from a texture problem
-		const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
-			flat?new THREE.MeshBasicMaterial({ color:0xff00ff, side:THREE.DoubleSide })
-			:screen_contrast(new THREE.MeshBasicMaterial({ map:tex, toneMapped:false, side:THREE.DoubleSide, ...(display==="center"?{ alphaMap:ampcd_corners(w,h), alphaTest:0.5 }:{}) }),display));
-		surface_pose(mesh,fit?fit.x:box.lo.x,tilt,cy,cz);
-		g.add(mesh);
-		list.push({ mesh, canvas, tex, display, height:h, fit:fit?[+fit.x.toFixed(3),+(tilt/D2R).toFixed(1)]:null, stack:fit?fit.stack:null,   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
-			box:[box.lo.x,box.lo.y,box.lo.z,box.hi.x,box.hi.y,box.hi.z].map(n=>+n.toFixed(3)) }); }   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
-	if(DEV_MODE) (dev_global as Record<string,unknown>).ddi_geometry=list.map(sc=>({ display:sc.display, at:sc.mesh.position.toArray().map(n=>+(n as number).toFixed(3)), box:sc.box }));   // placement diagnostics that survive dev_probe churn (i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop)
-	if(list.length){ g.userData.screens=list; for(const sc of list) ddi_blit(sc); } }
 // DDI/AMPCD paging (#99): per-display page state drawn by size-agnostic
 // renderers in a 512-logical space; each consumer scales the same draw onto its
 // own canvas. Pushbuttons 1-5 up the left, 6-10 across the top, 11-15 down the
@@ -3969,10 +3030,6 @@ function mission(){ const ship={ name:SHIP.ident, x:CARRIER.x, z:CARRIER.z, elev
 	const fields=airports.filter(ap=>ap.code).map(ap=>{ const p=chart_point(HOME.sea(ap.x,ap.z).point); return { name:ap.code, x:p.x, y:p.y, z:p.z, elevation:ap.sy-2.2 }; });   // the field's sea-level point, laid in the chart
 	return { identifier:map_name.split(" ")[0].slice(0,8), waypoints:[{ index:1, point:ship },...fields.slice(0,1).map(point=>({ index:2, point }))],
 		stations:[{ channel:SHIP.tacan.channel, band:SHIP.tacan.band, x:CARRIER.x, z:CARRIER.z, elevation:CARRIER.height, name:SHIP.ident, variation:magnetic_variation(CARRIER) }], points:[ship,...fields] }; }   // the station's variation is the model's where it lies (24.4.3)
-// INS_KNOB: the INS mode select knob's node, the axis it turns about in its parent's frame, and the turn
-// between positions. The placard spaces the eight 45° apart from OFF, where the model draws the knob; the
-// model's own clip turns it only 131°, so the node is turned directly (apply_anim).
-const INS_KNOB={ node:"GYRO_TEST_AN_TEST_491", axis:new THREE.Vector3(0,-1,0), step:Math.PI/4, turn:new THREE.Quaternion() };
 // sets: the heading and course set switches held on their keys (2.13.4.9, 2.13.4.10, #8): which way, and since when
 const sets={ heading:{ way:0, since:0 }, course:{ way:0, since:0 } };
 function set_press(which,d){ navigate.set(nav,which,d>0?5:-5); ddi_dirty=true; }   // a click is a short hold: five degrees
@@ -4986,67 +4043,42 @@ function ifei_reading(){ const gz=ownship.gauges||{}, internal=gz.fuelRaw??NaN, 
 	return { rpm:[gz.rpmL??NaN,gz.rpmR??NaN], egt:[gz.egtL??NaN,gz.egtR??NaN], flow:[gz.flowL??NaN,gz.flowR??NaN], noz:[gz.nozL??NaN,gz.nozR??NaN], oil:[gz.oilL??NaN,gz.oilR??NaN],
 		internal, external, tanks:fuel_tanks(internal,{ wing:gz.wingRaw??0, centre:gz.centreRaw??0 },fuel_aboard(),wing_held) }; }   // the QTY sub-levels read the FUEL page's apportionment
 function ifei_current(){ return lamps_testing?ifei_test():ifei_face(avionics.testing(bit,"ifei")?{ ...ifei_reading(), rpm:[50,50], egt:[555,555], flow:[5200,5200], noz:[40,40], oil:[150,150] }:ifei_reading(), ifei_view(), mission_clock(), performance.now()/1000); }   // the lights test shows its 1s and 0s (NATOPS 2.6.2.11); the IFEI's initiated BIT, its test figures (2.20.3.10.2)
-// The unit's face and windows in the group frame, on the panel face at x 6.211:
-// measured by thresholding captures of the bare panel, the stick hidden, and
-// picking each window's edges (dev_overlays, dev_hide, dev_pick). The buttons
-// are the painted legends' centres.
-const IFEI_FACE={ y:[0.088,0.218], z:[-0.314,-0.126] };
-const IFEI_WINDOWS={ engine:{ y:[0.094,0.212], z:[-0.309,-0.223] }, fuel:{ y:[0.168,0.210], z:[-0.186,-0.131] }, time:{ y:[0.097,0.164], z:[-0.185,-0.130] } };
-const IFEI_BUTTONS={ mode:0.200, qty:0.181, up:0.163, down:0.142, zone:0.121, et:0.102 }, IFEI_BUTTON_Z=-0.205, IFEI_RADIUS=0.009;   // y of each, one column
-const IFEI_SCALE=3600;   // canvas pixels per metre of face
-function build_ifei(g){
-	if(g.userData.ifei&&g.userData.ifei.mesh.parent===g) return;
-	const w=IFEI_FACE.z[1]-IFEI_FACE.z[0], h=IFEI_FACE.y[1]-IFEI_FACE.y[0], y=(IFEI_FACE.y[0]+IFEI_FACE.y[1])/2, z=(IFEI_FACE.z[0]+IFEI_FACE.z[1])/2;
-	const box={ lo:new THREE.Vector3(6.20,IFEI_FACE.y[0],IFEI_FACE.z[0]), hi:new THREE.Vector3(6.25,IFEI_FACE.y[1],IFEI_FACE.z[1]) };   // the fit finds the face's exact depth and lean
-	const fit=surface_fit(g,box), tilt=fit?fit.tilt:0;
-	const f=face_canvas(Math.round(w*IFEI_SCALE),Math.round(h*IFEI_SCALE));
-	const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshBasicMaterial({ map:f.tex, toneMapped:false, transparent:true, depthWrite:false, side:THREE.DoubleSide }));   // transparent: the painted buttons and legends show through, only the windows are drawn
-	surface_pose(mesh,fit?fit.x:6.211,tilt,y,z);
-	g.add(mesh);
-	g.userData.ifei={ mesh, ...f, width:w, height:h, at:[y,z,w] };
-	ifei_dirty=true; ifei_update(true); }
-function ifei_button_at(point){ const p=ownship.group.worldToLocal(point.clone());   // the painted pushbutton nearest a click on the unit, or null
-	let best=null, bd=IFEI_RADIUS*IFEI_RADIUS;
-	for(const b of ifei_buttons){ const d=(IFEI_BUTTONS[b]-p.y)**2+(IFEI_BUTTON_Z-p.z)**2; if(d<bd){ bd=d; best=b; } }
-	return best; }
 function ifei_click(button,hold){
 	const next=ifei_press(ifei_view(),button,performance.now()/1000,hold||0,mission_clock());
 	if(next.bingo!==fuel_state.bingo) bingo_set(next.bingo);
 	ifei_state={ ...next, bingo:fuel_state.bingo }; ifei_dirty=true; ifei_update(true); }
-function ifei_update(stale){ const u=ownship.group.userData.ifei; if(!u||!(ifei_dirty||stale)) return; ifei_dirty=false;
-	const x=face_context(u), f=ifei_current(), [W,H]=u.pixels;
-	const rect=(win)=>({ l:(win.z[0]-IFEI_FACE.z[0])*IFEI_SCALE, t:(IFEI_FACE.y[1]-win.y[1])*IFEI_SCALE, w:(win.z[1]-win.z[0])*IFEI_SCALE, h:(win.y[1]-win.y[0])*IFEI_SCALE });
-	const lit=lighting.mode==="nite"?"#5cf08a":"#eef2ee", dim=lighting.mode==="nite"?"#3fae62":"#aab2ac";   // DAY white, NITE green (2.6.2.6)
+function ifei_update(stale){ const mine=pit_new.windows.filter(w=>w.kind==="ifei"); if(!mine.length||!(ifei_dirty||stale)) return; ifei_dirty=false;
+	const f=ifei_current(), lit=lighting.mode==="nite"?"#5cf08a":"#eef2ee", dim=lighting.mode==="nite"?"#3fae62":"#aab2ac";   // DAY white, NITE green (2.6.2.6)
+	for(const w of mine){ const x=face_context(w), [W,H]=w.pixels; x.clearRect(0,0,W,H); x.textBaseline="middle"; ifei_paint(x,{ l:0, t:0, w:W, h:H },w.part,f,lit,dim,true); w.tex.needsUpdate=true; } }
+// ifei_paint draws one of the IFEI's windows (engine, fuel, time) filling the rectangle r of a face's canvas. fit keeps
+// the figures inside a window narrower for its height than the old cockpit's (the new cockpit's fuel window)
+function ifei_paint(x,r,part,f,lit,dim,fit){
 	const face=(r)=>{ const k=Math.min(r.w,r.h)*0.08; x.fillStyle="#040605"; x.beginPath(); x.roundRect(r.l,r.t,r.w,r.h,k); x.fill(); };
 	const digits=(size)=>"bold "+Math.round(size)+"px 'Hornet Display', monospace";   // i18n-format-ok: a CSS font size
-	x.clearRect(0,0,W,H); x.textBaseline="middle";
-	{ const r=rect(IFEI_WINDOWS.engine); face(r);   // five rows: left value, the parameter in the middle, right value
-		const row=r.h/5.4, big=row*0.62;
+	face(r);
+	if(part==="engine"){   // five rows: left value, the parameter in the middle, right value
+		const row=r.h/5.4, big=fit?Math.min(row*0.62,r.w*0.13):row*0.62;
 		f.engine.forEach((e,i)=>{ const cy=r.t+row*(0.7+i);
 			x.fillStyle=dim; x.font=digits(big*0.46); x.textAlign="center"; x.fillText(e.label,r.l+r.w/2,cy);
 			x.fillStyle=lit; x.font=digits(big); x.textAlign="right"; x.fillText(e.left,r.l+r.w*0.40,cy); x.textAlign="left"; x.fillText(e.right,r.l+r.w*0.60,cy); }); }
-	{ const r=rect(IFEI_WINDOWS.fuel); face(r);   // three counters: total (T), internal (I) and BINGO, the legends beside them
-		const row=r.h/3.2, big=row*0.72;
+	else if(part==="fuel"){   // three counters: total (T), internal (I) and BINGO, the legends beside them
+		const row=r.h/3.2, big=fit?Math.min(row*0.72,r.w*0.2):row*0.72;
 		[f.fuel.upper,f.fuel.middle,f.fuel.lower].forEach((c,i)=>{ const cy=r.t+row*(0.6+i);
 			x.fillStyle=lit; x.font=digits(big); x.textAlign="right"; x.fillText(c.value,r.l+r.w*0.80,cy);
 			x.fillStyle=dim; x.font=digits(big*0.5); x.textAlign="left"; x.fillText(c.legend,r.l+r.w*(c.legend.length>2?0.03:0.84),c.legend.length>2?cy+big*0.62:cy); }); }
-	{ const r=rect(IFEI_WINDOWS.time); face(r);   // the clock (Z when zulu) over elapsed time
-		const big=r.h*0.22;
+	else {   // the clock (Z when zulu) over elapsed time
+		const big=fit?Math.min(r.h*0.22,r.w*0.13):r.h*0.22;
 		x.fillStyle=lit; x.font=digits(big); x.textAlign="right";
 		x.fillText(f.clock,r.l+r.w*0.86,r.t+r.h*0.34); x.fillText(f.elapsed,r.l+r.w*0.86,r.t+r.h*0.72);
-		if(f.zulu){ x.fillStyle=dim; x.font=digits(big*0.5); x.textAlign="left"; x.fillText("Z",r.l+r.w*0.88,r.t+r.h*0.34); } }
-	u.tex.needsUpdate=true; }
+		if(f.zulu){ x.fillStyle=dim; x.font=digits(big*0.5); x.textAlign="left"; x.fillText("Z",r.l+r.w*0.88,r.t+r.h*0.34); } } }
 // The arrows scroll while held (a second's hold, then 100 lb every 150 ms,
 // NATOPS 2.2.10.1); ET needs the hold length to tell a reset from a press.
 // The frame steps a held arrow (ifei_hold_step) on the pilot's clock, and only
 // while the press is still a press, so a drag, a cancelled pointer, a pause and
 // the engine stopping each end it with no timer left to clear.
 let ifei_hold=null;   // { button, since: the pilot's clock at the press, steps: taken so far }
-function ifei_hold_begin(e){ if(cfg.view!=="cockpit"||map_on||!running) return;
-	const u=ownship.group.userData.ifei; if(!u) return;
-	_click_ray.setFromCamera(_click_at.set((e.clientX/HW)*2-1,-(e.clientY/HH)*2+1),cockpit_cam);
-	const hit=_click_ray.intersectObject(u.mesh,false)[0]; if(!hit) return;
-	const button=ifei_button_at(hit.point); if(button!=="up"&&button!=="down") return;
+function ifei_hold_begin(e){ if(cfg.view!=="cockpit"||map_on||!running||playback||!pit_new.fitted) return;
+	const r=pit_pick(pit_new.fitted,e.clientX,e.clientY), button=r&&({ indicator_up:"up", indicator_down:"down" })[r.name]; if(!button) return;   // an arrow's ring under the press
 	ifei_hold={ button, since:glance, steps:0 }; }
 // ifei_hold_due: the steps a hold of `held` seconds has earned: none in its first second, then one every 150 ms.
 function ifei_hold_due(held){ return held<1?0:Math.floor((held-1)/0.15+1e-9); }
@@ -5054,19 +4086,6 @@ function ifei_hold_step(){ const hold=ifei_hold; if(!hold) return;
 	if(!(dragging&&press_moved<6)){ ifei_hold=null; return; }   // released, cancelled, or become a head-look drag
 	for(const due=ifei_hold_due(glance-hold.since);hold.steps<due;hold.steps++) ifei_click(hold.button,0); }
 function ifei_hold_end(){ const hold=ifei_hold; ifei_hold=null; return !!hold&&hold.steps>0; }   // true when the hold has already stepped, so the release adds none
-// ---- The UFC (NATOPS 2.13.5, #15) ----
-// The upfront control is painted into the main panel below the HUD: no nodes, no
-// windows. The centre panel (#139) lays a plate with its legends over the paint and
-// its pushbuttons as caps (CENTRE_KEYS); a transparent canvas quad on the plate draws
-// its displays, and a click works the cap under it (ufc_key_at). What it works is what
-// the game has: EMCON, the TACAN and the ILS with their channels and ON/OFF, the
-// timers, and the autopilot (autopilot.ts), engaged and its modes selected from
-// the A/P page.
-const UFC_FACE={ y:[0.370,0.497], z:[-0.097,0.094] };   // the upper face, group frame, measured by panel click (&panelpoint=1); the function row steps 1.4 cm proud below it
-const UFC_W=536, UFC_H=356;   // the face's own aspect
-const UFC_CHANNELS={ y:[0.381,0.389], one:[-0.095,-0.082], two:[0.080,0.093] };   // the comm 1 and comm 2 channel display windows, under the volume controls at the face's sides (figure 23-1)
-const UFC_SCRATCH={ y:[0.475,0.486], z:[-0.076,-0.001] };   // the nine-character scratchpad window
-const UFC_OPTIONS={ z:[0.018,0.071], rows:[0.477,0.456,0.434,0.412,0.389], h:0.012 };   // the five option display windows
 const UFC_PAGES={ ap:["ATTH","HSEL","BALT","RALT","CPL"], iff:["","","","",""], tcn:["T/R","RCV","A/A","X","Y"], ils:["CHNL","","","",""], dl:["","","","",""], link:["","","","",""], bcn:["","","","",""], comm:["","","","",""], time:["","ET","CD","ZTOD",""],   // IFF and COMM write their own windows (ufc_face), and D/L, its Link 16 display and BCN have none NATOPS draws - time: the HSI's TIMEUFC loads it (24.1.3.15), with the MC OFP 10A windows (figure 24-9)
 	wypt:["POSN","HDTH","ELEV","GRID","O/S"], offset:["RNG","BRG","ELEV","GRID",""], elevation:["FEET","MTRS","","",""], range:["FEET","MTRS","NM","YARD",""], bearing:["TRUE","","","",""], seq:["GSPD","TGT","TOT","INS","DEL"], ac:["POSN","","WSPD","WDIR","MVAR"], alt:["ALT","","","",""],   // the HSI's DATA sublevels load these (figure 24-9): a waypoint and its offset, a sequence, the aircraft's data, a low altitude warning
 	station:["X","Y","POSN","ELEV","MVAR"], cv:["POSN","","CHDG","CVEL",""] };   // a TACAN station's data (figure 24-18), and a manual carrier alignment's (figure 24-3)
@@ -5272,30 +4291,22 @@ function ufc_press(name){ const now=performance.now()/1000;
 		if(name==="iff") identification.press(squawk,shown==="iff");   // the IFF key brings up the transponder display and then changes between it and the interrogator's (23.6.1.2), and D/L changes between Link 4 and Link 16 (2.13.5)
 		ufc.func=name==="iff"?"iff":name==="dl"?(shown==="dl"?"link":"dl"):shown===name?"":name; uhf.pulled=""; ufc.entry=""; ufc.letter=""; ufc.half=null; ufc.after=null; ufc.option=-1; ufc.back=""; ufc.last=""; ufc.error=false; law_disabled=law_disabled||law_primary; ddi_dirty=true; }
 	grid_sync(); ufc_dirty=true; ufc_update(true); }
-function build_ufc(g){
-	if(g.userData.ufc&&g.userData.ufc.mesh.parent===g) return;
-	const y=(UFC_FACE.y[0]+UFC_FACE.y[1])/2, z=(UFC_FACE.z[0]+UFC_FACE.z[1])/2, w=UFC_FACE.z[1]-UFC_FACE.z[0], h=UFC_FACE.y[1]-UFC_FACE.y[0];
-	const f=face_canvas(UFC_W,UFC_H);
-	const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h*Math.hypot(1,CENTRE.ufc.slope)), new THREE.MeshBasicMaterial({ map:f.tex, toneMapped:false, transparent:true, depthWrite:false, side:THREE.DoubleSide }));   // transparent: only the windows are drawn, over the centre panel's plate
-	centre_pose(mesh,"ufc",y,z,BEZEL.lift+0.0003);   // flush with the plate under it (#139), on the face's own lean
-	g.add(mesh);
-	g.userData.ufc={ mesh, ...f, width:w, height:h, at:[y,z,w] };
-	ufc_dirty=true; ufc_update(true); }
 // ufc_update redraws when the face changes: a press marks it dirty, and the flash,
 // the blink and the equipment states are caught by comparing the face each tick.
-function ufc_update(stale){ const u=ownship.group.userData.ufc; if(!u||!(ufc_dirty||stale)) return;   // the 120 ms tick or a press, as ifei_update: nothing is built between them
+function ufc_update(stale){ const mine=pit_new.windows.filter(w=>w.kind==="ufc"); if(!mine.length||!(ufc_dirty||stale)) return;   // the 120 ms tick or a press, as ifei_update: nothing is built between them
 	const now=performance.now()/1000, face=ufc_face(ufc,ufc_live(),now), key=JSON.stringify(face);
 	if(!ufc_dirty&&key===ufc_last) return; ufc_dirty=false; ufc_last=key;   // a tick that finds the face as drawn skips the upload
-	const x=face_context(u); x.clearRect(0,0,UFC_W,UFC_H);
-	const px=(z)=>(z-UFC_FACE.z[0])/u.width*UFC_W, py=(y)=>(UFC_FACE.y[1]-y)/u.height*UFC_H;   // panel point -> canvas pixel
-	const window_=(y0,y1,z0,z1,text,align)=>{ const l=px(z0), t=py(y1), w=px(z1)-l, h=py(y0)-t;
-		x.fillStyle="#0a140a"; x.fillRect(l,t,w,h);
-		x.fillStyle="#5cf08a"; x.font="bold "+Math.round(h*0.72)+"px monospace"; x.textBaseline="middle"; x.textAlign=align;   // i18n-format-ok: canvas-drawn segment readout
-		x.fillText(text,align==="left"?l+6:l+w-6,t+h/2); };
-	window_(UFC_SCRATCH.y[0],UFC_SCRATCH.y[1],UFC_SCRATCH.z[0],UFC_SCRATCH.z[1],face.scratch,"right");
-	UFC_OPTIONS.rows.forEach((r,i)=>window_(r-UFC_OPTIONS.h/2,r+UFC_OPTIONS.h/2,UFC_OPTIONS.z[0],UFC_OPTIONS.z[1],face.options[i],"left"));
-	window_(UFC_CHANNELS.y[0],UFC_CHANNELS.y[1],UFC_CHANNELS.one[0],UFC_CHANNELS.one[1],face.windows[0],"right"); window_(UFC_CHANNELS.y[0],UFC_CHANNELS.y[1],UFC_CHANNELS.two[0],UFC_CHANNELS.two[1],face.windows[1],"right");
-	u.tex.needsUpdate=true; }
+	for(const w of mine){ const x=face_context(w), [W,H]=w.pixels, part=w.part;   // the scratchpad, the five option windows, then the two channel windows
+		const text=part==="scratch"?face.scratch:part<5?face.options[part]:face.windows[part-5];
+		x.clearRect(0,0,W,H); ufc_window(x,0,0,W,H,text,part==="scratch"||part>=5?"right":"left",part==="scratch"?9:part<5?5:2); w.tex.needsUpdate=true; } }
+// ufc_window draws one UFC window, its text in the window's rectangle (l, t, w, h) of a face's canvas. cells, where
+// given, is the characters the window holds (the scratchpad nine, an option window a cueing colon and four, a channel
+// window two), whose width bounds the text's size on a window shorter for its height than the old cockpit's
+function ufc_window(x,l,t,w,h,text,align,cells){
+	const pad=cells?h*0.12:6, size=cells?Math.min(h*0.72,(w-2*pad)/(cells*0.62)):h*0.72;
+	x.fillStyle="#0a140a"; x.fillRect(l,t,w,h);
+	x.fillStyle="#5cf08a"; x.font="bold "+Math.round(size)+"px monospace"; x.textBaseline="middle"; x.textAlign=align;   // i18n-format-ok: canvas-drawn segment readout
+	x.fillText(text,align==="left"?l+pad:l+w-pad,t+h/2); }
 if(DEV_MODE) (dev_global as any).dev_ufc=function(button){ if(button) ufc_press(button); return { ...ufc_face(ufc,ufc_live(),performance.now()/1000), state:{ ...ufc }, radios:structuredClone(radios), emcon, index:law_index, primary:law_primary, disabled:law_disabled }; };   // dev: press a UFC pushbutton headless and read the windows
 if(DEV_MODE) (dev_global as any).dev_systems=()=>structuredClone({ arms, suite, radios:{ one:uhf.one, two:uhf.two, panel:uhf.panel, pulled:uhf.pulled }, squawk, terminal, taping, accumulator:apu_accumulator, isolate:isolate_held(), tie:electrics.tie, master, func:ufc.func, emergency:sim_time-emergency_clicked<EMERGENCY_HOLD, flag:extinguish_flag });   // dev: the weapon, defensive, radio and identification panels' state, for the headless click checks
 if(DEV_MODE) (dev_global as any).dev_screen=function(x,y,z){ const v=ownship.group.localToWorld(new THREE.Vector3(x,y,z)).project(cockpit_cam); return v.z>1?null:[Math.round((v.x*0.5+0.5)*HW),Math.round((-v.y*0.5+0.5)*HH)]; };   // dev: where a group-frame panel point lands on screen (css px), to aim and click at painted controls
@@ -5313,8 +4324,6 @@ if(DEV_MODE) (dev_global as any).dev_hide=function(name,hidden){ const o=ownship
 if(DEV_MODE) (dev_global as any).dev_overlays=function(on){ let n=0; ownship.group.traverse(o=>{ if(o.userData&&o.userData.overlay){ o.visible=!!on; n++; } }); return n; };   // dev: hide or show every canvas face laid over the model, to see the modeled surface beneath
 if(DEV_MODE) (dev_global as any).dev_origin=function(name){ const o=ownship.group.getObjectByName(name); if(!o) return null; ownship.group.updateMatrixWorld(true);   // dev: a model node's origin in the group frame — a needle's pivot, a ball's centre (pit calibration)
 	const p=new THREE.Vector3(); o.getWorldPosition(p); const at=proj_point(p); ownship.group.worldToLocal(p); return Object.assign(p.toArray().map(n=>+n.toFixed(3)),{ screen:at&&at.map(n=>Math.round(n)) }); };   // i18n-format-ok: dev readout — screen: where the origin lands in css px, for aiming the head at it
-if(DEV_MODE) (dev_global as any).dev_box=function(name){ const o=ownship.group.getObjectByName(name); if(!o) return null; ownship.group.updateMatrixWorld(true);   // dev: a model node's bounds in the group frame (pit calibration)
-	const b=node_box(ownship.group,o); return b?{ lo:b.lo.toArray().map(n=>+n.toFixed(3)), hi:b.hi.toArray().map(n=>+n.toFixed(3)), parent:o.parent&&o.parent.name, visible:shown(o) }:null; };   // i18n-format-ok: dev readout
 if(DEV_MODE) (dev_global as any).dev_cruise=function(altitude,mach,count){ const t=performance.now(); let last=null; for(let k=0;k<(count||1);k++) last=flight_cruise(altitude,mach); return { cruise:last, each:(performance.now()-t)/(count||1) }; };   // dev: the core's cruise figure at a point, and what a call costs in ms
 if(DEV_MODE) (dev_global as any).dev_suite=function(){ return nav; };   // dev: the navigation suite itself, to read and set headless
 if(DEV_MODE) (dev_global as any).dev_display=function(display,page,presses){ if(page) ddi_show(display,page);   // dev: put a page on a display, press its pushbuttons, and return the face as a PNG data URL and what each press answered
@@ -5554,8 +4563,6 @@ function ddi_fcs(x,display){ const o=last_out||[], gz=ownship.gauges||{};
 	{ const a=(ownship.aoa??0).toFixed(1);   // i18n-format-ok: canvas-drawn instrument readout, fixed-format like the real display
 		x.font="18px monospace"; x.textAlign="left"; x.fillText("L "+a,90,456); x.fillText("R "+a,360,456);
 		const text="AOA "+a, w=x.measureText(text).width; x.textAlign="center"; x.fillText(text,236,456); x.strokeRect(236-w/2-6,456-12,w+12,24); } }
-// ============================================================================ stores (#17): per-station loadout, visuals, firing order
-const OLD_TIPS=["Object_145","Object_542"];   // the old model's wingtip AIM-9s, hidden for good: our own rounds hang on every jet (until step 6 retires that model)
 const TIP_PAIR=["tip9","tip1"];   // the wingtip pair a jet with no known loadout carries (a remote before the roster carries its own), departing in turn
 const TIPS_ONLY=stores_normalize({ 1:{fixture:"rail",stores:["9m"]}, 9:{fixture:"rail",stores:["9m"]} });   // and how it is drawn: the pair the server grants a join that asks for none
 const BOT_ARMED=stores_normalize({ 1:{fixture:"rail",stores:["9m"]}, 2:{fixture:"twin",stores:["9m","9m"]}, 8:{fixture:"twin",stores:["9m","9m"]}, 9:{fixture:"rail",stores:["9m"]} });   // the bot's armed standard (decided 2026-08-06): six AIM-9Ms on tips and outboard twins, PINNED to match the server's bots_loadout — the calibrated doctrine flies this fit regardless of how the player presets are shaped; the brain's two-round discipline fires from it in SMS order (opening it is #25's re-sweep)
@@ -5593,7 +4600,7 @@ function store_position(st,name){ const piece=st.group&&st.racks&&st.racks.nodes
 // copies. A jet whose loadout is not known yet carries the wingtip pair.
 function apply_stores(st){ const x=st.group&&st.group.userData.exterior; if(!x) return;
 	for(const node of Object.values((st.racks&&st.racks.nodes)||{})) if(node.parent) node.parent.remove(node);
-	const lo=st.loadout||TIPS_ONLY, shown=new Set(), nodes={}, parts={};
+	const lo=st.loadout||TIPS_ONLY, shown=new Set(), nodes={}, parts={}, rounds=[];
 	for(let station=1;station<=9;station++){ const slot=lo[String(station)]; if(!slot) continue;
 		const hung=hang_parts(station,slot); for(const p of hung) shown.add(p);
 		for(const name of stores_entries(station,slot)){
@@ -5605,9 +4612,11 @@ function apply_stores(st){ const x=st.group&&st.group.userData.exterior; if(!x) 
 			if(!seat||!part||!part.parent) continue;
 			const piece=proto.clone(true), at=hang_place(seat,MISSILE_POINTS[r.kind].points.mount), origin=exterior_origin(x,part.parent);
 			piece.position.copy(at.position).sub(origin); piece.quaternion.copy(at.quaternion); piece.name=`round_${r.name}`;
+			rounds.push({ name:r.name, kind:r.kind, position:at.position.clone(), quaternion:at.quaternion.clone() });   // where the distant stages lay it, in the model's own frame
 			piece.traverse(o=>{ if(o.isMesh){ o.castShadow=cfg.shadows; o.userData.modelmesh=true; } });
 			part.parent.add(piece); nodes[r.name]=piece; } }
-	x.shown=shown; st.racks={ nodes, parts };
+	x.shown=shown; x.rounds=rounds; st.racks={ nodes, parts };
+	stages_loadout(st);
 	if(st.group.userData.player){ layer_own_group(st.group); }   // fresh children need the cockpit-pass layer
 	update_rails(st, Math.max(0, st.msl|0)); }
 // update_rails shows the jet's remaining rounds: expended missiles disappear
@@ -5615,18 +4624,17 @@ function apply_stores(st){ const x=st.group&&st.group.userData.exterior; if(!x) 
 // loadout carries the wingtip pair, emptying per count.
 function update_rails(st,count){ if(!st.group) return; const nodes=(st.racks&&st.racks.nodes)||{};
 	const lo=st.loadout;
-	if(!lo){ TIP_PAIR.forEach((name,i)=>{ if(nodes[name]) nodes[name].visible=i<count; }); return; }
+	if(!lo){ TIP_PAIR.forEach((name,i)=>{ if(nodes[name]) nodes[name].visible=i<count; }); rails_stages(st.group,nodes); return; }
 	const order=sequence(st);
 	const live=new Set(order.heaters.slice(departed(order.heaters,count|0)));
 	for(const [name,node] of Object.entries(nodes)){ if(name.startsWith("tip")||name.startsWith("9m")) node.visible=live.has(name); }
 	{ const spent=departed(order.amraams,st.amraam);   // #27: expended AMRAAMs disappear port cheek first; a jet with no count (remote) keeps them all
-		order.amraams.forEach((name,i)=>{ const node=nodes[name]; if(node) node.visible=i>=spent; }); } }
+		order.amraams.forEach((name,i)=>{ const node=nodes[name]; if(node) node.visible=i>=spent; }); }
+	rails_stages(st.group,nodes); }
+// rails_stages shows each round on the distant stages (stages_loadout) as its full model is shown
+function rails_stages(g,nodes){ for(const s of [g.userData.stages,g.userData.mirror_jet]) if(s&&s.rounds) for(const [name,o] of Object.entries(s.rounds)){ const full=nodes[name]; if(full) o.visible=full.visible; } }
 function apply_model_all(){ apply_model_to(ownship.group, own_aircraft()); apply_model_to(bandit.group); position_aircraft_lights();
-	{ const g=ownship.group, before=new Set(g.children);   // the eye's calibration casts at the old cockpit, drawn while it runs; the parts the cockpit build hangs on the group are the pit's, drawn with it
-		for(const o of g.userData.legacy||[]) o.visible=true;
-		calibrate_eye(); mirror_set(g);   // the mirrors are set from the eye
-		if(g.userData.exterior) g.userData.pit=[...new Set([...(g.userData.pit||[]),...g.children.filter(c=>!before.has(c))])].filter(c=>c.parent===g);
-		airframe_show(g,true); }
+	airframe_show(ownship.group,true);
 	assign_loadout(ownship, loadout()); assign_loadout(bandit, bandit_fit());
 	update_rails(ownship, ownship.msl); update_rails(bandit, bandit_remaining()); }   // re-pin the ownship lights to the real airframe; rails reflect the loadout
 // own_mask: the core attach bitmask for the flown loadout with expended rounds
@@ -5763,10 +4771,194 @@ const glb_split=model_split, glb_repack=model_repack;
 // step 4): its origin, the true frame's (FS 456, WL 105), goes where its main wheels' contact meets the old
 // model's mains (spec.exterior.seat), so the cockpit, stores and distant stages measured in the old frame keep
 // their places. frame is that origin in the group's frame; every point of the points file is in the true frame.
+// ---- the detailed cockpit (#305, #308) ----
+// The pilot's cockpit (tools/fa18c/cockpit.py), its controls bones of a few skinned meshes (cockpit.ts), hung in our
+// exterior's frame on the player's jet and drawn in first person, where our exterior less its simple cockpit and
+// pilot draws round it; its controls ringed and worked by their grips, its knobs turned by the wheel, its legends
+// vector text lit by the interior lights knobs, and its sun's shadows its own (pit_sun).
+const PIT_NEW=true;
+const PIT_NEW_URL=fa18c_cockpit_url;
+const PIT_NEW_POINTS=fa18c_cockpit_points;
+const pit_new={ fitted:null, root:null, inks:new Map(), glows:new Map(), info:null, faces:false, windows:[], pose:0 };
+const pit_values={};   // the drives pit_new_light flies the cockpit to, refilled each frame
+const PIT_LAMPS={ red:0xff2a18, amber:0xffa21a, green:0x42ff5a, white:0xfff4dc };   // the colours the cockpit's warning, caution and advisory lights light in (cockpit.py LAMPS)
+async function pit_new_attach(g){ const x=g.userData.exterior; if(!PIT_NEW||!PIT_NEW_URL||!PIT_NEW_POINTS||!x) return;
+	const stock=await model_stock(PIT_NEW_URL, renderer), root=skinned_clone(stock.scene);
+	if(pit_new.root) pit_new.root.removeFromParent();
+	pit_new.faces=false; pit_new.windows=[];
+	const armature=root.getObjectByName("cockpit"); if(armature) armature.name="cockpit_bones";   // the exterior's simple cockpit is "cockpit"
+	root.name="cockpit_new"; root.position.copy(x.frame); g.add(root);
+	const ink=group=>{ if(!pit_new.inks.has(group)) pit_new.inks.set(group,new THREE.MeshStandardMaterial({ color:0xe6e6e0, roughness:0.8, emissive:0x9cffa0, emissiveIntensity:0 })); return pit_new.inks.get(group); };   // white paint, lit green-white by the interior lights
+	const glow=(colour,lamp)=>{ const indexer=lamp.startsWith("indexer_"), key=(indexer?"indexer:":"")+colour;   // a lit lens: its colour, unshaded; the approach indexer's apart, which its own knob dims (2.13.4.8.7)
+		if(!pit_new.glows.has(key)){ const m=new THREE.MeshBasicMaterial({ color:PIT_LAMPS[colour], toneMapped:false }); m.userData.colour=colour; m.userData.indexer=indexer; pit_new.glows.set(key,m); }
+		return pit_new.glows.get(key); };
+	pit_new.fitted=pit_fit(root,PIT_NEW_POINTS,ink,glow); pit_new.root=root;
+	root.traverse(o=>{ if(o.isMesh){ const lit=o.name.startsWith("lamp_"); o.castShadow=!lit; o.receiveShadow=!lit; o.userData.modelmesh=true; } });   // a lamp's glow neither casts nor takes a shadow
+	for(const n of ["cockpit","cockpit_canopy","pilot"]) x.object.getObjectByName(n)?.traverse(c=>{ c.userData.simple=true; });   // the simple cockpit (its mirrors and chart light ride the canopy) and pilot, which first person hides
+	x.object.traverse(o=>{ if(o.isMesh&&[o.material].flat().some(m=>m&&m.userData.glass)) o.castShadow=false; });   // the glass lets the sun through
+	const eye=(PIT_NEW_POINTS as any).cockpit?.eye??x.points.eye; if(eye){ g.userData.eye={ x:eye[0]+x.frame.x, y:eye[1]+x.frame.y }; g.userData.design={ ...g.userData.eye }; }   // the design eye (layout.eye) in our exterior's frame, as the cockpit's build last read it, and the eye the seat's bucket stands where it is (seat_move)
+	g.userData.pitnew=[root]; layer_own_group(g); airframe_show(g,true); }
+// pit_new_light lights the cockpit's legends by the interior lights knobs and, with shadows on, readies the
+// cockpit's own sun for the cockpit pass: placed on the eye, the world's sun stood aside, its map drawn this pass.
+// pit_faces lays what the engine draws on the detailed cockpit (#308), once it is fitted: each display's pages on its
+// glass (the points file's cockpit.screens, each display's glass corners top left round to bottom left), the IFEI's
+// and the UFC's windows each on a canvas of its own (cockpit.ts WINDOWS), and each dial's live face on a disc of it
+// (cockpit.dials, cockpit.ts disc), a hair toward the pilot off its glass. Each face is kept where the engine's
+// drawing finds it in the jet's userData (screens, standby, rwr, radalt, brake, cabin, clock, hydraulic), a display's
+// material under the brightness and contrast knobs (screen_contrast), a dial's under the instrument lighting
+// (gauge_material).
+const PIT_NEW_DISPLAYS=[["display_left","left"],["display_right","right"],["display_centre","center"]];
+const PIT_NEW_WINDOW_SCALE=3600;   // canvas pixels per metre of an IFEI or UFC window
+function pit_faces(){ const u=ownship.group.userData, P=(PIT_NEW_POINTS as any).cockpit, glass=P.screens||{}, dials=P.dials||{}, root=pit_new.root; if(!root) return;
+	const layers=(()=>{ let m=null; root.traverse(o=>{ if(!m&&o.isMesh) m=o; }); return m?m.layers.mask:null; })();
+	const lay=(mesh,name)=>{ mesh.name=name; if(layers!==null) mesh.layers.mask=layers; root.add(mesh); return mesh; };
+	const screens=[];
+	for(const [name,display] of PIT_NEW_DISPLAYS){ const q=glass[name]; if(!q) continue;
+		const canvas=document.createElement("canvas"); canvas.width=canvas.height=512;
+		const tex=new THREE.CanvasTexture(canvas); tex.minFilter=THREE.LinearFilter; tex.generateMipmaps=false; tex.colorSpace=THREE.SRGBColorSpace;   // the default filter would REGENERATE mipmaps on every upload
+		const mesh=lay(new THREE.Mesh(pit_glass(q),screen_contrast(new THREE.MeshBasicMaterial({ map:tex, toneMapped:false }),display)),"screen_"+display);
+		screens.push({ mesh, canvas, tex, display, height:pit_pane(q).height }); }
+	u.screens=screens; for(const sc of screens) ddi_blit(sc);
+	for(const [name,[kind,part]] of Object.entries(PIT_WINDOWS)){ const q=glass[name]; if(!q) continue;
+		const p=pit_pane(q), f=face_canvas(Math.max(8,Math.round(p.width*PIT_NEW_WINDOW_SCALE)),Math.max(8,Math.round(p.height*PIT_NEW_WINDOW_SCALE)));
+		const mesh=lay(new THREE.Mesh(new THREE.PlaneGeometry(p.width,p.height),new THREE.MeshBasicMaterial({ map:f.tex, toneMapped:false })),"window_"+name);
+		mesh.position.copy(p.position); mesh.quaternion.copy(p.quaternion);
+		pit_new.windows.push({ mesh, ...f, name, kind, part }); }
+	ifei_dirty=true; ufc_dirty=true;
+	const dial=(name,size,material)=>{ const d=dials[name]; if(!d) return null; const f=face_canvas(size,size), at=pit_disc(d);
+		const mesh=lay(new THREE.Mesh(new THREE.CircleGeometry(at.radius,48),material(f.tex)),"dial_"+name); mesh.position.copy(at.position); mesh.quaternion.copy(at.quaternion);
+		return { mesh, ...f }; };
+	const standby={ asi:dial("standby_airspeed",256,gauge_material), alt:dial("standby_altimeter",256,gauge_material), vsi:dial("standby_climb",256,gauge_material), adi:dial("standby_attitude",256,gauge_material) };
+	if(Object.values(standby).every(Boolean)){ u.standby=standby; standby_draw(standby,{}); }
+	{ const f=dial("azimuth",160,tex=>new THREE.MeshBasicMaterial({ map:tex, toneMapped:false })); if(f){ u.rwr={ ...f, last:0, count:0 }; rwr_draw(u.rwr); } }   // the ALR-67's display lights itself
+	{ const f=dial("radar_altitude",160,gauge_material); if(f){ u.radalt={ ...f, last:0 }; radalt_draw(u.radalt,1e9,law_index,radalt_inhibited(),false); } }
+	{ const f=dial("brake_pressure",128,gauge_material); if(f){ u.brake={ ...f, psi:null }; brake_draw(u.brake,brake_accumulator); } }
+	{ const f=dial("cabin_altitude",160,gauge_material); if(f){ u.cabin={ ...f, feet:null }; cabin_draw(u.cabin,0); } }
+	{ const f=dial("clock",256,gauge_material); if(f){ u.clock={ ...f, shown:"" }; clock_draw(u.clock); } }
+	{ const f=dial("hydraulic_pressure",256,gauge_material); if(f) u.hydraulic={ ...f, one:null, two:null }; }   // drawn as either system's pressure moves (pit_new_light)
+	{ const f=dial("battery",256,gauge_material); if(f) u.battery={ ...f, e:null, u:null }; }   // the E/U BATT voltmeter, drawn as either battery's volts move (pit_new_light)
+	{ // The emergency instrument light (NATOPS 2.6.2.8, #17): a white light on the right side of the instrument panel
+		// that lights the standby flight instruments on a double generator failure, with no cockpit control: a spot
+		// above, outboard and aft of the standby cluster's middle, aimed at it. Off until the generators are (lamps_update).
+		const middle=new THREE.Vector3(), centres=["standby_airspeed","standby_altimeter","standby_climb","standby_attitude"].map(n=>dials[n]).filter(Boolean);
+		if(centres.length){ for(const d of centres) middle.add(new THREE.Vector3().fromArray(d.centre)); middle.multiplyScalar(1/centres.length);
+			const emergency=new THREE.SpotLight(0xffffff,0,0.9,0.55,0.6,2); emergency.position.copy(middle).add(new THREE.Vector3(-0.20,0.21,0.23));
+			emergency.target.position.copy(middle); emergency.layers.set(LAYER_OWN); root.add(emergency); root.add(emergency.target);
+			u.emergency=emergency; } }
+	pit_mirrors(); pit_hud();
+	pit_new.faces=true; }
+// pit_mirrors lays the rear-view mirrors' glass (the points file's cockpit.mirrors: each mirror's middle in its joint's
+// frame, its face, across and up, and size), each a quad on the joint that carries it with the canopy, in the
+// silvered glass the mirrors' live reflection switches (mirror_faces_find), and sets them from the design eye.
+function pit_mirrors(){ const list=(PIT_NEW_POINTS as any).cockpit?.mirrors||[], f=pit_new.fitted; if(!list.length||!f) return;
+	const silvered=new THREE.MeshStandardMaterial({ color:0xd4d8dc, metalness:1, roughness:0.05, envMap:mirror_env&&mirror_env.texture });
+	mirror_mats.push(silvered);
+	for(const [k,m] of list.entries()){ const node=f.nodes.get(m.joint)??f.root.getObjectByName(m.joint); if(!node) continue;
+		const right=new THREE.Vector3().fromArray(m.right).normalize(), up=new THREE.Vector3().fromArray(m.up).normalize(), normal=new THREE.Vector3().crossVectors(right,up).normalize();
+		if(normal.dot(new THREE.Vector3().fromArray(m.normal))<0) normal.negate();
+		const mesh=new THREE.Mesh(new THREE.PlaneGeometry(m.size[0],m.size[1]),silvered); mesh.name="mirror_"+k;
+		mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right,new THREE.Vector3().crossVectors(normal,right),normal));
+		mesh.position.fromArray(m.at).addScaledVector(normal,0.0002);   // a hair off the glass, as a lamp's glow
+		mesh.layers.set(LAYER_OWN); node.add(mesh); }
+	const meshes=[]; f.root.traverse(o=>{ if(o.isMesh&&o.name.startsWith("mirror_")) meshes.push(o); });
+	const holder={ traverse:fn=>meshes.forEach(fn) };   // mirror_faces_find walks what it is given
+	mirror_faces_find(holder); mirror_set(ownship.group); }
+// pit_hud fits the HUD's symbology to the detailed cockpit's combiner (the points file's cockpit.combiner, each plate's
+// corners), seen from the design eye: the glass as the box round both plates (x fore and aft, y up, its half width
+// and half height), its outline the plates' hull clipped to the window the eye sees through the frame and over the
+// housing, and its field in degrees from the waterline: up to the glass's top, down to that window's floor, and to the
+// narrower side. Each sight line is cast at the cockpit as glass_clear casts at the old one's.
+function pit_hud(){ const g=ownship.group, plates=(PIT_NEW_POINTS as any).cockpit?.combiner, eye=g.userData.eye, root=pit_new.root; if(!plates||!plates.length||!eye||!root) return;
+	const frame=g.userData.exterior?.frame||{ x:0, y:0, z:0 };
+	const points=plates.flat().map(p=>new THREE.Vector3(p[0]+frame.x,p[1]+frame.y,p[2]+(frame.z||0)));
+	const lo=new THREE.Vector3(Infinity,Infinity,Infinity), hi=new THREE.Vector3(-Infinity,-Infinity,-Infinity); for(const p of points){ lo.min(p); hi.max(p); }
+	const glass={ x:(lo.x+hi.x)/2, y:(lo.y+hi.y)/2, hw:(hi.z-lo.z)/2, hh:(hi.y-lo.y)/2 };
+	g.userData.glass=glass;
+	const angle=(dy,dx)=>Math.atan2(dy,dx)/D2R;
+	g.updateMatrixWorld(true);
+	const rc=new THREE.Raycaster(); rc.layers.mask=-1; rc.far=3;
+	const from=g.localToWorld(new THREE.Vector3(eye.x,eye.y,0)), toward=new THREE.Vector3();
+	const combiner=root.getObjectByName("combiner");
+	const solid=[]; root.traverse(o=>{ if(o.isMesh&&o!==combiner&&o.name!=="combiner"&&!o.name.startsWith("legends")&&!o.name.startsWith("lit_")&&!o.name.startsWith("lamp_")&&!o.name.startsWith("screen_")&&!o.name.startsWith("window_")&&!o.name.startsWith("dial_")&&!o.name.startsWith("mirror_")) solid.push(o); });
+	// a sight line to a point of the glass is clear when nothing solid of the cockpit stands between the eye and it
+	const clear=(x,y,z)=>{ const to=g.localToWorld(new THREE.Vector3(x,y,z)), d=to.distanceTo(from); toward.copy(to).sub(from).normalize(); rc.set(from,toward);
+		return !rc.intersectObjects(solid,false).some(h=>h.distance<d-0.002); };
+	const x=glass.x;
+	let floor=lo.y; for(let y=glass.y;y>=lo.y;y-=0.001){ if(!clear(x,y,0)){ floor=y+0.001; break; } }   // down the centreline to where the housing cuts the view
+	let side=glass.hw; for(let z=0;z<=glass.hw;z+=0.001){ if(!clear(x,Math.max(eye.y,floor),z)||!clear(x,Math.max(eye.y,floor),-z)){ side=Math.max(0,z-0.001); break; } }   // out along the waterline's row to the frame
+	const hull=(pts)=>{ pts=pts.map(p=>[p.z,p.y,p.x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+		const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+		const half=(list)=>{ const out=[]; for(const p of list){ while(out.length>1&&cross(out[out.length-2],out[out.length-1],p)<=0) out.pop(); out.push(p); } return out; };
+		const lower=half(pts), upper=half(pts.slice().reverse()); return lower.slice(0,-1).concat(upper.slice(0,-1)); };
+	const cut=(poly,axis,bound,above)=>{ const out=[], inside=(p)=>above?p[axis]>=bound:p[axis]<=bound;
+		for(let k=0;k<poly.length;k++){ const a=poly[k], b=poly[(k+1)%poly.length];
+			if(inside(a)) out.push(a);
+			if(inside(a)!==inside(b)){ const f=(bound-a[axis])/(b[axis]-a[axis]); out.push(a.map((v,i)=>v+(b[i]-v)*f)); } }
+		return out; };
+	const outline=cut(cut(cut(hull(points),1,floor,true),0,-side,true),0,side,false);
+	if(outline.length>=3) g.userData.outline=outline;   // [z, y, x] per hull vertex, group frame
+	glass.field={ top:angle(hi.y-eye.y,x-eye.x), floor:angle(eye.y-floor,x-eye.x), side:angle(side,x-eye.x) }; }
+// clock_draw draws the clock (FO-5 item 37, #129): its dial, the hour, minute and sweep second hands on the jet's own
+// time (gauges clockH, clockM, clockS, which the ship's clock sets) and the elapsed time hand, a turn an hour
+// (clock_elapsed). Redrawn as its second moves.
+function clock_draw(ck){ const g=ownship.gauges||{}, h=g.clockH??0, m=g.clockM??0, s=g.clockS??0, e=clock_elapsed(), key=Math.floor(s)+"|"+Math.floor(m)+"|"+Math.floor(e);
+	if(key===ck.shown) return; ck.shown=key;
+	const x=face_start(ck), R=STANDBY_R;
+	for(let k=0;k<60;k++){ const a=k/60*Math.PI*2-Math.PI/2, major=k%5===0; face_tick(x,a,R,major?R-16:R-8,major?3:1.5); }
+	x.font="bold 26px monospace"; for(let k=1;k<=12;k++) face_label(x,k/12*Math.PI*2-Math.PI/2,R-34,String(k));
+	x.font="bold 12px monospace"; x.fillText("ET",STANDBY_C,STANDBY_C+40);
+	face_needle(x,(h%12)/12*Math.PI*2,R*0.5,6);   // the hour hand
+	face_needle(x,(m%60)/60*Math.PI*2,R*0.78,4);   // the minute hand
+	x.save(); x.fillStyle="#e0b040"; x.translate(STANDBY_C,STANDBY_C); x.rotate((e%3600)/3600*Math.PI*2); x.fillRect(-1.5,-R*0.9,3,R*0.9); x.restore();   // the elapsed time hand, a turn an hour
+	x.save(); x.strokeStyle="#f0f0e8"; x.lineWidth=1.5; x.translate(STANDBY_C,STANDBY_C); x.rotate((s%60)/60*Math.PI*2); x.beginPath(); x.moveTo(0,16); x.lineTo(0,-R*0.92); x.stroke(); x.restore();   // the sweep second hand
+	ck.tex.needsUpdate=true; }
+// The new cockpit's hydraulic pressure indicator (NATOPS 2.7.1, FO-5 item 47), which the old cockpit shows with its model's own
+// needles: HYD 1 and HYD 2 each a pointer over one dial, 0 to 5,000 psi round 270 deg clockwise from the lower left, at the
+// rate those needles turn (gauges.hyd1 and hyd2, radians from zero: 2.83 at about 3,000 psi)
+const HYD_ZERO=-Math.PI*0.75, HYD_RATE=Math.PI*1.5/5;   // radians from twelve o'clock at 0 psi, and per 1,000 psi
+function hyd_face(f,one,two){ const x=face_start(f), R=STANDBY_R;
+	for(let i=0;i<=10;i++){ const a=HYD_ZERO+i*0.5*HYD_RATE-Math.PI/2, major=i%2===0;
+		face_tick(x,a,R,major?R-18:R-10,major?3:1.5);
+		if(major){ x.font="bold 24px monospace"; face_label(x,a,R-38,String(i/2)); } }
+	x.font="bold 15px monospace"; x.fillText("HYD",STANDBY_C,STANDBY_C-34);
+	x.font="11px monospace"; x.fillText("PSI X 1000",STANDBY_C,STANDBY_C+42);
+	for(const [value,label] of [[two,"2"],[one,"1"]] as [number,string][]){ const a=HYD_ZERO+value;
+		face_needle(x,a,R-16,5);
+		x.font="bold 14px monospace"; face_label(x,a-Math.PI/2,R*0.42,label); }
+	f.tex.needsUpdate=true; }
+function pit_new_light(){ if(!pit_new.fitted||!ownship.group.userData.pitnew) return false;
+	if(!pit_new.faces) pit_faces();
+	{ const h=ownship.group.userData.hydraulic, g=ownship.gauges||{}; if(h&&(h.one!==(g.hyd1??0)||h.two!==(g.hyd2??0))){ h.one=g.hyd1??0; h.two=g.hyd2??0; hyd_face(h,h.one,h.two); } }
+	{ const b=ownship.group.userData.battery, g=ownship.gauges||{}; if(b&&(b.e!==(g.voltsE??16)||b.u!==(g.voltsU??16))){ b.e=g.voltsE??16; b.u=g.voltsU??16; volt_face(b,b.e,b.u); } }   // and the voltmeter as either battery's volts move   // redrawn as either system's pressure moves
+	{ const g=ownship.gauges, v=pit_values; if(g){   // one record, refilled each frame
+		v["cockpit.throttle_left"]=g.throttleL; v["cockpit.throttle_right"]=g.throttleR;   // the throttle levers follow the flight's own, OFF to MAX (the gauges' lever travel)
+		v["cockpit.pitch"]=g.stickPitch||0; v["cockpit.roll"]=g.stickRoll||0; v["cockpit.rudder"]=hotas.pedals||0;   // the stick follows the hands (back and right positive) and the pedals the feet (right rudder positive), -1 to 1
+		v["cockpit.canopy"]=ownship.canopy??0; v["cockpit.canopy_gone"]=canopy_gone?1:0;   // the mirrors and chart light ride the canopy, and leave with it when it is jettisoned (#113)
+		v["cockpit.compass"]=g.compass==null?undefined:((g.compass/D2R)%360+360)%360;   // the standby compass's card turns to what it reads (compass_card), degrees
+		if(seat_move(ownship.group,Math.min(0.1,Math.max(0,glance-seat_clock)))){ seat_fit=seat_lift; pit_hud(); } seat_clock=glance;   // the seat's motor, and the HUD fitted afresh from where it stopped
+		if(pit_fly(pit_new.fitted,pit_new_wire(pit_new.fitted,v))) pit_new.pose++; } }   // and every wired control to what the game holds (#308); a pose that moved is counted, for the pointer's ring
+	for(const [group,m] of pit_new.inks) m.emissiveIntensity=0.6*(group==="caution"?(unpowered?0:knob_level("warn")):group==="console"?lighting.consoles:lighting.instrument);   // each lighting group by its interior lights knob, all of them dark with the generators (2.6.2.8)
+	{ const f=pit_new.fitted; pit_shine(f,(name,lamp)=>buses.essential&&(lamps_testing||!!pit_lamps[name]||(!!lamp&&pit_wired(f,lamp))));   // a light its own switch lights (the SPN RCVY light at RCVY, #324), or every light under the lights test, on the essential bus as every warning light is (#116)
+		for(const m of pit_new.glows.values()) m.color.setHex(PIT_LAMPS[m.userData.colour]).multiplyScalar(m.userData.indexer?knob_level("indexer"):lighting.warn); }   // WARN/CAUT and the NITE mode dim every warning, caution and advisory light (2.6.2.1, 2.17.2.2); the indexer its own knob
+	if(!cfg.shadows) return false;
+	pit_sun.color.copy(sun.color); pit_sun.intensity=sun.intensity; pit_shade(pit_sun,cockpit_cam.position,sun_dir);
+	sun.visible=false; pit_sun.visible=true; renderer.shadowMap.needsUpdate=true; return true; }
+if(DEV_MODE) (dev_global as any).dev_pitsun=(hex)=>{ if(hex!==undefined&&pit_new.root) pit_new.root.traverse(o=>{ if(o.isMesh&&!o.name.startsWith("legends")) o.material.color.setHex(hex); });   // dev (#302): the prototype repainted (a light grey shows its shadows), and the cockpit sun's state
+	return { shadows:cfg.shadows, enabled:renderer.shadowMap.enabled, map:!!pit_sun.shadow.map, size:pit_sun.shadow.map?pit_sun.shadow.map.width:0, cast:(()=>{ let n=0; ownship.group.traverse(o=>{ if(o.isMesh&&o.castShadow&&o.layers.test(cockpit_cam.layers)) n++; }); return n; })(), receive:(()=>{ let n=0; pit_new.root?.traverse(o=>{ if(o.isMesh&&o.receiveShadow) n++; }); return n; })() }; };
+if(DEV_MODE) (dev_global as any).dev_pitwhat=(x,y)=>{ const ray=new THREE.Raycaster(); ray.layers.set(LAYER_OWN); ray.setFromCamera(new THREE.Vector2((x/HW)*2-1,-(y/HH)*2+1),cockpit_cam);   // dev (#302): what part of the ownship a css pixel in the cockpit view shows, and its ancestors
+	const h=ray.intersectObject(ownship.group,true).find(k=>shown(k.object)); if(!h) return null; const names=[]; for(let o=h.object;o&&o!==ownship.group;o=o.parent) names.push(o.name||"?"); return { names, distance:+h.distance.toFixed(3), material:[h.object.material].flat()[0]?.name }; };   // i18n-format-ok: developer probe readout, never shown to a player
+if(DEV_MODE) (dev_global as any).dev_pitwork=(name,direction)=>{ const f=pit_new.fitted; if(!f) return null; const c=f.points.joints[name];   // dev (#324): work a control of the detailed cockpit by name as a click does (+1 right button, -1 left), and read back every drive it may move and its lamps
+	const moved=pit_work(f,{ name, x:0, y:0, radius:1, depth:1, world:new THREE.Vector3() },direction); if(f.held) pit_let(f);
+	pit_new_light(); return { moved, value:c&&f.values[c.drive], held:c?.holds&&f.values[c.holds.drive], lamps:[...f.lamps].filter(([,m])=>m.visible).map(([n])=>n) }; };
+if(DEV_MODE) (dev_global as any).dev_pitnew=()=>pit_new.fitted?{ info:pit_new.info, screens:{ laid:pit_new.faces, list:(ownship.group.userData.screens||[]).map(k=>[k.display,k.canvas.width,k.mesh.visible,k.mesh.layers.mask]), quads:(()=>{ const out=[]; pit_new.root.traverse(o=>{ if(o.name.startsWith("screen_")||o.name.startsWith("window_")||o.name.startsWith("dial_")){ o.updateMatrixWorld(true); const v=new THREE.Vector3().fromBufferAttribute(o.geometry.attributes.position,0).applyMatrix4(o.matrixWorld); const c=new THREE.Vector3().fromBufferAttribute(o.geometry.attributes.position,0); o.geometry.computeBoundingBox(); const m=o.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(o.matrixWorld).project(cockpit_cam), px=[Math.round((m.x+1)/2*HW),Math.round((1-m.y)/2*HH)]; out.push([o.name,o.visible,px,(dev_global as any).dev_pitwhat(px[0],px[1]),o.material.color.getHexString(),o.material.map&&o.material.map.image&&o.material.map.image.width]); } }); return out; })(), legend0:(()=>{ let m=null; pit_new.root.traverse(o=>{ if(!m&&o.name.startsWith("legends")) m=o; }); return m?[m.name,m.layers.mask]:null; })(), glass:Object.keys((PIT_NEW_POINTS as any)?.cockpit?.screens||{}) }, joints:pit_new.fitted.posed.length, values:{ ...pit_new.fitted.values }, legends:[...pit_new.fitted.legends.keys()],
+	rings:pit_rings(pit_new.fitted.nodes,pit_new.fitted.points,cockpit_cam,HW,HH).map(r=>({ name:r.name, x:Math.round(r.x), y:Math.round(r.y), radius:+r.radius.toFixed(1) })),   // i18n-format-ok: developer probe readout, never shown to a player
+	bytes:(()=>{ let n=0; pit_new.root.traverse(o=>{ if(!o.isMesh) return; for(const a of Object.values(o.geometry.attributes)) n+=a.array.byteLength; if(o.geometry.index) n+=o.geometry.index.array.byteLength; if(o.isSkinnedMesh&&o.skeleton.boneTexture) n+=o.skeleton.boneTexture.image.data.byteLength; }); return n; })(),   // its geometry's and bone texture's bytes on the graphics card
+	meshes:(()=>{ let n=0; pit_new.root.traverse(o=>{ if(o.isMesh) n++; }); return n; })() }:null;   // dev (#302): the prototype's cockpit pass cost, its joints, its drives and where its rings land (css px)
 async function exterior_load(spec){ const e=spec.exterior, points=e.points.points;
 	const stocked=await model_stock(e.url, renderer), leg=points.gear.left;
 	const frame=new THREE.Vector3(e.seat[0]-leg.axle[0], e.seat[1]-(leg.axle[1]-leg.radius), 0);
 	const proto=new THREE.Group(); proto.name="exterior"; proto.position.copy(frame); proto.add(stocked.scene.clone(true)); proto.updateMatrixWorld(true);
+	mirror_mats.push(...model_glazed(proto, mirror_env&&mirror_env.texture));   // the canopy's and windscreen's glass reflect the sky as the mirrors do, from this renderer's own map (decision 8 Glass)
 	return { proto, frame, joints:e.points.joints, points }; }
 // exterior_profile measures the gun's signature on our own model: the port at the points file's muzzle, the skin's
 // top line behind it for the gas streak (gun_profile, which takes the muzzle as its distance aft of the nose's tip).
@@ -5776,48 +4968,13 @@ async function init_external_model(kind){
 	kind=kind||"fa18c"; const spec=AIRCRAFT_MODELS[kind]||AIRCRAFT_MODELS.fa18c;
 	if(fleet[kind]||fleet_loading[kind]) return fleet_loading[kind]; // one load per aircraft
 	let finish; fleet_loading[kind]=new Promise(r=>{ finish=r; });
-	const tag=spec.url;
 	try{
-		const stocked=await model_stock(spec.url, renderer);   // the library's parse, shared with the loadout preview and warmed by the menu; what follows works on a clone, the stock is never posed in place
-		const gltf={ scene:stocked.scene.clone(true), animations:stocked.animations };
-		{ try{
-				for(const fix of spec.pose||[]){ let o=null; gltf.scene.traverse(x=>{ if(!o&&x.name===fix.node) o=x; }); if(o) o.quaternion.set(...fix.quaternion); }   // static pose corrections for mid-animation-authored nodes, before anything captures rest poses
-				for(const twin of spec.twins||[]){ const o=gltf.scene.getObjectByName(twin.node); if(o&&o.parent){ const c=o.clone(true); c.name=twin.name; o.parent.add(c); } }   // a part the model draws once and the jet has twice, copied in place under its own name for the rig
-				for(const cut of spec.cut||[]) model_cut(gltf.scene, cut);
-				const proto=normalise_model(gltf.scene, spec);
-				const rig=rig_build(spec, gltf.animations||[]);
-				// Stand the drawn model on its wheels: normalise_model centres on the
-				// bounding box, which GLB edits move. Scrub the gear rig to the grounded
-				// pose, find the drawn wheel bottoms, and lift the model so they land on
-				// the physics resting plane (spec.stance below the origin).
-				const gearrig=rig.find(r=>r.name==="gear"&&r.clip);
-				if(gearrig&&spec.stance){
-					const mixer=new THREE.AnimationMixer(proto), action=mixer.clipAction(gearrig.clip);
-					action.play(); action.paused=true;
-					action.time=gearrig.t0+(1-(spec.squat||0))*(gearrig.t1-gearrig.t0); mixer.update(0); proto.updateMatrixWorld(true);
-					let low=1e9; const lv=new THREE.Vector3(); const bottoms=[];
-					proto.traverse(x=>{ if(!x.isMesh) return; const pa=x.geometry.attributes.position;
-						for(let i=0;i<pa.count;i++){ lv.fromBufferAttribute(pa,i).applyMatrix4(x.matrixWorld); if(lv.y<low) low=lv.y; if(lv.y<low+0.6) bottoms.push([lv.x,lv.y]); } });
-					if(low>-8&&low<-1){ proto.children[0].position.y=(-spec.stance)-low;   // clones inherit; each aircraft's own gear scrub re-poses the struts every frame
-						// Pin the drawn nose wheel onto the physics nose gear: the forward-most
-						// wheel-bottom cluster is the nose contact, and shifting it onto
-						// spec.nose keeps the shuttle, cat spot and align tool nosewheel-true.
-						const wb=bottoms.filter(q=>q[1]<low+0.35);
-						if(wb.length>3){ const mx=Math.max(...wb.map(q=>q[0]));
-							const nosewb=wb.filter(q=>q[0]>mx-1.2), nx=nosewb.reduce((a,q)=>a+q[0],0)/nosewb.length;
-							if(spec.nose&&Math.abs(spec.nose-nx)<1.5) proto.children[0].position.x+=(spec.nose-nx); } }
-				}
-				proto.traverse(o=>{ if(o.isMesh&&o.material){ const list=Array.isArray(o.material)?o.material:[o.material]; list.forEach((mm,ix)=>{
-					if(/^EMISSIVE_LIGHTS$/.test(mm.name||"")) instrument_mats.push(mm);   // the main panel's own emissive placards follow the INST PNL knob too (#21)
-					if(mm.name==="Mirrors"){ const glass=mm.clone(); glass.metalness=1; glass.roughness=0.05; glass.color=new THREE.Color(0xd4d8dc); glass.envMap=mirror_env&&mirror_env.texture; mirror_mats.push(glass); if(Array.isArray(o.material)) o.material[ix]=glass; else o.material=glass; }   // the canopy bow's side mirrors: matte white plastic in the model, silvered glass here
-					if(mm.map&&/^Material_1[24]$/.test(mm.name||"")){ const lit=mm.clone(); lit.emissiveMap=mm.map; lit.emissive=new THREE.Color(0xffffff); lit.emissiveIntensity=0.32; instrument_mats.push(lit); if(Array.isArray(o.material)) o.material[ix]=lit; else o.material=lit; } }); } });   // instrument backlighting (#99) on this jet's own copy of the two cockpit gauge materials: the stock's are shared with the loadout preview
-				if(spec.exterior) fleet_exterior[kind]=await exterior_load(spec);   // our own model, before the loading gate opens: no jet is drawn with the old one outside
-				fleet[kind]={ proto, rig, profile:gun_profile(proto,AIRCRAFT_MODELS[kind]||{}) };
-				void init_far_model(kind); if(fleet_exterior[kind]) fleet[kind].profile=exterior_profile(fleet_exterior[kind]);   // the distant stages follow; until they arrive every jet is drawn in full
-				if(kind===(cfg.aircraft||"fa18c")) model_active=true;   // the loading gate waits on the ownship's aircraft
-				apply_model_all(); finish();
-			}catch(e){ finish(); throw new Error("aircraft model: failed to process "+tag+": "+(e&&e.message||e)); } }
-	}catch(e){ finish(); throw new Error("aircraft model: not loaded "+tag+" ("+((e&&e.message)||e)+")"); }
+		fleet_exterior[kind]=await exterior_load(spec);   // before the loading gate opens
+		fleet[kind]={ profile:exterior_profile(fleet_exterior[kind]) };
+		void init_far_model(kind);   // the distant stages follow; until they arrive every jet is drawn in full
+		if(kind===(cfg.aircraft||"fa18c")) model_active=true;   // the loading gate waits on the ownship's aircraft
+		apply_model_all(); finish();
+	}catch(e){ finish(); throw new Error("aircraft model: not loaded "+spec.exterior.url+" ("+((e&&e.message)||e)+")"); }
 }
 
 // ============================================================================
@@ -5842,6 +4999,16 @@ function init_missile_model(kind){
 // the flight, the origin at its centre of gravity. Until the model has landed the round flies as the dart, and the
 // model is fetched.
 function dress_round(group,kind){ if(!dress(group,kind,missile_protos,model=>model.traverse(o=>{ if(o.isMesh) o.castShadow=cfg.shadows; }))) void init_missile_model(round_kinds[kind]); }
+// round_stage draws a flying round at its distance's stage (#49), on the jets' limits (STAGE_LIMITS): its full model
+// while it is 80 reference pixels long or more, its distant stage (rounds-far.glb, one draw call) down to 2, and past
+// that nothing but its smoke trail and its motor's far point. Without the distant stage it keeps its full model.
+function round_stage(group,range){ const name=group.userData.round, full=group.userData.model; if(!name||!full) return;
+	let far=group.userData.far;
+	if(far&&far.name!==name){ far.removeFromParent(); far=group.userData.far=null; }   // the pool's slot dressed as another kind
+	if(!far&&rounds_far[name]){ far=group.userData.far=rounds_far[name].clone(true); group.add(far); }
+	if(!far) return;
+	const i=group.userData.stage=stage_for(screen_size(MISSILE_POINTS[name].points.length,range),group.userData.stage??0);
+	full.visible=i===0; far.visible=i===1||i===2; }
 
 // ============================================================================ optional external carrier model
 // Placed so bow -> +X (yaw 90; flip to -90 or +180 if reversed) and the waterline sits at y=0.
@@ -6737,8 +5904,7 @@ function trigger_missile(){
 function trigger_amraam(){
 	if(weapons_hold || ownship.launching || (ownship.gear??0)<=0.98 || (ownship.amraam|0)<=0) return;
 	const track=RADAR.stt??RADAR.ls;
-	const next=amraam_departure(ownship).name, visual=amraam_visual||burning_stores(ownship).includes(next);   // a round burning on its rail goes off as a VISUAL shot, lock or none: firing it off is the way out before it cooks the jet off
-	if(!visual && track==null){ notice(translate("NO RADAR LOCK")); return; }
+	const next=amraam_departure(ownship).name, visual=amraam_visual||track==null||burning_stores(ownship).includes(next);   // a round burning on its rail goes off as a VISUAL shot, lock or none: firing it off is the way out before it cooks the jet off. With no target designated the shot is VISUAL too (#269), as the HUD's field-of-view circle, shown then, says: a maddog, its seeker after what lies in the circle
 	if(MULTIPLAYER){
 		// Multiplayer (#27): the server flies the round and judges the warhead; the
 		// client raises the trigger edge and spends its own magazine to keep the SMS
@@ -6862,7 +6028,7 @@ function step_amraam(m,dt,behind=0){
 	m.px=state.x; m.py=state.y; m.pz=state.z; m.vx=state.vx; m.vy=state.vy; m.vz=state.vz;
 	m.phase=state.phase; m.stale=state.stale; m.flew=state.time; m.mach=state.mach; m.rangeToGo=state.range; m.least=state.least;
 	m.mesh.position.set(m.px,m.py,m.pz);
-	m.motor=state.burning; burn(m.mesh,MOTOR_EXIT["120c"],m.motor,camera.position.distanceTo(m.mesh.position));   // its flame while the motor burns (#205)
+	m.motor=state.burning; { const range=camera.position.distanceTo(m.mesh.position); burn(m.mesh,MOTOR_EXIT["120c"],m.motor,range); round_stage(m.mesh,range); }   // its flame while the motor burns (#205), and its stage at this range
 	{ const w=flight_wind(m.px,m.py,m.pz); m.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),new THREE.Vector3(m.vx-w.x,m.vy-w.y,m.vz-w.z).normalize()); }   // it points into the air it flies through
 	if(state.fused&&truth){   // the warhead speaks through battle, exactly like the 9M's
 		m.active=false; m.mesh.visible=false; round_drop(m.slot);
@@ -7011,7 +6177,7 @@ function step_missiles(dt,behind=0){ for(const m of missiles){ if(!m.active){ co
 		m.vx+=(m.vx-w.x)/spd*thrust*dt; m.vy+=(m.vy-w.y)/spd*thrust*dt; m.vz+=(m.vz-w.z)/spd*thrust*dt; }
 	else if(m.loose||!guided){ spd=Math.hypot(m.vx-w.x,m.vy-w.y,m.vz-w.z)||1; const next=Math.max(spd-5e-5*spd*spd*dt,60)/spd; m.vx=w.x+(m.vx-w.x)*next; m.vy=w.y+(m.vy-w.y)*next; m.vz=w.z+(m.vz-w.z)*next; }
 	m.px+=m.vx*dt;m.py+=m.vy*dt;m.pz+=m.vz*dt; m.mesh.position.set(m.px,m.py,m.pz); m.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),new THREE.Vector3(m.vx-w.x,m.vy-w.y,m.vz-w.z).normalize());   // it points into the air it flies through
-	m.motor=m.burn>0; burn(m.mesh,MOTOR_EXIT["9m"],m.motor,camera.position.distanceTo(m.mesh.position));   // its flame while the motor burns (#205)
+	m.motor=m.burn>0; { const range=camera.position.distanceTo(m.mesh.position); burn(m.mesh,MOTOR_EXIT["9m"],m.motor,range); round_stage(m.mesh,range); }   // its flame while the motor burns (#205), and its stage at this range
 	if(m.enemy && !m.heard && m.flew>1){   // the near pass (#80): an enemy round crossing its distance minimum to the ownship close aboard is HEARD — the only cue a passive heater gives that it just missed
 		const fx=(m.px-ownship.pos.x), fy=m.py-ownship.pos.y, fz=(m.pz-ownship.pos.z);
 		const span=Math.hypot(fx,fy,fz);
@@ -7137,7 +6303,6 @@ function blast_fire(b){ const turn=Math.PI/6, c=Math.cos(turn), s=Math.sin(turn)
 	const dx=ownship.fwd.x*c+ownship.right.x*s, dy=ownship.fwd.y*c+ownship.right.y*s, dz=ownship.fwd.z*c+ownship.right.z*s;
 	explosion_at(ownship.pos.x+dx*b.distance,ownship.pos.y+dy*b.distance,ownship.pos.z+dz*b.distance);
 	if(b.death) explosion_at(ownship.pos.x,ownship.pos.y,ownship.pos.z,"own"); }
-let sweep_pending=null;   // ?sweep dev hook (#105): rig entry name to sweep once the model resolves
 function apply_harm(kind){ const words=flight_get(); if(!words) return;
 	if(kind==="wing"){ for(let i=4;i<8;i++) words[STATE.element+i]=1; }   // left wing outboard: the asymmetry rolls the jet
 	if(kind==="engine"){ words[STATE.engine_harm]=0.8; }
@@ -7857,33 +7022,7 @@ function build_aircraft_lights(){   // the position lights (red port, green star
 		landing:[ mk(0xfff4d8,4.6,-1.2,0,2.6) ], spot, spotTarget:st, nose:{x:4.6,y:-1.2} };             // forward landing light: the nose glow (in the group) + the spotlight beam (in the scene)
 	position_aircraft_lights();
 }
-function position_aircraft_lights(){   // pin the lights to the real airframe: cluster the loaded model's extreme vertices for the wingtips (full span) and the tail/nose (centreline only, so a swept stabilator tip or missile fin can't win). The hardcoded offsets are only a pre-load fallback.
-	if(!aircraft_lights) return; const m=ownship.group.children.find(c=>c.userData.model); if(!m) return;
-	if(ownship.group.userData.exterior) return exterior_lights(ownship.group.userData.exterior);
-	ownship.group.updateMatrixWorld(true);
-	const inv=new THREE.Matrix4().copy(ownship.group.matrixWorld).invert(), v=new THREE.Vector3();
-	const each=f=>m.traverse(o=>{ if(!o.isMesh) return; const p=o.geometry&&o.geometry.getAttribute("position"); if(!p) return;
-		for(let i=0;i<p.count;i++){ f(v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld).applyMatrix4(inv)); } });
-	let zmin=1e9,zmax=-1e9,xmax=-1e9;   // aircraft-local: +x nose, +y up, +z starboard; the nose restricted to |z|<0.9 (centreline)
-	each(p=>{ if(p.z<zmin)zmin=p.z; if(p.z>zmax)zmax=p.z; if(Math.abs(p.z)<0.9&&p.x>xmax)xmax=p.x; });
-	if(zmin>1e8||xmax<-1e8) return;
-	const acc={port:[0,0,0,0],stbd:[0,0,0,0],nose:[0,0,0,0]}, add=(a,p)=>{ a[0]+=p.x; a[1]+=p.y; a[2]+=p.z; a[3]++; };
-	each(p=>{ if(p.z-zmin<0.3) add(acc.port,p); if(zmax-p.z<0.3) add(acc.stbd,p);
-		if(Math.abs(p.z)<0.9&&xmax-p.x<0.4) add(acc.nose,p); });
-	const mean=a=>({x:a[0]/a[3], y:a[1]/a[3], z:a[2]/a[3]});
-	const port=mean(acc.port), stbd=mean(acc.stbd), nose=mean(acc.nose);
-	const set=(pts,x,y,z)=>{ const a=pts.geometry.getAttribute("position"); a.setXYZ(0,x,y,z); a.needsUpdate=true; };
-	const L=aircraft_lights;
-	set(L.pos[0], port.x, port.y, zmin); set(L.pos[1], stbd.x, stbd.y, zmax);   // the red and green on the wingtip extremities
-	const f=fins(each); if(f){ set(L.pos[2], f.stbd.aft+0.05, f.stbd.top-0.12, f.stbd.z);   // the white just below the right fin's tip, on its trailing edge (2.6.1.2)
-		set(L.strobe[0], f.port.x, f.port.top-0.45, f.port.face-0.03); set(L.strobe[1], f.stbd.x, f.stbd.top-0.45, f.stbd.face+0.03); }   // the strobes on the fins' outboard faces (2.6.1.4)
-	const lit=(AIRCRAFT_MODELS[own_aircraft()]||{}).lights;
-	if(lit){ const [lx,ly,lz]=lit.lex, [hx,hy,hz]=lit.hinge; set(L.pos[3], lx, ly, -lz); set(L.pos[4], lx, ly, lz); set(L.pos[5], hx, hy, -hz); set(L.pos[6], hx, hy, hz); }
-	let gn=null; m.traverse(o=>{ if(o.name==="gear_nose") gn=o; });   // the nose-gear strut node in the GLB (bind pose = gear down)
-	if(gn){ const p=new THREE.Vector3(); gn.getWorldPosition(p); p.applyMatrix4(inv); L.nose={x:p.x+0.15, y:p.y-1.1}; }   // partway down the strut from the hinge
-	else L.nose={x:xmax-3.5, y:-1.2};
-	set(L.landing[0], L.nose.x, L.nose.y, nose.z);   // landing light on the nose gear strut (as on the real Hornet), so it exists only with the gear down
-}
+function position_aircraft_lights(){ const x=ownship.group.userData.exterior; if(aircraft_lights&&x) exterior_lights(x); }   // the lights at our model's points file's places
 // exterior_lights pins the pilot's lights to our own model's points file (NATOPS 2.6.1's lights, triangulated from the
 // photos): the position lights on the LEX edges, the fold fairings' tips and the right fin's tip pod, the strobes on
 // the fins, and the landing light on the nose strut. Each rides the part it sits on (its node: the outer wing
@@ -7909,20 +7048,6 @@ function exterior_lights_ride(){ const L=aircraft_lights; if(!L||!L.ride) return
 	for(const r of L.ride){ g.worldToLocal(_ride.copy(r.local).applyMatrix4(r.node.matrixWorld));
 		const a=r.sprite.geometry.getAttribute("position"); a.setXYZ(0,_ride.x,_ride.y,_ride.z); a.needsUpdate=true;
 		if(r.name==="landing") L.nose={ x:_ride.x, y:_ride.y }; } }
-// fins: the vertical tails from the airframe's vertices (aircraft-local, each(f) calls f on every one), or null.
-// Each side's tip is the top 0.3 m of everything outboard of the centreline: its centre, its trailing edge
-// (aft) and its top; face is the fin's outboard surface 0.35 to 0.55 m below the tip, the fins being canted.
-function fins(each){
-	const side=p=>p.z<-0.9?"port":p.z>0.9?"stbd":null, f={ port:{ x:0, y:0, z:0, n:0, top:-1e9, aft:1e9, face:null }, stbd:{ x:0, y:0, z:0, n:0, top:-1e9, aft:1e9, face:null } };
-	each(p=>{ const s=side(p); if(s&&p.y>f[s].top) f[s].top=p.y; });
-	each(p=>{ const s=side(p); if(!s||f[s].top-p.y>=0.3) return; const t=f[s]; t.x+=p.x; t.y+=p.y; t.z+=p.z; t.n++; if(p.x<t.aft) t.aft=p.x; });
-	if(!f.port.n||!f.stbd.n) return null;
-	for(const t of [f.port,f.stbd]){ t.x/=t.n; t.y/=t.n; t.z/=t.n; }
-	each(p=>{ const s=side(p); if(!s) return; const t=f[s], below=t.top-p.y;
-		if(below<0.35||below>0.55||Math.abs(p.x-t.x)>0.3) return;
-		if(t.face===null||(s==="port"?p.z<t.face:p.z>t.face)) t.face=p.z; });
-	for(const t of [f.port,f.stbd]) if(t.face===null) t.face=t.z;
-	return f; }
 let build_error="";   // first cockpit-builder failure, surfaced via dev_probe
 const instrument_mats=[];   // the two gauge-atlas materials and the panel's emissive placards: they stay shared with the loaded model (apply_model_to), where instrument_backlight sets them from INST PNL
 let backlight_state="";
@@ -7933,34 +7058,30 @@ const EMERGENCY_LIGHT=0.5;   // the white emergency instrument light's intensity
 // (2.6.2.4), CONSOLES the console lighting (2.6.2.3), FLOOD the white floods (2.6.2.5) and WARN/CAUT the
 // lens brightness within NITE's low range, each from its knob (knob_level): the pre-flight leaves INST
 // PNL a dim wash by day and up at night, CONSOLES and FLOOD on at night. Both generators gone (2.6.2.8)
-// takes the integral lighting and the floods with them. NVG is not modelled: the game has no goggles.
-// The FLOOD switch beside the knob (2.6.2.5, aircraft 161353 THRU 163782) sets what the knob lights: at
-// COCKPIT the floods and the chart light on the canopy arch, at CHART the chart light alone. The pre-flight
-// leaves it at COCKPIT, where the model draws it.
-const FLOOD={ chart:0, cockpit:1 };
+// takes the integral lighting and the floods with them. NVG is not modelled: the game has no goggles, so the MODE
+// switch's NVG is NITE's dim range and NORM the day's (knobs.mode, the time of day's until the pilot moves it). The
+// CHART knob beside FLOOD (aircraft 163985 and up, 2.6.2.5) lights the chart light on the canopy arch on its own.
 const lighting={ mode:"day", instrument:0.22, consoles:0, flood:0, chart:0, warn:1 };
-function lighting_set(){ const night=cfg.tod==="night";   // none of it on the L key, the exterior lights master switch
+function lighting_set(){ const night=knobs.mode===null?cfg.tod==="night":knobs.mode===0;   // none of it on the L key, the exterior lights master switch; MODE at NVG (0) the NITE range
 	lighting.mode=night?"nite":"day";
 	lighting.instrument=unpowered?0:knob_level("instrument");
 	lighting.consoles=unpowered?0:knob_level("consoles");
-	lighting.flood=unpowered||travel_at("floodswitch")===FLOOD.chart?0:knob_level("flood");
-	lighting.chart=unpowered?0:knob_level("flood");
+	lighting.flood=unpowered?0:knob_level("flood");
+	lighting.chart=unpowered?0:knob_level("chart");
 	lighting.warn=night?0.2+0.5*knob_level("warn"):1; }
 function instrument_backlight(){
 	lighting_set(); const level=lighting.instrument;
 	const key=level.toFixed(2)+lighting.warn.toFixed(2); if(key===backlight_state) return; backlight_state=key;   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
-	for(const mm of instrument_mats) mm.emissiveIntensity=level;
-	const g=ownship.group;   // WARN/CAUT and the NITE mode dim every warning, caution and advisory light (2.6.2.1, 2.17.2.2): a lens's painted legend multiplies by its material colour, a plain lamp's colour is its own at that level
-	if(g&&g.userData.lamps) g.traverse(o=>{ if(o.userData.lens) o.material.color.setScalar(lighting.warn); else if(o.userData.lit!==undefined) o.material.color.setHex(o.userData.lit).multiplyScalar(lighting.warn); }); }
+	for(const mm of instrument_mats) mm.emissiveIntensity=level; }
 let cockpit_flood=null, console_lights=null, chart_light=null;
 // ============================================================================ panel systems (G1)
 // Knobs the pilot has turned (#11, #23, #115): null keeps the level the pre-flight leaves, the time of
 // day's for the interior lights and full for the rest. A click turns one a fifth of its throw, right
 // clockwise and brighter. hmd is the HMD OFF/BRT knob on the spin recovery panel (2.21.6, figure 2-52),
 // where the model still paints MAP GAIN: OFF at its bottom stop, as a deck or runway start leaves it.
-const knobs={ instrument:null, consoles:null, flood:null, warn:null, symbology:null, indexer:null, ufc:null, ifei:null, hmd:null, black:null, balance:null };
+const knobs={ instrument:null, consoles:null, flood:null, chart:null, warn:null, symbology:null, indexer:null, ufc:null, ifei:null, hmd:null, black:null, balance:null, mode:null };
 function knob_level(k){ if(knobs[k]!==null) return knobs[k]; const night=cfg.tod==="night";
-	return k==="instrument"?(night?0.62:0.22):(k==="consoles"||k==="flood")?(night?1:0):k==="warn"?(night?0.7:1):(k==="black"||k==="balance")?0.5:1; }   // BLK LVL and BAL at 12 o'clock (#139)
+	return k==="instrument"?(night?0.62:0.22):(k==="consoles"||k==="flood"||k==="chart")?(night?1:0):k==="warn"?(night?0.7:1):(k==="black"||k==="balance")?0.5:1; }   // BLK LVL and BAL at 12 o'clock (#139)
 function knob_turn(k,d){ knobs[k]=THREE.MathUtils.clamp(Math.round((knob_level(k)+(d<0?-0.2:0.2))*100)/100,0,1); }   // hundredths, so five clicks from full reach the OFF stop exactly
 // The displays' own controls (#115): each DDI's brightness selector, OFF, NIGHT, AUTO or DAY, and its
 // BRT knob (NATOPS 2.13.4.1.1, 2.13.4.1.2); the AMPCD's OFF/BRT knob, whose bottom stop is OFF, and its
@@ -7990,8 +7111,8 @@ function display_press(d,control,direction){ const s=displays[d], up=direction>=
 	else s.mode=SELECTOR[THREE.MathUtils.clamp(SELECTOR.indexOf(s.mode)+(up?1:-1),0,3)]; }
 function displays_light(){ const u=ownship.group.userData;
 	for(const sc of u.screens||[]){ sc.mesh.material.color.setScalar(display_level(sc.display)); if(sc.mesh.material.userData.contrast) sc.mesh.material.userData.contrast.value=display_contrast(sc.display); }
-	if(u.ufc) u.ufc.mesh.material.color.setScalar(buses.ac&&fed(2,"b")?0.3+0.7*knob_level("ufc"):0);
-	if(u.ifei) u.ifei.mesh.material.color.setScalar(buses.ac?(lighting.mode==="nite"?0.3+0.7*knob_level("ifei"):1):0);
+	const ufc_level=buses.ac&&fed(2,"b")?0.3+0.7*knob_level("ufc"):0, ifei_level=buses.ac?(lighting.mode==="nite"?0.3+0.7*knob_level("ifei"):1):0;   // the UFC's BRT knob, and the IFEI's, which works only under NITE
+	for(const w of pit_new.windows) w.mesh.material.color.setScalar(w.kind==="ufc"?ufc_level:ifei_level);
 	if(u.rwr) u.rwr.mesh.material.color.setScalar(buses.ac&&fed(3,"a")&&suite.receiver.power?1:0); }   // the azimuth indicator is dark without ac power (#116), and with the set's POWER off (#9)
 function symbology(){ return buses.ac&&fed(2,"a")?knob_level("symbology")*(hud_panel.range==="night"?0.45:1):0; }   // the HUD's SYM BRT knob, its bottom stop OFF (2.13.4.8.2), in the selector's range as a DDI's NIGHT takes the lower (#139); the HUD is on the ac buses
 // The electrical power panel (#21, NATOPS 2.5, figure 2-9): the L and R GEN switches, NORM or OFF, and
@@ -8052,8 +7173,20 @@ function battery_switch(){   // the BATT SW caution (2.5.3.3): on the ground the
 	return electrics.battery!=="on"||!buses.ac; }
 // The E/U BATT voltmeter (2.5.3.2): 1 V steps from 16 to 20 V, 2 V steps to 30, on equal divisions.
 // At OFF both needles rest at 16 V; at ORIDE only E reads; a battery reads 24 V full and 20.5 V spent,
-// and 28 V on charge with a generator on the line.
-function volt_angle(volts){ const step=volts<20?volts-16:4+(volts-20)/2; return 1.55+(step-6)*0.155; }
+// and 28 V on charge with a generator on the line. Its face on the ELEC panel (#333, f55289467443): BATT
+// over two scales, E's needle on the left half and U's on the right, each from the middle, 30 V near the
+// top and 16 V low at the side; where each scale's ends fall is guessed from that photo.
+const VOLT_TOP=35*D2R, VOLT_SPAN=110*D2R;   // radians from twelve o'clock to 30 V, and on down to 16 V
+function volt_step(volts){ const v=THREE.MathUtils.clamp(volts,16,30); return v<20?v-16:4+(v-20)/2; }   // divisions above 16 V, 0 to 9
+function volt_turn(volts,side){ return side*(VOLT_TOP+(9-volt_step(volts))/9*VOLT_SPAN); }   // clockwise from twelve o'clock: side -1 E's half, +1 U's
+function volt_face(f,e,u){ const x=face_start(f), R=STANDBY_R;
+	for(const side of [-1,1]) for(let s=0;s<=9;s++){ const a=side*(VOLT_TOP+(9-s)/9*VOLT_SPAN)-Math.PI/2, major=s===0||s===4||s===9;
+		face_tick(x,a,R,major?R-20:R-11,major?3:1.5);
+		if(s===4||s===9){ x.font="bold 26px monospace"; face_label(x,a,R-42,s===4?"20":"30"); } }
+	x.font="bold 24px monospace"; x.fillText("BATT",STANDBY_C,STANDBY_C-52);
+	x.font="bold 22px monospace"; face_label(x,-160*D2R-Math.PI/2,R*0.5,"E"); face_label(x,160*D2R-Math.PI/2,R*0.5,"U");
+	face_needle(x,volt_turn(e,-1),R-16,5); face_needle(x,volt_turn(u,1),R-16,5);
+	f.tex.needsUpdate=true; }
 function battery_volts(k){ if(electrics.battery==="off"||(electrics.battery==="oride"&&k==="u")) return 16;
 	return buses.ac?28:20.5+3.5*electrics.charge[k]; }
 // The start systems (#133, NATOPS 2.4.2, 2.1.1.6, 2.5.4, 7.2): the APU, the ENG CRANK switch and the ground power
@@ -8120,9 +7253,11 @@ function parked_deck(){ const p=SHIP.parking, h=p.heading*D2R, nose=(AIRCRAFT_MO
 // anti-ice and rain switch act on nothing: the game has no icing, rain or temperatures, and NATOPS gives
 // the pitot heater and the windshield a caution only for a failure (2.12.1.4, 2.16.4.2).
 const BLEED=["loff","norm","roff","off"];
-const BLEED_DETENTS=[0,0.3075,0.653,0.92];   // the knob's clip fraction at each position: its 282° sweep eases, and the four sit 90° apart from its authored L OFF
 const ecs={ bleed:1, valves:[true,true], through:false };
-function bleed_turn(d){ ecs.bleed=THREE.MathUtils.clamp(ecs.bleed+(d<0?-1:1),0,3);
+function bleed_turn(d){ bleed_set(THREE.MathUtils.clamp(ecs.bleed+(d<0?-1:1),0,3)); }
+// bleed_set puts the knob at a position (BLEED's order): at OFF the valves are latched shut until the knob is next at NORM,
+// where they reopen (2.14.5)
+function bleed_set(k){ ecs.bleed=k;
 	if(!buses.ac) return;
 	if(BLEED[ecs.bleed]==="off") ecs.through=true;
 	else if(BLEED[ecs.bleed]==="norm"&&ecs.through){ ecs.valves=[true,true]; ecs.through=false; } }
@@ -8298,35 +7433,31 @@ function update_gauges(out){   // instrument channels for the cockpit rig (#99)
 		hyd1:gL>0.03?2.83:0, hyd2:gR>0.03?2.83:0,              // ~3000 psi on the 0-5k arc while its own engine's pump turns: HYD 1 on the left AMAD, HYD 2 on the right (2.7.1); an engine failure takes its side's system (NATOPS 15.4)
 		foldpull:fold_handle==="lock"?0:1,                       // the wing fold handle out of LOCK (2.11.1), for its travel along the shaft
 		baro:baro_set,                                           // the standby altimeter's barometric setting, hundredths of inHg (2.12.4, #16)
-		voltsE:volt_angle(battery_volts("e")), voltsU:volt_angle(battery_volts("u")),   // the E/U BATT voltmeter (#21)
+		voltsE:battery_volts("e"), voltsU:battery_volts("u"),   // the E/U BATT voltmeter (#21), volts
 		clockH:(now.getHours()%12)+now.getMinutes()/60, clockM:now.getMinutes()+now.getSeconds()/60, clockS:now.getSeconds(),
 		casKt:cas, fpm, spoolL:gL, spoolR:gR, reheatL:bL, reheatR:bR, fuelRaw:lbs, externalRaw:extlbs, wingRaw:wingLbs, centreRaw:centreLbs, mach:out[STATE.mach]||0,
 		track:vh>2?Math.atan2(vx,-vz):null, ground:vh*1.944 };   // track null at taxi speeds — the diamond parks off the rose rather than swinging with tyre scrub
 	{ const step=Math.max(0,t-(systems_at??t)); systems_at=t;   // the panel systems on the core's clock: the buses (#21, #116), what they light (#115), INTR WING (#18), the cockpit's pressure (#14) and the spin recovery display (#12)
-		power_step(out); start_step(out,step); displays_light(); bezel_turn(); centre_turn(); plates_turn(); wing_step(lbs,step); cabin_step(out,step); spin_step(out); }
+		power_step(out); start_step(out,step); displays_light(); wing_step(lbs,step); cabin_step(out,step); spin_step(out); }
 	lamps_update(out);
-	const ind=ownship.group.userData.indexer;
-	const glow=buses.ac?knob_level("indexer"):0;   // the HUD panel's AOA indexer knob (2.13.4.8.7, #115); the indexer is dark without ac power
-	if(ind&&(INDEXER_TEST||lamps_testing)){ ind.slow.opacity=glow; ind.donut.opacity=glow; ind.fast.opacity=glow; }   // the lights test lights all three (NATOPS 2.6.2.11, 2.12.10)
-	else if(ind){ const alpha=(out[STATE.alpha]||0)/D2R;
-		// The indexer lights with the gear down and weight off wheels, and flashes
-		// when the hook is up with the hook bypass switch in CARRIER (NATOPS
-		// 2.12.10); FIELD holds it steady, and the solenoid lets FIELD go the
-		// moment the hook is lowered.
-		if((ownship.hook??0)>=0.5||!buses.essential) hook_bypass="carrier";   // the solenoid lets FIELD go with the hook lowered or the aircraft's power removed (2.12.10)
-		const blink=((ownship.hook??0)<0.5&&hook_bypass==="carrier")?(Math.floor(glance*3)%2):1;
-		const lit=(out[STATE.extension]||0)>0.9 && !ownship.grounded && blink>0;
-		// The bands of NATOPS figure 2-19 (161520 and up), each symbol fully lit or
-		// dark: SLOW 9.3° up, SLIGHTLY SLOW 8.8-9.3° (chevron and donut), ON SPEED
-		// 7.4-8.8°, SLIGHTLY FAST 6.9-7.4° (donut and chevron), FAST below 6.9°.
-		// The nose strut's approach lights take the same bands, flash and conditions
-		// (2.6.1.6: all gear down and locked, weight off the gear), green, amber
-		// and red for the chevron, donut and chevron, whatever the indexer's knob
-		ind.bands={ slow:lit&&alpha>=8.8, fast:lit&&alpha<7.4, donut:lit&&alpha>=6.9&&alpha<9.3 };
-		ind.slow.opacity = ind.bands.slow?glow:0;
-		ind.fast.opacity = ind.bands.fast?glow:0;
-		ind.donut.opacity= ind.bands.donut?glow:0; }
-	approach_lights(ind&&!(INDEXER_TEST||lamps_testing)?ind.bands:null); }
+	const glow=buses.ac&&knob_level("indexer")>0.02, testing=INDEXER_TEST||lamps_testing;   // the HUD panel's AOA indexer knob (2.13.4.8.7, #115); the indexer is dark without ac power, and the lights test lights all three (NATOPS 2.6.2.11, 2.12.10)
+	const alpha=(out[STATE.alpha]||0)/D2R;
+	// The indexer lights with the gear down and weight off wheels, and flashes
+	// when the hook is up with the hook bypass switch in CARRIER (NATOPS
+	// 2.12.10); FIELD holds it steady, and the solenoid lets FIELD go the
+	// moment the hook is lowered.
+	if((ownship.hook??0)>=0.5||!buses.essential) hook_bypass="carrier";   // the solenoid lets FIELD go with the hook lowered or the aircraft's power removed (2.12.10)
+	const blink=((ownship.hook??0)<0.5&&hook_bypass==="carrier")?(Math.floor(glance*3)%2):1;
+	const lit=(out[STATE.extension]||0)>0.9 && !ownship.grounded && blink>0;
+	// The bands of NATOPS figure 2-19 (161520 and up), each symbol fully lit or
+	// dark: SLOW 9.3° up, SLIGHTLY SLOW 8.8-9.3° (chevron and donut), ON SPEED
+	// 7.4-8.8°, SLIGHTLY FAST 6.9-7.4° (donut and chevron), FAST below 6.9°.
+	// The nose strut's approach lights take the same bands, flash and conditions
+	// (2.6.1.6: all gear down and locked, weight off the gear), green, amber
+	// and red for the chevron, donut and chevron, whatever the indexer's knob
+	const bands={ slow:lit&&alpha>=8.8, fast:lit&&alpha<7.4, donut:lit&&alpha>=6.9&&alpha<9.3 };
+	pit_lamps.indexer_slow=glow&&(testing||bands.slow); pit_lamps.indexer_centre=glow&&(testing||bands.donut); pit_lamps.indexer_fast=glow&&(testing||bands.fast);
+	approach_lights(testing?null:bands); }
 // strobing: whether the strobes' flash is on now; they flash about once a second (NATOPS 2.6.1.4)
 function strobing(){ return (sim_time*1000%1100)<70; }
 // lenses_own gives a jet its own copy of each lens's finish (LENSES), its emissive the light's colour and dark
@@ -8955,10 +8086,6 @@ addEventListener("keydown",e=>{ if(e.target instanceof HTMLInputElement||e.targe
 			else crash_ownship("eject",""); }   // the red centre banner announces it — no notice-line duplicate; the recording's Fate and the game-over panel say the pilot punched out
 		const scenario=TEST_SCENARIOS&&e.ctrlKey&&e.shiftKey&&/^Digit\d$/.test(k);   // Ctrl+Shift+1..0: scripted landing test scenarios (dev-only), off Shift+digit, which the views' options own (#260); the chord reads Shift+digit, so the views below stand aside for it
 		if(scenario) start_test((+k.slice(5)+9)%10);
-		if(TEST_SCENARIOS && e.shiftKey && k==="KeyY"){ stab_cycle=(stab_cycle+1)%8; notice("STAB ANGLE "+stab_cycle); }   // Shift+Y (dev): stab orientation cycle, +90° per press — the user reports the correct number
-		if(TEST_SCENARIOS && e.shiftKey && k==="KeyA"){ const rig=ownship.group.userData.rig||[];   // Shift+A (dev): rig calibration — cycle subsystems, sweeping the active one 0..1
-			rig_sweep = rig_sweep+1 > rig.length ? 0 : rig_sweep+1;
-			notice(rig_sweep ? "RIG SWEEP: "+rig[rig_sweep-1].name : "RIG SWEEP OFF"); }
 		if(TEST_SCENARIOS && e.shiftKey && k==="KeyX"){ const u=cloud_mat.uniforms.uDebug; u.value=u.value>0.5?0:1; }   // Shift+X (dev, moved off Shift+C for the canopy): keep the cloud render path but zero the cloud contribution — the definitive plumbing-vs-cloud-light A/B
 		// The views (#260): a view's key (1-6) enters it, and pressed again in it steps its major option; with Shift,
 		// its minor one. Either key's first press from another view only enters it, so nothing changes unseen. The
@@ -9053,474 +8180,46 @@ const _click_ray=new THREE.Raycaster(); _click_ray.layers.enable(LAYER_OWN);
 const _click_at=new THREE.Vector2();
 function pit_click(e){
 	if(map_on||!running) return;
+	const f=pit_new.fitted; if(!f) return;
+	if(!playback){ const r=pit_pick(f,e.clientX,e.clientY);   // the control whose grip's ring holds the pointer (#308)
+		if(r){ pit_new_click(f,r,e.button===2?1:e.button===0?-1:0); return; } }   // through its wire to the game; a replay's controls are the recording's
+	if(e.button!==0) return;   // past the rings only a display's picture answers a click: the TDC on the attack format and on the grid (#30)
 	const list=ownship.group.userData.screens; if(!list) return;
 	_click_ray.setFromCamera(_click_at.set((e.clientX/HW)*2-1,-(e.clientY/HH)*2+1),cockpit_cam);
-	if(e.button===1){   // the middle button pushes and pulls: the height indicator's knob (2.12.5.4.1), the standby attitude indicator's pull to cage knob (25.2.4.2), the T/O TRIM button in the RUD TRIM knob (#19) and the gear handle turned and pulled (#128)
-		if(playback) return;
-		const s=pit_target(e); if(s&&s.name==="ruddertrim") pit_press("trim.takeoff",0); else if(s&&s.name==="gearlever") pit_press("gear.emergency",0); else if(s&&s.action==="canopy.jettison") pit_press("canopy.jettison",0); else if(s&&s.hold) pit_press(s.hold,0);   // and a control that is pushed or pulled as well as turned (hold)
-		return; }
-	if(e.button===2){ if(!playback) pit_switch(e); return; }   // the right button only works the switches (#19) - and a replay's switches are the recording's: the screens, the IFEI and the lenses keep their left-click behaviour
-	{ const u=ownship.group.userData.ifei; const on=u&&_click_ray.intersectObject(u.mesh,false)[0];   // the IFEI's six pushbuttons; the hold length tells ET a reset from a press
-		const button=on&&ifei_button_at(on.point); if(button){ ifei_click(button,(performance.now()-press_at)/1000); return; } }   // a click elsewhere on the unit falls through to the panel behind it
-	{ const button=ownship.group.userData.ufc&&ufc_key_at(e.clientX,e.clientY);   // the UFC's pushbuttons (#15), the cap under the click (#139)
-		if(button){ ufc_press(button); return; } }
-	{ const u=ownship.group.userData, l=u.lamps||{}, targets=[l.caution,u.silence,l.fireL,l.fireR].filter(Boolean);   // the MASTER CAUTION light, the silence button (#20) and the two FIRE lights: the press the key makes
-		const on=targets.length?_click_ray.intersectObjects(targets,false)[0]:null;
-		if(on){ if(on.object===u.silence) tone_silence(); else if(on.object===l.fireL||on.object===l.fireR){ if(!playback) fire_press(on.object===l.fireL?0:1); } else caution_press(); return; } }
-	const hit=_click_ray.intersectObjects(list.map(sc=>sc.mesh),false)[0];
-	if(!hit||!hit.uv){
-		{ const b=ddi_button_at(e.clientX,e.clientY); if(b){ if(ddi_press(b.display,b.pb)) screens_update(); return; } }   // a pushbutton on a display's bezel, where the pilot presses it (#105); its legend inside the glass presses it too
-		if(!playback&&pit_switch(e)) return;   // a switch or handle under the pointer (#19), tested after the screens so the bezel and TDC paths are unchanged; a replay's are the recording's
-		if(PANEL_POINT){ const h=_click_ray.intersectObject(ownship.group,true).find(k=>!k.object.userData.overlay&&shown(k.object));   // measuring click: report where on the panel the pilot pointed
-			if(h){ const p=ownship.group.worldToLocal(h.point.clone());
-				dev_probe_text="panel y="+p.y.toFixed(3)+" z="+p.z.toFixed(3)+" x="+p.x.toFixed(3)+" ("+(h.object.name||"?")+")";   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
-				try{ navigator.clipboard.writeText(dev_probe_text); }catch(_){ /* clipboard optional */ } } }   // the WHOLE line — the node name and depth matter as much as y,z
-		return; }
-	const sc=list.find(s=>s.mesh===hit.object);
-	const px=hit.uv.x*512, py=(1-hit.uv.y)*512, pb=button_of(px,py);
-	const st=ddi_state[sc.display];
-	if(pb===0&&st&&!st.menu&&st.page==="rdr"){ if(rdr_face(px,py)){ ddi_dirty=true; screens_update(); } return; }   // a face click on the attack format is the TDC (#30)
-	if(pb===0&&st&&!st.menu&&st.page==="grid"){ if(grid_face(px,py)){ ddi_dirty=true; screens_update(); } return; }   // and on the square identification grid
-	if(ddi_press(sc.display,pb)) screens_update(); }   // dirty redraw NOW — a press must answer this frame
-// pit_switch finds the switch or handle under the pointer and presses it (#19): a
-// raycast at the switch meshes first, then the nearest switch origin, seat or
-// painted control within a few pixels, because a 16 mm lever is a handful of
-// pixels at 1x, or within its face where zoom makes that larger. The right button
-// (up, forward, clockwise) is +1, the left -1; a two-position control flips on either (FLIPS, #122).
-const _click_p=new THREE.Vector3();
-function pit_target(e){ const g=ownship.group, list=g.userData.switches||[];
-	{ const on=face_target(); if(on) return on; }   // a control drawn on one of the faces (FACE_SEATS)
-	const meshes=[]; for(const s of list) if(!s.seat) for(const m of s.meshes) if(shown(m)) meshes.push(m);   // a seated switch's parts are hidden: it is found at its seat
-	const h=meshes.length?_click_ray.intersectObjects(meshes,false)[0]:null;
-	if(h) return list.find(s=>s.meshes.includes(h.object));
-	let least=Infinity, hit=null;
-	const near=(s,local,radius)=>{ const at=screen_of(local,radius); if(!at) return;
-		const d=Math.hypot(at[0]-e.clientX,at[1]-e.clientY); if(d<=Math.max(PIT_CLICK_RADIUS,at[2])&&d<least){ least=d; hit=s; } };
-	for(const s of list){ if(s.seat){ near(s,_click_p.fromArray(s.seat.at),s.seat.r); continue; }
-		const o=s.objects[0]; if(!o||!shown(o)) continue; near(s,g.worldToLocal(o.getWorldPosition(_click_p)),0); }
-	for(const s of PIT_SPOTS) near(s,_click_p.fromArray(s.at),s.r||PIT_SPOT_RADIUS);   // the painted controls (PIT_SPOTS)
-	return hit; }
-// FLIPS: the two-position controls whose press takes a direction, which a click sends as 0, the flip their keys send
-// (#122), so neither button is a dead click at a stop. The autopilot still sets the gear handle by direction. The other
-// two-position controls flip on any press already.
-const FLIPS=new Set(["canopy","radar","launch.bar","record.source","spin.recovery","arm","comm.landing","identification.master","gear",
-	...Object.keys(TRAVEL).filter(k=>TRAVEL[k]===2).map(k=>"travel."+k)]);
-function pit_switch(e){ const hit=pit_target(e); if(!hit) return false;
-	if(hit.action) pit_press(hit.action,FLIPS.has(hit.action)?0:e.button===2?1:-1);
-	return true; }
-if(DEV_MODE) (dev_global as any).dev_target=function(px,py){ _click_ray.setFromCamera(_click_at.set((px/HW)*2-1,-(py/HH)*2+1),cockpit_cam);   // dev: the control a click on a css pixel would work - its switch's name, its action and what a middle click does
-	const s=pit_target({ clientX:px, clientY:py }); return s?{ name:s.name||"", action:s.action||"", hold:s.hold||"" }:null; };
-const PIT_CLICK_RADIUS=12;   // css px: the nearest-origin fallback's reach
-if(DEV_MODE) (dev_global as any).dev_centre=()=>({ keys:Object.fromEntries(Object.entries(CENTRE_KEYS).map(([name,[face,y,z]])=>[name,centre_point(face,y,z,BEZEL.lift+BEZEL.cap)])),   // dev: the centre panel's key faces and its knobs' and switches' seats, group frame (#139)
-	controls:Object.fromEntries([...Object.keys(CENTRE_KNOBS),...Object.keys(CENTRE_TOGGLES)].map(a=>[a,centre_seat(a).at])) });
-if(DEV_MODE) (dev_global as any).dev_key=(px,py)=>ufc_key_at(px,py);   // dev: the UFC key a click on a css pixel presses (#139)
+	const on=_click_ray.intersectObjects(list.map(sc=>sc.mesh),false)[0], sc=on&&on.uv&&list.find(k=>k.mesh===on.object); if(!sc) return;
+	const px=on.uv.x*512, py=(1-on.uv.y)*512, st=ddi_state[sc.display];
+	if(button_of(px,py)!==0||!st||st.menu) return;
+	if((st.page==="rdr"&&rdr_face(px,py))||(st.page==="grid"&&grid_face(px,py))){ ddi_dirty=true; screens_update(); } }
 if(DEV_MODE) (dev_global as any).dev_press=(action,direction)=>{ pit_press(action,direction); return true; };   // dev: work a cockpit control as a click on it would, by its action (#141)
-if(DEV_MODE) (dev_global as any).dev_plates=()=>{ const root=ownship.group.userData.plates; if(!root) return null; const u=root.userData;   // dev: the plates' controls - each knob's and toggle's click seat (group frame), what it shows and each lever's throw - the SELECT JETT knob's and the canopy handle's, and each plate's frame and legends (#141-#146)
-	return { seats:Object.fromEntries(plate_spots().map(s=>[s.action,s.at.map(v=>Math.round(v*1e4)/1e4)])), knobs:Object.fromEntries(Object.keys(u.pointers).map(a=>[a,Math.round(-u.pointers[a].rotation.z/D2R)])),
-		toggles:Object.fromEntries(Object.keys(u.levers).map(a=>[a,plate_toggle(a)])), levers:Object.fromEntries(Object.entries(u.levers).map(([a,l])=>[a,Math.round(-l.rotation.x/D2R)])),
-		frames:Object.fromEntries(Object.entries(plates.PLATES).map(([k,p])=>[k,{ origin:p.origin, right:p.right, up:p.up, normal:plates.normal(p), legends:p.legends.map(l=>l.at) }])), guards:Object.fromEntries(Object.keys(u.guards).map(a=>[a,Math.round(u.guards[a].rotation.x/D2R)])),
-		select:u.select?Math.round(-u.select.turn.rotation.z/D2R):null, handle:u.handle?Math.round(-u.handle.rotation.z/D2R):null,
-		boxes:Object.fromEntries([["handle",u.handle],["select",u.select&&u.select.turn]].filter(([,o])=>o).map(([k,o])=>{ const b=extent_of(o.children.filter(m=>m.isMesh),k)||extent_of([],k); return [k,b?[b.box.min.toArray(),b.box.max.toArray()].map(v=>v.map(n=>Math.round(n*1e4)/1e4)):null]; })), faces:Object.keys(u.faces), states:{ ir_cool, spin_switch, taping, taping_source, uncooled:uncooled() } }; };
-if(DEV_MODE) (dev_global as any).dev_brow=()=>{ const g=ownship.group, b=g.userData.lampsGroup; if(!b) return null; g.updateMatrixWorld(true);   // dev: each glareshield lens's centre, group frame (#140)
-	return b.children.map(m=>g.worldToLocal(m.getWorldPosition(new THREE.Vector3())).toArray().map(v=>Math.round(v*1e4)/1e4)); };
 // ---- the cockpit pointer (#105) ----
 // In the cockpit the mouse is the pilot's hand on the panel, so the pointer
 // shows while it moves and for a couple of seconds after; every other flying
 // view keeps it hidden. A ring marks the control a left click there would work,
 // found in pit_click's order and kept in the jet's frame so it rides the panel.
 const POINTER_IDLE=2;   // wall seconds of stillness before the pointer hides again
-// MARK_SIZES: the ring round the control under the pointer comes in three sizes, its
-// radius in metres so it grows with the zoom as the control does: small for the
-// pushbuttons, keys, panel toggles and small knobs, whose half sizes measure 3-10 mm;
-// medium for the console switches, the larger knobs and the lamps, 11-20 mm; large for
-// the handles and the instruments' faces, 21 mm and up. Each bound sits in the gap
-// between two of those clusters. MARK_SMALLEST keeps a far ring in sight (css px).
-const MARK_SIZES=[{ radius:0.01, bound:0.0105 }, { radius:0.018, bound:0.021 }, { radius:0.03, bound:Infinity }], MARK_SMALLEST=6;
-const pointer={ x:0, y:0, moved:-Infinity, seen:[NaN,NaN,NaN,NaN,NaN], mark:null, screen:null };   // seen: the pointer's x and y, the head's azimuth and elevation and the zoom the mark was found for (NaN: none); mark: the control under it, { at, radius } in the jet's frame; screen: where the ring was drawn
+const pointer={ x:0, y:0, moved:-Infinity, seen:[NaN,NaN,NaN,NaN,NaN,NaN], mark:null, screen:null };   // seen: the pointer's x and y, the head's azimuth and elevation, the zoom and the cockpit's pose (pit_new.pose) the mark was found for (NaN: none); mark: the ring of the control under it (pit_pick); screen: where the ring was drawn [x, y, radius]
 function pointer_seen(e){ pointer.x=e.clientX; pointer.y=e.clientY; pointer.moved=performance.now()/1000; }
 stage.addEventListener("pointermove",pointer_seen,{ signal });
 stage.addEventListener("pointerdown",pointer_seen,{ signal });
 function pointer_shown(){ return cfg.view==="cockpit"&&!map_on&&performance.now()/1000-pointer.moved<POINTER_IDLE; }
-// plane_point is a point on a PlaneGeometry quad, from its texture coordinates, in the world.
-function plane_point(mesh,u,v){ const p=mesh.geometry.parameters; return mesh.localToWorld(new THREE.Vector3((u-0.5)*p.width,(v-0.5)*p.height,0)); }
-// DDI_BUTTONS: the modelled pushbuttons round each display, outside its glass,
-// measured off head-on captures of the bare panel (dev_overlays, dev_pick): the
-// centre line of each row (y of the top and bottom rows, z of the side columns)
-// and the five centres along the sides, top to bottom, and along the top and
-// bottom rows, left to right. The top rows sit in the glare shield's shadow and
-// take the bottom rows' centres, as the display's own layout does.
-const DDI_BUTTONS={
-	left:{ top:0.4535, bottom:0.2843, left:-0.3053, right:-0.1295, down:[0.415,0.393,0.368,0.3455,0.3225], across:[-0.264,-0.241,-0.218,-0.194,-0.170] },
-	right:{ top:0.454, bottom:0.2846, left:0.126, right:0.3015, down:[0.416,0.3925,0.368,0.3455,0.322], across:[0.167,0.192,0.214,0.238,0.261] },
-	center:{ top:0.202, bottom:0.0398, left:-0.0815, right:0.077, down:[0.1575,0.1355,0.1115,0.0895,0.068], across:[-0.0465,-0.0235,-0.001,0.021,0.044] } };
-// The displays' bezels (#132): the model paints them, pushbuttons and knobs and all, on the cockpit shell's
-// low-detail atlas at about 550 texels a metre, so zoomed in they read as grey smears. Each gets a plate over the
-// paint and its controls as geometry, sharp at any zoom: a cap on every pushbutton (DDI_BUTTONS) and the knobs and
-// rockers of DDI_KNOBS and DDI_ROCKERS, the knobs that turn with a pointer at their setting (bezel_turn).
-function build_bezels(g){
-	if(g.userData.bezels&&g.userData.bezels.parent===g) return;
-	const plates=[], light=[], dark=[], pointers={};
-	// at: a part placed in the bezels' frame - x across (the jet's z), y up, z toward the pilot - turned clockwise by turn degrees
-	const at=(geo,y,z,depth,turn=0)=>{ if(geo.index) geo=geo.toNonIndexed(); geo.clearGroups(); if(turn) geo.rotateZ(-turn*D2R); geo.translate(z,y,depth); return geo; };
-	const disc=(r,height)=>new THREE.CylinderGeometry(r,r,height,40).rotateX(Math.PI/2);   // its axis toward the pilot
-	const cap=(width,height)=>new RoundedBoxGeometry(width,height,BEZEL.cap,2,0.0012);
-	const index=r=>new THREE.BoxGeometry(0.001,r*0.8,0.0004).translate(0,r*0.45,0);   // a knob's pointer, from its middle toward twelve o'clock
-	const group=new THREE.Group(); group.rotation.y=-Math.PI/2; group.position.x=DDI_PANEL;   // local z toward the pilot, local x along the jet's z
-	const ink=new THREE.MeshStandardMaterial({ color:BEZEL.dark, roughness:0.6, metalness:0 }), face=BEZEL.lift+BEZEL.knob+0.0002;
-	for(const display of ["left","right","center"]){
-		let lo=[Infinity,Infinity], hi=[-Infinity,-Infinity];   // [y, z]: what the plate covers
-		const cover=(y,z,ry,rz)=>{ lo=[Math.min(lo[0],y-ry),Math.min(lo[1],z-rz)]; hi=[Math.max(hi[0],y+ry),Math.max(hi[1],z+rz)]; };
-		for(let pb=1;pb<=20;pb++){ const p=ddi_button(display,pb); cover(p.y,p.z,DDI_BUTTON,DDI_BUTTON); light.push(at(cap(2*DDI_BUTTON,2*DDI_BUTTON),p.y,p.z,BEZEL.lift+BEZEL.cap/2)); }
-		for(const [name,[y,z,r]] of Object.entries(DDI_KNOBS[display])){ const set=name==="heading"||name==="course";   // the set switches stand beside the AMPCD's top row, off its plate, dark
-			if(!set) cover(y,z,r,r);
-			(set?dark:light).push(at(disc(r,BEZEL.knob),y,z,BEZEL.lift+BEZEL.knob/2));
-			if(name==="selector"||name==="brt"||name==="contrast"){ const pointer=new THREE.Mesh(index(r),ink); pointer.position.set(z,y,face); pointer.name="bezel.pointer"; pointer.userData.overlay=true; pointer.layers.set(LAYER_OWN);
-				group.add(pointer); pointers[`${display}.${name}`]=pointer; }
-			else (set?light:dark).push(at(index(r),y,z,face)); }
-		for(const [y,z,length,width,turn] of Object.values(DDI_ROCKERS[display]||{})){ const s=Math.abs(Math.sin(turn*D2R)), c=Math.abs(Math.cos(turn*D2R));
-			cover(y,z,c*length/2+s*width/2,s*length/2+c*width/2); light.push(at(cap(width,length),y,z,BEZEL.lift+BEZEL.cap/2,turn)); }
-		const m=BEZEL.margin, w=hi[1]-lo[1]+2*m, h=hi[0]-lo[0]+2*m, k=BEZEL.corner, shape=new THREE.Shape();
-		shape.moveTo(-w/2+k,-h/2); shape.lineTo(w/2-k,-h/2); shape.quadraticCurveTo(w/2,-h/2,w/2,-h/2+k); shape.lineTo(w/2,h/2-k); shape.quadraticCurveTo(w/2,h/2,w/2-k,h/2);
-		shape.lineTo(-w/2+k,h/2); shape.quadraticCurveTo(-w/2,h/2,-w/2,h/2-k); shape.lineTo(-w/2,-h/2+k); shape.quadraticCurveTo(-w/2,-h/2,-w/2+k,-h/2);
-		plates.push(at(new THREE.ShapeGeometry(shape,6),(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,BEZEL.lift)); }
-	for(const [name,list,colour,roughness] of [["bezel.plates",plates,BEZEL.plate,0.85],["bezel.light",light,BEZEL.light,0.6],["bezel.dark",dark,BEZEL.dark,0.6]]){
-		const mesh=new THREE.Mesh(mergeGeometries(list),new THREE.MeshStandardMaterial({ color:colour, roughness, metalness:0 }));
-		mesh.name=name; mesh.userData.overlay=true; mesh.layers.set(LAYER_OWN); group.add(mesh); }
-	group.userData.pointers=pointers; g.add(group); g.userData.bezels=group; bezel_turn(group); }
-// bezel_turn: the turning knobs' pointers at their settings (#132): a DDI's selector at OFF, NIGHT, AUTO or DAY a
-// detent apart, and the BRT and contrast knobs over their throw, least at the bottom stop (the AMPCD's BRT OFF).
-const SELECTOR_DETENTS=[-67.5,-22.5,22.5,67.5], BRT_THROW=135;   // degrees clockwise from upright
-function bezel_turn(group=ownship.group.userData.bezels){ if(!group) return; const p=group.userData.pointers;
-	for(const d of ["left","right"]){ p[d+".selector"].rotation.z=-SELECTOR_DETENTS[SELECTOR.indexOf(displays[d].mode)]*D2R;
-		for(const k of ["brt","contrast"]) p[`${d}.${k}`].rotation.z=-(2*displays[d][k]-1)*BRT_THROW*D2R; }
-	p["center.brt"].rotation.z=-(2*displays.center.brt-1)*BRT_THROW*D2R; }
-// The centre panel's build (#139): on each face a plate over the paint, its legends drawn on a canvas that steps with
-// zoom (face_sharpen) and lit by the instrument panel's integral lighting as the gauges are; the UFC's pushbuttons as
-// caps, their legends on their tops from one atlas; and the knobs with pointers and the toggles with levers that
-// centre_turn sets to what they work. Every part is an overlay on the ownship's cockpit layer, out of the pit's raycasts.
-const CENTRE_PIXELS=4000, CENTRE_LETTERS=12000;   // the plates' canvas pixels a metre at scale 1, and the key legend atlas's
-const CENTRE_COLOURS={ ink:"#e6e6dc", glass:"#0a140a", key:0x262928, nut:0x8e9192, lever:0xd4d6d6 };   // the legends, the windows' glass, the key caps and the toggles' nuts and levers
-// centre_frame: a face's frame in the jet's - x across (the jet's z), y up its slope, z toward the pilot - from the
-// point on it at y 0; a point [y, z] on it is at [z, y*hypot(1, slope)] there.
-function centre_frame(face){ const f=CENTRE[face], n=Math.hypot(1,f.slope);
-	return new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,1),new THREE.Vector3(f.slope,1,0).divideScalar(n),new THREE.Vector3(-1,f.slope,0).divideScalar(n)).setPosition(f.x,0,0); }
-function centre_pose(mesh,face,y,z,w){ mesh.quaternion.setFromRotationMatrix(centre_frame(face)); mesh.position.fromArray(centre_point(face,y,z,w)); mesh.userData.overlay=true; mesh.layers.set(LAYER_OWN); }
-// centre_plate_draw: a plate's picture - the panel's colour, the UFC's window glass under the windows build_ufc draws,
-// a ring round each option select and I/P, and the legends.
-function centre_plate_draw(p){ const x=face_context(p), f=CENTRE[p.face], n=Math.hypot(1,f.slope), px=z=>(z-f.z[0])*CENTRE_PIXELS, py=y=>(f.y[1]-y)*n*CENTRE_PIXELS;
-	x.clearRect(0,0,p.pixels[0],p.pixels[1]); x.fillStyle="#"+new THREE.Color(BEZEL.plate).getHexString(); x.fillRect(0,0,p.pixels[0],p.pixels[1]);
-	if(p.face==="ufc"){ x.fillStyle=CENTRE_COLOURS.glass;
-		const pane=(y0,y1,z0,z1)=>x.fillRect(px(z0),py(y1),px(z1)-px(z0),py(y0)-py(y1));
-		pane(UFC_SCRATCH.y[0],UFC_SCRATCH.y[1],UFC_SCRATCH.z[0],UFC_SCRATCH.z[1]); for(const r of UFC_OPTIONS.rows) pane(r-UFC_OPTIONS.h/2,r+UFC_OPTIONS.h/2,UFC_OPTIONS.z[0],UFC_OPTIONS.z[1]);
-		pane(UFC_CHANNELS.y[0],UFC_CHANNELS.y[1],UFC_CHANNELS.one[0],UFC_CHANNELS.one[1]); pane(UFC_CHANNELS.y[0],UFC_CHANNELS.y[1],UFC_CHANNELS.two[0],UFC_CHANNELS.two[1]);
-		x.strokeStyle=CENTRE_COLOURS.ink; x.lineWidth=0.00025*CENTRE_PIXELS;
-		for(const [face,y,z,w,h] of Object.values(CENTRE_KEYS)) if(face==="ufc"&&!w){ x.beginPath(); x.arc(px(z),py(y),(h/2+0.0008)*CENTRE_PIXELS,0,2*Math.PI); x.stroke(); } }
-	x.fillStyle=CENTRE_COLOURS.ink; x.font="bold "+(0.0026*CENTRE_PIXELS)+"px sans-serif"; x.textAlign="center"; x.textBaseline="middle";
-	for(const [face,y,z,text] of CENTRE_LEGENDS) if(face===p.face) x.fillText(text,px(z),py(y));
-	p.tex.needsUpdate=true; }
-// centre_letters: the key legends' atlas - a cell a key, its legend centred, a letter over a digit smaller - and each
-// key's cell in it, [x, y, width, height] in its pixels.
-function centre_letters(){ const most=1024, pad=4, cells={}; let cx=0, cy=0, row=0;
-	for(const [name,[,,,w,h,lines]] of Object.entries(CENTRE_KEYS)){ if(!lines.length) continue;
-		const cw=Math.ceil((w||h)*CENTRE_LETTERS)+2*pad, ch=Math.ceil(h*CENTRE_LETTERS)+2*pad;
-		if(cx+cw>most){ cx=0; cy+=row; row=0; } cells[name]=[cx,cy,cw,ch]; cx+=cw; row=Math.max(row,ch); }
-	const canvas=document.createElement("canvas"); canvas.width=most; canvas.height=cy+row; const x=canvas.getContext("2d");
-	x.fillStyle=CENTRE_COLOURS.ink; x.textAlign="center"; x.textBaseline="middle";
-	for(const [name,[cx0,cy0,cw,ch]] of Object.entries(cells)){ const lines=CENTRE_KEYS[name][5], two=lines.length===2;
-		lines.forEach((line,k)=>{ const size=two?(k===0?0.3:0.42)*ch:0.42*ch; x.font="bold "+size+"px sans-serif";
-			const fit=Math.min(1,(cw-4*pad)/x.measureText(line).width); if(fit<1) x.font="bold "+(size*fit)+"px sans-serif";
-			x.fillText(line,cx0+cw/2,cy0+(two?(k===0?0.3:0.68):0.5)*ch); }); }
-	const tex=new THREE.CanvasTexture(canvas); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
-	return { tex, cells, size:[canvas.width,canvas.height] }; }
-// centre_lever: a toggle switch's lever, its pivot at the nut's face and its tip out toward the pilot along z.
-function centre_lever(){ const L=CENTRE_LEVER; return mergeGeometries([new THREE.CylinderGeometry(L.tip*0.8,L.base,L.length,20).rotateX(Math.PI/2).translate(0,0,L.length/2),new THREE.SphereGeometry(L.tip,20,14).translate(0,0,L.length)]); }
-function build_centre(g){
-	if(g.userData.centre&&g.userData.centre.parent===g) return;
-	const root=new THREE.Group(); root.name="centre"; const pointers={}, levers={}, plates={}, keys=[], letters=[], light=[], nuts=[];
-	const atlas=centre_letters(), ink=new THREE.MeshStandardMaterial({ color:BEZEL.dark, roughness:0.6, metalness:0 }), chrome=new THREE.MeshStandardMaterial({ color:CENTRE_COLOURS.lever, roughness:0.25, metalness:0.7 });
-	const lit=(map,more)=>{ const m=new THREE.MeshStandardMaterial({ map, emissiveMap:map, emissive:new THREE.Color(0xffffff), emissiveIntensity:lighting.instrument, roughness:0.8, metalness:0, ...more }); instrument_mats.push(m); return m; };   // the panel's integral lighting behind its legends, as gauge_material lights a dial
-	const lever=centre_lever();
-	for(const face of Object.keys(CENTRE)){ const f=CENTRE[face], n=Math.hypot(1,f.slope), group=new THREE.Group(); group.applyMatrix4(centre_frame(face)); group.name="centre."+face;
-		const at=(geo,y,z,depth)=>{ if(geo.index) geo=geo.toNonIndexed(); geo.clearGroups(); return geo.translate(z,y*n,depth); };
-		// the plate: the face's outline, the HUD control panel's with its lower row's extension
-		const bottom=f.below?f.below.y[0]:f.y[0], shape=new THREE.Shape();
-		if(f.below) shape.moveTo(f.z[0],f.y[0]*n).lineTo(f.below.z[0],f.y[0]*n).lineTo(f.below.z[0],f.below.y[0]*n).lineTo(f.below.z[1],f.below.y[0]*n).lineTo(f.below.z[1],f.y[0]*n).lineTo(f.z[1],f.y[0]*n);
-		else shape.moveTo(f.z[0],f.y[0]*n).lineTo(f.z[1],f.y[0]*n);
-		shape.lineTo(f.z[1],f.y[1]*n).lineTo(f.z[0],f.y[1]*n).closePath();
-		const geo=new THREE.ShapeGeometry(shape), uv=geo.attributes.uv, pos=geo.attributes.position;
-		for(let i=0;i<pos.count;i++) uv.setXY(i,(pos.getX(i)-f.z[0])/(f.z[1]-f.z[0]),(pos.getY(i)-bottom*n)/((f.y[1]-bottom)*n));
-		geo.translate(0,0,BEZEL.lift);
-		const plate={ face, ...face_canvas(Math.round((f.z[1]-f.z[0])*CENTRE_PIXELS),Math.round((f.y[1]-bottom)*n*CENTRE_PIXELS)) };
-		plate.mesh=new THREE.Mesh(geo,lit(plate.tex)); plate.mesh.name="centre.plate"; group.add(plate.mesh); plates[face]=plate; centre_plate_draw(plate);
-		// the UFC's pushbuttons, and a legend on each one that has one
-		for(const [name,[kface,y,z,w,h,lines]] of Object.entries(CENTRE_KEYS)){ if(kface!==face) continue;
-			keys.push(at(w?new RoundedBoxGeometry(w,h,BEZEL.cap,2,0.0012):new THREE.CylinderGeometry(h/2,h/2,BEZEL.cap,32).rotateX(Math.PI/2),y,z,BEZEL.lift+BEZEL.cap/2));
-			if(!lines.length) continue;
-			const [cx,cy,cw,ch]=atlas.cells[name], [W,H]=atlas.size, label=new THREE.PlaneGeometry(cw/CENTRE_LETTERS,ch/CENTRE_LETTERS), t=label.attributes.uv;
-			for(let i=0;i<t.count;i++) t.setXY(i,(cx+t.getX(i)*cw)/W,1-(cy+(1-t.getY(i))*ch)/H);
-			letters.push(at(label,y,z,BEZEL.lift+BEZEL.cap+0.0002).applyMatrix4(group.matrix)); }
-		// the knobs, their pointers turning
-		for(const [action,[kface,y,z,r,height]] of Object.entries(CENTRE_KNOBS)){ if(kface!==face) continue;
-			light.push(at(new THREE.CylinderGeometry(r,r,height,40).rotateX(Math.PI/2),y,z,BEZEL.lift+height/2));
-			const pointer=new THREE.Mesh(new THREE.BoxGeometry(0.001,r*0.8,0.0004).translate(0,r*0.45,0),ink); pointer.position.set(z,y*n,BEZEL.lift+height+0.0002);
-			pointer.name="centre.pointer"; pointer.userData.overlay=true; pointer.layers.set(LAYER_OWN); group.add(pointer); pointers[action]=pointer; }
-		// the toggles: a hex nut, and the lever pivoting at its face
-		for(const [action,[kface,y,z]] of Object.entries(CENTRE_TOGGLES)){ if(kface!==face) continue;
-			nuts.push(at(new THREE.CylinderGeometry(CENTRE_LEVER.nut,CENTRE_LEVER.nut,CENTRE_LEVER.depth,6).rotateX(Math.PI/2),y,z,BEZEL.lift+CENTRE_LEVER.depth/2));
-			const pivot=new THREE.Group(); pivot.position.set(z,y*n,BEZEL.lift+CENTRE_LEVER.depth); const m=new THREE.Mesh(lever,chrome);
-			m.name="centre.lever"; m.userData.overlay=true; m.layers.set(LAYER_OWN); pivot.add(m); group.add(pivot); levers[action]=pivot; }
-		for(const [name,list,material] of [["centre.keys",keys,new THREE.MeshStandardMaterial({ color:CENTRE_COLOURS.key, roughness:0.55, metalness:0 })],["centre.knobs",light,new THREE.MeshStandardMaterial({ color:BEZEL.light, roughness:0.6, metalness:0 })],
-			["centre.nuts",nuts,new THREE.MeshStandardMaterial({ color:CENTRE_COLOURS.nut, roughness:0.35, metalness:0.6 })]]){
-			if(list.length){ const mesh=new THREE.Mesh(mergeGeometries(list),material); mesh.name=name; group.add(mesh); }
-			list.length=0; }
-		group.traverse(o=>{ if(o.isMesh){ o.userData.overlay=true; o.layers.set(LAYER_OWN); } });
-		root.add(group); }
-	const labels=new THREE.Mesh(mergeGeometries(letters),lit(atlas.tex,{ transparent:true, depthWrite:false }));   // the key legends, each placed in its face's frame already
-	labels.name="centre.letters"; labels.userData.overlay=true; labels.layers.set(LAYER_OWN); root.add(labels);
-	root.userData={ pointers, levers, plates }; g.add(root); g.userData.centre=root; centre_turn(root); }
-// centre_turn: the centre panel's pointers and levers at what they set (#139) - the knobs over BRT_THROW, least at the
-// bottom stop (OFF, DIM or the counter-clockwise end), a channel selector a 22nd of a turn a channel; a lever
-// CENTRE_LEVER.throw up or down, or upright at a three-position switch's centre.
-function centre_knob(pointers,action,level){ pointers[action].rotation.z=-(2*level-1)*BRT_THROW*D2R; }
-function centre_throw(levers,action,at){   // a turn about the face's x tips the lever toward its y
-	const list=CENTRE_TOGGLES[action][3], k=list.indexOf(at), up=list.length===2?(k===0?1:-1):1-k; levers[action].rotation.x=-up*CENTRE_LEVER.throw*D2R; }
-function centre_turn(root=ownship.group.userData.centre){ if(!root) return; const { pointers, levers }=root.userData;
-	centre_knob(pointers,"knob.ufc",knob_level("ufc")); centre_knob(pointers,"comm.one.volume",uhf.one.volume); centre_knob(pointers,"comm.two.volume",uhf.two.volume);
-	centre_knob(pointers,"knob.symbology",knob_level("symbology")); centre_knob(pointers,"knob.black",knob_level("black")); centre_knob(pointers,"knob.balance",knob_level("balance")); centre_knob(pointers,"knob.indexer",knob_level("indexer"));
-	pointers["comm.one.channel"].rotation.z=-communication.CHANNELS.indexOf(uhf.one.channel)/communication.CHANNELS.length*2*Math.PI;
-	pointers["comm.two.channel"].rotation.z=-communication.CHANNELS.indexOf(uhf.two.channel)/communication.CHANNELS.length*2*Math.PI;
-	centre_throw(levers,"finder",finder); centre_throw(levers,"reject",declutter===0?"norm":declutter===1?"one":"two"); centre_throw(levers,"hud.range",hud_panel.range); centre_throw(levers,"hud.video",hud_panel.video);
-	centre_throw(levers,"altitude",alt_radar?"radar":"baro"); centre_throw(levers,"attitude",reference); }
-// The plates (plates.ts, #141, #142, #146): faces over the model's paint where it blurs zoomed in, each built as the
-// centre panel's are - its legends on a canvas that steps with zoom (face_sharpen), lit as the paint it covers is: the
-// main panel's by its integral lighting, a console's under the console floods; its knobs with pointers and its toggles
-// with levers, a console's turned to throw across a panel that reads sideways and half again the centre panel's size,
-// which plates_turn sets to what they work; a guard hinged at its top over the toggle it holds; its windows' figures;
-// and its lights, on the lamps like every other lens. With them the SELECT JETT knob (#145) and the canopy jettison
-// handle (#144). Every part is an overlay on the ownship's cockpit layer, out of the pit's raycasts.
-const PLATE_OPEN=-110;   // degrees a guard swings open about its hinge, away from the panel and up
-// plate_values: what a plate's windows show - the ILS channel's two digits on the comm panel's thumbwheels (FO-5 item 7).
-function plate_values(){ const channel=uhf.panel.channel; return { "channel.tens":String(Math.floor(channel/10)), "channel.units":String(channel%10) }; }
-// plate_key: what plate_values reads, so a window is redrawn when it changes.
-function plate_key(){ return uhf.panel.channel; }
-function plates_draw(f){ f.shown=plate_key(); plates.draw(f.plate,face_context(f),plate_values()); f.tex.needsUpdate=true; }
-function build_plates(g){
-	if(g.userData.plates&&g.userData.plates.parent===g) return;
-	const root=new THREE.Group(); root.name="plates"; root.userData={}; const faces={}, pointers={}, levers={}, guards={}, lamps=g.userData.lamps||{};
-	const lit=(map,kind)=>{ if(kind==="console") return new THREE.MeshStandardMaterial({ map, roughness:0.8, metalness:0 });   // a console's legends under the console floods, as the model's own console paint is
-		const m=new THREE.MeshStandardMaterial({ map, emissiveMap:map, emissive:new THREE.Color(0xffffff), emissiveIntensity:lighting.instrument, roughness:0.8, metalness:0 }); instrument_mats.push(m); return m; };
-	const knob=new THREE.MeshStandardMaterial({ color:BEZEL.light, roughness:0.6, metalness:0 }), ink=new THREE.MeshStandardMaterial({ color:BEZEL.dark, roughness:0.6, metalness:0 });
-	const nut=new THREE.MeshStandardMaterial({ color:CENTRE_COLOURS.nut, roughness:0.35, metalness:0.6 }), chrome=new THREE.MeshStandardMaterial({ color:CENTRE_COLOURS.lever, roughness:0.25, metalness:0.7 });
-	const striped=(()=>{ const c=document.createElement("canvas"); c.width=128; c.height=256; plates.stripes(c.getContext("2d"),0,0,128,256,128/0.02);
-		const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map:tex, roughness:0.6, metalness:0 }); })();
-	const lever=centre_lever();
-	const part=(mesh,name)=>{ mesh.name=name; mesh.userData.overlay=true; mesh.layers.set(LAYER_OWN); return mesh; };
-	for(const [name,p] of Object.entries(plates.PLATES)){
-		const group=new THREE.Group(); group.name="plate."+name;
-		group.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(...p.right),new THREE.Vector3(...p.up),new THREE.Vector3(...plates.normal(p))).setPosition(...p.origin));
-		const [a0,b0,a1,b1]=plates.bounds(p), geo=new THREE.ShapeGeometry(new THREE.Shape(p.outline.map(([a,b])=>new THREE.Vector2(a,b)))), uv=geo.attributes.uv, pos=geo.attributes.position;
-		for(let i=0;i<pos.count;i++) uv.setXY(i,(pos.getX(i)-a0)/(a1-a0),(pos.getY(i)-b0)/(b1-b0));
-		geo.translate(0,0,BEZEL.lift);
-		const [w,h]=plates.pixels(p), f={ plate:p, ...face_canvas(w,h) };
-		f.mesh=part(new THREE.Mesh(geo,lit(f.tex,p.lighting)),"plate.face"); group.add(f.mesh); plates_draw(f); faces[name]=f;
-		for(const [action,k] of Object.entries(p.knobs||{})){   // a knob turns whole: its body, and the pointer on its face or the blade it is
-			const turn=new THREE.Group(); turn.position.set(k.at[0],k.at[1],BEZEL.lift);
-			if(k.shape==="lever"){ turn.add(part(new THREE.Mesh(new RoundedBoxGeometry(k.radius*0.8,k.radius*2.2,k.height,2,0.0012).translate(0,k.radius*0.3,k.height/2),knob),"plate.knob"));
-				turn.add(part(new THREE.Mesh(new THREE.BoxGeometry(0.0008,k.radius*1.1,0.0004).translate(0,k.radius*0.8,k.height+0.0002),ink),"plate.pointer")); }
-			else { turn.add(part(new THREE.Mesh(new THREE.CylinderGeometry(k.radius,k.radius,k.height,40).rotateX(Math.PI/2).translate(0,0,k.height/2),knob),"plate.knob"));
-				turn.add(part(new THREE.Mesh(new THREE.BoxGeometry(0.001,k.radius*0.8,0.0004).translate(0,k.radius*0.45,k.height+0.0002),ink),"plate.pointer")); }
-			group.add(turn); pointers[action]=turn; }
-		for(const [action,t] of Object.entries(p.toggles||{})){   // a toggle: its hex nut, and the lever pivoting at the nut's face, turned to throw along its legends and scaled to the console's larger switches
-			const seat=new THREE.Group(); seat.position.set(t.at[0],t.at[1],BEZEL.lift); seat.rotation.z=(t.turn||0)*D2R; seat.scale.setScalar(t.scale||1);
-			seat.add(part(new THREE.Mesh(new THREE.CylinderGeometry(CENTRE_LEVER.nut,CENTRE_LEVER.nut,CENTRE_LEVER.depth,6).rotateX(Math.PI/2),nut),"plate.nut").translateZ(CENTRE_LEVER.depth/2));
-			const pivot=new THREE.Group(); pivot.position.z=CENTRE_LEVER.depth; pivot.add(part(new THREE.Mesh(lever,chrome),"plate.lever")); seat.add(pivot); group.add(seat); levers[action]=pivot; }
-		for(const [action,d] of Object.entries(p.guards||{})){   // a guard: its striped cover and two cheeks, hinged along its top edge
-			const [gw,gh]=d.size, hinge=new THREE.Group(); hinge.position.set(d.at[0],d.at[1]+gh/2,BEZEL.lift);
-			hinge.add(part(new THREE.Mesh(new THREE.BoxGeometry(gw,gh,0.0012).translate(0,-gh/2,d.height-0.0006),striped),"plate.guard"));
-			for(const side of [-1,1]) hinge.add(part(new THREE.Mesh(new THREE.BoxGeometry(0.0012,gh,d.height).translate(side*(gw-0.0012)/2,-gh/2,d.height/2),striped),"plate.guard"));
-			group.add(hinge); guards[action]=hinge; }
-		for(const [lamp,l] of Object.entries(p.lamps||{})){   // a light: a lens like every other, turned as its legend reads; one with no legend a round lens that glows whole, its ring painted dark beneath it
-			const turned=Math.abs(l.turn%180)===90, m=l.text?legend(l.text,l.colour,turned?l.size[1]:l.size[0],turned?l.size[0]:l.size[1])
-				:new THREE.Mesh(new THREE.CircleGeometry(l.size[0]/2,32),new THREE.MeshBasicMaterial({ color:l.colour, transparent:true, opacity:0, toneMapped:false, depthWrite:false }));
-			m.position.set(l.at[0],l.at[1],BEZEL.lift+0.0003); m.rotation.z=l.turn*D2R; m.renderOrder=1; part(m,"plate.lamp"); group.add(m); lamps[lamp]=m;
-			if(g.userData.tested) g.userData.tested.push(m); }
-		root.add(group); }
-	{ const S=plates.SELECT, R=new THREE.Vector3(...S.right), U=new THREE.Vector3(...S.up), N=new THREE.Vector3().crossVectors(R,U).normalize();   // the SELECT JETT knob (#145)
-		const seat=new THREE.Group(); seat.applyMatrix4(new THREE.Matrix4().makeBasis(R,U,N).setPosition(...S.centre)); seat.name="plate.select";
-		const turn=new THREE.Group(), k=S.skirt, b=S.button;
-		turn.add(part(new THREE.Mesh(new THREE.CylinderGeometry(k.radius,k.radius*1.03,k.height,48,1,true).rotateX(Math.PI/2).translate(0,0,k.height/2),nut),"plate.select"));   // the skirt's wall
-		turn.add(part(new THREE.Mesh(new THREE.RingGeometry(k.bore,k.radius,48).translate(0,0,k.height),nut),"plate.select"));   // its rim
-		turn.add(part(new THREE.Mesh(new THREE.CylinderGeometry(k.bore,k.bore,k.height-b.low,48,1,true).rotateX(Math.PI/2).translate(0,0,(k.height+b.low)/2),new THREE.MeshStandardMaterial({ color:0x2a2c2c, roughness:0.6, metalness:0.3, side:THREE.BackSide })),"plate.select"));   // the bore the button sits in
-		turn.add(part(new THREE.Mesh(new THREE.CircleGeometry(0.0022,3).rotateZ(-Math.PI/2).translate(0,-(k.bore+k.radius)/2,k.height+0.0002),new THREE.MeshBasicMaterial({ color:0xf2f2ea })),"plate.index"));   // the index on the rim, at the knob's six o'clock as the model paints it
-		const label=document.createElement("canvas"); label.width=label.height=256; { const x=label.getContext("2d"); x.fillStyle="#b3262c"; x.fillRect(0,0,256,256); x.strokeStyle="#f2f2ea"; x.lineWidth=10; x.beginPath(); x.arc(128,128,108,0,2*Math.PI); x.stroke();
-			x.fillStyle="#f2f2ea"; x.font="bold 72px sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillText("JETT",128,132); }
-		const face=new THREE.CanvasTexture(label); face.colorSpace=THREE.SRGBColorSpace;
-		const push=new THREE.Group(), red=new THREE.MeshStandardMaterial({ color:0xb3262c, roughness:0.45, metalness:0 });
-		push.add(part(new THREE.Mesh(new THREE.CylinderGeometry(b.radius,b.radius,b.top-b.low,40).rotateX(Math.PI/2).translate(0,0,(b.top+b.low)/2),red),"plate.button"));
-		push.add(part(new THREE.Mesh(new THREE.CircleGeometry(b.radius,40).translate(0,0,b.top+0.0001),new THREE.MeshStandardMaterial({ map:face, roughness:0.45, metalness:0 })),"plate.button"));
-		turn.add(push); seat.add(turn); root.add(seat); Object.assign(root.userData,{ select:{ turn, push } }); }
-	{ const H=plates.HANDLE, A=new THREE.Vector3(...H.axis), F=new THREE.Vector3(...H.aft), I=new THREE.Vector3().crossVectors(F,A).normalize();   // the canopy jettison handle (#144): x aft, y up it, z outboard
-		const seat=new THREE.Group(), pivot=new THREE.Group(); seat.applyMatrix4(new THREE.Matrix4().makeBasis(F,A,I).setPosition(...plates.point({ origin:H.origin, right:H.aft, up:H.axis },[0,H.along[0]])));
-		seat.name="plate.handle"; seat.add(pivot);   // the seat holds the handle's frame at its foot, the pivot inside it leans
-		const { starts, total }=plates.handle_perimeter(), length=H.tip.along-H.along[0], pos=[], uv=[];
-		const corner=([inboard,aft],along)=>[aft,along-H.along[0],-inboard];   // the pivot's frame: z is outboard
-		const quad=(p,q,r,t,u0,u1,v0,v1)=>{ pos.push(...p,...q,...r,...p,...r,...t); uv.push(u0,v0,u0,v1,u1,v1,u0,v0,u1,v1,u1,v0); };   // p to q round the section, q to r along it
-		H.section.forEach((c,k)=>{ const d=H.section[(k+1)%H.section.length], v0=1-starts[k]/total, v1=1-(starts[k]+Math.hypot(d[0]-c[0],d[1]-c[1]))/total;
-			quad(corner(c,H.along[0]),corner(d,H.along[0]),corner(d,H.tip.along),corner(c,H.tip.along),0,1,v0,v1); });
-		const tip=new THREE.Shape(H.section.map(([inboard,aft])=>new THREE.Vector2(aft,-inboard)));   // the foot's and the tip's caps, in yellow
-		const geo=new THREE.BufferGeometry(); geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3)); geo.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2)); geo.computeVertexNormals();
-		const canvas=document.createElement("canvas"); canvas.width=Math.round(length*plates.HANDLE_PIXELS); canvas.height=Math.round(total*plates.HANDLE_PIXELS);
-		plates.handle_draw(canvas.getContext("2d")); const tex=new THREE.CanvasTexture(canvas); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
-		const bar=part(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({ map:tex, roughness:0.55, metalness:0, side:THREE.DoubleSide })),"plate.handle"); pivot.add(bar);
-		const yellow=new THREE.MeshStandardMaterial({ color:plates.COLOURS.yellow, roughness:0.55, metalness:0, side:THREE.DoubleSide });
-		for(const at of [0,length]) pivot.add(part(new THREE.Mesh(new THREE.ShapeGeometry(tip).rotateX(Math.PI/2).translate(0,at,0),yellow),"plate.handle"));
-		root.add(seat); Object.assign(root.userData,{ handle:pivot }); }
-	const turning=Object.entries(pointers), windowed=Object.values(faces).filter(f=>f.plate.windows);   // what plates_turn walks each frame, listed once here
-	const toggles=Object.values(plates.PLATES).flatMap(p=>Object.entries(p.toggles||{}).map(([action,t])=>[action,t,(p.guards&&p.guards[action])||null]));
-	Object.assign(root.userData,{ faces, pointers, levers, guards, turning, windowed, toggles }); g.add(root); g.userData.plates=root; plates_turn(root); }
-// PLATE_KNOBS: where each plate knob points, degrees clockwise from up - a brightness knob over BRT_THROW from its OFF
-// stop, a selector at its position as FO-5 draws it; PLATE_TOGGLES: the position each toggle stands at. Tables, not
-// switch cases, so a case in pit_press is the only one of its name.
-const PLATE_KNOBS={
-	"knob.hmd":()=>(2*knob_level("hmd")-1)*BRT_THROW,
-	"knob.ifei":()=>(2*knob_level("ifei")-1)*BRT_THROW,
-	"record.source":()=>taping_source==="left"?-90:90,   // L DDI to the left, HUD to the right (FO-5 item 23)
-	recorder:()=>({ manual:45, off:90, automatic:135 })[taping] };   // the paddle toward MAN, OFF or AUTO
-const PLATE_TOGGLES={
-	ircool:()=>ir_cool, "spin.recovery":()=>spin_switch,
-	"wing.inhibit":()=>wing_inhibit?"inhibit":"norm", computer:()=>mc_switch,
-	"hydraulic.isolate":()=>isolate_held()?"oride":"norm",   // spring-loaded to NORM: at ORIDE only while held
-	"comm.guard":()=>uhf.panel.guard, "comm.relay":()=>uhf.panel.relay, "comm.landing":()=>uhf.panel.landing, "antenna.comm":()=>uhf.panel.antenna,
-	"identification.master":()=>squawk.master, "identification.alert":()=>squawk.alert, "identification.crypto":()=>squawk.crypto, "antenna.identification":()=>squawk.antenna,
-	"generator.tie":()=>glance-tie_flicked<TIE_HOLD?"reset":"norm" };   // spring-loaded: at RESET for a moment after the click, then back to NORM
-function plate_knob(action){ const f=PLATE_KNOBS[action]; return f?f():0; }
-function plate_toggle(action){ const f=PLATE_TOGGLES[action]; return f?f():null; }
-// plates_turn: every plate control at what it works - a pointer turned, a lever thrown toward the top or bottom of its
-// throw or upright at a three-position switch's centre, as centre_turn throws the centre panel's, and a guard closed
-// over its switch's guarded position or swung open.
-let jettison_pushed=-Infinity;   // when the JETT button was last pushed, on the pilot's clock
 let tie_flicked=-Infinity;   // when GEN TIE CONTROL was last cycled to RESET, on the pilot's clock
 const TIE_HOLD=0.4;   // seconds the GEN TIE lever shows at RESET before its spring returns it to NORM
-function plates_turn(root=ownship.group.userData.plates){ if(!root) return; const { turning, windowed, toggles, levers, guards, select, handle }=root.userData;
-	if(select){ select.turn.rotation.z=-plates.SELECT.angles[arms.select]*D2R; select.push.position.z=glance-jettison_pushed<0.3?-plates.SELECT.button.push:0; }   // SELECT JETT at its position, the button in while pushed
-	if(handle) handle.rotation.z=canopy_gone?-plates.HANDLE.pull*D2R:0;   // the handle pulled aft, for the rest of the flight once the canopy has gone
-	for(let i=0;i<turning.length;i++){ const e=turning[i]; e[1].rotation.z=-plate_knob(e[0])*D2R; }
-	for(let i=0;i<windowed.length;i++) if(windowed[i].shown!==plate_key()) plates_draw(windowed[i]);   // a window's digits redrawn as they change
-	for(let i=0;i<toggles.length;i++){ const action=toggles[i][0], t=toggles[i][1], d=toggles[i][2], at=plate_toggle(action), k=t.positions.indexOf(at), up=t.positions.length===2?(k===0?1:-1):1-k;
-		levers[action].rotation.x=-up*CENTRE_LEVER.throw*D2R;
-		if(d) guards[action].rotation.x=at===d.closed?0:PLATE_OPEN*D2R; } }
-// ddi_button is pushbutton pb's centre on a display's bezel in the jet's frame: 1-5 up the left, 6-10 across the top, 11-15 down the right, 16-20 back along the bottom.
-function ddi_button(display,pb){ const b=DDI_BUTTONS[display]; let y,z;
-	if(pb<=5){ y=b.down[5-pb]; z=b.left; }
-	else if(pb<=10){ y=b.top; z=b.across[pb-6]; }
-	else if(pb<=15){ y=b.down[pb-11]; z=b.right; }
-	else { y=b.bottom; z=b.across[20-pb]; }
-	return new THREE.Vector3(DDI_PANEL,y,z); }
-// screen_of is where a point in the jet's frame lands on screen, css px, with the
-// screen length of a radius about it: [x, y, r], or null behind the eye.
-const _screen_at=new THREE.Vector3(), _screen_edge=new THREE.Vector3(), _screen_right=new THREE.Vector3();
-function screen_of(local,radius){ ownship.group.localToWorld(_screen_at.copy(local));
-	_screen_right.setFromMatrixColumn(cockpit_cam.matrixWorld,0); _screen_edge.copy(_screen_at).addScaledVector(_screen_right,radius);
-	_screen_at.project(cockpit_cam); if(_screen_at.z>1) return null; _screen_edge.project(cockpit_cam);
-	const x=(_screen_at.x*0.5+0.5)*HW, y=(-_screen_at.y*0.5+0.5)*HH;
-	return [x,y,Math.hypot((_screen_edge.x*0.5+0.5)*HW-x,(-_screen_edge.y*0.5+0.5)*HH-y)]; }
-// ddi_button_at is the bezel pushbutton under a css pixel, { display, pb }, or null:
-// the nearest cap whose face holds it, a few pixels' grace on a small one.
-function ddi_button_at(x,y){ let best=null, least=Infinity;
-	for(const display of Object.keys(DDI_BUTTONS)) for(let pb=1;pb<=20;pb++){ const at=screen_of(ddi_button(display,pb),DDI_BUTTON); if(!at) continue;
-		const d=Math.hypot(at[0]-x,at[1]-y); if(d<=Math.max(at[2],6)&&d<least){ least=d; best={ display, pb }; } }
-	return best; }
-// ufc_key_at is the UFC pushbutton under a css pixel, by ufc_press's name, or null: the nearest
-// cap whose face holds it, a few pixels' grace on a small one, as ddi_button_at finds a bezel's (#139).
-const _ufc_key=new THREE.Vector3();
-function ufc_key_at(x,y){ let best=null, least=Infinity;
-	for(const [name,[face,ky,kz,w,h]] of Object.entries(CENTRE_KEYS)){ const at=screen_of(_ufc_key.fromArray(centre_point(face,ky,kz,BEZEL.lift+BEZEL.cap)),(w||h)/2); if(!at) continue;
-		const d=Math.hypot(at[0]-x,at[1]-y); if(d<=Math.max(at[2],6)&&d<least){ least=d; best=name; } }
-	return best; }
-// extent_of is the box a set of meshes fills in the jet's frame: a lens, a lamp
-// or an instrument's face, all of it in the pilot's sight.
-const _extent_part=new THREE.Box3(), _extent_frame=new THREE.Matrix4();
-function extent_of(meshes,name){ const box=new THREE.Box3(), inverse=new THREE.Matrix4().copy(ownship.group.matrixWorld).invert();
-	for(const m of meshes){ const g=m.geometry; if(!g) continue; if(!g.boundingBox) g.computeBoundingBox();
-		box.union(_extent_part.copy(g.boundingBox).applyMatrix4(_extent_frame.multiplyMatrices(inverse,m.matrixWorld))); }
-	return box.isEmpty()?null:{ box, name }; }
-// seen_of is the box of what the eye can see of a switch or a lever in the model,
-// in the jet's frame: its vertices, each kept only when nothing else lies on the
-// sight line to it, since a lever's root, a knob's shaft and a handle's linkage
-// run on into the panel and a box round the whole part rings the panel. Every
-// vertex counts when none is seen. Kept per control while the head stays put.
-const SEEN_VERTICES=160, SEEN_SLACK=0.003, SEEN_HEAD=2*D2R;   // the most vertices tested; how far short of one (m) another surface must lie to hide it; how far the head turns (rad) before the parts are looked at again
 const _seen_ray=new THREE.Raycaster(); _seen_ray.layers.enable(LAYER_OWN);   // cast at the model alone (model_of), as the pit's sightlines are: the canvas faces over it are see-through where they draw nothing
-const _seen=new Map(), _seen_eye=new THREE.Vector3(), _seen_way=new THREE.Vector3(), _seen_at=new THREE.Vector3();
-function seen_of(meshes,name){ const was=_seen.get(name);
-	if(was&&Math.abs(was.az-head_az)<SEEN_HEAD&&Math.abs(was.el-head_el)<SEEN_HEAD) return { box:was.box, name };
-	const g=ownship.group, model=model_of(g), inverse=new THREE.Matrix4().copy(g.matrixWorld).invert(); cockpit_cam.getWorldPosition(_seen_eye);
-	let total=0; for(const m of meshes) total+=m.geometry.attributes.position.count;
-	const stride=Math.max(1,Math.ceil(total/SEEN_VERTICES)), seen=new THREE.Box3(), all=new THREE.Box3();
-	let k=0;
-	for(const m of meshes){ const p=m.geometry.attributes.position;
-		for(let i=0;i<p.count;i++,k++){ if(k%stride) continue;
-			_seen_at.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld); const d=_seen_way.subVectors(_seen_at,_seen_eye).length();
-			_seen_ray.set(_seen_eye,_seen_way.divideScalar(d)); _seen_ray.far=d-SEEN_SLACK;
-			const hidden=_seen_ray.intersectObject(model,true).some(h=>shown(h.object)&&!meshes.includes(h.object));
-			_seen_at.applyMatrix4(inverse); all.expandByPoint(_seen_at); if(!hidden) seen.expandByPoint(_seen_at); } }
-	const box=seen.isEmpty()?all:seen; _seen.set(name,{ box, az:head_az, el:head_el });
-	return { box, name }; }
-// mark_ring is the ring a mark is drawn with, [x, y, radius] css px, or null behind
-// the eye: round, at the mark's centre, in the standard size its half size takes.
-const _ring_at=new THREE.Vector3(), _ring_size=new THREE.Vector3();
-function mark_ring(mark){ let half=mark.radius, at=mark.at;
-	if(mark.box){ at=mark.box.getCenter(_ring_at); mark.box.getSize(_ring_size); half=Math.max(_ring_size.x,_ring_size.y,_ring_size.z)/2; }
-	const size=MARK_SIZES.find(k=>half<=k.bound), ring=screen_of(at,size.radius);
-	return ring&&[ring[0],ring[1],Math.max(ring[2],MARK_SMALLEST)]; }
-const IFEI_CAP=[0.006,0.004];   // m: an IFEI pushbutton's half width and half height, for its ring
-// pit_hover is what a left click at a css pixel would work, tested in pit_click's
-// order, in the jet's frame: the box its meshes fill, { box }, or a painted
-// control's centre and radius in metres, { at, radius } - or null.
-function pit_hover(x,y){ const g=ownship.group, u=g.userData, list=u.screens; if(!list) return null;
-	_click_ray.setFromCamera(_click_at.set((x/HW)*2-1,-(y/HH)*2+1),cockpit_cam);
-	const on=(m)=>m?_click_ray.intersectObject(m,false)[0]:null, local=(w)=>g.worldToLocal(w.clone());
-	{ const h=u.ifei&&on(u.ifei.mesh), b=h&&ifei_button_at(h.point);
-		if(b){ const x=local(h.point).x;
-			return { box:new THREE.Box3(new THREE.Vector3(x,IFEI_BUTTONS[b]-IFEI_CAP[1],IFEI_BUTTON_Z-IFEI_CAP[0]),new THREE.Vector3(x,IFEI_BUTTONS[b]+IFEI_CAP[1],IFEI_BUTTON_Z+IFEI_CAP[0])), name:"ifei."+b }; } }
-	{ const name=u.ufc&&ufc_key_at(x,y);   // a UFC pushbutton, ringed on its cap (#139)
-		if(name){ const [face,ky,kz,w,h]=CENTRE_KEYS[name]; return { at:new THREE.Vector3().fromArray(centre_point(face,ky,kz,BEZEL.lift+BEZEL.cap)), radius:(w||h)/2, name:"ufc."+name }; } }
-	{ const l=u.lamps||{}, targets=[l.caution,u.silence,l.fireL,l.fireR].filter(Boolean), h=targets.length?_click_ray.intersectObjects(targets,false)[0]:null;
-		if(h) return extent_of([h.object],h.object.name||"lamp"); }
-	const hit=_click_ray.intersectObjects(list.map(sc=>sc.mesh),false)[0];
-	if(hit&&hit.uv){ const pb=button_of(hit.uv.x*512,(1-hit.uv.y)*512); if(!pb) return null;   // the face itself: the TDC on the attack format, not a control
-		const sc=list.find(k=>k.mesh===hit.object); return { at:ddi_button(sc.display,pb), radius:DDI_BUTTON, name:"ddi."+sc.display+"."+pb }; }   // a legend presses the cap beside it: ring the cap
-	{ const b=ddi_button_at(x,y); if(b) return { at:ddi_button(b.display,b.pb), radius:DDI_BUTTON, name:"ddi."+b.display+"."+b.pb }; }
-	if(u.faces){ const built=Object.values(u.faces), h=_click_ray.intersectObjects(built.map(f=>f.mesh),false)[0];   // a control drawn on one of the faces, as pit_target tries first
-		if(h&&h.uv){ const f=built.find(k=>k.mesh===h.object), c=faces.control(f.face,h.uv.x*f.face.width,(1-h.uv.y)*f.face.height);
-			if(c){ const corner=(dx,dy)=>local(plane_point(f.mesh,(c.x+dx*c.w/2)/f.face.width,1-(c.y+dy*c.h/2)/f.face.height));   // the control as the face draws it, not its reach
-				return { box:new THREE.Box3().setFromPoints([corner(-1,-1),corner(1,-1),corner(-1,1),corner(1,1)]), name:c.action }; } } }
-	const target=pit_target({ clientX:x, clientY:y }); if(!target) return null;
-	const name=target.name||target.action;
-	if(target.seat) return { at:new THREE.Vector3().fromArray(target.seat.at), radius:target.seat.r, name };
-	if(target.meshes&&target.meshes.length) return seen_of(target.meshes,name);
-	if(target.objects&&target.objects[0]) return { at:local(target.objects[0].getWorldPosition(new THREE.Vector3())), radius:PIT_SPOT_RADIUS, name };
-	if(target.at) return { at:new THREE.Vector3().fromArray(target.at), radius:target.r||PIT_SPOT_RADIUS, name };
-	return null; }
-// pointer_draw rings the control under the pointer on the HUD canvas, once a frame
-// after the HUD, in its standard size: found again only when the pointer, the
-// head or the zoom moves, and kept in the jet's frame between.
+// pointer_draw rings the control under the pointer on the HUD canvas, once a frame after the HUD: the ring of the
+// grip it points at, in its grip's ring size (cockpit.ts rings), no smaller than MARK_SMALLEST, which keeps a far
+// ring in sight (css px).
+const MARK_SMALLEST=6;
 function pointer_draw(){ pointer.screen=null;
-	if(!running||game_paused||playback||!pointer_shown()){ pointer.seen[0]=NaN; pointer.mark=null; return; }
-	const s=pointer.seen;
-	if(s[0]!==pointer.x||s[1]!==pointer.y||s[2]!==head_az||s[3]!==head_el||s[4]!==view_zoom){ s[0]=pointer.x; s[1]=pointer.y; s[2]=head_az; s[3]=head_el; s[4]=view_zoom; pointer.mark=pit_hover(pointer.x,pointer.y); }
-	if(!pointer.mark) return;
-	const ring=mark_ring(pointer.mark); if(!ring) return;
-	const dpr=Math.min(devicePixelRatio||1,2);
+	if(!running||game_paused||playback||!pointer_shown()||!pit_new.fitted||cfg.view!=="cockpit") return;
+	const s=pointer.seen;   // the ring the grip under the pointer gives (#308), found again only when the pointer, the head, the zoom or the cockpit's pose has moved: its sight lines are cast against the skinned cockpit
+	if(s[0]!==pointer.x||s[1]!==pointer.y||s[2]!==head_az||s[3]!==head_el||s[4]!==view_zoom||s[5]!==pit_new.pose){ s[0]=pointer.x; s[1]=pointer.y; s[2]=head_az; s[3]=head_el; s[4]=view_zoom; s[5]=pit_new.pose; pointer.mark=pit_pick(pit_new.fitted,pointer.x,pointer.y); }
+	const r=pointer.mark; if(!r) return;
+	const dpr=Math.min(devicePixelRatio||1,2), radius=Math.max(r.radius,MARK_SMALLEST);
 	hctx.save(); hctx.setTransform(dpr,0,0,dpr,0,0); hctx.shadowColor="rgba(0,0,0,0.85)"; hctx.shadowBlur=3;
-	hctx.strokeStyle="#ffffff"; hctx.lineWidth=1.5; hctx.beginPath(); hctx.arc(ring[0],ring[1],ring[2],0,Math.PI*2); hctx.stroke(); hctx.restore();
-	pointer.screen=ring; }
+	hctx.strokeStyle="#ffffff"; hctx.lineWidth=1.5; hctx.beginPath(); hctx.arc(r.x,r.y,radius,0,Math.PI*2); hctx.stroke(); hctx.restore();
+	pointer.screen=[r.x,r.y,radius]; }
 if(DEV_MODE) (dev_global as any).dev_pointer=()=>({ shown:pointer_shown(), cursor:stage.style.cursor, mark:pointer.screen });   // dev (#105): the cockpit pointer, its cursor and where its ring is drawn [x, y, radius]
-if(DEV_MODE) (dev_global as any).dev_bezel=(display,pb)=>screen_of(ddi_button(display,pb),DDI_BUTTON);   // dev (#105): where a display's bezel pushbutton lands on screen, [x, y, radius]
-if(DEV_MODE) (dev_global as any).dev_seat=function(name){ const s=(ownship.group.userData.switches||[]).find(k=>k.name===name); return s&&s.seat?s.seat.at:null; };   // dev (#105): a seated switch's seat in the group frame, where its click and ring are
 if(DEV_MODE) (dev_global as any).dev_pages=()=>Object.fromEntries(DDI_ORDER.map(d=>[d,{ ...ddi_state[d] }]));   // dev (#105): each display's page and open menu
-if(DEV_MODE) (dev_global as any).dev_hover=function(x,y){ const m=pit_hover(x,y), ring=m&&mark_ring(m); if(!ring) return null;   // dev (#105): the ring pointer_draw puts round the control a click on a css pixel would work, [x, y, radius], its name and its measured half size in metres
-	const size=m.box?m.box.getSize(new THREE.Vector3()):null; return [...ring,m.name,size?Math.max(size.x,size.y,size.z)/2:m.radius]; };
 // pit_press works one cockpit control, from its key (direction 0: toggle, or cycle
 // for the reject switch) or from a click (+1 up/forward/clockwise, -1 the other way).
 // Every gate lives here so a click and its key can never disagree. A two-position
@@ -9584,7 +8283,7 @@ function pit_press(action,direction){ const d=direction||0;
 	case "extinguisher": if(armament.discharge(arms,secured)) extinguish_flag=true; break;   // FIRE EXTGH with READY on (2.14.2)
 	case "jettison.emergency": emergency_clicked=glance; break;   // a click holds the button as long as a hand would, on the pilot's clock
 	case "jettison.select": armament.turn(arms,d||1); break;
-	case "jettison.release": jettison_pushed=glance; jettison_press(); break;   // the JETT button pushed in, and out again under its spring (plates_turn)
+	case "jettison.release": jettison_press(); break;
 	// the dispenser/EMC panel and the RWR control indicator (#10, #9, FO-5 items 35, 36, left console item 16)
 	case "dispenser": suite.dispenser=d===0?(suite.dispenser==="off"?"on":"off"):communication.step(countermeasures.DISPENSER,suite.dispenser,d); break;   // up toward BYPASS; its key turns it on and off
 	case "jammer": countermeasures.turn(suite,d||1,sim_time); break;
@@ -9628,6 +8327,239 @@ function pit_press(action,direction){ const d=direction||0;
 	case "atc": if(atc_on){ atc_on=false; atc_flash=-Infinity; } else { const mode=atc_engage(); if(mode){ atc_on=true; atc_flash=-Infinity; atc_alpha=ownship.aoa; atc_seen=sim_time; atc_speed=mode==="cruise"?(ownship.speed??0)*1.944:null; atc_last=atc_speed??0;
 			if(pad_levers.throttle){ pad_levers.throttle.armed=false; pad_levers.throttle.rest=undefined; } } else atc_flash=glance; } break;   // the key and the UFC's A/P selector: engages the mode the FLAP switch sets (atc_engage), and a refused engage flashes the advisory; toggling off is always allowed, and silent
 	} }
+// The detailed cockpit wired to the game (#308), by joint name, each joint's positions in the travel order of the
+// rig contract's Joints table (claude/plans/air-cockpit-inventory.md). read gives a joint's drive from what the game
+// holds (a position, or a smooth knob's 0 to 1), so the cockpit shows the game's state whatever set it: a key, a
+// replay, a spawn. set(v) puts the game where a click or the wheel moved the control, through the game's own
+// action where it has one; a wire with set and no read leaves the control moving by itself (a rocker sprung to
+// its centre) and only tells the game where it went. press is a pushbutton's action, run as the click pushes it
+// in; pull is the middle button's (a handle pulled, a selector pulled out); act(d) is a control the game steps
+// itself, as the old cockpit's click did, d +1 for the right button (up, forward, clockwise). A joint with no
+// wire moves only itself, as the old cockpit's unwired switches did.
+type PitWire={ read?:()=>number, set?:(v:number)=>void, press?:()=>void, pull?:()=>void, act?:(d:number)=>void };
+let pit_wires:Record<string,PitWire>|null=null;
+function pit_wiring(){ if(pit_wires) return pit_wires;
+	const w:Record<string,PitWire>={};
+	const list=(names:readonly string[],get:()=>string,put:(v:string)=>void):PitWire=>({ read:()=>Math.max(0,names.indexOf(get())), set:v=>put(names[v]) });
+	const level=(k:string):PitWire=>({ read:()=>knob_level(k), set:v=>{ knobs[k]=v; } });   // a lighting knob, OFF to full
+	const push=(f:()=>void):PitWire=>({ press:f });
+	const action=(a:string):PitWire=>push(()=>pit_press(a,0));
+	// the instrument panel (FO-5 sheet 1)
+	w.fire_left={ read:()=>secured[0]?1:0, press:()=>fire_press(0) }; w.fire_right={ read:()=>secured[1]?1:0, press:()=>fire_press(1) };   // held in while their engine is secured (fire_press toggles it)
+	w.fire_left_pole={ read:()=>secured[0]?1:0 }; w.fire_right_pole={ read:()=>secured[1]?1:0 };   // and each shows its barber pole while it is (NATOPS 2.14.4)
+	w.master_caution=push(caution_press);
+	w.canopy_jettison={ read:()=>canopy_gone?1:0, pull:()=>pit_press("canopy.jettison",0) };   // FORWARD, AFT: pulled by the middle button; a left or right click only touches it (#113)
+	w.master_arm={ read:()=>arms.arm?0:1, set:v=>{ arms.arm=v===0; } };   // ARM, SAFE
+	w.mode_air=action("mode.air"); w.mode_ground=action("mode.ground"); w.extinguisher=action("extinguisher");
+	for(const side of ["left","right"]){ const s=displays[side];
+		w[`display_${side}_selector`]={ read:()=>({ off:0, night:1, auto:2, day:2 })[s.mode]??2, set:v=>{ s.mode=["off","night","day"][v]; } };   // OFF, NIGHT, DAY (FO-5); the game's AUTO reads as DAY
+		w[`display_${side}_brightness`]={ read:()=>s.brt, set:v=>{ s.brt=v; } };
+		w[`display_${side}_contrast`]={ read:()=>s.contrast, set:v=>{ s.contrast=v; } };
+		for(let pb=1;pb<=20;pb++) w[`display_${side}_button_${pb}`]=push(()=>{ if(ddi_press(side,pb)) screens_update(); }); }
+	// the UFC (2.13.5)
+	w.upfront_identify=push(()=>ufc_press("ip")); w.upfront_emission=push(()=>ufc_press("emcon"));
+	w.upfront_direction=list(["one","off","two"],()=>finder,v=>{ finder=v; ufc_dirty=true; });   // 1, OFF, 2
+	for(const [k,r] of [[1,"one"],[2,"two"]] as [number,string][]){
+		w[`upfront_volume_${k}`]={ read:()=>uhf[r].volume, set:v=>{ uhf[r].volume=v; uhf[r].on=v>0; ufc_dirty=true; } };   // OFF at the bottom (23.2.1.1.1)
+		w[`upfront_channel_${k}`]={ read:()=>{ const c=uhf[r].channel; return typeof c==="number"?c-1:c==="M"?20:21; },   // 1-20, M, G, C, S as its detents run; the game has no C or S, so the knob goes back to what the radio holds
+			set:v=>{ if(v<22){ uhf[r].channel=v<20?v+1:v===20?"M":"G"; ufc_dirty=true; } }, pull:()=>comm_knob(r,0) };
+		w[`upfront_channel_pull_${k}`]=push(()=>comm_knob(r,0)); }   // pulled out, the scratchpad shows the channel's frequency (2.13.5.12)
+	for(let k=1;k<=5;k++) w[`upfront_option_${k}`]=push(()=>ufc_press("opt"+(k-1)));
+	for(const k of "0123456789") w["upfront_key_"+k]=push(()=>ufc_press(k));
+	w.upfront_key_clear=push(()=>ufc_press("clr")); w.upfront_key_enter=push(()=>ufc_press("ent"));
+	for(const [joint,key] of [["autopilot","ap"],["identification","iff"],["navigation","tcn"],["landing","ils"],["link","dl"],["beacon","bcn"],["power","onoff"]]) w["upfront_"+joint]=push(()=>ufc_press(key));
+	w.upfront_brightness=level("ufc");
+	// the spin recovery panel and the emergency jettison button
+	w.seeker_cooling=list(["oride","norm","off"],()=>ir_cool,v=>{ ir_cool=v; });
+	w.helmet_brightness=level("hmd");
+	w.spin_recovery=list(["rcvy","norm"],()=>spin_switch,v=>{ spin_switch=v; ddi_dirty=true; });
+	w.jettison_emergency=action("jettison.emergency");
+	// the HUD control panel (2.13.4.8)
+	w.symbology_reject={ read:()=>declutter, set:v=>{ declutter=v; if(v>0) peak_g=1; } };   // NORM, REJ 1, REJ 2: moving into a reject position clears peak g (2.13.4.8.11 item 8)
+	w.symbology_brightness=level("symbology");
+	w.symbology_mode=list(["day","night"],()=>hud_panel.range,v=>{ hud_panel.range=v; });
+	w.video_mode=list(["polarity","video","off"],()=>hud_panel.video,v=>{ hud_panel.video=v; });   // W/B, VID, OFF
+	w.video_black=level("black"); w.video_balance=level("balance");
+	w.indexer_brightness=level("indexer");
+	w.altitude_source={ read:()=>alt_radar?1:0, set:v=>{ alt_radar=v===1; } };   // BARO, RDR
+	w.attitude_source=list(["ins","auto","stby"],()=>reference,v=>{ reference=v; });
+	// the master arm panel's station jettison buttons (2.17.1.2.1, armament.BUTTONS)
+	for(const [joint,station] of [["centre",5],["left_inboard",3],["right_inboard",7],["left_outboard",2],["right_outboard",8]] as [string,number][]) w["jettison_station_"+joint]=push(()=>armament.press(arms,station));
+	// the IFEI and the video recorder
+	for(const [joint,button] of [["mode","mode"],["quantity","qty"],["up","up"],["down","down"],["zone","zone"],["timer","et"]]) w["indicator_"+joint]=push(()=>ifei_click(button,(performance.now()-press_at)/1000));   // the hold's length tells ET a reset from a press
+	w.indicator_brightness=level("ifei");
+	w.recorder_source=list(["left","hud"],()=>taping_source,v=>{ taping_source=v; });
+	w.recorder_mode=list(["manual","off","automatic"],()=>taping,v=>{ taping=v; });
+	// the AMPCD (2.13.4.6) and its set switches (2.13.4.9, 2.13.4.10), sprung to their centres
+	w.display_centre_brightness={ read:()=>displays.center.brt, set:v=>{ displays.center.brt=v; } };
+	w.display_centre_range={ set:v=>{ if(v!==1) displays.center.mode=v===0?"night":"day"; } };
+	w.display_centre_contrast={ set:v=>{ if(v!==1) display_press("center","contrast",v===0?1:-1); } };
+	for(let pb=1;pb<=20;pb++) w[`display_centre_button_${pb}`]=push(()=>{ if(ddi_press("center",pb)) screens_update(); });
+	w.heading_set={ set:v=>{ if(v!==1) set_press("heading",v===2?1:-1); } };
+	w.course_set={ set:v=>{ if(v!==1) set_press("course",v===2?1:-1); } };   // held right turns the course clockwise
+	// the standby instruments
+	w.standby_attitude_cage={ read:()=>sari_caged()?1:0, set:v=>{ if(v===1) pit_press("sari.cage",0); } };   // pulled to cage, held as a click cannot be (25.2.4.2): drawn out while caged
+	w.standby_attitude_knob={ read:()=>(sari_trim-SARI_TRIM[0])/(SARI_TRIM[1]-SARI_TRIM[0]), act:d=>pit_press("sari.trim",d), pull:()=>pit_press("sari.cage",0) };   // the miniature airplane a degree a click; pulled to cage by the middle button
+	w.standby_attitude_test=action("sari.test");
+	w.standby_altimeter_set={ read:()=>(baro_set-2810)/290, act:d=>pit_press("baro",d) };   // 0.01 inHg a click over the window's 28.10 to 31.00
+	w.radar_altimeter_set={ read:()=>radalt_on?0.05+0.95*Math.min(1,law_index/5000):0, act:d=>pit_press("index",d), pull:()=>pit_press("radalt.test",0) };   // pushed for its test by the middle button   // OFF, then the low-altitude index (2.12.5.4.1)
+	w.radar_altimeter_test=action("radalt.test");
+	w.clock_timer={ set:()=>clock_press() };   // the elapsed time knob
+	// the landing gear and the left vertical panel
+	w.gear_handle={ read:()=>handle_down(ownship)?1:0, set:v=>pit_press("gear",v===0?1:-1), pull:()=>pit_press("gear.emergency",0) };   // UP, DN; turned and pulled for the emergency extension (2.10.1.6)
+	w.gear_handle_twist={ read:()=>Math.min(1,emergency_travel*2), set:v=>{ if(v===1) pit_press("gear.emergency",0); } };
+	w.gear_handle_pull={ read:()=>Math.max(0,emergency_travel*2-1), set:v=>{ if(v===1) pit_press("gear.emergency",0); } };
+	w.gear_silence=push(tone_silence);
+	w.jettison_select=list(armament.SELECT,()=>arms.select,v=>{ arms.select=v; });   // L FUS MSL, SAFE, R FUS MSL, RACK/LCHR, STORES
+	w.jettison_select_button=action("jettison.release");
+	w.brake_handle={ read:()=>parking||pulled?1:0, set:v=>{ if(v===0){ parking=false; pulled=false; } else if(!parking) pulled=true; },   // STOWED, OUT to the emergency detent (2.10.3.3)
+		act:d=>{ const at=Math.max(0,Math.min(2,(parking?2:pulled?1:0)+Math.sign(d))); parking=at===2; pulled=at===1; } };   // a click steps the whole handle out NORM, EMERG, PARK on the right button and back in on the left (2.10.3.3-4)
+	w.brake_handle_twist={ read:()=>parking?1:0, set:v=>{ if(v===1){ parking=true; pulled=false; } else if(v===0){ if(parking){ parking=false; pulled=true; } } else { parking=false; pulled=false; } } };   // EMERG, PARK, and past PARK to release, the handle going home (2.10.3.4)
+	w.hook_handle={ read:()=>(ownship.hookTarget??0)>0.5?1:0, set:v=>{ if(v!==((ownship.hookTarget??0)>0.5?1:0)) pit_press("hook",0); } };   // UP, DOWN
+	w.wing_fold={ read:()=>({ spread:0, lock:0, hold:1, fold:2 })[fold_handle]??0, act:d=>pit_press("fold",d) };   // SPREAD, HOLD, FOLD: clockwise toward SPREAD (2.11.1)
+	w.wing_fold_pull={ read:()=>fold_handle==="lock"?0:1, set:v=>{ if(v===0&&fold_handle==="spread") pit_press("fold",1); else if(v===1&&fold_handle==="lock") pit_press("fold",-1); } };   // IN (LOCK), OUT
+	w.avionics_cooling={ read:()=>travel_at("avcool")===1?0:1, set:v=>{ thrown.avcool=v===0?1:0; } };   // EMERG, NORM
+	w.launch_bar_switch=list(["retract","extend"],()=>bar_switch,v=>{ bar_switch=v; });
+	w.flap={ read:()=>flap_select, set:v=>{ if(v!==flap_select){ flap_select=v; flap_armed=sim_time+4; } } };   // AUTO, HALF, FULL
+	w.lights_landing={ read:()=>exterior.landing?0:1, set:v=>{ exterior.landing=v===0; } };   // ON, OFF
+	w.brake_skid={ read:()=>antiskid?0:1, set:v=>{ antiskid=v===0; } };   // ON, OFF
+	w.hook_bypass=list(["field","carrier"],()=>hook_bypass,v=>{ hook_bypass=v; });
+	// the countermeasures and RWR panels
+	w.countermeasure_jettison=push(()=>{});   // ECM JETT: no pod aboard to jettison
+	w.dispenser_mode=list(["bypass","on","off"],()=>suite.dispenser,v=>{ suite.dispenser=v; });
+	w.jammer_mode={ read:()=>countermeasures.JAMMER.indexOf(suite.jammer), set:v=>{ for(let n=0;n<5&&countermeasures.JAMMER.indexOf(suite.jammer)!==v;n++) countermeasures.turn(suite,v>countermeasures.JAMMER.indexOf(suite.jammer)?1:-1,sim_time); } };   // OFF, STBY, BIT, REC, XMIT, through each so BIT starts its test
+	for(const b of ["power","display","special","offset","test"]) w["threat_"+b]=push(()=>countermeasures.press(suite.receiver,b,sim_time));
+	// the left console (FO-5 sheet 2)
+	w.fire_test={ read:()=>glance-fire_test.at<4?(fire_test.loop<0?0:2):1, set:v=>{ if(v!==1) fire_switch(v===0?-1:1); } };   // TEST A, NORM, TEST B, sprung to NORM: held out for the 4 s the test runs, as a hand would
+	for(const [k,name] of [[1,"groundone"],[2,"groundtwo"],[3,"groundthree"],[4,"groundfour"]] as [number,string][]) w["ground_power_"+k]={ read:()=>2-travel_at(name), set:v=>{ thrown[name]=2-v; } };   // A ON, AUTO, B ON; GROUND runs B ON, AUTO, A ON
+	w.ground_power_external={ read:()=>2-travel_at("extpwr"), set:v=>{ thrown.extpwr=2-v; } };   // RESET, NORM, OFF; EXTERNAL runs OFF, NORM, RESET
+	w.lights_formation={ read:()=>exterior.formation, set:v=>{ exterior.formation=v; } };
+	w.lights_position={ read:()=>exterior.position, set:v=>{ exterior.position=v; } };
+	w.lights_strobe=list(["bright","off","dim"],()=>exterior.strobe,v=>{ exterior.strobe=v; });
+	w.fuel_wing={ read:()=>wing_inhibit?0:1, set:v=>{ wing_inhibit=v===0; } };   // INHIBIT, NORM
+	w.fuel_probe={ read:()=>(ownship.probeTarget??0)>0.5?0:1, set:v=>{ ownship.probeTarget=v===1?0:1; } };   // EXTEND, RETRACT, EMERG EXTD: the game has no emergency extension, so that extends too
+	w.fuel_external_wing={ read:()=>1-transfer.wing, set:v=>{ transfer.wing=1-v; } };   // ORIDE, NORM, STOP
+	w.fuel_external_centre={ read:()=>1-transfer.centre, set:v=>{ transfer.centre=1-v; } };
+	w.fuel_dump={ read:()=>fuel_dump?0:1, set:v=>{ if((v===0)!==fuel_dump) pit_press("dump",0); } };   // ON, OFF: held ON only with BINGO and FUEL LO off (2.2.7)
+	w.trim_rudder={ read:()=>(rudder_trim+1)/2, act:d=>pit_press("rudder.trim",d) };   // a click or a notch a quarter of the way to a stop, as its key
+	w.trim_takeoff=action("trim.takeoff"); w.flight_reset=action("fcs.reset");
+	w.volume_weapon={ read:()=>uhf.panel.volume.weapon, set:v=>{ uhf.panel.volume.weapon=v; } };
+	w.volume_warning={ read:()=>uhf.panel.volume.receiver, set:v=>{ uhf.panel.volume.receiver=v; } };
+	w.volume_navigation={ read:()=>uhf.panel.volume.tacan, set:v=>{ uhf.panel.volume.tacan=v; } };
+	w.radio_relay=list(["cipher","off","plain"],()=>uhf.panel.relay,v=>{ uhf.panel.relay=v; });
+	w.radio_guard=list(["one","off","two"],()=>uhf.panel.guard,v=>{ uhf.panel.guard=v; });
+	w.landing_source=list(["ufc","manual"],()=>uhf.panel.landing,v=>{ uhf.panel.landing=v; });
+	w.landing_channel={ read:()=>uhf.panel.channel-1, set:v=>{ uhf.panel.channel=v+1; } };
+	w.identification_master=list(["emergency","normal"],()=>squawk.master,v=>{ squawk.master=v; });
+	w.identification_mode=list(["audible","display","off"],()=>squawk.alert,v=>{ squawk.alert=v; });   // DIS/AUD, DIS, OFF
+	w.identification_keys=list(["hold","normal","zero"],()=>squawk.crypto,v=>{ squawk.crypto=v; });
+	w.computer_power=list(["one","norm","two"],()=>mc_switch,v=>{ mc_switch=v; ddi_dirty=true; });   // 1 OFF, NORM, 2 OFF
+	w.hydraulic_isolate={ read:()=>isolate_held()?0:1, set:v=>{ if(v===0) pit_press("hydraulic.isolate",0); } };   // ORIDE while held, NORM
+	w.antenna_radio=list(["upper","auto","lower"],()=>uhf.panel.antenna,v=>{ uhf.panel.antenna=v; });
+	w.antenna_identification=list(["upper","both","lower"],()=>squawk.antenna,v=>{ squawk.antenna=v; });
+	w.auxiliary_power={ read:()=>travel_at("apu")===1?0:1, set:v=>{ thrown.apu=v===0?1:0; } };   // ON, OFF
+	w.engine_crank={ read:()=>travel_at("crank"), set:v=>{ thrown.crank=v; } };   // L, OFF, R, as CRANK
+	w.generator_tie={ read:()=>glance-tie_flicked<TIE_HOLD?1:0, set:v=>{ if(v===1) pit_press("generator.tie",0); } };   // NORM, RESET, sprung back
+	w.dispenser_remote=action("dispense");
+	w.canopy_crank={ act:d=>pit_press("canopy.crank",d) };   // turned by hand, the canopy following it (2.15.1.1.3)
+	// the right console
+	w.generator_left={ read:()=>electrics.switches[0]?0:1, set:v=>{ electrics.switches[0]=v===0; } };   // NORM, OFF
+	w.generator_right={ read:()=>electrics.switches[1]?0:1, set:v=>{ electrics.switches[1]=v===0; } };
+	w.battery=list(["on","off","oride"],()=>electrics.battery,v=>battery_set(v));
+	w.ice_engine={ read:()=>2-travel_at("antiice"), set:v=>{ thrown.antiice=2-v; } };   // ON, OFF, TEST; its travel TEST, OFF, ON
+	w.bleed_air={ read:()=>[1,2,3,0][ecs.bleed], set:v=>bleed_set([3,0,1,2][v]) };   // OFF, L OFF, NORM, R OFF as the knob's detents run, a click a detent; BLEED runs L OFF, NORM, R OFF, OFF
+	w.lights_console=level("consoles"); w.lights_instrument=level("instrument"); w.lights_flood=level("flood"); w.lights_chart=level("chart"); w.lights_warning=level("warn");
+	w.lights_mode={ read:()=>lighting.mode==="nite"?0:1, set:v=>{ knobs.mode=v; } };   // NVG, NORM
+	w.lights_test={ read:()=>lights_switch()?0:1, set:v=>{ if(v===0) lights_clicked=glance; } };   // TEST, OFF: a click holds it two seconds, as a hand would
+	w.sensor_radar={ read:()=>RADAR.sil?1:2, set:v=>{ RADAR.sil=v<2; } };   // OFF, STBY, OPR, EMERG: silent at STBY (and OFF, which the game does not model)
+	w.sensor_inertial=list(navigate.KNOB,()=>nav.ins.knob,v=>{ nav.ins.knob=v; ddi_dirty=true; });   // OFF to TEST (24.1.6.1)
+	w.canopy_switch={ read:()=>{ const up=(ownship.canopyTarget??0)>0.5, at=ownship.canopy??0; return cranked?1:up&&at<0.98?0:!up&&at>0.02?2:1; }, set:v=>{ if(v!==1) pit_press("canopy",v===0?1:-1); } };   // OPEN, HOLD, CLOSE
+	// the throttles, the stick and the seat: what the hands and keys move
+	w.throttle_lights={ read:()=>ownship.lights?1:0, set:v=>{ ownship.lights=v===1; } };   // OFF aft, ON forward (2.6.1.1)
+	w.throttle_automatic={ read:()=>glance-hotas.atc<0.25?1:0, press:()=>{ hotas.atc=glance; pit_press("atc",0); } };   // pressed by its key or a click, drawn in for a moment
+	w.throttle_speedbrake={ read:()=>1-speedbrake_switch() };   // RETRACT, OFF, EXTEND: worked by the speedbrake keys
+	w.throttle_dispense={ read:()=>glance-hotas.dispense.at<0.25?1-hotas.dispense.way:1 };   // FWD, OFF, AFT: worked by the dispense keys
+	w.stick_trigger={ read:()=>hotas.trigger?1:0 }; w.stick_paddle={ read:()=>hotas.paddle?1:0 };
+	w.stick_trim_longitudinal={ read:()=>held("trim.down")?-1:held("trim.up")?1:0 }; w.stick_trim_lateral={ read:()=>held("trim.left")?-1:held("trim.right")?1:0 };   // the trim hat on the crown as its keys hold it: forward nose down, aft nose up (#341)
+	w.stick_sensor_longitudinal={ read:()=>held("sensor.forward")?-1:held("sensor.aft")?1:0 }; w.stick_sensor_lateral={ read:()=>held("sensor.left")?-1:held("sensor.right")?1:0 };   // the sensor control switch under the thumb, forward and aft along the grip's side, left and right up and down it
+	w.stick_weapon={ read:()=>held("select")?0:1 };   // the weapon select switch, pushed while its key steps the weapon, sprung back to the middle
+	w.stick_undesignate={ read:()=>held("radar.undesignate")?1:0 }; w.throttle_cage={ read:()=>held("uncage")?1:0 };   // pressed while their keys are; the event mark, weapon release, comm switch and RAID have no system and stay still
+	w.throttle_elevation={ read:()=>(RADAR.elevation/RADAR_TILT+1)/2 };   // the antenna elevation wheel where the gimbal stands, as its keys or an axis set it
+	w.throttle_designator_lateral={ read:()=>glance-hotas.tdc.slewed<0.25?hotas.tdc.x:0 }; w.throttle_designator_longitudinal={ read:()=>glance-hotas.tdc.slewed<0.25?hotas.tdc.y:0 };   // the TDC under the thumb as its keys slew it
+	w.throttle_designator_press={ read:()=>glance-hotas.tdc.at<0.25?1:0 };
+	w.throttle_left_lift={ read:()=>(ownship.gauges?.throttleL??0)<0?1:0 }; w.throttle_right_lift={ read:()=>(ownship.gauges?.throttleR??0)<0?1:0 };   // the finger lift raised to bring its throttle aft of IDLE to OFF (2.1.1.7.2)
+	w.seat_ejection={ read:()=>ejected?1:0 };   // pulled by the eject key
+	w.seat_safety={ read:()=>seat_armed?1:0, set:v=>{ seat_armed=v===1; } };   // SAFE, ARMED (2.15.3.5)
+	w.seat_height={ read:()=>Math.sign(seat_aim-seat_lift), act:d=>{ seat_aim=Math.max(-1,Math.min(1,seat_lift+Math.sign(d)*SEAT_RATE*SEAT_RUN)); } };   // the bucket's position switch: thrown up or down while its motor runs (2.15.3.12)
+	w.seat_bucket={ read:()=>seat_lift };   // the bucket on its rails, where the motor has it
+	pit_wires=w; return w; }
+// pit_pick is the control a pointer at (x, y) works (cockpit.ts point), handed on to the joint that answers for
+// its grip (pit_answering).
+function pit_pick(f,x,y){ const r=pit_point(f,cockpit_cam,HW,HH,x,y); if(!r) return null;
+	const name=pit_answering(f).get(r.name)?.ring; return name&&name!==r.name?{ ...r, name }:r; }
+// pit_answering maps each control to the family its grip belongs to, as { ring, turn, pull }. A joint joins its
+// parent's family where their grips are one (the gear handle turned and pulled for the emergency extension, the brake
+// handle drawn and turned to PARK, a knob pulled to cage or to show its channel) or where it has no wire of its own
+// (the canopy crank's handle). However near the pointer stands to one member's ring or another's, a click works the
+// family as one (#338), as the cockpit's controls go: the left and right buttons turn it, through the member whose
+// wire steps it (act) or else its outermost turning member with a wire; the middle button pulls it, through the
+// member whose wire pulls. ring: the member the pointer's ring and the wheel answer for, the one that turns.
+const pit_answers=new WeakMap();
+function pit_answering(f){ let map=pit_answers.get(f); if(map) return map; map=new Map(); pit_answers.set(f,map);
+	const grips=f.points.cockpit.grips, joints=f.points.joints, wires=pit_wiring(), same=(a,b)=>a&&b&&a.size===b.size&&a.centre.every((v,i)=>Math.abs(v-b.centre[i])<1e-6);
+	const up=n=>{ const p=joints[n]?.parent; return p&&grips[p]&&(same(grips[p],grips[n])||!wires[n])?p:null; };   // the parent whose family n joins
+	const families=new Map();
+	for(const name of Object.keys(grips)){ let top=name; for(let p=up(top);p;p=up(p)) top=p; if(!families.has(top)) families.set(top,[]); families.get(top).push(name); }
+	for(const [top,members] of families){ const depth=n=>{ let k=0; for(let p=n;p&&p!==top;p=up(p)) k++; return k; }, outer=[...members].sort((a,b)=>depth(a)-depth(b));
+		const turn=outer.find(n=>wires[n]?.act)??outer.find(n=>wires[n]&&joints[n]?.motion==="rotate")??outer.find(n=>wires[n])??top;
+		const pull=outer.find(n=>wires[n]?.pull)??null;
+		for(const n of members) map.set(n,{ ring:turn, turn, pull }); }
+	return map; }
+// pit_new_wire sets each wired joint's drive, read from the game, in the values the cockpit is flown to this frame,
+// and stands a guard open over a switch the game holds off the position the guard closes it at (#324: a key or a
+// replay moving the switch under it). values is refilled each frame, never made afresh: a drive it sets undefined
+// (a control held under a click, a guard nothing holds open) is one pit_fly leaves where the hand put it.
+const pit_wire_lists=new WeakMap();
+function pit_new_wire(f,values){ let list=pit_wire_lists.get(f);
+	if(!list){ list={ read:[], holds:[] }; pit_wire_lists.set(f,list);   // made once: the wires that read the game, and the guards that hold a switch
+		const read=new Set();
+		for(const [name,w] of Object.entries(pit_wiring())){ const c=f.points.joints[name]; if(w.read&&c?.drive){ list.read.push({ w, c }); read.add(c.drive); } }
+		for(const c of Object.values(f.points.joints) as any[]) if(c.holds&&c.drive) list.holds.push({ c, read:read.has(c.drive) }); }
+	for(let i=0;i<list.read.length;i++){ const { w, c }=list.read[i]; values[c.drive]=f.held===c.drive?undefined:w.read(); }
+	for(let i=0;i<list.holds.length;i++){ const { c, read }=list.holds[i];   // a guard is held open while its switch stands off the position it closes over
+		if(values[c.holds.drive]!==undefined&&Math.round(values[c.holds.drive])!==c.holds.value) values[c.drive]=1; else if(!read) values[c.drive]=undefined; }
+	return values; }
+// pit_new_spring lets a pressed control go after a click's length of press
+function pit_new_spring(f){ if(f.held) setTimeout(()=>{ pit_let(f); },150); }
+// pit_new_click works the control under a click (+1 the right button, -1 the left, 0 the middle) through its wire:
+// whether the click was the cockpit's.
+function pit_new_click(f,r,d){ const a=pit_answering(f).get(r.name);
+	if(a){ const n=d===0?a.pull:a.turn; if(n&&n!==r.name) r={ ...r, name:n }; }   // the member of its family the button works (#338)
+	const c=f.points.joints[r.name]; if(!c?.drive||c.flown) return false;
+	const w=pit_wiring()[r.name];
+	if(d===0){ w?.pull?.(); return true; }   // the middle button pulls; nothing else answers it
+	if(w?.press){ pit_work(f,r,d); w.press(); pit_new_spring(f); return true; }   // pushed in, its action run, out again under its spring
+	if(w?.act){ w.act(d); if(!w.read){ pit_work(f,r,d); pit_new_spring(f); } return true; }
+	if(w?.read&&w.set){ w.set(pit_step(c,w.read(),d*(f.sense[r.name]??1))); return true; }   // the game moves, and the cockpit follows it next frame
+	if(w?.read) return true;   // moved by the game alone (the trigger, the speedbrake switch): a click only touches it
+	if(!pit_work(f,r,d)) return true;
+	if(w?.set) w.set(f.values[c.drive]);   // sprung: it moves itself, and tells the game where
+	if(c.holds&&f.values[c.drive]===0){ const held=Object.entries(f.points.joints).find(([,j]:[string,any])=>j.drive===c.holds.drive); const hw=held&&pit_wiring()[held[0]]; hw?.set?.(c.holds.value); }   // a guard closed puts the game's switch under it where it puts the switch
+	pit_new_spring(f); return true; }
+// pit_new_wheel turns the knob under the pointer with the wheel: notches positive away from the pilot. Whether it
+// was a knob the wheel turns.
+function pit_new_wheel(f,r,n){ const c=r&&f.points.joints[r.name], w=c&&pit_wiring()[r.name];
+	if(!w) return pit_roll(f,r,n);
+	if(c.flown||c.momentary||c.motion!=="rotate"||(!c.smooth&&(c.positions??2)<=2)) return false;
+	if(w.act){ w.act(Math.sign(n)); return true; }
+	if(w.read&&w.set){ w.set(pit_turn(c,w.read(),n*(f.sense[r.name]??1))); return true; }
+	return w.read?false:pit_roll(f,r,n); }
+if(DEV_MODE) (dev_global as any).dev_pitclick=(name,direction)=>{ const f=pit_new.fitted; if(!f) return null;   // dev (#308): click a control of the detailed cockpit by name as the mouse does (+1 right button, -1 left, 0 middle), through its wire, and read back its drive after the game moved it
+	const r={ name, x:0, y:0, radius:1, depth:1, world:new THREE.Vector3() }, c=f.points.joints[name];
+	const done=pit_new_click(f,r,direction); if(f.held) pit_let(f); pit_new_light();
+	return { done, wired:!!pit_wiring()[name], value:c&&f.values[c.drive] }; };
+if(DEV_MODE) (dev_global as any).dev_pitwires=()=>{ const f=pit_new.fitted; if(!f) return null;   // dev (#308): every wired joint's drive as the game holds it, and the joints the cockpit has that no wire reaches
+	const wires=pit_wiring(); return { read:Object.fromEntries(Object.entries(wires).filter(([,w])=>w.read).map(([n,w])=>[n,w.read()])), missing:Object.keys(wires).filter(n=>!f.points.joints[n]), unwired:Object.keys(f.points.joints).filter(n=>!wires[n]&&!f.points.joints[n].flown) }; };
 // zoom_step: one discrete notch of zoom (trim-wheel button pulse or scroll notch).
 // zoom_to moves the zoom target, held to this view's range, and records the change.
 function zoom_to(value,source){ const v=THREE.MathUtils.clamp(value,zoom_floor(),4); if(v===zoom_target) return;
@@ -9680,6 +8612,7 @@ function scan_zoom(pad,bind){
 			if(down!==was){ pad_buttons[action+"/"+b]=down; if(down) zoom_step(action==="zoom.in"?1:-1,"stick"); } } } }
 stage.addEventListener("wheel",e=>{ e.preventDefault();   // scroll = zoom (any mouse wheel; the VelocityOne trim wheel in DIGITAL mode arrives as button pulses instead — see zoom.in/zoom.out)
 	if(!running||game_paused) return;
+	if(pit_new.fitted&&cfg.view==="cockpit"&&!map_on&&!playback&&pit_new_wheel(pit_new.fitted,pit_pick(pit_new.fitted,e.clientX,e.clientY),-Math.sign(e.deltaY))) return;   // the detailed cockpit's prototype (#302): the wheel turns the knob under the pointer, clockwise away from the pilot
 	const notch=-e.deltaY/(e.deltaMode===1?3:100);   // deltaMode 1 = lines (Firefox), else pixels; scroll up = zoom in
 	if(map_on){ map_range=THREE.MathUtils.clamp(map_range*Math.pow(1.30,-notch),MAP_RANGE_MIN,MAP_RANGE_MAX); return; }
 	if(cfg.view==="ddi"){ const now=performance.now();   // wheel-up = range in on the focused page, the map's wheel semantics. A range change is a DISCRETE step, and trackpads / smooth wheels deliver a gesture as dozens of small events plus a momentum tail — accumulate to a full notch, one step per beat, and SWALLOW the tail inside the beat, or a single swipe races through every scale
@@ -9847,7 +8780,7 @@ function trim_reset(){ reset_flag=true; reset_owed=MULTIPLAYER; }   // the sampl
 // button, whose undesignate the mission computer takes as well.
 const NWS={ mode:"low", button:false, paddle:false, nose:false };
 let steering=0;   // the mode the core steers by: -1 off, 0 LOW, +1 HI
-function nose_loaded(){ const s=(ownship.group.userData.spin||[])[2]; return !!ownship.grounded&&(s?(s.depth??0)>0:true); }   // the nose strut carrying load, as the drawn oleo reads it off the core's contact point
+function nose_loaded(){ const l=(ownship.group.userData.exterior?.legs||[]).find(k=>k.leg==="nose"); return !!ownship.grounded&&(l?(l.depth??0)>0:true); }   // the nose strut carrying load, as the drawn oleo reads it off the core's contact point
 function nws_step(){
 	const button=held("radar.undesignate"), paddle=hotas.paddle, nose=nose_loaded(), powered=buses.essential&&!electrics.mech;
 	if(nose&&!NWS.nose) NWS.mode="low";
@@ -11140,12 +10073,12 @@ if(DEV_MODE) (dev_global as any).dev_mass=()=>{   // #220: the gross weight the 
 		hardware, stores:attached.length, gross:+(book.empty+(ownship.fuel||0)+(ownship.external??0)+hardware).toFixed(0), attached });   // i18n-format-ok: dev probe payload, never rendered to a user
 };
 if(DEV_MODE) (dev_global as any).dev_wheels=()=>{   // #203: where each DRAWN tyre sits against the surface beneath IT, and the oleo travel applied to put it there. `clear` is the whole answer — 0 is seated, positive floats, negative is buried in the runway (the reported defect)
-	const rows=(ownship.group.userData.spin||[]).map((s:any)=>{ const w=s.object.getWorldPosition(new THREE.Vector3()), g=ground_height(w.x,w.z);
+	const rows=(ownship.group.userData.exterior?.legs||[]).map((l:any)=>{ const w=l.wheel.getWorldPosition(new THREE.Vector3()), g=ground_height(w.x,w.z);
 		let real=1e9; const rv=new THREE.Vector3();   // the tyre mesh's TRUE lowest drawn vertex — what the eye judges, and what `clear` must be measured on
-		s.object.traverse((o:any)=>{ if(!o.isMesh||!o.geometry?.attributes?.position) return; const pa=o.geometry.attributes.position;
+		l.wheel.traverse((o:any)=>{ if(!o.isMesh||!o.geometry?.attributes?.position) return; const pa=o.geometry.attributes.position;
 			for(let i=0;i<pa.count;i++){ rv.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld); if(rv.y<real) real=rv.y; } });
-		const bottom=real<1e8?real:w.y-(s.outer??s.radius);
-		return { n:(s.object.name||"?").slice(0,24), bottom:+bottom.toFixed(3), ground:g>-1e8?+g.toFixed(3):null, lift:+(s.lift||0).toFixed(3), sink:+(s.sink||0).toFixed(3), depth:+(s.depth||0).toFixed(3), radius:s.radius, outer:+(s.outer??s.radius).toFixed(3), clear:g>-1e8?+(bottom-g).toFixed(3):null }; });   // i18n-format-ok: dev probe payload, never rendered to a user
+		const bottom=real<1e8?real:w.y-l.radius;
+		return { n:l.wheel.name, bottom:+bottom.toFixed(3), ground:g>-1e8?+g.toFixed(3):null, lift:+(l.lift||0).toFixed(3), sink:0, depth:+(l.depth||0).toFixed(3), radius:l.radius, outer:l.radius, clear:g>-1e8?+(bottom-g).toFixed(3):null }; });   // i18n-format-ok: dev probe payload, never rendered to a user
 	const gnd=ground_height(ownship.pos.x,ownship.pos.z);
 	return JSON.stringify({ gear:+(ownship.gear??1).toFixed(2), grounded:!!ownship.grounded, squish:+(ownship.squish??0).toFixed(2), speed:+(ownship.speed||0).toFixed(1),   // i18n-format-ok: dev probe payload, never rendered to a user
 		origin:+ownship.pos.y.toFixed(3), ground:+gnd.toFixed(3), stand:+(ownship.pos.y-gnd).toFixed(3),   // #220: the origin's height above the surface — 2.63 minus the strut compression, so it pins the load directly   // i18n-format-ok: dev probe payload, never rendered to a user
@@ -11186,23 +10119,29 @@ if(DEV_MODE) (dev_global as any).dev_probe=()=>({ cue:hud_cue, bingo:bingo_low()
 			// through at runtime, which a unit test on the renderer cannot.
 			sample:(()=>{const d=lines.filter(l=>l.indexOf("1,T=")===0);return d[d.length-1]||"";})()};
 	})(),
-	rig:(()=>{ const r=(ownship.group.userData.rig||[]).filter(e=>e.gauge!==undefined); return { bound:r.filter(e=>e.object).length, total:r.length, missing:r.filter(e=>!e.object).map(e=>e.name), clips:(ownship.group.userData.rig||[]).filter(e=>e.clip).map(e=>e.name), nodes:Object.fromEntries((ownship.group.userData.rig||[]).filter(e=>e.clip).map(e=>[e.name,[...new Set(e.clip.tracks.map(t=>t.name.split(".")[0]))]])), scrub:Object.fromEntries((ownship.group.userData.rig||[]).filter(e=>e.clip&&e.scrub!==undefined).map(e=>[e.name,+e.scrub.toFixed(3)])) }; })(),   // i18n-format-ok: dev readout — scrub: where each clip-driven switch sits (#18)   // clips: the clip-scrubbed entries whose track regex found tracks in the model (rig_build drops the rest silently)
-	screens:(()=>{ const out={}; const v=new THREE.Vector3();   // where each driven gauge lands on screen (css px): crops for visual verification
-		for(const e of ownship.group.userData.rig||[]){ if(e.gauge===undefined||!e.object) continue;
-			e.object.getWorldPosition(v); v.project(cockpit_cam);
-			if(v.z<1) out[e.name]=[Math.round((v.x+1)/2*innerWidth), Math.round((1-v.y)/2*innerHeight)]; }
-		const u=ownship.group.userData, extra={ rwr:u.rwr&&u.rwr.mesh, radalt:u.radalt&&u.radalt.mesh, ifei:u.ifei&&u.ifei.mesh, ufc:u.ufc&&u.ufc.mesh, caution:u.lamps&&u.lamps.caution, silence:u.silence, adiface:u.standby&&u.standby.adi.mesh };   // the canvas faces (#28, #6, #1) and the two click targets (#20), which the rig does not drive
-		for(const [name,mesh] of Object.entries(extra)){ if(!mesh) continue; mesh.getWorldPosition(v); v.project(cockpit_cam); if(v.z<1) out[name]=[Math.round((v.x+1)/2*innerWidth), Math.round((1-v.y)/2*innerHeight)]; }
+	rig:(()=>{ const f=pit_new.fitted; if(!f) return null; const posed=new Set(f.posed.map(p=>p.name));   // the detailed cockpit's joints: how many of the points file's the loaded cockpit found
+		const names=Object.keys(f.points.joints); return { bound:posed.size, total:names.length, missing:names.filter(n=>!posed.has(n)) }; })(),
+	screens:(()=>{ const out={}, v=new THREE.Vector3(), u=ownship.group.userData;   // where each of the cockpit's faces lands on screen (css px): crops for visual verification
+		const faces={ rwr:u.rwr, radalt:u.radalt, brake:u.brake, cabin:u.cabin, clock:u.clock, hydraulic:u.hydraulic, battery:u.battery, ...(u.standby||{}) };
+		for(const w of pit_new.windows) if(!faces[w.kind]) faces[w.kind]=w;   // each display's first window: the IFEI's, the UFC's
+		const compass=pit_new.fitted&&pit_new.fitted.nodes.get("compass_card");
+		for(const [name,face] of Object.entries({ ...faces, compass:compass?{ mesh:compass }:null })){ const mesh=(face as any)?.mesh; if(!mesh) continue;
+			mesh.getWorldPosition(v); v.project(cockpit_cam); if(v.z<1) out[name]=[Math.round((v.x+1)/2*innerWidth), Math.round((1-v.y)/2*innerHeight)]; }
 		return out; })(),
 	sari:{ trim:sari_trim, caged:sari_caged(), testing:sari_testing() },   // the standby attitude indicator's knob and TEST switch: its miniature airplane's trim in degrees, caged, and TEST held
 	gauges:(()=>{ const g=ownship.gauges||{}; const f=v=>v===undefined?null:+(+v).toFixed(3); return { asi:f(g.asi), altitude:f(g.altitude), vsi:f(g.vsi), fuelLbs:f(g.fuelLbs), rpmL:f(g.rpmL), egtL:f(g.egtL), flowL:f(g.flowL), clockH:f(g.clockH), baro:f(g.baro) }; })(),   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
-	indexer:(()=>{ const i=ownship.group.userData.indexer; return i?{ slow:+i.slow.opacity.toFixed(2), donut:+i.donut.opacity.toFixed(2), fast:+i.fast.opacity.toFixed(2) }:null; })(),   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
-	built:(()=>{ const u=ownship.group.userData; return { indexer:!!u.indexer, lamps:!!u.lamps, radalt:!!u.radalt, ufc:u.ufc?{ at:u.ufc.mesh.position.toArray().map(n=>+n.toFixed(3)), mask:u.ufc.mesh.layers.mask, ...ufc_face(ufc,ufc_live(),performance.now()/1000) }:null, ifei:u.ifei?{ calibration:u.ifei.at, at:u.ifei.mesh.position.toArray().map(n=>+n.toFixed(3)), mask:u.ifei.mesh.layers.mask, face:ifei_current(),   // i18n-format-ok: dev probe readout, never shown to a user
-			rect:(()=>{ const m=u.ifei.mesh, v=new THREE.Vector3(), w=u.ifei.width/2, h=u.ifei.height/2;   // projected quad corners (css px, pilot's view) — placement checks and headless button clicks
-				const p=(px_,py_)=>{ v.set(px_,py_,0).applyMatrix4(m.matrixWorld).project(cockpit_cam); return [Math.round((v.x*0.5+0.5)*HW),Math.round((-v.y*0.5+0.5)*HH)]; };
-				return { tl:p(-w,h), br:p(w,-h) }; })() }:null, probe:dev_probe_text, screens:(u.screens||[]).length, err:build_error,
-		hidden:(()=>{ const re=(AIRCRAFT_MODELS[own_aircraft()]||{}).hide, out=[]; if(re) ownship.group.traverse(o=>{ if(o.name&&re.test(o.name)&&!o.visible) out.push(o.name); }); return out; })(),
-		compass:(()=>{ const card=ownship.group.getObjectByName("INSTRUMENT_MagneticCompass_518"); if(!card) return null; const p=new THREE.Vector3(); card.getWorldPosition(p); ownship.group.worldToLocal(p); return { at:p.toArray().map(n=>+n.toFixed(3)) }; })(),   // the standby compass card in the model's housing (FO-5 item 19), group frame (i18n-format-ok: dev readout)
+	indexer:pit_new.fitted?{ slow:!!pit_lamps.indexer_slow, centre:!!pit_lamps.indexer_centre, fast:!!pit_lamps.indexer_fast }:null,   // the approach indexer's three lamps as lamps_update last set them
+	built:(()=>{ const u=ownship.group.userData, windows=k=>pit_new.windows.filter(w=>w.kind===k);
+		const rect=list=>{ if(!list.length) return null; const v=new THREE.Vector3(); let x0=1e9, y0=1e9, x1=-1e9, y1=-1e9;   // the windows' projected bounds (css px, pilot's view): placement checks and crops
+			for(const w of list){ const g=w.mesh.geometry.parameters; for(const [sx,sy] of [[-1,1],[1,1],[1,-1],[-1,-1]]){ v.set(sx*g.width/2,sy*g.height/2,0).applyMatrix4(w.mesh.matrixWorld).project(cockpit_cam);
+				const x=(v.x*0.5+0.5)*HW, y=(-v.y*0.5+0.5)*HH; x0=Math.min(x0,x); y0=Math.min(y0,y); x1=Math.max(x1,x); y1=Math.max(y1,y); } }
+			return { tl:[Math.round(x0),Math.round(y0)], br:[Math.round(x1),Math.round(y1)] }; };
+		const place=o=>{ if(!o) return null; const p=o.getWorldPosition(new THREE.Vector3()); ownship.group.worldToLocal(p); return p.toArray().map(n=>+n.toFixed(3)); };   // i18n-format-ok: dev probe readout, never shown to a user
+		return { indexer:!!pit_new.fitted, lamps:!!pit_new.fitted, radalt:!!u.radalt,
+		ufc:windows("ufc").length?{ windows:windows("ufc").length, rect:rect(windows("ufc")), ...ufc_face(ufc,ufc_live(),performance.now()/1000) }:null,
+		ifei:windows("ifei").length?{ windows:windows("ifei").length, face:ifei_current(), rect:rect(windows("ifei")) }:null,
+		probe:dev_probe_text, screens:(u.screens||[]).length, err:build_error,
+		compass:(()=>{ const at=place(pit_new.fitted&&pit_new.fitted.nodes.get("compass_card")); return at?{ at, card:pit_new.fitted.values["cockpit.compass"]??null }:null; })(),   // the standby compass's card in its housing, and the heading the card shows
 		standby:u.standby?Object.fromEntries(["asi","alt","vsi","adi"].map(k=>[k,u.standby[k].mesh.position.toArray().map(n=>+n.toFixed(3))])):null,   // i18n-format-ok: dev readout — the standby faces' seats (#32)
 		rwr:u.rwr?{ at:u.rwr.mesh.position.toArray().map(n=>+n.toFixed(3)), mask:u.rwr.mesh.layers.mask, count:u.rwr.count }:null,   // i18n-format-ok: dev readout — the azimuth indicator's seat (#28), its layer and the contacts it last drew
 		radalt:u.radalt?{ index:u.radalt.index, lamp:!!u.radalt.lamp, off:!!u.radalt.off }:null,   // what the radar altimeter face last drew (#6): the index its bug sits at, the red light, the OFF flag
@@ -11223,26 +10162,26 @@ if(DEV_MODE) (dev_global as any).dev_probe=()=>({ cue:hud_cue, bingo:bingo_low()
 		emergency:u.emergency?u.emergency.intensity:null, backlight:lighting.instrument, lighting:{ ...lighting }, lights:!!ownship.lights, exterior:{ ...exterior },   // the emergency instrument light's intensity, the integral backlight level (#17) and the interior lights panel (#21)
 		adi:adi_source,   // the EADI's attitude source option (#24): stby on a weight-on-wheels power-up
 		tone:{ handle:handle_lit>=0?+(sim_time-handle_lit).toFixed(1):null, due:wheels_warning()||(handle_lit>=0&&sim_time-handle_lit>=15), silenced:tone_silenced, presses:tone_presses },   // i18n-format-ok: dev readout — the gear handle light's time on, whether the aural is due and the silence latch (#22)
-		lit:Object.entries(u.lamps||{}).filter(([,m])=>{ const mesh=m as THREE.Mesh&{material:THREE.MeshBasicMaterial}; return mesh.userData.lens?!!mesh.userData.on:mesh.material.opacity>0.5; }).map(([k])=>k),   // the pit lamps on right now, by name (a lens by its painted state, a plain quad by its opacity)
-		view:cfg.view, focus:ddi_focus(), hsi:hsi_state.scale, sa:sa_state.scale, repeat,
+		lit:pit_new.fitted?[...pit_new.fitted.lamps,...pit_new.fitted.lit].filter(([,m])=>m.visible).map(([k])=>k):[],   // the cockpit's lamps and lit legends on right now, by name
+		view:cfg.view, focus:ddi_focus(), hsi:hsi_state.scale, sa:sa_state.scale, overlay, declutter, vantage, watch:watch?{ key:watch.key, ended:watch.ended }:null,
 		radar:(()=>{ const r=u.radalt; if(!r) return null; const v=new THREE.Vector3(); r.mesh.getWorldPosition(v); v.project(cockpit_cam);   // the disc's projection — aims verification crops
 			return [Math.round((v.x*0.5+0.5)*HW),Math.round((-v.y*0.5+0.5)*HH)]; })(),
-		mount:(()=>{ const b=u.indexerGroup; if(!b) return null; const v=new THREE.Vector3(); b.children[1].getWorldPosition(v); v.project(cockpit_cam);
-			return { px:[Math.round((v.x*0.5+0.5)*HW),Math.round((-v.y*0.5+0.5)*HH)], at:b.position.toArray().map(n=>+n.toFixed(3)), low:u.indexlow }; })(),   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
+		mount:(()=>{ const b=pit_new.fitted&&pit_new.fitted.lamps.get("indexer_centre"); if(!b) return null; const v=new THREE.Vector3(); b.getWorldPosition(v); v.project(cockpit_cam);   // the approach indexer's middle lamp on screen
+			return { px:[Math.round((v.x*0.5+0.5)*HW),Math.round((-v.y*0.5+0.5)*HH)] }; })(),
 		outline:(u.outline||[]).map(p=>p.map(n=>+n.toFixed(3))),   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
 		faces:["left","right","center"].map(d=>d+":"+(ddi_state[d].menu||ddi_state[d].page)), px:(u.screens||[]).map(sc=>sc.canvas.width), scales:Object.fromEntries(sharp_faces(u).map(([name,f])=>[name,f.scale])),
-		rects:(u.screens||[]).map(sc=>{ const m=sc.mesh, v=new THREE.Vector3(), w=(m.geometry as THREE.PlaneGeometry).parameters.width/2, h=sc.height/2;   // projected quad corners (css px, pilot's view) — aims headless bezel clicks
-			const p=(px_,py_)=>{ v.set(px_,py_,0).applyMatrix4(m.matrixWorld).project(cockpit_cam); return [Math.round((v.x*0.5+0.5)*HW),Math.round((-v.y*0.5+0.5)*HH)]; };
-			return { tl:p(-w,h), br:p(w,-h) }; }),
+		rects:(u.screens||[]).map(sc=>{ const m=sc.mesh, v=new THREE.Vector3(), corners=m.geometry.attributes.position;   // projected glass corners (css px, pilot's view), the glass laid top left, top right, bottom right, bottom left — aims headless bezel clicks
+			const p=i=>{ v.fromBufferAttribute(corners,i).applyMatrix4(m.matrixWorld).project(cockpit_cam); return [Math.round((v.x*0.5+0.5)*HW),Math.round((-v.y*0.5+0.5)*HH)]; };
+			return { tl:p(0), br:p(2) }; }),
 		geom:(u.screens||[]).map(sc=>({ at:sc.mesh.position.toArray().map(n=>+n.toFixed(3)), box:sc.box, fit:sc.fit, stack:sc.stack, mask:sc.mesh.layers.mask, vis:sc.mesh.visible })), eye:u.eye, glass:u.glass }; })(),   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
 	scene:(()=>{ const u=ownship.group.userData; const probe=(o)=>{ if(!o) return null;
 			const p=new THREE.Vector3(); o.getWorldPosition(p);
 			let vis=true, q=o; while(q){ if(!q.visible) vis=false; q=q.parent; }
 			let inScene=false; q=o; while(q){ if(q===scene) inScene=true; q=q.parent; }
 			return { p:[+p.x.toFixed(1),+p.y.toFixed(1),+p.z.toFixed(1)], layer:o.layers.mask, vis, inScene }; };   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
-		const sweep=[...Object.entries(u.lamps||{}), ...(u.screens||[]).map((sc,i)=>["screen"+i,sc.mesh]), ["ifei",u.ifei&&u.ifei.mesh], ["radalt",u.radalt&&u.radalt.mesh], ["rwr",u.rwr&&u.rwr.mesh], ["silence",u.silence], ...["asi","alt","vsi","adi"].map(k=>[k+"face",u.standby&&u.standby[k]&&u.standby[k].mesh]), ...((u.indexerGroup&&u.indexerGroup.children)||[]).map((o,i)=>["indexer"+i,o])]
+		const sweep=[...(pit_new.fitted?pit_new.fitted.lamps:[]), ...(u.screens||[]).map((sc,i)=>["screen"+i,sc.mesh]), ...pit_new.windows.map(w=>["window_"+w.name,w.mesh]), ["radalt",u.radalt&&u.radalt.mesh], ["rwr",u.rwr&&u.rwr.mesh], ...["asi","alt","vsi","adi"].map(k=>[k+"face",u.standby&&u.standby[k]&&u.standby[k].mesh])]
 			.filter(([,o])=>o).map(([name,o])=>({ name, ...probe(o) }));   // every face and lamp the pit builds (#25): the probe wants each on the ownship layer, visible and in the scene
-		return { sweep, radalt:probe(u.radalt&&u.radalt.mesh), rwr:probe(u.rwr&&u.rwr.mesh), screen0:probe(u.screens&&u.screens[0]&&u.screens[0].mesh), nose:probe(u.lamps&&u.lamps.nose), donut:probe(u.indexerGroup&&u.indexerGroup.children[1]), eyecam:[+cockpit_cam.position.x.toFixed(1),+cockpit_cam.position.y.toFixed(1),+cockpit_cam.position.z.toFixed(1)], cam_layer:cockpit_cam.layers.mask }; })(), geart:+(ownship.gearTarget??0), gearx:+((ownship.gear??0).toFixed(2)), marshal:marshal?{left:+(marshal.push-sim_time).toFixed(1),commenced:marshal.commenced,platform:marshal.platform,dirty:marshal.dirty,ball:marshal.ball}:null, comms:comms.map(c=>c.text), groove:!!ownship.groove, waving:!!ownship.waving, icls:!!approach_deviation(),   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
+		return { sweep, radalt:probe(u.radalt&&u.radalt.mesh), rwr:probe(u.rwr&&u.rwr.mesh), screen0:probe(u.screens&&u.screens[0]&&u.screens[0].mesh), indexer:probe(pit_new.fitted&&pit_new.fitted.lamps.get("indexer_centre")), eyecam:[+cockpit_cam.position.x.toFixed(1),+cockpit_cam.position.y.toFixed(1),+cockpit_cam.position.z.toFixed(1)], cam_layer:cockpit_cam.layers.mask }; })(), geart:+(ownship.gearTarget??0), gearx:+((ownship.gear??0).toFixed(2)), marshal:marshal?{left:+(marshal.push-sim_time).toFixed(1),commenced:marshal.commenced,platform:marshal.platform,dirty:marshal.dirty,ball:marshal.ball}:null, comms:comms.map(c=>c.text), groove:!!ownship.groove, waving:!!ownship.waving, icls:!!approach_deviation(),   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
 	boff:has_enemy?+(Math.acos(THREE.MathUtils.clamp(ownship.fwd.dot(_v.set(bandit.pos.x-ownship.pos.x,bandit.pos.y-ownship.pos.y,bandit.pos.z-ownship.pos.z).normalize()),-1,1))*57.3).toFixed(0):-1,   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
 	bburn:has_enemy&&bandit.harm?(bandit.harm.burning?1:0):-1, bkill:has_enemy&&bandit.harm?(bandit.harm.killed?1:0):-1, bwing:has_enemy&&bandit.harm?+(bandit.harm.wing??0).toFixed(2):-1,   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
 	brng:has_enemy?+ownship.pos.distanceTo(bandit.pos).toFixed(0):-1, peak:+dev_peakbank.toFixed(1), phi:+dev_pitchhi.toFixed(1), plo:+dev_pitchlo.toFixed(1), grade:ownship.grade||"", remarks:ownship.remarks||"", book:ownship.pass?ownship.pass.segments:null, why:(dev_global as any).dev_crash||"", x:+ownship.pos.x.toFixed(0), z:+ownship.pos.z.toFixed(0), pitch:+((Math.asin(THREE.MathUtils.clamp(ownship.fwd.y,-1,1))*57.3).toFixed(1)), bank:+((Math.atan2(ownship.right.y,ownship.up.y)*57.3).toFixed(1)), wire:ownship.wire||0,   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
@@ -11971,8 +10910,6 @@ function fly_player(dt){
 		if(harm_pending&&battle_tick>2){ apply_harm(harm_pending); harm_pending=null; }   // frame-gated: headless captures render only a handful of frames
 		if(blast_list){ if(!blasts) blasts=new Blasts(blast_list,sim_time+3); const b=blasts.due(sim_time); if(b) blast_fire(b); }   // &blast: the first burst three seconds into the flight, then each after the last report has landed
 		if(livery_pending&&model_active){ apply_livery(ownship.group,livery_pending); apply_livery(bandit.group,livery_pending==="red"?"blue":"red"); livery_pending=null; }
-		if(sweep_pending&&ownship.group.userData.rig){ const i=ownship.group.userData.rig.findIndex(r=>r.name===sweep_pending);
-			if(i>=0){ rig_sweep=i+1; } sweep_pending=null; }
 		if(!battle_rigged) battle_rig();   // the mission-start rig raced the wasm load and no-opped: retry until it takes
 		// Fly the airborne gun rounds one step (#real-TOF): arrivals are judged
 		// against where everyone IS this frame, so a break after the trigger is
@@ -12249,104 +11186,9 @@ function bandit_wounds(dt){ const harm=bandit.harm; if(!harm) return;
 	if((harm.thrust||0)>0.06) engine_smoke(bandit.pos,harm.thrust,bandit.velx,bandit.vely,bandit.velz,dt);
 	if((harm.leak||0)>0.04) leak_trail(bandit.pos,Math.min(1,harm.leak*3),bandit.velx,bandit.vely,bandit.velz,dt);
 }
-// HANDLE: the gear handle's shaft in its clip node's frame, from the lever mesh (the line through its
-// centroid along its long axis, the grip end outward), and the emergency pull (2.10.1.6: 1.5 in).
-const HANDLE={ axis:new THREE.Vector3(0.02,0.734,-0.679).normalize(), centre:new THREE.Vector3(-0.0028,0.0371,-0.0348), pull:0.038 };
-const HANDLE_TURN=new THREE.Quaternion(), HANDLE_AT=new THREE.Vector3();
-let rig_sweep=0;   // dev calibration (Shift+A): 0 = off, n = sweep the nth rig entry of the ownship
-let stab_cycle=0;   // dev calibration (Shift+E): adds n×90° about the stab hinge so the user can identify the correct orientation
-const oleo_at=new THREE.Vector3(), oleo_up=new THREE.Vector3(), oleo_foot=new THREE.Vector3(), oleo_inverse=new THREE.Matrix4();   // #203 scratch: the drawn-oleo pass runs per wheel per frame, so it allocates nothing
-// AXES are the rig's turning axes, and _turn the one quaternion every turn of a rig entry, a wheel, a flame
-// disc and the nosewheel is built in: apply_anim runs per jet per frame, and made them afresh each time.
-const AXES={ x:new THREE.Vector3(1,0,0), y:new THREE.Vector3(0,1,0), z:new THREE.Vector3(0,0,1) }, _turn=new THREE.Quaternion();
-function apply_anim(st,dt){ const g=st.group; if(!g||!g.userData.gearMixer||!g.userData.rig) return;
-	const sweeping=(st===ownship&&rig_sweep>0)?g.userData.rig[rig_sweep-1]:null;
-	for(const r of g.userData.rig){
-		if(r.object){ const surfaces=st.surfaces;
-			let v=r.gauge!==undefined ? ((st.gauges&&st.gauges[r.gauge])||0) : ((surfaces&&surfaces[r.drive]!==undefined)?surfaces[r.drive]:0);   // gauges (#99, ownship only) read the instrument channel; no FCS data (remotes): neutral, NOT the GLB rest pose (the C's right stab rests at -50°)
-			if((!surfaces||surfaces[r.drive]===undefined)&&(r.drive==="trailingL"||r.drive==="trailingR")) v=FLAPS.trailing*(1-THREE.MathUtils.clamp(st.gear??1,0,1));
-			if((!surfaces||surfaces[r.drive]===undefined)&&(r.drive==="aileronL"||r.drive==="aileronR")) v=FLAPS.aileron*(1-THREE.MathUtils.clamp(st.gear??1,0,1));
-			if((!surfaces||surfaces[r.drive]===undefined)&&r.drive==="slat") v=SLAT_PA*(1-THREE.MathUtils.clamp(st.gear??1,0,1));   // ...except the trailing-edge flap family: gear down = the PA configuration, drooped 30° (NATOPS flaps HALF on deck), scaled by the drawn gear travel — matching what the FCS commands for the ownship
-			if(r.toe) v+=surfaces&&surfaces.toe!==undefined?Math.sign(r.toe)*surfaces.toe:r.toe*(st.squish??0);   // rudder toe-in is a WEIGHT-ON-WHEELS aid: full during the takeoff roll, washing out at liftoff (squish = the smoothed ground-contact signal the oleo squat already uses) — NOT gear-scheduled; a climbing or approaching jet with gear down flies with straight rudders
-			if(r.max!==undefined&&v>r.max) v=r.max;   // node-driven caps (one-sided followers like the shroud covers, and the rudders' ±30° throw around the toe)
-			if(r.min!==undefined&&v<r.min) v=r.min;
-			v*=(r.gain??1);   // instrument throw scaling (#99): track-derived physical throws
-			const sweep=(sweeping===r)?(Math.sin(performance.now()/600)-0.5)*0.6:0;
-			if(r.trans){ r.object.position.copy(r.position).addScaledVector(r.transDir,(r.sign||1)*(v+sweep)); continue; }   // translation drive: needle carriages (ICLS bars, slip ball)
-			const cycle=(st===ownship&&stab_cycle&&(r.drive==="stabL"||r.drive==="stabR"))?stab_cycle*Math.PI/4:0;   // Shift+E calibration offset (45° per step)
-			r.object.quaternion.copy(r.quaternion).multiply(_turn.setFromAxisAngle(AXES[r.axis]||AXES.x, cycle+(r.sign||1)*(v+sweep)));
-			continue; }
-		if(sweeping===r){ const f=(Math.sin(performance.now()/600)+1)/2; r.action.time=r.t0+f*(r.t1-r.t0); continue; }
-		let f;
-		switch(r.drive){
-		case "gear": f=1-THREE.MathUtils.clamp(st.gear??1,0,1); break;   // st.gear: 1 = up; the rig scrubs extension. Weight-on-wheels compression is NOT a fixed squat fraction here any more: it is per-leg, load-aware and measured against the surface under each tyre (#203), applied to the wheels below
-		case "hook": { f=THREE.MathUtils.clamp(st.hook??0,0,1);
-			if(f>0.05){ const surf=ground_height(st.pos.x,st.pos.z); if(surf>-1e8 && datum(st).y<=surf+stance_of(g.userData.hasModel)+0.6) f=Math.min(f,HOOK_DECK_CAP); }   // claw rests ON the deck, not through it
-			break; }
-		case "speedbrake": f=THREE.MathUtils.clamp(st.speedbrake??0,0,1); break;
-		case "probe": f=THREE.MathUtils.clamp(st.probe??0,0,1); break;
-		case "nozzle": { const own=st===ownship;   // F404 exit-area schedule: open at idle, closed by ~70% spool (military), opening again with the reheat stage — so the AB zones read in daylight, not just by glow. The core's slewed spool/stage keep the motion smooth
-			const spool=own?(ownship.spool??0.8):0.8, stage=own?(ownship.stage??0):Math.max(...burners(st));   // another jet's nozzle opens with its own burner
-			f=Math.max(THREE.MathUtils.clamp((0.7-spool)/0.55,0,1), THREE.MathUtils.clamp(stage,0,1)); break; }
-		case "canopy": f=THREE.MathUtils.clamp(st.canopy??0,0,1); break;
-		case "gearlever": f=st===ownship?THREE.MathUtils.clamp(ownship.gearTarget??0,0,1):THREE.MathUtils.clamp(st.gear??1,0,1); break;   // the handle snaps with the SELECTION (travel lags it); authored rest = parked = handle down
-		case "hooklever": f=(st.hookTarget??0)>0.5?1:0; break;   // the handle is the selection; the HOOK light shows the hook disagreeing with it (#10)
-		case "hookbypass": f=(st===ownship&&hook_bypass==="field")?1:0; break;
-		case "antiskid": f=(st===ownship&&antiskid)?1:0; break;
-		// switches from state (#18) ---
-		case "canopyswitch": { const up=(st.canopyTarget??0)>0.5, at=st.canopy??0; f=st===ownship&&cranked?0.5:up&&at<0.98?1:!up&&at>0.02?0:0.5; break; }   // OPEN while the canopy rises (solenoid-held on the ground), CLOSE while it lowers (the pilot holds it; it springs back), HOLD otherwise
-		case "foldswitch": f=st===ownship?(fold_handle==="fold"?1:fold_handle==="hold"?0.5:0):(st.foldTarget??0)>0.5?1:0; break;
-		case "parkbrake": f=(st===ownship&&parking)?1:0; break;
-		case "parkpull": f=(st===ownship&&(parking||pulled))?1:0; break;
-		case "barswitch": f=(st===ownship?bar_switch==="extend":(st.barTarget??0)>0.5)?1:0; break;
-		case "probeswitch": f=(st.probeTarget??0)>0.5?1:0.5; break;   // EXTEND or RETRACT; the game has no emergency extension
-		case "altswitch": f=(st===ownship&&alt_radar)?1:0; break;
-		case "rejswitch": f=st===ownship?declutter/2:0; break;
-		case "ldglight": f=(st===ownship&&exterior.landing)?1:0; break;
-		case "strobe": f=st===ownship?STROBE.indexOf(exterior.strobe)/2:0.5; break;
-		case "formation": f=st===ownship?exterior.formation:0; break;
-		case "position": f=st===ownship?exterior.position:0; break;
-		case "dumpswitch": f=(st===ownship&&fuel_dump)?1:0; break;
-		case "radaropr": f=(st===ownship&&RADAR.sil)?1/3:2/3; break;
-		// --- end switches
-		case "instpnl": f=knob_level("instrument"); break; case "consoles": f=knob_level("consoles"); break; case "flood": f=knob_level("flood"); break;   // the interior lights panel (#21, #23): the knobs where they are turned, lit or not
-		case "warncaut": f=knob_level("warn"); break;
-		case "symbology": f=knob_level("symbology"); break; case "indexer": f=knob_level("indexer"); break; case "ufcbrt": f=knob_level("ufc"); break;
-		case "volumereceiver": f=st===ownship?uhf.panel.volume.receiver:1; break; case "volumeweapon": f=st===ownship?uhf.panel.volume.weapon:1; break;
-		case "volumetacan": f=0.5+((st===ownship?uhf.panel.volume.tacan:1)-0.5)*0.854; break;   // its clip turns it 281°, as RUD TRIM's: the volume's 240° of throw centred on the clip's middle
-		case "attswitch": f={ ins:1, auto:0.5, stby:0 }[reference]; break;   // the clips run down to up, STBY to INS, and aft to forward: ORIDE to ON, OFF to NORM, STOP to ORIDE
-		case "insknob": f=0; break;   // its clip held at OFF: the node is turned to its position after the mixer (INS_KNOB)
-		case "battery": f={ on:1, off:0.5, oride:0 }[electrics.battery]; break;
-		case "genleft": f=electrics.switches[0]?1:0; break; case "genright": f=electrics.switches[1]?1:0; break;
-		case "bleed": f=BLEED_DETENTS[ecs.bleed]; break;
-		case "firetest": f=glance-fire_test.at<4?0.5+0.5*fire_test.loop:0.5; break;   // spring-loaded to NORM, its centre
-		case "ruddertrim": f=0.5+0.146*rudder_trim; break;   // the knob's clip turns it 281°, centred on neutral: the trim's stops sit 60° either side, at the placard's L and R
-		case "wingtanks": f=0.5+0.5*transfer.wing; break; case "centretank": f=0.5+0.5*transfer.centre; break;
-		case "travel": f=travel_at(r.name)/(TRAVEL[r.name]-1); break;
-		case "trigger": f=st===ownship&&hotas.trigger?1:0; break;
-		case "pedals": { const p=r.name==="pedalleft"?PEDALS.left:PEDALS.right, d=st===ownship?hotas.pedals:0; f=p[1]+d*(d<0?p[1]-p[0]:p[2]-p[1]); break; }   // right rudder takes the left pedal aft and the right forward, both up their clips
-		case "lttest": f=(st===ownship&&lights_switch())?1:0; break;
-		case "flaplever": f=st===ownship?flap_select/2:(st.gear??1)<0.5?(st.grounded?0.5:1):0; break;   // the FLAP switch (NATOPS 2.8.2.2.1): AUTO, HALF, FULL as selected; other jets send no selection, so theirs follows the gear - AUTO up-and-away, HALF on deck, FULL in the air with gear down
-		case "fold": f=THREE.MathUtils.clamp(st.fold??0,0,1); break;
-		case "bar": f=THREE.MathUtils.clamp(st.bar??0,0,1)*0.955; break;   // full track-end deployment stabs the tip 5 cm into the deck (measured); 0.955 rests it on the shuttle block instead
-		default: { const surfaces=st.surfaces; if(!surfaces||surfaces[r.drive]===undefined){ f=undefined; break; }   // no live FCS data (remotes): hold the rest pose
-			f=(surfaces[r.drive]-(r.min??0))/(((r.max??1)-(r.min??0))||1); f=THREE.MathUtils.clamp(f,0,1); } }
-		if(f===undefined) continue;
-		if(r.flip) f=1-f;
-		r.scrub=f;   // the fraction last scrubbed, for the dev probe
-		r.action.time=r.t0+f*(r.t1-r.t0);
-	}
-	g.userData.gearMixer.update(0);
-	if(st===ownship&&g.userData.handle&&g.userData.handle.length){   // the gear handle turned 90° clockwise about its shaft, then pulled 1.5 in to the detent (2.10.1.6, #128)
-		emergency_travel=THREE.MathUtils.clamp(emergency_travel+(gear_emergency?2:-2)*dt,0,1);
-		HANDLE_TURN.setFromAxisAngle(HANDLE.axis,-Math.min(1,emergency_travel*2)*Math.PI/2);
-		for(const o of g.userData.handle){ o.quaternion.copy(HANDLE_TURN); o.position.copy(HANDLE.centre).sub(HANDLE_AT.copy(HANDLE.centre).applyQuaternion(HANDLE_TURN)).addScaledVector(HANDLE.axis,Math.max(0,emergency_travel*2-1)*HANDLE.pull); } }
-	if(st===ownship&&g.userData.canopy) for(const c of g.userData.canopy) c.visible=!canopy_gone;
-	if(st===ownship&&g.userData.legacy&&cfg.view!=="cockpit") for(const c of g.userData.canopy||[]) if(g.userData.legacy.includes(c)) c.visible=false;   // the old canopies are drawn only in first person
+function apply_anim(st,dt){ const g=st.group; if(!g||!g.userData.exterior) return;
+	if(st===ownship) emergency_travel=THREE.MathUtils.clamp(emergency_travel+(gear_emergency?2:-2)*dt,0,1);   // the gear handle turned 90° clockwise, then pulled to the detent, over half a second each (2.10.1.6, #128): gear_handle_twist and _pull read it
 	if(st===ownship&&g.userData.exterior&&g.userData.exterior.canopy) g.userData.exterior.canopy.visible=!canopy_gone;   // a jettisoned canopy leaves our own model too
-	if(g.userData.insknob){ const k=g.userData.insknob, at=st===ownship?navigate.KNOB.indexOf(nav.ins.knob):3;   // the INS knob at its position, every other jet's at NAV (24.1.6.1, #24)
-		k.object.quaternion.copy(k.rest).premultiply(INS_KNOB.turn.setFromAxisAngle(INS_KNOB.axis,at*INS_KNOB.step)); }
-	if(st===ownship&&g.userData.grip) for(const p of g.userData.grip){ const [forward,up,right]=p.move(); p.object.position.set(p.rest.x-right,p.rest.y+up,p.rest.z+forward); }   // the loose grip switches (GRIP)
 	if(g.userData.glow&&g.userData.glow.length){ const level=(st===ownship)?(ownship.lights?exterior.formation:0):(cfg.tod!=="day"?1:0);   // the formation strips: the ownship's on the FORMATION knob under the master switch (2.6.1.3); other jets' follow day and night
 		for(const mm of g.userData.glow){ const want=level*mm.userData.glowmax; if(mm.emissiveIntensity!==want) mm.emissiveIntensity=want; } }
 	lenses_update(g,st===ownship);
@@ -12355,67 +11197,7 @@ function apply_anim(st,dt){ const g=st.group; if(!g||!g.userData.gearMixer||!g.u
 		if(st===ownship){ const stage=ownship.stage??0, spool=ownship.spool??0;
 			want=stage>0.02 ? 0.5+2.5*stage : (spool>0.7 ? (spool-0.7)*0.7 : 0); }
 		for(const mm of g.userData.burner){ if(mm.emissiveIntensity!==want) mm.emissiveIntensity=want; } }
-	if(g.userData.spin&&g.userData.spin.length){ const d=st.wheelDist??0, down=(st.gear??1)<0.05;
-		for(const s of g.userData.spin){ s.object.quaternion.copy(s.base).multiply(_turn.setFromAxisAngle(s.axis, d/s.radius));
-			// Drawn oleo travel (#203). The flight model carries the jet by pressing
-			// each strut's contact point BELOW the surface (flight/gear.go: Attach IS
-			// the contact point, and the spring's lift comes from that penetration),
-			// while the drawn aircraft is one rigid group hung off the same origin —
-			// so a loaded wheel sinks into the runway with the airframe, and a hard
-			// arrival buries it to the bottoming-out clamp. Seat each tyre on the
-			// surface beneath ITS OWN wheel: the mains sink ~4.6 cm deeper than the
-			// nose, so no single shared scrub can seat both.
-			const w=s.object.getWorldPosition(oleo_at);   // (also refreshes g.matrixWorld, which the attach point below rides on)
-			// `radius` is the REAL tyre's size (30x11.5 mains, 22x6.6 nose); the
-			// modeller's mesh is 8-13 mm bigger, so seating on it drove every wheel
-			// that much into the runway. Measure the drawn outer radius off the mesh
-			// once, with the gear down so the tyre's axle is level, and seat on that.
-			if(s.outer===undefined&&down){ let low=1e9; const rv=new THREE.Vector3();
-				s.object.updateWorldMatrix(false,true);   // getWorldPosition refreshes ANCESTORS only; without this the tyre's own mesh matrices are stale and the measured radius is nonsense
-				s.object.traverse((o:any)=>{ if(!o.isMesh||!o.geometry?.attributes?.position) return; const pa=o.geometry.attributes.position;
-					for(let i=0;i<pa.count;i++){ rv.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld); if(rv.y<low) low=rv.y; } });
-				// Accept only a plausible radius: the one-shot can land on a frame where
-				// this leg's clip has not posed yet, and a wrong value is permanent —
-				// it stranded one main 17 cm off its tyre while the other seated. The
-				// real tyre is within a few percent of the catalogued size, so anything
-				// outside a wide band around it is a bad frame; leave it and retry.
-				const measured=w.y-low;
-				if(low<1e8 && measured>s.radius*0.8 && measured<s.radius*1.3) s.outer=measured; }
-			const outer=s.outer??s.radius;
-			let plane=-1e9; s.sink=0; s.depth=0;
-			if(down){ const surface=ground_height(w.x,w.z);
-				// Read the strut compression off the physics' OWN contact point (attach
-				// mirrors fa18c.go Gear.*), then sink the drawn circle by the contact
-				// patch that load flattens into. It eases off by itself as the wing
-				// unloads the gear through the roll.
-				if(s.attach&&surface>-1e8){ const a=oleo_foot.set(s.attach[0],s.attach[1],s.attach[2]).applyMatrix4(g.matrixWorld), under=ground_height(a.x,a.z);
-					if(under>-1e8) s.depth=under-a.y;
-					// ONLY A LOADED STRUT is compensated. Proximity is not contact: through
-					// rotation, a bounce or the climb-out the wheel is inches off the
-					// runway with the strut carrying nothing, and seating it there dragged
-					// the tyre down off its own oleo for as long as it stayed within reach.
-					// Unloaded, the wheel hangs where the modeller drew it and the offset
-					// slews out in milliseconds.
-					if(s.depth>0){ s.sink=flatten(s.depth, s.strut, s.tyre, s.travel, s.limit); plane=surface-s.sink; } } }
-			s.lift=oleo(w.y-outer, plane, s.lift, dt);
-			if(s.lift!==0||!s.object.position.equals(s.rest)){ const p=s.object.parent;
-				// World up in the parent's own local units, so the offset survives the
-				// strut's rake and whatever scale normalise_model left on the subtree.
-				oleo_inverse.copy(p.matrixWorld).invert();
-				oleo_up.set(w.x,w.y+1,w.z).applyMatrix4(oleo_inverse).sub(oleo_foot.set(w.x,w.y,w.z).applyMatrix4(oleo_inverse));
-				s.object.position.copy(s.rest).addScaledVector(oleo_up, s.lift); } } }
-	if(g.userData.flame&&g.userData.flame.length){ const on=st.flameOn;
-		const drawn=!g.userData.exterior||(!!g.userData.player&&cfg.view==="cockpit");   // the old airframe's discs burn only where it is drawn
-		for(let i2=0;i2<g.userData.flame.length;i2++){ const f2=g.userData.flame[i2], lit=!!(on&&on[i2]); f2.object.visible=lit&&drawn;
-			if(lit) f2.object.quaternion.copy(f2.base).multiply(_turn.setFromAxisAngle(AXES.z,i2===0?(st.flameA??0):i2===1?(st.flameB??0):0)); } }
-	exterior_pose(st,g,dt);
-	const sw=g.userData.swivel;   // nosewheel steering: the same law the core's strut applies (pedal x NWS throw, washing out with ground speed), gated on ground contact
-	if(sw){   // ABSOLUTE application from a captured base: the mixer only rewrites the strut pose when the gear-clip time changes, so post-multiplying every frame compounded and the wheel windmilled under alternating pedal
-		if(!sw.gear) sw.gear=(g.userData.rig||[]).find(r=>r.name==="gear"&&r.action)||null;
-		const gt=sw.gear?sw.gear.action.time:0;
-		if(!sw.base||sw.baseTime!==gt){ sw.base=sw.object.quaternion.clone(); sw.baseTime=gt; }
-		sw.object.quaternion.copy(sw.base);
-		if(Math.abs(st.steer??0)>0.001) sw.object.quaternion.multiply(_turn.setFromAxisAngle(sw.axis,st.steer)); } }   // st.steer = the slewed, authority-blended state from update_anim (LOW 22.5° at taxi, HI near standstill, ~23°/s actuator rate)
+	exterior_pose(st,g,dt); }
 function ease_to(cur,tgt,dt){ const d=tgt-cur; return Math.abs(d)>1e-4 ? cur+Math.sign(d)*Math.min(Math.abs(d),GEAR_RATE*dt) : tgt; }
 // burners is a jet's reheat per engine: the pilot's and the bandit's as their
 // cores achieve it, a remote's single burner off the pose wire on both.
@@ -12590,7 +11372,7 @@ function reset_ownship(){
 	mc_switch="norm"; Object.assign(bit,avionics.fresh()); Object.assign(bit_state,{ level:"", select:false, post:1, page:0 }); display_test.on=false; ufc_test.at=-Infinity; ownship.torn=false;   // both mission computers on, nothing in test (#95, #96)
 	fuel_dump=false; secured[0]=secured[1]=cold_start;   // a fresh jet spawns with the dump off and both engines fuelled (#54), or cold and dark with both throttles at OFF (#133)
 	parking=parked; pulled=false;   // the parking brake set at a parked spot (#133), off everywhere else
-	seat_armed=true; canopy_gone=false; cranked=false;   // ...the seat armed and its canopy on (#112, #113)
+	seat_armed=true; canopy_gone=false; cranked=false; seat_lift=seat_aim=0;   // ...the seat armed, its bucket at the middle of its travel and its canopy on (#112, #113, #336)
 	antiskid=st!=="carrier"&&st!=="deck"&&!recovery_start();   // the ANTI SKID switch as the pre-flight leaves it: OFF for all carrier operations, a cat shot or a recovery (NATOPS 8.2.3), ON from the field and in the air
 	brake_accumulator=ACCUMULATOR.full; drawn=false;   // a charged brake accumulator, over the 2,600 psi the exterior inspection asks (NATOPS 7.1.2)
 	for(const k of Object.keys(knobs)) knobs[k]=null; for(const k of Object.keys(thrown)) delete thrown[k]; if(cold_start) thrown.extpwr=EXTERNAL.off;   // EXT PWR at OFF in a cold and dark jet (#133);   // G1: the panel as the pre-flight leaves it - knobs at their levels, the travel-only controls where the model draws them,
@@ -13695,7 +12477,6 @@ function draw_hud(){
 			if((ownship.hook??0)>0.01) rows.push([(ownship.hook??0)>0.98?GR:AM,translate("HOOK")]);
 			if(ownship.gear<0.99) rows.push([ownship.gear<0.02?GR:AM,translate("GEAR")]);   // a gear-up trap is a game-ender, and the HUD view has no panel
 			if((ownship.speedbrake??0)>0.02) rows.push([AM,translate("SPD BK")]);
-			if(stab_cycle>0) rows.push([AM,translate("STAB {cycle}",{cycle:figure(stab_cycle,0)})]);   // Shift+E calibration state
 			// Wing fold and the parking brake follow their handles, not the panels or the brakes
 			// (NATOPS 2.11.1, 2.10.3.4): the jet shows no in-motion state for either. WING UNLK
 			// comes on as the handle leaves LOCK and goes out only once the panels are spread and
@@ -13906,7 +12687,6 @@ if(BENCH_PARAMS&&BENCH_PARAMS.get("bench")){
 }
 
 // ============================================================================ UI / menu
-function cockpit_hidden(){ for(const o of ownship.group.userData.cockpitHide||[]) o.visible = cfg.view!=="cockpit"; }   // hide the pilot in first person - the jet's own stick and throttles stay, drawn wherever the head looks; every external view keeps him
 function set_view(v,source){
 	if(v==="ddi" && cfg.view==="ddi"){ const d=ddi_next(ddi_focus());   // re-press steps through the displays in the master mode family's order (#236), kept for the flight only
 		cfg.ddi=d; ddi_view_last=0; view_note("display",d,source); return; }
@@ -13923,7 +12703,6 @@ function set_view(v,source){
 		if(out){ out.az=look_home?0:head_az; out.el=look_home?0:head_el; }   // a head easing home was going there anyway
 		if(into){ head_az=into.az; head_el=into.el; look_home=false; } }
 	cfg.view=v;
-	cockpit_hidden();
 }
 // ---- the weapon view (#263, views.ts): the camera rides one of the pilot's own weapons in flight - missiles today -
 // looking at what it guides on, or along its path with nothing, the horizon level. 6 enters on the oldest in flight,
@@ -14717,7 +13496,7 @@ function tdc_radar(){ const st=ddi_state[designator]; return !hmd.priority&&!st.
 function tdc_press(){ hotas.tdc.at=glance; if(tdc_radar()) tdc_designate(); else if(tdc_hsi()) hsi_designate(); else if(tdc_grid()) grid_designate(); }
 // tdc_slew moves the cursor on the attack format with the TDC held (#32): full deflection crosses
 // the scan's width, or its range scale, in two seconds
-function tdc_slew(x,y,dt){ hotas.tdc.x=x; hotas.tdc.y=y;
+function tdc_slew(x,y,dt){ hotas.tdc.x=x; hotas.tdc.y=y; if(x||y) hotas.tdc.slewed=glance;
 	if(x||y){ hsi_slew(x,y,dt); if(tdc_grid()) grid_slew(x,y,dt); }
 	if(!(x||y)||!tdc_radar()) return;
 	const half=RADAR.half(), scaleM=RADAR.scale*NM, c=RADAR.centre.azimuth;
@@ -14870,7 +13649,7 @@ function net_event(e){ const slot=Number(e.slot);
 		break; }
 	case "respawn": fallen.delete(slot);
 		if(net&&slot===net.slot){ if(net_waiting) views_fresh();   // a joust's match starts here, in the flight already running (#138)
-			ownship.fate=undefined; ownship.intact=false; own_killer=""; own_wreck=0; ejected=false; eject_flag=false; seat_armed=true; canopy_gone=false; cranked=false;   // the last life's end goes with it: kept, it named every later death, and the seat stayed fired and the canopy gone. A handle still held, pulled before the match began, would eject the fresh jet on its first sample
+			ownship.fate=undefined; ownship.intact=false; own_killer=""; own_wreck=0; ejected=false; eject_flag=false; seat_armed=true; canopy_gone=false; cranked=false; seat_lift=seat_aim=0;   // the last life's end goes with it: kept, it named every later death, and the seat stayed fired and the canopy gone. A handle still held, pulled before the match began, would eject the fresh jet on its first sample
 			apply_own_state(arrival(e.state)); flight_push(); crash_t=0; ownship.group.visible=true; net_waiting=false; latch(false,"auto"); rearm_order(ownship); dispenser_fill(ownship); update_rails(ownship, ownship.msl); systems_fresh(true); Object.assign(hmd,helmet.fresh(true,hmd.error,hmd.direction)); }   // in a joust the match-starting double-respawn releases the waiting room
 		else { const st=remotes.get(slot); if(st){ st.msl=remote_magazine(st); rearm_order(st); update_rails(st,st.msl); st.downed=false; } }   // a fresh jet comes with fresh rails: his own loadout's, not the player's
 		break;
@@ -15074,7 +13853,7 @@ function draw_darts(darts,age,dt){
 				p.mesh.position.set(x,y,z);
 				{ const w=flight_wind(x,y,z); _v.set(d.velocity[0]-w.x,d.velocity[1]-w.y,d.velocity[2]-w.z); }   // it points into the air it flies through
 				if(_v.lengthSq()>1){ p.mesh.quaternion.setFromUnitVectors(_dart_axis,_v.normalize()); }   // the model lies along its x axis
-				burn(p.mesh,MOTOR_EXIT["120c"],d.burning===true,camera.position.distanceTo(p.mesh.position));   // its flame while the motor burns (#205)
+				{ const range=camera.position.distanceTo(p.mesh.position); burn(p.mesh,MOTOR_EXIT["120c"],d.burning===true,range); round_stage(p.mesh,range); }   // its flame while the motor burns (#205), and its stage at this range
 				if(p.mesh.visible&&d.burning!==false){ p.acc+=dt; while(p.acc>0.02){ p.acc-=0.02; if(!trail_puff(x,y,z)) break; } }   // while the motor burns; a dart that does not say (a recording from before its Motor channel) trails throughout
 				continue; } }
 		if(used>=darts_pool.length) break;
@@ -15083,7 +13862,7 @@ function draw_darts(darts,age,dt){
 		p.mesh.position.set(x,y,z);
 		{ const w=flight_wind(x,y,z); _v.set(d.velocity[0]-w.x,d.velocity[1]-w.y,d.velocity[2]-w.z); }   // it points into the air it flies through
 		if(_v.lengthSq()>1){ _dart_q.setFromUnitVectors(_dart_axis,_v.normalize()); p.mesh.quaternion.copy(_dart_q); }
-		burn(p.mesh,MOTOR_EXIT["9m"],d.burning===true,camera.position.distanceTo(p.mesh.position));   // its flame while the motor burns (#205)
+		{ const range=camera.position.distanceTo(p.mesh.position); burn(p.mesh,MOTOR_EXIT["9m"],d.burning===true,range); round_stage(p.mesh,range); }   // its flame while the motor burns (#205), and its stage at this range
 		if(!p.mesh.visible||d.burning===false) continue;
 		p.acc+=dt; while(p.acc>0.02){ p.acc-=0.02; if(!trail_puff(x,y,z)) break; } }   // while the motor burns; a dart that does not say (a recording from before its Motor channel) trails throughout
 	for(let i=used;i<darts_pool.length;i++) darts_pool[i].mesh.visible=false;
@@ -15233,7 +14012,6 @@ function start_mission(){
 	const hintq=devq.get("hints"); if(hintq==="1") cfg.hints=true; else if(hintq==="0") cfg.hints=false;   // &hints=0|1 — force the flight hints for headless verification (#70)
 	const demonstrationq=devq.get("demonstration"); if(demonstrationq==="1") cfg.demonstration=true; else if(demonstrationq==="0") cfg.demonstration=false;   // &demonstration=0|1 — the scripted Case I pilot, for headless verification of the pattern it flies
 	demonstration_seed=parseInt(devq.get("seed")||"0",10)||0;   // &seed=N — replay one pilot's habits, the demonstration's and the bandit's (bandit_seed); 0 draws a fresh one per mission
-	sweep_pending=devq.get("sweep");   // &sweep=<rig name> — wall-clock sweep of one rig entry (visible motion even in a ~5-frame headless capture)
 	{ const azq=devq.get("az"); if(azq!==null){ set_view("chase","start"); cam_az=parseFloat(azq)||0; const elq=parseFloat(devq.get("el")||""); if(!isNaN(elq)) cam_el=elq; const dq=parseFloat(devq.get("dist")||""); if(!isNaN(dq)) cam_dist=dq; } }   // &az=<rad>[&el=&dist=] — headless chase-camera pose without relocating (unlike ?shot)
 	{ const pq=devq.get("probe"); if(pq){ const [px,py]=pq.split(",").map(Number); dev_probe={x:px,y:py}; } }   // &probe=x,y (viewport fractions) — raycast that pixel each second and print the hit on the dev HUD (headless artifact identification)
 	build_ocean(cfg.ocean_segments);

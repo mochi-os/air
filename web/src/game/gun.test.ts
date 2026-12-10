@@ -237,9 +237,9 @@ describe('the port', () => {
     expect(station(fleet, { group: null })).toEqual({ x: 6.53, y: 0.43, z: 0 })
   })
 
-  it('is measured from the mesh when the model loads, at the spec distance aft of the radome tip', () => {
-    expect(source).toMatch(/fleet\[kind\]=\{ proto, rig, profile:gun_profile\(proto,AIRCRAFT_MODELS\[kind\]\|\|\{\}\) \};/)
-    expect(source).toMatch(/\n\t\tmuzzle:2\.4,/)
+  it('is measured from the mesh when the model loads, at the points file\'s muzzle aft of the radome tip', () => {
+    expect(source).toMatch(/fleet\[kind\]=\{ profile:exterior_profile\(fleet_exterior\[kind\]\) \};/)
+    expect(source).toMatch(/muzzle=x\.points\.gun\.muzzle;\n\treturn gun_profile\(x\.proto,\{ muzzle:box\.max\.x-\(muzzle\[0\]\+x\.frame\.x\) \}\); \}/)
     expect(source).toMatch(/const station=box\.max\.x-\(spec\.muzzle\|\|2\.4\), height=skin\(station\);/)
     expect(source).toMatch(/return \{ port:\{ x:station, y:height\+0\.04, z:0 \}, top, tip:box\.max\.x \};/)
   })
