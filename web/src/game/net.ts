@@ -835,6 +835,7 @@ export interface InputSample {
   missile: boolean
   radar: boolean // the AIM-120's own trigger (#27): its own magazine, its own edge
   visual: boolean // that trigger edge is a VISUAL shot (#155); a server that predates it refuses the shot without a lock
+  track: number // the slot that trigger edge's TWS shot names, the L&S with no STT (#270); -1 for none. A server that predates it refuses the shot without a lock
   jammer: boolean // the jammer's ARMED state (#31): a level — the server judges when it radiates
   solo: boolean // this flare edge releases the flare alone - BYPASS, or a programme step without chaff (#107); a server that predates it drops a chaff bundle too
   extinguish: boolean // the FIRE EXTGH pushbutton, an edge: the bottle into the secured engine's bay

@@ -129,6 +129,7 @@ describe.skipIf(!built)("the bandit's state", () => {
     bandit_coast(lean: number, output: Uint8Array): number
     bandit_mirror(input: Uint8Array): string
     bandit_menace(input: Uint8Array, count: number): string
+    bandit_aim(handed: Uint8Array): number
   }
   let core: Core
   beforeAll(async () => {
@@ -181,6 +182,20 @@ describe.skipIf(!built)("the bandit's state", () => {
       expect(fly('open', true, undefined, level)).toEqual({ loud: false, armed: false })
       expect(fly('open', true, round, level)).toEqual({ loud: false, armed: false })
     }
+  })
+
+  // What the bandit's AMRAAM was handed of the player (#266), read back for
+  // the client to launch its round with: nothing on a step that launched none.
+  it('answers what its round was handed only on the step that launched one', () => {
+    expect(core.bandit_init(JSON.stringify({ level: 'expert', seed: 7, sky: 'clear', night: false, missiles: true, weapons: 'open' }))).toBe('')
+    core.bandit_place(JSON.stringify({ position: [60000, 6000, 0], velocity: [-240, 0, 0] }))
+    const flight = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
+    const SIZE = Number(/export const SIZE = (\d+)/.exec(flight)?.[1])
+    const EXTRA = Number(/const EXTRA = (\d+)/.exec(flight)?.[1])
+    const state = new Float64Array(SIZE + EXTRA)
+    const flags = core.bandit_step(new Uint8Array(state.buffer), 0)
+    expect(flags & 4).toBe(0) // 60 km out: no round leaves
+    expect(core.bandit_aim(new Uint8Array(new Float64Array(6).buffer))).toBe(0)
   })
 
   it("arrives whole, the centre of mass at the ownship's index with it", () => {

@@ -14,7 +14,7 @@ import type { InputSample } from './net'
 const sample = (over: Partial<InputSample> = {}): InputSample => ({
   pitch: -0.123456789, roll: 0.123456789, yaw: 0.0123456789, throttle: 0.87654321, speedbrake: 0.25, reheat: 0.5, brake: false, bypass: false, emergency: false, mechanical: false, spin: false, uncooled: false,
   wing: 0, centre: 0, steering: 0, trim: 0, lean: 0, reset: false, flap: 0, unlocked: false, gear: false, hook: false, probe: false, eject: false, override: false, retract: false, dump: false, port: false, starboard: false, fire: false, flare: false, chaff: false, missile: false, radar: false, jammer: false,
-  solo: false, extinguish: false, onspeed: false, reverted: false, held: 0, visual: false, status: { reply: true, challenge: true, link: true, antenna: 'both', tracks: [], deaf: false }, seeker: null, steps: 1, ...over,
+  solo: false, extinguish: false, onspeed: false, reverted: false, held: 0, visual: false, track: -1, status: { reply: true, challenge: true, link: true, antenna: 'both', tracks: [], deaf: false }, seeker: null, steps: 1, ...over,
 })
 const filled = (samples: InputSample[]) => { const batch: Queued[] = []; samples.forEach((s, k) => queue(batch, s, 100 + k)); return batch }
 
@@ -32,6 +32,8 @@ describe('the input batch', () => {
     const [plain] = filled([sample()])
     expect('solo' in plain || 'extinguish' in plain || 'visual' in plain).toBe(false)
     expect(filled([sample({ radar: true, visual: true })])[0]).toMatchObject({ radar: true, visual: true }) // the AIM-120's VISUAL edge (#155)
+    expect('track' in plain).toBe(false) // no TWS shot: nothing named, the bytes not spent (#270)
+    expect(filled([sample({ radar: true, track: 3 })])[0]).toMatchObject({ radar: true, track: 3 }) // a TWS shot names the L&S's slot
     const [set] = filled([sample({ solo: true, extinguish: true })])
     expect([set.solo, set.extinguish]).toEqual([true, true])
     expect(filled([sample({ solo: true })])[0]).not.toHaveProperty('extinguish')

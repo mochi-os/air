@@ -177,6 +177,7 @@ interface Core {
   bandit_mirror?(state: Uint8Array): string
   bandit_menace?(shots: Uint8Array, count: number): string
   bandit_step?(state: Uint8Array, rounds: number): number
+  bandit_aim?(handed: Uint8Array): number
   bandit_coast?(lean: number, state: Uint8Array): number
   racks?(index: number, mask: number): boolean
   bandit_mode?(): string
@@ -523,6 +524,8 @@ const mirror = new Float64Array(SIZE + 1)
 const mirror_bytes = new Uint8Array(mirror.buffer)
 const bandit_out = new Float64Array(SIZE + EXTRA) // state plus the core's whole tail at the ownship's own indices: the instruments (#33 debrief) and the centre of mass the airframe is drawn from (#188). A shorter view drops what lies past it, as the copy fills only what the view holds
 const bandit_bytes = new Uint8Array(bandit_out.buffer)
+const bandit_handed = new Float64Array(6) // what the bandit's AMRAAM was handed of the player as it left the rail (#266): position, velocity
+const handed_bytes = new Uint8Array(bandit_handed.buffer)
 const menace = new Float64Array(64)
 const menace_bytes = new Uint8Array(menace.buffer)
 
@@ -596,10 +599,20 @@ export function bandit_step(rounds: number): {
   free: boolean
   loud: boolean
   armed: boolean
+  aim: { position: { x: number; y: number; z: number }; velocity: { x: number; y: number; z: number } } | null
 } | null {
   if (!core?.bandit_step) return null
   const flags = core.bandit_step(bandit_bytes, rounds)
   if (typeof flags !== 'number' || flags < 0) return null
+  // An AMRAAM this step: what the brain's radar handed it of the player - the
+  // STT's look, a lock on memory's last echo, or the search track when his
+  // jammer denies the lock (#266) - or nothing, a round sent with its seeker
+  // live.
+  let aim = null
+  if ((flags & 4) !== 0 && core.bandit_aim?.(handed_bytes) === 1) {
+    const w = bandit_handed
+    aim = { position: { x: w[0], y: w[1], z: w[2] }, velocity: { x: w[3], y: w[4], z: w[5] } }
+  }
   return {
     state: bandit_out,
     fire: (flags & 1) !== 0,
@@ -613,6 +626,7 @@ export function bandit_step(rounds: number): {
     free: (flags & 256) !== 0, // the brain's joust weapons are free: the merge is made, or there was no hold
     loud: (flags & 1024) !== 0, // its jammer radiates (#246): the player's radar strobes and starves on it, and his AMRAAM homes on it
     armed: (flags & 2048) !== 0, // its ECM knob at XMIT, for the recording
+    aim,
   }
 }
 
