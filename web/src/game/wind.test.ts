@@ -355,31 +355,42 @@ describe('the weapons fly through the air', () => {
   })
 
   type Estimate = { position: W; velocity: W }
-  const rail = (fed: boolean, fix: Record<string, number> | null) => {
+  const handed = { position: { x: 30250, y: 3000, z: 0 }, velocity: { x: -250, y: 0, z: 0 } } // what the brain's radar handed its round: not where we are
+  const rail = (aim: Estimate | null) => {
     const missiles = [{ active: false, mesh: { visible: false } } as Record<string, unknown>]
-    let launched: W | null = null, estimate: Estimate | null = null
+    let launched: W | null = null, estimate: Estimate | null = null, seeker: boolean | null = null
     const dressed: unknown[][] = []
     const bandit = { ...jet(gale), amraam: 2, msl: 2 }
-    new Function('missiles', 'has_enemy', 'MULTIPLAYER', 'local_offset', 'launch_puff', 'airflow', 'round_launch', 'update_rails', 'bandit_remaining', 'bandit', 'ownship', 'WORLD_WRAP', 'dress_round', 'bandit_fed', 'bandit_fix', 'sim_time',
-      `${lift('launch_bandit_round')}\nlaunch_bandit_round();`)(
-      missiles, true, false, () => ({ x: 0, y: 3000, z: 0 }), () => {}, airflow(gale), (_slot: number, _at: W, velocity: W, handed: Estimate) => { launched = velocity; estimate = handed }, () => {}, () => 2, bandit,
-      { pos: { x: 30000, y: 3000, z: 0 }, velx: -250, vely: 0, velz: 0 }, 0, (...a: unknown[]) => dressed.push(a), fed, fix, 20)
-    return { missiles, launched: launched as W | null, estimate: estimate as Estimate | null, dressed, bandit }
+    new Function('missiles', 'has_enemy', 'MULTIPLAYER', 'local_offset', 'launch_puff', 'airflow', 'round_launch', 'update_rails', 'bandit_remaining', 'bandit', 'ownship', 'WORLD_WRAP', 'dress_round', 'aim',
+      `${lift('launch_bandit_round')}\nlaunch_bandit_round(aim);`)(
+      missiles, true, false, () => ({ x: 0, y: 3000, z: 0 }), () => {}, airflow(gale), (_slot: number, _at: W, velocity: W, given: Estimate, estimated: boolean) => { launched = velocity; estimate = given; seeker = !estimated }, () => {}, () => 2, bandit,
+      { pos: { x: 30000, y: 3000, z: 0 }, velx: -250, vely: 0, velz: 0 }, 0, (...a: unknown[]) => dressed.push(a), aim)
+    return { missiles, launched: launched as W | null, estimate: estimate as Estimate | null, seeker, dressed, bandit }
   }
   it('count each launch on the bandit, which the RWR hears rise under its lock (#257)', () => {
-    expect((rail(true, null).bandit as { launched?: number }).launched).toBe(1)
+    expect((rail(handed).bandit as { launched?: number }).launched).toBe(1)
   })
   it("leave the bandit's rail the same way", () => {
-    const { missiles, launched, dressed } = rail(true, null)
+    const { missiles, launched, dressed } = rail(handed)
     expect(size(minus(minus(launched!, gale), { x: 280, y: 0, z: 0 }))).toBeLessThan(1e-9)
     expect(dressed).toEqual([[missiles[0].mesh, '120c']]) // drawn as the AIM-120's own model
   })
-  it("hand the bandit's round its radar's last fed look at us when its lock is on memory", () => {
-    expect(rail(true, null).estimate?.position.x).toBe(30000) // a fed lock: where we are
-    // fed 3 s ago at 31,000 m flying west at 250 m/s, then starved; we have since turned away
-    const { estimate } = rail(false, { x: 31000, y: 3000, z: 0, vx: -250, vy: 0, vz: 0, t: 17 })
-    expect(estimate?.position.x).toBe(31000 - 750)
-    expect(estimate?.velocity.x).toBe(-250)
+  it("hand the bandit's round what its brain's radar handed it, and nothing with its seeker live when it had nothing (#266)", () => {
+    // the STT's look, a lock on memory's echo, or the search track on a jammer: the client adds nothing of its own, and never where we are
+    const { estimate, seeker } = rail(handed)
+    expect(estimate).toEqual(handed)
+    expect(seeker).toBe(false)
+    const maddog = rail(null)
+    expect(maddog.estimate).toBe(null)
+    expect(maddog.seeker).toBe(true)
+  })
+  it("read the aim of the step that launched, from the core's bandit_aim", () => {
+    const bridge = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
+    expect(bridge).toMatch(/if \(\(flags & 4\) !== 0 && core\.bandit_aim\?\.\(handed_bytes\) === 1\) \{/)
+    expect(source).toMatch(/if\(one\.launch\) aimed=one\.aim; \}/)
+    expect(source).toMatch(/if\(loosed\) launch_bandit_round\(aimed\);/)
+    const world = fileURLToPath(new URL('../../../../../world/wasm/bandit.go', import.meta.url))
+    if (existsSync(world)) expect(readFileSync(world, 'utf8')).toMatch(/"bandit_aim": +guard\(bandit_aim\),/)
   })
   it("read the bandit's fed lock from the bit its core sets", () => {
     const bridge = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')

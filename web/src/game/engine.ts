@@ -6742,10 +6742,10 @@ function trigger_amraam(){
 	if(MULTIPLAYER){
 		// Multiplayer (#27): the server flies the round and judges the warhead; the
 		// client raises the trigger edge and spends its own magazine to keep the SMS
-		// honest. A supported shot needs the STT the server can see on the emitter
-		// wire - the L&S is client-side only.
-		if(!visual && RADAR.stt==null){ notice(translate("LOCK REQUIRED")); return; }
-		fox3_flag=true; fox3_visual=visual;   // a VISUAL shot says so (#155): the server launches it without a lock, its seeker after what lies in the circle
+		// honest. A shot with no STT is a TWS shot (#270): the edge names the L&S's
+		// slot, and the server takes it where its own physics says the search paints
+		// that jet.
+		fox3_flag=true; fox3_visual=visual; fox3_track=visual||RADAR.stt!=null?-1:track;   // a VISUAL shot says so (#155): the server launches it without a lock, its seeker after what lies in the circle
 		if(!cheat("ammunition")) ownship.amraam--;
 		audio_launch(); update_rails(ownship,ownship.msl);
 		return; }
@@ -6808,17 +6808,14 @@ function launch_bandit_heater(){ if(!has_enemy||MULTIPLAYER) return;
 // the brain only decides the shot. It chases the ownship, its datalink is the
 // bandit's real STT state, and the player's dispense faces the same doppler
 // gate.
-function launch_bandit_round(){ const m=missiles.find(x=>!x.active); if(!m||!has_enemy||MULTIPLAYER) return;
+function launch_bandit_round(aim){ const m=missiles.find(x=>!x.active); if(!m||!has_enemy||MULTIPLAYER) return;
 	const sp=local_offset(bandit,1,-0.9,0);
 	m.active=true; m.mesh.visible=true; m.px=sp.x;m.py=sp.y;m.pz=sp.z;
 	launch_puff(sp.x,sp.y,sp.z);
 	{ const a=airflow(bandit); m.vx=a.wind.x+bandit.fwd.x*(a.speed+30); m.vy=a.wind.y+bandit.fwd.y*(a.speed+30); m.vz=a.wind.z+bandit.fwd.z*(a.speed+30); }   // its rail, at its airspeed in the air it flies
 	m.kind="120c"; dress_round(m.mesh,m.kind); m.target=null; m.track=null; m.enemy=true; m.smoke_acc=0; m.flew=0; m.mask=-1; m.killed=false; m.phase=0; m.stale=0; m.mach=0; m.took=0; m.fate=undefined; m.fated=0; m.burst=undefined; m.closure=undefined; m.off=undefined; m.judged=undefined; m.spot=undefined; m.neared=undefined; m.heard=false; m.shot=(m.shot||0)+1; m.launcher=bandit; m.supported=undefined; m.motor=true;
 	m.slot=missiles.indexOf(m);
-	const fix=bandit_fed?null:bandit_fix, age=fix?sim_time-fix.t:0;   // a lock on memory hands the round its last fed look at us, carried on, not where we are
-	round_launch(m.slot,{x:m.px,y:m.py,z:m.pz},{x:m.vx,y:m.vy,z:m.vz},
-		fix?{ position:{x:fix.x+fix.vx*age,y:fix.y+fix.vy*age,z:fix.z+fix.vz*age}, velocity:{x:fix.vx,y:fix.vy,z:fix.vz} }
-			:{ position:{x:ownship.pos.x,y:ownship.pos.y,z:ownship.pos.z}, velocity:{x:ownship.velx,y:ownship.vely,z:ownship.velz} },true);
+	round_launch(m.slot,{x:m.px,y:m.py,z:m.pz},{x:m.vx,y:m.vy,z:m.vz},aim??null,!!aim);   // handed what the brain's radar handed the round (bandit_step's aim): its STT's look at us, a lock on memory's last echo carried on, or its search track when our jammer denies the lock (#266); with none, its seeker is live off the rail
 	bandit.amraam=Math.max(0,(bandit.amraam??0)-1); bandit.launched=(bandit.launched??0)+1; update_rails(bandit,bandit.msl??bandit_remaining());   // its cheek round leaves the drawn jet and the hulk's rack, port first as the player's do
 	}   // no launch sound (#66): enemy launches are seen, never heard
 // drifted: where a jet's last chaff cloud hangs at a round's time, behind seconds behind the frame's
@@ -7181,7 +7178,7 @@ function bandit_racks(){ const book=stores_catalog(); if(!book||!battle_rigged) 
 	if(bandit_rack_memo.key!==key) bandit_rack_memo={ key, value:stores_mask(lo, order.heaters.length-left, book, order.amraams.length-aleft, order) };
 	battle_racks(0,bandit_rack_memo.value); }
 function battle_rig(){ battle_rigged=battle_hulk(0,"fa18c");   // battle_rigged: mission start races the async wasm load and battle_hulk silently no-ops until the core lands — the frame loop retries until the rig takes (an unrigged hulk made the bandit UNHITTABLE: every gun burst and missile blast on him no-opped for the whole mission)
-	bandit.harm={thrust:0,wing:0,killed:false,burning:false,fire:[0,0],leak:0}; battle_reset=true; bandit_dispensed=0; bandit_words=null; bandit_fed=false; bandit_fix=null; bandit.jamming=false; bandit.armed=false;   // a fresh fight: its radar has seen nothing of us yet, nor we its jammer
+	bandit.harm={thrust:0,wing:0,killed:false,burning:false,fire:[0,0],leak:0}; battle_reset=true; bandit_dispensed=0; bandit_words=null; bandit_fed=false; bandit.jamming=false; bandit.armed=false;   // a fresh fight: its radar has seen nothing of us yet, nor we its jammer
 	for(const m of impact_marks.splice(0)) m.parent?.remove(m); }   // a fresh fight starts unscarred — marks otherwise survive the respawn on the persistent bandit group
 // bandit_destroy ends the duel: the bandit does not respawn; the pilot ends the
 // mission from the menu. `why` names the cause, as crash_ownship(why) does; the
@@ -12165,16 +12162,15 @@ function fly_bandit(dt){
 		bandit_acc+=Math.max(0,dt); let count=Math.floor(bandit_acc*60);
 		if(count>8){ count=8; bandit_acc=0; }   // a long stall: drop the debt rather than fast-forward (the flight core's rule)
 		else bandit_acc-=count/60;
-		let step=null, pulled=false, popped=false, loosed=false, heated=false, bloomed=false, freed=false;
-		for(let s=0;s<count;s++){ const one=bandit_step(bandit.rounds|0); if(!one) break; step=one; pulled=pulled||one.fire; popped=popped||one.flare; loosed=loosed||one.launch; heated=heated||one.heater; bloomed=bloomed||one.chaff; freed=freed||one.free; }
+		let step=null, pulled=false, popped=false, loosed=false, heated=false, bloomed=false, freed=false, aimed=null;
+		for(let s=0;s<count;s++){ const one=bandit_step(bandit.rounds|0); if(!one) break; step=one; pulled=pulled||one.fire; popped=popped||one.flare; loosed=loosed||one.launch; heated=heated||one.heater; bloomed=bloomed||one.chaff; freed=freed||one.free; if(one.launch) aimed=one.aim; }
 		if(step){
 			if(freed) merge();   // the brain saw the crossing: open the client's hold BEFORE its rounds are flown, so none is ever refused
 			const w=step.state; step.fire=pulled; step.flare=popped; step.chaff=bloomed;
 			bandit_radar=step.emitter; bandit_locked=step.locked; bandit_fed=step.fed;   // the brain's real radar state (#33): the RWR reads the lock, the round's datalink only a fed one
 			bandit.jamming=step.loud; bandit.armed=step.armed;   // its jammer (#246), as a remote's pose flag: our radar strobes it, our lock starves on it outside burnthrough, our AMRAAM homes on it
-			if(bandit_fed) bandit_fix={ x:ownship.pos.x, y:ownship.pos.y, z:ownship.pos.z, vx:ownship.velx, vy:ownship.vely, vz:ownship.velz, t:sim_time };   // its radar's last fed look at us, which a shot on memory is handed
 			bandit_words=w;   // the brain bandit's full model tail, for the recorder's telemetry channels (#33 debrief)
-			if(loosed) launch_bandit_round();   // an AMRAAM left the bandit's rail in ANY substep: the client owns the round from here, same core the player's shots fly
+			if(loosed) launch_bandit_round(aimed);   // an AMRAAM left the bandit's rail in ANY substep: the client owns the round from here, same core the player's shots fly, handed what the brain's radar handed it
 			if(heated) launch_bandit_heater();   // and the same for a 9M: the brain fired it, the client flies it at us
 
 			bandit.pos.set(w[0],w[1],w[2]); (bandit.center??=new THREE.Vector3()).set(w[STATE.center]||0,w[STATE.center+1]||0,w[STATE.center+2]||0);   // the centre of mass from the datum (#188)
@@ -13987,7 +13983,7 @@ function apply_effects(){ renderer.shadowMap.enabled=cfg.shadows; sun.castShadow
 // multiplayer The server is authoritative; fly_player runs as the local
 // predictor, corrected from snapshots (snap when >20 m off, gentle pull
 // otherwise). Remotes are interpolated ~100 ms behind live.
-let net=null, flare_flag=false, solo_flag=false, chaff_flag=false, missile_flag=false, fox3_flag=false, fox3_visual=false, session_over=false;
+let net=null, flare_flag=false, solo_flag=false, chaff_flag=false, missile_flag=false, fox3_flag=false, fox3_visual=false, fox3_track=-1, session_over=false;   // fox3_track: the slot a TWS shot names (#270), -1 for none
 let net_notice="", net_notice_t=0;
 function feed(fate,killer,victim){ const line=report(fate,killer,victim); if(line) comm(translate(line.text,line.values),"#ffd27f"); }   // one death, told to everyone: merged into the chat log so it outlives the three-second banner and answers "where did he go" for anyone who missed the moment
 const comms=[];   // the radio/chat log (#84): {text, colour, until} — top-left, hud-view furniture (multiplayer chat + the Case III radio script)
@@ -14454,7 +14450,6 @@ let bandit_words=null;                             // the brain bandit's latest 
 let bandit_dispensed=0;                            // cumulative flare dispenses by the bandit this mission, for the recording (its magazine of 60 lives in the brain, #43)
 let bandit_locked=false;                           // the brain's STT holds us, fed or on memory: what the recording says
 let bandit_fed=false;                              // the brain's STT was fed this frame: datalink support for a bandit-shot round
-let bandit_fix=null;                               // where its radar last saw us fed, and when (sim time): a shot on memory is handed this, carried on
 // contacts: the one list every target consumer reads — the SA page, the
 // acquire flow, the radar's truth feed. Furball feeds it from truth
 // (omniscient by design); the BVR match rules (#32) will gate it by sensor
@@ -14959,13 +14954,13 @@ function net_frame(dt){
 		reheat:ownship.burner??0, brake:input.brake, bypass:!guarded(), emergency:gear_emergency, mechanical:c?c.mechanical:false, spin:spin_switch==="rcvy", uncooled:uncooled(), wing:transfer.wing, centre:transfer.centre, trim:input.trim||0, lean:input.lean||0, reset:reset_owed, onspeed:onspeed_owed, reverted:c?c.reverted:false, held:c?c.held:wing_kept(), flap:flap_select,
 		gear:handle_down(ownship), hook:(ownship.hookTarget??0)>0.5, probe:(ownship.probeTarget??0)>0.5,   // wire gear/hook: true = down/deployed
 		override:c?c.override:false, retract:bar_switch==="retract"&&!!ownship.grounded, unlocked:fold_handle!=="lock", dump:fuel_dump, port:secured[0], starboard:secured[1], steering,
-		fire:input.guns&&!ownship.launching&&(ownship.gear??0)>0.98, flare:flare_flag, chaff:chaff_flag, missile:missile_flag, radar:fox3_flag, visual:fox3_flag&&fox3_visual, jammer:jammer_armed(), eject:eject_flag, solo:solo_flag, extinguish:extinguish_flag, status:status_own(), seeker:seeker_now.line?seeker_wire(seeker_now.line):null };
+		fire:input.guns&&!ownship.launching&&(ownship.gear??0)>0.98, flare:flare_flag, chaff:chaff_flag, missile:missile_flag, radar:fox3_flag, visual:fox3_flag&&fox3_visual, track:fox3_flag?fox3_track:-1, jammer:jammer_armed(), eject:eject_flag, solo:solo_flag, extinguish:extinguish_flag, status:status_own(), seeker:seeker_now.line?seeker_wire(seeker_now.line):null };
 	// The step count rides the sample (#176): the server applies it for exactly
 	// the ticks the core integrated, so the acknowledged state and the marked
 	// state are the same instant. marked_steps is reset by the mark below, so
 	// this read and that one see the same number.
 	const sequence=net.input({...sample, steps:marked_steps});
-	if(sequence>0){ flare_flag=false; solo_flag=false; chaff_flag=false; missile_flag=false; fox3_flag=false; fox3_visual=false; extinguish_flag=false; onspeed_owed=false; reset_owed=false; }   // not the eject: it is held until the server's word of this life's end comes (net_event), since an edge rides three samples, and three lost left the seat fired here and the pilot in his jet there. The server takes it once a life
+	if(sequence>0){ flare_flag=false; solo_flag=false; chaff_flag=false; missile_flag=false; fox3_flag=false; fox3_visual=false; fox3_track=-1; extinguish_flag=false; onspeed_owed=false; reset_owed=false; }   // not the eject: it is held until the server's word of this life's end comes (net_event), since an edge rides three samples, and three lost left the seat fired here and the pilot in his jet there. The server takes it once a life
 	// Prediction: the wire sample IS the sample the core flew, so the mark ring
 	// replays exactly what the server applies. The mark covers every fixed step
 	// since the previous send (input sends are capped at the tick rate).

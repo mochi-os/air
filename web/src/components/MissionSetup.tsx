@@ -491,36 +491,39 @@ function Armament({
         </LazyBoundary>
       </div>
 
-      <div className='flex flex-wrap gap-2'>
-        {presets.map((entry) => {
+      {(() => {
+        // The presets stand in the station grid's middle column, each on a
+        // station row, where only the centreline's cell sat at the foot: a row
+        // of their own pushed the dialog past its height (#261).
+        const preset_cell = (entry: (typeof presets)[number]) => {
           const active = preset === entry.name
           return (
-            <Button
-              key={entry.name}
-              type='button'
-              variant='outline'
-              size='sm'
-              aria-pressed={active}
-              className={cn(
-                'flex-1 gap-1.5 text-xs font-semibold',
-                active && 'bg-primary/10 text-primary'
-              )}
-              onClick={() =>
-                onPreset(
-                  structuredClone(PRESETS[entry.name]),
-                  FUEL[entry.name],
-                  null // the fight's own split (#221)
-                )
-              }
-            >
-              {active && <Check className='size-3.5' />}
-              {entry.title}
-            </Button>
+            <div key={entry.name} className='space-y-1'>
+              {/* a station label's height, so the button sits level with that row's dropdown */}
+              <div className='h-4' aria-hidden />
+              <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                aria-pressed={active}
+                className={cn(
+                  'h-7 w-full gap-1.5 text-xs font-semibold',
+                  active && 'bg-primary/10 text-primary'
+                )}
+                onClick={() =>
+                  onPreset(
+                    structuredClone(PRESETS[entry.name]),
+                    FUEL[entry.name],
+                    null // the fight's own split (#221)
+                  )
+                }
+              >
+                {active && <Check className='size-3.5' />}
+                {entry.title}
+              </Button>
+            </div>
           )
-        })}
-      </div>
-
-      {(() => {
+        }
         const cell = (station: number) => {
           const slot = loadout[String(station)]
           const open = outcomes(station)
@@ -572,7 +575,10 @@ function Armament({
         return (
           <div className='grid grid-cols-3 gap-2'>
             <div className='space-y-1.5'>{[9, 8, 7, 6].map(cell)}</div>
-            <div className='flex flex-col justify-end'>{[5].map(cell)}</div>
+            <div className='space-y-1.5'>
+              {presets.map(preset_cell)}
+              {[5].map(cell)}
+            </div>
             <div className='space-y-1.5'>{[1, 2, 3, 4].map(cell)}</div>
           </div>
         )

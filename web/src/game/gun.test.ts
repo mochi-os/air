@@ -473,10 +473,10 @@ describe('the joust hold in single player', () => {
     expect(bridge).toMatch(/\n {4}free: \(flags & 256\) !== 0,/)
     // ...and the client opens its own hold on it before a round of the brain's is flown.
     const loop = source.slice(source.indexOf('let step=null, pulled=false'))
-    expect(loop).toMatch(/freed=freed\|\|one\.free; \}/)
+    expect(loop).toMatch(/freed=freed\|\|one\.free;/)
     const opened = loop.indexOf('if(freed) merge();')
     expect(opened).toBeGreaterThan(0)
-    expect(opened).toBeLessThan(loop.indexOf('launch_bandit_round();'))
+    expect(opened).toBeLessThan(loop.indexOf('launch_bandit_round(aimed);'))
     expect(opened).toBeLessThan(loop.indexOf('launch_bandit_heater();'))
     // The client's own crossing check opens it through the same door.
     expect(source).toMatch(/if\(ownBehind\|\|banditBehind\) merge\(\); \}/)
