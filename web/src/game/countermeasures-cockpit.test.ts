@@ -215,7 +215,7 @@ describe('the RWR\'s guiding feed', () => {
   })
   it('feeds the receiver his guiding with his lock on us, the bandit\'s and a match\'s', () => {
     const step = lift('rwr_step')
-    expect(step).toContain('mode:bandit_emitter, locked:bandit_emitter===2, guiding:bandit_emitter===2&&bandit_guiding() }')
-    expect(step).toContain('mode:e.mode, locked:e.mode===2&&e.target===net.slot, guiding:!!e.guiding }')
+    expect(step).toContain('mode:bandit_emitter, locked:bandit_emitter===2, guiding:bandit_emitter===2&&bandit_guiding(), launched:bandit.launched??0 }')
+    expect(step).toContain('mode:e.mode, locked:e.mode===2&&e.target===net.slot, guiding:!!e.guiding, launched:st.launched??0 }')
   })
 })

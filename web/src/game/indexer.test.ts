@@ -475,7 +475,8 @@ describe('the clickable switches', () => {
     expect(source).toMatch(/if\(ch===key_of\("radar\.silent"\)\) pit_press\("radar",0\);/)
     expect(source).toMatch(/if\(ch===key_of\("flaps\.extend"\)\) pit_press\("flaps",-1\);/)
     expect(source).toMatch(/if\(ch===key_of\("flaps\.retract"\)\) pit_press\("flaps",1\);/)
-    expect(source).toMatch(/if\(ch===key_of\("view\.hud"\)\)\{ if\(cfg\.view==="hud"\) pit_press\("reject",0\); else set_view\("hud",source\); \}/)
+    expect(source).toMatch(/if\(ch===key_of\("option\.hud"\)\)\{ if\(cfg\.view==="hud"\)\{ if\(!playback\) pit_press\("reject",0\); \} else set_view\("hud",source\); \}/) // the HUD view's minor option (#260)
+    expect(source).toMatch(/if\(ch===key_of\("option\.cockpit"\)\)\{ if\(cfg\.view==="cockpit"\)\{ if\(!playback\) pit_press\("reject",0\); \} else set_view\("cockpit",source\); \}/)
   })
 
   it('open the canopy on a right click and close it on a left, on the ground only', () => {
@@ -676,7 +677,7 @@ describe('the cockpit pointer', () => {
     expect(shown('cockpit', 1.9)).toBe(true)
     expect(shown('cockpit', 2.1)).toBe(false) // still: it hides again
     expect(shown('cockpit', 0.5, true)).toBe(false) // the map is up
-    for (const view of ['hud', 'chase', 'flypast', 'padlock']) expect(shown(view, 0.5), view).toBe(false)
+    for (const view of ['hud', 'chase', 'flypast', 'weapon']) expect(shown(view, 0.5), view).toBe(false)
   })
 
   it('lets the pointer through the flying cursor rule while it is shown, and rings the target after the HUD', () => {

@@ -273,12 +273,13 @@ describe('the waveoff', () => {
 
   it('flashes the WAVE OFF banner in the HUD view only', () => {
     expect(banner).not.toBe('')
-    const drawn = (view: string) => new Function('view', `const shown=[], crash_t=0, net_notice_t=0, cfg={ view }, ownship={ waving:true, wavet:1 };
-      const sim_time=1.1, translate=(t)=>t, hud_message=(t)=>shown.push(t);
+    const drawn = (view: string, told = true) => new Function('view', 'told', `const shown=[], crash_t=0, net_notice_t=0, cfg={ view }, ownship={ waving:true, wavet:1 };
+      const sim_time=1.1, translate=(t)=>t, hud_message=(t)=>shown.push(t), messages_shown=()=>told;
       ${banner}
-      return shown;`)(view) as string[]
+      return shown;`)(view, told) as string[]
     expect(drawn('hud')).toEqual(['WAVE OFF'])
     expect(drawn('cockpit')).toEqual([])
+    expect(drawn('hud', false)).toEqual([]) // the HUD view's bare overlay (#260) shows no messages
   })
 })
 

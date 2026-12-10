@@ -118,7 +118,7 @@ describe('the single-player bandit carries the fit its brain flies', () => {
 // cannot be imported here, so its declaration is read from the source and the
 // built core (untracked; without one this is skipped) fills a buffer of that
 // length.
-const assets = fileURLToPath(new URL('../assets/', import.meta.url))
+const assets = process.env.AIR_FLIGHT_ASSETS ?? fileURLToPath(new URL('../assets/', import.meta.url)) // a negative control's own build
 const built = existsSync(assets + 'flight.wasm') && existsSync(assets + 'wasm_exec.js')
 describe.skipIf(!built)("the bandit's state", () => {
   interface Core {
@@ -147,12 +147,12 @@ describe.skipIf(!built)("the bandit's state", () => {
   // answers; bit 1024 of the step is the jammer radiating, which the client
   // strobes and starves the player's lock on and lets his AMRAAM home on, and
   // bit 2048 the knob, for the recording.
-  it('hears the player\'s lock and answers with its jammer beyond visual range, never in a heater match', () => {
+  it('hears the player\'s lock and answers with its jammer beyond visual range, never in a heater match, and only at the intermediate tier', () => {
     const flight = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
     const SIZE = Number(/export const SIZE = (\d+)/.exec(flight)?.[1])
     const EXTRA = Number(/const EXTRA = (\d+)/.exec(flight)?.[1])
-    const fly = (weapons: string, locked: boolean, round?: number[]) => {
-      expect(core.bandit_init(JSON.stringify({ level: 'superhuman', seed: 7, sky: 'clear', night: false, missiles: true, weapons }))).toBe('')
+    const fly = (weapons: string, locked: boolean, round?: number[], level = 'intermediate') => {
+      expect(core.bandit_init(JSON.stringify({ level, seed: 7, sky: 'clear', night: false, missiles: true, weapons }))).toBe('')
       core.bandit_place(JSON.stringify({ position: [20000, 6000, 0], velocity: [-240, 0, 0] }))
       const state = new Float64Array(SIZE + EXTRA)
       core.bandit_step(new Uint8Array(state.buffer), 0) // a state of its own to mirror the player from, moved to where he flies
@@ -172,9 +172,15 @@ describe.skipIf(!built)("the bandit's state", () => {
     expect(fly('open', true)).toEqual({ loud: true, armed: true })
     expect(fly('open', false)).toEqual({ loud: false, armed: true }) // at XMIT, but nothing paints it
     expect(fly('fox2', true)).toEqual({ loud: false, armed: false })
-    // A round of the player's in the air at it, its seeker up: the superhuman
-    // goes to REC on the call, and stops radiating.
-    expect(fly('open', true, [8000, 6000, 0, 900, 0, 0, 0, 2])).toEqual({ loud: false, armed: false })
+    // A round of the player's in the air at it, its seeker up: the
+    // intermediate forgets the jammer and keeps radiating for it to home on.
+    const round = [8000, 6000, 0, 900, 0, 0, 0, 2]
+    expect(fly('open', true, round)).toEqual({ loud: true, armed: true })
+    // The other tiers never jam (#256): a radiating jet draws home-on-jam.
+    for (const level of ['novice', 'expert', 'superhuman']) {
+      expect(fly('open', true, undefined, level)).toEqual({ loud: false, armed: false })
+      expect(fly('open', true, round, level)).toEqual({ loud: false, armed: false })
+    }
   })
 
   it("arrives whole, the centre of mass at the ownship's index with it", () => {

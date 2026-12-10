@@ -21,12 +21,12 @@ const stackCode = /\n\t\{ const rows=\[\]; {3}\/\/ bottom of the stack first\n[\
 const cautionCode = /\n\tif\(fold_handle!=="lock"\) push\("WING UNLK"\);[\s\S]*?push\("PROBE UNLK"\);/.exec(source)?.[0] ?? ''
 
 interface Jet { hook?: number; gear?: number; speedbrake?: number; fold?: number; foldTarget?: number; canopy?: number; canopyTarget?: number; probe?: number; probeTarget?: number; gauges?: { rpmL: number; rpmR: number } }
-interface World { jet?: Jet; handle?: string; parking?: boolean; gone?: boolean; dump?: boolean; secured?: [boolean, boolean]; sil?: boolean; acm?: string | null; jammer?: 'off' | 'armed' | 'loud'; declutter?: number; authentic?: boolean; ai?: 0 | 1 | 2; lit?: boolean }
+interface World { jet?: Jet; handle?: string; parking?: boolean; gone?: boolean; dump?: boolean; secured?: [boolean, boolean]; sil?: boolean; acm?: string | null; jammer?: 'off' | 'armed' | 'loud'; declutter?: number; authentic?: boolean; ai?: 0 | 1 | 2; lit?: boolean; overlay?: 'full' | 'edge' | 'clean' | 'bare' }
 
 // The rows the stack draws for a world, as [colour, text] with GR/AM as names.
 function stack(world: World): string[] {
   if (!stackCode) throw new Error('status stack not found in engine.ts')
-  const run = new Function('w', `const ownship={gear:1,hook:0,...w.jet}, authentic=!!w.authentic, GR="GR", AM="AM", STATE={datum:0,bank:1}, last_out=null, trim_manual=false, stab_cycle=0, flap_select=0;
+  const run = new Function('w', `const ownship={gear:1,hook:0,...w.jet}, authentic=!!w.authentic, furnished=!w.authentic&&!["clean","bare"].includes(w.overlay), GR="GR", AM="AM", STATE={datum:0,bank:1}, last_out=null, trim_manual=false, stab_cycle=0, flap_select=0;
     const parking=!!w.parking, fuel_dump=!!w.dump, secured=w.secured||[false,false], declutter=w.declutter||0, fold_handle=w.handle||"lock";
     const RADAR={sil:!!w.sil, auto:!!w.acm, acm:w.acm||"bst"}, jammer_armed=()=>(w.jammer||"off")!=="off", jammer_loud=()=>w.jammer==="loud";
     const translate=t=>t, hud_stack={}, hctx={}, HW=0, HH=0, raise=0, rwr_ai=()=>w.ai||0, rwr_flash=()=>w.lit!==false; let drawn=[];
@@ -147,6 +147,10 @@ describe('the gear and hook legends', () => {
   it('leave the cockpit view, where the panel lights show the gear and hook', () => {
     const rows = stack({ jet, authentic: true })
     expect(rows.some((row) => row.endsWith(':GEAR') || row.endsWith(':HOOK'))).toBe(false)
+  })
+  it("leave the HUD view's clean and bare overlays with the rest of the edge, and stay at full and edge (#260)", () => {
+    for (const overlay of ['full', 'edge'] as const) expect(stack({ jet, overlay }), overlay).toEqual(expect.arrayContaining(['AM:GEAR', 'GR:HOOK']))
+    for (const overlay of ['clean', 'bare'] as const) expect(stack({ jet, overlay, sil: true }), overlay).toEqual([])
   })
 })
 

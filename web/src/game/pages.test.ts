@@ -13,6 +13,7 @@ import * as autopilot from './autopilot'
 import * as communication from './communication'
 import * as identification from './identification'
 import * as mids from './mids'
+import { overlay_kept, overlay_next, overlay_shows } from './views'
 
 // The DDI pages against NATOPS (#24): the EADI (2.13.4.3), the engine monitor
 // display (2.1.1.7.6) and the HSI (2.13.4.7). engine.ts cannot be imported
@@ -2116,41 +2117,44 @@ describe('the DDI view', () => {
   })
 })
 
-// The HUD view's SA panel (#236): the I key toggles the SA format's picture in
-// a round smoked-glass disc in the corner, drawn on its own whatever the
-// displays show, and saved, so the next flight opens with it.
+// The HUD view's SA panel (#236): the SA format's picture in a round
+// smoked-glass disc in the corner, drawn on its own whatever the displays
+// show. It is the first of the HUD view's overlays (#260), which the HUD key
+// steps in that view, saving what the next flight opens with (views.ts).
 describe("the HUD view's SA panel", () => {
-  const restored = (repeater?: string) => new Function('repeater', `const cfg={ repeater };
-      ${/\nlet repeat=[^\n]*\n/.exec(source)?.[0] ?? ''}
-      return repeat;`)(repeater) as boolean
-
-  it('toggles on the I key, saving its choice, in the HUD view only', () => {
-    expect(source).toContain('if(ch===key_of("repeater")&&cfg.view==="hud"){ repeat=!repeat; cfg.repeater=repeat?"sa":""; if(on_config) on_config({ repeater:cfg.repeater }); }')
+  it('opens the first flight on the overlay saved, which views.ts reads', () => {
+    expect(source).toContain('let overlay=overlay_load(cfg);')
   })
-  it('opens the next flight on with it saved on, or with a display the earlier cycle saved, and off for anything else', () => {
-    for (const saved of ['sa', 'left', 'right', 'center', 'rwr']) expect(restored(saved)).toBe(true)
-    for (const saved of [undefined, '', 'radar', 'toString']) expect(restored(saved)).toBe(false)
+  it('steps the overlay on the HUD key in the HUD view, saving it, the bare view as the clean HUD', () => {
+    const press = new Function('overlay_next', 'overlay_kept', `let overlay="full"; const cfg={}, saved=[], notes=[], on_config=(p)=>saved.push(p), view_note=(k,v,s)=>notes.push([k,v,s]);
+      ${lift('overlay_press')}
+      const seen=[]; for(let i=0;i<4;i++){ overlay_press("key"); seen.push(overlay); }
+      return { seen, saved, notes, kept:cfg.overlay };`)
+    const out = press(overlay_next, overlay_kept) as { seen: string[]; saved: unknown[]; notes: unknown[][]; kept: string }
+    expect(out.seen).toEqual(['edge', 'clean', 'bare', 'full'])
+    expect(out.saved).toEqual([{ overlay: 'edge' }, { overlay: 'clean' }, { overlay: 'full' }]) // the bare view is kept as clean, which is already saved
+    expect(out.notes[2]).toEqual(['overlay', 'bare', 'key'])
   })
-  it('is up while chosen with the map down', () => {
-    const shown = (repeat: boolean, map_on: boolean) => new Function('repeat', 'map_on', `${lift('repeat_shown')}
-      return repeat_shown();`)(repeat, map_on)
-    expect([shown(true, false), shown(true, true), shown(false, false)]).toEqual([true, false, false])
+  it('is up at the full overlay with the map down', () => {
+    const shown = (overlay: string, map_on: boolean) => new Function('overlay', 'map_on', 'overlay_shows', `${lift('repeat_shown')}
+      return repeat_shown();`)(overlay, map_on, overlay_shows)
+    expect([shown('full', false), shown('full', true), shown('edge', false), shown('bare', false)]).toEqual([true, false, false, false])
   })
   it('draws the SA picture in a smoked-glass disc in the corner, clipped to it, uncaptioned', () => {
     const panel = /\n\tif\(!authentic&&repeat_shown\(\)\)\{[\s\S]*?\n\t\thctx\.restore\(\); \}\n/.exec(source)?.[0] ?? ''
     expect(panel).not.toBe('')
-    const ops = new Function(`const ops=[], HW=1000, HH=800, authentic=false, map_on=false, repeat=true;
+    const ops = new Function('overlay_shows', `const ops=[], HW=1000, HH=800, authentic=false, map_on=false, overlay="full";
       const sa_panel=(x,cx,cy,size)=>ops.push(["sa",cx,cy,size]);
       const hctx={ save(){}, restore(){}, beginPath(){}, stroke(){ ops.push(["stroke"]); }, clip(){ ops.push(["clip"]); }, arc:(...a)=>ops.push(["arc",...a.slice(0,3)]), fill(){ ops.push(["fill",this.fillStyle]); }, fillText:(t)=>ops.push(["caption",t]) };
       ${/\nconst REPEAT_GLASS=[^\n]*\n/.exec(source)?.[0] ?? ''}
       ${lift('repeat_size')}
       ${lift('repeat_shown')}
       ${panel}
-      return ops;`)() as unknown[][]
+      return ops;`)(overlay_shows) as unknown[][]
     // a 1000 x 800 window: a 240 disc centred on 856, 656
     expect(ops).toEqual([['arc', 856, 656, 120], ['fill', 'rgba(0,0,0,0.3)'], ['clip'], ['sa', 856, 656, 240], ['arc', 856, 656, 121], ['stroke']])
   })
-  it("draws the SA page itself in the AMPCD's colours without its legends, scaled so the disc holds the heading and scale, or the Link 4 blocks too", () => {
+  it("draws the SA page itself in the AMPCD's colours without its legends, scaled so the disc holds the RWR's band outside the panel's ring, the Link 4 blocks up or not", () => {
     const run = (selected: boolean, standby = false) => new Function('selected', 'standby', `const calls=[], link={ selected }, glance=0;
       const avionics={ standby:()=>standby }, mc=()=>({});
       const ddi_sa=(x,display,panel)=>calls.push(["sa",display,panel]);
@@ -2158,14 +2162,13 @@ describe("the HUD view's SA panel", () => {
       ${/\nconst SA_REACH=[^\n]*\n/.exec(source)?.[0] ?? ''}
       ${lift('sa_panel')}
       sa_panel(x,856,656,240); return calls;`)(selected, standby) as unknown[][]
-    const k = 120 / 250, linked = 120 / 311
+    const k = 120 / 250
     expect(run(false)).toEqual([['translate', 856 - 256 * k, 656 - 256 * k], ['scale', k, k], ['sa', 'center', true]]) // the rose at the face's centre
-    expect(run(true)).toEqual([['translate', 856 - 256 * linked, 656 - 256 * linked], ['scale', linked, linked], ['sa', 'center', true]])
+    expect(run(true)).toEqual(run(false)) // the Link 4 blocks sit inside the panel's ring (#265): the disc no longer shrinks the picture for them
     expect(run(false, true)).toEqual([['translate', 856 - 256 * k, 656 - 256 * k], ['scale', k, k], ['text', 'STANDBY', 256, 256]]) // no mission computer: the format's own STANDBY
-    expect(250).toBeGreaterThanOrEqual(Math.hypot(256 - 14, 256 - 216)) // the scale's figure inside the disc
-    expect(250).toBeGreaterThanOrEqual(256 - 30 + 13) // the heading's figures over the rose
-    expect(250).toBeGreaterThanOrEqual(198 + 17 * 15 / 18 + 2) // the RWR's band, a seeker's outer ring included
-    expect(311).toBeGreaterThanOrEqual(Math.hypot(256 - 40, 256 - 46)) // and the Link 4 blocks' far corner
+    const ring = Number(/\bSA_RING=(\d+)/.exec(source)?.[1])
+    expect(ring / 250).toBeCloseTo(0.75, 1) // the ring three quarters of the way out, from three fifths (#265)
+    expect(250).toBeGreaterThanOrEqual(ring + 48 + 17 * 15 / 18 + 1) // the RWR's band, a seeker's outer ring included
   })
   it("starts the SA scale at the radar's own, so one number is one reach on both (#249), set at every spawn", () => {
     const reset = (bvr: boolean, merge: boolean) => new Function('bvr', 'merge', `const sa_state={ scale:5 }, bvr_start=()=>bvr, merge_joust=()=>merge;
@@ -2177,11 +2180,11 @@ describe("the HUD view's SA panel", () => {
   })
   it('lifts the status stack and the beacons above the panel while it is up, and leaves them in the corner otherwise', () => {
     const raised = /\n\tconst raise=[^\n]*\n/.exec(source)?.[0] ?? ''
-    const beacons = /\n\tif\(!authentic\)\{ {3}\/\/ the beacons[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
+    const beacons = /\n\tif\(furnished\)\{ {3}\/\/ the beacons[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
     expect(raised).not.toBe('')
     expect(beacons).not.toBe('')
     expect(source).toContain('hud_stack.right=stack_draw(rows,HW-40,HH-52-raise); }')
-    const at = (shown: boolean, authentic = false) => new Function('shown', 'authentic', `const HW=1920, HH=941, GR="GR", written=[], canopy_gone=false;
+    const at = (shown: boolean, authentic = false) => new Function('shown', 'authentic', `const HW=1920, HH=941, GR="GR", written=[], canopy_gone=false, furnished=!authentic;
       const ownship={ lights:true, probe:1, canopy:1 }, translate=t=>t, repeat_shown=()=>shown, hctx={ fillText:(t,x,y)=>written.push([t,y]) };
       ${lift('repeat_size')}
       ${raised}

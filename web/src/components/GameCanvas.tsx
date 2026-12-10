@@ -150,6 +150,7 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   PADLOCK: msg`PADLOCK`,
   'PADLOCK OFF': msg`PADLOCK OFF`,
   'NO TARGET': msg`NO TARGET`,
+  'NO WEAPON IN FLIGHT': msg`NO WEAPON IN FLIGHT`,
   // The tactical map's close prompt: {key} is the key the player has bound to
   // the map, as its cap is labelled (M by default)
   '{key} to close': msg({ message: '{key} to close' }),
@@ -374,7 +375,7 @@ const HINTS: { actions: string[]; label: React.ReactNode; solo?: boolean }[] = [
       'view.displays',
       'view.chase',
       'view.flypast',
-      'view.padlock',
+      'view.weapon',
     ],
     label: <Trans>views</Trans>,
   },

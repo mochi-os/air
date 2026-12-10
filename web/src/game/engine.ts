@@ -63,6 +63,7 @@ import { blast_plan, Blasts } from './blast'
 import { surface as impact_surface } from './impact'
 import { impact as pipper_impact } from './pipper'
 import { Hysteresis, Pacing } from './pacing'
+import { overlay_next, overlay_kept, overlay_load, overlay_shows, declutter_load, ring, vantage_next, vantage_load, oldest, newer, watch_on, follow, vantage_place } from './views'
 import { PATTERN_VERTEX as FOAM_VERTEX, PATTERN_FRAGMENT as FOAM_FRAGMENT } from './foam'
 import { Waves } from './waves'
 import { Wake, WAKE, POINTS as WAKE_POINTS, GROUPS as WAKE_GROUPS, HULL as WAKE_HULL, TRAIL as WAKE_TRAIL, hull as wake_hull, before as wake_before, point as wake_point } from './wake'
@@ -3849,22 +3850,28 @@ let screens_last=0;
 // with the HSI. Each step is a physical display, showing whatever page it is on.
 const DISPLAY_ORDER={ aa:["right","center","left"], nav:["center","right","left"], ag:["center","right","left"] };
 function display_order(){ return DISPLAY_ORDER[ddi_family()]; }
-// The HUD view's SA panel (#236): the I key toggles the SA format's picture in
-// the corner, drawn on its own whatever the displays show. The choice is saved,
-// so the next flight opens with it; a display the key's earlier cycle saved
-// reads as on.
+// The HUD view's overlay (#260, views.ts): the HUD key pressed again steps it from the SA panel with the edge
+// display, through the edge display alone and the HUD with its passing messages, to the world outside alone.
+// The SA panel (#236) is the SA format's picture in the corner, drawn on its own whatever the displays show.
+// The overlay is saved, the bare view as the clean HUD, so the next flight opens with it (overlay_load reads a
+// config from before it by the panel's old switch); views_fresh reads it again at every match start.
 const REPEAT_GLASS="rgba(0,0,0,0.3)";   // smoked glass behind the panel: the world shows through at 70%, and the symbology keeps its contrast over bright cloud
-let repeat=cfg.repeater==="sa"||["left","right","center","rwr"].includes(cfg.repeater);
+let overlay=overlay_load(cfg);
 function repeat_size(){ return Math.round(Math.min(HW,HH)*0.30); }
-function repeat_shown(){ return repeat&&!map_on; }   // the HUD view's SA panel is up: chosen, and the map down
+function repeat_shown(){ return overlay_shows(overlay,"panel")&&!map_on; }   // the HUD view's SA panel is up: the overlay has it, and the map is down
+function messages_shown(){ return cfg.view!=="hud"||overlay_shows(overlay,"messages"); }   // the passing messages (the centre banners, the radio and chat, the coaching) are drawn: everywhere but the HUD view's bare overlay
+// overlay_press: the HUD key pressed in the HUD view steps the overlay on, and saves what the next flight keeps.
+function overlay_press(source){ overlay=overlay_next(overlay); view_note("overlay",overlay,source);
+	const kept=overlay_kept(overlay); if(cfg.overlay!==kept){ cfg.overlay=kept; if(on_config) on_config({ overlay:kept }); } }
 // sa_panel draws the SA format's picture into the HUD view's panel, a disc size
 // across centred at cx, cy: the page itself (ddi_sa) in the AMPCD's team colours,
-// its 512 face scaled so the disc holds the heading over the rose and the scale
-// beside it, and with the Link 4 display up its corner blocks too. With neither
-// mission computer running the format is a flashing STANDBY, as on the displays
-// (2.13.4.2.1).
-const SA_REACH=250, SA_REACH_LINK=311;   // face units from the rose's centre that the disc's edge holds: the heading and the scale; the Link 4 blocks' far corners
-function sa_panel(x,cx,cy,size){ const k=size/2/(link.selected?SA_REACH_LINK:SA_REACH);
+// its 512 face scaled so the disc holds the RWR's band outside the ring. The panel
+// lays the page out for the disc (#265): its ring three quarters of the way out,
+// the heading boxed on its top and the scale in a gap at its bottom, and the Link 4
+// blocks inside it. With neither mission computer running the format is a flashing
+// STANDBY, as on the displays (2.13.4.2.1).
+const SA_REACH=250, SA_RING=186;   // face units from the rose's centre: to the disc's edge, which holds the RWR's band and a seeker's outer ring in it; and to the panel's ring, wider than the page's 150 by the room its heading and scale gave up when they moved onto it (#265)
+function sa_panel(x,cx,cy,size){ const k=size/2/SA_REACH;
 	x.save(); x.translate(cx-256*k,cy-256*k); x.scale(k,k);   // the rose sits at the face's centre
 	x.globalAlpha=1; x.strokeStyle="#39e07a"; x.fillStyle="#39e07a"; x.lineWidth=2; x.font="26px monospace"; x.textAlign="center"; x.textBaseline="middle";
 	if(avionics.standby(mc())){ if(Math.floor(glance*2)%2===0) x.fillText("STANDBY",256,256); }
@@ -4754,18 +4761,22 @@ function challenges(){ const mine=own_team(), list=[]; if(!MULTIPLAYER||!net||!m
 function status_own(){ const power=buses.ac, tracks=[...new Set([...RADAR.tracks.map(t=>t.id),RADAR.stt].filter(id=>typeof id==="number"))].slice(0,16);
 	return { reply:identification.answering(squawk,{ power, emission:emcon }), challenge:identification.challenging(squawk,{ power, emission:emcon }), link:mids.sending(terminal,link_sense()), antenna:squawk.antenna, tracks, deaf:!countermeasures.operating(suite,buses.ac&&fed(3,"a")) }; }
 function ddi_sa(x,display,panel=false){ const gz=ownship.gauges||{}; const hdg=gz.heading||0;   // panel: drawn for the HUD view's SA panel (#236), which nothing presses, so its bezel legends are left off
-	const scale=sa_state.scale, cy=256, R=150, rim=R+48, ppm=R/(scale*NM), text=panel?22:14;   // the scale is the distance to the ring, as the HSI's is to its rose and the radar's its reach (#249). the RWR's bearings ride a band of their own outside the ring (#236), between the heading above and MENU below, so a track at the ring, its STT circle, star and height included, never touches them
+	const scale=sa_state.scale, cy=256, R=panel?SA_RING:150, rim=R+48, ppm=R/(scale*NM), text=panel?22:14;   // the scale is the distance to the ring, as the HSI's is to its rose and the radar's its reach (#249). the RWR's bearings ride a band of their own outside the ring (#236), between the heading above and MENU below, so a track at the ring, its STT circle, star and height included, never touches them
 	const colour=display==="center";   // team colours on the AMPCD; the DDIs stay monochrome green
-	x.fillText(String(Math.round(navigate.shown(nav,hdg)/D2R+360)%360).padStart(3,"0"),256,30);   // the heading, and the rose's north below, as the HSI reads them: magnetic with HDG MAG (24.2.5.7)
+	const heading=String(Math.round(navigate.shown(nav,hdg)/D2R+360)%360).padStart(3,"0"), range=String(scale);   // the heading, and the rose's north below, as the HSI reads them: magnetic with HDG MAG (24.2.5.7)
+	const digit=text*0.6, box=[digit*3+10,text+6], top=panel?box[0]/2/R:0, bottom=panel?(digit*range.length/2+6)/R:0;   // the panel's gaps in its ring, as half-angles (#265): the heading's box at the top, the scale at the bottom. A monospace figure is 0.6 of its size across
+	if(!panel) x.fillText(heading,256,30);
 	x.save(); x.translate(256,cy);
 	x.strokeStyle="rgba(57,224,122,0.45)"; x.lineWidth=1.5;   // half- and quarter-scale rings, ticks only — the SA picture stays uncluttered, the HSI owns full nav
-	x.beginPath(); x.arc(0,0,R,0,Math.PI*2); x.stroke();
+	if(panel){ x.beginPath(); x.arc(0,0,R,-Math.PI/2+top,Math.PI/2-bottom); x.stroke(); x.beginPath(); x.arc(0,0,R,Math.PI/2+bottom,Math.PI*3/2-top); x.stroke(); }
+	else { x.beginPath(); x.arc(0,0,R,0,Math.PI*2); x.stroke(); }
 	x.strokeStyle="rgba(57,224,122,0.22)";
 	x.beginPath(); x.arc(0,0,R/2,0,Math.PI*2); x.stroke();
 	x.strokeStyle="#39e07a"; x.fillStyle="#39e07a"; x.lineWidth=2; x.font="18px monospace"; x.textAlign="center";
-	for(let d=0;d<360;d+=30){ const a=(d*D2R)+(nav.magnetic?nav.variation:0)-hdg-Math.PI/2;
-		x.beginPath(); x.moveTo(Math.cos(a)*R,Math.sin(a)*R); x.lineTo(Math.cos(a)*(R-12),Math.sin(a)*(R-12)); x.stroke();
+	for(let d=0;d<360;d+=30){ const a=(d*D2R)+(nav.magnetic?nav.variation:0)-hdg-Math.PI/2, off=(v)=>Math.abs(Math.atan2(Math.sin(a-v),Math.cos(a-v)));
+		if(!panel||(off(-Math.PI/2)>top&&off(Math.PI/2)>bottom)){ x.beginPath(); x.moveTo(Math.cos(a)*R,Math.sin(a)*R); x.lineTo(Math.cos(a)*(R-12),Math.sin(a)*(R-12)); x.stroke(); }   // none in the panel's gaps
 		if(d===0) x.fillText("N",Math.cos(a)*(R-30),Math.sin(a)*(R-30)+6); }
+	if(panel){ x.save(); x.font=text+"px monospace"; x.textBaseline="middle"; x.strokeRect(-box[0]/2,-R-box[1]/2,box[0],box[1]); x.fillText(heading,0,-R); x.fillText(range,0,R); x.restore(); }   // the panel's heading boxed on the ring's top and its scale in the gap at its bottom (#265): each reads off the ring it belongs to, the scale being the distance to it (#249)
 	x.rotate(-hdg);   // heading-up frame: contacts draw at their north-up offsets
 	const jet=(c,colour)=>{ const dx=(c.x-ownship.pos.x)*ppm, dz=(c.z-ownship.pos.z)*ppm;
 		if(Math.hypot(dx,dz)>R) return;   // outside the scale: not shown, like the real format; beyond the ring is the RWR's band
@@ -4793,9 +4804,13 @@ function ddi_sa(x,display,panel=false){ const gz=ownship.gauges||{}; const hdg=g
 	x.strokeStyle=colour?"#ffffff":"#39e07a"; x.lineWidth=3;   // ownship
 	x.beginPath(); x.moveTo(256,cy-14); x.lineTo(248,cy+12); x.lineTo(264,cy+12); x.closePath(); x.stroke();
 	if(!panel){ ddi_legend(x,4,"↑",true,false); ddi_legend(x,3,"↓",true,false); }
-	x.fillStyle="#39e07a"; x.font="20px monospace"; x.textAlign="left";
-	x.fillText(String(scale),14,216);
-	if(link.selected) link_draw(x,cy,R,hdg); }
+	if(!panel){ x.fillStyle="#39e07a"; x.font="20px monospace"; x.textAlign="left"; x.fillText(range,14,216); }   // the page's scale beside its rocker
+	if(link.selected) link_draw(x,cy,R,hdg,panel); }
+// LINK_PAGE and LINK_PANEL: where link_draw puts each item, on the page about its corners and on the HUD
+// view's panel inside the top of its ring (#265), whose disc has no corners: the commands' labels and their
+// figures, the right column's centre and its rows, the masks behind the blocks, and the size of the figures.
+const LINK_PAGE={ label:44, figure:176, rows:[58,80,102], right:[400,400,446,446], column:[58,80,106,128], masks:[[40,46,140,68],[344,46,112,46],[396,94,100,46]], mask:"#050b06", size:16 };
+const LINK_PANEL={ label:134, figure:262, rows:[132,152,172], right:[334,334,334,334], column:[132,152,172,192], masks:[[130,122,136,62],[294,122,80,82]], mask:"rgba(5,11,6,0.6)", size:18 };
 // link_draw: the ACL and traffic control information on the Link 4/SA display (24.6.1.1.1, figure 24-23).
 // Upper left the controller's command airspeed, altitude and rate of descent; upper right the discrete he
 // sends (a) over what the loop is ready for (b); under those the 10 SEC notice (c) and what the aircraft's
@@ -4803,15 +4818,15 @@ function ddi_sa(x,display,panel=false){ const gz=ownship.gauges||{}; const hdg=g
 // that last changed is underlined. Coupled to the carrier's commands the figures are gone, the carrier no
 // longer updating them (figure 24-29 sheet 4). UTM FAIL (e) is never raised: the ship's test messages
 // always come.
-function link_draw(x,cy,R,hdg){ const p=link_picture(), five=link.five, quiet=hold.modes.coupled&&hold.source==="bank";
+function link_draw(x,cy,R,hdg,panel=false){ const p=link_picture(), five=link.five, quiet=hold.modes.coupled&&hold.source==="bank", L=panel?LINK_PANEL:LINK_PAGE;
 	const under=(item,text,px,py,align)=>{ x.textAlign=align; x.fillText(text,px,py); if(link.changed!==item||!text) return;
 		const w=x.measureText(text).width, x0=align==="left"?px:align==="right"?px-w:px-w/2; x.beginPath(); x.moveTo(x0,py+11); x.lineTo(x0+w,py+11); x.stroke(); };
-	x.save(); x.fillStyle="#050b06"; x.fillRect(40,46,140,68); x.fillRect(344,46,112,46); x.fillRect(396,94,100,46);   // the blocks stand clear of the rose, as the figure boxes them
-	x.fillStyle="#39e07a"; x.strokeStyle="#39e07a"; x.lineWidth=2; x.font="16px monospace"; x.textBaseline="middle";
-	x.textAlign="left"; x.fillText("CMD A/S",44,58); x.fillText("CMD ALT",44,80); x.fillText("CMD ROD",44,102);
-	if(five&&!quiet){ under("airspeed",String(five.airspeed),176,58,"right"); under("altitude",String(five.altitude),176,80,"right"); under("descent",String(five.descent),176,102,"right"); }
-	under("discrete",five?five.discrete:"",400,58,"center"); under("mode",datalink.mode(link,p),400,80,"center");
-	under("notice",datalink.notice(link,sim_time),446,106,"center"); x.textAlign="center"; x.fillText(datalink.capability(link,p),446,128);
+	x.save(); x.fillStyle=L.mask; for(const m of L.masks) x.fillRect(m[0],m[1],m[2],m[3]);   // the blocks stand clear of the rose, as the figure boxes them; on the panel, over the picture they sit in, which shows through
+	x.fillStyle="#39e07a"; x.strokeStyle="#39e07a"; x.lineWidth=2; x.font=L.size+"px monospace"; x.textBaseline="middle";
+	x.textAlign="left"; x.fillText("CMD A/S",L.label,L.rows[0]); x.fillText("CMD ALT",L.label,L.rows[1]); x.fillText("CMD ROD",L.label,L.rows[2]);
+	if(five&&!quiet){ under("airspeed",String(five.airspeed),L.figure,L.rows[0],"right"); under("altitude",String(five.altitude),L.figure,L.rows[1],"right"); under("descent",String(five.descent),L.figure,L.rows[2],"right"); }
+	under("discrete",five?five.discrete:"",L.right[0],L.column[0],"center"); under("mode",datalink.mode(link,p),L.right[1],L.column[1],"center");
+	under("notice",datalink.notice(link,sim_time),L.right[2],L.column[2],"center"); x.textAlign="center"; x.fillText(datalink.capability(link,p),L.right[3],L.column[3]);
 	if(five&&!quiet){ const a=five.heading*D2R-hdg-Math.PI/2, c=Math.cos(a), s=Math.sin(a);   // the double chevron, pointing in at the rose
 		for(const r of [R+8,R+16]){ x.beginPath(); x.moveTo(256+c*(r+7)-s*6,cy+s*(r+7)+c*6); x.lineTo(256+c*r,cy+s*r); x.lineTo(256+c*(r+7)+s*6,cy+s*(r+7)-c*6); x.stroke(); } }
 	x.restore(); }
@@ -6804,7 +6819,7 @@ function launch_bandit_round(){ const m=missiles.find(x=>!x.active); if(!m||!has
 	round_launch(m.slot,{x:m.px,y:m.py,z:m.pz},{x:m.vx,y:m.vy,z:m.vz},
 		fix?{ position:{x:fix.x+fix.vx*age,y:fix.y+fix.vy*age,z:fix.z+fix.vz*age}, velocity:{x:fix.vx,y:fix.vy,z:fix.vz} }
 			:{ position:{x:ownship.pos.x,y:ownship.pos.y,z:ownship.pos.z}, velocity:{x:ownship.velx,y:ownship.vely,z:ownship.velz} },true);
-	bandit.amraam=Math.max(0,(bandit.amraam??0)-1); update_rails(bandit,bandit.msl??bandit_remaining());   // its cheek round leaves the drawn jet and the hulk's rack, port first as the player's do
+	bandit.amraam=Math.max(0,(bandit.amraam??0)-1); bandit.launched=(bandit.launched??0)+1; update_rails(bandit,bandit.msl??bandit_remaining());   // its cheek round leaves the drawn jet and the hulk's rack, port first as the player's do
 	}   // no launch sound (#66): enemy launches are seen, never heard
 // drifted: where a jet's last chaff cloud hangs at a round's time, behind seconds behind the frame's
 // clock (stood). The cloud is carried by the air, so the wind has taken it on since it bloomed (air.go
@@ -7104,6 +7119,11 @@ const merge_events=[];
 // client's own check and the wasm brain, whose arena holds its gun and missiles
 // by the same rule - so the player's trigger and the bandit's open together.
 function merge(){ if(!weapons_hold) return; weapons_hold=false; notice(translate("FIGHT'S ON")); merge_events.push(`${sim_time.toFixed(1)}|merge`); }   // i18n-format-ok: ACMI event timestamp, not display text
+// fight_on is a match's release of the hold, which the server sends at the merge, and
+// as a BVR match starts, where there is no hold: that one is the start, recorded as
+// the single-player BVR start is and, like it, not announced. FIGHT'S ON belongs to
+// the dogfight start alone.
+function fight_on(){ weapons_hold=false; if(joust_duel()==="bvr"){ merge_events.push(`${sim_time.toFixed(1)}|start`); return; } notice(translate("FIGHT'S ON")); merge_events.push(`${sim_time.toFixed(1)}|merge`); }   // i18n-format-ok: ACMI event timestamp, not display text
 const turn_probe={x:1,y:0,z:0,rate:0};   // developer readout: instantaneous turn rate — the angular rate of the VELOCITY vector (the BFM number), EMA-smoothed
 let bandit_brain=false;   // SP joust bandit runs on the wasm brain (#125 phase 2); false = the legacy kinematic AI
 let bandit_retry=0, bandit_debt=0, bandit_seeded=7;   // when the brain may next try to arm, s; the dead bandit's unflown coast, s; the seed it was armed with, which its fall is drawn from
@@ -8419,8 +8439,9 @@ function zoom_floor(view=cfg.view){ return view==="chase"?0.5:view==="hud"?HUD_F
 const zoom_held={ cockpit:1 };
 function zoom_recall(v){ return THREE.MathUtils.clamp((v in zoom_held?zoom_held[v]:Number(cfg["zoom_"+v]))||1, zoom_floor(v), 4); }
 // views_fresh: the views as every match starts them (#138): each first-person view's head ahead and the cockpit at
-// 1x, the HUD view at the zoom the pilot last left it.
+// 1x, the HUD view at the zoom the pilot last left it, with the overlay and the HUD's reject switch he saved (#260).
 function views_fresh(){ for(const look of Object.values(looks)){ look.az=0; look.el=0; } head_az=0; head_el=0; look_home=false;
+	overlay=overlay_load(cfg); declutter=declutter_load(cfg);
 	zoom_held.cockpit=1; const was=zoom_target; zoom_target=zoom_recall(cfg.view); view_zoom=zoom_target;
 	if(zoom_target!==was) view_note("zoom",zoom_target.toFixed(2),"start"); }   // i18n-format-ok: ACMI event value, not display text
 function zoom_persist(){   // remember the setting per view, debounced past the notch flurry
@@ -8889,13 +8910,15 @@ function hints_carrier(st){ hinting="carrier";
 function mission_start(){ const start=cfg.task==="joust"?"joust":cfg.start; return start==="landing"?"case2":start; }   // joust always starts at the merge; the Start selector applies to free flight only. "landing" is the legacy saved value for what is now Case II (#205)
 function takeoff_surface(){ const st=mission_start(); if(st==="carrier"||st==="deck") return CARRIER.deckY; if((st==="runway"||st==="apron")&&airports.length) return airports[0].start.y; return 8; }
 function on_ground(){ return ownship.launching||!!ownship.grounded; }   // the real resting flag, not an altitude guess — off the cat you fly level at deck height, where a +12 m heuristic left G dead
-// watching: the keys a replay answers - the views, the zoom, the corner
-// repeater, the map and the menu. Nothing that works the jet. The pause key
-// (Space) pauses and plays it, as it does any player, wherever the focus is:
-// this handler cancels Space's default (the page must not scroll), so a
-// focused control bar button never answers Space itself.
+// watching: the keys a replay answers - the views and their options, the zoom,
+// the map and the menu. Nothing that works the jet: the cockpit and HUD views'
+// option is the HUD's reject switch, which a replay takes from the recording,
+// so there it only chooses the view. The pause key (Space) pauses and plays
+// it, as it does any player, wherever the focus is: this handler cancels
+// Space's default (the page must not scroll), so a focused control bar button
+// never answers Space itself.
 function watching(ch){ if(ch===key_of("pause")){ playback_hold(!playback_held); return false; }
-	return ["view.cockpit","view.hud","view.displays","view.chase","view.flypast","view.padlock","view","view.reset","look.target","zoom.in","zoom.out","repeater","map","menu"].some(action=>ch===key_of(action)); }
+	return ["view.cockpit","view.hud","view.displays","view.chase","view.flypast","view.weapon","option.cockpit","option.hud","option.displays","option.weapon","view","view.reset","look.target","zoom.in","zoom.out","map","menu"].some(action=>ch===key_of(action)); }
 addEventListener("keydown",e=>{ if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement) return;   // the chat box owns the keyboard while focused (#84) — no flares while typing f
 	if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","PageUp","PageDown","Home","End","/"].includes(e.key)) e.preventDefault();
 	audio_gesture();   // the first gesture unlocks the audio context (browser policy)
@@ -8933,20 +8956,29 @@ addEventListener("keydown",e=>{ if(e.target instanceof HTMLInputElement||e.targe
 			ejected=true; audio_eject();
 			if(MULTIPLAYER){ eject_flag=true; notice(translate("EJECTED")); }   // in a match the seat alone fires here: the server scores the eject and wrecks the jet, and its kill event ends the life (net_event), as a pilot kill's does, naming the wreck that claimed him or whoever is credited. The notice is his word of it until then
 			else crash_ownship("eject",""); }   // the red centre banner announces it — no notice-line duplicate; the recording's Fate and the game-over panel say the pilot punched out
-		if(TEST_SCENARIOS && e.shiftKey && /^Digit\d$/.test(k)){ start_test((+k.slice(5)+9)%10); }   // Shift+1..0: scripted landing test scenarios (dev-only)
+		const scenario=TEST_SCENARIOS&&e.ctrlKey&&e.shiftKey&&/^Digit\d$/.test(k);   // Ctrl+Shift+1..0: scripted landing test scenarios (dev-only), off Shift+digit, which the views' options own (#260); the chord reads Shift+digit, so the views below stand aside for it
+		if(scenario) start_test((+k.slice(5)+9)%10);
 		if(TEST_SCENARIOS && e.shiftKey && k==="KeyY"){ stab_cycle=(stab_cycle+1)%8; notice("STAB ANGLE "+stab_cycle); }   // Shift+Y (dev): stab orientation cycle, +90° per press — the user reports the correct number
 		if(TEST_SCENARIOS && e.shiftKey && k==="KeyA"){ const rig=ownship.group.userData.rig||[];   // Shift+A (dev): rig calibration — cycle subsystems, sweeping the active one 0..1
 			rig_sweep = rig_sweep+1 > rig.length ? 0 : rig_sweep+1;
 			notice(rig_sweep ? "RIG SWEEP: "+rig[rig_sweep-1].name : "RIG SWEEP OFF"); }
 		if(TEST_SCENARIOS && e.shiftKey && k==="KeyX"){ const u=cloud_mat.uniforms.uDebug; u.value=u.value>0.5?0:1; }   // Shift+X (dev, moved off Shift+C for the canopy): keep the cloud render path but zero the cloud contribution — the definitive plumbing-vs-cloud-light A/B
-		if(ch===key_of("view.cockpit")) set_view("cockpit",source);   // 1 Cockpit — the whole chord: Shift+1 starts a landing test scenario and must not also flip the view (#72)
-		if(ch===key_of("view.hud")){ if(cfg.view==="hud") pit_press("reject",0); else set_view("hud",source); }   // 2 HUD; re-press cycles the reject switch NORM -> REJ 1 -> REJ 2 (the cycle lives HERE, not in set_view — mission start resets the view through set_view("hud") and must never bump the declutter)
-		if(ch===key_of("view.displays")) set_view("ddi",source);   // 3 DDI — one display full screen; re-press cycles left/right/AMPCD
+		// The views (#260): a view's key (1-6) enters it, and pressed again in it steps its major option; with Shift,
+		// its minor one. Either key's first press from another view only enters it, so nothing changes unseen. The
+		// whole chord: a Shift+digit never fires the bare digit's action.
+		if(!scenario){
+		if(ch===key_of("view.cockpit")) set_view("cockpit",source);   // 1 Cockpit
+		if(ch===key_of("option.cockpit")){ if(cfg.view==="cockpit"){ if(!playback) pit_press("reject",0); } else set_view("cockpit",source); }   // Shift+1: the HUD's reject switch, NORM -> REJ 1 -> REJ 2, which the cockpit's HUD obeys too
+		if(ch===key_of("view.hud")){ if(cfg.view==="hud") overlay_press(source); else set_view("hud",source); }   // 2 HUD; again, the overlay: SA panel and edge display, edge display, the HUD alone, nothing (the step lives HERE, not in set_view — mission start resets the view through set_view("hud") and must never step it)
+		if(ch===key_of("option.hud")){ if(cfg.view==="hud"){ if(!playback) pit_press("reject",0); } else set_view("hud",source); }   // Shift+2: the HUD's reject switch
+		if(ch===key_of("view.displays")) set_view("ddi",source);   // 3 DDI — one display full screen; again, the next display: left/right/AMPCD
+		if(ch===key_of("option.displays")){ if(cfg.view==="ddi") page_press(); else set_view("ddi",source); }   // Shift+3: the next page on that display
 		if(ch===key_of("view.chase")) set_view("chase",source);   // 4 Chase
 		if(ch===key_of("view.flypast")) set_view("flypast",source);   // 5 Flypast
-		if(ch===key_of("view.padlock")) set_view("padlock",source);   // 6 Padlock — head-forward views on 1-3, external on 4-6
+		if(ch===key_of("view.weapon")) weapon_press(source);   // 6 Weapon (#263): the oldest of the pilot's weapons in flight; again, the next newer
+		if(ch===key_of("option.weapon")){ if(cfg.view==="weapon") vantage_press(source); else weapon_press(source); }   // Shift+6: the camera on it, behind it, or from its target
+		}
 		if(ch===key_of("view")) set_view(cfg.view==="cockpit"?"hud":"cockpit",source);   // Cockpit↔HUD fast-swap (any other view → Cockpit); unbound by default since the number row selects views
-		if(ch===key_of("repeater")&&cfg.view==="hud"){ repeat=!repeat; cfg.repeater=repeat?"sa":""; if(on_config) on_config({ repeater:cfg.repeater }); }   // I: the SA panel on and off, saved (#12, #236); HUD view only, game furniture by policy
 		if(ch===key_of("view.reset")){ view_reset(source); if(!playback) compression=1; }   // 0: put THIS view back to its defaults — zoom, head, and the chase orbit — and the world back to real time
 		if(!MULTIPLAYER&&!playback&&running){ if(ch===key_of("time.faster")) compression=faster(compression); if(ch===key_of("time.slower")) compression=slower(compression); }   // Home and End: single player's time compression, ¼× to 64×
 		if(ch===key_of("look.target")) look_press(source);   // Y: latch the padlock on the target, or release it
@@ -11329,6 +11361,7 @@ function demonstration_drive(dt){
 // darts. Nothing is simulated and nothing is recorded, the player has no
 // controls, and leaving writes nothing to the log.
 const playback_jets=new Map();   // recorded id -> the jet state drawing it
+let playback_weapons=[];   // the pilot's own recorded rounds this frame, as the weapon view reads them (views.ts Flying)
 const playback_rounds=new Map(), playback_fired=new Map();   // recorded id -> the last Rounds read, and when it last fell: a burst
 const playback_counts=new Map();   // recorded id and channel -> the last Flares, Chaff or Struck read: a dispense or a hit is a step in it
 const playback_gone=new Set();   // recorded ids whose end (a missile's fuse, a wreck's) has been drawn
@@ -11503,7 +11536,7 @@ function playback_own(pose,dt){
 	audio_frame({ spool:ownship.spool||0, stage:ownship.stage||0, speed:ownship.speed||0, alpha:ownship.aoa||0,
 		wow:!!ownship.grounded, burn:own_burning?1:0, harm:[o[STATE.engine_harm],o[STATE.engine_harm+1]], drag:1-(ownship.gear??1), turn:[1-(o[STATE.rundown]||0),1-(o[STATE.rundown+1]||0)] });
 	audio_gun(firing);
-	audio_view(cfg.view==="chase"||cfg.view==="flypast", ownship.pos.x, ownship.pos.y, ownship.pos.z); }
+	audio_view(cfg.view==="chase"||cfg.view==="flypast"||cfg.view==="weapon", ownship.pos.x, ownship.pos.y, ownship.pos.z); }
 // playback_jet draws one other jet where the recording has it.
 function playback_jet(pose,dt){ const p=pose.properties, n=(key,fallback)=>playback_number(p,key,fallback);
 	const st=remote_for(pose.id); playback_jets.set(pose.id,st);
@@ -11598,13 +11631,14 @@ function playback_step(frame){ const dt=playback_held?0:frame;
 	if(playback_clock>=playback.duration) playback_held=true;   // the end: hold on the last frame, where the controls can take it back
 	theatre_follow();   // the frame follows the jet the replay follows
 	const poses=playback_local(playback_scene(playback,playback_clock));
-	const seen=new Set(), darts=[]; let own=null;
+	const seen=new Set(), darts=[], mine=[]; let own=null;
 	for(const pose of poses){
 		if(pose.id===playback.own){ own=pose; playback_own(pose,dt); continue; }
 		const type=pose.properties.Type||"";
 		if(type.includes("Missile")){
 			darts.push({ position:[pose.x,pose.y,pose.z], velocity:[pose.vx,pose.vy,pose.vz], radar:pose.properties.Name==="AIM-120C",
 				...(pose.properties.Motor!==undefined?{burning:pose.properties.Motor==="1"}:{}) });   // its motor as recorded (#205); a recording from before the channel says nothing
+			if(playback.own>=0&&parseInt(pose.properties.Parent||"",16)===playback.own) mine.push(pose);   // the pilot's own, for the weapon view
 			if(pose.final&&pose.properties.Fate==="fuse"&&!playback_gone.has(pose.id)){ playback_gone.add(pose.id); explosion_at(pose.x,pose.y,pose.z); }   // its warhead, where it went off
 			continue; }
 		if(type.includes("Watercraft")){ carrier_place(pose,pose.yaw*D2R); continue; }   // the ship where the recording has it: its yaw is the compass heading
@@ -11612,6 +11646,10 @@ function playback_step(frame){ const dt=playback_held?0:frame;
 		if(type===SPLASH_KIND){ playback_splash(pose); continue; }
 		if(!type.includes("Air")) continue;
 		seen.add(pose.id); playback_jet(pose,dt); }
+	playback_weapons=mine.map(pose=>{ const track=playback.tracks.get(pose.id), born=track?playback.times[track.samples[0]]??playback_clock:playback_clock;
+		const jet=playback_jets.get(parseInt(pose.properties.LockedTarget||"",16));   // the jet it was locked to, where it is drawn this frame
+		return { key:"r"+pose.id, age:playback_clock-born, position:{ x:pose.x, y:pose.y, z:pose.z }, velocity:{ x:pose.vx, y:pose.vy, z:pose.vz },
+			aim:jet&&jet.group.visible?{ x:jet.pos.x, y:jet.pos.y, z:jet.pos.z }:null }; });
 	for(let k=wrecks.length-1;k>=0;k--) if(!seen.has(wrecks[k].number)) wreck_drop(k);
 	for(const [id,st] of playback_jets) if(!seen.has(id)&&st.group.visible){ st.group.visible=false; audio_remote_drop("p"+id); }
 	draw_darts(darts,0,dt); playback_darts=darts.length;
@@ -11984,7 +12022,7 @@ function fly_player(dt){
 		audio_frame({ spool:ownship.spool||0, stage:ownship.stage||0, speed:ownship.speed||0, alpha:ownship.aoa||0,
 			wow:!!ownship.grounded, burn:Math.max(own_burn[0],own_burn[1],own_burning?1:0), harm:[harmL,harmR], drag:1-(ownship.gear??1), turn:[1-(last_out?.[STATE.rundown]||0),1-(last_out?.[STATE.rundown+1]||0)] });
 		audio_gun(!!(input.guns&&!ownship.launching&&(ownship.gear??0)>0.98&&ownship.rounds>0));
-		audio_view(cfg.view==="chase"||cfg.view==="flypast", ownship.pos.x, ownship.pos.y, ownship.pos.z);   // outside views hear the jet from out there (#88 audit)
+		audio_view(cfg.view==="chase"||cfg.view==="flypast"||cfg.view==="weapon", ownship.pos.x, ownship.pos.y, ownship.pos.z);   // outside views hear the jet from out there (#88 audit)
 		if(ownship.launching&&!audio_prev.launching) audio_catapult();
 		if(ownship.trapped&&!audio_prev.trapped) audio_trap();
 		if(ownship.grounded&&!audio_prev.grounded&&!ownship.trapped&&ownship.speed>30) audio_touchdown();
@@ -12638,7 +12676,7 @@ function reset_ownship(){
 		joust_side=joust_end(bvr);
 		joust_start=bvr?bvr_opening():null; joust_place(); ownship.throttle=0.85;
 		picture_due=bvr?sim_time+PICTURE_AFTER:-1; picture_line=null;
-		if(bvr){ notice(translate("FIGHT'S ON")); merge_events.push(`${sim_time.toFixed(1)}|start`); } }   // the rule difference announced at the calmest moment: this joust has no hold — i18n-format-ok: ACMI event timestamp, not display text
+		if(bvr) merge_events.push(`${sim_time.toFixed(1)}|start`); }   // weapons free from spawn, recorded but not announced: FIGHT'S ON is the dogfight's hold opening, and this joust has none — i18n-format-ok: ACMI event timestamp, not display text
 	else {   // air start (free flight): ~15 km ENE of the runway at 5000 ft, heading at the carrier
 		const rwy=airports.length?airports[0]:{x:-1125,z:2898};   // Sand Island runway (fallback = its known centroid, since the map loads async)
 		const b=68*D2R;   // ENE
@@ -12686,9 +12724,12 @@ const _cam_eye=new THREE.Vector3(), _cam_target=new THREE.Vector3();   // the ca
 const PARKED=1e7;   // m below where he died
 function own_park(){ if(!lost()&&!playback_absent) return;   // a replay has no jet of his between his lives, whatever it says of the last
 	ownship.group.position.copy(datum(ownship)); if(cfg.view!=="cockpit") ownship.group.position.y-=PARKED; }
+// declutter_keep saves the HUD's reject switch for the next flight (#260) whenever it has moved, whatever moved it:
+// Shift+1 or Shift+2, the reject action's own key, or the switch clicked in the cockpit. A replay's is the recording's.
+function declutter_keep(){ if(playback||declutter===cfg.declutter) return; cfg.declutter=declutter; if(on_config) on_config({ declutter }); }
 function update_camera(dt){
 	const firstPerson = (cfg.view==="hud");
-	own_park();
+	own_park(); declutter_keep();
 	ownship.group.visible=(!firstPerson) || cfg.view==="cockpit";   // in cockpit view the airframe RENDERS (near pass); the layer split keeps it out of the world passes
 	// #57 parked: head_apply(dt);   // #57: the tracked pose first — a held arrow still nudges on top for the frame
 	if(cfg.view!=="chase" && cfg.view!=="ddi" && !map_on){   // arrow/hat head look in BOTH first-person views — chase keeps the arrows for its orbit, and head-down DDI work leaves the head where it was. The clamps are the pilot's: ±150° azimuth (checking six over the shoulder, as far as the straps allow) and -60°/+80° elevation
@@ -12747,8 +12788,7 @@ function update_camera(dt){
 		const eye=buffet_jitter(body_offset(ownship,at.x,at.y,0,_cam_eye)); camera.position.copy(eye);
 		camera.quaternion.copy(ownship.q).multiply(_headq.setFromAxisAngle(_yaxis,head_az)).multiply(_pitq.setFromAxisAngle(_zaxis,head_el+PIT_REST)).multiply(CAMFIX);   // quaternion compose: lookAt fumbles roll coupling near +80° pitch; the held look keeps head roll in the airframe frame
 		}
-	else if(cfg.view==="padlock"){ const eye=camera_floor(body_offset(ownship,-12,4,0,_cam_eye)); camera.position.copy(eye); camera.up.set(0,1,0);
-		const t=look_target(); camera.lookAt(t?datum(t):_cam_target.copy(eye).addScaledVector(ownship.fwd,200)); }   // lock on the jet the cockpit's padlock would watch, in either mode, where it is drawn; look ahead when there is none
+	else if(cfg.view==="weapon"){ weapon_camera(); }   // the weapon view (#263): on, behind or beyond one of the pilot's weapons in flight
 	else if(cfg.view==="chase"){   // earth-referenced orbit: world-up + smoothed heading-follow, ignores roll/pitch (keys.md §5)
 		const psi=Math.atan2(ownship.fwd.x,ownship.fwd.z);
 		let dpsi=psi-cam_psi; if(dpsi>Math.PI)dpsi-=2*Math.PI; if(dpsi<-Math.PI)dpsi+=2*Math.PI;
@@ -13317,6 +13357,15 @@ function ddi_focus(){ return DDI_ORDER.includes(cfg.ddi)?cfg.ddi:"left"; }
 let ddi_fresh=true;
 function ddi_open(){ if(!ddi_fresh) return; ddi_fresh=false; cfg.ddi=ddi_next(""); }
 function ddi_next(shown){ const order=display_order(); return order[(order.indexOf(shown)+1)%order.length]; }   // the display after `shown`, the first for none
+// page_press (#260): Shift+3 in the DDI view puts the display shown on its next page, the TAC menu's then the SUPT
+// menu's in their order, as a pick from its menu does (ddi_press): only the pages its mission computers still offer,
+// and none on the dedicated caution display, which has no options. The helmet's format (HMD) is left out, as its
+// pick starts the helmet's setup, and GPS too, which is the HSI's data display, not a page of its own.
+function page_press(){ const d=ddi_focus(), st=ddi_state[d], m=mc(); if(!st||avionics.standby(m)||d===caution_page()) return;
+	const order=[]; for(const menu of ["tac","supt"]) for(const [,,page] of DDI_MENUS[menu]) if(page!=="hmd"&&page!=="gps"&&avionics.offered(menu,page,m)&&!order.includes(page)) order.push(page);
+	const next=ring(order,st.page); if(!next) return;
+	if(!st.menu&&st.page==="hmd"){ helmet.exit(hmd); hmd.setup=false; }   // leaving the helmet's format leaves its setup, as MENU does
+	ddi_show(d,next); ddi_view_last=0; }   // drawn this frame, as a display step is
 const ddi_face=document.createElement("canvas");
 let ddi_view_last=0, ddi_view_rect=null;
 function draw_ddi_view(){
@@ -13397,11 +13446,11 @@ function draw_hud(){
 	// HUD's field of view. Cockpit view gets this from the glass rectangle.
 	const boresight=Math.hypot(head_az,head_el);
 	const sym=symbology();   // SYM BRT (#11): the symbology's brightness, none at OFF or without ac power (#116)
-	const flight_symbols=sym>0&&((cfg.view==="cockpit")?!!glass:(cfg.view!=="hud"||boresight<0.44));
+	const flight_symbols=sym>0&&((cfg.view==="cockpit")?!!glass:(cfg.view!=="hud"||(boresight<0.44&&overlay_shows(overlay,"symbology"))));   // the HUD view's bare overlay (#260) draws none
 	if(crash_t>0){ const end=demise(ownship.fate,own_killer,ejected);   // the cause the engine already recorded, not a guess: CRASHED was shown for every death including being shot down
 		hctx.textAlign="center"; hctx.fillStyle="#ff5040"; hctx.font="bold 36px monospace";
 		hctx.fillText(translate(end.text,end.callsign?{callsign:end.callsign}:undefined),cx,cy-60); return; }
-	if(crash_t<=0 && ownship.waving && cfg.view!=="cockpit" && net_notice_t<=0 && ((sim_time-(ownship.wavet||0))*1000%400)<200){ hud_message(translate("WAVE OFF")); }   // flashing waveoff call, HUD-view furniture: the cockpit has the lens's waveoff lights and the LSO's call; the LSO grade / BOLTER / REARMED all go through the notice slot now (#72), so this is the only direct centre-banner draw left
+	if(crash_t<=0 && ownship.waving && cfg.view!=="cockpit" && net_notice_t<=0 && messages_shown() && ((sim_time-(ownship.wavet||0))*1000%400)<200){ hud_message(translate("WAVE OFF")); }   // flashing waveoff call, HUD-view furniture: the cockpit has the lens's waveoff lights and the LSO's call; the LSO grade / BOLTER / REARMED all go through the notice slot now (#72), so this is the only direct centre-banner draw left
 	if(test_active){ hctx.textAlign="left"; hctx.fillStyle="#7fc8ff"; hctx.font="13px monospace"; hctx.fillText("TEST  "+test_active.name, 14, 28); }
 	if(DEV_MODE){   // mission elapsed time, on the SAME base as the flight recording — so a moment you noticed reads straight off the ACMI timeline
 		const whole=Math.max(0,Math.floor(sim_time));
@@ -13437,7 +13486,7 @@ function draw_hud(){
 	// banner keeps them only for a pilot who has turned coaching off — without
 	// that fallback, hints=off leaves a jet sitting on the cat with nothing on
 	// screen saying which key fires the shot.
-	if(net_notice_t<=0&&cfg.hints===false){ const ls=launch_status(); if(ls>0) hud_message(ls===2?translate("PRESS {key} TO LAUNCH",{key:pretty(key_of("launch")).toUpperCase()}):translate("RUN UP ENGINE")); }   // transient notices own the centre banner — never draw two messages on top of each other
+	if(net_notice_t<=0&&cfg.hints===false&&messages_shown()){ const ls=launch_status(); if(ls>0) hud_message(ls===2?translate("PRESS {key} TO LAUNCH",{key:pretty(key_of("launch")).toUpperCase()}):translate("RUN UP ENGINE")); }   // transient notices own the centre banner — never draw two messages on top of each other
 	if(cfg.view!=="hud" && cfg.view!=="cockpit"){ return; }
 	hctx.lineWidth=1.5; hctx.strokeStyle=GR; hctx.fillStyle=GR; hctx.font="13px 'Hornet Display', monospace";
 	hctx.textAlign="center"; hctx.textBaseline="middle";
@@ -13502,6 +13551,7 @@ function draw_hud(){
 	// the fixed right-side data block (the real HUD attaches no text to the
 	// target, boxes nothing else, and draws no amber).
 	const authentic=cfg.view==="cockpit";
+	const furnished=!authentic&&overlay_shows(overlay,"edge");   // the HUD view's game furniture at the screen's edge - the throttle, the status and caution lists, the counters - which its clean and bare overlays leave off (#260)
 	let boxed=null; let rng=1500; let vc=0; let ranged=false, framed=false;   // framed: the HUD's own box is on him, and the helmet leaves its marks to it; vc: closure to the boxed target, m/s (+ = closing) — the data block and the breakaway cue share it
 	{ const dst=hud_target(); if(dst){ boxed=dst; const r=ranging(); if(r){ rng=r.range; vc=r.closure; ranged=true; } } }   // the radar's ranging: without it the gun keeps its default range and no break X is cued
 	const lockon=seeker_now.lockon, quarry=seeker_now.quarry;   // the seeker as tones_update looked this step
@@ -13618,7 +13668,7 @@ function draw_hud(){
 
 
 	// ---- throttle gauge: hud-view furniture only — the real HUD carries no such thing, so it lives at the screen edge with the rest of the game furniture ----
-	if(!authentic){ hctx.save(); hctx.setTransform(screen); const tgx=30, tgcy=cy, tgh=140; hctx.strokeStyle=GR; hctx.fillStyle=GR; hctx.textAlign="center"; hctx.lineWidth=1.5;
+	if(furnished){ hctx.save(); hctx.setTransform(screen); const tgx=30, tgcy=cy, tgh=140; hctx.strokeStyle=GR; hctx.fillStyle=GR; hctx.textAlign="center"; hctx.lineWidth=1.5;
 	hctx.strokeRect(tgx-5,tgcy-tgh/2,10,tgh);
 	const fh=tgh*(ownship.throttle*0.75+(ownship.burner??0)*0.25); hctx.fillRect(tgx-5,tgcy+tgh/2-fh,10,fh);   // the full lever: 0..75% dry, the top quarter is the AB range
 	{ const lever=pad_levers.throttle; if(lever&&!lever.armed&&lever.last!==undefined){ const ly=tgcy+tgh/2-tgh*(1-lever.last);   // where the physical lever is while it does not hold the throttle: move it to the bar to take over
@@ -13644,7 +13694,7 @@ function draw_hud(){
 	hctx.textAlign="right"; hctx.font="13px 'Hornet Display', monospace";
 	const raise=!authentic&&repeat_shown()?repeat_size()+30:0;   // the SA panel owns the corner while it is up (#236): the stack and the beacons stand above it
 	{ const rows=[];   // bottom of the stack first
-		if(!authentic){   // hud-view furniture: the real HUD carries no configuration legend (#133), and the cockpit has the gear and HOOK lights
+		if(furnished){   // hud-view furniture: the real HUD carries no configuration legend (#133), and the cockpit has the gear and HOOK lights
 			{ const ai=rwr_ai(); if(ai) rows.push([AM,ai===1||rwr_flash()?"AI":""]); }   // the glareshield's AI light, which this view has no glareshield to show (#241): steady for a lock, flashing for a threat engaging us, its row kept through a dark flash so the stack does not jump
 			if((ownship.hook??0)>0.01) rows.push([(ownship.hook??0)>0.98?GR:AM,translate("HOOK")]);
 			if(ownship.gear<0.99) rows.push([ownship.gear<0.02?GR:AM,translate("GEAR")]);   // a gear-up trap is a game-ender, and the HUD view has no panel
@@ -13678,7 +13728,7 @@ function draw_hud(){
 			if(RADAR.auto) rows.push([GR,"ACM "+RADAR.acm.toUpperCase()]);
 			if(declutter>0) rows.push([GR,"REJ "+declutter]); }
 		hud_stack.right=stack_draw(rows,HW-40,HH-52-raise); }
-	if(!authentic){   // the beacons keep their own group below the configuration, at their own tighter pitch
+	if(furnished){   // the beacons keep their own group below the configuration, at their own tighter pitch
 	if(ownship.lights){ hctx.fillStyle=GR; hctx.fillText(translate("LIGHTS"),HW-40,HH-34-raise); }   // below HOOK
 	if((ownship.probe??0)>0.02){ hctx.fillStyle=GR; hctx.fillText(translate("PROBE"),HW-40,HH-22-raise); }   // below LIGHTS
 	if((ownship.canopy??0)>0.02||canopy_gone){ hctx.fillStyle=GR; hctx.fillText(translate("CANOPY"),HW-40,HH-10-raise); } }   // below PROBE
@@ -13694,7 +13744,7 @@ function draw_hud(){
 			else if((glance*4)%2<1){ const toward=_hud_toward.copy(line).addScaledVector(ownship.fwd,-line.dot(ownship.fwd)).normalize(), p=proj_dir(_hud_edge_line.copy(ownship.fwd).multiplyScalar(Math.cos(limit)).addScaledVector(toward,Math.sin(limit)),_hud_cross);
 				if(p) hud_plus(p[0],p[1],0.7*ppd); } }
 		hctx.globalAlpha=1; if(glass) hctx.restore(); }
-	if(cfg.view==="hud"||cfg.view==="cockpit") draw_hmd(glass,pa,boxed,vc,ranged?rng:null,heat_shown,framed);
+	if(cfg.view==="cockpit"||(cfg.view==="hud"&&overlay_shows(overlay,"symbology"))) draw_hmd(glass,pa,boxed,vc,ranged?rng:null,heat_shown,framed);   // the helmet's symbology is symbology too: the HUD view's bare overlay (#260) draws none
 	// ---- caution panel (#78): red for fires and the pilot, amber for degraded systems ----
 	// Read straight from the core's damage words, so it works identically in SP and MP.
 	// Annunciator text stays English by policy — real Hornet cockpits do worldwide.
@@ -13713,7 +13763,7 @@ function draw_hud(){
 		if(!authentic&&MULTIPLAYER&&net&&net.welcome&&net.welcome.spawn&&net.welcome.spawn.mode==="teams"){   // team score (game furniture): the running totals above the stores legend
 			rows.push(["#5a86ff",score_text("blue")]);
 			rows.push(["#ff5a48",score_text("red")]); }
-		if(authentic) hud_stack.left=[];   // the pit shows its cautions on the left DDI (#5), not as screen text
+		if(!furnished) hud_stack.left=[];   // the pit shows its cautions on the left DDI (#5), not as screen text; the HUD view's clean and bare overlays leave the edge (#260), the caution voice and tone still sounding
 		else hud_stack.left=stack_draw(rows,40,HH-106-stores_lift()-STACK_PITCH);   // one pitch above GUN, the top of the counters
 		hctx.fillStyle=GR;
 	}
@@ -13745,7 +13795,7 @@ function draw_hud(){
 	// meaningless, and INVULNERABLE rides the caution stack above — drawn there
 	// with the team score, so nothing can land on top of a caution.
 	hctx.textAlign="left"; hctx.font="13px 'Hornet Display', monospace";
-	if(!authentic&&(comms.length||(hint_rows&&(cfg.hints!==false||playback)))){   // the radio/chat log (#84): top-left, scrolling, fading — game furniture, never in the authentic cockpit. Single player too since the Case III radio script (#205)
+	if(!authentic&&messages_shown()&&(comms.length||(hint_rows&&(cfg.hints!==false||playback)))){   // the radio/chat log (#84): top-left, scrolling, fading — game furniture, never in the authentic cockpit. Single player too since the Case III radio script (#205)
 		const cnow=performance.now(); { let kept=0; for(let i=0;i<comms.length;i++){ const c=comms[i]; if(c.until>cnow) comms[kept++]=c; } comms.length=kept; }   // in place, not a new list each frame
 		hctx.save(); hctx.textAlign="left"; hctx.font="15px ui-monospace, SFMono-Regular, Menlo, monospace";
 		let cy=128;
@@ -13764,7 +13814,7 @@ function draw_hud(){
 		hctx.save(); hctx.clip(); sa_panel(hctx,cx,cy,size); hctx.restore();
 		hctx.globalAlpha=1; hctx.beginPath(); hctx.arc(cx,cy,size/2+1,0,Math.PI*2); hctx.strokeStyle="#2a2f33"; hctx.lineWidth=2; hctx.stroke();
 		hctx.restore(); }
-	if(!authentic){   // stores furniture (hud view): the FULL counter set — the authentic data block shows only the selected weapon, so without these the other weapon's count is invisible; the IFEI fuel belongs to the cockpit panel, kept here for the fullscreen view
+	if(furnished){   // stores furniture (hud view): the FULL counter set — the authentic data block shows only the selected weapon, so without these the other weapon's count is invisible; the IFEI fuel belongs to the cockpit panel, kept here for the fullscreen view
 	hctx.fillStyle=input.guns?AM:GR;
 	const lift=stores_lift();
 	hctx.fillText(translate("GUN")+"  "+(cheat("ammunition")?"∞":ownship.rounds),40,HH-106-lift); hctx.fillStyle=GR;
@@ -13868,6 +13918,7 @@ function set_view(v,source){
 	if(v==="chase" && cfg.view!=="chase") cam_psi=Math.atan2(ownship.fwd.x,ownship.fwd.z);   // entering chase: reference the orbit to the current heading (no half-compass ease-in)
 	if(v==="chase" && cfg.view==="chase"){ cam_az=0; cam_el=0.22; cam_dist=24; }   // re-press recentres the orbit (keys.md §4)
 	if(v==="flypast") flyby_pos=null;   // (re)seed a fresh flyby each time it's selected
+	if(v!=="weapon") watch=null;   // leaving the weapon view lets its weapon go
 	if(v!==cfg.view) hist_valid=false;   // a view switch is a camera CUT: reprojecting cloud history across it smears the old view over the new one for a beat
 	if(v!==cfg.view) view_note("view",v,source);
 	{ const was=zoom_target; zoom_target=zoom_recall(v); view_zoom=zoom_target;   // each view wakes at its remembered zoom (#209) — no ease across the cut
@@ -13878,6 +13929,57 @@ function set_view(v,source){
 	cfg.view=v;
 	cockpit_hidden();
 }
+// ---- the weapon view (#263, views.ts): the camera rides one of the pilot's own weapons in flight - missiles today -
+// looking at what it guides on, or along its path with nothing, the horizon level. 6 enters on the oldest in flight,
+// and again steps to the next newer; Shift+6 moves the camera behind it or beyond its target (the vantage, saved).
+// A weapon that goes is held in view HOLD seconds of the world's time, then the oldest still flying is taken up, or
+// the view goes back to the one it came from. With none in flight the key says so and the view stays.
+let watch=null, vantage=vantage_load(cfg);
+const dart_seen=new Map();   // a match's own AMRAAM (its dart number) -> the world time it was first seen: its age, which the dart does not carry
+const decoyed=new WeakMap();   // one of our AMRAAMs -> the chaff it took last as the view saw it: { took, until }
+const CHAFF_HELD=2.5;   // s a seduced radar round flies on the cloud (round.Hold)
+// weapon_aim is what our round m guides on: the 9M's flare while it flies on one, else its target while the
+// seeker holds him; the AMRAAM's chaff cloud for the hold after the core took it (round_distract), else its target.
+function weapon_aim(m){ const t=m.target, shown=t&&(!t.group||t.group.visible);
+	if(m.kind==="9m"){ if(m.blind>0) return { x:m.lx, y:m.ly, z:m.lz }; return !m.loose&&shown?{ x:t.pos.x, y:t.pos.y, z:t.pos.z }:null; }
+	const took=m.took||0, seen=decoyed.get(m);
+	if(!seen||took<seen.took) decoyed.set(m,{ took, until:-Infinity });   // first seen, or a fresh round in the slot: what it took before is history
+	else if(took>seen.took) decoyed.set(m,{ took, until:sim_time+CHAFF_HELD });
+	const held=decoyed.get(m);
+	if(t&&t.bloom&&sim_time<held.until){ const c=drifted(t); return { x:c.x, y:c.y, z:c.z }; }
+	return shown?{ x:t.pos.x, y:t.pos.y, z:t.pos.z }:null; }
+// weapons_flying lists the pilot's own weapons in flight (views.ts Flying): the rounds the client flies (single
+// player's, and a match's 9Ms, whose local visuals fly the seeker); a match's AMRAAMs, which the server flies, from
+// their darts, aimed along their path, the client not knowing what the server's round guides on; and a replay's,
+// the recording's rounds whose Parent is the pilot.
+function weapons_flying(){ const list=[];
+	if(playback){ for(const r of playback_weapons) list.push(r); return list; }
+	for(let i=0;i<missiles.length;i++){ const m=missiles[i]; if(!m.active||m.enemy) continue;
+		list.push({ key:"m"+i, age:m.flew||0, position:{ x:m.px, y:m.py, z:m.pz }, velocity:{ x:m.vx, y:m.vy, z:m.vz }, aim:weapon_aim(m) }); }
+	if(MULTIPLAYER&&net){ const age=(performance.now()-(net.dartsAt||0))/1000, r=theatre.inward, live=new Set();
+		for(const d of (net.darts||[])){ if(d.shooter!==net.slot||!d.radar) continue;
+			const key="d"+d.number; live.add(key); if(!dart_seen.has(key)) dart_seen.set(key,sim_time);
+			const p=earth_point(r,{ x:d.position[0], y:d.position[1], z:d.position[2] }), v=earth_vector(r,{ x:d.velocity[0], y:d.velocity[1], z:d.velocity[2] });
+			list.push({ key, age:sim_time-dart_seen.get(key), position:{ x:p.x+v.x*age, y:p.y+v.y*age, z:p.z+v.z*age }, velocity:{ x:v.x, y:v.y, z:v.z }, aim:null }); }
+		for(const key of dart_seen.keys()) if(!live.has(key)) dart_seen.delete(key); }
+	return list; }
+// weapon_press: 6 (or Shift+6 from another view). In the view it steps to the next newer weapon; from another, it
+// enters on the oldest, or says there is none and stays.
+function weapon_press(source){ const list=weapons_flying();
+	if(cfg.view==="weapon"&&watch){ const next=newer(list,watch.key); if(next&&next.key!==watch.key){ watch=watch_on(next,watch.back); hist_valid=false; view_note("weapon",next.key,source); } return; }
+	const first=oldest(list); if(!first){ notice(translate("NO WEAPON IN FLIGHT")); return; }
+	const back=cfg.view; set_view("weapon",source); watch=watch_on(first,back); view_note("weapon",first.key,source); }
+// vantage_press: Shift+6 in the view moves the camera on, saved for the next flight.
+function vantage_press(source){ vantage=vantage_next(vantage); hist_valid=false; view_note("vantage",vantage,source);
+	if(cfg.vantage!==vantage){ cfg.vantage=vantage; if(on_config) on_config({ vantage }); } }
+// weapon_camera places the camera for the frame (update_camera), carrying the watch on (follow): held where a
+// weapon went, then on to the oldest still flying, or back to the view it came from.
+function weapon_camera(){ if(!watch){ set_view("hud","auto"); return; }
+	const was=watch.key, back=watch.back; watch=follow(watch,weapons_flying(),sim_time);
+	if(!watch){ set_view(back,"auto"); return; }
+	if(watch.key!==was){ hist_valid=false; view_note("weapon",watch.key,"auto"); }
+	const place=vantage_place(vantage,watch);
+	camera_floor(camera.position.set(place.eye.x,place.eye.y,place.eye.z)); camera.up.set(0,1,0); camera.lookAt(place.look.x,place.look.y,place.look.z); }
 function apply_effects(){ renderer.shadowMap.enabled=cfg.shadows; sun.castShadow=cfg.shadows; effects_limits(); apply_waves();
 	const setc=g=>g.traverse(c=>{ if(c.isMesh&&(c.userData.body||c.userData.modelmesh))c.castShadow=cfg.shadows; }); setc(ownship.group); setc(bandit.group); }
 
@@ -14476,11 +14578,11 @@ const RWR=new Rwr();
 function rwr_step(dt){ if(!running) return;
 	const emitters=[];
 	if(!MULTIPLAYER){ if(bandit_emitter>0&&has_enemy&&bandit.group.visible){ const f=Math.hypot(bandit.fwd.x,bandit.fwd.z)||1;
-		emitters.push({ id:"bandit", x:bandit.pos.x, z:bandit.pos.z, nosex:bandit.fwd.x/f, nosez:bandit.fwd.z/f, mode:bandit_emitter, locked:bandit_emitter===2, guiding:bandit_emitter===2&&bandit_guiding() }); } }
+		emitters.push({ id:"bandit", x:bandit.pos.x, z:bandit.pos.z, nosex:bandit.fwd.x/f, nosez:bandit.fwd.z/f, mode:bandit_emitter, locked:bandit_emitter===2, guiding:bandit_emitter===2&&bandit_guiding(), launched:bandit.launched??0 }); } }   // launched: its radar rounds fired at us, whose rise under its lock the set hears as a launch (#257)
 	else if(net){ for(const [slot,st] of remotes.entries()){ if(!st.group||!st.group.visible) continue;
 		const e=net.emitters.get(slot); if(!e||e.mode<1||slot===net.slot) continue;
 		const f=Math.hypot(st.fwd.x,st.fwd.z)||1;
-		emitters.push({ id:slot, x:st.pos.x, z:st.pos.z, nosex:st.fwd.x/f, nosez:st.fwd.z/f, mode:e.mode, locked:e.mode===2&&e.target===net.slot, guiding:!!e.guiding }); } }   // guiding: the server's flag (#241), his STT guiding a round of his at the slot it holds
+		emitters.push({ id:slot, x:st.pos.x, z:st.pos.z, nosex:st.fwd.x/f, nosez:st.fwd.z/f, mode:e.mode, locked:e.mode===2&&e.target===net.slot, guiding:!!e.guiding, launched:st.launched??0 }); } }   // guiding: the server's flag (#241), his STT guiding a round of his at the slot it holds; launched: his radar rounds fired at us, counted from the server's fox3 events (#257)
 	// Active seekers hunting us (#27): a round's own radar, not its shooter's.
 	// Multiplayer darts carry the kind bit and their closure says which to fear;
 	// in single player the bandit's own rounds feed it while their seeker is
@@ -14781,7 +14883,8 @@ function net_event(e){ const slot=Number(e.slot);
 	case "missile":
 		if(net&&slot!==net.slot){ const st=remotes.get(slot); if(st&&st.msl>0){ st.msl--; update_rails(st,st.msl); } }   // his wingtip empties as he shoots
 		break;
-	case "fighton": weapons_hold=false; notice(translate("FIGHT'S ON")); merge_events.push(`${sim_time.toFixed(1)}|merge`); break;   // the server saw the merge (#87) — i18n-format-ok: ACMI event timestamp, not display text
+	case "fox3": if(net&&slot!==net.slot&&Number(e.target)===net.slot){ const st=remotes.get(slot); if(st) st.launched=(st.launched??0)+1; } break;   // a radar round fired at us: the RWR hears the launch if his lock is on us (#257)
+	case "fighton": fight_on(); break;   // the server saw the merge (#87), or started a BVR match
 	case "flare": if(net&&slot!==net.slot){ const st=remotes.get(slot); if(st) dispense_flare(st); } break;
 	case "chaff": if(net&&slot!==net.slot){ const st=remotes.get(slot); if(st) dispense_chaff(st); } break;   // separate events from separate magazines (#43): a human's key sends both while both last, a bot's programme sends the one it chose
 	case "hit": { const count=Number(e.count)||0; if(!count) break;   // the server says rounds are landing on someone, and says how many
@@ -14949,15 +15052,16 @@ function net_frame(dt){
 	for(const slot of [...remotes.keys()]) if(!seen.has(slot)) remote_drop(slot);
 	update_darts(dt); update_wrecks(dt); }
 // Server missiles ("darts", net.darts): every missile near the player rides
-// the poses datagram as position+velocity+shooter. Render everyone ELSE's —
-// the own launch already flies a local visual — dead-reckoned between the
-// 20 Hz snapshots, with the same reduced-smoke trail as the local missiles.
+// the poses datagram as position+velocity+shooter. Render everyone else's, and
+// the player's own AMRAAMs (#264) - his 9Ms already fly a local visual, but an
+// AMRAAM in a match is the server's alone - dead-reckoned between the 20 Hz
+// snapshots, with the same reduced-smoke trail as the local missiles.
 const darts_pool=[]; const fox3_pool=[]; const _dart_axis=new THREE.Vector3(1,0,0); const _dart_q=new THREE.Quaternion();
 function update_darts(dt){
 	if(!net) return;
 	const age=(performance.now()-(net.dartsAt||0))/1000;   // seconds since the dart set arrived
 	const r=theatre.inward;   // the server's darts are in its world frame
-	draw_darts((net.darts||[]).filter(d=>d.shooter!==net.slot).map(d=>{ const p=earth_point(r,{ x:d.position[0], y:d.position[1], z:d.position[2] }), v=earth_vector(r,{ x:d.velocity[0], y:d.velocity[1], z:d.velocity[2] });
+	draw_darts((net.darts||[]).filter(d=>d.shooter!==net.slot||d.radar).map(d=>{ const p=earth_point(r,{ x:d.position[0], y:d.position[1], z:d.position[2] }), v=earth_vector(r,{ x:d.velocity[0], y:d.velocity[1], z:d.velocity[2] });
 		return { ...d, position:[p.x,p.y,p.z], velocity:[v.x,v.y,v.z] }; }),age,dt); }
 // draw_darts draws missiles given as position and velocity, dead-reckoned
 // `age` seconds on: the server's darts, and a replay's recorded rounds.
@@ -15255,7 +15359,7 @@ function frame(){ const wall=clock.getDelta(); let dt=Math.min(wall,0.05);   // 
 	render_frame();
 	stage.style.cursor=(running && !game_paused && !playback && cfg.view!=="ddi" && !pointer_shown() && !PANEL_POINT && !(document.activeElement instanceof HTMLInputElement))?"none":"";   // hide the mouse pointer while in flight; restore it in the menu / when paused — and head-down, in the cockpit while the mouse moves (#105), or panel-measuring, where the mouse IS the hand on the panel, and while the keyboard is in a text field (the chat prompt), whose X the mouse must be able to find
 	if(running){ draw_hud(); pointer_draw();
-		if(net_notice_t>0){ net_notice_t-=dt; hud_message(net_notice); } } else hctx.clearRect(0,0,HW,HH);
+		if(net_notice_t>0){ net_notice_t-=dt; if(messages_shown()) hud_message(net_notice); } } else hctx.clearRect(0,0,HW,HH);
 	if(map_on){ const zf=Math.pow(2.2,dt), pr=map_range*dt*0.9;   // the held zoom keys zoom (smooth; wheel does notches); the look keys pan, scaled to the zoom
 		if(held("zoom.out")) map_range=Math.min(MAP_RANGE_MAX,map_range*zf);
 		if(held("zoom.in")) map_range=Math.max(MAP_RANGE_MIN,map_range/zf);

@@ -9,11 +9,13 @@ import { describe, expect, it } from 'vitest'
 import { acmi, channels, SPLASH_KIND, WRECK_KIND, type Recorded } from './acmi'
 import { attitude, HOME, placed, point, settle, theatre } from './earth'
 import { deaths, items, number, parse, scene } from './playback'
+import * as views from './views'
 
 // Another player's jet in a match: what it is drawn with, and what it takes
 // with it when it goes. engine.ts cannot be imported (WebGL at module scope),
 // so the functions are lifted from its source and run against stand-ins.
-const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const engine = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 function lift(name: string): string {
   const start = engine.indexOf(`\nfunction ${name}(`) + 1
   expect(start, name).toBeGreaterThan(0)
@@ -113,31 +115,144 @@ describe("a remote jet's rails", () => {
   })
 })
 
-describe('the external padlock view', () => {
-  const view = /\n\telse if\(cfg\.view==="padlock"\)\{[^\n]*\n[^\n]*\n/.exec(engine)?.[0] ?? ''
-  // aimed runs the view's lines with look_target naming a jet or none, and
-  // answers where the camera was pointed
-  const aimed = (target: unknown) => {
-    const seen: unknown[] = []
-    new Function(
-      'target',
-      'seen',
-      `const cfg = { view: 'padlock' }, ahead = { ahead: true }
-       const eye = {}, _cam_eye = {}, _cam_target = { copy: () => ({ addScaledVector: () => ahead }) }
-       const camera = { position: { copy: () => {} }, up: { set: () => {} }, lookAt: (p) => seen.push(p) }
-       const camera_floor = () => eye, body_offset = () => eye, ownship = { fwd: {} }
-       const look_target = () => target, datum = (t) => ({ drawn: t.name })
-       const has_enemy = false, bandit = { pos: { bandit: true } }
-       if (false) {} ${view.trim()}`
-    )(target, seen)
-    return seen[0]
+// The weapon view (#263): the camera rides one of the pilot's own weapons in
+// flight, the oldest first, looking at what it guides on; a weapon that goes is
+// held in view, then the next is taken up or the view goes back.
+describe('the weapon view', () => {
+  const line = (fragment: string) => {
+    const found = engine.split('\n').filter((l) => l.includes(fragment))
+    expect(found, fragment).toHaveLength(1)
+    return found[0]
   }
-  it('watches the jet the cockpit padlock would, where it is drawn, in a match too', () => {
-    expect(view).not.toBe('')
-    expect(aimed({ name: 'remote' })).toEqual({ drawn: 'remote' })
+  type Round = Record<string, unknown>
+  type Rig = {
+    press: () => void
+    shift: () => void
+    frame: (t: number) => void
+    flying: () => { key: string; aim: unknown }[]
+    state: () => { view: string; watch: string | null; ended: number | null; vantage: string; notices: string[]; saved: unknown[]; looked: number[][]; eyes: number[][] }
+  }
+  // rig lifts the view's engine half with the real views.ts beneath it: the
+  // single player's rounds, or a match's darts, and the view it starts in
+  const rig = (missiles: Round[], view = 'hud', darts: Round[] = [], cfg: Record<string, unknown> = {}): Rig =>
+    new Function(
+      'views',
+      'missiles',
+      'darts',
+      'view',
+      'saved_cfg',
+      `const { follow, newer, oldest, vantage_load, vantage_next, vantage_place, watch_on } = views
+       let sim_time=0, playback=null, playback_weapons=[], hist_valid=true
+       const MULTIPLAYER=darts.length>0, net=MULTIPLAYER?{ slot:3, darts, dartsAt:performance.now() }:null
+       const theatre={ inward:null }, earth_point=(r,p)=>p, earth_vector=(r,v)=>v
+       const cfg={ view, ...saved_cfg }, notices=[], saved=[], looked=[], eyes=[]
+       const on_config=(p)=>saved.push(p), notice=(t)=>notices.push(t), translate=(t)=>t, view_note=()=>{}
+       const set_view=(v)=>{ if(v!=="weapon") watch=null; cfg.view=v; }
+       const camera={ position:{ set(x,y,z){ eyes.push([x,y,z]); return this; } }, up:{ set(){} }, lookAt:(x,y,z)=>looked.push([x,y,z]) }
+       const camera_floor=(p)=>p, drifted=(t)=>({ ...t.bloom })
+       ${line('let watch=null, vantage=vantage_load(cfg);')}
+       ${line('const dart_seen=new Map();')}
+       ${line('const decoyed=new WeakMap();')}
+       ${line('const CHAFF_HELD=')}
+       ${['weapon_aim', 'weapons_flying', 'weapon_press', 'vantage_press', 'weapon_camera'].map(lift).join('\n')}
+       return { press:()=>weapon_press("key"), shift:()=>vantage_press("key"), frame:(t)=>{ sim_time=t; weapon_camera(); },
+         flying:()=>weapons_flying(),
+         state:()=>({ view:cfg.view, watch:watch&&watch.key, ended:watch&&watch.ended, vantage, notices, saved, looked, eyes }) }`
+    )(views, missiles, darts, view, cfg) as Rig
+  const bandit = { pos: { x: 5000, y: 3000, z: 0 }, group: { visible: true } }
+  const heater = (flew: number, extra: Round = {}): Round => ({ active: true, enemy: false, kind: '9m', flew, px: 0, py: 3000, pz: 0, vx: 300, vy: 0, vz: 0, target: bandit, loose: false, blind: 0, ...extra })
+
+  it("rides the oldest of the pilot's own rounds, never the bandit's", () => {
+    const r = rig([heater(1), heater(4), heater(9, { enemy: true })])
+    r.press()
+    expect(r.state()).toMatchObject({ view: 'weapon', watch: 'm1' })
   })
-  it('looks ahead with no one to watch', () => {
-    expect(aimed(null)).toEqual({ ahead: true })
+  it('steps to the next newer on the key again, round to the oldest', () => {
+    const r = rig([heater(1), heater(4), heater(2)])
+    r.press()
+    r.press()
+    expect(r.state().watch).toBe('m2')
+    r.press()
+    r.press()
+    expect(r.state().watch).toBe('m1')
+  })
+  it('says so and stays with none in flight', () => {
+    const r = rig([heater(3, { enemy: true }), heater(2, { active: false })], 'chase')
+    r.press()
+    expect(r.state()).toMatchObject({ view: 'chase', watch: null, notices: ['NO WEAPON IN FLIGHT'] })
+  })
+  it('looks at its target, or the flare that drew it, or along its path', () => {
+    const aim = (m: Round) => rig([m]).flying()[0].aim
+    expect(aim(heater(1))).toEqual({ x: 5000, y: 3000, z: 0 })
+    expect(aim(heater(1, { blind: 1.2, lx: 4000, ly: 2900, lz: 10 }))).toEqual({ x: 4000, y: 2900, z: 10 })
+    expect(aim(heater(1, { loose: true }))).toBeNull()
+    expect(aim(heater(1, { target: { ...bandit, group: { visible: false } } }))).toBeNull()
+  })
+  it("looks at the chaff an AMRAAM took for the cloud's hold, from the time the view sees it take it", () => {
+    const target = { ...bandit, bloom: { x: 4900, y: 2950, z: 0 } }
+    const amraam = { ...heater(3), kind: '120c', target, took: 1 }
+    const r = rig([amraam])
+    expect(r.flying()[0].aim).toEqual(bandit.pos) // a cloud taken before the view looked is history
+    amraam.took = 2
+    expect(r.flying()[0].aim).toEqual(target.bloom)
+  })
+  it('holds where a round went, then goes back to the view it came from', () => {
+    const m = heater(2)
+    const r = rig([m], 'cockpit')
+    r.press()
+    r.frame(10)
+    m.active = false
+    r.frame(11)
+    expect(r.state()).toMatchObject({ view: 'weapon', watch: 'm0', ended: 11 })
+    r.frame(15.9)
+    expect(r.state().view).toBe('weapon')
+    r.frame(16)
+    expect(r.state()).toMatchObject({ view: 'cockpit', watch: null })
+  })
+  it('takes up the oldest still flying once the hold is over', () => {
+    const first = heater(5), second = heater(1)
+    const r = rig([first, second])
+    r.press()
+    r.frame(1)
+    first.active = false
+    r.frame(2)
+    r.frame(7)
+    expect(r.state()).toMatchObject({ view: 'weapon', watch: 'm1', ended: null })
+  })
+  it('moves the camera on Shift+6, saving it, and places it there', () => {
+    const r = rig([heater(1)], 'hud', [], { vantage: 'behind' })
+    r.press()
+    r.frame(1)
+    expect(r.state().eyes[0]).toEqual([-15, 3003, 0]) // behind the round, above the line
+    r.shift()
+    r.frame(2)
+    expect(r.state()).toMatchObject({ vantage: 'target', saved: [{ vantage: 'target' }] })
+    expect(r.state().eyes[1]).toEqual([5030, 3006, 0]) // beyond the bandit
+    expect(r.state().looked[1]).toEqual([0, 3000, 0]) // looking back at the round
+  })
+  it("rides a match's own AMRAAMs from their darts, aimed along their path, and none of another's", () => {
+    const dart = (number: number, shooter: number, radar = true) => ({ position: [0, 3000, 0], velocity: [300, 0, 0], shooter, radar, number })
+    const r = rig([], 'hud', [dart(7, 3), dart(8, 5), dart(9, 3, false)])
+    const list = r.flying()
+    expect(list.map((f) => f.key)).toEqual(['d7']) // his 9M flies its own local visual, which the rounds give
+    expect(list[0].aim).toBeNull()
+  })
+})
+
+// #264: a match's AMRAAM is the server's alone - no local round is launched
+// for it - so the pilot's own are drawn from their darts, as everyone else's
+// are; his 9Ms already fly a local visual.
+describe("the pilot's own darts", () => {
+  it('draws his AMRAAMs and leaves his heaters to their local visuals', () => {
+    const drawn: number[] = []
+    new Function(
+      'drawn',
+      `const net={ slot:3, dartsAt:0, darts:[{ shooter:3, radar:true, number:1, position:[0,0,0], velocity:[0,0,0] }, { shooter:3, radar:false, number:2, position:[0,0,0], velocity:[0,0,0] }, { shooter:4, radar:false, number:3, position:[0,0,0], velocity:[0,0,0] }] }
+       const theatre={ inward:null }, earth_point=(r,p)=>p, earth_vector=(r,v)=>v, performance={ now:()=>0 }
+       const draw_darts=(list)=>{ for(const d of list) drawn.push(d.number); }
+       ${lift('update_darts')} update_darts(1/60)`
+    )(drawn)
+    expect(drawn).toEqual([1, 3])
   })
 })
 
@@ -516,6 +631,24 @@ describe('the wrecks', () => {
   })
 })
 
+// A radar round fired at us (#257): the server's fox3 event counts it on its
+// shooter, the running count the RWR hears rise under his lock.
+describe('a radar round fired at us', () => {
+  function counted(events: Record<string, unknown>[]) {
+    const remote = { group: { visible: true } } as Record<string, unknown>
+    new Function('events', 'remote', `const net={ slot:2 }, remotes=new Map([[7,remote]]);
+       ${lift('net_event')}
+       for(const e of events) net_event(e);`)(events, remote)
+    return remote.launched
+  }
+  it('counts each round his fox3 event says he fired at us, and none fired at another', () => {
+    expect(counted([{ kind: 'fox3', slot: 7, target: 2 }])).toBe(1)
+    expect(counted([{ kind: 'fox3', slot: 7, target: 2 }, { kind: 'fox3', slot: 7, target: 2 }])).toBe(2)
+    expect(counted([{ kind: 'fox3', slot: 7, target: 4 }])).toBeUndefined()
+    expect(counted([{ kind: 'missile', slot: 7, target: 2 }])).toBeUndefined() // a heater: no guidance for the set to hear
+  })
+})
+
 // The kill event tells everyone how a jet was lost. A wreck is nobody's: the
 // pilot it carried is gone, and his slot may be someone else's by now.
 describe('a kill by a wreck', () => {
@@ -825,7 +958,7 @@ describe('the pilot’s own jet between two lives in a replay', () => {
   const waiting = (t: number) => t > 0.51 && t < 1.09, flying = (t: number) => t < 0.49 || t > 1.11
 
   it('is out of sight from his death to his next life, and then back, in every view of it from outside', () => {
-    for (const view of ['chase', 'flypast', 'padlock', 'ddi']) {
+    for (const view of ['chase', 'flypast', 'weapon', 'ddi']) {
       const frames = replay(battle, view).through(2)
       const seen = (when: (t: number) => boolean) => [...new Set(frames.filter((f) => when(f.clock)).map((f) => f.shown))]
       expect([view, seen(flying), seen(waiting)]).toEqual([view, [true], [false]])
@@ -1026,7 +1159,7 @@ describe('the pilot’s own jet after his death', () => {
     return ownship.group
   }
   it('is out of sight in every view but the cockpit, which keeps its cockpit where he died', () => {
-    for (const view of ['chase', 'flypast', 'padlock']) expect(parked(view).position.y, view).toBeLessThan(-1e6)
+    for (const view of ['chase', 'flypast', 'weapon']) expect(parked(view).position.y, view).toBeLessThan(-1e6)
     expect(parked('cockpit').position.toArray()).toEqual([100, 3000, -50])
   })
   it('is moved, not hidden: its light leaving the scene would recompile every material at the kill', () => {

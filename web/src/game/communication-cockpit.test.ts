@@ -327,7 +327,7 @@ describe('the headset\'s tones, stepped with the jet', () => {
   const loud = { lockon: true, tacan: true, yaw: 50, alpha: 40 }
 
   it('sound the lock tone, the TACAN ident and the departure tone whatever the view, and box the target for the recorder', () => {
-    for (const view of ['chase', 'ddi', 'flypast', 'padlock', 'hud']) {
+    for (const view of ['chase', 'ddi', 'flypast', 'weapon', 'hud']) {
       expect(step({ ...loud, view })).toEqual({ seeker: [2, 0.5, 0.8], tacan: [true, 0.6], departure: [0.5, true], boxed: true })
     }
     expect(step({ ...loud, lockon: false }).seeker).toEqual([1, 0, 0.8]) // the search growl
