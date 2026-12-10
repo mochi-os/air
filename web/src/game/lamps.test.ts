@@ -5,9 +5,9 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
+import * as cockpit from './cockpit'
 import * as countermeasures from './countermeasures'
 
 // The pit's flap position lights (NATOPS 2.8.4.3): HALF and FULL are green
@@ -17,7 +17,11 @@ import * as countermeasures from './countermeasures'
 // lines of lamps_update are read as text and stepped against stand-ins.
 // AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
 const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
-const block = /\n\tif\(l\.half\)\{ const slow=[\s\S]*?lamp_set\(l\.flaps,[^\n]*\n/.exec(source)?.[0] ?? ''
+// the detailed cockpit's points file: each control's joint and grip, the lamps and the legends, the dials
+const points = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c-cockpit.json', import.meta.url)), 'utf8')) as cockpit.Points & {
+  cockpit: { lamps: Record<string, cockpit.Lamp>; dials: Record<string, { centre: number[]; radius: number }> }
+}
+const block = /\n\t\{ const slow=\(out\[STATE\.cas\]\|\|0\)\*1\.944<250[\s\S]*?lit\.flaps=[^\n]*\n/.exec(source)?.[0] ?? ''
 
 interface Case { flap: number; kt: number; jam?: number; hyd?: [number, number] }
 // Returns the names of the flap lights on for a switch position, an airspeed
@@ -25,10 +29,24 @@ interface Case { flap: number; kt: number; jam?: number; hyd?: [number, number] 
 function lit(c: Case): string[] {
   if (!block) throw new Error('flap lamp block not found in engine.ts')
   const run = new Function('c', `const STATE={cas:0, jam:1}, out=[c.kt/1.944, 0,0,0,0,0, c.jam||0];
-    const lamp_set=(m,on)=>{ m.on=!!on; }, l={half:{}, full:{}, flaps:{}}, ownship={ gauges:{ hyd1:(c.hyd??[2.83,2.83])[0], hyd2:(c.hyd??[2.83,2.83])[1] } };
+    const lit={}, ownship={ gauges:{ hyd1:(c.hyd??[2.83,2.83])[0], hyd2:(c.hyd??[2.83,2.83])[1] } };
     const flap_select=c.flap; ${block}
-    return Object.keys(l).filter((k)=>l[k].on);`)
+    return [["half","flap_half"],["full","flap_full"],["flaps","flaps"]].filter(([,k])=>lit[k]).map(([n])=>n);`)
   return run(c) as string[]
+}
+
+// Each light the game drives is a lamp of the cockpit's points file, lit under its own legend: the lamp's lens and
+// the legend's middle a fraction of a millimetre apart, in its joint's frame.
+const LEGENDS: Record<string, string> = {
+  gear_nose: 'NOSE', gear_left: 'LEFT', gear_right: 'RIGHT', flap_half: 'HALF', flap_full: 'FULL', flaps: 'FLAPS',
+  speed_brake: 'SPD BRK', launch_bar_advisory: 'L BAR', advisory_transmit: 'XMIT', advisory_receive: 'REC', advisory_standby: 'STBY', go: 'GO',
+  dispenser_advisory: 'DISP', threat_interceptor: 'AI', recorder_on: 'RCDR ON', bleed_left: 'L BLEED', bleed_right: 'R BLEED', hook_light: 'HOOK',
+  caution_seat: 'CK SEAT', caution_accumulator: 'APU ACC', caution_battery: 'BATT SW', caution_generator_tie: 'GEN TIE', caution_fuel: 'FUEL LO',
+  caution_electronics: 'FCES', caution_generator_left: 'L GEN', caution_generator_right: 'R GEN', auxiliary_ready: 'READY', lock: 'LOCK', shoot: 'SHOOT',
+}
+const legend = (lamp: string) => {
+  const l = points.cockpit.lamps[lamp], near = points.cockpit.legends.filter((g) => g.joint === l.joint).map((g) => ({ text: g.text, d: Math.hypot(g.at[0] - l.at[0], g.at[1] - l.at[1], g.at[2] - l.at[2]) })).sort((a, b) => a.d - b.d)[0]
+  return near && near.d < 0.001 ? near.text : null
 }
 
 describe('the flap position lights', () => {
@@ -38,12 +56,14 @@ describe('the flap position lights', () => {
     expect(lit({ flap: 0, kt: 150 })).toEqual([])
   })
 
-  it('carry their legends, NOSE, LEFT RIGHT, HALF FULL and FLAPS, dark until lit and facing the pilot (FO-5 item 21)', () => {
-    const build = /\nfunction build_lamps\(g\)\{[\s\S]*?\n\tconst hook=/.exec(source)?.[0] ?? ''
-    for (const [name, text, colour] of [['nose', 'NOSE', '#2fd24a'], ['left', 'LEFT', '#2fd24a'], ['right', 'RIGHT', '#2fd24a'], ['half', 'HALF', '#2fd24a'], ['full', 'FULL', '#2fd24a'], ['flaps', 'FLAPS', '#ffc23a']])
-      expect(build, name).toMatch(new RegExp(`lamps\\.${name}=legend\\("${text}","${colour}",0\\.016,0\\.008\\);`))
-    expect(build).toMatch(/lamps\.transit=lamp\(0xe23b2e,0\.011,0\.011\);/) // the handle's light has no legend
-    expect(build).toMatch(/gear\.children\.forEach\(m=>\{ m\.rotateY\(-Math\.PI\/2\); m\.layers\.set\(LAYER_OWN\); \}\); g\.add\(gear\);/) // painted face aft, as the glareshield's
+  it('light NOSE, LEFT, RIGHT, HALF and FULL green and FLAPS amber on the cockpit\'s lamps, each under its legend and facing the pilot (FO-5 item 21)', () => {
+    for (const [name, colour] of [['gear_nose', 'green'], ['gear_left', 'green'], ['gear_right', 'green'], ['flap_half', 'green'], ['flap_full', 'green'], ['flaps', 'amber']]) {
+      const lamp = points.cockpit.lamps[name]
+      expect(lamp?.colour, name).toBe(colour)
+      expect(legend(name), name).toBe(LEGENDS[name])
+      expect(lamp.normal[0], `${name} faces aft`).toBeLessThan(-0.5)
+      expect(source, name).toMatch(new RegExp(`\\blit\\.${name}=`)) // and lamps_update drives it by that name
+    }
   })
 
   it('show amber FLAPS for flaps without hydraulic pressure (2.8.4.3), and not while either system has it', () => {
@@ -62,26 +82,21 @@ describe('the flap position lights', () => {
     expect(lit({ flap: 1, kt: 150, jam: 1 })).toEqual(['half', 'flaps'])
     expect(lit({ flap: 0, kt: 400, jam: 1 })).toEqual(['flaps'])
   })
-
-  it('build the three lamps into the gear light unit', () => {
-    const build = /\nfunction build_lamps\(g\)\{[\s\S]*?g\.userData\.lamps=lamps;/.exec(source)?.[0] ?? ''
-    expect(build).toMatch(/lamps\.half=legend\("HALF","#2fd24a"/)
-    expect(build).toMatch(/lamps\.full=legend\("FULL","#2fd24a"/)
-    expect(build).toMatch(/lamps\.flaps=legend\("FLAPS","#ffc23a"/)
-    expect(build).toMatch(/gear\.add\(lamps\.transit,lamps\.nose,lamps\.left,lamps\.right,lamps\.half,lamps\.full,lamps\.flaps\)/)
-  })
 })
 
 // The glareshield panels (NATOPS 2.14.1, 2.17.2, foldout FO-5 items 4-10):
 // FIRE, MASTER CAUTION and the left panel port of the HUD, the right panel,
 // APU FIRE and FIRE starboard. The drivable lamps are stepped from the
-// updater's own lines; the layout is pinned from the builder's source.
+// updater's own lines. The left panel's amber lens reads ASPJ OH, which no
+// fault in the game lights.
 // jammer: the ECM knob's position; painted: a radar has the jet locked or a missile is guiding; tested: seconds since
 // the knob came to BIT; dispensed: seconds since a programme ran; contacts: what
 // the RWR holds, each a lock or a search paint, a missile's seeker or not, heard that long ago; receiver: its POWER.
 interface Panel { speedbrake?: number; bar?: number; target?: number; extend?: boolean; jammer?: string; painted?: boolean; engaged?: boolean; glance?: number; tested?: number; dispensed?: number; contacts?: { locked?: boolean; missile?: boolean; age?: number }[]; receiver?: boolean; playback?: boolean; alarm?: { lock: boolean; missile: boolean; engaged?: boolean }; radiating?: boolean; lit?: boolean; ac?: boolean; master?: string; taping?: string }
+// the lamps the lines drive, by the names the tests below use
+const GLARESHIELD: [string, string][] = [['spdbrk', 'speed_brake'], ['lbar', 'launch_bar_advisory'], ['xmit', 'advisory_transmit'], ['rec', 'advisory_receive'], ['stby', 'advisory_standby'], ['go', 'go'], ['disp', 'dispenser_advisory'], ['ai', 'threat_interceptor'], ['rcdr', 'recorder_on']]
 function panel(p: Panel): string[] {
-  const block = /\n\t\/\/ glareshield panels \(#12\)[\s\S]*?lamp_set\(l\.rcdr,[^\n]*\n/.exec(source)?.[0] ?? ''
+  const block = /\n\tlit\.speed_brake=[\s\S]*?\n\tlit\.recorder_on=recording\(\);[^\n]*\n/.exec(source)?.[0] ?? ''
   const recording = /\nfunction recording\(\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
   const alarm = /\nfunction rwr_alarm\(\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
   const lit = /\nfunction dispenser_lit\(\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
@@ -89,59 +104,23 @@ function panel(p: Panel): string[] {
   const flash = /\nfunction rwr_flash\(\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
   const jam = /\nfunction jammer_lamps\(\)\{[^\n]*\n[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
   if (!block || !recording || !alarm || !lit || !ai || !flash || !jam) throw new Error('glareshield panel block not found in engine.ts')
-  const run = new Function('p', 'countermeasures', `const STATE={speedbrake:0}, out=[p.speedbrake||0], ownship={bar:p.bar||0, barTarget:p.target??p.bar??0}, bar_switch=p.extend?"extend":"retract", sim_time=100, ASPJ_TEST=20;
+  const run = new Function('p', 'countermeasures', 'names', `const STATE={speedbrake:0}, out=[p.speedbrake||0], ownship={bar:p.bar||0, barTarget:p.target??p.bar??0}, bar_switch=p.extend?"extend":"retract", sim_time=100, ASPJ_TEST=20;
     const suite=countermeasures.fresh(true); suite.jammer=p.jammer||"off"; suite.tested=100-(p.tested??0); if(p.dispensed!==undefined) suite.dispensed=100-p.dispensed; suite.receiver.power=p.receiver??true;
     const RWR={ time:100, contacts:(p.contacts||[]).map(c=>({ locked:!!c.locked, missile:!!c.missile, at:100-(c.age||0) })), locked:()=>!!p.painted, warned:()=>false, engaging:()=>!!p.engaged }, glance=p.glance??0;
     const buses={ ac:p.ac??true }, fed=()=>true, master=p.master||"nav", taping=p.taping||"automatic"; ${recording}
     const playback=p.playback?{}:null, playback_alarm=p.alarm??null, playback_dispensing=!!p.lit, playback_radiating=p.radiating??null; ${alarm}${lit}${ai}${flash}${jam}
-    const l={spdbrk:{},lbar:{},aspj:{},xmit:{},rec:{},stby:{},go:{},nogo:{},disp:{},ai:{},rcdr:{}}, lamp_set=(m,on)=>{ m.on=!!on; }; ${block}
-    return Object.keys(l).filter((k)=>l[k].on);`)
-  return run(p, countermeasures) as string[]
+    const lit={}; ${block}
+    return names.filter(([,k])=>lit[k]).map(([n])=>n);`)
+  return run(p, countermeasures, GLARESHIELD) as string[]
 }
 
-// the glareshield's lights where the model paints them, and the bezels' heights, as engine.ts declares them
-const B = new Function(`${/\nconst BROW=[\s\S]*?\};\n/.exec(source)?.[0] ?? ''} return BROW;`)() as { x: number; top: number; pitch: number; lens: number[]; left: number[]; right: number[]; caution: number[]; fireL: number[]; apufire: number[]; fireR: number[] }
-const BEZEL = new Function(`${/\nconst BEZEL=[^\n]*\n/.exec(source)?.[0] ?? ''} return BEZEL;`)() as { lift: number }
-const BUTTON = Number(/\nconst BROW_BUTTON=([\d.]+)/.exec(source)?.[1])
-
 describe('the glareshield panels', () => {
-  it('lay FIRE, MASTER CAUTION and the left grid, and the right grid, APU FIRE and FIRE, on the lights the model paints (#140)', () => {
-    const { lamps, brow } = built()
-    expect(brow.position.toArray()).toEqual([B.x, 0, 0]) // the glareshield's aft face, which the DDIs' bezels share
-    for (const [name, [y, z, w, h]] of [['caution', B.caution], ['fireL', B.fireL], ['apufire', B.apufire], ['fireR', B.fireR]] as const) {
-      expect(lamps[name].position.toArray(), name).toEqual([-(BEZEL.lift + BUTTON + 0.0002), y, z]) // on its push-button's body
-      expect(lamps[name].userData.size, name).toEqual([w, h])
+  it('light each of their lamps under its own legend, and drive them by those names', () => {
+    for (const [, name] of GLARESHIELD) {
+      expect(legend(name), name).toBe(LEGENDS[name])
+      expect(source, name).toMatch(new RegExp(`\\blit\\.${name}=`))
     }
-    expect([lamps.caution.userData.text, lamps.fireL.userData.text, lamps.apufire.userData.text, lamps.fireR.userData.text]).toEqual(['MASTER\nCAUTION', 'FIRE', 'APU\nFIRE', 'FIRE'])
-    expect([lamps.fireL.position.z, lamps.caution.position.z, lamps.go.position.z, lamps.nogo.position.z]).toEqual([...[lamps.fireL, lamps.caution, lamps.go, lamps.nogo].map((m) => m.position.z)].sort((a, b) => a - b)) // outboard to inboard on the left
-    expect([lamps.rcdr.position.z, lamps.disp.position.z, lamps.apufire.position.z, lamps.fireR.position.z]).toEqual([...[lamps.rcdr, lamps.disp, lamps.apufire, lamps.fireR].map((m) => m.position.z)].sort((a, b) => a - b)) // and inboard to outboard on the right
-    for (const m of brow.children.filter((k) => !['MASTER\nCAUTION', 'FIRE', 'APU\nFIRE'].includes(k.userData.text))) {
-      expect(m.position.x).toBeCloseTo(-(BEZEL.lift + 0.0003), 9) // a grid's lenses on the plate
-      expect(m.userData.size).toEqual(B.lens)
-    }
-    expect(source).toMatch(/brow\.children\.forEach\(m=>\{ m\.rotateY\(-Math\.PI\/2\);/) // painted face aft: the back of a lens reads mirrored
-    expect(brow.children.every((m) => m.renderOrder === 1 && m.name === 'brow.lens')).toBe(true) // drawn after the plate behind them, as a lens writes no depth
-  })
-
-  // Each lens by its row from the top and its column, 0 inboard and 1 outboard,
-  // as build_lamps places it on the brow.
-  const place = (m: THREE.Object3D) => { const side = Math.sign(m.position.z), [inboard, outboard] = side < 0 ? B.left : B.right
-    return [Math.round((B.top - m.position.y) / B.pitch), Math.abs(m.position.z - inboard) < Math.abs(m.position.z - outboard) ? 0 : 1, side] }
-  it('lay the right panel six rows deep as FO-5 item 8 does, with legendless lenses where it draws a dash', () => {
-    const { lamps, brow } = built()
-    const at = Object.fromEntries(['rcdr', 'disp', 'sam', 'ai', 'aaa', 'cw'].map((n) => [n, place(lamps[n])]))
-    expect(at).toEqual({ rcdr: [0, 0, 1], disp: [0, 1, 1], sam: [3, 1, 1], ai: [4, 0, 1], aaa: [4, 1, 1], cw: [5, 0, 1] })
-    const blanks = brow.children.filter((m) => m.userData.text === '' && m.position.z > 0).map((m) => place(m).slice(0, 2))
-    expect(blanks).toEqual([[1, 0], [1, 1], [2, 0], [2, 1], [3, 0]])
-    expect(Object.values(lamps).filter((m) => m.userData.text === '')).toEqual([]) // no lamp for a legendless lens
-  })
-
-  it('put ASPJ ON in the left panel\'s inboard column under XMIT (FO-5 item 6)', () => {
-    const { lamps } = built()
-    expect(place(lamps.aspj)).toEqual([5, 0, -1])
-    expect(place(lamps.xmit)).toEqual([4, 0, -1])
-    expect(place(lamps.lbarfault)).toEqual([4, 1, -1])
-    expect(place(lamps.go)).toEqual([0, 1, -1])
+    expect([points.cockpit.lamps.speed_brake.colour, points.cockpit.lamps.launch_bar_advisory.colour, points.cockpit.lamps.threat_interceptor.colour]).toEqual(['green', 'green', 'red'])
   })
 
   it('light the green L BAR from the switch: out at RETRACT while the bar is still down, and on at EXTEND before it moves and after the springs raise it (2.10.4)', () => {
@@ -156,13 +135,13 @@ describe('the glareshield panels', () => {
     expect(panel({ bar: 1, extend: true })).toEqual(['lbar'])
   })
 
-  it('show the jammer by the ECM knob: STBY, REC alone at REC, ASPJ ON with REC at XMIT, and XMIT while it radiates', () => {
+  it('show the jammer by the ECM knob: STBY, REC at REC and at XMIT, and XMIT while it radiates', () => {
     expect(panel({ jammer: 'off' })).toEqual([])
     expect(panel({ jammer: 'standby' })).toEqual(['stby'])
-    expect(panel({ jammer: 'receive' })).toEqual(['aspj', 'rec'])
-    expect(panel({ jammer: 'receive', painted: true })).toEqual(['aspj', 'rec']) // receiving only: it never radiates there
-    expect(panel({ jammer: 'transmit' })).toEqual(['aspj', 'rec'])
-    expect(panel({ jammer: 'transmit', painted: true })).toEqual(['aspj', 'xmit'])
+    expect(panel({ jammer: 'receive' })).toEqual(['rec'])
+    expect(panel({ jammer: 'receive', painted: true })).toEqual(['rec']) // receiving only: it never radiates there
+    expect(panel({ jammer: 'transmit' })).toEqual(['rec'])
+    expect(panel({ jammer: 'transmit', painted: true })).toEqual(['xmit'])
     expect(panel({ jammer: 'transmit', painted: true, ac: false })).toEqual([])
   })
   it('light GO once the knob\'s test at BIT has run, and nothing while it runs; NO GO has no failure to show', () => {
@@ -211,23 +190,15 @@ describe('the glareshield panels', () => {
   it('light AI and XMIT in a replay of a recording that carries the lock warning but no contacts', () => {
     const lock = { lock: true, missile: false }
     expect(panel({ playback: true, alarm: lock })).toEqual(['ai'])
-    expect(panel({ playback: true, alarm: lock, jammer: 'transmit' })).toEqual(['aspj', 'xmit', 'ai'])
-    expect(panel({ playback: true, alarm: { lock: false, missile: true }, jammer: 'transmit' })).toEqual(['aspj', 'xmit']) // a missile's seeker: XMIT, not AI
-    expect(panel({ alarm: lock, jammer: 'transmit' })).toEqual(['aspj', 'rec']) // left over once the replay has ended: the live set decides
+    expect(panel({ playback: true, alarm: lock, jammer: 'transmit' })).toEqual(['xmit', 'ai'])
+    expect(panel({ playback: true, alarm: { lock: false, missile: true }, jammer: 'transmit' })).toEqual(['xmit']) // a missile's seeker: XMIT, not AI
+    expect(panel({ alarm: lock, jammer: 'transmit' })).toEqual(['rec']) // left over once the replay has ended: the live set decides
   })
   it('light XMIT in a replay as the recording says the set radiated, where it says (#221)', () => {
     const lock = { lock: true, missile: false }
-    expect(panel({ playback: true, alarm: lock, jammer: 'transmit', radiating: false })).toEqual(['aspj', 'rec', 'ai']) // locked on, the set silent
-    expect(panel({ playback: true, jammer: 'transmit', radiating: true })).toEqual(['aspj', 'xmit']) // radiating through its hold with nothing locked on
-    expect(panel({ playback: true, jammer: 'receive', radiating: false })).toEqual(['aspj', 'rec'])
-  })
-
-  it('kept the gear unit as it was', () => {
-    const build = /\nfunction build_lamps\(g\)\{[\s\S]*?g\.userData\.lamps=lamps;/.exec(source)?.[0] ?? ''
-    expect(build).toMatch(/lamps\.half=legend\("HALF","#2fd24a"/)
-    expect(build).toMatch(/lamps\.full=legend\("FULL","#2fd24a"/)
-    expect(build).toMatch(/lamps\.flaps=legend\("FLAPS","#ffc23a"/)
-    expect(build).toMatch(/gear\.add\(lamps\.transit,lamps\.nose,lamps\.left,lamps\.right,lamps\.half,lamps\.full,lamps\.flaps\)/)
+    expect(panel({ playback: true, alarm: lock, jammer: 'transmit', radiating: false })).toEqual(['rec', 'ai']) // locked on, the set silent
+    expect(panel({ playback: true, jammer: 'transmit', radiating: true })).toEqual(['xmit']) // radiating through its hold with nothing locked on
+    expect(panel({ playback: true, jammer: 'receive', radiating: false })).toEqual(['rec'])
   })
 })
 
@@ -236,12 +207,44 @@ describe('the glareshield panels', () => {
 // proximity switch, and any time the hook disagrees with the handle.
 interface Hook { hook: number; target: number; grounded?: boolean }
 function hooklit(h: Hook): boolean {
-  const line = /\n\tlamp_set\(l\.hook,[^\n]*\n/.exec(source)?.[0] ?? ''
+  const line = /\n\tlit\.hook_light=[^\n]*\n/.exec(source)?.[0] ?? ''
   if (!line) throw new Error('HOOK lamp line not found in engine.ts')
   const run = new Function('h', `const ownship={hook:h.hook, hookTarget:h.target, grounded:!!h.grounded};
-    const l={hook:{}}, lamp_set=(m,on)=>{ m.on=!!on; }; ${line}
-    return l.hook.on;`)
+    const lit={}; ${line}
+    return !!lit.hook_light;`)
   return run(h) as boolean
+}
+
+// The cockpit's controls tied to the game (#308): pit_wiring() gives each joint of
+// the points file the game has a state or an action for its wire, worked by a
+// click through pit_new_click. They are lifted together, from PitWire to
+// pit_new_wheel, their types stripped, and run against a scope that hands every
+// name they reach a stand-in, cockpit.ts stepping the controls.
+// a stand-in that answers every property and every call with itself
+const loose: unknown = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPrimitive ? () => 0 : loose), apply: () => loose })
+interface Wire { read?: () => number; set?: (v: number) => void; press?: () => void; pull?: () => void; act?: (d: number) => void }
+interface Wiring { wires: Record<string, Wire>; click: (f: unknown, r: unknown, d: number) => boolean }
+function pit(scope: Record<string, unknown>): Wiring {
+  const start = source.indexOf('\ntype PitWire=')
+  const end = source.indexOf('\nif(DEV_MODE) (dev_global as any).dev_pitclick=', start)
+  expect(start, 'PitWire in engine.ts').toBeGreaterThan(0)
+  expect(end, 'pit_new_wheel ends in engine.ts').toBeGreaterThan(start)
+  const text = ts.transpileModule(source.slice(start, end), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
+  const given = { pit_step: cockpit.step, pit_turn: cockpit.turn, pit_work: cockpit.press, pit_let: cockpit.release, pit_roll: cockpit.wheel, setTimeout: (f: () => void) => f() }   // a click's spring lets go at once
+  for (const [k, v] of Object.entries(given)) if (!(k in scope)) scope[k] = v
+  const world = new Proxy(scope as Record<string | symbol, unknown>, {
+    has: (t, k) => k in t || !(k in globalThis),   // every free name the functions reach is the scope's
+    get: (t, k) => (k in t ? t[k] : k === Symbol.unscopables ? undefined : loose),   // with() asks for unscopables first: none
+    set: (t, k, v) => { t[k] = v; return true },
+  })
+  return new Function('world', `with(world){ ${text}\n return { wires:pit_wiring(), click:pit_new_click }; }`)(world) as Wiring
+}
+// clicks one control through its wire, d +1 the right button, -1 the left: a cockpit with no meshes, each drive at its rest
+function click(scope: Record<string, unknown>, name: string, d: number): boolean {
+  const rests: Record<string, number> = {}
+  for (const c of Object.values(points.joints)) if (c.drive) rests[c.drive] = c.rest ?? rests[c.drive] ?? 0
+  const f = { root: new THREE.Object3D(), points, posed: [], values: { ...rests }, rests, held: null, sense: {} }
+  return pit(scope).click(f, { name, x: 0, y: 0, radius: 1, depth: 1, world: new THREE.Vector3() }, d)
 }
 
 describe('the HOOK light', () => {
@@ -261,13 +264,10 @@ describe('the HOOK light', () => {
     expect(hooklit({ hook: 1, target: 1, grounded: true })).toBe(true)
   })
 
-  it('rides the handle node, and the handle reads the selection so the light means disagreement', () => {
-    const build = /\nfunction build_lamps\(g\)\{[\s\S]*?g\.userData\.lamps=lamps;/.exec(source)?.[0] ?? ''
-    expect(build).toMatch(/const hook=g\.getObjectByName\("LANDING_Gear_Lever_Hook_AN_Hook_569"\), knob=hook&&hook\.getObjectByName\("Object_986"\);/) // the clip moves this node, not its parent; the knob is its second mesh
-    expect(build).toMatch(/const b=node_box\(g,knob\);/)
-    expect(build).toMatch(/lamps\.hook=legend\("HOOK","#e23b2e",0\.020,0\.012\);/)
-    expect(build).toMatch(/hook\.attach\(lamps\.hook\);/)
-    expect(source).toMatch(/case "hooklever": f=\(st\.hookTarget\?\?0\)>0\.5\?1:0; break;/)
+  it('is the cockpit\'s red HOOK lamp, and the handle reads the selection so the light means disagreement', () => {
+    expect([points.cockpit.lamps.hook_light.colour, legend('hook_light')]).toEqual(['red', 'HOOK'])
+    const handle = (hook: number, hookTarget: number) => pit({ ownship: { hook, hookTarget } }).wires.hook_handle.read!()
+    expect([handle(0, 1), handle(1, 0), handle(1, 1)]).toEqual([1, 0, 1]) // UP, DOWN: where it was put, not where the hook is
   })
 })
 
@@ -285,15 +285,17 @@ function gencaptions(c: Cautions): { captions: string[]; battery: boolean } {
   return new Function('c', `const STATE={engine:0, engine_harm:4}, THREE={MathUtils:{clamp:(v,lo,hi)=>Math.min(hi,Math.max(lo,v))}}; ${generators}
     const core=[c.spoolL??0.7, 0, c.spoolR??0.7, 0, c.harmL||0, c.harmR||0], captions=[], buses={ ac:generators(core).some(Boolean) }, fed=()=>true; ${lines} return { captions, battery };`)(c) as { captions: string[]; battery: boolean }
 }
+// the caution lamps by the names the tests below use
+const CAUTIONS: [string, string][] = [['fuello', 'caution_fuel'], ['genL', 'caution_generator_left'], ['genR', 'caution_generator_right'], ['fces', 'caution_electronics'], ['battsw', 'caution_battery'], ['ckseat', 'caution_seat'], ['apuacc', 'caution_accumulator'], ['gentie', 'caution_generator_tie']]
 function cautionlit(c: Cautions): string[] {
-  const block = /\n\t\/\/ the caution lights panel \(#13\)[\s\S]*?lamp_set\(l\.fces,fcs_jammed\(out\)\);\n/.exec(source)?.[0] ?? ''
+  const block = /\n\t\/\/ the caution lights panel \(#13\)[\s\S]*?lit\.caution_electronics=fcs_jammed\(out\);\n/.exec(source)?.[0] ?? ''
   if (!block || !generators || !fcs) throw new Error('caution panel block not found in engine.ts')
-  const run = new Function('c', `const FUELLO=726, STATE={engine:0, engine_harm:4, jam:6}, THREE={MathUtils:{clamp:(v,lo,hi)=>Math.min(hi,Math.max(lo,v))}}; ${generators}
+  const run = new Function('c', 'names', `const FUELLO=726, STATE={engine:0, engine_harm:4, jam:6}, THREE={MathUtils:{clamp:(v,lo,hi)=>Math.min(hi,Math.max(lo,v))}}; ${generators}
     ${fcs} const out=[c.spoolL??0.7, 0, c.spoolR??0.7, 0, c.harmL||0, c.harmR||0, 0,0,0,0,0,0,0,0]; for(const ch of c.jam||[]) out[6+ch]=1;
     const ownship={group:{userData:{}}}, cfg={view:'cockpit'}, EMERGENCY_LIGHT=0.5, buses={ ac:c.ac??true, essential:true }, fed=()=>true, battery_switch=()=>false, check_seat=()=>!!c.seat, accumulator_low=()=>!!c.accumulator, ground_power=()=>false; let unpowered=false; electrics.tie=c.tie??true;
-    const l={fuello:{},genL:{},genR:{},fces:{},battsw:{},ckseat:{},apuacc:{},gentie:{}}, lamp_set=(m,on)=>{ m.on=!!on; }, fuel_low=()=>!!c.low; ${block}
-    return Object.keys(l).filter((k)=>l[k].on);`)
-  return run(c) as string[]
+    const lit={}, fuel_low=()=>!!c.low; ${block}
+    return names.filter(([,k])=>lit[k]).map(([n])=>n);`)
+  return run(c, CAUTIONS) as string[]
 }
 
 describe('the caution lights panel', () => {
@@ -345,74 +347,25 @@ describe('the caution lights panel', () => {
     expect([raised([4], 1), raised([4, 5], 1)]).toEqual([[], ['FCS']]) // FCS RESET takes it off with the failure standing, and another failure brings it back (2.8.4.5.2)
   })
 
-  // The model's painted caution lenses, their centres in the group frame: each
-  // lens's texture centre mapped through the mesh that carries it and the
-  // model's placement (scale, yaw and offset, which dev_box confirms node for
-  // node), rows top down and left to right.
-  const PAINTED = [
-    [[6.178, -0.0122, 0.3229], [6.1684, -0.005, 0.3473], [6.159, 0.0021, 0.3713]],
-    [[6.1723, -0.0217, 0.3234], [6.1627, -0.0144, 0.3478], [6.1532, -0.0073, 0.3718]],
-    [[6.1665, -0.031, 0.3239], [6.1568, -0.0238, 0.3483], [6.1475, -0.0167, 0.3723]],
-    [[6.161, -0.0401, 0.3244], [6.1514, -0.0329, 0.3488], [6.1419, -0.0258, 0.3728]],
-  ]
-  it('lays the twelve lights four by three as FO-5 item 46 does, each on its painted lens', () => {
-    const { lamps, cautions } = built()
-    const names = [['ckseat', 'apuacc', 'battsw'], ['fcshot', 'gentie', null], ['fuello', 'fces', null], ['genL', 'genR', null]]
-    expect(cautions.children.length).toBe(12)
-    names.forEach((row, r) => row.forEach((name, c) => {
-      const m = cautions.children[r * 3 + c]
-      expect(m.userData.text === '', `${r},${c}`).toBe(name === null)
-      if (name) expect(lamps[name], name).toBe(m)
-      const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(m.quaternion)
-      const lens = m.position.clone().addScaledVector(normal, -0.0015)
-      expect(lens.distanceTo(new THREE.Vector3(...PAINTED[r][c])), `${r},${c}`).toBeLessThan(0.0006)
-    }))
-  })
-
-  it('faces each light toward the pilot, its legend upright on the canted panel and a lens in size', () => {
-    const { cautions } = built()
-    for (const m of cautions.children) {
-      const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(m.quaternion), across = new THREE.Vector3(1, 0, 0).applyQuaternion(m.quaternion)
-      expect(normal.x).toBeLessThan(-0.7) // aft
-      expect(normal.y).toBeGreaterThan(0.4) // up
-      expect(normal.z).toBeLessThan(-0.4) // inboard
-      expect(across.z).toBeGreaterThan(0.8) // the legend reads outboard
-      expect(m.userData.size).toEqual([0.026, 0.0095]) // inside the 27 by 11 mm cell, the painted frame showing between
+  it('lights each of its nine lights amber under its own legend, FCS HOT among them dark', () => {
+    for (const [, name] of CAUTIONS) {
+      expect([points.cockpit.lamps[name]?.colour, legend(name)], name).toEqual(['amber', LEGENDS[name]])
+      expect(source, name).toMatch(new RegExp(`\\blit\\.${name}=`))
     }
+    expect(Object.keys(points.cockpit.lamps).filter((n) => n.startsWith('caution_')).sort()).toEqual([...CAUTIONS.map(([, n]) => n), 'caution_computer'].sort())
+    expect(source).not.toMatch(/\blit\.caution_computer=/) // FCS HOT: NATOPS gives its meaning (2.8.2.7.1) and no condition for it
   })
 })
-
-// build_lamps's brow and caution panel blocks, run on three.js with the layout
-// constants and a stand-in lens that records its legend and size.
-function built(): { lamps: Record<string, THREE.Mesh>; brow: THREE.Object3D; cautions: THREE.Object3D } {
-  const constants = ['GLARESHIELD', 'BROW', 'CAUTION_LIGHTS', 'CAUTION_GRID'].map((n) => {
-    const m = new RegExp(`\\nconst ${n}=[\\s\\S]*?;\\n`).exec(source)?.[0]
-    if (!m) throw new Error(`${n} not found in engine.ts`)
-    return m
-  }).join('')
-  const cut = (from: string, to: string) => {
-    const start = source.indexOf(from), end = source.indexOf(to, start)
-    if (start < 0 || end < 0) throw new Error(`${from} not found in engine.ts`)
-    return source.slice(start, end)
-  }
-  const place = /\nfunction caution_place\([^\n]*\n/.exec(source)?.[0] ?? ''
-  const lines = ['BEZEL', 'BROW_BUTTON'].map((n) => /\nconst [A-Z_]+=[^\n]*\n/.exec(source.slice(source.indexOf(`\nconst ${n}=`)))?.[0] ?? '').join('')
-  const brow = cut('\tconst brow=new THREE.Group();', '\tconst handle=')
-  const cautions = cut('\t// The caution lights panel (FO-5 item 46', '\t// The emergency instrument light')
-  return new Function('THREE', `${constants} ${place} ${lines} const LAYER_OWN=1, lamps={}, g=new THREE.Group(), build_brow=()=>{};
-    const legend=(text,colour,w=0.026,h=0.010)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h)); m.userData.text=text; m.userData.size=[w,h]; return m; };
-    ${brow} ${cautions} return { lamps, brow, cautions };`)(THREE)
-}
 
 // The canopy bow lights (FO-5 item 1): LOCK while the radar holds a single
 // target track, SHOOT whenever the HUD draws its SHOOT cue, so the bow light
 // flashes exactly as the cue does.
 function bowlit(stt: number | null, shoot: boolean, mode = 'day', instrument = 0.22): string[] {
-  const line = /\n\tlamp_set\(l\.lock,[^\n]*\n/.exec(source)?.[0] ?? ''
+  const line = /\n\tlit\.lock=[^\n]*\n/.exec(source)?.[0] ?? ''
   if (!line) throw new Error('bow light line not found in engine.ts')
   const run = new Function('stt', 'shoot', 'mode', 'instrument', `const RADAR={stt}, hud_shoot=shoot, lighting={ mode, instrument };
-    const l={lock:{},shoot:{}}, lamp_set=(m,on)=>{ m.on=!!on; }; ${line}
-    return Object.keys(l).filter((k)=>l[k].on);`)
+    const lit={}; ${line}
+    return ["lock","shoot"].filter((k)=>lit[k]);`)
   return run(stt, shoot, mode, instrument) as string[]
 }
 
@@ -439,12 +392,13 @@ describe('the LOCK and SHOOT lights', () => {
     expect(source).toMatch(/hctx\.fillText\("SHOOT",at\[0\],at\[1\]-r-16\); hud_shoot=true; \}/)
   })
 
-  it('sit on the arch pendant, LOCK over SHOOT', () => {
-    const build = /\nfunction build_lamps\(g\)\{[\s\S]*?g\.userData\.lamps=lamps;/.exec(source)?.[0] ?? ''
-    expect(build).toMatch(/const PENDANT=\{ x:6\.033, y:0\.740, z:0\.160, pitch:0\.011 \};/) // the pendant face, measured by panel click
-    expect(build).toMatch(/lamps\.lock=legend\("LOCK","#2fd24a",0\.026,0\.010\); lamps\.lock\.position\.set\(0,0,0\);/)
-    expect(build).toMatch(/lamps\.shoot=legend\("SHOOT","#2fd24a",0\.026,0\.010\); lamps\.shoot\.position\.set\(0,-PENDANT\.pitch,0\);/)
-    expect(build).toMatch(/bow\.children\.forEach\(m=>\{ m\.rotateY\(-Math\.PI\/2\);/)
+  it('sit on the canopy bow, riding the canopy, LOCK over SHOOT', () => {
+    const { lock, shoot } = points.cockpit.lamps
+    expect([lock.colour, legend('lock'), shoot.colour, legend('shoot')]).toEqual(['green', 'LOCK', 'green', 'SHOOT'])
+    expect([lock.joint, shoot.joint]).toEqual(['canopy_gone', 'canopy_gone']) // the frame that leaves with a jettisoned canopy
+    expect(points.joints.canopy_gone.parent).toBe('canopy_frame')
+    expect(lock.at[1] - shoot.at[1]).toBeGreaterThan(0.01) // in the bow's own frame, upright as the cockpit's
+    expect(source).toMatch(/\n\tlit\.lock=RADAR\.stt!=null; lit\.shoot=/) // the lamps lamps_update drives by those names
   })
 })
 
@@ -458,20 +412,18 @@ function emergency(p: Power): { unpowered: boolean; intensity: number } {
   const run = new Function('p', `const STATE={engine:0, engine_harm:4}, THREE={MathUtils:{clamp:(v,lo,hi)=>Math.min(hi,Math.max(lo,v))}}; ${generators}
     const out=[p.spoolL??0.7, 0, p.spoolR??0.7, 0, 0, 0];
     const ownship={group:{userData:{emergency:{intensity:0}}}}, cfg={view:p.view||'cockpit'}, EMERGENCY_LIGHT=0.5, buses={ essential:p.essential??true }, fed=()=>true, ground_power=()=>!!p.cart; let unpowered=false;
-    const l={genL:{},genR:{}}, lamp_set=(m,on)=>{ m.on=!!on; }; ${block}
+    const lit={}; ${block}
     return { unpowered, intensity:ownship.group.userData.emergency.intensity };`)
   return run(p) as { unpowered: boolean; intensity: number }
 }
-interface Lights { mode: string; instrument: number; consoles: number; flood: number; warn: number }
+interface Lights { mode: string; instrument: number; consoles: number; flood: number; chart: number; warn: number }
 function lights(tod: string, lights: boolean, unpowered: boolean, turned?: Record<string, number>): Lights {
   const state = /\nconst lighting=\{[^\n]*\n/.exec(source)?.[0] ?? ''
   const fn = /\nfunction lighting_set\(\)\{[\s\S]*?lighting\.warn=[^\n]*\n/.exec(source)?.[0] ?? ''
   if (!state || !fn) throw new Error('lighting_set not found in engine.ts')
   const knob = /\nconst knobs=\{[^\n]*\nfunction knob_level\(k\)\{[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
   if (!knob) throw new Error('knob_level not found in engine.ts')
-  const flood = /\nconst FLOOD=[^\n]*\n/.exec(source)?.[0] ?? ''
-  if (!flood) throw new Error('FLOOD not found in engine.ts')
-  const run = new Function('tod', 'lights', 'unpowered', 'turned', `const cfg={tod}, ownship={lights}, travel_at=()=>1; ${knob} Object.assign(knobs,turned||{}); ${flood} ${state} ${fn} lighting_set(); return { ...lighting };`) // the FLOOD switch at COCKPIT
+  const run = new Function('tod', 'lights', 'unpowered', 'turned', `const cfg={tod}, ownship={lights}; ${knob} Object.assign(knobs,turned||{}); ${state} ${fn} lighting_set(); return { ...lighting };`)
   return run(tod, lights, unpowered, turned) as Lights
 }
 function backlight(tod: string, on: boolean, unpowered: boolean): number {
@@ -500,9 +452,16 @@ describe('the emergency instrument light', () => {
   })
 
   it('is a white spot on the ownship layer aimed at the standby cluster, reported by the probe', () => {
-    const build = /\nfunction build_lamps\(g\)\{[\s\S]*?g\.userData\.lamps=lamps;/.exec(source)?.[0] ?? ''
-    expect(build).toMatch(/const emergency=new THREE\.SpotLight\(0xffffff,0,0\.9,0\.55,0\.6,2\); emergency\.position\.set\(6\.10,0\.34,0\.42\);/)
-    expect(build).toMatch(/emergency\.target\.position\.set\(6\.30,0\.13,0\.19\); emergency\.layers\.set\(LAYER_OWN\); g\.add\(emergency\); g\.add\(emergency\.target\);/)
+    const light = /\n\t\{ \/\/ The emergency instrument light[\s\S]*?u\.emergency=emergency; \} \}\n/.exec(source)?.[0] ?? ''
+    expect(light).not.toBe('')
+    const root = new THREE.Group(), u: { emergency?: THREE.SpotLight } = {}
+    new Function('THREE', 'dials', 'root', 'u', `const LAYER_OWN=1; ${light}`)(THREE, points.cockpit.dials, root, u)
+    const e = u.emergency!, middle = new THREE.Vector3()
+    for (const n of ['standby_airspeed', 'standby_altimeter', 'standby_climb', 'standby_attitude']) middle.add(new THREE.Vector3(...points.cockpit.dials[n].centre).multiplyScalar(0.25))
+    expect([e.color.getHex(), e.intensity, e.distance, e.angle, e.layers.mask]).toEqual([0xffffff, 0, 0.9, 0.55, 1 << 1]) // off until the generators are (lamps_update)
+    e.target.position.toArray().forEach((v, k) => expect(v).toBeCloseTo(middle.getComponent(k), 9)) // aimed at the cluster's middle
+    e.position.toArray().forEach((v, k) => expect(v).toBeCloseTo(middle.getComponent(k) + [-0.2, 0.21, 0.23][k], 9)) // from above, outboard and aft of it
+    expect(e.parent).toBe(root); expect(e.target.parent).toBe(root)
     expect(source).toMatch(/emergency:u\.emergency\?u\.emergency\.intensity:null, backlight:lighting\.instrument, lighting:\{ \.\.\.lighting \},/)
   })
 })
@@ -512,16 +471,16 @@ describe('the emergency instrument light', () => {
 // the wheels warning it flashes with the beep; and the warning tone silence
 // button latches the tone off until its condition clears.
 interface Handle { ext: number; t: number; lit?: number; wheels?: boolean; up?: boolean; harm?: number[] }
-function handle(c: Handle): { opacity: number; lit: number; greens: number[] } {
-  const block = /\n\tif\(l\.transit\)\{ const locked=[\s\S]*?lamp_set\(l\.right,locked\[2\]\); \}\n/.exec(source)?.[0] ?? ''
+function handle(c: Handle): { light: number; lit: number; greens: number[] } {
+  const block = /\n\t\{ const locked=\[0,1,2\]\.map[\s\S]*?lit\.gear_right=locked\[2\]; \}\n/.exec(source)?.[0] ?? ''
   const collapse = /\nconst GEAR_COLLAPSE=[^\n]*\n/.exec(source)?.[0] ?? ''
   const down = /\nfunction handle_down\(st\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
   if (!block || !collapse || !down) throw new Error('gear handle light block not found in engine.ts')
   const run = new Function('c', `const ext=c.ext, sim_time=c.t, glance=c.t, wheels_warning=()=>!!c.wheels; let handle_lit=c.lit??-1; ${collapse} ${down}
     const STATE={ gear_harm:0 }, out=c.harm??[0,0,0], ownship={ gearTarget:c.up?1:0 }, buses={ essential:true };
-    const lamp_set=(m,on)=>{ m.on=!!on; }, l={transit:{material:{opacity:0}},nose:{},left:{},right:{}}; ${block}
-    return { opacity:l.transit.material.opacity, lit:handle_lit, greens:[+!!l.nose.on,+!!l.left.on,+!!l.right.on] };`)
-  return run(c) as { opacity: number; lit: number; greens: number[] }
+    const lit={}; ${block}
+    return { light:+!!lit.gear_warning, lit:handle_lit, greens:[+!!lit.gear_nose,+!!lit.gear_left,+!!lit.gear_right] };`)
+  return run(c) as { light: number; lit: number; greens: number[] }
 }
 function tone(lit: number, t: number, wheels: boolean, silenced: boolean): { tone: boolean; silenced: boolean } {
   const fn = /\nfunction gear_tone\(\)\{[\s\S]*?return due&&!tone_silenced; \}\n/.exec(source)?.[0] ?? ''
@@ -533,44 +492,36 @@ function tone(lit: number, t: number, wheels: boolean, silenced: boolean): { ton
 
 describe('the gear handle light and tone', () => {
   it('lights the handle in transit and remembers when it came on', () => {
-    expect(handle({ ext: 0.5, t: 10 })).toMatchObject({ opacity: 1, lit: 10 })
-    expect(handle({ ext: 0.5, t: 12, lit: 10 })).toMatchObject({ opacity: 1, lit: 10 })
-    expect(handle({ ext: 1, t: 15, lit: 10 })).toMatchObject({ opacity: 0, lit: -1, greens: [1, 1, 1] })
+    expect(handle({ ext: 0.5, t: 10 })).toMatchObject({ light: 1, lit: 10 })
+    expect(handle({ ext: 0.5, t: 12, lit: 10 })).toMatchObject({ light: 1, lit: 10 })
+    expect(handle({ ext: 1, t: 15, lit: 10 })).toMatchObject({ light: 0, lit: -1, greens: [1, 1, 1] })
   })
 
   it('keeps it on with UP selected until the gear is up', () => {
-    expect(handle({ ext: 0.5, t: 10, up: true })).toMatchObject({ opacity: 1, greens: [0, 0, 0] })
-    expect(handle({ ext: 0.01, t: 20, up: true, lit: 10 })).toMatchObject({ opacity: 0, lit: -1 })
+    expect(handle({ ext: 0.5, t: 10, up: true })).toMatchObject({ light: 1, greens: [0, 0, 0] })
+    expect(handle({ ext: 0.01, t: 20, up: true, lit: 10 })).toMatchObject({ light: 0, lit: -1 })
   })
 
   it('gives each leg its own green, and keeps the handle light on while a folded strut is not down and locked (2.10.1.4, 2.10.1.5)', () => {
-    expect(handle({ ext: 1, t: 10, harm: [0, 0.8, 0] })).toEqual({ opacity: 1, lit: 10, greens: [1, 0, 1] })
+    expect(handle({ ext: 1, t: 10, harm: [0, 0.8, 0] })).toEqual({ light: 1, lit: 10, greens: [1, 0, 1] })
     expect(handle({ ext: 1, t: 10, harm: [0.75, 0, 0] }).greens).toEqual([0, 1, 1])
     expect(handle({ ext: 1, t: 10, harm: [0, 0, 0.71] }).greens).toEqual([1, 1, 0])
-    expect(handle({ ext: 1, t: 10, harm: [0.69, 0.69, 0.69] })).toEqual({ opacity: 0, lit: -1, greens: [1, 1, 1] }) // damaged, still standing
+    expect(handle({ ext: 1, t: 10, harm: [0.69, 0.69, 0.69] })).toEqual({ light: 0, lit: -1, greens: [1, 1, 1] }) // damaged, still standing
   })
 
-  it('carries the handle light on the handle as it moves', () => {
-    const cut = (from: string, to: string) => { const a = source.indexOf(from), b = source.indexOf(to, a); if (a < 0 || b < 0) throw new Error(`${from} not found`); return source.slice(a, b) }
-    const lamp = /\n\tconst lamp=\(c,w,h\)=>[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
-    const gear = cut('\tconst handle=g.getObjectByName("Gear_handle_483");', '\t// The HOOK light')
-    const built = new Function('THREE', `const LAYER_OWN=1, lamps={}, g=new THREE.Group(), node=new THREE.Group(), lever=new THREE.Group();
-      node.name="Gear_handle_483"; lever.name="Gear_handle_AN_handle_482"; node.position.set(6.25,0.076,-0.338); node.add(lever); g.add(node); ${lamp}
-      const legend=()=>new THREE.Mesh(new THREE.PlaneGeometry(0.016,0.008), new THREE.MeshBasicMaterial()); ${gear}
-      g.updateMatrixWorld(true); const rest=lamps.transit.getWorldPosition(new THREE.Vector3());
-      lever.rotation.z=0.6; g.updateMatrixWorld(true); const up=lamps.transit.getWorldPosition(new THREE.Vector3());
-      return { parent:lamps.transit.parent===lever, name:lamps.transit.name, rest, up, silence:g.userData.silence.parent!==lever };`)(THREE) as { parent: boolean; name: string; rest: THREE.Vector3; up: THREE.Vector3; silence: boolean }
-    expect(built.parent).toBe(true)
-    expect(built.name).toBe('transitlamp')
-    expect(built.rest.toArray().map((v) => Math.round(v * 1000) / 1000)).toEqual([6.23, 0.121, -0.318]) // on the knob at rest, where it was
-    expect(built.rest.distanceTo(built.up)).toBeGreaterThan(0.01) // and it travels with the handle
-    expect(built.silence).toBe(true) // the rest of the unit stays on the panel
+  it('carries the handle light on the handle as it moves, and leaves the silence button on the panel', () => {
+    const lamp = points.cockpit.lamps.gear_warning
+    expect(lamp.colour).toBe('red')
+    const chain = (name: string): string[] => { const p = points.joints[name]?.parent; return p ? [name, ...chain(p)] : [name] }
+    expect(chain(lamp.joint)).toEqual(['gear_handle_pull', 'gear_handle_twist', 'gear_handle', 'fixed']) // pulled, turned and thrown with it
+    expect(chain('gear_silence')).toEqual(['gear_silence', 'fixed'])
+    expect(source).toMatch(/\blit\.gear_warning=/)
   })
 
   it('flashes the handle with the beep under the wheels warning', () => {
-    expect(handle({ ext: 0, t: 0.2, wheels: true, up: true }).opacity).toBe(1)
-    expect(handle({ ext: 0, t: 0.8, wheels: true, up: true }).opacity).toBe(0)
-    expect(handle({ ext: 0, t: 0.2, up: true }).opacity).toBe(0)
+    expect(handle({ ext: 0, t: 0.2, wheels: true, up: true }).light).toBe(1)
+    expect(handle({ ext: 0, t: 0.8, wheels: true, up: true }).light).toBe(0)
+    expect(handle({ ext: 0, t: 0.2, up: true }).light).toBe(0)
   })
 
   it('sounds the tone once the light has been on 15 s, or under the wheels warning', () => {
@@ -594,7 +545,7 @@ describe('the gear handle light and tone', () => {
 // The MASTER CAUTION light and the warning tone silence button as click
 // targets (#20): the light's press is one function the key and the click
 // share (NATOPS 2.17.2.1), and the button next to the gear handle has a key
-// and a quad in the gear unit.
+// and a joint of its own in the cockpit.
 function caution_press(lit: boolean): { lamp: boolean; restacked: number; dirty: boolean } {
   const fn = /\nfunction caution_press\(\)\{[^\n]*\}\n/.exec(source)?.[0] ?? ''
   if (!fn) throw new Error('caution_press not found in engine.ts')
@@ -613,13 +564,16 @@ describe('the MASTER CAUTION and silence button clicks', () => {
     expect(source).toMatch(/if\(ch===key_of\("caution\.reset"\)\) caution_press\(\);/)
     expect(source).toMatch(/if\(ch===key_of\("tone\.silence"\)\) tone_silence\(\);/)
     expect(source).toMatch(/function tone_silence\(\)\{ tone_silenced=true; tone_presses\+\+; \}/)
-    expect(source).toMatch(/targets=\[l\.caution,u\.silence,l\.fireL,l\.fireR\]\.filter\(Boolean\);/)
-    expect(source).toMatch(/if\(on\)\{ if\(on\.object===u\.silence\) tone_silence\(\); else if\(on\.object===l\.fireL\|\|on\.object===l\.fireR\)\{[^\n]*\} else caution_press\(\); return; \}/)
+    for (const [name, fn] of [['master_caution', 'caution_press'], ['gear_silence', 'tone_silence']]) for (const d of [1, -1]) {
+      let pressed = 0
+      expect(click({ [fn]: () => { pressed++ } }, name, d), `${name} ${d}`).toBe(true)
+      expect(pressed, `${name} ${d}`).toBe(1)
+    }
   })
 
-  it('seat the button below the gear unit and bind Shift+G with a settings label', () => {
-    const build = /\nfunction build_lamps\(g\)\{[\s\S]*?g\.userData\.lamps=lamps;/.exec(source)?.[0] ?? ''
-    expect(build).toMatch(/silence\.position\.set\(0,-0\.036,0\); silence\.name="silencebutton"; gear\.add\(silence\); g\.userData\.silence=silence;/)
+  it('are the cockpit\'s own pushbuttons, the silence button bound to Shift+G with a settings label', () => {
+    expect([points.joints.master_caution.momentary, points.joints.gear_silence.momentary]).toEqual([true, true])
+    expect(points.cockpit.lamps.master_caution).toMatchObject({ joint: 'master_caution', colour: 'amber' }) // the light is the button
     const keys = readFileSync(fileURLToPath(new URL('./keys.ts', import.meta.url)), 'utf8')
     expect(keys).toMatch(/'tone\.silence': 'Shift\+KeyG'/)
     const settings = readFileSync(fileURLToPath(new URL('../components/SettingsDialog.tsx', import.meta.url)), 'utf8')
@@ -628,9 +582,27 @@ describe('the MASTER CAUTION and silence button clicks', () => {
   })
 })
 
+// pit_new_light run whole against stand-ins: the inks of the legends' lighting groups and the glows of the lamps'
+// colours, as pit_new_attach makes them, lit and dimmed for the frame
+function lit_frame(c: { warn?: number; knobs?: Record<string, number>; tod?: string; unpowered?: boolean } = {}): { inks: Record<string, number>; glows: Record<string, number>; indexer: Record<string, number> } {
+  const light = /\nfunction pit_new_light\(\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''
+  const colours = /\nconst PIT_LAMPS=[^\n]*\n/.exec(source)?.[0] ?? ''
+  const knob = /\nconst knobs=\{[^\n]*\nfunction knob_level\(k\)\{[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
+  const state = /\nconst lighting=\{[^\n]*\n/.exec(source)?.[0] ?? ''
+  const fn = /\nfunction lighting_set\(\)\{[\s\S]*?lighting\.warn=[^\n]*\n/.exec(source)?.[0] ?? ''
+  if (!light || !colours || !knob || !state || !fn) throw new Error('pit_new_light, PIT_LAMPS or the interior lights not found in engine.ts')
+  return new Function('THREE', 'c', 'shine', `const cfg={ tod:c.tod??"day" }, unpowered=!!c.unpowered, pit_values={}; ${knob} Object.assign(knobs,c.knobs||{}); ${state} ${fn} lighting_set(); if(c.warn!==undefined) lighting.warn=c.warn; ${colours}
+    const glass=(k,indexer)=>{ const m=new THREE.MeshBasicMaterial(); m.userData.colour=k; m.userData.indexer=indexer; return m; };   // as pit_new_attach's glow makes them: one a colour, and the approach indexer's apart
+    const inks=new Map(["panel","console","caution"].map((g)=>[g,new THREE.MeshStandardMaterial()])), glows=new Map([...Object.keys(PIT_LAMPS).map((k)=>[k,glass(k,false)]),...Object.keys(PIT_LAMPS).map((k)=>["indexer:"+k,glass(k,true)])]);
+    const pit_new={ fitted:{ lamps:new Map(), lit:new Map(), points:{ cockpit:{ lamps:{} } } }, faces:true, inks, glows }, ownship={ group:{ userData:{ pitnew:[{}] } } }, buses={ essential:true }, pit_shine=shine, pit_lamps={}, lamps_testing=false;
+    ${light} pit_new_light();
+    const hex=(indexer)=>Object.fromEntries([...glows].filter(([k])=>k.startsWith("indexer:")===indexer).map(([k,m])=>[k.replace("indexer:",""),m.color.getHex()]));
+    return { inks:Object.fromEntries([...inks].map(([g,m])=>[g,m.emissiveIntensity])), glows:hex(false), indexer:hex(true) };`)(THREE, c, cockpit.shine) as { inks: Record<string, number>; glows: Record<string, number>; indexer: Record<string, number> }
+}
+
 // The interior lights panel (NATOPS 2.6.2): MODE, INST PNL, CONSOLES, FLOOD,
 // CHART and WARN/CAUT as the game sets them from the time of day, the lights
-// key and the generators, driving the model's knobs and dimming the lenses.
+// key and the generators, driving the cockpit's knobs and dimming the lenses.
 describe('the interior lights panel', () => {
   it('sets DAY with a dim instrument wash and everything else off by day', () => {
     expect(lights('day', false, false)).toEqual({ mode: 'day', instrument: 0.22, consoles: 0, flood: 0, chart: 0, warn: 1 })
@@ -643,9 +615,22 @@ describe('the interior lights panel', () => {
     expect(lights('day', true, false)).toEqual(lights('day', false, false))
   })
 
-  it('lights the panel\'s placards and gauge atlases from INST PNL, keeping them out of the formation strips\' glow', () => {
-    expect(source).toMatch(/if\(!mm\.emissiveMap\|\|instrument_mats\.includes\(mm\)\) return;/)
-    expect(source).toMatch(/for\(const mm of instrument_mats\) mm\.emissiveIntensity=level;/)
+  it('lights the dials from INST PNL and each group of legends from its own knob', () => {
+    const material = /\nfunction gauge_material\(tex\)\{[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? '', backlight = /\nfunction instrument_backlight\(\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''
+    expect(material).not.toBe(''); expect(backlight).not.toBe('')
+    const dial = (instrument: number) => new Function('THREE', 'instrument', `let backlight_state=""; const instrument_mats=[], lighting={ instrument:0.22, warn:1 }, lighting_set=()=>{ lighting.instrument=instrument; };
+      ${material} ${backlight} const m=gauge_material(null), made=m.emissiveIntensity; instrument_backlight(); return [made, m.emissiveIntensity, instrument_mats.includes(m)];`)(THREE, instrument) as [number, number, boolean]
+    expect(dial(0.62)).toEqual([0.22, 0.62, true]) // made at the level, and turned with INST PNL
+    expect(lit_frame({ tod: 'night', knobs: { instrument: 0.5, consoles: 0.25, warn: 1 } }).inks).toEqual({ panel: 0.3, console: 0.15, caution: 0.6 })
+    expect(lit_frame({ tod: 'day' }).inks).toEqual({ panel: 0.6 * 0.22, console: 0, caution: 0.6 }) // the pre-flight's levels by day
+  })
+
+  // The panels' integral lighting goes with both generators (2.6.2.8): lighting_set takes INST PNL and CONSOLES to 0,
+  // and the legends are that lighting as the dials are. Every legend of the cockpit is in the panel group.
+  it('takes the legends\' lighting down with the generators, as the dials\'', () => {
+    expect([...new Set(points.cockpit.legends.map((l) => l.group))]).toEqual(['panel'])
+    const dark = lit_frame({ tod: 'night', unpowered: true }).inks
+    expect([dark.panel, dark.console, dark.caution]).toEqual([0, 0, 0]) // the caution panel's legends too, whatever WARN/CAUT reads
   })
 
   it('loses the integral lighting, the consoles and the floods with both generators', () => {
@@ -653,46 +638,62 @@ describe('the interior lights panel', () => {
     expect([dark.instrument, dark.consoles, dark.flood]).toEqual([0, 0, 0])
   })
 
-  it('dims every lens by its material colour and every plain lamp\'s own colour, the legendless lenses too (2.6.2.1, 2.17.2.2)', () => {
-    const backlight = /\nfunction instrument_backlight\(\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''
-    expect(backlight).not.toBe('')
-    const run = (warn: number) => new Function('THREE', `let backlight_state=""; const instrument_mats=[], lighting={ instrument:0.3, warn:1 }, lighting_set=()=>{ lighting.warn=${warn}; };
-      const g=new THREE.Group(), named=new THREE.Mesh(new THREE.PlaneGeometry(1,1), new THREE.MeshBasicMaterial()), blank=new THREE.Mesh(new THREE.PlaneGeometry(1,1), new THREE.MeshBasicMaterial()), gear=new THREE.Mesh(new THREE.PlaneGeometry(1,1), new THREE.MeshBasicMaterial({ color:0x2fd24a }));
-      named.userData.lens={}; blank.userData.lens={}; gear.userData.lit=0x2fd24a; g.add(named,blank,gear); g.userData.lamps={ lbar:named, nose:gear };
-      const ownship={ group:g }; ${backlight} instrument_backlight();
-      return [named.material.color.r, blank.material.color.r, gear.material.color.getHex()];`)(THREE) as [number, number, number]
-    const [named, blank, gear] = run(0.55)
-    expect(named).toBeCloseTo(0.55, 6)
-    expect(blank).toBeCloseTo(0.55, 6)
-    expect(gear).toBe(new THREE.Color(0x2fd24a).multiplyScalar(0.55).getHex())
-    expect(run(1)[2]).toBe(0x2fd24a)
-    expect(source).toMatch(/g\.userData\.lamps=lamps; backlight_state="";/) // a rebuilt pit takes the level afresh
-    const helper = /\n\tconst lamp=\(c,w,h\)=>\{[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
-    const quad = new Function('THREE', `${helper} return lamp(0x2fd24a,0.01,0.008);`)(THREE) as THREE.Mesh
-    expect(quad.userData.lit).toBe(0x2fd24a) // the gear and flap lamps carry the colour the dimming scales
+  it('dims every warning, caution and advisory light by its colour with WARN/CAUT and NITE (2.6.2.1, 2.17.2.2)', () => {
+    const colours = new Function(`${/\nconst PIT_LAMPS=[^\n]*\n/.exec(source)?.[0] ?? ''} return PIT_LAMPS;`)() as Record<string, number>
+    const lighting = [...Object.values(points.cockpit.lamps).map((l) => l.colour), ...points.cockpit.legends.filter((l) => l.lamp).map((l) => l.colour ?? 'white')]
+    expect(Object.keys(colours).sort()).toEqual([...new Set([...lighting, 'white'])].sort()) // a glow for every colour the cockpit's lamps and push lights' legends light in, and white, a legend's where it names none (cockpit.ts fit)
+    const dimmed = lit_frame({ warn: 0.55 }).glows
+    for (const [k, hex] of Object.entries(colours)) expect(dimmed[k], k).toBe(new THREE.Color(hex).multiplyScalar(0.55).getHex())
+    expect(lit_frame({ warn: 1 }).glows).toEqual(colours)
+    expect(lit_frame({ tod: 'night', knobs: { warn: 0 } }).glows.red).toBe(new THREE.Color(colours.red).multiplyScalar(0.2).getHex()) // NITE's floor at WARN/CAUT's stop
+    expect(lit_frame({ warn: 0.55 }).indexer.green).toBe(new THREE.Color(colours.green).multiplyScalar(1).getHex()) // the approach indexer not by WARN/CAUT
   })
 
-  it('drives the panel\'s four knobs from where they are turned, lit or not, and its two switches, and dims the lenses by their material colour', () => {
-    const rig = /rig:\[[\s\S]*?\{ name:"flaplever"[^\n]*\n/.exec(source)?.[0] ?? ''
-    for (const [name, node] of [['instpnl', 'Knob_INSTPNL_RightPanel_AN'], ['consoles', 'Knob_CONSOLES_RIGHTPANEL_AN'], ['flood', 'Knob_FLOOD_RightPanel_AN'], ['warncaut', 'Knob_WARN_CAUT_RightPanel_AN'], ['lttest', 'PEDESTAL_LIGHT_AN']])
-      expect(rig, name).toMatch(new RegExp('name:"' + name + '",\\s+track:/\\^' + node + '/i,\\s+drive:"' + name + '"'))
-    expect(source).toMatch(/case "instpnl": f=knob_level\("instrument"\); break; case "consoles": f=knob_level\("consoles"\); break; case "flood": f=knob_level\("flood"\); break;/)
-    expect(source).toMatch(/case "warncaut": f=knob_level\("warn"\); break;/)
-    // the FLOOD COCKPIT/CHART switch sets what the FLOOD knob lights (2.6.2.5); its clip runs CHART-ward from its drawn COCKPIT, so it rests flipped at its drawn end
-    expect(rig).toMatch(/name:"floodswitch", track:\/\^Knob_CHART_RightPanel_AN\/i,\s+drive:"travel", flip:true \}/)
-    expect(source).toMatch(/const TRAVEL_REST=\{[^\n]*floodswitch:1 \};/)
-    expect(source).not.toMatch(/track:\/\^MODE_C_AN[^\n]*drive:"(?!travel)/)
-    expect(source).toMatch(/const FLOOD=\{ chart:0, cockpit:1 \};/)
+  // The AOA indexer knob on the HUD control panel dims the approach indexer's three lights alone (2.13.4.8.7): pit_new_attach
+  // gives its lamps a glow of their own, apart from the warning lights of the same colours.
+  it('dims the approach indexer by its own knob, apart from the warning lights of its colours', () => {
+    const colours = new Function(`${/\nconst PIT_LAMPS=[^\n]*\n/.exec(source)?.[0] ?? ''} return PIT_LAMPS;`)() as Record<string, number>
+    const r = lit_frame({ warn: 0.55, knobs: { indexer: 0.4 } })
+    for (const k of ['green', 'amber', 'red']) expect([r.indexer[k], r.glows[k]], k).toEqual([new THREE.Color(colours[k]).multiplyScalar(0.4).getHex(), new THREE.Color(colours[k]).multiplyScalar(0.55).getHex()])
+    const made = /\n\tconst glow=\(colour,lamp\)=>\{[^\n]*\n[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
+    expect(made).not.toBe('')
+    const glow = new Function('THREE', `${/\nconst PIT_LAMPS=[^\n]*\n/.exec(source)?.[0] ?? ''} const pit_new={ glows:new Map() }; ${made} return glow;`)(THREE) as (colour: string, lamp: string) => THREE.MeshBasicMaterial
+    const lenses = ['indexer_slow', 'indexer_centre', 'indexer_fast'].filter((n) => points.cockpit.lamps[n])
+    expect(lenses.length).toBe(3)
+    const centre = glow(points.cockpit.lamps.indexer_centre.colour, 'indexer_centre')
+    expect(glow(points.cockpit.lamps.indexer_centre.colour, 'indexer_centre')).toBe(centre) // one glow a colour, every lamp of it sharing it
+    expect(glow(points.cockpit.lamps.indexer_centre.colour, 'gear_nose')).not.toBe(centre)
+    expect(centre.userData).toEqual({ colour: points.cockpit.lamps.indexer_centre.colour, indexer: true })
+  })
+
+  it('drives the panel\'s four knobs from where they are turned, lit or not, and its LT TEST switch, and the floods and chart light from the levels', () => {
+    const knob = /\nconst knobs=\{[^\n]*\nfunction knob_level\(k\)\{[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
+    for (const [joint, k] of [['lights_instrument', 'instrument'], ['lights_console', 'consoles'], ['lights_flood', 'flood'], ['lights_chart', 'chart'], ['lights_warning', 'warn']]) {
+      const levels = new Function(`const cfg={ tod:"night" }; ${knob} return { knobs, knob_level };`)() as { knobs: Record<string, number | null>; knob_level: (k: string) => number }
+      const w = pit({ ...levels }).wires[joint]
+      expect(w.read!(), joint).toBe(levels.knob_level(k)) // the pre-flight's level until turned
+      w.set!(0.3)
+      expect([levels.knobs[k], w.read!()], joint).toEqual([0.3, 0.3])
+      expect(points.joints[joint].smooth, joint).toBe(true)
+    }
+    expect(lights('night', false, false, { flood: 0, chart: 0.4 })).toMatchObject({ flood: 0, chart: 0.4 }) // the chart light on its own knob, the floods off
+    const state = /\nconst lighting=\{[^\n]*\n/.exec(source)?.[0] ?? '', set = /\nfunction lighting_set\(\)\{[\s\S]*?lighting\.warn=[^\n]*\n/.exec(source)?.[0] ?? ''
+    const panel = new Function(`const cfg={ tod:"day" }, unpowered=false; ${knob} ${state} ${set} return { knobs, lighting, lighting_set };`)() as { knobs: Record<string, number | null>; lighting: Lights; lighting_set: () => void }
+    const mode = pit({ ...panel }).wires.lights_mode
+    expect([mode.read!(), points.joints.lights_mode.positions]).toEqual([1, 2]) // NORM by day, as the pre-flight leaves it
+    mode.set!(0); panel.lighting_set()
+    expect([panel.lighting.mode, panel.lighting.warn, mode.read!()]).toEqual(['nite', 0.7, 0]) // NVG: NITE's dim range (the game has no goggles)
+    mode.set!(1); panel.lighting_set()
+    expect([panel.lighting.mode, panel.lighting.warn]).toEqual(['day', 1])
     expect(source).toMatch(/\tchart_light\.intensity=pit\?0\.05\*lighting\.chart:0;/)
-    expect(source).toMatch(/if\(\/\^EMISSIVE_LIGHTS\$\/\.test\(mm\.name\|\|""\)\) instrument_mats\.push\(mm\);/)
     expect(source).toMatch(/for\(const l of console_lights\) l\.intensity=pit\?0\.06\*Math\.max\(lighting\.consoles,lighting\.flood\):0;/)
     expect(source).toMatch(/cockpit_flood\.intensity=pit\?0\.12\*lighting\.flood:0;/)
   })
 })
 
 // The FIRE warning/extinguisher lights as pushbuttons (NATOPS 2.14.4): a click
-// on one, or its key, shuts off that engine's fuel at the feed tank, and the light
-// stays in with a barber pole in its guard until it is pushed again.
+// on one, or its key, shuts off that engine's fuel at the feed tank, and
+// pushed again restores it.
 describe('the FIRE lights as pushbuttons', () => {
   it('shut off and restore an engine\'s fuel, each light its own engine, as the keys do', () => {
     const fn = /\nfunction fire_press\(side\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
@@ -703,72 +704,70 @@ describe('the FIRE lights as pushbuttons', () => {
     expect(source).toMatch(/if\(ch===key_of\("secure\.starboard"\)\) fire_press\(1\);/)
   })
 
-  it('take a click on either FIRE light, but not in a replay', () => {
-    expect(source).toMatch(/targets=\[l\.caution,u\.silence,l\.fireL,l\.fireR\]\.filter\(Boolean\);/)
-    expect(source).toMatch(/else if\(on\.object===l\.fireL\|\|on\.object===l\.fireR\)\{ if\(!playback\) fire_press\(on\.object===l\.fireL\?0:1\); \}/)
-  })
-
-  it('show each light\'s barber pole while it is in, kept out of the lights test and the dimming', () => {
-    const line = /\n\t\{ const p=ownship\.group\.userData\.poles; [^\n]*\n/.exec(source)?.[0] ?? ''
-    expect(line).not.toBe('')
-    const shown = (secured: boolean[]) => new Function('secured', `const poles=[{ visible:false },{ visible:false }], ownship={ group:{ userData:{ poles } } }; ${line} return poles.map((p)=>p.visible);`)(secured) as boolean[]
-    expect([shown([true, false]), shown([false, true]), shown([false, false])]).toEqual([[true, false], [false, true], [false, false]])
-    // their own group beside the glareshield's, so neither brow.children (the lights test) nor a lens or lamp colour (the dimming) reaches them
-    expect(source).toMatch(/guard\.position\.copy\(brow\.position\); g\.add\(guard\); g\.userData\.poles=poles; \}/)
-    expect(source).toMatch(/for\(const name of \["fireL","fireR"\]\)\{ const \[y,z,w,h\]=BROW\[name\], m=new THREE\.Mesh\(new THREE\.PlaneGeometry\(w,0\.004\)/) // under the left and right FIRE lenses
-    expect(source).toMatch(/m\.position\.set\(-LENS,y-h\/2-0\.0028,z\);/) // inside the guard, between the light and its lower wall
+  it('take a click on either FIRE light, each its own engine, but not in a replay', () => {
+    for (const [name, side] of [['fire_left', 0], ['fire_right', 1]] as [string, number][]) {
+      const pressed: number[] = []
+      expect(click({ fire_press: (s: number) => { pressed.push(s) } }, name, 1)).toBe(true)
+      expect(pressed, name).toEqual([side])
+      expect(points.cockpit.lamps[name]).toMatchObject({ joint: name, colour: 'red' }) // the light is the button
+    }
+    expect(source).toMatch(/if\(!playback\)\{ const r=pit_pick\(f,e\.clientX,e\.clientY\);/) // a replay's controls are the recording's
   })
 })
 
 // The lights test (NATOPS 2.6.2.11): the LT TEST switch, spring-loaded off,
 // lights every warning, caution and advisory light while it is held, and only
-// with AC power on the aircraft. lamps_update is run whole against stand-ins,
-// one frame per call, with the real lamp_set and lights_test.
+// with AC power on the aircraft. lamps_update and pit_new_light are run whole
+// against stand-ins, one frame per call, on a cockpit fitted with every lamp of
+// the points file and every push light's lit legends.
 describe('the lights test', () => {
   const update = /\nfunction lamps_update\(out\)\{[\s\S]*?\n(?=\/\/ Radar altimeter)/.exec(source)?.[0] ?? ''
   const test = /\nfunction lights_switch\(\)\{[^\n]*\nfunction lights_test\(\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
-  const set = /\nfunction lamp_set\(m,on\)\{[^\n]*\n[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
+  const light = /\nfunction pit_new_light\(\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''
+  const stations = /\nconst PIT_STATIONS=[^\n]*\n/.exec(source)?.[0] ?? ''
   const down = /\nfunction handle_down\(st\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
   const alarm = /\nfunction rwr_alarm\(\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
   const disp = /\nfunction dispenser_lit\(\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
   const jam = /\nfunction jammer_lamps\(\)\{[^\n]*\n[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
-  interface Light { on: boolean; swaps: number }
+  // every light of the fitted cockpit: its lamps' glows and its push lights' lit legends (cockpit.ts fit)
+  const lamps = Object.keys(points.cockpit.lamps), legends = [...new Set(points.cockpit.legends.filter((l) => l.lamp).map((l) => l.lamp!))]
+  const rests: Record<string, number> = {}
+  for (const c of Object.values(points.joints)) if (c.drive) rests[c.drive] = c.rest ?? rests[c.drive] ?? 0
+  interface Light { on: boolean; writes: number }
   interface Rig { frame(held: boolean): Record<string, Light> }
   const rig = (c: { unpowered?: boolean; playback?: boolean; caution?: boolean; clicked?: number; fire?: boolean; essential?: boolean; batt?: boolean; seat?: boolean; spin?: string; ready?: boolean } = {}): Rig => {
-    for (const [name, text] of [['lamps_update', update], ['lights_test', test], ['lamp_set', set], ['handle_down', down], ['rwr_alarm', alarm], ['dispenser_lit', disp], ['jammer_lamps', jam]]) if (!text) throw new Error(name + ' not found in engine.ts')
-    return new Function('c', 'countermeasures', `let lamps_testing=false, unpowered=!!c.unpowered, handle_lit=-1, lights_clicked=c.clicked??-Infinity; const playback=c.playback?{}:null, playback_alarm=null, playback_dispensing=false, playback_radiating=null;
+    for (const [name, text] of [['lamps_update', update], ['lights_test', test], ['pit_new_light', light], ['PIT_STATIONS', stations], ['handle_down', down], ['rwr_alarm', alarm], ['dispenser_lit', disp], ['jammer_lamps', jam]]) if (!text) throw new Error(name + ' not found in engine.ts')
+    return new Function('c', 'countermeasures', 'shine', 'wired', 'points', 'lamps', 'legends', 'rests', `let lamps_testing=false, unpowered=!!c.unpowered, handle_lit=-1, lights_clicked=c.clicked??-Infinity; const playback=c.playback?{}:null, playback_alarm=null, playback_dispensing=false, playback_radiating=null;
       const keys=new Set(), key_of=(a)=>a==="lights.test"?"Shift+KeyL":"None", held=(a)=>keys.has(key_of(a));
-      ${test}${set}${down}${alarm}${disp}${jam}
-      const lens=()=>{ const m={ userData:{ lens:{ on:"on", off:"off" }, on:false }, swaps:0 }; let map="off"; m.material={ get map(){ return map; }, set map(v){ map=v; m.swaps++; } }; return m; };
-      const plain=()=>({ userData:{ lit:0x2fd24a }, material:{ opacity:0 }, swaps:0 });
-      const l={}; for(const n of ["fireL","fireR","caution","apufire","go","nogo","stby","disp","rcdr","spdbrk","lbar","aspj","xmit","rec","ai","hook","fuello","genL","genR","fces","lock","shoot","bleedL","bleedR","battsw","ckseat","apuacc","gentie","spin","ready"]) l[n]=lens();
-      for(const n of ["transit","nose","left","right","half","full","flaps"]) l[n]=plain();
-      const blank=lens(), tested=[...Object.values(l),blank];
-      const STATE={extension:0,speedbrake:1,cas:2,jam:3,gear_harm:12}, out=[], own_burn=[0,0], own_burning=false, caution_lamp=!!c.caution, suite=countermeasures.fresh(false), ASPJ_TEST=20, recording=()=>false, accumulator_low=()=>false, electrics={ tie:true }, faces_update=()=>{}, apu_ready=()=>!!c.ready, ground_power=()=>false;
-      const RWR={contacts:[], time:0, locked:()=>false, warned:()=>false, engaging:()=>false}, rwr_ai=()=>0, rwr_flash=()=>true, fuel_low=()=>false, fcs_jammed=()=>false, generators=()=>unpowered?[false,false]:[true,true], EMERGENCY_LIGHT=1, cfg={view:"cockpit",tod:"day"}, RADAR={stt:null}, hud_shoot=false;
+      ${test}${stations}${down}${alarm}${disp}${jam}
+      const glow=()=>{ const m={ writes:0 }; let shown=false; Object.defineProperty(m,"visible",{ get:()=>shown, set:(v)=>{ shown=v; m.writes++; } }); return m; };
+      const f={ points, lamps:new Map(lamps.map((n)=>[n,glow()])), lit:new Map(legends.map((n)=>[n,glow()])), values:{ ...rests } };
+      const pit_new={ fitted:f, faces:true, inks:new Map(), glows:new Map() }, pit_shine=shine, pit_wired=wired, pit_lamps={}, pit_values={};
+      const STATE={extension:0,speedbrake:1,cas:2,jam:3,gear_harm:12}, out=[], own_burn=[0,0], own_burning=false, caution_lamp=!!c.caution, suite=countermeasures.fresh(false), ASPJ_TEST=20, recording=()=>false, accumulator_low=()=>false, electrics={ tie:true }, apu_ready=()=>!!c.ready, ground_power=()=>false;
+      const faces_shown=()=>({ air:false, ground:false, ready:false, discharged:false, stations:[], indicator:{ fail:false, offset:false, special:false, limit:false, power:false } });
+      const RWR={contacts:[], time:0, locked:()=>false, warned:()=>false, engaging:()=>false}, rwr_ai=()=>0, rwr_flash=()=>true, fuel_low=()=>false, fcs_jammed=()=>false, generators=()=>unpowered?[false,false]:[true,true], EMERGENCY_LIGHT=1, cfg={view:"cockpit",tod:"day"}, RADAR={stt:null}, hud_shoot=false, lighting={ mode:"day", instrument:0.22, warn:1 };
       const buses={ ac:!unpowered, essential:c.essential??true }, fed=()=>true, battery_switch=()=>!!c.batt, check_seat=()=>!!c.seat, fire_testing=()=>!!c.fire, cabin_feet=null, clock_elapsed=()=>0;
       const wheels_warning=()=>false, sim_time=0, glance=0, GEAR_COLLAPSE=0.7, flap_select=0, spin_switch=c.spin||"norm";
-      const bar_switch="retract", ownship={ group:{ userData:{ lamps:l, tested } }, gearTarget:1, barTarget:0, hook:0, hookTarget:0, grounded:false, gauges:{ hyd1:2.83, hyd2:2.83 } };
-      ${update}
-      return { frame(down){ if(down) keys.add("Shift+KeyL"); else keys.clear(); lamps_update(out);
-        const seen={ blank }; Object.assign(seen,l); const r={};
-        for(const [n,m] of Object.entries(seen)) r[n]={ on:m.userData.lens?m.userData.on:m.material.opacity>0.5, swaps:m.swaps };
-        return r; } };`)(c, countermeasures) as Rig
+      const bar_switch="retract", ownship={ group:{ userData:{ pitnew:[{}] } }, gearTarget:1, barTarget:0, hook:0, hookTarget:0, grounded:false, gauges:undefined };
+      ${update}${light}
+      return { frame(down){ if(down) keys.add("Shift+KeyL"); else keys.clear(); ownship.gauges={ hyd1:2.83, hyd2:2.83 }; lamps_update(out); ownship.gauges=undefined; pit_new_light();
+        const r={}; for(const [n,m] of [...f.lamps,...f.lit]) r[n]={ on:m.visible, writes:m.writes }; return r; } };`)(c, countermeasures, cockpit.shine, cockpit.wired, points, lamps, legends, rests) as Rig
   }
   const lit = (r: Record<string, Light>) => Object.keys(r).filter((n) => r[n].on).sort()
 
-  it('lights every light while held, those no condition drives and the lens with no legend too', () => {
+  it('lights every light while held, those no condition drives and the push lights\' legends too', () => {
     const r = rig().frame(true)
     expect(lit(r)).toEqual(Object.keys(r).sort())
-    expect(Object.keys(r).length).toBe(38)
+    expect(Object.keys(r).length).toBe(lamps.length + legends.length)
+    expect(Object.keys(r).length).toBeGreaterThan(55)
   })
 
   it('lights the three FIRE lights and both BLEEDs through a fire and bleed air test, and BATT SW, CK SEAT and SPN RCVY on their conditions (2.14.5, 2.5.3.3)', () => {
-    expect(lit(rig({ fire: true }).frame(false))).toEqual(['apufire', 'bleedL', 'bleedR', 'fireL', 'fireR'])
-    expect(lit(rig({ batt: true }).frame(false))).toEqual(['battsw'])
-    expect(lit(rig({ seat: true }).frame(false))).toEqual(['ckseat'])
-    expect(lit(rig({ spin: 'rcvy' }).frame(false))).toEqual(['spin']) // SPN RCVY with the SPIN switch at RCVY (#141, 2.8.5.6)
-    expect(lit(rig({ ready: true }).frame(false))).toEqual(['ready']) // the APU's READY with it up to speed (#133, 2.4.2)
+    expect(lit(rig({ fire: true }).frame(false))).toEqual(['bleed_left', 'bleed_right', 'fire_auxiliary', 'fire_left', 'fire_right'])
+    expect(lit(rig({ batt: true }).frame(false))).toEqual(['caution_battery'])
+    expect(lit(rig({ seat: true }).frame(false))).toEqual(['caution_seat'])
+    expect(lit(rig({ spin: 'rcvy' }).frame(false))).toEqual(['spin_recovery_light']) // SPN RCVY with the SPIN switch at RCVY (#141, 2.8.5.6)
+    expect(lit(rig({ ready: true }).frame(false))).toEqual(['auxiliary_ready']) // the APU's READY with it up to speed (#133, 2.4.2)
   })
 
   it('lights nothing with the essential bus dead, the test and the latched MASTER CAUTION included (#116)', () => {
@@ -779,13 +778,13 @@ describe('the lights test', () => {
     const r = rig()
     r.frame(true)
     r.frame(true)
-    expect(r.frame(true).fuello.swaps).toBe(1)
+    expect(r.frame(true).caution_fuel.writes).toBe(1)
   })
 
   it('puts out what no condition drives on release, and leaves the rest to their conditions', () => {
     const r = rig({ caution: true })
     r.frame(true)
-    expect(lit(r.frame(false))).toEqual(['caution'])
+    expect(lit(r.frame(false))).toEqual(['master_caution'])
   })
 
   it('does nothing without AC power, or in a replay', () => {
@@ -802,21 +801,16 @@ describe('the lights test', () => {
     expect(lit(rig({ playback: true, clicked: -1 }).frame(false))).toEqual([])
   })
 
-  it('shows TEST on the model\'s LT TEST switch while the test runs, on the ownship only, and starts a fresh jet at OFF', () => {
-    const line = /\n\t\tcase "lttest": [^\n]*\n/.exec(source)?.[0] ?? ''
-    expect(line).not.toBe('')
-    const drive = (on: boolean, own: boolean) => new Function('on', 'own', `const ownship={}, st=own?ownship:{}, lights_switch=()=>on; let f; switch("lttest"){ ${line} } return f;`)(on, own) as number
-    expect([drive(true, true), drive(false, true), drive(true, false)]).toEqual([1, 0, 0])
-    expect(source).toMatch(/\{ name:"lttest",\s+track:\/\^PEDESTAL_LIGHT_AN\/i,\s+drive:"lttest" \}/)
+  it('shows TEST on the cockpit\'s LT TEST switch while the test runs, a click putting it there, and starts a fresh jet at OFF', () => {
+    const scope: Record<string, unknown> = { lights_switch: () => false, lights_clicked: -Infinity, glance: 7 }, w = pit(scope).wires.lights_test
+    expect(w.read!()).toBe(1) // TEST, OFF
+    scope.lights_switch = () => true
+    expect(w.read!()).toBe(0)
+    scope.lights_switch = () => false
+    expect(click(scope, 'lights_test', 1)).toBe(true)
+    expect(scope.lights_clicked).toBe(7) // held two seconds of the pilot's time, as a hand would
+    expect(points.joints.lights_test).toMatchObject({ positions: 2, rest: 1, springs: [0] })
     expect(source).toMatch(/\n\tlights_clicked=-Infinity;[^\n]*\n\texterior\.landing=/)
-  })
-
-  it('tests each lens on the glareshield and the caution panel, those with no legend too, and every other lamp once', () => {
-    const line = /\n\tg\.userData\.tested=[^\n]*\n/.exec(source)?.[0] ?? ''
-    expect(line).not.toBe('')
-    const [a, b, c, d] = ['a', 'b', 'c', 'd'].map((name) => ({ name }))
-    const tested = new Function('a', 'b', 'c', 'd', `const g={ userData:{} }, brow={ children:[a,b] }, cautions={ children:[c] }, lamps={ one:a, two:d }; ${line} return g.userData.tested;`)(a, b, c, d) as { name: string }[]
-    expect(tested.map((m) => m.name)).toEqual(['a', 'b', 'c', 'd'])
   })
 
   it('is held on Shift+L, beside the lights key, and offered in the Keys and Buttons tabs', () => {
@@ -829,8 +823,8 @@ describe('the lights test', () => {
 })
 
 // The hydraulic pressure indicator (FO-5 item 47, NATOPS 2.7.1): HYD 1 and HYD 2
-// on their own pointers, each from its own engine's pump (#150). The model draws
-// one needle; the second is that needle copied onto the same pivot at load.
+// on their own pointers, each from its own engine's pump (#150), drawn on a dial
+// of the cockpit as either pressure moves.
 describe('the hydraulic pressure indicator', () => {
   it('reads HYD 1 off the left engine and HYD 2 off the right, each on its own', () => {
     const expression = /\n\t\thyd1:(gL>0\.03\?2\.83:0), hyd2:(gR>0\.03\?2\.83:0),/.exec(source)
@@ -838,105 +832,42 @@ describe('the hydraulic pressure indicator', () => {
     const read = (gL: number, gR: number) => new Function('gL', 'gR', `return [${expression![1]}, ${expression![2]}];`)(gL, gR) as number[]
     expect([read(0.6, 0.6), read(0, 0.6), read(0.6, 0), read(0, 0)]).toEqual([[2.83, 2.83], [0, 2.83], [2.83, 0], [0, 0]])
   })
-  it('draws a second pointer: the model\'s needle copied in place under its own name, which the rig turns for HYD 2', async () => {
-    const THREE = await import('three')
-    const twins = /\n\t\t\t\tfor\(const twin of spec\.twins\|\|\[\]\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
-    expect(twins).not.toBe('')
-    const scene = new THREE.Group(), dial = new THREE.Group(), needle = new THREE.Group()
-    needle.name = 'INSTRUMENT_Needle_HydPressure_AN_HydPressure_529'
-    needle.add(new THREE.Mesh(new THREE.BufferGeometry()))
-    needle.rotation.z = 0.4
-    dial.add(needle); scene.add(dial)
-    const spec = { twins: [{ node: 'INSTRUMENT_Needle_HydPressure_AN_HydPressure_529', name: 'INSTRUMENT_Needle_HydPressure_HYD2' }] }
-    new Function('gltf', 'spec', twins)({ scene }, spec)
-    const twin = scene.getObjectByName('INSTRUMENT_Needle_HydPressure_HYD2')
-    expect(twin?.parent).toBe(dial)
-    expect(twin?.rotation.z).toBeCloseTo(0.4)
-    expect(twin?.children).toHaveLength(1)
-    expect(source).toMatch(/twins:\[\{ node:"INSTRUMENT_Needle_HydPressure_AN_HydPressure_529", name:"INSTRUMENT_Needle_HydPressure_HYD2" \}\]/)
-    expect(source).toMatch(/\{ name:"hyd1", +node:"INSTRUMENT_Needle_HydPressure_AN_HydPressure_529", axis:"z", gauge:"hyd1" \}/)
-    expect(source).toMatch(/\{ name:"hyd2", +node:"INSTRUMENT_Needle_HydPressure_HYD2", +axis:"z", gauge:"hyd2" \}/)
+  it('draws a pointer for each, labelled 1 and 2, turned from its zero by its own gauge, and redraws as either moves', () => {
+    const lift = (name: string) => { const start = source.indexOf(`function ${name}(`); expect(start, name).toBeGreaterThan(0); const rest = source.slice(start); return rest.slice(0, (/\n(?=\S)/.exec(rest.slice(1))?.index ?? rest.length) + 1) }
+    const sizes = /\nconst STANDBY_C=[^\n]*\n/.exec(source)?.[0] ?? '', rates = /\nconst HYD_ZERO=[^\n]*\n/.exec(source)?.[0] ?? ''
+    expect(sizes).not.toBe(''); expect(rates).not.toBe('')
+    const face = (one: number, two: number) => new Function('one', 'two', `${sizes} ${rates} const rotate=[], text=[]; let updated=false;
+      const x=new Proxy({}, { get:(t,k)=>k==='rotate'?(a)=>rotate.push(a):k==='fillText'?(s)=>text.push(String(s)):()=>{}, set:()=>true });
+      ${lift('face_context')} ${lift('face_start')} ${lift('face_needle')} ${lift('face_tick')} ${lift('face_label')} ${ts.transpileModule(lift('hyd_face'), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText}
+      const f={ canvas:{ getContext:()=>x }, scale:1, tex:{ set needsUpdate(v){ updated=v; } } }; hyd_face(f,one,two); return { rotate, text, updated, zero:HYD_ZERO };`)(one, two) as { rotate: number[]; text: string[]; updated: boolean; zero: number }
+    const d = face(2.83, 1)
+    expect(d.rotate.map((a) => +a.toFixed(6))).toEqual([d.zero + 1, d.zero + 2.83].map((a) => +a.toFixed(6))) // HYD 2's pointer, then HYD 1's over it
+    expect(d.zero).toBeCloseTo(-0.75 * Math.PI, 9) // 0 psi at the lower left
+    expect(d.text).toEqual(expect.arrayContaining(['HYD', 'PSI X 1000', '1', '2', '0', '5']))
+    expect(d.updated).toBe(true)
+    expect(source).toMatch(/\{ const f=dial\("hydraulic_pressure",256,gauge_material\); if\(f\) u\.hydraulic=\{ \.\.\.f, one:null, two:null \}; \}/)
+    expect(source).toMatch(/if\(h&&\(h\.one!==\(g\.hyd1\?\?0\)\|\|h\.two!==\(g\.hyd2\?\?0\)\)\)\{ h\.one=g\.hyd1\?\?0; h\.two=g\.hyd2\?\?0; hyd_face\(h,h\.one,h\.two\); \}/)
   })
 })
 
-// build_brow (#140): the glareshield's faces over their paint - each light panel's plate and its grid's frame, the
-// push-button lights' bodies and the FIRE lights' guards - and the face of the HUD's body over the UFC. Run on three.js
-// with the layout as engine.ts declares it, and two stand-in FIRE lenses.
-describe('the glareshield\'s faces (#140)', () => {
-  const decl = (name: string) => { const m = new RegExp(`\\nconst ${name}=[\\s\\S]*?\\n(?=\\S)`).exec(source); if (!m) throw new Error(`${name} not found in engine.ts`); return m[0] }
-  const lift = (name: string) => { const start = source.indexOf(`function ${name}(`); const rest = source.slice(start); const end = /\n(?=\S)/.exec(rest.slice(1)); return end ? rest.slice(0, end.index + 1) : rest }
-  const tables = ['BROW', 'BROW_EDGE', 'BROW_BUTTON', 'HUD_FACE', 'BEZEL', 'CENTRE_LEVER', 'CENTRE_COLOURS'].map(decl).join('')
-  const run = () => new Function('THREE', 'RoundedBoxGeometry', 'mergeGeometries', `const D2R=Math.PI/180, LAYER_OWN=1; ${tables} ${lift('centre_lever')} ${lift('build_brow')}
-    const lens=()=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(0.01,0.01)); m.userData.rest=-0.005; m.position.x=-0.005; return m; };
-    const lamps={ fireL:lens(), fireR:lens() }, g=new THREE.Group(); build_brow(g,lamps); g.updateMatrixWorld(true);
-    return { g, lamps, fires:g.userData.fires, layout:{ BROW, BROW_EDGE, BROW_BUTTON, BROW_GUARD, HUD_FACE, BEZEL } };`)(THREE, RoundedBoxGeometry, mergeGeometries) as {
-    g: THREE.Group; lamps: Record<string, THREE.Mesh>; fires: { lens: THREE.Mesh; body: THREE.Mesh }[]
-    layout: { BROW: typeof B; BROW_EDGE: { inner: { left: number; right: number }; bottom: number; outline: number[][] }; BROW_BUTTON: number; BROW_GUARD: { wall: number; height: number }; HUD_FACE: { x: number; y: number[]; z: number[]; toggle: number[]; knob: number[] }; BEZEL: { lift: number } } }
-  const b = run(), { BROW, BROW_EDGE, BROW_BUTTON, BROW_GUARD, HUD_FACE } = b.layout
-  // what a sightline square to the panel, from in front of it, meets first at [y, z]
-  const hit = (y: number, z: number) => {
-    const ray = new THREE.Raycaster(new THREE.Vector3(6.0, y, z), new THREE.Vector3(1, 0, 0)); ray.layers.enableAll()
-    const h = ray.intersectObject(b.g, true)[0]
-    return h ? { name: h.object.name, x: Math.round(h.point.x * 1e5) / 1e5 } : null
-  }
-  const at = (depth: number, x = BROW.x) => Math.round((x - depth) * 1e5) / 1e5
-  const rows = [0, 1, 2, 3, 4, 5].map((r) => BROW.top - r * BROW.pitch)
-  // the face's outline on one side, [z, y], and whether a point lies inside it
-  const outline = (side: 'left' | 'right') => { const s = side === 'left' ? -1 : 1, inner = BROW_EDGE.inner[side]
-    return [[s * inner, BROW_EDGE.bottom], [s * inner, BROW_EDGE.outline[0][1]], ...BROW_EDGE.outline.map(([z, y]) => [s * z, y])] }
-  const inside = (poly: number[][], [z, y]: number[]) => { let n = false
-    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [zi, yi] = poly[i], [zj, yj] = poly[j]; if (yi > y !== yj > y && z < ((zj - zi) * (y - yi)) / (yj - yi) + zi) n = !n }
-    return n }
-
-  it('frames each grid\'s lenses on the plate, and covers each panel\'s paint to its outline and no further', () => {
-    for (const side of ['left', 'right'] as const) for (const y of rows) for (const z of BROW[side]) expect(hit(y, z), `${side} ${y} ${z}`).toEqual({ name: 'brow.frames', x: at(0.0005) }) // the frame a tenth of a millimetre over the plate
-    for (const [y, z] of [[0.53, -0.12], [0.47, -0.235], [0.48, -0.20], [0.53, 0.12], [0.47, 0.235], [0.48, 0.20]]) expect(hit(y, z), `${y} ${z}`).toEqual({ name: 'brow.plates', x: at(0.0004) })
-    for (const [y, z] of [[0.545, -0.13], [0.515, -0.235], [0.48, -0.25], [0.545, 0.13], [0.515, 0.235], [0.48, 0.25]]) expect(hit(y, z), `${y} ${z}`).toBeNull() // past the chamfer's edge, or beyond the panel
-    for (const side of ['left', 'right'] as const) for (const y of rows) for (const z of BROW[side]) {
-      const [w, h] = BROW.lens
-      for (const [dy, dz] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) expect(inside(outline(side), [z + (dz * w) / 2, y + (dy * h) / 2]), `${side} lens ${y} ${z}`).toBe(true)
-    }
-  })
-
-  it('stands MASTER CAUTION, APU FIRE and the FIRE lights on bodies, the FIRE lights inside guards, all on the face', () => {
-    for (const name of ['caution', 'apufire', 'fireL', 'fireR'] as const) {
-      const [y, z, w, h] = BROW[name], side = z < 0 ? 'left' : 'right'
-      expect(hit(y, z), name).toEqual({ name: name.startsWith('fire') ? 'brow.fire' : 'brow.buttons', x: at(0.0004 + BROW_BUTTON) })
-      for (const [dy, dz] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) expect(inside(outline(side), [z + (dz * w) / 2, y + (dy * h) / 2]), `${name} corner`).toBe(true)
-    }
-    for (const name of ['fireL', 'fireR'] as const) {
-      const [y, z, w, h] = BROW[name], wall = z + w / 2 + 0.001 + BROW_GUARD.wall / 2
-      expect(hit(y, wall), `${name} guard`).toEqual({ name: 'brow.guards', x: at(0.0004 + BROW_GUARD.height) }) // its side wall, standing past the light
-      expect(hit(y - h / 2 - 0.0028, z), `${name} pole`).toEqual({ name: 'brow.plates', x: at(0.0004) }) // the barber pole's place, open between the light and the wall below it
-      expect(hit(y - h / 2 - 0.0055 - BROW_GUARD.wall / 2, z), `${name} lower wall`).toEqual({ name: 'brow.guards', x: at(0.0004 + BROW_GUARD.height) })
-    }
-  })
-
-  it('sinks a pushed FIRE light into its guard, lens and body, and lifts it back out', () => {
-    const line = /\n\t\{ const f=ownship\.group\.userData\.fires; [^\n]*\n/.exec(source)?.[0] ?? ''
-    expect(line).not.toBe('')
-    const press = (secured: boolean[]) => { new Function('ownship', 'secured', 'BROW_TRAVEL', line)({ group: { userData: { fires: b.fires } } }, secured, 0.002)
-      return b.fires.map((f) => [Math.round(f.lens.position.x * 1e4) / 1e4 + 0, Math.round(f.body.position.z * 1e4) / 1e4 + 0]) }   // + 0: no negative zero
-    expect(press([true, false])).toEqual([[-0.003, -0.002], [-0.005, 0]]) // the left in by 2 mm, the right out
-    expect(press([false, false])).toEqual([[-0.005, 0], [-0.005, 0]])
-    expect(b.fires.map((f) => f.lens)).toEqual([b.lamps.fireL, b.lamps.fireR])
-    expect(source).toMatch(/\nconst BROW_TRAVEL=0\.002;/)
-  })
-
-  it('lays the face of the HUD\'s body over its paint, with its toggle down and its knob', () => {
-    const [y0, y1] = HUD_FACE.y, [z0, z1] = HUD_FACE.z
-    for (const [y, z] of [[(y0 + y1) / 2, 0], [y0 + 0.002, z0 + 0.002], [y1 - 0.002, z1 - 0.002]]) expect(hit(y, z), `${y} ${z}`).toEqual({ name: 'brow.plates', x: at(0.0004, HUD_FACE.x) })
-    const [ky, kz] = HUD_FACE.knob, [ty, tz] = HUD_FACE.toggle
-    expect(hit(ky - 0.003, kz)).toEqual({ name: 'brow.knobs', x: at(0.0004 + 0.006, HUD_FACE.x) })
-    expect(hit(ty + 0.0035, tz)?.name).toBe('brow.nuts')
-    const lever = b.g.getObjectByName('brow.lever') as THREE.Mesh, tip = lever.localToWorld(new THREE.Vector3(0, 0, 0.012))
-    expect(tip.y).toBeLessThan(ty - 0.004) // thrown down
-  })
-
-  it('draws on the ownship\'s cockpit layer, out of the pit\'s raycasts, and is built with the lenses', () => {
-    let count = 0
-    b.g.traverse((o) => { if ((o as THREE.Mesh).isMesh) { count++; expect(o.userData.overlay, o.name).toBe(true); expect(o.layers.mask, o.name).toBe(1 << 1) } })
-    expect(count).toBe(6 + 2 + 2) // plates, frames, button bodies, guards, nuts and knobs; the two FIRE bodies; the lever and the pointer
-    expect(source).toMatch(/\tg\.add\(brow\); build_brow\(g,lamps\);/)
+// The E/U BATT voltmeter (NATOPS 2.5.3.2, #333) on the ELEC panel: E's needle and U's, each its own battery's
+// volts, drawn on a dial of the cockpit as either moves.
+describe('the E/U BATT voltmeter', () => {
+  it('draws E\'s needle on the left half and U\'s on the right, each turned by its battery\'s volts, and redraws as either moves', () => {
+    const lift = (name: string) => { const start = source.indexOf(`function ${name}(`); expect(start, name).toBeGreaterThan(0); const rest = source.slice(start); return rest.slice(0, (/\n(?=\S)/.exec(rest.slice(1))?.index ?? rest.length) + 1) }
+    const sizes = /\nconst STANDBY_C=[^\n]*\n/.exec(source)?.[0] ?? '', scale = /\nconst VOLT_TOP=[^\n]*\n/.exec(source)?.[0] ?? ''
+    expect(sizes).not.toBe(''); expect(scale).not.toBe('')
+    const face = (e: number, u: number) => new Function('THREE', 'e', 'u', `const D2R=Math.PI/180; ${sizes} ${scale} const rotate=[], text=[]; let updated=false;
+      const x=new Proxy({}, { get:(t,k)=>k==='rotate'?(a)=>rotate.push(a):k==='fillText'?(s)=>text.push(String(s)):()=>{}, set:()=>true });
+      ${['face_context', 'face_start', 'face_needle', 'face_tick', 'face_label', 'volt_step', 'volt_turn', 'volt_face'].map(lift).join('\n')}
+      const f={ canvas:{ getContext:()=>x }, scale:1, tex:{ set needsUpdate(v){ updated=v; } } }; volt_face(f,e,u); return { rotate, text, updated };`)(THREE, e, u) as { rotate: number[]; text: string[]; updated: boolean }
+    const d = face(28, 16), deg = (a: number) => +(a * 180 / Math.PI).toFixed(6)
+    expect(d.rotate.map(deg)).toEqual([-(35 + 1 / 9 * 110), 145].map((a) => +a.toFixed(6))) // E at 28 V, a division below 30; U at 16 V, its stop
+    expect(d.text).toEqual(expect.arrayContaining(['BATT', 'E', 'U', '20', '30']))
+    expect(d.updated).toBe(true)
+    expect(face(24, 24).rotate.map(deg)).toEqual([-(35 + 3 / 9 * 110), 35 + 3 / 9 * 110].map((a) => +a.toFixed(6))) // mirror images at one voltage
+    expect(source).toMatch(/\{ const f=dial\("battery",256,gauge_material\); if\(f\) u\.battery=\{ \.\.\.f, e:null, u:null \}; \}/)
+    expect(source).toMatch(/if\(b&&\(b\.e!==\(g\.voltsE\?\?16\)\|\|b\.u!==\(g\.voltsU\?\?16\)\)\)\{ b\.e=g\.voltsE\?\?16; b\.u=g\.voltsU\?\?16; volt_face\(b,b\.e,b\.u\); \}/)
+    expect(points.cockpit.dials.battery, 'the voltmeter\'s dial in the points file').toBeDefined()
   })
 })

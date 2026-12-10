@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
+import ts from 'typescript'
+import { fit, press as work, release, step, WINDOWS, type Points } from './cockpit'
 import * as navigate from './navigation'
 import { destination, HOME } from './earth'
 import * as avionics from './avionics'
@@ -28,6 +30,34 @@ function lift(name: string): string {
   const end = /\n(?=\S)/.exec(rest.slice(1))
   return end ? rest.slice(0, end.index + 1) : rest
 }
+// The detailed cockpit (#308) as the engine works it: cockpit.ts fits the points file's joints, each a node under its
+// parent at rest, and engine.ts's pit_wiring and pit_new_click, their types stripped, tie each control to the game,
+// run in a scope that hands every name they reach the test's stand-in or one that answers everything with itself.
+const points = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c-cockpit.json', import.meta.url)), 'utf8')) as Points & { cockpit: Points['cockpit'] & { screens?: Record<string, number[][]> } }
+const loose: unknown = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPrimitive ? () => 0 : loose), apply: () => loose })
+function cockpit(scope: Record<string, unknown>) {
+  const root = new THREE.Group(), nodes = new Map<string, THREE.Object3D>()
+  const node = (name: string): THREE.Object3D => {
+    const made = nodes.get(name)
+    if (made) return made
+    const o = new THREE.Object3D(); o.name = name; nodes.set(name, o)
+    const parent = points.joints[name]?.parent
+    ;(parent ? node(parent) : root).add(o)
+    return o
+  }
+  for (const name of Object.keys(points.joints)) node(name)
+  const f = fit(root, points, () => new THREE.MeshBasicMaterial())
+  const text = ts.transpileModule(['pit_wiring', 'pit_new_spring', 'pit_answering', 'pit_new_click'].map(lift).join('\n'), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
+  Object.assign(scope, { pit_wires: null, pit_answers: new WeakMap(), pit_work: work, pit_let: release, pit_step: step, setTimeout: (fn: () => void) => fn() })
+  const world = new Proxy(scope as Record<string | symbol, unknown>, {
+    has: (t, k) => k in t || !(k in globalThis),
+    get: (t, k) => (k in t ? t[k] : k === Symbol.unscopables ? undefined : loose),
+    set: (t, k, v) => { t[k] = v; return true },
+  })
+  const click = new Function('world', `with(world){ ${text}\n return pit_new_click; }`)(world)
+  return { click: (name: string, d: number) => click(f, { name, x: 0, y: 0, radius: 1, depth: 1, world: new THREE.Vector3() }, d) as boolean }
+}
+const legend = (joint: string) => points.cockpit.legends.filter((l) => l.joint === joint).map((l) => l.text)
 // navdefs: the navigation suite the pages read (navigation.ts) - aligned and navigating on the INS with GPS
 // tracking, TACAN steering selected and no waypoints - and what the jet's sensors measure for it.
 const navdefs = `const nav=navigate.fresh(1); navigate.ready(nav,{ x:0, z:0 }); nav.waypoints[0]=null; nav.ins.drift={ x:0, z:0 }; nav.steer="tcn";
@@ -531,7 +561,11 @@ describe('the fuel low BIT', () => {
     expect(rows(3000, false, true)).toEqual([['FUEL LO'], false, false]) // the test's FUEL LO, the fuel itself above both
     expect(rows(3000, false, false)).toEqual([[], false, false])
     expect(rows(500, true, false)).toEqual([['FUEL LO', 'BINGO'], true, true]) // both, as their own conditions
-    expect(source).toMatch(/lamp_set\(l\.fuello,fuel_low\(\)\);/)
+    const cautions = /\n\tlit\.caution_fuel=fuel_low\(\);[^\n]*\n/.exec(source)?.[0] ?? '' // the caution lights panel's lights, which lamps_update sets each frame
+    expect(cautions).not.toBe('')
+    const light = (low: boolean) => new Function('low', `const lit={}, fuel_low=()=>low, battery_switch=()=>false, check_seat=()=>false, accumulator_low=()=>false, electrics={ tie:true }, buses={ ac:true }; ${cautions} return lit.caution_fuel;`)(low) as boolean
+    expect([light(true), light(false)]).toEqual([true, false])
+    expect(points.cockpit.lamps!.caution_fuel.colour).toBe('amber')
     expect(source).toMatch(/function fuel_low\(\)\{ return fuel_lo\.on\|\|flbit_lit\(\); \}/)
     expect(source).toMatch(/\n\tflbit=-Infinity; fuel_lo\.on=false; fuel_lo\.at=-Infinity;[^\n]*\n\tbaro_armed=false;/)
   })
@@ -1609,7 +1643,7 @@ const blank = ' '.repeat(9)
 // built its whole face, the live picture and a serialised copy every frame to redraw a 2 Hz flash.
 describe('the UFC\'s redraw', () => {
   const update = (o: { dirty: boolean; stale: boolean; drawn?: string; face?: string }) => new Function('o', `let ufc_dirty=o.dirty, ufc_last=o.drawn??"", built=0, drawn=0;
-    const ownship={ group:{ userData:{ ufc:{ width:1, height:1, tex:{} } } } }, ufc={}, ufc_live=()=>({}), ufc_face=()=>{ built++; return { text:o.face??"" }; }, performance={ now:()=>0 };
+    const pit_new={ windows:[{ kind:"ifei" },{ kind:"ufc" }] }, ufc={}, ufc_live=()=>({}), ufc_face=()=>{ built++; return { text:o.face??"" }; }, performance={ now:()=>0 };
     ${/\nfunction ufc_update\(stale\)\{[^\n]*\n[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''} drawn++; } ufc_update(o.stale); return { built, drawn, dirty:ufc_dirty };`)(o) as { built: number; drawn: number; dirty: boolean }   // its first three lines, which decide; past them it draws
   const shown = JSON.stringify({ text: 'TCN' })
   it('builds nothing between ticks without a press', () => {
@@ -1667,27 +1701,16 @@ describe('the UFC windows', () => {
   })
 })
 
-// The IFEI's six pushbuttons are painted on the cockpit shell down the unit's
-// middle column; a click on the unit's quad answers the nearest painted legend.
-function ifeibutton(y: number, z: number): string | null {
-  const defs = /\nconst IFEI_BUTTONS=[^\n]*\n/.exec(source)?.[0] ?? ''
-  const run = new Function('y', 'z', `${defs} const ifei_buttons=["mode","qty","up","down","zone","et"], ownship={ group:{ worldToLocal:(p)=>p } };
-    ${lift('ifei_button_at')} return ifei_button_at({ clone:()=>({ x:6.211, y, z }) });`)
-  return run(y, z) as string | null
-}
-
+// The IFEI's six pushbuttons, each a key of the detailed cockpit carrying its painted legend; a click on one presses
+// its button, the hold's length telling ET a reset from a press.
 describe('the IFEI pushbuttons', () => {
-  it('answer at their painted legends, MODE at the top of the column to ET at its foot', () => {
-    expect(ifeibutton(0.200, -0.205)).toBe('mode')
-    expect(ifeibutton(0.163, -0.203)).toBe('up')
-    expect(ifeibutton(0.142, -0.207)).toBe('down')
-    expect(ifeibutton(0.102, -0.205)).toBe('et')
-  })
-
-  it('leave the windows either side and the panel below to the rest of the pit', () => {
-    expect(ifeibutton(0.150, -0.265)).toBe(null) // the engine window
-    expect(ifeibutton(0.190, -0.160)).toBe(null) // the fuel window
-    expect(ifeibutton(0.080, -0.205)).toBe(null)
+  it('answer at their painted legends, MODE, QTY, the arrows, ZONE and ET, each with how long it was held', () => {
+    const keys = ['mode', 'quantity', 'up', 'down', 'zone', 'timer']
+    expect(keys.map((k) => legend('indicator_' + k))).toEqual([['MODE'], ['QTY'], ['↑'], ['↓'], ['ZONE'], ['ET']])
+    const clicked: [string, number][] = []
+    const pit = cockpit({ ifei_click: (button: string, held: number) => clicked.push([button, held]), press_at: 1000, performance: { now: () => 3500 } })
+    for (const k of keys) expect(pit.click('indicator_' + k, -1), k).toBe(true)
+    expect(clicked).toEqual(['mode', 'qty', 'up', 'down', 'zone', 'et'].map((button) => [button, 2.5]))
   })
 })
 
@@ -1946,15 +1969,24 @@ describe('the UFC pushbuttons', () => {
     expect(moved.ufc).toMatchObject({ func: 'tcn', entry: '' })
   })
 
-  it('are wired: built with the faces, redrawn on the 120 ms economy, clicked on the key caps, ATC on the throttle\'s key, and powered up clear with the radios tuned', () => {
-    expect(source).toMatch(/build_ifei\(g\); build_ufc\(g\); build_faces\(g\); build_rivets\(g\); \}/)
+  it('are wired: their windows laid with the faces, redrawn on the 120 ms economy, clicked on the key caps, ATC on the throttle\'s key, and powered up clear with the radios tuned', () => {
+    const ufc = Object.entries(WINDOWS).filter(([, [unit]]) => unit === 'ufc')
+    expect(ufc.map(([, [, part]]) => part)).toEqual(['scratch', 0, 1, 2, 3, 4, 5, 6]) // the scratchpad, the five option windows and the two channel windows
+    for (const [name] of ufc) expect(points.cockpit.screens?.[name], name).toHaveLength(4) // each a glass of the cockpit's
+    expect(source).toMatch(/\n\tfor\(const \[name,\[kind,part\]\] of Object\.entries\(PIT_WINDOWS\)\)\{ const q=glass\[name\]; if\(!q\) continue;\n[^\n]*\n\t\tconst mesh=lay\(new THREE\.Mesh\(new THREE\.PlaneGeometry\(p\.width,p\.height\),new THREE\.MeshBasicMaterial\(\{ map:f\.tex, toneMapped:false \}\)\),"window_"\+name\);\n[^\n]*\n\t\tpit_new\.windows\.push\(\{ mesh, \.\.\.f, name, kind, part \}\); \}\n\tifei_dirty=true; ufc_dirty=true;\n/) // in pit_faces, drawn at once
     expect(source).toMatch(/\n\tif\(stale\) faces_sharpen\(dpr\); ifei_update\(stale\); ufc_update\(stale\); \}/) // in screens_update, which runs for the pit alone
-    expect(source).toMatch(/\{ const button=ownship\.group\.userData\.ufc&&ufc_key_at\(e\.clientX,e\.clientY\);[^\n]*\n\t\tif\(button\)\{ ufc_press\(button\); return; \} \}/)
+    const keys = [...'0123456789'].map((k): [string, string, string] => [`key_${k}`, k, k])
+    keys.push(['key_clear', 'CLR', 'clr'], ['key_enter', 'ENT', 'ent'], ['autopilot', 'A/P', 'ap'])
+    for (const [joint, painted] of keys) expect(legend('upfront_' + joint), joint).toContain(painted)
+    const pressed: string[] = [], actions: string[] = [], pit = cockpit({ ufc_press: (k: string) => pressed.push(k), pit_press: (a: string) => actions.push(a) })
+    for (const joint of [...keys.map(([j]) => j), 'option_1', 'option_5', 'identification', 'navigation', 'landing', 'link', 'beacon', 'power', 'identify', 'emission']) pit.click('upfront_' + joint, -1)
+    expect(pressed).toEqual([...'0123456789', 'clr', 'ent', 'ap', 'opt0', 'opt4', 'iff', 'tcn', 'ils', 'dl', 'bcn', 'onoff', 'ip', 'emcon'])
+    pit.click('throttle_automatic', -1)
+    expect([pressed.length, actions]).toEqual([23, ['atc']]) // the throttle's ATC button, not the UFC's A/P
     expect(source).toMatch(/if\(ch===key_of\("atc"\)\)\{ hotas\.atc=glance; pit_press\("atc",0\); \}/)
     expect(source).toMatch(/case "atc": if\(atc_on\)\{ atc_on=false; atc_flash=-Infinity; \} else \{ const mode=atc_engage\(\); if\(mode\)\{ atc_on=true;/)
     expect(source).toMatch(/law_primary=false; law_disabled=false; law_index=st==="carrier"\?40:200;/)
     expect(source).toMatch(/ufc\.func=""; ufc\.entry=""; ufc\.error=false; ufc\.blink=0; ufc_dirty=true; Object\.assign\(radios,radios_tuned\(\)\); emcon_set\(false\);/)
-    expect(source).toMatch(/new THREE\.MeshBasicMaterial\(\{ map:f\.tex, toneMapped:false, transparent:true, depthWrite:false, side:THREE\.DoubleSide \}\)\); {3}\/\/ transparent: only the windows are drawn, over the centre panel's plate/)
   })
 })
 
@@ -1988,8 +2020,8 @@ describe('the radar silence the game reads', () => {
       'ddi_legend(x,8,"SIL",true,RADAR.sil);',
       'if(RADAR.sil){ x.font="22px monospace"; x.textAlign="center"; x.fillText("SIL",256,108); }',
       'case "radar": RADAR.sil=d>0?false:d<0?true:!RADAR.sil; break;',
+      'w.sensor_radar={ read:()=>RADAR.sil?1:2, set:v=>{ RADAR.sil=v<2; } };',   // the detailed cockpit's RADAR knob (#308): it shows the switch and sets it
       'RADAR.sil=radar==="sil"; if(radar==="rws"||radar==="tws") RADAR.mode=radar;',
-      'case "radaropr": f=(st===ownship&&RADAR.sil)?1/3:2/3; break;',
       'if(RADAR.sil) rows.push([GR,"SIL"]);',
       'RADAR.sil=false; RADAR.width=0; RADAR.bars=2; RADAR.stt=null; RADAR.ls=null; RADAR.memory=0; RADAR.auto=false; RADAR.acm="bst";',
     ])

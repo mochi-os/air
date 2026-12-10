@@ -149,7 +149,7 @@ TOOLS = shutil.which("node") and Path("~/bin/bwrap-build").expanduser().exists()
 @unittest.skipUnless(TOOLS, "needs node, ~/bin/bwrap-build and ../gltfpack-native")
 class PackedTest(unittest.TestCase):
 	def test_one_made_simplified_and_compressed_passes_its_check(self):
-		work = HERE / "references" / "pack" / "test"
+		work = pack.WORK / "test"
 		work.mkdir(parents=True, exist_ok=True)
 		parts = gathered([{"name": "hull", "parts": [(square(x, 0, z), "red") for x in range(4) for z in range(4)]}])
 		(work / "far-raw.glb").write_bytes(far.model(parts))

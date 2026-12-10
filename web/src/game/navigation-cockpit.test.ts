@@ -54,7 +54,7 @@ const world = `const D2R=Math.PI/180, NM=1852;
   const altitude_set={ radar:0, baro:5000 }, altitude_armed={ radar:true, baro:true };
   let computers={ one:true, two:true }, acl=0; const mc=()=>computers, acl_select=()=>{ acl++; };
   const uhf={ one:communication.fresh(), two:communication.fresh(), panel:communication.panel(11), keypad:communication.backup(), pulled:"" }, squawk=identification.fresh(), terminal=mids.fresh();`
-const defs = [line('HSI_SCALES'), line('hsi_state'), line('nav'), line('MAGNETISM_EVERY'), line('magnetism'), line('INS_KNOB'), line('sets'), line('carrier_given'), line('mumi'), line('MUMI_FILES'), line('fpas'), pages, line('UFC_ENTRY'), line('UFC_UNITS'), line('ufc'), line('grid_state'), line('GRID_SHIFTS'), line('GRID_BOX')].join('')
+const defs = [line('HSI_SCALES'), line('hsi_state'), line('nav'), line('MAGNETISM_EVERY'), line('magnetism'), line('sets'), line('carrier_given'), line('mumi'), line('MUMI_FILES'), line('fpas'), pages, line('UFC_ENTRY'), line('UFC_UNITS'), line('ufc'), line('grid_state'), line('GRID_SHIFTS'), line('GRID_BOX')].join('')
 const functions = ['magnetic_place', 'magnetic_variation', 'magnetic_frame', 'button_of', 'hundredths', 'tacan', 'tacan_variation', 'grid_reference', 'grid_open', 'grid_sync', 'grid_shifts', 'grid_press', 'tdc_grid', 'grid_designate', 'grid_slew', 'grid_face', 'nav_reset', 'aboard', 'nav_sense', 'mission', 'set_press', 'nav_ready', 'nav_frame', 'waypoint_edit', 'station_edit', 'tdc_hsi', 'hsi_designate', 'hsi_slew', 'hsi_press', 'data_press', 'data_enter', 'ufc_enter', 'ufc_press',
   'hud_steer', 'mumi_press', 'undesignate_press'].map(lift).join('\n')
 // cockpit runs a body against the engine's navigation glue, booted as a spawn in the air is unless raw
@@ -190,23 +190,6 @@ describe('the INS knob and the set switches', () => {
   it('sets the course from its own keys, not the heading\'s', () => {
     const s = cockpit<{ course: number; heading: number }>('nav.heading=0; keys_down.add("course.right"); nav_frame(0.1); return { course:nav.course, heading:nav.heading };')
     expect(s.course).toBeCloseTo(1 * D, 9); expect(s.heading).toBe(0)
-  })
-  it('turns the knob\'s node 45° a position from OFF about its own axis, every other jet\'s standing at NAV', () => {
-    const turn = /\n\tif\(g\.userData\.insknob\)\{[^\n]*\n[^\n]*\}\n/.exec(source)?.[0] ?? ''
-    expect(turn).not.toBe('')
-    const angle = (steps: string) => cockpit<number>(`const rest=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),0.4), g={ userData:{ insknob:{ object:{ quaternion:new THREE.Quaternion() }, rest } } }, other={};
-      let st=ownship; ${steps} ${turn}
-      const q=g.userData.insknob.object.quaternion, back=q.clone().multiply(rest.clone().invert()); return [2*Math.acos(Math.min(1,Math.abs(back.w)))/D2R, back.y/Math.sin(Math.acos(Math.min(1,Math.abs(back.w)))||1)*Math.sign(back.w||1)];`) as unknown as number[]
-    expect(angle('nav.ins.knob="off";')[0]).toBeCloseTo(0, 6)
-    const nav = angle('')
-    expect(nav[0]).toBeCloseTo(135, 6); expect(nav[1]).toBeCloseTo(-1, 6) // about the parent's -y, before the node's own rotation
-    expect(angle('nav.ins.knob="test";')[0]).toBeCloseTo(360 - 315, 6)
-    expect(angle('nav.ins.knob="off"; st=other;')[0]).toBeCloseTo(135, 6)
-  })
-  it('holds the knob\'s clip at OFF, and takes clicks on the painted set switches at the AMPCD\'s upper corners', () => {
-    expect(source).toMatch(/\n\t\tcase "insknob": f=0; break;/)
-    expect(source).toMatch(/\{ action:"heading\.set", at:\[6\.163,0\.211,-0\.095\], r:0\.006 \}, \{ action:"course\.set", at:\[6\.163,0\.209,0\.091\], r:0\.006 \}/)
-    expect(source).not.toMatch(/EFD_Switch/) // the model's own pair, an older panel's behind the shell, are not driven
   })
 })
 

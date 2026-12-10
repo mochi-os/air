@@ -1,0 +1,513 @@
+// Copyright © 2026 Mochisoft OÜ
+// SPDX-License-Identifier: AGPL-3.0-only
+// This file is part of Mochi, licensed under the GNU AGPL v3 with the
+// Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { readFileSync } from 'node:fs'
+import * as THREE from 'three'
+import { describe, expect, it } from 'vitest'
+import { CLICK, GLASS_LIFT, LAMP_LIFT, NOTCH, REACH, WINDOWS, disc, fit, fly, glass, pane, pick, press, release, rings, shade, shine, sight, step, turn, wheel, wired, type Control, type Lamp, type Points, type Ring } from './cockpit'
+
+// A pilot's eye at the origin looking forward (+x), a 1000 x 500 screen.
+function camera(fov = 45): THREE.PerspectiveCamera {
+  const c = new THREE.PerspectiveCamera(fov, 2, 0.01, 100)
+  c.position.set(0, 0, 0)
+  c.lookAt(1, 0, 0)
+  c.updateMatrixWorld(true)
+  c.updateProjectionMatrix()
+  return c
+}
+
+// a panel a metre ahead: a knob's joint at (1, 0, 0), its grip 1 cm out of
+// the panel toward the eye; a switch's 10 cm to starboard
+function panel(): { nodes: Map<string, THREE.Object3D>; points: Points } {
+  const knob = new THREE.Object3D()
+  knob.position.set(1, 0, 0)
+  const toggle = new THREE.Object3D()
+  toggle.position.set(1, 0, 0.1)
+  const root = new THREE.Group()
+  root.add(knob, toggle)
+  root.updateMatrixWorld(true)
+  const points: Points = {
+    joints: {},
+    cockpit: {
+      grips: {
+        knob: { centre: [-0.01, 0, 0], radius: 0.008, size: 'medium' },
+        toggle: { centre: [-0.01, 0, 0], radius: 0.004, size: 'small' },
+      },
+      sizes: { small: { radius: 0.005, bound: 0.006 }, medium: { radius: 0.012, bound: null } },
+      legends: [],
+    },
+  }
+  return { nodes: new Map([['knob', knob], ['toggle', toggle]]), points }
+}
+
+describe('rings', () => {
+  it("lands each grip's ring on the grip, its radius its size's ring as a sphere seen at its depth", () => {
+    const { nodes, points } = panel()
+    const c = camera()
+    const found = rings(nodes, points, c, 1000, 500)
+    const knob = found.find((r) => r.name === 'knob')!
+    expect(knob.x).toBeCloseTo(500, 6)
+    expect(knob.y).toBeCloseTo(250, 6)
+    expect(knob.depth).toBeCloseTo(0.99, 6)
+    const focal = 250 / Math.tan((45 / 2) * (Math.PI / 180))
+    expect(knob.radius).toBeCloseTo((0.012 * focal) / 0.99, 6)
+    const toggle = found.find((r) => r.name === 'toggle')!
+    expect(toggle.x).toBeGreaterThan(500) // starboard is to the right
+    expect(toggle.radius).toBeCloseTo((0.005 * focal) / 0.99, 6)
+  })
+
+  it('grows with the zoom as the grip does', () => {
+    const { nodes, points } = panel()
+    const c = camera()
+    const at1 = rings(nodes, points, c, 1000, 500)[0].radius
+    c.zoom = 4
+    c.updateProjectionMatrix()
+    expect(rings(nodes, points, c, 1000, 500)[0].radius).toBeCloseTo(4 * at1, 6)
+  })
+
+  it('rides its joint as the control moves', () => {
+    const { nodes, points } = panel()
+    const knob = nodes.get('knob')!
+    knob.position.y = 0.05
+    knob.updateMatrixWorld(true)
+    const r = rings(nodes, points, camera(), 1000, 500).find((k) => k.name === 'knob')!
+    expect(r.y).toBeLessThan(250) // up the screen
+  })
+
+  it('rides the joint a grip names in on, so turning its own leaves it where the pilot sees it', () => {
+    // an outer knob's grip off its shaft rides its mount (#337): the knob's own turn must not carry it round
+    const { nodes, points } = panel()
+    points.cockpit.grips.knob = { centre: [-0.01, 0.005, 0], radius: 0.008, size: 'medium', on: 'toggle' }
+    const before = rings(nodes, points, camera(), 1000, 500).find((k) => k.name === 'knob')!
+    const knob = nodes.get('knob')!
+    knob.rotation.x = Math.PI / 2
+    knob.updateMatrixWorld(true)
+    const after = rings(nodes, points, camera(), 1000, 500).find((k) => k.name === 'knob')!
+    expect([after.x, after.y]).toEqual([before.x, before.y])
+    const toggle = nodes.get('toggle')!
+    toggle.position.y = 0.05
+    toggle.updateMatrixWorld(true)
+    expect(rings(nodes, points, camera(), 1000, 500).find((k) => k.name === 'knob')!.y).toBeLessThan(before.y) // with the joint it rides
+    // or on the cockpit's fixed bone, which every joint hangs from but which is no joint itself
+    const fixed = new THREE.Bone()
+    fixed.name = 'fixed'
+    const parent = toggle.parent!
+    parent.add(fixed)
+    fixed.add(toggle, nodes.get('knob')!)
+    fixed.position.y = -0.05
+    parent.updateMatrixWorld(true)
+    points.cockpit.grips.knob = { centre: [1 - 0.01, 0.05, 0], radius: 0.008, size: 'medium', on: 'fixed' }
+    const fixedRing = rings(nodes, points, camera(), 1000, 500).find((k) => k.name === 'knob')
+    expect(fixedRing).toBeDefined()
+    expect(fixedRing!.y).toBeCloseTo(250, 6) // the fixed bone's 5 cm down takes its 5 cm up back to the middle of the view
+  })
+
+  it('gives a grip behind the eye no ring', () => {
+    const { nodes, points } = panel()
+    const c = camera()
+    c.lookAt(-1, 0, 0)
+    c.updateMatrixWorld(true)
+    expect(rings(nodes, points, c, 1000, 500)).toEqual([])
+  })
+})
+
+describe('pick', () => {
+  const ring = (name: string, x: number, radius: number, depth = 1): Ring => ({ name, x, y: 100, radius, depth, world: new THREE.Vector3() })
+
+  it('takes the ring holding the pointer, and none where no ring does', () => {
+    const list = [ring('a', 100, 10), ring('b', 200, 10)]
+    expect(pick(list, 105, 100)?.name).toBe('a')
+    expect(pick(list, 150, 100)).toBeNull()
+  })
+
+  it('takes the nearer centre where two rings overlap', () => {
+    const list = [ring('large', 100, 40), ring('small', 120, 8)]
+    expect(pick(list, 118, 100)?.name).toBe('small')
+    expect(pick(list, 105, 100)?.name).toBe('large')
+  })
+
+  it('passes over a grip the pilot cannot see', () => {
+    const list = [ring('hidden', 100, 10), ring('behind', 104, 10)]
+    expect(pick(list, 101, 100, (r) => r.name !== 'hidden')?.name).toBe('behind')
+  })
+})
+
+describe('step and turn', () => {
+  const toggle: Control = { motion: 'rotate', positions: 2 }
+  const knob: Control = { motion: 'rotate', positions: 4 }
+  const smooth: Control = { motion: 'rotate', smooth: true }
+  const button: Control = { motion: 'slide', momentary: true }
+
+  it('flips a two-position control on either button', () => {
+    expect([step(toggle, 0, 1), step(toggle, 0, -1), step(toggle, 1, 1), step(toggle, 1, -1)]).toEqual([1, 1, 0, 0])
+  })
+
+  it('steps a detented knob a detent, held at its stops', () => {
+    expect([step(knob, 1, 1), step(knob, 1, -1), step(knob, 3, 1), step(knob, 0, -1)]).toEqual([2, 0, 3, 0])
+  })
+
+  it('turns a smooth knob a fifth a click, held at its ends', () => {
+    expect(step(smooth, 0.5, 1)).toBeCloseTo(0.5 + CLICK)
+    expect(step(smooth, 0.1, -1)).toBe(0)
+  })
+
+  it('presses a momentary control', () => {
+    expect(step(button, 0, -1)).toBe(1)
+  })
+
+  it('turns a knob with the wheel, a detent or a little a notch, and nothing else', () => {
+    expect(turn(knob, 1, 1)).toBe(2)
+    expect(turn(knob, 1, -2)).toBe(0) // held at its stop
+    expect(turn(smooth, 0.5, 2)).toBeCloseTo(0.5 + 2 * NOTCH)
+    expect(turn(toggle, 0, 1)).toBe(0)
+    expect(turn(button, 0, 1)).toBe(0)
+  })
+})
+
+describe('sight', () => {
+  // a ring's grip a metre ahead of the eye, and a plate 10 cm square across
+  // the sight line half way there
+  const eye = new THREE.Vector3()
+  const ring: Ring = { name: 'switch', x: 0, y: 0, radius: 5, depth: 1, world: new THREE.Vector3(1, 0, 0) }
+  function plate(at: number): THREE.Mesh {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.1), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }))
+    m.rotation.y = Math.PI / 2
+    m.position.x = at
+    m.updateMatrixWorld(true)
+    return m
+  }
+
+  it('sees a grip nothing stands in front of', () => {
+    expect(sight(ring, eye, [plate(1.5)])).toBe(true)
+  })
+
+  it('hides a grip behind another part', () => {
+    expect(sight(ring, eye, [plate(0.5)])).toBe(false)
+  })
+
+  it('hides a grip behind a part drawn on another layer, as the ownship draws its own', () => {
+    const p = plate(0.5)
+    p.layers.set(5)
+    expect(sight(ring, eye, [p])).toBe(false)
+  })
+
+  it("sees through the control's own parts, its grip's centre inside them", () => {
+    // a skinned plate following the switch's own bone, in front of its grip
+    const bone = new THREE.Bone()
+    bone.name = 'switch'
+    const other = new THREE.Bone()
+    other.name = 'guard'
+    const geometry = new THREE.PlaneGeometry(0.1, 0.1)
+    geometry.rotateY(Math.PI / 2)
+    geometry.translate(0.9, 0, 0)
+    const count = geometry.attributes.position.count
+    const skin = (index: number) => {
+      geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(count * 4).map((_, i) => (i % 4 ? 0 : index)), 4))
+      geometry.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array(count * 4).map((_, i) => (i % 4 ? 0 : 1)), 4))
+    }
+    skin(0)
+    const mesh = new THREE.SkinnedMesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }))
+    const root = new THREE.Group()
+    root.add(bone, other, mesh)
+    root.updateMatrixWorld(true)
+    mesh.bind(new THREE.Skeleton([bone, other]))
+    expect(sight(ring, eye, [mesh])).toBe(true)
+    skin(1) // the same plate on the guard's bone: it hides the switch
+    expect(sight(ring, eye, [mesh])).toBe(false)
+    // and on a part a hand reaches round (the stick's, the throttles', the seat's: #337) it hides nothing
+    expect(sight(ring, eye, [mesh], undefined, new Set(['guard']))).toBe(true)
+    expect(sight(ring, eye, [mesh], undefined, new Set(['stick']))).toBe(false)
+  })
+})
+
+describe('a fitted cockpit', () => {
+  // a cockpit with a toggle, a detented knob, a momentary button, a flown
+  // lever (a throttle's), a three-way rocker sprung to its middle and a guard
+  // holding the toggle at its second position, each a bone of one skinned
+  // panels mesh, as cockpit.py builds them, and a lamp the toggle lights at
+  // its first
+  function built(): { root: THREE.Group; points: Points } {
+    const root = new THREE.Group()
+    const fixed = new THREE.Bone()
+    fixed.name = 'fixed'
+    root.add(fixed)
+    const bones = [fixed]
+    for (const [name, x] of [['toggle', 1], ['knob', 1.1], ['button', 1.2], ['lever', 1.3], ['rocker', 1.4], ['guard', 1.5], ['three', 1.6]] as [string, number][]) {
+      const b = new THREE.Bone()
+      b.name = name
+      b.position.set(x, 0, 0)
+      fixed.add(b)
+      bones.push(b)
+    }
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3))
+    geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(12), 4))
+    geometry.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]), 4))
+    const panels = new THREE.SkinnedMesh(geometry, new THREE.MeshBasicMaterial())
+    panels.name = 'panels'
+    root.add(panels)
+    root.updateMatrixWorld(true)
+    panels.bind(new THREE.Skeleton(bones))
+    const points: Points = {
+      joints: {
+        toggle: { motion: 'rotate', axis: [0, 0, 1], drive: 'cockpit.toggle', keys: [[0, -0.3], [1, 0.3]], positions: 2 },
+        knob: { motion: 'rotate', axis: [-1, 0, 0], drive: 'cockpit.knob', keys: [[0, 0], [3, -1.5]], positions: 4 },
+        button: { motion: 'slide', axis: [-1, 0, 0], drive: 'cockpit.button', keys: [[0, 0], [1, -0.003]], momentary: true },
+        lever: { motion: 'rotate', axis: [0, 0, -1], drive: 'cockpit.lever', keys: [[-0.1, -0.04], [0, 0], [0.75, 0.2], [1, 0.4]], flown: true },
+        rocker: { motion: 'rotate', axis: [0, 0, 1], drive: 'cockpit.rocker', keys: [[0, -0.2], [1, 0], [2, 0.2]], positions: 3, rest: 1, springs: [0, 2] },
+        guard: { motion: 'rotate', axis: [0, 0, -1], drive: 'cockpit.guard', keys: [[0, 0], [1, 1.5]], positions: 2, holds: { drive: 'cockpit.toggle', value: 1 } },
+        // a three-way lever standing out toward the pilot, its positions running from the top down
+        three: { motion: 'rotate', axis: [0, 0, 1], drive: 'cockpit.three', keys: [[0, -0.3], [1, 0], [2, 0.3]], positions: 3, rest: 1 },
+      },
+      cockpit: {
+        // the lever's grip at its tip, off its axis; the knob's on its axis
+        grips: { three: { centre: [-0.02, 0, 0], radius: 0.005, size: 'small' }, knob: { centre: [0, 0, 0], radius: 0.005, size: 'small' } },
+        sizes: {}, legends: [{ text: 'ON', at: [0, 0.01, 0], right: [0, 0, 1], up: [0, 1, 0], height: 0.004, group: 'panel', joint: 'fixed' }],
+        lamps: {
+          toggle_light: { at: [-0.01, 0.02, 0], normal: [-1, 0, 0], right: [0, 0, 1], up: [0, 1, 0], size: [0.008, 0.005], colour: 'amber', joint: 'fixed', lit: { drive: 'cockpit.toggle', value: 0 } },
+          fire: { at: [-0.01, 0.03, 0], normal: [-1, 0, 0], right: [0, 0, 1], up: [0, 1, 0], size: [0.01, 0.006], colour: 'red', joint: 'toggle' },
+        },
+      },
+    }
+    return { root, points }
+  }
+  const ring = (name: string): Ring => ({ name, x: 0, y: 0, radius: 1, depth: 1, world: new THREE.Vector3() })
+
+  it('rigs its joints and lays its legends', () => {
+    const { root, points } = built()
+    const f = fit(root, points, () => new THREE.MeshBasicMaterial())
+    expect([...f.nodes.keys()].sort()).toEqual(['button', 'guard', 'knob', 'lever', 'rocker', 'three', 'toggle'])
+    expect([...f.legends.keys()]).toEqual(['panel'])
+  })
+
+  it('works a control a click asks for, and moves its bone', () => {
+    const { root, points } = built()
+    const f = fit(root, points, () => new THREE.MeshBasicMaterial())
+    const toggle = f.nodes.get('toggle')!
+    const rest = toggle.quaternion.clone()
+    expect(press(f, ring('toggle'), -1)).toBe(true)
+    expect(f.values['cockpit.toggle']).toBe(1)
+    expect(toggle.quaternion.angleTo(rest)).toBeCloseTo(0.6, 6) // from its first position's lean to its second's
+    expect(press(f, null, 1)).toBe(false)
+    expect(press(f, ring('toggle'), 0)).toBe(false) // the middle button pushes and pulls: nothing here does
+  })
+
+  it('opens with every control posed at its rest, its first position where it has none', () => {
+    const { root, points } = built()
+    const f = fit(root, points, () => new THREE.MeshBasicMaterial())
+    expect(f.values['cockpit.rocker']).toBe(1)
+    expect(f.values['cockpit.toggle']).toBe(0)
+    // the toggle drawn straight out leans to its first position, the rocker stands at its middle
+    expect(f.nodes.get('toggle')!.quaternion.angleTo(new THREE.Quaternion())).toBeCloseTo(0.3, 6)
+    expect(f.nodes.get('rocker')!.quaternion.angleTo(new THREE.Quaternion())).toBeCloseTo(0, 6)
+  })
+
+  it('holds a control moved into a sprung position, then lets it spring back to its rest', () => {
+    const { root, points } = built()
+    const f = fit(root, points, () => new THREE.MeshBasicMaterial())
+    for (const [direction, held] of [[1, 2], [-1, 0]]) {
+      press(f, ring('rocker'), direction)
+      expect(f.values['cockpit.rocker']).toBe(held)
+      expect(f.nodes.get('rocker')!.quaternion.angleTo(new THREE.Quaternion())).toBeCloseTo(0.2, 6)
+      expect(release(f)).toBe(true)
+      expect(f.values['cockpit.rocker']).toBe(1)
+      expect(f.nodes.get('rocker')!.quaternion.angleTo(new THREE.Quaternion())).toBeCloseTo(0, 6)
+    }
+    // a position it does not spring from stays: the toggle's second
+    press(f, ring('toggle'), 1)
+    expect(release(f)).toBe(false)
+    expect(f.values['cockpit.toggle']).toBe(1)
+  })
+
+  it('moves a control up, forward, right or clockwise on the right button, whichever way its positions run', () => {
+    const { root, points } = built()
+    const f = fit(root, points, () => new THREE.MeshBasicMaterial())
+    expect(f.sense).toEqual({ three: -1 }) // the lever's positions run down; the knob's grip barely moves, so it keeps its clockwise order
+    // an outer knob's grip on its ring, riding its mount (#337), does not turn with the knob: read as turning, below its
+    // shaft it would move to the left and reverse the knob's clockwise order
+    const outer = built()
+    outer.points.cockpit.grips.knob = { centre: [1.09, -0.02, 0], radius: 0.005, size: 'small', on: 'fixed' }
+    expect(fit(outer.root, outer.points, () => new THREE.MeshBasicMaterial()).sense).toEqual({ three: -1 })
+    press(f, ring('three'), 1)
+    expect(f.values['cockpit.three']).toBe(0) // up, to its first
+    press(f, ring('three'), -1)
+    press(f, ring('three'), -1)
+    expect(f.values['cockpit.three']).toBe(2)
+    press(f, ring('knob'), 1)
+    expect(f.values['cockpit.knob']).toBe(1) // clockwise, to its next
+    expect(wheel(f, ring('three'), 1)).toBe(true)
+    expect(f.values['cockpit.three']).toBe(1) // the wheel away from the pilot moves it up too
+  })
+
+  it('puts the switch a guard holds at its position as the guard closes, and leaves it as the guard opens', () => {
+    const { root, points } = built()
+    const f = fit(root, points, () => new THREE.MeshBasicMaterial())
+    press(f, ring('guard'), 1) // open
+    expect(f.values['cockpit.toggle']).toBe(0)
+    press(f, ring('guard'), 1) // closed
+    expect(f.values['cockpit.guard']).toBe(0)
+    expect(f.values['cockpit.toggle']).toBe(1)
+    expect(f.nodes.get('toggle')!.quaternion.angleTo(new THREE.Quaternion())).toBeCloseTo(0.3, 6)
+  })
+
+  it("lays each lamp's glow on its lens riding its joint, hidden, and lights one its switch alone lights at its position", () => {
+    const { root, points } = built()
+    const f = fit(root, points, () => new THREE.MeshBasicMaterial(), (colour) => new THREE.MeshBasicMaterial({ name: colour }))
+    const light = f.lamps.get('toggle_light')!, fire = f.lamps.get('fire')!
+    expect([...f.lamps.keys()].sort()).toEqual(['fire', 'toggle_light'])
+    expect(light.visible).toBe(false)
+    expect((light.material as THREE.Material).name).toBe('amber')
+    root.updateMatrixWorld(true)
+    const where = new THREE.Vector3().setFromMatrixPosition(light.matrixWorld)
+    expect(where.x).toBeCloseTo(-0.01 - LAMP_LIFT, 6) // lifted toward the pilot
+    expect(where.y).toBeCloseTo(0.02, 6)
+    expect(new THREE.Vector3(0, 0, 1).applyQuaternion(light.getWorldQuaternion(new THREE.Quaternion())).x).toBeCloseTo(-1, 6) // facing the pilot
+    expect(fire.parent).toBe(f.nodes.get('toggle'))
+    const on = (_: string, lamp?: Lamp) => !!lamp && wired(f, lamp)
+    expect(shine(f, on)).toBe(true)
+    expect([light.visible, fire.visible]).toEqual([true, false]) // the toggle at its first; the fire light the engine's
+    press(f, ring('toggle'), 1)
+    expect(shine(f, on)).toBe(true)
+    expect(light.visible).toBe(false)
+    expect(shine(f, on)).toBe(false)
+  })
+
+  it('holds a momentary control while pressed and lets it spring back', () => {
+    const { root, points } = built()
+    const f = fit(root, points, () => new THREE.MeshBasicMaterial())
+    const button = f.nodes.get('button')!
+    press(f, ring('button'), -1)
+    expect(button.position.x).toBeCloseTo(1.2 + 0.003, 6)
+    expect(release(f)).toBe(true)
+    expect(button.position.x).toBeCloseTo(1.2, 6)
+    expect(release(f)).toBe(false)
+  })
+
+  it('turns a detented knob with the wheel, and leaves the wheel to the view elsewhere', () => {
+    const { root, points } = built()
+    const f = fit(root, points, () => new THREE.MeshBasicMaterial())
+    expect(wheel(f, ring('knob'), 1)).toBe(true)
+    expect(f.values['cockpit.knob']).toBe(1)
+    expect(wheel(f, ring('toggle'), 1)).toBe(false)
+    expect(wheel(f, ring('button'), 1)).toBe(false)
+    expect(wheel(f, null, 1)).toBe(false)
+  })
+
+  it('moves a flown control from the flight alone, never by a click or the wheel', () => {
+    const { root, points } = built()
+    const f = fit(root, points, () => new THREE.MeshBasicMaterial())
+    const lever = f.nodes.get('lever')!
+    const rest = lever.quaternion.clone()
+    expect(fly(f, { 'cockpit.lever': 0.75 })).toBe(true)
+    expect(lever.quaternion.angleTo(rest)).toBeCloseTo(0.2, 6)
+    expect(fly(f, { 'cockpit.lever': 0.75 })).toBe(false) // unchanged, so not posed again
+    expect(fly(f, { 'cockpit.lever': -0.1 })).toBe(true)
+    expect(lever.quaternion.angleTo(rest)).toBeCloseTo(0.04, 6)
+    expect(press(f, ring('lever'), 1)).toBe(false)
+    expect(wheel(f, ring('lever'), 1)).toBe(false)
+    expect(f.values['cockpit.lever']).toBe(-0.1)
+  })
+})
+
+describe('shade', () => {
+  it("fits the cockpit sun's shadow box round the cockpit, looking along the sun's rays", () => {
+    const light = new THREE.DirectionalLight()
+    const centre = new THREE.Vector3(10, 2, -3)
+    shade(light, centre, new THREE.Vector3(0, 2, 0))
+    const c = light.shadow.camera
+    expect([c.left, c.right, c.bottom, c.top]).toEqual([-REACH, REACH, -REACH, REACH])
+    expect(light.position.toArray()).toEqual([10, 2 + 4 * REACH, -3])
+    expect(light.target.position.toArray()).toEqual([10, 2, -3])
+    expect(c.near).toBeLessThan(4 * REACH - REACH)
+    expect(c.far).toBeGreaterThan(4 * REACH + REACH)
+  })
+})
+
+describe('glass', () => {
+  // a display's glass facing aft (-x) and leaning back, its top forward:
+  // corners top left, top right, bottom right, bottom left as the pilot sees them
+  const corners = [[5.6, 1.05, -0.23], [5.6, 1.05, -0.1], [5.53, 0.95, -0.1], [5.53, 0.95, -0.23]]
+
+  it('lays its picture on the glass, lifted toward the pilot', () => {
+    const g = glass(corners)
+    const p = g.attributes.position
+    const normal = new THREE.Vector3(-0.1, 0.07, 0).normalize()
+    for (let k = 0; k < 4; k++) {
+      const v = new THREE.Vector3().fromBufferAttribute(p, k).sub(new THREE.Vector3(...corners[k]))
+      expect(v.length()).toBeCloseTo(GLASS_LIFT, 6)
+      expect(v.dot(normal)).toBeCloseTo(GLASS_LIFT, 6)
+    }
+  })
+
+  it("turns its picture upright, top left to the glass's top left, and faces the pilot", () => {
+    const g = glass(corners)
+    const uv = g.attributes.uv
+    expect([uv.getX(0), uv.getY(0)]).toEqual([0, 1])
+    expect([uv.getX(2), uv.getY(2)]).toEqual([1, 0])
+    const n = new THREE.Vector3().fromBufferAttribute(g.attributes.normal, 0)
+    expect(n.x).toBeLessThan(-0.5)
+  })
+})
+
+describe('WINDOWS', () => {
+  it("draws every glass the cockpit's points name that no display's pages fill, and no other", () => {
+    const points = JSON.parse(readFileSync(new URL('../assets/fa18c-cockpit.json', import.meta.url), 'utf8'))
+    const displays = new Set(['display_left', 'display_right', 'display_centre'])
+    expect(Object.keys(points.cockpit.screens).filter((name) => !displays.has(name)).sort()).toEqual(Object.keys(WINDOWS).sort())
+  })
+})
+
+describe('disc', () => {
+  // a dial on a panel leaning back 30 deg from the pilot (who looks along +x, starboard +z), its up given a little off square
+  const lean = Math.PI / 6
+  const normal = [-Math.cos(lean), Math.sin(lean), 0]
+  const dial = { centre: [5.5, 0.7, 0.2], normal, up: [Math.sin(lean) + 0.05, Math.cos(lean), 0], radius: 0.0254 }
+
+  it("lays a disc on the dial's centre, lifted toward the pilot, its own size", () => {
+    const d = disc(dial)
+    const lift = d.position.clone().sub(new THREE.Vector3(...dial.centre))
+    expect(lift.length()).toBeCloseTo(GLASS_LIFT, 9)
+    expect(lift.dot(new THREE.Vector3(...normal))).toBeCloseTo(GLASS_LIFT, 9)
+    expect(d.radius).toBe(0.0254)
+  })
+
+  it('faces the pilot, its picture upright and the right way round', () => {
+    const d = disc(dial)
+    const face = new THREE.Vector3(0, 0, 1).applyQuaternion(d.quaternion)
+    expect(face.distanceTo(new THREE.Vector3(...normal))).toBeCloseTo(0, 6)
+    const top = new THREE.Vector3(0, 1, 0).applyQuaternion(d.quaternion)
+    expect(top.dot(face)).toBeCloseTo(0, 9)   // the given up squared to the face
+    expect(top.distanceTo(new THREE.Vector3(Math.sin(lean), Math.cos(lean), 0))).toBeCloseTo(0, 6)
+    expect(new THREE.Vector3(1, 0, 0).applyQuaternion(d.quaternion).z).toBeCloseTo(1, 6)   // the picture's right to starboard, as the pilot sees it
+  })
+})
+
+describe('pane', () => {
+  // the same glass: 0.13 m across, its height along its lean
+  const corners = [[5.6, 1.05, -0.23], [5.6, 1.05, -0.1], [5.53, 0.95, -0.1], [5.53, 0.95, -0.23]]
+  const lay = (corner: number[], p: ReturnType<typeof pane>) =>
+    new THREE.Vector3(corner[0] * p.width, corner[1] * p.height, 0).applyQuaternion(p.quaternion).add(p.position)
+
+  it("lays a plane's corners on the glass's, lifted toward the pilot", () => {
+    const p = pane(corners)
+    expect(p.width).toBeCloseTo(0.13, 6)
+    expect(p.height).toBeCloseTo(Math.hypot(0.07, 0.1), 6)
+    const normal = new THREE.Vector3(-0.1, 0.07, 0).normalize()
+    // the plane's top left (-w/2, h/2) on the glass's top left, round to its bottom left
+    const plane = [[-0.5, 0.5], [0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]]
+    plane.forEach((c, k) => {
+      const v = lay(c, p).sub(new THREE.Vector3(...corners[k]))
+      expect(v.length()).toBeCloseTo(GLASS_LIFT, 6)
+      expect(v.dot(normal)).toBeCloseTo(GLASS_LIFT, 6)
+    })
+  })
+
+  it('faces the pilot, its picture upright', () => {
+    const p = pane(corners)
+    expect(new THREE.Vector3(0, 0, 1).applyQuaternion(p.quaternion).x).toBeLessThan(-0.5)
+    expect(new THREE.Vector3(0, 1, 0).applyQuaternion(p.quaternion).y).toBeGreaterThan(0.5)
+    expect(new THREE.Vector3(1, 0, 0).applyQuaternion(p.quaternion).z).toBeCloseTo(1, 6)
+  })
+})
+

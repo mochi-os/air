@@ -371,6 +371,15 @@ sketch to several inches. Say which in the facts table.
 
 What went wrong on the F/A-18C, each a rule now:
 
+- **Hold an interior inside the skin by sections, not by rays along the axes.** A point counts as enclosed when a
+  ray each way along each axis meets the hull; points a fraction of an inch from the glass slip out through the
+  seam where a canopy meets its windscreen's arch, or where two mirrored halves meet on the centreline, and a
+  cockpit standing inside its canopy read as 63 points outside. Cut the hull and the interior at stations and
+  compare their widths at each height.
+- **Read the paint away from a part standing proud of the skin.** The bake draws a contact shadow along its edge,
+  black under it and falling over a texel or two beside it, and a fastener row along the canopy frame's lower
+  edge read its heads against that slope, not the paint. Cast in at neighbouring points round each read and
+  refuse it where the depth jumps; a jump between neighbours is an edge, a change spread over the span a curve.
 - **Compute the cause of a finding; never sort the photos by their readings and name the groups after.** The
   F/A-18C's lower side at FS 576-600 was noted as reading high "from below" and near nothing "level and high":
   the groups had been made from the readings, and the solved cameras put two of the "from below" photos 50 deg
@@ -858,6 +867,17 @@ What went wrong on the F/A-18C, each a rule now:
 - **A script named like a standard module hides it.** `python3 -I` puts a script's own folder first on the
   path, so a `trace.py` there is what `import trace` finds, for every module that imports it: name scripts
   for what they do in words the standard library does not use.
+- **A size fitted beside a pose can trade against it.** A part's width freed beside its pose wandered from 1.8
+  to 3.2 in at the same residuals, the pose turning 4-8 deg to match; fitting the part's place alone moved it
+  into its neighbour. Hold the cited size, fit the pose, and report the range the free size takes before
+  calling the source wrong.
+- **A numeric Jacobian's step can vanish in rounding.** Outlines rounded to 0.001 in left three free sizes
+  unmoved by a 1e-6 step, reading as "the photos do not constrain them". Round only what is written out, and
+  check a fit moved each free value before reading its result.
+- **A horizon does not judge a solved camera.** A helper read two cockpit cameras as 18 deg off from the tree
+  line in their photos; they fitted 63 and 110 marks through the cockpit's depth at 5-9 px. A display jet may
+  stand tilted, a wide lens bends its edges, and a tree line is not level. Check a camera by its marks'
+  misses; a photo whose camera only a few marks hold (a pilot's snapshot) supports a fit, never decides it.
 
 ## Files
 

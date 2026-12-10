@@ -4,7 +4,10 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import * as THREE from 'three'
+import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
+import { fit, fly, type Points } from './cockpit'
 
 // Configuration is a state, so it lives on the bottom-right status stack where
 // it can be read back; the centre banner keeps the events. Wing fold and the
@@ -16,6 +19,38 @@ import { describe, expect, it } from 'vitest'
 // AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
 const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 const catalogue = readFileSync(fileURLToPath(new URL('../components/GameCanvas.tsx', import.meta.url)), 'utf8')
+const points = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c-cockpit.json', import.meta.url)), 'utf8')) as Points
+
+// The detailed cockpit (#308) flown a frame as the engine flies it: cockpit.ts fits the points file's joints, each a
+// node under its parent at rest, and engine.ts's pit_wiring and pit_new_wire, their types stripped, read each wired
+// control's drive from the game, in a scope that hands every name they reach the test's state or a stand-in answering
+// everything.
+const loose: unknown = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPrimitive ? () => 0 : loose), apply: () => loose })
+function frame(scope: Record<string, unknown>) {
+  const root = new THREE.Group(), nodes = new Map<string, THREE.Object3D>()
+  const node = (name: string): THREE.Object3D => {
+    const made = nodes.get(name)
+    if (made) return made
+    const o = new THREE.Object3D(); o.name = name; nodes.set(name, o)
+    const parent = points.joints[name]?.parent
+    ;(parent ? node(parent) : root).add(o)
+    return o
+  }
+  for (const name of Object.keys(points.joints)) node(name)
+  const f = fit(root, points, () => new THREE.MeshBasicMaterial())
+  const lift = (name: string) => { const start = source.indexOf(`\nfunction ${name}(`); expect(start, name).toBeGreaterThan(0); const end = /\n(?=\S)/.exec(source.slice(start + 1)); return source.slice(start, end ? start + 1 + end.index + 1 : undefined) }
+  const text = ts.transpileModule(lift('pit_wiring') + lift('pit_new_wire'), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
+  scope.pit_wires = null
+  scope.pit_wire_lists = new WeakMap()
+  const world = new Proxy(scope as Record<string | symbol, unknown>, {
+    has: (t, k) => k in t || !(k in globalThis),
+    get: (t, k) => (k in t ? t[k] : k === Symbol.unscopables ? undefined : loose),
+    set: (t, k, v) => { t[k] = v; return true },
+  })
+  const wire = new Function('world', `with(world){ ${text}\n return pit_new_wire; }`)(world)
+  fly(f, wire(f, {}))
+  return f
+}
 
 const stackCode = /\n\t\{ const rows=\[\]; {3}\/\/ bottom of the stack first\n[\s\S]*?\n\t\thud_stack\.right=stack_draw\(rows,HW-40,HH-52-raise\); \}\n/.exec(source)?.[0] ?? ''
 const cautionCode = /\n\tif\(fold_handle!=="lock"\) push\("WING UNLK"\);[\s\S]*?push\("PROBE UNLK"\);/.exec(source)?.[0] ?? ''
@@ -73,8 +108,14 @@ describe('wing fold and the parking brake follow their handles', () => {
   })
 
   it('stands the handle out of the panel along its shaft while it is out of LOCK', () => {
-    expect(source).toMatch(/\{ name:"foldpull",\s+node:"Wing_Fold_Switch_AN_Switch_743", trans:\[0,0,-1\], gain:0\.015, gauge:"foldpull" \}/)
-    expect(source).toMatch(/\n\t\tfoldpull:fold_handle==="lock"\?0:1,/)
+    const joint = points.joints.wing_fold_pull, shaft = new THREE.Vector3().fromArray(joint.axis!).normalize()
+    expect(joint.keys!.map(([at, out]) => [at, +out.toFixed(5)])).toEqual([[0, 0], [1, 0.01524]]) // 0.6 in out
+    expect(points.joints.wing_fold.parent).toBe('wing_fold_pull') // the handle's turn rides it out
+    for (const [handle, out] of [['lock', 0], ['spread', 1], ['hold', 1], ['fold', 1]] as [string, number][]) {
+      const f = frame({ fold_handle: handle })
+      expect(f.values[joint.drive!], handle).toBe(out)
+      expect(f.nodes.get('wing_fold_pull')!.position.distanceTo(shaft.clone().multiplyScalar(0.01524 * out)), handle).toBeCloseTo(0, 9)
+    }
   })
 
   it('lights PARK green on the handle, with no in-motion state', () => {
@@ -172,6 +213,10 @@ describe('the AI light in the HUD view', () => {
     expect(stack({ ai: 2, authentic: true })).toEqual([])
   })
   it('follows the light: the lamp and the row read one state', () => {
-    expect(source).toMatch(/\{ const ai=rwr_ai\(\); lamp_set\(l\.ai,ai===1\|\|\(ai===2&&rwr_flash\(\)\)\); \}/)
+    const line = /\n\t\{ const ai=rwr_ai\(\); lit\.threat_interceptor=[^\n]*\n/.exec(source)?.[0] ?? ''
+    expect(line).not.toBe('')
+    const lamp = (ai: number, flash: boolean) => new Function('ai', 'flash', `const lit={}, rwr_ai=()=>ai, rwr_flash=()=>flash; ${line} return lit.threat_interceptor;`)(ai, flash) as boolean
+    for (const ai of [0, 1, 2] as const) for (const lit of [true, false]) expect(lamp(ai, lit), `${ai} ${lit}`).toBe(stack({ ai, lit }).includes('AM:AI'))
+    expect(points.cockpit.lamps!.threat_interceptor.colour).toBeTruthy() // the glareshield's AI lens
   })
 })

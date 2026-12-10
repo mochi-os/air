@@ -97,21 +97,20 @@ describe('the score and trim rows', () => {
     expect(run('return [score_text("red"),score_text("blue")];')).toEqual(['ROT 12.345', 'BLAU 0'])
   })
 
-  it('draws the map\'s scores, the stack\'s and its calibration row through them', () => {
+  it('draws the map\'s scores and the stack\'s through them', () => {
     expect(source).toMatch(/mctx\.fillText\(score_text\("red"\),24,70\);/)
     expect(source).toMatch(/mctx\.fillText\(score_text\("blue"\),24,88\);/)
     expect(source).toMatch(/rows\.push\(\["#5a86ff",score_text\("blue"\)\]\);\n\t+rows\.push\(\["#ff5a48",score_text\("red"\)\]\);/)
-    expect(source).toMatch(/rows\.push\(\[AM,translate\("STAB \{cycle\}",\{cycle:figure\(stab_cycle,0\)\}\)\]\)/)
     expect(source).not.toMatch(/"(RED|BLUE|TRIM|STAB) "\+/)
   })
 })
 
-// The draws and panel turns that run every frame keep their working in scratch
-// made once (#94): every object made there was garbage by the next frame.
+// The draws that run every frame keep their working in scratch made once (#94):
+// every object made there was garbage by the next frame.
 describe('the per-frame draws', () => {
   const top = (name: string) => { const start = source.indexOf(`\nfunction ${name}(`); const end = source.slice(start + 1).search(/\n(?=\S)/); return start < 0 ? '' : source.slice(start, start + 1 + end) }
   it('make no vectors, copies, closures or serialised keys of their own', () => {
-    for (const name of ['plates_turn', 'centre_turn', 'update_papi', 'glass_rect', 'hud_field', 'hud_edge', 'hud_launch_zone', 'draw_hmd', 'known', 'pointer_draw', 'hints_watch', 'hints_runway']) {
+    for (const name of ['update_papi', 'glass_rect', 'hud_field', 'hud_edge', 'hud_launch_zone', 'draw_hmd', 'known', 'pointer_draw', 'hints_watch', 'hints_runway']) {
       const body = top(name)
       expect(body, name).not.toBe('')
       expect(body, name).not.toMatch(/new THREE\.|Object\.(entries|values)\(|JSON\.stringify\(|\.filter\(|\.map\(|=>|homeward\(/)

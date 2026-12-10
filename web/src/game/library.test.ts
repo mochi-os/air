@@ -199,15 +199,14 @@ describe('the wiring', () => {
 
   it('is where the flight takes its jet, stores and missile from, cloning each', () => {
     expect(engine).toMatch(
-      /const stocked=await model_stock\(spec\.url, renderer\);/
+      /const stocked=await model_stock\(e\.url, renderer\), leg=points\.gear\.left;/
     )
     expect(engine).toMatch(
-      /const gltf=\{ scene:stocked\.scene\.clone\(true\), animations:stocked\.animations \};/
+      /proto\.add\(stocked\.scene\.clone\(true\)\);/
     )
     expect(engine).toMatch(
       /async function load_split\(url\)\{ return \(await model_stock\(url, renderer\)\)\.scene\.clone\(true\); \}/
     )
-    expect(engine).toMatch(/const lit=mm\.clone\(\); lit\.emissiveMap=mm\.map;/) // the cockpit backlight on this jet's own copy of the material
     expect(engine).not.toMatch(/loader\.parse\(clean, "",\n\t\t\tasync gltf=>/)
   })
 

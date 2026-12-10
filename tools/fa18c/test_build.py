@@ -1319,6 +1319,7 @@ class KeyTest(unittest.TestCase):
 		"bakes": (None, ("	shade = texels(occlusion)[..., 0]\n", "	shade = texels(occlusion)[..., 0]   # changed\n")),
 		"opened": (None, ('OPENED = {"gear.doors": 1.0, "gear.nose": 1.0, "gear.main": 1.0, "speedbrake": 1.0, "probe": 1.0}', 'OPENED = {"gear.doors": 1.0, "gear.nose": 1.0, "gear.main": 0.9, "speedbrake": 1.0, "probe": 1.0}')),
 		"finish": (lambda l: l["paint"]["gear"].update(white=[150, 150, 152]), None),
+		"glass": (lambda l: l["glass"].update(glass=[1.0, 0.9, 0.8]), None),
 		"atlas": (None, ("ATLAS = 4096\n", "ATLAS = 2048\n")),
 		"store_bakes": (None, ("	occlusion = np.ones((size, size), np.float32)\n", "	occlusion = np.ones((size, size), np.float32)   # changed\n")),
 		"reach": (None, ("STORE_REACH = 12.0\n", "STORE_REACH = 12.5\n")),
@@ -1380,6 +1381,10 @@ class KeyTest(unittest.TestCase):
 
 	def test_the_gears_finishes_bake_nowhere(self):
 		self.assertEqual(self.moved("finish"), {"paint": False, "stores": False})
+
+	def test_the_glass_bakes_the_jet_alone(self):
+		# the occlusion's rays pass through the canopy to the cockpit under it
+		self.assertEqual(self.moved("glass"), {"paint": True, "stores": False})
 
 	def test_the_open_pose_counts_in_the_jets_key_alone(self):
 		self.assertEqual(self.moved("opened"), {"paint": True, "stores": False})

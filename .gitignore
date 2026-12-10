@@ -39,3 +39,10 @@ __pycache__/
 
 # Vendored shared Starlark library (symlink; materialised into release zip)
 
+# A model under construction, shown in the model viewer beside the game's
+# (tools/*/README.md): kept out of git, each committed copy stays in history
+web/src/assets/*-new.glb
+web/src/assets/*-new.json
+
+# working files of sandboxed tool steps (tools/ is read-only in the sandbox)
+/local/

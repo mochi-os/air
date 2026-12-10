@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
+import points from '../assets/fa18c.json'
 
 // Distance stages (#3): another aircraft is drawn in full, then as a merged
 // medium model, a far silhouette and a dot as it shrinks on screen, and the
@@ -13,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 // module scope), so the functions are lifted from its text and run with
 // stand-ins.
 const source = readFileSync(
-  fileURLToPath(new URL('./engine.ts', import.meta.url)),
+  process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), // AIR_ENGINE_SOURCE: a negative control's scratch copy
   'utf8'
 )
 
@@ -45,6 +46,7 @@ interface Stages {
   down: Part
   burner: Part
   far: Part
+  loadout: Part
 }
 interface Jet {
   gear?: number
@@ -74,6 +76,7 @@ const staged = (): Stages => ({
   down: part(),
   burner: part(),
   far: part(),
+  loadout: part(),
 })
 
 // harness runs the stages over the bandit and, where given, the wrecks (#185)
@@ -153,6 +156,7 @@ describe('distance stages', () => {
       up: s.up.visible,
       down: s.down.visible,
       far: s.far.visible,
+      loadout: s.loadout.visible,
     })
     at(h, 200)
     expect(shown()).toMatchObject({ parts: true, root: false })
@@ -165,6 +169,7 @@ describe('distance stages', () => {
       up: true,
       down: false,
       far: false,
+      loadout: true,
     })
     h.jet.gear = 0
     at(h, 1000)
@@ -175,6 +180,7 @@ describe('distance stages', () => {
       up: false,
       down: true,
       far: false,
+      loadout: true,
     })
     at(h, 5000)
     expect(shown()).toEqual({
@@ -184,6 +190,7 @@ describe('distance stages', () => {
       up: false,
       down: false,
       far: true,
+      loadout: false,
     })
     at(h, 15000)
     expect(shown()).toMatchObject({ parts: false, root: false })
@@ -267,13 +274,56 @@ describe('distance stages', () => {
 describe('distance stages in the engine', () => {
   it('loads the stages after each airframe and hangs them on every other jet, never the ownship', () => {
     expect(source).toMatch(
-      /fleet\[kind\]=\{ proto, rig, profile:gun_profile\(proto,AIRCRAFT_MODELS\[kind\]\|\|\{\}\) \};\n\t+void init_far_model\(kind\);/
+      /fleet\[kind\]=\{ profile:exterior_profile\(fleet_exterior\[kind\]\) \};\n\t+void init_far_model\(kind\);/
     )
-    expect(source).toMatch(/\tg\.add\(m\);\n\tfor\(const s of spec\.shift\|\|\[\]\)\{[^\n]*\n\tstages_attach\(g,kind\);/)
+    expect(source).toMatch(/\n\tstages_attach\(g,kind\);\n\tairframe_show\(g,true\);/) // after the exterior is laid in the group
     expect(lift('stages_attach')).toMatch(
-      /if\(g\.userData\.player\|\|!far\|\|far==="loading"\|\|!m\) return;/
+      /if\(g\.userData\.player\|\|!far\|\|far==="loading"\|\|!g\.userData\.exterior\) return;/
     )
-    expect(source).toMatch(/fa18c:\{ url:fa18c_old_url, far:fa18c_far_url,/)   // the distant stages are cut from the old model, in its frame, until they are rebuilt from ours
+    expect(source).toMatch(/fa18c:\{ far:fa18c_far_url, length:17\.07,/)
+    expect(source).not.toMatch(/\n\t\tstages:\{/) // no frame of their own: they are cut from our model in its frame (#49)
+  })
+
+  it('hangs the stages where our model hangs, its store parts gathered apart from the airframe', () => {
+    const run = new Function(
+      'THREE',
+      `const fleet_far={}, LAYER_MIRROR=3;
+      const stage_show=(g,i,gear)=>{ g.userData.shown=[i,gear]; };
+      ${lift('stages_stores')}
+      ${lift('stages_attach')}
+      return { stages_attach, fleet_far };`
+    )(THREE) as {
+      stages_attach: (g: THREE.Group, kind: string) => void
+      fleet_far: Record<string, THREE.Object3D>
+    }
+    const far = new THREE.Group()
+    for (const name of ['airframe', 'up', 'down', 'burner', 'far', 'pylon_2', 'tank_5']) {
+      const o = new THREE.Mesh()
+      o.name = name
+      far.add(o)
+    }
+    run.fleet_far.fa18c = far
+    const g = new THREE.Group()
+    const object = new THREE.Group()
+    g.userData = { exterior: { object, frame: new THREE.Vector3(1.5, -2.25, 0), points: { stores: ['pylon_2', 'tank_5', 'rack_7'] } } }
+    run.stages_attach(g, 'fa18c')
+    const s = g.userData.stages
+    expect(s.holder.parent).toBe(g)
+    expect(s.holder.position.toArray()).toEqual([1.5, -2.25, 0]) // the exterior's own offset in the group, no turn or scale
+    expect(s.holder.quaternion.equals(new THREE.Quaternion())).toBe(true)
+    expect(s.holder.scale.toArray()).toEqual([1, 1, 1])
+    expect(s.root.parent).toBe(s.holder)
+    expect(Object.keys(s.pieces).sort()).toEqual(['pylon_2', 'tank_5']) // a part the file lacks is left out
+    expect(s.pieces.pylon_2.parent).toBe(s.loadout)
+    expect(s.loadout.parent).toBe(s.root)
+    expect(s.airframe.parent).toBe(s.root)
+    expect(s.parts).toEqual([object])
+    expect(g.userData.shown).toEqual([0, 1])
+    // the player's own jet gets none
+    const own = new THREE.Group()
+    own.userData = { ...g.userData, player: true, stages: null }
+    run.stages_attach(own, 'fa18c')
+    expect(own.userData.stages).toBeNull()
   })
 
   it('retires the Distance LOD switch, dropping the value saved configs still carry', () => {
@@ -310,18 +360,108 @@ describe('distance stages in the engine', () => {
       return JSON.parse(bytes.subarray(20, 20 + length).toString('utf8'))
     }
     const jet = json('../assets/fa18c-far.glb')
+    const stores = (points as { points: { stores: string[] } }).points.stores
     expect(
       jet.nodes
         .map((n: { name?: string }) => n.name)
         .filter(Boolean)
         .sort()
-    ).toEqual(['airframe', 'burner', 'down', 'far', 'up'])
+    ).toEqual(['airframe', 'burner', 'down', 'far', 'up', ...stores].sort()) // every store part the loadout can show
     for (const mesh of jet.meshes)
+      expect(Object.keys(mesh.primitives[0].attributes)).toContain('COLOR_0')
+    const rounds = json('../assets/rounds-far.glb')
+    expect(
+      rounds.nodes
+        .map((n: { name?: string }) => n.name)
+        .filter(Boolean)
+        .sort()
+    ).toEqual(['aim120c', 'aim9m'])
+    for (const mesh of rounds.meshes)
       expect(Object.keys(mesh.primitives[0].attributes)).toContain('COLOR_0')
     // the carrier's deck parts, which a far model would leave out, by the names the engine keeps
     const ship = json('../assets/ford.glb')
     const keep = new RegExp(/CARRIER_KEEP=\/(.*?)\/;/.exec(source)![1])
     const kept = ship.nodes.map((n: { name?: string }) => n.name).filter((n: string) => keep.test(n))
     expect(kept.sort()).toEqual(['deck', 'deck_skirt', 'deck_underside'])
+  })
+})
+
+// A flying round (#49): its full model up close, its distant stage (rounds-far.glb) from 80 px down to 2, and past
+// that only its trail, on the jets' limits and margin.
+describe('a round in flight is drawn at its distance stage', () => {
+  function harness(loaded = true) {
+    return new Function(
+      'THREE',
+      'loaded',
+      `${line(/^const STAGES=[^\n]*/m)}
+      const camera={ fov:45 }, D2R=Math.PI/180;
+      const MISSILE_POINTS={ aim9m:{ points:{ length:2.8702 } }, aim120c:{ points:{ length:3.6576 } } };
+      const held=(name)=>{ const g=new THREE.Group(); g.name=name; g.add(new THREE.Mesh()); return g; };
+      const rounds_far=loaded?{ aim9m:held("aim9m"), aim120c:held("aim120c") }:{};
+      ${lift('screen_size')}
+      ${lift('stage_for')}
+      ${lift('round_stage')}
+      return round_stage;`
+    )(THREE, loaded) as (group: THREE.Group, range: number) => void
+  }
+  // a holder dressed as weapons.ts dress() leaves it
+  function holder(round: string) {
+    const group = new THREE.Group()
+    const model = new THREE.Group()
+    group.add(model)
+    group.userData = { round, model }
+    return group
+  }
+  // the range at which a round of this length is so many reference pixels long, at a 45-degree view
+  const range = (length: number, pixels: number) => (length * 1080) / (2 * pixels * Math.tan((22.5 * Math.PI) / 180))
+  const shown = (g: THREE.Group) => [g.userData.model.visible, g.userData.far ? g.userData.far.visible : null]
+
+  it('draws its full model above 80 px, its distant stage to 2, and nothing past that', () => {
+    const stage = harness()
+    const g = holder('aim9m')
+    stage(g, range(2.8702, 120))
+    expect(shown(g)).toEqual([true, false])
+    stage(g, range(2.8702, 40))
+    expect(shown(g)).toEqual([false, true])
+    expect(g.userData.far.name).toBe('aim9m')
+    expect(g.userData.far.parent).toBe(g) // in the holder, so it flies in the round's own frame
+    stage(g, range(2.8702, 5))
+    expect(shown(g)).toEqual([false, true])
+    stage(g, range(2.8702, 1))
+    expect(shown(g)).toEqual([false, false])
+  })
+
+  it('comes back to its full model only past the 15% margin', () => {
+    const stage = harness()
+    const g = holder('aim120c')
+    stage(g, range(3.6576, 40))
+    stage(g, range(3.6576, 85))
+    expect(shown(g)).toEqual([false, true])
+    stage(g, range(3.6576, 95))
+    expect(shown(g)).toEqual([true, false])
+  })
+
+  it('swaps its distant stage when the pool slot is dressed as the other kind', () => {
+    const stage = harness()
+    const g = holder('aim9m')
+    stage(g, range(2.8702, 40))
+    const nine = g.userData.far
+    g.userData.round = 'aim120c'
+    stage(g, range(3.6576, 40))
+    expect(nine.parent).toBeNull()
+    expect(g.userData.far.name).toBe('aim120c')
+    expect(g.children.filter((c) => c.name === 'aim9m' || c.name === 'aim120c')).toHaveLength(1)
+  })
+
+  it('keeps its full model at every range until the distant stage has loaded', () => {
+    const stage = harness(false)
+    const g = holder('aim9m')
+    stage(g, range(2.8702, 1))
+    expect(shown(g)).toEqual([true, null])
+  })
+
+  it('stages every round the engine flies, at the range its flame is drawn at', () => {
+    for (const kind of ['120c', '9m'])
+      expect(source.match(new RegExp(`burn\\((m|p)\\.mesh,MOTOR_EXIT\\["${kind}"\\],[^;]*,range\\); round_stage\\(\\1\\.mesh,range\\);`, 'g'))).toHaveLength(2)
   })
 })

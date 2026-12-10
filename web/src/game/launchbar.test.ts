@@ -4,7 +4,10 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import * as THREE from 'three'
+import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
+import { fit, fly, press as work, release, step, type Points } from './cockpit'
 import { KEY_DEFAULTS } from './keys'
 
 // The LAUNCH BAR switch (NATOPS 2.10.4, #127), EXTEND or RETRACT. Extended with
@@ -20,15 +23,56 @@ const writer = readFileSync(fileURLToPath(new URL('./acmi.ts', import.meta.url))
 const settings = readFileSync(fileURLToPath(new URL('../components/SettingsDialog.tsx', import.meta.url)), 'utf8')
 const canvas = readFileSync(fileURLToPath(new URL('../components/GameCanvas.tsx', import.meta.url)), 'utf8')
 const pressfn = /\nfunction pit_press\(action,direction\)\{ const d=[\s\S]*?\n\t\} \}\n/.exec(source)?.[0] ?? ''
+const points = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c-cockpit.json', import.meta.url)), 'utf8')) as Points
+function lift(name: string): string {
+  const start = source.indexOf(`\nfunction ${name}(`)
+  if (start < 0) throw new Error(`${name} not found in engine.ts`)
+  const end = /\n(?=\S)/.exec(source.slice(start + 1))
+  return source.slice(start, end ? start + 1 + end.index + 1 : undefined)
+}
+
+// The detailed cockpit (#308) as the engine works it: cockpit.ts fits the points file's joints, each a node under its
+// parent at rest, and engine.ts's pit_wiring, pit_new_click and pit_new_wire, their types stripped, tie the switch to
+// the game, run in a scope that hands every name they reach the test's state or a stand-in answering everything.
+const loose: unknown = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPrimitive ? () => 0 : loose), apply: () => loose })
+function cockpit(scope: Record<string, unknown>) {
+  const root = new THREE.Group(), nodes = new Map<string, THREE.Object3D>()
+  const node = (name: string): THREE.Object3D => {
+    const made = nodes.get(name)
+    if (made) return made
+    const o = new THREE.Object3D(); o.name = name; nodes.set(name, o)
+    const parent = points.joints[name]?.parent
+    ;(parent ? node(parent) : root).add(o)
+    return o
+  }
+  for (const name of Object.keys(points.joints)) node(name)
+  const f = fit(root, points, () => new THREE.MeshBasicMaterial())
+  const text = ts.transpileModule(['pit_wiring', 'pit_new_wire', 'pit_new_spring', 'pit_answering', 'pit_new_click', 'pit_press'].map(lift).join(''), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
+  Object.assign(scope, { pit_wires: null, pit_answers: new WeakMap(), pit_wire_lists: new WeakMap(), pit_work: work, pit_let: release, pit_step: step, setTimeout: (fn: () => void) => fn() })
+  const world = new Proxy(scope as Record<string | symbol, unknown>, {
+    has: (t, k) => k in t || !(k in globalThis),
+    get: (t, k) => (k in t ? t[k] : k === Symbol.unscopables ? undefined : loose),
+    set: (t, k, v) => { t[k] = v; return true },
+  })
+  const engine = new Function('world', `with(world){ ${text}\n return { pit_new_click, pit_new_wire }; }`)(world)
+  const ring = (name: string) => ({ name, x: 0, y: 0, radius: 1, depth: 1, world: new THREE.Vector3() })
+  return {
+    f,
+    click: (name: string, d: number) => engine.pit_new_click(f, ring(name), d) as boolean,
+    frame: () => { fly(f, engine.pit_new_wire(f, {})); return f }, // as pit_new_light flies the cockpit each frame
+  }
+}
 
 describe('the launch bar switch', () => {
-  it('is clicked up to RETRACT and down to EXTEND, and its key toggles it', () => {
+  it('is clicked from RETRACT to EXTEND and back, either button throwing it, and its key toggles it', () => {
+    const scope: Record<string, unknown> = { bar_switch: 'retract' }
+    const pit = cockpit(scope)
+    const thrown = [1, 1, -1, 0].map((d) => { pit.click('launch_bar_switch', d); return scope.bar_switch })
+    expect(thrown).toEqual(['extend', 'retract', 'extend', 'extend']) // two positions: either button throws it; the middle button pulls nothing
+    expect(points.joints.launch_bar_switch.positions).toBe(2)
     expect(pressfn).not.toBe('')
-    const press = (at: string, direction: number) => new Function('at', 'direction', `let bar_switch=at; ${pressfn} pit_press("launch.bar",direction); return bar_switch;`)(at, direction) as string
-    expect([press('extend', 1), press('retract', 1)]).toEqual(['retract', 'retract'])
-    expect([press('retract', -1), press('extend', -1)]).toEqual(['extend', 'extend'])
-    expect([press('extend', 0), press('retract', 0)]).toEqual(['retract', 'extend'])
-    expect(source).toMatch(/const PIT_SWITCHES=\{ canopyswitch:"canopy", foldswitch:"fold", parkbrake:"brake\.parking", parkpull:"brake\.parking", barswitch:"launch\.bar",/)
+    const key = (at: string) => new Function('at', `let bar_switch=at; ${pressfn} pit_press("launch.bar",0); return bar_switch;`)(at) as string
+    expect([key('extend'), key('retract')]).toEqual(['retract', 'extend'])
     expect(source).toMatch(/\n\t\tif\(ch===key_of\("launch\.bar"\)\) pit_press\("launch\.bar",0\);/)
   })
 
@@ -43,9 +87,19 @@ describe('the launch bar switch', () => {
     expect(target('extend', 0, false)).toBe(0) // the springs raise it off the bow, the switch left at EXTEND
   })
 
-  it('lights the green L BAR and throws the lever from the switch, not the catapult spot', () => {
-    expect(source).toMatch(/lamp_set\(l\.lbar,bar_switch==="extend"\);/)
-    expect(source).toMatch(/case "barswitch": f=\(st===ownship\?bar_switch==="extend":\(st\.barTarget\?\?0\)>0\.5\)\?1:0; break;/)
+  it('lights the green L BAR and throws the lever from the switch, not the bar', () => {
+    const line = /\n\tlit\.launch_bar_advisory=bar_switch==="extend";[^\n]*\n/.exec(source)?.[0] ?? ''
+    expect(line).not.toBe('')
+    const lit = (at: string) => new Function('at', `const lit={}, bar_switch=at; ${line} return lit.launch_bar_advisory;`)(at) as boolean
+    expect([lit('extend'), lit('retract')]).toEqual([true, false])
+    expect(points.cockpit.lamps!.launch_bar_advisory.colour).toBe('green')
+    const joint = points.joints.launch_bar_switch, axis = new THREE.Vector3().fromArray(joint.axis!).normalize()
+    for (const [at, bar, position] of [['extend', 0, 1], ['retract', 1, 0]] as [string, number, number][]) {
+      const f = cockpit({ bar_switch: at, ownship: { barTarget: bar, bar, squish: 1 } }).frame()
+      expect(f.values[joint.drive!], at).toBe(position)
+      const lever = f.nodes.get('launch_bar_switch')!.quaternion, thrown = new THREE.Quaternion().setFromAxisAngle(axis, joint.keys![position][1])
+      expect(lever.angleTo(thrown), at).toBeCloseTo(0, 6) // EXTEND 20 degrees down, RETRACT 20 up
+    }
   })
 
   it('reaches the flight core as retract, flag bit 65536, in both samples', () => {

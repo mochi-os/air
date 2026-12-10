@@ -182,6 +182,7 @@ describe('the engine draws each round in flight as its own model', () => {
       'motor_light',
       'MOTOR_EXIT',
       'camera',
+      'round_stage',
       `const _v=new THREE.Vector3(), _dart_axis=new THREE.Vector3(1,0,0), _dart_q=new THREE.Quaternion();
       ${lift('dress_round')}\n${lift('draw_darts')}\nreturn draw_darts;`
     )(
@@ -206,7 +207,8 @@ describe('the engine draws each round in flight as its own model', () => {
       burn,
       flame,
       { '9m': -1.4732, '120c': -1.63576 },
-      { position: new THREE.Vector3(0, 3000, 2000) }
+      { position: new THREE.Vector3(0, 3000, 2000) },
+      () => {} // the round's distant stage is stages.test.ts's
     )
     return { draw, darts_pool, fox3_pool, fetched, trails }
   }

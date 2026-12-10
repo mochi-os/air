@@ -1,0 +1,525 @@
+// Copyright © 2026 Mochisoft OÜ
+// SPDX-License-Identifier: AGPL-3.0-only
+// This file is part of Mochi, licensed under the GNU AGPL v3 with the
+// Mochi Application Interface Exception - see license.txt and license-exception.md.
+// The detailed cockpit's controls (claude/plans/air-fa18c.md, decision 6:
+// Working the controls and The ring; the Contract's Joints, Bones not parts).
+// fa18c-cockpit.glb draws the cockpit as a few skinned meshes, every control a
+// bone posed by its joint's schedule (joints.ts), and its points file gives
+// each control's grip, the part the hand works: a sphere in its joint's frame,
+// with the ring size the build put it in. The grip is both the ring round the
+// control under the pointer and the click target, so the ring shows exactly
+// what a click works.
+import * as THREE from 'three'
+import { pose, rig, schedule, type Joint, type Posed } from './joints'
+import { legends } from './legends'
+
+// A control's joint, with how a hand works it: positions (its detents, the
+// drive stepping 0, 1, ...), smooth (turned anywhere over its drive's 0 to 1),
+// momentary (pressed while held, back to 0 when let go) or flown (moved by the
+// flight's own controls, the throttles: no grip, its drive set by fly).
+// Where it opens: rest, its drive when the cockpit opens (a position, a smooth
+// knob's 0 to 1; 0 where not given), springs the positions it springs back to
+// rest from when let go, and for a guard, holds the drive and position its
+// closing (0) puts the switch under it at.
+export interface Control extends Joint {
+  parent?: string
+  positions?: number
+  smooth?: boolean
+  momentary?: boolean
+  flown?: boolean
+  rest?: number
+  springs?: number[]
+  holds?: { drive: string; value: number }
+}
+
+// A warning light's lens (the points file's cockpit.lamps): its top's middle
+// in its joint's frame, facing normal, its size across right and up, metres,
+// the colour it lights in; lit, where its own panel's switch alone lights it,
+// that switch's drive and position.
+export interface Lamp {
+  at: number[]
+  normal: number[]
+  right: number[]
+  up: number[]
+  size: number[]
+  colour: string
+  joint: string
+  lit?: { drive: string; value: number }
+}
+
+export interface Grip {
+  centre: number[] // in the joint's frame (on's where given), metres
+  on?: string // the joint whose frame it rides instead of its own: an outer knob's grip, off its shaft on the ring the knob standing in its middle leaves, rides the knob's mount, so turning the knob does not carry it round behind that knob
+  radius: number
+  size: string // its ring's size: small, medium or large
+}
+
+export interface Size {
+  radius: number // the ring's radius, metres: it holds the largest grip of its size
+  bound: number | null // the largest grip radius of this size; null for the largest
+}
+
+export interface Legend {
+  text: string
+  at: number[] // its middle, in its joint's frame
+  right: number[]
+  up: number[]
+  height: number // its capitals' height, metres
+  group: string // its lighting group
+  joint: string
+  lamp?: string // a push light's legend: the lamp it lights with, drawn in its group's ink and, lit, in colour
+  colour?: string
+}
+
+export interface Points {
+  joints: Record<string, Control>
+  cockpit: {
+    eye?: number[] // the design eye the build faced its mirrors and surfaces to, metres
+    around?: string[] // every joint riding the parts a hand reaches round (the stick, the throttles, the seat): what these draw never hides a control from the pointer
+    grips: Record<string, Grip>
+    sizes: Record<string, Size>
+    legends: Legend[]
+    lamps?: Record<string, Lamp>
+  }
+}
+
+// A control's ring on the screen: css px from the canvas's top left, its
+// depth along the camera's view in metres, and its grip's centre in the world.
+export interface Ring {
+  name: string
+  x: number
+  y: number
+  radius: number
+  depth: number
+  world: THREE.Vector3
+}
+
+const _centre = new THREE.Vector3()
+const _view = new THREE.Vector3()
+
+// mount is the node a grip riding another frame names (Grip on): a joint's, or one they all hang from, as the
+// cockpit's fixed bone, which is no joint of its own and so not among nodes; found once a node map.
+const mounts = new WeakMap<Map<string, THREE.Object3D>, Map<string, THREE.Object3D | undefined>>()
+function mount(nodes: Map<string, THREE.Object3D>, name: string): THREE.Object3D | undefined {
+  const own = nodes.get(name)
+  if (own) return own
+  let found = mounts.get(nodes)
+  if (!found) mounts.set(nodes, (found = new Map()))
+  if (!found.has(name)) {
+    let hit: THREE.Object3D | undefined
+    for (const node of nodes.values()) {
+      for (let o = node.parent; o && !hit; o = o.parent) if (o.name === name) hit = o
+      if (hit) break
+    }
+    found.set(name, hit)
+  }
+  return found.get(name)
+}
+
+// rings finds where every control's ring lands: its grip's centre carried to
+// the world by its joint's node as it stands, and its size's ring as a sphere
+// of that radius there, so it lands as a circle on the grip at any head angle
+// and zoom. A grip behind the camera has none.
+export function rings(
+  nodes: Map<string, THREE.Object3D>,
+  points: Points,
+  camera: THREE.PerspectiveCamera,
+  width: number,
+  height: number
+): Ring[] {
+  const out: Ring[] = []
+  const focal = (camera.projectionMatrix.elements[5] * height) / 2 // px per unit of size over depth
+  for (const [name, grip] of Object.entries(points.cockpit.grips)) {
+    const node = grip.on ? mount(nodes, grip.on) : nodes.get(name)
+    const size = points.cockpit.sizes[grip.size]
+    if (!node || !size) continue
+    const world = node.localToWorld(_centre.fromArray(grip.centre)).clone()
+    const depth = -_view.copy(world).applyMatrix4(camera.matrixWorldInverse).z
+    if (depth <= camera.near) continue
+    const ndc = _view.copy(world).project(camera)
+    out.push({
+      name,
+      x: ((ndc.x + 1) / 2) * width,
+      y: ((1 - ndc.y) / 2) * height,
+      radius: (size.radius * focal) / depth,
+      depth,
+      world,
+    })
+  }
+  return out
+}
+
+// pick is the control a click at (x, y) works: of the rings holding the
+// pointer, the one whose centre lies nearest it, passing over a grip the
+// pilot cannot see (seen(ring) false: one sight line to its centre, met by
+// something else first). Null when no ring holds the pointer.
+export function pick(
+  list: Ring[],
+  x: number,
+  y: number,
+  seen: (ring: Ring) => boolean = () => true
+): Ring | null {
+  const holding = list
+    .map((r) => ({ r, d: Math.hypot(r.x - x, r.y - y) }))
+    .filter(({ r, d }) => d <= r.radius)
+    .sort((a, b) => a.d - b.d || a.r.depth - b.r.depth)
+  for (const { r } of holding) if (seen(r)) return r
+  return null
+}
+
+// The share of a smooth knob's travel a click turns it, as today's knobs step
+// (five clicks from full to its stop), and a notch of the wheel: fine enough
+// that the wheel turns it smoothly.
+export const CLICK = 0.2
+export const NOTCH = 0.025
+
+// step is a control's drive after a click: direction +1 to its next position
+// or -1 to the one before (press turns the buttons' up, forward, right or
+// clockwise into these by the control's sense). A control of two positions
+// flips on either; one of more steps a detent, held at its ends; a smooth knob
+// turns a fifth of its travel. A momentary control is pressed (1) and its
+// caller lets it go.
+export function step(control: Control, value: number, direction: number): number {
+  if (control.momentary) return 1
+  if (control.smooth) return Math.min(1, Math.max(0, value + direction * CLICK))
+  const n = control.positions || 2
+  if (n === 2) return value >= 0.5 ? 0 : 1
+  return Math.min(n - 1, Math.max(0, Math.round(value) + Math.sign(direction)))
+}
+
+// turn is a knob's drive after the wheel: notches up (positive, away from the
+// pilot) turn it clockwise. A detented knob moves a detent a notch, a smooth
+// one a little; anything else ignores the wheel.
+export function turn(control: Control, value: number, notches: number): number {
+  if (control.motion !== 'rotate' || control.momentary) return value
+  if (control.smooth) return Math.min(1, Math.max(0, value + notches * NOTCH))
+  const n = control.positions || 2
+  if (n <= 2) return value
+  return Math.min(n - 1, Math.max(0, Math.round(value) + Math.round(notches)))
+}
+
+// sight says whether the pilot at eye sees a ring's grip: one sight line to
+// its centre, met first by nothing but the control's own parts (a grip's
+// centre lies inside its own knob or cap) and the parts around names, which a
+// hand reaches round (the stick, the throttles and the seat: the eye is fixed,
+// and from it they hide controls a pilot leans round to see). A closed guard
+// over its switch hides the switch, so a click there lifts the guard. meshes
+// are the cockpit's; a skinned mesh's part is known by the bone its vertices
+// follow.
+// They are tested whatever layer they draw on: in the game the ownship's
+// meshes draw on its own layer, which a raycaster's default misses.
+const NONE: ReadonlySet<string> = new Set()
+const _way = new THREE.Vector3()
+const _sight = new THREE.Raycaster()
+_sight.layers.enableAll()
+export function sight(ring: Ring, eye: THREE.Vector3, meshes: THREE.Object3D[], slack = 0.003, around: ReadonlySet<string> = NONE): boolean {
+  const distance = _way.subVectors(ring.world, eye).length()
+  if (distance <= slack) return true
+  _sight.set(eye, _way.divideScalar(distance))
+  _sight.near = 0
+  _sight.far = distance - slack
+  for (const hit of _sight.intersectObjects(meshes, false)) {
+    const mesh = hit.object as THREE.SkinnedMesh
+    const index = mesh.geometry?.attributes.skinIndex
+    const bone = mesh.isSkinnedMesh && index && hit.face ? mesh.skeleton.bones[index.getX(hit.face.a)]?.name : undefined
+    if (bone !== undefined && (bone === ring.name || around.has(bone))) continue
+    return false
+  }
+  return true
+}
+
+// ---- a cockpit fitted for working: the viewer's and the engine's ----
+
+// A loaded cockpit ready to work: its joints rigged (joints.ts), its legends
+// laid, and its drives' values.
+export interface Fitted {
+  root: THREE.Object3D
+  points: Points
+  posed: Posed[]
+  nodes: Map<string, THREE.Object3D>
+  meshes: THREE.Object3D[] // what a sight line may meet
+  around: ReadonlySet<string> // the bones a sight line passes through: the parts a hand reaches round (Points cockpit.around)
+  legends: Map<string, THREE.SkinnedMesh>
+  lamps: Map<string, THREE.Mesh> // each warning light's glow, shown while it is lit
+  lit: Map<string, THREE.SkinnedMesh> // each push light's lit legends, by its lamp, shown while it is lit
+  values: Record<string, number> // each drive's value
+  rests: Record<string, number> // each drive's rest
+  held: string | null // a sprung control's drive while it is held
+  sense: Record<string, number> // each control's way to its next position: +1 up, forward, right or clockwise, -1 the other way
+}
+
+// SENSE_MOVE: how far a control's grip must move between its first two
+// positions, metres, to read which way its positions run; a knob's grip
+// stands on its axis and barely moves, and a knob's positions run clockwise.
+export const SENSE_MOVE = 0.001
+
+const _from = new THREE.Vector3()
+const _to = new THREE.Vector3()
+const _quarter = new THREE.Quaternion()
+const _parent = new THREE.Quaternion()
+const _root = new THREE.Quaternion()
+
+// senses reads each positioned control's sense off its grip (#308): the way
+// its grip moves from its first position to its second, in the cockpit's own
+// frame (x forward, y up, z right), along whichever of the three it moves
+// most. A toggle's positions run from its top or its left, a knob's
+// clockwise, so the right button, which moves a control up, forward, right
+// or clockwise, steps a toggle whose positions run down back toward its first.
+function senses(root: THREE.Object3D, posed: Posed[], points: Points): Record<string, number> {
+  const out: Record<string, number> = {}
+  root.getWorldQuaternion(_root).invert()
+  for (const p of posed) {
+    const c = p.joint as Control
+    const grip = points.cockpit.grips[p.name]
+    if (!grip || grip.on || !c.keys || (c.positions ?? 0) < 3 || !p.axis || !p.object.parent) continue   // a grip riding another joint does not move with this one's turn: a knob's positions run clockwise
+    const a = schedule(c.keys, 0)
+    const b = schedule(c.keys, 1)
+    if (c.motion === 'rotate') {
+      _from.fromArray(grip.centre).applyQuaternion(_quarter.setFromAxisAngle(p.axis, a))
+      _to.fromArray(grip.centre).applyQuaternion(_quarter.setFromAxisAngle(p.axis, b))
+      _to.sub(_from).applyQuaternion(p.quaternion)
+    } else if (c.motion === 'slide') _to.copy(p.axis).multiplyScalar(b - a)
+    else continue
+    _to.applyQuaternion(p.object.parent.getWorldQuaternion(_parent)).applyQuaternion(_root)
+    if (_to.length() < SENSE_MOVE) continue
+    const along = [_to.x, _to.y, _to.z]
+    const most = along.reduce((m, v, k) => (Math.abs(v) > Math.abs(along[m]) ? k : m), 0)
+    out[p.name] = Math.sign(along[most])
+  }
+  return out
+}
+
+// LAMP_LIFT: how far a lit lamp's glow stands off its lens, metres, so the
+// depth buffer keeps it in front.
+export const LAMP_LIFT = 0.0002
+
+// fit rigs a loaded cockpit's joints, lays its legends beside its skinned
+// panels in ink(group) and its lamps' glows on their lenses in glow(colour),
+// and a push light's legends again in glow(colour), drawn over its ink copy
+// (the glow's material is drawn in front by a polygon offset), unlit, every
+// drive at its rest.
+export function fit(root: THREE.Object3D, points: Points, ink: (group: string) => THREE.Material, glow?: (colour: string, lamp: string) => THREE.Material): Fitted {
+  root.updateMatrixWorld(true)
+  const posed = rig(root, points.joints)
+  const meshes: THREE.Object3D[] = []
+  root.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh) meshes.push(o)
+  })
+  const panels = root.getObjectByName('panels') as THREE.SkinnedMesh | undefined
+  const laid = panels?.isSkinnedMesh ? legends(panels, points.cockpit.legends, ink) : new Map<string, THREE.SkinnedMesh>()
+  const rests: Record<string, number> = {}
+  for (const c of Object.values(points.joints)) if (c.drive) rests[c.drive] = c.rest ?? rests[c.drive] ?? 0
+  const nodes = new Map(posed.map((p) => [p.name, p.object]))
+  const f: Fitted = { root, points, posed, nodes, meshes, around: new Set(points.cockpit.around ?? []), legends: laid, lamps: new Map(), lit: new Map(), values: { ...rests }, rests, held: null, sense: {} }
+  if (glow) for (const [name, lamp] of Object.entries(points.cockpit.lamps ?? {})) f.lamps.set(name, lens(root, nodes, name, lamp, glow(lamp.colour, name)))
+  if (glow && panels?.isSkinnedMesh) {
+    const lighting = points.cockpit.legends.filter((l) => l.lamp)
+    const colours = new Map(lighting.map((l) => [l.lamp!, l.colour ?? 'white']))
+    for (const [lamp, mesh] of legends(panels, lighting.map((l) => ({ ...l, group: l.lamp! })), (lamp) => glow(colours.get(lamp)!, lamp))) {
+      mesh.name = `lit_${lamp}`
+      mesh.visible = false
+      f.lit.set(lamp, mesh)
+    }
+  }
+  settle(f)
+  f.sense = senses(root, posed, points)
+  return f
+}
+
+// lens is a lamp's glow: a quad of its size on its lens, lifted LAMP_LIFT
+// toward the pilot, riding its joint's node (the cockpit's fixed bone for one
+// on the panel), hidden until lit.
+function lens(root: THREE.Object3D, nodes: Map<string, THREE.Object3D>, name: string, lamp: Lamp, material: THREE.Material): THREE.Mesh {
+  const node = nodes.get(lamp.joint) ?? root.getObjectByName(lamp.joint)
+  if (!node) throw new Error(`lamp ${name} on ${lamp.joint}, which the cockpit has no node for`)
+  const right = new THREE.Vector3().fromArray(lamp.right).normalize()
+  const up = new THREE.Vector3().fromArray(lamp.up).normalize()
+  const normal = new THREE.Vector3().crossVectors(right, up).normalize()
+  if (normal.dot(new THREE.Vector3().fromArray(lamp.normal)) < 0) normal.negate()
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(lamp.size[0], lamp.size[1]), material)
+  mesh.name = `lamp_${name}`
+  mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, new THREE.Vector3().crossVectors(normal, right), normal))
+  mesh.position.fromArray(lamp.at).addScaledVector(normal, LAMP_LIFT)
+  mesh.visible = false
+  node.add(mesh)
+  return mesh
+}
+
+// wired says whether a lamp its own panel's switch alone lights is lit by
+// that switch where the cockpit stands now: false for one the engine lights.
+export function wired(f: Fitted, lamp: Lamp): boolean {
+  return !!lamp.lit && Math.round(f.values[lamp.lit.drive] ?? 0) === lamp.lit.value
+}
+
+// shine shows each lamp's glow, and each push light's lit legends, where
+// on(name, lamp) says it is lit (lamp undefined for a legend's, which has no
+// lens). Whether any changed.
+export function shine(f: Fitted, on: (name: string, lamp?: Lamp) => boolean): boolean {
+  let changed = false
+  for (const [name, mesh] of f.lamps) {
+    const lit = on(name, f.points.cockpit.lamps![name])
+    if (mesh.visible !== lit) {
+      mesh.visible = lit
+      changed = true
+    }
+  }
+  for (const [name, mesh] of f.lit) {
+    const lit = on(name)
+    if (mesh.visible !== lit) {
+      mesh.visible = lit
+      changed = true
+    }
+  }
+  return changed
+}
+
+// point is the control a pointer at (x, y) on a width x height view through
+// camera would work: its ring, or null.
+export function point(f: Fitted, camera: THREE.PerspectiveCamera, width: number, height: number, x: number, y: number): Ring | null {
+  const eye = camera.getWorldPosition(new THREE.Vector3())
+  return pick(rings(f.nodes, f.points, camera, width, height), x, y, (r) => sight(r, eye, f.meshes, undefined, f.around))
+}
+
+function settle(f: Fitted): void {
+  pose(f.posed, (drive) => f.values[drive] ?? 0)
+  f.root.updateMatrixWorld(true)
+}
+
+// press works the control under a ring as a click does: direction +1 (right
+// button: up, forward, right or clockwise) or -1 (left: the other way), turned
+// by the control's sense into a step to its next position or the one before;
+// a momentary control, or one moved into a position it
+// springs back from, is held until release. A guard closed puts the switch it
+// holds at its position. Whether anything moved.
+export function press(f: Fitted, ring: Ring | null, direction: number): boolean {
+  const c = ring ? f.points.joints[ring.name] : undefined
+  if (!c?.drive || c.flown || !direction) return false
+  const value = step(c, f.values[c.drive] ?? 0, direction * (f.sense[ring!.name] ?? 1))
+  f.values[c.drive] = value
+  if (c.momentary || c.springs?.includes(value)) f.held = c.drive
+  if (c.holds && value === 0) f.values[c.holds.drive] = c.holds.value
+  settle(f)
+  return true
+}
+
+// release lets a held control spring back to its rest.
+export function release(f: Fitted): boolean {
+  if (!f.held) return false
+  f.values[f.held] = f.rests[f.held] ?? 0
+  f.held = null
+  settle(f)
+  return true
+}
+
+// wheel turns the knob under a ring a number of notches (positive away from
+// the pilot: clockwise, or up or forward, by its sense as a click's). Whether it is a knob the wheel turns, so the caller
+// can keep the wheel's other use (a zoom) from it.
+export function wheel(f: Fitted, ring: Ring | null, notches: number): boolean {
+  const c = ring ? f.points.joints[ring.name] : undefined
+  if (!c?.drive || c.flown || c.motion !== 'rotate' || c.momentary || (!c.smooth && (c.positions ?? 2) <= 2)) return false
+  f.values[c.drive] = turn(c, f.values[c.drive] ?? 0, notches * (f.sense[ring!.name] ?? 1))
+  settle(f)
+  return true
+}
+
+// fly sets the flown controls' drives (the throttles') to the flight's
+// values, by drive name, as each frame begins; a drive given undefined is left
+// where it is. Whether anything moved; the cockpit is posed only then.
+export function fly(f: Fitted, values: Record<string, number | undefined>): boolean {
+  let moved = false
+  for (const drive in values) {   // no entries array: the engine flies it every frame
+    const value = values[drive]
+    if (value === undefined || Object.is(f.values[drive], value)) continue   // undefined: left where it is; a NaN read once is not a move every frame
+    f.values[drive] = value
+    moved = true
+  }
+  if (moved) settle(f)
+  return moved
+}
+
+// The cockpit's own sun (decision: Sun and shadow): a shadow map fitted to a
+// box round the cockpit, so the canopy frame, the HUD and the cockpit's parts
+// shadow its panels sharply, where the world's sun spreads one map over
+// kilometres. REACH is the box's half size, metres; its map's texels are
+// 2 REACH / its size.
+export const REACH = 1.2
+
+// shade places a directional light's shadow camera on the cockpit's centre
+// (world) looking along the sun's rays (toward: from the cockpit to the sun),
+// its box REACH each way.
+export function shade(light: THREE.DirectionalLight, centre: THREE.Vector3, toward: THREE.Vector3): void {
+  light.position.copy(centre).addScaledVector(toward.clone().normalize(), 4 * REACH)
+  light.target.position.copy(centre)
+  light.target.updateMatrixWorld()
+  const c = light.shadow.camera
+  c.left = c.bottom = -REACH
+  c.right = c.top = REACH
+  c.near = 0.5 * REACH
+  c.far = 8 * REACH
+  c.updateProjectionMatrix()
+  light.updateMatrixWorld()
+}
+
+// GLASS_LIFT: how far a display's picture stands off its glass toward the
+// pilot, metres, so the depth buffer keeps it in front.
+export const GLASS_LIFT = 0.0005
+
+// glass is a display's picture as a quad on its glass (the points file's
+// cockpit.screens: its corners top left round to bottom left as the pilot
+// sees it), lifted GLASS_LIFT toward the pilot (aft, -x), its texture upright
+// on it: u across to the right, v up.
+export function glass(corners: number[][]): THREE.BufferGeometry {
+  const [tl, tr, br, bl] = corners.map((p) => new THREE.Vector3(p[0], p[1], p[2]))
+  const normal = new THREE.Vector3().subVectors(tr, tl).cross(new THREE.Vector3().subVectors(bl, tl)).normalize()
+  if (normal.x > 0) normal.negate()
+  const lift = normal.multiplyScalar(GLASS_LIFT)
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute([tl, tr, br, bl].flatMap((p) => p.clone().add(lift).toArray()), 3))
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2))
+  geometry.setIndex([0, 3, 2, 0, 2, 1])
+  geometry.computeVertexNormals()
+  return geometry
+}
+
+// WINDOWS: the points file's cockpit.screens drawn by a readout of their own
+// rather than a display's pages, each its unit and which of its windows: the
+// IFEI's engine, fuel and time windows, and the UFC's scratchpad, its five
+// option windows (0-4) and its two channel windows (5, 6)
+export const WINDOWS: Record<string, [string, string | number]> = {
+  indicator_engine: ['ifei', 'engine'], indicator_fuel: ['ifei', 'fuel'], indicator_time: ['ifei', 'time'],
+  upfront_scratchpad: ['ufc', 'scratch'], upfront_window_1: ['ufc', 0], upfront_window_2: ['ufc', 1], upfront_window_3: ['ufc', 2],
+  upfront_window_4: ['ufc', 3], upfront_window_5: ['ufc', 4], upfront_comm_1: ['ufc', 5], upfront_comm_2: ['ufc', 6],
+}
+
+// disc is a dial (the points file's centre, normal toward the pilot, up and
+// radius, metres) as the pose of a disc (THREE.CircleGeometry: facing +z, its
+// picture's top along +y) laid on it: lifted GLASS_LIFT toward the pilot, its
+// top along the dial's up squared to the normal
+export function disc(dial: { centre: number[]; normal: number[]; up: number[]; radius: number }): { position: THREE.Vector3; quaternion: THREE.Quaternion; radius: number } {
+  const normal = new THREE.Vector3(dial.normal[0], dial.normal[1], dial.normal[2]).normalize()
+  const up = new THREE.Vector3(dial.up[0], dial.up[1], dial.up[2])
+  up.addScaledVector(normal, -up.dot(normal)).normalize()
+  const x = new THREE.Vector3().crossVectors(up, normal)
+  const position = new THREE.Vector3(dial.centre[0], dial.centre[1], dial.centre[2]).addScaledVector(normal, GLASS_LIFT)
+  const quaternion = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, up, normal))
+  return { position, quaternion, radius: dial.radius }
+}
+
+// pane is a window's glass (corners as glass() takes them) as the pose of a
+// plane (THREE.PlaneGeometry: across x, up y, facing +z) laid on it for a
+// face drawn on a canvas of its own: its middle lifted GLASS_LIFT toward the
+// pilot, its size along its mean edges, the plane's x along its top and
+// bottom edges to the right and its face toward the pilot.
+export function pane(corners: number[][]): { position: THREE.Vector3; quaternion: THREE.Quaternion; width: number; height: number } {
+  const [tl, tr, br, bl] = corners.map((p) => new THREE.Vector3(p[0], p[1], p[2]))
+  const across = new THREE.Vector3().subVectors(tr, tl).add(new THREE.Vector3().subVectors(br, bl)).multiplyScalar(0.5)
+  const up = new THREE.Vector3().subVectors(tl, bl).add(new THREE.Vector3().subVectors(tr, br)).multiplyScalar(0.5)
+  const width = across.length(), height = up.length()
+  const x = across.normalize()
+  const normal = new THREE.Vector3().crossVectors(x, up).normalize()
+  const y = new THREE.Vector3().crossVectors(normal, x)
+  const position = tl.clone().add(tr).add(br).add(bl).multiplyScalar(0.25).addScaledVector(normal, GLASS_LIFT)
+  const quaternion = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, normal))
+  return { position, quaternion, width, height }
+}

@@ -7,14 +7,25 @@
 # as the engine poses it, the vertex-coloured parts decimate.py reduces
 # (PARTS.glb), and the posed jet farcheck.py checks the stages against (POSE.json,
 # in the format it reads):
-#   airframe   everything that does not move with the gear, gear up
+#   airframe   everything that does not move with the gear and no loadout hides, gear up
 #   up, down   what moves with the gear (legs, wheels, doors), in each pose
-#   burner     the flames' faces, in their glow (none until the build makes them)
-# Each corner takes its colour from the paint atlas where its UV falls, in linear
-# light as glTF vertex colours are; glass reads as a dark tint at range, the
-# other materials their own colour. Faces no ray from outside reaches (the ducts,
-# the cockpit under the closed canopy, the wheel wells) are dropped by a voxel
-# flood from outside, so the decimator spends nothing on them.
+#   burner     the nozzles' glowing faces
+#   <store>    each part the loadout shows or hides (a "show" joint on the stores
+#              drive: pylon_2, rack_3, tank_5 ...), named as its joint, so a distant
+#              jet carries the same pylons, racks, launchers and tanks as the near one
+#   hull       the airframe alone as a voxel flood from outside leaves it, a closed surface, its wells open
+#   outline    the same of the airframe with the gear up: decimate.py shapes the airframe's and the far
+#              stage from these, not from the open skin
+# Each corner takes its colour from its material's own image where its UV falls,
+# in linear light as glTF vertex colours are; glass reads as a dark tint at range,
+# the lamps' lenses and the burner their own colours. Faces no ray from outside
+# reaches (the ducts, the cockpit under the closed canopy, the wheel wells, a
+# pylon's root inside its rack) are dropped by a voxel flood from outside, so the
+# decimator spends nothing on them.
+#
+# The rounds' distant stage, one part per missile in its own frame (x forward, the
+# origin at its centre of gravity), its fins at rest:
+#   python3 -I stages.py rounds PARTS.glb aim9m.glb aim120c.glb ...
 #
 # usage: python3 -I stages.py MODEL.glb POINTS.json PARTS.glb POSE.json
 import io, json, struct, sys
@@ -28,6 +39,8 @@ sys.path.insert(0, str(HERE.parent / "verify"))   # run with -I, which leaves th
 import model as mod  # noqa: E402
 
 VOXEL = 0.08   # metres
+WINDOW = 0.25   # metres round a store part the airframe is flooded with it
+ROUND = 0.008   # metres: a round's flood grid, a sixteenth of an AIM-9M's body
 TINT = np.array([0.020, 0.026, 0.034])   # canopy glass seen from outside at range, linear
 FLAT = {"lights": (0.34, 0.35, 0.32), "display": (0.05, 0.08, 0.05), "burner": (1.0, 0.6, 0.2)}   # build.py's COLOURS
 
@@ -39,6 +52,12 @@ def linear(srgb):
 
 # the lamps' lenses, each its glass's colour unlit (layout.lights lenses), as build.py lays them
 FLAT.update({name: tuple(linear(np.asarray(c) / 255)) for name, c in json.loads((HERE / "facts.json").read_text())["layout"]["lights"]["lenses"]["colours"].items()})
+LINEAR = linear(np.arange(256) / 255.0).astype(np.float32)   # each 8-bit sRGB level in linear light
+# What lies under the canopy (the simple cockpit, its displays and the pilot) takes the glass's dark tint: at range the
+# canopy reads as that tint alone, but the flood keeps whatever lies within a voxel of the glass, and a stage would
+# wear the seat's and the panels' light colours through it. Left out instead, the tub would leave the cockpit open,
+# and the flood would run into the fuselage.
+INSIDE = ("cockpit", "pilot", "display")
 
 
 def sample(image, uv):
@@ -49,8 +68,9 @@ def sample(image, uv):
 	return image[y, x]
 
 
-def exterior(tris, voxel):
-	# Which triangles touch air a flood from outside the bounding box reaches
+def flood(tris, voxel):
+	# A flood from outside the triangles' bounding box on a grid of this size: the grid's corner, which voxels
+	# the flood reaches, and the voxel each sample of each triangle lies in, with the triangle it belongs to
 	lo = tris.reshape(-1, 3).min(0) - 2 * voxel
 	dims = np.ceil((tris.reshape(-1, 3).max(0) + 2 * voxel - lo) / voxel).astype(int) + 1
 	solid = np.zeros(dims, bool)
@@ -84,6 +104,12 @@ def exterior(tris, voxel):
 		if grown.sum() == outside.sum():
 			break
 		outside = grown
+	return lo, outside, np.concatenate(owner_points), np.concatenate(owner)
+
+
+def exterior(tris, voxel):
+	# Which triangles touch air a flood from outside the bounding box reaches
+	_, outside, cells, who = flood(tris, voxel)
 	near = outside.copy()   # solid voxels with outside air beside them
 	near[1:] |= outside[:-1]
 	near[:-1] |= outside[1:]
@@ -91,12 +117,39 @@ def exterior(tris, voxel):
 	near[:, :-1] |= outside[:, 1:]
 	near[:, :, 1:] |= outside[:, :, :-1]
 	near[:, :, :-1] |= outside[:, :, 1:]
-	cells = np.concatenate(owner_points)
-	who = np.concatenate(owner)
 	hit = near[cells[:, 0], cells[:, 1], cells[:, 2]]
 	keep = np.zeros(len(tris), bool)
 	keep[who[hit]] = True
 	return keep
+
+
+def hull(tris, voxel):
+	# The solid a flood from outside leaves, as a closed surface wound outward: two triangles on each face
+	# between a voxel the flood did not reach and one it did. decimate.py shapes a stage from it: the skin is
+	# open (the ducts, the nozzles), so a remesh thickens it into two walls a voxel apart, which a collapse
+	# pushes through each other, holes from outside
+	lo, outside, _, _ = flood(tris, voxel)
+	solid = ~outside
+	pieces = []
+	for axis in range(3):
+		u, v = np.eye(3, dtype=int)[(axis + 1) % 3], np.eye(3, dtype=int)[(axis + 2) % 3]   # u x v along the axis
+		others = [k for k in range(3) if k != axis]
+		inner, outer = np.moveaxis(solid, axis, 0), np.moveaxis(outside, axis, 0)
+		for facing, mask in ((1, inner[:-1] & outer[1:]), (-1, outer[:-1] & inner[1:])):
+			found = np.argwhere(mask)
+			base = np.zeros((len(found), 3), int)
+			base[:, axis] = found[:, 0] + 1
+			base[:, others[0]], base[:, others[1]] = found[:, 1], found[:, 2]
+			square = [base, base + u, base + u + v, base + v]
+			order = ((0, 1, 2), (0, 2, 3)) if facing > 0 else ((0, 2, 1), (0, 3, 2))
+			for a, b, c in order:
+				pieces.append(np.stack([square[a], square[b], square[c]], 1))
+	return lo + np.concatenate(pieces) * voxel
+
+
+def volume(tris):
+	# The volume a closed surface wound outward encloses (cubic model units)
+	return float(np.einsum("ij,ij->i", tris[:, 0], np.cross(tris[:, 1], tris[:, 2])).sum() / 6)
 
 
 def write(path, parts):
@@ -134,80 +187,171 @@ def write(path, parts):
 	Path(path).write_bytes(out)
 
 
-def atlas(path):
-	# The paint atlas the model carries (build.py bakes one image), as linear RGB
+def atlases(path):
+	# Each material's base colour, as linear RGB: {material: (image or None, factor)}, the image
+	# its baseColorTexture's (decoded once each), the factor its baseColorFactor's
 	data = Path(path).read_bytes()
 	length = struct.unpack_from("<I", data, 12)[0]
 	gltf = json.loads(data[20:20 + length])
 	binary = data[20 + length + 8:]
-	images = gltf.get("images", [])
-	if not images:
-		return None
-	view = gltf["bufferViews"][images[0]["bufferView"]]
-	raw = binary[view.get("byteOffset", 0):view.get("byteOffset", 0) + view["byteLength"]]
-	return linear(np.asarray(Image.open(io.BytesIO(raw)).convert("RGB"), np.float64) / 255.0)
+	decoded = {}
+
+	def image(index):
+		if index not in decoded:
+			view = gltf["bufferViews"][gltf["images"][index]["bufferView"]]
+			raw = binary[view.get("byteOffset", 0):view.get("byteOffset", 0) + view["byteLength"]]
+			decoded[index] = LINEAR[np.asarray(Image.open(io.BytesIO(raw)).convert("RGB"))]   # 8-bit sRGB through a table: a float copy of a 4096 atlas is 400 MB
+		return decoded[index]
+
+	out = {}
+	for m in gltf.get("materials", []):
+		pbr = m.get("pbrMetallicRoughness", {})
+		texture = pbr.get("baseColorTexture", {}).get("index")
+		source = gltf["textures"][texture].get("source") if texture is not None else None
+		out[m.get("name")] = (image(source) if source is not None else None, np.array(pbr.get("baseColorFactor", [1, 1, 1, 1])[:3], float))
+	return out
 
 
-def posed(model, joints, drives, image):
-	# Every triangle of the model posed, with its UVs' colours: {node: (tris, colours, material)}
-	worlds = model.worlds(mod.pose(joints, drives))
+def posed(model, joints, drives, images, owner=None):
+	# Every shown triangle of the model posed, with its UVs' colours: [(node, tris, colours, material, owner)],
+	# owner the store joint above the node (owner()) or None; a part a "show" joint hides is left out
+	posing = mod.pose(joints, drives)
+	worlds = model.worlds(posing)
 	out = []
 	for i, node in enumerate(model.nodes):
-		if node["mesh"] is None or i not in worlds:
+		if node["mesh"] is None or i not in worlds or hidden(model, posing, i):
 			continue
 		W = worlds[i]
 		for (tris, material), uv in zip(model.meshes[node["mesh"]], model.uvs[node["mesh"]]):
 			placed = tris @ W[:3, :3].T + W[:3, 3]
 			n = len(tris)
-			if material == "glass":
+			image, factor = images.get(material, (None, np.ones(3)))
+			if material in ("glass", "windscreen") or material in INSIDE:
 				colours = np.broadcast_to(TINT, (n, 3, 3)).copy()
 			elif material in FLAT:
 				colours = np.broadcast_to(np.array(FLAT[material]), (n, 3, 3)).copy()
 			elif image is not None and uv is not None:
-				colours = sample(image, uv.reshape(-1, 2)).reshape(n, 3, 3)
+				colours = sample(image, uv.reshape(-1, 2)).reshape(n, 3, 3) * factor
 			else:
-				colours = np.broadcast_to(linear(np.array([0.42, 0.45, 0.48])), (n, 3, 3)).copy()
-			out.append((node["name"], placed, colours, material))
+				colours = np.broadcast_to(factor, (n, 3, 3)).copy()
+			out.append((node["name"], placed, colours, material, owner(i) if owner else None))
 	return out
+
+
+def hidden(model, posing, i):
+	# Whether a "show" joint at or above node i hides it
+	while i is not None:
+		name = model.nodes[i]["name"]
+		if name in posing and posing[name][0] == "show" and posing[name][2] <= 0.5:
+			return True
+		i = model.nodes[i]["parent"]
+	return False
+
+
+def owners(model, joints):
+	# The store joint at or above each node (a "show" joint on the stores drive), or None
+	stores = {name for name, j in joints.items() if j.get("motion") == "show" and j.get("drive") == "stores"}
+
+	def owner(i):
+		while i is not None:
+			if model.nodes[i]["name"] in stores:
+				return model.nodes[i]["name"]
+			i = model.nodes[i]["parent"]
+		return None
+	return owner
+
+
+def joined(pieces):
+	# (tris, colours) of a list of (tris, colours), empty when there are none
+	if not pieces:
+		return np.zeros((0, 3, 3)), np.zeros((0, 3, 3))
+	return np.concatenate([t for t, _ in pieces]), np.concatenate([c for _, c in pieces])
 
 
 def build(model_path, points_path, parts_path, pose_path):
 	model = mod.Model(model_path)
 	joints = mod.joints(json.loads(Path(points_path).read_text()))
-	image = atlas(model_path)
-	up = posed(model, joints, {}, image)
-	down = posed(model, joints, {"gear": 1}, image)
+	images = atlases(model_path)
+	owner = owners(model, joints)
+	# every store part shown, so each is cut; the engine shows those the loadout hangs
+	up = posed(model, joints, {"stores": 1}, images, owner)
+	down = posed(model, joints, {"stores": 1, "gear": 1}, images, owner)
+	if [p[0] for p in up] != [p[0] for p in down]:
+		raise ValueError("stages: the gear-up and gear-down poses show different parts")
 	groups = {"airframe": [], "up": [], "down": [], "burner": []}
+	stores = {}
 	pose = {"up": [], "down": []}
-	for (name, tu, cu, material), (_, td, cd, _) in zip(up, down):
+	for (name, tu, cu, material, store), (_, td, cd, _, _) in zip(up, down):
 		for key, tris in (("up", tu), ("down", td)):
-			pose[key].append({"name": name, "material": material, "positions": tris.reshape(-1).tolist(), "indices": None})
-		if material == "burner":
+			pose[key].append({"name": name, "material": material, "store": store, "positions": tris.reshape(-1).tolist(), "indices": None})
+		if store:
+			if np.abs(tu - td).max() > 1e-5:
+				raise ValueError(f"stages: store part {store} moves with the gear")
+			stores.setdefault(store, []).append((tu, cu))
+		elif material == "burner":
 			groups["burner"].append((tu, cu))
 		elif np.abs(tu - td).max() > 1e-5:
 			groups["up"].append((tu, cu))
 			groups["down"].append((td, cd))
 		else:
 			groups["airframe"].append((tu, cu))
-	joined = {k: (np.concatenate([t for t, _ in v]) if v else np.zeros((0, 3, 3)), np.concatenate([c for _, c in v]) if v else np.zeros((0, 3, 3)))
-		for k, v in groups.items()}
+	whole = {k: joined(v) for k, v in groups.items()}
+	parts = {}
 	keep = {}
+	# the airframe and the gear flooded without the loadout, so a clean jet stays closed where a pylon meets it
 	for gear in ("up", "down"):
-		frame = np.concatenate([joined["airframe"][0], joined[gear][0]])
+		frame = np.concatenate([whole["airframe"][0], whole[gear][0]])
 		outside = exterior(frame, VOXEL)
-		n = len(joined["airframe"][0])
+		n = len(whole["airframe"][0])
 		keep["airframe"] = keep.get("airframe", np.zeros(n, bool)) | outside[:n]
 		keep[gear] = outside[n:]
-	parts = {}
 	for k in ("airframe", "up", "down"):
-		tris, colours = joined[k]
+		tris, colours = whole[k]
 		parts[k] = (tris[keep[k]], colours[keep[k]])
 		print(f"stages: {k}: {keep[k].sum()} of {len(keep[k])} triangles face the outside")
-	parts["burner"] = joined["burner"]
+	parts["burner"] = whole["burner"]
+	# the solids decimate.py shapes the airframe's stage and the far silhouette from: the airframe alone, its
+	# wells open for the gear's parts to fill, and the airframe with the gear up, closed
+	for name, tris in (("hull", whole["airframe"][0]), ("outline", np.concatenate([whole["airframe"][0], whole["up"][0]]))):
+		shape = hull(tris, VOXEL)
+		parts[name] = (shape, np.full((len(shape), 3, 3), 0.5, np.float32))
+		print(f"stages: {name}: {len(shape)} triangles, {volume(shape):.1f} cubic metres")
+	# each store part flooded with itself and the airframe round it alone (within WINDOW), gear up: a face
+	# inside the part or against the skin is never seen, whatever else the loadout hangs, but one against
+	# another part may be (a launcher's rail with no round, a rack under no tank)
+	for name, pieces in sorted(stores.items()):
+		tris, colours = joined(pieces)
+		corners = tris.reshape(-1, 3)
+		lo, hi = corners.min(0) - WINDOW, corners.max(0) + WINDOW
+		around = np.concatenate([whole["airframe"][0], whole["up"][0]])
+		near = ((around >= lo) & (around <= hi)).all(axis=2).any(axis=1)
+		outside = exterior(np.concatenate([around[near], tris]), VOXEL / 2)
+		mine = outside[near.sum():]
+		parts[name] = (tris[mine], colours[mine])
+		print(f"stages: {name}: {mine.sum()} of {len(mine)} triangles face the outside")
 	write(parts_path, parts)
 	Path(pose_path).write_text(json.dumps(pose))
 	print(f"stages: wrote {parts_path} and {pose_path}")
 
 
+def rounds(parts_path, models):
+	# Each round's whole model at rest, coloured and flooded, one part named for its file (aim9m.glb: aim9m)
+	parts = {}
+	for path in models:
+		model = mod.Model(path)
+		images = atlases(path)
+		shown = posed(model, {}, {}, images)
+		tris, colours = joined([(t, c) for _, t, c, _, _ in shown])
+		mine = exterior(tris, ROUND)
+		name = Path(path).stem
+		parts[name] = (tris[mine], colours[mine])
+		print(f"stages: {name}: {mine.sum()} of {len(mine)} triangles face the outside")
+	write(parts_path, parts)
+	print(f"stages: wrote {parts_path}")
+
+
 if __name__ == "__main__":
-	build(*sys.argv[1:5])
+	if sys.argv[1] == "rounds":
+		rounds(sys.argv[2], sys.argv[3:])
+	else:
+		build(*sys.argv[1:5])

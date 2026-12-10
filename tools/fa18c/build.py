@@ -41,6 +41,7 @@ sys.path.insert(0, str(HERE))
 import cache  # noqa: E402
 import finish  # noqa: E402
 import hidden  # noqa: E402
+import cockpit as detailed  # noqa: E402  (the detailed cockpit's pieces, for the simple one)
 ARGS = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 
 
@@ -336,6 +337,7 @@ class Bend:
 
 
 MATERIALS = {}
+OWN = {}   # materials carrying a texture of their own (the simple cockpit's swatches), by name: the paint's atlas leaves them alone
 # Linear base colours. The paint bake replaces paint's and team's with the atlas
 # (layout.paint); lights is the unlit formation strips' pale grey, sRGB 154-163
 # in dvids9820808 (the engine lights them at night); burner the afterburner
@@ -352,7 +354,23 @@ def linear(srgb):
 	return tuple(float(v) for v in np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)) + (1,)
 
 
-COLOURS = {"paint": (0.42, 0.45, 0.48, 1), "team": (0.42, 0.45, 0.48, 1), "glass": (0.1, 0.12, 0.14, 0.4),
+# The glass (layout.glass): the canopy's clear acrylic and the windscreen's
+# gold. Each pane's base colour is its face-on transmission per channel in
+# linear light: its measured colour at the share its two faces pass face on
+# (2n/(n^2+1) for the plastic's refractive index n, the index written as the
+# material's IOR, KHR_materials_ior); the engine lets through less as the line
+# of sight grows shallower, by Fresnel's equations for that index (game/model.ts
+# pane). The alpha, the share a pane stops face on, is for viewers that draw
+# glass as one opacity. The windscreen's reflection is coloured (layout.glass
+# reflection), written as the material's specular colour
+# (KHR_materials_specular), which glaze lays over all the pane returns; the
+# canopy's is white, which the exporter leaves out.
+INDEX = LAYOUT["glass"]["index"]
+FACE = 2 * INDEX / (INDEX * INDEX + 1)
+GLASS = {name: tuple(c * FACE for c in LAYOUT["glass"][name]) for name in ("glass", "windscreen")}
+REFLECTION = {"glass": (1.0, 1.0, 1.0), "windscreen": tuple(LAYOUT["glass"]["reflection"])}
+COLOURS = {"paint": (0.42, 0.45, 0.48, 1), "team": (0.42, 0.45, 0.48, 1),
+	**{name: t + (round(1 - sum(t) / 3, 3),) for name, t in GLASS.items()},
 	"lights": (0.34, 0.35, 0.32, 1), "burner": (0.012, 0.011, 0.010, 1), "display": (0.05, 0.08, 0.05, 1),
 	"stores": linear(LAYOUT["paint"]["lower"]), "red": linear(LAYOUT["scoop"]["red"]),
 	**{name: linear(c) for name, c in LAYOUT["lights"]["lenses"]["colours"].items()}}
@@ -366,11 +384,25 @@ ATLASED = ("paint", "team") + tuple(FINISHES)   # the materials the atlas paints
 
 
 def material(name):
+	if name in OWN:
+		return OWN[name]
 	if name not in MATERIALS:
 		m = bpy.data.materials.new(name)
 		m.use_nodes = True
 		m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = COLOURS[name]
 		m.diffuse_color = COLOURS[name]
+		if name in GLASS:
+			# the exporter writes alpha from the shader's Alpha input, never
+			# from the colour's fourth value: set there, it marks the
+			# material see-through (alphaMode BLEND)
+			m.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = COLOURS[name][3]
+			m.node_tree.nodes["Principled BSDF"].inputs["Specular Tint"].default_value = REFLECTION[name] + (1,)
+			# clear glass by glTF's own terms (KHR_materials_transmission), which
+			# also carries the IOR: the exporter writes an index only beside
+			# transmission, volume or a specular colour, and the canopy's is white
+			m.node_tree.nodes["Principled BSDF"].inputs["Transmission Weight"].default_value = 1.0
+			m.node_tree.nodes["Principled BSDF"].inputs["IOR"].default_value = INDEX
+			m.surface_render_method = "BLENDED"
 		MATERIALS[name] = m
 	return MATERIALS[name]
 
@@ -389,7 +421,7 @@ BENDING = {}   # each wing's bend under load, for the stores hung under it
 TOPLINE, KEELLINE = [], []
 
 
-def node(name, parent=None, hinge=None, mesh=None, paint="paint", inside=False, out=None):
+def node(name, parent=None, hinge=None, mesh=None, paint="paint", inside=False, out=None, uvs=None):
 	# An object at `hinge` (world space). Its mesh's vertices are given in
 	# world space and stored relative to the hinge. Every ancestor rests
 	# unrotated, so a child's location is its hinge less its parent's.
@@ -397,7 +429,8 @@ def node(name, parent=None, hinge=None, mesh=None, paint="paint", inside=False, 
 	# once tidy() has turned them out; `out`: (a point, a direction) an open
 	# shell's face nearest the point faces, the shell turned whole to it
 	# (tidy() picks a side by the face furthest from the middle, which for a
-	# skin ending in a long duct can be the duct's)
+	# skin ending in a long duct can be the duct's); `uvs`: one (u, v) a face,
+	# all its corners there, laid before anything tidies the faces
 	if hinge is None:
 		hinge = HINGES[parent].copy() if parent else Vector()
 	data = None
@@ -413,6 +446,11 @@ def node(name, parent=None, hinge=None, mesh=None, paint="paint", inside=False, 
 			data.materials.append(material(n))
 		for polygon, n in zip(data.polygons, paints):
 			polygon.material_index = names.index(n)
+		if uvs is not None:
+			layer = data.uv_layers.new(name="UVMap")
+			for polygon, uv in zip(data.polygons, uvs):
+				for loop in polygon.loop_indices:
+					layer.data[loop].uv = uv
 		data.validate()
 		tidy(data)
 		if inside:
@@ -1929,7 +1967,7 @@ def canopy(stations, rings):
 			continue
 		station = (stations[r] + stations[r + 1]) / 2
 		if station < bow:
-			groups["windscreen"].append((face, "glass"))
+			groups["windscreen"].append((face, "windscreen"))
 		else:
 			frame = station < bow + BOW_FRAME or max(columns) == limit
 			groups["canopy"].append((face, "paint" if frame else "glass"))
@@ -7514,81 +7552,112 @@ def painted(pieces):
 	return vertices, faces, paints
 
 
+SIMPLE = ("cockpit_panels", "cockpit_canopy", "cockpit_combiner", "pilot")   # the simple cockpit's meshes and the pilot (cockpit(), pilot())
+COCKPIT = []   # the detailed cockpit the simple one and the pilot are made from
+
+
 def cockpit():
 	# The simple cockpit every jet carries, hidden in first person where the
-	# detailed one takes over (the Contract's `cockpit` group and `pilot`).
-	# Placed by what dvids9820808 shows through the canopy (layout.cockpit:
-	# the headbox, the helmet, the HUD frame, the glareshield's edge); its
-	# widths, floor, walls, panel and the pilot's limbs are estimated round
-	# those and the canopy's sill
-	c = LAYOUT["cockpit"]
-	sill = LAYOUT["canopy"]["sill"]
-	edge, top = c["glareshield"]
-	floor, bulkhead = 118.0, 283.0
+	# detailed one takes over (the Contract's `cockpit` group and `pilot`;
+	# the plan's step 6): the detailed cockpit's own pieces (cockpit.py,
+	# from layout.panel), each frozen where its controls rest, those smaller
+	# than layout.cockpit's smallest dropped, merged into one mesh per
+	# material: the panels, consoles, seat, stick and throttles with their
+	# finishes (the material `cockpit`, the detailed cockpit's swatches, out
+	# of the paint's atlas), and the HUD's combiner (`glass`). Its displays
+	# take the dark `screen` finish, its warning lenses are left out. The
+	# mirrors and chart light the canopy carries ride the canopy
+	# (`cockpit_canopy`), which first person hides with the rest
+	detailed.FACTS = FACTS
+	c = detailed.assembled(None)
+	COCKPIT[:] = [c]
+	groups = detailed.simple(c, LAYOUT["cockpit"]["smallest"])
+	OWN["cockpit"] = c.material("cockpit")
 	node("cockpit")
-	# the tub: walls inside the sill, a floor, and a deck behind the seat
-	walls = []
-	for side in (-1, 1):
-		stations = [edge + (bulkhead - edge) * i / 8 for i in range(9)]
-		inner = [(st, between([(p[0], p[2]) for p in sill], st) - 1.2, between([(p[0], p[1]) for p in sill], st) - 0.5) for st in stations]
-		for (s0, b0, w0), (s1, b1, w1) in zip(inner, inner[1:]):
-			walls.append(slab([at(s0, floor, side * b0), at(s1, floor, side * b1), at(s1, w1, side * b1), at(s0, w0, side * b0)], 0.5))
-	deck = between([(p[0], p[1]) for p in sill], bulkhead) - 1.0
-	room = between([(p[0], p[2]) for p in sill], bulkhead) - 1.2
-	pieces = [(piece, "paint") for piece in walls] + [
-		(block((edge, bulkhead), (floor - 0.5, floor), (-12.0, 12.0)), "paint"),
-		(block((bulkhead, bulkhead + 0.5), (floor, deck), (-room, room)), "paint"),
-		(block((bulkhead, LAYOUT["canopy"]["sill"][-1][0]), (deck - 0.5, deck), (-room, room)), "paint")]
-	node("cockpit_tub", parent="cockpit", mesh=painted(pieces))
-	# the instrument panel under the glareshield, its displays facing aft:
-	# the two DDIs either side, the AMPCD between them below, the UFC above
-	panel = edge + 1.5
-	hull = built(["fuselage", "windscreen", "canopy"])
+	# the cockpit's walls held inside the skin (layout.cockpit clear): the
+	# photos see the consoles' outboard edges only along their sight lines
+	# across the cockpit, the exterior's skin from all round (#317)
+	hull = built(["fuselage", "canopy", "windscreen"])
+	clear = LAYOUT["cockpit"]["clear"]
 
-	def room(station, waterline):
-		# 12 in each side, or half an inch inside the hull where it is narrower
-		return min(12.0, crossings(hull, at(station, waterline, 0), Vector((0, -1, 0)))[0] - 0.5)
+	def limit(v):
+		hits = crossings(hull, Vector((v.x, 0.0, v.z)), Vector((0.0, 1.0 if v.y > 0 else -1.0, 0.0)))
+		return max(hits[0] - clear, 0.0) * INCH if hits else None
 
-	displays = [(-7.0, 138.0, 5.0), (7.0, 138.0, 5.0), (0.0, 130.5, 5.0), (0.0, 141.5, 3.5)]
-	wide = room(panel, top)
-	pieces = [(block((panel, panel + 0.6), (floor + 4, top), (-wide, wide)), "paint")]
-	for bl, wl, size in displays:
-		pieces.append((block((panel + 0.6, panel + 0.7), (wl - size / 2, wl + size / 2), (bl - size / 2, bl + size / 2)), "display"))
-	# the glareshield over it, back to the HUD's foot
-	(foot_station, foot), (head_station, head) = c["hud"]
-	pieces.append((loft([[at(s, w, b) for w, b in ((top, -h), (top, h), (top + 0.6, h), (top + 0.6, -h))]
-		for s, h in ((foot_station, room(foot_station, top + 0.6)), (edge, room(edge, top + 0.6)))]), "paint"))
-	node("cockpit_panel", parent="cockpit", mesh=painted(pieces))
-	# the HUD: two posts and the combiner between them, the posts where the
-	# photos put the frame's upper corners
-	w = c["widths"]["hud"]
-	posts = [cylinder(at(foot_station, foot, b), at(head_station, head, b), 0.4) for b in (-w, w)]
-	glass = slab([at(foot_station + 0.5, foot + 0.5, 0.2 - w), at(foot_station + 0.5, foot + 0.5, w - 0.2), at(head_station, head, w - 0.2), at(head_station, head, 0.2 - w)], 0.1)
-	node("cockpit_hud", parent="cockpit", mesh=painted([(posts[0], "paint"), (posts[1], "paint"), (glass, "glass")]))
-	# the seat: its headbox as the photo shows it, the back raked down along
-	# the headbox's front edge, and the pan
-	box = c["headbox"]
-	(fs0, wl0), (fs1, wl1) = box[0], box[1]
-	rake = (fs1 - fs0) / (wl1 - wl0)
-	pan = 123.0
-	back = [(fs0 - rake * (wl0 - pan), pan), box[0], box[3], (box[3][0] - rake * (box[3][1] - pan + 2), pan - 2)]
-	# (the headbox's width the photos'; the back's and the pan's estimated)
-	seat = [prism(box, c["widths"]["headbox"]), prism(back, 7.5), block((240.0, back[0][0]), (pan - 3, pan), (-8.0, 8.0))]
-	node("cockpit_seat", parent="cockpit", mesh=merge(seat))
-	# the stick between the pilot's knees
-	node("cockpit_stick", parent="cockpit", mesh=merge([cylinder(at(241, floor, 0), at(239.5, 133, 0), 0.6), cylinder(at(239.5, 133, 0), at(239.2, 137, 0), 0.9)]))
-	# the pilot: the helmet as the photo shows it, the rest a seated figure
-	h = c["helmet"]
-	helmet = ellipsoid(((h["front"] + h["back"]) / 2, (h["top"] + h["bottom"]) / 2, 0), ((h["back"] - h["front"]) / 2, (h["top"] - h["bottom"]) / 2, 5.0))
-	shoulder = 147.5
-	body = [helmet, cylinder(at(256, h["bottom"] + 0.5, 0), at(257, shoulder - 1, 0), 2.0),
-		ellipsoid((257.5, (shoulder + pan + 3) / 2, 0), (5.0, (shoulder - pan - 3) / 2, 8.0))]
-	for side in (-1, 1):
-		body += [cylinder(at(254, pan + 3, side * 4.5), at(234, pan + 6, side * 5), 3.0),   # thigh
-			cylinder(at(234, pan + 6, side * 5), at(222, floor + 1, side * 5.5), 2.4),   # shin
-			cylinder(at(257, shoulder - 2, side * 8.5), at(249, 136, side * 9), 2.0)]   # upper arm
-	body += [cylinder(at(249, 136, 9), at(240, 134, 1.5), 1.7), cylinder(at(249, 136, -9), at(246, 135, -11.5), 1.7)]   # to the stick and the throttles
-	node("pilot", mesh=merge(body))
+	def held(vertices, faces):
+		# a large piece (a console, a panel: more than layout.cockpit's
+		# trimmed across) trimmed at the wall vertex by vertex; a small one
+		# (a knob, a box) moved inboard whole by its furthest vertex's
+		# overshoot, which a trim would squash and could turn inside out
+		parent = list(range(len(vertices)))
+
+		def find(i):
+			while parent[i] != i:
+				parent[i] = parent[parent[i]]
+				i = parent[i]
+			return i
+		for f in faces:
+			for k in f[1:]:
+				parent[find(k)] = find(f[0])
+		islands = {}
+		for i in range(len(vertices)):
+			islands.setdefault(find(i), []).append(i)
+		out = [Vector(v) for v in vertices]
+		for members in islands.values():
+			points = [out[i] for i in members]
+			span = max((max(p[k] for p in points) - min(p[k] for p in points)) for k in range(3))
+			limits = [limit(p) for p in points]
+			if span > LAYOUT["cockpit"]["trimmed"] * INCH:
+				for i, p, m in zip(members, points, limits):
+					if m is not None and abs(p.y) > m:
+						out[i] = Vector((p.x, math.copysign(m, p.y), p.z))
+				continue
+			over = max((abs(p.y) - m for p, m in zip(points, limits) if m is not None), default=0.0)
+			if over > 0:
+				side = math.copysign(1.0, sum(p.y for p in points))
+				for i in members:
+					out[i] = out[i] - Vector((0.0, side * over, 0.0))
+		return out
+
+	for group, name, parent in (("fixed", "cockpit_panels", "cockpit"), ("canopy", "cockpit_canopy", "canopy")):
+		vertices, faces, finishes = [], [], []
+		for material, (vs, fs, fi) in sorted(groups.get(group, {}).items()):
+			if material not in ("cockpit", "display"):
+				continue
+			base = len(vertices)
+			vertices += vs
+			faces += [tuple(base + i for i in f) for f in fs]
+			finishes += fi if material == "cockpit" else ["screen"] * len(fs)
+		if group == "fixed":
+			vertices = held(vertices, faces)
+		if faces:
+			node(name, parent=parent, mesh=(vertices, faces), paint="cockpit", uvs=[detailed.swatch(f) for f in finishes])
+	glass = groups.get("fixed", {}).get("glass")
+	if glass:
+		node("cockpit_combiner", parent="cockpit", mesh=glass[:2], paint="glass", uvs=[(0.0, 0.0)] * len(glass[1]))   # none of the atlas's: the engine draws a pane by its own terms (game/model.ts glass)
+
+
+STITCHES = []   # the pilot's seams, zips and folds (cockpit.py lines()): [(kind, points)], the model frame
+
+
+def pilot():
+	# The pilot (layout.pilot; the plan's decision 9), built by the detailed
+	# cockpit's figure() in its seat and on its stick, throttles and pedals,
+	# in a material of his own (`pilot`): the simple cockpit's swatches
+	# until the paint lays his own atlas over them (paint_pilot()); first
+	# person hides him
+	pieces, info = detailed.figure(COCKPIT[0], LAYOUT["pilot"])
+	vertices, faces, finishes = [], [], []
+	for vs, fs, finish in pieces:
+		base = len(vertices)
+		vertices += vs
+		faces += [tuple(base + i for i in f) for f in fs]
+		finishes += [finish] * len(fs)
+	own = OWN["cockpit"].copy()
+	own.name = "pilot"
+	OWN["pilot"] = own
+	node("pilot", mesh=(vertices, faces), paint="pilot", uvs=[detailed.swatch(f) for f in finishes])
+	STITCHES[:] = info["seams"]
 
 
 def nozzles():
@@ -7709,13 +7778,14 @@ STRIP = 0.03   # the atlas's share, along its right side, left free for faces un
 
 def painted_parts():
 	# The meshes the paint covers, as the bakes see them: the stores, which
-	# take an atlas of their own, and the rest. In the rest, faces of more
+	# take an atlas of their own, and the rest; the simple cockpit (SIMPLE)
+	# takes neither, its finishes its own swatches. In the rest, faces of more
 	# than four corners in triangles (as the export writes them): a long,
 	# bent cap (a loft's end, fin_root's over the fin's root chord) laid flat
 	# in one piece overlapped itself, wherever it was put. No vertex is
 	# added, so a mesh's shape keys (the wing's flex) stand as they were
 	stored = [o for o in bpy.data.objects if o.type == "MESH" and o.material_slots and all(s.material and s.material.name == "stores" for s in o.material_slots)]
-	parts = [o for o in bpy.data.objects if o.type == "MESH" and o not in stored]
+	parts = [o for o in bpy.data.objects if o.type == "MESH" and o not in stored and o.name not in SIMPLE]
 	for o in parts:
 		if any(len(f.vertices) > 4 for f in o.data.polygons):
 			mesh = bmesh.new()
@@ -7730,11 +7800,14 @@ def jet_key(parts, frames):
 	# The jet's bakes' key: every part's faces (each lies within the
 	# occlusion's reach of the rest), the stencils' frames on the built skin,
 	# the atlas's layout, the nozzles' parts, the finishes, the open pose's
-	# joints and drives and the code that unwraps and bakes
+	# joints and drives, the glass and the code that unwraps and bakes
 	key = cache.Key("paint")
 	key.meshes(parts)
 	key.add([[spec, list(c), list(a), list(u), list(n)] for spec, c, a, u, n in frames], [ATLAS, STRIP, STENCIL_DENSITY, STENCIL_TEXEL, STENCIL_MARGIN, DUCT_DENSITY, duct_run()[0][0]], sorted(NOZZLE_PARTS))
 	key.add(list(ATLASED), sorted(OPENED.items()), OPEN_REACH, sorted([n, j] for n, j in JOINTS.items() if j.get("drive") in OPENED), sorted(o.name for o in parts if exposed(o.name)))
+	# the glass the occlusion's rays pass through (its see-through share, its
+	# colour and its index), which lights what lies under the canopy
+	key.add(sorted([name, list(COLOURS[name]), INDEX] for name in GLASS))
 	key.code(bakes, baking, kinds, texels, stencil_islands, stencil_texel, flattened, unfolded, coarsened, posed, interp, exposed, closes, built)
 	return key
 
@@ -7869,7 +7942,7 @@ def paint(directory, folder=None):
 	for o in stored:
 		o.hide_render = True
 	frames = stencil_frames()
-	keys = jet_key(parts, frames), store_key(stored, parts)
+	keys = jet_key(parts, frames), store_key(stored, parts), pilot_key()
 	image = bpy.data.images.new("paint", ATLAS, ATLAS, alpha=False)
 	for m in MATERIALS.values():
 		nodes = m.node_tree.nodes
@@ -7979,6 +8052,7 @@ def paint(directory, folder=None):
 		else:
 			m.node_tree.nodes.remove(next(n for n in m.node_tree.nodes if n.type == "TEX_IMAGE"))
 	paint_stores(stored, keys[1], folder)
+	paint_pilot(keys[2], folder)
 
 
 def texels(image):
@@ -8477,6 +8551,171 @@ def store_bakes(stored, size, target):
 		occlusion[mine] = shade[mine]
 	scene.world.light_settings.distance = reach
 	return {"part": part, "where": where, "occlusion": occlusion}
+
+
+def pilot_seated():
+	# What shades the pilot: the simple cockpit he sits in (the seat at his
+	# back, the consoles under his arms); the canopy's glass over his helmet
+	# would shade it as a roof would, and is left out
+	return [NODES[n] for n in ("cockpit_panels",) if n in NODES]
+
+
+def pilot_key():
+	# The pilot's bakes' key: his faces, the simple cockpit's within the
+	# occlusion's reach of him, the reach, the atlas's size, the samples and
+	# the code that unwraps and bakes
+	spec = LAYOUT["pilot"]["paint"]
+	key = cache.Key("pilot")
+	key.meshes([NODES["pilot"]])
+	key.surroundings([NODES["pilot"]], pilot_seated(), spec["reach"] * INCH, INCH)
+	key.add(spec["atlas"], spec["reach"], spec["samples"])
+	key.code(pilot_bakes, baking, texels)
+	return key
+
+
+def pilot_bakes(o, seated, size, target):
+	# The pilot's UVs (each face a place of its own in his atlas) and what
+	# Cycles bakes on them into `target` (his material's texture node): the
+	# finish each texel lies on (its index in the swatches' order, from 1, the
+	# face attribute `finish`), its place, and his ambient occlusion with the
+	# simple cockpit round him and nothing else of the jet
+	spec = LAYOUT["pilot"]["paint"]
+	scene = bpy.context.scene
+	scene.render.engine = "CYCLES"
+	scene.cycles.device = "CPU"
+	bpy.ops.object.select_all(action="DESELECT")
+	o.select_set(True)
+	bpy.context.view_layer.objects.active = o
+	bpy.ops.object.mode_set(mode="EDIT")
+	bpy.ops.mesh.select_all(action="SELECT")
+	bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.003, scale_to_bounds=False)
+	bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", margin=0.006)
+	bpy.ops.object.mode_set(mode="OBJECT")
+	nodes, links = OWN["pilot"].node_tree.nodes, OWN["pilot"].node_tree.links
+
+	def bake(kind, emit=None):
+		image = bpy.data.images.new(kind, size, size, alpha=False, float_buffer=True)
+		image.colorspace_settings.name = "Non-Color"
+		target.image = image
+		made = []
+		if emit:
+			emission = nodes.new("ShaderNodeEmission")
+			source = emit(nodes)
+			links.new(source, emission.inputs["Color"])
+			links.new(emission.outputs["Emission"], nodes["Material Output"].inputs["Surface"])
+			made = [emission, source.node]
+		with baking([o]):
+			bpy.ops.object.bake(type="EMIT" if emit else kind, use_clear=True, margin=0)
+		out = texels(image)
+		for n in made:
+			nodes.remove(n)
+		links.new(nodes["Principled BSDF"].outputs["BSDF"], nodes["Material Output"].inputs["Surface"])
+		bpy.data.images.remove(image)
+		return out
+
+	def finished(n):
+		node = n.new("ShaderNodeAttribute")
+		node.attribute_type, node.attribute_name = "GEOMETRY", "finish"
+		return node.outputs["Fac"]
+	shown = {o, *seated}
+	hidden = {x: x.hide_render for x in scene.objects}
+	for x in scene.objects:
+		x.hide_render = x not in shown
+	reach = scene.world.light_settings.distance
+	try:
+		scene.cycles.samples = 1
+		surface = np.rint(bake("finish", emit=finished)[..., 0]).astype(np.int32)
+		where = bake("where", emit=lambda n: n.new("ShaderNodeNewGeometry").outputs["Position"])[..., :3]
+		scene.world.light_settings.distance = spec["reach"] * INCH
+		scene.cycles.samples = spec["samples"]
+		occlusion = bake("AO")[..., 0]
+	finally:
+		scene.world.light_settings.distance = reach
+		for x, was in hidden.items():
+			x.hide_render = was
+	return {"finish": surface, "where": where, "occlusion": occlusion}
+
+
+def stitched(where, covered, size):
+	# The pilot's seams, zips and folds (STITCHES, laid on his suit by
+	# figure(); layout.pilot gear seams lines) over his atlas, as a factor on
+	# the paint: each of the texels `covered` (the suit's) within a line's
+	# half width darkened toward its share at the middle, a seam's and a
+	# zip's edge sharp across the texel, a fold fading out over its width
+	spec = LAYOUT["pilot"]["gear"]["seams"]["lines"]
+	points, texel = where[covered], size[covered]
+	cells = finish.Cells(points, INCH)
+	shade = np.ones(len(points))
+	for kind, line in STITCHES:
+		half, share = spec[kind]
+		laid = np.array([tuple(p) for p in line])
+		for a, b in zip(laid, laid[1:]):
+			pick = cells.near(a, b, half * INCH + texel.max())
+			if not len(pick):
+				continue
+			run = b - a
+			t = np.clip(((points[pick] - a) @ run) / max(run @ run, 1e-18), 0, 1)
+			gap = np.linalg.norm(points[pick] - (a + t[:, None] * run), axis=1)
+			if kind == "fold":
+				cover = np.clip(1 - gap / (half * INCH), 0, 1) ** 2
+			else:
+				cover = np.clip((half * INCH - gap) / texel[pick] + 0.5, 0, 1)
+			shade[pick] = np.minimum(shade[pick], 1 - (1 - share) * cover)
+	factor = np.ones(where.shape[:2])
+	factor[covered] = shade
+	return factor
+
+
+def paint_pilot(key, folder=None):
+	# The pilot's own atlas (layout.pilot paint): the finish each face wears
+	# (layout.panel finishes: suit, webbing, helmet, visor, black, skin),
+	# shaded by his ambient occlusion, with his suit's and vest's seams, zips
+	# and folds over it (stitched()), as JPEG, in place of the swatches he wore
+	# until now; the UVs and bakes from the cache folder when it holds an
+	# entry under the key (pilot_key())
+	spec = LAYOUT["pilot"]["paint"]
+	size = spec["atlas"]
+	o = NODES["pilot"]
+	names = sorted(detailed.FINISHES)
+	# each face's finish, read off the swatch its UVs stand on (detailed.swatch())
+	layer = o.data.uv_layers.active
+	grid = detailed.GRID
+	faces = [float(int(layer.data[f.loop_indices[0]].uv[1] * grid) * grid + int(layer.data[f.loop_indices[0]].uv[0] * grid) + 1) for f in o.data.polygons]
+	attribute = o.data.attributes.get("finish") or o.data.attributes.new("finish", "FLOAT", "FACE")
+	attribute.data.foreach_set("value", faces)
+	for old in list(o.data.uv_layers):
+		o.data.uv_layers.remove(old)
+	o.data.uv_layers.new(name="UVMap")
+	material = OWN["pilot"]
+	nodes, links = material.node_tree.nodes, material.node_tree.links
+	swatches = next(n for n in nodes if n.type == "TEX_IMAGE")
+	target = nodes.new("ShaderNodeTexImage")
+	nodes.active = target
+	scene = bpy.context.scene
+	scene.world = scene.world or bpy.data.worlds.new("world")
+	baked = cache.fetch(folder, "pilot", key, [o], lambda: pilot_bakes(o, pilot_seated(), size, target))
+	o.data.attributes.remove(o.data.attributes["finish"])
+	surface = baked["finish"].astype(np.int64)
+	where = baked["where"].astype(np.float64)
+	covered = (surface > 0) & (surface <= len(names))
+	texel = texel_size(where, covered)
+	occlusion = soften(baked["occlusion"].astype(np.float64), where, covered, texel, sigma=1.5, reach=3)
+	palette = np.array([[0, 0, 0]] + [detailed.FINISHES[n] for n in names], float) / 255
+	colour = palette[np.where(covered, surface, 0)] * (0.4 + 0.6 * occlusion[..., None])
+	suit = names.index("suit") + 1
+	colour *= stitched(where, covered & (surface == suit), texel)[..., None]
+	colour, painted = finish.bleed(np.clip(colour, 0, 1), covered)
+	colour[~painted] = palette[names.index("suit") + 1]
+	from PIL import Image
+	import tempfile
+	path = Path(tempfile.mkdtemp()) / "pilot.jpg"
+	Image.fromarray((colour[::-1] * 255 + 0.5).astype(np.uint8)).save(path, "JPEG", quality=QUALITY, subsampling=0)
+	image = bpy.data.images.load(str(path))
+	image.pack()
+	image.name = "pilot"
+	target.image = image
+	links.new(target.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
+	nodes.remove(swatches)
 
 
 def soften(shade, where, covered, size, sigma=1.0, reach=2, buried=0.02, lent=None):
@@ -10348,6 +10587,7 @@ def main():
 	mechanisms()
 	fittings()
 	cockpit()
+	pilot()
 	for side in (-1, 1):
 		fractions = wing(side)
 		stabilator(side)
@@ -10375,7 +10615,7 @@ def main():
 	if keys:
 		# the keys the atlases would bake under, and nothing more (test_build.py)
 		stored, parts = painted_parts()
-		Path(keys).write_text(json.dumps({"paint": jet_key(parts, stencil_frames()).hex(), "stores": store_key(stored, parts).hex()}))
+		Path(keys).write_text(json.dumps({"paint": jet_key(parts, stencil_frames()).hex(), "stores": store_key(stored, parts).hex(), "pilot": pilot_key().hex()}))
 		return
 	if "--draft" not in args:
 		paint(Path(out[0]).parent, folder)

@@ -10,9 +10,9 @@
 APP = $(notdir $(CURDIR))
 VERSION = $(shell grep -m1 '"version"' app.json | sed 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/')
 RELEASE = ../../release
-# The sandbox wrapper lives in the umbrella repo, which a standalone checkout
-# (CI, a build server holding only the app repos) does not have - fall back to
-# plain pnpm there rather than failing on a path outside this repo.
+# pnpm runs only through the sandbox wrapper in the umbrella repo. A checkout
+# without it (CI, which runs pnpm itself) fails here rather than running the
+# build's code with the whole home directory.
 SAFE_PNPM = $(abspath ../../claude/scripts/safe-pnpm.sh)
 
 .PHONY: all clean vendor wasm release deploy install dev i18n-extract test
@@ -42,7 +42,7 @@ plain = ! -path '*[!A-Za-z0-9._/@+,$$~-]*'
 # (index.html, package.json, the vite and tsconfig files) and the workspace
 # lockfile.
 web/dist/index.html: web/src/assets/flight.wasm $(shell LC_ALL=C find web/src web/public ../../lib/web/src -type f $(plain) 2>/dev/null) $(shell LC_ALL=C find web -maxdepth 1 -type f $(plain) 2>/dev/null) $(wildcard ../../pnpm-lock.yaml)
-	bash -c 'cd web && if [ -x "$(SAFE_PNPM)" ]; then "$(SAFE_PNPM)" run build; else pnpm run build; fi'
+	bash -c 'cd web && "$(SAFE_PNPM)" run build'
 
 wasm: web/src/assets/flight.wasm
 

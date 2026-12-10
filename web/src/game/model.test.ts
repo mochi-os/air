@@ -4,7 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { finish, once, SHEEN, textures, type Source } from './model'
+import { finish, glass, glaze, glazed, GLASS, once, pane, SHEEN, textures, through, type Source } from './model'
 
 function material(name: string): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ metalness: 0.5, roughness: 0.4 })
@@ -31,6 +31,182 @@ describe('finish', () => {
     const m = material('glass')
     finish(m)
     expect([m.metalness, m.roughness]).toEqual([0.5, 0.4])
+  })
+})
+
+describe('through', () => {
+  it("lets through what a clear pane's two faces do not reflect, by the angle", () => {
+    // acrylic, n 1.4905: face on 2n/(n^2+1), then less toward grazing, none at it
+    const n = 1.4905
+    expect(through(1, n)).toBeCloseTo((2 * n) / (n * n + 1), 6)
+    const at = (deg: number) => through(Math.cos((deg * Math.PI) / 180), n)
+    expect(at(0)).toBeCloseTo(0.925, 3)
+    expect(at(30)).toBeCloseTo(0.923, 3)
+    expect(at(60)).toBeCloseTo(0.85, 3)
+    expect(at(72)).toBeCloseTo(0.692, 3)
+    expect(at(80)).toBeCloseTo(0.46, 2)
+    expect(at(90)).toBeCloseTo(0, 6)
+    expect(through(-0.5, n)).toBe(through(0.5, n)) // either face
+  })
+})
+
+describe('pane', () => {
+  // the windscreen as the build writes it: its colour at the face-on share as the base colour, its plastic's index as its ior
+  function windscreen(): THREE.MeshPhysicalMaterial {
+    const m = new THREE.MeshPhysicalMaterial({ name: 'windscreen', ior: 1.4905 })
+    const face = through(1, 1.4905)
+    m.color.setRGB(face, 0.975 * face, 0.87 * face, THREE.LinearSRGBColorSpace)
+    return m
+  }
+
+  it('multiplies what is drawn by what the pane lets through, colour by colour', () => {
+    const g = pane(windscreen())
+    expect(g.blending).toBe(THREE.CustomBlending)
+    expect([g.blendSrc, g.blendDst, g.blendEquation]).toEqual([THREE.ZeroFactor, THREE.SrcColorFactor, THREE.AddEquation])
+    expect([g.blendSrcAlpha, g.blendDstAlpha]).toEqual([THREE.ZeroFactor, THREE.OneFactor]) // the drawing buffer's alpha untouched
+    expect([g.transparent, g.depthWrite, g.side, g.toneMapped]).toEqual([true, false, THREE.DoubleSide, false])
+    expect([g.userData.glass, g.userData.pane, g.name]).toEqual([true, true, 'windscreen'])
+  })
+
+  it("lets through its own colour at the physics' level, by each line of sight's angle", () => {
+    const g = pane(windscreen())
+    const shader = { fragmentShader: 'a\n#include <opaque_fragment>\nb', uniforms: {} as Record<string, { value: THREE.Vector3 | number }> }
+    g.onBeforeCompile.call(g, shader as never, null as never)
+    expect((shader.uniforms.tint.value as THREE.Vector3).toArray().map((v) => +v.toFixed(4))).toEqual([1, 0.975, 0.87])
+    expect(shader.uniforms.index.value).toBeCloseTo(1.4905, 6)
+    expect(shader.fragmentShader).toContain('float through( float ci, float index )')
+    expect(shader.fragmentShader).toContain('gl_FragColor = vec4( tint * through( dot( normal, normalize( vViewPosition ) ), index ), 1.0 );')
+    expect(shader.fragmentShader).not.toContain('#include <opaque_fragment>')
+  })
+
+  it('takes a plain material for glass of index 1.5', () => {
+    const g = pane(material('glass'))
+    expect(g.userData.index).toBe(1.5)
+  })
+
+  it('fades toward letting everything through in the fog', () => {
+    const shader = { fragmentShader: '#include <opaque_fragment>\n#include <fog_fragment>', uniforms: {} }
+    const g = pane(windscreen())
+    g.onBeforeCompile.call(g, shader as never, null as never)
+    expect(shader.fragmentShader).toContain('mix( gl_FragColor.rgb, vec3( 1.0 ), fogFactor )')
+    expect(shader.fragmentShader).not.toContain('fogColor, fogFactor')
+  })
+})
+
+describe('glaze', () => {
+  // the windscreen as the build writes it, its reflection coloured
+  function windscreen(): THREE.MeshPhysicalMaterial {
+    const m = new THREE.MeshPhysicalMaterial({ name: 'windscreen' })
+    m.specularColor.setRGB(1, 0.79, 0.38, THREE.LinearSRGBColorSpace)
+    return m
+  }
+
+  it('adds what the pane reflects to what is drawn', () => {
+    const g = glaze(windscreen())
+    expect(g.blending).toBe(THREE.CustomBlending)
+    expect([g.blendSrc, g.blendDst, g.blendEquation]).toEqual([THREE.OneFactor, THREE.OneFactor, THREE.AddEquation])
+    expect(g.color.getHex()).toBe(0) // black: its only light is the reflection
+    expect([g.metalness, g.transparent, g.depthWrite, g.side]).toEqual([0, true, false, THREE.DoubleSide])
+    expect([g.blendSrcAlpha, g.blendDstAlpha]).toEqual([THREE.ZeroFactor, THREE.OneFactor])
+    expect([g.name, g.userData.glass, g.userData.pane]).toEqual(['windscreen', true, undefined])
+  })
+
+  it('reflects from its outer face only, in its own colour, a plain pane white', () => {
+    const read = (m: THREE.Material) => {
+      const shader = { fragmentShader: 'a\n#include <opaque_fragment>\nb', uniforms: {} as Record<string, { value: THREE.Vector3 }> }
+      m.onBeforeCompile.call(m, shader as never, null as never)
+      return { text: shader.fragmentShader, colour: shader.uniforms.reflection.value.toArray().map((v) => +v.toFixed(3)) }
+    }
+    const coated = read(glaze(windscreen()))
+    expect(coated.text).toBe('uniform vec3 reflection;\na\noutgoingLight *= reflection * float( gl_FrontFacing );\n#include <opaque_fragment>\nb')
+    expect(coated.colour).toEqual([1, 0.79, 0.38])
+    expect(read(glaze(material('glass'))).colour).toEqual([1, 1, 1])
+    const g = glaze(windscreen())
+    const copy = g.clone()
+    copy.onBeforeCompile = g.onBeforeCompile
+    copy.userData.reflection = [1, 0.5, 0.25]
+    expect(read(copy).colour).toEqual([1, 0.5, 0.25]) // a renderer's copy reaches its own colour
+  })
+
+  it('fades to nothing in the fog, adding no fog colour', () => {
+    const shader = { fragmentShader: '#include <opaque_fragment>\n#include <fog_fragment>', uniforms: {} }
+    const g = glaze(windscreen())
+    g.onBeforeCompile.call(g, shader as never, null as never)
+    expect(shader.fragmentShader).toContain('gl_FragColor.rgb * ( 1.0 - fogFactor )')
+    expect(shader.fragmentShader).not.toContain('fogColor, fogFactor')
+  })
+
+  it('knows the canopy and the windscreen, nothing else', () => {
+    expect([...GLASS].sort()).toEqual(['glass', 'windscreen'])
+  })
+})
+
+describe('glass', () => {
+  it('gives a glass mesh its pane and a child reflecting over the same faces, drawn next', () => {
+    const root = new THREE.Group()
+    const shared = material('glass')
+    const paint = material('paint')
+    const canopy = new THREE.Mesh(new THREE.BufferGeometry(), [paint, shared])
+    const windscreen = new THREE.Mesh(new THREE.BufferGeometry(), shared)
+    const wing = new THREE.Mesh(new THREE.BufferGeometry(), paint)
+    root.add(canopy, windscreen, wing)
+    glass(root)
+    const [cp, cg] = canopy.material as THREE.Material[]
+    expect(cp).toBe(paint) // the frame's paint stays
+    expect(cg.userData.pane).toBe(true)
+    expect(windscreen.material).toBe(cg) // one pane for a finish, however many meshes share it
+    for (const mesh of [canopy, windscreen]) {
+      const reflection = mesh.children.find((c) => c.userData.reflection) as THREE.Mesh
+      expect(reflection.geometry).toBe(mesh.geometry)
+      expect(reflection.position.toArray()).toEqual([0, 0, 0]) // the same depth as its pane: drawn after it, being made after it
+      expect(reflection.id).toBeGreaterThan(mesh.id)
+      expect(reflection.castShadow).toBe(false)
+      const ray = new THREE.Raycaster()
+      const hits: THREE.Intersection[] = []
+      reflection.raycast(ray, hits)
+      expect(hits).toHaveLength(0) // no target for a pointer
+    }
+    const [hidden, shine] = (canopy.children[0] as THREE.Mesh).material as THREE.Material[]
+    expect(hidden.visible).toBe(false) // the frame is not drawn twice
+    expect(shine.userData.glass && !shine.userData.pane).toBe(true)
+    expect(wing.children).toHaveLength(0)
+    const cloned = root.clone(true)
+    const copy = cloned.children[0]
+    expect(copy.children[0].id).toBeGreaterThan(copy.id) // a clone keeps the order
+    const ray = new THREE.Raycaster()
+    const hits: THREE.Intersection[] = []
+    copy.children[0].raycast(ray, hits)
+    expect(hits).toHaveLength(0) // and its reflection is no target either
+  })
+})
+
+describe('glazed', () => {
+  it("gives a renderer's clone its own glass, carrying its map, and leaves the shared material alone", () => {
+    const shared = glaze(material('glass'))
+    const paint = material('paint')
+    const root = new THREE.Group()
+    const canopy = new THREE.Mesh(new THREE.BufferGeometry(), [paint, shared])
+    const windscreen = new THREE.Mesh(new THREE.BufferGeometry(), shared)
+    root.add(canopy, windscreen)
+    const sky = new THREE.Texture()
+    const copies = glazed(root, sky)
+    expect(copies).toHaveLength(1) // one copy, however many meshes share the material
+    const [copy] = copies
+    expect(copy).not.toBe(shared)
+    expect((canopy.material as THREE.Material[])[0]).toBe(paint)
+    expect((canopy.material as THREE.Material[])[1]).toBe(copy)
+    expect(windscreen.material).toBe(copy)
+    expect(copy.envMap).toBe(sky)
+    expect(shared.envMap).toBeNull()
+    expect(copy.blendColor.equals(shared.blendColor)).toBe(true)
+    expect(copy.onBeforeCompile).toBe(shared.onBeforeCompile) // a copy keeps its outer-face-only reflection
+  })
+
+  it('leaves the pane alone: it reflects nothing', () => {
+    const p = pane(material('glass'))
+    const root = new THREE.Mesh(new THREE.BufferGeometry(), p)
+    expect(glazed(root, new THREE.Texture())).toHaveLength(0)
+    expect(root.material).toBe(p)
   })
 })
 
