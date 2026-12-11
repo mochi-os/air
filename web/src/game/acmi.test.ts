@@ -2040,6 +2040,44 @@ describe('a store fire is recorded', () => {
   })
 })
 
+// A match's own AIM-120s fly on the server, and the client knows them only by
+// their darts: the recording carries each under its launch number, so a
+// replay's weapon view can ride it, with no seeker state the client never had.
+describe("a match's own AIM-120s", () => {
+  const recorded = (darts: Record<string, unknown>[], late = 0) =>
+    new Function(
+      'darts',
+      'late',
+      `const list=[], net={ slot:3, darts, dartsAt:performance.now()-late }, theatre={ inward:null };
+       const earth_point=(r,p)=>p, earth_vector=(r,v)=>v, degrees=(r)=>r*180/Math.PI, DART_OBJECT=1048576;
+       ${lift('darts_record')}
+       darts_record(list,1); return list;`
+    )(darts, late) as Recorded[]
+  const dart = (number: number, shooter: number, radar = true) => ({ position: [1000, 3000, 0], velocity: [300, 0, 0], shooter, radar, burning: true, number })
+  it('are written from their darts, his alone and radar rounds alone, each under its number', () => {
+    const list = recorded([dart(7, 3), dart(8, 5), dart(9, 3, false)])
+    expect(list.map((o) => o.id)).toEqual([1048576 + 7])
+    expect(list[0]).toMatchObject({ kind: 'Weapon+Missile', name: 'AIM-120C', yaw: 90, pitch: 0, round: { shooter: 1, motor: true } })
+    expect(list[0].round?.seeker).toBeUndefined()
+  })
+  it('are left out once the dart set is a second old', () => {
+    expect(recorded([dart(7, 3)], 1500)).toEqual([])
+  })
+  it('are written with their parent and motor, and no seeker channel', () => {
+    const line = acmi(
+      [{ time: 0, objects: [{ id: 1048583, x: 0, y: 3000, z: 0, roll: 0, pitch: 0, yaw: 90, name: 'AIM-120C', label: '120C', colour: 'Blue', kind: 'Weapon+Missile', round: { shooter: 1, motor: true } }] }],
+      new Date(0),
+      't'
+    ).split('\n').find((l) => l.startsWith('100007,')) ?? ''
+    expect(line).toContain('Parent=1')
+    expect(line).toContain('Motor=1')
+    expect(line).not.toContain('Seeker=')
+  })
+  it('are written on every sample of a match', () => {
+    expect(lift('recording_sample')).toContain('\n\tif(MULTIPLAYER&&net) darts_record(list,recorded(ownship));')
+  })
+})
+
 // Two objects under one id are one object to a replay and to Tacview, so each
 // kind a match's recording carries has a range of its own: the ownship, the
 // bandit and the carrier below 10, another pilot's jet 10 past his slot (seven
@@ -2052,9 +2090,10 @@ describe('the recorded ids', () => {
     expect(source).toContain('list.push({ id:MISSILE_OBJECT+k*64+(m.shot%64), ')
     expect(source).toContain('recorded:WRECK_OBJECT+(wreck_count++%4096)')
     expect(source).toContain('id:SPLASH_OBJECT+splash_count++')
-    const pool = constant('MSL_MAX'), missile = constant('MISSILE_OBJECT'), wreck = constant('WRECK_OBJECT'), splash = constant('SPLASH_OBJECT')
-    for (const value of [pool, missile, wreck, splash]) expect(Number.isInteger(value)).toBe(true)
-    const ranges = [[1, 3], [10, 10 + 127], [missile, missile + (pool - 1) * 64 + 63], [wreck, wreck + 4095], [splash, Infinity]]
+    expect(source).toContain('list.push({ id:DART_OBJECT+d.number, ')
+    const pool = constant('MSL_MAX'), missile = constant('MISSILE_OBJECT'), wreck = constant('WRECK_OBJECT'), splash = constant('SPLASH_OBJECT'), dart = constant('DART_OBJECT')
+    for (const value of [pool, missile, wreck, splash, dart]) expect(Number.isInteger(value)).toBe(true)
+    const ranges = [[1, 3], [10, 10 + 127], [missile, missile + (pool - 1) * 64 + 63], [wreck, wreck + 4095], [splash, dart - 1], [dart, dart + 65535]] // a match's splashes stay far short of a million
     for (let k = 1; k < ranges.length; k++) expect(ranges[k][0], `range ${k}`).toBeGreaterThan(ranges[k - 1][1])
   })
 })

@@ -297,7 +297,7 @@ describe('the picture at a BVR start', () => {
     expect(l.shown()).toEqual(['a', 'b', 'c', 'd', 'e']) // no longer held: it makes way like any other
   })
   it('is set at a BVR joust start and cleared at any other', () => {
-    expect(source).toMatch(/\n\t\tpicture_due=bvr\?sim_time\+PICTURE_AFTER:-1; picture_line=null;\n\t\tif\(bvr\) merge_events\.push/)
+    expect(source).toMatch(/\n\t\tpicture_due=bvr\?sim_time\+PICTURE_AFTER:-1; picture_line=null;\n\t\tif\(bvr&&!MULTIPLAYER\) merge_events\.push/)
     expect(source).toMatch(/function step_world\(dt\)\{[^\n]*\n\t[^\n]*picture_watch\(\);/)
   })
 })

@@ -458,10 +458,19 @@ describe('the joust hold in single player', () => {
     expect(source).toMatch(/case "fighton": fight_on\(\); break;/)
   })
 
+  // A match's start shape is the welcome's: cfg.duel is the single player's
+  // setting, which logged a spurious BVR start into a dogfight match, held
+  // the weapons of a BVR match and freed a dogfight's before the merge.
+  it("takes a match's start from the welcome, and leaves its start to the server's word", () => {
+    const reset = lift('reset_ownship')
+    expect(reset).toMatch(/\n\t\tconst bvr=joust_duel\(\)==="bvr";/)
+    expect(reset).not.toContain('cfg.duel')
+  })
+
   it("starts a single-player BVR joust weapons free with no FIGHT'S ON", () => {
     const reset = lift('reset_ownship')
     expect(reset).toContain('weapons_hold=!bvr;')
-    expect(reset).toMatch(/\n\t\tif\(bvr\) merge_events\.push\(`\$\{sim_time\.toFixed\(1\)\}\|start`\); \}/)
+    expect(reset).toMatch(/\n\t\tif\(bvr&&!MULTIPLAYER\) merge_events\.push\(`\$\{sim_time\.toFixed\(1\)\}\|start`\); \}/)
     expect(reset).not.toContain('notice(translate("FIGHT\'S ON"))')
   })
 
@@ -490,7 +499,7 @@ describe('the joust hold in single player', () => {
       /notice\(translate\("FIGHT'S ON"\)\); merge_events\.push\(`\$\{sim_time\.toFixed\(1\)\}\|merge`\); \}/
     ) // merge(): an actual 3/9 crossing, SP or MP-triggered through the same function
     expect(source).toMatch(
-      /if\(bvr\) merge_events\.push\(`\$\{sim_time\.toFixed\(1\)\}\|start`\); \}/
+      /if\(bvr&&!MULTIPLAYER\) merge_events\.push\(`\$\{sim_time\.toFixed\(1\)\}\|start`\); \}/
     ) // the BVR joust that never held at all
     expect(source).toMatch(
       /function fight_on\(\)\{ weapons_hold=false; if\(joust_duel\(\)==="bvr"\)\{ merge_events\.push\(`\$\{sim_time\.toFixed\(1\)\}\|start`\); return; \} notice\(translate\("FIGHT'S ON"\)\); merge_events\.push\(`\$\{sim_time\.toFixed\(1\)\}\|merge`\); \}/
