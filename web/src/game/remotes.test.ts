@@ -129,7 +129,10 @@ describe('the weapon view', () => {
     press: () => void
     shift: () => void
     frame: (t: number) => void
-    flying: () => { key: string; aim: unknown }[]
+    note: (t: number) => void
+    darts: () => Round[]
+    watched: () => number
+    flying: () => { key: string; age: number; aim: unknown }[]
     replay: (list: Round[]) => void
     seek: () => void
     stale: () => void
@@ -157,10 +160,10 @@ describe('the weapon view', () => {
        ${line('const dart_seen=new Map();')}
        ${line('const decoyed=new WeakMap();')}
        ${line('const CHAFF_HELD=')}
-       ${['weapon_aim', 'weapons_flying', 'weapon_press', 'vantage_press', 'weapon_camera'].map(lift).join('\n')}
-       return { press:()=>weapon_press("key"), shift:()=>vantage_press("key"), frame:(t)=>{ sim_time=t; weapon_camera(); },
+       ${['dart_note', 'watched_dart', 'weapon_aim', 'weapons_flying', 'weapon_press', 'vantage_press', 'weapon_camera'].map(lift).join('\n')}
+       return { press:()=>weapon_press("key"), shift:()=>vantage_press("key"), frame:(t)=>{ sim_time=t; weapon_camera(); }, note:(t)=>{ sim_time=t; dart_note(); },
          flying:()=>weapons_flying(),
-         replay:(list)=>{ playback={}; playback_weapons=list; }, seek:()=>{ rewatch=!!watch; }, stale:()=>{ net.dartsAt=performance.now()-1500; },
+         darts:()=>net.darts, watched:()=>watched_dart(), replay:(list)=>{ playback={}; playback_weapons=list; }, seek:()=>{ rewatch=!!watch; }, stale:()=>{ net.dartsAt=performance.now()-1500; },
          state:()=>({ view:cfg.view, watch:watch&&watch.key, ended:watch&&watch.ended, vantage, notices, saved, looked, eyes }) }`
     )(views, missiles, darts, view, cfg) as Rig
   const bandit = { pos: { x: 5000, y: 3000, z: 0 }, group: { visible: true } }
@@ -241,6 +244,18 @@ describe('the weapon view', () => {
     expect(list.map((f) => f.key)).toEqual(['d7']) // his 9M flies its own local visual, which the rounds give
     expect(list[0].aim).toBeNull()
   })
+  // The server keeps the round the view rides among the six darts it sends
+  // (#285), so each input sample names it; nothing else is named.
+  it('names the AMRAAM it rides to the server, and only that', () => {
+    const dart = (number: number) => ({ position: [0, 3000, 0], velocity: [300, 0, 0], shooter: 3, radar: true, number })
+    const r = rig([heater(9)], 'hud', [dart(12), dart(9)])
+    expect(r.watched()).toBe(-1)
+    r.press() // the heater is older: a local round, which the server never sends
+    expect([r.state().watch, r.watched()]).toEqual(['m0', -1])
+    r.press()
+    expect([r.state().watch, r.watched()]).toEqual(['d9', 9])
+    expect(lift('net_frame')).toContain('watched:watched_dart() };')
+  })
   it("enters on a match's oldest AMRAAM by its launch, though the server sends the nearest first", () => {
     const dart = (number: number) => ({ position: [0, 3000, 0], velocity: [300, 0, 0], shooter: 3, radar: true, number })
     const r = rig([], 'hud', [dart(12), dart(9), dart(10)])
@@ -249,6 +264,28 @@ describe('the weapon view', () => {
     const wrapped = rig([], 'hud', [dart(3), dart(65534)]) // the launch count's low 16 bits, gone round
     wrapped.press()
     expect(wrapped.state().watch).toBe('d65534')
+  })
+  // Its age runs from its first dart, which every frame of a match notes, not
+  // from the press that first asked: a round thirty seconds out is older than
+  // a heater fired since, and one the six-dart set leaves out a moment keeps it.
+  it("ages a match's AMRAAM from its first dart, not from the press", () => {
+    const amraam = { position: [0, 3000, 0], velocity: [300, 0, 0], shooter: 3, radar: true, number: 4 }
+    const r = rig([heater(2)], 'hud', [amraam])
+    r.note(0)
+    r.note(30)
+    r.press()
+    expect(r.state().watch).toBe('d4')
+    const darts = r.darts()
+    darts.length = 0 // left out of the set
+    r.note(33)
+    darts.push(amraam)
+    r.note(34)
+    expect(r.flying().find((f) => f.key === 'd4')?.age).toBe(34)
+    darts.length = 0
+    r.note(40) // five seconds unseen: gone
+    darts.push(amraam)
+    r.note(41)
+    expect(r.flying().find((f) => f.key === 'd4')?.age).toBe(0)
   })
   it('rides no dart a second stale, as none is drawn: the server sends none while the pilot is down', () => {
     const r = rig([], 'hud', [{ position: [0, 3000, 0], velocity: [300, 0, 0], shooter: 3, radar: true, number: 4 }])
@@ -284,14 +321,16 @@ describe('the weapon view', () => {
 describe("the pilot's own darts", () => {
   it('draws his AMRAAMs and leaves his heaters to their local visuals', () => {
     const drawn: number[] = []
-    new Function(
+    const seen = new Function(
       'drawn',
       `const net={ slot:3, dartsAt:0, darts:[{ shooter:3, radar:true, number:1, position:[0,0,0], velocity:[0,0,0] }, { shooter:3, radar:false, number:2, position:[0,0,0], velocity:[0,0,0] }, { shooter:4, radar:false, number:3, position:[0,0,0], velocity:[0,0,0] }] }
        const theatre={ inward:null }, earth_point=(r,p)=>p, earth_vector=(r,v)=>v, performance={ now:()=>0 }
-       const draw_darts=(list)=>{ for(const d of list) drawn.push(d.number); }
-       ${lift('update_darts')} update_darts(1/60)`
+       const draw_darts=(list)=>{ for(const d of list) drawn.push(d.number); }, dart_seen=new Map(), sim_time=12
+       ${lift('dart_note')}
+       ${lift('update_darts')} update_darts(1/60); return [...dart_seen.keys()]`
     )(drawn)
     expect(drawn).toEqual([1, 3])
+    expect(seen).toEqual(['d1']) // and notes his radar round's first sight, every frame
   })
 })
 
@@ -693,20 +732,28 @@ describe('a radar round fired at us', () => {
 // its rail on the server's word that it flew, never on the trigger alone.
 describe('our own radar round', () => {
   function spent(events: Record<string, unknown>[], cheating = false) {
-    const seen = { amraam: 2, sounds: 0, rails: 0 }
-    new Function('events', 'seen', `const net={ slot:2 }, remotes=new Map(), ownship={ msl:4, get amraam(){ return seen.amraam; }, set amraam(v){ seen.amraam=v; } };
-       const cheat=(n)=>n==="ammunition"&&${cheating}, audio_launch=()=>seen.sounds++, update_rails=()=>seen.rails++;
+    const seen = { amraam: 2, msl: 4, sounds: 0, rails: 0, launched: [] as unknown[], remote: 3 }
+    new Function('events', 'seen', `const target={ name:'viper', msl:2 }, net={ slot:2 }, remotes=new Map([[7,target]]), ownship={ get msl(){ return seen.msl; }, set msl(v){ seen.msl=v; }, get amraam(){ return seen.amraam; }, set amraam(v){ seen.amraam=v; } };
+       const cheat=(n)=>n==="ammunition"&&${cheating}, audio_launch=()=>seen.sounds++, update_rails=()=>seen.rails++, launch_missile=(st,aim)=>{ seen.launched.push(aim&&aim.name); return true; };
        ${lift('net_event')}
        for(const e of events) net_event(e);`)(events, seen)
     return seen
   }
   it('spends a round, sounds the launch and empties its rail when the server says it flew', () => {
-    expect(spent([{ kind: 'fox3', slot: 2, target: 7 }])).toEqual({ amraam: 1, sounds: 1, rails: 1 })
-    expect(spent([{ kind: 'fox3', slot: 2, target: -1 }, { kind: 'fox3', slot: 2, target: -1 }, { kind: 'fox3', slot: 2, target: -1 }])).toEqual({ amraam: 0, sounds: 3, rails: 3 })
+    expect(spent([{ kind: 'fox3', slot: 2, target: 7 }])).toMatchObject({ amraam: 1, sounds: 1, rails: 1 })
+    expect(spent([{ kind: 'fox3', slot: 2, target: -1 }, { kind: 'fox3', slot: 2, target: -1 }, { kind: 'fox3', slot: 2, target: -1 }])).toMatchObject({ amraam: 0, sounds: 3, rails: 3 })
     expect(spent([{ kind: 'fox3', slot: 2, target: 7 }], true).amraam).toBe(2) // the ammunition cheat keeps the round
   })
   it("spends none for another's round", () => {
-    expect(spent([{ kind: 'fox3', slot: 7, target: 2 }])).toEqual({ amraam: 2, sounds: 0, rails: 0 })
+    expect(spent([{ kind: 'fox3', slot: 7, target: 2 }])).toMatchObject({ amraam: 2, sounds: 0, rails: 0 })
+  })
+  // The same for a match's heater (#280): the server may refuse the press,
+  // so its round, its launch visual after what the server's seeker took, its
+  // sound and its rail all wait on the server's missile event.
+  it("flies, spends and sounds our own heater on the server's missile event, after what its seeker took", () => {
+    expect(spent([{ kind: 'missile', slot: 2, target: 7 }])).toMatchObject({ msl: 3, sounds: 1, rails: 1, launched: ['viper'] })
+    expect(spent([{ kind: 'missile', slot: 2, target: -1 }])).toMatchObject({ msl: 3, launched: [null] }) // nothing in the seeker: unguided
+    expect(spent([{ kind: 'missile', slot: 7, target: 2 }])).toMatchObject({ msl: 4, sounds: 0, launched: [] }) // another's heater: his rail, not ours
   })
 })
 
@@ -716,7 +763,7 @@ describe('a kill by a wreck', () => {
   // heard runs net_event's kill and respawn for the pilot on slot 2, slot 7 a
   // remote named VIPER and slot 4 one named HORNET
   function heard(events: Record<string, unknown>[]) {
-    const seen = { crashed: [] as unknown[][], fed: [] as unknown[][], blasts: 0, ended: [] as unknown[][], splashed: [] as unknown[], own: { fate: 'battle', intact: true, group: {} } as Record<string, unknown>, left: null as unknown, fallen: new Map<number, unknown>() }
+    const seen = { pushed: null as unknown, crashed: [] as unknown[][], fed: [] as unknown[][], blasts: 0, ended: [] as unknown[][], splashed: [] as unknown[], own: { fate: 'battle', intact: true, group: {} } as Record<string, unknown>, left: null as unknown, fallen: new Map<number, unknown>() }
     const remote = { group: { visible: true }, downed: false }
     seen.left = new Function(
       'events',
@@ -724,16 +771,26 @@ describe('a kill by a wreck', () => {
       'remote',
       `const net={ slot:2, names:new Map([[7,'VIPER'],[4,'HORNET'],[2,'ME']]) }, remotes=new Map([[7,remote]]), fallen=seen.fallen, ownship=seen.own, hmd={}, helmet={ fresh:()=>({}) };
        let own_deaths=0, own_kills=0, net_waiting=false, own_killer='HORNET', ejected=true, eject_flag=true, crash_t=3;
-       const wreck_look=(slot)=>({ look:slot }), wreck_end=(...a)=>seen.ended.push(a), splash_note=(p)=>seen.splashed.push(p), apply_own_state=()=>{}, arrival=(s)=>s, flight_push=()=>{}, latch=()=>{}, systems_fresh=()=>{};
+       const wreck_look=(slot)=>({ look:slot }), wreck_end=(...a)=>seen.ended.push(a), splash_note=(p)=>seen.splashed.push(p), apply_own_state=()=>{}, arrival=(s)=>s, flight_push=()=>{ seen.pushed=[ownship.msl, ownship.amraam]; }, latch=()=>{}, systems_fresh=()=>{};
        const crash_ownship=(...a)=>seen.crashed.push(a), feed=(...a)=>seen.fed.push(a), notice=()=>{}, translate=(s)=>s;
        const theatre_point=(p)=>p, explosion_at=()=>seen.blasts++, fall_note=()=>{};
        const remote_magazine=()=>2, rearm_order=()=>{}, dispenser_fill=()=>{}, update_rails=()=>{};
+       const MAGAZINE=578, magazine=()=>6, stores_amraams=()=>[1,2,3,4], loadout=()=>({});
        ${lift('net_event')}
        for(const e of events) net_event(e);
        return { own_killer, ejected, crash_t };`
     )(events, seen, remote)
     return { ...seen, remote }
   }
+
+  // A respawn is a fresh jet: the server rearms it, and the client's magazines
+  // must follow, or the trigger refuses rounds the server holds (#280).
+  it('rearms the pilot on a respawn, a match’s and single player’s alike', () => {
+    const seen = heard([{ kind: 'respawn', slot: 2, state: {} }])
+    expect([seen.own.rounds, seen.own.msl, seen.own.amraam]).toEqual([578, 6, 4])
+    expect(seen.pushed).toEqual([6, 4]) // the core is trimmed for the full rails, not the last life's empty ones
+    expect(lift('reset_ownship')).toContain('ownship.rounds=MAGAZINE; ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||loadout()).length;')
+  })
 
   it('ends the pilot’s life as a collision with a wreck, naming nobody', () => {
     const seen = heard([{ kind: 'kill', slot: 2, by: -1, cause: 'wreck', other: -1, wreck: 5, position: [0, 0, 0] }])

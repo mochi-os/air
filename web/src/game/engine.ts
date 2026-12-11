@@ -5897,7 +5897,7 @@ function trigger_missile(){
 	if(!mc().two) return;   // without the weapon delivery computer no missile leaves the rail (figure 12-1, MC 2)
 	if(master==="120c"){ trigger_amraam(); return; }   // #27 phase 1: the trigger serves the selected weapon
 	if(master!=="9m" || weapons_hold || ownship.launching || (ownship.gear??0)<=0.98 || ownship.msl<=0) return;   // an unarmed loadout has no rounds, so msl covers the retired missiles flag (#17)
-	if(MULTIPLAYER) missile_flag=true;
+	if(MULTIPLAYER){ missile_flag=true; return; }   // a match's heater is the server's: it may refuse the press (a second inside a second of the last, the hold), so the round leaves, sounds and empties its rail on its missile event (net_event)
 	const aim=seeker_now.quarry;   // the round goes for what the seeker has, and without tone it leaves unguided (#147)
 	if(launch_missile(ownship,aim)){ if(!cheat("ammunition")) ownship.msl--; audio_launch(); update_rails(ownship,ownship.msl); }
 }
@@ -9139,7 +9139,7 @@ const DART_OBJECT=1048576;   // a match's own AIM-120 is recorded under its laun
 // darts_record writes a match's own AIM-120s, which fly on the server and which the client knows only by their darts
 // (weapons_flying): each under its launch number, its guidance unknown here, so a replay's weapon view can ride it.
 // A dart set a second old is stale, as draw_darts hides it.
-function darts_record(list,shooter){ const age=(performance.now()-(net.dartsAt||0))/1000, r=theatre.inward;
+function darts_record(list,shooter){ const age=(performance.now()-(net.dartsAt||0))/1000, r=theatre.inward, degrees=(v)=>v*180/Math.PI;   // its own degrees: recording_sample's is a local
 	if(age>=1) return;
 	for(const d of (net.darts||[])){ if(d.shooter!==net.slot||!d.radar) continue;
 		const p=earth_point(r,{ x:d.position[0], y:d.position[1], z:d.position[2] }), v=earth_vector(r,{ x:d.velocity[0], y:d.velocity[1], z:d.velocity[2] });
@@ -11352,7 +11352,7 @@ function reset_ownship(){
 	bandit.spent=0; bandit.rounds=MAGAZINE; assign_loadout(bandit, bandit_fit()); bandit.msl=bandit_remaining(); bandit.amraam=stores_amraams(bandit.loadout).length;   // a fresh fight rearms the bandit: full belt, full rails, clean expenditure. The counts carried the last fight's launches into the next until 2026-10-12
 	bandit.struck=0; bandit.fate=undefined; bandit.fated=undefined; bandit.killer=undefined; bandit.wrecked=undefined; ownship.struck=0; ownship.fate=undefined;   // and starts clean battle channels (#238)
 	ownship.q.set(0,0,0,1); ownship.fwd.set(1,0,0); ownship.up.set(0,1,0); ownship.right.set(0,0,1); ownship.vel_dir.set(1,0,0);
-	ownship.rounds=MAGAZINE; ownship.msl=magazine(); rearm_order(ownship); dispenser_fill(ownship); ownship.aoa=0; ownship.gload=1; ownship.launching=false; ownship.trapped=false; ownship.pull=0; ownship.swing=0; ownship.wire=0; atc_on=false; atc_flash=-Infinity; atc_speed=null; ownship.lights=(cfg.tod!=="day");
+	ownship.rounds=MAGAZINE; ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||loadout()).length; rearm_order(ownship); dispenser_fill(ownship); ownship.aoa=0; ownship.gload=1; ownship.launching=false; ownship.trapped=false; ownship.pull=0; ownship.swing=0; ownship.wire=0; atc_on=false; atc_flash=-Infinity; atc_speed=null; ownship.lights=(cfg.tod!=="day");
 	master=default_master(); default_radar(); sa_reset();   // the match's own weapon is already selected at spawn, and the radar set for it: a dead trigger at the merge is a trap, and so is arriving with the gun up in a heater fight; the SA scale the match's too, the HUD view's panel having no key to change it (#236)   // lights default on at night, off by day; the magazine is the flown loadout's round count (#17)
 	update_rails(ownship, ownship.msl); update_rails(bandit, bandit_remaining());
 	ownship.grounded=false; ownship.touch=null; ownship.pass=pass_start(); ownship.grade=""; ownship.remarks=""; ownship.waved=false; ownship.groove=false; ownship.ended=false; ownship.closing=null; ownship.turned=false; ownship.taxied=false;   // landing / LSO pass state
@@ -12724,7 +12724,16 @@ function set_view(v,source){
 // A weapon that goes is held in view HOLD seconds of the world's time, then the oldest still flying is taken up, or
 // the view goes back to the one it came from. With none in flight the key says so and the view stays.
 let watch=null, rewatch=false, vantage=vantage_load(cfg);   // rewatch: a replay's seek moved the time under the watch (retake)
-const dart_seen=new Map();   // a match's own AMRAAM (its dart number) -> the world time it was first seen: its age, which the dart does not carry
+const dart_seen=new Map();   // a match's own AMRAAM (its dart number) -> { first, last }: the world times it was first and last in the darts; its age, which the dart does not carry, is from the first
+// dart_note keeps those sightings on every frame of a match (update_darts), so a weapon view entered late reads a round's real
+// age, and a round the six-dart set leaves out for a moment keeps it. One five seconds unseen has gone.
+// watched_dart names the AIM-120 the weapon view rides in a match, by its dart number, or -1: the server keeps that
+// one among the six darts it sends, which seven of his own aloft would otherwise crowd out, oldest first (#285).
+function watched_dart(){ return cfg.view==="weapon"&&watch&&/^d\d+$/.test(watch.key)?Number(watch.key.slice(1)):-1; }
+function dart_note(){ const age=(performance.now()-(net.dartsAt||0))/1000;
+	if(age<1) for(const d of (net.darts||[])){ if(d.shooter!==net.slot||!d.radar) continue;
+		const key="d"+d.number, seen=dart_seen.get(key); if(seen) seen.last=sim_time; else dart_seen.set(key,{ first:sim_time, last:sim_time }); }
+	for(const [key,seen] of dart_seen) if(sim_time-seen.last>5) dart_seen.delete(key); }
 const decoyed=new WeakMap();   // one of our AMRAAMs -> the chaff it took last as the view saw it: { took, until }
 const CHAFF_HELD=2.5;   // s a seduced radar round flies on the cloud (round.Hold)
 // weapon_aim is what our round m guides on: the 9M's flare while it flies on one, else its target while the
@@ -12746,12 +12755,12 @@ function weapons_flying(){ const list=[];
 	for(let i=0;i<missiles.length;i++){ const m=missiles[i]; if(!m.active||m.enemy) continue;
 		list.push({ key:"m"+i, age:m.flew||0, position:{ x:m.px, y:m.py, z:m.pz }, velocity:{ x:m.vx, y:m.vy, z:m.vz }, aim:weapon_aim(m) }); }
 	const age=MULTIPLAYER&&net?(performance.now()-(net.dartsAt||0))/1000:Infinity;
-	if(age<1){ const r=theatre.inward, live=new Set();   // a dart set a second old is stale, as draw_darts hides it: the server stops sending a jet's darts while he is down
+	if(age<1){ const r=theatre.inward;   // a dart set a second old is stale, as draw_darts hides it: the server stops sending a jet's darts while he is down
 		for(const d of [...(net.darts||[])].sort((a,b)=>((a.number-b.number+32768)&65535)-32768)){ if(d.shooter!==net.slot||!d.radar) continue;   // in launch order, so rounds first seen together keep it: their ages tie
-			const key="d"+d.number; live.add(key); if(!dart_seen.has(key)) dart_seen.set(key,sim_time);
+			const key="d"+d.number; if(!dart_seen.has(key)) dart_seen.set(key,{ first:sim_time, last:sim_time });   // dart_note sees it first, but for a frame
 			const p=earth_point(r,{ x:d.position[0], y:d.position[1], z:d.position[2] }), v=earth_vector(r,{ x:d.velocity[0], y:d.velocity[1], z:d.velocity[2] });
-			list.push({ key, age:sim_time-dart_seen.get(key), position:{ x:p.x+v.x*age, y:p.y+v.y*age, z:p.z+v.z*age }, velocity:{ x:v.x, y:v.y, z:v.z }, aim:null }); }
-		for(const key of dart_seen.keys()) if(!live.has(key)) dart_seen.delete(key); }
+			list.push({ key, age:sim_time-dart_seen.get(key).first, position:{ x:p.x+v.x*age, y:p.y+v.y*age, z:p.z+v.z*age }, velocity:{ x:v.x, y:v.y, z:v.z }, aim:null }); }
+	}
 	return list; }
 // weapon_press: 6 (or Shift+6 from another view). In the view it steps to the next newer weapon; from another, it
 // enters on the oldest, or says there is none and stays.
@@ -13665,12 +13674,15 @@ function net_event(e){ const slot=Number(e.slot);
 	case "respawn": fallen.delete(slot);
 		if(net&&slot===net.slot){ if(net_waiting) views_fresh();   // a joust's match starts here, in the flight already running (#138)
 			ownship.fate=undefined; ownship.intact=false; own_killer=""; own_wreck=0; ejected=false; eject_flag=false; seat_armed=true; canopy_gone=false; cranked=false; seat_lift=seat_aim=0;   // the last life's end goes with it: kept, it named every later death, and the seat stayed fired and the canopy gone. A handle still held, pulled before the match began, would eject the fresh jet on its first sample
-			apply_own_state(arrival(e.state)); flight_push(); crash_t=0; ownship.group.visible=true; net_waiting=false; latch(false,"auto"); rearm_order(ownship); dispenser_fill(ownship); update_rails(ownship, ownship.msl); systems_fresh(true); Object.assign(hmd,helmet.fresh(true,hmd.error,hmd.direction)); }   // in a joust the match-starting double-respawn releases the waiting room
+			ownship.rounds=MAGAZINE; ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||loadout()).length;   // a fresh jet, full magazines, as the server rearms it: before flight_push, which trims the jet for the stores aboard
+			apply_own_state(arrival(e.state)); flight_push(); crash_t=0; ownship.group.visible=true; net_waiting=false; latch(false,"auto");
+			rearm_order(ownship); dispenser_fill(ownship); update_rails(ownship, ownship.msl); systems_fresh(true); Object.assign(hmd,helmet.fresh(true,hmd.error,hmd.direction)); }   // in a joust the match-starting double-respawn releases the waiting room
 		else { const st=remotes.get(slot); if(st){ st.msl=remote_magazine(st); rearm_order(st); update_rails(st,st.msl); st.downed=false; } }   // a fresh jet comes with fresh rails: his own loadout's, not the player's
 		break;
 	case "store": { const st=(net&&slot===net.slot)?ownship:remotes.get(slot); if(st&&e.name) ignite(st,String(e.name)); break; }   // a round's motor caught fire on that jet's rail: it goes first in the launch order, and its fire is drawn until it leaves
 	case "missile":
-		if(net&&slot!==net.slot){ const st=remotes.get(slot); if(st&&st.msl>0){ st.msl--; update_rails(st,st.msl); } }   // his wingtip empties as he shoots
+		if(net&&slot===net.slot){ if(launch_missile(ownship,remotes.get(Number(e.target))||null)){ if(!cheat("ammunition")) ownship.msl=Math.max(0,(ownship.msl|0)-1); audio_launch(); update_rails(ownship,ownship.msl); } }   // our own heater flew: its visual after what the server's seeker took
+		else if(net){ const st=remotes.get(slot); if(st&&st.msl>0){ st.msl--; update_rails(st,st.msl); } }   // his wingtip empties as he shoots
 		break;
 	case "fox3": if(!net) break;
 		if(slot===net.slot){ if(!cheat("ammunition")) ownship.amraam=Math.max(0,(ownship.amraam|0)-1); audio_launch(); update_rails(ownship,ownship.msl); }   // our own round flew: the server took the shot the trigger asked for
@@ -13751,7 +13763,7 @@ function net_frame(dt){
 		reheat:ownship.burner??0, brake:input.brake, bypass:!guarded(), emergency:gear_emergency, mechanical:c?c.mechanical:false, spin:spin_switch==="rcvy", uncooled:uncooled(), wing:transfer.wing, centre:transfer.centre, trim:input.trim||0, lean:input.lean||0, reset:reset_owed, onspeed:onspeed_owed, reverted:c?c.reverted:false, held:c?c.held:wing_kept(), flap:flap_select,
 		gear:handle_down(ownship), hook:(ownship.hookTarget??0)>0.5, probe:(ownship.probeTarget??0)>0.5,   // wire gear/hook: true = down/deployed
 		override:c?c.override:false, retract:bar_switch==="retract"&&!!ownship.grounded, unlocked:fold_handle!=="lock", dump:fuel_dump, port:secured[0], starboard:secured[1], steering,
-		fire:input.guns&&!ownship.launching&&(ownship.gear??0)>0.98, flare:flare_flag, chaff:chaff_flag, missile:missile_flag, radar:fox3_flag, visual:fox3_flag&&fox3_visual, track:fox3_flag?fox3_track:-1, jammer:jammer_armed(), eject:eject_flag, solo:solo_flag, extinguish:extinguish_flag, status:status_own(), seeker:seeker_now.line?seeker_wire(seeker_now.line):null };
+		fire:input.guns&&!ownship.launching&&(ownship.gear??0)>0.98, flare:flare_flag, chaff:chaff_flag, missile:missile_flag, radar:fox3_flag, visual:fox3_flag&&fox3_visual, track:fox3_flag?fox3_track:-1, jammer:jammer_armed(), eject:eject_flag, solo:solo_flag, extinguish:extinguish_flag, status:status_own(), seeker:seeker_now.line?seeker_wire(seeker_now.line):null, watched:watched_dart() };
 	// The step count rides the sample (#176): the server applies it for exactly
 	// the ticks the core integrated, so the acknowledged state and the marked
 	// state are the same instant. marked_steps is reset by the mark below, so
@@ -13851,6 +13863,7 @@ function net_frame(dt){
 const darts_pool=[]; const fox3_pool=[]; const _dart_axis=new THREE.Vector3(1,0,0); const _dart_q=new THREE.Quaternion();
 function update_darts(dt){
 	if(!net) return;
+	dart_note();
 	const age=(performance.now()-(net.dartsAt||0))/1000;   // seconds since the dart set arrived
 	const r=theatre.inward;   // the server's darts are in its world frame
 	draw_darts((net.darts||[]).filter(d=>d.shooter!==net.slot||d.radar).map(d=>{ const p=earth_point(r,{ x:d.position[0], y:d.position[1], z:d.position[2] }), v=earth_vector(r,{ x:d.velocity[0], y:d.velocity[1], z:d.velocity[2] });

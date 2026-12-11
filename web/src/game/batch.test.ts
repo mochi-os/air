@@ -14,7 +14,7 @@ import type { InputSample } from './net'
 const sample = (over: Partial<InputSample> = {}): InputSample => ({
   pitch: -0.123456789, roll: 0.123456789, yaw: 0.0123456789, throttle: 0.87654321, speedbrake: 0.25, reheat: 0.5, brake: false, bypass: false, emergency: false, mechanical: false, spin: false, uncooled: false,
   wing: 0, centre: 0, steering: 0, trim: 0, lean: 0, reset: false, flap: 0, unlocked: false, gear: false, hook: false, probe: false, eject: false, override: false, retract: false, dump: false, port: false, starboard: false, fire: false, flare: false, chaff: false, missile: false, radar: false, jammer: false,
-  solo: false, extinguish: false, onspeed: false, reverted: false, held: 0, visual: false, track: -1, status: { reply: true, challenge: true, link: true, antenna: 'both', tracks: [], deaf: false }, seeker: null, steps: 1, ...over,
+  solo: false, extinguish: false, onspeed: false, reverted: false, held: 0, visual: false, track: -1, status: { reply: true, challenge: true, link: true, antenna: 'both', tracks: [], deaf: false }, seeker: null, watched: -1, steps: 1, ...over,
 })
 const filled = (samples: InputSample[]) => { const batch: Queued[] = []; samples.forEach((s, k) => queue(batch, s, 100 + k)); return batch }
 
@@ -84,17 +84,23 @@ describe('the input batch', () => {
     expect(batch.map((s) => s.seeker)).toEqual([undefined, undefined, [-17999, 8999]])
     expect('seeker' in filled([sample()])[0]).toBe(false)
   })
+  it('carries the round the weapon view rides on the newest sample alone, and none while it rides none (#285)', () => {
+    const batch = filled([sample({ watched: 7 }), sample({ watched: 7 }), sample({ watched: 65535 })])
+    expect(batch.map((s) => s.watched)).toEqual([undefined, undefined, 65535])
+    expect('watched' in filled([sample()])[0]).toBe(false)
+    expect(filled([sample({ watched: 0 })])[0].watched).toBe(0) // the round numbered 0 after the count wraps is a round
+  })
   it('stays inside a datagram with sixteen tracks, every level set and every edge on its sample', () => {
     // The levels - the dispenser at BYPASS, mission computer 1 lost, both wings' fuel held - ride every
     // sample; an edge is one sample's, and the datagram carries that sample once.
     const tracks = Array.from({ length: 16 }, (_, k) => 40 + k)
     const level = sample({ solo: true, reverted: true, held: 526, trim: 1, lean: -1, status: { reply: true, challenge: true, link: true, antenna: 'lower', tracks, deaf: true } })
-    const edge = { ...level, extinguish: true, onspeed: true, radar: true, visual: true, seeker: [-17999, -8999] as [number, number] } // the newest, with the helmet's line at its widest and a VISUAL shot
+    const edge = { ...level, extinguish: true, onspeed: true, radar: true, visual: true, seeker: [-17999, -8999] as [number, number], watched: 65535 } // the newest, with the helmet's line at its widest, a VISUAL shot and the weapon view riding a round
     const size = cbor_encode({ kind: 'input', inputs: filled([level, level, edge]) }).length
-    expect(BUDGET).toBe(1100)
+    expect(BUDGET).toBe(1110)
     expect(size).toBeLessThanOrEqual(BUDGET)
     expect(size).toBeGreaterThan(BUDGET - 60) // which is most of the room: a field added to every sample has to be paid for
-    expect(size - cbor_encode({ kind: 'input', inputs: filled([sample(), sample(), sample()]) }).length).toBeLessThan(155) // what the worst costs over a quiet one: the helmet's line is 14 bytes of it, the VISUAL flag 8
+    expect(size - cbor_encode({ kind: 'input', inputs: filled([sample(), sample(), sample()]) }).length).toBeLessThan(165) // what the worst costs over a quiet one: the helmet's line is 14 bytes of it, the VISUAL flag 8, the weapon view's round 11
   })
   it('measures the sample the engine sends: the same fields, no more and no fewer', () => {
     const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')

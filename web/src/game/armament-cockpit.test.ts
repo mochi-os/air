@@ -22,7 +22,8 @@ import { KEY_DEFAULTS } from './keys'
 // STORES page's ARM status. engine.ts cannot be imported (WebGL at module
 // scope), so its functions are lifted as text and run around the real modules,
 // with stand-ins for the jet.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 function lift(name: string): string {
   const start = source.indexOf(`function ${name}(`)
   if (start < 0) throw new Error(`${name} not found in engine.ts`)
@@ -129,9 +130,12 @@ describe('the MASTER ARM switch', () => {
     expect(source).toMatch(/\n\tinput\.guns=hotas\.trigger&&master==="gun"&&arms\.arm&&fed\(3,"b"\);/)
   })
   // trigger_missile's own closing brace stands alone, so the lift stops short of it
-  const fired = (arm: boolean, master: string, down = false) => new Function('arm', 'master', 'down', `let fired=""; const said=[], arms={ arm }, mc=()=>({ one:true, two:true }), notice=(t)=>said.push(t), translate=(t)=>t, weapons_hold=false, ownship={ launching:false, gear:1, msl:2 }, MULTIPLAYER=false, has_enemy=false;
+  const fired = (arm: boolean, master: string, down = false, match = false) => new Function('arm', 'master', 'down', 'match', `let fired="", missile_flag=false; const said=[], arms={ arm }, mc=()=>({ one:true, two:true }), notice=(t)=>said.push(t), translate=(t)=>t, weapons_hold=false, ownship={ launching:false, gear:1, msl:2 }, MULTIPLAYER=match, has_enemy=false;
     const trigger_amraam=()=>{ fired="amraam"; }, launch_missile=()=>{ fired="sidewinder"; return true; }, cheat=()=>false, audio_launch=()=>{}, update_rails=()=>{}, seeker_now={ quarry:null }, lost=()=>down; ${lift('trigger_missile')}
-} trigger_missile(); return [fired, said];`)(arm, master, down) as [string, string[]]
+} trigger_missile(); return match ? [fired, said, missile_flag, ownship.msl] : [fired, said];`)(arm, master, down, match) as [string, string[]]
+  it("in a match, raises the heater's trigger edge and leaves the round to the server's word (#280)", () => {
+    expect(fired(true, '9m', false, true)).toEqual(['', [], true, 2])
+  })
   it('fires nothing from the wreck, with any weapon (#272)', () => {
     expect(fired(true, '9m', true)).toEqual(['', []]); expect(fired(true, '120c', true)).toEqual(['', []])
   })

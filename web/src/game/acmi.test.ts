@@ -2049,7 +2049,7 @@ describe("a match's own AIM-120s", () => {
       'darts',
       'late',
       `const list=[], net={ slot:3, darts, dartsAt:performance.now()-late }, theatre={ inward:null };
-       const earth_point=(r,p)=>p, earth_vector=(r,v)=>v, degrees=(r)=>r*180/Math.PI, DART_OBJECT=1048576;
+       const earth_point=(r,p)=>p, earth_vector=(r,v)=>v, DART_OBJECT=1048576;   // no degrees: the engine has none at module scope (#283)
        ${lift('darts_record')}
        darts_record(list,1); return list;`
     )(darts, late) as Recorded[]

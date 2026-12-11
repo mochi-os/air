@@ -349,13 +349,22 @@ const SUCCEEDED: Record<string, string> = {
 export function settle(keys: Record<string, string>): Record<string, string> {
   const next = { ...keys }
   const padlock = next['view.padlock']
-  if (padlock !== undefined && next['view.weapon'] === undefined)
-    next['view.weapon'] = padlock
-  for (const retired of Object.keys(SUCCEEDED)) delete next[retired]
+  if (padlock !== undefined && padlock !== 'None' && next['view.weapon'] === undefined)
+    next['view.weapon'] = padlock // a padlock key the player cleared is not carried: the weapon view is a new control, and keeps its own default
+  const dropped = new Set<string>()
+  for (const retired of Object.keys(SUCCEEDED)) {
+    const chord = next[retired]
+    if (chord !== undefined && chord !== 'None' && next[SUCCEEDED[retired]] !== chord) dropped.add(chord)
+    delete next[retired]
+  }
   const held = new Map<string, string[]>()
   for (const [id, chord] of Object.entries(next))
     if (chord !== 'None' && Object.prototype.hasOwnProperty.call(KEY_DEFAULTS, id))
       held.set(chord, [...(held.get(chord) ?? []), id])
+  // A control rebind left unbound when a retired one took its default key gets
+  // the key back, now that nothing holds it.
+  for (const id of Object.keys(KEY_DEFAULTS))
+    if (next[id] === 'None' && dropped.has(KEY_DEFAULTS[id]) && !held.has(KEY_DEFAULTS[id])) delete next[id]
   for (const id of Object.keys(KEY_DEFAULTS)) {
     if (next[id] !== undefined) continue
     const holders = held.get(KEY_DEFAULTS[id]) ?? []
