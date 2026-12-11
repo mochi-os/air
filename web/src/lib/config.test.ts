@@ -17,6 +17,8 @@ import {
   profileFor,
   reaches,
   rebind,
+  settle,
+  succeed,
   unreachable,
   seedStart,
 } from './config'
@@ -419,6 +421,52 @@ describe('bindings', () => {
 // holding it, so putting Acquire target back on Enter after moving it away
 // left the catapult's Launch unbound, and Fire weapon back on Space left a
 // replay's Pause unbound.
+// A layout saved before the padlock view went (#262) and the option keys came
+// (#260): rebind had freed a chord by writing 'None' on its holder, which the
+// renamed control no longer is, and the new defaults could land on a chord the
+// player already used, so one key fired two controls.
+describe('settle', () => {
+  it("carries the padlock view's key to the weapon view, its None too, and drops the retired controls", () => {
+    expect(settle({ 'view.padlock': 'KeyP' })).toMatchObject({ 'view.weapon': 'KeyP' })
+    const freed = settle({ 'view.chase': 'Digit6', 'view.padlock': 'None' })
+    expect(freed['view.weapon']).toBe('None') // 6 went to the chase view, and stays its alone
+    expect('view.padlock' in freed).toBe(false)
+    expect('repeater' in settle({ repeater: 'KeyR' })).toBe(false)
+    expect(settle({ 'view.padlock': 'KeyP', 'view.weapon': 'KeyK' })['view.weapon']).toBe('KeyK') // a binding of its own wins
+  })
+  it('leaves a newer default unbound where the player holds its chord for another control', () => {
+    const kept = settle({ dump: 'Shift+Digit1' })
+    expect(kept['option.cockpit']).toBe('None')
+    expect(kept.dump).toBe('Shift+Digit1')
+    expect(settle({ dump: 'Shift+Digit1' })['option.hud']).toBeUndefined() // the other new defaults stay
+  })
+  it('is laid on every config the engine takes, a visitor\'s cache included, as well as on a load', () => {
+    const engine = readFileSync(fileURLToPath(new URL('../game/engine.ts', import.meta.url)), 'utf8')
+    const sanitize = engine.slice(engine.indexOf('function sanitize_cfg(){'), engine.indexOf('\nlet dev_cursor'))
+    expect(engine).toContain("import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_succeed } from '../lib/config'") // earth.ts has a settle of its own
+    expect(sanitize).toContain('\n\tif(cfg.keys&&typeof cfg.keys==="object") cfg.keys=keys_settle(cfg.keys);')
+    expect(sanitize).toContain('\n\tif(cfg.sticks&&typeof cfg.sticks==="object") cfg.sticks=sticks_succeed(cfg.sticks); }')
+  })
+  it("counts a key only of a control's own name, never one an object inherits", () => {
+    expect(settle({ constructor: 'Shift+Digit1' } as Record<string, string>)['option.cockpit']).toBeUndefined()
+  })
+  it('keeps the pairs the defaults share, and a layout with no collision as it was', () => {
+    expect(settle({ launch: 'Enter' })).toEqual({ launch: 'Enter' })
+    expect(settle({ pause: 'Space' })).toEqual({ pause: 'Space' })
+    expect(settle({ gear: 'KeyH', hook: 'None' })).toEqual({ gear: 'KeyH', hook: 'None' })
+    expect(settle({})).toEqual({})
+  })
+  it('carries a stick button on the display repeater to the HUD view, which steps its overlay', () => {
+    const stick = { axes: { pitch: '1' }, buttons: { repeater: '4', fire: '0' } }
+    expect(succeed({ pad: stick }).pad.buttons).toEqual({ 'view.hud': '4', fire: '0' })
+    expect(succeed({ pad: { ...stick, buttons: { repeater: '4', 'view.hud': '6' } } }).pad.buttons).toEqual({ 'view.hud': '6' })
+    expect(succeed({ pad: { axes: {}, buttons: { fire: '0' } } }).pad).toEqual({ axes: {}, buttons: { fire: '0' } })
+    expect(succeed({ pad: null } as unknown as Parameters<typeof succeed>[0]).pad).toBeNull()
+    const imported = profileBindings({ air: 'joystick', axes: {}, buttons: { repeater: 5 } }, { axes: {}, buttons: {} })
+    expect(imported?.buttons).toEqual({ 'view.hud': '5' }) // a profile exported before the repeater went
+  })
+})
+
 describe('rebind', () => {
   it('names exactly the pairs the defaults share', () => {
     const byChord = new Map<string, string[]>()

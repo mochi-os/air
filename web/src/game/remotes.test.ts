@@ -130,6 +130,9 @@ describe('the weapon view', () => {
     shift: () => void
     frame: (t: number) => void
     flying: () => { key: string; aim: unknown }[]
+    replay: (list: Round[]) => void
+    seek: () => void
+    stale: () => void
     state: () => { view: string; watch: string | null; ended: number | null; vantage: string; notices: string[]; saved: unknown[]; looked: number[][]; eyes: number[][] }
   }
   // rig lifts the view's engine half with the real views.ts beneath it: the
@@ -141,7 +144,7 @@ describe('the weapon view', () => {
       'darts',
       'view',
       'saved_cfg',
-      `const { follow, newer, oldest, vantage_load, vantage_next, vantage_place, watch_on } = views
+      `const { follow, newer, oldest, retake, vantage_load, vantage_next, vantage_place, watch_on } = views
        let sim_time=0, playback=null, playback_weapons=[], hist_valid=true
        const MULTIPLAYER=darts.length>0, net=MULTIPLAYER?{ slot:3, darts, dartsAt:performance.now() }:null
        const theatre={ inward:null }, earth_point=(r,p)=>p, earth_vector=(r,v)=>v
@@ -150,13 +153,14 @@ describe('the weapon view', () => {
        const set_view=(v)=>{ if(v!=="weapon") watch=null; cfg.view=v; }
        const camera={ position:{ set(x,y,z){ eyes.push([x,y,z]); return this; } }, up:{ set(){} }, lookAt:(x,y,z)=>looked.push([x,y,z]) }
        const camera_floor=(p)=>p, drifted=(t)=>({ ...t.bloom })
-       ${line('let watch=null, vantage=vantage_load(cfg);')}
+       ${line('let watch=null, rewatch=false, vantage=vantage_load(cfg);')}
        ${line('const dart_seen=new Map();')}
        ${line('const decoyed=new WeakMap();')}
        ${line('const CHAFF_HELD=')}
        ${['weapon_aim', 'weapons_flying', 'weapon_press', 'vantage_press', 'weapon_camera'].map(lift).join('\n')}
        return { press:()=>weapon_press("key"), shift:()=>vantage_press("key"), frame:(t)=>{ sim_time=t; weapon_camera(); },
          flying:()=>weapons_flying(),
+         replay:(list)=>{ playback={}; playback_weapons=list; }, seek:()=>{ rewatch=!!watch; }, stale:()=>{ net.dartsAt=performance.now()-1500; },
          state:()=>({ view:cfg.view, watch:watch&&watch.key, ended:watch&&watch.ended, vantage, notices, saved, looked, eyes }) }`
     )(views, missiles, darts, view, cfg) as Rig
   const bandit = { pos: { x: 5000, y: 3000, z: 0 }, group: { visible: true } }
@@ -236,6 +240,41 @@ describe('the weapon view', () => {
     const list = r.flying()
     expect(list.map((f) => f.key)).toEqual(['d7']) // his 9M flies its own local visual, which the rounds give
     expect(list[0].aim).toBeNull()
+  })
+  it("enters on a match's oldest AMRAAM by its launch, though the server sends the nearest first", () => {
+    const dart = (number: number) => ({ position: [0, 3000, 0], velocity: [300, 0, 0], shooter: 3, radar: true, number })
+    const r = rig([], 'hud', [dart(12), dart(9), dart(10)])
+    r.press()
+    expect(r.state().watch).toBe('d9')
+    const wrapped = rig([], 'hud', [dart(3), dart(65534)]) // the launch count's low 16 bits, gone round
+    wrapped.press()
+    expect(wrapped.state().watch).toBe('d65534')
+  })
+  it('rides no dart a second stale, as none is drawn: the server sends none while the pilot is down', () => {
+    const r = rig([], 'hud', [{ position: [0, 3000, 0], velocity: [300, 0, 0], shooter: 3, radar: true, number: 4 }])
+    expect(r.flying().map((f) => f.key)).toEqual(['d4'])
+    r.stale()
+    expect(r.flying()).toEqual([])
+  })
+  it('takes the round up again where a seek back or forward puts it, paused or not', () => {
+    const round = (age: number, x: number) => ({ key: 'r5', age, position: { x, y: 3000, z: 0 }, velocity: { x: 300, y: 0, z: 0 }, aim: null })
+    const r = rig([], 'chase', [], { vantage: 'behind' })
+    r.replay([round(6, 1800)])
+    r.press()
+    r.frame(20)
+    r.replay([round(2, 600)]) // seek back four seconds: the same round, younger
+    r.seek()
+    r.frame(20) // paused: the world's time stands
+    expect(r.state()).toMatchObject({ view: 'weapon', watch: 'r5', ended: null })
+    expect(r.state().eyes[r.state().eyes.length - 1]).toEqual([585, 3003, 0])
+    r.replay([]) // forward past its end, paused
+    r.seek()
+    r.frame(20)
+    expect(r.state()).toMatchObject({ view: 'chase', watch: null })
+  })
+  it('marks every seek of a replay for the view to take up', () => {
+    expect(engine).toMatch(/\tplayback_snap=true; rewatch=!!watch; \}/)
+    expect(engine).toContain('watch=rewatch?retake(watch,weapons_flying()):follow(watch,weapons_flying(),sim_time); rewatch=false;')
   })
 })
 
@@ -646,6 +685,28 @@ describe('a radar round fired at us', () => {
     expect(counted([{ kind: 'fox3', slot: 7, target: 2 }, { kind: 'fox3', slot: 7, target: 2 }])).toBe(2)
     expect(counted([{ kind: 'fox3', slot: 7, target: 4 }])).toBeUndefined()
     expect(counted([{ kind: 'missile', slot: 7, target: 2 }])).toBeUndefined() // a heater: no guidance for the set to hear
+  })
+})
+
+// Our own radar round (#271): the server may refuse a shot (a TWS shot its
+// search cannot paint), so the round leaves the magazine, sounds and empties
+// its rail on the server's word that it flew, never on the trigger alone.
+describe('our own radar round', () => {
+  function spent(events: Record<string, unknown>[], cheating = false) {
+    const seen = { amraam: 2, sounds: 0, rails: 0 }
+    new Function('events', 'seen', `const net={ slot:2 }, remotes=new Map(), ownship={ msl:4, get amraam(){ return seen.amraam; }, set amraam(v){ seen.amraam=v; } };
+       const cheat=(n)=>n==="ammunition"&&${cheating}, audio_launch=()=>seen.sounds++, update_rails=()=>seen.rails++;
+       ${lift('net_event')}
+       for(const e of events) net_event(e);`)(events, seen)
+    return seen
+  }
+  it('spends a round, sounds the launch and empties its rail when the server says it flew', () => {
+    expect(spent([{ kind: 'fox3', slot: 2, target: 7 }])).toEqual({ amraam: 1, sounds: 1, rails: 1 })
+    expect(spent([{ kind: 'fox3', slot: 2, target: -1 }, { kind: 'fox3', slot: 2, target: -1 }, { kind: 'fox3', slot: 2, target: -1 }])).toEqual({ amraam: 0, sounds: 3, rails: 3 })
+    expect(spent([{ kind: 'fox3', slot: 2, target: 7 }], true).amraam).toBe(2) // the ammunition cheat keeps the round
+  })
+  it("spends none for another's round", () => {
+    expect(spent([{ kind: 'fox3', slot: 7, target: 2 }])).toEqual({ amraam: 2, sounds: 0, rails: 0 })
   })
 })
 

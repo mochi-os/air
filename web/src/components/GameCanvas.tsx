@@ -144,8 +144,6 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   'WAVE OFF': msg`WAVE OFF`,
   'DECK POSITION SAVED': msg`DECK POSITION SAVED`,
   'TACTICAL MAP': msg`TACTICAL MAP`,
-  PADLOCK: msg`PADLOCK`,
-  'PADLOCK OFF': msg`PADLOCK OFF`,
   'NO TARGET': msg`NO TARGET`,
   'NO WEAPON IN FLIGHT': msg`NO WEAPON IN FLIGHT`,
   // The tactical map's close prompt: {key} is the key the player has bound to
@@ -162,8 +160,6 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   'NO TANKS': msg`NO TANKS`,
   'EMERG JETT': msg`EMERG JETT`,
   'MASTER ARM SAFE': msg`MASTER ARM SAFE`,
-  // The AIM-120's refusals: no radar track to give it, or only a track where it
-  // needs the single-target track the lock gives
   'DISPENSER OFF': msg`DISPENSER OFF`,
   'PILOT DOWN': msg`PILOT DOWN`,
   WINS: msg`WINS`,

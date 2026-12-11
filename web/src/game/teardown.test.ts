@@ -19,6 +19,20 @@ function lift(name: string): string {
   return end ? rest.slice(0, end.index + 1) : rest
 }
 
+// engine.ts is never loaded as a module here, so a name two imports bind went
+// unseen until the bundle kept one of them and the game failed to start.
+describe("the engine's imports", () => {
+  it('bind every name once', () => {
+    const names: string[] = []
+    for (const [, list] of engine.matchAll(/^import\s+(?:type\s+)?\{([^}]*)\}\s+from/gm))
+      for (const part of list.split(','))
+        if (part.trim()) names.push(part.trim().replace(/^type\s+/, '').split(/\s+as\s+/).pop() as string)
+    for (const [, name] of engine.matchAll(/^import\s+(?:\*\s+as\s+)?(\w+)\s+from/gm)) names.push(name)
+    expect(names.length).toBeGreaterThan(100)
+    expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([])
+  })
+})
+
 // sandbox runs code with the names in vars read and written through it, and
 // every other name an inert stand-in that answers any call or property
 function sandbox(code: string, vars: Record<string, unknown>): void {

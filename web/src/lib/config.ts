@@ -240,7 +240,7 @@ export function deviceDefaults(id: string, mapping = ''): StickBindings {
 // `typeof value === 'object'` is not the test for a map: it admits null and
 // arrays, and spreading either is legal, so a file declaring null maps
 // imported as a success that stored nothing.
-const record = (value: unknown): value is Record<string, unknown> =>
+export const record = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value)
 
 // BINDING is the form the engine reads a stick binding in: comma-separated
@@ -283,7 +283,7 @@ export function profileBindings(
   if (!record(parsed) || parsed.air !== 'joystick') return null
   if (!record(parsed.axes) || !record(parsed.buttons)) return null
   const axes = bindings(parsed.axes)
-  const buttons = bindings(parsed.buttons)
+  const buttons = carried(bindings(parsed.buttons)) // a profile exported before a control retired
   const declared =
     Object.keys(parsed.axes).length + Object.keys(parsed.buttons).length
   const kept = Object.keys(axes).length + Object.keys(buttons).length
@@ -330,6 +330,68 @@ export function rebind(
   if (KEY_DEFAULTS[action] === chord) delete next[action]
   else next[action] = chord
   return { keys: next, taken }
+}
+
+// SUCCEEDED names the control that took over a retired one's work: the weapon
+// view the padlock view's key (#262), and the HUD view, whose key steps the
+// overlay the display repeater toggled (#260).
+const SUCCEEDED: Record<string, string> = {
+  'view.padlock': 'view.weapon',
+  repeater: 'view.hud',
+}
+
+// settle brings saved keyboard overrides up to the present controls: a retired
+// control's chord goes to its successor where the successor has none of its
+// own (the repeater's is dropped: the HUD view keeps its own key), and a
+// default a later release put on a chord the player already holds for another
+// control is left unbound, as rebind would have left it. Without it a layout
+// saved before the change fired two controls on one key.
+export function settle(keys: Record<string, string>): Record<string, string> {
+  const next = { ...keys }
+  const padlock = next['view.padlock']
+  if (padlock !== undefined && next['view.weapon'] === undefined)
+    next['view.weapon'] = padlock
+  for (const retired of Object.keys(SUCCEEDED)) delete next[retired]
+  const held = new Map<string, string[]>()
+  for (const [id, chord] of Object.entries(next))
+    if (chord !== 'None' && Object.prototype.hasOwnProperty.call(KEY_DEFAULTS, id))
+      held.set(chord, [...(held.get(chord) ?? []), id])
+  for (const id of Object.keys(KEY_DEFAULTS)) {
+    if (next[id] !== undefined) continue
+    const holders = held.get(KEY_DEFAULTS[id]) ?? []
+    if (
+      holders.some(
+        (other) =>
+          !SHARED.some(
+            ([one, two]) =>
+              (one === id && two === other) || (two === id && one === other)
+          )
+      )
+    )
+      next[id] = 'None'
+  }
+  return next
+}
+
+// carried moves a button bound to a retired control onto its successor, unless
+// the successor has buttons of its own.
+function carried(buttons: Record<string, string>): Record<string, string> {
+  const next = { ...buttons }
+  for (const [retired, successor] of Object.entries(SUCCEEDED)) {
+    if (!Object.prototype.hasOwnProperty.call(next, retired)) continue
+    if (next[successor] === undefined) next[successor] = next[retired]
+    delete next[retired]
+  }
+  return next
+}
+
+// succeed brings each saved stick's buttons up to the present controls.
+export function succeed(sticks: Record<string, StickBindings>): Record<string, StickBindings> {
+  const next = { ...sticks }
+  for (const [id, stick] of Object.entries(sticks))
+    if (record(stick) && record(stick.buttons))
+      next[id] = { ...stick, buttons: carried(stick.buttons) }
+  return next
 }
 
 // Mission configuration collected by the setup menu and handed to the engine.

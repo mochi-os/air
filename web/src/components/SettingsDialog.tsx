@@ -377,6 +377,8 @@ const BUTTONS = new Set([
   'canopy.jettison',
   'view',
   'view.reset',
+  'view.hud', // in the HUD view it steps the overlay, the display repeater's work
+  'option.hud',
   'look.up',
   'look.down',
   'look.left',

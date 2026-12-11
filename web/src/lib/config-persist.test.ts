@@ -203,6 +203,13 @@ describe('the partial a flush applies', () => {
     expect(absorb({ callsign: 'x' }).stores).toEqual(normalize(migrate(true)))
   })
 
+  it('brings saved key and stick bindings up to the present controls', () => {
+    const whole = absorb({ keys: { 'view.padlock': 'KeyP' }, sticks: { pad: { axes: {}, buttons: { repeater: '3' } } } })
+    expect(whole.keys).toMatchObject({ 'view.weapon': 'KeyP' })
+    expect(whole.sticks.pad.buttons).toEqual({ 'view.hud': '3' })
+    expect(absorb({ keys: 'x' } as unknown as Partial<MissionConfig>).keys).toBe('x') // not a map: left to the defaults' readers, as before
+  })
+
   it("reads a bandit saved under a tier's former name as the tier it became", () => {
     const former = (bandit: string) => absorb({ bandit } as unknown as Partial<MissionConfig>).bandit
     expect(former('pilot')).toBe('intermediate')
