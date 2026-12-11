@@ -65,14 +65,14 @@ import { blast_plan, Blasts } from './blast'
 import { surface as impact_surface } from './impact'
 import { impact as pipper_impact } from './pipper'
 import { Hysteresis, Pacing } from './pacing'
-import { overlay_next, overlay_kept, overlay_load, overlay_shows, declutter_load, ring, vantage_next, vantage_load, oldest, newer, watch_on, follow, vantage_place } from './views'
+import { overlay_next, overlay_kept, overlay_load, overlay_shows, declutter_load, ring, vantage_next, vantage_load, oldest, newer, watch_on, follow, retake, vantage_place } from './views'
 import { PATTERN_VERTEX as FOAM_VERTEX, PATTERN_FRAGMENT as FOAM_FRAGMENT } from './foam'
 import { Waves } from './waves'
 import { Wake, WAKE, POINTS as WAKE_POINTS, GROUPS as WAKE_GROUPS, HULL as WAKE_HULL, TRAIL as WAKE_TRAIL, hull as wake_hull, before as wake_before, point as wake_point } from './wake'
 import { slopes as spectrum_slopes, CASCADES } from './spectrum'
 import { tables as atmosphere_tables, radiance as sky_radiance, haze as aerosol_haze, baking as atmosphere_baking, ATMOSPHERE, FOG as AIR_FOG, SKY as SKY_SIZE, TRANSMITTANCE, SCATTERING, SKY_VIEW_VERTEX, SKY_VIEW_FRAGMENT } from './atmosphere'
 import { shellStorage } from '@mochi/web'
-import { deviceDefaults, unreachable } from '../lib/config'
+import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_succeed } from '../lib/config'
 import { credit, demise, opponent, report } from './fate'
 import { geometry_canonical, geometry_hash } from './geometry'
 import { audio_pace, audio_pass, audio_gesture, audio_enable, audio_state, audio_volumes, audio_frame, audio_view, audio_gun, audio_hit, audio_explosion, audio_launch, audio_flare, audio_catapult, audio_trap, audio_touchdown, audio_servo, audio_gear, audio_gearlock, audio_geardoor, audio_eject, audio_caution, audio_voice, audio_voiced, audio_horn, audio_seeker, audio_tacan, audio_departure, audio_law, audio_remote, audio_remote_drop, audio_reset, audio_listener, audio_rwr, audio_rwr_paint, audio_flyby } from './audio'
@@ -236,7 +236,9 @@ function sanitize_cfg(){   // runs after every config merge (the server-backed s
 	delete cfg.invert;   // the retired Invert pitch switch — the per-axis "-" reverse flag replaced it (a flyer who used it re-reverses pitch with the axis row's swap button; keyboard users swap their key bindings)
 	if(cfg.clouds!=="none"&&!["cumulus","high_stratus","mid_stratus","low_stratus"].includes(cfg.clouds)) cfg.clouds="cumulus";   // a saved cloud type that no longer exists falls back to the default. EVERY new preset must be listed here: an omission silently rewrites the mission to cumulus, which would have turned every Case II approach into a clear-sky one
 	cfg.stores=stores_normalize(cfg.stores&&Object.keys(cfg.stores).length?cfg.stores:stores_migrate(cfg.missiles!==false));   // #17: legacy configs carry the retired missiles boolean — map it to its preset; any stores map is normalized so a stale shape cannot reach the loadout paths
-	delete cfg.missiles; }
+	delete cfg.missiles;
+	if(cfg.keys&&typeof cfg.keys==="object") cfg.keys=keys_settle(cfg.keys);   // a layout saved before a control retired or a default moved: every path a config reaches the engine by, a visitor's cache included
+	if(cfg.sticks&&typeof cfg.sticks==="object") cfg.sticks=sticks_succeed(cfg.sticks); }
 let dev_cursor=null;   // the measuring-cursor ring on deck (dev mode)
 let dev_probe=null, dev_probe_text="", dev_probe_t=0;
 let departure_drive=[0,0];   // the departure tone's last drive (#53): [yaw intensity 0..1, steady-alpha flag] — headless verification reads it from dev_probe
@@ -5890,6 +5892,7 @@ const _v=new THREE.Vector3();
 // with no keyup wedges Space into the held-keys set and both paths then skip
 // the edge block.
 function trigger_missile(){
+	if(lost()) return;   // the wreck's trigger fires nothing
 	if(master!=="nav"&&master!=="ag"&&!arms.arm){ notice(translate("MASTER ARM SAFE")); return; }   // the trigger pulled with MASTER ARM at SAFE: nothing fires, and the press says why
 	if(!mc().two) return;   // without the weapon delivery computer no missile leaves the rail (figure 12-1, MC 2)
 	if(master==="120c"){ trigger_amraam(); return; }   // #27 phase 1: the trigger serves the selected weapon
@@ -5898,22 +5901,21 @@ function trigger_missile(){
 	const aim=seeker_now.quarry;   // the round goes for what the seeker has, and without tone it leaves unguided (#147)
 	if(launch_missile(ownship,aim)){ if(!cheat("ammunition")) ownship.msl--; audio_launch(); update_rails(ownship,ownship.msl); }
 }
-// trigger_amraam (#27, SP): the shot needs an L&S (STT or TWS trackfile) and
-// flies command-inertial on the datalink. UNCAGE selects VISUAL: seeker hot off
-// the rail, no lock needed (MADDOG).
+// trigger_amraam (#27): a shot on an L&S (STT or TWS trackfile) flies
+// command-inertial on the datalink. With none, or with UNCAGE, it is VISUAL:
+// seeker hot off the rail, no lock needed (MADDOG).
 function trigger_amraam(){
 	if(weapons_hold || ownship.launching || (ownship.gear??0)<=0.98 || (ownship.amraam|0)<=0) return;
 	const track=RADAR.stt??RADAR.ls;
 	const next=amraam_departure(ownship).name, visual=amraam_visual||track==null||burning_stores(ownship).includes(next);   // a round burning on its rail goes off as a VISUAL shot, lock or none: firing it off is the way out before it cooks the jet off. With no target designated the shot is VISUAL too (#269), as the HUD's field-of-view circle, shown then, says: a maddog, its seeker after what lies in the circle
 	if(MULTIPLAYER){
 		// Multiplayer (#27): the server flies the round and judges the warhead; the
-		// client raises the trigger edge and spends its own magazine to keep the SMS
-		// honest. A shot with no STT is a TWS shot (#270): the edge names the L&S's
-		// slot, and the server takes it where its own physics says the search paints
-		// that jet.
+		// client raises the trigger edge, and the round leaves the magazine when the
+		// server's fox3 event says it flew (net_event), since the server may refuse
+		// the shot and never hands the round back. A shot with no STT is a TWS shot
+		// (#270): the edge names the L&S's slot, and the server takes it only where
+		// its own physics says the search paints that jet.
 		fox3_flag=true; fox3_visual=visual; fox3_track=visual||RADAR.stt!=null?-1:track;   // a VISUAL shot says so (#155): the server launches it without a lock, its seeker after what lies in the circle
-		if(!cheat("ammunition")) ownship.amraam--;
-		audio_launch(); update_rails(ownship,ownship.msl);
 		return; }
 	const target=has_enemy&&bandit.group.visible&&(!visual||(seeker_toward(bandit,_seek_to),helmet.within(ownship.fwd,_seek_to,VISUAL)))?bandit:null;   // a VISUAL shot's own radar takes what lies inside the field-of-view circle as it leaves the rail, and nothing outside it
 	if(launch_amraam(ownship,target,visual?null:track)){ if(!cheat("ammunition")) ownship.amraam--; audio_launch(); update_rails(ownship,ownship.msl); }
@@ -10556,7 +10558,7 @@ function playback_seek(seconds){ if(!playback) return;
 	playback_coach=null; playback_stores=""; playback_rails=[-1,-1,null];
 	crash_t=0; ownship.fate=undefined; own_killer=""; own_wreck=0; ejected=false;
 	yaw_state.t=-Infinity; cabin_feet=null;   // the clocks a seek runs backwards past: the turn needle moves only on a later time than it holds, and the cabin altimeter eases from where it stood (the fuel flow, the panel's step and the compass take the new time as it comes)
-	playback_snap=true; }
+	playback_snap=true; rewatch=!!watch; }
 // playback_hold pauses or plays the replay; playing from the end starts it over.
 function playback_hold(on){ if(!playback) return; if(!on&&playback_clock>=playback.duration) playback_seek(0); playback_held=!!on; }
 // playback_step advances the replay one frame, in step_world's place. Held,
@@ -12709,7 +12711,7 @@ function set_view(v,source){
 // and again steps to the next newer; Shift+6 moves the camera behind it or beyond its target (the vantage, saved).
 // A weapon that goes is held in view HOLD seconds of the world's time, then the oldest still flying is taken up, or
 // the view goes back to the one it came from. With none in flight the key says so and the view stays.
-let watch=null, vantage=vantage_load(cfg);
+let watch=null, rewatch=false, vantage=vantage_load(cfg);   // rewatch: a replay's seek moved the time under the watch (retake)
 const dart_seen=new Map();   // a match's own AMRAAM (its dart number) -> the world time it was first seen: its age, which the dart does not carry
 const decoyed=new WeakMap();   // one of our AMRAAMs -> the chaff it took last as the view saw it: { took, until }
 const CHAFF_HELD=2.5;   // s a seduced radar round flies on the cloud (round.Hold)
@@ -12731,8 +12733,9 @@ function weapons_flying(){ const list=[];
 	if(playback){ for(const r of playback_weapons) list.push(r); return list; }
 	for(let i=0;i<missiles.length;i++){ const m=missiles[i]; if(!m.active||m.enemy) continue;
 		list.push({ key:"m"+i, age:m.flew||0, position:{ x:m.px, y:m.py, z:m.pz }, velocity:{ x:m.vx, y:m.vy, z:m.vz }, aim:weapon_aim(m) }); }
-	if(MULTIPLAYER&&net){ const age=(performance.now()-(net.dartsAt||0))/1000, r=theatre.inward, live=new Set();
-		for(const d of (net.darts||[])){ if(d.shooter!==net.slot||!d.radar) continue;
+	const age=MULTIPLAYER&&net?(performance.now()-(net.dartsAt||0))/1000:Infinity;
+	if(age<1){ const r=theatre.inward, live=new Set();   // a dart set a second old is stale, as draw_darts hides it: the server stops sending a jet's darts while he is down
+		for(const d of [...(net.darts||[])].sort((a,b)=>((a.number-b.number+32768)&65535)-32768)){ if(d.shooter!==net.slot||!d.radar) continue;   // in launch order, so rounds first seen together keep it: their ages tie
 			const key="d"+d.number; live.add(key); if(!dart_seen.has(key)) dart_seen.set(key,sim_time);
 			const p=earth_point(r,{ x:d.position[0], y:d.position[1], z:d.position[2] }), v=earth_vector(r,{ x:d.velocity[0], y:d.velocity[1], z:d.velocity[2] });
 			list.push({ key, age:sim_time-dart_seen.get(key), position:{ x:p.x+v.x*age, y:p.y+v.y*age, z:p.z+v.z*age }, velocity:{ x:v.x, y:v.y, z:v.z }, aim:null }); }
@@ -12750,7 +12753,7 @@ function vantage_press(source){ vantage=vantage_next(vantage); hist_valid=false;
 // weapon_camera places the camera for the frame (update_camera), carrying the watch on (follow): held where a
 // weapon went, then on to the oldest still flying, or back to the view it came from.
 function weapon_camera(){ if(!watch){ set_view("hud","auto"); return; }
-	const was=watch.key, back=watch.back; watch=follow(watch,weapons_flying(),sim_time);
+	const was=watch.key, back=watch.back; watch=rewatch?retake(watch,weapons_flying()):follow(watch,weapons_flying(),sim_time); rewatch=false;
 	if(!watch){ set_view(back,"auto"); return; }
 	if(watch.key!==was){ hist_valid=false; view_note("weapon",watch.key,"auto"); }
 	const place=vantage_place(vantage,watch);
@@ -13657,7 +13660,10 @@ function net_event(e){ const slot=Number(e.slot);
 	case "missile":
 		if(net&&slot!==net.slot){ const st=remotes.get(slot); if(st&&st.msl>0){ st.msl--; update_rails(st,st.msl); } }   // his wingtip empties as he shoots
 		break;
-	case "fox3": if(net&&slot!==net.slot&&Number(e.target)===net.slot){ const st=remotes.get(slot); if(st) st.launched=(st.launched??0)+1; } break;   // a radar round fired at us: the RWR hears the launch if his lock is on us (#257)
+	case "fox3": if(!net) break;
+		if(slot===net.slot){ if(!cheat("ammunition")) ownship.amraam=Math.max(0,(ownship.amraam|0)-1); audio_launch(); update_rails(ownship,ownship.msl); }   // our own round flew: the server took the shot the trigger asked for
+		else if(Number(e.target)===net.slot){ const st=remotes.get(slot); if(st) st.launched=(st.launched??0)+1; }   // a radar round fired at us: the RWR hears the launch if his lock is on us (#257)
+		break;
 	case "fighton": fight_on(); break;   // the server saw the merge (#87), or started a BVR match
 	case "flare": if(net&&slot!==net.slot){ const st=remotes.get(slot); if(st) dispense_flare(st); } break;
 	case "chaff": if(net&&slot!==net.slot){ const st=remotes.get(slot); if(st) dispense_chaff(st); } break;   // separate events from separate magazines (#43): a human's key sends both while both last, a bot's programme sends the one it chose

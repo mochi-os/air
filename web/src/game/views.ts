@@ -157,6 +157,16 @@ export function follow(
   return next ? watch_on(next, watch.back) : null
 }
 
+// retake is the watch after a replay's seek: the weapon watched, at its state
+// at the new time, while it flies then; else the oldest flying then; else null.
+// follow cannot tell a seek back, which makes the weapon younger, from a pool
+// slot reused, and the world time its hold counts in stands still while a
+// replay is paused.
+export function retake(watch: Watch, list: readonly Flying[]): Watch | null {
+  const same = list.find((f) => f.key === watch.key) ?? oldest(list)
+  return same ? watch_on(same, watch.back) : null
+}
+
 // The camera's distances, in metres: behind the weapon and above the line, and
 // beyond its target; and how far it stands back from where a weapon went, so
 // the burst is in front of it rather than around it.

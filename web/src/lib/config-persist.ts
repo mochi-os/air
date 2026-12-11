@@ -10,7 +10,7 @@
 // nothing saved -> SEED the server from local. A load that failed is no
 // answer: it is asked again, and until one comes the account is unknown.
 import { migrate, normalize } from '../game/stores'
-import { DEFAULT_CONFIG, type MissionConfig } from './config'
+import { DEFAULT_CONFIG, record, settle, succeed, type MissionConfig } from './config'
 
 export type LoadOutcome = 'keep' | 'flush' | 'apply' | 'seed'
 
@@ -104,7 +104,9 @@ const TIERS = new Map<string, MissionConfig['bandit']>([
 // carries the retired missiles boolean and no stores map, and migrates to the
 // matching preset, #17), a bandit saved under a tier's former name renamed, and
 // a dispenser split kept only where it is a number the pilot set (#233): any
-// other, and a save from before the slider, flies the fight's own (#221).
+// other, and a save from before the slider, flies the fight's own (#221), and
+// the key and stick bindings brought up to the present controls (settle,
+// succeed).
 // Read `missiles` BEFORE stripping: it still decides the preset, and
 // stripRetired copies, so it survives here.
 export function absorb(saved: Partial<MissionConfig>): MissionConfig {
@@ -113,6 +115,8 @@ export function absorb(saved: Partial<MissionConfig>): MissionConfig {
   const kept = stripRetired(legacy) as Partial<MissionConfig>
   const bandit = TIERS.get(String(kept.bandit))
   if (bandit) kept.bandit = bandit
+  if (record(kept.keys)) kept.keys = settle(kept.keys)
+  if (record(kept.sticks)) kept.sticks = succeed(kept.sticks)
   const { chaff, ...rest } = kept
   const own = typeof chaff === 'number' && Number.isFinite(chaff) ? { chaff } : {}
   return { ...DEFAULT_CONFIG, ...rest, stores, ...own } as MissionConfig
