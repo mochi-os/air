@@ -69,7 +69,7 @@ function frame(jet: Jet): Frame {
   const update = body('update_aircraft_lights')
   if (!update) throw new Error('update_aircraft_lights not found in engine.ts')
   return new Function('jet', `const sim_time=(jet.at??0)/1000, instrument_backlight=()=>{}, cfg={ view:jet.view||"hud" }, lighting={ flood:0, consoles:0, chart:0, ...jet.lighting };
-    const cockpit_flood={ position:{ set(){} }, intensity:0 }, console_lights=[], chart_light={ intensity:0 };
+    const cockpit_flood={ position:{ set(){} }, intensity:0 }, console_lights=[], chart_light={ intensity:0 }, DESIGN_EYE={ x:4.8, y:0.86 };
     const exterior={ position:1, formation:1, strobe:"bright", landing:false, ...jet.exterior };
     const v=()=>{ const o={ copy(){ return o; }, addScaledVector(){ return o; } }; return o; }, point=()=>({ visible:false, material:{ opacity:1 } });
     const ownship={ lights:!!jet.lights, gear:jet.gear??1, gearTarget:jet.gearTarget??1, group:{ userData:{} }, pos:v(), fwd:v(), up:v() }, datum=(st)=>st.pos;

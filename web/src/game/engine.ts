@@ -51,7 +51,7 @@ import { model as model_stock } from './library'
 import { fresh as ifei_fresh, press as ifei_press, face as ifei_face, test as ifei_test, reset as ifei_reset, settle as ifei_settle, zulu as ifei_zulu } from './ifei'
 import { reconcile as cautions_reconcile, restack as cautions_restack, lines as cautions_lines, host as cautions_host, dedicated as cautions_dedicated } from './cautions'
 import { diagnose } from '../lib/graphics'
-import { oleo, flatten, REACH } from './oleo'
+import { oleo, flatten, REACH, PACE } from './oleo'
 import { rig as joints_rig, pose as joints_pose, roll as wheel_roll, schedule as joints_schedule } from './joints'
 import { advance as gear_advance, settled as gear_settled, type Timeline as GearTimeline } from './gear'
 import { rounds as hang_rounds, parts as hang_parts, place as hang_place, KINDS as round_kinds } from './hang'
@@ -1625,7 +1625,7 @@ function mirror_set(g){ const eye=g.userData.eye; if(!eye||!mirror.pieces.length
 const mirror_glassless=new WeakMap();   // a stage geometry -> its copy without the glass, made once
 function mirror_jet_attach(g,kind){ const far=fleet_far[kind];
 	if(!g.userData.player||g.userData.mirror_jet||!far||far==="loading"||!g.userData.exterior) return;
-	const holder=new THREE.Group(); holder.position.copy(g.userData.exterior.frame); holder.userData.mirror=true; holder.layers.set(LAYER_MIRROR); g.add(holder);
+	const holder=new THREE.Group(); holder.userData.mirror=true; holder.layers.set(LAYER_MIRROR); g.add(holder);
 	const root=far.clone(true); root.traverse(o=>{ o.userData.mirror=true; o.layers.set(LAYER_MIRROR); if(!o.isMesh) return; o.castShadow=false;
 		const geo=o.geometry, colour=geo.attributes.color; if(!colour) return;
 		if(!mirror_glassless.has(geo)){ const triangles=geo.index?Array.from({ length:geo.index.count },(_,i)=>geo.index.getX(i)):Array.from({ length:geo.attributes.position.count },(_,i)=>i);
@@ -1746,26 +1746,27 @@ function merge_geometries(geos){ let total=0; const parts=geos.map(g=>(g.index?g
 // while make_jet still used both, so every mission start threw ab_geo-not-defined.)
 const ab_geo=new THREE.ConeGeometry(0.3,2.6,12); ab_geo.rotateZ(Math.PI/2);
 const ab_mat=new THREE.MeshBasicMaterial({color:0xffaa44,transparent:true,opacity:0.8,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
-const nozzle={ x:-9.3, y:-0.37, z:0.48 };   // the Hornet's twin nozzles in the drawn frame, z each side of the centreline: the burner cones and the contrails start here
+const nozzle=(([x,y,z])=>({ x, y, z }))(fa18c_points.points.nozzles.right.exit);   // the twin nozzles' exits (the points file's), z each side of the centreline: the burner cones and the contrails start here
+const DESIGN_EYE=(([x,y])=>({ x, y }))(fa18c_points.points.eye);   // the design eye (the points file's layout.eye), until the cockpit's own resolves
+const MUZZLE=(([x,y,z])=>({ x, y, z }))(fa18c_points.points.gun.muzzle);   // the M61's port (the points file's), where the server's rounds leave
 function make_jet(){ const g=new THREE.Group();   // afterburner cones only — the airframe is the loaded GLB (no procedural fallback). NO team colour: every jet wears the F/A-18C's own livery, and identification is the HUD's and the map's job (#210)
-	for(const side of [1,-1]){ const ab=new THREE.Mesh(ab_geo,ab_mat); ab.position.set(nozzle.x,nozzle.y,side*nozzle.z); ab.userData.ab=true; g.add(ab); } return g; }   // at the Hornet's twin nozzles (Y raised from -0.95 after the gear extended the model bbox, shifting normalise's centre up ~0.58)
+	for(const side of [1,-1]){ const ab=new THREE.Mesh(ab_geo,ab_mat); ab.position.set(nozzle.x,nozzle.y,side*nozzle.z); ab.userData.ab=true; g.add(ab); } return g; }   // at the twin nozzles' exits
 
 // ============================================================================
 // aircraft models (cosmetic only): each aircraft's model and its points file (claude/plans/air-fa18c.md, the
 // Contract), the distant stages, and the physics' contacts its drawing follows.
 const AIRCRAFT_MODELS={
 	fa18c:{ far:fa18c_far_url, length:17.07,
-		// Our own model (tools/fa18c), on every jet in every view. Its origin, the true frame's (FS 456, WL 105), goes
-		// where its main wheels' contact meets the flight model's (seat: the mains' contact, as contacts gives it), the
-		// frame the physics' points are given in until the server takes the true one (#98).
-		exterior:{ url:fa18c_model_url, points:fa18c_points, seat:[-0.5,-2.63] },   // its distant stages (far) are cut from it in its own frame (tools/fa18c stages.py), hung where it hangs
-		nose:4.9, stance:2.57, flames:true,   // physics nose-gear x; the resting height the drawn jet stands at (#203); the model's own glow carries the burner look, the procedural cones stay off
+		// Our own model (tools/fa18c), on every jet in every view, in its true frame: its origin, FS 456, WL 105, is the
+		// flight model's centre of gravity, as every point of the server's airframe is.
+		exterior:{ url:fa18c_model_url, points:fa18c_points },   // its distant stages (far) are cut from it in its own frame (tools/fa18c stages.py), hung where it hangs
+		nose:4.47548, stance:1.83, flames:true,   // physics nose-gear x; the resting height the core stands a clean jet at with full internal fuel (flight Rest); the model's own glow carries the burner look, the procedural cones stay off
 		// Each leg's contact (#203): the point the physics presses below the surface, its oleo's travel and spring
 		// and the tyre's (the strut, tyre and limit the drawn tyre flattens by), and the real tyre's radius
 		// (30x11.5 mains, 22x6.6 nose). attach, travel and strut MIRROR flight/fa18c.go Gear.{Nose,Left,Right}.
-		contacts:{ nose:{ attach:[4.9,-2.63,0], radius:0.296, travel:0.45, strut:4.5e5, tyre:9.0e5, limit:0.008 },
-			left:{ attach:[-0.5,-2.63,-1.55], radius:0.375, travel:0.5, strut:9e5, tyre:1.17e6, limit:0.048 },
-			right:{ attach:[-0.5,-2.63,1.55], radius:0.377, travel:0.5, strut:9e5, tyre:1.17e6, limit:0.048 } } } };
+		contacts:{ nose:{ attach:[4.47548,-1.81482,0], radius:0.296, travel:0.45, strut:4.5e5, tyre:9.0e5, limit:0.008 },
+			left:{ attach:[-0.9398,-1.91533,-1.58369], radius:0.375, travel:0.5, strut:9e5, tyre:1.17e6, limit:0.048 },
+			right:{ attach:[-0.9398,-1.91533,1.58369], radius:0.377, travel:0.5, strut:9e5, tyre:1.17e6, limit:0.048 } } } };
 // The clickable rig entries (#19): each names the action a click on its node fires
 // through pit_press.
 // TRAVEL: the controls without a drive of their own (#16, #17, #22, #25), each with its number of
@@ -1882,7 +1883,7 @@ function apply_model_to(g, kind){ kind=kind||g.userData.aircraft||"fa18c";
 	const e=x.proto.clone(true); e.userData.exterior=true;
 	e.traverse(o=>{ if(o.isMesh){ o.userData.modelmesh=true; o.castShadow=cfg.shadows; } });
 	g.add(e);
-	g.userData.exterior={ object:e, frame:x.frame, points:x.points, joints:joints_rig(e,x.joints), canopy:e.getObjectByName("canopy") };
+	g.userData.exterior={ object:e, points:x.points, joints:joints_rig(e,x.joints), canopy:e.getObjectByName("canopy") };
 	{ // its airframe: every mesh but the store parts under the wings and on the fuselage, which the loadout shows and hides (claude/plans/air-fa18c.md, step 5)
 		const stored=new Set(); for(const n of x.points.stores||[]){ const o=e.getObjectByName(n); if(o) o.traverse(c=>stored.add(c)); }
 		g.userData.exterior.airframe=[]; e.traverse(o=>{ if(o.isMesh&&!stored.has(o)) g.userData.exterior.airframe.push(o); }); }
@@ -1970,16 +1971,20 @@ function exterior_pose(st,g,dt){ const x=g.userData.exterior; if(!x) return;
 	joints_pose(x.joints,exterior_value);
 	// Each loaded leg's wheel seated on the surface under it (#203): the strut's load from how deep the flight
 	// model's contact point presses below the surface, the tyre flattened by it, and the oleo lifting the wheel
-	// onto that plane. An unloaded wheel hangs at full extension.
+	// onto that plane. An unloaded leg's wheel rides the bare surface while its strut extends (the flight model's
+	// strut unloads after its few centimetres of compression, the drawn one has a foot more to extend) and hangs
+	// at full extension once clear of it, never drawn below its length in flight (low 0); with the gear moving or
+	// no contact, it hangs.
 	const seated=(st.gear??1)<0.05;
 	if(legs.length){ g.updateMatrixWorld(true);
 		for(const l of legs){ l.wheel.getWorldPosition(_exterior_wheel);
-			let plane=-1e9;
+			let plane=-1e9, low=-l.reach;
 			if(seated&&l.contact){ const c=_exterior_contact.set(l.contact[0],l.contact[1],l.contact[2]).applyMatrix4(g.matrixWorld), under=ground_height(c.x,c.z), surface=ground_height(_exterior_wheel.x,_exterior_wheel.z);
 				const depth=under>-1e8?under-c.y:0; l.depth=depth;
-				if(depth>0&&surface>-1e8) plane=surface-flatten(depth,l.strut,l.tyre,l.travel,l.limit); }
+				if(depth>0&&surface>-1e8) plane=surface-flatten(depth,l.strut,l.tyre,l.travel,l.limit);
+				else if(surface>-1e8){ plane=surface; low=0; } }
 			else l.depth=0;
-			l.lift=oleo(_exterior_wheel.y-l.radius,plane,l.lift,dt,l.reach); }
+			l.lift=oleo(_exterior_wheel.y-l.radius,plane,l.lift,dt,l.reach,PACE,low); }
 		joints_pose(x.oleos??=legs.map(l=>l.oleo),exterior_value); } }
 // _pose holds what exterior_value reads of the jet exterior_pose is posing: the one record, filled per jet, in
 // place of a closure and two helpers made for every jet every frame.
@@ -2083,7 +2088,7 @@ async function init_far_model(kind){ const spec=AIRCRAFT_MODELS[kind]; if(!spec|
 // their own, which shows on the medium stage only, each part as the loadout shows it (stages_loadout).
 function stages_attach(g,kind){ const far=fleet_far[kind];
 	if(g.userData.player||!far||far==="loading"||!g.userData.exterior) return;
-	const holder=new THREE.Group(), root=far.clone(true); holder.position.copy(g.userData.exterior.frame); holder.add(root); g.add(holder);
+	const holder=new THREE.Group(), root=far.clone(true); holder.add(root); g.add(holder);
 	g.userData.stages={ holder, root, parts:[g.userData.exterior.object], albedo:far.userData.albedo, ...stages_stores(root,g.userData.exterior),
 		airframe:root.getObjectByName("airframe"), up:root.getObjectByName("up"), down:root.getObjectByName("down"), burner:root.getObjectByName("burner"), far:root.getObjectByName("far") };
 	g.userData.stage=-1; stage_show(g,0,1); }
@@ -4772,10 +4777,9 @@ function carriage_update(dt){
 // texture refs so the loader never takes its blob-URL texture path;
 // solid-colour materials keep their baseColorFactor.
 const glb_split=model_split, glb_repack=model_repack;
-// exterior_load parses our own model for an aircraft and hangs it in the old model's frame (claude/plans/air-fa18c.md,
-// step 4): its origin, the true frame's (FS 456, WL 105), goes where its main wheels' contact meets the old
-// model's mains (spec.exterior.seat), so the cockpit, stores and distant stages measured in the old frame keep
-// their places. frame is that origin in the group's frame; every point of the points file is in the true frame.
+// exterior_load parses our own model for an aircraft. It hangs in its own true frame (claude/plans/air-fa18c.md,
+// Contract): its origin, FS 456, WL 105, is the flight model's centre of gravity, as every point of its points
+// file and of the server's airframe is.
 // ---- the detailed cockpit (#305, #308) ----
 // The pilot's cockpit (tools/fa18c/cockpit.py), its controls bones of a few skinned meshes (cockpit.ts), hung in our
 // exterior's frame on the player's jet and drawn in first person, where our exterior less its simple cockpit and
@@ -4792,7 +4796,7 @@ async function pit_new_attach(g){ const x=g.userData.exterior; if(!PIT_NEW||!PIT
 	if(pit_new.root) pit_new.root.removeFromParent();
 	pit_new.faces=false; pit_new.windows=[];
 	const armature=root.getObjectByName("cockpit"); if(armature) armature.name="cockpit_bones";   // the exterior's simple cockpit is "cockpit"
-	root.name="cockpit_new"; root.position.copy(x.frame); g.add(root);
+	root.name="cockpit_new"; g.add(root);
 	const ink=group=>{ if(!pit_new.inks.has(group)) pit_new.inks.set(group,new THREE.MeshStandardMaterial({ color:0xe6e6e0, roughness:0.8, emissive:0x9cffa0, emissiveIntensity:0 })); return pit_new.inks.get(group); };   // white paint, lit green-white by the interior lights
 	const glow=(colour,lamp)=>{ const indexer=lamp.startsWith("indexer_"), key=(indexer?"indexer:":"")+colour;   // a lit lens: its colour, unshaded; the approach indexer's apart, which its own knob dims (2.13.4.8.7)
 		if(!pit_new.glows.has(key)){ const m=new THREE.MeshBasicMaterial({ color:PIT_LAMPS[colour], toneMapped:false }); m.userData.colour=colour; m.userData.indexer=indexer; pit_new.glows.set(key,m); }
@@ -4801,7 +4805,7 @@ async function pit_new_attach(g){ const x=g.userData.exterior; if(!PIT_NEW||!PIT
 	root.traverse(o=>{ if(o.isMesh){ const lit=o.name.startsWith("lamp_"); o.castShadow=!lit; o.receiveShadow=!lit; o.userData.modelmesh=true; } });   // a lamp's glow neither casts nor takes a shadow
 	for(const n of ["cockpit","cockpit_canopy","pilot"]) x.object.getObjectByName(n)?.traverse(c=>{ c.userData.simple=true; });   // the simple cockpit (its mirrors and chart light ride the canopy) and pilot, which first person hides
 	x.object.traverse(o=>{ if(o.isMesh&&[o.material].flat().some(m=>m&&m.userData.glass)) o.castShadow=false; });   // the glass lets the sun through
-	const eye=(PIT_NEW_POINTS as any).cockpit?.eye??x.points.eye; if(eye){ g.userData.eye={ x:eye[0]+x.frame.x, y:eye[1]+x.frame.y }; g.userData.design={ ...g.userData.eye }; }   // the design eye (layout.eye) in our exterior's frame, as the cockpit's build last read it, and the eye the seat's bucket stands where it is (seat_move)
+	const eye=(PIT_NEW_POINTS as any).cockpit?.eye??x.points.eye; if(eye){ g.userData.eye={ x:eye[0], y:eye[1] }; g.userData.design={ ...g.userData.eye }; }   // the design eye (layout.eye) in our exterior's frame, as the cockpit's build last read it, and the eye the seat's bucket stands where it is (seat_move)
 	g.userData.pitnew=[root]; layer_own_group(g); airframe_show(g,true); }
 // pit_new_light lights the cockpit's legends by the interior lights knobs and, with shadows on, readies the
 // cockpit's own sun for the cockpit pass: placed on the eye, the world's sun stood aside, its map drawn this pass.
@@ -4869,28 +4873,35 @@ function pit_mirrors(){ const list=(PIT_NEW_POINTS as any).cockpit?.mirrors||[],
 	const holder={ traverse:fn=>meshes.forEach(fn) };   // mirror_faces_find walks what it is given
 	mirror_faces_find(holder); mirror_set(ownship.group); }
 // pit_hud fits the HUD's symbology to the detailed cockpit's combiner (the points file's cockpit.combiner, each plate's
-// corners), seen from the design eye: the glass as the box round both plates (x fore and aft, y up, its half width
-// and half height), its outline the plates' hull clipped to the window the eye sees through the frame and over the
-// housing, and its field in degrees from the waterline: up to the glass's top, down to that window's floor, and to the
-// narrower side. Each sight line is cast at the cockpit as glass_clear casts at the old one's.
+// corners): the glass as the box round both plates (x fore and aft, y up, its half width and half height), its
+// outline the plates' hull clipped to the window the eye where the seat has it sees through the frame and over the
+// housing, and its field in degrees from the waterline as the design eye sees it: up to the glass's top, down to that
+// eye's window's floor, and to the narrower side. The symbols are collimated, so the seat's height moves the window
+// over them and never their size: from the top of its travel the eye stands above the glass's top. Each sight line
+// is cast at the cockpit as glass_clear casts at the old one's.
 function pit_hud(){ const g=ownship.group, plates=(PIT_NEW_POINTS as any).cockpit?.combiner, eye=g.userData.eye, root=pit_new.root; if(!plates||!plates.length||!eye||!root) return;
-	const frame=g.userData.exterior?.frame||{ x:0, y:0, z:0 };
-	const points=plates.flat().map(p=>new THREE.Vector3(p[0]+frame.x,p[1]+frame.y,p[2]+(frame.z||0)));
+	const design=g.userData.design||eye;
+	const points=plates.flat().map(p=>new THREE.Vector3(p[0],p[1],p[2]));
 	const lo=new THREE.Vector3(Infinity,Infinity,Infinity), hi=new THREE.Vector3(-Infinity,-Infinity,-Infinity); for(const p of points){ lo.min(p); hi.max(p); }
 	const glass={ x:(lo.x+hi.x)/2, y:(lo.y+hi.y)/2, hw:(hi.z-lo.z)/2, hh:(hi.y-lo.y)/2 };
 	g.userData.glass=glass;
 	const angle=(dy,dx)=>Math.atan2(dy,dx)/D2R;
 	g.updateMatrixWorld(true);
 	const rc=new THREE.Raycaster(); rc.layers.mask=-1; rc.far=3;
-	const from=g.localToWorld(new THREE.Vector3(eye.x,eye.y,0)), toward=new THREE.Vector3();
+	const from=new THREE.Vector3(), toward=new THREE.Vector3();
 	const combiner=root.getObjectByName("combiner");
 	const solid=[]; root.traverse(o=>{ if(o.isMesh&&o!==combiner&&o.name!=="combiner"&&!o.name.startsWith("legends")&&!o.name.startsWith("lit_")&&!o.name.startsWith("lamp_")&&!o.name.startsWith("screen_")&&!o.name.startsWith("window_")&&!o.name.startsWith("dial_")&&!o.name.startsWith("mirror_")) solid.push(o); });
 	// a sight line to a point of the glass is clear when nothing solid of the cockpit stands between the eye and it
 	const clear=(x,y,z)=>{ const to=g.localToWorld(new THREE.Vector3(x,y,z)), d=to.distanceTo(from); toward.copy(to).sub(from).normalize(); rc.set(from,toward);
 		return !rc.intersectObjects(solid,false).some(h=>h.distance<d-0.002); };
 	const x=glass.x;
-	let floor=lo.y; for(let y=glass.y;y>=lo.y;y-=0.001){ if(!clear(x,y,0)){ floor=y+0.001; break; } }   // down the centreline to where the housing cuts the view
-	let side=glass.hw; for(let z=0;z<=glass.hw;z+=0.001){ if(!clear(x,Math.max(eye.y,floor),z)||!clear(x,Math.max(eye.y,floor),-z)){ side=Math.max(0,z-0.001); break; } }   // out along the waterline's row to the frame
+	// the window an eye at (at.x, at.y) sees the glass through: its floor down the centreline, where the housing cuts
+	// the view, and its half width out along the eye's row to the frame
+	const reach=(at)=>{ g.localToWorld(from.set(at.x,at.y,0));
+		let floor=lo.y; for(let y=glass.y;y>=lo.y;y-=0.001){ if(!clear(x,y,0)){ floor=y+0.001; break; } }
+		let side=glass.hw; for(let z=0;z<=glass.hw;z+=0.001){ if(!clear(x,Math.max(at.y,floor),z)||!clear(x,Math.max(at.y,floor),-z)){ side=Math.max(0,z-0.001); break; } }
+		return { floor, side }; };
+	const seen=reach(design), { floor, side }=design.x===eye.x&&design.y===eye.y?seen:reach(eye);
 	const hull=(pts)=>{ pts=pts.map(p=>[p.z,p.y,p.x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
 		const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
 		const half=(list)=>{ const out=[]; for(const p of list){ while(out.length>1&&cross(out[out.length-2],out[out.length-1],p)<=0) out.pop(); out.push(p); } return out; };
@@ -4902,7 +4913,7 @@ function pit_hud(){ const g=ownship.group, plates=(PIT_NEW_POINTS as any).cockpi
 		return out; };
 	const outline=cut(cut(cut(hull(points),1,floor,true),0,-side,true),0,side,false);
 	if(outline.length>=3) g.userData.outline=outline;   // [z, y, x] per hull vertex, group frame
-	glass.field={ top:angle(hi.y-eye.y,x-eye.x), floor:angle(eye.y-floor,x-eye.x), side:angle(side,x-eye.x) }; }
+	glass.field={ top:angle(hi.y-design.y,x-design.x), floor:angle(design.y-seen.floor,x-design.x), side:angle(seen.side,x-design.x) }; }
 // clock_draw draws the clock (FO-5 item 37, #129): its dial, the hour, minute and sweep second hands on the jet's own
 // time (gauges clockH, clockM, clockS, which the ship's clock sets) and the elapsed time hand, a turn an hour
 // (clock_elapsed). Redrawn as its second moves.
@@ -4940,7 +4951,7 @@ function pit_new_light(){ if(!pit_new.fitted||!ownship.group.userData.pitnew) re
 		v["cockpit.pitch"]=g.stickPitch||0; v["cockpit.roll"]=g.stickRoll||0; v["cockpit.rudder"]=hotas.pedals||0;   // the stick follows the hands (back and right positive) and the pedals the feet (right rudder positive), -1 to 1
 		v["cockpit.canopy"]=ownship.canopy??0; v["cockpit.canopy_gone"]=canopy_gone?1:0;   // the mirrors and chart light ride the canopy, and leave with it when it is jettisoned (#113)
 		v["cockpit.compass"]=g.compass==null?undefined:((g.compass/D2R)%360+360)%360;   // the standby compass's card turns to what it reads (compass_card), degrees
-		if(seat_move(ownship.group,Math.min(0.1,Math.max(0,glance-seat_clock)))){ seat_fit=seat_lift; pit_hud(); } seat_clock=glance;   // the seat's motor, and the HUD fitted afresh from where it stopped
+		if(seat_move(ownship.group,Math.min(0.1,Math.max(0,glance-seat_clock)))){ seat_fit=seat_lift; pit_hud(); } seat_clock=glance;   // the seat's motor, and the HUD's window fitted afresh from where it stopped
 		if(pit_fly(pit_new.fitted,pit_new_wire(pit_new.fitted,v))) pit_new.pose++; } }   // and every wired control to what the game holds (#308); a pose that moved is counted, for the pointer's ring
 	for(const [group,m] of pit_new.inks) m.emissiveIntensity=0.6*(group==="caution"?(unpowered?0:knob_level("warn")):group==="console"?lighting.consoles:lighting.instrument);   // each lighting group by its interior lights knob, all of them dark with the generators (2.6.2.8)
 	{ const f=pit_new.fitted; pit_shine(f,(name,lamp)=>buses.essential&&(lamps_testing||!!pit_lamps[name]||(!!lamp&&pit_wired(f,lamp))));   // a light its own switch lights (the SPN RCVY light at RCVY, #324), or every light under the lights test, on the essential bus as every warning light is (#116)
@@ -4960,15 +4971,14 @@ if(DEV_MODE) (dev_global as any).dev_pitnew=()=>pit_new.fitted?{ info:pit_new.in
 	bytes:(()=>{ let n=0; pit_new.root.traverse(o=>{ if(!o.isMesh) return; for(const a of Object.values(o.geometry.attributes)) n+=a.array.byteLength; if(o.geometry.index) n+=o.geometry.index.array.byteLength; if(o.isSkinnedMesh&&o.skeleton.boneTexture) n+=o.skeleton.boneTexture.image.data.byteLength; }); return n; })(),   // its geometry's and bone texture's bytes on the graphics card
 	meshes:(()=>{ let n=0; pit_new.root.traverse(o=>{ if(o.isMesh) n++; }); return n; })() }:null;   // dev (#302): the prototype's cockpit pass cost, its joints, its drives and where its rings land (css px)
 async function exterior_load(spec){ const e=spec.exterior, points=e.points.points;
-	const stocked=await model_stock(e.url, renderer), leg=points.gear.left;
-	const frame=new THREE.Vector3(e.seat[0]-leg.axle[0], e.seat[1]-(leg.axle[1]-leg.radius), 0);
-	const proto=new THREE.Group(); proto.name="exterior"; proto.position.copy(frame); proto.add(stocked.scene.clone(true)); proto.updateMatrixWorld(true);
+	const stocked=await model_stock(e.url, renderer);
+	const proto=new THREE.Group(); proto.name="exterior"; proto.add(stocked.scene.clone(true)); proto.updateMatrixWorld(true);
 	mirror_mats.push(...model_glazed(proto, mirror_env&&mirror_env.texture));   // the canopy's and windscreen's glass reflect the sky as the mirrors do, from this renderer's own map (decision 8 Glass)
-	return { proto, frame, joints:e.points.joints, points }; }
+	return { proto, joints:e.points.joints, points }; }
 // exterior_profile measures the gun's signature on our own model: the port at the points file's muzzle, the skin's
 // top line behind it for the gas streak (gun_profile, which takes the muzzle as its distance aft of the nose's tip).
 function exterior_profile(x){ const box=new THREE.Box3().setFromObject(x.proto), muzzle=x.points.gun.muzzle;
-	return gun_profile(x.proto,{ muzzle:box.max.x-(muzzle[0]+x.frame.x) }); }
+	return gun_profile(x.proto,{ muzzle:box.max.x-muzzle[0] }); }
 async function init_external_model(kind){
 	kind=kind||"fa18c"; const spec=AIRCRAFT_MODELS[kind]||AIRCRAFT_MODELS.fa18c;
 	if(fleet[kind]||fleet_loading[kind]) return fleet_loading[kind]; // one load per aircraft
@@ -5320,7 +5330,7 @@ function plume_geometry(profile){ const path=plume_path(profile); const curve=ne
 		for(let j=0;j<=around;j++){ const n=i*(around+1)+j; pos.setXYZ(n, centre.x+(pos.getX(n)-centre.x)*radius, centre.y+(pos.getY(n)-centre.y)*radius, centre.z+(pos.getZ(n)-centre.z)*radius);
 			colour[n*4]=1; colour[n*4+1]=1; colour[n*4+2]=1; colour[n*4+3]=alpha; } }
 	geo.setAttribute("color",new THREE.BufferAttribute(colour,4)); pos.needsUpdate=true; geo.computeVertexNormals(); return geo; }
-function gun_station(st){ const g=st.group, loaded=g&&fleet[g.userData.hasModel]; return (loaded&&loaded.profile&&loaded.profile.port)||{ x:6.53, y:0.43, z:0 }; }   // before the model is measured: the old hand-placed port
+function gun_station(st){ const g=st.group, loaded=g&&fleet[g.userData.hasModel]; return (loaded&&loaded.profile&&loaded.profile.port)||MUZZLE; }   // before the model is measured: the points file's port
 function gun_port(st){ const p=gun_station(st); return body_offset(st,p.x,p.y,p.z); }
 function gun_rig(st){ const g=st.group; if(!g||!g.userData.hasModel) return null; if(st.gun&&st.gun.model===g.userData.hasModel) return st.gun;
 	const loaded=fleet[g.userData.hasModel]; if(!loaded||!loaded.profile) return null;
@@ -5596,10 +5606,11 @@ function vapour_bounds(collar,cap,cone){
 // aft over the wing root and a little outboard, climbing away from the
 // airframe at half the alpha - the relative wind, turned down by the wing's
 // downwash - and on behind the jet along the same line, without a bend.
-const VAPOUR_APEX={ x:5.0, y:0.35, z:0.85 };   // where it starts, over the strake inboard of its edge
-const VAPOUR_LEX={ x:-2.4, spread:0.09, tail:20, fade:2.0 };   // where it leaves the airframe, at the wing root's trailing edge, how far outboard it runs per metre aft, how far behind the airframe it fades out, and how many metres past its burst its vapour is down to a third
+const VAPOUR_AT=fa18c_points.points.vapour;   // where the vortices leave the starboard side (the points file's)
+const VAPOUR_APEX=(([x,y,z])=>({ x, y, z }))(VAPOUR_AT.lex);   // where it starts, over the strake inboard of its edge
+const VAPOUR_LEX={ x:VAPOUR_AT.root[0], spread:0.09, tail:20, fade:2.0 };   // where it leaves the airframe, at the wing root's trailing edge, how far outboard it runs per metre aft, how far behind the airframe it fades out, and how many metres past its burst its vapour is down to a third
 const VAPOUR_POINTS=vapour_points(), VAPOUR_STACK=vapour_slices();
-const VAPOUR_TIP={ x:-1.8, y:-0.45, z:5.95 }, VAPOUR_FLAP={ x:-2.1, y:-0.33, z:3.95 };   // where the tip and the flap-edge vortices leave the starboard wing
+const VAPOUR_TIP=(([x,y,z])=>({ x, y, z }))(VAPOUR_AT.tip), VAPOUR_FLAP=(([x,y,z])=>({ x, y, z }))(VAPOUR_AT.flap);   // where the tip and the flap-edge vortices leave the starboard wing: the wingtip's and the flap's outboard trailing corners
 let vapour_time=0;
 let vapour_air={ x:0, z:0 };   // the wind the mission's core flies in, world m/s: what a puff left behind drifts with
 let vapour_humid=null;   // dev: the humidity every jet meets, in place of the sky's
@@ -7360,7 +7371,7 @@ function update_aircraft_lights(){
 	instrument_backlight();
 	if(!cockpit_flood){ cockpit_flood=new THREE.PointLight(0xffd9a8,0,2.2,2); cockpit_flood.layers.set(LAYER_OWN);   // panel flood (#99): the night pit is otherwise unlit; layer-own so the world pass never pays for it
 		ownship.group.add(cockpit_flood); }
-	const at=ownship.group.userData.eye||{x:3.0,y:0.6}; cockpit_flood.position.set(at.x+0.45,at.y-0.15,0);
+	const at=ownship.group.userData.eye||DESIGN_EYE; cockpit_flood.position.set(at.x+0.45,at.y-0.15,0);
 	if(!console_lights){ console_lights=[-0.45,0.45].map(z=>{ const l=new THREE.PointLight(0xffd9a8,0,1.2,2); l.layers.set(LAYER_OWN); l.position.set(at.x+0.15,at.y-0.25,z); ownship.group.add(l); return l; }); }   // the console lighting (2.6.2.3): the tub's texture has no emissive layer, so a low light over each console stands in for the integral panels; two, not the jet's six floods
 	if(!chart_light){ chart_light=new THREE.PointLight(0xffffff,0,0.9,2); chart_light.layers.set(LAYER_OWN); chart_light.position.set(at.x-0.05,at.y+0.3,0); ownship.group.add(chart_light); }   // the chart light on the canopy arch (2.6.2.5), over the pilot's lap
 	const pit=cfg.view==="cockpit";   // only spends when the pit is on screen
@@ -10095,7 +10106,7 @@ if(DEV_MODE) (dev_global as any).dev_wheels=()=>{   // #203: where each DRAWN ty
 		l.wheel.traverse((o:any)=>{ if(!o.isMesh||!o.geometry?.attributes?.position) return; const pa=o.geometry.attributes.position;
 			for(let i=0;i<pa.count;i++){ rv.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld); if(rv.y<real) real=rv.y; } });
 		const bottom=real<1e8?real:w.y-l.radius;
-		return { n:l.wheel.name, bottom:+bottom.toFixed(3), ground:g>-1e8?+g.toFixed(3):null, lift:+(l.lift||0).toFixed(3), sink:0, depth:+(l.depth||0).toFixed(3), radius:l.radius, outer:l.radius, clear:g>-1e8?+(bottom-g).toFixed(3):null }; });   // i18n-format-ok: dev probe payload, never rendered to a user
+		return { n:l.wheel.name, bottom:+bottom.toFixed(3), ground:g>-1e8?+g.toFixed(3):null, lift:+(l.lift||0).toFixed(3), sink:+flatten(l.depth||0,l.strut,l.tyre,l.travel,l.limit).toFixed(3), depth:+(l.depth||0).toFixed(3), radius:l.radius, outer:l.radius, clear:g>-1e8?+(bottom-g).toFixed(3):null }; });   // i18n-format-ok: dev probe payload, never rendered to a user
 	const gnd=ground_height(ownship.pos.x,ownship.pos.z);
 	return JSON.stringify({ gear:+(ownship.gear??1).toFixed(2), grounded:!!ownship.grounded, squish:+(ownship.squish??0).toFixed(2), speed:+(ownship.speed||0).toFixed(1),   // i18n-format-ok: dev probe payload, never rendered to a user
 		origin:+ownship.pos.y.toFixed(3), ground:+gnd.toFixed(3), stand:+(ownship.pos.y-gnd).toFixed(3),   // #220: the origin's height above the surface — 2.63 minus the strut compression, so it pins the load directly   // i18n-format-ok: dev probe payload, never rendered to a user
@@ -11571,7 +11582,7 @@ function update_camera(dt){
 	const buffet_amp=buffet_cue*0.009;
 	const buffet_rot=buffet_cue*0.0008;   // HUD view (#234): ±0.05° of attitude noise at the limit — translation is invisible there (no near geometry, centimetres of eye motion give no parallax against distant scenery), so the world gets a whisper of tremble against the screen-fixed symbology, whose own pixel shake in draw_hud carries the cue
 	const buffet_jitter=(eye)=>{ if(buffet_amp>1e-4){ eye.x+=(Math.random()*2-1)*buffet_amp; eye.y+=(Math.random()*2-1)*buffet_amp; eye.z+=(Math.random()*2-1)*buffet_amp; } return eye; };
-	if(firstPerson){ const eye=buffet_jitter(body_offset(ownship,3.0,0.6,0,_cam_eye)); camera.position.copy(eye);
+	if(firstPerson){ const eye=buffet_jitter(body_offset(ownship,DESIGN_EYE.x,DESIGN_EYE.y,0,_cam_eye)); camera.position.copy(eye);
 		// Same head compose as the cockpit, not a bare lookAt: this view is a
 		// pilot without the airframe in the way, so the head turns here too,
 		// and the quaternion form is what keeps roll coupled correctly near
@@ -11579,7 +11590,7 @@ function update_camera(dt){
 		camera.quaternion.copy(ownship.q).multiply(_headq.setFromAxisAngle(_yaxis,head_az)).multiply(_pitq.setFromAxisAngle(_zaxis,head_el)).multiply(CAMFIX);   // the held look keeps the pilot's head roll in the AIRFRAME frame — a glance, not a stabilised camera (world-up stabilisation tried 2026-08-10 and removed at the user's direction)
 		if(buffet_rot>1e-5) camera.quaternion.multiply(_headq.setFromAxisAngle(_zaxis,(Math.random()*2-1)*buffet_rot)).multiply(_pitq.setFromAxisAngle(_yaxis,(Math.random()*2-1)*buffet_rot));   // the temps are free again after the compose consumed them
 		}
-	else if(cfg.view==="cockpit"){ const at=ownship.group.userData.eye||{x:3.0,y:0.6};   // calibrated from the modeled pilot head once the GLB resolves
+	else if(cfg.view==="cockpit"){ const at=ownship.group.userData.eye||DESIGN_EYE;   // calibrated from the modeled pilot head once the GLB resolves
 		const eye=buffet_jitter(body_offset(ownship,at.x,at.y,0,_cam_eye)); camera.position.copy(eye);
 		camera.quaternion.copy(ownship.q).multiply(_headq.setFromAxisAngle(_yaxis,head_az)).multiply(_pitq.setFromAxisAngle(_zaxis,head_el+PIT_REST)).multiply(CAMFIX);   // quaternion compose: lookAt fumbles roll coupling near +80° pitch; the held look keeps head roll in the airframe frame
 		}
@@ -11645,7 +11656,7 @@ function proj_point(v,out){ _p.copy(v).project(camera); if(_p.z>1) return null; 
 // The combining glass, projected (#99): flight symbology in cockpit view lives ON
 // the glass — conformal pieces are clipped to this quad, instrument furniture is
 // scaled into it. Returns null when the glass is out of frame (head turned away).
-function glass_rect(){ const at=ownship.group.userData.eye||{x:3.0,y:0.6};
+function glass_rect(){ const at=ownship.group.userData.eye||DESIGN_EYE;
 	const pane=ownship.group.userData.glass, outline=ownship.group.userData.outline;
 	const gx=pane?pane.x:at.x+0.55, gy=pane?pane.y:at.y+0.055, hw=pane?pane.hw:0.10, hh=pane?pane.hh:0.078;   // the MODELED combining glass when calibrated (Object_1042); hand constants only until the GLB resolves
 	// The clip follows the pane's hulled OUTLINE (an octagon — sloped upper
@@ -12384,7 +12395,7 @@ function draw_hud(){
 		if(c){ hctx.strokeStyle=GR; hctx.setLineDash([8*hs,6*hs]); hctx.beginPath(); hctx.arc(c[0],c[1],VISUAL/D2R*ppd,0,Math.PI*2); hctx.stroke(); hctx.setLineDash([]); } }
 	if(master==="gun"){
 		if(boxed&&td){   // director: a TRUE lead-computing pipper now that rounds fly real time of flight — where my rounds will be, pulled back by where HE will be, so pipper-on-target IS the deflection solution (mirrors battle.Burst exactly); range analog around the ring
-			const muz=body_offset(ownship,6.0,0.35,0.0);
+			const muz=body_offset(ownship,MUZZLE.x,MUZZLE.y,MUZZLE.z);
 			// The solution lives in pipper.ts, tested against a real round march. Not
 			// gated on the gun's reach: the ring and the shoot cue say whether the shot
 			// is worth taking, this says where to point.
@@ -12423,7 +12434,7 @@ function draw_hud(){
 		else {   // funnel: stadiametric rails a 40 ft wingspan should touch at firing range
 			hctx.strokeStyle=GR; hctx.setLineDash([]); hctx.lineWidth=1.2;
 			const rails=[[],[]];
-			const l=round_length(ownship.pos.y), muz=body_offset(ownship,6.0,0.35,0.0,_hud_muzzle);   // the same for every range
+			const l=round_length(ownship.pos.y), muz=body_offset(ownship,MUZZLE.x,MUZZLE.y,MUZZLE.z,_hud_muzzle);   // the same for every range
 			for(let r=250;r<=1400;r+=115){ const t=(l/muzzle)*Math.expm1(r/l);
 				const at=_hud_round.copy(muz).addScaledVector(ownship.fwd,muzzle*t).addScaledVector(ownship.vel_dir,ownship.speed*t); at.y-=0.5*9.8*t*t;
 				const pp=proj_point(at,_hud_round_at); if(!pp) continue;

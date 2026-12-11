@@ -7638,6 +7638,7 @@ def cockpit():
 
 
 STITCHES = []   # the pilot's seams, zips and folds (cockpit.py lines()): [(kind, points)], the model frame
+HIPS = []   # the point between the pilot's hips as figure() seats him, the model frame (the points file's seat)
 
 
 def pilot():
@@ -7658,6 +7659,7 @@ def pilot():
 	OWN["pilot"] = own
 	node("pilot", mesh=(vertices, faces), paint="pilot", uvs=[detailed.swatch(f) for f in finishes])
 	STITCHES[:] = info["seams"]
+	HIPS[:] = [info["hips"]]
 
 
 def nozzles():
@@ -10321,7 +10323,34 @@ def points():
 	out["ground"] = round((g["axles"]["main"] - g["tyres"]["main"]["diameter"] / 2 - ORIGIN["waterline"]) * INCH, 4)
 	out["hook"] = {"pivot": e(at(*LAYOUT["hook"]["pivot"], 0)), "point": e(at(*LAYOUT["hook"]["point"], 0))}
 	out["probe"] = e(PROBE[0])
-	out["belly"] = [e(at(s, keel_at(s), 0)) for s in (100, 250, 450, 600)]
+	# belly: what the airframe rests on with its gear up, in the order the
+	# server's flight model takes its belly skids: on the centreline, at the
+	# lowest skin within a foot of each station (the nose barrel, the forebody,
+	# the nacelles' bottoms either side, the aft keel), then each wingtip
+	# rail's lowest point, port and starboard
+	skin = meshed(["fuselage", "inlet_left", "inlet_right", "keel", "fairing_cheek_left", "fairing_cheek_right"])[0]
+	low = lambda s: min(v.z for v in skin if abs(ORIGIN["station"] - v.x / INCH - s) <= 12)
+	rail = lambda name: min(meshed([name])[0], key=lambda v: v.z)
+	out["belly"] = [e(Vector((at(s, 0, 0).x, 0, low(s)))) for s in (200, 350, 520, 640)] + [e(rail("rail_1")), e(rail("rail_9"))]
+	# seat: between the pilot's hips as the cockpit seats him (cockpit.py
+	# figure()), the server's cockpit
+	out["seat"] = e(HIPS[0])
+	# vapour: where the engine's vortices leave the starboard side (it
+	# mirrors each to port): the LEX vortex's start over the strake, 2 in
+	# above its top 2 in inboard of its edge at FS 259; the wing root's
+	# trailing edge, where it leaves the airframe; the flap's outboard
+	# trailing corner and the wingtip's trailing corner
+	lex = [v for v in meshed(["lex_right"])[0] if abs(ORIGIN["station"] - v.x / INCH - 259) <= 2.5]
+	edge = max(-v.y for v in lex)
+	top = max(v.z for v in lex if edge - 6 * INCH <= -v.y <= edge - INCH)
+	root = meshed(["wing_inner_right"])[0]
+	inner = max(v.y for v in root)
+	flap = meshed(["flap_trailing_right"])[0]
+	outer = min(v.y for v in flap)
+	out["vapour"] = {"lex": e(Vector((at(259, 0, 0).x, -(edge - 2 * INCH), top + 2 * INCH))),
+		"root": e(min((v for v in root if v.y >= inner - INCH), key=lambda v: v.x)),
+		"flap": e(min((v for v in flap if v.y <= outer + INCH), key=lambda v: v.x)),
+		"tip": e(LANDMARKS["wingtip_trailing_right"])}
 	out["wingtips"] = {n: e(LANDMARKS[f"wingtip_leading_{n}"].lerp(LANDMARKS[f"wingtip_trailing_{n}"], 0.5)) for n in ("left", "right")}
 	sb = LAYOUT["speedbrake"]
 	out["speedbrake"] = {"hinge": e(HINGES["speedbrake"]), "area": round((sb["back"] - sb["front"]) * 2 * sb["half"] * INCH * INCH, 3)}

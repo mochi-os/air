@@ -968,10 +968,14 @@ def framed(c, face, window, depth, recess):
 	# glass so the hole shows the screen and nothing through it
 	u0, v0, u1, v1 = window
 	strips = [(0, 0, face.width, v0), (0, v1, face.width, face.height), (0, v0, u0, v1), (u1, v0, face.width, v1)]
+	# the strips run back to the back plate's back, so the window's walls close
+	# its well: stopped at the plate's depth, a sight line into the window by
+	# its edge left the well behind the bezel and saw past the panel
+	back = depth + recess + 0.11
 	for a0, b0, a1, b1 in strips:
 		if a1 - a0 > 1e-3 and b1 - b0 > 1e-3:
-			middle = face.at((a0 + a1) / 2, (b0 + b1) / 2, -depth)
-			c.piece("cockpit", slab(middle, face.across, -face.down, face.normal, (a1 - a0) * INCH, (b1 - b0) * INCH, depth * INCH))
+			middle = face.at((a0 + a1) / 2, (b0 + b1) / 2, -back)
+			c.piece("cockpit", slab(middle, face.across, -face.down, face.normal, (a1 - a0) * INCH, (b1 - b0) * INCH, back * INCH))
 	# the back plate 0.05 in thick, its face 0.01 in behind the glass (screen()
 	# sets the glass depth + recess behind the face)
 	back = face.at((u0 + u1) / 2, (v0 + v1) / 2, -depth - recess - 0.06)
@@ -1147,8 +1151,11 @@ def panel(c, layout):
 		backing(c, spec, layout["modules"])
 	eye = at(FACTS["layout"]["eye"]["station"], FACTS["layout"]["eye"]["waterline"], 0)
 	for name, spec in sorted(layout.get("surfaces", {}).items()):
-		if name != "note":
-			ruled(c, spec, eye)
+		if name == "note":
+			continue
+		# a surface given as rows is ruled between each row and the next
+		for a, b in zip(spec["rows"], spec["rows"][1:]) if "rows" in spec else [(spec["a"], spec["b"])]:
+			ruled(c, {**spec, "a": a, "b": b}, eye)
 	if "hud" in layout:
 		hud(c, layout["hud"])
 	if "stick" in layout:
@@ -1259,7 +1266,12 @@ def hood(c, spec, meets):
 			normal = -normal   # the top's outward side
 		centre = aft[i] + forward * r
 		roll = [centre - forward * (r * math.cos(math.radians(a))) + normal * (r * math.sin(math.radians(a))) for a in (90, 60, 30, 0, -30, -60, -90)]
-		top = [base[i], base[i].lerp(roll[0], 0.5)]
+		# the top starts under the glass's edge: a skirt dropped from the base,
+		# since the hood's chords between resampled base points and the glass's
+		# own edge part along a bend, and a sight line over the hood slipped
+		# through the sliver into the nose
+		skirt = spec.get("skirt", 0) * INCH
+		top = ([base[i] - UP * skirt] if skirt else []) + [base[i], base[i].lerp(roll[0], 0.5)]
 		if "hidden" in spec:
 			# past the lip the top falls below the sight line over it from the
 			# highest viewpoint that sees nothing of it, down to the base's
@@ -1271,7 +1283,7 @@ def hood(c, spec, meets):
 				# only where the fold falls between the lip and the base: inboard
 				# of the base and aft of it, never out through the cockpit's side
 				if abs(knee.y) <= abs(base[i].y) and knee.x <= max(base[i].x, roll[0].x) and knee.x >= min(base[i].x, roll[0].x):
-					top[1] = knee
+					top[-1] = knee
 		face = meets["left" if aft[i].y >= 0 else "right"]   # Blender's y is port
 		foot = roll[-1] - face.normal * (roll[-1] - face.centre).dot(face.normal)
 		columns.append(top + roll + [foot])
@@ -2497,7 +2509,7 @@ def figure(c, spec):
 		add(swept(path, strap["width"] / 2 * INCH, 6), "webbing")
 	seams = laid(lines(gear["seams"], rows, torso, (waist_h, neck_h, shoulder_h), arms), {name: pieces[k] for name, k in parts.items()})
 	return pieces, {"seat reference": srp, "eye": e, "stick": stick_grip, "throttle": throttle_grip, "seams": seams,
-		"trunk": parts["trunk"], "rows": rows, "acromion": acromion, "harness": harness}
+		"trunk": parts["trunk"], "rows": rows, "acromion": acromion, "harness": harness, "hips": torso(3.5, 5.2)}
 
 
 def laid(lines, parts):
