@@ -844,6 +844,7 @@ export interface InputSample {
   held: number // wing fuel held at INHIBIT, kg; a server that predates it burns the wings' fuel with the rest
   status: Report // this aircraft's identification and link status, relayed to the session, and whether its jammer set is deaf, which is not (mids.ts): a server that predates it reads nothing
   seeker: [number, number] | null // the 9M seeker's line while the helmet slaves it (helmet.ts pack: world azimuth and elevation, hundredths of a degree), else null; a server that predates it searches the nose cone
+  watched: number // the number of the AIM-120 the weapon view rides, its dart's low 16 bits, which the server keeps among the six darts it sends (#285); -1 for none
   // How many fixed 1/60 steps the core integrated this sample for (#176). The
   // client has always recorded it against the mark ring; sending it lets the
   // server apply the sample for the same number of ticks, so the state the

@@ -426,13 +426,21 @@ describe('bindings', () => {
 // renamed control no longer is, and the new defaults could land on a chord the
 // player already used, so one key fired two controls.
 describe('settle', () => {
-  it("carries the padlock view's key to the weapon view, its None too, and drops the retired controls", () => {
+  it("carries the padlock view's key to the weapon view and drops the retired controls", () => {
     expect(settle({ 'view.padlock': 'KeyP' })).toMatchObject({ 'view.weapon': 'KeyP' })
     const freed = settle({ 'view.chase': 'Digit6', 'view.padlock': 'None' })
     expect(freed['view.weapon']).toBe('None') // 6 went to the chase view, and stays its alone
+    expect(settle({ 'view.padlock': 'None' })).toEqual({}) // a cleared padlock key is not the weapon view's: it keeps 6
     expect('view.padlock' in freed).toBe(false)
     expect('repeater' in settle({ repeater: 'KeyR' })).toBe(false)
     expect(settle({ 'view.padlock': 'KeyP', 'view.weapon': 'KeyK' })['view.weapon']).toBe('KeyK') // a binding of its own wins
+  })
+  // rebind wrote None on the control whose default the repeater took; with the
+  // repeater's key dropped, nothing holds that default any more.
+  it("gives a control back the default key a retired control had taken from it", () => {
+    expect(settle({ repeater: 'KeyK', altitude: 'None' })).toEqual({})
+    expect(settle({ repeater: 'KeyK', altitude: 'None', gear: 'KeyK' })).toEqual({ altitude: 'None', gear: 'KeyK' }) // another holds it now
+    expect(settle({ altitude: 'None' })).toEqual({ altitude: 'None' }) // a key the player cleared himself stays cleared
   })
   it('leaves a newer default unbound where the player holds its chord for another control', () => {
     const kept = settle({ dump: 'Shift+Digit1' })
