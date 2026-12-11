@@ -762,8 +762,8 @@ describe('our own radar round', () => {
 describe('a kill by a wreck', () => {
   // heard runs net_event's kill and respawn for the pilot on slot 2, slot 7 a
   // remote named VIPER and slot 4 one named HORNET
-  function heard(events: Record<string, unknown>[]) {
-    const seen = { pushed: null as unknown, crashed: [] as unknown[][], fed: [] as unknown[][], blasts: 0, ended: [] as unknown[][], splashed: [] as unknown[], own: { fate: 'battle', intact: true, group: {} } as Record<string, unknown>, left: null as unknown, fallen: new Map<number, unknown>() }
+  function heard(events: Record<string, unknown>[], stores: { own?: Record<string, unknown>; granted?: Record<string, unknown> } = {}) {
+    const seen = { granted: stores.granted ?? {}, pushed: null as unknown, crashed: [] as unknown[][], fed: [] as unknown[][], blasts: 0, ended: [] as unknown[][], splashed: [] as unknown[], own: { fate: 'battle', intact: true, group: {}, ...(stores.own ? { loadout: stores.own } : {}) } as Record<string, unknown>, left: null as unknown, fallen: new Map<number, unknown>() }
     const remote = { group: { visible: true }, downed: false }
     seen.left = new Function(
       'events',
@@ -771,11 +771,12 @@ describe('a kill by a wreck', () => {
       'remote',
       `const net={ slot:2, names:new Map([[7,'VIPER'],[4,'HORNET'],[2,'ME']]) }, remotes=new Map([[7,remote]]), fallen=seen.fallen, ownship=seen.own, hmd={}, helmet={ fresh:()=>({}) };
        let own_deaths=0, own_kills=0, net_waiting=false, own_killer='HORNET', ejected=true, eject_flag=true, crash_t=3;
-       const wreck_look=(slot)=>({ look:slot }), wreck_end=(...a)=>seen.ended.push(a), splash_note=(p)=>seen.splashed.push(p), apply_own_state=()=>{}, arrival=(s)=>s, flight_push=()=>{ seen.pushed=[ownship.msl, ownship.amraam]; }, latch=()=>{}, systems_fresh=()=>{};
+       const wreck_look=(slot)=>({ look:slot }), wreck_end=(...a)=>seen.ended.push(a), splash_note=(p)=>seen.splashed.push(p), apply_own_state=()=>{}, arrival=(s)=>s, flight_push=()=>{ seen.pushed=[ownship.msl, ownship.amraam, ownship.loadout]; }, latch=()=>{}, systems_fresh=()=>{};
        const crash_ownship=(...a)=>seen.crashed.push(a), feed=(...a)=>seen.fed.push(a), notice=()=>{}, translate=(s)=>s;
        const theatre_point=(p)=>p, explosion_at=()=>seen.blasts++, fall_note=()=>{};
        const remote_magazine=()=>2, rearm_order=()=>{}, dispenser_fill=()=>{}, update_rails=()=>{};
-       const MAGAZINE=578, magazine=()=>6, stores_amraams=()=>[1,2,3,4], loadout=()=>({});
+       const MAGAZINE=578, magazine=()=>6, stores_amraams=()=>[1,2,3,4], loadout=()=>seen.granted, stores_normalize=(lo)=>lo, assign_loadout=(st,lo)=>{ st.loadout=lo; };
+       ${lift('regrant')}
        ${lift('net_event')}
        for(const e of events) net_event(e);
        return { own_killer, ejected, crash_t };`
@@ -788,8 +789,20 @@ describe('a kill by a wreck', () => {
   it('rearms the pilot on a respawn, a match’s and single player’s alike', () => {
     const seen = heard([{ kind: 'respawn', slot: 2, state: {} }])
     expect([seen.own.rounds, seen.own.msl, seen.own.amraam]).toEqual([578, 6, 4])
-    expect(seen.pushed).toEqual([6, 4]) // the core is trimmed for the full rails, not the last life's empty ones
-    expect(lift('reset_ownship')).toContain('ownship.rounds=MAGAZINE; ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||loadout()).length;')
+    expect((seen.pushed as unknown[]).slice(0, 2)).toEqual([6, 4]) // the core is trimmed for the full rails, not the last life's empty ones
+    expect(lift('reset_ownship')).toContain('regrant(); ownship.rounds=MAGAZINE; ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||loadout()).length;')
+  })
+
+  // A jettison sheds stores for the life it was made in: the server gives the
+  // jet its join request back on respawn, and the client hangs it again (#288).
+  it('hangs the granted stores again on a respawn after a jettison', () => {
+    const full = { '3': { fixture: 'pylon', stores: ['9m'] }, '7': { fixture: 'pylon', stores: ['9m'] } }
+    const shed = { '3': { fixture: '', stores: [] }, '7': { fixture: 'pylon', stores: ['9m'] } }
+    const seen = heard([{ kind: 'respawn', slot: 2, state: {} }], { own: shed, granted: full })
+    expect(seen.own.loadout).toEqual(full)
+    expect((seen.pushed as unknown[])[2]).toEqual(full) // hung before flight_push trims the jet for its stores
+    const kept = heard([{ kind: 'respawn', slot: 2, state: {} }], { own: full, granted: { ...full } })
+    expect(kept.own.loadout).toBe(full) // nothing shed: the loadout is not hung again
   })
 
   it('ends the pilot’s life as a collision with a wreck, naming nobody', () => {

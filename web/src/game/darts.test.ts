@@ -75,6 +75,21 @@ describe('parseDarts', () => {
     ])
   })
 
+  it('reads a stray as nobody’s: a round the slot’s present jet did not fire (#290)', () => {
+    const out = parseDarts(
+      concat([
+        dart([1, 2, 3], [4, 5, 6], 7 | 0x80, 2),
+        dart([8, 9, 10], [11, 12, 13], 7 | 0x80, 3),
+        dart([14, 15, 16], [17, 18, 19], 7 | 0x80, 1),
+      ])
+    )
+    expect(out.map((d) => [d.shooter, d.radar, d.burning])).toEqual([
+      [-1, true, false],
+      [-1, true, true],
+      [7, true, true],
+    ])
+  })
+
   it('reads whether the motor still burns from the flags byte', () => {
     const out = parseDarts(
       concat([
