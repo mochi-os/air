@@ -9094,6 +9094,7 @@ function recording_sample(){
 				...(m.supported!==undefined?{support:m.supported}:{}),   // (#33 debrief): the shooter's radar still holding this round's trackfile THIS step - AMRAAM only, heaters have no midcourse phase to lose
 				...(m.motor!==undefined?{motor:m.motor}:{}),   // the motor still burning this step (#205): a replay lights the flame from it
 				...(grace?{fate:m.fate||"lost",killed:!!m.killed,...(m.burst!==undefined?{burst:m.burst,closure:m.closure,when:m.fated,judged:m.judged,...(m.off?{off:m.off}:{})}:{})}:{}) } }); }
+	if(MULTIPLAYER&&net) darts_record(list,recorded(ownship));
 	if(carrier_model) list.push({ id:3, x:CARRIER.x, y:theatre.frame.sea(CARRIER.x,CARRIER.z).point.y, z:CARRIER.z, roll:0, pitch:0, yaw:(degrees(Math.atan2(CARRIER_C,CARRIER_S))+360)%360,   // the ship under way, by its compass heading: a replay poses the carrier from it, and Tacview draws it
 		name:"Gerald R. Ford", label:SHIP.ident, colour:"Blue", kind:"Sea+Watercraft+AircraftCarrier" });
 	for(const o of list){ const p=worldward(o); o.x=p.x; o.y=p.y; o.z=p.z; }   // a recording keeps the world frame, Earth-centred: the engine's moves under it
@@ -9134,6 +9135,17 @@ function wreck_ends_record(list,attitude){ for(const end of wreck_ends.splice(0)
 // splash_note keeps where a wreck met the sea for the next sample, and splashes_record writes each as an object of
 // that one sample. ENDS bounds what is kept between samples: the server is untrusted, and a flight may not be recorded.
 const SPLASH_OBJECT=8192, ENDS=16, splashes=[]; let splash_count=0;
+const DART_OBJECT=1048576;   // a match's own AIM-120 is recorded under its launch number (16 bits) past this, clear of the splashes' count
+// darts_record writes a match's own AIM-120s, which fly on the server and which the client knows only by their darts
+// (weapons_flying): each under its launch number, its guidance unknown here, so a replay's weapon view can ride it.
+// A dart set a second old is stale, as draw_darts hides it.
+function darts_record(list,shooter){ const age=(performance.now()-(net.dartsAt||0))/1000, r=theatre.inward;
+	if(age>=1) return;
+	for(const d of (net.darts||[])){ if(d.shooter!==net.slot||!d.radar) continue;
+		const p=earth_point(r,{ x:d.position[0], y:d.position[1], z:d.position[2] }), v=earth_vector(r,{ x:d.velocity[0], y:d.velocity[1], z:d.velocity[2] });
+		const yaw=(degrees(Math.atan2(v.x,-v.z))+360)%360, pitch=degrees(Math.atan2(v.y,Math.hypot(v.x,v.z)||1));
+		list.push({ id:DART_OBJECT+d.number, x:p.x+v.x*age, y:p.y+v.y*age, z:p.z+v.z*age, roll:0, pitch, yaw,
+			name:"AIM-120C", label:"120C", colour:"Blue", kind:"Weapon+Missile", round:{ shooter, motor:!!d.burning } }); } }
 function splash_note(at){ if(splashes.length<ENDS) splashes.push(worldward(at)); }
 function splashes_record(list){ for(const p of splashes.splice(0)) list.push({ id:SPLASH_OBJECT+splash_count++, x:p.x, y:p.y, z:p.z, roll:0, pitch:0, yaw:0, name:"Splash", label:"", colour:"Orange", kind:SPLASH_KIND, data:{ fate:"splash" } }); }
 // recording_file renders what is buffered; null when nothing was captured.
@@ -11451,12 +11463,12 @@ function reset_ownship(){
 		radio("MARSHAL: "+translate("PUSH TIME")+" "+clock_text(MARSHAL_PUSH));
 		hint(HINT.stack,{heading:ship_groove()}); }
 	else if(st==="joust"){   // 1v1 merge: head-on east-west directly over the atoll at 15,000 ft, 1 NM either side, equal AIRSPEED — symmetric in every respect (island below both at all fight orientations, sun/moon abeam both noses); the side is a coin flip so the sun-left/sun-right mirror can't systematically favour one player - except a single-player BVR joust, whose pilot takes the carrier's end (joust_end, #250)
-		const bvr=cfg.duel==="bvr";   // #32: the BVR start — the same head-on symmetry across the DERIVED separation, at the block, weapons free (the distance is the hold)
+		const bvr=joust_duel()==="bvr";   // in a match the welcome's start, not the single player's setting. #32: the BVR start — the same head-on symmetry across the DERIVED separation, at the block, weapons free (the distance is the hold)
 		weapons_hold=!bvr;   // #87: fight's on at the merge, not before — except the BVR start, which is free from spawn
 		joust_side=joust_end(bvr);
 		joust_start=bvr?bvr_opening():null; joust_place(); ownship.throttle=0.85;
 		picture_due=bvr?sim_time+PICTURE_AFTER:-1; picture_line=null;
-		if(bvr) merge_events.push(`${sim_time.toFixed(1)}|start`); }   // weapons free from spawn, recorded but not announced: FIGHT'S ON is the dogfight's hold opening, and this joust has none — i18n-format-ok: ACMI event timestamp, not display text
+		if(bvr&&!MULTIPLAYER) merge_events.push(`${sim_time.toFixed(1)}|start`); }   // a match's is recorded by fight_on, on the server's word. Weapons free from spawn, recorded but not announced: FIGHT'S ON is the dogfight's hold opening, and this joust has none — i18n-format-ok: ACMI event timestamp, not display text
 	else {   // air start (free flight): ~15 km ENE of the runway at 5000 ft, heading at the carrier
 		const rwy=airports.length?airports[0]:{x:-1125,z:2898};   // Sand Island runway (fallback = its known centroid, since the map loads async)
 		const b=68*D2R;   // ENE

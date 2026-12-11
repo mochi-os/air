@@ -71,7 +71,7 @@ export interface Recorded {
 interface Round {
   shooter: number // recorded id of the launcher
   target?: number // recorded id of the target it was fired at, if any
-  seeker: string // guidance state: track / loose (lock broken, ballistic) / lure (seduced by a flare) / midcourse / active / pitbull
+  seeker?: string // guidance state: track / loose (lock broken, ballistic) / lure (seduced by a flare) / midcourse / active / pitbull; none for a match's AIM-120, which the server guides
   least?: number // closest approach to the target so far, metres (per-frame sampled)
   // Why the lock broke, once it has: 'gimbal' (past the seeker's cone), 'rate'
   // (the sight line turned faster than it can track), 'flare' (seduced and not
@@ -914,7 +914,7 @@ export function writer(): (sample: Sample, out: string[]) => void {
       // TacView's Weapon type gives the debrief a track it can fly forward.
       const r = o.round
       if (r) {
-        let guide = `,Seeker=${field(r.seeker)}`
+        let guide = r.seeker !== undefined ? `,Seeker=${field(r.seeker)}` : ''
         if (r.support !== undefined) guide += `,Support=${r.support ? 1 : 0}`
         if (r.motor !== undefined) guide += `,Motor=${r.motor ? 1 : 0}`
         if (r.least !== undefined) guide += `,Least=${round(r.least, 1)}`
