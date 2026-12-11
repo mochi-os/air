@@ -79,7 +79,7 @@ The catalogue (`../fa18c/photos.json`; format in `photos.py`) holds:
   file's gear `static`, the build's own stance), pixels to cast onto a plane (`locate`), and
   `"solve": false` for one kept on file but too thinly marked to solve, and `"use": "measure"` for a copyrighted or
   uncredited photo, whose numbers may be read but whose pixels are never published: `page.py` shows the model through
-  its camera alone and the sky check's sheets a plain tile. The sky check (5a) reads `clear`,
+  its camera alone and the sky check's sheets a plain tile. The sky check (5a) reads `clear`, `contrast`,
   `ground`, `stores`, `masks` and `variant` beside them: a photo of another variant of the subject (an F/A-18D
   among the F/A-18C's) names one of the `skyline` section's `variants`, and what that variant does not share with
   the model (the two-seater's longer canopy and the spine under it) goes unjudged in it. Three more set how its camera is solved:
@@ -173,9 +173,15 @@ the photo shows sky beyond it, finds the jet's own edge: walking in from the sky
 often darkens toward the jet), the first sharp change of brightness that holds, darker or brighter, at the
 half-way crossing. Sky is even and either bright or blue (a deep blue sky or open sea reads darker in grey
 than shaded skin, which is grey); in a photo whose catalogue entry says `"clear": true` (clear blue sky or
-open sea beyond the jet, no cloud) the walk reads the blue, not the grey, and the edge is where the blue ends.
-A jet painted as blue as the sky (the Blue Angels) also takes `"paint": "blue"`: its edge is read in both the
-blue and the grey, and the one nearer the sky taken.
+open sea beyond the jet, no cloud) the edge is read both where the blue ends and in the grey, and the one
+nearer the sky taken: a jet painted as blue as the sky (the Blue Angels) passes in blue for sky, and a dark
+underside's rim takes a blue fringe from the JPEG. A change counts as the jet's edge once it reaches the
+contrast (25 in grey); a photo whose sunlit skin stands nearer its bright, overcast sky names its own,
+`"contrast"`: dvids8842278's lit top stands 16-19 over its sky, and at 25 the walk ran past it onto the lines
+beyond. A clear photo's band counts as blue sky once its blue stands 40 over its red and green; one whose sky
+pales into haze near the jet names its own, `"blue"`: dvids8842845's reads 31-32 beside the tail against 43
+above it, and at 40 the walk read in grey past the lit top onto the nozzles' shade. Where no reading separates
+the jet from what lies beyond (a top lit as bright as the cloud behind it), mask it (below).
 Green is never sky, nor anything under a ground photo's horizon. A ground photo is one whose entry says
 `"ground": true`, or, without the key, whose pose has the gear down; `"ground": false` never masks the
 horizon. Open sea seen from a low camera can pass for sky: say `true`. Ground begins the `skyline`'s `horizon`
@@ -186,7 +192,9 @@ too: nothing under the water makes an outline.
 Each place is a miss in the frame's unit at the depth of the triangle making the outline there (+ where the
 model stands outside), on the region of skin it belongs to: part family, a stretch of stations, and for the
 body the sector round the section. The catalogue's `skyline` sets them: `families` (`[[family, [node name
-prefix, ...]], ...]`, a part matching none is `body`), `stretch` (the first coordinate's span, 24 in on the
+prefix, ...]], ...]`, a part matching none is `body`; a lamp or strip goes in the family of the part it lies
+on, since on a fin's face the body's sectors would file it as the body's upper side, as c8183843's strobe lens
+was), `stretch` (the first coordinate's span, 24 in on the
 F/A-18C), `sectors` (`[[limit, name], ...]` in degrees from straight up, each up to its limit, the last past
 180) round the line at `axis` on the second coordinate and 0 on the third (WL 110 on the centreline), and
 `label`, the first coordinate's name in a region's label (`"FS"`). A part a drive in `stances` has moved
@@ -262,6 +270,57 @@ fitted angles are what the photo shows (flaps drooped on the ground, rudders toe
 and treat a surface whose fits scatter from photo to photo, or leave a miss on the same side in every photo,
 as a shape question.
 
+### 5c. Paint: the lines and fasteners the photos show
+
+    python3 -I resect.py CATALOGUE MODEL.glb POINTS.json FEATURES.json CAMERAS.json PHOTO ... [--overlays DIR] [--distortion]
+    python3 -I lines.py CATALOGUE MODEL.glb POINTS.json CAMERAS.json MARKS.json OUT.json [--sheets DIR] [--views DIR [--known FACTS]]
+    blender -b --factory-startup --python-exit-code 1 -P rectify.py -- CATALOGUE MODEL.glb POINTS.json CAMERAS.json CHARTS.json RECTIFIED
+    python3 -I charts.py RECTIFIED CHART LINES/CHART [--sheets [--known FACTS]]
+    python3 -I curate.py RECTIFIED LINES FACTS CURATED.json --sheets SHEETS
+
+Panel lines and fasteners come off the photos onto the skin, never drawn by eye. `resect.py` solves the cameras
+of photos taken for their paint (close views of one side, which add nothing to the shape and could move every
+other camera through the bundle: catalogue them `"solve": false`).
+
+**Panel lines are marked by hand, as clean edges.** Mark each line in the photo that shows it most clearly as
+a polyline of a few pixels: its ends, its corners, and a point every 30-80 pixels along a curve, never the
+pixel wobble of the joint. End a line on the line it meets, so panels close. Mark it again in a second photo,
+or its twin on the other side in a photo of that side. `lines.py` casts every two pixels along each mark onto
+the model posed as its photo has it and carries it to the model at rest through the triangle it meets (a line
+marked on a deflected flap or a bent wing lands where the part rests). It measures the second mark against the
+first (aim for a median under 0.5 in, the largest under 1.5 in; mark the second view on the photo alone, never
+on the first's cast drawn back on it, which agrees by construction on the skin it was drawn on and reports a
+miss the moment that skin moves: two F/A-18C wing joints' second views lay on the old skin's cast, 5 and 9-10 px
+off the photo's own line, and read 1.3 in off once the root was raised, 2026-11-29), reports samples off the model and jumps onto
+something behind, and draws sheets of each line in its photos and views of whole photos with every cast line,
+a point hidden behind the model left out, and the facts' lines (`--known`). The lines go into the facts'
+panels as `cast` entries (name, photo, pixels, `mirror` when the jet carries the mirror image too, and the
+points), so a changed skin is met by casting the same pixels again. Each entry also keeps `also`, every second
+view's median and largest miss, and `assumed` when only one side is seen and the mirror copy rests on the
+airframe's symmetry. That copy is a guess the user signs off (the model's GUESSES). Before writing the lines in,
+check the set for one line marked twice by two helpers (mirror copies counted) and for a mark lying along a line
+the facts already give. Leave out what the model already draws as
+a part's edge (doors, flaps, the canopy, the fins' roots) and what is paint (lettering, walkway outlines, the
+camouflage's edges).
+
+**Fastener rows** are still found on charts. `rectify.py` lays every solved photo onto four charts of the rest
+skin (each side, the top, the bottom), orthographic at a fixed scale (8 px/in on the F/A-18C's sides, 6 on the
+top and bottom), so a feature lies at the same chart pixel in every photo that sees it. Each window's render is
+registered on the chart within a pixel of where it was cut, and a photo whose render still misses the chart's
+places by half a pixel at its best offset is refused, not laid a pixel off (its pose pulling the match, or a
+cut that is wrong). `charts.py` finds each
+photo's valleys and fastener heads, keeps each pixel's from the photo that sees it most sharply, links the heads
+into rows (heads at an even pitch along a straight or gently curved run, a head or two missing allowed) and
+draws the mosaic and its sheets; `curate.py` keeps each row once, on the chart that faces the skin most
+squarely, and drops those the facts already hold. The rows go into the facts' `fasteners`.
+
+Lines traced automatically off the charts' valleys came out wrong on the F/A-18C (2026-11-23): 663 kept of
+1,052, half of what a person sees, with lettering edges, mosaic seams and stains among them; finished by hand,
+the sketches snapped point by point onto the strongest valley within 5 px, and cleaned of joints, they painted
+247 pieces with a median length of 6 in, broken, wobbling and scribbled, that the user called "completely
+wrong" (2026-11-25). A valley in a mosaic is noise along a line; a panel line is a clean edge between
+corners.
+
 ### 6. Comparison sheets: look
 
     blender -b --factory-startup -P view.py -- MODEL.glb POINTS.json CAMERAS.json RENDERS
@@ -311,6 +370,36 @@ sketch to several inches. Say which in the facts table.
 ## Pitfalls
 
 What went wrong on the F/A-18C, each a rule now:
+
+- **Hold an interior inside the skin by sections, not by rays along the axes.** A point counts as enclosed when a
+  ray each way along each axis meets the hull; points a fraction of an inch from the glass slip out through the
+  seam where a canopy meets its windscreen's arch, or where two mirrored halves meet on the centreline, and a
+  cockpit standing inside its canopy read as 63 points outside. Cut the hull and the interior at stations and
+  compare their widths at each height.
+- **Read the paint away from a part standing proud of the skin.** The bake draws a contact shadow along its edge,
+  black under it and falling over a texel or two beside it, and a fastener row along the canopy frame's lower
+  edge read its heads against that slope, not the paint. Cast in at neighbouring points round each read and
+  refuse it where the depth jumps; a jump between neighbours is an edge, a change spread over the span a curve.
+- **Compute the cause of a finding; never sort the photos by their readings and name the groups after.** The
+  F/A-18C's lower side at FS 576-600 was noted as reading high "from below" and near nothing "level and high":
+  the groups had been made from the readings, and the solved cameras put two of the "from below" photos 50 deg
+  above. Take each camera's height from its solve (`camera.eye`). Its median rising past 1.0 was put down to
+  two changes to the build, where every photo read as before to within 0.3 in and one photo had dropped out
+  with too few places. Compare each photo's reading between the two builds before naming what moved a median.
+- **Look at the photo before calling a place a misread, and before calling it real.** Two photos agreeing at
+  +3.9 and +4.0 beside the LEX looked like a real 4 in error; in both, the model's points lay on the lit top's
+  own outline and the walk had run on to the dark edge under it.
+- **Read every place behind a small finding before moving the shape.** The upper side at FS 600-624 read 2.3
+  in inside in three photos and held the speedbrake's triangulated edges in doubt for a day; read place by
+  place, one photo's three places lay on a fin's strobe lens filed under the body, another's on mountains and
+  buildings behind the jet, and one photo alone was left. List each photo's places with their parts and
+  pixels, and look at the overlay, before a finding of two to five photos becomes a change.
+- **Read a lens's colour where its glass shows no sky.** The F/A-18C's red LEX lens read pale grey to pink in
+  four of five photos, its glass catching the sky; only dvids9820782, in the LEX's own shade, showed the dark red
+  of the lens itself. White-balance each colour against the paint beside it in the same photo (lens times the
+  paint's measured colour over that photo's paint, per channel in linear light), and keep the views whose lens
+  shows its own colour. And read an outline's ends in a profile view: from below and ahead, perspective made the
+  lens look pointed forward where both profiles show it square forward and narrowing aft.
 
 - **A few photos solved alone can float.** `photos.py --only` with three gear-down approach photos fitted
   every mark to 2-3 px, yet a fin tip projected 500 px off its own mark and the wheels 45 in off: uncited
@@ -630,10 +719,15 @@ What went wrong on the F/A-18C, each a rule now:
 - **Some paint is as blue as the sky.** The Blue Angels' navy stands about 33 over its red and green against a
   clear sky's 43, a step short of the contrast, so read in blue the walk passed the navy for sky and stopped at the
   next gold stripe inward: the belly read 1.5-2 in outside in every Blue Angels photo, and the inlets 14-16 in,
-  where the model's outline lay on the photo's edge to a pixel. Their entries say `"paint": "blue"`, which reads
-  the grey as well (the navy is dark) and keeps the edge nearer the sky (gold trim, which grey passes for sky, is
-  found by its blue). A photo admitted or turned away on its sky-check misses was judged on those misses: run it
-  again after a reading like this changes.
+  where the model's outline lay on the photo's edge to a pixel. In every clear photo the walk now reads the grey
+  as well (the navy is dark) and keeps the edge nearer the sky (gold trim, which grey passes for sky, is found by
+  its blue); a flag on those photos alone missed a dark underside's rim, tinted blue for 2-3 px by the JPEG, in
+  others. A photo admitted or turned away on its sky-check misses was judged on those misses: run it again after a
+  reading like this changes.
+- **A lit skin can stand nearer a bright sky than the contrast.** Under overcast, dvids8842278's sunlit top
+  stands 16-19 over its sky in grey, under the walk's 25, so the walk ran past the top's edge onto the lines beyond
+  it and read four regions 2-5 in outside. Look at a photo whose places run far outside together, and give it its
+  own `contrast` where its edges are plain to the eye.
 - **Bright, even backgrounds pass for sky, and so can light paint.** White fabric shelters and an orange
   building behind the F/A-18C's outer wing passed the sky test, and under an overcast its light grey flaps stood
   within the sky's brightness, so the walk crossed them to the wing's dark underside and read them 12-14 in
@@ -663,6 +757,12 @@ What went wrong on the F/A-18C, each a rule now:
   a shape (a chord, a span) from the two sides averaged, or from each side against its own other edges (above).
   One side at a time, the F/A-18C's stabilator chord read 2.5 in long; averaged, the three views from straight
   above and below read it within 1 in. The free points' version of this is "Anchor what symmetry gives" above.
+- **A moving part's `aside` point can triangulate tight and still be wrong.** The match carries each mark from
+  its photo's pose, so a photo posed wrong pulls the point, and the sigma, taken from how well the marks agree,
+  does not show it. The F/A-18C's flap outer trailing corner triangulated at BL 153.3, sigma 0.18 in, over 10 photos.
+  Measured along the posed trailing edge photo by photo, with each photo's two sides averaged, seven photos read
+  154.05 (152.7-154.9); the three that pulled it had their marks 11-50 px off the posed edge. Read such a point
+  per photo along its posed edge, and leave out any photo whose mark stands off that edge.
   The sky check's misses are + where the model stands outside the photo's edge.
 - **A measurement of nothing must fail.** NaN compares false against any tolerance, so a check that reads
   NaN off a missed surface passes. The F/A-18C's `check.result()` turns a non-finite measurement into a
@@ -714,6 +814,70 @@ What went wrong on the F/A-18C, each a rule now:
 - **Check a claim that two sources agree.** The F/A-18C's LEX top fell from root to edge on one curve said to
   be read off the FS 296 and 357 sections, "which agree"; all three traced sections fall faster over their
   outer half (0.50-0.89 of the fall at 0.78-0.94 of the span, against the curve's 0.43-0.72).
+- **Judge a value against its own prediction, not against a neighbour another method made.** The F/A-18C's
+  check compared each narrow paint strip with the island beside it, by the two's occlusion. Its median swung
+  0.08-0.12 with the atlas's packing and failed a correct build. The strips' own shade stood within 0.01 of
+  the light cast at them, while the neighbours' Cycles bake read 0.09 lighter. Each strip's shade read
+  against its own light gives 0.01-0.02 on fixed builds and 0.26 on the unfixed one.
+- **A fit's predicted shift is not its outcome.** The F/A-18C's nacelle shoulder exponent, swept over the
+  photos' places, promised to bring their median miss from -1.39 to -0.50 in at 3.5. Built, it read -0.83:
+  the outline's tangent moved round the nacelle, and with it the places each photo's edge meets. Build the
+  chosen value and measure it again before calling the fit done.
+- **A line one sharp photo shows vanishes in an average of photos.** Each photo lands a pixel or two from the
+  next on a chart, and a panel line is a pixel or two wide, so averaging the photos' valleys left the
+  F/A-18C's right side 105 lines; taking each pixel's valley from the photo that sees it most sharply found
+  266. Count how many photos agree as well, to curate with, but never average the depth.
+- **Never trace a panel line along a valley.** The charts' automatic pass kept 663 lines on the F/A-18C,
+  about half of what a person sees on the mosaics, among them the edges of the reference jet's MARINES
+  lettering, seams where one photo's patch of the mosaic meets the next, and stains; sketches finished by hand
+  and snapped point by point onto the valleys took the valleys' wobble, and the paint showed broken, wavering
+  dashes. Mark lines by hand as clean edges between corners and cast them (5c, `lines.py`).
+- **Cast a line from a photo that looks across it, not along it.** A photo that sees a line nearly along one
+  axis leaves the cast loose in that axis. The F/A-18C's spine joints and side seam, cast from a side photo
+  (dvids9820801, looking along BL), lay at FS 385.5 and 420.7 and up to 1.5 in inboard. Two photos from above
+  put the joints at 383.1 and 419.8 and the seam outboard, agreeing with each other within 0.5 in.
+- **Two photos of one jet agree on its stains too.** A second view of the same airframe confirms a mark's
+  place, but the same stain or camouflage edge in both matches as well as a joint does. Tell joints from
+  stains by eye in the sharpest photo, or check against another airframe where one shows the area.
+- **A marked line beside a given one may be a second line.** Checked against the lines cast earlier, the
+  F/A-18C's lower forebody marks ran 0.8-1.7 in below the given seam along FS 129-204. The photo shows two
+  edges there: the seam with its fastener row, and the lower panel's edge under it. Look at the photo before
+  dropping either as a copy.
+- **A line can run off one surface onto another.** Seen from below, the F/A-18C's bottom chart carried a hinge
+  line from the nacelle's underside straight on onto the wing 20 in above it, where the two meet in the view;
+  neighbouring points lay a whole step apart on the skin, the line cut a chord through the air, and the build
+  refused it (a point 1.9 in off the skin). `lines.py` reports such a step as a jump (more than 3 in between
+  samples two pixels apart), and `curate.py` ends a line there.
+- **Take a nearby part's miss out of a photo, where its outline faces the same way.** A solved camera's error over
+  one end of the jet moves what is there together: seen level, the F/A-18C's aft nacelles and the keel beside them
+  missed by nearly the same in each of five photos (0.1-0.7 in apart, where the nacelles alone spread 3.6). That
+  tells the camera from the skin for outlines facing the same way only. It was first read as saying that the
+  nacelles' lower corner was camera error too: views from below, through cameras that holes and vents held within
+  0.3 in, then read that corner 1.6-1.9 in too full, facing 17-31 deg off straight down, under a bottom that was right.
+- **Tie cameras with small sharp features that need no model** (holes, slots, vents), read as the centroid of
+  their darkness and marked in every photo that shows them, spread over the whole body. Two that look like a
+  mirrored pair may not be one: name them apart (not `_left` and `_right`) until each is triangulated.
+- **A spread between photos can be in the marks.** With the cameras tied, one joint still cast 1.0-2.7 in apart.
+  Drawn over each photo, its cast from the sharpest one lay on the joint in all of them: the others' marks lay on
+  the edges of two plates 1.2 in ahead of it. Draw one photo's cast over the rest, and read the line's brightness
+  column by column, before calling a camera wrong.
+- **Change nothing a running chain reads.** A chain of charts.py runs, one chart after another, read the
+  script as each began; an edit between them gave the first run's fastener rows from two versions of the
+  row finder, and the whole run was done again.
+- **A script named like a standard module hides it.** `python3 -I` puts a script's own folder first on the
+  path, so a `trace.py` there is what `import trace` finds, for every module that imports it: name scripts
+  for what they do in words the standard library does not use.
+- **A size fitted beside a pose can trade against it.** A part's width freed beside its pose wandered from 1.8
+  to 3.2 in at the same residuals, the pose turning 4-8 deg to match; fitting the part's place alone moved it
+  into its neighbour. Hold the cited size, fit the pose, and report the range the free size takes before
+  calling the source wrong.
+- **A numeric Jacobian's step can vanish in rounding.** Outlines rounded to 0.001 in left three free sizes
+  unmoved by a 1e-6 step, reading as "the photos do not constrain them". Round only what is written out, and
+  check a fit moved each free value before reading its result.
+- **A horizon does not judge a solved camera.** A helper read two cockpit cameras as 18 deg off from the tree
+  line in their photos; they fitted 63 and 110 marks through the cockpit's depth at 5-9 px. A display jet may
+  stand tilted, a wide lens bends its edges, and a tree line is not level. Check a camera by its marks'
+  misses; a photo whose camera only a few marks hold (a pilot's snapshot) supports a fit, never decides it.
 
 ## Files
 
@@ -728,5 +892,13 @@ What went wrong on the F/A-18C, each a rule now:
 - `page.py`: the review page for one build, from its gate, sky check and sheets.
 - `cast.py`: casts a solved photo's pixels onto the posed model's surface or a plane of the project's frame,
   and projects coordinates into a photo to find where to look.
-- `test_verify.py`, `test_photos.py`, `test_skyline.py`, `test_poses.py`, `test_page.py`: `python3 -I test_verify.py`, and
-  likewise.
+- `resect.py`: solves photos' cameras one at a time against a build, outside the shared solve (5c).
+- `lines.py`: casts panel lines marked by hand in solved photos onto the model at rest, checks each against a
+  second photo, and draws its sheets and views (5c).
+- `rectify.py`: Blender: lays solved photos onto charts of the rest skin (5c).
+- `charts.py`: the valleys, lines and fastener rows on each chart, its mosaic and sheets (5c; only its rows
+  are used).
+- `curate.py`: gathers the charts' lines and rows onto the skin once each, and drops the unlikely (5c; only its
+  rows are used).
+- `test_verify.py`, `test_photos.py`, `test_skyline.py`, `test_poses.py`, `test_page.py`, `test_charts.py`,
+  `test_curate.py`, `test_lines.py`: `python3 -I test_verify.py`, and likewise.

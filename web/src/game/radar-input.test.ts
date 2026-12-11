@@ -6,10 +6,12 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { Radar, SCALES, BARS, GIMBAL, FRAME, boresight, geometry, pick, notched, type Track } from './radar'
+import { Radar, SCALES, BARS, GIMBAL, FRAME, boresight, geometry, pick, notched, fixes, type Track } from './radar'
 import * as identification from './identification'
 import * as mids from './mids'
 import * as countermeasures from './countermeasures'
+import { Rwr, live, arrived, band } from './rwr'
+import { rwr_read } from './acmi'
 import * as helmet from './helmet'
 import { shown } from './navigation'
 import { amraams as stores_amraams, eject as stores_eject, sequence, departed } from './stores'
@@ -24,7 +26,9 @@ import { amraams as stores_amraams, eject as stores_eject, sequence, departed } 
 //
 // engine.ts cannot be imported (WebGL at module scope): the functions are read
 // as text and run against the real Radar class, as acmi.test.ts's lift() does.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts,
+// so the pre-fix text never has to be swapped into the shared tree.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 function lift(name: string): string {
   const start = ((at: number) => (at >= 0 ? at : source.search(new RegExp(`\\n(?:const|let) ${name}=`)) + 1))(source.indexOf(`function ${name}(`)) // a function, or a scratch record declared on a line of its own
   expect(start, `${name} in engine.ts`).toBeGreaterThan(0)
@@ -146,17 +150,39 @@ function rig(contacts: { id: string; x: number; y: number; z: number; vx?: numbe
 // where the scan points, the sector's edges about its centre, and the
 // altitudes the bars span at the cursor's range.
 describe('a new mission sets the radar up afresh', () => {
-  const spawn = (task: string, duel: string, master: string) =>
+  // welcome: a match's, whose rules say how it starts; null for single player.
+  // A match flies cfg.task "joust" whatever its mode, as the engine sets it.
+  type Welcome = { spawn: { mode: string }; parameters: Record<string, unknown> }
+  const spawn = (task: string, duel: string, master: string, welcome: Welcome | null = null) =>
     new Function(
       'Radar',
       'boresight',
+      'welcome',
       `const NM=1852, cfg={ task:'${task}', duel:'${duel}' }, master='${master}';
+       const MULTIPLAYER=welcome!==null, net=welcome&&{ welcome };
        const RADAR=new Radar(); const radar_cursor={ azimuth:0, range:0 };
-       ${[lift('merge_joust'), lift('radar_scale'), lift('rdr_reset'), lift('default_radar')].join('\n')}
+       ${[lift('joust_duel'), lift('bvr_start'), lift('merge_joust'), lift('radar_scale'), lift('rdr_reset'), lift('default_radar')].join('\n')}
        RADAR.bars=0; RADAR.elevation=0.3;
        default_radar();
        return RADAR;`
-    )(Radar, boresight) as Radar
+    )(Radar, boresight, welcome) as Radar
+  const match = (mode: string, parameters: Record<string, unknown>): Welcome => ({ spawn: { mode }, parameters })
+  it('starts a BVR joust on the 80 nm scale, where the format draws the bandit its opening puts 50-65 nm off', () => {
+    expect(spawn('joust', 'bvr', '120c').scale).toBe(80)
+    expect(spawn('joust', 'merge', '9m').scale).toBe(10)
+    expect(spawn('furball', '', '120c').scale).toBe(40)
+    expect(spawn('free', 'bvr', '120c').scale).toBe(40) // the menu remembers the joust's start through free flight
+  })
+  it("reads a match's start from its rules, never from the menu's single-player choice", () => {
+    for (const welcome of [match('joust', { start: 'bvr' }), match('teams', { spaced: true })]) {
+      const radar = spawn('joust', 'merge', '120c', welcome)
+      expect([radar.scale, radar.mode, radar.auto], welcome.spawn.mode).toEqual([80, 'rws', false])
+    }
+    for (const welcome of [match('joust', {}), match('teams', {}), match('furball', { start: 'bvr' })]) {
+      const radar = spawn('joust', 'bvr', '120c', welcome)
+      expect([radar.scale, radar.auto], welcome.spawn.mode).toEqual([10, true]) // the visual arena: boresight, as a merge joust
+    }
+  })
   it('scans four bars level, whatever the last mission left', () => {
     const radar = spawn('joust', 'bvr', '120c')
     expect(radar.bars).toBe(2)
@@ -208,9 +234,9 @@ describe('the picture at a BVR start', () => {
   it('is called once, three seconds of the world in, and only while there is a bandit', () => {
     const run = (enemy: boolean) =>
       new Function(
-        `let sim_time=0, picture_due=-1; const calls=[], has_enemy=${enemy}, bandit={ group:{ visible:true } };
-         const radio=(text)=>calls.push(text), picture_call=()=>'PICTURE';
-         ${/\nconst PICTURE_AFTER=[^\n]*\n/.exec(source)?.[0] ?? ''}${lift('picture_watch')}
+        `let sim_time=0, picture_due=-1, picture_line=null; const calls=[], has_enemy=${enemy}, bandit={ group:{ visible:true } }, performance={ now:()=>0 };
+         const radio=(text)=>{ calls.push(text); return { until:1e9, held:false }; }, picture_call=()=>'PICTURE', radar_contact=()=>false;
+         ${/\nconst PICTURE_AFTER=[^\n]*\n/.exec(source)?.[0] ?? ''}${/\nconst PICTURE_HOLD=[^\n]*\n/.exec(source)?.[0] ?? ''}${/\nconst PICTURE_LEAST=[^\n]*\n/.exec(source)?.[0] ?? ''}${lift('picture_watch')}
          picture_due=sim_time+PICTURE_AFTER;
          const heard=[];
          for(let k=0;k<6*15;k++){ sim_time+=1/15; picture_watch(); heard.push(calls.length); }
@@ -222,8 +248,56 @@ describe('the picture at a BVR start', () => {
     expect(live.first).toBeLessThanOrEqual(3 * 15)
     expect(run(false).calls).toEqual([])
   })
+  // The call stays up for the run-in it is made for (#236): until the radar
+  // first holds a contact, a minute at most, past the lines that follow it;
+  // every other line keeps its ten seconds.
+  const log = () =>
+    new Function(`let now=0, sim_time=0, picture_due=-1, picture_line=null, contact=false; const comms=[], cfg={ record:false }, playback=false, record_radio=[], DEV_MODE=false, dev_global={};
+      const performance={ now:()=>now }, has_enemy=true, bandit={ group:{ visible:true } }, picture_call=()=>'PICTURE', radar_contact=()=>contact;
+      const ownship={ up:{ y:1 } }, uhf={ one:{ on:true }, panel:{ antenna:'auto' } }, buses={ essential:true }, fed=()=>true;
+      ${/\nconst PICTURE_AFTER=[^\n]*\n/.exec(source)?.[0] ?? ''}${/\nconst PICTURE_HOLD=[^\n]*\n/.exec(source)?.[0] ?? ''}${/\nconst PICTURE_LEAST=[^\n]*\n/.exec(source)?.[0] ?? ''}
+      ${lift('radio')}
+      ${lift('comm').replace(/ as any/g, '')}
+      ${lift('picture_watch')}
+      return { start(){ picture_due=sim_time+PICTURE_AFTER; }, tick(s){ now+=s*1000; sim_time+=s; picture_watch(); }, say(t){ comm(t,'#fff'); }, contact(){ contact=true; },
+        shown(){ return comms.filter(c=>c.until>now).map(c=>c.text); } };`)() as { start(): void; tick(s: number): void; say(t: string): void; contact(): void; shown(): string[] }
+  it('holds the call past ten seconds and past the lines that follow it, until the radar first holds a contact', () => {
+    const l = log()
+    l.start(); l.tick(3.1)
+    expect(l.shown()).toEqual(['AWACS: PICTURE'])
+    for (const t of ['a', 'b', 'c', 'd', 'e']) l.say(t)
+    expect(l.shown()).toEqual(['AWACS: PICTURE', 'b', 'c', 'd', 'e']) // past five lines, the oldest one not held makes way
+    l.tick(15)
+    expect(l.shown()).toEqual(['AWACS: PICTURE']) // the others had their ten seconds
+    l.contact(); l.tick(0.1)
+    expect(l.shown()).toEqual(['AWACS: PICTURE']) // fading over the log's two seconds
+    l.tick(2.1)
+    expect(l.shown()).toEqual([])
+  })
+  it("keeps a line's ten seconds when the radar already holds a contact as the call is made (#221)", () => {
+    const l = log()
+    l.contact()
+    l.start(); l.tick(3.1)
+    expect(l.shown()).toEqual(['AWACS: PICTURE'])
+    l.tick(0.1) // the next frame lets it go
+    l.tick(9.7)
+    expect(l.shown()).toEqual(['AWACS: PICTURE']) // not cut to the fade's two seconds
+    l.tick(0.3)
+    expect(l.shown()).toEqual([])
+  })
+  it('lets the call go after a minute with no contact, as any line', () => {
+    const l = log()
+    l.start(); l.tick(3.1)
+    for (let k = 0; k < 59; k++) l.tick(1)
+    expect(l.shown()).toEqual(['AWACS: PICTURE'])
+    l.tick(1.1)
+    expect(l.shown()).toEqual([])
+    l.say('later')
+    for (const t of ['a', 'b', 'c', 'd', 'e']) l.say(t)
+    expect(l.shown()).toEqual(['a', 'b', 'c', 'd', 'e']) // no longer held: it makes way like any other
+  })
   it('is set at a BVR joust start and cleared at any other', () => {
-    expect(source).toMatch(/\n\t\tpicture_due=bvr\?sim_time\+PICTURE_AFTER:-1;\n\t\tif\(bvr\)\{ notice\(translate\("FIGHT'S ON"\)\)/)
+    expect(source).toMatch(/\n\t\tpicture_due=bvr\?sim_time\+PICTURE_AFTER:-1; picture_line=null;\n\t\tif\(bvr&&!MULTIPLAYER\) merge_events\.push/)
     expect(source).toMatch(/function step_world\(dt\)\{[^\n]*\n\t[^\n]*picture_watch\(\);/)
   })
 })
@@ -396,17 +470,27 @@ describe('acquire (Enter / the stick\'s acquire button)', () => {
     expect(r.events()).toEqual([])
   })
 
-  // The real, surprising consequence of Enter always running the ACM flow
-  // once RADAR.stt is set (#27/#30's own comment: "every other state runs the
-  // ACM flow"): a press meant to reacquire, with the bandit outside the
-  // boresight cone at that instant, drops the STT you already had. This is
-  // existing engine behaviour, not something this change introduces - the
-  // Input channel is what finally makes it visible in a debrief.
-  it('pressing acquire again after STT, with the target outside the cone, drops the lock', () => {
-    const r = rig() // empty cone: nothing in contacts()
-    r.RADAR.mode = 'tws'
+  // A lock held at range is what a round in flight rides on: the boresight
+  // cone reaches 10 nm, so running its flow on a press there would find it
+  // empty and drop the lock.
+  it('pressing acquire again with a lock held outside the ACM conditions keeps the lock, whatever the cone holds', () => {
+    for (const mode of ['tws', 'rws'] as const) {
+      const r = rig() // empty cone: nothing in contacts()
+      r.RADAR.mode = mode
+      r.RADAR.stt = 'bandit'
+      r.RADAR.ls = 'bandit'
+      r.clock(20)
+      r.press()
+      expect(r.RADAR.stt, mode).toBe('bandit')
+      expect(r.events(), mode).toEqual([])
+    }
+  })
+
+  it('inside the ACM conditions a press on an empty cone still drops the lock: the change-of-target flow', () => {
+    const r = rig()
+    r.RADAR.mode = 'rws'
+    r.RADAR.auto = true
     r.RADAR.stt = 'bandit'
-    r.RADAR.ls = 'bandit'
     r.clock(20)
     r.press()
     expect(r.RADAR.stt).toBeNull()
@@ -455,6 +539,91 @@ describe("undesignate (Backspace / the stick's undesignate button)", () => {
     r.clock(1)
     r.undesignate()
     expect(r.events()).toEqual([])
+  })
+})
+
+// The match server judges each lock on its own copy of the fight (#231). When
+// it breaks one first, it tells the client, whose radar drops to search as the
+// pilot's own Backspace drops it: a lock the client kept showing was one every
+// AMRAAM launch on it was refused.
+describe("the server's unlock event", () => {
+  const unlock = /\n\tcase "unlock":[\s\S]*?break;[^\n]*\n/.exec(source)?.[0] ?? ''
+  // heard runs the event against a radar holding a lock (or not), the client
+  // on slot 4, and answers the radar and the breaks recorded
+  function heard(event: Record<string, unknown>, held: number | null, latest = 0) {
+    return new Function(
+      'Radar',
+      'event',
+      'held',
+      'radar_sequence',
+      `const RADAR=new Radar(); let designated=-1, sim_time=31.2, radar_sent={ mode:2, target:9 }; const radar_breaks=[]; const net={ slot:4 };
+       if(held){ RADAR.mode='tws'; RADAR.stt=held; RADAR.ls=held; designated=held; }
+       ${lift('radar_undesignate')}
+       const e=event, slot=Number(e.slot);
+       switch(e.kind){ ${unlock.trim()}
+       }
+       return { stt:RADAR.stt, ls:RADAR.ls, mode:RADAR.mode, designated, breaks:radar_breaks, sent:radar_sent };`
+    )(Radar, event, held, latest) as { stt: unknown; ls: unknown; mode: string; designated: unknown; breaks: string[]; sent: unknown }
+  }
+  // The unlock names the report the server judged. One older than the last
+  // report sent has been overtaken: the server will judge the newer report
+  // itself, and acting on the old one would drop a lock just retaken. One with
+  // no number comes from a server that sends none, and is acted on as before.
+  it('ignores an unlock older than the last report, and acts on one that answers it', () => {
+    expect(heard({ kind: 'unlock', slot: 4, target: 9, sequence: 7 }, 9, 8)).toMatchObject({ stt: 9, breaks: [] })
+    expect(heard({ kind: 'unlock', slot: 4, target: 9, sequence: 8 }, 9, 8)).toMatchObject({ stt: null, breaks: ['31.2|server'], sent: { mode: -1, target: -1 } })
+    expect(heard({ kind: 'unlock', slot: 4, target: 9 }, 9, 8)).toMatchObject({ stt: null, breaks: ['31.2|server'] })
+  })
+  it('drops our own lock to search, keeping the L&S, and records why it went', () => {
+    expect(unlock).not.toBe('')
+    expect(heard({ kind: 'unlock', slot: 4, target: 9 }, 9)).toMatchObject({ stt: null, ls: 9, mode: 'tws', designated: 9, breaks: ['31.2|server'] })
+  })
+  it("leaves the radar alone for another pilot's lock, and with no lock held", () => {
+    expect(heard({ kind: 'unlock', slot: 5, target: 9 }, 9)).toMatchObject({ stt: 9, breaks: [], sent: { mode: 2, target: 9 } })
+    expect(heard({ kind: 'unlock', slot: 4, target: 9 }, null)).toMatchObject({ stt: null, breaks: [] })
+  })
+  it('keeps a lock already on another jet: the one broken is the target the event names', () => {
+    expect(heard({ kind: 'unlock', slot: 4, target: 9 }, 11)).toMatchObject({ stt: 11, breaks: [] })
+    expect(heard({ kind: 'unlock', slot: 4, target: null }, null).breaks).toEqual([]) // no target named, and no lock: the two are not the same jet
+    for (const target of [undefined, null, '9']) expect(heard({ kind: 'unlock', slot: 4, target }, 9)).toMatchObject({ stt: 9, sent: { mode: 2, target: 9 } })
+  })
+  // The server broke the lock it was last told of, and may since have taken a
+  // retake of it sent before the unlock arrived: the client forgets what it
+  // told, so the next radar step reports its real state, whatever that is.
+  it('forgets what it told the server, so the next radar step reports the real state', () => {
+    expect(heard({ kind: 'unlock', slot: 4, target: 9 }, 9).sent).toEqual({ mode: -1, target: -1 })
+    expect(heard({ kind: 'unlock', slot: 4, target: 9 }, null).sent).toEqual({ mode: -1, target: -1 }) // the pilot had let go, and not yet said so
+    expect(heard({ kind: 'unlock', slot: 4, target: 8 }, 8).sent).toEqual({ mode: -1, target: -1 }) // told of another lock since: told again, the server judges it again
+  })
+  // An unlock older than the last report names a report the server judged
+  // before the newer ones, which may never have reached it: its inbox drops
+  // what does not fit. Ignored and left matching, the lock the server dropped
+  // stays on the client's screen and is never told again. The next radar step
+  // reports it under a new number, and the server judges it afresh.
+  it('tells the server again of the lock a stale unlock leaves standing', () => {
+    const step = /if\(mode!==radar_sent\.mode\|\|target!==radar_sent\.target\)\{.*?; \}/.exec(source)?.[0] ?? ''
+    expect(step).not.toBe('')
+    const told = new Function(
+      'radar_sent', 'mode', 'target',
+      `const sends=[]; let radar_sequence=8; const net={ radar:(m,t,s)=>sends.push([m,t,s]) }; ${step.trim()} return sends;`,
+    ) as (sent: { mode: number; target: number }, mode: number, target: number) => number[][]
+    const stale = heard({ kind: 'unlock', slot: 4, target: 9, sequence: 6 }, 9, 8)
+    expect(stale).toMatchObject({ stt: 9, breaks: [], sent: { mode: -1, target: -1 } })
+    expect(told(stale.sent as { mode: number; target: number }, 2, 9)).toEqual([[2, 9, 9]])
+  })
+  // The cross the review found: the server broke lock 9 and the pilot's ACM
+  // retook it before the unlock arrived, and the server took the retake. The
+  // unlock then drops the client to search; the next radar step must tell the
+  // server so, or it holds STT on a lock the cockpit has dropped.
+  it('tells the server of the search after an unlock that crossed a retake', () => {
+    const step = /if\(mode!==radar_sent\.mode\|\|target!==radar_sent\.target\)\{.*?; \}/.exec(source)?.[0] ?? '' // the report, without the brace that closes its multiplayer block
+    expect(step).not.toBe('')
+    const told = new Function(
+      'radar_sent', 'mode', 'target',
+      `const sends=[]; let radar_sequence=8; const net={ radar:(m,t,s)=>sends.push([m,t,s]) }; ${step.trim()} return sends;`,
+    ) as (sent: { mode: number; target: number }, mode: number, target: number) => number[][]
+    const after = heard({ kind: 'unlock', slot: 4, target: 9 }, 9).sent as { mode: number; target: number }
+    expect(told(after, 1, -1)).toEqual([[1, -1, 9]]) // numbered after the last report sent
   })
 })
 
@@ -570,7 +739,7 @@ describe('the HUD box: what the pilot has designated, and nothing else', () => {
     return new Function(
       'Radar',
       `const RADAR=new Radar();
-       const MULTIPLAYER=${multiplayer}, has_enemy=!MULTIPLAYER, net=MULTIPLAYER?{}:null;
+       const MULTIPLAYER=${multiplayer}, has_enemy=!MULTIPLAYER, net=MULTIPLAYER?{}:null, playback=null;
        const bandit={ group:{ visible:true }, name:'bandit' };
        const remotes=new Map([[3,{ group:{ visible:true }, name:'three' }]]);
        let designated=-1;
@@ -638,7 +807,7 @@ describe('the HUD box: what the pilot has designated, and nothing else', () => {
     expect(lift('seeker_look')).not.toMatch(/0\.866/) // no cone on the client: the seeker's own 2.5° field about its line
     expect(lift('seeker_look')).toMatch(/if\(master!=="9m"\|\|pa\|\|!seeker_aboard\(\)\)/)
     expect(hud).toMatch(/const look=lockon\?quarry\.pos:seeker_now\.line\?_seek_look\.copy\(camera\.position\)\.addScaledVector\(seeker_now\.line,1000\):null;/) // the seeker circle on its heat, boxed or not
-    expect(lift('radar_step')).toMatch(/RADAR\.step\(dt,radar_own\(\),contacts\(\)\);\n\tradar_held\(\);/)
+    expect(lift('radar_step')).toMatch(/RADAR\.step\(dt,radar_own\(\),contacts\(\)\); radar_stamp=sim_time;\n\tradar_held\(\);/) // stamped with the world's clock, which filed carries a trackfile on from
   })
 
   it('designates the bandit alone as a match designates its remotes: the acquire key, the TWS L&S, the ACM cone', () => {
@@ -657,13 +826,13 @@ describe('the known picture: what the SA page and the map draw', () => {
   // blue teammate (slot 2) and a red hostile (slot 3); the pilot at the origin.
   // The identification and link helpers run as they are, on the real modules; statuses is what the session has relayed
   // of each slot, none for an aircraft nobody has reported for. The teammate flies level, 1,000 m below the pilot.
-  type Mark = { x: number; z: number; fx: number; fz: number; team: string; name: string }
-  type Page = { RADAR: Radar; known(): Mark[]; statuses: Map<number, mids.Status>; squawk: identification.Identification; terminal: mids.Terminal; power(ac: boolean): void; emission(on: boolean): void; challenges(): { challenged: boolean; answered: boolean }; status(): mids.Status; lit(slot: number, visible: boolean): void }
+  type Mark = { id: number | string | null; x: number; y: number | null; z: number; fx: number; fz: number; team: string; name: string }
+  type Page = { RADAR: Radar; known(): Mark[]; statuses: Map<number, mids.Status>; squawk: identification.Identification; terminal: mids.Terminal; power(ac: boolean): void; emission(on: boolean): void; challenges(): { challenged: boolean; answered: boolean }; status(): mids.Report; lit(slot: number, visible: boolean): void; suite: countermeasures.Suite; dark(bus: string): void }
   function page(multiplayer: boolean, night = false, far = 100000) {
     return new Function(
-      'Radar', 'identification', 'mids',
-      `const RADAR=new Radar(), statuses=new Map(), squawk=identification.fresh(), terminal=mids.fresh(), world_up={ x:0, y:1, z:0 };
-       let buses={ ac:true }, emcon=false; const fed=()=>true;
+      'Radar', 'identification', 'mids', 'countermeasures',
+      `const RADAR=new Radar(), statuses=new Map(), squawk=identification.fresh(), terminal=mids.fresh(), suite=countermeasures.fresh(true), world_up={ x:0, y:1, z:0 };
+       let buses={ ac:true }, emcon=false, unfed=''; const fed=(bus,half)=>bus+half!==unfed;
        const MULTIPLAYER=${multiplayer}, net=MULTIPLAYER?{ slot:1, teams:new Map([[1,'blue'],[2,'blue'],[3,'red']]), statuses }:null;
        const cfg={ tod:${night}?'night':'day' }, ownship={ pos:{ x:0, y:0, z:0 }, up:{ x:0, y:1, z:0 } }, wrap_axis=(v)=>v;
        const jets=MULTIPLAYER
@@ -672,8 +841,8 @@ describe('the known picture: what the SA page and the map draw', () => {
        const contacts=()=>jets, remotes=new Map(jets.map(j=>[j.id,{ pos:{ x:j.x, y:j.y, z:j.z }, up:{ x:0, y:1, z:0 }, group:{ visible:true } }]));
        ${['own_team', 'status_of', 'link_sense', 'LINK_NONE', 'link_picture16', 'overhead', 'identified', 'challenges', 'status_own'].map(lift).join('\n')}
        const SIGHT=12000; ${/\nconst _known=\[\];\nfunction known\(\)\{[\s\S]*?\nfunction known_newer\([^\n]*\n/.exec(source)?.[0] ?? ''}
-       return { RADAR, known, statuses, squawk, terminal, power(ac){ buses={ ac }; }, emission(on){ emcon=on; }, challenges, status:status_own, lit(slot,visible){ remotes.get(slot).group.visible=visible; } };`
-    )(Radar, identification, mids) as Page
+       return { RADAR, known, statuses, squawk, terminal, power(ac){ buses={ ac }; }, emission(on){ emcon=on; }, challenges, status:status_own, lit(slot,visible){ remotes.get(slot).group.visible=visible; }, suite, dark(bus){ unfed=bus; } };`
+    )(Radar, identification, mids, countermeasures) as Page
   }
   const standing = (over: Partial<mids.Status> = {}): mids.Status => ({ ...mids.STANDING, ...over })
   const track = (id: number | string, z: number, at = 0) => ({ id, x: 0, y: 0, z, vx: 0, vy: 0, vz: 250, at, hits: 1 })
@@ -683,7 +852,7 @@ describe('the known picture: what the SA page and the map draw', () => {
     expect(page(false).known()).toEqual([])
   })
   it('shows a hostile close enough to see as it is, unnamed, radar or none', () => {
-    expect(page(false, false, 11000).known()).toEqual([{ x: 0, z: -11000, fx: 0, fz: 1, team: '', name: '' }])
+    expect(page(false, false, 11000).known()).toEqual([{ id: 'bandit', x: 0, y: 0, z: -11000, fx: 0, fz: 1, team: '', name: '' }])
     expect(page(false, false, 13000).known()).toEqual([])
   })
   it("names no hostile in sight in a match: the eyes read no callsign", () => {
@@ -697,17 +866,17 @@ describe('the known picture: what the SA page and the map draw', () => {
     const p = page(false)
     p.RADAR.tracks = [track('bandit', -80000)]
     p.RADAR.time = 4
-    expect(p.known()).toEqual([{ x: 0, z: -79000, fx: 0, fz: 250, team: '', name: '' }])
+    expect(p.known()).toEqual([{ id: 'bandit', x: 0, y: 0, z: -79000, fx: 0, fz: 250, team: '', name: '' }])
   })
   it('draws a seen hostile once, as seen, over its trackfile', () => {
     const p = page(false, false, 9000)
     p.RADAR.tracks = [track('bandit', -9500)]
-    expect(p.known()).toEqual([{ x: 0, z: -9000, fx: 0, fz: 1, team: '', name: '' }])
+    expect(p.known()).toEqual([{ id: 'bandit', x: 0, y: 0, z: -9000, fx: 0, fz: 1, team: '', name: '' }])
   })
   it('marks an RWS paint without a heading: its newest paint, and none beside a trackfile', () => {
     const p = page(false)
     p.RADAR.bricks = [paint('bandit', -90000, 0), paint('bandit', -89500, 2)]
-    expect(p.known()).toEqual([{ x: 0, z: -89500, fx: 0, fz: 0, team: '', name: '' }])
+    expect(p.known()).toEqual([{ id: 'bandit', x: 0, y: null, z: -89500, fx: 0, fz: 0, team: '', name: '' }]) // a paint carries no height
     p.RADAR.tracks = [track('bandit', -89000, 2)]
     p.RADAR.time = 2
     expect(p.known().map((m) => m.fz)).toEqual([250])
@@ -717,8 +886,8 @@ describe('the known picture: what the SA page and the map draw', () => {
     expect(p.known().map((m) => m.name)).toEqual(['two'])
     p.RADAR.tracks = [track(3, -30000), track(2, -50000)] // the teammate's own trackfile adds nothing
     expect(p.known()).toEqual([
-      { x: 100, z: -50000, fx: 1, fz: 0, team: 'blue', name: 'two' },
-      { x: 0, z: -30000, fx: 0, fz: 250, team: '', name: '' }, // the radar gives a track no side
+      { id: 2, x: 100, y: -1000, z: -50000, fx: 1, fz: 0, team: 'blue', name: 'two' },
+      { id: 3, x: 0, y: 0, z: -30000, fx: 0, fz: 250, team: '', name: '' }, // the radar gives a track no side
     ])
   })
 
@@ -744,7 +913,7 @@ describe('the known picture: what the SA page and the map draw', () => {
   it('adds the tracks a member\'s radar holds, where the pilot holds nothing of his own, with no side and no name', () => {
     const p = page(true)
     p.statuses.set(2, standing({ tracks: [3, 1, 2] })) // the hostile, the pilot himself and the member
-    expect(p.known()).toEqual([{ x: 100, z: -50000, fx: 1, fz: 0, team: 'blue', name: 'two' }, { x: 0, z: -100000, fx: 0, fz: 1, team: '', name: '' }])
+    expect(p.known()).toEqual([{ id: 2, x: 100, y: -1000, z: -50000, fx: 1, fz: 0, team: 'blue', name: 'two' }, { id: 3, x: 0, y: 0, z: -100000, fx: 0, fz: 1, team: '', name: '' }])
     p.RADAR.tracks = [track(3, -30000)]
     expect(p.known().map((m) => m.z)).toEqual([-50000, -30000]) // his own trackfile, once
     p.RADAR.tracks = []; p.statuses.set(2, standing({ tracks: [3], link: false }))
@@ -756,7 +925,7 @@ describe('the known picture: what the SA page and the map draw', () => {
     const p = page(true)
     p.statuses.set(2, standing({ link: false }))
     p.RADAR.tracks = [track(2, -50000)]
-    expect(p.known()).toEqual([{ x: 0, z: -50000, fx: 0, fz: 250, team: 'blue', name: '' }])
+    expect(p.known()).toEqual([{ id: 2, x: 0, y: 0, z: -50000, fx: 0, fz: 250, team: 'blue', name: '' }])
   })
   it('gives it no side when it does not answer: its transponder off, or the answering antenna on the far side', () => {
     const p = page(true)
@@ -824,13 +993,25 @@ describe('the known picture: what the SA page and the map draw', () => {
   it('reports its own transponder, interrogator, terminal, antenna and radar tracks', () => {
     const p = page(true)
     p.RADAR.tracks = [track(2, -50000)]; p.RADAR.stt = 3 // a trackfile, and the single target track
-    expect(p.status()).toEqual({ reply: true, challenge: true, link: true, antenna: 'both', tracks: [2, 3] })
+    expect(p.status()).toEqual({ reply: true, challenge: true, link: true, antenna: 'both', tracks: [2, 3], deaf: false })
     p.RADAR.tracks = [track(3, -30000), track(2, -50000)]
     expect(p.status().tracks).toEqual([3, 2]) // each once
     p.emission(true); p.squawk.antenna = 'upper'
-    expect(p.status()).toEqual({ reply: false, challenge: false, link: false, antenna: 'upper', tracks: [3, 2] })
+    expect(p.status()).toEqual({ reply: false, challenge: false, link: false, antenna: 'upper', tracks: [3, 2], deaf: false })
     p.emission(false); p.terminal.on = false; p.squawk.transponder.modes.four = false
     expect(p.status()).toMatchObject({ reply: false, challenge: true, link: false })
+  })
+  it('reports its jammer set deaf at every position it does not listen at, and with its power gone', () => {
+    const p = page(true)
+    const flag = () => mids.pack(p.status())[0] & 32
+    const heard = countermeasures.JAMMER.map((position) => { p.suite.jammer = position; return [position, flag()] })
+    expect(heard).toEqual([['off', 32], ['standby', 32], ['test', 32], ['receive', 0], ['transmit', 0]])
+    p.power(false)
+    expect(flag()).toBe(32) // at XMIT, and no ac power
+    p.power(true); p.dark('3a')
+    expect(flag()).toBe(32) // nor its own breaker's feed, as jammer_loud() reads it
+    p.dark('')
+    expect([flag(), p.status().tracks]).toEqual([0, []])
   })
   it('reports no more than sixteen tracks, and none that is not a slot', () => {
     const p = page(true)
@@ -853,64 +1034,72 @@ describe('the known picture: what the SA page and the map draw', () => {
       const jet=(id,x,team,name,answered)=>({ id, x, y:0, z:0, fwd:{ x:1, z:0 }, team, name, answered });
       const all=[jet(1,50000,"blue","WING"), jet(2,5000,"red","BAD"), jet(3,30000,"red","C",true), jet(4,40000,"red","D"), jet(5,60000,"blue","E"), jet(6,70000,"red","F")];
       const contacts=()=>all, link_picture16=()=>({ members:[1], donated:[5,1,99] });
-      const RADAR={ time:10, tracks:[{ id:2, x:5000, z:0, vx:1, vz:0, at:9 }, { id:3, x:30000, z:0, vx:10, vz:0, at:8 }],
+      const RADAR={ time:10, tracks:[{ id:2, x:5000, y:0, z:0, vx:1, vy:0, vz:0, at:9 }, { id:3, x:30000, y:1000, z:0, vx:10, vy:-5, vz:0, at:8 }],
         bricks:[{ id:4, x:40000, z:0, at:5 }, { id:4, x:41000, z:0, at:7 }, { id:3, x:30000, z:0, at:9 }] };
       ${block} const first=known(), again=known(); return { list:first.map((c)=>({ ...c })), same:first===again };`)
     const { list, same } = run() as { list: unknown[]; same: boolean }
     expect(list).toEqual([
-      { x: 50000, z: 0, fx: 1, fz: 0, team: 'blue', name: 'WING' }, // on the link, by its own report
-      { x: 5000, z: 0, fx: 1, fz: 0, team: 'red', name: '' }, // seen, no name
-      { x: 30020, z: 0, fx: 10, fz: 0, team: 'red', name: '' }, // a trackfile, carried on, its side by its mode 4 answer
-      { x: 41000, z: 0, fx: 0, fz: 0, team: '', name: '' }, // the newest paint, no heading
-      { x: 60000, z: 0, fx: 1, fz: 0, team: '', name: '' }, // a member's donated track
+      { id: 1, x: 50000, y: 0, z: 0, fx: 1, fz: 0, team: 'blue', name: 'WING' }, // on the link, by its own report
+      { id: 2, x: 5000, y: 0, z: 0, fx: 1, fz: 0, team: 'red', name: '' }, // seen, no name
+      { id: 3, x: 30020, y: 990, z: 0, fx: 10, fz: 0, team: 'red', name: '' }, // a trackfile, carried on in height too, its side by its mode 4 answer
+      { id: 4, x: 41000, y: null, z: 0, fx: 0, fz: 0, team: '', name: '' }, // the newest paint, no heading and no height
+      { id: 5, x: 60000, y: 0, z: 0, fx: 1, fz: 0, team: '', name: '' }, // a member's donated track
     ])
     expect(same).toBe(true)
   })
   it('draws the SA page and the map from it, a paint with no heading as a plain mark', () => {
     const sa = lift('ddi_sa'), map = lift('draw_map')
-    expect(sa).toContain('for(const c of known()) jet(c.x,c.z,c.fx,c.fz,')
-    expect(sa).toMatch(/if\(!fx&&!fz\)\{ [^\n]*x\.arc\(dx,dz,6,0,Math\.PI\*2\); x\.stroke\(\); return; \}/)
+    expect(sa).toContain('for(const c of known()) jet(c,')
+    expect(sa).toMatch(/if\(!c\.fx&&!c\.fz\)\{ x\.beginPath\(\); x\.arc\(dx,dz,6,0,Math\.PI\*2\); x\.stroke\(\); \}/)
     expect(map).toContain('for(const c of known()){ const q=engine(theatre.frame.sea(c.x,c.z).point); if(q.seen) jet(q.x,q.y,c.fx,c.fz,')
     expect(map).toMatch(/if\(!fx&&!fz\)\{ [^\n]*mctx\.arc\(x2,y2,5,0,Math\.PI\*2\); mctx\.stroke\(\); return; \}/)
     expect(map).not.toMatch(/remotes\.entries\(\)|bandit\.pos/)
   })
 
-  // The SA page's other marks (#110): the air-to-air waypoint, and at the rim the bearings the RWR hears. The page
-  // runs against a recording context, the picture empty, at the 40 nm scale: 196 px to 20 nm.
-  type Emitter = { bearing: number; at: number; locked?: boolean; missile?: boolean }
-  function sa(o: { air?: number | null; waypoint?: { x: number; z: number } | null; emitters?: Emitter[]; power?: boolean; limit?: boolean; heading?: number; magnetic?: boolean; variation?: number } = {}) {
-    return new Function('o', 'countermeasures', 'shown', `const NM=1852, D2R=Math.PI/180, sa_state={ scale:40 }, wrap_axis=(v)=>v, CARRIER={ x:1e7, z:1e7 }, known=()=>[], link={ selected:false }, ddi_legend=()=>{};
+  // The SA page's other marks (#110): the air-to-air waypoint, and in a band outside the ring the bearings the RWR
+  // hears (#236). The page runs against a recording context, the picture empty, at the 20 nm scale: its ring 150 px out
+  // at 20 nm, the band at 198.
+  type Emitter = { bearing: number; at: number; locked?: boolean; missile?: boolean; engaged?: boolean }
+  type Known = { id: number | string | null; x: number; y: number | null; z: number; fx: number; fz: number; team: string; name: string }
+  function sa(o: { air?: number | null; waypoint?: { x: number; z: number } | null; emitters?: Emitter[]; power?: boolean; limit?: boolean; heading?: number; magnetic?: boolean; variation?: number; known?: Known[]; stt?: number | string | null; ls?: number | string | null; glance?: number; panel?: boolean; carrier?: { x: number; z: number }; display?: string; scale?: number } = {}) {
+    return new Function('o', 'countermeasures', 'shown', 'live', `const NM=1852, D2R=Math.PI/180, sa_state={ scale:o.scale??20 }, wrap_axis=(v)=>v, CARRIER=o.carrier||{ x:1e7, z:1e7 }, known=()=>o.known||[], link={ selected:false }, legends=[], ddi_legend=(x,pb,label)=>legends.push(label);
       const ownship={ pos:{ x:0, y:0, z:0 }, gauges:{ heading:o.heading||0 } }, hsi_state={ air:o.air??null }, nav={ magnetic:!!o.magnetic, variation:o.variation??0 }, navigate={ spot:(n,i)=>i===3?o.waypoint:null, shown };
-      const suite=countermeasures.fresh(true); suite.receiver.power=o.power??true; suite.receiver.limit=!!o.limit; const RWR={ time:10, contacts:o.emitters||[] };
-      const arcs=[], text=[], shifts=[], turns=[];
-      const x=new Proxy({}, { get:(t,k)=>k==="arc"?(ax,ay,r)=>arcs.push([Math.round(ax),Math.round(ay),r]):k==="fillText"?(w,px,py)=>text.push([String(w),px,py]):k==="translate"?(px,py)=>shifts.push([Math.round(px)+0,Math.round(py)+0]):k==="rotate"?(a)=>turns.push(a):()=>{}, set:()=>true });
+      const suite=countermeasures.fresh(true); suite.receiver.power=o.power??true; suite.receiver.limit=!!o.limit; const RWR={ time:10, contacts:o.emitters||[], live(c){ return live(c,this.time); } };
+      const RADAR={ stt:o.stt??null, ls:o.ls??null }, theatre={ frame:{ altitude:(p)=>p.y } }, glance=o.glance??0;
+      const arcs=[], spans=[], frames=[], text=[], shifts=[], turns=[], strokes=[], boxes=[], style={};
+      ${/\nconst SA_REACH=[^\n]*\n/.exec(source)?.[0] ?? ''}
+      const x=new Proxy(style, { get:(t,k)=>k==="fillRect"?(bx,by)=>boxes.push([Math.round(bx),Math.round(by),style.fillStyle]):k==="arc"?(ax,ay,r,a0,a1)=>{ arcs.push([Math.round(ax),Math.round(ay),r]); spans.push([r,a0,a1]); }:k==="strokeRect"?(bx,by,bw,bh)=>frames.push([bx,by,bw,bh]):k==="fillText"?(w,px,py)=>text.push([String(w),px,py,style.font]):k==="translate"?(px,py)=>shifts.push([Math.round(px)+0,Math.round(py)+0]):k==="rotate"?(a)=>turns.push(a):k==="moveTo"?(px,py)=>strokes.push([px,py]):()=>{}, set:(t,k,v)=>{ style[k]=v; return true; } });
+      ${lift('rwr_symbol')}
+      ${lift('rwr_flash')}
+      ${lift('rdr_star')}
       ${lift('ddi_sa')}
-      ddi_sa(x,"left"); return { arcs, text, shifts, turns };`)(o, countermeasures, shown) as { arcs: number[][]; text: [string, number, number][]; shifts: number[][]; turns: number[] }
+      ddi_sa(x,o.display||"left",!!o.panel); return { arcs, spans, frames, text, shifts, turns, strokes, legends, boxes };`)(o, countermeasures, shown, live) as { arcs: number[][]; spans: number[][]; frames: number[][]; text: [string, number, number, string][]; shifts: number[][]; turns: number[]; strokes: number[][]; legends: string[]; boxes: [number, number, string][] }
   }
   const rings = (d: ReturnType<typeof sa>) => d.arcs.filter((a) => a[2] === 8)
   it('reads the heading and puts north as the HSI does: magnetic with HDG MAG, true with HDG TRUE (24.2.5.7)', () => {
     const D = Math.PI / 180, heading = 92 * D, variation = 7 * D
-    const north = (d: ReturnType<typeof sa>) => d.text.find((t) => t[0] === 'N')!.slice(1).map((v) => Math.round(Number(v)))
+    const north = (d: ReturnType<typeof sa>) => d.text.find((t) => t[0] === 'N')!.slice(1, 3).map((v) => Math.round(Number(v)))
     const truly = sa({ heading, variation }), magnetic = sa({ heading, variation, magnetic: true })
     expect(truly.text[0][0]).toBe('092')
     expect(magnetic.text[0][0]).toBe('085')
-    expect(north(truly)).toEqual([Math.round(Math.cos(-heading - Math.PI / 2) * 166), Math.round(Math.sin(-heading - Math.PI / 2) * 166 + 6)])
-    expect(north(magnetic)).toEqual([Math.round(Math.cos(variation - heading - Math.PI / 2) * 166), Math.round(Math.sin(variation - heading - Math.PI / 2) * 166 + 6)]) // magnetic north, the variation east of true
+    expect(north(truly)).toEqual([Math.round(Math.cos(-heading - Math.PI / 2) * 120), Math.round(Math.sin(-heading - Math.PI / 2) * 120 + 6)])
+    expect(north(magnetic)).toEqual([Math.round(Math.cos(variation - heading - Math.PI / 2) * 120), Math.round(Math.sin(variation - heading - Math.PI / 2) * 120 + 6)]) // magnetic north, the variation east of true
   })
   it('marks the air-to-air waypoint with a ring where it lies, north up the page', () => {
     expect(rings(sa())).toEqual([])
-    expect(rings(sa({ air: 3, waypoint: { x: 10 * 1852, z: -10 * 1852 } }))).toEqual([[98, -98, 8]]) // ten miles east and ten north: half the scale each way
+    expect(rings(sa({ air: 3, waypoint: { x: 10 * 1852, z: -10 * 1852 } }))).toEqual([[75, -75, 8]]) // ten miles east and ten north: half the scale each way
   })
   it('marks none with no waypoint made the A/A waypoint, one that holds nothing, or one off the scale', () => {
     expect(rings(sa({ air: null, waypoint: { x: 0, z: -18520 } }))).toEqual([])
     expect(rings(sa({ air: 3, waypoint: null }))).toEqual([])
     expect(rings(sa({ air: 3, waypoint: { x: 0, z: -25 * 1852 } }))).toEqual([])
+    expect(rings(sa({ air: 3, waypoint: { x: 0, z: -20.5 * 1852 } }))).toEqual([]) // just past the ring, in the RWR's band
   })
   // each emitter is written at a translate of its own: the first is the page's centre
   const emitters = (d: ReturnType<typeof sa>) => d.shifts.slice(1).map((at, k) => [d.text.filter((t) => t[0] === '18' || t[0] === 'M')[k][0], ...at])
-  it('writes each bearing the RWR hears just inside the rim, at its true bearing, a missile as M', () => {
+  it('writes each bearing the RWR hears in the band outside the ring, at its true bearing, a missile as M', () => {
     const d = sa({ emitters: [{ bearing: Math.PI / 2, at: 10 }, { bearing: Math.PI, at: 10, missile: true }] })
-    expect(emitters(d)).toEqual([['M', 0, 180], ['18', 180, 0]]) // the missile first, by priority: due south, and the search radar due east
+    expect(emitters(d)).toEqual([['M', 0, 198], ['18', 198, 0]]) // the missile first, by priority: due south, and the search radar due east
   })
   it('keeps the bearings upright as the page turns with the heading', () => {
     expect(sa({ heading: 0.5, emitters: [{ bearing: 0, at: 10 }] }).turns).toEqual([-0.5, 0.5]) // the page turned to the heading, the symbol turned back
@@ -920,6 +1109,146 @@ describe('the known picture: what the SA page and the map draw', () => {
     expect(emitters(sa({ emitters: eight }))).toHaveLength(8)
     expect(emitters(sa({ emitters: eight, power: false }))).toEqual([])
     expect(emitters(sa({ emitters: eight, limit: true }))).toHaveLength(6)
+  })
+  // The RWR's own marks on the rim (#241): ringed for a lock and doubly for a
+  // seeker, as the azimuth indicator draws them, and flashing for a threat
+  // engaging us.
+  it('rings a lock once and a seeker twice at the rim, sized to the 15 px symbol', () => {
+    const d = sa({ emitters: [{ bearing: 0, at: 10, locked: true }, { bearing: Math.PI, at: 10, missile: true, locked: true }] })
+    const symbol = d.arcs.filter((a) => a[0] === 0 && a[1] === 0 && a[2] < 20).map((a) => a[2]) // each drawn at its own translate's origin, not the page's range rings about the centre
+    const want = [13 * 15 / 18, 13 * 15 / 18, 17 * 15 / 18]
+    expect(symbol).toHaveLength(3)
+    symbol.sort((a, b) => a - b).forEach((r, k) => expect(r).toBeCloseTo(want[k], 9))
+  })
+  it('rings no lock the RWR no longer hears, and flashes none (#248)', () => {
+    const d = sa({ emitters: [{ bearing: 0, at: 9, locked: true, engaged: true }] }) // heard a second ago
+    expect(d.arcs.filter((a) => a[0] === 0 && a[1] === 0 && a[2] < 20)).toEqual([])
+    expect(sa({ emitters: [{ bearing: 0, at: 9, locked: true, engaged: true }], glance: 0.5 }).text.filter((t) => t[0] === '18')).toHaveLength(1)
+  })
+  it('flashes a threat engaging us at the rim, and holds a lock steady', () => {
+    const marks: Emitter[] = [{ bearing: 0, at: 10, locked: true, engaged: true }, { bearing: 2, at: 10, locked: true }]
+    expect(emitters(sa({ emitters: marks, glance: 0 })).map((e) => e[0])).toEqual(['18', '18'])
+    expect(sa({ emitters: marks, glance: 0.5 }).text.filter((t) => t[0] === '18')).toHaveLength(1)
+  })
+
+  // The SA page's own marks for the picture (#236): a hostile's height, the
+  // radar page's STT circle and L&S star.
+  const jet = (over: Partial<Known>): Known => ({ id: 'bandit', x: 0, y: 7620, z: -10 * 1852, fx: 0, fz: 1, team: '', name: '', ...over })
+  it('prints each hostile track\'s height in thousands of feet under it, a friend\'s callsign instead, and nothing for a paint with no height', () => {
+    expect(sa({ known: [jet({})] }).text.map((t) => t[0])).toContain('25') // 7,620 m
+    expect(sa({ known: [jet({ name: 'two', id: 2 })] }).text.map((t) => t[0])).toContain('two')
+    const paint = sa({ known: [jet({ y: null, fx: 0, fz: 0 })] }).text.map((t) => t[0])
+    expect(paint).not.toContain('25')
+    expect(paint.filter((t) => /^\d+$/.test(t))).toEqual(['000', '20']) // only the heading and the scale
+  })
+  it('circles the jet the STT holds, as the radar page does, and nothing else', () => {
+    const held = sa({ known: [jet({}), jet({ id: 7, z: -5 * 1852 })], stt: 'bandit' })
+    expect(held.arcs.filter((a) => a[2] === 16)).toEqual([[0, -75, 16]]) // ten miles north at 150 px to 20
+    expect(sa({ known: [jet({})] }).arcs.filter((a) => a[2] === 16)).toEqual([])
+  })
+  it('stars the L&S with no STT, and leaves the star off once the radar holds it', () => {
+    const star = (o: Parameters<typeof sa>[0]) => sa(o).strokes.length
+    const plain = star({ known: [jet({})] })
+    expect(star({ known: [jet({})], ls: 'bandit' })).toBe(plain + 4) // the star's four strokes
+    expect(star({ known: [jet({})], ls: 'bandit', stt: 'bandit' })).toBe(plain)
+  })
+  // The ring is the scale's edge and the band outside it the RWR's (#236): a
+  // track sitting at the ring keeps its marks clear of a bearing heard on the
+  // same line, so the two never read as one symbol.
+  // The scale is the distance to the ring (#249), as the HSI's is to its rose
+  // and the radar's its reach: at 80 the radar showed a bandit 50 nm out that
+  // the SA, its ring then at 40, left off.
+  it('puts a jet at the scale\'s distance on the ring, and one at half of it halfway', () => {
+    const height = (scale: number, nm: number) => sa({ scale, known: [jet({ z: -nm * 1852 })], stt: 'bandit' }).arcs.find((a) => a[2] === 16)
+    expect(height(80, 79.9)).toEqual([0, -150, 16]) // on the ring at 80
+    expect(height(80, 40)).toEqual([0, -75, 16])
+    expect(height(40, 50)).toBeUndefined() // past the ring at 40
+  })
+  it('shows no track or boat past the ring, where the RWR\'s band begins', () => {
+    const heights = (z: number) => sa({ known: [jet({ z: z * 1852 })] }).text.filter((t) => t[0] === '25')
+    expect(heights(-19.9)).toHaveLength(1)
+    expect(heights(-20.5)).toEqual([])
+    expect(sa({ carrier: { x: 0, z: -19.9 * 1852 } }).boxes).toHaveLength(1)
+    expect(sa({ carrier: { x: 0, z: -20.5 * 1852 } }).boxes).toEqual([])
+  })
+  it('keeps a track at the ring clear of a lock heard on its bearing: its STT circle, the height under it and the L&S star over it', () => {
+    const lock = 13 * 15 / 18 + 1 // the mark's lock ring, half its line included
+    const ahead = { bearing: 0, at: 10, locked: true }, astern = { bearing: Math.PI, at: 10, locked: true }
+    const held = sa({ known: [jet({ z: -19.99 * 1852 })], stt: 'bandit', emitters: [ahead] })
+    const circle = held.arcs.find((a) => a[2] === 16)!, mark = held.shifts[held.shifts.length - 1]
+    expect(circle).toEqual([0, -150, 16])
+    expect(mark).toEqual([0, -198])
+    expect(Math.hypot(mark[0] - circle[0], mark[1] - circle[1]) - 16 - 1.25 - lock).toBeGreaterThan(2)
+    const plain = sa({ known: [jet({ z: -19.99 * 1852 })], emitters: [ahead] }).strokes.length
+    const star = sa({ known: [jet({ z: -19.99 * 1852 })], ls: 'bandit', emitters: [ahead] }).strokes.slice(plain) // drawn at the track's own origin
+    expect(star).toHaveLength(4)
+    const top = Math.min(...star.map((p) => p[1])) - 1 // the star's highest point over the track, its line included
+    expect(-150 + top - (-198 + lock)).toBeGreaterThan(2)
+    const below = sa({ known: [jet({ z: 19.99 * 1852 })], emitters: [astern] })
+    const height = below.text.find((t) => t[0] === '25')!
+    expect(198 - lock - (150 + height[2] + 7)).toBeGreaterThan(0) // the 14 px figure's lower edge
+    const panel = sa({ known: [jet({ z: 19.99 * 1852 })], emitters: [astern], panel: true })
+    const label = panel.text.find((t) => t[0] === '25')!
+    expect(panel.shifts[panel.shifts.length - 1]).toEqual([0, 234]) // the panel's band, 48 outside its wider ring (#265)
+    expect(234 - lock - (186 + label[2] + 11)).toBeGreaterThan(0) // and the panel's 22 px figure (#247)
+    const above = sa({ known: [jet({ z: -19.99 * 1852 })], stt: 'bandit', emitters: [ahead], panel: true })
+    expect(above.arcs.find((a) => a[2] === 16)).toEqual([0, -186, 16])
+    expect(above.shifts[above.shifts.length - 1]).toEqual([0, -234])
+  })
+  // The panel shows the face at about half size (#247): its labels are drawn
+  // larger so they read at some 12 px on the screen, and the carrier is in its
+  // side's blue, apart from an unidentified track's amber.
+  // The panel lays the page out for its disc (#265): the ring three quarters of
+  // the way out, the RWR's band outside it as on the page, the heading boxed on
+  // the ring's top and the scale, the distance to the ring, in a gap at its bottom.
+  it('draws the panel\'s ring at 186 of its disc\'s 250, with the RWR\'s band and a seeker\'s outer ring inside the disc', () => {
+    const on = (nm: number) => sa({ panel: true, scale: 40, known: [jet({ z: -nm * 1852 })], stt: 'bandit' }).arcs.find((a) => a[2] === 16)
+    expect(on(39.9)).toEqual([0, -186, 16]) // at the scale's distance: on the ring
+    expect(on(20)).toEqual([0, -93, 16])
+    expect(on(40.5)).toBeUndefined()
+    expect(sa({ emitters: [{ bearing: 0, at: 10 }], panel: true }).shifts[1]).toEqual([0, -234])
+    expect(250).toBeGreaterThanOrEqual(234 + 17 * 15 / 18 + 1)
+  })
+  it('boxes the panel\'s heading on the ring\'s top and writes its scale in a gap at the bottom; the page keeps both beside the rose', () => {
+    const panel = sa({ panel: true, heading: 92 * Math.PI / 180, scale: 160 })
+    const at = (d: ReturnType<typeof sa>, w: string) => d.text.filter((t) => t[0] === w).map((t) => [t[1], t[2], t[3]])
+    expect(at(panel, '092')).toEqual([[0, -186, '22px monospace']])
+    expect(at(panel, '160')).toEqual([[0, 186, '22px monospace']])
+    const digit = 22 * 0.6, [bx, by, bw, bh] = panel.frames[0]
+    expect(panel.frames).toHaveLength(1)
+    expect([bx + bw / 2, by + bh / 2]).toEqual([0, -186]) // centred on the ring's top
+    expect(bw).toBeGreaterThan(3 * digit); expect(bh).toBeGreaterThan(22)
+    const ring = panel.spans.filter((a) => a[0] === 186)
+    expect(ring).toHaveLength(2) // two halves of the ring, broken at the top and the bottom
+    const top = -Math.PI / 2 + Math.asin(bw / 2 / 186) - 0.01, bottom = Math.PI / 2 - Math.asin((3 * digit / 2 + 2) / 186) + 0.01
+    expect(ring[0][1]).toBeGreaterThan(top); expect(ring[0][2]).toBeLessThan(bottom) // the right half clear of the box and of the scale's three figures
+    expect(ring[1][1]).toBeCloseTo(Math.PI - ring[0][2], 9); expect(ring[1][2]).toBeCloseTo(Math.PI - ring[0][1], 9) // the left half its mirror
+    const page = sa({ heading: 92 * Math.PI / 180, scale: 160 })
+    expect(at(page, '092').map((t) => t.slice(0, 2))).toEqual([[256, 30]])
+    expect(at(page, '160').map((t) => t.slice(0, 2))).toEqual([[14, 216]])
+    expect(page.frames).toEqual([])
+    expect(page.spans.filter((a) => a[0] === 150)).toEqual([[150, 0, Math.PI * 2]])
+  })
+  it('leaves the panel\'s rose ticks out of its gaps, and the page\'s all in', () => {
+    const ticks = (o: Parameters<typeof sa>[0]) => sa(o).strokes.filter((p) => Math.abs(Math.hypot(p[0], p[1]) - (o?.panel ? 186 : 150)) < 1e-6).length
+    expect(ticks({})).toBe(12)
+    expect(ticks({ panel: true })).toBe(10) // north under the heading's box, south in the scale's gap
+    expect(ticks({ panel: true, heading: 15 * Math.PI / 180 })).toBe(12) // turned 15 degrees: both clear of the gaps
+    expect(sa({ panel: true }).text.map((t) => t[0])).toContain('N') // north is still named
+  })
+  it('labels the panel\'s tracks at 22 px and the page\'s at 14', () => {
+    const font = (panel: boolean) => sa({ known: [jet({})], panel }).text.find((t) => t[0] === '25')![3]
+    expect(font(false)).toBe('14px monospace')
+    expect(font(true)).toBe('22px monospace')
+  })
+  it('draws the carrier in its side\'s blue on the AMPCD, and green on a DDI', () => {
+    const boat = (display: string) => sa({ carrier: { x: 0, z: -10 * 1852 }, display }).boxes[0][2]
+    expect(boat('center')).toBe('#5a86ff')
+    expect(boat('left')).toBe('#39e07a')
+  })
+  it('leaves the range legends off the HUD view\'s panel, which nothing presses', () => {
+    expect(sa().legends).toEqual(['↑', '↓'])
+    expect(sa({ panel: true }).legends).toEqual([])
   })
 })
 
@@ -1022,6 +1351,47 @@ describe('the launch zones fly the radar trackfile, not the jet', () => {
   it('fires the AMRAAM with the departure the zone flies', () => {
     expect(lift('launch_amraam')).toContain('const { name, velocity }=amraam_departure(st);')
     expect(lift('launch_amraam')).toContain('m.vx=velocity.x; m.vy=velocity.y; m.vz=velocity.z;')
+  })
+  const shoot = (tracks: object[], clock = 10, radar: object = {}, jet: object = {}) => {
+    const handed: unknown[][] = []
+    new Function(
+      'missiles',
+      'RADAR',
+      'round_launch',
+      'radar_fixes',
+      `let sim_time=${clock}, radar_stamp=10;
+       const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:280, y:0, z:0 } }), store_position=()=>null, launch_puff=()=>{}, dress_round=()=>{};
+       const radar_own=()=>({ x:0, y:3000, z:0, heading:Math.PI/2 }); // the nose east, toward him
+       ${lift('filed')}
+       ${lift('sighted')}
+       ${lift('launch_amraam')}
+       launch_amraam({}, { pos:{ x:9000, y:3000, z:600 }, velx:0, vely:0, velz:250, ...${JSON.stringify(jet)} }, 7);`
+    )([{ active: false, mesh: {} }], { time: 50, tracks, silent: () => false, ...radar }, (...a: unknown[]) => handed.push(a), fixes)
+    return handed[0]
+  }
+  it("hands a fresh AMRAAM what the radar's trackfile holds of the target, not where he is", () => {
+    // painted 2 s ago at 9,500 m flying west at 250 m/s; he has since turned north
+    const [, , , estimate, supported] = shoot([{ id: 7, x: 9500, y: 3000, z: 0, vx: -250, vy: 0, vz: 0, at: 48 }])
+    expect(estimate).toEqual({ position: { x: 9000, y: 3000, z: 0 }, velocity: { x: -250, y: 0, z: 0 } })
+    expect(supported).toBe(true)
+    // the world has stepped half a second since the radar last did: the file is carried on to the world's clock
+    const [, , , later] = shoot([{ id: 7, x: 9500, y: 3000, z: 0, vx: -250, vy: 0, vz: 0, at: 48 }], 10.5)
+    expect((later as { position: { x: number } }).position.x).toBe(9500 - 250 * 2.5)
+    const [, , , none, blind] = shoot([]) // no trackfile: a visual shot
+    expect(none).toBeNull()
+    expect(blind).toBe(false)
+  })
+  it('hands a round fired before a fresh lock is first fixed the jet as that fix reads him (#221)', () => {
+    const [, , , first, supported] = shoot([], 10, { stt: 7 }) // locked this frame: no trackfile until the radar steps
+    expect(first).toEqual({ position: { x: 9000, y: 3000, z: 600 }, velocity: { x: 0, y: 0, z: 250 } })
+    expect(supported).toBe(true)
+    expect(shoot([], 10, { stt: 7, silent: () => true })[3]).toBeNull() // a silent radar fixes nothing
+    expect(shoot([], 10, { stt: 8 })[3]).toBeNull() // a lock on another jet
+    expect(shoot([], 10, { stt: null })[3]).toBeNull() // no lock
+    expect(shoot([], 10, { stt: 7 }, { jamming: true })[3]).toBeNull() // his jammer, beyond burn-through, starves the fix
+    expect(shoot([], 10, { stt: 7 }, { jamming: true, pos: { x: 5000, y: 3000, z: 600 } })[3]).not.toBeNull() // inside it, the skin echo wins
+    expect(shoot([], 10, { stt: 7 }, { pos: { x: -9000, y: 3000, z: 600 } })[3]).toBeNull() // behind: off the gimbal, the step breaks the lock
+    expect(shoot([], 10, { stt: 7 }, { pos: { x: 400000, y: 3000, z: 600 } })[3]).toBeNull() // past the hold range
   })
   it("flies the 9M's zone against it too, with the jet's own plume", () => {
     const z = zones()
@@ -1363,5 +1733,205 @@ describe('the sensor control switch and the TDC', () => {
     r.rdrPress(11)
     expect(r.levers.antenna.armed).toBe(false)
     expect(r.RADAR.elevation).toBeCloseTo(5 * Math.PI / 180)
+  })
+})
+
+// A replay runs no radar: the pilot's recorded picture (Radar, and the Lock and
+// Target ids, in hex as the recorder writes them) is put back each step, so
+// the HUD boxes the jet he boxed and ranges it as his radar did.
+describe('the HUD box in a replay: the recorded lock and target', () => {
+  type Jet = { group: { visible: boolean }; pos: THREE.Vector3; velx: number; vely: number; velz: number; reheat: number }
+  function replay() {
+    return new Function(
+      'Radar',
+      'THREE',
+      'Rwr',
+      'rwr_read',
+      'countermeasures',
+      'rwr_arrived',
+      'rwr_band',
+      `const RADAR=new Radar(), RADAR_FRAME=${FRAME}, RADAR_BARS=${JSON.stringify(BARS)}, D2R=Math.PI/180, RWR=new Rwr();
+       const suite=countermeasures.fresh(true), tones={ paints:0, alarm:0 };
+       const rwr_level=()=>1, audio_rwr_paint=()=>{ tones.paints++; }, audio_rwr=(alarm)=>{ tones.alarm=alarm; };
+       const buses={ ac:true }, fed=()=>true, ASPJ_TEST=2, sim_time=100;
+       let playback_radiating=null, playback_dispensing=false, playback_symbols=[], playback_alarm=null;
+       ${lift('rwr_alarm')}
+       const MULTIPLAYER=false, has_enemy=false, net=null, playback={};
+       const bandit={ group:{ visible:false } };
+       const jet=(x)=>({ group:{ visible:true }, pos:new THREE.Vector3(x,3000,0), velx:-200, vely:0, velz:0, reheat:0 });
+       const remotes=new Map([[2,jet(1500)],[15,jet(6000)]]);
+       let designated=-1;
+       ${lift('hud_target')}
+       ${lift('radar_target')}
+       ${lift('playback_sensor')}
+       ${lift('jammer_loud')}
+       ${lift('jammer_lamps')}
+       ${lift('dispenser_lit')}
+       return { RADAR, RWR, suite, tones, remotes, hud_target, radar_target, jammer_loud, jammer_lamps, dispenser_lit, step:(properties)=>playback_sensor(properties&&{ properties }) };`
+    )(Radar, THREE, Rwr, rwr_read, countermeasures, arrived, band) as {
+      RADAR: Radar
+      RWR: Rwr
+      suite: countermeasures.Suite
+      tones: { paints: number; alarm: number }
+      remotes: Map<number, Jet>
+      hud_target(): Jet | null
+      radar_target(track: number): { position: { x: number }; velocity: { x: number } } | null
+      jammer_loud(): boolean
+      jammer_lamps(): { transmit: boolean; receive: boolean }
+      dispenser_lit(): boolean
+      step(properties: Record<string, string> | null): void
+    }
+  }
+
+  it('boxes and ranges the jet his radar held locked', () => {
+    const r = replay()
+    r.step({ Radar: 'stt', Lock: '2', Target: '2' })
+    expect(r.hud_target()).toBe(r.remotes.get(2))
+    expect(r.RADAR.stt).toBe(2)
+    expect(r.radar_target(2)?.position.x).toBe(1500) // a trackfile where the recording has him
+    expect(r.radar_target(2)?.velocity.x).toBe(-200)
+  })
+
+  it('reads the ids as the recorder writes them, in hex', () => {
+    const r = replay()
+    r.step({ Radar: 'stt', Lock: 'f', Target: 'f' })
+    expect(r.hud_target()).toBe(r.remotes.get(15))
+    expect(r.radar_target(15)?.position.x).toBe(6000)
+  })
+
+  it("holds a box without a lock as the radar's L&S, and a silent radar's as visual only", () => {
+    const r = replay()
+    r.step({ Radar: 'tws', Target: '2' })
+    expect([r.RADAR.stt, r.RADAR.ls, r.RADAR.mode]).toEqual([null, 2, 'tws'])
+    expect(r.hud_target()).toBe(r.remotes.get(2))
+    expect(r.radar_target(2)).not.toBeNull()
+    r.step({ Radar: 'sil', Target: '2' })
+    expect(r.RADAR.silent()).toBe(true)
+    expect(r.hud_target()).toBe(r.remotes.get(2)) // boxed by eye
+    expect(r.radar_target(2)).toBeNull() // and nothing to range it with
+  })
+
+  it('boxes nothing he had not boxed, nothing gone, and nothing once the lock is recorded broken', () => {
+    const r = replay()
+    r.step({ Radar: 'rws' })
+    expect(r.hud_target()).toBeNull()
+    r.step({ Radar: 'stt', Lock: '2', Target: '2' })
+    r.remotes.get(2)!.group.visible = false
+    r.step({ Radar: 'stt', Lock: '2', Target: '2' })
+    expect(r.hud_target()).toBeNull()
+    expect(r.RADAR.stt).toBeNull()
+    r.remotes.get(2)!.group.visible = true
+    r.step({ Radar: 'stt', Lock: '2', Target: '2' })
+    r.step({ Radar: 'rws' }) // the lock dropped
+    expect([r.RADAR.stt, r.RADAR.tracks.length, r.hud_target()]).toEqual([null, 0, null])
+    r.step(null) // no jet of his at this moment
+    expect(r.hud_target()).toBeNull()
+  })
+
+  // The jammer, the RWR and the scan come back as the flight had them: the
+  // HUD's XMIT and JAM ARM, the RWR's symbols, lamps and tones, and the RDR
+  // page's antenna and bars are drawn from what was recorded.
+  it('puts the ECM knob and whether the jammer radiated back, older recordings reading 1 and 0', () => {
+    const r = replay()
+    r.step({ Radar: 'rws', Jammer: 'transmit', Radiating: '1' })
+    expect([r.suite.jammer, r.jammer_loud()]).toEqual(['transmit', true])
+    r.step({ Radar: 'rws', Jammer: 'transmit' }) // armed, nothing painting him
+    expect([r.suite.jammer, r.jammer_loud()]).toEqual(['transmit', false])
+    r.step({ Radar: 'rws', Jammer: 'standby' })
+    expect(r.suite.jammer).toBe('standby')
+    r.step({ Radar: 'rws', Jammer: '0' })
+    expect(r.suite.jammer).toBe('receive')
+    r.step({ Radar: 'rws', Jammer: '1' })
+    expect(r.suite.jammer).toBe('transmit')
+  })
+
+  it('lights XMIT and REC as the recording says the set radiated, whatever the rebuilt threat picture says (#221)', () => {
+    const r = replay()
+    r.step({ Radar: 'rws', Jammer: 'transmit', Radiating: '0', Rwr: '90l' }) // a lock on him, and the set silent: in its hold, or the lock seen too late
+    expect([r.jammer_lamps().transmit, r.jammer_lamps().receive]).toEqual([false, true])
+    r.step({ Radar: 'rws', Jammer: 'transmit', Radiating: '1', Rwr: '' }) // radiating through the hold after the lock went
+    expect([r.jammer_lamps().transmit, r.jammer_lamps().receive]).toEqual([true, false])
+    r.step({ Radar: 'rws', Jammer: 'standby', Radiating: '0' })
+    expect([r.jammer_lamps().transmit, r.jammer_lamps().receive]).toEqual([false, false])
+    r.step({ Radar: 'rws', Jammer: '1', RwrLock: '1', RwrMissile: '0' }) // a recording from before the radiation was recorded: the threat picture decides
+    expect([r.jammer_loud(), r.jammer_lamps().transmit]).toEqual([true, true])
+  })
+
+  it('puts the DISPENSER switch and the DISP light back, leaving the switch alone on an older recording', () => {
+    const r = replay()
+    r.suite.dispenser = 'off' // the replaying client's own
+    r.step({ Radar: 'rws', Dispenser: 'bypass', Dispensing: '0' })
+    expect([r.suite.dispenser, r.dispenser_lit()]).toEqual(['bypass', false])
+    r.step({ Radar: 'rws', Dispenser: 'on', Dispensing: '1' }) // a programme running
+    expect([r.suite.dispenser, r.dispenser_lit()]).toEqual(['on', true])
+    r.step({ Radar: 'rws', Dispenser: 'on', Dispensing: '0' })
+    expect(r.dispenser_lit()).toBe(false)
+    r.suite.dispenser = 'off'
+    r.step({ Radar: 'rws' }) // a recording from before the switch was recorded
+    expect([r.suite.dispenser, r.dispenser_lit()]).toEqual(['off', false])
+  })
+
+  it('draws the RWR contacts recorded, aged as they were, and sounds a new one', () => {
+    const r = replay()
+    r.step({ Radar: 'rws', Rwr: '90l;180@3;270m' })
+    expect(r.RWR.contacts.map((c) => [Math.round((c.bearing * 180) / Math.PI), c.locked, !!c.missile, r.RWR.time - c.at]))
+      .toEqual([[90, true, false, 0], [180, false, false, 3], [270, false, true, 0]])
+    expect([r.RWR.locked(), r.RWR.warned(), r.tones.alarm, r.tones.paints]).toEqual([true, true, 1, 1]) // a recording from before the engagement flag: the lock's slow warble
+    r.step({ Radar: 'rws', Rwr: '92l;180@3;270m' }) // the same three: no new paint
+    expect(r.tones.paints).toBe(1)
+    r.step({ Radar: 'rws', RwrLock: '0', RwrMissile: '0', Rwr: '' }) // the contacts gone
+    expect([r.RWR.contacts.length, r.RWR.locked(), r.tones.alarm]).toEqual([0, false, 0])
+  })
+  it("keys a match's seeker by its round, so one round keeps one symbol and one tone as it closes (#253)", () => {
+    expect(source).toMatch(/seekers\.push\(\{ id:"m"\+d\.number, x:at\.x, z:at\.z \}\)/)
+    const rwr = new Rwr()
+    const own = { x: 0, z: 0 }
+    let fresh = 0
+    for (let reach = 18000; reach > 2000; reach -= 250) fresh += rwr.step(0.1, own, [], () => 0, [{ id: 'm' + 9, x: 0, z: -reach }]).fresh
+    expect([fresh, rwr.contacts.length]).toEqual([1, 1])
+  })
+  it('sounds the short tone for a symbol moved between the search and lock bands, as the live set does (#221)', () => {
+    const r = replay()
+    r.step({ Radar: 'rws', Rwr: '90' })
+    expect(r.tones.paints).toBe(1)
+    r.step({ Radar: 'rws', Rwr: '91l' }) // the same radar, now locked on
+    expect(r.tones.paints).toBe(2)
+    r.step({ Radar: 'rws', Rwr: '92' }) // and back to search
+    expect(r.tones.paints).toBe(3)
+    r.step({ Radar: 'rws', Rwr: '93' })
+    expect(r.tones.paints).toBe(3)
+    r.step({ Radar: 'rws', Rwr: '200' }) // one search radar gone and another heard in the same step: the count holds, the symbol is new
+    expect(r.tones.paints).toBe(4)
+  })
+  it('draws and sounds a recorded engagement (#241): the contact flagged, the fast warble', () => {
+    const r = replay()
+    r.step({ Radar: 'rws', Rwr: '90le;270lme' })
+    expect(r.RWR.contacts.map((c) => !!c.engaged)).toEqual([true, true])
+    expect(r.tones.alarm).toBe(2)
+    r.step({ Radar: 'rws', Rwr: '90l' }) // he stopped guiding: the lock alone
+    expect(r.tones.alarm).toBe(1)
+  })
+
+  it('sounds a recording without contacts by its bare lock warning, with no symbol to draw', () => {
+    const r = replay()
+    r.step({ Radar: 'rws', RwrLock: '1', RwrMissile: '0' })
+    expect([r.RWR.contacts.length, r.tones.alarm]).toEqual([0, 1])
+    r.step({ Radar: 'rws', RwrLock: '1', RwrMissile: '1', RwrEngaged: '1' })
+    expect(r.tones.alarm).toBe(2)
+    r.step({ Radar: 'rws', RwrLock: '0', RwrMissile: '0' })
+    expect(r.tones.alarm).toBe(0)
+  })
+
+  it('points the antenna and sets the bars as they were', () => {
+    const r = replay()
+    r.step({ Radar: 'rws', Antenna: '-10', Bars: '4' })
+    expect(r.RADAR.elevation).toBeCloseTo((-10 * Math.PI) / 180)
+    expect(r.RADAR.centre.elevation).toBeCloseTo((-10 * Math.PI) / 180)
+    expect(r.RADAR.count()).toBe(4)
+  })
+
+  it('is put back once every jet of the step is placed', () => {
+    const step = lift('playback_step')
+    expect(step).toMatch(/seen\.add\(pose\.id\); playback_jet\(pose,dt\); \}[\s\S]*\n\tplayback_sensor\(own\);/)
   })
 })

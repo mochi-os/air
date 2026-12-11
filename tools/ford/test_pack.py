@@ -332,7 +332,7 @@ TOOLS = shutil.which("node") and Path("~/bin/bwrap-build").expanduser().exists()
 @unittest.skipUnless(TOOLS, "needs node, ~/bin/bwrap-build and ../gltfpack-native")
 class PackedTest(unittest.TestCase):
 	def test_a_model_packed_and_decoded_reads_as_built(self):
-		work = HERE / "references" / "pack" / "test"
+		work = pack.WORK / "test"
 		work.mkdir(parents=True, exist_ok=True)
 		build = ship(island={"name": "island", "parts": [(square(2), "grey")], "scale": [-1, 1, 1]})
 		(work / "merged.glb").write_bytes(merged(build))

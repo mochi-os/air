@@ -333,7 +333,8 @@ blender -b --factory-startup --python-use-system-env -P build.py -- OUT.glb OUT.
     normals and UVs (gltfpack's dropped degenerate triangles aside), every joint where it was and hanging from the
     same part, the kept parts whole, every mesh named, every material as it was. It exits non-zero on a finding.
 
-  Its working files go in `references/pack/`, inside the project, which the sandboxed encoders can reach. The
+  Its working files go in `apps/air/local/pack/` (ignored), inside the project, which the sandboxed encoders can reach,
+  and outside `tools/`, which the sandbox keeps read-only. The
   tools that read the game's model (`raycheck.py`, `skyprobe.py`) decode it through `pack.plain()`.
 - **The distant model:** `web/src/assets/ford-far.glb`, from the same build by `python3 -I far.py OUT.glb OUT.json
   ford-far.glb`. Past `CARRIER_LIMIT` (engine.ts: about 2.9 km, back to the full model at about 2.5 km) the engine

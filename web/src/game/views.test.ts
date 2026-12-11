@@ -1,0 +1,158 @@
+// Copyright © 2026 Mochisoft OÜ
+// SPDX-License-Identifier: AGPL-3.0-only
+// This file is part of Mochi, licensed under the GNU AGPL v3 with the
+// Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { describe, expect, it } from 'vitest'
+import {
+  BACK,
+  BEHIND,
+  BEYOND,
+  HOLD,
+  RISE,
+  declutter_load,
+  follow,
+  newer,
+  oldest,
+  overlay_kept,
+  overlay_load,
+  overlay_next,
+  overlay_shows,
+  ring,
+  vantage_load,
+  vantage_next,
+  vantage_place,
+  watch_on,
+  type Flying,
+  type Overlay,
+} from './views'
+
+// The HUD view's overlay (#260): its key pressed again steps from the SA
+// panel with the edge display, to the edge display, the HUD alone and the
+// world alone, and round again.
+describe("the HUD view's overlay", () => {
+  it('steps full, edge, clean, bare and round', () => {
+    const seen: Overlay[] = []
+    let o: Overlay = 'full'
+    for (let i = 0; i < 5; i++) {
+      seen.push(o)
+      o = overlay_next(o)
+    }
+    expect(seen).toEqual(['full', 'edge', 'clean', 'bare', 'full'])
+  })
+
+  it('draws the panel only at full, the edge to edge, and the HUD and its messages to clean', () => {
+    const table = (['full', 'edge', 'clean', 'bare'] as Overlay[]).map((o) =>
+      (['panel', 'edge', 'messages', 'symbology'] as const).map((p) => overlay_shows(o, p))
+    )
+    expect(table).toEqual([
+      [true, true, true, true],
+      [false, true, true, true],
+      [false, false, true, true],
+      [false, false, false, false],
+    ])
+  })
+
+  it('keeps every overlay for the next flight but the bare one, which it keeps as the clean HUD', () => {
+    expect((['full', 'edge', 'clean', 'bare'] as Overlay[]).map(overlay_kept)).toEqual(['full', 'edge', 'clean', 'clean'])
+  })
+
+  it('reads the saved overlay, a bare one as clean, and a config from before it by the SA panel switch', () => {
+    expect(overlay_load({ overlay: 'clean', repeater: 'sa' })).toBe('clean')
+    expect(overlay_load({ overlay: 'bare' })).toBe('clean')
+    for (const repeater of ['sa', 'left', 'right', 'center', 'rwr']) expect(overlay_load({ repeater })).toBe('full')
+    for (const repeater of [undefined, '', 'radar', 'toString', 3]) expect(overlay_load({ repeater })).toBe('edge')
+    expect(overlay_load({ overlay: 'loud' })).toBe('edge') // nothing it knows: a new player's, without the panel
+  })
+})
+
+describe("the HUD's saved reject switch", () => {
+  it('reads NORM, REJ 1 and REJ 2, and NORM for anything else', () => {
+    expect([0, 1, 2, 3, -1, '2', undefined, null].map((declutter) => declutter_load({ declutter }))).toEqual([0, 1, 2, 0, 0, 0, 0, 0])
+  })
+})
+
+describe('ring', () => {
+  it('steps to the next, round to the first, and starts at the first for one not in it', () => {
+    expect(ring(['a', 'b', 'c'], 'a')).toBe('b')
+    expect(ring(['a', 'b', 'c'], 'c')).toBe('a')
+    expect(ring(['a', 'b', 'c'], 'z')).toBe('a')
+    expect(ring([], 'a')).toBeUndefined()
+  })
+})
+
+// The weapon view (#263)
+const at = (x: number, y = 0, z = 0) => ({ x, y, z })
+function round(key: string, age: number, aim: { x: number; y: number; z: number } | null = at(1000)): Flying {
+  return { key, age, position: at(0), velocity: at(300), aim }
+}
+
+describe("the weapon view's camera", () => {
+  it('steps from the weapon to behind it to its target, and round', () => {
+    expect([vantage_next('weapon'), vantage_next('behind'), vantage_next('target')]).toEqual(['behind', 'target', 'weapon'])
+  })
+  it('reads the saved camera, the weapon for anything else', () => {
+    expect([vantage_load({ vantage: 'target' }), vantage_load({ vantage: 'nose' }), vantage_load({})]).toEqual(['target', 'weapon', 'weapon'])
+  })
+})
+
+describe('which weapon the view rides', () => {
+  const list = [round('m2', 1.5), round('m0', 6), round('d7', 3)]
+  it('enters on the one flying longest', () => {
+    expect(oldest(list)?.key).toBe('m0')
+    expect(oldest([])).toBeUndefined()
+  })
+  it('steps to the next newer, the newest going round to the oldest, and to the oldest from one not flying', () => {
+    expect(newer(list, 'm0')?.key).toBe('d7')
+    expect(newer(list, 'd7')?.key).toBe('m2')
+    expect(newer(list, 'm2')?.key).toBe('m0')
+    expect(newer(list, 'gone')?.key).toBe('m0')
+  })
+})
+
+describe('following the weapon', () => {
+  it('takes its new state while it flies', () => {
+    const w = watch_on(round('m0', 1), 'hud')
+    const next = follow(w, [{ ...round('m0', 1.1), position: at(30) }], 10)
+    expect(next).toMatchObject({ key: 'm0', age: 1.1, position: at(30), ended: null, back: 'hud' })
+  })
+  it('holds where it went for HOLD seconds, then takes up the oldest still flying', () => {
+    const w = watch_on({ ...round('m0', 4), position: at(900) }, 'chase')
+    const gone = follow(w, [round('m1', 2), round('m2', 3)], 10)!
+    expect(gone).toMatchObject({ key: 'm0', ended: 10, position: at(900), back: 'chase' })
+    expect(follow(gone, [round('m1', 2), round('m2', 3)], 10 + HOLD - 0.01)).toBe(gone)
+    expect(follow(gone, [round('m1', 2), round('m2', 3)], 10 + HOLD)).toMatchObject({ key: 'm2', ended: null, back: 'chase' })
+  })
+  it('gives the view back once the hold is over with none in flight', () => {
+    const gone = follow(watch_on(round('m0', 4), 'cockpit'), [], 20)!
+    expect(follow(gone, [], 20 + HOLD)).toBeNull()
+  })
+  it('takes a younger round in the same slot for a new one, not the one watched', () => {
+    const w = watch_on(round('m3', 9), 'hud')
+    expect(follow(w, [round('m3', 0.2)], 5)).toMatchObject({ key: 'm3', ended: 5, age: 9 })
+  })
+})
+
+describe("the weapon view's camera place", () => {
+  const w = watch_on({ key: 'm0', age: 2, position: at(0, 1000, 0), velocity: at(0, 0, 300), aim: at(1000, 1000, 0) }, 'hud')
+  it('on the weapon, just ahead of its nose, looks at what it guides on', () => {
+    expect(vantage_place('weapon', w)).toEqual({ eye: at(2, 1000, 0), look: at(1000, 1000, 0) })
+  })
+  it('behind it, above the line, with it in the foreground', () => {
+    expect(vantage_place('behind', w)).toEqual({ eye: at(-BEHIND, 1000 + RISE, 0), look: at(1000, 1000, 0) })
+  })
+  it('beyond its target, looking back at it', () => {
+    expect(vantage_place('target', w)).toEqual({ eye: at(1000 + BEYOND, 1000 + 2 * RISE, 0), look: at(0, 1000, 0) })
+  })
+  it('along its flight path with nothing to guide on, the view from the target falling back to behind', () => {
+    const loose = { ...w, aim: null }
+    expect(vantage_place('weapon', loose)).toEqual({ eye: at(0, 1000, 2), look: at(0, 1000, 1000) })
+    expect(vantage_place('target', loose)).toEqual(vantage_place('behind', loose))
+  })
+  it('stands back from where a weapon went, the burst in front of it', () => {
+    const held = vantage_place('weapon', { ...w, ended: 3 })
+    expect(held.eye.x).toBeCloseTo(2 - BACK)
+    expect(held.look).toEqual(at(1000, 1000, 0))
+    const beyond = vantage_place('target', { ...w, ended: 3 })
+    expect(beyond.eye.x).toBeGreaterThan(1000 + BEYOND) // pulled away from the burst, not into it
+  })
+})

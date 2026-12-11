@@ -96,11 +96,13 @@ import {
   type LobbyWatch,
   type WorldChatLine,
 } from '../game/net'
+import * as countermeasures from '../game/countermeasures'
 import {
   FUEL,
   PRESETS,
   asymmetry,
   chosen,
+  missiles_loaded,
   normalize,
   outcome,
   outcomes,
@@ -116,7 +118,7 @@ import { LobbyFailure, Multiplayer } from './Multiplayer'
 import { ServerList, ServerRow } from './ServerList'
 import { SettingsDialog } from './SettingsDialog'
 import { CLOUD_ICONS, START_ICONS, TOD_ICONS } from './menu-icons'
-import { SliderRow, SwitchRow, MenuDialog } from './menu-parts'
+import { SliderRow, SplitRow, SwitchRow, MenuDialog } from './menu-parts'
 import { FeedbackDialog } from './Feedback'
 
 const LoadoutPreview = lazy(() =>
@@ -341,20 +343,64 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
 // config that has none.
 const FULL_FUEL = 10800
 
+// The dispenser programme of the fight a loadout is armed for (#221), which
+// decides the split a preset leaves to it and whether chaff is carried at all,
+// read as the engine's dispenser_programme reads the fight: single player's
+// BVR duel is the radar programme's, a joust or free flight inside it is
+// heaters or guns by the loadout; a match is its weapons class and, in a
+// joust, its start, the class derived from the missiles boolean for an old
+// server's match as the world server's Create derives it.
+function solo(config: MissionConfig): countermeasures.Programme {
+  const rule =
+    config.duel === 'bvr'
+      ? 'open'
+      : missiles_loaded(normalize(config.stores))
+        ? 'fox2'
+        : 'guns'
+  return countermeasures.programme(
+    rule,
+    config.task === 'joust' && config.duel === 'bvr'
+  )
+}
+function rival(fight: {
+  parameters: Record<string, unknown>
+  mode: string
+}): countermeasures.Programme {
+  const rules = fight.parameters
+  const weapons =
+    rules.weapons === 'guns' ||
+    rules.weapons === 'fox2' ||
+    rules.weapons === 'open'
+      ? rules.weapons
+      : rules.missiles === true
+        ? 'open'
+        : 'guns'
+  return countermeasures.programme(
+    weapons,
+    fight.mode === 'joust' && rules.start === 'bvr'
+  )
+}
+
 function Armament({
   stores,
   fuel,
+  chaff,
+  fight,
   catapult,
   onChange,
   onFuel,
+  onChaff,
   onPreset,
 }: {
   stores: Record<string, StationSlot>
   fuel: number
+  chaff?: number | null // the dispenser's chaff bundles the pilot set, the rest of its cartridges flares (#233); null or none for the fight's own
+  fight: countermeasures.Programme // the programme of the fight the loadout is armed for (#221): the slider shows what the jet loads in it
   catapult: boolean
   onChange: (stores: Record<string, StationSlot>) => void
   onFuel: (fuel: number) => void
-  onPreset: (stores: Record<string, StationSlot>, fuel: number) => void
+  onChaff: (chaff: number) => void
+  onPreset: (stores: Record<string, StationSlot>, fuel: number, chaff: number | null) => void
 }) {
   // Through the app's formatter, not the browser's: the flight log and the
   // server list already group their numbers on the account's locale, and this
@@ -376,7 +422,7 @@ function Armament({
     }
   }, [book])
   const loadout = normalize(stores)
-  const preset = chosen(loadout, fuel)
+  const preset = chosen(loadout, fuel, chaff)
   const positions: Record<number, ReactNode> = {
     1: <Trans>Left wingtip</Trans>,
     2: <Trans>Left wing</Trans>,
@@ -445,32 +491,39 @@ function Armament({
         </LazyBoundary>
       </div>
 
-      <div className='flex flex-wrap gap-2'>
-        {presets.map((entry) => {
+      {(() => {
+        // The presets stand in the station grid's middle column, each on a
+        // station row, where only the centreline's cell sat at the foot: a row
+        // of their own pushed the dialog past its height (#261).
+        const preset_cell = (entry: (typeof presets)[number]) => {
           const active = preset === entry.name
           return (
-            <Button
-              key={entry.name}
-              type='button'
-              variant='outline'
-              size='sm'
-              aria-pressed={active}
-              className={cn(
-                'flex-1 gap-1.5 text-xs font-semibold',
-                active && 'bg-primary/10 text-primary'
-              )}
-              onClick={() =>
-                onPreset(structuredClone(PRESETS[entry.name]), FUEL[entry.name])
-              }
-            >
-              {active && <Check className='size-3.5' />}
-              {entry.title}
-            </Button>
+            <div key={entry.name} className='space-y-1'>
+              {/* a station label's height, so the button sits level with that row's dropdown */}
+              <div className='h-4' aria-hidden />
+              <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                aria-pressed={active}
+                className={cn(
+                  'h-7 w-full gap-1.5 text-xs font-semibold',
+                  active && 'bg-primary/10 text-primary'
+                )}
+                onClick={() =>
+                  onPreset(
+                    structuredClone(PRESETS[entry.name]),
+                    FUEL[entry.name],
+                    null // the fight's own split (#221)
+                  )
+                }
+              >
+                {active && <Check className='size-3.5' />}
+                {entry.title}
+              </Button>
+            </div>
           )
-        })}
-      </div>
-
-      {(() => {
+        }
         const cell = (station: number) => {
           const slot = loadout[String(station)]
           const open = outcomes(station)
@@ -522,7 +575,10 @@ function Armament({
         return (
           <div className='grid grid-cols-3 gap-2'>
             <div className='space-y-1.5'>{[9, 8, 7, 6].map(cell)}</div>
-            <div className='flex flex-col justify-end'>{[5].map(cell)}</div>
+            <div className='space-y-1.5'>
+              {presets.map(preset_cell)}
+              {[5].map(cell)}
+            </div>
             <div className='space-y-1.5'>{[1, 2, 3, 4].map(cell)}</div>
           </div>
         )
@@ -538,6 +594,19 @@ function Armament({
         suffix=' lb'
         tight
         onChange={onFuel}
+      />
+
+      {/* One slider across the dispenser's cartridges (#233): the track left of
+          the thumb is chaff, the rest flares, so more of one is less of the
+          other. */}
+      <SplitRow
+        left={<Trans>Chaff</Trans>}
+        right={<Trans>Flares</Trans>}
+        value={countermeasures.split(chaff ?? undefined, fight).chaff}
+        total={countermeasures.CARTRIDGES}
+        tight
+        disabled={fight.chaff.count === 0}
+        onChange={onChaff}
       />
 
       {book && (
@@ -1452,24 +1521,28 @@ function ServerFlow({
             onRules={(rules) => set('rules', rules)}
             stores={config.stores}
             fuel={Number(config.fuel) || FULL_FUEL}
+            chaff={config.chaff}
             /* The same editor the mission panel uses, so a match is armed and
                fuelled exactly as single player is (2026-09-15). Every join
                carries it — the creator's as much as anyone else's — and the
                match's weapons class clamps the result at the server. There is
                no catapult in multiplayer (every spawn is airborne on the merge
                ring), so that warning is not passed. */
-            loadout={
+            loadout={(fight) => (
               <Armament
                 stores={config.stores}
                 fuel={Number(config.fuel) || FULL_FUEL}
+                chaff={config.chaff}
+                fight={rival(fight)}
                 catapult={false}
                 onChange={(v) => set('stores', v)}
                 onFuel={(v) => set('fuel', v)}
-                onPreset={(stores, fuel) =>
-                  onChange({ ...config, stores, fuel })
+                onChaff={(v) => set('chaff', v)}
+                onPreset={(stores, fuel, chaff) =>
+                  onChange({ ...config, stores, fuel, chaff })
                 }
               />
-            }
+            )}
             /* The recordings question rides the dialog every join and create
                passes through, until it is answered, as single player's Fly
                asks it (#106). */
@@ -1589,12 +1662,12 @@ function MissionPanel({
                     options={[
                       {
                         value: 'merge',
-                        label: <Trans>WVR, fight's on at the pass</Trans>,
+                        label: <Trans>Dogfight, weapons disabled until the merge</Trans>,
                         icon: START_ICONS.merge,
                       },
                       {
                         value: 'bvr',
-                        label: <Trans>BVR, fight's on from the start</Trans>,
+                        label: <Trans>Beyond visual range</Trans>,
                         icon: START_ICONS.bvr,
                       },
                     ]}
@@ -1760,10 +1833,15 @@ function MissionPanel({
         <Armament
           stores={config.stores}
           fuel={Number(config.fuel) || FULL_FUEL}
+          chaff={config.chaff}
+          fight={solo(config)}
           catapult={config.start === 'carrier'}
           onChange={(v) => set('stores', v)}
           onFuel={(v) => set('fuel', v)}
-          onPreset={(stores, fuel) => onChange({ ...config, stores, fuel })}
+          onChaff={(v) => set('chaff', v)}
+          onPreset={(stores, fuel, chaff) =>
+            onChange({ ...config, stores, fuel, chaff })
+          }
         />
       </section>
     </div>

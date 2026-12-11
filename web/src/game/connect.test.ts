@@ -12,11 +12,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@mochi/web', () => ({ createAppClient: () => ({}) }))
 const { connect } = await import('./net')
+const { cbor_encode } = await import('./cbor')
+const { frame } = await import('./framing')
 
 // Transport is a stand-in WebTransport: ready when told, a stream whose
-// reader never answers (the welcome still in flight), and its closes counted.
+// reader never answers (the welcome still in flight) unless it is given an
+// opening frame, a writer that is granted credit unless told otherwise, and
+// its closes counted.
 class Transport {
   static made: Transport[] = []
+  static credit = true // the stream takes the join's write
+  static opening: Uint8Array | null = null // the server's first frame, or none ever
   closed = 0
   open: () => void = () => {}
   ready = new Promise<void>((resolve) => (this.open = resolve))
@@ -24,9 +30,16 @@ class Transport {
     Transport.made.push(this)
   }
   createBidirectionalStream() {
+    let opening = Transport.opening
+    const read = () => {
+      if (!opening) return new Promise(() => {})
+      const value = opening
+      opening = null
+      return Promise.resolve({ value, done: false })
+    }
     return Promise.resolve({
-      writable: { getWriter: () => ({ write: () => Promise.resolve() }) },
-      readable: { getReader: () => ({ read: () => new Promise(() => {}), releaseLock: () => {}, cancel: () => Promise.resolve() }) },
+      writable: { getWriter: () => ({ write: () => (Transport.credit ? Promise.resolve() : new Promise(() => {})) }) },
+      readable: { getReader: () => ({ read, releaseLock: () => {}, cancel: () => Promise.resolve() }) },
     })
   }
   close() {
@@ -36,6 +49,10 @@ class Transport {
 ;(globalThis as unknown as { WebTransport: unknown }).WebTransport = Transport
 afterEach(() => {
   Transport.made = []
+  Transport.credit = true
+  Transport.opening = null
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
 })
 
 const join = { address: 'https://127.0.0.1:4433', session: 's', name: 'n', server: 'https://127.0.0.1:4433' } as Parameters<typeof connect>[0]
@@ -57,6 +74,52 @@ describe('a dial the engine abandons', () => {
     await new Promise((r) => setTimeout(r, 0)) // through the stream and the join, to the welcome's wait
     quit.abort()
     await expect(dialled).rejects.toThrow()
+    expect(Transport.made[0].closed).toBe(1)
+  })
+
+  // A server that never grants the stream credit leaves the join's write
+  // pending: abandoned there, the dial held its transport open for good.
+  it('closes its transport and rejects while the join waits for the stream to take it', async () => {
+    Transport.credit = false
+    const quit = new AbortController()
+    const dialled = connect(join, handlers, quit.signal)
+    Transport.made[0].open()
+    await new Promise((r) => setTimeout(r, 0)) // through the stream, to the join's write
+    quit.abort()
+    await expect(dialled).rejects.toThrow()
+    expect(Transport.made[0].closed).toBe(1)
+  })
+
+  it('fails at the deadline when the stream never takes the join', async () => {
+    vi.useFakeTimers()
+    Transport.credit = false
+    const dialled = connect(join, handlers)
+    const failed = expect(dialled).rejects.toThrow('join timeout')
+    Transport.made[0].open()
+    await vi.advanceTimersByTimeAsync(10000)
+    await failed
+    expect(Transport.made[0].closed).toBe(1)
+  })
+
+  it("lets the map's fetch go and closes its transport when abandoned while the map loads", async () => {
+    Transport.opening = frame(cbor_encode({ kind: 'welcome', slot: 1, players: [], spawn: { map: { name: 'midway' } } }))
+    const asked: AbortSignal[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: string, init: RequestInit) => {
+        const signal = init.signal as AbortSignal
+        asked.push(signal)
+        return new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason)))
+      })
+    )
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const quit = new AbortController()
+    const dialled = connect(join, handlers, quit.signal)
+    Transport.made[0].open()
+    await vi.waitFor(() => expect(asked).toHaveLength(1)) // the welcome is in, the map on its way
+    quit.abort()
+    await expect(dialled).rejects.toThrow()
+    expect(asked[0].aborted).toBe(true)
     expect(Transport.made[0].closed).toBe(1)
   })
 

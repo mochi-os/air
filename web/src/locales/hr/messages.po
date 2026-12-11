@@ -43,6 +43,7 @@ msgstr "(vi)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[nije postavljeno]"
@@ -79,7 +80,7 @@ msgstr "{0, plural, one {# rezultat} few {# rezultata} other {# rezultata}}"
 msgid "{0, plural, one {# round taken} other {# rounds taken}}"
 msgstr "{0, plural, one {Primljen # pogodak} few {Primljena # pogotka} other {Primljeno # pogodaka}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -162,10 +163,6 @@ msgstr "{count, plural, one {#tj} other {#tj}}"
 msgid "{day}, {from} to {to}"
 msgstr "{day}, od {from} do {to}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "Naziv {entityLabel}"
-
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
@@ -220,6 +217,10 @@ msgstr "{unreadCount, plural, one {Otvori izbornik (# nepročitana obavijest)} f
 #: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} se sudario s {other}"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} collided with a wreck"
+msgstr "{victim} se sudario s olupinom"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
@@ -432,10 +433,6 @@ msgstr "Svi načini"
 msgid "All servers"
 msgstr "Svi poslužitelji"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Dopusti svima da traže {entityLabel}"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Allow developers to read your flight recordings to improve the game"
@@ -444,6 +441,11 @@ msgstr "Dopusti razvojnim programerima da čitaju vaše snimke letova radi pobol
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Dopusti sortiranje po"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Jantarna"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ambient"
@@ -652,6 +654,10 @@ msgstr "Najbolje jedrenje (bez motora)"
 msgid "Best sustained turn speed"
 msgstr "Brzina najboljeg ustaljenog zaokreta"
 
+#: src/components/MissionSetup.tsx
+msgid "Beyond visual range"
+msgstr "Izvan vizualnog dometa"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
 msgstr "Binarna datoteka nije prikazana"
@@ -660,10 +666,18 @@ msgstr "Binarna datoteka nije prikazana"
 msgid "BINGO FUEL"
 msgstr "BINGO GORIVO"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Crna"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "Blokiraj {name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Blokiraj člana"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -684,6 +698,11 @@ msgstr "Blokovi"
 #: src/components/Multiplayer.tsx
 msgid "Blue"
 msgstr "Plavi"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Plava"
 
 #: src/components/GameCanvas.tsx
 msgid "BLUE {score}"
@@ -764,10 +783,6 @@ msgstr "Mapiranja gumba"
 #: src/components/Multiplayer.tsx
 msgid "BVR — weapons free from spawn"
 msgstr "BVR — oružje slobodno od početka"
-
-#: src/components/MissionSetup.tsx
-msgid "BVR, fight's on from the start"
-msgstr "BVR, oružje slobodno od početka"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -893,6 +908,7 @@ msgstr "Kategorija ažurirana"
 msgid "Centreline"
 msgstr "Središnja linija"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chaff"
 msgstr "Dipolni reflektori"
@@ -976,9 +992,15 @@ msgstr "Odaberite vrijeme"
 msgid "Choose language"
 msgstr "Odaberite jezik"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Klasa"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -994,10 +1016,6 @@ msgstr "Očisti"
 msgctxt "weather"
 msgid "Clear"
 msgstr "Vedro"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "Očisti sve"
 
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
@@ -1024,13 +1042,9 @@ msgstr "Zatvori"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Zatvori navigaciju"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Zatvori ploču"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1051,6 +1065,10 @@ msgstr "Font zaslona u kokpitu <0>“Hornet Display”</0> autora <1>Mørkvitnir
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
 msgstr "Pogled iz kokpita"
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit view options"
+msgstr "Opcije pogleda iz kokpita"
 
 #: src/components/MissionSetup.tsx
 msgid "Cold and dark"
@@ -1082,6 +1100,10 @@ msgstr "SUDAR"
 #: src/components/GameCanvas.tsx
 msgid "COLLIDED WITH {callsign}"
 msgstr "SUDAR S {callsign}"
+
+#: src/components/GameCanvas.tsx
+msgid "COLLIDED WITH A WRECK"
+msgstr "SUDAR S OLUPINOM"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1180,10 +1202,6 @@ msgstr "Sadržaj nije pronađen."
 msgid "Content not modified"
 msgstr "Sadržaj nije izmijenjen"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Kontekstualne informacije i detalji."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/components/Multiplayer.tsx
 msgid "Continue"
@@ -1206,6 +1224,7 @@ msgid "Copied"
 msgstr "Kopirano"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Kopirano u međuspremnik"
@@ -1307,10 +1326,6 @@ msgstr "SRUŠENO"
 msgid "Create"
 msgstr "Stvori"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Stvori {entityLabel}"
-
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
@@ -1349,10 +1364,6 @@ msgstr "Zasluge"
 msgid "Cumulus"
 msgstr "Kumulus"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Trenutna lokacija"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
@@ -1362,6 +1373,11 @@ msgstr "Prilagođeno"
 #: src/components/MatchLog.tsx
 msgid "CUT"
 msgstr "OPASNO"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Cijan"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cycle view"
@@ -1529,10 +1545,6 @@ msgstr "Razina detalja"
 msgid "Details"
 msgstr "Detalji"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Panel s detaljima"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Detect"
@@ -1602,12 +1614,12 @@ msgid "DISPENSER OFF"
 msgstr "IZBACIVAČ ISKLJUČEN"
 
 #: src/components/SettingsDialog.tsx
-msgid "Display repeater"
-msgstr "Ponavljač zaslona"
-
-#: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Pogled zaslona"
+
+#: src/components/SettingsDialog.tsx
+msgid "Display view options"
+msgstr "Opcije pogleda zaslona"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
@@ -1616,6 +1628,10 @@ msgstr "Prikazuje mobilnu bočnu traku."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Ne odgovara traženom uzorku"
+
+#: src/components/MissionSetup.tsx
+msgid "Dogfight, weapons disabled until the merge"
+msgstr "Bliska zračna borba, oružje isključeno do spajanja"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1652,6 +1668,10 @@ msgstr "UDALJAVA SE"
 #: src/components/Multiplayer.tsx
 msgid "Drone"
 msgstr "Dron"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Duplicirao"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1878,13 +1898,19 @@ msgid "Failed to add account"
 msgstr "Dodavanje računa nije uspjelo"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
 msgstr "Kopiranje nije uspjelo"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Stvaranje stavke nije uspjelo"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Stvaranje veze nije uspjelo"
 
@@ -2054,6 +2080,10 @@ msgstr "zakrilca"
 #: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "baklje"
+
+#: src/components/MissionSetup.tsx
+msgid "Flares"
+msgstr "Baklje"
 
 #: src/components/GameCanvas.tsx
 msgid "FLARES"
@@ -2238,6 +2268,11 @@ msgstr "Grafika"
 msgid "Graphics preset"
 msgstr "Grafički predložak"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Zelena"
+
 #: src/components/MissionSetup.tsx
 msgid "Gross weight"
 msgstr "Ukupna težina"
@@ -2295,6 +2330,10 @@ msgstr "Postavi smjer lijevo"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Postavi smjer desno"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Heksadecimalni kod"
 
 #: src/components/SettingsDialog.tsx
 msgid "High"
@@ -2358,7 +2397,13 @@ msgstr "HUD igle: drži glisadu i središnju crtu"
 msgid "HUD view"
 msgstr "HUD pogled"
 
+#: src/components/SettingsDialog.tsx
+msgid "HUD view options"
+msgstr "Opcije HUD pogleda"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -2600,6 +2645,10 @@ msgstr "Lijevo krilo"
 msgid "Left wingtip"
 msgstr "Vrh lijevog krila"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Samo slova, brojke, crtice i podvlake"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Samo slova, brojevi, razmaci, crtice i kose crte"
@@ -2628,11 +2677,9 @@ msgstr "SVJETLA"
 msgid "Lights test"
 msgstr "Test svjetala"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "Poveznica"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Veze"
@@ -2681,10 +2728,6 @@ msgstr "Učitavanje..."
 #: src/components/Multiplayer.tsx
 msgid "Loadout"
 msgstr "Naoružanje"
-
-#: src/components/GameCanvas.tsx
-msgid "LOCK REQUIRED"
-msgstr "POTREBAN ZAHVAT"
 
 #: src/routes/log.tsx
 msgid "Log"
@@ -2833,6 +2876,7 @@ msgid "menu"
 msgstr "izbornik"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Menu"
 msgstr "Izbornik"
@@ -2933,9 +2977,19 @@ msgstr "Mjesec"
 msgid "Moon from the <0>CGI Moon Kit</0> by <1>NASA’s Scientific Visualization Studio</1>, built from the <2>Lunar Reconnaissance Orbiter</2> camera mosaic (public domain); positions from <3>JPL Horizons</3>. Modified: rendered as the near side seen from Midway at the game’s day and night times."
 msgstr "Mjesec iz <0>CGI Moon Kit</0> autora <1>NASA Scientific Visualization Studio</1>, izrađen iz mozaika kamere <2>Lunar Reconnaissance Orbiter</2> (javno vlasništvo); položaji iz <3>JPL Horizons</3>. Izmijenjeno: prikazan kao bliža strana viđena s Midwaya u dnevnom i noćnom vremenu igre."
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Više akcija"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "Više opcija"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Premjesti u"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -2969,6 +3023,7 @@ msgstr "MEĐUSOBNO OBARANJE"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Name"
 msgstr "Naziv"
 
@@ -3096,18 +3151,10 @@ msgstr "Nije pronađen nijedan korisnik"
 msgid "No places found"
 msgstr "Nije pronađeno nijedno mjesto"
 
-#: src/components/GameCanvas.tsx
-msgid "NO RADAR LOCK"
-msgstr "NEMA RADARSKOG ZAHVATA"
-
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "No results found"
 msgstr "Nema rezultata"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "Nema rezultata."
 
 #: src/components/GameCanvas.tsx
 msgid "NO TANKS"
@@ -3137,6 +3184,10 @@ msgstr "Nije pronađen nijedan korisnik"
 msgid "No views"
 msgstr "Nema pregleda"
 
+#: src/components/GameCanvas.tsx
+msgid "NO WEAPON IN FLIGHT"
+msgstr "NEMA ORUŽJA U LETU"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
@@ -3151,6 +3202,7 @@ msgstr "BEZ OCJENE"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3257,10 +3309,6 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Uključeno"
-
 #: src/components/GameCanvas.tsx
 msgid "On catapult: extend launch bar to hook up"
 msgstr "Na katapultu: spusti startnu polugu za zakačivanje"
@@ -3292,7 +3340,6 @@ msgid "Open menu"
 msgstr "Otvori izbornik"
 
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Otvori navigaciju"
 
@@ -3323,6 +3370,11 @@ msgstr "Naziv opcije"
 msgid "Options"
 msgstr "Opcije"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Narančasta"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
 msgstr "Ostalo"
@@ -3340,18 +3392,6 @@ msgstr "Premošćenje G-limita"
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Owner"
 msgstr "Vlasnik"
-
-#: src/components/GameCanvas.tsx
-msgid "PADLOCK"
-msgstr "POGLED VEZAN"
-
-#: src/components/GameCanvas.tsx
-msgid "PADLOCK OFF"
-msgstr "POGLED SLOBODAN"
-
-#: src/components/SettingsDialog.tsx
-msgid "Padlock view"
-msgstr "Pogled sa zaključanim ciljem"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3428,6 +3468,11 @@ msgstr "PILOT POGINUO"
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
 msgstr "Pilot poginuo"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Ružičasta"
 
 #: src/components/GameCanvas.tsx
 msgid "pitch"
@@ -3560,6 +3605,10 @@ msgid "Profile saved"
 msgstr "Profil spremljen"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Prompt vraćen na zadano"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Prompt spremljen"
 
@@ -3665,6 +3714,11 @@ msgstr "Snimka je spremljena"
 msgid "Red"
 msgstr "Crveni"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Crvena"
+
 #: src/components/GameCanvas.tsx
 msgid "RED {score}"
 msgstr "CRVENI {score}"
@@ -3722,19 +3776,13 @@ msgstr "Podsjetnik"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Remove"
 msgstr "Ukloni"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Ukloni filter {0}"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3773,6 +3821,10 @@ msgstr "Ukloni stavku"
 msgid "Remove link"
 msgstr "Ukloni poveznicu"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Ukloni člana"
+
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 msgid "Rename"
@@ -3797,10 +3849,11 @@ msgstr "Ponavlja se"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "Odgovori"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "Odgovori korisniku {0}"
@@ -3932,12 +3985,9 @@ msgid "RSS access revoked"
 msgstr "RSS pristup opozvan"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "RSS kanal"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS URL kopiran u međuspremnik"
 
 #: src/components/GameCanvas.tsx
 msgid "RUN UP ENGINE"
@@ -3976,12 +4026,10 @@ msgstr "Razina mora iz modela <0>Earth Gravitational Model 2008</0> organizacije
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "Pretraži"
 
@@ -4180,6 +4228,7 @@ msgstr "Sjene"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "Podijeli"
 
@@ -4236,6 +4285,11 @@ msgstr "Samo jedan red teksta"
 #: src/components/MissionSetup.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Najbolje penjanje s jednim motorom (Vyse, naknadno izgaranje)"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Škriljasto siva"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4298,10 +4352,6 @@ msgstr "Podijeli"
 #: src/components/GameCanvas.tsx
 msgid "SPREAD WINGS"
 msgstr "RAŠIRI KRILA"
-
-#: src/components/GameCanvas.tsx
-msgid "STAB {cycle}"
-msgstr "STAB {cycle}"
 
 #: src/components/MissionSetup.tsx
 msgid "Stall, clean (Vs1)"
@@ -4417,6 +4467,11 @@ msgstr "VIDIM NEPRIJATELJA"
 #: src/components/MissionSetup.tsx
 msgid "Task"
 msgstr "Zadatak"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "Team"
@@ -4594,13 +4649,6 @@ msgstr "Za"
 msgid "Toggle section"
 msgstr "Prikaži/sakrij odjeljak"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Prebaci bočnu traku"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "Prebaci opcije prikaza"
@@ -4692,10 +4740,6 @@ msgstr "Utorak"
 msgid "Type"
 msgstr "Tip"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "Upišite naredbu ili pretragu"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
 msgstr "Upišite poruku"
@@ -4747,9 +4791,10 @@ msgstr "Sjedinjene Američke Države"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4881,6 +4926,11 @@ msgstr "Kontrole pogleda"
 msgid "views"
 msgstr "pogledi"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr ""
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "Snimanje glasa nije podržano u ovom pregledniku"
@@ -4903,7 +4953,6 @@ msgid "Watch a bot fly it"
 msgstr "Gledaj kako bot leti"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Praćeno"
 
@@ -4937,6 +4986,14 @@ msgstr "oružje"
 msgid "Weapon select hat"
 msgstr "Kapica za odabir oružja"
 
+#: src/components/SettingsDialog.tsx
+msgid "Weapon view"
+msgstr "Pogled oružja"
+
+#: src/components/SettingsDialog.tsx
+msgid "Weapon view options"
+msgstr "Opcije pogleda oružja"
+
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -4954,6 +5011,11 @@ msgstr "Srijeda"
 #: src/components/SettingsDialog.tsx
 msgid "Wheel brakes"
 msgstr "Kočnice kotača"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Bijela"
 
 #: src/components/SettingsDialog.tsx
 msgid "Wind"
@@ -4992,10 +5054,6 @@ msgstr "Poslužitelj svijeta"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Poslužitelj svijeta nije dostupan"
-
-#: src/components/MissionSetup.tsx
-msgid "WVR, fight's on at the pass"
-msgstr "WVR, oružje slobodno pri susretu"
 
 #: src/components/GameCanvas.tsx
 msgid "yaw"

@@ -9,13 +9,6 @@ import { useLingui } from '@lingui/react'
 import { Plural, Trans, useLingui as useLinguiMacro } from '@lingui/react/macro'
 import { useFormat } from '@mochi/web'
 import { Button } from '@mochi/web/components/ui/button'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@mochi/web/components/ui/select'
 import { Slider } from '@mochi/web/components/ui/slider'
 import {
   FastForward,
@@ -80,9 +73,6 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   RWD: msg`RWD`,
   // Left wing down, after the roll trim's figure in the trim row
   LWD: msg`LWD`,
-  // The developer's stabilator calibration step in the same stack: {cycle} is
-  // its number, 1 to 7
-  'STAB {cycle}': msg({ message: 'STAB {cycle}' }),
   // A teams match's running score, on the map and in the HUD view: {score}
   // is the side's total
   'RED {score}': msg({ message: 'RED {score}' }),
@@ -120,6 +110,9 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   'DESTROYED BY {callsign}': msg({ message: 'DESTROYED BY {callsign}' }),
   COLLIDED: msg`COLLIDED`,
   'COLLIDED WITH {callsign}': msg({ message: 'COLLIDED WITH {callsign}' }),
+  // Flown into the pilotless airframe of a jet whose pilot was killed or
+  // ejected, which nobody flies and nobody is credited with
+  'COLLIDED WITH A WRECK': msg`COLLIDED WITH A WRECK`,
   // The same events in the third person, for the comms log: the banner
   // is gone in three seconds and tells only the pilot who died, so the log
   // carries who did what to whom for everyone still flying. Lower case because
@@ -130,6 +123,9 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   }),
   '{victim} collided with {other}': msg({
     message: '{victim} collided with {other}',
+  }),
+  '{victim} collided with a wreck': msg({
+    message: '{victim} collided with a wreck',
   }),
   '{victim} crashed': msg({ message: '{victim} crashed' }),
   // The launch prompt on the catapult: {key} is the key the player has bound
@@ -148,9 +144,8 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   'WAVE OFF': msg`WAVE OFF`,
   'DECK POSITION SAVED': msg`DECK POSITION SAVED`,
   'TACTICAL MAP': msg`TACTICAL MAP`,
-  PADLOCK: msg`PADLOCK`,
-  'PADLOCK OFF': msg`PADLOCK OFF`,
   'NO TARGET': msg`NO TARGET`,
+  'NO WEAPON IN FLIGHT': msg`NO WEAPON IN FLIGHT`,
   // The tactical map's close prompt: {key} is the key the player has bound to
   // the map, as its cap is labelled (M by default)
   '{key} to close': msg({ message: '{key} to close' }),
@@ -165,10 +160,6 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   'NO TANKS': msg`NO TANKS`,
   'EMERG JETT': msg`EMERG JETT`,
   'MASTER ARM SAFE': msg`MASTER ARM SAFE`,
-  // The AIM-120's refusals: no radar track to give it, or only a track where it
-  // needs the single-target track the lock gives
-  'NO RADAR LOCK': msg`NO RADAR LOCK`,
-  'LOCK REQUIRED': msg`LOCK REQUIRED`,
   'DISPENSER OFF': msg`DISPENSER OFF`,
   'PILOT DOWN': msg`PILOT DOWN`,
   WINS: msg`WINS`,
@@ -375,7 +366,7 @@ const HINTS: { actions: string[]; label: React.ReactNode; solo?: boolean }[] = [
       'view.displays',
       'view.chase',
       'view.flypast',
-      'view.padlock',
+      'view.weapon',
     ],
     label: <Trans>views</Trans>,
   },
@@ -412,13 +403,6 @@ export function GameCanvas({
   onConfigRef.current = onConfig
   const chatRef = useRef<HTMLInputElement>(null)
   const [menu, setMenu] = useState(false)
-  // The temporary carrier speed select: single player's ship's speed into the
-  // wind in knots, read as the menu opens; null outside developer mode, in a
-  // match or in a replay, where it is not offered.
-  const [carrier, setCarrier] = useState<number | null>(null)
-  useEffect(() => {
-    if (menu) setCarrier(handleRef.current?.speed() ?? null)
-  }, [menu])
   const [settings, setSettings] = useState(false)
   const [settingsTab, setSettingsTab] = useState('general')
   // Unmount is not the pilot leaving. stop() ends through the engine's own
@@ -889,36 +873,6 @@ export function GameCanvas({
                 <Send className='size-4' />
                 <Trans>Send chat</Trans>
               </Button>
-            )}
-            {carrier != null && !over && (
-              // Temporary, English only by decision: hold single player's
-              // carrier to a speed, to see her bow wave and wake at each.
-              <div className='flex items-center justify-between gap-2'>
-                {/* jsx-text-ok: temporary developer select, English only */}
-                {/* eslint-disable-next-line lingui/no-unlocalized-strings -- temporary developer select, English only */}
-                <span className='text-sm'>Carrier speed</span>
-                <Select
-                  value={
-                    Math.abs(carrier - 5 * Math.round(carrier / 5)) < 0.3
-                      ? String(5 * Math.round(carrier / 5))
-                      : ''
-                  }
-                  onValueChange={(v) =>
-                    setCarrier(handleRef.current?.speed(Number(v)) ?? null)
-                  }
-                >
-                  <SelectTrigger size='sm' className='w-28'>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {[5, 10, 15, 20, 25, 30].map((knots) => (
-                      <SelectItem key={knots} value={String(knots)}>
-                        {`${knots} kt`}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
             )}
             <Button
               type='button'

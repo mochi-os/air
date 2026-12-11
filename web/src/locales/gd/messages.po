@@ -43,6 +43,7 @@ msgstr "(thusa)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[gun shuidheachadh]"
@@ -79,7 +80,7 @@ msgstr "{0, plural, one {# toradh} two {# thoradh} few {# toraidhean} other {# t
 msgid "{0, plural, one {# round taken} other {# rounds taken}}"
 msgstr "{0, plural, one {Bhuail # urchair} two {Bhuail # urchair} few {Bhuail # urchraichean} other {Bhuail # urchair}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -162,10 +163,6 @@ msgstr "{count, plural, one {#sea} other {#sea}}"
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} gu {to}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "Ainm {entityLabel}"
-
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
@@ -220,6 +217,10 @@ msgstr "{unreadCount, plural, one {Fosgail an clàr-taice (# bhrath gun leughadh
 #: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "Bhuail {victim} ri {other}"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} collided with a wreck"
+msgstr "Bhuail {victim} ri sprùilleach"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
@@ -432,10 +433,6 @@ msgstr "A h-uile modh"
 msgid "All servers"
 msgstr "A h-uile frithealaiche"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Ceadaich do dhuine sam bith {entityLabel} a lorg"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Allow developers to read your flight recordings to improve the game"
@@ -444,6 +441,11 @@ msgstr "Ceadaich do luchd-leasachaidh na clàraidhean itealaich agad a leughadh 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Ceadaich seòrsachadh a rèir"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Òmar"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ambient"
@@ -652,6 +654,10 @@ msgstr "An sleamhnachadh as fheàrr (einnseanan dheth)"
 msgid "Best sustained turn speed"
 msgstr "Astar an tionndaidh sheasmhaich as fheàrr"
 
+#: src/components/MissionSetup.tsx
+msgid "Beyond visual range"
+msgstr "Taobh thall raon an t-seallaidh"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
 msgstr "Cha dèid am faidhle dà-fhillte a shealltainn"
@@ -660,10 +666,18 @@ msgstr "Cha dèid am faidhle dà-fhillte a shealltainn"
 msgid "BINGO FUEL"
 msgstr "BINGO CONNADH"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Dubh"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "Bac {name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Bac ball"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -682,6 +696,11 @@ msgid "Blocks"
 msgstr "Blocaichean"
 
 #: src/components/Multiplayer.tsx
+msgid "Blue"
+msgstr "Gorm"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
 msgid "Blue"
 msgstr "Gorm"
 
@@ -764,10 +783,6 @@ msgstr "Mapaidhean nam putanan"
 #: src/components/Multiplayer.tsx
 msgid "BVR — weapons free from spawn"
 msgstr "BVR — airm shaor bhon toiseach"
-
-#: src/components/MissionSetup.tsx
-msgid "BVR, fight's on from the start"
-msgstr "BVR, airm shaor bhon toiseach"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -893,6 +908,7 @@ msgstr "Roinn air ùrachadh"
 msgid "Centreline"
 msgstr "Loidhne mheadhain"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chaff"
 msgstr "Moll radair"
@@ -976,9 +992,15 @@ msgstr "Tagh àm"
 msgid "Choose language"
 msgstr "Tagh cànan"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Clas"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -994,10 +1016,6 @@ msgstr "Falamhaich"
 msgctxt "weather"
 msgid "Clear"
 msgstr "Soilleir"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "Falamhaich a h-uile"
 
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
@@ -1024,13 +1042,9 @@ msgstr "Dùin"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Dùin an t-seòladaireachd"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Dùin am panail"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1051,6 +1065,10 @@ msgstr "Cruth-clò sgàileanan a' chockpit <0>“Hornet Display”</0> le <1>Mø
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
 msgstr "Sealladh a' chabain"
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit view options"
+msgstr "Roghainnean sealladh a' chabain"
 
 #: src/components/MissionSetup.tsx
 msgid "Cold and dark"
@@ -1082,6 +1100,10 @@ msgstr "BUALADH"
 #: src/components/GameCanvas.tsx
 msgid "COLLIDED WITH {callsign}"
 msgstr "BUALADH RI {callsign}"
+
+#: src/components/GameCanvas.tsx
+msgid "COLLIDED WITH A WRECK"
+msgstr "BUALADH RI SPRÙILLEACH"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1180,10 +1202,6 @@ msgstr "Cha deach an t-susbaint a lorg."
 msgid "Content not modified"
 msgstr "Cha deach susbaint atharrachadh"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Fiosrachadh agus mion-fhiosrachadh co-theacsail."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/components/Multiplayer.tsx
 msgid "Continue"
@@ -1206,6 +1224,7 @@ msgid "Copied"
 msgstr "Chaidh lethbhreac a dhèanamh"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Air a chopaigeadh chun a' chliopaboird"
@@ -1307,10 +1326,6 @@ msgstr "SGRIOSTE"
 msgid "Create"
 msgstr "Cruthaich"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Cruthaich {entityLabel}"
-
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
@@ -1349,10 +1364,6 @@ msgstr "Creideasan"
 msgid "Cumulus"
 msgstr "Cumulus"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "An t-àite làithreach"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
@@ -1362,6 +1373,11 @@ msgstr "Gnàthaichte"
 #: src/components/MatchLog.tsx
 msgid "CUT"
 msgstr "CUNNARTACH"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Saidhean"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cycle view"
@@ -1529,10 +1545,6 @@ msgstr "Mionaideachd"
 msgid "Details"
 msgstr "Mion-fhiosrachadh"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Pannal mion-fhiosrachaidh"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Detect"
@@ -1602,12 +1614,12 @@ msgid "DISPENSER OFF"
 msgstr "SGAOILEADAIR DHETH"
 
 #: src/components/SettingsDialog.tsx
-msgid "Display repeater"
-msgstr "Ath-chraolaiche taisbeanaidh"
-
-#: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Sealladh sgrìn"
+
+#: src/components/SettingsDialog.tsx
+msgid "Display view options"
+msgstr "Roghainnean sealladh sgrìn"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
@@ -1616,6 +1628,10 @@ msgstr "Seallaidh am bàr-thaobh fòn-làimhe."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Chan eil e a' freagairt ris a' phàtran riatanach"
+
+#: src/components/MissionSetup.tsx
+msgid "Dogfight, weapons disabled until the merge"
+msgstr "Sabaid-adhair dhlùth, airm à comas gus an coinneachadh"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1652,6 +1668,10 @@ msgstr "A' FALBH"
 #: src/components/Multiplayer.tsx
 msgid "Drone"
 msgstr "Dròn"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Dùblaichte le"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1878,13 +1898,19 @@ msgid "Failed to add account"
 msgstr "Cha b' urrainn an cunntas a chur ris"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
 msgstr "Cha b' urrainn copaigeadh"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Cha b' urrainn nì a chruthachadh"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Cha b' urrainn ceangal a chruthachadh"
 
@@ -2054,6 +2080,10 @@ msgstr "flapaichean"
 #: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "lasraichean"
+
+#: src/components/MissionSetup.tsx
+msgid "Flares"
+msgstr "Lasraichean"
 
 #: src/components/GameCanvas.tsx
 msgid "FLARES"
@@ -2238,6 +2268,11 @@ msgstr "Grafaigs"
 msgid "Graphics preset"
 msgstr "Ro-shuidheachadh grafaigs"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Uaine"
+
 #: src/components/MissionSetup.tsx
 msgid "Gross weight"
 msgstr "Cuideam iomlan"
@@ -2295,6 +2330,10 @@ msgstr "Suidhich cùrsa-stiùiridh gu clì"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Suidhich cùrsa-stiùiridh gu deas"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Còd heicsa"
 
 #: src/components/SettingsDialog.tsx
 msgid "High"
@@ -2358,7 +2397,13 @@ msgstr "Snàthadan an HUD: cùm an leathad agus a' mheadhan-loidhne"
 msgid "HUD view"
 msgstr "Sealladh HUD"
 
+#: src/components/SettingsDialog.tsx
+msgid "HUD view options"
+msgstr "Roghainnean sealladh HUD"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -2600,6 +2645,10 @@ msgstr "Sgiath chlì"
 msgid "Left wingtip"
 msgstr "Bàrr na sgèithe clì"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Litrichean, àireamhan, tàthanan is fo-loidhnichean a-mhàin"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Litrichean, àireamhan, beàrnan, tàthanan is slaisichean a-mhàin"
@@ -2628,11 +2677,9 @@ msgstr "SOLAIS"
 msgid "Lights test"
 msgstr "Deuchainn sholais"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "Ceangal"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Ceanglaichean"
@@ -2681,10 +2728,6 @@ msgstr "A' luchdadh..."
 #: src/components/Multiplayer.tsx
 msgid "Loadout"
 msgstr "Armachd"
-
-#: src/components/GameCanvas.tsx
-msgid "LOCK REQUIRED"
-msgstr "FEUM AIR GLAS"
 
 #: src/routes/log.tsx
 msgid "Log"
@@ -2833,6 +2876,7 @@ msgid "menu"
 msgstr "clàr-taice"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Menu"
 msgstr "Clàr-taice"
@@ -2933,9 +2977,19 @@ msgstr "Mìos"
 msgid "Moon from the <0>CGI Moon Kit</0> by <1>NASA’s Scientific Visualization Studio</1>, built from the <2>Lunar Reconnaissance Orbiter</2> camera mosaic (public domain); positions from <3>JPL Horizons</3>. Modified: rendered as the near side seen from Midway at the game’s day and night times."
 msgstr "Gealach bhon <0>CGI Moon Kit</0> le <1>NASA Scientific Visualization Studio</1>, air a togail bho mhosaig camara an <2>Lunar Reconnaissance Orbiter</2> (raon poblach); suidheachaidhean bho <3>JPL Horizons</3>. Air atharrachadh: air a riochdachadh mar an taobh faisg mar a chithear e bho Midway aig amannan latha is oidhche a' gheama."
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Barrachd ghnìomhan"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "Barrachd roghainnean"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Gluais gu"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -2969,6 +3023,7 @@ msgstr "MARBHADH A CHÈILE"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Name"
 msgstr "Ainm"
 
@@ -3096,18 +3151,10 @@ msgstr "Cha deach daoine a lorg"
 msgid "No places found"
 msgstr "Cha deach àitichean a lorg"
 
-#: src/components/GameCanvas.tsx
-msgid "NO RADAR LOCK"
-msgstr "GUN GLAS RADAR"
-
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "No results found"
 msgstr "Cha deach toradh a lorg"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "Cha deach toraidhean a lorg."
 
 #: src/components/GameCanvas.tsx
 msgid "NO TANKS"
@@ -3137,6 +3184,10 @@ msgstr "Cha deach cleachdaichean a lorg"
 msgid "No views"
 msgstr "Gun shealladh"
 
+#: src/components/GameCanvas.tsx
+msgid "NO WEAPON IN FLIGHT"
+msgstr "GUN ARMACHD AN-ÀIRDE"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
@@ -3151,6 +3202,7 @@ msgstr "GUN ÌRE"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3257,10 +3309,6 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Air"
-
 #: src/components/GameCanvas.tsx
 msgid "On catapult: extend launch bar to hook up"
 msgstr "Air a' chatapult: leudaich am bàr cur air bhog gus dubhan a chur"
@@ -3292,7 +3340,6 @@ msgid "Open menu"
 msgstr "Fosgail an clàr-taice"
 
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Fosgail seòladaireachd"
 
@@ -3323,6 +3370,11 @@ msgstr "Ainm na roghainn"
 msgid "Options"
 msgstr "Roghainnean"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Orains"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
 msgstr "Eile"
@@ -3340,18 +3392,6 @@ msgstr "Thar crìoch G"
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Owner"
 msgstr "Sealbhadair"
-
-#: src/components/GameCanvas.tsx
-msgid "PADLOCK"
-msgstr "SEALLADH GLAISTE"
-
-#: src/components/GameCanvas.tsx
-msgid "PADLOCK OFF"
-msgstr "SEALLADH SAOR"
-
-#: src/components/SettingsDialog.tsx
-msgid "Padlock view"
-msgstr "Sealladh glaiste"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3428,6 +3468,11 @@ msgstr "PÌLEAT MARBH"
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
 msgstr "Pìleat air a mharbhadh"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Pinc"
 
 #: src/components/GameCanvas.tsx
 msgid "pitch"
@@ -3560,6 +3605,10 @@ msgid "Profile saved"
 msgstr "Chaidh a' phròifil a shàbhaladh"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Chaidh an t-iarrtas ath-shuidheachadh chun a' bhun-tuiteamais"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Chaidh an t-iarrtas a shàbhaladh"
 
@@ -3665,6 +3714,11 @@ msgstr "Chaidh an clàradh a shàbhaladh"
 msgid "Red"
 msgstr "Dearg"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Dearg"
+
 #: src/components/GameCanvas.tsx
 msgid "RED {score}"
 msgstr "DEARG {score}"
@@ -3722,19 +3776,13 @@ msgstr "Cuimhneachan"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Remove"
 msgstr "Thoir air falbh"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Thoir an criathrag {0} air falbh"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3773,6 +3821,10 @@ msgstr "Thoir an nì air falbh"
 msgid "Remove link"
 msgstr "Thoir an ceangal air falbh"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Thoir am ball air falbh"
+
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 msgid "Rename"
@@ -3797,10 +3849,11 @@ msgstr "Ag ath-aithris"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "Freagair"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "Freagair {0}"
@@ -3932,12 +3985,9 @@ msgid "RSS access revoked"
 msgstr "Chaidh inntrigeadh RSS a chùl-ghairm"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "Sruth RSS"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "Chaidh URL RSS a lethbhreacadh dhan stòr-bhòrd"
 
 #: src/components/GameCanvas.tsx
 msgid "RUN UP ENGINE"
@@ -3976,12 +4026,10 @@ msgstr "Ìre na mara bhon <0>Earth Gravitational Model 2008</0> aig an <1>Nation
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "Lorg"
 
@@ -4180,6 +4228,7 @@ msgstr "Sgàilean"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "Co-roinn"
 
@@ -4236,6 +4285,11 @@ msgstr "Aon loidhne teacsa a-mhàin"
 #: src/components/MissionSetup.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "An dìreadh as fheàrr le aon einnsean (Vyse, iar-losgadh)"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Liath-sglèata"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4298,10 +4352,6 @@ msgstr "Sgaradh"
 #: src/components/GameCanvas.tsx
 msgid "SPREAD WINGS"
 msgstr "SGAOIL NA SGIATHAN"
-
-#: src/components/GameCanvas.tsx
-msgid "STAB {cycle}"
-msgstr "SEASMH {cycle}"
 
 #: src/components/MissionSetup.tsx
 msgid "Stall, clean (Vs1)"
@@ -4417,6 +4467,11 @@ msgstr "CHÌ MI AN NÀMHAID"
 #: src/components/MissionSetup.tsx
 msgid "Task"
 msgstr "Saothair"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "Team"
@@ -4594,13 +4649,6 @@ msgstr "Gu"
 msgid "Toggle section"
 msgstr "Toglaich an earrann"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Toglaich am bàr-taoibh"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "Toglaich roghainnean seallaidh"
@@ -4692,10 +4740,6 @@ msgstr "Dimàirt"
 msgid "Type"
 msgstr "Seòrsa"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "Sgrìobh àithne no lorg"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
 msgstr "Sgrìobh teachdaireachd"
@@ -4747,9 +4791,10 @@ msgstr "Stàitean Aonaichte"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4881,6 +4926,11 @@ msgstr "Smachdan seallaidh"
 msgid "views"
 msgstr "seallaidhean"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr ""
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "Chan eil taic ri clàradh gutha sa bhrabhsair seo"
@@ -4903,7 +4953,6 @@ msgid "Watch a bot fly it"
 msgstr "Coimhead air bot ga itealaich"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Air a chumail sùil air"
 
@@ -4937,6 +4986,14 @@ msgstr "arm"
 msgid "Weapon select hat"
 msgstr "Ad taghadh airm"
 
+#: src/components/SettingsDialog.tsx
+msgid "Weapon view"
+msgstr "Sealladh armachd"
+
+#: src/components/SettingsDialog.tsx
+msgid "Weapon view options"
+msgstr "Roghainnean sealladh armachd"
+
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -4954,6 +5011,11 @@ msgstr "Diciadain"
 #: src/components/SettingsDialog.tsx
 msgid "Wheel brakes"
 msgstr "Brèicichean cuibhle"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Geal"
 
 #: src/components/SettingsDialog.tsx
 msgid "Wind"
@@ -4992,10 +5054,6 @@ msgstr "Frithealaiche saoghail"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Cha ruigear frithealaiche an t-saoghail"
-
-#: src/components/MissionSetup.tsx
-msgid "WVR, fight's on at the pass"
-msgstr "WVR, airm shaor aig an t-seachnadh"
 
 #: src/components/GameCanvas.tsx
 msgid "yaw"

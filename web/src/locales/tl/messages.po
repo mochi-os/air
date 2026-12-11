@@ -43,6 +43,7 @@ msgstr "(ikaw)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[hindi naitakda]"
@@ -79,7 +80,7 @@ msgstr "{0, plural, one {# resulta} other {# resulta}}"
 msgid "{0, plural, one {# round taken} other {# rounds taken}}"
 msgstr "{0, plural, one {Tinamaan ng # bala} other {Tinamaan ng # bala}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -162,10 +163,6 @@ msgstr "{count, plural, one {#lin} other {#lin}}"
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} hanggang {to}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "Pangalan ng {entityLabel}"
-
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
@@ -220,6 +217,10 @@ msgstr "{unreadCount, plural, one {Buksan ang menu (# hindi pa nababasang notifi
 #: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "Bumangga si {victim} kay {other}"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} collided with a wreck"
+msgstr "Bumangga si {victim} sa isang wasak na eroplano"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
@@ -432,10 +433,6 @@ msgstr "Lahat ng mode"
 msgid "All servers"
 msgstr "Lahat ng server"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Payagan ang sinuman na maghanap ng {entityLabel}"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Allow developers to read your flight recordings to improve the game"
@@ -444,6 +441,11 @@ msgstr "Payagan ang mga developer na basahin ang iyong mga recording ng paglipad
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Payagan ang pag-sort ayon sa"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Ambar"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ambient"
@@ -652,6 +654,10 @@ msgstr "Pinakamahusay na pag-glide (patay ang makina)"
 msgid "Best sustained turn speed"
 msgstr "Bilis ng pinakamahusay na tuloy-tuloy na pagliko"
 
+#: src/components/MissionSetup.tsx
+msgid "Beyond visual range"
+msgstr "Lampas sa abot ng paningin"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
 msgstr "Hindi ipinapakita ang binary na file"
@@ -660,10 +666,18 @@ msgstr "Hindi ipinapakita ang binary na file"
 msgid "BINGO FUEL"
 msgstr "BINGO GASOLINA"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Itim"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "I-block si {name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "I-block ang miyembro"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -682,6 +696,11 @@ msgid "Blocks"
 msgstr "Hinaharangan"
 
 #: src/components/Multiplayer.tsx
+msgid "Blue"
+msgstr "Asul"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
 msgid "Blue"
 msgstr "Asul"
 
@@ -764,10 +783,6 @@ msgstr "Mga button mapping"
 #: src/components/Multiplayer.tsx
 msgid "BVR — weapons free from spawn"
 msgstr "BVR — malayang sandata mula umpisa"
-
-#: src/components/MissionSetup.tsx
-msgid "BVR, fight's on from the start"
-msgstr "BVR, malayang sandata mula umpisa"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -893,6 +908,7 @@ msgstr "Na-update ang category"
 msgid "Centreline"
 msgstr "Gitnang linya"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chaff"
 msgstr "Chaff"
@@ -976,9 +992,15 @@ msgstr "Pumili ng oras"
 msgid "Choose language"
 msgstr "Pumili ng wika"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Klase"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -994,10 +1016,6 @@ msgstr "Burahin"
 msgctxt "weather"
 msgid "Clear"
 msgstr "Maaliwalas"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "Burahin lahat"
 
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
@@ -1024,13 +1042,9 @@ msgstr "Isara"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Isara ang navigation"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Isara ang panel"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1051,6 +1065,10 @@ msgstr "Font ng mga display sa cockpit <0>“Hornet Display”</0> ni <1>Mørkvi
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
 msgstr "Tanaw sa kokpit"
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit view options"
+msgstr "Mga opsyon ng tanaw sa kokpit"
 
 #: src/components/MissionSetup.tsx
 msgid "Cold and dark"
@@ -1082,6 +1100,10 @@ msgstr "BANGGAAN"
 #: src/components/GameCanvas.tsx
 msgid "COLLIDED WITH {callsign}"
 msgstr "BUMANGGA KAY {callsign}"
+
+#: src/components/GameCanvas.tsx
+msgid "COLLIDED WITH A WRECK"
+msgstr "BUMANGGA SA ISANG WASAK NA EROPLANO"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1180,10 +1202,6 @@ msgstr "Hindi nahanap ang nilalaman."
 msgid "Content not modified"
 msgstr "Hindi nabago ang nilalaman"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Contextual na impormasyon at detalye."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/components/Multiplayer.tsx
 msgid "Continue"
@@ -1206,6 +1224,7 @@ msgid "Copied"
 msgstr "Nakopya"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Nakopya sa clipboard"
@@ -1307,10 +1326,6 @@ msgstr "BUMAGSAK"
 msgid "Create"
 msgstr "Gumawa"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Gumawa ng {entityLabel}"
-
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
@@ -1349,10 +1364,6 @@ msgstr "Mga kredito"
 msgid "Cumulus"
 msgstr "Cumulus"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Kasalukuyang lokasyon"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
@@ -1362,6 +1373,11 @@ msgstr "Pasadya"
 #: src/components/MatchLog.tsx
 msgid "CUT"
 msgstr "MAPANGANIB"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Siyan"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cycle view"
@@ -1529,10 +1545,6 @@ msgstr "Detalye"
 msgid "Details"
 msgstr "Mga detalye"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Panel ng mga detalye"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Detect"
@@ -1602,12 +1614,12 @@ msgid "DISPENSER OFF"
 msgstr "NAKAPATAY ANG DISPENSER"
 
 #: src/components/SettingsDialog.tsx
-msgid "Display repeater"
-msgstr "Repeater ng display"
-
-#: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Tanaw ng display"
+
+#: src/components/SettingsDialog.tsx
+msgid "Display view options"
+msgstr "Mga opsyon ng tanaw ng display"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
@@ -1616,6 +1628,10 @@ msgstr "Ipinapakita ang mobile sidebar."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Hindi tumutugma sa kinakailangang pattern"
+
+#: src/components/MissionSetup.tsx
+msgid "Dogfight, weapons disabled until the merge"
+msgstr "Dogfight, naka-disable ang sandata hanggang sa merge"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1652,6 +1668,10 @@ msgstr "PALAYO"
 #: src/components/Multiplayer.tsx
 msgid "Drone"
 msgstr "Drone"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Dinoble ng"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1878,13 +1898,19 @@ msgid "Failed to add account"
 msgstr "Nabigong magdagdag ng account"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
 msgstr "Nabigong kumopya"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Nabigong gumawa ng item"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Nabigong gumawa ng link"
 
@@ -2054,6 +2080,10 @@ msgstr "flaps"
 #: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "flares"
+
+#: src/components/MissionSetup.tsx
+msgid "Flares"
+msgstr "Flares"
 
 #: src/components/GameCanvas.tsx
 msgid "FLARES"
@@ -2238,6 +2268,11 @@ msgstr "Graphics"
 msgid "Graphics preset"
 msgstr "Preset ng graphics"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Berde"
+
 #: src/components/MissionSetup.tsx
 msgid "Gross weight"
 msgstr "Kabuuang timbang"
@@ -2295,6 +2330,10 @@ msgstr "Itakda ang heading pakaliwa"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Itakda ang heading pakanan"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Kodigong hex"
 
 #: src/components/SettingsDialog.tsx
 msgid "High"
@@ -2358,7 +2397,13 @@ msgstr "Mga karayom sa HUD: panatilihin ang glideslope at gitnang linya"
 msgid "HUD view"
 msgstr "Tanaw ng HUD"
 
+#: src/components/SettingsDialog.tsx
+msgid "HUD view options"
+msgstr "Mga opsyon ng tanaw ng HUD"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -2600,6 +2645,10 @@ msgstr "Kaliwang pakpak"
 msgid "Left wingtip"
 msgstr "Dulo ng kaliwang pakpak"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Mga titik, numero, gitling, at underscore lamang"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Mga titik, numero, espasyo, gitling, at slash lamang"
@@ -2628,11 +2677,9 @@ msgstr "MGA ILAW"
 msgid "Lights test"
 msgstr "Pagsubok ng mga ilaw"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "Link"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Mga link"
@@ -2681,10 +2728,6 @@ msgstr "Nilo-load..."
 #: src/components/Multiplayer.tsx
 msgid "Loadout"
 msgstr "Armamento"
-
-#: src/components/GameCanvas.tsx
-msgid "LOCK REQUIRED"
-msgstr "KAILANGAN NG LOCK"
 
 #: src/routes/log.tsx
 msgid "Log"
@@ -2833,6 +2876,7 @@ msgid "menu"
 msgstr "menu"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Menu"
 msgstr "Menu"
@@ -2933,9 +2977,19 @@ msgstr "Buwan"
 msgid "Moon from the <0>CGI Moon Kit</0> by <1>NASA’s Scientific Visualization Studio</1>, built from the <2>Lunar Reconnaissance Orbiter</2> camera mosaic (public domain); positions from <3>JPL Horizons</3>. Modified: rendered as the near side seen from Midway at the game’s day and night times."
 msgstr "Buwan mula sa <0>CGI Moon Kit</0> ng <1>NASA Scientific Visualization Studio</1>, binuo mula sa mosaic ng camera ng <2>Lunar Reconnaissance Orbiter</2> (pampublikong domain); mga posisyon mula sa <3>JPL Horizons</3>. Binago: ipinapakita bilang malapit na panig na nakikita mula sa Midway sa mga oras ng araw at gabi ng laro."
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Higit pang aksyon"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "Iba pang opsyon"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Ilipat sa"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -2969,6 +3023,7 @@ msgstr "NAGPABAGSAKAN"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Name"
 msgstr "Pangalan"
 
@@ -3096,18 +3151,10 @@ msgstr "Walang nakitang tao"
 msgid "No places found"
 msgstr "Walang nakitang lugar"
 
-#: src/components/GameCanvas.tsx
-msgid "NO RADAR LOCK"
-msgstr "WALANG RADAR LOCK"
-
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "No results found"
 msgstr "Walang nahanap na resulta"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "Walang nakitang resulta."
 
 #: src/components/GameCanvas.tsx
 msgid "NO TANKS"
@@ -3137,6 +3184,10 @@ msgstr "Walang nakitang user"
 msgid "No views"
 msgstr "Walang view"
 
+#: src/components/GameCanvas.tsx
+msgid "NO WEAPON IN FLIGHT"
+msgstr "WALANG SANDATANG LUMILIPAD"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
@@ -3151,6 +3202,7 @@ msgstr "WALANG GRADO"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3257,10 +3309,6 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Naka-on"
-
 #: src/components/GameCanvas.tsx
 msgid "On catapult: extend launch bar to hook up"
 msgstr "Sa katapulta: ibaba ang baras ng paglunsad para kumabit"
@@ -3292,7 +3340,6 @@ msgid "Open menu"
 msgstr "Buksan ang menu"
 
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Buksan ang navigation"
 
@@ -3323,6 +3370,11 @@ msgstr "Pangalan ng opsyon"
 msgid "Options"
 msgstr "Mga Opsyon"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Kahel"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
 msgstr "Iba pa"
@@ -3340,18 +3392,6 @@ msgstr "Lampasan ang limitasyong G"
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Owner"
 msgstr "May-ari"
-
-#: src/components/GameCanvas.tsx
-msgid "PADLOCK"
-msgstr "NAKAKANDADONG TINGIN"
-
-#: src/components/GameCanvas.tsx
-msgid "PADLOCK OFF"
-msgstr "MALAYANG TINGIN"
-
-#: src/components/SettingsDialog.tsx
-msgid "Padlock view"
-msgstr "Tanaw na naka-lock"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3428,6 +3468,11 @@ msgstr "PATAY ANG PILOTO"
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
 msgstr "Napatay ang piloto"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Rosas"
 
 #: src/components/GameCanvas.tsx
 msgid "pitch"
@@ -3560,6 +3605,10 @@ msgid "Profile saved"
 msgstr "Na-save ang profile"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Na-reset sa default ang prompt"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Na-save ang prompt"
 
@@ -3665,6 +3714,11 @@ msgstr "Na-save ang recording"
 msgid "Red"
 msgstr "Pula"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Pula"
+
 #: src/components/GameCanvas.tsx
 msgid "RED {score}"
 msgstr "PULA {score}"
@@ -3722,19 +3776,13 @@ msgstr "Paalala"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Remove"
 msgstr "Alisin"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Alisin ang filter na {0}"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3773,6 +3821,10 @@ msgstr "Alisin ang item"
 msgid "Remove link"
 msgstr "Alisin ang link"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Alisin ang miyembro"
+
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 msgid "Rename"
@@ -3797,10 +3849,11 @@ msgstr "Paulit-ulit"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "Tumugon"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "Sagutin si {0}"
@@ -3932,12 +3985,9 @@ msgid "RSS access revoked"
 msgstr "Nabawi ang RSS access"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "Feed ng RSS"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "Nakopya ang RSS URL sa clipboard"
 
 #: src/components/GameCanvas.tsx
 msgid "RUN UP ENGINE"
@@ -3976,12 +4026,10 @@ msgstr "Antas ng dagat mula sa <0>Earth Gravitational Model 2008</0> ng <1>Natio
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "Maghanap"
 
@@ -4180,6 +4228,7 @@ msgstr "Mga anino"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "Ibahagi"
 
@@ -4236,6 +4285,11 @@ msgstr "Isang linya ng teksto lamang"
 #: src/components/MissionSetup.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Pinakamahusay na pag-akyat sa isang makina (Vyse, afterburner)"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Abuhing slate"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4298,10 +4352,6 @@ msgstr "Hatiin"
 #: src/components/GameCanvas.tsx
 msgid "SPREAD WINGS"
 msgstr "IBUKA ANG MGA PAKPAK"
-
-#: src/components/GameCanvas.tsx
-msgid "STAB {cycle}"
-msgstr "ESTAB {cycle}"
 
 #: src/components/MissionSetup.tsx
 msgid "Stall, clean (Vs1)"
@@ -4417,6 +4467,11 @@ msgstr "KITA ANG KAAWAY"
 #: src/components/MissionSetup.tsx
 msgid "Task"
 msgstr "Gawain"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "Team"
@@ -4594,13 +4649,6 @@ msgstr "Papunta"
 msgid "Toggle section"
 msgstr "I-toggle ang seksyon"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "I-toggle ang sidebar"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "I-toggle ang mga pagpipilian sa view"
@@ -4692,10 +4740,6 @@ msgstr "Martes"
 msgid "Type"
 msgstr "Uri"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "Mag-type ng command o maghanap"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
 msgstr "Mag-type ng mensahe"
@@ -4747,9 +4791,10 @@ msgstr "Estados Unidos"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4881,6 +4926,11 @@ msgstr "Mga view control"
 msgid "views"
 msgstr "mga tanaw"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr ""
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "Hindi suportado ang voice recording sa browser na ito"
@@ -4903,7 +4953,6 @@ msgid "Watch a bot fly it"
 msgstr "Panoorin ang bot na lumipad"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Binabantayan"
 
@@ -4937,6 +4986,14 @@ msgstr "sandata"
 msgid "Weapon select hat"
 msgstr "Sombrero ng pagpili ng armas"
 
+#: src/components/SettingsDialog.tsx
+msgid "Weapon view"
+msgstr "Tanaw ng sandata"
+
+#: src/components/SettingsDialog.tsx
+msgid "Weapon view options"
+msgstr "Mga opsyon ng tanaw ng sandata"
+
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -4954,6 +5011,11 @@ msgstr "Miyerkules"
 #: src/components/SettingsDialog.tsx
 msgid "Wheel brakes"
 msgstr "Preno ng gulong"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Puti"
 
 #: src/components/SettingsDialog.tsx
 msgid "Wind"
@@ -4992,10 +5054,6 @@ msgstr "World server"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Hindi maabot ang world server"
-
-#: src/components/MissionSetup.tsx
-msgid "WVR, fight's on at the pass"
-msgstr "WVR, malayang sandata sa pagdaan"
 
 #: src/components/GameCanvas.tsx
 msgid "yaw"

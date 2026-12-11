@@ -13,7 +13,6 @@ import * as communication from './communication'
 import * as identification from './identification'
 import * as mids from './mids'
 import * as helmet from './helmet'
-import * as plates from './plates'
 
 // The cockpit's side of the mission computers and the BIT display (G4: #95, #90,
 // #96, #79): the MC switch, what each unit is found to be doing, the frame's
@@ -74,10 +73,11 @@ describe('the MC switch', () => {
     expect(cockpit('const a={...mc()}; mc_switch="one"; const b={...mc()}; mc_switch="two"; const c={...mc()}; mc_switch="norm"; buses={ ac:false, essential:true }; return [a,b,c,{...mc()}];'))
       .toEqual([{ one: true, two: true }, { one: false, two: true }, { one: true, two: false }, { one: false, two: false }])
   })
-  it('stands aft of HYD ISOL on their plate on the left console, its positions the switch\'s own (#146)', () => {
-    const p = plates.PLATES.computer, at = (action: string) => plates.point(p, p.toggles![action].at, 0)
-    expect(at('computer')[0]).toBeLessThan(at('hydraulic.isolate')[0] - 0.05)
-    expect(p.toggles!.computer.positions).toEqual(avionics.SWITCH)
+  it('is the MC switch on the left console, its positions the switch\'s own (#146)', () => {
+    expect(source).toMatch(/\n\tw\.computer_power=list\(\["one","norm","two"\],\(\)=>mc_switch,v=>\{ mc_switch=v; ddi_dirty=true; \}\);/)
+    expect(['one', 'norm', 'two']).toEqual([...avionics.SWITCH]) // the wire's positions in the switch's order
+    const joints = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c-cockpit.json', import.meta.url)), 'utf8')).joints
+    expect(joints.computer_power.positions).toBe(avionics.SWITCH.length)
   })
 })
 
@@ -278,7 +278,7 @@ describe('what the mission computers take with them', () => {
   it('leaves the g limiter to the paddle switch alone, and holds the missiles on their rails without MC2', () => {
     expect(source).toMatch(/override:keys\.has\(key_of\("override"\)\)&&!\(DEV_MODE&&on_ground\(\)\),/) // without MC1 the limit goes to a fixed 7.5 g, not past it (25.1)
     const fire = (two: boolean, master: string) => new Function(`let fired=""; const mc=()=>({ one:true, two:${two} }), master=${JSON.stringify(master)}, trigger_amraam=()=>{ fired="amraam"; }, weapons_hold=false, ownship={ launching:false, gear:1, msl:2 }, MULTIPLAYER=false, has_enemy=false, arms={ arm:true }, notice=()=>{}, translate=(s)=>s;
-      const launch_missile=()=>{ fired="sidewinder"; return true; }, cheat=()=>false, audio_launch=()=>{}, update_rails=()=>{}, seeker_now={ quarry:null }; ${lift('trigger_missile')}
+      const launch_missile=()=>{ fired="sidewinder"; return true; }, cheat=()=>false, audio_launch=()=>{}, update_rails=()=>{}, seeker_now={ quarry:null }, lost=()=>false; ${lift('trigger_missile')}
 } trigger_missile(); return fired;`)() as string // the lift stops at the function's own closing brace, which stands alone
     expect([fire(true, '120c'), fire(true, '9m'), fire(false, '120c'), fire(false, '9m')]).toEqual(['amraam', 'sidewinder', '', ''])
   })

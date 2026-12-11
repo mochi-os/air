@@ -5,6 +5,8 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { credit, opponent, report } from './fate'
+import { FRAME } from './radar'
 
 // A single-player joust the pilot has lost is decided only once nothing he
 // left flying can still down the bandit, as the server's reckon decides a
@@ -192,7 +194,7 @@ describe('the fight without him', () => {
   // after steps battle_after once, the core answering with what the test sets.
   const after = (flown: object, progress: number[]) =>
     world(
-      ['bandit_struck', 'bandit_wounds', 'battle_after'],
+      ['bandit_struck', 'bandit_harm', 'battle_after'],
       'battle_after(1 / 60); w.calls = calls;',
       { own_aloft: 9, flown, progress },
       `const calls = [], flown = w.flown, progress = w.progress;
@@ -232,6 +234,30 @@ describe('the fight without him', () => {
       'no rails to keep on a jet gone'
     ).toBe(false)
   })
+
+  it('reads every step of the cascade into the bandit while he still flies', () => {
+    const block = /\n\t\tbattle_acc\+=dt;[\s\S]*?if\(battle\[3\]>0\) downed=true; \}/.exec(source)?.[0] ?? ''
+    expect(block).not.toBe('')
+    const read = new Function(
+      `let battle_acc = 0, battle_tick = 0, battle_reset = false, extinguish_flag = false, own_burning = false, own_leak = 0;
+       const secured = [false, false], ownship = { throttle: 1 }, own_burn = [0, 0], bandit = {}, rows = [];
+       const row = new Array(64).fill(0); row[12] = 0.86;
+       const battle_progress = () => row, cooked = () => {}, has_enemy = true, BATTLE = { explode: 1 };
+       const bandit_harm = (battle) => rows.push(battle[12]);
+       const dt = 1 / 30; ${block}
+       return rows;`
+    )() as number[]
+    expect(read, 'two steps of the cascade, each read into the bandit').toEqual([0.86, 0.86])
+  })
+
+  it('is read by the one function of its name: engine.ts declares each function once', () => {
+    // engine.ts runs in one function scope, where a second declaration of a
+    // name replaces the first for every call, while a test that lifts the
+    // first by name still passes.
+    const names = [...source.matchAll(/^\s*(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/gm)].map((m) => m[1])
+    expect(names.length).toBeGreaterThan(500)
+    expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([])
+  })
 })
 
 describe('his AMRAAM after he is shot down', () => {
@@ -241,16 +267,21 @@ describe('his AMRAAM after he is shot down', () => {
     const given: unknown[] = []
     new Function(
       'given',
+      'RADAR_FRAME',
       `let crash_t = ${crash_t};
        const bandit = { group: { visible: true }, pos: { x: 0, y: 0, z: 0 }, fwd: { x: 1, y: 0, z: 0 }, speed: 200 };
        const m = { target: bandit, track: 7, slot: 0, mesh: { visible: true } };
-       const RADAR = { silent: () => false, stt: 7, tracks: [] };
+       const RADAR = { silent: () => false, stt: 7, time: 5, tracks: [{ id: 7, x: 0, y: 0, z: 0, vx: 200, vy: 0, vz: 0, at: 5 }] };
+       const MULTIPLAYER = false, has_enemy = true, remotes = new Map(), radar_stamp = 0, ownship = {}, bandit_acc = 0, flight_debt = () => 0;
        const stood = () => ({ x: 0, y: 0, z: 0 }), round_distract = () => false, round_drop = () => {}, post_round = () => {};
        const sim_time = 0, jammer_loud = () => false;
        const round_step = (slot, dt, support) => { given.push(support); return null; };
+       ${lift('ahead')}
+       ${lift('filed')}
+       ${lift('radar_target')}
        ${lift('step_amraam')}
        step_amraam(m, 1 / 60);`
-    )(given)
+    )(given, FRAME)
     return given[0] !== null
   }
 
@@ -388,12 +419,13 @@ describe('a mutual kill', () => {
   // wreckage was laid in the air.
   const destroyed = (crash_t: number, why = 'verdict') =>
     new Function(
+      'credit',
       `let crash_t = ${crash_t}, traded = false, has_enemy = true;
        const bandit = { pos: { x: 0, y: 0, z: 0 }, group: { visible: true } }, sim_time = 5, cfg = {}, BANDIT = 'Bandit';
        const explosion_at = () => {}, flight_debris_lay = () => {}, feed = () => {}, opponent = () => '', notice = () => {}, translate = (t) => t, audio_remote_drop = () => {};
        ${lift('bandit_destroy')}
        bandit_destroy(${JSON.stringify(why)}); return { traded, wrecked: bandit.wrecked };`
-    )() as { traded: boolean; wrecked?: number }
+    )(credit) as { traded: boolean; wrecked?: number }
 
   it('is the bandit downed after the pilot, by what he left flying', () => {
     expect(destroyed(3).traded).toBe(true)
@@ -451,10 +483,51 @@ describe('a life that is over', () => {
     const eject = /\n\t\telse if\((ch===key_of\("eject"\) && [^\n]*?)\)\{\n/.exec(source)?.[1] ?? ''
     expect(eject).not.toBe('')
     const fired = (done: boolean) => {
-      const vars = { crash_t: 0, mission_done: done, dev_parked: false, ejected: false, fired: false, ch: 'E', key_of: () => 'E' }
+      const vars = { crash_t: 0, mission_done: done, dev_parked: false, ejected: false, net_waiting: false, fired: false, ch: 'E', key_of: () => 'E' }
       sandbox(`${lost} fired = (${eject})`, vars)
       return vars.fired
     }
     expect([fired(false), fired(true)]).toEqual([true, false])
+  })
+})
+
+// The log line for the bandit's end names the pilot when his damage brought it
+// down, as a match's feed names whoever the server credits: the last to
+// damage the jet within the minute, the sea included.
+describe("the bandit's fall in the log", () => {
+  // fall reads one step of the cascade, the damage age in word 60, into the
+  // bandit, lets the surface take it, and says what the log wrote.
+  const fall = (damaged: number, fate = 'ground') => {
+    const lines: (string | undefined)[] = []
+    new Function(
+      'lines',
+      'opponent',
+      'report',
+      'damaged',
+      'fate',
+      'credit',
+      `let own_kills = 0, has_enemy = true, traded = false;
+       const crash_t = 0, sim_time = 110, BATTLE = { explode: 1 }, BANDIT = 'BANDIT', cfg = { callsign: 'CHRIS' };
+       const bandit = { harm: {}, pos: { x: 0, y: 0, z: 0 }, group: { visible: true } };
+       const explosion_at = () => {}, flight_debris_lay = () => {}, audio_remote_drop = () => {}, notice = () => {}, translate = (m) => m;
+       const feed = (f, killer, victim) => lines.push(report(f, killer, victim)?.text);
+       ${lift('bandit_harm')}
+       ${lift('bandit_destroy')}
+       const row = new Array(64).fill(0); row[60] = damaged;
+       bandit_harm(row);
+       bandit_destroy(fate);
+       if (bandit.fate !== fate) throw new Error('the recorded fate is ' + bandit.fate);`
+    )(lines, opponent, report, damaged, fate, credit)
+    return lines
+  }
+
+  it('is his kill when he damaged it inside the minute, and the fate stays the sea', () => {
+    expect(fall(43.5)).toEqual(['{killer} destroyed {victim}'])
+    expect(fall(0, 'sea')).toEqual(['{killer} destroyed {victim}'])
+  })
+
+  it('is a crash when he never damaged it, or not for a minute', () => {
+    expect(fall(-1)).toEqual(['{victim} crashed'])
+    expect(fall(60)).toEqual(['{victim} crashed'])
   })
 })

@@ -64,14 +64,17 @@ export const KEY_DEFAULTS: Record<string, string> = {
   fold: 'Shift+KeyW',
   altitude: 'KeyK',
   reject: 'None',
-  repeater: 'KeyI',
   'view.reset': 'Digit0',
-  'view.cockpit': 'Digit1', // the number row selects the views: head-forward on 1-3, external on 4-6
+  'view.cockpit': 'Digit1', // the number row selects the views, head-forward on 1-3 and external on 4-6; pressed again in its view, each steps its major option, and with Shift its minor one (#260)
   'view.hud': 'Digit2',
   'view.displays': 'Digit3',
   'view.chase': 'Digit4',
   'view.flypast': 'Digit5',
-  'view.padlock': 'Digit6',
+  'view.weapon': 'Digit6',
+  'option.cockpit': 'Shift+Digit1', // the HUD's reject switch
+  'option.hud': 'Shift+Digit2', // the HUD's reject switch
+  'option.displays': 'Shift+Digit3', // the display's next page
+  'option.weapon': 'Shift+Digit6', // the camera's place about the weapon
   'look.up': 'ArrowUp', // the head in the first-person views, the chase camera's orbit, and the map's pan
   'look.down': 'ArrowDown',
   'look.left': 'ArrowLeft',

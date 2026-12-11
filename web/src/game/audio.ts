@@ -461,9 +461,10 @@ function build(): void {
     departure = { osc, gain }
   }
 
-  // RWR lock warble (#28): an insistent fast on-off pulse in the headset while
-  // an STT holds us — deliberately nothing like the Sidewinder's smooth lock
-  // tone, because the two say opposite things about who is about to die.
+  // RWR warble (#28, #241): two pitches alternating in the headset while an
+  // STT holds us, slow for a lock and fast while a threat engages us —
+  // deliberately nothing like the Sidewinder's smooth lock tone, because the
+  // two say opposite things about who is about to die.
   {
     const osc = c.createOscillator()
     osc.type = 'triangle'
@@ -1342,17 +1343,21 @@ export function audio_seeker(state: number, strength = 0, level = 1): void {
   )
 }
 
-// The RWR in the headset (#28): call every frame like the seeker — the lock
-// warble pulses ~8 Hz while an STT holds us. level (0..1) is the RWR volume
-// control's.
-export function audio_rwr(lock: boolean, level: number): void {
+// The RWR in the headset (#28, #241): call every frame like the seeker with the
+// set's alarm (rwr.ts) - 0 quiet, 1 a lock, 2 a threat engaging us - and the
+// RWR volume control's level (0..1). The ALR-67's slow warbling, alternating
+// tone marks a threat in the critical band and its fast one a threat actively
+// engaging us; the pitches and rates are ours, the manuals giving none.
+export const RWR_WARBLE = { low: 1050, high: 1400, slow: 4, fast: 12 } // Hz, Hz, and pitch changes a second
+export function rwr_pitch(alarm: number, t: number): number {
+  const rate = alarm >= 2 ? RWR_WARBLE.fast : RWR_WARBLE.slow
+  return Math.floor(t * rate) % 2 ? RWR_WARBLE.high : RWR_WARBLE.low
+}
+export function audio_rwr(alarm: number, level: number): void {
   if (!alr || !context || context.state !== 'running') return
   const t = now()
-  alr.gain.gain.setTargetAtTime(
-    lock ? (Math.floor(t * 8) % 2 ? 0.1 : 0.015) * level : 0,
-    t,
-    0.02
-  )
+  if (alarm > 0) alr.osc.frequency.setTargetAtTime(rwr_pitch(alarm, t), t, 0.004)
+  alr.gain.gain.setTargetAtTime(alarm > 0 ? 0.08 * level : 0, t, 0.02)
 }
 
 // The TACAN's identity in the headset: call every frame with whether the station's tone is keyed now and the TCN
@@ -1363,8 +1368,9 @@ export function audio_tacan(keyed: boolean, level: number): void {
   ident.gain.gain.setTargetAtTime(keyed ? 0.05 * level : 0, now(), 0.004)
 }
 
-// New-threat chirp (#28): two quick high beeps when a symbol first appears on
-// the ring — rate-limited so a busy sky cannot machine-gun the headset.
+// New-threat tone (#28, #241): the ALR-67's single short tone, for a symbol
+// that appears on the ring or moves to another band — rate-limited so a busy
+// sky cannot machine-gun the headset.
 let alrAt = 0
 export function audio_rwr_paint(level: number): void {
   if (!context || context.state !== 'running' || level <= 0) return
@@ -1377,13 +1383,11 @@ export function audio_rwr_paint(level: number): void {
   const gain = context.createGain()
   gain.gain.value = 0
   osc.connect(gain).connect(bus('alerts'))
-  for (const s of [0, 0.14]) {
-    gain.gain.setValueAtTime(0.001, t + s)
-    gain.gain.exponentialRampToValueAtTime(0.001 + 0.109 * level, t + s + 0.02)
-    gain.gain.exponentialRampToValueAtTime(0.001, t + s + 0.09)
-  }
+  gain.gain.setValueAtTime(0.001, t)
+  gain.gain.exponentialRampToValueAtTime(0.001 + 0.109 * level, t + 0.02)
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12)
   osc.start(t)
-  osc.stop(t + 0.3)
+  osc.stop(t + 0.2)
 }
 
 // The low-altitude warning REPEATS while the condition holds (NATOPS

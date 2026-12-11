@@ -11,8 +11,9 @@ import * as communication from './communication'
 import * as identification from './identification'
 import * as mids from './mids'
 import * as stores from './stores'
-import * as faces from './faces'
 import * as THREE from 'three'
+import ts from 'typescript'
+import { fit, fly, press as work, release, step, type Fitted, type Points } from './cockpit'
 import { KEY_DEFAULTS } from './keys'
 
 // The cockpit's side of the master arm panel (G5: #7, #109): what a spawn finds,
@@ -42,13 +43,50 @@ interface Jet { grounded?: boolean; handle?: number; gear?: number; rounds?: num
 // cockpit runs a body against the panels in a jet flying clean with the gear up, armed as an air start leaves it
 function cockpit<T>(body: string, o: Jet = {}): T {
   for (const [name, text] of [['pit_press', press], ['the panels', panels]]) if (!text) throw new Error(name + ' not found in engine.ts')
-  return new Function('o', ...Object.keys(modules), `const SHIP={ channels:[305000,262500,275800,318500], icls:11 }, CHAFF_LOAD=20, FLARE_LOAD=40, secured=o.pushed||[false,false], D2R=Math.PI/180;
+  return new Function('o', ...Object.keys(modules), `const SHIP={ channels:[305000,262500,275800,318500], icls:11 }, secured=o.pushed||[false,false], D2R=Math.PI/180;
     let sim_time=0, glance=0, master=o.master||"nav", apu_accumulator=0.4, isolate_clicked=3, taping="off", ufc_dirty=false, ddi_dirty=false, recalled=0;
     const ownship={ gearTarget:o.handle??1, gear:o.gear??1, rounds:o.rounds??578, msl:o.missiles??2, amraam:o.amraams??4, failures:[7], loadout:{} }, on_ground=()=>!!o.grounded;
     const said=[], notice=(t)=>said.push(t), translate=(t)=>t, dropped=[], jettison_stations=(stations,what)=>{ dropped.push([stations,what]); return true; }, ddi_recall=()=>{ recalled++; };
     ${line('EMERGENCY_HOLD')} ${line('EMERGENCY_PAIRS')} ${line('emergency')} ${lift('handle_down')} ${panels} ${lift('ddi_family')} ${lift('set_master')} ${line('air_weapon')} ${lift('air_press')} ${lift('ground_press')} ${lift('next_master')} ${lift('jettison_press')} ${lift('emergency_update')} ${press}
     systems_fresh(!o.grounded); ${body}`)(o, ...Object.values(modules)) as T
 }
+
+// The detailed cockpit (#308) as the engine works it: cockpit.ts fits the points file's joints, each a node under its
+// parent at rest, and engine.ts's pit_wiring, pit_new_click and pit_new_wire, their types stripped, tie each control
+// to the game, in a scope that hands every name they reach the test's state, the real armament and countermeasures,
+// or a stand-in answering everything.
+const points = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c-cockpit.json', import.meta.url)), 'utf8')) as Points
+const loose: unknown = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPrimitive ? () => 0 : loose), apply: () => loose })
+const legend = (joint: string) => points.cockpit.legends.filter((l) => l.joint === joint).map((l) => l.text)
+function wired(scope: Record<string, unknown>) {
+  const root = new THREE.Group(), nodes = new Map<string, THREE.Object3D>()
+  const node = (name: string): THREE.Object3D => {
+    const made = nodes.get(name)
+    if (made) return made
+    const o = new THREE.Object3D(); o.name = name; nodes.set(name, o)
+    const parent = points.joints[name]?.parent
+    ;(parent ? node(parent) : root).add(o)
+    return o
+  }
+  for (const name of Object.keys(points.joints)) node(name)
+  const f = fit(root, points, () => new THREE.MeshBasicMaterial())
+  const text = ts.transpileModule(['pit_wiring', 'pit_new_wire', 'pit_new_spring', 'pit_answering', 'pit_new_click'].map(lift).join('\n'), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
+  Object.assign(scope, { pit_wires: null, pit_answers: new WeakMap(), pit_wire_lists: new WeakMap(), pit_work: work, pit_let: release, pit_step: step, setTimeout: (fn: () => void) => fn(), armament, countermeasures }, { ...scope })
+  const world = new Proxy(scope as Record<string | symbol, unknown>, {
+    has: (t, k) => k in t || !(k in globalThis),
+    get: (t, k) => (k in t ? t[k] : k === Symbol.unscopables ? undefined : loose),
+    set: (t, k, v) => { t[k] = v; return true },
+  })
+  const engine = new Function('world', `with(world){ ${text}\n return { click:pit_new_click, wire:pit_new_wire }; }`)(world)
+  return {
+    f,
+    click: (name: string, d: number) => engine.click(f, { name, x: 0, y: 0, radius: 1, depth: 1, world: new THREE.Vector3() }, d) as boolean,
+    frame: () => { fly(f, engine.wire(f, {})); return f },
+  }
+}
+// drawn: a control's drive as the cockpit was flown; turned: how far its node stands turned about its own axis
+const drawn = (f: Fitted, name: string) => f.values[points.joints[name].drive!]
+const turned = (f: Fitted, name: string) => { const q = f.nodes.get(name)!.quaternion, axis = new THREE.Vector3().fromArray(points.joints[name].axis!).normalize(); return 2 * Math.atan2(new THREE.Vector3(q.x, q.y, q.z).dot(axis), q.w) }
 
 describe('what a spawn finds', () => {
   interface Found { arm: boolean; select: string; stations: number[]; discharged: boolean; dispenser: string; jammer: string; receiver: boolean; one: [boolean, unknown, number]; two: [boolean, unknown, number, number]; landing: number; codes: unknown; held: boolean; terminal: boolean; flag: boolean; failures: number[]; accumulator: number; clicks: number[]; taping: string }
@@ -91,9 +129,12 @@ describe('the MASTER ARM switch', () => {
     expect(source).toMatch(/\n\tinput\.guns=hotas\.trigger&&master==="gun"&&arms\.arm&&fed\(3,"b"\);/)
   })
   // trigger_missile's own closing brace stands alone, so the lift stops short of it
-  const fired = (arm: boolean, master: string) => new Function('arm', 'master', `let fired=""; const said=[], arms={ arm }, mc=()=>({ one:true, two:true }), notice=(t)=>said.push(t), translate=(t)=>t, weapons_hold=false, ownship={ launching:false, gear:1, msl:2 }, MULTIPLAYER=false, has_enemy=false;
-    const trigger_amraam=()=>{ fired="amraam"; }, launch_missile=()=>{ fired="sidewinder"; return true; }, cheat=()=>false, audio_launch=()=>{}, update_rails=()=>{}, seeker_now={ quarry:null }; ${lift('trigger_missile')}
-} trigger_missile(); return [fired, said];`)(arm, master) as [string, string[]]
+  const fired = (arm: boolean, master: string, down = false) => new Function('arm', 'master', 'down', `let fired=""; const said=[], arms={ arm }, mc=()=>({ one:true, two:true }), notice=(t)=>said.push(t), translate=(t)=>t, weapons_hold=false, ownship={ launching:false, gear:1, msl:2 }, MULTIPLAYER=false, has_enemy=false;
+    const trigger_amraam=()=>{ fired="amraam"; }, launch_missile=()=>{ fired="sidewinder"; return true; }, cheat=()=>false, audio_launch=()=>{}, update_rails=()=>{}, seeker_now={ quarry:null }, lost=()=>down; ${lift('trigger_missile')}
+} trigger_missile(); return [fired, said];`)(arm, master, down) as [string, string[]]
+  it('fires nothing from the wreck, with any weapon (#272)', () => {
+    expect(fired(true, '9m', true)).toEqual(['', []]); expect(fired(true, '120c', true)).toEqual(['', []])
+  })
   it('holds the missiles on their rails at SAFE, and says why', () => {
     expect(fired(true, '9m')).toEqual(['sidewinder', []]); expect(fired(true, '120c')).toEqual(['amraam', []])
     expect(fired(false, '9m')).toEqual(['', ['MASTER ARM SAFE']]); expect(fired(false, '120c')).toEqual(['', ['MASTER ARM SAFE']])
@@ -173,8 +214,14 @@ describe('the selective jettison controls', () => {
     expect(jett(set, { handle: 0 })).toEqual({ dropped: [], said: ['JETTISON: GEAR'] })
     expect(jett(set, { gear: 0.5 })).toEqual({ dropped: [], said: ['JETTISON: GEAR'] })
   })
-  it('have the JETT button in the knob: a middle click on it, the click seated on the knob the plates build (#145)', () => {
-    expect(source).toMatch(/\{ action:"jettison\.select", at:plates\.point\(\{ origin:plates\.SELECT\.centre, right:plates\.SELECT\.right, up:plates\.SELECT\.up \},\[0,0\],plates\.SELECT\.skirt\.height\), r:0\.016, hold:"jettison\.release" \}/)
+  it('have the JETT button in the knob: a click on it releases, and turns the knob no position (#145)', () => {
+    expect(legend('jettison_select_button')).toEqual(['JETT'])
+    expect(points.joints.jettison_select_button.axis).toEqual(points.joints.jettison_select.axis) // in the knob's centre, pushed along its axis
+    expect(points.joints.jettison_select_button.momentary).toBe(true)
+    const pressed: string[] = [], arms = armament.fresh(true)
+    const pit = wired({ arms, pit_press: (action: string, d: number) => pressed.push(`${action} ${d}`) })
+    for (const d of [1, -1]) pit.click('jettison_select_button', d)
+    expect([pressed, arms.select]).toEqual([['jettison.release 0', 'jettison.release 0'], 'safe'])
   })
   it('keep the tanks key behind MASTER ARM too', () => {
     expect(source).toMatch(/if\(ch===key_of\("jettison\.tanks"\) && !dev_parked\)\{[^\n]*\n\t\t\tif\(!arms\.arm\) notice\(translate\("MASTER ARM SAFE"\)\);[^\n]*\n\t\t\telse if\(on_ground\(\)\|\|handle_down\(ownship\)\) notice\(translate\("JETTISON: GEAR"\)\);/)
@@ -215,7 +262,7 @@ describe('the FIRE EXTGH pushbutton', () => {
   it('reaches the damage model: alone as its third bit, in a match as the sample\'s extinguish flag, sent once', () => {
     expect(source).toMatch(/battle_progress\(ownship\.throttle,battle_tick\+\+,battle_reset,\(secured\[0\]\?1:0\)\|\(secured\[1\]\?2:0\)\|\(extinguish_flag\?4:0\)\); battle_reset=false; extinguish_flag=false;/)
     expect(source).toMatch(/eject:eject_flag, solo:solo_flag, extinguish:extinguish_flag, /)
-    expect(source).toMatch(/if\(sequence>0\)\{ flare_flag=false; solo_flag=false; chaff_flag=false; missile_flag=false; fox3_flag=false; fox3_visual=false; eject_flag=false; extinguish_flag=false; onspeed_owed=false; reset_owed=false; \}/)
+    expect(source).toMatch(/if\(sequence>0\)\{ flare_flag=false; solo_flag=false; chaff_flag=false; missile_flag=false; fox3_flag=false; fox3_visual=false; fox3_track=-1; extinguish_flag=false; onspeed_owed=false; reset_owed=false; \}/) // the eject is held until the server's word (midair.test.ts)
   })
 })
 
@@ -245,80 +292,71 @@ describe('the STORES page', () => {
   })
 })
 
-// The faces drawn over the model's panels (faces.ts; FO-5 items 12, 17, 20, 35 and 36): where the engine seats
-// them, what it gives them to show, when it redraws them, and how a click on one reaches its control.
-describe('the panels drawn over the model', () => {
-  const seats = /\nconst FACE_SEATS=\{[\s\S]*?\n\tdefence:[^\n]*\n/.exec(source)?.[0] ?? ''
-  interface Built { name: string; at: number[]; size: number[]; normal: number[]; overlay: boolean; layer: number; canvas: number[]; transparent: boolean }
-  // pit builds the faces on a group with a recording canvas, and runs a body against them
-  function pit<T>(body: string, o: { essential?: boolean; testing?: boolean; master?: string; pushed?: boolean[] } = {}): T {
-    if (!seats) throw new Error('the face seats not found in engine.ts')
-    return new Function('o', 'THREE', 'faces', 'armament', 'countermeasures', `const LAYER_OWN=1, D2R=Math.PI/180, _v=new THREE.Vector3(), secured=o.pushed||[false,false];
-      let sim_time=10, lamps_testing=!!o.testing, master=o.master||"nav", drawn=[], buses={ essential:o.essential??true }, fed=()=>true;
-      const arms=armament.fresh(true), suite=countermeasures.fresh(true);
-      const document={ createElement:()=>({ width:0, height:0, getContext(){ const canvas=this; return new Proxy({}, { get:(t,k)=>k==="clearRect"?()=>drawn.push(canvas.width):()=>{}, set:()=>true }); } }) };
-      const g=new THREE.Group(), ownship={ group:g }, _click_ray={ intersectObjects:(meshes)=>hit?[{ object:meshes[hit.face], uv:{ x:hit.u, y:hit.v } }]:[] }; let hit=null;
-      ${seats} ${lift('seat_pose')} ${lift('face_canvas')} ${lift('face_context')} ${line('faces_key')}
-      ${lift('faces_shown')}
-      ${lift('faces_update')}
-      ${lift('face_target')}
-      ${lift('build_faces')}
-      build_faces(g); ${body}`)(o, THREE, faces, armament, countermeasures) as T
-  }
-  const round = (v: number[]) => v.map((n) => Math.round(n * 1e4) / 1e4 + 0)
-  it('seats a face on each panel, a little proud of it, facing the pilot, at the size measured on the model', () => {
-    const built = pit<Built[]>(`return Object.entries(g.userData.faces).map(([name,f])=>({ name, at:f.mesh.position.toArray(), size:[f.mesh.geometry.parameters.width,f.mesh.geometry.parameters.height],
-      normal:new THREE.Vector3(0,0,1).applyQuaternion(f.mesh.quaternion).toArray(), overlay:f.mesh.userData.overlay, layer:f.mesh.layers.mask, canvas:[f.canvas.width,f.canvas.height], transparent:f.mesh.material.transparent }));`)
-    expect(built.map((b) => b.name)).toEqual(['arm', 'emergency', 'stations', 'defence'])
-    const by = Object.fromEntries(built.map((b) => [b.name, b]))
-    expect(round(by.arm.at)).toEqual([6.165, 0.3475, -0.3445]); expect(by.arm.size).toEqual([0.051, 0.109]) // beside the left DDI, 2 mm aft of its panel
-    expect(round(by.emergency.at)).toEqual([6.182, 0.255, -0.339]); expect(by.emergency.size).toEqual([0.034, 0.034])
-    expect(round(by.stations.at)).toEqual([6.209, 0.075, -0.3505]); expect(by.stations.size).toEqual([0.04, 0.046])
-    expect(by.defence.size).toEqual([0.109, 0.113])
-    for (const name of ['arm', 'emergency', 'stations']) expect(round(by[name].normal), name).toEqual([-1, 0, 0])
-    expect(round(by.defence.normal)).toEqual(round([-0.951, 0.309, 0.001].map((n) => n / Math.hypot(0.951, 0.309, 0.001)))) // the pedestal leans back
-    for (const b of built) { expect(b.overlay, b.name).toBe(true); expect(b.layer, b.name).toBe(2); expect(b.canvas, b.name).toEqual([faces.FACES[b.name as faces.Name].width, faces.FACES[b.name as faces.Name].height]) }
-    expect(built.map((b) => b.transparent)).toEqual([false, true, false, false]) // only the round button shows the panel round it
-  })
-  it('keeps each face\'s shape: its picture is as wide for its height as its seat', () => {
-    for (const [name, size] of Object.entries({ arm: [0.051, 0.109], emergency: [0.034, 0.034], stations: [0.04, 0.046], defence: [0.109, 0.113] })) {
-      const face = faces.FACES[name as faces.Name]
-      expect(face.width / face.height, name).toBeCloseTo(size[0] / size[1], 1)
-    }
-  })
-  it('is built with the cockpit, once', () => {
-    expect(source).toMatch(/build_ifei\(g\); build_ufc\(g\); build_faces\(g\); build_rivets\(g\); \}/)
-    expect(pit('const before=g.children.length; build_faces(g); return g.children.length-before;')).toBe(0)
-  })
+// The master arm panel, the station select buttons, the SELECT JETT knob and the RWR control indicator in the detailed
+// cockpit (FO-5 items 12, 17, 20, 35 and 36): what the engine lights them from, and how a click reaches each control.
+describe('the armament and defence panels in the cockpit', () => {
+  // faces_shown: what the panels show, as lamps_update reads it each frame
+  const shown = (o: { essential?: boolean; testing?: boolean; master?: string; pushed?: boolean[] }, body: string) => new Function('o', 'armament', 'countermeasures', `const secured=o.pushed||[false,false], sim_time=10, lamps_testing=!!o.testing, master=o.master||"nav", buses={ essential:o.essential??true };
+    const arms=armament.fresh(true), suite=countermeasures.fresh(true);
+    ${lift('faces_shown')}
+    ${body}`)(o, armament, countermeasures)
   it('shows the panels\' own state: the switches, the A/A mode, the extinguisher\'s lights, the stations pressed, the RWR\'s lights', () => {
-    expect(pit('arms.stations=[5]; suite.receiver.limit=true; return faces_shown();', { master: '9m', pushed: [true, false] })).toEqual({
+    expect(shown({ master: '9m', pushed: [true, false] }, 'arms.stations=[5]; suite.receiver.limit=true; return faces_shown();')).toEqual({
       power: true, test: false, arm: true, air: true, ground: false, ready: true, discharged: false, stations: [5], dispenser: 'on', jammer: 'receive',
       indicator: { power: true, limit: true, offset: false, special: false, fail: false } })
-    expect(pit('arms.discharged=true; return faces_shown();', { essential: false, testing: true })).toMatchObject({ power: false, test: true, air: false, ready: false, discharged: true })
-    expect(pit('return faces_shown();', { master: 'ag' })).toMatchObject({ air: false, ground: true }) // the A/G light, and not A/A's
+    expect(shown({ essential: false, testing: true }, 'arms.discharged=true; return faces_shown();')).toMatchObject({ power: false, test: true, air: false, ready: false, discharged: true })
+    expect(shown({ master: 'ag' }, 'return faces_shown();')).toMatchObject({ air: false, ground: true }) // the A/G light, and not A/A's
   })
-  it('redraws every face when what they show changes, and not otherwise', () => {
-    expect(pit<number[]>('const a=drawn.length; faces_update(); const b=drawn.length; arms.arm=false; faces_update(); const c=drawn.length; faces_update(); return [a,b,c,drawn.length];')).toEqual([4, 4, 8, 8])
-    expect(pit<number[]>('drawn=[]; suite.jammer="transmit"; faces_update(); return drawn;')).toEqual([204, 136, 160, 436]) // each face's own canvas
+  it('lights the push lights, the station buttons and the indicator\'s lights from it each frame with the lamps', () => {
+    const block = /\n\t\{ const s=faces_shown\(\), ind=s\.indicator;[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*\}\n/.exec(source)?.[0] ?? '' // in lamps_update
+    expect(block).not.toBe('')
+    const lit = new Function(`const lit={}, PIT_STATIONS=${/\nconst PIT_STATIONS=(\{[^\n]*\});/.exec(source)?.[1] ?? '{}'};
+      const faces_shown=()=>({ air:true, ground:false, ready:true, discharged:false, stations:[5,8], indicator:{ fail:false, offset:true, special:false, limit:true, power:true } });
+      ${block} return lit;`)() as Record<string, boolean>
+    expect(lit).toEqual({ mode_air: true, mode_ground: false, extinguisher_ready: true, extinguisher_discharged: false, jettison_station_centre: true, jettison_station_left_inboard: false,
+      jettison_station_right_inboard: false, jettison_station_left_outboard: false, jettison_station_right_outboard: true, threat_fail: false, threat_offset_enable: true, threat_special_enable: false, threat_limit: true, threat_on: true })
+    const lamps = new Set([...Object.keys(points.cockpit.lamps ?? {}), ...points.cockpit.legends.map((l) => l.lamp).filter(Boolean)])
+    for (const name of Object.keys(lit)) expect(lamps.has(name), name).toBe(true) // each a lens or a lit legend of the cockpit's
+    expect(source).toMatch(/\n\t\tpower_step\(out\);[^\n]*\n\tlamps_update\(out\);\n/) // every frame, in update_gauges
   })
-  it('is redrawn each frame with the lamps', () => {
-    expect(source).toMatch(/\n\tfaces_update\(\); {3}\/\/ the faces' lights and switches/)
+  it('draws the SELECT JETT knob at the position the game holds, a click turning it a position, clockwise on the right button', () => {
+    const arms = armament.fresh(true), pit = wired({ arms })
+    expect(armament.SELECT.map((select) => { arms.select = select; return drawn(pit.frame(), 'jettison_select') })).toEqual([0, 1, 2, 3, 4]) // L FUS MSL, SAFE, R FUS MSL, RACK/LCHR, STORES
+    expect(turned(pit.frame(), 'jettison_select')).toBeCloseTo(points.joints.jettison_select.keys![4][1], 9)
+    arms.select = 'safe'
+    expect([1, 1, -1, -1, -1].map((d) => { pit.click('jettison_select', d); return arms.select })).toEqual(['right', 'rack', 'right', 'safe', 'left'])
+    expect(points.joints.jettison_select.axis![1]).toBeGreaterThan(0) // its axis out of the panel, toward the pilot
+    expect(points.joints.jettison_select.keys!.every(([, angle], k, all) => k === 0 || angle < all[k - 1][1])).toBe(true) // so each detent clockwise of the one before, as he sees it
   })
-  it('leaves the SELECT JETT knob to the plates, which turn it (plates.test.ts): no mark, and no redraw for its position', () => {
-    expect(source).not.toMatch(/JETTISON_MARK|userData\.jettison/)
-    expect(pit<number[]>('const a=drawn.length; arms.select="stores"; faces_update(); return [a,drawn.length];')).toEqual([4, 4])
+  it('sends a click on each of the panels\' controls to it', () => {
+    const pressed: string[] = [], arms = armament.fresh(true), suite = countermeasures.fresh(true)
+    const pit = wired({ arms, suite, sim_time: 10, pit_press: (action: string, d: number) => pressed.push(`${action} ${d}`) })
+    pit.click('master_arm', 1)
+    expect(arms.arm).toBe(false) // to SAFE
+    for (const joint of ['mode_air', 'mode_ground', 'extinguisher', 'jettison_emergency']) pit.click(joint, -1)
+    expect(pressed).toEqual(['mode.air 0', 'mode.ground 0', 'extinguisher 0', 'jettison.emergency 0'])
+    pit.click('jettison_station_centre', -1); pit.click('jettison_station_right_outboard', 1)
+    expect(arms.stations).toEqual([5, 8])
+    pit.click('threat_offset', -1); pit.click('threat_display', -1)
+    expect(countermeasures.indicator(suite.receiver, 10)).toMatchObject({ offset: true, limit: true })
+    expect(legend('threat_offset')).toContain('OFFSET')
   })
-  it('sends a click on a face to the control under it, the picture\'s top at the face\'s top', () => {
-    expect(pit('hit={ face:0, u:124/204, v:1-320/436 }; return face_target();')).toMatchObject({ action: 'arm' })
-    expect(pit('hit={ face:0, u:149/204, v:1-57/436 }; return face_target();')).toMatchObject({ action: 'extinguisher' })
-    expect(pit('hit={ face:3, u:346/436, v:1-290/452 }; return face_target();')).toMatchObject({ action: 'jammer' })
-    expect(pit('hit={ face:2, u:40/160, v:1-30/184 }; return face_target();')).toMatchObject({ action: 'jettison.station.5' })
+  // pit_click: a click in the cockpit view, its ring or the display's picture under the pointer
+  const clicked = (o: { ring?: string; playback?: boolean; button?: number; hit?: boolean }) => new Function('o', `let ddi_dirty=false; const map_on=false, running=true, playback=!!o.playback, HW=800, HH=600, cockpit_cam={};
+    const calls=[], pit_new={ fitted:{} }, pit_pick=()=>o.ring?{ name:o.ring }:null, pit_new_click=(f,r,d)=>calls.push([r.name,d]);
+    const screen={ mesh:{}, display:"left" }, ownship={ group:{ userData:{ screens:[screen] } } };
+    const _click_at={ set:()=>_click_at }, _click_ray={ setFromCamera:()=>{}, intersectObjects:(list)=>o.hit?[{ object:list[0], uv:{ x:0.5, y:0.5 } }]:[] };
+    const button_of=()=>0, ddi_state={ left:{ menu:"", page:"rdr" } }, rdr_face=()=>true, grid_face=()=>true, screens_update=()=>calls.push(["screen"]);
+    ${lift('pit_click')}
+    pit_click({ clientX:400, clientY:300, button:o.button??0 }); return calls;`)(o) as unknown[][]
+  it('sends a click at a control\'s ring to it, right +1, left -1 and middle 0, before a display\'s picture', () => {
+    expect([2, 0, 1].map((button) => clicked({ ring: 'master_arm', button, hit: true })[0])).toEqual([['master_arm', 1], ['master_arm', -1], ['master_arm', 0]])
+    expect(clicked({ ring: 'master_arm', hit: true })).toHaveLength(1) // the picture behind it is not asked
+    expect(clicked({ hit: true })).toEqual([['screen']]) // the TDC on the attack format
   })
-  it('sends nothing for a click on a face off its controls, or off every face', () => {
-    expect(pit('hit={ face:0, u:0.05, v:0.95 }; return face_target();')).toBeNull()
-    expect(pit('return face_target();')).toBeNull()
-  })
-  it('is asked before the model\'s own switches and the click spots', () => {
-    expect(source).toMatch(/function pit_target\(e\)\{ const g=ownship\.group, list=g\.userData\.switches\|\|\[\];\n\t\{ const on=face_target\(\); if\(on\) return on; \}/)
+  it('sends nothing for a click off every control and every picture, nor a replay\'s to its controls', () => {
+    expect(clicked({})).toEqual([])
+    expect(clicked({ hit: true, button: 2 })).toEqual([]) // past the rings only the left button answers
+    expect(clicked({ ring: 'master_arm', playback: true })).toEqual([])
   })
 })

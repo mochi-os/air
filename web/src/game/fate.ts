@@ -31,6 +31,14 @@ export function demise(
   ejected: boolean
 ): Demise {
   if (ejected) return { text: 'EJECTED' }
+  // A pilotless wreck is nobody's: whoever flew it is not the other party. A
+  // jet the fight was already killing that rams one is its damager's kill,
+  // and the banner names him as any battle death's does.
+  if (fate === 'wreck') {
+    return callsign
+      ? { text: 'DESTROYED BY {callsign}', callsign }
+      : { text: 'COLLIDED WITH A WRECK' }
+  }
   if (fate === 'midair') {
     return callsign
       ? { text: 'COLLIDED WITH {callsign}', callsign }
@@ -71,6 +79,11 @@ export function report(
   victim: string
 ): Line | null {
   if (!victim) return null
+  if (fate === 'wreck') {
+    return killer
+      ? { text: '{killer} destroyed {victim}', values: { killer, victim } }
+      : { text: '{victim} collided with a wreck', values: { victim } }
+  }
   if (fate === 'midair' && killer) {
     return {
       text: '{victim} collided with {other}',
@@ -83,11 +96,45 @@ export function report(
   return { text: '{victim} crashed', values: { victim } }
 }
 
-// The single-player bandit's fates read differently from the ownship's in one
-// place: its "verdict" is the battle model judging the airframe dead, which is
-// the player's kill, where the ownship's is a wrecked landing. Everything else
-// - the sea, a building, the fuel fire - means on the bandit exactly what it
-// means on the player.
-export function opponent(fate: string | undefined): string | undefined {
-  return fate === 'verdict' ? 'battle' : fate
+// How long a jet's fall stays the kill of whoever last damaged it: the server
+// credits a death to the last player to damage the jet within the minute, the
+// sea included (world/games/air credit).
+export const CREDIT = 60
+
+// The single-player bandit's fates read differently from the ownship's in two
+// places. Its "verdict" is the battle model judging the airframe dead, which
+// is the player's kill, where the ownship's is a wrecked landing. And a bandit
+// the pilot damaged inside the credit window that then meets the sea, a
+// building or a mast is his kill, as a match names it; damaged is the seconds
+// since he last hurt it, negative or absent if he never has. The fate itself
+// stays the mechanism, for the recording.
+export function opponent(
+  fate: string | undefined,
+  damaged?: number
+): string | undefined {
+  if (fate === 'verdict') return 'battle'
+  if (
+    damaged !== undefined &&
+    damaged >= 0 &&
+    damaged < CREDIT &&
+    fate !== 'midair' &&
+    fate !== 'wreck' &&
+    !(fate && BATTLE.has(fate))
+  )
+    return 'battle'
+  return fate
+}
+
+// The name the comms log credits with the single-player bandit's death, for
+// its recording to carry as Killer beside the mechanism its Fate keeps: the
+// pilot's callsign wherever report() reads "{killer} destroyed {victim}",
+// empty where it reads a crash or a collision.
+export function credit(
+  fate: string | undefined,
+  damaged: number | undefined,
+  callsign: string
+): string {
+  return report(opponent(fate, damaged), callsign, 'BANDIT')?.values?.killer
+    ? callsign
+    : ''
 }

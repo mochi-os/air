@@ -43,6 +43,7 @@ msgstr "(ati)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[hin qindoofne]"
@@ -79,7 +80,7 @@ msgstr "{0, plural, one {bu'aa #} other {bu'aalee #}}"
 msgid "{0, plural, one {# round taken} other {# rounds taken}}"
 msgstr "{0, plural, one {Rasaasa # fudhate} other {Rasaasa # fudhate}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -162,10 +163,6 @@ msgstr "{count, plural, one {#tor} other {#tor}}"
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} hanga {to}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "Maqaa {entityLabel}"
-
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
@@ -220,6 +217,10 @@ msgstr "{unreadCount, plural, one {Baafata bani (# beeksisa hin dubbifamne)} oth
 #: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} {other} wajjin wal dhahe"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} collided with a wreck"
+msgstr "{victim} hambaa xiyyaaraa wajjin wal dhahe"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
@@ -432,10 +433,6 @@ msgstr "Haala hunda"
 msgid "All servers"
 msgstr "Sarvara hunda"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Namni kamiyyuu {entityLabel} akka barbaadu hayyami"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Allow developers to read your flight recordings to improve the game"
@@ -444,6 +441,11 @@ msgstr "Taphicha fooyyessuuf misoomsitoonni waraabbii balali'insa kee akka dubbi
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Akkaataa kana taasifachuu hayyami"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Ambarii"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ambient"
@@ -652,6 +654,10 @@ msgstr "Gadi-bu'uu gaarii (injinoonni dhaabatan)"
 msgid "Best sustained turn speed"
 msgstr "Saffisa goruu itti-fufaa gaarii"
 
+#: src/components/MissionSetup.tsx
+msgid "Beyond visual range"
+msgstr "Daangaa argaa ol"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
 msgstr "Faayiliin baayinarii hin mul'ifamne"
@@ -660,10 +666,18 @@ msgstr "Faayiliin baayinarii hin mul'ifamne"
 msgid "BINGO FUEL"
 msgstr "BOBA'AA BINGO"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Gurraacha"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "{name} ugguri"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Miseensa ugguri"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -682,6 +696,11 @@ msgid "Blocks"
 msgstr "Bloka"
 
 #: src/components/Multiplayer.tsx
+msgid "Blue"
+msgstr "Cuquliisa"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
 msgid "Blue"
 msgstr "Cuquliisa"
 
@@ -764,10 +783,6 @@ msgstr "Ramaddii qabduu"
 #: src/components/Multiplayer.tsx
 msgid "BVR — weapons free from spawn"
 msgstr "BVR — meeshaaleen jalqabaa kaasee bilisa"
-
-#: src/components/MissionSetup.tsx
-msgid "BVR, fight's on from the start"
-msgstr "BVR, meeshaaleen jalqabaa kaasee bilisa"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -893,6 +908,7 @@ msgstr "Ramaddiin haaromfame"
 msgid "Centreline"
 msgstr "Sarara giddugaleessa"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chaff"
 msgstr "Chaff"
@@ -976,9 +992,15 @@ msgstr "Yeroo filadhu"
 msgid "Choose language"
 msgstr "Afaan filadhu"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Kilaasii"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -994,10 +1016,6 @@ msgstr "Cilliisi"
 msgctxt "weather"
 msgid "Clear"
 msgstr "Ifaa"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "Hunda cilliisi"
 
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
@@ -1024,13 +1042,9 @@ msgstr "Cufi"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Naannoo cufi"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Panela cufuu"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1051,6 +1065,10 @@ msgstr "Bifata agarsiisaa kokpiitii <0>“Hornet Display”</0> kan <1>Mørkvitn
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
 msgstr "Mul'ata kokpiitii"
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit view options"
+msgstr "Filannoowwan mul'ata kokpiitii"
 
 #: src/components/MissionSetup.tsx
 msgid "Cold and dark"
@@ -1082,6 +1100,10 @@ msgstr "WAL DHAHUU"
 #: src/components/GameCanvas.tsx
 msgid "COLLIDED WITH {callsign}"
 msgstr "{callsign} WAJJIN WAL DHAHE"
+
+#: src/components/GameCanvas.tsx
+msgid "COLLIDED WITH A WRECK"
+msgstr "HAMBAA XIYYAARAA WAJJIN WAL DHAHE"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1180,10 +1202,6 @@ msgstr "Qabiyyeen hin argamne."
 msgid "Content not modified"
 msgstr "Qabiyyeen hin jijjiiramne"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Odeeffannoo fi caasaa naannoo."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/components/Multiplayer.tsx
 msgid "Continue"
@@ -1206,6 +1224,7 @@ msgid "Copied"
 msgstr "Garagalfame"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Garagalfamee gara saanduqa garagalchaa"
@@ -1307,10 +1326,6 @@ msgstr "KUFE"
 msgid "Create"
 msgstr "Uumi"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "{entityLabel} uumi"
-
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
@@ -1349,10 +1364,6 @@ msgstr "Galata"
 msgid "Cumulus"
 msgstr "Cumulus"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Bakka ammaa"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
@@ -1362,6 +1373,11 @@ msgstr "Mataa keetiin"
 #: src/components/MatchLog.tsx
 msgid "CUT"
 msgstr "BALAA"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Saayaanii"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cycle view"
@@ -1529,10 +1545,6 @@ msgstr "Bal'ina"
 msgid "Details"
 msgstr "Bal'inaan"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Paanelii Bal'inaan"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Detect"
@@ -1602,12 +1614,12 @@ msgid "DISPENSER OFF"
 msgstr "GADHIISAAN CUFAMEERA"
 
 #: src/components/SettingsDialog.tsx
-msgid "Display repeater"
-msgstr "Agarsiisa irra deebi'u"
-
-#: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Mul'ata agarsiisaa"
+
+#: src/components/SettingsDialog.tsx
+msgid "Display view options"
+msgstr "Filannoowwan mul'ata agarsiisaa"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
@@ -1616,6 +1628,10 @@ msgstr "Cinaa moobaayilaa mul'isa."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Boca barbaachisu wajjin wal hin simu"
+
+#: src/components/MissionSetup.tsx
+msgid "Dogfight, weapons disabled until the merge"
+msgstr "Lola qilleensaa dhihoo, meeshaaleen hanga wal-qunnamtiitti dhaabbataniiru"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1652,6 +1668,10 @@ msgstr "FAGAACHAA JIRA"
 #: src/components/Multiplayer.tsx
 msgid "Drone"
 msgstr "Diroonii"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Kan irra deebi'ame"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1878,13 +1898,19 @@ msgid "Failed to add account"
 msgstr "Akkaawuntii dabaluu hin dandeenye"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
 msgstr "Garagalchuu hin dandeenye"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Wanta uumuu hin dandeenye"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Hidhaa uumuu hin dandeenye"
 
@@ -2054,6 +2080,10 @@ msgstr "flaapii"
 #: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "ibsaa"
+
+#: src/components/MissionSetup.tsx
+msgid "Flares"
+msgstr "Ibsaa"
 
 #: src/components/GameCanvas.tsx
 msgid "FLARES"
@@ -2238,6 +2268,11 @@ msgstr "Giraafiksii"
 msgid "Graphics preset"
 msgstr "Qindaa'ina giraafiksii"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Magariisa"
+
 #: src/components/MissionSetup.tsx
 msgid "Gross weight"
 msgstr "Ulfaatina waliigalaa"
@@ -2295,6 +2330,10 @@ msgstr "Kallattii gara bitaatti sirreessi"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Kallattii gara mirgaatti sirreessi"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Koodii heeksii"
 
 #: src/components/SettingsDialog.tsx
 msgid "High"
@@ -2358,7 +2397,13 @@ msgstr "Lilmoolee HUD: gilaayidiisiloppiifi sarara giddugaleessaa qabi"
 msgid "HUD view"
 msgstr "Mul'ata HUD"
 
+#: src/components/SettingsDialog.tsx
+msgid "HUD view options"
+msgstr "Filannoowwan mul'ata HUD"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -2600,6 +2645,10 @@ msgstr "Qoochoo bitaa"
 msgid "Left wingtip"
 msgstr "Fiixee qoochoo bitaa"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Qubee, lakkoofsa, sararoo fi sarara jalaa qofa"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Qubee, lakkoofsa, iddoo duwwaa, sarara gabaabaa fi sarara dabaa qofa"
@@ -2628,11 +2677,9 @@ msgstr "IBSAA"
 msgid "Lights test"
 msgstr "Qorumsa ibsaa"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "Hidhaa"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Hidhaalee"
@@ -2681,10 +2728,6 @@ msgstr "Fe'aa jiraa..."
 #: src/components/Multiplayer.tsx
 msgid "Loadout"
 msgstr "Hidhannoo"
-
-#: src/components/GameCanvas.tsx
-msgid "LOCK REQUIRED"
-msgstr "CUFAMNI NI BARBAACHISA"
 
 #: src/routes/log.tsx
 msgid "Log"
@@ -2833,6 +2876,7 @@ msgid "menu"
 msgstr "menuu"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Menu"
 msgstr "Liisticha"
@@ -2933,9 +2977,19 @@ msgstr "Ji'a"
 msgid "Moon from the <0>CGI Moon Kit</0> by <1>NASA’s Scientific Visualization Studio</1>, built from the <2>Lunar Reconnaissance Orbiter</2> camera mosaic (public domain); positions from <3>JPL Horizons</3>. Modified: rendered as the near side seen from Midway at the game’s day and night times."
 msgstr "Ji'a <0>CGI Moon Kit</0> <1>NASA Scientific Visualization Studio</1> irraa, makkii kaameraa <2>Lunar Reconnaissance Orbiter</2> irraa ijaarame (qabeenya uummataa); bakkeewwan <3>JPL Horizons</3> irraa. Fooyya'e: akka gama dhihoo Midway irraa yeroo guyyaa fi halkan taphichaa mul'atutti agarsiifame."
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Sochiwwan dabalataa"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "Filannoo dabalataa"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Gara ce'i"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -2969,6 +3023,7 @@ msgstr "WAL AJJEESUU"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Name"
 msgstr "Maqaa"
 
@@ -3096,18 +3151,10 @@ msgstr "Namoonni hin argamne"
 msgid "No places found"
 msgstr "Bakkeewwan hin argamne"
 
-#: src/components/GameCanvas.tsx
-msgid "NO RADAR LOCK"
-msgstr "CUFAMNI RAADAARII HIN JIRU"
-
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "No results found"
 msgstr "Bu'aan hin argamne"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "Bu'aan hin argamne."
 
 #: src/components/GameCanvas.tsx
 msgid "NO TANKS"
@@ -3137,6 +3184,10 @@ msgstr "Fayyadamtoonni hin argamne"
 msgid "No views"
 msgstr "Mul'annoon hin jiru"
 
+#: src/components/GameCanvas.tsx
+msgid "NO WEAPON IN FLIGHT"
+msgstr "MEESHAAN WARAANAA BARRISAA JIRU HIN JIRU"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
@@ -3151,6 +3202,7 @@ msgstr "QABXII HIN JIRU"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3257,10 +3309,6 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Banaa"
-
 #: src/components/GameCanvas.tsx
 msgid "On catapult: extend launch bar to hook up"
 msgstr "Furrisaa irratti: hidhamuuf ulee darbii gadi buusi"
@@ -3292,7 +3340,6 @@ msgid "Open menu"
 msgstr "Menyuu bani"
 
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Naviigeeshinii bani"
 
@@ -3323,6 +3370,11 @@ msgstr "Maqaa filannoo"
 msgid "Options"
 msgstr "Filannoowwan"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Burtukaanaa"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
 msgstr "Biraa"
@@ -3340,18 +3392,6 @@ msgstr "Daangaa G darbuu"
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Owner"
 msgstr "Abbaa qabeenyaa"
-
-#: src/components/GameCanvas.tsx
-msgid "PADLOCK"
-msgstr "ILAALCHA CUFAME"
-
-#: src/components/GameCanvas.tsx
-msgid "PADLOCK OFF"
-msgstr "ILAALCHA BILISA"
-
-#: src/components/SettingsDialog.tsx
-msgid "Padlock view"
-msgstr "Mul'ata cufamaa"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3428,6 +3468,11 @@ msgstr "BALALIISAAN DU'E"
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
 msgstr "Balali'isaan ajjeefame"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Rooza"
 
 #: src/components/GameCanvas.tsx
 msgid "pitch"
@@ -3560,6 +3605,10 @@ msgid "Profile saved"
 msgstr "Piroofaayiliin olkaa'ame"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Gaaffiin gara durtiitti deebi'eera"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Gaaffii olkaa'ame"
 
@@ -3665,6 +3714,11 @@ msgstr "Galmeen olkaa'ame"
 msgid "Red"
 msgstr "Diimaa"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Diimaa"
+
 #: src/components/GameCanvas.tsx
 msgid "RED {score}"
 msgstr "DIIMAA {score}"
@@ -3722,19 +3776,13 @@ msgstr "Yaadachiisa"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Remove"
 msgstr "Haqi"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Calaltuu {0} haqi"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3773,6 +3821,10 @@ msgstr "Meeshaa haqi"
 msgid "Remove link"
 msgstr "Hidhata haquu"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Miseensa haqi"
+
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 msgid "Rename"
@@ -3797,10 +3849,11 @@ msgstr "Ni irra deebi'a"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "Deebii"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "{0} f deebii kenni"
@@ -3932,12 +3985,9 @@ msgid "RSS access revoked"
 msgstr "Argamni RSS deebifatameera"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "Feed RSS"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "URL RSS kilipboordiitti garagalfame"
 
 #: src/components/GameCanvas.tsx
 msgid "RUN UP ENGINE"
@@ -3976,12 +4026,10 @@ msgstr "Sadarkaan galaanaa <0>Earth Gravitational Model 2008</0> <1>National Geo
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "Barbaadi"
 
@@ -4180,6 +4228,7 @@ msgstr "Gaaddidduuwwan"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "Qoodi"
 
@@ -4236,6 +4285,11 @@ msgstr "Sararoota barreeffamaa qofa"
 #: src/components/MissionSetup.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Ol-ba'uu gaarii injinii tokkoon (Vyse, afterburner)"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Daalacha sileetii"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4298,10 +4352,6 @@ msgstr "Hiri"
 #: src/components/GameCanvas.tsx
 msgid "SPREAD WINGS"
 msgstr "QOOCHOO DIRIIRSI"
-
-#: src/components/GameCanvas.tsx
-msgid "STAB {cycle}"
-msgstr "EEGEE {cycle}"
 
 #: src/components/MissionSetup.tsx
 msgid "Stall, clean (Vs1)"
@@ -4417,6 +4467,11 @@ msgstr "DIINA ARGEERA"
 #: src/components/MissionSetup.tsx
 msgid "Task"
 msgstr "Hojii"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "Team"
@@ -4594,13 +4649,6 @@ msgstr "Gara"
 msgid "Toggle section"
 msgstr "Kutaa jijjiiruu"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Saayidbaarii jijjiiruu"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "Filannoo argaa jijjiiri"
@@ -4692,10 +4740,6 @@ msgstr "Kibxata"
 msgid "Type"
 msgstr "Akaakuu"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "Ajaja barreessi ykn barbaadi"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
 msgstr "Ergaa barreessi"
@@ -4747,9 +4791,10 @@ msgstr "Yunaaytid Isteeths"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4881,6 +4926,11 @@ msgstr "Toofta daawwannaa"
 msgid "views"
 msgstr "mul'atawwan"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr ""
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "Biraawzarii kana keessatti sagalee waraabuun hin deeggaramu"
@@ -4903,7 +4953,6 @@ msgid "Watch a bot fly it"
 msgstr "Botiin yeroo balali'u ilaali"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Daawwatame"
 
@@ -4937,6 +4986,14 @@ msgstr "meeshaa waraanaa"
 msgid "Weapon select hat"
 msgstr "Kofiyyaa filannoo meeshaa waraanaa"
 
+#: src/components/SettingsDialog.tsx
+msgid "Weapon view"
+msgstr "Mul'ata meeshaa waraanaa"
+
+#: src/components/SettingsDialog.tsx
+msgid "Weapon view options"
+msgstr "Filannoowwan mul'ata meeshaa waraanaa"
+
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -4954,6 +5011,11 @@ msgstr "Roobii"
 #: src/components/SettingsDialog.tsx
 msgid "Wheel brakes"
 msgstr "Bireekii geengoo"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Adii"
 
 #: src/components/SettingsDialog.tsx
 msgid "Wind"
@@ -4992,10 +5054,6 @@ msgstr "Serverii addunyaa"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Serverii addunyaa qaqqabuun hin danda'amne"
-
-#: src/components/MissionSetup.tsx
-msgid "WVR, fight's on at the pass"
-msgstr "WVR, meeshaaleen yeroo darban bilisa"
 
 #: src/components/GameCanvas.tsx
 msgid "yaw"

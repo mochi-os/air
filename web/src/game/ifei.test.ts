@@ -266,26 +266,9 @@ describe('the time set mode', () => {
   })
 })
 
-// The pit side: the A/B drum unit is hidden and no longer driven, and the
-// caution BINGO follows the IFEI setting instead of a constant.
+// The pit side: the caution BINGO follows the IFEI setting instead of a constant.
 describe('the engine wiring', () => {
   const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
-
-  it('hides the drum counters and the pointer fuel gauge, and nothing else nearby', () => {
-    const hide = /fa18c:\{[\s\S]*?\n\t\thide:(\/[^\n]*?\/[a-z]*),/.exec(source)?.[1] ?? ''
-    expect(hide).not.toBe('')
-    const re = new Function('return ' + hide)() as RegExp
-    for (const drum of ['RPMNeedleL_647', 'RPMNeedleR2Action_AN__655', 'EGT_10_425', 'EGT2_1000_AN_1000_421', 'FuelFlowAction3_473', 'Fuel_Flow1b_458', 'Fuel_Needle_467', 'FuelNeedleAction_AN_Needle_466', 'Fuel_Drum_10000_452', 'NozzleL_626', 'NozzleR_629'])
-      expect(re.test(drum), drum).toBe(true)
-    for (const keep of ['Fuel_Dump_455', 'Fuel_Selector_470', 'Gear_handle_483', 'Object_1045', 'VSINeedleAction_AN__736', 'Airspeed_Action_AN__350'])
-      expect(re.test(keep), keep).toBe(false)
-  })
-
-  it('no longer drives the drums from the gauge rig', () => {
-    const rig = /rig:\[[\s\S]*?\{ name:"flaplever"[^\n]*\n/.exec(source)?.[0] ?? ''
-    expect(rig).not.toBe('')
-    expect(rig).not.toMatch(/gauge:"(rpmL|rpmR|egtL|egtR|flowL|flowR|fuelLbs)"/)
-  })
 
   it('reads the tanks from the FUEL page\'s apportionment, and gives the ZTOD the IFEI\'s clock, reset on a fresh jet', () => {
     expect(source).toMatch(/internal, external, tanks:fuel_tanks\(internal,\{ wing:gz\.wingRaw\?\?0, centre:gz\.centreRaw\?\?0 \},fuel_aboard\(\),wing_held\) \}; \}/)

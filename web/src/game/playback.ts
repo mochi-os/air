@@ -47,15 +47,43 @@ export interface Pose {
   vy: number
   vz: number
   properties: Record<string, string>
+  over: boolean // the last sample of one of its lives: the recording's next is without it
   final: boolean // the object's last sample: it is gone after this one
+}
+
+// Death is how, when and where one of an aircraft's lives ended.
+export interface Death {
+  id: number
+  time: number // s from the start of the recording
+  x: number // world frame metres
+  y: number
+  z: number
+  properties: Record<string, string>
 }
 
 // EVENTS are the channels that happen rather than hold: written on the sample
 // they happened on and never carried forward, so a replay raises each once.
 const EVENTS = ['Radio', 'Notice']
+// ENDINGS are the channels that say how a life ended. They hold to the end of
+// that life: an object that comes back after a sample without it - a pilot who
+// respawned - is alive again, and the death before is not his.
+const ENDINGS = ['Fate', 'Killer', 'Intact', 'Eject', 'Wreck']
 // LISTS hold several texts joined by semicolons (acmi.ts list), kept escaped
 // so items can split them.
 const LISTS = ['Coach', 'Radio', 'Notice']
+// SENSED is the sensor picture, which the recorder writes whole whenever any
+// part of it changes (acmi.ts): a line carrying any of it carries every part
+// that holds, so a part it leaves out - the lock, the boxed jet - has gone.
+const SENSED = [
+  'Radar',
+  'Antenna',
+  'Bars',
+  'Lock',
+  'RwrLock',
+  'RwrMissile',
+  'Jammer',
+  'Target',
+]
 
 // split cuts a line at the separators a backslash does not escape.
 function split(line: string, separator: string): string[] {
@@ -75,9 +103,11 @@ function split(line: string, separator: string): string[] {
   return parts
 }
 
-// unescape undoes acmi.ts text and field.
+// unescape undoes acmi.ts text and field: the three sequences they write, a
+// doubled backslash and an escaped comma or semicolon. Any other backslash is
+// the text's own, as a recording written before the escaping keeps it.
 function unescape(value: string): string {
-  return value.replace(/\\(.)/g, '$1')
+  return value.replace(/\\([\\,;])/g, '$1')
 }
 
 // items reads a list channel (Coach, Radio, Notice) back into its texts.
@@ -130,7 +160,13 @@ export function parse(text: string): Playback {
       properties: { ...(previous?.properties ?? {}) },
     }
     for (const event of EVENTS) delete frame.properties[event]
-    for (const part of split(line.slice(comma + 1), ',')) {
+    const seen = tracks.get(id)?.samples
+    if (seen && seen[seen.length - 1] < times.length - 2)
+      for (const ending of ENDINGS) delete frame.properties[ending]
+    const parts = split(line.slice(comma + 1), ',')
+    if (parts.some((part) => SENSED.includes(part.slice(0, part.indexOf('=')))))
+      for (const key of SENSED) delete frame.properties[key]
+    for (const part of parts) {
       const at = part.indexOf('=')
       if (at < 1) continue
       const key = part.slice(0, at)
@@ -295,6 +331,8 @@ const CONTINUOUS = [
   'IAS',
   'Mach',
   'FuelWeight',
+  'FuelWeight2',
+  'FuelWeight3',
   'Throttle',
   'Afterburner',
   'Gear',
@@ -374,10 +412,28 @@ export function scene(p: Playback, time: number): Pose[] {
       vy: va[1] + (vb[1] - va[1]) * f,
       vz: va[2] + (vb[2] - va[2]) * f,
       properties,
+      over: !next,
       final: !next && i === track.frames.length - 1,
     })
   }
   return poses
+}
+
+// deaths is every death a recording holds, in the order they happened: each
+// aircraft's last sample before the recording loses it, where that sample says
+// how the life ended. A pilot who respawns is one object with several. One
+// that says nothing - a jet out of range, one still flying at the end, another
+// pilot's in a recording from before his were kept - is no death.
+export function deaths(p: Playback): Death[] {
+  const list: Death[] = []
+  for (const track of p.tracks.values())
+    track.frames.forEach((frame, i) => {
+      const { x, y, z, time, properties } = frame
+      if (!properties.Fate || !(properties.Type ?? '').startsWith('Air')) return
+      if (track.samples[i + 1] === track.samples[i] + 1) return
+      list.push({ id: track.id, time, x, y, z, properties })
+    })
+  return list.sort((a, b) => a.time - b.time)
 }
 
 // number reads a numeric property, or the fallback when it is absent or empty.

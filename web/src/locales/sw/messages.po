@@ -43,6 +43,7 @@ msgstr "(wewe)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[haijawekwa]"
@@ -79,7 +80,7 @@ msgstr "{0, plural, one {Matokeo #} other {Matokeo #}}"
 msgid "{0, plural, one {# round taken} other {# rounds taken}}"
 msgstr "{0, plural, one {Imepigwa risasi #} other {Imepigwa risasi #}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -162,10 +163,6 @@ msgstr "{count, plural, one {#wk} other {#wk}}"
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} hadi {to}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "Jina la {entityLabel}"
-
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
@@ -220,6 +217,10 @@ msgstr "{unreadCount, plural, one {Fungua menyu (arifa # ambayo haijasomwa)} oth
 #: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} amegongana na {other}"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} collided with a wreck"
+msgstr "{victim} amegongana na mabaki ya ndege"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
@@ -432,10 +433,6 @@ msgstr "Modi zote"
 msgid "All servers"
 msgstr "Seva zote"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Ruhusu mtu yeyote kutafuta {entityLabel}"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Allow developers to read your flight recordings to improve the game"
@@ -444,6 +441,11 @@ msgstr "Ruhusu wasanidi wasome rekodi za safari zako za ndege ili kuboresha mche
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Ruhusu kupanga kwa"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Kaharabu"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ambient"
@@ -652,6 +654,10 @@ msgstr "Kuteleza bora (injini zimezimwa)"
 msgid "Best sustained turn speed"
 msgstr "Mwendo bora wa mzunguko endelevu"
 
+#: src/components/MissionSetup.tsx
+msgid "Beyond visual range"
+msgstr "Zaidi ya umbali wa kuona"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
 msgstr "Faili ya binari haionyeshwi"
@@ -660,10 +666,18 @@ msgstr "Faili ya binari haionyeshwi"
 msgid "BINGO FUEL"
 msgstr "MAFUTA BINGO"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Nyeusi"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "Zuia {name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Zuia mwanachama"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -684,6 +698,11 @@ msgstr "Inazuia"
 #: src/components/Multiplayer.tsx
 msgid "Blue"
 msgstr "Bluu"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Buluu"
 
 #: src/components/GameCanvas.tsx
 msgid "BLUE {score}"
@@ -764,10 +783,6 @@ msgstr "Upangaji wa vitufe"
 #: src/components/Multiplayer.tsx
 msgid "BVR — weapons free from spawn"
 msgstr "BVR — silaha huru tangu mwanzo"
-
-#: src/components/MissionSetup.tsx
-msgid "BVR, fight's on from the start"
-msgstr "BVR, silaha huru tangu mwanzo"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -893,6 +908,7 @@ msgstr "Kategoria imesasishwa"
 msgid "Centreline"
 msgstr "Mstari wa kati"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chaff"
 msgstr "Vipande vya kupoteza rada"
@@ -976,9 +992,15 @@ msgstr "Chagua saa"
 msgid "Choose language"
 msgstr "Chagua lugha"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Darasa"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -994,10 +1016,6 @@ msgstr "Futa"
 msgctxt "weather"
 msgid "Clear"
 msgstr "Anga safi"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "Futa vyote"
 
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
@@ -1024,13 +1042,9 @@ msgstr "Funga"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Funga urambazaji"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Funga paneli"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1051,6 +1065,10 @@ msgstr "Fonti ya skrini za chumba cha rubani <0>“Hornet Display”</0> na <1>M
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
 msgstr "Mwonekano wa chumba cha rubani"
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit view options"
+msgstr "Chaguo za mwonekano wa chumba cha rubani"
 
 #: src/components/MissionSetup.tsx
 msgid "Cold and dark"
@@ -1082,6 +1100,10 @@ msgstr "MGONGANO"
 #: src/components/GameCanvas.tsx
 msgid "COLLIDED WITH {callsign}"
 msgstr "MGONGANO NA {callsign}"
+
+#: src/components/GameCanvas.tsx
+msgid "COLLIDED WITH A WRECK"
+msgstr "MGONGANO NA MABAKI YA NDEGE"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1180,10 +1202,6 @@ msgstr "Maudhui hayakupatikana."
 msgid "Content not modified"
 msgstr "Maudhui hayajabadilishwa"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Maelezo ya muktadha na undani."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/components/Multiplayer.tsx
 msgid "Continue"
@@ -1206,6 +1224,7 @@ msgid "Copied"
 msgstr "Imenakiliwa"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Imenakiliwa kwenye ubao wa kunakili"
@@ -1307,10 +1326,6 @@ msgstr "IMEANGUKA"
 msgid "Create"
 msgstr "Unda"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Unda {entityLabel}"
-
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
@@ -1349,10 +1364,6 @@ msgstr "Shukrani"
 msgid "Cumulus"
 msgstr "Cumulus"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Mahali pa sasa"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
@@ -1362,6 +1373,11 @@ msgstr "Maalum"
 #: src/components/MatchLog.tsx
 msgid "CUT"
 msgstr "HATARI"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Siani"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cycle view"
@@ -1529,10 +1545,6 @@ msgstr "Undani"
 msgid "Details"
 msgstr "Undani"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Paneli ya Undani"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Detect"
@@ -1602,12 +1614,12 @@ msgid "DISPENSER OFF"
 msgstr "KITOAJI KIMEZIMWA"
 
 #: src/components/SettingsDialog.tsx
-msgid "Display repeater"
-msgstr "Kirudiaji cha skrini"
-
-#: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Mwonekano wa skrini"
+
+#: src/components/SettingsDialog.tsx
+msgid "Display view options"
+msgstr "Chaguo za mwonekano wa skrini"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
@@ -1616,6 +1628,10 @@ msgstr "Huonyesha utepe wa simu."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Hailingani na muundo unaohitajika"
+
+#: src/components/MissionSetup.tsx
+msgid "Dogfight, weapons disabled until the merge"
+msgstr "Mapigano ya karibu angani, silaha zimezimwa hadi muunganiko"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1652,6 +1668,10 @@ msgstr "KINAONDOKA"
 #: src/components/Multiplayer.tsx
 msgid "Drone"
 msgstr "Droni"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Imenakiliwa na"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1878,13 +1898,19 @@ msgid "Failed to add account"
 msgstr "Imeshindwa kuongeza akaunti"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
 msgstr "Imeshindwa kunakili"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Imeshindwa kuunda kipengee"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Imeshindwa kuunda kiungo"
 
@@ -2054,6 +2080,10 @@ msgstr "flapu"
 #: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "miali"
+
+#: src/components/MissionSetup.tsx
+msgid "Flares"
+msgstr "Miali"
 
 #: src/components/GameCanvas.tsx
 msgid "FLARES"
@@ -2238,6 +2268,11 @@ msgstr "Grafiki"
 msgid "Graphics preset"
 msgstr "Mpangilio wa awali wa grafiki"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Kijani"
+
 #: src/components/MissionSetup.tsx
 msgid "Gross weight"
 msgstr "Uzito jumla"
@@ -2295,6 +2330,10 @@ msgstr "Weka mwelekeo kushoto"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Weka mwelekeo kulia"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Msimbo wa hex"
 
 #: src/components/SettingsDialog.tsx
 msgid "High"
@@ -2358,7 +2397,13 @@ msgstr "Sindano za HUD: shikilia mteremko wa kutua na mstari wa kati"
 msgid "HUD view"
 msgstr "Mwonekano wa HUD"
 
+#: src/components/SettingsDialog.tsx
+msgid "HUD view options"
+msgstr "Chaguo za mwonekano wa HUD"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "Kitambulisho"
 
@@ -2600,6 +2645,10 @@ msgstr "Bawa la kushoto"
 msgid "Left wingtip"
 msgstr "Ncha ya bawa la kushoto"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Herufi, nambari, vistari na mistari ya chini pekee"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Herufi, nambari, nafasi, vistari na mikwaju pekee"
@@ -2628,11 +2677,9 @@ msgstr "TAA"
 msgid "Lights test"
 msgstr "Jaribio la taa"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "Kiungo"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Viungo"
@@ -2681,10 +2728,6 @@ msgstr "Inapakia..."
 #: src/components/Multiplayer.tsx
 msgid "Loadout"
 msgstr "Mpangilio wa silaha"
-
-#: src/components/GameCanvas.tsx
-msgid "LOCK REQUIRED"
-msgstr "KUFUNGA KUNAHITAJIKA"
 
 #: src/routes/log.tsx
 msgid "Log"
@@ -2833,6 +2876,7 @@ msgid "menu"
 msgstr "menyu"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Menu"
 msgstr "Menyu"
@@ -2933,9 +2977,19 @@ msgstr "Mwezi"
 msgid "Moon from the <0>CGI Moon Kit</0> by <1>NASA’s Scientific Visualization Studio</1>, built from the <2>Lunar Reconnaissance Orbiter</2> camera mosaic (public domain); positions from <3>JPL Horizons</3>. Modified: rendered as the near side seen from Midway at the game’s day and night times."
 msgstr "Mwezi kutoka <0>CGI Moon Kit</0> ya <1>NASA Scientific Visualization Studio</1>, uliotengenezwa kutoka kwa picha-mseto ya kamera ya <2>Lunar Reconnaissance Orbiter</2> (mali ya umma); nafasi kutoka <3>JPL Horizons</3>. Umerekebishwa: umeonyeshwa kama upande wa karibu unavyoonekana kutoka Midway katika nyakati za mchana na usiku za mchezo."
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Vitendo zaidi"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "Chaguo zaidi"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Hamishia"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -2969,6 +3023,7 @@ msgstr "KUUANA"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Name"
 msgstr "Jina"
 
@@ -3096,18 +3151,10 @@ msgstr "Hakuna watu waliopatikana"
 msgid "No places found"
 msgstr "Hakuna mahali palipopatikana"
 
-#: src/components/GameCanvas.tsx
-msgid "NO RADAR LOCK"
-msgstr "HAKUNA KUFUNGA KWA RADA"
-
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "No results found"
 msgstr "Hakuna matokeo yaliyopatikana"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "Hakuna matokeo yaliyopatikana."
 
 #: src/components/GameCanvas.tsx
 msgid "NO TANKS"
@@ -3137,6 +3184,10 @@ msgstr "Hakuna watumiaji waliopatikana"
 msgid "No views"
 msgstr "Hakuna mwonekano"
 
+#: src/components/GameCanvas.tsx
+msgid "NO WEAPON IN FLIGHT"
+msgstr "HAKUNA SILAHA ANGANI"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
@@ -3151,6 +3202,7 @@ msgstr "BILA DARAJA"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3257,10 +3309,6 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Imewashwa"
-
 #: src/components/GameCanvas.tsx
 msgid "On catapult: extend launch bar to hook up"
 msgstr "Kwenye manati: shusha fimbo ya kurusha ili kuunganishwa"
@@ -3292,7 +3340,6 @@ msgid "Open menu"
 msgstr "Fungua menyu"
 
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Fungua urambazaji"
 
@@ -3323,6 +3370,11 @@ msgstr "Jina la chaguo"
 msgid "Options"
 msgstr "Chaguo"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Chungwa"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
 msgstr "Nyingine"
@@ -3340,18 +3392,6 @@ msgstr "Kupita kikomo cha G"
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Owner"
 msgstr "Mmiliki"
-
-#: src/components/GameCanvas.tsx
-msgid "PADLOCK"
-msgstr "MTAZAMO UMEFUNGWA"
-
-#: src/components/GameCanvas.tsx
-msgid "PADLOCK OFF"
-msgstr "MTAZAMO HURU"
-
-#: src/components/SettingsDialog.tsx
-msgid "Padlock view"
-msgstr "Mwonekano uliofungwa"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3428,6 +3468,11 @@ msgstr "RUBANI AMEUAWA"
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
 msgstr "Rubani ameuawa"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Waridi"
 
 #: src/components/GameCanvas.tsx
 msgid "pitch"
@@ -3560,6 +3605,10 @@ msgid "Profile saved"
 msgstr "Wasifu umehifadhiwa"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Kidokezo kimewekwa upya kwa chaguo-msingi"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Kidokezo kimehifadhiwa"
 
@@ -3665,6 +3714,11 @@ msgstr "Rekodi imehifadhiwa"
 msgid "Red"
 msgstr "Nyekundu"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Nyekundu"
+
 #: src/components/GameCanvas.tsx
 msgid "RED {score}"
 msgstr "NYEKUNDU {score}"
@@ -3722,19 +3776,13 @@ msgstr "Kikumbusho"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Remove"
 msgstr "Ondoa"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Ondoa kichujio cha {0}"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3773,6 +3821,10 @@ msgstr "Ondoa kipengele"
 msgid "Remove link"
 msgstr "Ondoa kiungo"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Ondoa mwanachama"
+
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 msgid "Rename"
@@ -3797,10 +3849,11 @@ msgstr "Hurudiwa"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "Jibu"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "Jibu kwa {0}"
@@ -3932,12 +3985,9 @@ msgid "RSS access revoked"
 msgstr "Ufikiaji wa RSS umebatilishwa"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "Mlisho wa RSS"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "URL ya RSS imenakiliwa kwenye ubao wa kunakili"
 
 #: src/components/GameCanvas.tsx
 msgid "RUN UP ENGINE"
@@ -3976,12 +4026,10 @@ msgstr "Usawa wa bahari kutoka <0>Earth Gravitational Model 2008</0> ya <1>Natio
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "Tafuta"
 
@@ -4180,6 +4228,7 @@ msgstr "Vivuli"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "Shiriki"
 
@@ -4236,6 +4285,11 @@ msgstr "Mstari mmoja tu wa maandishi"
 #: src/components/MissionSetup.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Kupanda bora kwa injini moja (Vyse, mchomeo wa nyongeza)"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Kijivu cha slate"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4298,10 +4352,6 @@ msgstr "Gawanya"
 #: src/components/GameCanvas.tsx
 msgid "SPREAD WINGS"
 msgstr "KUNJUA MABAWA"
-
-#: src/components/GameCanvas.tsx
-msgid "STAB {cycle}"
-msgstr "KIIMARISHAJI {cycle}"
 
 #: src/components/MissionSetup.tsx
 msgid "Stall, clean (Vs1)"
@@ -4417,6 +4467,11 @@ msgstr "NAMWONA ADUI"
 #: src/components/MissionSetup.tsx
 msgid "Task"
 msgstr "Kazi"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "Team"
@@ -4594,13 +4649,6 @@ msgstr "Kwenda"
 msgid "Toggle section"
 msgstr "Geuza sehemu"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Geuza upau wa kando"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "Geuza chaguzi za mwonekano"
@@ -4692,10 +4740,6 @@ msgstr "Jumanne"
 msgid "Type"
 msgstr "Aina"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "Andika amri au tafuta"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
 msgstr "Andika ujumbe"
@@ -4747,9 +4791,10 @@ msgstr "Marekani"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4881,6 +4926,11 @@ msgstr "Tazama udhibiti"
 msgid "views"
 msgstr "mionekano"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr ""
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "Kurekodi sauti hakutumiki kwenye kivinjari hiki"
@@ -4903,7 +4953,6 @@ msgid "Watch a bot fly it"
 msgstr "Tazama boti ikiiruka"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Imetazamwa"
 
@@ -4937,6 +4986,14 @@ msgstr "silaha"
 msgid "Weapon select hat"
 msgstr "Kofia ya kuchagua silaha"
 
+#: src/components/SettingsDialog.tsx
+msgid "Weapon view"
+msgstr "Mwonekano wa silaha"
+
+#: src/components/SettingsDialog.tsx
+msgid "Weapon view options"
+msgstr "Chaguo za mwonekano wa silaha"
+
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -4954,6 +5011,11 @@ msgstr "Jumatano"
 #: src/components/SettingsDialog.tsx
 msgid "Wheel brakes"
 msgstr "Breki za magurudumu"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Nyeupe"
 
 #: src/components/SettingsDialog.tsx
 msgid "Wind"
@@ -4992,10 +5054,6 @@ msgstr "Seva ya dunia"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Seva ya dunia haipatikani"
-
-#: src/components/MissionSetup.tsx
-msgid "WVR, fight's on at the pass"
-msgstr "WVR, silaha huru wanapopishana"
 
 #: src/components/GameCanvas.tsx
 msgid "yaw"

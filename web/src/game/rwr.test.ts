@@ -3,7 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { describe, expect, it } from 'vitest'
-import { Rwr, NM, incoming, threats } from './rwr'
+import { Rwr, NM, incoming, threats, live, arrived, band } from './rwr'
 
 const own = { x: 0, z: 0 }
 const steady = () => 0 // no jitter: his sweep revisits every 2.2 s exactly
@@ -68,13 +68,88 @@ describe('lock', () => {
     run(rwr, [other], 5)
     expect(rwr.contacts.length).toBe(0)
   })
-  it('a broken lock demotes to periodic paints without a fresh chirp', () => {
+  // The ALR-67's single short tone marks a new emitter or a threat moved to
+  // another band (#241): a lock breaking moves it out of the critical band.
+  it('a broken lock demotes to periodic paints, one short tone for the move between bands', () => {
     const rwr = new Rwr()
     run(rwr, [{ ...facing, mode: 2 as const, locked: true }], 1)
     const fresh = run(rwr, [facing], 1)
-    expect(fresh).toBe(0) // same symbol, quieter life
+    expect(fresh).toBe(1) // same symbol, a band further out
     expect(rwr.contacts[0].locked).toBe(false)
     expect(rwr.locked()).toBe(false)
+    expect(run(rwr, [facing], 5)).toBe(0) // its later paints are the same band: no tone
+  })
+  it('a search radar that locks moves into the lock band with one short tone', () => {
+    const rwr = new Rwr()
+    expect(run(rwr, [facing], 1)).toBe(1) // the new emitter
+    expect(run(rwr, [{ ...facing, mode: 2 as const, locked: true }], 1)).toBe(1) // the move
+    expect(run(rwr, [{ ...facing, mode: 2 as const, locked: true }], 2)).toBe(0)
+  })
+})
+
+// A threat actively engaging us (#241): an STT on us guiding a round of his,
+// or a round's own seeker. The set flashes it and sounds the fast warble.
+describe('engagement', () => {
+  const guiding = { ...facing, mode: 2 as const, locked: true, guiding: true }
+  it('an STT guiding a round at us engages us, and the alarm rises from the lock to the engagement', () => {
+    const rwr = new Rwr()
+    run(rwr, [{ ...facing, mode: 2 as const, locked: true }], 1)
+    expect(rwr.alarm()).toBe(1)
+    expect(rwr.engaging()).toBe(false)
+    expect(run(rwr, [guiding], 1)).toBe(0) // still the lock band: the flash and the fast warble say it, not the short tone
+    expect(rwr.contacts[0].engaged).toBe(true)
+    expect(rwr.engaging()).toBe(true)
+    expect(rwr.alarm()).toBe(2)
+  })
+  it('falls back to the lock once he stops guiding, and to nothing once his lock goes', () => {
+    const rwr = new Rwr()
+    run(rwr, [guiding], 1)
+    run(rwr, [{ ...facing, mode: 2 as const, locked: true }], 1)
+    expect(rwr.engaging()).toBe(false)
+    expect(rwr.alarm()).toBe(1)
+    run(rwr, [], 1)
+    expect(rwr.alarm()).toBe(0)
+  })
+  it('guiding a round at someone else is no engagement of us: his lock is not on us', () => {
+    const rwr = new Rwr()
+    run(rwr, [{ ...facing, mode: 2 as const, locked: false, guiding: true }], 2)
+    expect(rwr.contacts).toHaveLength(0)
+    expect(rwr.alarm()).toBe(0)
+  })
+  it("a round's own seeker on us engages us, and goes as warned() does", () => {
+    const rwr = new Rwr()
+    rwr.step(1 / 60, own, [], steady, [{ id: 'm1', x: 0, z: -6 * NM }])
+    expect(rwr.contacts[0].engaged).toBe(true)
+    expect(rwr.alarm()).toBe(2)
+    for (let i = 0; i < 90; i++) rwr.step(1 / 60, own, [], steady)
+    expect(rwr.engaging()).toBe(false)
+    expect(rwr.alarm()).toBe(0)
+  })
+})
+
+// A launch at us from his lock (#257): his running count of radar rounds fired
+// at us rises, and the set sounds the single short tone for it - even while it
+// already warbles fast for his first round, where nothing else changes.
+describe('launch', () => {
+  const guiding = { ...facing, mode: 2 as const, locked: true, guiding: true }
+  it('a second round from a shooter already engaging us sounds the short tone', () => {
+    const rwr = new Rwr()
+    run(rwr, [{ ...guiding, launched: 1 }], 1) // his first round, guided: the fast warble
+    expect(rwr.alarm()).toBe(2)
+    expect(run(rwr, [{ ...guiding, launched: 1 }], 1)).toBe(0) // nothing new
+    expect(run(rwr, [{ ...guiding, launched: 2 }], 1)).toBe(1) // the second leaves his rail: one tone, once
+  })
+  it('a round fired from no lock on us is not heard, and the lock that follows sounds once, for its band', () => {
+    const rwr = new Rwr()
+    run(rwr, [{ ...facing, launched: 0 }], 3) // his search paints
+    expect(run(rwr, [{ ...facing, launched: 1 }], 3)).toBe(0) // a round fired on his trackfile: the set hears no guidance
+    expect(run(rwr, [{ ...facing, mode: 2 as const, locked: true, launched: 1 }], 1)).toBe(1) // his lock: the move to the lock band, not a launch as well
+  })
+  it('a count that falls is another jet behind the symbol: no tone, and its next launch sounds', () => {
+    const rwr = new Rwr()
+    run(rwr, [{ ...guiding, launched: 3 }], 1)
+    expect(run(rwr, [{ ...guiding, launched: 0 }], 1)).toBe(0)
+    expect(run(rwr, [{ ...guiding, launched: 1 }], 1)).toBe(1)
   })
 })
 
@@ -155,6 +230,9 @@ describe('missile warning', () => {
   it('a round still in midcourse is silent: its own radar is not on yet', () => {
     expect(incoming(0, ahead, jet)).toBe(false)
   })
+  it('a loose round paints no one, even closing: nothing in its seeker, ballistic (#221)', () => {
+    expect(incoming(3, ahead, jet)).toBe(false)
+  })
   it('judges the closure relative to us: a round we outrun is not closing', () => {
     const chasing = { x: 0, y: 5000, z: 3000, vx: 0, vy: 0, vz: -200 } // behind us, slower than we fly
     expect(incoming(1, chasing, jet)).toBe(false)
@@ -208,10 +286,41 @@ describe('missile warning', () => {
     expect(rwr.warned()).toBe(false)
   })
 
+  // live (#248): one window for every warning and every picture.
+  it('hears a radar as live for half a second and a seeker for a second', () => {
+    const at = 10
+    expect(live({ id: 1, bearing: 0, locked: true, at }, at + 0.4)).toBe(true)
+    expect(live({ id: 1, bearing: 0, locked: true, at }, at + 0.6)).toBe(false)
+    expect(live({ id: 2, bearing: 0, locked: true, missile: true, at }, at + 0.9)).toBe(true)
+    expect(live({ id: 2, bearing: 0, locked: true, missile: true, at }, at + 1.1)).toBe(false)
+  })
   it('a lock alone is never a missile warning', () => {
     const rwr = new Rwr()
     rwr.step(1 / 60, own, [{ ...facing, mode: 2, locked: true }], steady)
     expect(rwr.locked()).toBe(true)
     expect(rwr.warned()).toBe(false)
+  })
+})
+
+// A replay's RWR knows each symbol only by its band and where it sits (#221).
+describe('the symbols a replay step brings', () => {
+  const D = Math.PI / 180
+  const at = (b: number, degrees: number) => ({ band: b, bearing: degrees * D })
+  it('counts a new symbol and one moved to another band, not one that moved a little', () => {
+    expect(arrived([], [at(0, 90)])).toBe(1)
+    expect(arrived([at(0, 90)], [at(0, 92)])).toBe(0)
+    expect(arrived([at(0, 90)], [at(1, 90)])).toBe(1) // locked on
+    expect(arrived([at(1, 90)], [at(0, 90)])).toBe(1) // and back to search
+  })
+  it('counts a symbol that replaces another in the same band, which a count of each band cannot see', () => {
+    expect(arrived([at(0, 90)], [at(0, 200)])).toBe(1)
+  })
+  it('matches one to one across north and among neighbours', () => {
+    expect(arrived([at(0, 359)], [at(0, 2)])).toBe(0)
+    expect(arrived([at(0, 90)], [at(0, 91), at(0, 92)])).toBe(1) // two where one was
+    expect(arrived([at(0, 90), at(0, 95)], [at(0, 91), at(0, 96)])).toBe(0)
+  })
+  it('bands a contact as the indicator draws it', () => {
+    expect([band({ locked: false }), band({ locked: true }), band({ locked: true, missile: true })]).toEqual([0, 1, 2])
   })
 })

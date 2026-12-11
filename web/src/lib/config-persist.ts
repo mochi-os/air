@@ -10,7 +10,7 @@
 // nothing saved -> SEED the server from local. A load that failed is no
 // answer: it is asked again, and until one comes the account is unknown.
 import { migrate, normalize } from '../game/stores'
-import { DEFAULT_CONFIG, type MissionConfig } from './config'
+import { DEFAULT_CONFIG, record, settle, succeed, type MissionConfig } from './config'
 
 export type LoadOutcome = 'keep' | 'flush' | 'apply' | 'seed'
 
@@ -29,6 +29,8 @@ export function loadOutcome(
 export interface Answer {
   signed: boolean
   saved: Partial<MissionConfig> | null
+  // The account the config belongs to, which the saves after it go under.
+  identity?: string
 }
 
 // anonymous is whether a config/load that failed said no one is signed in: a
@@ -79,7 +81,7 @@ export function disclosed(pilot: unknown): boolean {
 // per-account config keeps every key ever written. Retiring a setting means
 // three things - delete the control, delete the reads, and add the key here so
 // the stored value stops travelling.
-export const RETIRED = ['missiles', 'sens'] as const
+export const RETIRED = ['missiles', 'sens', 'ddi'] as const // ddi: the 3 key's display, kept for the flight only since #236
 
 // stripRetired returns the saved config without any retired key. It copies
 // rather than mutating: the caller reads `missiles` to migrate the loadout, and
@@ -100,7 +102,11 @@ const TIERS = new Map<string, MissionConfig['bandit']>([
 // absorb turns what config/load returned into a whole config: the defaults
 // under it, every retired key gone, the stores map normalized (a legacy save
 // carries the retired missiles boolean and no stores map, and migrates to the
-// matching preset, #17), and a bandit saved under a tier's former name renamed.
+// matching preset, #17), a bandit saved under a tier's former name renamed, and
+// a dispenser split kept only where it is a number the pilot set (#233): any
+// other, and a save from before the slider, flies the fight's own (#221), and
+// the key and stick bindings brought up to the present controls (settle,
+// succeed).
 // Read `missiles` BEFORE stripping: it still decides the preset, and
 // stripRetired copies, so it survives here.
 export function absorb(saved: Partial<MissionConfig>): MissionConfig {
@@ -109,7 +115,11 @@ export function absorb(saved: Partial<MissionConfig>): MissionConfig {
   const kept = stripRetired(legacy) as Partial<MissionConfig>
   const bandit = TIERS.get(String(kept.bandit))
   if (bandit) kept.bandit = bandit
-  return { ...DEFAULT_CONFIG, ...kept, stores } as MissionConfig
+  if (record(kept.keys)) kept.keys = settle(kept.keys)
+  if (record(kept.sticks)) kept.sticks = succeed(kept.sticks)
+  const { chaff, ...rest } = kept
+  const own = typeof chaff === 'number' && Number.isFinite(chaff) ? { chaff } : {}
+  return { ...DEFAULT_CONFIG, ...rest, stores, ...own } as MissionConfig
 }
 
 // The settings a new account takes from the browser it first signs in on: the
@@ -226,7 +236,8 @@ export class PendingConfig {
   }
 
   // stamp is when each of the keys given was last edited, noted by a save
-  // that carries them for spend.
+  // that carries them for spend, and sent with it: the server takes each of a
+  // page's edits once, by its key and stamp.
   stamp(keys: string[]): Record<string, number> {
     return Object.fromEntries(keys.map((key) => [key, this.stamps[key] ?? 0]))
   }
@@ -239,6 +250,18 @@ export class PendingConfig {
     for (const key of Object.keys(saved)) {
       if ((this.stamps[key] ?? 0) === stamps[key]) delete this.edits[key]
     }
+  }
+
+  // unspent is the part of `config`, keys a save carried with the stamps
+  // noted as it went, that is still waiting to be saved as that save carried
+  // it: each key still among the edits and not edited since. A key another
+  // save has spent, or edited again, is not that save's to send.
+  unspent(config: Partial<MissionConfig>, stamps: Record<string, number>): Partial<MissionConfig> {
+    const out: Record<string, unknown> = {}
+    for (const [key, value] of Object.entries(config)) {
+      if (key in this.edits && (this.stamps[key] ?? 0) === stamps[key]) out[key] = value
+    }
+    return out as Partial<MissionConfig>
   }
 
   // adopt takes the values the server kept over the ones it was sent (a
@@ -279,18 +302,27 @@ export const SAVE_DELAY = 600
 // Label is what a save is sent under. identity is the account it was queued
 // under, read then and not when it goes, so an account that changed in the
 // meantime has the server refuse it rather than write one account's edit onto
-// another. session names this page and sequence counts its saves, by which the
-// server orders two saves of one page that it takes out of turn: a page
-// leaving sends its flush beside a save still out.
+// another. session names this page, and stamps gives each key the save
+// carries the number of the page's edit of it (PendingConfig.stamp). The
+// server takes a page's edit of a key once, and never one older than an edit
+// of that key it has already taken from the page, however often and in
+// whatever order the saves carrying them arrive: a page leaving sends its
+// flush beside a save still out, and a save whose answer was lost is sent
+// again by whatever save carries its keys next.
 export interface Label {
   identity: string
   session: string
-  sequence: number
+  stamps: Record<string, number>
 }
 
 // Taken is what a post answers: whether the server took the save, or that it
 // took it and kept its own value of the keys named (a stored pilot secret).
 export type Taken = boolean | { kept: Partial<MissionConfig> }
+
+// Outgoing is what one post sets: the keys edited, each with its stamp.
+interface Outgoing {
+  config: Partial<MissionConfig>
+}
 
 // unwrap is an action's answer: the app client hands back the body, which the
 // response handling may or may not have taken out of its {data: ...}.
@@ -322,19 +354,30 @@ export function page_session(): string {
 // succeeded: the server stamps each key it is sent, so a whole config from a
 // tab that loaded earlier wrote its stale value of every key it had not
 // touched. The saves go one at a time, each once the one before it has
-// answered, and each is numbered (Label): two out at once are taken in either
-// order, and the server keeps the newer by its number. post answers whether
-// the server took the save. owner is the account a save is queued under, and
-// shown is told the config when the server keeps a value over the one sent.
+// answered, and each key goes with the number of the edit it carries (Label):
+// two out at once are taken in either order, and the server keeps each key's
+// later edit. An account with nothing saved is owed a seed: every post to it
+// also carries the defaults with this device's settings as fill, keys the
+// server stores only where the account still has no value, which must not
+// overwrite what another page saved since, until a post carrying them is
+// taken. post answers whether the server took the save. owner is the account
+// a save is queued under, and shown is told the config when the server keeps
+// a value over the one sent.
 export class Saver {
   private timer: ReturnType<typeof setTimeout> | undefined
   private readonly pending: PendingConfig
-  private readonly post: (config: Partial<MissionConfig>, keepalive: boolean, label: Label) => Promise<Taken>
+  private readonly post: (
+    config: Partial<MissionConfig>,
+    keepalive: boolean,
+    label: Label,
+    fill: Partial<MissionConfig>
+  ) => Promise<Taken>
   private readonly delay: number
   private readonly owner: () => string
   private readonly shown: (config: MissionConfig) => void
   private readonly session = page_session()
-  private sequence = 0
+  // The account owed a seed's fill, or null.
+  private seeding: string | null = null
   // The posts sent and not yet answered, and the sends waiting for them, in
   // the order made.
   private readonly out = new Set<Promise<void>>()
@@ -342,7 +385,12 @@ export class Saver {
 
   constructor(
     pending: PendingConfig,
-    post: (config: Partial<MissionConfig>, keepalive: boolean, label: Label) => Promise<Taken>,
+    post: (
+      config: Partial<MissionConfig>,
+      keepalive: boolean,
+      label: Label,
+      fill: Partial<MissionConfig>
+    ) => Promise<Taken>,
     delay = SAVE_DELAY,
     owner: () => string = () => '',
     shown: (config: MissionConfig) => void = () => {}
@@ -367,7 +415,7 @@ export class Saver {
   // save sends the edits not yet saved, in turn, and spends them once the
   // server has them.
   save(): Promise<void> {
-    return this.turn(() => this.pending.partial(), true)
+    return this.turn(() => ({ config: this.pending.partial() }), true)
   }
 
   // flush sends what is unsaved now, as a keepalive request that outlives the
@@ -375,24 +423,41 @@ export class Saver {
   flush(): void {
     this.cancel()
     const partial = this.pending.partial()
-    if (!Object.keys(partial).length) return
+    const identity = this.owner()
+    if (!Object.keys(partial).length && this.seeding !== identity) return
     // Not queued, since a page going away takes a waiting send with it. Sent
     // over a post still out, the server takes the two in either order and
-    // keeps the flush, the later of the page's two by number; each answer
-    // spends only the keys not edited since it went (PendingConfig.spend).
-    void this.send(partial, true, true, this.owner())
+    // keeps each key's later edit by its stamp, refusing the older if it
+    // lands after; each answer spends only the keys not edited since it went
+    // (PendingConfig.spend). A flush that failed while the page stayed goes
+    // again in turn, with the stamps it went with: the server may have taken
+    // it, with only the answer lost, and takes a page's edit once, so the
+    // second cannot undo another page's save made in between. It carries only
+    // the keys still unsaved as it carried them: one the save beside it
+    // delivered is not sent again, nor one edited since, which goes in a save
+    // of its own with its own stamp.
+    const stamps = this.pending.stamp(Object.keys(partial))
+    void this.send({ config: partial }, true, true, identity, stamps).then((taken) => {
+      if (!taken) void this.turn(() => ({ config: this.pending.unspent(partial, stamps) }), true, identity, stamps)
+    })
   }
 
   // turn sends what `what` gives once no post is out: at once, or after the
   // posts out and the sends queued before it. It is read as it goes, so it
-  // carries the edits made while it waited and none already spent; the
-  // account it goes under is the one current when it was queued.
-  private turn(what: () => Partial<MissionConfig>, spend: boolean): Promise<void> {
-    const identity = this.owner()
+  // carries the edits made while it waited and none already spent. It goes
+  // under the account given, or else the one current when it was queued, and
+  // with the stamps given, or else the keys' stamps as it goes.
+  private turn(
+    what: () => Outgoing,
+    spend: boolean,
+    identity = this.owner(),
+    stamps?: Record<string, number>
+  ): Promise<void> {
     return new Promise((resolve) => {
       const go = () => {
-        const config = what()
-        if (Object.keys(config).length) void this.send(config, false, spend, identity).then(resolve)
+        const outgoing = what()
+        if (Object.keys(outgoing.config).length || this.seeding === identity)
+          void this.send(outgoing, false, spend, identity, stamps).then(() => resolve())
         else resolve()
       }
       if (this.out.size) this.waiting.push(go)
@@ -400,15 +465,33 @@ export class Saver {
     })
   }
 
-  // send posts `config` under the account given and the next number, spends
-  // it once answered if the server took it and `spend` says to, adopts what the
-  // server kept over what it was sent, and then starts the sends that were
-  // waiting.
-  private send(config: Partial<MissionConfig>, keepalive: boolean, spend: boolean, identity: string): Promise<void> {
-    const label = { identity, session: this.session, sequence: ++this.sequence }
-    const stamps = this.pending.stamp(Object.keys(config))
-    const sent: Promise<void> = this.post(config, keepalive, label)
+  // send posts `outgoing` under the account given, each key with the stamp
+  // of the edit it carries: as the keys stand as it goes, or as given, for
+  // one sent again; and, while that account is owed a seed, the seed's fill
+  // as the config stands as it goes. Once answered it spends the config by
+  // those stamps if the server took it and `spend` says to, settles the seed
+  // if it carried one, adopts what the server kept over what it was sent, and
+  // then starts the sends that were waiting. It answers whether the server
+  // took it.
+  private send(
+    outgoing: Outgoing,
+    keepalive: boolean,
+    spend: boolean,
+    identity: string,
+    stamps = this.pending.stamp(Object.keys(outgoing.config))
+  ): Promise<boolean> {
+    const config = outgoing.config
+    const label: Label = {
+      identity,
+      session: this.session,
+      stamps: Object.fromEntries(Object.keys(config).map((key) => [key, stamps[key]])),
+    }
+    const fill = this.seeding === identity ? seeded(this.pending.current()) : {}
+    let took = false
+    const sent: Promise<void> = this.post(config, keepalive, label, fill)
       .then((taken) => {
+        took = Boolean(taken)
+        if (taken && Object.keys(fill).length && this.seeding === identity) this.seeding = null
         if (taken && spend) this.pending.spend(config, stamps)
         const kept = typeof taken === 'object' ? taken.kept : {}
         if (Object.keys(kept).length) {
@@ -424,7 +507,7 @@ export class Saver {
         while (!this.out.size && this.waiting.length) this.waiting.shift()?.()
       })
     this.out.add(sent)
-    return sent
+    return sent.then(() => took)
   }
 
   private cancel(): void {
@@ -442,6 +525,7 @@ export class Saver {
       // edits made on this page. Entering a server then mints the visitor a
       // secret of their own (lobby_enter). The account's next load takes its
       // settings from the server, never from the cache.
+      this.seeding = null
       const shown = this.pending.current()
       const kept = { ...visitor(shown), ...this.pending.partial() } as MissionConfig
       const same = Object.keys({ ...shown, ...kept }).every((key) => kept[key] === shown[key])
@@ -454,35 +538,46 @@ export class Saver {
       // pending.current(): an edit made on a fresh page was made on the
       // defaults, and saving those wholesale clobbered every saved setting
       // (#41). The timer's save would send the same keys: this is it. An
-      // account with nothing saved takes the seed under the keys, and is sent
-      // it whole, as a first load with no edit would be.
+      // account with nothing saved takes the seed under the keys, and is
+      // seeded, as a first load with no edit would be.
       this.cancel()
       const whole = this.renew(
         merged(answer.saved, this.pending.partial(), this.pending.current())
       )
       this.pending.settle(whole)
-      void (answer.saved ? this.save() : this.seed(whole))
+      if (answer.saved) this.seeding = null
+      void (answer.saved ? this.save() : this.seed())
       return whole
     }
     if (outcome === 'apply' && answer.saved) {
       // Every retired key goes, the stores map is normalized, a legacy save
       // migrates its preset: absorb is the one reading of a saved config.
       const whole = this.renew(absorb(answer.saved))
+      this.seeding = null
       this.pending.settle(whole)
       void this.save() // what renew owes, if anything
       return whole
     }
-    // First run on this account: seed the server, all of it.
+    // First run on this account: seed the server.
     const fresh = seeded(this.pending.current())
     this.pending.settle(fresh)
-    void this.turn(() => fresh, false)
+    void this.seed()
     return fresh
   }
 
-  // seed sends an account with nothing saved its config whole, in turn, and
-  // spends the edits it carried once the server has them.
-  private seed(whole: MissionConfig): Promise<void> {
-    return this.turn(() => whole, true)
+  // seed initialises an account with nothing saved, in turn: the edits not
+  // yet saved as any save sends them, spent once the server has them, and the
+  // defaults with this device's settings as fill, stored only where the
+  // account still has no value. Both are read as it goes: queued behind a
+  // post, a seed of the config the load answered with wrote back the older
+  // value of a key a flush had saved meanwhile, and its defaults overwrote
+  // another page's edits. The account is owed the fill until a post carrying
+  // it is taken: a seed that failed left the account its edits but never the
+  // device's settings, and the next load, an apply, put the defaults over
+  // this browser's sticks, bindings and graphics.
+  private seed(): Promise<void> {
+    this.seeding = this.owner()
+    return this.save()
   }
 
   // renew blanks a disclosed pilot secret in a config the server answered

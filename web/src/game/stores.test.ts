@@ -27,6 +27,7 @@ import {
   outcome,
   outcomes,
   points,
+  request,
   rounds,
   strip,
   weight,
@@ -131,6 +132,21 @@ const FITMENTS: Fitment[] = [
   { name: 'shoulder3', station: 3, mass: 41, area: 0.01, fuel: 0, lateral: -2.09 },
   { name: 'shoulder7', station: 7, mass: 41, area: 0.01, fuel: 0, lateral: 2.09 },
 ]
+// The Fox 3 fit before #234: AMRAAM singles on the wing rails, inboard pylons
+// and cheeks with the centreline tank. The stripping, jettison, mask and weight
+// tests keep it for a fit that carries a tank and single rounds.
+const TANKED = normalize({
+  1: { fixture: 'rail', stores: ['9m'] },
+  2: { fixture: 'rail', stores: ['120c'] },
+  3: { fixture: 'pylon', stores: ['120c'] },
+  4: { fixture: 'rail', stores: ['120c'] },
+  5: { fixture: 'pylon', stores: ['tank'] },
+  6: { fixture: 'rail', stores: ['120c'] },
+  7: { fixture: 'pylon', stores: ['120c'] },
+  8: { fixture: 'rail', stores: ['120c'] },
+  9: { fixture: 'rail', stores: ['9m'] },
+})
+
 const BOOK: Catalog = {
   stores: FITMENTS,
   default: 0b11,
@@ -172,16 +188,22 @@ describe('presets', () => {
       '9m3',
     ])
   })
-  it('fox3 is tip heaters, six AMRAAM singles, and the centreline tank', () => {
-    expect(PRESETS.fox3['5']).toEqual({ fixture: 'pylon', stores: ['tank'] })
+  it('fox3 is tip heaters and ten AMRAAMs, the cheeks and four twins, with no tank (#234)', () => {
+    expect(PRESETS.fox3['5']).toEqual({ fixture: '', stores: [] }) // the centreline bare: no tank
+    for (const station of ['2', '3', '7', '8'])
+      expect(PRESETS.fox3[station]).toEqual({ fixture: 'twin', stores: ['120c', '120c'] })
     expect(rounds(PRESETS.fox3).map((r) => r.name)).toEqual(['tip9', 'tip1'])
     expect(amraams(PRESETS.fox3)).toEqual([
       '120c4',
       '120c6',
-      '120c2',
-      '120c8',
-      '120c3',
-      '120c7',
+      '120c2a',
+      '120c8a',
+      '120c2b',
+      '120c8b',
+      '120c3a',
+      '120c7a',
+      '120c3b',
+      '120c7b',
     ])
   })
   it('gun carries nothing', () => {
@@ -194,14 +216,48 @@ describe('presets', () => {
     custom['2'].stores[0] = ''
     expect(matches(custom)).toBe('')
   })
-  it('chosen needs the preset fuel as well as the fit', () => {
+  it('chosen needs the preset fuel, and the split left to the fight, as well as the fit (#221)', () => {
     for (const [name, fuel] of Object.entries(FUEL)) {
       expect(chosen(PRESETS[name], fuel)).toBe(name)
+      expect(chosen(PRESETS[name], fuel, null)).toBe(name) // as a preset stores it, a key the save keeps
       expect(chosen(PRESETS[name], fuel - 500)).toBe('')
+      expect(chosen(PRESETS[name], fuel, 36)).toBe('') // the slider moved: a split of the pilot's own
+      expect(chosen(PRESETS[name], fuel, 0)).toBe('')
     }
     const custom = structuredClone(PRESETS.fox2)
     custom['2'].stores[0] = ''
     expect(chosen(custom, FUEL.fox2)).toBe('')
+  })
+  it('carries the fuel and the dispenser split in the join\'s stores map, each only when chosen', () => {
+    const lo = PRESETS.fox3
+    expect(request(lo, 10800, 36)).toEqual({ ...lo, fuel: 10800, chaff: 36 })
+    expect(request(lo, 10800, 0)).toEqual({ ...lo, fuel: 10800, chaff: 0 }) // all flares is a choice, not an absence
+    expect(request(lo)).toEqual({ ...lo })
+    expect(request(lo, 10800, null)).toEqual({ ...lo, fuel: 10800 }) // a preset's: the match's own load (#221)
+    expect(request(lo, 10800, Number.NaN)).toEqual({ ...lo, fuel: 10800 })
+    expect(request(undefined, undefined, 12)).toEqual({ chaff: 12 })
+  })
+  it('wires the dispenser split from the dialog to the join and the presets', () => {
+    const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
+    const setup = read('../components/MissionSetup.tsx'), lobby = read('../components/Multiplayer.tsx'), parts = read('../components/menu-parts.tsx')
+    expect(setup.match(/chaff=\{config\.chaff\}/g)).toHaveLength(3) // both armament editors and the lobby
+    expect(setup.match(/onPreset=\{\(stores, fuel, chaff\) =>\s*onChange\(\{ \.\.\.config, stores, fuel, chaff \}\)/g)).toHaveLength(2)
+    expect(setup).toMatch(/FUEL\[entry\.name\],\s*null \/\/ the fight's own split/) // a preset leaves the split to the fight (#221), as null: JSON drops an undefined key, and the save would keep the number before it
+    expect(setup).toMatch(/const preset = chosen\(loadout, fuel, chaff\)/)
+    // The slider shows what the jet loads in this fight (#221): his own split
+    // where chaff is carried, the fight's where he set none, and none,
+    // unmovable, where nothing radar-guided flies.
+    expect(setup).toMatch(/<SplitRow\s+left=\{<Trans>Chaff<\/Trans>\}\s+right=\{<Trans>Flares<\/Trans>\}\s+value=\{countermeasures\.split\(chaff \?\? undefined, fight\)\.chaff\}\s+total=\{countermeasures\.CARTRIDGES\}\s+tight\s+disabled=\{fight\.chaff\.count === 0\}/)
+    expect(setup).toMatch(/fight=\{solo\(config\)\}/)
+    expect(setup).toMatch(/loadout=\{\(fight\) => \(\s*<Armament[^]*?fight=\{rival\(fight\)\}/) // the match the dialog opens on
+    expect(setup).toMatch(/fight\.mode === 'joust' && rules\.start === 'bvr'/) // a start counts in a joust alone, as the server's
+    expect(lobby).toMatch(/parameters: target\?\.parameters,\s*mode: target\?\.mode,/)
+    expect(lobby).toMatch(/parameters: \{ weapons, \.\.\.\(mode === 'joust' \? \{ start \} : \{\}\) \},\s*mode,/)
+    expect(lobby).toMatch(/const request = \{ \.\.\.params, stores, fuel, chaff \}/)
+    // The thumb divides the whole: the track left of it is the left load, so the
+    // slider's value is that load and the right one is the remainder.
+    expect(parts).toMatch(/value=\{\[value\]\}\s+min=\{0\}\s+max=\{total\}/)
+    expect(parts).toMatch(/\{count\(value\)\}[\s\S]*\{count\(total - value\)\}/)
   })
   it('migrate maps the retired boolean', () => {
     expect(matches(migrate(true))).toBe('fox2')
@@ -237,7 +293,7 @@ describe('rounds', () => {
 
 describe('strip', () => {
   it('removes missiles and keeps fixtures and tanks', () => {
-    const lo = strip(PRESETS.fox3)
+    const lo = strip(TANKED)
     expect(missiles_loaded(lo)).toBe(false)
     expect(amraams(lo)).toEqual([])
     expect(lo['5']).toEqual({ fixture: 'pylon', stores: ['tank'] })
@@ -247,12 +303,12 @@ describe('strip', () => {
 
 describe('jettison', () => {
   it('stores drop empties the mounts and keeps the fixture', () => {
-    const lo = jettison(PRESETS.fox3, 5, 'stores')
+    const lo = jettison(TANKED, 5, 'stores')
     expect(lo['5']).toEqual({ fixture: 'pylon', stores: [''] })
-    expect(lo['2']).toEqual(PRESETS.fox3['2']) // untouched stations survive verbatim
+    expect(lo['2']).toEqual(TANKED['2']) // untouched stations survive verbatim
   })
   it('rack drop clears the fixture with everything on it', () => {
-    const lo = jettison(PRESETS.fox3, 2, 'rack')
+    const lo = jettison(TANKED, 2, 'rack')
     expect(lo['2']).toEqual({ fixture: '', stores: [] })
   })
   it('wingtips never jettison', () => {
@@ -260,8 +316,8 @@ describe('jettison', () => {
     expect(lo['9']).toEqual(PRESETS.fox2['9'])
   })
   it('out-of-range stations are refused untouched', () => {
-    expect(jettison(PRESETS.fox3, 0, 'rack')).toEqual(PRESETS.fox3)
-    expect(jettison(PRESETS.fox3, 12, 'stores')).toEqual(PRESETS.fox3)
+    expect(jettison(TANKED, 0, 'rack')).toEqual(TANKED)
+    expect(jettison(TANKED, 12, 'stores')).toEqual(TANKED)
   })
   it('carriage limits are NATOPS figure 4-4: tanks only, per station, no g term', () => {
     // Air-to-air missiles, rails and pylons are inside the basic-aircraft
@@ -311,7 +367,7 @@ describe('mask', () => {
   it('keeps tanks and fixtures regardless of fired count', () => {
     const has = (m: number, name: string) =>
       Math.floor(m / 2 ** BOOK.index.get(name)!) % 2 === 1
-    const bits = mask(PRESETS.fox3, 2, BOOK)
+    const bits = mask(TANKED, 2, BOOK)
     expect(has(bits, 'tank5')).toBe(true)
     expect(has(bits, 'pylon5')).toBe(true)
   })
@@ -345,7 +401,7 @@ describe('mask', () => {
 
 describe('weight', () => {
   it('sums hardware and tank capacity', () => {
-    const w = weight(PRESETS.fox3, BOOK)
+    const w = weight(TANKED, BOOK)
     // 2 tips + wing rails + cheek ejectors + inboard pylons + centreline pylon and tank + 6 AMRAAMs
     expect(w.hardware).toBe(
       86 * 2 + 179 * 2 + 31 * 2 + 136 * 2 + 120 + 158 + 156 * 6
@@ -357,6 +413,10 @@ describe('weight', () => {
     expect(weight(PRESETS.fox2, BOOK).hardware).toBe(
       86 * 2 + 179 * 2 + 136 * 2 + 86 * 4 + 41 * 4
     )
+  })
+  it('the Fox 3 fit carries no fuel outside the jet (#234)', () => {
+    // 2 tips + 4 twins + 2 cheek ejectors + 10 AMRAAMs
+    expect(weight(PRESETS.fox3, BOOK)).toEqual({ hardware: 86 * 2 + 290 * 4 + 31 * 2 + 156 * 10, fuel: 0 })
   })
   it('gun weighs nothing', () => {
     expect(weight(PRESETS.gun, BOOK)).toEqual({ hardware: 0, fuel: 0 })
@@ -628,18 +688,18 @@ describe('the match weapons class', () => {
   })
 
   it('takes every missile in a guns match, and no more', () => {
-    const lo = granted(PRESETS.fox3, 'guns')
+    const lo = granted(TANKED, 'guns')
     expect(missiles_loaded(lo)).toBe(false)
     expect(amraams(lo)).toEqual([])
     expect(lo['5']).toEqual({ fixture: 'pylon', stores: ['tank'] }) // the tank is not a weapon
-    expect(lo['2'].fixture).toBe(PRESETS.fox3['2'].fixture) // the fixture survives: an empty rail still weighs and drags
+    expect(lo['2'].fixture).toBe(TANKED['2'].fixture) // the fixture survives: an empty rail still weighs and drags
   })
 
   it('takes the radar missiles in a Fox 2 match and leaves the heaters', () => {
-    const lo = granted(PRESETS.fox3, 'fox2')
+    const lo = granted(TANKED, 'fox2')
     expect(amraams(lo)).toEqual([])
     expect(missiles_loaded(lo)).toBe(true) // a Fox 2 match is still a missile fight
-    expect(rounds(lo).length).toBe(rounds(PRESETS.fox3).length) // every AIM-9 kept
+    expect(rounds(lo).length).toBe(rounds(TANKED).length) // every AIM-9 kept
   })
 
   // The defect this replaced: the client clamped on the `missiles` boolean,
@@ -702,8 +762,8 @@ describe('the flown loadout is wired to the class', () => {
     expect(engine).toMatch(/rules\.missiles===true\?"open":"guns"/)
   })
 
-  it('sends the fuel request inside the stores map', () => {
-    expect(net).toContain('fuel: join.fuel')
+  it('sends the fuel request and the dispenser split inside the stores map', () => {
+    expect(net).toContain('stores: request(join.stores, join.fuel, join.chaff)')
   })
 })
 

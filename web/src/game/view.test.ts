@@ -6,13 +6,15 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
+import { declutter_load, overlay_load, overlay_shows, ring } from './views'
 
 // The recording's View channel (#70): "the view zoomed in with no input" could
 // not be checked against anything, because nothing recorded the view, its zoom
 // or what moved them. Every change is now noted with its source and drained
 // into the ownship's samples. engine.ts cannot be imported (WebGL at module
 // scope), so the functions are lifted as text and run with stand-ins.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 function lift(name: string): string {
   const start = source.indexOf(`function ${name}(`)
   if (start < 0) throw new Error(`${name} not found in engine.ts`)
@@ -29,22 +31,22 @@ function line(fragment: string): string {
   return lines[0]
 }
 
-type Rig = { events: string[]; zoom: number; view: string; padlocked: boolean; head: number[]; dist: number }
+type Rig = { events: string[]; zoom: number; view: string; padlocked: boolean; head: number[]; dist: number; overlay: string; declutter: number }
 // rig runs a body in the HUD view at 1x, the HUD view's saved zoom 1.38 and
 // the chase view's 1, with the clock at 12.34 s
 function rig(body: string): Rig {
-  return new Function('THREE', `let sim_time=12.34, running=true, map_on=false, padlocked=false, look_home=false, head_az=0, head_el=0;
+  return new Function('THREE', 'overlay_load', 'declutter_load', `let sim_time=12.34, running=true, map_on=false, padlocked=false, look_home=false, head_az=0, head_el=0, overlay="full", declutter=2, watch=null;
     let zoom_target=1, view_zoom=1, zoom_save=0, view_events=[], zoom_wheel=0, game_paused=false, dt=1/60;
     const cfg={ view:"hud", zoom_hud:1.38, zoom_chase:1, ddi:"left" }, HUD_FIELD=60, on_config=null, window={ setTimeout:()=>1 }, clearTimeout=()=>{};
     let ddi_view_last=0, cam_psi=0, cam_az=0, cam_el=0, cam_dist=0, flyby_pos=null, hist_valid=true;
-    const ownship={ fwd:{x:0,z:1} }, cockpit_hidden=()=>{}, ddi_open=()=>{}, ddi_range=()=>{}, DDI_ORDER=["left","right","center"], ddi_focus=()=>cfg.ddi, ddi_state={}, DDI_PAGES={};
+    const ownship={ fwd:{x:0,z:1} }, cockpit_hidden=()=>{}, ddi_open=()=>{}, ddi_range=()=>{}, DDI_ORDER=["left","right","center"], ddi_focus=()=>cfg.ddi, ddi_next=(d)=>({ left:"right", right:"center", center:"left" })[d], ddi_state={}, DDI_PAGES={};
     ${line('const looks=')}
     ${line('const zoom_held=')}
     ${line('const CHASE_NEAR=')}
     ${line('let chase_from=')}
     ${['view_note', 'zoom_floor', 'zoom_recall', 'zoom_persist', 'zoom_to', 'zoom_step', 'chase_zoom', 'latch', 'set_view', 'view_reset', 'views_fresh'].map(lift).join('\n')}
     ${body}
-    return { events:view_events, zoom:zoom_target, view:cfg.view, padlocked, head:[head_az, head_el], dist:cam_dist };`)(THREE) as Rig
+    return { events:view_events, zoom:zoom_target, view:cfg.view, padlocked, head:[head_az, head_el], dist:cam_dist, overlay, declutter };`)(THREE, overlay_load, declutter_load) as Rig
 }
 
 describe('the View channel', () => {
@@ -113,7 +115,9 @@ describe('the View channel', () => {
       'set_view("ddi",source)',
       'set_view("chase",source)',
       'set_view("flypast",source)',
-      'set_view("padlock",source)',
+      'weapon_press(source)',
+      'overlay_press(source)',
+      'vantage_press(source)',
       'set_view(cfg.view==="cockpit"?"hud":"cockpit",source)',
       'view_reset(source)',
       'look_press(source)',
@@ -178,6 +182,11 @@ describe('each match start (#138)', () => {
     expect(rig(`${flown} set_view("hud","key"); views_fresh();`).zoom).toBe(2) // a match starting in the HUD view
   })
 
+  it("opens on the HUD view's overlay and the HUD's reject switch as saved, a bare overlay as the clean HUD (#260)", () => {
+    expect(rig('views_fresh();')).toMatchObject({ overlay: 'edge', declutter: 0 }) // nothing saved: without the panel, at NORM
+    expect(rig('cfg.overlay="bare"; cfg.declutter=1; views_fresh();')).toMatchObject({ overlay: 'clean', declutter: 1 })
+  })
+
   it('keeps the cockpit\'s zoom through the match without saving it', () => {
     const s = rig('window.setTimeout=(f)=>{ f(); return 1; }; set_view("cockpit","key"); zoom_to(2.5,"key"); set_view("hud","key"); set_view("cockpit","key"); view_events.splice(0, view_events.length, String(cfg.zoom_cockpit));')
     expect(s.zoom).toBe(2.5)
@@ -187,7 +196,7 @@ describe('each match start (#138)', () => {
 
   it('runs at every match start: a new flight, and a joust\'s match-starting respawn in the flight already running', () => {
     expect(source).toMatch(/on_config=onConfig\|\|null; on_over=onOver\|\|null; views_fresh\(\);/)
-    expect(source).toMatch(/case "respawn":\n\t\tif\(net&&slot===net\.slot\)\{ if\(net_waiting\) views_fresh\(\);/)
+    expect(source).toMatch(/case "respawn": fallen\.delete\(slot\);\n\t\tif\(net&&slot===net\.slot\)\{ if\(net_waiting\) views_fresh\(\);/)
   })
 
 })
@@ -242,5 +251,56 @@ describe('the chase camera zooming out', () => {
     expect(run('zoom.out', 1 / 60) - 24).toBeLessThan(45 / 60)
     expect(run('zoom.out', 4)).toBe(5000)
     expect(run('zoom.in', 4, 5000)).toBe(14)
+  })
+})
+
+// The views' options (#260): what the HUD view's overlay leaves on the screen,
+// the display view's page step, and the HUD's reject switch kept for the next
+// flight whatever moved it.
+describe("the views' options", () => {
+  it('draws the passing messages everywhere but the HUD view at its bare overlay', () => {
+    const shown = (view: string, overlay: string) =>
+      new Function('overlay_shows', 'view', 'overlay', `const cfg={ view }; ${lift('messages_shown')}
+      return messages_shown();`)(overlay_shows, view, overlay) as boolean
+    expect(['full', 'edge', 'clean', 'bare'].map((o) => shown('hud', o))).toEqual([true, true, true, false])
+    expect(['cockpit', 'chase', 'weapon'].map((v) => shown(v, 'bare'))).toEqual([true, true, true])
+  })
+  it('leaves the edge display, the coaching, the radio and the banners as the overlay says', () => {
+    const draw = lift('draw_hud')
+    expect(draw).toContain('const furnished=!authentic&&overlay_shows(overlay,"edge");')
+    for (const gate of ['if(furnished){ hctx.save(); hctx.setTransform(screen); const tgx=30', 'if(furnished){   // hud-view furniture', 'if(furnished){   // the beacons', 'if(!furnished) hud_stack.left=[];', 'if(furnished){   // stores furniture', 'if(!authentic&&messages_shown()&&(comms.length||', 'net_notice_t<=0 && messages_shown() && ', 'if(net_notice_t<=0&&cfg.hints===false&&messages_shown())'])
+      expect(draw, gate).toContain(gate)
+    expect(draw).toContain('(cfg.view!=="hud"||(boresight<0.44&&overlay_shows(overlay,"symbology")))') // the HUD itself
+    expect(source).toContain('if(net_notice_t>0){ net_notice_t-=dt; if(messages_shown()) hud_message(net_notice); }') // the notices, their time running on
+    expect(draw).not.toMatch(/if\(!authentic\)\{/) // no furniture left on the old gate
+  })
+  it("steps the display shown through its pages, TAC's then SUPT's, as its menu would, skipping what it cannot pick", () => {
+    const step = (page: string, o: { one?: boolean; caution?: boolean; menu?: string } = {}) =>
+      new Function('ring', 'page', 'o', `const shown=[], exits=[], m={ one:o.one!==false, two:true }, cfg={ ddi:"right" };
+        const ddi_state={ right:{ page, menu:o.menu||"" } }, ddi_focus=()=>cfg.ddi, mc=()=>m, caution_page=()=>o.caution?"right":null;
+        const avionics={ standby:()=>false, offered:(menu,p,mc)=>${'(!mc.one&&(menu==="supt"?p!=="hsi":p==="sa"))?false:(mc.two||p!=="sms")'} };
+        const helmet={ exit:()=>exits.push("exit") }, hmd={ setup:true }; let ddi_view_last=5;
+        const ddi_show=(d,p)=>{ ddi_state[d]={ page:p, menu:"" }; shown.push(p); };
+        ${line('const DDI_MENUS={')}
+        ${line('\ttac:[ [5,"STORES","sms"]')}
+        ${line('\tsupt:[ [2,"HSI","hsi"]')}
+        ${lift('page_press')}
+        page_press(); return { shown, exits, redraw:ddi_view_last };`)(ring, page, o) as { shown: string[]; exits: string[]; redraw: number }
+    expect(step('rdr')).toEqual({ shown: ['hud'], exits: [], redraw: 0 })
+    expect(step('ew').shown).toEqual(['hsi']) // from TAC on to SUPT
+    expect(step('bit').shown).toEqual(['sms']) // and round
+    expect(step('adi').shown).toEqual(['chklst']) // the helmet's format and GPS are not pages to step to
+    expect(step('hmd')).toMatchObject({ shown: ['sms'], exits: ['exit'] }) // left, the helmet leaves its setup
+    expect(step('hsi', { one: false }).shown).toEqual(['sms']) // MC 1 down: SUPT offers the HSI alone and TAC no SA, so the HSI goes round to STORES
+    expect(step('rdr', { caution: true }).shown).toEqual([]) // the dedicated caution display has no options
+  })
+  it("keeps the HUD's reject switch for the next flight whatever moved it, but not a replay's", () => {
+    const keep = (declutter: number, saved: unknown, playback = false) =>
+      new Function('declutter', 'saved', 'playback', `const cfg={ declutter:saved }, out=[], on_config=(p)=>out.push(p); ${lift('declutter_keep')}
+      declutter_keep(); declutter_keep(); return out;`)(declutter, saved, playback) as unknown[]
+    expect(keep(2, 0)).toEqual([{ declutter: 2 }]) // once
+    expect(keep(1, 1)).toEqual([])
+    expect(keep(2, 0, true)).toEqual([])
+    expect(source).toContain('own_park(); declutter_keep();') // every frame
   })
 })

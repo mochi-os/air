@@ -11,6 +11,20 @@
 // it published is one of its own, which keeps its whole scope - the scene, its
 // textures, the GPU context - alive for as long as anything can reach it.
 
+import { zonedDay, zonedMinutes } from '@mochi/web/lib/locale-format'
+
+// filename names a downloaded recording YYYYMMDD_HHMMSS.acmi in the player's
+// time zone, the one the flight log's Date column reads: the name matches the
+// clock the player flew by and the row it came from, and sorts chronologically
+// in a downloads folder. Seconds read the same in every zone the setting names.
+export function filename(started: number, timezone?: string): string {
+  const at = new Date(started)
+  const pad = (v: number) => String(v).padStart(2, '0')
+  const minutes = zonedMinutes(at, timezone)
+  const day = zonedDay(at, timezone).replace(/-/g, '')
+  return `${day}_${pad(Math.floor(minutes / 60))}${pad(minutes % 60)}${pad(at.getSeconds())}.acmi`
+}
+
 export interface Replay {
   text: string
   session: string // the history row this belongs to: the world's session in multiplayer, "local-<start>" alone (#118)

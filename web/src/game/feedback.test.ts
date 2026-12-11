@@ -47,11 +47,11 @@ describe('the Feedback dialog', () => {
   it('holds the post to the server\'s own limits', () => {
     const longest = /^LONGEST = \{"title": (\d+), "body": (\d+)\}/m.exec(server)!
     const shortest = /^SHORTEST = (\d+)/m.exec(server)!
-    expect(dialog).toContain(`export const LONGEST = { title: ${longest[1]}, body: ${longest[2]} }`)
-    expect(dialog).toContain(`export const SHORTEST = ${shortest[1]}`)
+    expect(dialog).toContain(`\nconst LONGEST = { title: ${longest[1]}, body: ${longest[2]} }\n`)
+    expect(dialog).toContain(`\nconst SHORTEST = ${shortest[1]}\n`)
   })
   it('counts bytes as the server does, not UTF-16 units', () => {
-    expect(dialog).toContain('export const bytes = (text: string) => encoder.encode(text).length')
+    expect(dialog).toContain('\nconst bytes = (text: string) => encoder.encode(text).length')
     expect(dialog).toMatch(/const short = bytes\(body\.trim\(\)\) < SHORTEST/)
     expect(dialog).toMatch(/const long = length > LONGEST\.body/)
     expect(dialog).toMatch(/const titled = title\.trim\(\) !== '' && bytes\(title\.trim\(\)\) <= LONGEST\.title/)

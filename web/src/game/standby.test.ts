@@ -4,47 +4,114 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import * as THREE from 'three'
+import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
+import * as cockpit from './cockpit'
 import * as countermeasures from './countermeasures'
+import { live } from './rwr'
 import { DEGREE } from './earth'
 import * as magnetic from './magnetic'
 import { warns } from './proximity'
 
 // The standby attitude reference indicator (NATOPS 2.12.2) carries pitch,
-// roll, an OFF flag and a needle and ball - no ILS bars. The model has
-// glideslope and localizer carriages on it; the pit must neither show nor
-// drive them, while the HUD needles and the ADI page keep their deviation.
-// engine.ts cannot be imported (WebGL at module scope), so the spec is read as
-// text, as the IFEI wiring test does.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// roll, an OFF flag and a needle and ball - no ILS bars; the HUD needles and
+// the ADI page keep the approach deviation. engine.ts cannot be imported (WebGL
+// at module scope), so its functions are read as text, as the IFEI wiring test
+// does, and the detailed cockpit's points file read beside them.
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+const points = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c-cockpit.json', import.meta.url)), 'utf8')) as cockpit.Points & {
+  cockpit: { dials: Record<string, { centre: number[]; normal: number[]; up: number[]; radius: number }> }
+}
+const strip = (text: string) => ts.transpileModule(text, { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
+
+// pit_faces run whole against the points file and cockpit.ts's disc, glass and pane: what it lays on the cockpit,
+// kept in the jet's userData, and each drawing it starts, recorded with what it was given
+interface Face { mesh: THREE.Mesh; canvas: { width: number; height: number }; tex: THREE.Texture }
+function faces(): { u: Record<string, Face & Record<string, unknown>>; root: THREE.Group; drawn: Record<string, unknown[][]> } {
+  const start = source.indexOf('\nfunction pit_faces(){')
+  expect(start, 'pit_faces in engine.ts').toBeGreaterThan(0)
+  const rest = source.slice(start + 1), text = rest.slice(0, (/\n(?=\S)/.exec(rest)?.index ?? rest.length) + 1)
+  const line = (name: string) => { const m = new RegExp(`\\nconst ${name}=[^\\n]*\\n`).exec(source); expect(m, name).not.toBeNull(); return m![0] }
+  const canvas = /\nfunction face_canvas\(width,height\)\{[^\n]*\n[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
+  expect(canvas, 'face_canvas in engine.ts').not.toBe('')
+  const drawn: Record<string, unknown[][]> = {}
+  return new Function('THREE', 'cockpit', 'points', 'drawn', `const document={ createElement:()=>({ width:0, height:0, getContext:()=>({}) }) };
+    const u={}, ownship={ group:{ userData:u } }, PIT_NEW_POINTS=points, root=new THREE.Group(), pit_new={ root, windows:[], faces:false };
+    const part=new THREE.Mesh(new THREE.BoxGeometry()); part.layers.set(1); root.add(part);   // the cockpit's own meshes, on the ownship's layer
+    const pit_glass=cockpit.glass, pit_pane=cockpit.pane, pit_disc=cockpit.disc, PIT_WINDOWS=cockpit.WINDOWS, screen_contrast=(m)=>m, ddi_blit=()=>{};
+    let ifei_dirty=false, ufc_dirty=false; const law_index=200, radalt_inhibited=()=>true, brake_accumulator=2900, LAYER_OWN=1;
+    const gauge_material=(tex)=>new THREE.MeshStandardMaterial({ map:tex, name:"gauge" }), record=(name)=>(...a)=>{ (drawn[name]??=[]).push(a); };
+    const standby_draw=record("standby"), rwr_draw=record("rwr"), radalt_draw=record("radalt"), brake_draw=record("brake"), cabin_draw=record("cabin"), clock_draw=record("clock"), pit_mirrors=()=>{}, pit_hud=()=>{};
+    ${line('PIT_NEW_DISPLAYS')} ${line('PIT_NEW_WINDOW_SCALE')} ${canvas} ${strip(text)} pit_faces(); return { u, root, drawn };`)(THREE, cockpit, points, drawn)
+}
+// The cockpit's controls tied to the game (#308): pit_wiring() gives each joint the game has a state or an action
+// for its wire, worked by a click (pit_new_click) or the wheel (pit_new_wheel). They are lifted together, from
+// PitWire to pit_new_wheel, their types stripped, and run against a scope that hands every name they reach a
+// stand-in, cockpit.ts stepping the controls.
+// a stand-in that answers every property and every call with itself
+const loose: unknown = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPrimitive ? () => 0 : loose), apply: () => loose })
+interface Wire { read?: () => number; set?: (v: number) => void; press?: () => void; pull?: () => void; act?: (d: number) => void }
+type Fitted = ReturnType<typeof fitted>
+type Ring = ReturnType<typeof ring>
+interface Wiring { wires: Record<string, Wire>; click: (f: Fitted, r: Ring, d: number) => boolean; wheel: (f: Fitted, r: Ring, n: number) => boolean }
+function pit(scope: Record<string, unknown>): Wiring {
+  const start = source.indexOf('\ntype PitWire=')
+  const end = source.indexOf('\nif(DEV_MODE) (dev_global as any).dev_pitclick=', start)
+  expect(start, 'PitWire in engine.ts').toBeGreaterThan(0)
+  expect(end, 'pit_new_wheel ends in engine.ts').toBeGreaterThan(start)
+  const given = { pit_step: cockpit.step, pit_turn: cockpit.turn, pit_work: cockpit.press, pit_let: cockpit.release, pit_roll: cockpit.wheel, setTimeout: (f: () => void) => f() }   // a click's spring lets go at once
+  for (const [k, v] of Object.entries(given)) if (!(k in scope)) scope[k] = v
+  const world = new Proxy(scope as Record<string | symbol, unknown>, {
+    has: (t, k) => k in t || !(k in globalThis),   // every free name the functions reach is the scope's
+    get: (t, k) => (k in t ? t[k] : k === Symbol.unscopables ? undefined : loose),   // with() asks for unscopables first: none
+    set: (t, k, v) => { t[k] = v; return true },
+  })
+  return new Function('world', `with(world){ ${strip(source.slice(start, end))}\n return { wires:pit_wiring(), click:pit_new_click, wheel:pit_new_wheel }; }`)(world) as Wiring
+}
+// a fitted cockpit with no meshes: the points file's joints, each drive at its rest
+function fitted(values: Record<string, number> = {}) {
+  const rests: Record<string, number> = {}
+  for (const c of Object.values(points.joints)) if (c.drive) rests[c.drive] = c.rest ?? rests[c.drive] ?? 0
+  return { root: new THREE.Object3D(), points, posed: [], values: { ...rests, ...values }, rests, held: null as string | null, sense: {} as Record<string, number> }
+}
+// the ring a click finds on a control
+const ring = (name: string) => ({ name, x: 0, y: 0, radius: 1, depth: 1, world: new THREE.Vector3() })
+// clicks one control through its wire, d +1 the right button, -1 the left, 0 the middle
+const click = (scope: Record<string, unknown>, name: string, d: number) => pit(scope).click(fitted(), ring(name), d)
+
+// whether a face lies on a dial of the points file as cockpit.ts disc lays one: its pose, its size, on the cockpit's layer
+function seated(face: Face, dial: string, root: THREE.Group): void {
+  const at = cockpit.disc(points.cockpit.dials[dial])
+  expect(face.mesh.name).toBe(`dial_${dial}`)
+  expect(face.mesh.parent, dial).toBe(root)
+  face.mesh.position.toArray().forEach((v, k) => expect(v, dial).toBeCloseTo(at.position.getComponent(k), 9))
+  expect(face.mesh.quaternion.angleTo(at.quaternion), dial).toBeLessThan(1e-6)
+  expect((face.mesh.geometry as THREE.CircleGeometry).parameters.radius, dial).toBe(points.cockpit.dials[dial].radius)
+  expect(face.mesh.layers.mask, dial).toBe(1 << 1)
+}
 
 describe('the standby attitude indicator', () => {
-  it('hides the ILS bar carriages and nothing else on the instrument', () => {
-    const hide = /fa18c:\{[\s\S]*?\n\t\thide:(\/[^\n]*?\/[a-z]*),/.exec(source)?.[1] ?? ''
-    expect(hide).not.toBe('')
-    const re = new Function('return ' + hide)() as RegExp
-    for (const bar of ['INSTRUMENT_AttitudeIndicator_Glide_509', 'INSTRUMENT_AttitudeIndicator_Glide_AN_Glide_508', 'INSTRUMENT_AttitudeIndicator_Localizer_512', 'INSTRUMENT_AttitudeIndicator_Localizer_AN_Localizer_511'])
-      expect(re.test(bar), bar).toBe(true)
-    for (const keep of ['INSTRUMENT_AttitudeIndicator_Bank_506', 'INSTRUMENT_AttitudeIndicator_Pitch_AN_Pitch_503', 'INSTRUMENT_AttitudeIndicator_Slip_AN_Slip_514', 'INSTRUMENT_MagneticCompass_AN_MagneticCompass_517'])
-      expect(re.test(keep), keep).toBe(false)
+  it('draws pitch, bank and the slip ball from the gauges, and no ILS channel', () => {
+    const drawn: unknown[][] = []
+    new Function('drawn', `const D2R=Math.PI/180, buses={ essential:true }, fed=()=>true, sari_trim=0, SARI_CAGE=4*D2R, sari_caged=()=>false, sari_testing=()=>false;
+      const asi_face=()=>{}, alt_face=()=>{}, vsi_face=()=>{}, adi_face=(f,...a)=>drawn.push(a);
+      ${/\nfunction standby_draw\(faces,gz\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''} standby_draw({ asi:{tex:{}}, alt:{tex:{}}, vsi:{tex:{}}, adi:{tex:{}} }, { pitch:0.3, bank:-0.5, yaw:0.01, slip:0.2, glide:9, loc:9 });`)(drawn)
+    expect(drawn).toEqual([[0.3, -0.5, 0.01, 0.2, false, false, 0]]) // pitch, bank, the turn needle, the ball, TEST, the OFF flag and the trim: nothing else
+    expect(source).toMatch(/\nfunction adi_face\(f,pitch,bank,yaw=0,slip=0,test=false,off=false,trim=0\)\{/)
+    expect(/\nfunction standby_draw\(faces,gz\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0]).not.toMatch(/approach_deviation|glide|\bloc\b/)
   })
 
-  it('drives pitch, bank and the slip ball, and no ILS channel', () => {
-    const rig = /rig:\[[\s\S]*?\{ name:"flaplever"[^\n]*\n/.exec(source)?.[0] ?? ''
-    expect(rig).not.toBe('')
-    for (const gauge of ['pitch', 'bank', 'slip']) expect(rig).toMatch(new RegExp('gauge:"' + gauge + '"'))
-    expect(rig).not.toMatch(/gauge:"(glide|loc)"/)
-    expect(rig).not.toMatch(/AttitudeIndicator_(Glide|Localizer)/)
-  })
-
-  it('leaves the magnetic compass card in the model\'s housing and drives it with its own magnetic reading', () => {
-    // NATOPS 2.12.9 and foldout FO-5 item 19: the standby magnetic compass sits
-    // on the right windshield arch's foot beside the right DDI, which is where
-    // the model spins its card. Nothing re-seats it.
-    expect(source).not.toMatch(/function mount_compass\(/)
-    expect(source).toMatch(/build_ifei\(g\); build_ufc\(g\); build_faces\(g\); build_rivets\(g\); \}/)
-    const rig = /rig:\[[\s\S]*?\{ name:"flaplever"[^\n]*\n/.exec(source)?.[0] ?? ''
-    expect(rig).toMatch(/name:"compass",\s+node:"INSTRUMENT_MagneticCompass_AN_MagneticCompass_517",\s+axis:"y", gauge:"compass"/)
+  it('turns the cockpit\'s magnetic compass card with its own magnetic reading', () => {
+    // NATOPS 2.12.9 and foldout FO-5 item 19: the standby magnetic compass's card is a joint of the cockpit, turned
+    // a degree a degree of its reading about the vertical, flown every frame from the card's own swing.
+    expect(points.joints.compass_card).toMatchObject({ drive: 'cockpit.compass', flown: true, motion: 'rotate', axis: [0, 1, -0], keys: [[0, 0], [360, 2 * Math.PI]] })
+    const flown = /v\["cockpit\.compass"\]=g\.compass==null\?undefined:(\(\(g\.compass\/D2R\)%360\+360\)%360);/.exec(source)?.[1] ?? ''
+    expect(flown).not.toBe('')
+    const degrees = (radians: number) => new Function('g', `const D2R=Math.PI/180; return ${flown};`)({ compass: radians }) as number
+    expect([degrees(0), degrees(-10 * DEGREE), degrees(370 * DEGREE), degrees(90 * DEGREE)].map((d) => +d.toFixed(9))).toEqual([0, 350, 10, 90]) // wrapped onto the card's 0 to 360
+    expect(source).toMatch(/v\["cockpit\.compass"\]=g\.compass==null\?undefined:/) // and left where it is with no reading (pit_fly passes an undefined drive by)
     expect(source).toContain('heading, compass:compass_card(out,heading,t), yaw:yaw_state.rate,') // the gauge the card turns by is the card's swing, on the core's clock
   })
 
@@ -60,7 +127,9 @@ describe('the standby attitude indicator', () => {
     expect(draw).not.toMatch(/250/)
     expect(draw).toMatch(/the green BIT light/)
     expect(source).toMatch(/radalt_draw\(r, \(ownship\.pos\.y-\(surface>-1e8\?Math\.max\(surface,0\):0\)\)\*3\.28084, law_index, radalt_inhibited\(\), radalt_on&&sim_time-radalt_test<5\);/) // feet, like the dial, the index and the aural
-    expect(source).toMatch(/radalt_draw\(g\.userData\.radalt, 1e9, law_index, radalt_inhibited\(\), false\);/)
+    const { u, root, drawn } = faces()
+    seated(u.radalt, 'radar_altitude', root)
+    expect(drawn.radalt).toEqual([[u.radalt, 1e9, 200, true, false]]) // laid out of range, at the index the aural fires on
   })
 
   it('keeps the approach deviation for the HUD and the ADI page only', () => {
@@ -77,17 +146,23 @@ describe('the standby attitude indicator', () => {
 // function at the DDI's geometry and at the disc's in the right vertical
 // panel's housing, so the two cannot drift. The function runs against a
 // recording context.
-interface Emitter { bearing: number; at?: number; locked?: boolean; missile?: boolean }
+interface Emitter { bearing: number; at?: number; locked?: boolean; missile?: boolean; engaged?: boolean }
 // receiver: the control indicator's switches (#9), as countermeasures.ts holds them; the set is on by default.
-function ew_calls(cx: number, cy: number, R: number, contacts: Emitter[], receiver: Partial<countermeasures.Receiver> = {}): { text: [string, number, number][]; arcs: [number, number, number][] } {
+// size is the symbols' height; glance the flash clock, at which a threat engaging us is lit at 0 and dark at 0.5.
+function ew_calls(cx: number, cy: number, R: number, contacts: Emitter[], receiver: Partial<countermeasures.Receiver> = {}, size = 18, glance = 0): { text: [string, number, number][]; arcs: [number, number, number][] } {
   const fn = /\nfunction ew_draw\(x,cx,cy,R,size\)\{[\s\S]*?\n\tx\.globalAlpha=1; \}\n/.exec(source)?.[0] ?? ''
-  if (!fn) throw new Error('ew_draw not found in engine.ts')
-  const run = new Function('cx', 'cy', 'R', 'contacts', 'countermeasures', 'receiver', `const D2R=Math.PI/180, RWR={contacts:contacts.map(c=>({ at:10, ...c })), time:10}, ownship={gauges:{heading:0}};
+  const symbol = /\nfunction rwr_symbol\(x,c,px,py,size\)\{[\s\S]*?\n\tx\.globalAlpha=1; \}\n/.exec(source)?.[0] ?? ''
+  const flash = /\nfunction rwr_flash\(\)\{[^\n]*/.exec(source)?.[0] ?? ''
+  if (!fn || !symbol || !flash) throw new Error('ew_draw, rwr_symbol or rwr_flash not found in engine.ts')
+  const run = new Function('cx', 'cy', 'R', 'contacts', 'countermeasures', 'receiver', 'size', 'glance', 'live', `const D2R=Math.PI/180, RWR={contacts:contacts.map(c=>({ at:10, ...c })), time:10, live(c){ return live(c,this.time); }}, ownship={gauges:{heading:0}};
     const suite=countermeasures.fresh(true); Object.assign(suite.receiver,receiver);
     const text=[], arcs=[];
     const x=new Proxy({}, { get:(t,k)=>{ if(k==='fillText') return (s,px,py)=>text.push([s,px,py]); if(k==='arc') return (ax,ay,r)=>arcs.push([ax,ay,r]); return ()=>{}; }, set:()=>true });
-    ${fn} ew_draw(x,cx,cy,R,18); return { text, arcs };`)
-  return run(cx, cy, R, contacts, countermeasures, receiver) as { text: [string, number, number][]; arcs: [number, number, number][] }
+    ${fn}
+    ${symbol}
+    ${flash}
+    ew_draw(x,cx,cy,R,size); return { text, arcs };`)
+  return run(cx, cy, R, contacts, countermeasures, receiver, size, glance, live) as { text: [string, number, number][]; arcs: [number, number, number][] }
 }
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-6
 
@@ -101,13 +176,49 @@ describe('the ALR-67 azimuth indicator', () => {
     }
   })
 
-  it('draws a lock on the inner band with one ring and a missile innermost with two, scaled to the ring', () => {
-    const lock = ew_calls(80, 80, 68, [{ bearing: 0, locked: true }])
-    expect(near(lock.text[0][1], 80) && near(lock.text[0][2], 80 - 0.34 * 68)).toBe(true)
-    expect(lock.arcs.slice(2)).toEqual([[80, 80 - 0.34 * 68, 13 * 68 / 190]]) // after the two band rings
-    const missile = ew_calls(80, 80, 68, [{ bearing: 0, missile: true }])
-    expect(missile.text[0][0]).toBe('M')
-    expect(missile.arcs.slice(2).map((a) => a[2])).toEqual([13 * 68 / 190, 17 * 68 / 190])
+  // The rings are sized from the symbol (#241), so they circle it at every scale: sized from the
+  // ring, the azimuth indicator's ring around its 11 px "18" was 9.3 px across, inside the digits.
+  it('draws a lock on the inner band with one ring and a missile innermost with two, each ring sized to circle its symbol', () => {
+    for (const [R, size] of [[190, 18], [68, 11]]) {
+      const lock = ew_calls(80, 80, R, [{ bearing: 0, locked: true }], {}, size)
+      expect(near(lock.text[0][1], 80) && near(lock.text[0][2], 80 - 0.34 * R)).toBe(true)
+      expect(lock.arcs.slice(2)).toEqual([[80, 80 - 0.34 * R, 13 * size / 18]]) // after the two band rings
+      expect(13 * size / 18).toBeGreaterThan(0.6 * size) // wider than the two-character "18", whose half is 0.6 of the size in monospace
+      const missile = ew_calls(80, 80, R, [{ bearing: 0, missile: true }], {}, size)
+      expect(missile.text[0][0]).toBe('M')
+      expect(missile.arcs.slice(2).map((a) => a[2])).toEqual([13 * size / 18, 17 * size / 18])
+    }
+  })
+  it('seats a missile innermost on the EW page, and on the azimuth indicator far enough out that its rings clear the ownship symbol', () => {
+    const page = ew_calls(256, 266, 190, [{ bearing: 0, missile: true }])
+    expect(near(page.text[0][2], 266 - 0.18 * 190)).toBe(true) // the page's band, as it always was
+    const disc = ew_calls(80, 80, 68, [{ bearing: 0, missile: true }], {}, 11)
+    const r = 80 - disc.text[0][2]
+    expect(r).toBeGreaterThan(0.18 * 68)
+    expect(r - 17 * 11 / 18).toBeGreaterThan(14 * 68 / 190) // the outer ring's near edge beyond the ownship symbol's nose
+  })
+  it('flashes a threat engaging us, symbol and rings together, and holds a lock or a search steady', () => {
+    const engaged: Emitter[] = [{ bearing: 0, locked: true, engaged: true }, { bearing: 2, missile: true, engaged: true }, { bearing: 4, locked: true }, { bearing: 5, at: 10 }]
+    const lit = ew_calls(80, 80, 68, engaged, {}, 11, 0), dark = ew_calls(80, 80, 68, engaged, {}, 11, 0.5)
+    expect(lit.text).toHaveLength(4)
+    expect(lit.arcs.slice(2)).toHaveLength(4) // the engaged lock's ring, the seeker's two, the steady lock's one
+    expect(dark.text.map((t) => t[0])).toEqual(['18', '18']) // the steady lock and the search radar
+    expect(dark.arcs.slice(2)).toHaveLength(1)
+  })
+  // A lock no longer heard (#248): the radar dropped it, or died. The symbol
+  // stays up for the contact's age, but leaves the lock band and its ring, and
+  // stops flashing, as the tones and the AI light stop.
+  it('draws a lock no longer heard as a fading search mark on the outer band, unringed and steady', () => {
+    const stale: Emitter[] = [{ bearing: 0, locked: true, engaged: true, at: 9 }, { bearing: Math.PI, missile: true, engaged: true, at: 8.5 }]
+    for (const glance of [0, 0.5]) {
+      const d = ew_calls(80, 80, 68, stale, {}, 11, glance)
+      expect(d.text.map((t) => t[0])).toEqual(['M', '18']) // both drawn, lit or dark: nothing flashes
+      expect(d.arcs.slice(2)).toEqual([]) // no ring on either
+      expect(near(d.text[1][2], 80 - 0.74 * 68)).toBe(true) // the lock back on the outer band
+    }
+    const fresh = ew_calls(80, 80, 68, [{ bearing: 0, locked: true, at: 9.6 }], {}, 11)
+    expect(near(fresh.text[0][2], 80 - 0.34 * 68)).toBe(true) // heard 0.4 s ago: still a lock
+    expect(fresh.arcs.slice(2)).toHaveLength(1)
   })
 
   // The control indicator's switches (#9): POWER, DISPLAY's LIMIT and OFFSET.
@@ -116,7 +227,7 @@ describe('the ALR-67 azimuth indicator', () => {
     expect(ew_calls(80, 80, 68, [{ bearing: 0, locked: true }]).text).toHaveLength(1)
   })
   it('draws the six emitters of the highest priority with LIMIT, a missile and a lock before the search radars', () => {
-    const many: Emitter[] = [...Array.from({ length: 7 }, (_, k) => ({ bearing: k * 0.5, at: k })), { bearing: 4, missile: true, at: 0 }, { bearing: 5, locked: true, at: 0 }]
+    const many: Emitter[] = [...Array.from({ length: 7 }, (_, k) => ({ bearing: k * 0.5, at: k })), { bearing: 4, missile: true, at: 10 }, { bearing: 5, locked: true, at: 10 }]
     expect(ew_calls(80, 80, 68, many).text).toHaveLength(9)
     const limited = ew_calls(80, 80, 68, many, { limit: true })
     expect(limited.text).toHaveLength(6)
@@ -137,12 +248,17 @@ describe('the ALR-67 azimuth indicator', () => {
     expect(source).toMatch(/ew_draw\(x,80,80,68,11\); w\.count=RWR\.contacts\.length; w\.tex\.needsUpdate=true;/)
   })
 
-  it('seats the disc at the standby cluster\'s upper right (FO-5 item 26) on the ownship layer, refreshed with the radar altimeter', () => {
-    expect(source).toMatch(/const RWR_FACE=\{ x:6\.207, y:0\.177, z:0\.277, r:0\.042 \};/) // the tub's disc beside the attitude indicator
-    expect(source).toMatch(/build_radalt\(g\); build_rwr\(g\);/)
-    expect(source).toMatch(/new THREE\.CircleGeometry\(RWR_FACE\.r,36\)/)
-    expect(source).toMatch(/surface_pose\(mesh,RWR_FACE\.x,0,RWR_FACE\.y,RWR_FACE\.z\); mesh\.layers\.set\(LAYER_OWN\);/)
-    expect(source).toMatch(/if\(w\)\{ const now=performance\.now\(\); if\(now-w\.last>250\)\{ w\.last=now; rwr_draw\(w\); \} \}\n/)
+  it('seats the disc on the cockpit\'s azimuth indicator at the standby cluster\'s upper right (FO-5 item 26), self-lit on the ownship layer, refreshed with the radar altimeter', () => {
+    const dials = points.cockpit.dials, centre = (n: string) => dials[n].centre
+    expect(Math.abs(centre('azimuth')[1] - centre('standby_attitude')[1])).toBeLessThan(0.01) // the upper row, beside the attitude indicator
+    expect(centre('azimuth')[2]).toBeGreaterThan(centre('standby_attitude')[2]) // right of it
+    for (const n of ['standby_airspeed', 'standby_altimeter', 'standby_climb']) expect(centre('azimuth')[1], n).toBeGreaterThan(centre(n)[1] + 0.03) // above the lower row
+    const { u, root, drawn } = faces()
+    seated(u.rwr, 'azimuth', root)
+    expect(u.rwr.mesh.material).toBeInstanceOf(THREE.MeshBasicMaterial) // its own light, not the instrument lighting
+    expect([(u.rwr.mesh.material as THREE.MeshBasicMaterial).map, (u.rwr.mesh.material as THREE.MeshBasicMaterial).toneMapped, u.rwr.canvas.width, u.rwr.last, u.rwr.count]).toEqual([u.rwr.tex, false, 160, 0, 0])
+    expect(drawn.rwr).toEqual([[u.rwr]])
+    expect(source).toMatch(/if\(w\)\{ const now=performance\.now\(\); if\(now-w\.last>\(RWR\.engaging\(\)\?80:250\)\)\{ w\.last=now; rwr_draw\(w\); \} \}/) // and faster while a symbol flashes, which a 250 ms refresh would beat against
   })
 })
 
@@ -260,10 +376,13 @@ function baroset(moments: Moment[]): (string | null)[] {
 }
 
 describe('the standby altimeter baro setting', () => {
-  it('drives the four window drums from the setting, tens first, and publishes it as a gauge', () => {
-    const rig = /rig:\[[\s\S]*?\{ name:"flaplever"[^\n]*\n/.exec(source)?.[0] ?? ''
-    for (const [name, node, gain] of [['baro1', 'Drum_Baro_1_AN_1_397', '10000'], ['baro2', 'Drum_Baro_2_AN_2_400', '1000'], ['baro3', 'Drum_Baro_3_AN_3_403', '100'], ['baro4', 'Drum_Baro_4_AN_4_406', '10']])
-      expect(rig, name).toMatch(new RegExp('name:"' + name + '",\\s+node:"' + node + '",\\s+axis:"x", sign:-1, gain:6\\.2832/' + gain + ',\\s+gauge:"baro"'))
+  it('draws the setting in the altimeter\'s window from the gauge it publishes, 29.92 before any', () => {
+    const run = (gz: Record<string, number>) => new Function('gz', `const D2R=Math.PI/180, buses={ essential:true }, fed=()=>true, sari_trim=0, SARI_CAGE=4*D2R, sari_caged=()=>false, sari_testing=()=>false, drawn=[];
+      const asi_face=()=>{}, alt_face=(f,...a)=>drawn.push(a), vsi_face=()=>{}, adi_face=()=>{};
+      ${/\nfunction standby_draw\(faces,gz\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''} standby_draw({ asi:{tex:{}}, alt:{tex:{}}, vsi:{tex:{}}, adi:{tex:{}} }, gz); return drawn;`)(gz) as unknown[][]
+    expect(run({ altitude: 1500, baro: 3010 })).toEqual([[1500, 3010]])
+    expect(run({})).toEqual([[0, 2992]]) // the faces' first drawing, before the gauges run
+    expect(face('alt_face', 0, 3010).text).toContain('3010') // the drums read hundredths of inHg with no point (FO-5 item 28)
     expect(source).toMatch(/\n\t\tbaro:baro_set,/)
     expect(source).toMatch(/\nlet baro_set=2992;/) // set with its knob; the change display shows it
   })
@@ -502,13 +621,13 @@ describe('the standby instrument faces', () => {
     expect(draw).not.toMatch(/#3a6ea8|#7a5230/) // no blue sky or brown earth
   })
 
-  it('are seated proud of the tub\'s discs at the measured bezels and refreshed from the gauges', () => {
-    expect(source).toMatch(/const STANDBY=\{ x:6\.207, asi:\{ y:0\.082, z:0\.132, r:0\.031 \}, alt:\{ y:0\.083, z:0\.218, r:0\.031 \}, vsi:\{ y:0\.083, z:0\.304, r:0\.031 \}, adi:\{ y:0\.177, z:0\.158, r:0\.043 \} \};/) // the tub's painted discs, fitted as circles
-    expect(source).not.toMatch(/function clock_face\(/) // no clock face yet: the model's rigged clock sits behind the shell, out of sight
-    expect(source).toMatch(/for\(const name of \["asi","alt","vsi","adi"\]\)\{ const seat=STANDBY\[name\];/)
-    expect(source).toMatch(/new THREE\.CircleGeometry\(seat\.r,48\), gauge_material\(f\.tex\)\)/) // lit like the model's own gauges
-    expect(source).toMatch(/build_radalt\(g\); build_rwr\(g\); build_standby\(g\);/)
-    expect(source).toMatch(/surface_pose\(mesh,STANDBY\.x,0,seat\.y,seat\.z\); mesh\.layers\.set\(LAYER_OWN\);/)
+  it('are laid on the cockpit\'s dials, a hair toward the pilot, lit as its gauges and refreshed from the gauges', () => {
+    const { u, root, drawn } = faces(), standby = u.standby as unknown as Record<string, Face>
+    for (const [k, dial] of [['asi', 'standby_airspeed'], ['alt', 'standby_altimeter'], ['vsi', 'standby_climb'], ['adi', 'standby_attitude']]) {
+      seated(standby[k], dial, root)
+      expect([(standby[k].mesh.material as THREE.MeshStandardMaterial).name, (standby[k].mesh.material as THREE.MeshStandardMaterial).map, standby[k].canvas.width], k).toEqual(['gauge', standby[k].tex, 256]) // lit like the cockpit's own gauges
+    }
+    expect(drawn.standby).toEqual([[standby, {}]]) // drawn as they are laid
     expect(source).toMatch(/if\(now-\(sb\.last\|\|0\)>100\)\{ sb\.last=now; standby_draw\(sb,ownship\.gauges\|\|\{\}\); \}/)
   })
 })
@@ -588,7 +707,19 @@ describe('the low-altitude index knob', () => {
 
   it('is the only thing that moves the index, from its knob, the keys and nothing else', () => {
     expect(source).toMatch(/case "index": if\(!radalt_on\)\{ if\(\(d\|\|1\)>0\)\{ radalt_on=true; radalt_greet=!!ownship\.grounded; \} \} else if\(\(d\|\|1\)<0&&law_index<=0\) radalt_on=false; else law_index=index_step\(law_index,d\|\|1\); break;/)
-    expect(source).toMatch(/\{ action:"index", at:\[6\.193,0\.005,0\.296\], r:0\.005, hold:"radalt\.test" \}/) // turned by a click, pushed to test by a middle click
+    // turned by a click or the wheel through the knob's wire; its push to test shares its grip, one family with it
+    // (#338): a left or right click on either ring turns the knob, the middle button pushes it for its test
+    for (const [d, n] of [[1, 1], [-1, -3]]) {
+      const turned: unknown[][] = [], scope = { pit_press: (a: string, k: number) => { turned.push([a, k]) } }
+      expect(click(scope, 'radar_altimeter_set', d)).toBe(true)
+      expect(pit(scope).wheel(fitted(), ring('radar_altimeter_set'), n)).toBe(true)
+      expect(turned, `${d} ${n}`).toEqual([['index', d], ['index', Math.sign(n)]]) // a notch of the wheel a step of the knob
+    }
+    const pushed: unknown[][] = []
+    expect(click({ pit_press: (a: string, k: number) => { pushed.push([a, k]) } }, 'radar_altimeter_test', -1)).toBe(true)
+    expect(click({ pit_press: (a: string, k: number) => { pushed.push([a, k]) } }, 'radar_altimeter_test', 0)).toBe(true)
+    expect(pushed).toEqual([['index', -1], ['radalt.test', 0]])
+    expect(points.joints.radar_altimeter_set).toMatchObject({ parent: 'radar_altimeter_test', smooth: true }) // the knob rides its push
     expect(source).toMatch(/if\(ch===key_of\("index\.up"\)\) pit_press\("index",1\);/)
     expect(source).toMatch(/if\(ch===key_of\("index\.down"\)\) pit_press\("index",-1\);/)
     expect((source.match(/law_index=/g) ?? []).length).toBe(3) // its declaration, the knob, and the spawn's pre-flight setting
@@ -691,8 +822,14 @@ describe('the standby altimeter knob', () => {
     expect(turn(2810, -1)).toBe(2810)
   })
 
-  it('is turned by a click on its knob and set back to 29.92 on a fresh jet', () => {
-    expect(source).toMatch(/\{ action:"baro", at:\[6\.211,0\.049,0\.192\], r:0\.0055 \}/)
+  it('is turned by a click on its knob or the wheel, shown where the setting stands, and set back to 29.92 on a fresh jet', () => {
+    const turned: unknown[][] = [], scope = { pit_press: (a: string, k: number) => { turned.push([a, k]) } }, p = pit(scope)
+    for (const d of [1, -1]) expect(p.click(fitted(), ring('standby_altimeter_set'), d)).toBe(true)
+    for (const n of [2, -1]) expect(p.wheel(fitted(), ring('standby_altimeter_set'), n)).toBe(true)
+    expect(turned).toEqual([['baro', 1], ['baro', -1], ['baro', 1], ['baro', -1]]) // 0.01 inHg a click or a notch
+    const shown = (baro_set: number) => pit({ baro_set }).wires.standby_altimeter_set.read!()
+    expect([shown(2810), shown(3100)]).toEqual([0, 1]) // the window's 28.10 to 31.00 over the knob's turn
+    expect(shown(2992)).toBeCloseTo(182 / 290, 9)
     expect(source).toMatch(/baro_armed=false; baro_shown=-1e9; baro_flash=false; baro_set=2992; baro_last=2992;/)
   })
 
@@ -775,8 +912,18 @@ describe('the radar altimeter height indicator', () => {
     expect(source).not.toMatch(/radalt_greet=st===/)
   })
 
-  it('pushes the knob with the middle button, as its seat\'s hold, and nothing but the push and pull controls with it', () => {
-    expect(source).toMatch(/if\(e\.button===1\)\{[^\n]*\n\t\tif\(playback\) return;\n\t\tconst s=pit_target\(e\); if\(s&&s\.name==="ruddertrim"\) pit_press\("trim\.takeoff",0\); else if\(s&&s\.name==="gearlever"\) pit_press\("gear\.emergency",0\); else if\(s&&s\.action==="canopy\.jettison"\) pit_press\("canopy\.jettison",0\); else if\(s&&s\.hold\) pit_press\(s\.hold,0\);[^\n]*\n\t\treturn; \}/)
+  // The knob's push to test is a joint of its own on the knob's grip, one family with the knob (#308, #338): the left
+  // and right buttons turn the knob whichever ring the pointer finds, the middle button pushes it for the BIT, and
+  // only a control with a pull or a push answers the middle button.
+  it('pushes the BIT with the middle button on either ring, and answers it with nothing but the pulled controls', () => {
+    const press = (name: string, d: number, state: Record<string, unknown> = {}) => { const pressed: unknown[][] = []; click({ ...state, pit_press: (a: string, k: number) => { pressed.push([a, k]) } }, name, d); return pressed }
+    expect([press('radar_altimeter_test', 1), press('radar_altimeter_test', -1)]).toEqual([[['index', 1]], [['index', -1]]]) // the knob turned, from the push's ring too
+    expect([press('radar_altimeter_set', 0), press('radar_altimeter_test', 0), press('standby_altimeter_set', 0)]).toEqual([[['radalt.test', 0]], [['radalt.test', 0]], []]) // a middle click on either ring pushes it for its test; on another knob it works nothing
+    expect(press('standby_attitude_knob', 0)).toEqual([['sari.cage', 0]]) // the attitude indicator's knob pulled to cage (25.2.4.2)
+    expect(press('gear_handle', 0, { ownship: { gearTarget: 0 } })).toEqual([['gear.emergency', 0]]) // the gear handle turned and pulled (2.10.1.6)
+    expect(press('canopy_jettison', 0)).toEqual([['canopy.jettison', 0]]) // the canopy jettison handle (#113)
+    const pulled = Object.entries(pit({}).wires).filter(([, w]) => w.pull).map(([n]) => n).sort()
+    expect(pulled).toEqual(['canopy_jettison', 'gear_handle', 'radar_altimeter_set', 'standby_attitude_knob', 'upfront_channel_1', 'upfront_channel_2']) // and the UFC's channel knobs, pulled for their frequencies (2.13.5.12)
   })
 })
 

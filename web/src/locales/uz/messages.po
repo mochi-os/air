@@ -43,6 +43,7 @@ msgstr "(siz)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[oʻrnatilmagan]"
@@ -79,7 +80,7 @@ msgstr "{0, plural, one {# natija} other {# natijalar}}"
 msgid "{0, plural, one {# round taken} other {# rounds taken}}"
 msgstr "{0, plural, one {# ta oʻq tegdi} other {# ta oʻq tegdi}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -162,10 +163,6 @@ msgstr "{count, plural, one {#hafta} other {#hafta}}"
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} – {to}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel} nomi"
-
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
@@ -220,6 +217,10 @@ msgstr "{unreadCount, plural, one {Menyuni ochish (# o'qilmagan bildirishnoma)} 
 #: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} {other} bilan to'qnashdi"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} collided with a wreck"
+msgstr "{victim} samolyot qoldig'i bilan to'qnashdi"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
@@ -432,10 +433,6 @@ msgstr "Barcha rejimlar"
 msgid "All servers"
 msgstr "Barcha serverlar"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Hammaga {entityLabel} qidirishga ruxsat berish"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Allow developers to read your flight recordings to improve the game"
@@ -444,6 +441,11 @@ msgstr "O‘yinni yaxshilash uchun dasturchilarga parvoz yozuvlaringizni o‘qis
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Saralashga ruxsat berish"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Qahrabo"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ambient"
@@ -652,6 +654,10 @@ msgstr "Eng yaxshi planlash (dvigatellar o'chgan)"
 msgid "Best sustained turn speed"
 msgstr "Eng yaxshi barqaror burilish tezligi"
 
+#: src/components/MissionSetup.tsx
+msgid "Beyond visual range"
+msgstr "Ko'rish masofasidan tashqari"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
 msgstr "Ikkilik fayl ko‘rsatilmaydi"
@@ -660,10 +666,18 @@ msgstr "Ikkilik fayl ko‘rsatilmaydi"
 msgid "BINGO FUEL"
 msgstr "BINGO YOQILGʻI"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Qora"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "{name}ni bloklash"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Aʼzoni bloklash"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -682,6 +696,11 @@ msgid "Blocks"
 msgstr "Bloklar"
 
 #: src/components/Multiplayer.tsx
+msgid "Blue"
+msgstr "Koʻk"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
 msgid "Blue"
 msgstr "Koʻk"
 
@@ -764,10 +783,6 @@ msgstr "Tugmalarni tayinlash"
 #: src/components/Multiplayer.tsx
 msgid "BVR — weapons free from spawn"
 msgstr "BVR — boshidanoq qurollar erkin"
-
-#: src/components/MissionSetup.tsx
-msgid "BVR, fight's on from the start"
-msgstr "BVR, boshidanoq qurollar erkin"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -893,6 +908,7 @@ msgstr "Toifa yangilandi"
 msgid "Centreline"
 msgstr "Markaziy chiziq"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chaff"
 msgstr "Dipol qaytargichlar"
@@ -976,9 +992,15 @@ msgstr "Vaqtni tanlang"
 msgid "Choose language"
 msgstr "Tilni tanlang"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Sinf"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -994,10 +1016,6 @@ msgstr "Tozalash"
 msgctxt "weather"
 msgid "Clear"
 msgstr "Bulutsiz"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "Hammasini tozalash"
 
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
@@ -1024,13 +1042,9 @@ msgstr "Yopish"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Navigatsiyani yopish"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Panelni yopish"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1051,6 +1065,10 @@ msgstr "Kabina displeylari shrifti <0>“Hornet Display”</0> — muallif <1>M�
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
 msgstr "Kabina ko'rinishi"
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit view options"
+msgstr "Kabina ko'rinishi sozlamalari"
 
 #: src/components/MissionSetup.tsx
 msgid "Cold and dark"
@@ -1082,6 +1100,10 @@ msgstr "TO'QNASHUV"
 #: src/components/GameCanvas.tsx
 msgid "COLLIDED WITH {callsign}"
 msgstr "{callsign} BILAN TO'QNASHUV"
+
+#: src/components/GameCanvas.tsx
+msgid "COLLIDED WITH A WRECK"
+msgstr "SAMOLYOT QOLDIG'I BILAN TO'QNASHUV"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1180,10 +1202,6 @@ msgstr "Kontent topilmadi."
 msgid "Content not modified"
 msgstr "Mazmun oʻzgartirilmagan"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Kontekstli maʼlumotlar va tafsilotlar."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/components/Multiplayer.tsx
 msgid "Continue"
@@ -1206,6 +1224,7 @@ msgid "Copied"
 msgstr "Nusxalandi"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Buferga nusxalandi"
@@ -1307,10 +1326,6 @@ msgstr "QULADI"
 msgid "Create"
 msgstr "Yaratish"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "{entityLabel} yaratish"
-
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
@@ -1349,10 +1364,6 @@ msgstr "Mualliflar"
 msgid "Cumulus"
 msgstr "Kumulus"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Joriy joylashuv"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
@@ -1362,6 +1373,11 @@ msgstr "Maxsus"
 #: src/components/MatchLog.tsx
 msgid "CUT"
 msgstr "XAVFLI"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Havorang"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cycle view"
@@ -1529,10 +1545,6 @@ msgstr "Tafsilot darajasi"
 msgid "Details"
 msgstr "Tafsilotlar"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Tafsilotlar paneli"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Detect"
@@ -1602,12 +1614,12 @@ msgid "DISPENSER OFF"
 msgstr "TASHLAGICH OʻCHIQ"
 
 #: src/components/SettingsDialog.tsx
-msgid "Display repeater"
-msgstr "Ekran takrorlagichi"
-
-#: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "Displey ko'rinishi"
+
+#: src/components/SettingsDialog.tsx
+msgid "Display view options"
+msgstr "Displey ko'rinishi sozlamalari"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
@@ -1616,6 +1628,10 @@ msgstr "Mobil yon panelni koʻrsatadi."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "Talab qilingan namunaga mos kelmaydi"
+
+#: src/components/MissionSetup.tsx
+msgid "Dogfight, weapons disabled until the merge"
+msgstr "Yaqin havo jangi, qurollar qo'shilishgacha o'chirilgan"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1652,6 +1668,10 @@ msgstr "UZOQLASHMOQDA"
 #: src/components/Multiplayer.tsx
 msgid "Drone"
 msgstr "Dron"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Dublikat qilgan"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1878,13 +1898,19 @@ msgid "Failed to add account"
 msgstr "Hisob qoʻshib boʻlmadi"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
 msgstr "Nusxalab boʻlmadi"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Element yaratib boʻlmadi"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Havola yaratib boʻlmadi"
 
@@ -2054,6 +2080,10 @@ msgstr "flaplar"
 #: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "flerlar"
+
+#: src/components/MissionSetup.tsx
+msgid "Flares"
+msgstr "Flerlar"
 
 #: src/components/GameCanvas.tsx
 msgid "FLARES"
@@ -2238,6 +2268,11 @@ msgstr "Grafika"
 msgid "Graphics preset"
 msgstr "Grafika andozasi"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Yashil"
+
 #: src/components/MissionSetup.tsx
 msgid "Gross weight"
 msgstr "Umumiy vazn"
@@ -2295,6 +2330,10 @@ msgstr "Yoʻnalishni chapga oʻrnatish"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "Yoʻnalishni oʻngga oʻrnatish"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Oʻn oltilik kod"
 
 #: src/components/SettingsDialog.tsx
 msgid "High"
@@ -2358,7 +2397,13 @@ msgstr "HUD strelkalari: glissada va markaz chizigʻini ushla"
 msgid "HUD view"
 msgstr "HUD ko'rinishi"
 
+#: src/components/SettingsDialog.tsx
+msgid "HUD view options"
+msgstr "HUD ko'rinishi sozlamalari"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -2600,6 +2645,10 @@ msgstr "Chap qanot"
 msgid "Left wingtip"
 msgstr "Chap qanot uchi"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Faqat harflar, raqamlar, defislar va pastki chiziqlar"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Faqat harflar, raqamlar, boʻshliqlar, defislar va qiya chiziqlar"
@@ -2628,11 +2677,9 @@ msgstr "CHIROQLAR"
 msgid "Lights test"
 msgstr "Chiroqlarni sinash"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "Havola"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Havolalar"
@@ -2681,10 +2728,6 @@ msgstr "Yuklanmoqda..."
 #: src/components/Multiplayer.tsx
 msgid "Loadout"
 msgstr "Qurollanish"
-
-#: src/components/GameCanvas.tsx
-msgid "LOCK REQUIRED"
-msgstr "QULF KERAK"
 
 #: src/routes/log.tsx
 msgid "Log"
@@ -2833,6 +2876,7 @@ msgid "menu"
 msgstr "menyu"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Menu"
 msgstr "Menyu"
@@ -2933,9 +2977,19 @@ msgstr "Oy"
 msgid "Moon from the <0>CGI Moon Kit</0> by <1>NASA’s Scientific Visualization Studio</1>, built from the <2>Lunar Reconnaissance Orbiter</2> camera mosaic (public domain); positions from <3>JPL Horizons</3>. Modified: rendered as the near side seen from Midway at the game’s day and night times."
 msgstr "Oy <1>NASA Scientific Visualization Studio</1> tayyorlagan <0>CGI Moon Kit</0> toʻplamidan, <2>Lunar Reconnaissance Orbiter</2> kamerasi mozaikasidan yaratilgan (jamoat mulki); joylashuvlar <3>JPL Horizons</3> dan. Oʻzgartirilgan: oʻyinning kunduzgi va tungi vaqtlarida Midway atollidan koʻrinadigan yaqin tomoni sifatida tasvirlangan."
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Koʻproq amallar"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "Boshqa variantlar"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Koʻchirish"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -2969,6 +3023,7 @@ msgstr "O‘ZARO URIB TUSHIRISH"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Name"
 msgstr "Nomi"
 
@@ -3096,18 +3151,10 @@ msgstr "Odamlar topilmadi"
 msgid "No places found"
 msgstr "Joylar topilmadi"
 
-#: src/components/GameCanvas.tsx
-msgid "NO RADAR LOCK"
-msgstr "RADAR QULFI YO'Q"
-
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "No results found"
 msgstr "Natija topilmadi"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "Natijalar topilmadi."
 
 #: src/components/GameCanvas.tsx
 msgid "NO TANKS"
@@ -3137,6 +3184,10 @@ msgstr "Foydalanuvchilar topilmadi"
 msgid "No views"
 msgstr "Koʻrishlar yoʻq"
 
+#: src/components/GameCanvas.tsx
+msgid "NO WEAPON IN FLIGHT"
+msgstr "PARVOZDA QUROL YO'Q"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
@@ -3151,6 +3202,7 @@ msgstr "BAHO YOʻQ"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3257,10 +3309,6 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Yoniq"
-
 #: src/components/GameCanvas.tsx
 msgid "On catapult: extend launch bar to hook up"
 msgstr "Katapultada: ulanish uchun uchirish shtangasini tushir"
@@ -3292,7 +3340,6 @@ msgid "Open menu"
 msgstr "Menyuni ochish"
 
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Navigatsiyani ochish"
 
@@ -3323,6 +3370,11 @@ msgstr "Variant nomi"
 msgid "Options"
 msgstr "Variantlar"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Toʻq sariq"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
 msgstr "Boshqa"
@@ -3340,18 +3392,6 @@ msgstr "G chegarasidan o'tish"
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Owner"
 msgstr "Egasi"
-
-#: src/components/GameCanvas.tsx
-msgid "PADLOCK"
-msgstr "NIGOH QULFLANDI"
-
-#: src/components/GameCanvas.tsx
-msgid "PADLOCK OFF"
-msgstr "NIGOH ERKIN"
-
-#: src/components/SettingsDialog.tsx
-msgid "Padlock view"
-msgstr "Qulflangan nigoh ko'rinishi"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3428,6 +3468,11 @@ msgstr "UCHUVCHI HALOK BO'LDI"
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
 msgstr "Uchuvchi halok boʻldi"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Pushti"
 
 #: src/components/GameCanvas.tsx
 msgid "pitch"
@@ -3560,6 +3605,10 @@ msgid "Profile saved"
 msgstr "Profil saqlandi"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Soʻrov standartga qaytarildi"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Soʻrov saqlandi"
 
@@ -3665,6 +3714,11 @@ msgstr "Yozuv saqlandi"
 msgid "Red"
 msgstr "Qizil"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Qizil"
+
 #: src/components/GameCanvas.tsx
 msgid "RED {score}"
 msgstr "QIZIL {score}"
@@ -3722,19 +3776,13 @@ msgstr "Eslatma"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Remove"
 msgstr "Olib tashlash"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "{0} filtrini olib tashlash"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3773,6 +3821,10 @@ msgstr "Elementni olib tashlash"
 msgid "Remove link"
 msgstr "Havolani olib tashlash"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Aʼzoni olib tashlash"
+
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 msgid "Rename"
@@ -3797,10 +3849,11 @@ msgstr "Takrorlanadi"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "Javob"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "{0} ga javob"
@@ -3932,12 +3985,9 @@ msgid "RSS access revoked"
 msgstr "RSS kirishi qaytarib olindi"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "RSS lentasi"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS URL klipboardga nusxalandi"
 
 #: src/components/GameCanvas.tsx
 msgid "RUN UP ENGINE"
@@ -3976,12 +4026,10 @@ msgstr "Dengiz sathi <1>National Geospatial-Intelligence Agency</1> tomonidan ya
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "Qidirish"
 
@@ -4180,6 +4228,7 @@ msgstr "Soyalar"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "Ulashish"
 
@@ -4236,6 +4285,11 @@ msgstr "Faqat bir qator matn"
 #: src/components/MissionSetup.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Bitta dvigatelda eng yaxshi ko'tarilish (Vyse, forsaj)"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Shifer kulrang"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4298,10 +4352,6 @@ msgstr "Boʻlish"
 #: src/components/GameCanvas.tsx
 msgid "SPREAD WINGS"
 msgstr "QANOTLARNI YOZISH"
-
-#: src/components/GameCanvas.tsx
-msgid "STAB {cycle}"
-msgstr "STAB {cycle}"
 
 #: src/components/MissionSetup.tsx
 msgid "Stall, clean (Vs1)"
@@ -4417,6 +4467,11 @@ msgstr "DUSHMAN KO'RINDI"
 #: src/components/MissionSetup.tsx
 msgid "Task"
 msgstr "Topshiriq"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "Team"
@@ -4594,13 +4649,6 @@ msgstr "Qayerga"
 msgid "Toggle section"
 msgstr "Bo‘limni ochish/yopish"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Yon panelni almashtirish"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "Koʻrish variantlarini almashtirish"
@@ -4692,10 +4740,6 @@ msgstr "Seshanba"
 msgid "Type"
 msgstr "Tur"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "Buyruq yoki qidiruv yozing"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
 msgstr "Xabar yozing"
@@ -4747,9 +4791,10 @@ msgstr "Amerika Qoʻshma Shtatlari"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4881,6 +4926,11 @@ msgstr "Boshqaruvni koʻrish"
 msgid "views"
 msgstr "ko'rinishlar"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr ""
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "Ovoz yozish bu brauzerda qoʻllab-quvvatlanmaydi"
@@ -4903,7 +4953,6 @@ msgid "Watch a bot fly it"
 msgstr "Bot uchishini tomosha qilish"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Kuzatilgan"
 
@@ -4937,6 +4986,14 @@ msgstr "qurol"
 msgid "Weapon select hat"
 msgstr "Qurol tanlash shlyapasi"
 
+#: src/components/SettingsDialog.tsx
+msgid "Weapon view"
+msgstr "Qurol ko'rinishi"
+
+#: src/components/SettingsDialog.tsx
+msgid "Weapon view options"
+msgstr "Qurol ko'rinishi sozlamalari"
+
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -4954,6 +5011,11 @@ msgstr "Chorshanba"
 #: src/components/SettingsDialog.tsx
 msgid "Wheel brakes"
 msgstr "G'ildirak tormozlari"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Oq"
 
 #: src/components/SettingsDialog.tsx
 msgid "Wind"
@@ -4992,10 +5054,6 @@ msgstr "Dunyo serveri"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Dunyo serveriga ulanib boʻlmadi"
-
-#: src/components/MissionSetup.tsx
-msgid "WVR, fight's on at the pass"
-msgstr "WVR, qurollar o'tishda erkin"
 
 #: src/components/GameCanvas.tsx
 msgid "yaw"

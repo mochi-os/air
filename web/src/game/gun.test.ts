@@ -14,7 +14,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 // sees for its recoil is the same answer fire_gun acts on, and follows the
 // magazine. engine.ts cannot be imported (WebGL at module scope), so the
 // functions are lifted out of the source and run against stand-ins.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 const bridge = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
 
 // lift cuts one top-level function out of the source: from its head to the
@@ -236,9 +237,9 @@ describe('the port', () => {
     expect(station(fleet, { group: null })).toEqual({ x: 6.53, y: 0.43, z: 0 })
   })
 
-  it('is measured from the mesh when the model loads, at the spec distance aft of the radome tip', () => {
-    expect(source).toMatch(/fleet\[kind\]=\{ proto, rig, profile:gun_profile\(proto,AIRCRAFT_MODELS\[kind\]\|\|\{\}\) \};/)
-    expect(source).toMatch(/\n\t\tmuzzle:2\.4,/)
+  it('is measured from the mesh when the model loads, at the points file\'s muzzle aft of the radome tip', () => {
+    expect(source).toMatch(/fleet\[kind\]=\{ profile:exterior_profile\(fleet_exterior\[kind\]\) \};/)
+    expect(source).toMatch(/muzzle=x\.points\.gun\.muzzle;\n\treturn gun_profile\(x\.proto,\{ muzzle:box\.max\.x-\(muzzle\[0\]\+x\.frame\.x\) \}\); \}/)
     expect(source).toMatch(/const station=box\.max\.x-\(spec\.muzzle\|\|2\.4\), height=skin\(station\);/)
     expect(source).toMatch(/return \{ port:\{ x:station, y:height\+0\.04, z:0 \}, top, tip:box\.max\.x \};/)
   })
@@ -374,6 +375,27 @@ describe('the BVR joust start', () => {
     s.joust_place() // the merge ring: 1.5 nm either side at 15,000 ft
     expect([s.ownship.pos.x, s.ownship.pos.y, s.bandit.pos.x, s.bandit.pos.y, s.ownship.speed]).toEqual([-2778, 4572, 2778, 4572, 220])
   })
+  // The pilot's end of a single-player BVR joust is the one nearer his
+  // carrier (#250): the bandit started 11-16 nm from the boat in two of three
+  // recorded fights. A dogfight joust and a match keep the coin toss.
+  it('starts the pilot at the end nearer his carrier in a single-player BVR joust, and tosses for it otherwise', () => {
+    const end = (bvr: boolean, x: number, multiplayer = false, toss = 0.9): number =>
+      new Function('bvr', 'MULTIPLAYER', 'Math', `const CHART={ x:${x}, z:7500 };
+        ${lift('joust_end')}
+        return joust_end(bvr);`)(bvr, multiplayer, { random: () => toss })
+    const nearer = (x: number) => {
+      const s = start('', drawn)
+      s.set(drawn, end(true, x))
+      s.joust_place()
+      const from = (p: { x: number; z: number }) => Math.hypot(p.x - x, p.z - 7500)
+      return from(s.ownship.pos) < from(s.bandit.pos)
+    }
+    expect([nearer(-18500), nearer(18500)]).toEqual([true, true]) // the boat west of the atoll, and east
+    expect([end(true, -18500), end(true, -18500, false, 0.1)]).toEqual([1, 1]) // whatever the toss
+    expect([end(false, -18500), end(false, -18500, false, 0.1)]).toEqual([-1, 1]) // a dogfight joust tosses
+    expect([end(true, -18500, true), end(true, -18500, true, 0.1)]).toEqual([-1, 1]) // so does a match
+    expect(lift('reset_ownship')).toContain('joust_side=joust_end(bvr);')
+  })
   it('draws the start the spawn could not once the core binds, and places both ends on it', () => {
     const s = start('', null)
     s.set(s.bvr_opening())
@@ -422,6 +444,36 @@ describe('the joust hold in single player', () => {
     expect(merge(false)).toEqual({ hold: false, notices: [], events: [] })
   })
 
+  // FIGHT'S ON is the dogfight start's hold opening: a BVR start has no hold,
+  // in single player or a match, and announces nothing (the user, 2026-12-09).
+  const released = (duel: string) =>
+    new Function(
+      'duel',
+      `let weapons_hold=true; let sim_time=4; let merge_events=[]; const notices=[]; const notice=(text)=>notices.push(text); const translate=(text)=>text; const joust_duel=()=>duel;\n${lift('fight_on')}\nfight_on();\nreturn { hold: weapons_hold, notices, events: merge_events };`
+    )(duel) as { hold: boolean; notices: string[]; events: string[] }
+
+  it("announces a match's release with FIGHT'S ON at the merge, and records a BVR match's as its silent start", () => {
+    expect(released('merge')).toEqual({ hold: false, notices: ["FIGHT'S ON"], events: ['4.0|merge'] })
+    expect(released('bvr')).toEqual({ hold: false, notices: [], events: ['4.0|start'] })
+    expect(source).toMatch(/case "fighton": fight_on\(\); break;/)
+  })
+
+  // A match's start shape is the welcome's: cfg.duel is the single player's
+  // setting, which logged a spurious BVR start into a dogfight match, held
+  // the weapons of a BVR match and freed a dogfight's before the merge.
+  it("takes a match's start from the welcome, and leaves its start to the server's word", () => {
+    const reset = lift('reset_ownship')
+    expect(reset).toMatch(/\n\t\tconst bvr=joust_duel\(\)==="bvr";/)
+    expect(reset).not.toContain('cfg.duel')
+  })
+
+  it("starts a single-player BVR joust weapons free with no FIGHT'S ON", () => {
+    const reset = lift('reset_ownship')
+    expect(reset).toContain('weapons_hold=!bvr;')
+    expect(reset).toMatch(/\n\t\tif\(bvr&&!MULTIPLAYER\) merge_events\.push\(`\$\{sim_time\.toFixed\(1\)\}\|start`\); \}/)
+    expect(reset).not.toContain('notice(translate("FIGHT\'S ON"))')
+  })
+
   it("binds the bandit's brain by the same rule, and opens on its report before its rounds fly", () => {
     // The brain is told the hold when it is armed...
     expect(source).toMatch(/weapons: bandit_class\(\), hold: weapons_hold, air: weather\(\) \}\);/)
@@ -430,10 +482,10 @@ describe('the joust hold in single player', () => {
     expect(bridge).toMatch(/\n {4}free: \(flags & 256\) !== 0,/)
     // ...and the client opens its own hold on it before a round of the brain's is flown.
     const loop = source.slice(source.indexOf('let step=null, pulled=false'))
-    expect(loop).toMatch(/freed=freed\|\|one\.free; \}/)
+    expect(loop).toMatch(/freed=freed\|\|one\.free;/)
     const opened = loop.indexOf('if(freed) merge();')
     expect(opened).toBeGreaterThan(0)
-    expect(opened).toBeLessThan(loop.indexOf('launch_bandit_round();'))
+    expect(opened).toBeLessThan(loop.indexOf('launch_bandit_round(aimed);'))
     expect(opened).toBeLessThan(loop.indexOf('launch_bandit_heater();'))
     // The client's own crossing check opens it through the same door.
     expect(source).toMatch(/if\(ownBehind\|\|banditBehind\) merge\(\); \}/)
@@ -447,10 +499,10 @@ describe('the joust hold in single player', () => {
       /notice\(translate\("FIGHT'S ON"\)\); merge_events\.push\(`\$\{sim_time\.toFixed\(1\)\}\|merge`\); \}/
     ) // merge(): an actual 3/9 crossing, SP or MP-triggered through the same function
     expect(source).toMatch(
-      /if\(bvr\)\{ notice\(translate\("FIGHT'S ON"\)\); merge_events\.push\(`\$\{sim_time\.toFixed\(1\)\}\|start`\); \} \}/
+      /if\(bvr&&!MULTIPLAYER\) merge_events\.push\(`\$\{sim_time\.toFixed\(1\)\}\|start`\); \}/
     ) // the BVR joust that never held at all
     expect(source).toMatch(
-      /case "fighton": weapons_hold=false; notice\(translate\("FIGHT'S ON"\)\); merge_events\.push\(`\$\{sim_time\.toFixed\(1\)\}\|merge`\); break;/
-    ) // MP: the server's own report of the merge
+      /function fight_on\(\)\{ weapons_hold=false; if\(joust_duel\(\)==="bvr"\)\{ merge_events\.push\(`\$\{sim_time\.toFixed\(1\)\}\|start`\); return; \} notice\(translate\("FIGHT'S ON"\)\); merge_events\.push\(`\$\{sim_time\.toFixed\(1\)\}\|merge`\); \}/
+    ) // MP: the server's own report of the merge, or of a BVR match's start
   })
 })

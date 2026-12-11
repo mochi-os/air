@@ -43,6 +43,7 @@ msgstr "(דו)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[נישט געשטעלט]"
@@ -79,7 +80,7 @@ msgstr "{0, plural, one {# רעזולטאַט} other {# רעזולטאַטן}}"
 msgid "{0, plural, one {# round taken} other {# rounds taken}}"
 msgstr "{0, plural, one {באַקומען # קויל} other {באַקומען # קוילן}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -162,10 +163,6 @@ msgstr "{count, plural, one {#וואָך} other {#וואָך}}"
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} ביז {to}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel} נאָמען"
-
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
@@ -220,6 +217,10 @@ msgstr "{unreadCount, plural, one {עפֿנט מעניו (# אומגעלײענט
 #: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} האט זיך געשטויסן מיט {other}"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} collided with a wreck"
+msgstr "{victim} האט זיך געשטויסן מיט בראָכשטיקער"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
@@ -432,10 +433,6 @@ msgstr "אַלע מאָדנס"
 msgid "All servers"
 msgstr "אַלע סערווערס"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "דערלויב יעדן צו זוכן {entityLabel}"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Allow developers to read your flight recordings to improve the game"
@@ -444,6 +441,11 @@ msgstr "דערלויבן די אַנטוויקלער צו לייענען דײַ�
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "דערלויבן סאָרטירן לויט"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "בורשטין"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ambient"
@@ -652,6 +654,10 @@ msgstr "בעסטער גליטש (מאָטאָרן אויס)"
 msgid "Best sustained turn speed"
 msgstr "בעסטע אָנגעהאַלטענע דריי־גיכקײט"
 
+#: src/components/MissionSetup.tsx
+msgid "Beyond visual range"
+msgstr "ווײַטער פֿון דער זע־ווײַטקייט"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
 msgstr "בינארע טעקע ווערט נישט געוויזן"
@@ -660,10 +666,18 @@ msgstr "בינארע טעקע ווערט נישט געוויזן"
 msgid "BINGO FUEL"
 msgstr "בינגאָ ברענשטאָף"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "שוואַרץ"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "בלאָקיר {name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "בלאָקיר מיטגליד"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -682,6 +696,11 @@ msgid "Blocks"
 msgstr "בלאָקירט"
 
 #: src/components/Multiplayer.tsx
+msgid "Blue"
+msgstr "בלוי"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
 msgid "Blue"
 msgstr "בלוי"
 
@@ -764,10 +783,6 @@ msgstr "קנעפּל־צוטיילונגען"
 #: src/components/Multiplayer.tsx
 msgid "BVR — weapons free from spawn"
 msgstr "BVR — וואָפֿן פֿרײַ פֿון אָנהייב"
-
-#: src/components/MissionSetup.tsx
-msgid "BVR, fight's on from the start"
-msgstr "BVR, וואָפֿן פֿרײַ פֿון אָנהייב"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -893,6 +908,7 @@ msgstr "קאַטעגאָריע באַנײַט"
 msgid "Centreline"
 msgstr "צענטער ליניע"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chaff"
 msgstr "ראַדאַר־שטרויען"
@@ -976,9 +992,15 @@ msgstr "קלײַבט אַ צײַט"
 msgid "Choose language"
 msgstr "קלײַבט שפּראַך"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "קלאַס"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -994,10 +1016,6 @@ msgstr "רייניקן"
 msgctxt "weather"
 msgid "Clear"
 msgstr "קלאָר"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "רייניקן אַלץ"
 
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
@@ -1024,13 +1042,9 @@ msgstr "פֿאַרמאַכן"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "פֿאַרמאַכן נאַוויגאַציע"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "פֿאַרמאַכן פּאַנעל"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1051,6 +1065,10 @@ msgstr "שריפֿט פֿון די קאַבינע־עקראַנען <0>“Hornet
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
 msgstr "קאַבינע־בליק"
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit view options"
+msgstr "אָפּציעס פֿון קאַבינע־בליק"
 
 #: src/components/MissionSetup.tsx
 msgid "Cold and dark"
@@ -1082,6 +1100,10 @@ msgstr "צונויפֿשטויס"
 #: src/components/GameCanvas.tsx
 msgid "COLLIDED WITH {callsign}"
 msgstr "צונויפֿשטויס מיט {callsign}"
+
+#: src/components/GameCanvas.tsx
+msgid "COLLIDED WITH A WRECK"
+msgstr "צונויפֿשטויס מיט בראָכשטיקער"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1180,10 +1202,6 @@ msgstr "אינהאַלט נישט געפֿונען."
 msgid "Content not modified"
 msgstr "אינהאַלט נישט מאָדיפֿיצירט"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "קאָנטעקסטועלע אינפֿאָרמאַציע און פּרטים."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/components/Multiplayer.tsx
 msgid "Continue"
@@ -1206,6 +1224,7 @@ msgid "Copied"
 msgstr "קאָפּירט"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "קאָפּירט צו קליפּברעט"
@@ -1307,10 +1326,6 @@ msgstr "אַראָפּגעפֿאַלן"
 msgid "Create"
 msgstr "באַשאַפֿן"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "שאַף {entityLabel}"
-
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
@@ -1349,10 +1364,6 @@ msgstr "קרעדיטן"
 msgid "Cumulus"
 msgstr "קומולוס"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "איצטיקער אָרט"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
@@ -1362,6 +1373,11 @@ msgstr "אָנגעפּאַסט"
 #: src/components/MatchLog.tsx
 msgid "CUT"
 msgstr "געפֿערלעך"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "ציאַן"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cycle view"
@@ -1529,10 +1545,6 @@ msgstr "דעטאַלן"
 msgid "Details"
 msgstr "פּרטים"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "פּרטים פּאַנעל"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Detect"
@@ -1602,12 +1614,12 @@ msgid "DISPENSER OFF"
 msgstr "אויסטיילער אויסגעלאָשן"
 
 #: src/components/SettingsDialog.tsx
-msgid "Display repeater"
-msgstr "איבערחזרער פֿון דיספּלײ"
-
-#: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "עקראַן־בליק"
+
+#: src/components/SettingsDialog.tsx
+msgid "Display view options"
+msgstr "אָפּציעס פֿון עקראַן־בליק"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
@@ -1616,6 +1628,10 @@ msgstr "ווײַזט די מאָבילע סײַדבאַר."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "פּאַסט נישט צום פֿאָדערטן מוסטער"
+
+#: src/components/MissionSetup.tsx
+msgid "Dogfight, weapons disabled until the merge"
+msgstr "לופֿט־קאַמף, וואָפֿן אָפּגעשטעלט ביז דעם צונויפֿקום"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1652,6 +1668,10 @@ msgstr "פֿליט אַוועק"
 #: src/components/Multiplayer.tsx
 msgid "Drone"
 msgstr "דראָן"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "געטאָפּלט פֿון"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1878,13 +1898,19 @@ msgid "Failed to add account"
 msgstr "ניט געלונגען צוצוגעבן קאָנטע"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
 msgstr "ניט געלונגען צו קאָפּירן"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "ניט געלונגען צו שאַפֿן פּונקט"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "ניט געלונגען צו שאַפֿן לינק"
 
@@ -2053,6 +2079,10 @@ msgstr "פֿלאַפּס"
 
 #: src/components/GameCanvas.tsx
 msgid "flares"
+msgstr "פֿאַקלען"
+
+#: src/components/MissionSetup.tsx
+msgid "Flares"
 msgstr "פֿאַקלען"
 
 #: src/components/GameCanvas.tsx
@@ -2238,6 +2268,11 @@ msgstr "גראַפֿיק"
 msgid "Graphics preset"
 msgstr "גראַפֿיק־פּרעסעט"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "גרין"
+
 #: src/components/MissionSetup.tsx
 msgid "Gross weight"
 msgstr "גאַנצע וואָג"
@@ -2295,6 +2330,10 @@ msgstr "שטעלן ריכטונג לינקס"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "שטעלן ריכטונג רעכטס"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "העקס־קאָד"
 
 #: src/components/SettingsDialog.tsx
 msgid "High"
@@ -2358,7 +2397,13 @@ msgstr "HUD-נאָדלען: האַלט גליטשליניע און מיטללי�
 msgid "HUD view"
 msgstr "HUD־בליק"
 
+#: src/components/SettingsDialog.tsx
+msgid "HUD view options"
+msgstr "אָפּציעס פֿון HUD־בליק"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -2600,6 +2645,10 @@ msgstr "לינקער פליגל"
 msgid "Left wingtip"
 msgstr "שפּיץ פונעם לינקן פליגל"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "נאָר אותיות, נומערן, מקפֿן און אונטערשטריכן"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "בלויז אותיות, ציפֿערן, ליידיקע ערטער, בינדשטריכן און שראָגשטריכן"
@@ -2628,11 +2677,9 @@ msgstr "ליכטער"
 msgid "Lights test"
 msgstr "ליכטער־פּרובע"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "לינק"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "לינקס"
@@ -2681,10 +2728,6 @@ msgstr "לאָדט..."
 #: src/components/Multiplayer.tsx
 msgid "Loadout"
 msgstr "באַוואָפֿענונג"
-
-#: src/components/GameCanvas.tsx
-msgid "LOCK REQUIRED"
-msgstr "שלאָס פֿאַרלאַנגט"
 
 #: src/routes/log.tsx
 msgid "Log"
@@ -2833,6 +2876,7 @@ msgid "menu"
 msgstr "מעניו"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Menu"
 msgstr "מעניו"
@@ -2933,9 +2977,19 @@ msgstr "חודש"
 msgid "Moon from the <0>CGI Moon Kit</0> by <1>NASA’s Scientific Visualization Studio</1>, built from the <2>Lunar Reconnaissance Orbiter</2> camera mosaic (public domain); positions from <3>JPL Horizons</3>. Modified: rendered as the near side seen from Midway at the game’s day and night times."
 msgstr "לבֿנה פֿון <0>CGI Moon Kit</0> פֿון <1>NASA Scientific Visualization Studio</1>, געבויט פֿון דער קאַמערע־מאָזאַיִק פֿון <2>Lunar Reconnaissance Orbiter</2> (עפֿנטלעכער דאָמען); פּאָזיציעס פֿון <3>JPL Horizons</3>. מאָדיפֿיצירט: געוויזן ווי די נאָענטע זײַט ווי מען זעט זי פֿון מידוויי אין די טאָג־ און נאַכט־צײַטן פֿון דער שפּיל."
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "מער האַנדלונגען"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "מער אָפּציעס"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "באַוועגן צו"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -2969,6 +3023,7 @@ msgstr "קעגנזײַטיקע אַראָפּשיסונג"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Name"
 msgstr "נאָמען"
 
@@ -3096,18 +3151,10 @@ msgstr "קיין מענטשן ניט געפֿונען"
 msgid "No places found"
 msgstr "קיין ערטער ניט געפֿונען"
 
-#: src/components/GameCanvas.tsx
-msgid "NO RADAR LOCK"
-msgstr "קיין ראַדאַר־שלאָס נישטא"
-
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "No results found"
 msgstr "קײן רעזולטאַטן נישט געפֿונען"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "קיין רעזולטאַטן ניט געפֿונען."
 
 #: src/components/GameCanvas.tsx
 msgid "NO TANKS"
@@ -3137,6 +3184,10 @@ msgstr "קיין באַניצערס ניט געפֿונען"
 msgid "No views"
 msgstr "קיין קוקן"
 
+#: src/components/GameCanvas.tsx
+msgid "NO WEAPON IN FLIGHT"
+msgstr "קיין וואָפֿן אין פֿלי נישטא"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
@@ -3151,6 +3202,7 @@ msgstr "אָן צייכן"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3257,10 +3309,6 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "אָן"
-
 #: src/components/GameCanvas.tsx
 msgid "On catapult: extend launch bar to hook up"
 msgstr "אויף דער קאַטאַפּולט: לאָז אַראָפּ די לאַנציר־שטאַנג צו צוהאָקן"
@@ -3292,7 +3340,6 @@ msgid "Open menu"
 msgstr "עפֿן מעניו"
 
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "עפֿן נאַוויגאַציע"
 
@@ -3323,6 +3370,11 @@ msgstr "אָפּציע נאָמען"
 msgid "Options"
 msgstr "אָפּציעס"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "מאַראַנץ"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
 msgstr "אַנדער"
@@ -3340,18 +3392,6 @@ msgstr "אַריבער דעם G-גרענעץ"
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Owner"
 msgstr "אייגנטימער"
-
-#: src/components/GameCanvas.tsx
-msgid "PADLOCK"
-msgstr "בליק פארשלאסן"
-
-#: src/components/GameCanvas.tsx
-msgid "PADLOCK OFF"
-msgstr "בליק פריי"
-
-#: src/components/SettingsDialog.tsx
-msgid "Padlock view"
-msgstr "פֿאַרשלאָסענער בליק"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3428,6 +3468,11 @@ msgstr "פּילאָט געהרגעט"
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
 msgstr "פּילאָט געהרגעט"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "ראָזע"
 
 #: src/components/GameCanvas.tsx
 msgid "pitch"
@@ -3560,6 +3605,10 @@ msgid "Profile saved"
 msgstr "פּראָפֿיל אויפֿגעהיט"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "פּראָמפּט צוריקגעזעצט צו פֿאַרשטעלונג"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "פּראָמפּט אויפֿגעהיט"
 
@@ -3665,6 +3714,11 @@ msgstr "פֿאַרשרײַבונג געשפּייכערט"
 msgid "Red"
 msgstr "רויט"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "רויט"
+
 #: src/components/GameCanvas.tsx
 msgid "RED {score}"
 msgstr "רויט {score}"
@@ -3722,19 +3776,13 @@ msgstr "דערמאָנונג"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Remove"
 msgstr "אַראָפּנעמען"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "אַראָפּנעמען {0} פֿילטער"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3773,6 +3821,10 @@ msgstr "אַראָפּנעמען עלעמענט"
 msgid "Remove link"
 msgstr "אַראָפּנעמען לינק"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "אַראָפּנעמען מיטגליד"
+
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 msgid "Rename"
@@ -3797,10 +3849,11 @@ msgstr "חזרט זיך"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "ענטפֿער"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "ענטפֿער צו {0}"
@@ -3932,12 +3985,9 @@ msgid "RSS access revoked"
 msgstr "RSS צוטריט צוריקגענומען"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "RSS פֿיד"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS URL קאָפּירט צו קלעמברעט"
 
 #: src/components/GameCanvas.tsx
 msgid "RUN UP ENGINE"
@@ -3976,12 +4026,10 @@ msgstr "ים־שפּיגל פֿון דעם <0>Earth Gravitational Model 2008</0>
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "זוך"
 
@@ -4180,6 +4228,7 @@ msgstr "שאָטנס"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "טיילן"
 
@@ -4236,6 +4285,11 @@ msgstr "בלויז איין שורה טעקסט"
 #: src/components/MissionSetup.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "בעסטע שטײַגונג מיט אײן מאָטאָר (Vyse, נאָכברענער)"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "שיפֿער־גרוי"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4298,10 +4352,6 @@ msgstr "טייל"
 #: src/components/GameCanvas.tsx
 msgid "SPREAD WINGS"
 msgstr "שפּרייט די פֿליגלען"
-
-#: src/components/GameCanvas.tsx
-msgid "STAB {cycle}"
-msgstr "סטאַביליזאַטאָר {cycle}"
 
 #: src/components/MissionSetup.tsx
 msgid "Stall, clean (Vs1)"
@@ -4417,6 +4467,11 @@ msgstr "איך זע דעם שׂונא"
 #: src/components/MissionSetup.tsx
 msgid "Task"
 msgstr "אויפֿגאַבע"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "Team"
@@ -4594,13 +4649,6 @@ msgstr "צו"
 msgid "Toggle section"
 msgstr "עפֿן/פֿאַרמאַך אָפּטייל"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "טאָגלען זייט באַר"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "ביט בליק־אָפּציעס"
@@ -4692,10 +4740,6 @@ msgstr "דינסטיק"
 msgid "Type"
 msgstr "טיפּ"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "טיפּט אַ באַפֿעל אָדער זוכט"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
 msgstr "טיפּט אַ מעלדונג"
@@ -4747,9 +4791,10 @@ msgstr "פֿאַראייניקטע שטאַטן"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4881,6 +4926,11 @@ msgstr "בליק־קאָנטראָלן"
 msgid "views"
 msgstr "בליקן"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr ""
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "קול רעקאָרדירונג ווערט נישט געשטיצט אין דעם בלעטערער"
@@ -4903,7 +4953,6 @@ msgid "Watch a bot fly it"
 msgstr "זען ווי אַ באָט פֿליט"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "נאָכגעקוקט"
 
@@ -4937,6 +4986,14 @@ msgstr "וואָפֿן"
 msgid "Weapon select hat"
 msgstr "וואָפֿן־אויסקלײַב הוט"
 
+#: src/components/SettingsDialog.tsx
+msgid "Weapon view"
+msgstr "וואָפֿן־בליק"
+
+#: src/components/SettingsDialog.tsx
+msgid "Weapon view options"
+msgstr "אָפּציעס פֿון וואָפֿן־בליק"
+
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -4954,6 +5011,11 @@ msgstr "מיטוואָך"
 #: src/components/SettingsDialog.tsx
 msgid "Wheel brakes"
 msgstr "ראָד ברעמזן"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "ווײַס"
 
 #: src/components/SettingsDialog.tsx
 msgid "Wind"
@@ -4992,10 +5054,6 @@ msgstr "וועלט־סערווער"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "דער וועלט־סערווער איז נישט צו דערגרייכן"
-
-#: src/components/MissionSetup.tsx
-msgid "WVR, fight's on at the pass"
-msgstr "WVR, וואָפֿן פֿרײַ בײַם פֿאַרבײַגיין"
 
 #: src/components/GameCanvas.tsx
 msgid "yaw"

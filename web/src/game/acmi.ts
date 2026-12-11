@@ -22,10 +22,29 @@ const FLAT = { latitude: 28.2072, longitude: -177.3735 } // degrees
 // EARTH is the header line a recording on the ellipsoid carries.
 export const EARTH = 'WGS84'
 
+// Heard is one RWR contact as a recording carries it: its bearing over the
+// ground in radians, whether it locked, is a missile's seeker or engages us
+// (#241), and the seconds since its last paint, which the search symbols fade by.
+export interface Heard {
+  bearing: number
+  locked: boolean
+  missile: boolean
+  engaged?: boolean
+  age: number
+}
+
 export interface Sample {
   time: number // seconds since the recording started
   objects: Recorded[]
 }
+
+// WRECK_KIND is a pilotless wreck's type (#185): not Air, which a debrief and a
+// replay read as a jet someone flies.
+export const WRECK_KIND = 'Misc+Shrapnel'
+// SPLASH_KIND is where a wreck met the sea: an object of one sample, since the
+// server names the place and not the wreck. A replay made before it skips it,
+// as it skips every type it does not know.
+export const SPLASH_KIND = 'Misc+Explosion'
 
 export interface Recorded {
   id: number // stable per object for the whole recording
@@ -52,7 +71,7 @@ export interface Recorded {
 interface Round {
   shooter: number // recorded id of the launcher
   target?: number // recorded id of the target it was fired at, if any
-  seeker: string // guidance state: track / loose (lock broken, ballistic) / lure (seduced by a flare) / midcourse / active / pitbull
+  seeker?: string // guidance state: track / loose (lock broken, ballistic) / lure (seduced by a flare) / midcourse / active / pitbull; none for a match's AIM-120, which the server guides
   least?: number // closest approach to the target so far, metres (per-frame sampled)
   // Why the lock broke, once it has: 'gimbal' (past the seeker's cone), 'rate'
   // (the sight line turned faster than it can track), 'flare' (seduced and not
@@ -69,6 +88,7 @@ interface Round {
   // distinction Reason draws for a heater's broken lock, drawn here for the
   // radar round's own midcourse support.
   support?: boolean
+  motor?: boolean // the motor still burns this step (#205): a replay lights the round's flame from it
   burst?: number // the fuse's CONTINUOUS closest approach, metres — written with the fate (#58)
   closure?: number // relative speed at detonation, m/s
   when?: number // exact sim time of the fuse, s (the frame grid is ~9 Hz)
@@ -118,6 +138,12 @@ interface Flight {
   ias?: number // indicated/calibrated airspeed, m/s
   mach?: number
   fuel?: number // kilograms remaining — ACMI's standard FuelWeight, which TacView plots like any other channel
+  // The external tanks, kilograms: ACMI's second and third tanks, FuelWeight2
+  // and FuelWeight3. The transfer keeps the internal tanks full while they
+  // last, so FuelWeight alone reads a jet burning from its externals as
+  // burning nothing.
+  pylon?: number // the wing pylon tanks
+  centre?: number // the centreline tank
   rounds?: number // gun rounds remaining
   // The battle channels (#238), from the wasm battle module. Struck is
   // CUMULATIVE rounds taken, so sampling loses nothing: its steps are the hits.
@@ -128,10 +154,12 @@ interface Flight {
   wing?: number // wing loss the aero flies: what a performance claim rests on
   leak?: number // fuel loss, kg/s
   cooking?: string // the rounds whose motors burn on the rails, catalog names joined by '+', empty when none
-  fate?: string // how this life ended: pilot / fire / sea / midair / building / post / island / verdict / probe / battle / surface
+  fate?: string // how this life ended: pilot / eject / fire / sea / midair / wreck / building / post / island / verdict / probe / battle / surface; a wreck's own, shatter
+  intact?: boolean // with the fate: the pilot alone was lost, and the airframe flew on as a wreck, so a replay draws no fireball
   // Who ended it, when anyone is credited: the debrief keeps the mechanism in
   // Fate and gains the attribution here, the way a missile carries Parent.
   killer?: string
+  wreck?: number // with the fate: the wreck whose doing the death was, when one claimed it - a joust's winner its pieces or a clip killed, whatever the mechanism
   stick?: number // pitch stick input: shipped, for handling debriefs (it was developer-only)
   stabilator?: number // degrees, developer builds
   // The weapons channels (#33). Missiles is the stores count, so a launch is a
@@ -178,15 +206,21 @@ interface Flight {
   burner?: number
   // The sensor picture: radar mode (rws / tws / stt / sil), the L&S target's
   // recorded id, whether the RWR held a hard-lock warning and a MISSILE call,
-  // the jammer's standing state, and the pilot's designated/boxed target —
-  // "no shot" and "shooting at the wrong thing" are different findings.
+  // the ECM knob and whether the jammer radiated, the DISPENSER switch and the
+  // DISP light, and the pilot's designated/boxed target — "no shot" and
+  // "shooting at the wrong thing" are different findings.
   radar?: string
   antenna?: number // the scan's centre, whole degrees off the horizontal
   bars?: number // the bars the scan swept
   lock?: number // recorded id of the STT / L&S target, if any
   rwrlock?: boolean
   rwrmissile?: boolean
-  jammer?: boolean
+  rwrengaged?: boolean // a threat engaging us (#241): the flashing symbol, light and fast warble
+  jammer?: string // the ECM knob: off, standby, test, receive or transmit
+  radiating?: boolean // the jammer transmitting: on transmit and painted, or inside the hold after
+  dispenser?: string // the DISPENSER switch: off, on or bypass
+  dispensing?: boolean // the DISP light: a programme running, or its last release under a second ago
+  rwr?: Heard[] // what the RWR display draws
   target?: number // recorded id of the boxed target the HUD was flying against, if any
   // Acquire/undesignate presses that actually changed the lock state (#33
   // debrief): "sim time|acquire or undesignate|effect", effect one of ls / stt
@@ -217,8 +251,10 @@ interface Flight {
   // Event-encoded like Input and Break.
   merge?: string
   // What the screen showed and what changed it (#70): "sim time|kind|value|
-  // source", kind one of view (cockpit, hud, ddi, chase, flypast, padlock),
-  // display (the DDI view's display), zoom (the view's optical zoom target),
+  // source", kind one of view (cockpit, hud, ddi, chase, flypast, weapon; padlock
+  // before #262), display (the DDI view's display), overlay (the HUD view's:
+  // full, edge, clean or bare), weapon (the weapon view's weapon), vantage (its
+  // camera: weapon, behind or target), zoom (the view's optical zoom target),
   // reset, padlock (on / off) or map (open / closed); source one of start, key,
   // stick, wheel, axis, mouse, look, view (the zoom a view switch recalls),
   // reset, dev or auto. The first entry of a match is its starting view and
@@ -318,6 +354,38 @@ const round = (v: number, places: number) => {
 // from the network today - "escape the untrusted ones" is the rule that let
 // nine of eleven sites go unescaped.
 const field = (v: string) => v.replace(/\\/g, '\\\\').replace(/[,\n\r]/g, ' ')
+
+// rwr_text writes the RWR's contacts as the Rwr channel carries them:
+// "bearing[l][m][e][@age];...", the bearing in whole degrees over the ground, l
+// for a lock, m for a missile's seeker, e for a threat engaging us (#241), and
+// the age in whole seconds when a contact has gone a second or more without a
+// paint. rwr_read reads it back; a recording older than e reads none engaged.
+export function rwr_text(contacts: readonly Heard[]): string {
+  return contacts
+    .map((c) => {
+      const degrees = ((Math.round((c.bearing * 180) / Math.PI) % 360) + 360) % 360
+      const age = Math.round(c.age)
+      const flags =
+        (c.locked ? 'l' : '') + (c.missile ? 'm' : '') + (c.engaged ? 'e' : '')
+      return `${degrees}${flags}${age >= 1 ? `@${age}` : ''}`
+    })
+    .join(';')
+}
+export function rwr_read(text: string): Heard[] {
+  const out: Heard[] = []
+  for (const item of text.split(';')) {
+    const m = /^(\d+)(l?)(m?)(e?)(?:@(\d+))?$/.exec(item.trim())
+    if (!m) continue
+    out.push({
+      bearing: (Number(m[1]) * Math.PI) / 180,
+      locked: m[2] === 'l',
+      missile: m[3] === 'm',
+      engaged: m[4] === 'e',
+      age: m[5] ? Number(m[5]) : 0,
+    })
+  }
+  return out
+}
 
 // The AI's hand: the bandit's chosen manoeuvre and its decision journal. Every
 // recording carries them, for the developers a player lets read their
@@ -577,7 +645,9 @@ export function writer(): (sample: Sample, out: string[]) => void {
   const countered = new Map<number, number>() // last written flares, per object
   const bloomed = new Map<number, number>() // last written chaff, per object
   const sensed_last = new Map<number, string>() // last written sensor group, per object
+  const heard_last = new Map<number, string>() // last written RWR contacts, per object
   const guided = new Map<number, string>() // last written seeker channels, per missile object
+  const tanked = new Map<string, string>() // last written external tank weight, per object and tank
   return (sample: Sample, out: string[]) => {
     out.push(`#${round(sample.time, 2)}`)
     for (const o of sample.objects) {
@@ -602,6 +672,14 @@ export function writer(): (sample: Sample, out: string[]) => void {
         if (d.ias !== undefined) line += `,IAS=${round(d.ias, 1)}`
         if (d.mach !== undefined) line += `,Mach=${round(d.mach, 3)}`
         if (d.fuel !== undefined) line += `,FuelWeight=${round(d.fuel, 1)}`
+        // The external tanks on change: one full or dry holds still for minutes.
+        for (const [tank, weight] of [[2, d.pylon], [3, d.centre]] as const) {
+          if (weight === undefined) continue
+          const text = `${round(weight, 1)}`
+          if (tanked.get(`${o.id}|${tank}`) === text) continue
+          tanked.set(`${o.id}|${tank}`, text)
+          line += `,FuelWeight${tank}=${text}`
+        }
         // Overstress exposure (#33 debrief): g·s beyond the airframe's OWN
         // limit, whether or not the g-limit override raised the commanded
         // ceiling - it accrues in that 7.5-10 g band precisely because the
@@ -625,8 +703,9 @@ export function writer(): (sample: Sample, out: string[]) => void {
             battle += `,Struck=${Math.round(d.struck)}`
           if (d.burning !== undefined) battle += `,Burning=${d.burning ? 1 : 0}`
           if (d.thrust !== undefined) battle += `,Thrust=${round(d.thrust, 2)}`
-          // Structure is the whole-airframe element total; Wing is the
-          // aero-relevant wing loss the flight model actually flies. These were
+          // Structure is the whole-airframe element total; Wing is the worse
+          // wing's outboard loss, which the bot's spiral logic reads (the
+          // Damage vector carries every element the flight model flies). These were
           // one channel named `Wing` carrying the total (#103), which is what
           // made a fight's damage impossible to attribute from the recording.
           if (d.structure !== undefined)
@@ -636,7 +715,9 @@ export function writer(): (sample: Sample, out: string[]) => void {
           if (d.cooking !== undefined)
             battle += `,Cooking=${field(d.cooking)}`
           if (d.fate !== undefined) battle += `,Fate=${field(d.fate)}`
+          if (d.intact !== undefined) battle += `,Intact=${d.intact ? 1 : 0}` // with its Fate, in each life it ends: a replay forgets the last life's
           if (d.killer) battle += `,Killer=${field(d.killer)}`
+          if (d.wreck && Number.isInteger(d.wreck)) battle += `,Wreck=${d.wreck}`
           if (battle && battled.get(o.id) !== battle) {
             battled.set(o.id, battle)
             line += battle
@@ -703,7 +784,13 @@ export function writer(): (sample: Sample, out: string[]) => void {
           const value = d.damage.map((v) => round(v, 2)).join('|')
           if (changed('Damage', value)) line += `,Damage=${value}`
         }
-        if (d.eject && changed('Eject', '1')) line += ',Eject=1'
+        // The seat as it fires, and its clearing when the server's kill of the
+        // pilot overtook the pull: held, the 1 was read as an ejection. A
+        // later life's ejection is written again.
+        if (!d.eject) {
+          if (held.get(`${o.id}:Eject`) === '1') line += ',Eject=0'
+          held.delete(`${o.id}:Eject`)
+        } else if (changed('Eject', '1')) line += ',Eject=1'
         if (d.coach !== undefined) {
           const value = list(d.coach)
           if (changed('Coach', value)) line += `,Coach=${value}`
@@ -795,12 +882,29 @@ export function writer(): (sample: Sample, out: string[]) => void {
           if (d.rwrlock !== undefined) sensed += `,RwrLock=${d.rwrlock ? 1 : 0}`
           if (d.rwrmissile !== undefined)
             sensed += `,RwrMissile=${d.rwrmissile ? 1 : 0}`
-          if (d.jammer !== undefined) sensed += `,Jammer=${d.jammer ? 1 : 0}`
+          if (d.rwrengaged !== undefined)
+            sensed += `,RwrEngaged=${d.rwrengaged ? 1 : 0}`
+          if (d.jammer !== undefined) sensed += `,Jammer=${field(d.jammer)}`
+          if (d.radiating !== undefined)
+            sensed += `,Radiating=${d.radiating ? 1 : 0}`
+          if (d.dispenser !== undefined)
+            sensed += `,Dispenser=${field(d.dispenser)}`
+          if (d.dispensing !== undefined)
+            sensed += `,Dispensing=${d.dispensing ? 1 : 0}`
           if (d.target !== undefined)
             sensed += `,Target=${d.target.toString(16)}`
           if (sensed && sensed_last.get(o.id) !== sensed) {
             sensed_last.set(o.id, sensed)
             line += sensed
+          }
+        }
+        // The RWR's contacts, on their own channel: bearings move with every
+        // turn, and riding in the sensor group they would rewrite it whole.
+        if (d.rwr !== undefined) {
+          const heard = rwr_text(d.rwr)
+          if (heard_last.get(o.id) !== heard) {
+            heard_last.set(o.id, heard)
+            line += `,Rwr=${heard}`
           }
         }
       }
@@ -810,8 +914,9 @@ export function writer(): (sample: Sample, out: string[]) => void {
       // TacView's Weapon type gives the debrief a track it can fly forward.
       const r = o.round
       if (r) {
-        let guide = `,Seeker=${field(r.seeker)}`
+        let guide = r.seeker !== undefined ? `,Seeker=${field(r.seeker)}` : ''
         if (r.support !== undefined) guide += `,Support=${r.support ? 1 : 0}`
+        if (r.motor !== undefined) guide += `,Motor=${r.motor ? 1 : 0}`
         if (r.least !== undefined) guide += `,Least=${round(r.least, 1)}`
         if (r.reason) {
           guide += `,Reason=${field(r.reason)}`

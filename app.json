@@ -5,18 +5,18 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
 {
-	"version": "1.30",
+	"version": "1.31",
 	"label": "app.name",
 	"paths": ["air"],
 
 	"architecture": {"engine": "starlark", "version": 4},
 	"execute": ["lib/attachments.star", "air.star"],
 
-	"require": {"version": {"minimum": "2.0.19"}},
+	"require": {"version": {"minimum": "2.0.26"}},
 
 	"database": {
 		"file": "air.db",
-		"schema": 17,
+		"schema": 19,
 		"create": {"function": "database_create"},
 		"upgrade": {"function": "database_upgrade"},
 	},
@@ -43,7 +43,7 @@
 		"-/match/list": {"function": "match_list", "read": true},
 		"-/servers": {"function": "servers", "read": true},
 		"-/recording/save": {"function": "recording_save"},
-		"-/recording/fetch": {"function": "recording_fetch", "read": true},
+		"-/recording/fetch": {"function": "recording_fetch", "read": true}, // asset-ok: a recording the client fetches with its app token
 		"-/feedback/check": {"function": "feedback_check"},
 		"-/feedback/post": {"function": "feedback_post"}
 	}

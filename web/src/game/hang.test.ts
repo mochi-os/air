@@ -173,7 +173,7 @@ describe('place', () => {
 // The engine's side (engine.ts apply_stores, update_rails, store_position): the
 // loadout hung on our own model, run on a small scene with the engine's own
 // functions.
-const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+const engine = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8') // AIR_ENGINE_SOURCE: a negative control's scratch copy
 function lift(name: string): string {
   const start = ((at: number) => (at >= 0 ? at : engine.search(new RegExp(`\\n(?:const|let) ${name}=`)) + 1))(engine.indexOf(`function ${name}(`)) // a function, or a scratch record declared on a line of its own
   if (start < 0) throw new Error(`${name} not found in engine.ts`)
@@ -214,13 +214,21 @@ describe('the engine hangs the loadout on our model', () => {
     const TIP_PAIR=["tip9","tip1"], TIPS_ONLY=stores_normalize({ 1:{fixture:"rail",stores:["9m"]}, 9:{fixture:"rail",stores:["9m"]} });
     const missile_protos={ aim9m:new THREE.Group(), aim120c:new THREE.Group() };
     const MISSILE_POINTS={ aim9m:{ points:{ mount:[-0.2,0.0635,0] } }, aim120c:{ points:{ mount:[-0.8,0.0889,0] } } };
+    const LAYER_MIRROR=3, held=(name)=>{ const g=new THREE.Group(); g.name=name; g.add(new THREE.Mesh()); return g; };
+    const rounds_far={ aim9m:held("aim9m"), aim120c:held("aim120c") };
     ${lift('exterior_origin')}
     ${lift('store_position')}
+    ${lift('stages_stores')}
+    ${lift('stages_loadout')}
+    ${lift('rails_stages')}
     ${lift('update_rails')}
     ${lift('apply_stores')}
-    return { apply_stores, store_position };`)(THREE, parts, rounds, place, entries, normalize, sequence, departed) as {
+    return { apply_stores, store_position, stages_stores, update_rails, rounds_far };`)(THREE, parts, rounds, place, entries, normalize, sequence, departed) as {
     apply_stores: (st: ReturnType<typeof jet>) => void
     store_position: (st: ReturnType<typeof jet>, name: string) => { x: number; y: number; z: number } | null
+    stages_stores: (root: THREE.Object3D, x: unknown) => { loadout: THREE.Group; pieces: Record<string, THREE.Object3D>; rounds: Record<string, THREE.Object3D> }
+    update_rails: (st: ReturnType<typeof jet>, count: number) => void
+    rounds_far: Record<string, THREE.Group>
   }
 
   it('lays each round on its seat beside its part, and shows the parts the loadout needs', () => {
@@ -253,6 +261,46 @@ describe('the engine hangs the loadout on our model', () => {
     st.group.traverse((o) => { if (o.name.startsWith('round_')) rounds++ })
     expect(rounds).toBe(1)
     expect([...(st.x as unknown as { shown: Set<string> }).shown]).toEqual([])
+  })
+  it('carries the loadout on the distant stages: the parts it shows, and each round where the full model lays it', () => {
+    const st = jet()
+    const stores = ['pylon_8', 'rack_8', 'rail_8a', 'launcher_8a']
+    ;(st.x.points as Record<string, unknown>).stores = stores
+    const root = new THREE.Group()
+    for (const name of [...stores, 'airframe']) {
+      const part = new THREE.Mesh()
+      part.name = name
+      root.add(part)
+    }
+    const stage = run.stages_stores(root, st.x)
+    st.group.userData.stages = stage
+    st.loadout = normalize({ 9: { fixture: 'rail', stores: ['9m'] }, 8: { fixture: 'rail', stores: ['120c'] } })
+    run.apply_stores(st)
+    const x = st.x as unknown as { shown: Set<string> }
+    for (const name of stores) expect(stage.pieces[name].visible, name).toBe(x.shown.has(name))
+    expect(stores.some((name) => !x.shown.has(name))).toBe(true) // a part the loadout leaves off is hidden on the stage too
+    const racks = (st as unknown as { racks: { nodes: Record<string, THREE.Object3D> } }).racks
+    expect(Object.keys(stage.rounds).sort()).toEqual(Object.keys(racks.nodes).sort())
+    st.group.updateMatrixWorld(true)
+    for (const [name, full] of Object.entries(racks.nodes)) {
+      const far = stage.rounds[name]
+      expect(far.parent).toBe(stage.loadout)
+      // the stage hangs in the model's own frame, as the exterior's object does here: each round where the full one is
+      const at = full.getWorldPosition(new THREE.Vector3())
+      expect(far.position.distanceTo(at), name).toBeLessThan(1e-9)
+      expect(far.quaternion.angleTo(full.getWorldQuaternion(new THREE.Quaternion())), name).toBeLessThan(1e-9)
+      const kind = name.startsWith('tip') || name.startsWith('9m') ? 'aim9m' : 'aim120c'
+      expect((far.children[0] as THREE.Mesh).geometry, name).toBe((run.rounds_far[kind].children[0] as THREE.Mesh).geometry) // its own kind's stage
+    }
+    // a round fired from the full model leaves the stage too
+    run.update_rails(st, 0)
+    for (const [name, full] of Object.entries(racks.nodes)) expect(stage.rounds[name].visible, name).toBe(full.visible)
+    expect(Object.values(stage.rounds).some((round) => !round.visible)).toBe(true)
+    // a fresh loadout takes the old rounds off the stage
+    const old = Object.values(stage.rounds)
+    st.loadout = normalize({ 9: { fixture: 'rail', stores: ['9m'] } })
+    run.apply_stores(st)
+    for (const round of old) expect(round.parent).toBeNull()
   })
   it('hangs the wingtip pair on a jet whose loadout is not known', () => {
     const st = jet()

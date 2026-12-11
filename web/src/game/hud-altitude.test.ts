@@ -111,10 +111,14 @@ describe('the instrument cluster rides the nose', () => {
 
   it('keeps the HUD view\'s throttle gauge at the window\'s edge', () => {
     const gauge = section('\t// ---- throttle gauge:', '\t// ---- gear / hook status')
-    const c = canvas([1, 0, 0, 1, -340, 156])
-    new Function('hctx', 'screen', 'glass', 'authentic', 'cy', 'GR', 'ownship', 'pad_levers', `if(true){ ${gauge}`)(
-      c.hctx, { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, null, false, cy, 'g', { throttle: 0.5, burner: 0, spool: 0.5, stage: 0 }, {})
-    expect(c.rects[0]).toEqual([25, cy - 70])
+    const draw = (furnished: boolean) => {
+      const c = canvas([1, 0, 0, 1, -340, 156])
+      new Function('hctx', 'screen', 'glass', 'furnished', 'cy', 'GR', 'ownship', 'pad_levers', `if(true){ ${gauge}`)(
+        c.hctx, { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, null, furnished, cy, 'g', { throttle: 0.5, burner: 0, spool: 0.5, stage: 0 }, {})
+      return c
+    }
+    expect(draw(true).rects[0]).toEqual([25, cy - 70])
+    expect(draw(false).rects).toEqual([]) // the cockpit view, and the HUD view's clean and bare overlays (#260)
   })
 })
 

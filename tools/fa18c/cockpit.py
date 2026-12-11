@@ -1,0 +1,2735 @@
+# Copyright © 2026 Mochisoft OÜ
+# SPDX-License-Identifier: AGPL-3.0-only
+# This file is part of Mochi, licensed under the GNU AGPL v3 with the
+# Mochi Application Interface Exception - see license.txt and license-exception.md.
+#
+# Builds the F/A-18C's detailed cockpit (claude/plans/air-fa18c.md, decision 6,
+# the Contract's Joints and step 6) from nothing on each run: fa18c-cockpit.glb
+# and its points file, in the exterior's frame and origin (true metres, x
+# forward, y up, z starboard, origin at FS 456, WL 105, BL 0).
+#
+# Bones, not parts: every control is a bone of one armature, `cockpit`, its head
+# on the control's hinge and its rest unrotated, so a bone is a joint as the
+# exterior's nodes are (game/joints.ts poses it from its schedule). The cockpit
+# is drawn as a few skinned meshes, one per material, each vertex following one
+# bone wholly; what never moves follows the root bone, `fixed`. Each control's
+# grip, the part the hand works, goes into the points file's `cockpit` table
+# beside its joint: its centre and radius in the joint's frame, and the ring
+# size the grips' radii put it in (decision 6, The ring). Legends are records
+# for the engine to draw as vector text, never paint.
+#
+# The instrument panel (#305) is laid from facts.json's layout.panel: each
+# module a flat face on its four corners, triangulated from the cockpit photos
+# (cockpit-photos.json, cockpit-marking.md), and its parts placed and sized on
+# that face from the square-on photo laid flat through them.
+#
+# --prototype builds the prototype (#302) instead: a guarded toggle, a smooth
+# knob, a detented knob, a pushbutton and a handle on a plain plate, their
+# shapes and places stand-ins, that proved the bones, the grips and rings, the
+# legends and the shadow map in the engine. With it, --copies N lays N sets of
+# them (the cost of a whole cockpit's worth of joints); --parts builds each
+# control as a node of its own instead of a bone, for the comparison.
+#
+# usage: blender -b --factory-startup --python-exit-code 1 -P cockpit.py -- OUT.glb OUT.json [--layout FILE] [--prototype [--copies N] [--parts]]
+
+import collections, copy, json, math, sys
+from pathlib import Path
+
+import bpy
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+from mathutils.geometry import tessellate_polygon
+
+HERE = Path(__file__).resolve().parent
+ARGS = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+INCH = 0.0254
+ORIGIN = {"station": 456, "waterline": 105}
+FORWARD, PORT, UP = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
+
+# the materials (the plan's Materials, fa18c-cockpit.glb): the panels and
+# controls, the displays' faces, the HUD's combiner glass, and the warning and
+# caution lenses
+COLOURS = {"cockpit": (1, 1, 1, 1), "lights": (0.32, 0.2, 0.04, 1), "display": (0.01, 0.012, 0.012, 1), "glass": (1, 1, 1, 1)}
+MESHES = {"cockpit": "panels", "lights": "lenses", "display": "screens", "glass": "combiner"}   # each material's skinned mesh, by name
+# The cockpit material's finishes (layout.panel finishes, sRGB 0-255): one
+# base colour texture, an atlas of flat swatches, each piece's faces mapped
+# wholly into its finish's swatch. Set from the layout as the build starts
+FINISHES = {}
+SWATCH, GRID = 8, 16   # each swatch's side in texels, and swatches a side
+
+
+def at(station, waterline, buttline):
+	# A point given in the jet's stations, inches, buttline positive to starboard
+	return Vector(((ORIGIN["station"] - station) * INCH, -buttline * INCH, (waterline - ORIGIN["waterline"]) * INCH))
+
+
+def exported(vector):
+	# A point or direction in the engine's frame
+	return [round(vector.x, 5), round(vector.z, 5), round(-vector.y, 5)]
+
+
+# ---- shapes: closed solids, faces wound outward ----
+
+def frame(normal):
+	# the right and up of a face looking along normal (right x up = normal),
+	# right level: on a panel facing aft, right is starboard as the pilot sees it
+	n = normal.normalized()
+	right = UP.cross(n)
+	if right.length < 1e-6:
+		right = FORWARD.cross(n)   # a level face looking up: right is starboard, up is forward, as the pilot reads it
+	right.normalize()
+	return right, n.cross(right).normalized()
+
+
+def prism(outline, base, axis, length):
+	# a solid standing length along axis on a closed outline (points about
+	# base, counter-clockwise seen from where axis points)
+	n = len(outline)
+	vertices = [base + p for p in outline] + [base + p + axis * length for p in outline]
+	faces = [tuple(range(n - 1, -1, -1)), tuple(range(n, 2 * n))]
+	faces += [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+	return vertices, faces
+
+
+def cylinder(base, axis, radius, length, sides=16):
+	right, up = frame(axis)
+	ring = [right * (radius * math.cos(2 * math.pi * k / sides)) + up * (radius * math.sin(2 * math.pi * k / sides)) for k in range(sides)]
+	return prism(ring, base, axis.normalized(), length)
+
+
+def box(centre, normal, width, height, depth):
+	# a block whose face square to normal is width by height, depth along normal
+	# from centre's plane
+	right, up = frame(normal)
+	corners = [right * (s * width / 2) + up * (t * height / 2) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+	return prism(corners, centre, normal.normalized(), depth)
+
+
+def slab(centre, right, up, normal, width, height, depth):
+	# a block width along right by height along up, standing depth along
+	# normal from centre's plane: box() in a face's own axes, not the level
+	# ones frame() picks, so a tilted panel's parts stay square to its edges
+	corners = [right * (s * width / 2) + up * (t * height / 2) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+	if right.cross(up).dot(normal) < 0:
+		corners.reverse()
+	return prism(corners, centre, normal.normalized(), depth)
+
+
+def disc(centre, right, up, normal, radius, depth, sides=20):
+	# a cylinder standing depth along normal, its seam on right
+	ring = [right * (radius * math.cos(2 * math.pi * k / sides)) + up * (radius * math.sin(2 * math.pi * k / sides)) for k in range(sides)]
+	if right.cross(up).dot(normal) < 0:
+		ring.reverse()
+	return prism(ring, centre, normal.normalized(), depth)
+
+
+def facing(vertices, faces, outward):
+	# each face turned so its normal points along outward(its centre)
+	result = []
+	for face in faces:
+		points = [vertices[i] for i in face]
+		middle = sum(points, Vector()) / len(points)
+		if (points[1] - points[0]).cross(points[2] - points[0]).dot(outward(middle)) < 0:
+			face = tuple(reversed(face))
+		result.append(face)
+	return result
+
+
+def tube(centre, right, up, normal, radius, length, sides=24):
+	# an open tube's wall of radius from centre along normal by length, facing
+	# in toward its axis (a well's side)
+	ring = [right * (radius * math.cos(2 * math.pi * k / sides)) + up * (radius * math.sin(2 * math.pi * k / sides)) for k in range(sides)]
+	vertices = [centre + p for p in ring] + [centre + p + normal * length for p in ring]
+	faces = [(k, (k + 1) % sides, sides + (k + 1) % sides, sides + k) for k in range(sides)]
+	axis = normal.normalized()
+	return vertices, facing(vertices, faces, lambda m: -((m - centre) - axis * (m - centre).dot(axis)))
+
+
+def annulus(centre, right, up, normal, inner, outer, depth, sides=24):
+	# a ring standing depth along normal from centre's plane, inner to outer
+	# radius: its outer wall facing out, its inner wall facing the hole, its
+	# top and bottom
+	axis = normal.normalized()
+	rings = []
+	for radius, lift in ((outer, 0), (outer, depth), (inner, 0), (inner, depth)):
+		rings.append([centre + axis * lift + right * (radius * math.cos(2 * math.pi * k / sides)) + up * (radius * math.sin(2 * math.pi * k / sides)) for k in range(sides)])
+	vertices = [p for ring in rings for p in ring]
+	ob, ot, ib, it = (k * sides for k in range(4))
+	def radial(m):
+		d = m - centre
+		return d - axis * d.dot(axis)
+	faces = []
+	for k in range(sides):
+		j = (k + 1) % sides
+		for face, outward in (((ob + k, ob + j, ot + j, ot + k), radial), ((ib + k, ib + j, it + j, it + k), lambda m: -radial(m)),
+				((ot + k, ot + j, it + j, it + k), lambda m: axis), ((ob + k, ob + j, ib + j, ib + k), lambda m: -axis)):
+			faces += facing(vertices, [face], outward)
+	return vertices, faces
+
+
+class Face:
+	# A flat module's face: its four outer corners in the cockpit's frame,
+	# top left, top right, bottom right, bottom left as the pilot sees it. A
+	# place on it is (across, down) inches from its top left corner, and its
+	# normal points out of the panel toward the pilot. The corners come from
+	# the cockpit photos' bundle and need not lie in one plane: the face is
+	# the plane through their middle square to their mean diagonals' cross,
+	# its axes the mean of its opposite edges, so one corner's error spreads
+	# over the face rather than skewing it
+	def __init__(self, corners):
+		tl, tr, br, bl = corners
+		self.centre = (tl + tr + br + bl) / 4
+		across = (tr - tl) + (br - bl)
+		down = (bl - tl) + (br - tr)
+		self.normal = down.cross(across).normalized()
+		self.across = (across - self.normal * across.dot(self.normal)).normalized()
+		self.down = self.across.cross(self.normal)   # square to both, pointing down the face (normal = down x across)
+		self.width = ((tr - tl).length + (br - bl).length) / 2 / INCH
+		self.height = ((bl - tl).length + (br - tr).length) / 2 / INCH
+		self.origin = self.centre - self.across * (self.width * INCH / 2) - self.down * (self.height * INCH / 2)
+
+	def at(self, across, down, out=0.0):
+		# the point (across, down) inches from the top left, out inches proud
+		return self.origin + self.across * (across * INCH) + self.down * (down * INCH) + self.normal * (out * INCH)
+
+	def sunk(self, depth):
+		# the same face moved depth inches back into the panel: the floor of a
+		# well a part stands in
+		face = copy.copy(self)
+		face.origin = self.origin - self.normal * (depth * INCH)
+		face.centre = self.centre - self.normal * (depth * INCH)
+		return face
+
+
+# ---- the panel's parts, each on a face (inches in the face's frame) ----
+
+def plate(c, face, depth, finish="black", outline=None):
+	# the module's front plate, its face on the face's plane, depth behind it:
+	# the face's rectangle, or where outline gives its corners in order round
+	# it ([across, down] inches) a plate cut to them, a corner chamfered
+	if outline:
+		if sum(u0 * v1 - u1 * v0 for (u0, v0), (u1, v1) in zip(outline, outline[1:] + outline[:1])) > 0:
+			outline = outline[::-1]   # counter-clockwise as the pilot sees it (the sum is positive for clockwise, down being down)
+		points = [face.across * (u * INCH) + face.down * (v * INCH) for u, v in outline]
+		c.piece("cockpit", prism(points, face.origin - face.normal * (depth * INCH), face.normal, depth * INCH), finish=finish)
+		return
+	c.piece("cockpit", slab(face.centre - face.normal * (depth * INCH), face.across, -face.down, face.normal, face.width * INCH, face.height * INCH, depth * INCH), finish=finish)
+
+
+def key(c, name, face, at, width, height, proud, travel, drive, finish="black"):
+	# a momentary square key or pushbutton cap: pressed in along the face's
+	# normal by travel inches while held
+	hinge = face.at(*at)
+	c.joint(name, hinge, "slide", face.normal, drive, [[0, 0], [1, -travel * INCH]], momentary=True)
+	c.piece("cockpit", slab(hinge, face.across, -face.down, face.normal, width * INCH, height * INCH, proud * INCH), name, finish)
+	c.grip(name, face.at(*at, proud), math.hypot(width, height) / 2 * INCH)
+
+
+def button(c, name, face, at, radius, proud, travel, drive, finish="black"):
+	# a momentary round pushbutton
+	hinge = face.at(*at)
+	c.joint(name, hinge, "slide", face.normal, drive, [[0, 0], [1, -travel * INCH]], momentary=True)
+	c.piece("cockpit", disc(hinge, face.across, -face.down, face.normal, radius * INCH, proud * INCH, 16), name, finish)
+	c.grip(name, face.at(*at, proud), radius * INCH)
+
+
+def knob(c, name, face, at, radius, proud, turn, drive, positions=None, sides=20, skirt=None, finish="grey", slide=None, centre=None, inner=None, crank=None, paddle=None, rim=None, detents=None, well=False):
+	# a knob turning about its shaft, square to the face: turn radians
+	# clockwise as the pilot sees it over its drive's travel, smooth or in
+	# positions detents (keys from 0 to positions - 1); a pointer ridge on
+	# its cap marks where it points; skirt (radius, proud) a wider base.
+	# slide (name, travel inches: out positive, a pull; in negative, a push;
+	# momentary where it springs back) a joint along the shaft carrying the
+	# knob, pulled or pushed with it; centre (name, radius, travel, finish) a
+	# pushbutton in its cap, riding it; inner (name, radius, proud, turn) a
+	# smaller knob on the same shaft standing out of it, turning on its own;
+	# detents (degrees clockwise from up as the pilot sees it, one a position
+	# in turning order) where each position points, read off the legends
+	# round it: its pointer built at the first, each key the turn to its own
+	hinge = face.at(*at)
+	parent = "fixed"
+	start = 0.0
+	if detents:
+		if positions not in (None, len(detents)):
+			raise ValueError(f"knob {name}: {positions} positions against {len(detents)} detents")
+		positions, start = len(detents), math.radians(detents[0])
+	pointer = -face.down * math.cos(start) + face.across * math.sin(start)   # where the pointer ridge points at its drive's 0
+	beside = face.across * math.cos(start) + face.down * math.sin(start)
+	if slide and name:
+		travel = slide["travel"] * INCH
+		kind = {"momentary": True} if slide.get("momentary") else {"positions": 2}
+		c.joint(slide["name"], hinge, "slide", face.normal, f"cockpit.{slide['name']}", [[0, 0], [1, travel]], **kind)
+		c.grip(slide["name"], face.at(*at, proud), radius * INCH)
+		parent = slide["name"]
+	if positions:
+		keys = [[k, -math.radians(d - detents[0])] for k, d in enumerate(detents)] if detents else [[0, 0], [positions - 1, -turn]]
+		c.joint(name, hinge, "rotate", face.normal, drive, keys, parent=parent, positions=positions)
+	else:
+		c.joint(name, hinge, "rotate", face.normal, drive, [[0, 0], [1, -turn]], parent=parent, smooth=True)
+	if skirt:
+		c.piece("cockpit", disc(hinge, face.across, -face.down, face.normal, skirt[0] * INCH, skirt[1] * INCH, sides), name, finish)
+	c.piece("cockpit", disc(hinge, face.across, -face.down, face.normal, radius * INCH, proud * INCH, sides), name, finish)
+	c.piece("cockpit", slab(hinge + face.normal * (proud * INCH) + pointer * (radius * 0.45 * INCH), beside, pointer, face.normal,
+		radius * 0.18 * INCH, radius * 0.9 * INCH, 0.03 * INCH), name, finish)
+	hole = inner["radius"] if inner else rim["inner"] if rim else 0
+	if hole:
+		# the cap's middle is another part's (an inner knob, a button in the collar): the grip on the cap's ring
+		# between them, on the side toward the eye, riding the knob's mount
+		# (the far side for a knob down in a well, whose near side lies under the well's rim), on the collar's top
+		top = proud + (rim["height"] if rim else 0)
+		side = -1 if well else 1
+		c.grip(name, face.at(*at, top) + toward(face, hinge) * (side * (hole + radius) / 2 * INCH), max(radius, skirt[0] if skirt else 0) * INCH, parent)
+	else:
+		c.grip(name, face.at(*at, proud), max(radius, skirt[0] if skirt else 0) * INCH)
+	if rim:
+		# a collar round its cap's edge, its top rim standing height above the
+		# cap, inner the hole's radius (a button set down inside it)
+		c.piece("cockpit", annulus(hinge + face.normal * (proud * INCH), face.across, -face.down, face.normal, rim["inner"] * INCH, radius * INCH, rim["height"] * INCH, sides), name, rim.get("finish", finish))
+	if centre and name:
+		top = hinge + face.normal * (proud * INCH)
+		c.joint(centre["name"], top, "slide", face.normal, f"cockpit.{centre['name']}", [[0, 0], [1, -centre.get("travel", 0.05) * INCH]], parent=name, momentary=True)
+		c.piece("cockpit", disc(top, face.across, -face.down, face.normal, centre["radius"] * INCH, centre.get("proud", 0.06) * INCH, 16), centre["name"], centre.get("finish", "black"))
+		c.grip(centre["name"], top + face.normal * (centre.get("proud", 0.06) * INCH), centre["radius"] * INCH)
+	if paddle and name:
+		# a paddle grip on the knob (the wing fold handle): length inches from
+		# the shaft, angle degrees from up toward across at rest, width
+		# across, standing out inches from the face, turning with the knob
+		turn_ = math.radians(paddle.get("angle", 0))
+		along = -face.down * math.cos(turn_) + face.across * math.sin(turn_)
+		side = face.normal.cross(along)
+		middle = hinge + face.normal * (paddle["out"] * INCH) + along * (paddle["length"] / 2 * INCH)
+		c.piece("cockpit", slab(middle - face.normal * (0.12 * INCH), along, side, face.normal, paddle["length"] * INCH, paddle["width"] * INCH, 0.25 * INCH), name, finish)
+		c.grip(name, middle + along * (paddle["length"] / 4 * INCH), paddle["width"] * INCH)
+	if crank and name:
+		# a crank handle fitted in the knob's socket, turning with it: an arm
+		# across the face to a grip standing out, shown only while fitted
+		# (motion show: the skinned cockpit hides its vertices by the joint)
+		top = hinge + face.normal * (proud * INCH)
+		end = top - face.down * (crank["length"] * INCH)
+		c.joint(crank["name"], top, "show", face.normal, f"cockpit.{crank['name']}", [[0, 0], [1, 1]], parent=name, positions=2)
+		c.piece("cockpit", swept([top, end], crank.get("arm", 0.15) * INCH, 10), crank["name"], crank.get("finish", "grey"))
+		c.piece("cockpit", cylinder(end, face.normal, crank["radius"] * INCH, crank["grip"] * INCH, 12), crank["name"], "black")
+		c.grip(crank["name"], end + face.normal * (crank["grip"] / 2 * INCH), crank["radius"] * 2 * INCH)
+	if inner:
+		top = hinge + face.normal * (proud * INCH)
+		c.joint(inner["name"], top, "rotate", face.normal, f"cockpit.{inner['name']}", [[0, 0], [1, -math.radians(inner.get("turn", 270))]], parent=parent, smooth=True)
+		c.piece("cockpit", disc(top, face.across, -face.down, face.normal, inner["radius"] * INCH, inner["proud"] * INCH, sides), inner["name"], inner.get("finish", finish))
+		c.piece("cockpit", slab(top + face.normal * (inner["proud"] * INCH) - face.down * (inner["radius"] * 0.45 * INCH), face.across, -face.down, face.normal,
+			inner["radius"] * 0.18 * INCH, inner["radius"] * 0.9 * INCH, 0.03 * INCH), inner["name"], inner.get("finish", finish))
+		c.grip(inner["name"], top + face.normal * (inner["proud"] * INCH), inner["radius"] * INCH)
+
+
+def toward(face, point):
+	# the way across a face from point toward the design eye, square to the face's normal (down the face where the
+	# eye stands square over it)
+	eye = at(FACTS["layout"]["eye"]["station"], FACTS["layout"]["eye"]["waterline"], 0)
+	way = eye - point
+	way -= face.normal * way.dot(face.normal)
+	return way.normalized() if way.length > 1e-6 else face.down.copy()
+
+
+def toggle(c, name, face, at, positions, throw, drive, length=0.55, horizontal=False, rest=0, bezel=None):
+	# a toggle switch: its bat swings about a pivot on the face, up and down
+	# (or across, horizontal) throw radians each side of the middle over its
+	# positions, listed first-up (or first-left); a round boss at its foot,
+	# and where bezel gives a radius, a bright ring round a dark well
+	hinge = face.at(*at)
+	if bezel:
+		c.piece("cockpit", disc(hinge, face.across, -face.down, face.normal, bezel * INCH, 0.03 * INCH, 24), finish="grey")
+		c.piece("cockpit", disc(hinge, face.across, -face.down, face.normal, (bezel - 0.03) * INCH, 0.035 * INCH, 24))
+	# a turn about across swings the bat's tip toward down (normal = down x
+	# across), one about down toward the left: the first position up takes
+	# the negative turn about across, the first left the positive about down
+	axis = face.down if horizontal else face.across
+	sense = 1 if horizontal else -1
+	steps = [sense * (throw - 2 * throw * k / (positions - 1)) for k in range(positions)] if positions > 1 else [0]
+	c.joint(name, hinge, "rotate", axis, drive, [[k, s] for k, s in enumerate(steps)], positions=positions)
+	c.piece("cockpit", disc(hinge, face.across, -face.down, face.normal, 0.22 * INCH, 0.06 * INCH, 12))
+	c.piece("cockpit", cylinder(hinge, face.normal, 0.08 * INCH, length * INCH, 8), name)
+	c.piece("cockpit", cylinder(hinge + face.normal * (length * INCH), face.normal, 0.12 * INCH, 0.1 * INCH, 10), name)
+	c.grip(name, face.at(*at, length + 0.05), 0.16 * INCH)
+
+
+def stripes(c, face, centre, width, height, spec, bone=None):
+	# black warning stripes on a part's top (centre on it): bands
+	# spec["width"] inches wide every spec["spacing"], running spec["angle"]
+	# degrees anticlockwise from across as the pilot sees it, cut to the
+	# part's width x height rectangle, 0.01 in proud of its top
+	turn = math.radians(spec["angle"])
+	square = (-math.sin(turn), math.cos(turn))   # across the bands
+	def cut(polygon, offset, keep):
+		# the part of a convex polygon on one side of the line square . p = offset
+		result = []
+		for k, p in enumerate(polygon):
+			q = polygon[(k + 1) % len(polygon)]
+			a, b = keep * (square[0] * p[0] + square[1] * p[1] - offset), keep * (square[0] * q[0] + square[1] * q[1] - offset)
+			if a >= 0:
+				result.append(p)
+			if a * b < 0:
+				t = a / (a - b)
+				result.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
+		return result
+	rectangle = [(-width / 2, -height / 2), (width / 2, -height / 2), (width / 2, height / 2), (-width / 2, height / 2)]
+	reach = max(abs(square[0] * u + square[1] * v) for u, v in rectangle)
+	count = math.ceil(reach / spec["spacing"])
+	for k in range(-count, count + 1):
+		band = cut(cut(rectangle, k * spec["spacing"] - spec["width"] / 2, 1), k * spec["spacing"] + spec["width"] / 2, -1)
+		if len(band) >= 3:
+			outline = [face.across * (u * INCH) - face.down * (v * INCH) for u, v in band]
+			c.piece("cockpit", prism(outline, centre, face.normal, 0.01 * INCH), bone or "fixed", "black")
+
+
+def guard(c, name, face, at, width, length, proud, opening, drive, hinge="top", finish="yellow", bands=None, bars=None):
+	# a switch guard: a cover width inches across and length along the face
+	# from its hinged edge (at: that edge's middle on the face), standing proud,
+	# hinged along its top edge (the cover hanging down from it) or its
+	# bottom edge, its free end lifting toward the pilot over opening radians
+	# between its two positions (closed, open), a barrel along the hinged
+	# edge; bands its stripes (stripes()); bars a width (inches) where the
+	# cover is an open frame of four bars round what it guards, not a plate
+	sense = 1 if hinge == "top" else -1
+	c.joint(name, face.at(*at, proud / 2), "rotate", face.across * -sense, drive, [[0, 0], [1, opening]], positions=2)
+	# the barrel along the hinged edge, fixed to the panel, its pin the hinge
+	c.piece("cockpit", cylinder(face.at(at[0] - width / 2, at[1], proud / 2), face.across, proud / 2 * INCH, width * INCH, 12))
+	if bars:
+		middle = at[1] + sense * length / 2
+		for u, v, w, h in ((at[0], at[1] + sense * bars / 2, width, bars), (at[0], at[1] + sense * (length - bars / 2), width, bars),
+				(at[0] - (width - bars) / 2, middle, bars, length), (at[0] + (width - bars) / 2, middle, bars, length)):
+			c.piece("cockpit", slab(face.at(u, v), face.across, -face.down, face.normal, w * INCH, h * INCH, proud * INCH), name, finish)
+		c.grip(name, face.at(at[0] + (width - bars) / 4, at[1] + sense * (length - bars / 2), proud), min(width, length) / 2 * INCH)   # on its free end's bar, off its middle, where the switch's bat stands up through the open frame
+		return
+	c.piece("cockpit", slab(face.at(at[0], at[1] + sense * length / 2), face.across, -face.down, face.normal, width * INCH, length * INCH, proud * INCH), name, finish)
+	if bands:
+		stripes(c, face, face.at(at[0], at[1] + sense * length / 2, proud), width, length, bands, name)
+	c.grip(name, face.at(at[0], at[1] + sense * length * 0.75, proud), min(width, length) / 2 * INCH)
+
+
+def lens(c, face, at, width, height, proud=0.04):
+	# a lit legend's lens, flush with its frame
+	c.piece("lights", slab(face.at(*at), face.across, -face.down, face.normal, width * INCH, height * INCH, proud * INCH))
+
+
+LAMPS = ("red", "amber", "green", "white")   # the colours a warning light may light in
+
+
+def lamp(c, name, face, at, width, height, proud, colour, finish="black", joint=None, out=0.0, draw=True):
+	# a warning light's lens, dark until lit: drawn in the finish it reads
+	# unlit, and, where it has a name, recorded for the engine to light in
+	# its colour (its top's centre, normal, across and up on the face, its
+	# size in metres); joint the control it rides and out how far that
+	# control's top stands from the face, for a push light, whose key's own
+	# top is its lens (draw False)
+	if colour not in LAMPS:
+		raise ValueError(f"lamp {name}: colour {colour} is none of {LAMPS}")
+	bone = joint or "fixed"
+	if draw:
+		c.piece("cockpit", slab(face.at(*at, out), face.across, -face.down, face.normal, width * INCH, height * INCH, proud * INCH), bone, finish)
+	if name:
+		c.lamps[name] = {"at": exported(face.at(*at, out + proud) - c.hinges[bone]), "normal": exported(face.normal), "right": exported(face.across),
+			"up": exported(-face.down), "size": [round(width * INCH, 5), round(height * INCH, 5)], "colour": colour, "joint": bone}
+
+
+def spheroid(centre, axis, radius, length, sides=16, levels=8):
+	# a closed round body about axis: radius across, length along it, its
+	# middle at centre (a sphere where length is twice radius)
+	right, up = frame(axis)
+	a = axis.normalized()
+	rings = []
+	for k in range(1, levels):
+		phi = math.pi * k / levels - math.pi / 2
+		r, h = radius * math.cos(phi), length / 2 * math.sin(phi)
+		rings.append([centre + a * h + right * (r * math.cos(2 * math.pi * j / sides)) + up * (r * math.sin(2 * math.pi * j / sides)) for j in range(sides)])
+	return loft(rings)
+
+
+def handle(c, name, centre, across, axis, grip, finish):
+	# a lever's or a pull's grip about centre: a wheel (a disc turning on
+	# across, size its diameter, thickness its width), a ball (size its
+	# diameter) or a T (a bar size long along across, thickness its
+	# diameter), axis the stem it ends
+	shape, size, thickness = grip["shape"], grip["size"], grip.get("thickness", 0.3)
+	if shape == "wheel":
+		c.piece("cockpit", cylinder(centre - across * (thickness / 2 * INCH), across, size / 2 * INCH, thickness * INCH, 24), name, finish)
+	elif shape == "ball":
+		c.piece("cockpit", spheroid(centre, axis, size / 2 * INCH, size * INCH), name, finish)
+	elif shape == "t":
+		c.piece("cockpit", cylinder(centre - across * (size / 2 * INCH), across, thickness / 2 * INCH, size * INCH, 12), name, finish)
+	elif shape == "ring":
+		# a D-ring standing out along axis, the hand through it along across x axis
+		r, path = (size - thickness) / 2 * INCH, []
+		middle = centre + axis.normalized() * r
+		for k in range(1, 24):
+			t = 2 * math.pi * k / 24
+			path.append(middle - axis.normalized() * (r * math.cos(t)) + across * (r * math.sin(t)))
+		c.piece("cockpit", swept(path, thickness / 2 * INCH, 10), name, finish)
+	else:
+		raise ValueError(f"{name}: unknown grip shape {shape}")
+
+
+def lever(c, name, face, at, length, rest, throw, drive, positions=2, grip=None, finish="grey", shaft=0.12, extra=None):
+	# a lever pivoted at a point on the face, its shaft standing rest radians
+	# from the face's up toward the pilot (0 lying up along the face, pi/2
+	# straight out), length inches from its pivot to its grip's middle,
+	# swinging throw radians about the face's across over its positions (a
+	# positive throw carries it toward down: a turn about across swings out
+	# toward down), drive 0 at rest; its grip (handle()) on its end
+	# extra: bands (its shaft striped in its finish and black, each band
+	# about that many inches long), momentary (it springs back to its first position), twist
+	# (name, turns: degrees clockwise as seen down the shaft from its grip,
+	# one a position from 0) a turn about its shaft, pull (name, travel
+	# inches) a pull out along its shaft, each riding the last, and button
+	# (name, radius, travel) a pushbutton on its grip's end, riding them; lamp
+	# (name, colour) a light inside its grip, lit through the grip's rim toward
+	# the pilot (the gear handle's)
+	extra = extra or {}
+	hinge = face.at(*at)
+	along = -face.down * math.cos(rest) + face.normal * math.sin(rest)
+	kind = {"momentary": True} if extra.get("momentary") else {"positions": positions}
+	if positions:
+		steps = [throw * k / (positions - 1) for k in range(positions)]
+		c.joint(name, hinge, "rotate", face.across, drive, [[k, s] for k, s in enumerate(steps)], **kind)
+	else:   # no detents: anywhere over its throw (a friction lever)
+		c.joint(name, hinge, "rotate", face.across, drive, [[0, 0], [1, throw]], smooth=True)
+	c.piece("cockpit", disc(hinge, face.across, -face.down, face.normal, shaft * 2.2 * INCH, 0.06 * INCH, 16))
+	grip = grip or {"shape": "ball", "size": 0.6}
+	end = hinge + along * (length * INCH)
+	bone = name
+	if name and "twist" in extra:
+		twist = extra["twist"]
+		c.joint(twist["name"], hinge, "rotate", -along, f"cockpit.{twist['name']}", [[k, math.radians(a)] for k, a in enumerate(twist["turns"])], parent=bone, positions=len(twist["turns"]))
+		c.grip(twist["name"], end, grip["size"] / 2 * INCH)
+		bone = twist["name"]
+	if name and "pull" in extra:
+		pulled = extra["pull"]
+		c.joint(pulled["name"], hinge, "slide", along, f"cockpit.{pulled['name']}", [[0, 0], [1, pulled["travel"] * INCH]], parent=bone, positions=2)
+		c.grip(pulled["name"], end, grip["size"] / 2 * INCH)
+		bone = pulled["name"]
+	bands = extra.get("bands")
+	if bands:
+		# its shaft striped: bands inches long in turn its finish and black, from its pivot
+		count = max(1, round(length / bands))
+		for k in range(count):
+			c.piece("cockpit", cylinder(hinge + along * (length * k / count * INCH), along, shaft * INCH, length / count * INCH, 12), bone, finish if k % 2 == 0 else "black")
+	else:
+		c.piece("cockpit", cylinder(hinge, along, shaft * INCH, length * INCH, 12), bone, finish)
+	handle(c, bone, end, face.across, along, grip, grip.get("finish", finish))
+	c.grip(name, end, grip["size"] / 2 * INCH)
+	if name and "lamp" in extra:
+		light = extra["lamp"]
+		if light["colour"] not in LAMPS:
+			raise ValueError(f"lamp {light['name']}: colour {light['colour']} is none of {LAMPS}")
+		c.lamps[light["name"]] = {"at": exported(end + face.normal * (grip["size"] / 2 * INCH) - c.hinges[bone]), "normal": exported(face.normal),
+			"right": exported(face.across), "up": exported(along.normalized()),
+			"size": [round(grip.get("thickness", 0.3) * INCH, 5), round(grip["size"] * INCH, 5)], "colour": light["colour"], "joint": bone}
+	if name and "button" in extra:
+		button_spec = extra["button"]
+		tip = end + along * ((grip.get("thickness", 0.3) / 2 if grip["shape"] == "t" else grip["size"] / 2) * INCH)
+		right, up = frame(along)[:2]
+		c.joint(button_spec["name"], tip, "slide", along, f"cockpit.{button_spec['name']}", [[0, 0], [1, -button_spec.get("travel", 0.05) * INCH]], parent=bone, momentary=True)
+		c.piece("cockpit", disc(tip, right, up, along, button_spec["radius"] * INCH, 0.08 * INCH, 12), button_spec["name"], button_spec.get("finish", "black"))
+		c.grip(button_spec["name"], tip, button_spec["radius"] * INCH)
+
+
+def pull(c, name, face, at, stem, travel, drive, grip, finish="black", radius=0.12, twist=None):
+	# a handle pulled straight out of the face (a T-handle, a D-ring): its
+	# stem stem inches out to its grip (handle()), travel inches out when
+	# pulled, the drive's two positions in and out; twist (name, turns:
+	# degrees anticlockwise as the pilot sees it, one a position from 0) a
+	# joint turning the handle about its stem, riding the pull
+	hinge = face.at(*at)
+	c.joint(name, hinge, "slide", face.normal, drive, [[0, 0], [1, travel * INCH]], positions=2)
+	bone = name
+	if twist and name:
+		turns = twist["turns"]
+		c.joint(twist["name"], hinge, "rotate", face.normal, f"cockpit.{twist['name']}", [[k, math.radians(t)] for k, t in enumerate(turns)], parent=name, positions=len(turns))
+		bone = twist["name"]
+	c.piece("cockpit", cylinder(hinge, face.normal, radius * INCH, stem * INCH, 12), bone, finish)
+	end = hinge + face.normal * (stem * INCH)
+	handle(c, bone, end, face.across, face.normal, grip, grip.get("finish", finish))
+	middle = end + face.normal * ((grip["size"] - grip.get("thickness", 0.3)) / 2 * INCH) if grip["shape"] == "ring" else end
+	c.grip(name, middle, grip["size"] / 2 * INCH)
+	if twist and name:
+		c.grip(twist["name"], middle, grip["size"] / 2 * INCH)
+
+
+def vent(c, face, at, radius, proud, finish="black"):
+	# an eyeball air outlet: its bezel ring radius inches standing proud, the
+	# ball domed in it and the nozzle's dark mouth in the ball, fixed
+	centre = face.at(*at)
+	c.piece("cockpit", disc(centre, face.across, -face.down, face.normal, radius * INCH, proud * INCH, 24), finish=finish)
+	ball = radius * 0.72
+	c.piece("cockpit", spheroid(face.at(*at, proud), face.normal, ball * INCH, ball * 0.9 * INCH, 20, 8), finish="grey")
+	c.piece("cockpit", disc(face.at(*at, proud + ball * 0.4), face.across, -face.down, face.normal, ball * 0.3 * INCH, 0.02 * INCH, 16), finish="black")
+
+
+def screen(c, name, face, corners, recess=0.2):
+	# a display's glass, set back into its bezel: corners (across, down) of
+	# its window, top left round to bottom left
+	points = [face.at(u, v, -recess) for u, v in corners]
+	c.screens[name] = [exported(p) for p in points]
+	c.piece("display", (points if face.normal.dot((points[1] - points[0]).cross(points[3] - points[0])) > 0 else points[::-1], [tuple(range(4))]))
+
+
+def dial(c, name, face, at, flange, radius, proud=0.3):
+	# a round instrument in its case: the case's square flange standing proud
+	# of the panel, a bezel ring round the dial and the dial's face just in
+	# front of the flange; the dial recorded (centre, normal, radius) for the
+	# engine's needles and markings
+	centre = face.at(*at)
+	c.piece("cockpit", slab(centre, face.across, -face.down, face.normal, flange * INCH, flange * INCH, proud * INCH))
+	c.piece("cockpit", disc(centre + face.normal * (proud * INCH), face.across, -face.down, face.normal, (radius + 0.12) * INCH, 0.12 * INCH, 40))
+	dial_face = centre + face.normal * ((proud + 0.13) * INCH)
+	c.piece("display", disc(dial_face, face.across, -face.down, face.normal, radius * INCH, 0.01 * INCH, 40))
+	c.dials[name] = {"centre": exported(dial_face + face.normal * (0.01 * INCH)), "normal": exported(face.normal), "up": exported(-face.down), "radius": round(radius * INCH, 5)}   # its centre on its top surface, where the needles lie
+
+
+def strip(c, face, start, end, width, proud, finish, screws, head, swing=None):
+	# a bar width inches across standing proud on the face from start to end
+	# ((across, down) inches), its screw heads (head: radius, proud, finish)
+	# standing on its top at their places on the face; swing (name, throw
+	# degrees, knob: size and proud) makes it a lever lying on the face,
+	# turning about the face's normal at start anywhere over its throw, a
+	# knob standing on its end
+	a, b = face.at(*start), face.at(*end)
+	along = (b - a).normalized()
+	across = face.normal.cross(along)
+	bone = "fixed"
+	if swing:
+		bone = swing["name"]
+		c.joint(bone, a, "rotate", face.normal, f"cockpit.{bone}", [[0, 0], [1, math.radians(swing["throw"])]], smooth=True)
+		knob_spec = swing["knob"]
+		c.piece("cockpit", slab(b, along, across, face.normal, knob_spec["size"][0] * INCH, knob_spec["size"][1] * INCH, knob_spec["proud"] * INCH), bone, knob_spec.get("finish", finish))
+		c.grip(bone, b + face.normal * (knob_spec["proud"] * INCH), max(knob_spec["size"]) * INCH)
+	c.piece("cockpit", slab((a + b) / 2, along, across, face.normal, (b - a).length, width * INCH, proud * INCH), bone, finish=finish)
+	for u, v in screws:
+		c.piece("cockpit", disc(face.at(u, v, proud), along, across, face.normal, head.get("radius", 0.08) * INCH, head.get("proud", 0.02) * INCH, 10),
+			finish=head.get("finish", "screw"))
+
+
+def brush(c, face, start, end, width, finish="brush", lip=0.03, crease=0.0, depth=0.1):
+	# a slot's brushes from start to end ((across, down) inches, the slot's
+	# middle), width inches across: the hair lip inches proud at the slot's
+	# sides, falling to crease along its middle where the two brushes meet,
+	# a solid depth inches deep behind the face
+	a, b = face.at(*start), face.at(*end)
+	along = (b - a).normalized()
+	across = face.normal.cross(along)
+	w, n = width * INCH / 2, face.normal * INCH
+	section = [across * -w - n * depth, across * w - n * depth, across * w + n * lip, n * crease, across * -w + n * lip]
+	area = sum(p.cross(q).dot(along) for p, q in zip(section, section[1:] + section[:1]))
+	if area < 0:
+		section.reverse()
+	c.piece("cockpit", prism(section, a, along, (b - a).length), finish=finish)
+
+
+# ---- the armature, its meshes and the points file ----
+
+def swatch(finish):
+	# the middle of a finish's swatch in the atlas (UV, Blender's: v up)
+	k = sorted(FINISHES).index(finish)
+	row, column = divmod(k, GRID)
+	return (column + 0.5) / GRID, (row + 0.5) / GRID
+
+
+def atlas():
+	# the cockpit material's base colour: each finish's swatch flat, in the
+	# texture's sRGB
+	side = SWATCH * GRID
+	pixels = [0.0] * (side * side * 4)
+	for k, finish in enumerate(sorted(FINISHES)):
+		row, column = divmod(k, GRID)
+		rgb = [c / 255 for c in FINISHES[finish]]
+		for y in range(row * SWATCH, (row + 1) * SWATCH):
+			for x in range(column * SWATCH, (column + 1) * SWATCH):
+				i = 4 * (y * side + x)
+				pixels[i: i + 4] = [*rgb, 1.0]
+	image = bpy.data.images.new("cockpit", side, side, alpha=False)
+	image.colorspace_settings.name = "sRGB"
+	image.pixels = pixels
+	image.file_format = "PNG"
+	image.pack()
+	return image
+
+
+class Cockpit:
+	def __init__(self, parts):
+		self.parts = parts
+		self.pieces = {}   # material -> [(vertices, faces, bone, finish)]
+		self.joints, self.grips, self.legends, self.hinges = {}, {}, [], {"fixed": Vector()}
+		self.screens = {}   # each display's glass by name, its four corners in the engine's frame, for the engine to draw its pictures on
+		self.dials = {}   # each round instrument's face by name: its centre, normal and radius, for the engine's needles
+		self.lamps = {}   # each named warning light's lens: where it lies, its size and colour, for the engine to light
+		self.mirrors = []   # each rear-view mirror's glass: its middle in its joint's frame, its face, across and up, and size, for the engine's live reflection
+		self.combiner = []   # the HUD's combiner glass: each plate's four corners in the engine's frame, for the engine to fit the HUD's symbology to
+
+	def joint(self, name, hinge, motion, axis, drive, keys, parent="fixed", **kind):
+		# a control's joint: its bone's head on the hinge, its rest unrotated;
+		# axis in the cockpit's frame (and its parent's: every rest is identity).
+		# kind says how a hand works it: positions (its detents, the drive
+		# stepping 0, 1, ... a click or a notch of the wheel), smooth (a knob
+		# turned anywhere over its drive's 0 to 1), momentary (pressed while
+		# held, springing back to 0) or flown (moved by the flight's own
+		# controls, the throttles, its drive set by the engine each frame: it
+		# takes no grip, no click or wheel working it). A control with no name (one the photos
+		# show but no legend identifies) has no joint: it is drawn fixed, and
+		# takes no grip
+		if name is None:
+			return
+		self.hinges[name] = hinge
+		self.joints[name] = {"motion": motion, "axis": exported(axis.normalized()), "drive": drive, "keys": keys, "parent": parent, **kind}
+
+	def piece(self, material, shape, bone="fixed", finish="black"):
+		bone = bone or "fixed"
+		if material == "cockpit" and finish not in FINISHES:
+			raise ValueError(f"no finish {finish}")
+		self.pieces.setdefault(material, []).append((*shape, bone, finish))
+
+	def grip(self, name, centre, radius, on=None):
+		# the part of the control the hand works: a sphere about centre (the
+		# cockpit's frame), kept in the joint's frame so it rides the control;
+		# on another joint whose frame it rides instead (an outer knob's grip
+		# off its shaft rides the knob's mount, so turning the knob does not
+		# carry it round to the far side of the knob standing in its middle)
+		if name is None:
+			return
+		self.grips[name] = {"centre": exported(centre - self.hinges[on or name]), "radius": round(radius, 5), **({"on": on} if on else {})}
+
+	def legend(self, text, centre, normal, height, group, joint="fixed", right=None, light=None):
+		# right, where given, is the face's own across (a console's or a
+		# turned module's text runs along its rows, not level); light, where
+		# given, a lamp (name, colour) the legend lights with: a push light's
+		# legend, drawn in its group's ink and, lit, in the lamp's colour
+		if right is None:
+			right, up = frame(normal)
+		else:
+			right = (right - normal * right.dot(normal)).normalized()
+			up = normal.normalized().cross(right)
+		self.legends.append({"text": text, "at": exported(centre - self.hinges[joint]), "right": exported(right), "up": exported(up),
+			"height": round(height, 5), "group": group, "joint": joint})
+		if light:
+			if light["colour"] not in LAMPS:
+				raise ValueError(f"legend {text}: lamp {light['name']}'s colour {light['colour']} is none of {LAMPS}")
+			self.legends[-1].update({"lamp": light["name"], "colour": light["colour"]})
+
+	def build(self):
+		if self.parts:
+			self.nodes()
+		else:
+			self.armature()
+
+	def armature(self):
+		data = bpy.data.armatures.new("cockpit")
+		rig = bpy.data.objects.new("cockpit", data)
+		bpy.context.scene.collection.objects.link(rig)
+		bpy.context.view_layer.objects.active = rig
+		bpy.ops.object.mode_set(mode="EDIT")
+		bones = {}
+		for name in ["fixed", *self.joints]:
+			b = data.edit_bones.new(name)
+			b.head = self.hinges[name]
+			b.tail = self.hinges[name] + UP * 0.02   # along +z (Blender), roll 0: its frame the exporter's axes, so its node rests unrotated
+			b.roll = 0
+			bones[name] = b
+		for name, j in self.joints.items():
+			bones[name].parent = bones[j["parent"]]
+		bpy.ops.object.mode_set(mode="OBJECT")
+		# every bone at rest without rotation in the engine's frame (x, z, -y
+		# from Blender's): its local x along Blender's x, y up, z aft... checked
+		# here, as the joints' axes assume it
+		want = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))
+		for b in data.bones:
+			got = b.matrix_local.to_3x3()
+			assert max(abs(got[i][j] - want[i][j]) for i in range(3) for j in range(3)) < 1e-6, (b.name, got)
+		for material, entries in sorted(self.pieces.items()):
+			vertices, faces, owners, finishes = [], [], [], []
+			for v, f, bone, finish in entries:
+				base = len(vertices)
+				vertices += v
+				faces += [tuple(base + i for i in face) for face in f]
+				owners += [bone] * len(v)
+				finishes += [finish] * len(f)
+			mesh = bpy.data.meshes.new(MESHES[material])
+			mesh.from_pydata(vertices, [], faces)
+			assert not mesh.validate(), material   # every piece's faces are sound: validating may not drop one, or the finishes' order breaks
+			if material == "cockpit":
+				# each face's corners on its finish's swatch's middle
+				layer = mesh.uv_layers.new(name="finish")
+				for polygon, finish in zip(mesh.polygons, finishes):
+					u, v = swatch(finish)
+					for loop in polygon.loop_indices:
+						layer.data[loop].uv = (u, v)
+			mesh.materials.append(self.material(material))
+			obj = bpy.data.objects.new(MESHES[material], mesh)
+			bpy.context.scene.collection.objects.link(obj)
+			obj.parent = rig
+			for bone in sorted(set(owners)):
+				group = obj.vertex_groups.new(name=bone)
+				group.add([i for i, o in enumerate(owners) if o == bone], 1.0, "REPLACE")
+			obj.modifiers.new("cockpit", "ARMATURE").object = rig
+
+	def nodes(self):
+		# the comparison: each control's pieces a node of their own at its hinge
+		root = bpy.data.objects.new("cockpit", None)
+		bpy.context.scene.collection.objects.link(root)
+		owners = {}
+		for material, entries in self.pieces.items():
+			for v, f, bone, _ in entries:
+				owners.setdefault(bone, {}).setdefault(material, []).append((v, f))
+		for bone, materials in sorted(owners.items()):
+			hinge = self.hinges[bone]
+			empty = bpy.data.objects.new(bone, None)
+			bpy.context.scene.collection.objects.link(empty)
+			empty.parent = root
+			empty.location = hinge
+			for material, shapes in sorted(materials.items()):
+				vertices, faces = [], []
+				for v, f in shapes:
+					base = len(vertices)
+					vertices += [p - hinge for p in v]
+					faces += [tuple(base + i for i in face) for face in f]
+				mesh = bpy.data.meshes.new(f"{bone}_{material}")
+				mesh.from_pydata(vertices, [], faces)
+				mesh.validate()
+				mesh.materials.append(self.material(material))
+				obj = bpy.data.objects.new(f"{bone}_{material}", mesh)
+				bpy.context.scene.collection.objects.link(obj)
+				obj.parent = empty
+
+	def material(self, name):
+		m = bpy.data.materials.get(name)
+		if m is None:
+			m = bpy.data.materials.new(name)
+			m.use_nodes = True
+			m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = COLOURS[name]
+			m.diffuse_color = COLOURS[name]
+			if name == "glass":
+				# the combiner as the exterior's panes are drawn (build.py GLASS):
+				# its face-on transmission per channel, its colour at the share
+				# its two faces pass face on for the glass's index, the alpha the
+				# share it stops, for viewers that draw glass as one opacity
+				spec = FACTS["layout"]["panel"]["hud"]
+				index = FACTS["layout"]["glass"]["index"]
+				face = 2 * index / (index * index + 1)
+				colour = [c * face for c in spec["colour"]]
+				bsdf = m.node_tree.nodes["Principled BSDF"]
+				bsdf.inputs["Base Color"].default_value = (*colour, 1)
+				bsdf.inputs["Alpha"].default_value = round(1 - sum(colour) / 3, 3)
+				bsdf.inputs["IOR"].default_value = index
+				m.diffuse_color = (*colour, 1)
+				m.surface_render_method = "BLENDED"
+			if name == "cockpit":
+				node = m.node_tree.nodes.new("ShaderNodeTexImage")
+				node.image = atlas()
+				m.node_tree.links.new(node.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+		return m
+
+	def sizes(self):
+		# The ring sizes (decision 6, The ring): the grips' radii grouped in
+		# three at the two widest gaps between them, each bound in the middle of
+		# its gap, each ring's radius holding the largest grip of its group
+		radii = sorted({g["radius"] for g in self.grips.values()})
+		gaps = sorted(range(1, len(radii)), key=lambda i: radii[i] - radii[i - 1])[-2:]
+		cuts = sorted(gaps)
+		bounds = [(radii[i - 1] + radii[i]) / 2 for i in cuts] + [math.inf]
+		names = ("small", "medium", "large")[-len(bounds):]
+		rings = {}
+		for name, grip in self.grips.items():
+			size = next(n for n, b in zip(names, bounds) if grip["radius"] <= b)
+			grip["size"] = size
+			rings[size] = max(rings.get(size, 0), grip["radius"])
+		return {n: {"radius": round(rings[n], 5), "bound": None if math.isinf(b) else round(b, 5)} for n, b in zip(names, bounds) if n in rings}
+
+	def around(self):
+		# every joint riding a part the pointer reaches round (layout.around): what these draw never hides a
+		# control from the pointer
+		roots = [n for n in FACTS["layout"]["around"]["joints"] if n in self.joints]
+		out = set(roots)
+		while True:
+			more = {n for n, j in self.joints.items() if j.get("parent") in out} - out
+			if not more:
+				return sorted(out)
+			out |= more
+
+	def document(self):
+		sizes = self.sizes()
+		return {"frame": {"origin": {"station": ORIGIN["station"], "waterline": ORIGIN["waterline"], "buttline": 0}},
+			"joints": {n: {k: v for k, v in j.items()} for n, j in sorted(self.joints.items())},
+			"cockpit": {"eye": exported(at(FACTS["layout"]["eye"]["station"], FACTS["layout"]["eye"]["waterline"], 0)), "around": self.around(),
+				"grips": dict(sorted(self.grips.items())), "sizes": sizes, "legends": self.legends, "screens": dict(sorted(self.screens.items())),
+				"dials": dict(sorted(self.dials.items())), "lamps": dict(sorted(self.lamps.items())), "mirrors": self.mirrors, "combiner": self.combiner}}
+
+
+# ---- the prototype's controls (#302): stand-ins on a plate ----
+
+PLATE = {"station": 228.0, "waterline": 136.0, "width": 9.0, "height": 6.0}   # in: a stand-in panel facing aft
+CONSOLE = {"station": 262.0, "waterline": 128.0, "buttline": 14.0, "width": 5.0, "length": 8.0}   # in: a stand-in left console, level
+AFT = -FORWARD
+
+
+def controls(c, k, offset):
+	# one set of the prototype's controls, suffix k, on the plate at offset
+	# (in, across and up the plate)
+	s = f"_{k}" if k else ""
+	face = at(PLATE["station"], PLATE["waterline"], 0) + Vector((0, -offset[0] * INCH, offset[1] * INCH))
+
+	def on(across, up, out=0.0):
+		return face + Vector((0, -across * INCH, up * INCH)) + AFT * (out * INCH)
+
+	# a guarded toggle (the spin recovery switch's kind): the bat swings up and
+	# down about a level hinge, the guard lifts about one above it
+	hinge = on(-3.0, 1.2)
+	c.joint(f"switch_spin{s}", hinge, "rotate", PORT, f"cockpit.spin{s}", [[0, -0.35], [1, 0.35]], positions=2)
+	c.piece("cockpit", cylinder(hinge, AFT, 0.11 * INCH, 0.55 * INCH, 8), f"switch_spin{s}")
+	c.piece("cockpit", cylinder(hinge + AFT * (0.55 * INCH), AFT, 0.16 * INCH, 0.12 * INCH, 10), f"switch_spin{s}")
+	c.grip(f"switch_spin{s}", hinge + AFT * (0.6 * INCH), 0.18 * INCH)
+	pivot = on(-3.0, 1.95, 0.15)
+	c.joint(f"guard_spin{s}", pivot, "rotate", PORT, f"cockpit.guard.spin{s}", [[0, 0], [1, 1.6]], positions=2)
+	c.piece("cockpit", box(pivot - UP * (0.75 * INCH) + AFT * (0.75 * INCH), UP, 0.75 * INCH, 0.75 * INCH, 0.06 * INCH), f"guard_spin{s}")
+	c.grip(f"guard_spin{s}", pivot - UP * (0.6 * INCH) + AFT * (1.0 * INCH), 0.35 * INCH)
+	c.legend("SPIN", on(-3.0, 2.6, 0.02), AFT, 0.12 * INCH, "panel")
+	c.legend("RCVY", on(-3.0, 1.9, 0.02), AFT, 0.1 * INCH, "panel")
+	c.legend("NORM", on(-3.0, 0.5, 0.02), AFT, 0.1 * INCH, "panel")
+
+	# a smooth knob (the HUD's SYM BRT kind): turns 270 degrees about its shaft
+	hinge = on(0.0, 1.2)
+	c.joint(f"knob_symbology{s}", hinge, "rotate", AFT, f"cockpit.symbology{s}", [[0, 0], [1, -4.712]], smooth=True)
+	c.piece("cockpit", cylinder(hinge, AFT, 0.3 * INCH, 0.45 * INCH, 20), f"knob_symbology{s}")
+	c.piece("cockpit", box(hinge + AFT * (0.45 * INCH) + UP * (0.18 * INCH), AFT, 0.05 * INCH, 0.22 * INCH, 0.02 * INCH), f"knob_symbology{s}")
+	c.grip(f"knob_symbology{s}", hinge + AFT * (0.3 * INCH), 0.32 * INCH)
+	c.legend("SYM BRT", on(0.0, 2.0, 0.02), AFT, 0.12 * INCH, "panel")
+	c.legend("OFF", on(-0.75, 0.55, 0.02), AFT, 0.1 * INCH, "panel")
+	c.legend("BRT", on(0.75, 0.55, 0.02), AFT, 0.1 * INCH, "panel")
+
+	# a detented knob (the RADAR knob's kind): four detents 45 degrees apart
+	hinge = on(3.0, 1.2)
+	c.joint(f"knob_radar{s}", hinge, "rotate", AFT, f"cockpit.radar{s}", [[0, 0], [3, -2.356]], positions=4)
+	c.piece("cockpit", cylinder(hinge, AFT, 0.42 * INCH, 0.5 * INCH, 6), f"knob_radar{s}")
+	c.grip(f"knob_radar{s}", hinge + AFT * (0.35 * INCH), 0.45 * INCH)
+	c.legend("RADAR", on(3.0, 2.1, 0.02), AFT, 0.12 * INCH, "panel")
+
+	# a pushbutton (the MASTER CAUTION light's kind): presses in along its axis
+	hinge = on(-3.0, -1.6)
+	c.joint(f"button_caution{s}", hinge, "slide", AFT, f"cockpit.caution{s}", [[0, 0], [1, -0.003]], momentary=True)
+	c.piece("lights", box(hinge, AFT, 0.9 * INCH, 0.55 * INCH, 0.3 * INCH), f"button_caution{s}")
+	c.grip(f"button_caution{s}", hinge + AFT * (0.3 * INCH), 0.45 * INCH)
+	c.legend("MASTER CAUTION", hinge + AFT * (0.31 * INCH), AFT, 0.09 * INCH, "caution", f"button_caution{s}")
+
+	# a handle (the landing gear handle's kind): a lever about a level pivot
+	# behind the panel, its wheel-shaped grip out in front
+	hinge = on(2.5, -2.4, -0.5)
+	c.joint(f"handle_gear{s}", hinge, "rotate", PORT, f"cockpit.gear{s}", [[0, 0], [1, 0.5]], positions=2)
+	tip = hinge + AFT * (2.4 * INCH) + UP * (0.3 * INCH)
+	c.piece("cockpit", cylinder(hinge, (tip - hinge), 0.15 * INCH, (tip - hinge).length, 10), f"handle_gear{s}")
+	c.piece("cockpit", cylinder(tip - AFT * (0.25 * INCH), AFT, 0.8 * INCH, 0.5 * INCH, 24), f"handle_gear{s}")
+	c.grip(f"handle_gear{s}", tip, 0.8 * INCH)
+	c.legend("LDG GEAR", on(2.5, -0.9, 0.02), AFT, 0.12 * INCH, "panel")
+
+	# the plate behind them, fixed
+	c.piece("cockpit", box(face + FORWARD * (0.25 * INCH), AFT, PLATE["width"] * INCH, PLATE["height"] * INCH, 0.25 * INCH))
+
+	# a level console beside the seat with a toggle on it (the exterior lights'
+	# kind), which the sun lights from above: where the canopy frame's and the
+	# controls' shadows show
+	top = at(CONSOLE["station"], CONSOLE["waterline"], -CONSOLE["buttline"]) + Vector((0, -offset[0] * INCH, offset[1] * INCH))
+	hinge = top + UP * (0.02 * INCH)
+	c.joint(f"switch_lights{s}", hinge, "rotate", PORT, f"cockpit.lights{s}", [[0, -0.35], [1, 0.35]], positions=2)
+	c.piece("cockpit", cylinder(hinge, UP, 0.11 * INCH, 0.6 * INCH, 8), f"switch_lights{s}")
+	c.piece("cockpit", cylinder(hinge + UP * (0.6 * INCH), UP, 0.16 * INCH, 0.12 * INCH, 10), f"switch_lights{s}")
+	c.grip(f"switch_lights{s}", hinge + UP * (0.65 * INCH), 0.18 * INCH)
+	c.legend("LIGHTS", top + UP * (0.02 * INCH) + FORWARD * (1.0 * INCH), UP, 0.12 * INCH, "console")
+	c.piece("cockpit", box(top - UP * (0.25 * INCH), UP, CONSOLE["width"] * INCH, CONSOLE["length"] * INCH, 0.25 * INCH))
+
+
+# ---- the instrument panel, from facts.json's layout.panel ----
+
+FACTS = json.loads((HERE / "facts.json").read_text())
+
+
+def plates(c, face, panels, depth, finish, seam=0.05):
+	# a module made of separate panels, each its own plate flush with the
+	# face over its box (across0, down0, across1, down1), the module's backing
+	# seam inches behind showing in the gaps between them, and each panel's
+	# fastener heads standing on it
+	c.piece("cockpit", slab(face.centre - face.normal * (depth * INCH), face.across, -face.down, face.normal, face.width * INCH, face.height * INCH,
+		(depth - seam) * INCH), finish=finish)
+	for spec in panels:
+		u0, v0, u1, v1 = spec["box"]
+		c.piece("cockpit", slab(face.at((u0 + u1) / 2, (v0 + v1) / 2, -seam), face.across, -face.down, face.normal, (u1 - u0) * INCH, (v1 - v0) * INCH,
+			seam * INCH), finish=spec.get("finish", finish))
+		head = spec.get("head", {})
+		for u, v in spec.get("fasteners", []):
+			c.piece("cockpit", disc(face.at(u, v), face.across, -face.down, face.normal, head["radius"] * INCH, head.get("proud", 0.02) * INCH, 10),
+				finish=head.get("finish", finish))
+
+
+def framed(c, face, window, depth, recess):
+	# a bezel round a display's window (across0, down0, across1, down1): four
+	# strips of the face's plate round the hole, and a back plate behind the
+	# glass so the hole shows the screen and nothing through it
+	u0, v0, u1, v1 = window
+	strips = [(0, 0, face.width, v0), (0, v1, face.width, face.height), (0, v0, u0, v1), (u1, v0, face.width, v1)]
+	for a0, b0, a1, b1 in strips:
+		if a1 - a0 > 1e-3 and b1 - b0 > 1e-3:
+			middle = face.at((a0 + a1) / 2, (b0 + b1) / 2, -depth)
+			c.piece("cockpit", slab(middle, face.across, -face.down, face.normal, (a1 - a0) * INCH, (b1 - b0) * INCH, depth * INCH))
+	# the back plate 0.05 in thick, its face 0.01 in behind the glass (screen()
+	# sets the glass depth + recess behind the face)
+	back = face.at((u0 + u1) / 2, (v0 + v1) / 2, -depth - recess - 0.06)
+	c.piece("cockpit", slab(back, face.across, -face.down, face.normal, (u1 - u0) * INCH, (v1 - v0) * INCH, 0.05 * INCH))
+
+
+def panel(c, layout):
+	# Each module of layout.panel: its face from its four corners (FS, WL,
+	# BL inches, triangulated from the cockpit photos), its plate (a frame
+	# round its window where it has a display), and its parts, each placed
+	# (across, down) inches on the face and sized from the square-on photo
+	# laid flat through those corners. A module naming a unit (the two DDIs
+	# are one) takes that unit's size, window and parts, each part's joint
+	# named for the module (display_left + button_6)
+	units = layout.get("units", {})
+	for name, module in sorted(layout["modules"].items()):
+		unit = units.get(module.get("unit"), {})
+		spec = {**unit, **module}
+		face = Face([at(*p) for p in module["corners"]])
+		if "window" in spec:
+			framed(c, face, spec["window"], spec.get("depth", 0.25), spec.get("recess", 0.2))
+		elif "panels" in spec:
+			plates(c, face, spec["panels"], spec.get("depth", 0.25), spec.get("finish", "black"))
+		elif "wells" in spec:
+			# a plate with round wells sunk into it, each a part may stand in
+			# (its sunk inches below the face): the plate open over each, the
+			# well's wall running on down past the plate to its floor
+			depth = spec.get("depth", 0.25)
+			corners = [face.at(0, 0), face.at(face.width, 0), face.at(face.width, face.height), face.at(0, face.height)]
+			holes = [[face.at(w["at"][0] + w["radius"] * math.cos(2 * math.pi * k / 24), w["at"][1] - w["radius"] * math.sin(2 * math.pi * k / 24)) for k in range(24)] for w in spec["wells"]]
+			c.piece("cockpit", holed_plate(corners, holes, depth * INCH, face.normal), finish=spec.get("finish", "black"))
+			for w in spec["wells"]:
+				if w["depth"] > depth:
+					c.piece("cockpit", tube(face.at(*w["at"], -w["depth"]), face.across, -face.down, face.normal, w["radius"] * INCH, (w["depth"] - depth) * INCH), finish=w.get("finish", "black"))
+				c.piece("cockpit", disc(face.at(*w["at"], -w["depth"] - 0.02), face.across, -face.down, face.normal, w["radius"] * INCH, 0.02 * INCH, 24), finish=w.get("finish", "black"))
+		else:
+			plate(c, face, spec.get("depth", 0.25), spec.get("finish", "black"), spec.get("outline"))
+		prefix = name + "_" if "unit" in module else ""
+		module_face = face
+		flanges = [(p["at"], p["flange"] / 2, p.get("proud", 0.3)) for p in spec.get("parts", []) if p["kind"] == "dial"]
+		for part in spec.get("parts", []):
+			# a part wholly within a dial's flange stands on the instrument's case, the flange's face (a knob or
+			# button at the case's corner), not on the panel under it; one wider than the case (a backing round it)
+			# stays on the panel
+			reach = [w / 2 for w in part["size"]] if "size" in part else [(part.get("skirt") or [part.get("radius", 0.0)])[0]] * 2
+			case = max((h for (u, v), half, h in flanges if part["kind"] != "dial" and "at" in part
+				and abs(part["at"][0] - u) + reach[0] <= half and abs(part["at"][1] - v) + reach[1] <= half), default=0.0)
+			face = module_face.sunk(part.get("sunk", 0.0) - case) if part.get("sunk") or case else module_face
+			kind, joint = part["kind"], (prefix + part["name"] if part.get("name") else None)
+			drive = f"cockpit.{joint}" if joint else None
+			if kind == "key":
+				key(c, joint, face, part["at"], *part["size"], part.get("proud", 0.15), part.get("travel", 0.06), drive, part.get("finish", "black"))
+				if "lamp" in part:
+					# a push light: its lens the key's whole face, riding it
+					lamp(c, joint, face, part["at"], *part["size"], 0.0, part["lamp"], part.get("finish", "black"), joint, part.get("proud", 0.15), draw=False)
+			elif kind == "button":
+				button(c, joint, face, part["at"], part["radius"], part.get("proud", 0.15), part.get("travel", 0.06), drive, part.get("finish", "black"))
+			elif kind == "knob":
+				knob(c, joint, face, part["at"], part["radius"], part.get("proud", 0.4), math.radians(part.get("turn", 270)), drive,
+					positions=part.get("positions"), sides=part.get("sides", 20), skirt=part.get("skirt"), finish=part.get("finish", "grey"),
+					slide=part.get("slide"), centre=part.get("centre"), inner=part.get("inner"), crank=part.get("crank"), paddle=part.get("paddle"), rim=part.get("rim"),
+					detents=part.get("detents"), well=part.get("sunk", 0) > 0)
+			elif kind == "toggle":
+				toggle(c, joint, face, part["at"], part["positions"], math.radians(part.get("throw", 20)), drive,
+					length=part.get("length", 0.55), horizontal=part.get("horizontal", False), bezel=part.get("bezel"))
+			elif kind == "guard":
+				guard(c, joint, face, part["at"], *part["size"], part.get("proud", 0.3), math.radians(part.get("open", 90)), drive, part.get("hinge", "top"), part.get("finish", "yellow"), part.get("stripes"), part.get("bars"))
+			elif kind == "lens":
+				lens(c, face, part["at"], *part["size"], part.get("proud", 0.04))
+			elif kind == "lamp":
+				lamp(c, joint, face, part["at"], *part["size"], part.get("proud", 0.06), part["colour"], part.get("finish", "black"))
+			elif kind == "lever":
+				lever(c, joint, face, part["at"], part["length"], math.radians(part.get("rest", 90)), math.radians(part["throw"]), drive,
+					part.get("positions", 2) if not part.get("smooth") else None, part.get("grip"), part.get("finish", "grey"), part.get("shaft", 0.12),
+					{k: part[k] for k in ("momentary", "twist", "pull", "button", "bands", "lamp") if k in part})
+			elif kind == "pull":
+				pull(c, joint, face, part["at"], part["stem"], part.get("travel", 1.0), drive, part["grip"], part.get("finish", "black"), part.get("radius", 0.12), part.get("twist"))
+			elif kind == "louver":
+				# an air louver: its dark opening, and its slats (count, standing
+				# out proud) across it, all turning together about the face's down
+				# (upright slats, steering left and right) or across (level ones)
+				# by turn degrees each way, anywhere between
+				u, v = part["at"]
+				w, h = part["size"]
+				c.piece("cockpit", slab(face.at(u, v), face.across, -face.down, face.normal, w * INCH, h * INCH, 0.01 * INCH), finish="black")
+				level = part.get("axis", "down") == "across"
+				axis = face.across if level else face.down
+				turn = math.radians(part.get("turn", 30))
+				c.joint(joint, face.at(u, v, part.get("proud", 0.3) / 2), "rotate", axis, drive, [[-1, -turn], [1, turn]], smooth=True)
+				n = part.get("slats", 3)
+				for k_ in range(n):
+					share = (k_ + 0.5) / n - 0.5
+					if level:
+						centre = face.at(u, v + share * h, part.get("proud", 0.3) / 2)
+						c.piece("cockpit", slab(centre - face.normal * (part.get("proud", 0.3) / 2 * INCH), face.across, -face.down, face.normal, (w - 0.1) * INCH, 0.05 * INCH, part.get("proud", 0.3) * INCH), joint, "grey")
+					else:
+						centre = face.at(u + share * w, v, part.get("proud", 0.3) / 2)
+						c.piece("cockpit", slab(centre - face.normal * (part.get("proud", 0.3) / 2 * INCH), face.across, -face.down, face.normal, 0.05 * INCH, (h - 0.1) * INCH, part.get("proud", 0.3) * INCH), joint, "grey")
+				c.grip(joint, face.at(u, v, part.get("proud", 0.3)), min(w, h) / 2 * INCH)
+			elif kind == "slider":
+				# a handle sliding in a straight slot from one end to the other
+				# ((across, down) inches), anywhere between, the drive's 0.5 its
+				# place as built (the slot's middle)
+				a, b = face.at(*part["from"]), face.at(*part["to"])
+				middle = (a + b) / 2
+				run = (b - a).length
+				c.joint(joint, middle, "slide", (b - a).normalized(), drive, [[0, -run / 2], [1, run / 2]], smooth=True)
+				c.piece("cockpit", slab(middle, face.across, -face.down, face.normal, part["size"][0] * INCH, part["size"][1] * INCH, part.get("proud", 0.4) * INCH), joint, part.get("finish", "black"))
+				c.grip(joint, middle + face.normal * (part.get("proud", 0.4) * INCH), max(part["size"]) * INCH)
+			elif kind == "vent":
+				vent(c, face, part["at"], part["radius"], part.get("proud", 0.15), part.get("finish", "black"))
+			elif kind == "screen":
+				screen(c, (prefix + part["display"]) if part.get("display") else name, face, part["corners"], part.get("recess", spec.get("recess", 0.2)) + spec.get("depth", 0.25) * ("window" in spec))
+			elif kind == "dial":
+				dial(c, part["dial"], face, part["at"], part["flange"], part["radius"], part.get("proud", 0.3))
+			elif kind == "block":
+				# a raised fixed part: a bezel's frame, a guard's housing, a
+				# striped warning placard; or, where it shows (name, shown: whether
+				# drive 0 shows it, parent: the joint it rides, grip: whether a hand
+				# works it), a stowed part or a flag a show joint hides
+				bone = "fixed"
+				if "show" in part:
+					shown = part["show"]
+					bone = shown["name"]
+					c.joint(bone, face.at(*part["at"]), "show", face.normal, f"cockpit.{bone}", [[0, 1], [1, 0]] if shown.get("shown", True) else [[0, 0], [1, 1]],
+						parent=shown.get("parent", "fixed"), positions=2)
+					if shown.get("grip", True):
+						c.grip(bone, face.at(*part["at"], part.get("proud", 0.2)), max(part["size"]) / 2 * INCH)
+				c.piece("cockpit", slab(face.at(*part["at"]), face.across, -face.down, face.normal, part["size"][0] * INCH, part["size"][1] * INCH, part.get("proud", 0.2) * INCH),
+					bone, finish=part.get("finish", "black"))
+				if "stripes" in part:
+					stripes(c, face, face.at(*part["at"], part.get("proud", 0.2)), *part["size"], part["stripes"], bone)
+			elif kind == "strip":
+				# a raised bar along the face from one point to another (a
+				# throttle quadrant's legend strip, a lever's arm), its screw
+				# heads standing on its top
+				strip(c, face, part["from"], part["to"], part["width"], part.get("proud", 0.1), part.get("finish", "black"), part.get("screws", []), part.get("head", {}), part.get("swing"))
+			elif kind == "brush":
+				# a slot closed by brushes, from one end's middle to the other's:
+				# the hair level with the face at the slot's sides, meeting a little
+				# lower along its middle
+				brush(c, face, part["from"], part["to"], part["width"], part.get("finish", "brush"))
+			else:
+				raise ValueError(f"layout.panel {name}: unknown part kind {kind}")
+			# a guard closed holds the switch under it at a position (holds:
+			# [switch, position]); a lamp lit by a switch of its own panel
+			# alone is lit at its position (lit: [switch, position]): both
+			# named in the module, resolved to drives once every joint is built
+			if "holds" in part:
+				c.joints[joint]["holds"] = {"joint": prefix + part["holds"][0], "value": part["holds"][1]}
+			if "lit" in part:
+				c.lamps[joint]["lit"] = {"joint": prefix + part["lit"][0], "value": part["lit"][1]}
+			# a part's legends are printed on its cap, 0.01 in above its top,
+			# riding its joint; offset (across, down) from its centre
+			top = part.get("proud", {"key": 0.15, "button": 0.15, "knob": 0.4, "block": 0.2, "guard": 0.3, "lamp": 0.06}.get(kind, 0.0))
+			for text, offset, height, *light in part.get("legends", []):
+				c.legend(text, face.at(part["at"][0] + offset[0], part["at"][1] + offset[1], top + 0.01), face.normal, height * INCH,
+					module.get("group", "panel"), joint if joint in c.hinges else "fixed", face.across, light[0] if light else None)
+		# the module's own legends, printed on its face: [text, [across, down],
+		# height] and, for one printed on a part standing on the face (a
+		# strip), how far out its top stands and the text's turn from across
+		# (degrees about the normal, positive from across toward up the face)
+		face = module_face
+		for text, centre, height, *rest in spec.get("legends", []):
+			out, turn = (rest + [0.0, 0.0])[:2]
+			t = math.radians(turn)
+			right = face.across * math.cos(t) - face.down * math.sin(t)
+			c.legend(text, face.at(*centre, out + 0.01), face.normal, height * INCH, module.get("group", "panel"), right=right)
+	if "glareshield" in layout:
+		meets = {side: Face([at(*p) for p in layout["modules"][name]["corners"]]) for side, name in layout["glareshield"]["meets"].items()}
+		hood(c, layout["glareshield"], meets)
+	for name, spec in sorted(layout.get("faces", {}).items()):
+		backing(c, spec, layout["modules"])
+	eye = at(FACTS["layout"]["eye"]["station"], FACTS["layout"]["eye"]["waterline"], 0)
+	for name, spec in sorted(layout.get("surfaces", {}).items()):
+		if name != "note":
+			ruled(c, spec, eye)
+	if "hud" in layout:
+		hud(c, layout["hud"])
+	if "stick" in layout:
+		stick(c, layout["stick"])
+	if "compass" in layout:
+		compass(c, layout["compass"])
+	if "seat" in layout:
+		seat(c, layout["seat"])
+	if "pedals" in layout:
+		pedals(c, layout["pedals"])
+	if "canopy" in layout:
+		canopy(c, layout["canopy"])
+	if "throttles" in layout:
+		throttles(c, layout["throttles"], layout["modules"])
+	governed(c, layout.get("rests", {}).get("joints", {}))
+
+
+def governed(c, rests):
+	# Each control's rest (its drive where the cockpit opens: a position, or
+	# a smooth knob's 0 to 1) and springs (the positions it springs back to
+	# rest from when let go), from layout.panel.rests; then each guard's
+	# holds and each lamp's lit, from the switch's name to its drive. Every
+	# name must be a joint and every value within its travel
+	def travel(name, value, what):
+		joint = c.joints.get(name)
+		if joint is None:
+			raise ValueError(f"{what}: no joint {name}")
+		if joint.get("smooth"):
+			if not 0 <= value <= 1:
+				raise ValueError(f"{what}: {name} turns 0 to 1, not {value}")
+		elif value not in range(joint.get("positions", 2)) or joint.get("momentary") or joint.get("flown"):
+			raise ValueError(f"{what}: {name} has no position {value}")
+		return joint
+	for name, spec in sorted(rests.items()):
+		joint = travel(name, spec["rest"], "layout.panel.rests")
+		joint["rest"] = spec["rest"]
+		if "springs" in spec:
+			if joint.get("smooth") or spec["rest"] in spec["springs"]:
+				raise ValueError(f"layout.panel.rests: {name} springs back from {spec['springs']} to {spec['rest']}")
+			for k in spec["springs"]:
+				travel(name, k, "layout.panel.rests springs")
+			joint["springs"] = spec["springs"]
+	for name, joint in sorted(c.joints.items()):
+		if "holds" in joint:
+			held = travel(joint["holds"]["joint"], joint["holds"]["value"], f"guard {name} holds")
+			joint["holds"] = {"drive": held["drive"], "value": joint["holds"]["value"]}
+	for name, lamp in sorted(c.lamps.items()):
+		if "lit" in lamp:
+			by = travel(lamp["lit"]["joint"], lamp["lit"]["value"], f"lamp {name} lit")
+			lamp["lit"] = {"drive": by["drive"], "value": lamp["lit"]["value"]}
+
+
+# ---- the glareshield, the panel's own face and the HUD (layout.panel) ----
+
+def resample(points, n):
+	# a polyline (Vectors) at n points evenly along its length
+	lengths = [0.0]
+	for a, b in zip(points, points[1:]):
+		lengths.append(lengths[-1] + (b - a).length)
+	out, j = [], 0
+	for k in range(n):
+		s = lengths[-1] * k / (n - 1)
+		while j < len(points) - 2 and lengths[j + 1] < s:
+			j += 1
+		span = lengths[j + 1] - lengths[j]
+		out.append(points[j].lerp(points[j + 1], (s - lengths[j]) / span if span > 0 else 0.0))
+	return out
+
+
+def grid(c, rows, finish, outward):
+	# a surface through rows of points (each row the same length), each quad
+	# wound so its normal leans toward outward(its middle)
+	width = len(rows[0])
+	vertices = [p for row in rows for p in row]
+	faces = []
+	for i in range(len(rows) - 1):
+		for j in range(width - 1):
+			a, b, d, e = i * width + j, i * width + j + 1, (i + 1) * width + j + 1, (i + 1) * width + j
+			quad = (a, b, d, e)
+			normal = (vertices[b] - vertices[a]).cross(vertices[e] - vertices[a])
+			if normal.length > 1e-12 and normal.dot(outward((vertices[a] + vertices[d]) / 2)) < 0:
+				quad = quad[::-1]
+			faces.append(quad)
+	c.piece("cockpit", (vertices, faces), finish=finish)
+
+
+def hood(c, spec, meets):
+	# The glareshield: the padded hood over the upper panel (lusterless black,
+	# MIL-C-8779E 3.5.1.6). Its aft edge is the lip traced in the cockpit
+	# photos, each side from its inboard end beside the HUD to its foot on the
+	# sill; its top runs forward and down from the lip to the windscreen's base
+	# (the exterior's glass edge), column by column at the same share of each
+	# line's length; the lip rolls under by its thickness, the traced edge its
+	# middle, and its underside runs from the roll's foot square back to the
+	# face of the module under that side's lip (meets: a Face for each side,
+	# left and right), so the hood closes on the panel's face
+	n = spec.get("samples", 64)
+	aft = resample([at(*p) for p in reversed(spec["lips"]["left"])] + [at(*p) for p in spec["lips"]["right"]], n)
+	base = resample([at(*p) for p in spec["base"]], n)
+	r = spec["thickness"] / 2 * INCH
+	columns, axes = [], []
+	for i in range(n):
+		along = (aft[min(i + 1, n - 1)] - aft[max(i - 1, 0)]).normalized()
+		forward = base[i] - aft[i]
+		forward = (forward - along * forward.dot(along)).normalized()   # across the lip, from its edge toward the windscreen
+		normal = along.cross(forward)
+		if normal.dot(UP) < 0:
+			normal = -normal   # the top's outward side
+		centre = aft[i] + forward * r
+		roll = [centre - forward * (r * math.cos(math.radians(a))) + normal * (r * math.sin(math.radians(a))) for a in (90, 60, 30, 0, -30, -60, -90)]
+		top = [base[i], base[i].lerp(roll[0], 0.5)]
+		if "hidden" in spec:
+			# past the lip the top falls below the sight line over it from the
+			# highest viewpoint that sees nothing of it, down to the base's
+			# height, then runs forward to the base
+			view = at(*spec["hidden"])
+			drop = roll[0] - view
+			if drop.z < 0:
+				knee = roll[0] + drop * ((base[i].z - roll[0].z) / drop.z)
+				# only where the fold falls between the lip and the base: inboard
+				# of the base and aft of it, never out through the cockpit's side
+				if abs(knee.y) <= abs(base[i].y) and knee.x <= max(base[i].x, roll[0].x) and knee.x >= min(base[i].x, roll[0].x):
+					top[1] = knee
+		face = meets["left" if aft[i].y >= 0 else "right"]   # Blender's y is port
+		foot = roll[-1] - face.normal * (roll[-1] - face.centre).dot(face.normal)
+		columns.append(top + roll + [foot])
+		axes.append((centre, normal))
+	rows = [list(row) for row in zip(*columns)]
+
+	def outward(p):
+		# away from the nearest column's rolled edge's axis
+		k = min(range(n), key=lambda i: (axes[i][0] - p).length)
+		d = p - axes[k][0]
+		return d if d.length > 1e-9 else axes[k][1]
+
+	grid(c, rows, spec.get("finish", "black"), outward)
+
+
+def earclip(polygon):
+	# triangles (index triples, counter-clockwise) filling a simple polygon of
+	# 2D points given counter-clockwise
+	left = list(range(len(polygon)))
+	triangles = []
+
+	def cross(o, a, b):
+		return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+	while len(left) > 3:
+		for k in range(len(left)):
+			i, j, m = left[k - 1], left[k], left[(k + 1) % len(left)]
+			a, b, d = polygon[i], polygon[j], polygon[m]
+			if cross(a, b, d) <= 1e-12:
+				continue
+			if any(cross(a, b, polygon[q]) >= 0 and cross(b, d, polygon[q]) >= 0 and cross(d, a, polygon[q]) >= 0 for q in left if q not in (i, j, m)):
+				continue
+			triangles.append((i, j, m))
+			del left[k]
+			break
+		else:
+			raise ValueError("earclip: the outline is not a simple polygon")
+	triangles.append(tuple(left))
+	return triangles
+
+
+def flat_plate(points, depth, toward):
+	# a plate whose front face fills the outline (points on one plane, either
+	# winding), its normal leaning toward `toward`, depth behind it: (vertices,
+	# faces)
+	centre = sum(points, Vector()) / len(points)
+	normal = Vector()
+	for a, b in zip(points, points[1:] + points[:1]):
+		normal += (a - centre).cross(b - centre)
+	normal.normalize()
+	if normal.dot(toward) < 0:
+		normal = -normal
+	right, up = frame(normal)
+	flat = [((p - centre).dot(right), (p - centre).dot(up)) for p in points]
+	if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(flat, flat[1:] + flat[:1])) < 0:
+		points, flat = points[::-1], flat[::-1]
+	count = len(points)
+	vertices = [p - normal * (p - centre).dot(normal) for p in points]
+	vertices += [p - normal * depth for p in vertices]
+	front = earclip(flat)
+	faces = list(front) + [(count + a, count + d, count + b) for a, b, d in front]
+	faces += [(count + i, count + (i + 1) % count, (i + 1) % count, i) for i in range(count)]
+	return vertices, faces
+
+
+def holed_plate(points, holes, depth, toward):
+	# flat_plate with holes: each hole an outline inside the plate (its points
+	# laid onto the plate's plane), open through the plate's depth, its walls
+	# facing into it
+	centre = sum(points, Vector()) / len(points)
+	normal = Vector()
+	for a, b in zip(points, points[1:] + points[:1]):
+		normal += (a - centre).cross(b - centre)
+	normal.normalize()
+	if normal.dot(toward) < 0:
+		normal = -normal
+	right, up = frame(normal)
+	def flat(loop):
+		return [((p - centre).dot(right), (p - centre).dot(up)) for p in loop]
+	def area(loop):
+		f = flat(loop)
+		return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(f, f[1:] + f[:1]))
+	loops = [points if area(points) > 0 else points[::-1]] + [hole if area(hole) < 0 else hole[::-1] for hole in holes]
+	front = [p - normal * (p - centre).dot(normal) for loop in loops for p in loop]
+	count = len(front)
+	vertices = front + [p - normal * depth for p in front]
+	faces = []
+	for a, b, d in tessellate_polygon([[Vector((x, y, 0)) for x, y in flat(loop)] for loop in loops]):
+		if (vertices[b] - vertices[a]).cross(vertices[d] - vertices[a]).dot(normal) < 0:
+			b, d = d, b
+		faces += [(a, b, d), (count + a, count + d, count + b)]
+	start = 0
+	for loop in loops:
+		n = len(loop)
+		faces += [(count + start + i, count + start + (i + 1) % n, start + (i + 1) % n, start + i) for i in range(n)]
+		start += n
+	return vertices, faces
+
+
+def backing(c, spec, modules):
+	# A flat face of the panel behind and round its modules (layout.panel
+	# faces): an outline of points (FS, WL, BL) on one plane, filled, depth
+	# behind it, its front toward the pilot; open where the modules it names
+	# (holes) stand in it, so their windows show their glass
+	outline = [at(*p) for p in spec["outline"]]
+	holes = [[at(*p) for p in modules[name]["corners"]] for name in spec.get("holes", [])]
+	shape = holed_plate(outline, holes, spec.get("depth", 0.25) * INCH, -FORWARD) if holes else flat_plate(outline, spec.get("depth", 0.25) * INCH, -FORWARD)
+	c.piece("cockpit", shape, finish=spec.get("finish", "black"))
+
+
+def resampled(points, n):
+	# a polyline's points moved to n even steps along its length
+	lengths = [0.0]
+	for p, q in zip(points, points[1:]):
+		lengths.append(lengths[-1] + (q - p).length)
+	out, k = [], 0
+	for i in range(n):
+		s = lengths[-1] * i / (n - 1)
+		while k < len(points) - 2 and lengths[k + 1] < s:
+			k += 1
+		span = lengths[k + 1] - lengths[k]
+		out.append(points[k].lerp(points[k + 1], (s - lengths[k]) / span if span > 0 else 0.0))
+	return out
+
+
+def ruled(c, spec, eye):
+	# A surface of the cockpit's shell (layout.panel surfaces: its walls, the
+	# consoles' tops and faces, the floor) ruled between two measured lines
+	# (a and b, points FS, WL BL in, each run the same way), samples steps
+	# along each, turned to face the eye and given thickness away from it
+	# so it closes
+	n = spec.get("samples", 9)
+	rows = [resampled([at(*p) for p in spec[side]], n) for side in ("a", "b")]
+	front = [p for i in range(n) for p in (rows[0][i], rows[1][i])]
+	back = [p + (p - eye).normalized() * (spec.get("thickness", 0.1) * INCH) for p in front]
+	quads = [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n - 1)]
+	middle = sum(front, Vector()) / len(front)
+	a, b, d = (front[k] for k in quads[(n - 1) // 2][:3])
+	if (b - a).cross(d - b).dot(eye - middle) < 0:
+		quads = [tuple(reversed(q)) for q in quads]
+	faces = list(quads) + [tuple(len(front) + k for k in reversed(q)) for q in quads]
+	edges = collections.Counter((q[k], q[(k + 1) % 4]) for q in quads for k in range(4))
+	for (u, v) in edges:
+		if (v, u) not in edges:
+			faces.append((v, u, len(front) + u, len(front) + v))
+	c.piece("cockpit", (front + back, faces), finish=spec.get("finish", "black"))
+
+
+def bar(a, b, width, depth, across):
+	# a straight bar of rectangular section from a to b: width along across
+	# (made square to the bar), depth square to both
+	axis = (b - a).normalized()
+	side = (across - axis * across.dot(axis)).normalized()
+	other = axis.cross(side)
+	corners = [side * (s * width / 2) + other * (t * depth / 2) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+	if side.cross(other).dot(axis) < 0:
+		corners.reverse()
+	return prism(corners, a, axis, (b - a).length)
+
+
+def hud(c, spec):
+	# The HUD's frame and combiner (layout.panel hud): each post an open frame
+	# of bars (legs from the HUD's body up to the top, and the top bar), a
+	# plate its width across the jet, and the glass plates between the posts,
+	# each on its corners
+	for side in ("left", "right"):
+		post = spec["posts"][side]
+		for a, b in post["legs"]:
+			c.piece("cockpit", bar(at(*a), at(*b), post["width"] * INCH, post["depth"] * INCH, PORT), finish="black")
+	for name, plate in sorted(spec["glass"].items()):
+		c.piece("glass", flat_plate([at(*p) for p in plate["corners"]], plate["thickness"] * INCH, -FORWARD))
+		c.combiner.append([exported(at(*p)) for p in plate["corners"]])
+
+
+# ---- the stick (layout.panel stick) ----
+
+def loft(rings):
+	# a closed solid through rings of points (each the same count, wound the
+	# same way), capped at both ends
+	n, m = len(rings[0]), len(rings)
+	vertices = [p for ring in rings for p in ring]
+	faces = [tuple(range(n - 1, -1, -1)), tuple((m - 1) * n + k for k in range(n))]
+	for i in range(m - 1):
+		faces += [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for k in range(n)]
+	return vertices, faces
+
+
+def ellipse(centre, axis, across, fore, sides=16):
+	# a ring square to axis: across half-wide along the level side, fore
+	# half-deep along the axis's forward side, wound counter-clockwise seen
+	# from where axis points
+	a = axis.normalized()
+	side = a.cross(FORWARD)
+	if side.length < 1e-6:
+		side = PORT.copy()
+	side.normalize()
+	front = a.cross(side).normalized()   # side x front = axis: counter-clockwise seen from where axis points
+	return [centre + side * (across * INCH * math.cos(2 * math.pi * k / sides)) + front * (fore * INCH * math.sin(2 * math.pi * k / sides)) for k in range(sides)]
+
+
+def swept(path, radius, sides=8):
+	# a round bar along a path of points, capped at both ends: each ring square
+	# to the path, its frame carried along the path so the rings do not twist
+	tangents = [(path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized() for i in range(len(path))]
+	normal = tangents[0].orthogonal().normalized()
+	rings = []
+	for p, t in zip(path, tangents):
+		normal = (normal - t * normal.dot(t)).normalized()
+		binormal = t.cross(normal)   # normal x binormal = t: counter-clockwise seen from where the path runs
+		rings.append([p + normal * (radius * math.cos(2 * math.pi * k / sides)) + binormal * (radius * math.sin(2 * math.pi * k / sides)) for k in range(sides)])
+	return loft(rings)
+
+
+def compass(c, spec):
+	# The standby magnetic compass (layout.panel.compass): a square flange
+	# whose aft face, its round window's centre at `window` (FS, WL, BL), is
+	# turned `turn` degrees inboard of straight aft and tilted `tilt` degrees
+	# up; the round bowl behind it; a plate over its top running on outboard
+	# as the bracket to the windscreen arch, a web under that; inside, the
+	# card, a drum turning about the jet's vertical, its headings printed
+	# round its band and decreasing to the right, seen through the window
+	# behind a lubber line. The card is flown: its drive is the heading the
+	# compass reads (degrees), set by the engine, with no grip
+	window = at(*spec["window"])
+	turn, tilt = math.radians(spec["turn"]), math.radians(spec["tilt"])
+	inboard = PORT if spec["window"][2] > 0 else -PORT
+	normal = (AFT * math.cos(turn) + inboard * math.sin(turn)) * math.cos(tilt) + UP * math.sin(tilt)
+	right = UP.cross(normal).normalized()   # the pilot's right on the face
+	up = normal.cross(right)
+	width, height = spec["face"]
+	flange, opening, finish = spec["flange"], spec["opening"], spec.get("finish", "black")
+	corners = [window + right * (a * width / 2 * INCH) + up * (b * height / 2 * INCH) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+	circle = lambda radius, out=0.0: [window + normal * (out * INCH) + (right * math.cos(2 * math.pi * k / 32) + up * math.sin(2 * math.pi * k / 32)) * (radius * INCH) for k in range(32)]
+	c.piece("cockpit", holed_plate(corners, [circle(opening)], flange * INCH, normal), finish=finish)
+	bezel = spec["bezel"]
+	c.piece("cockpit", holed_plate(circle(opening + bezel["width"], bezel["proud"]), [circle(opening, bezel["proud"])], bezel["proud"] * INCH, normal), finish=bezel.get("finish", "grey"))
+	bowl = spec["bowl"]
+	c.piece("cockpit", cylinder(window - normal * ((flange + bowl["length"]) * INCH), normal, bowl["radius"] * INCH, bowl["length"] * INCH, 32), finish=finish)
+	# the plate over the top, from the bowl's back to `reach` aft of the face and on outboard to the arch, and the web under it
+	top, bracket = spec["top"], spec["bracket"]
+	back = flange + bowl["length"]
+	c.piece("cockpit", slab(window + up * (height / 2 * INCH) + normal * ((top["reach"] - back) / 2 * INCH) + right * (bracket["reach"] / 2 * INCH), right, normal, up,
+		(width + bracket["reach"]) * INCH, (back + top["reach"]) * INCH, top["thickness"] * INCH), finish=finish)
+	c.piece("cockpit", slab(window + right * ((width + bracket["reach"]) / 2 * INCH) + up * ((height - bracket["height"]) / 2 * INCH) - normal * (back / 2 * INCH), right, up, normal,
+		bracket["reach"] * INCH, bracket["height"] * INCH, bracket["thickness"] * INCH), finish=finish)
+	# the card, its aft-most face inset behind the window, and the lubber line in front of it
+	card = spec["card"]
+	radius, band, inset = card["radius"], card["height"], card["inset"]
+	aft = (normal - UP * normal.dot(UP)).normalized()
+	side = UP.cross(aft)
+	centre = window - aft * ((inset + radius) * INCH)
+	c.joint("compass_card", centre, "rotate", UP, "cockpit.compass", [[0, 0], [360, 2 * math.pi]], flown=True)
+	c.piece("cockpit", cylinder(centre - UP * (band / 2 * INCH), UP, radius * INCH, band * INCH, 48), "compass_card", card.get("finish", "black"))
+	names = {0: "N", 90: "E", 180: "S", 270: "W"}
+	for heading in range(0, 360, 5):
+		# a heading's place on the band: decreasing to the pilot's right, as the card reads through its window
+		angle = -math.radians(heading)
+		out = aft * math.cos(angle) + side * math.sin(angle)
+		tangent = UP.cross(out)
+		tick = card["ticks"][0] if heading % 10 == 0 else card["ticks"][1]
+		c.piece("cockpit", slab(centre + out * (radius * INCH) + UP * ((card["tick"] + tick / 2) * INCH), tangent, UP, out, 0.025 * INCH, tick * INCH, 0.01 * INCH), "compass_card", "screw")
+		if heading % 30 == 0:
+			c.legend(names.get(heading, str(heading // 10)), centre + out * ((radius + 0.01) * INCH) + UP * (card["text"] * INCH), out, card["legend"] * INCH,
+				"panel", "compass_card", tangent)
+	lubber = spec["lubber"]
+	c.piece("cockpit", slab(window - normal * (inset / 2 * INCH), right, up, normal, lubber[0] * INCH, lubber[1] * INCH, 0.01 * INCH), finish="screw")
+
+
+def stick(c, spec):
+	# The control stick at rest: the shaft from its floor fitting (base) up to
+	# the collar (neck), the collar ring, and the grip lofted through its
+	# sections from the collar to the crown (top), each section (share of
+	# the way, half its width across, half its depth fore and aft, its
+	# middle's offset forward of the line, and optionally to starboard of
+	# it), inches; the red weapon release button on the crown
+	base, neck, top = at(*spec["base"]), at(*spec["neck"]), at(*spec["top"])
+	shaft = neck - base
+	# where it moves (spec "pivot": its depth below the floor fitting along the
+	# shaft's line, and the grip's travel each way at the crown, inches): a
+	# pitch joint about the jet's lateral axis, positive carrying the grip aft,
+	# and under it a roll joint about the fore and aft axis, positive carrying
+	# it to starboard, both flown (cockpit.pitch and cockpit.roll, -1 to 1)
+	bone = None
+	if "pivot" in spec:
+		pivot = base - shaft.normalized() * (spec["pivot"]["depth"] * INCH)
+		# each joint's angle carries the crown its travel along the chord, from the crown's own distance off
+		# that joint's axis (the crown stands forward of the pivot, so it sits nearer the roll axis than the pitch's)
+		arm = top - pivot
+		def swing(travel, axis):
+			reach = (arm - axis * arm.dot(axis)).length / INCH
+			return 2 * math.asin(travel / (2 * reach))
+		pitch, roll = swing(spec["pivot"]["travel"][0], PORT), swing(spec["pivot"]["travel"][1], FORWARD)
+		c.joint("stick_pitch", pivot, "rotate", -PORT, "cockpit.pitch", [[-1, -pitch], [1, pitch]], flown=True)
+		c.joint("stick_roll", pivot, "rotate", FORWARD, "cockpit.roll", [[-1, -roll], [1, roll]], parent="stick_pitch", flown=True)
+		bone = "stick_roll"
+	c.piece("cockpit", loft([ellipse(base, shaft, spec["shaft"], spec["shaft"]), ellipse(neck, shaft, spec["shaft"], spec["shaft"])]), bone, spec.get("finish", "black"))
+	collar = spec["collar"]
+	c.piece("cockpit", loft([ellipse(neck - shaft.normalized() * (collar["height"] * INCH / 2), shaft, collar["radius"], collar["radius"]),
+		ellipse(neck + shaft.normalized() * (collar["height"] * INCH / 2), shaft, collar["radius"], collar["radius"])]), bone, collar.get("finish", "grey"))
+	grip = top - neck
+	g = grip.normalized()
+	ahead = (FORWARD - g * FORWARD.dot(g)).normalized()
+	starboard = (-PORT + g * PORT.dot(g)).normalized()   # Blender's y is port
+	rings = [ellipse(neck.lerp(top, t) + ahead * (offset * INCH) + starboard * ((side[0] if side else 0) * INCH), grip, across, fore)
+		for t, across, fore, offset, *side in spec["grip"]]
+	c.piece("cockpit", loft(rings), bone, spec.get("finish", "black"))
+	hoop = spec.get("hoop")
+	if hoop:
+		c.piece("cockpit", swept([at(*p) for p in hoop["path"]], hoop["radius"] * INCH), bone, hoop.get("finish", spec.get("finish", "black")))
+	button = spec.get("release")
+	if button:
+		where = at(*button["at"])
+		release = dict(button, motion="press")
+		if button.get("name"):
+			switch(c, button["name"], where, *frame(grip)[:2], grip.normalized(), release, bone or "fixed")
+		c.piece("cockpit", disc(where, *frame(grip)[:2], grip.normalized(), button["radius"] * INCH, button.get("proud", 0.1) * INCH), button.get("name") or bone, button.get("finish", "red"))
+	# its other switches, each at a share of the way up the grip (between the
+	# sections either side) on one of its sides, on the grip's surface there:
+	# ahead (the trigger's and paddle's face), left, right (the pilot's), or the crown
+	sections = spec["grip"]
+	for sw in spec.get("switches", []):
+		t = sw["at"]
+		lo = max((row for row in sections if row[0] <= t), key=lambda row: row[0])
+		hi = min((row for row in sections if row[0] >= t), key=lambda row: row[0])
+		f = 0 if hi[0] == lo[0] else (t - lo[0]) / (hi[0] - lo[0])
+		across, fore, offset = (lo[i] + (hi[i] - lo[i]) * f for i in (1, 2, 3))
+		side_offset = ((lo[4] if len(lo) > 4 else 0) + ((hi[4] if len(hi) > 4 else 0) - (lo[4] if len(lo) > 4 else 0)) * f)
+		middle = neck.lerp(top, t) + ahead * (offset * INCH) + starboard * (side_offset * INCH)
+		normal, reach = {"ahead": (ahead, fore), "left": (-starboard, across), "right": (starboard, across), "crown": (g, 0.0)}[sw["side"]]
+		if sw["side"] == "crown":
+			middle = top
+		hinge = middle + normal * (reach * INCH) + g * (sw.get("lift", 0.0) * INCH)
+		up = g if sw["side"] != "crown" else ahead
+		right = up.cross(normal).normalized()
+		depth = (sw.get("proud", 0.1) + 0.05) * INCH
+		foot = hinge - normal * (0.05 * INCH)   # the cap's foot, sunk a little into the grip (its own name: the boot below stands on the shaft's base)
+		if "radius" in sw:
+			shape = disc(foot, right, up, normal, sw["radius"] * INCH, depth)
+		else:
+			shape = slab(foot, right, up, normal, sw["size"][0] * INCH, sw["size"][1] * INCH, depth)
+		switch(c, sw.get("name"), hinge, right, up, normal, sw, bone or "fixed")
+		c.piece("cockpit", shape, (motion_names(sw) or [bone])[-1], sw.get("finish", "black"))
+	if "boot" in spec:
+		# the rubber boot round the shaft's foot, fixed to the floor fitting
+		b = spec["boot"]
+		c.piece("cockpit", loft([ellipse(base - shaft.normalized() * (b["height"] * INCH), shaft, b["radius"], b["radius"]),
+			ellipse(base, shaft, b["top"], b["top"])]), finish=b.get("finish", "black"))
+
+
+def seat(c, spec):
+	# The ejection seat (layout.panel seat), its parts boxes and bars in the
+	# jet's stations: the cushion's two thigh pads, sloping from their front
+	# edge down to the seat's back, with the notch between them at the front;
+	# the bucket under the cushion; the side plates beside it; the back pad
+	# leaning aft from the cushion's back; the headbox above it with its
+	# headrest pad; and the handles: the ejection handle's loop rising from the
+	# notch, in yellow and black bands, pulled up; the emergency oxygen
+	# handle's green ring on the left side; the SAFE/ARMED handle and the
+	# manual override handle on the right
+	k = spec["cushion"]
+	front, back = k["front"], k["back"]   # [FS, WL] of the pads' front top edge and back top edge
+	# the bucket rides up and down on the seat's rails (NATOPS 2.15.3.12): the
+	# cushion, the bucket, its side plates, the back pad and every handle on
+	# it, driven by the bucket position switch's motor (flown: the engine
+	# sets it), -1 lowest to 1 highest, the built height the middle; the
+	# headbox stays on the main beams
+	rise = spec.get("travel", 0.0) * INCH
+	bucket_bone = "fixed"
+	if rise:
+		c.joint("seat_bucket", at(spec["bucket"]["front"], spec["bucket"]["bottom"], 0), "slide", UP, "cockpit.seat_bucket", [[-1, -rise / 2], [1, rise / 2]], flown=True)
+		bucket_bone = "seat_bucket"
+	half, notch = k["half"], k["notch"]   # the pads' outer half width; the notch [width, depth]
+	t = k["thickness"]
+	depth = notch[1] / (back[0] - front[0])   # the notch's depth as a share of the pad's length
+	nose = (front[0] + notch[1], front[1] + (back[1] - front[1]) * depth)
+	a, b = at(front[0], front[1], 0), at(back[0], back[1], 0)
+	slope = (b - a).normalized()
+	up = -PORT.cross(slope).normalized()
+	if up.z < 0:
+		up = -up   # square to the slope, upward
+	for side in (-1, 1):
+		inner, outer = side * notch[0] / 2, side * half
+		# a pad's top, from the front edge's outer corner round the notch's side and back to the seat's back,
+		# the two pads meeting on the centreline behind the notch
+		ring = [at(*front, outer), at(*front, inner), at(*nose, inner), at(*nose, 0), at(*back, 0), at(*back, outer)]
+		points = [p_ - a for p_ in ring]
+		area = sum(p_.cross(q).dot(up) for p_, q in zip(points, points[1:] + points[:1]))
+		if area < 0:
+			points.reverse()
+		c.piece("cockpit", prism(points, a - up * (t * INCH), up, t * INCH), bucket_bone, finish=k.get("finish", "cushion"))
+	bucket = spec["bucket"]
+	c.piece("cockpit", box_between(at(bucket["front"], bucket["bottom"], -bucket["half"]), at(bucket["back"], min(front[1], back[1]) - t, bucket["half"])), bucket_bone, finish=bucket.get("finish", "grey"))
+	plates = spec["plates"]
+	for side in (-1, 1):
+		f0, f1 = plates["front"], plates["back"]
+		w0, (wa, wb) = plates["bottom"], plates["top"]
+		y0, y1 = side * plates["half"], side * (plates["half"] + plates["thickness"])
+		pts = [at(f0, w0, 0), at(f1, w0, 0), at(f1, wb, 0), at(f0, wa, 0)]
+		axis = -PORT
+		area = sum(p.cross(q).dot(axis) for p, q in zip(pts, pts[1:] + pts[:1]))
+		if area < 0:
+			pts.reverse()
+		c.piece("cockpit", prism(pts, Vector((0, -min(y0, y1) * INCH, 0)), axis, abs(y1 - y0) * INCH), bucket_bone, finish=plates.get("finish", "grey"))
+	pad = spec["back"]
+	foot, head = at(pad["foot"][0], pad["foot"][1], 0), at(pad["head"][0], pad["head"][1], 0)
+	up = (head - foot).normalized()
+	face = up.cross(-PORT).normalized()
+	if face.dot(FORWARD) < 0:
+		face = -face   # the pad's front, toward the pilot
+	# the backpad (SJU-17A, NATOPS 2.15.3.13) moving forward through three
+	# detents with its adjustment handle (the same drive: UP, MIDDLE, DOWN
+	# carry it from aft to full forward)
+	backrest = spec.get("backrest")
+	pad_bone = bucket_bone
+	if backrest:
+		steps = backrest["travel"] * INCH
+		lever_spec = backrest["handle"]
+		c.joint("seat_backrest", foot, "slide", face, "cockpit.seat_backrest_handle", [[0, 0], [1, steps / 2], [2, steps]], parent=bucket_bone, flown=True)   # follows its handle's drive
+		pad_bone = "seat_backrest"
+		pivot, tip = at(*lever_spec["pivot"]), at(*lever_spec["tip"])
+		throw = math.radians(lever_spec["throw"])
+		c.joint("seat_backrest_handle", pivot, "rotate", -PORT, "cockpit.seat_backrest_handle", [[0, 0], [1, throw / 2], [2, throw]], parent=bucket_bone, positions=3)
+		c.piece("cockpit", swept([pivot, tip], lever_spec["tube"] * INCH, 10), "seat_backrest_handle", lever_spec.get("finish", "black"))
+		c.piece("cockpit", spheroid(tip, tip - pivot, lever_spec["knob"] / 2 * INCH, lever_spec["knob"] * 1.4 * INCH, 12, 6), "seat_backrest_handle", lever_spec.get("finish", "black"))
+		c.grip("seat_backrest_handle", tip, lever_spec["knob"] * INCH)
+	c.piece("cockpit", slab(foot.lerp(head, 0.5) - face * (pad["thickness"] * INCH), -PORT, up, face, pad["half"] * 2 * INCH, (head - foot).length, pad["thickness"] * INCH),
+		pad_bone, finish=pad.get("finish", "cushion"))
+	c.piece("cockpit", slab(foot.lerp(head, 0.5) - face * ((pad["thickness"] + pad["frame"]) * INCH), -PORT, up, face, (pad["half"] + 1.0) * 2 * INCH,
+		(head - foot).length + 1.0 * INCH, pad["frame"] * INCH), pad_bone, finish=plates.get("finish", "grey"))
+	# the headbox: its front raked back from its foot to its top where
+	# `front` gives the two ([at the bottom, at the top]), its headrest pad
+	# on that face
+	h = spec["headbox"]
+	low, high = h["front"] if isinstance(h["front"], list) else (h["front"], h["front"])
+
+	def face(wl):
+		return low + (high - low) * (wl - h["bottom"]) / (h["top"] - h["bottom"])
+
+	side = [(low, h["bottom"]), (h["back"], h["bottom"]), (h["back"], h["top"]), (high, h["top"])]
+	points = [at(f, w, 0) - at(low, h["bottom"], 0) for f, w in side]
+	if sum(a.cross(b).dot(-PORT) for a, b in zip(points, points[1:] + points[:1])) < 0:
+		points.reverse()
+	c.piece("cockpit", prism(points, at(low, h["bottom"], -h["half"]), -PORT, 2 * h["half"] * INCH), finish=h.get("finish", "black"))
+	rest = h.get("headrest")
+	if rest:
+		pad = [(face(rest["bottom"]) - rest["thickness"], rest["bottom"]), (face(rest["bottom"]), rest["bottom"]), (face(rest["top"]), rest["top"]), (face(rest["top"]) - rest["thickness"], rest["top"])]
+		points = [at(f, w, 0) - at(*pad[0], 0) for f, w in pad]
+		if sum(a.cross(b).dot(-PORT) for a, b in zip(points, points[1:] + points[:1])) < 0:
+			points.reverse()
+		c.piece("cockpit", prism(points, at(*pad[0], -rest["half"]), -PORT, 2 * rest["half"] * INCH), finish=rest.get("finish", "cushion"))
+	handle = spec["handle"]
+	top, width, height, tube = at(*handle["top"]), handle["width"], handle["height"], handle["tube"]
+	c.joint("seat_ejection", top - UP * ((height - tube) * INCH), "slide", UP, "cockpit.seat_ejection", [[0, 0], [1, handle["travel"] * INCH]], parent=bucket_bone, positions=2)   # hinged between its legs' feet
+	# the loop: its legs down from the bar's ends, the bar's corners rounded
+	r = handle.get("corner", 0.6)
+	half_w = width / 2 - tube
+	points = [(-half_w, -height + tube)]
+	for k_ in range(9):
+		a_ = math.pi / 2 * k_ / 8
+		points.append((-half_w + r - r * math.cos(a_), -r + r * math.sin(a_)))
+	for k_ in range(9):
+		a_ = math.pi / 2 * k_ / 8
+		points.append((half_w - r + r * math.sin(a_), -r + r * math.cos(a_)))
+	points.append((half_w, -height + tube))
+	world = [top + (-PORT) * (u * INCH) + UP * (v * INCH) for u, v in points]
+	# cut into bands along its length, alternating yellow and black
+	lengths = [0.0]
+	for p, q in zip(world, world[1:]):
+		lengths.append(lengths[-1] + (q - p).length)
+	band = handle["band"] * INCH
+	marks = [i * band for i in range(int(lengths[-1] / band) + 1)] + [lengths[-1]]
+	def along(d):
+		for i in range(len(world) - 1):
+			if lengths[i + 1] >= d:
+				f = (d - lengths[i]) / max(lengths[i + 1] - lengths[i], 1e-12)
+				return world[i].lerp(world[i + 1], f)
+		return world[-1]
+	for n, (d0, d1) in enumerate(zip(marks, marks[1:])):
+		if d1 - d0 < 1e-6:
+			continue
+		inner_pts = [along(d0)] + [p for p, d in zip(world, lengths) if d0 < d < d1] + [along(d1)]
+		c.piece("cockpit", swept(inner_pts, tube * INCH, 10), "seat_ejection", "yellow" if n % 2 == 0 else "black")
+	c.grip("seat_ejection", top, width / 2 * INCH)
+	ring = spec["oxygen"]
+	centre = at(*ring["at"])
+	c.joint("seat_oxygen", centre, "slide", UP, "cockpit.seat_oxygen", [[0, 0], [1, ring["travel"] * INCH]], parent=bucket_bone, positions=2)
+	loop = [centre + FORWARD * (ring["radius"] * INCH * math.sin(2 * math.pi * k_ / 24)) + UP * (ring["radius"] * INCH * (1 - math.cos(2 * math.pi * k_ / 24))) for k_ in range(1, 24)]
+	c.piece("cockpit", swept(loop, ring["tube"] * INCH, 8), "seat_oxygen", "green")
+	c.grip("seat_oxygen", centre + UP * (ring["radius"] * INCH), ring["radius"] * INCH)
+	reset = ring.get("reset")
+	if reset:
+		# the reset button on the handle's front end (NATOPS 2.15.3.10), pushed down
+		where = centre + FORWARD * (ring["radius"] * INCH) + UP * (ring["radius"] * INCH)
+		c.joint("seat_oxygen_reset", where, "slide", UP, "cockpit.seat_oxygen_reset", [[0, 0], [1, -reset["travel"] * INCH]], parent="seat_oxygen", momentary=True)
+		c.piece("cockpit", disc(where, FORWARD, PORT, UP, reset["radius"] * INCH, 0.12 * INCH, 12), "seat_oxygen_reset", "black")
+		c.grip("seat_oxygen_reset", where, reset["radius"] * INCH)
+	for name, lever_spec in (("seat_safety", spec["safe"]), ("seat_override", spec["override"]), ("seat_harness", spec.get("harness"))):
+		if not lever_spec:
+			continue
+		pivot = at(*lever_spec["pivot"])
+		tip = at(*lever_spec["tip"])
+		c.joint(name, pivot, "rotate", -PORT, f"cockpit.{name}", [[0, 0], [1, math.radians(lever_spec["throw"])]], parent=bucket_bone, positions=2)
+		bone = name
+		if "pull" in lever_spec:
+			# lifted against its spring before it moves (the harness handle, 2.15.3.7)
+			c.joint(f"{name}_pull", pivot, "slide", UP, f"cockpit.{name}_pull", [[0, 0], [1, lever_spec["pull"] * INCH]], parent=name, momentary=True)
+			c.grip(f"{name}_pull", tip, lever_spec["knob"] * INCH)
+			bone = f"{name}_pull"
+		c.piece("cockpit", swept([pivot, tip], lever_spec["tube"] * INCH, 10), bone, lever_spec.get("finish", "yellow"))
+		c.piece("cockpit", spheroid(tip, tip - pivot, lever_spec["knob"] / 2 * INCH, lever_spec["knob"] * 1.4 * INCH, 12, 6), bone, lever_spec.get("finish", "yellow"))
+		c.grip(name, tip, lever_spec["knob"] * INCH)
+		button = lever_spec.get("button")
+		if button:
+			# a small part riding the handle, a share of the way from its pivot
+			# to its tip: the SAFE/ARMED handle's locking lever squeezed in its
+			# cutout, the override handle's thumb button pressed (2.15.3.5, 2.15.3.11)
+			where = pivot.lerp(tip, button["share"]) + UP * (lever_spec["tube"] * INCH)
+			motion = button.get("motion", "press")
+			if motion == "press":
+				c.joint(button["name"], where, "slide", UP, f"cockpit.{button['name']}", [[0, 0], [1, -button["travel"] * INCH]], parent=name, momentary=True)
+			else:
+				c.joint(button["name"], where, "rotate", -PORT, f"cockpit.{button['name']}", [[0, 0], [1, math.radians(button["throw"])]], parent=name, momentary=True)
+			c.piece("cockpit", slab(where, FORWARD, PORT, UP, button["size"][0] * INCH, button["size"][1] * INCH, 0.12 * INCH), button["name"], button.get("finish", "black"))
+			c.grip(button["name"], where, max(button["size"]) / 2 * INCH)
+	switch_spec = spec.get("switch")
+	if switch_spec:
+		# the bucket position switch on the bucket's left side (2.15.3.12):
+		# forward lowers, aft raises, springing back to the middle; its lever
+		# stands up off its plate, rocking fore and aft, as the gap between the
+		# bucket and the console's wall leaves no room for one standing out
+		where = at(*switch_spec["at"])
+		c.piece("cockpit", slab(where, -FORWARD, UP, PORT, 0.9 * INCH, 0.7 * INCH, 0.1 * INCH), bucket_bone, "black")
+		foot = where + PORT * (0.1 * INCH)
+		c.joint("seat_height", foot, "rotate", -PORT, "cockpit.seat_height", [[-1, -0.35], [0, 0], [1, 0.35]], parent=bucket_bone, momentary=True)
+		c.piece("cockpit", cylinder(foot, UP, 0.08 * INCH, 0.5 * INCH, 8), "seat_height", "grey")
+		c.grip("seat_height", foot + UP * (0.5 * INCH), 0.16 * INCH)
+	for side, tab in ((-1, spec.get("snubber")), (1, spec.get("snubber"))):
+		if not tab:
+			continue
+		# the leg restraint snubber release tabs on the bucket's front, pulled
+		# inboard (2.15.3.8.1)
+		name = "seat_snubber_left" if side < 0 else "seat_snubber_right"
+		where = at(tab["at"][0], tab["at"][1], side * tab["at"][2])
+		c.joint(name, where, "slide", PORT * side, f"cockpit.{name}", [[0, 0], [1, tab["travel"] * INCH]], parent=bucket_bone, momentary=True)
+		c.piece("cockpit", slab(where - FORWARD * (0.15 * INCH), PORT, UP, FORWARD, tab["size"][0] * INCH, tab["size"][1] * INCH, 0.15 * INCH), name, tab.get("finish", "red"))
+		c.grip(name, where, max(tab["size"]) / 2 * INCH)
+
+
+def canopy(c, spec):
+	# What the canopy carries inside its bow (layout.panel canopy): the three
+	# rear-view mirrors and the chart light, on joints that move as the
+	# exterior's canopy does (layout.motion canopy: slid aft and up to unlatch,
+	# then swung up about its hinge at its aft top), from the canopy's own drive
+	# (cockpit.canopy, 0 shut to 1 open), and lifted out of sight once it is
+	# jettisoned (cockpit.canopy_gone 1: a bone cannot hide the skinned mesh's
+	# vertices, so it carries them away). Each mirror faces the design eye, its
+	# glass in a black frame on a stalk to the bow
+	motion = FACTS["layout"]["motion"]["canopy"]["value"]
+	hinge = at(motion["hinge"][0], motion["hinge"][1], 0)
+	slide = AFT * (motion["slide"] * INCH) + UP * (motion["rise"] * INCH)
+	c.joint("canopy_slide", hinge, "slide", slide.normalized(), "cockpit.canopy", [[0, 0], [motion["unlatch"], round(slide.length, 5)], [1, round(slide.length, 5)]], flown=True)
+	c.joint("canopy_frame", hinge, "rotate", -PORT, "cockpit.canopy", [[0, 0], [motion["unlatch"], 0], [1, math.radians(motion["open"])]], parent="canopy_slide", flown=True)
+	c.joint("canopy_gone", hinge, "slide", UP, "cockpit.canopy_gone", [[0, 0], [1, spec["gone"]]], parent="canopy_frame", flown=True)
+	eye = at(FACTS["layout"]["eye"]["station"], FACTS["layout"]["eye"]["waterline"], 0)
+	m = spec["mirrors"]
+	w, h = m["size"]
+	for centre in m["centres"]:
+		middle = at(*centre)
+		face = (eye - middle).normalized()
+		right = UP.cross(face).normalized()
+		up = face.cross(right)
+		c.piece("cockpit", slab(middle - face * (m["depth"] * INCH), right, up, face, (w + 2 * m["frame"]) * INCH, (h + 2 * m["frame"]) * INCH, m["depth"] * INCH), "canopy_gone", "black")
+		c.piece("cockpit", slab(middle, right, up, face, w * INCH, h * INCH, 0.02 * INCH), "canopy_gone", m.get("glass", "screw"))
+		c.mirrors.append({"at": exported(middle + face * (0.02 * INCH) - c.hinges["canopy_gone"]), "normal": exported(face), "right": exported(right), "up": exported(up),
+			"size": [round(w * INCH, 5), round(h * INCH, 5)], "joint": "canopy_gone"})
+		mount = middle - face * (m["depth"] * INCH) + (FORWARD * m["stalk"][0] + UP * m["stalk"][1]) * INCH
+		c.piece("cockpit", swept([middle - face * (m["depth"] * INCH * 0.5), mount], m["stalk"][2] * INCH, 8), "canopy_gone", "black")
+	box = spec.get("lights")
+	if box:
+		# the LOCK and SHOOT lights' box: its cells stacked down its face, each a
+		# lamp recorded for the engine, riding the canopy
+		middle = at(*box["at"])
+		face = (eye - middle).normalized()
+		right = UP.cross(face).normalized()
+		up = face.cross(right)
+		w, h = box["size"]
+		c.piece("cockpit", slab(middle - face * (0.5 * INCH), right, up, face, w * INCH, h * INCH, 0.5 * INCH), "canopy_gone", "black")
+		if "mount" in box:   # its arm to the bow frame
+			c.piece("cockpit", swept([middle - face * (0.25 * INCH), at(*box["mount"])], 0.15 * INCH, 8), "canopy_gone", "black")
+		cell = h / len(box["cells"])
+		for k, (name, text, colour) in enumerate(box["cells"]):
+			centre = middle + up * ((h / 2 - cell * (k + 0.5)) * INCH)
+			c.piece("cockpit", slab(centre, right, up, face, (w - 0.12) * INCH, (cell - 0.08) * INCH, 0.03 * INCH), "canopy_gone", "black")
+			if name:
+				c.lamps[name] = {"at": exported(centre + face * (0.03 * INCH) - c.hinges["canopy_gone"]), "normal": exported(face), "right": exported(right),
+					"up": exported(up), "size": [round((w - 0.12) * INCH, 5), round((cell - 0.08) * INCH, 5)], "colour": colour, "joint": "canopy_gone"}
+			if text:
+				c.legend(text, centre + face * (0.04 * INCH), face, 0.09 * INCH, "panel", "canopy_gone", right)
+	light = spec["chart"]
+	base = at(*light["at"])
+	# it swivels about the vertical on its arm (chart_light_pan) and tilts
+	# about a level axis square to its beam (chart_light_tilt), both turned
+	# by hand anywhere over their range
+	c.joint("chart_light_pan", base, "rotate", UP, "cockpit.chart_light_pan", [[0, 0], [1, math.radians(light["turn"])]], parent="canopy_gone", smooth=True)
+	if "mount" in light:   # its arm to the bow frame, fixed, the light swivelling on its end
+		c.piece("cockpit", swept([base, at(*light["mount"])], light["radius"] * 0.4 * INCH, 8), "canopy_gone", "black")
+	aim = (eye + (FORWARD * 0.3 - UP) * (12 * INCH) - base).normalized()   # toward the pilot's lap
+	tilt = UP.cross(aim).normalized()
+	c.joint("chart_light_tilt", base, "rotate", tilt, "cockpit.chart_light_tilt", [[0, -math.radians(light.get("tilt", 40))], [1, math.radians(light.get("tilt", 40))]], parent="chart_light_pan", smooth=True)
+	c.piece("cockpit", spheroid(base, UP, light["radius"] * 0.7 * INCH, light["radius"] * 1.4 * INCH, 12, 6), "chart_light_pan", "black")
+	c.piece("cockpit", cylinder(base, aim, light["radius"] * INCH, light["length"] * INCH, 14), "chart_light_tilt", "black")
+	c.piece("cockpit", disc(base + aim * (light["length"] * INCH), *frame(aim)[:2], aim, light["radius"] * 0.8 * INCH, 0.02 * INCH, 14), "chart_light_tilt", "screw")
+	c.grip("chart_light_pan", base, light["radius"] * 1.2 * INCH)
+	c.grip("chart_light_tilt", base + aim * (light["length"] * INCH / 2), light["radius"] * 1.5 * INCH)
+
+
+def box_between(a, b):
+	# a block between two opposite corners (the jet's axes)
+	lo = Vector((min(a.x, b.x), min(a.y, b.y), min(a.z, b.z)))
+	hi = Vector((max(a.x, b.x), max(a.y, b.y), max(a.z, b.z)))
+	size = hi - lo
+	return slab((lo + hi) / 2 - UP * (size.z / 2), FORWARD, -PORT, UP, size.x, size.y, size.z)
+
+
+def pedals(c, spec):
+	# The rudder pedals (layout.panel pedals): each a plate leaning back on an
+	# arm hung from a pivot under the panel, sliding fore and aft with the
+	# rudder (cockpit.rudder, -1 full left to 1 full right: the left pedal
+	# forward for left rudder), flown
+	# Both ride the reach adjustment (pedal_adjust, NATOPS 2.8.2.2.4: the
+	# adjust lever on the panel frees them, springs push them aft and the
+	# feet push them forward to the place wanted, 0 the built place, 1 full
+	# aft by reach inches); each pedal's plate tips forward about its bottom
+	# edge for its toe brake (pedal_left_brake, flown, 0 off to 1 full)
+	parent = "fixed"
+	if "reach" in spec:
+		c.joint("pedal_adjust", at(spec["pivot"][0], spec["pivot"][1], 0), "slide", FORWARD, "cockpit.pedal_adjust", [[0, 0], [1, -spec["reach"] * INCH]], flown=True)   # set by the engine: freed by the lever, pushed by the feet
+		parent = "pedal_adjust"
+	for side, name in ((-1, "pedal_left"), (1, "pedal_right")):
+		centre = at(spec["plate"][0], spec["plate"][1], side * spec["plate"][2])
+		travel = spec["travel"] * INCH
+		c.joint(name, centre, "slide", FORWARD, "cockpit.rudder", [[-1, -side * travel], [1, side * travel]], parent=parent, flown=True)
+		lean = math.radians(spec["lean"])
+		up = UP * math.cos(lean) + FORWARD * math.sin(lean)   # the plate's top leaning forward
+		face = (-FORWARD) * math.cos(lean) + UP * math.sin(lean)   # its tread facing the pilot's feet, aft and up
+		w, h = spec["size"]
+		plate_bone = name
+		if "brake" in spec:
+			# a turn about face x up carries the plate's top toward -face, forward and down
+			plate_bone = f"{name}_brake"
+			c.joint(plate_bone, centre - up * (h / 2 * INCH), "rotate", face.cross(up), f"cockpit.{plate_bone}", [[0, 0], [1, math.radians(spec["brake"])]], parent=name, flown=True)
+		c.piece("cockpit", slab(centre - face * (spec["thickness"] * INCH), -PORT, up, face, w * INCH, h * INCH, spec["thickness"] * INCH), plate_bone, spec.get("finish", "grey"))
+		for k_ in range(spec.get("ribs", 0)):
+			v = -h / 2 + h * (k_ + 0.5) / spec["ribs"]
+			c.piece("cockpit", slab(centre + up * (v * INCH), -PORT, up, face, (w - 0.4) * INCH, 0.12 * INCH, 0.06 * INCH), plate_bone, "black")
+		pivot = at(spec["pivot"][0], spec["pivot"][1], side * spec["plate"][2])
+		c.piece("cockpit", swept([centre - face * (spec["thickness"] * INCH) + up * (h / 2 * INCH * 0.6), pivot], spec["arm"] * INCH, 8), name, "black")
+
+
+# ---- the throttles (layout.panel throttles) ----
+
+def span(outline, z):
+	# a closed outline's (u, z) extent along u at height z: its lowest and
+	# highest crossings of the level line there, or None where it misses
+	crossings = [u0 + (u1 - u0) * (z - z0) / (z1 - z0) for (u0, z0), (u1, z1) in zip(outline, outline[1:] + outline[:1])
+		if z0 <= z < z1 or z1 <= z < z0]
+	return (min(crossings), max(crossings)) if len(crossings) >= 2 else None
+
+
+def reach(polygon, centre, direction):
+	# how far from centre along direction a closed polygon's outline lies:
+	# its nearest crossing ahead, or None
+	best = None
+	(cx, cy), (dx, dy) = centre, direction
+	for (x0, y0), (x1, y1) in zip(polygon, polygon[1:] + polygon[:1]):
+		ex, ey = x1 - x0, y1 - y0
+		det = ex * dy - dx * ey   # centre + t direction = (x0, y0) + s edge
+		if abs(det) < 1e-12:
+			continue
+		rx, ry = x0 - cx, y0 - cy
+		t, s = (ex * ry - rx * ey) / det, (dx * ry - dy * rx) / det
+		if t > 0 and 0 <= s <= 1:
+			best = t if best is None else min(best, t)
+	return best
+
+
+def hull(origin, axes, side, end, plan=None, levels=24, sides=32, exponent=2.5):
+	# A cast body from its outlines in its own frame, inches: side (x along,
+	# z up), end (y across, z up) and optionally plan (x, y, seen from above).
+	# Each level is a rounded section, a superellipse of the exponent filling
+	# the box the side and end give at its height, cut back to the plan; the
+	# levels lofted from the base (the outlines' common bottom) to the top
+	# (the lower of their tops), each capped flat: a section closes to a
+	# point where both outlines round over, a ridge where one does. axes
+	# are the frame's x, y and z in the cockpit's frame
+	x, y, z = axes
+	bottom = max(min(p[1] for p in side), min(p[1] for p in end))
+	top = min(max(p[1] for p in side), max(p[1] for p in end))
+	turn = 1 if x.cross(y).dot(z) > 0 else -1   # each section counter-clockwise seen from above, whichever hand the frame is
+	rings = []
+	for k in range(levels + 1):
+		height = bottom + (top - bottom) * (1 - math.cos(math.pi * k / levels)) / 2   # closer at the base and the top, where the outlines turn
+		height = min(max(height, bottom + 1e-4), top - 1e-4)   # inside, where each level line crosses both outlines
+		(x0, x1), (y0, y1) = span(side, height), span(end, height)
+		cx, cy, a, b = (x0 + x1) / 2, (y0 + y1) / 2, max((x1 - x0) / 2, 1e-6), max((y1 - y0) / 2, 1e-6)
+		ring = []
+		for j in range(sides):
+			angle = turn * 2 * math.pi * j / sides
+			cosine, sine = math.cos(angle), math.sin(angle)
+			r = (abs(cosine / a) ** exponent + abs(sine / b) ** exponent) ** (-1 / exponent)
+			if plan:
+				r = min(r, reach(plan, (cx, cy), (cosine, sine)) or r)
+			ring.append(origin + x * ((cx + r * cosine) * INCH) + y * ((cy + r * sine) * INCH) + z * (height * INCH))
+		rings.append(ring)
+	return loft(rings)
+
+
+def surface(side, end, exponent, u, height, face):
+	# where a hull's section at height meets a line along one face's axis:
+	# on the inboard (+y) and outboard (-y) faces u is the point's x and the
+	# result its (x, y); on the forward (+x) and aft (-x) faces u is its y
+	(x0, x1), (y0, y1) = span(side, height), span(end, height)
+	cx, cy, a, b = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
+	if face in ("inboard", "outboard"):
+		d = b * max(0.0, 1 - min(abs(u - cx) / a, 1.0) ** exponent) ** (1 / exponent)
+		return u, cy + d if face == "inboard" else cy - d
+	d = a * max(0.0, 1 - min(abs(u - cy) / b, 1.0) ** exponent) ** (1 / exponent)
+	return (cx + d if face == "forward" else cx - d), u
+
+
+def direction(fore, up, starboard):
+	# a direction given in the jet's stations (FS, WL, BL increments) in the cockpit's frame
+	return (at(fore, up, starboard) - at(0, 0, 0)).normalized()
+
+
+def swing(pivot, lever, axis, face, slot, distance):
+	# the turn about axis through pivot (radians) that carries the lever's
+	# line (lever, from the pivot up) where it crosses the face distance
+	# inches along slot from its crossing at rest
+	def crossing(angle):
+		d = Matrix.Rotation(angle, 3, axis) @ lever
+		return pivot + d * ((face.centre - pivot).dot(face.normal) / d.dot(face.normal))
+	rest, low, high = crossing(0), -0.8, 0.8
+	for _ in range(60):
+		middle = (low + high) / 2
+		if (crossing(middle) - rest).dot(slot) / INCH < distance:
+			low = middle
+		else:
+			high = middle
+	return (low + high) / 2
+
+
+def throttles(c, spec, modules):
+	# Each throttle grip at rest: a cast body from its outlines (hull) in its
+	# own frame, its origin on its base (FS, WL, BL inches), x along its
+	# length and z up it (each as FS, WL and BL increments), y across, to
+	# starboard when x is forward; its stem a round post from the base down
+	# to the lever (at [x, y], radius and length, inches); its parts
+	# (switch pads, buttons, the TDC's cap) each standing proud of one face
+	# (inboard, outboard, forward, aft) at [u, z] on it, u along the face
+	# (x on a side, y on an end), round (radius) or a block (size across and
+	# up), in its finish. Its lever, where given, swings it fore and aft as
+	# joint throttle_<name> through its slot ([across, down] at each end on
+	# the face, the slot's middle line); each stop [drive value, [across,
+	# down]]: the drive's value there and its legend's place, the lever
+	# crossing the slot level with the legend; off [drive value, share of the
+	# way from the first stop to the last], level with nothing printed; rest,
+	# the drive value the grip stands at (the first stop's where not given).
+	# The lever runs up z from its pivot at waterline through the slot where
+	# it crosses at rest, the grip square on it, turning in the plane of z and
+	# the slot. Its bar, where given (thickness and chord, inches): up from
+	# depth below the face through the slot to turn (z in the grip's frame),
+	# across under the grip to the bracket's place ([x, y] in the grip's
+	# frame), and up there into the grip to reach (z)
+	for name, grip in sorted(spec.items()):
+		if not isinstance(grip, dict):   # the entry's note and source
+			continue
+		origin = at(*grip["origin"])
+		x, z = direction(*grip["x"]), direction(*grip["z"])
+		x = (x - z * x.dot(z)).normalized()
+		y = x.cross(z)
+		foot = origin + x * (grip["stem"]["at"][0] * INCH) + y * (grip["stem"]["at"][1] * INCH) if grip.get("stem") else origin
+		bone = None
+		lever = grip.get("lever")
+		if lever:
+			bone = f"throttle_{name}"
+			face = Face([at(*p) for p in modules[lever["face"]]["corners"]])
+			(a0, d0), (a1, d1) = lever["slot"]
+			start = face.at(a0, d0)
+			line = (face.at(a1, d1) - start).normalized()
+			stops = sorted(lever["stops"], key=lambda s: s[0])
+			places = {value: (face.at(*where) - start).dot(line) / INCH for value, where in stops}   # inches along the slot
+			first, last = places[stops[0][0]], places[stops[-1][0]]
+			if "off" in lever:
+				places[lever["off"][0]] = first + lever["off"][1] * (last - first)
+			rest = places[lever.get("rest", stops[0][0])]
+			sense = 1 if last > first else -1
+			forward = line * sense   # from the first stop toward the last
+			crossing = start + line * (rest * INCH)
+			pivot = crossing - z * ((crossing.z - (lever["waterline"] - ORIGIN["waterline"]) * INCH) / z.z)
+			axis = z.cross(forward).normalized()
+			keys = [[value, round(swing(pivot, z, axis, face, forward, (u - rest) * sense), 5) + 0.0] for value, u in sorted(places.items())]   # + 0.0: no -0.0 at rest
+			c.joint(bone, pivot, "rotate", axis, f"cockpit.{bone}", keys, flown=True)
+			arm = lever.get("bar")
+			if arm:
+				def frame_point(u, v, h):
+					return origin + x * (u * INCH) + y * (v * INCH) + z * (h * INCH)
+				local = crossing - origin
+				cx, cy, cz = local.dot(x) / INCH, local.dot(y) / INCH, local.dot(z) / INCH
+				thick, chord, turn = arm["thickness"], arm["chord"], arm["turn"]
+				bx, by = arm["bracket"]
+				finish = arm.get("finish", grip.get("finish", "black"))
+				c.piece("cockpit", bar(frame_point(cx, cy, cz - arm["depth"]), frame_point(cx, cy, turn + thick / 2), thick * INCH, chord * INCH, y), bone, finish=finish)
+				run = Vector((bx - cx, by - cy)).normalized() * (thick / 2)   # past each upright by half its thickness, so the corners close
+				c.piece("cockpit", bar(frame_point(cx - run.x, cy - run.y, turn), frame_point(bx + run.x, by + run.y, turn), chord * INCH, thick * INCH, x), bone, finish=finish)
+				c.piece("cockpit", bar(frame_point(bx, by, turn - thick / 2), frame_point(bx, by, arm["reach"]), thick * INCH, chord * INCH, y), bone, finish=finish)
+		c.piece("cockpit", hull(origin, (x, y, z), grip["side"], grip["end"], grip.get("plan"), exponent=grip.get("exponent", 2.5)),
+			bone, finish=grip.get("finish", "black"))
+		stem = grip.get("stem")
+		if stem:
+			c.piece("cockpit", cylinder(foot, -z, stem["radius"] * INCH, stem["length"] * INCH), bone, finish=stem.get("finish", grip.get("finish", "black")))
+		axes = {"inboard": (x, z, y), "outboard": (-x, z, -y), "forward": (-y, z, x), "aft": (y, z, -x)}
+		for part in grip.get("parts", []):
+			u, height = part["at"]
+			gx, gy = surface(grip["side"], grip["end"], grip.get("exponent", 2.5), u, height, part["face"])
+			right, up, normal = axes[part["face"]]
+			base = origin + x * (gx * INCH) + y * (gy * INCH) + z * (height * INCH) - normal * (part.get("sunk", 0.05) * INCH)
+			depth = (part.get("proud", 0.1) + part.get("sunk", 0.05)) * INCH
+			if "radius" in part:
+				shape = disc(base, right, up, normal, part["radius"] * INCH, depth)
+			else:
+				shape = slab(base, right, up, normal, part["size"][0] * INCH, part["size"][1] * INCH, depth)
+			switch(c, part.get("name"), base + normal * (part.get("sunk", 0.05) * INCH), right, up, normal, part, bone)
+			c.piece("cockpit", shape, (motion_names(part) or [bone])[-1], finish=part.get("finish", grip.get("finish", "black")))
+
+
+def switch(c, name, hinge, right, up, normal, part, parent):
+	# a switch on a grip, riding the grip's bone (parent): pressed in along its
+	# face's normal while held (motion "press", travel inches), rocked or slid
+	# about its face's right through its positions ("rock", throw degrees each
+	# side of the middle, positions listed first-up), or turned as a wheel
+	# about it, smooth ("wheel"); its grip its cap's top
+	#
+	# Compound switches, each joint riding the one before. A turn about
+	# normal x d carries the cap (out along normal) toward d, whatever the
+	# handedness of the face's right and up. "hat" rocks along each of axes
+	# ([name, direction]: "up", "-up", "right" or "-right", the face's own,
+	# where the cap goes at drive -1, the other way at 1), springing back to
+	# the middle (0); "slew" (a thumb controller) turns smooth, its first axis's
+	# 1 toward up and its second's toward right, by throw degrees, and presses
+	# in, its axes and press each named; "squeeze" (a trigger, a paddle)
+	# swings about a hinge across its top edge, its face going into the grip
+	# through its positions by throw degrees, springing back where momentary;
+	# "lift" (a finger lift) swings out of the grip about its top edge
+	if not name and motion_names(part) == []:
+		return
+	motion = part.get("motion", "press")
+	size = part["radius"] if "radius" in part else max(part["size"]) / 2
+	top = hinge + normal * (part.get("proud", 0.1) * INCH)
+	height = (part["radius"] * 2 if "radius" in part else part["size"][1]) * INCH
+	toward = {"up": up, "-up": -up, "right": right, "-right": -right}
+	if motion == "press":
+		c.joint(name, hinge, "slide", normal, f"cockpit.{name}", [[0, 0], [1, -part.get("travel", 0.06) * INCH]], parent=parent, momentary=True)
+	elif motion == "rock":
+		n = part.get("positions", 3)
+		throw = math.radians(part.get("throw", 15))
+		c.joint(name, hinge, "rotate", right, f"cockpit.{name}", [[k, -throw + 2 * throw * k / (n - 1)] for k in range(n)], parent=parent, positions=n)
+	elif motion == "wheel":
+		c.joint(name, hinge, "rotate", right, f"cockpit.{name}", [[0, 0], [1, math.radians(part.get("turn", 90))]], parent=parent, smooth=True)
+	elif motion == "hat":
+		throw = math.radians(part.get("throw", 15))
+		previous = parent
+		for joint, direction in part["axes"]:
+			c.joint(joint, hinge, "rotate", normal.cross(toward[direction]), f"cockpit.{joint}", [[-1, throw], [0, 0], [1, -throw]], parent=previous, momentary=True)
+			c.grip(joint, top, size * INCH)
+			previous = joint
+		return
+	elif motion == "slew":
+		throw = math.radians(part.get("throw", 12))
+		(along, across), press = part["axes"], part["press"]
+		c.joint(along, hinge, "rotate", normal.cross(up), f"cockpit.{along}", [[-1, -throw], [1, throw]], parent=parent, smooth=True)
+		c.joint(across, hinge, "rotate", normal.cross(right), f"cockpit.{across}", [[-1, -throw], [1, throw]], parent=along, smooth=True)
+		c.joint(press, hinge, "slide", normal, f"cockpit.{press}", [[0, 0], [1, -part.get("travel", 0.05) * INCH]], parent=across, momentary=True)
+		for joint in (along, across, press):
+			c.grip(joint, top, size * INCH)
+		return
+	elif motion == "squeeze":
+		n = part.get("positions", 2)
+		throw = math.radians(part.get("throw", 10))
+		kind = {"momentary": True} if part.get("momentary", True) else {"positions": n}
+		# the face's middle lies down from the hinge: a turn about up x normal carries it toward -normal
+		c.joint(name, hinge + up * (height / 2), "rotate", up.cross(normal), f"cockpit.{name}", [[k, throw * k / (n - 1)] for k in range(n)], parent=parent, **kind)
+	elif motion == "lift":
+		throw = math.radians(part.get("throw", 30))
+		c.joint(name, hinge + up * (height / 2), "rotate", up.cross(normal), f"cockpit.{name}", [[0, 0], [1, -throw]], parent=parent, positions=2)
+	else:
+		raise ValueError(f"{name}: unknown switch motion {motion}")
+	c.grip(name, top, size * INCH)
+
+
+def motion_names(part):
+	# the joints a compound grip switch makes (switch()), in the order each rides the last
+	if part.get("motion") == "hat":
+		return [joint for joint, _ in part["axes"]]
+	if part.get("motion") == "slew":
+		return [*part["axes"], part["press"]]
+	return [part["name"]] if part.get("name") else []
+
+
+# ---- the pilot (layout.pilot): the figure the exterior carries ----
+
+def two_bone(root, target, upper, lower, pole):
+	# where the joint between two bones (lengths upper and lower, metres)
+	# reaching from root toward target bends to: on the side of pole, the
+	# chain straightened toward target where it cannot reach
+	d = target - root
+	reach = d.length
+	ahead = d.normalized()
+	reach = min(reach, (upper + lower) * 0.999)
+	along = (upper * upper - lower * lower + reach * reach) / (2 * reach)
+	rise = math.sqrt(max(upper * upper - along * along, 0.0))
+	side = (pole - ahead * pole.dot(ahead)).normalized()
+	return root + ahead * along + side * rise
+
+
+def rounded(path, radii, corner, steps=6):
+	# a limb's path (limb()) with its point `corner` (a joint) replaced by a
+	# curve round it: a quadratic from half again the joint's radius before
+	# it to as far after it (at most 0.45 of either segment there), its rings
+	# the joint's radius, so the tube bends round the joint instead of two
+	# tubes crossing in it. Returns (path, radii)
+	before, joint, after = path[corner - 1], path[corner], path[corner + 1]
+	reach = min(1.5 * radii[corner] * INCH, 0.45 * (joint - before).length, 0.45 * (after - joint).length)
+	a = joint + (before - joint).normalized() * reach
+	b = joint + (after - joint).normalized() * reach
+	curve = [a * (1 - t) ** 2 + joint * (2 * (1 - t) * t) + b * t ** 2 for t in (k / steps for k in range(steps + 1))]
+	return path[:corner] + curve + path[corner + 1:], radii[:corner] + [radii[corner]] * (steps + 1) + radii[corner + 1:]
+
+
+def limb(points, radii, sides=14):
+	# a tapering round body through points, each ring square to the path
+	# there, its radius (inches) at each point; capped with a ring shrunk to
+	# a third at either end so the ends read rounded
+	path = list(points)
+	tangents = [(path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized() for i in range(len(path))]
+	normal = tangents[0].orthogonal().normalized()
+	rings = []
+	ends = [(path[0] - tangents[0] * (radii[0] * 0.55 * INCH), radii[0] * 0.55), *zip(path, radii), (path[-1] + tangents[-1] * (radii[-1] * 0.55 * INCH), radii[-1] * 0.55)]
+	frames = [tangents[0], *tangents, tangents[-1]]
+	for (p, r), t in zip(ends, frames):
+		normal = (normal - t * normal.dot(t)).normalized()
+		binormal = t.cross(normal)
+		rings.append([p + normal * (r * INCH * math.cos(2 * math.pi * k / sides)) + binormal * (r * INCH * math.sin(2 * math.pi * k / sides)) for k in range(sides)])
+	return loft(rings)
+
+
+def shell(centre, axes, top, bottom, sides=24, levels=10):
+	# a closed ellipsoidal shell's cap: semi-axes (fore-aft, across, up) in
+	# inches about centre, from its top down to the latitude `bottom(turn)`
+	# gives at each turn about the vertical (radians from straight forward,
+	# its sine to port), closed by a ring a quarter inch inside at its rim
+	a, b, h = axes
+	rings = []
+	for level in range(levels + 1):
+		f = level / levels
+		ring = []
+		for k in range(sides):
+			turn = 2 * math.pi * k / sides
+			low = bottom(turn)
+			phi = top - (top - low) * f
+			x, y, z = -a * math.cos(phi) * math.cos(turn), b * math.cos(phi) * math.sin(turn), h * math.sin(phi)
+			ring.append(centre + Vector((x * -1, y, z)) * INCH)
+		rings.append(ring)
+	inner = [centre + (q - centre) * 0.94 for q in rings[-1]]
+	outer = rings
+	vertices = [p for ring in outer for p in ring] + inner
+	n = sides
+	faces = []
+	for i in range(len(outer) - 1):
+		faces += [(i * n + k, (i + 1) * n + k, (i + 1) * n + (k + 1) % n, i * n + (k + 1) % n) for k in range(n)]
+	rim, inside = (len(outer) - 1) * n, len(outer) * n
+	faces += [(rim + k, inside + k, inside + (k + 1) % n, rim + (k + 1) % n) for k in range(n)]
+	faces.append(tuple(range(n - 1, -1, -1)))   # the top's pole closed (its ring at the top latitude)
+	faces.append(tuple(inside + k for k in range(n)))
+	return vertices, faces
+
+
+def girth(rows, h):
+	# the trunk's breadth and depth h inches up the back, between its rows
+	# [(height, breadth, depth)] (figure())
+	if h <= rows[0][0]:
+		return rows[0][1], rows[0][2]
+	for (h0, w0, d0), (h1, w1, d1) in zip(rows, rows[1:]):
+		if h <= h1:
+			f = (h - h0) / (h1 - h0)
+			return w0 + (w1 - w0) * f, d0 + (d1 - d0) * f
+	return rows[-1][1], rows[-1][2]
+
+
+def figure(c, spec):
+	# The pilot (layout.pilot; the plan's decision 9): a mannequin of ANSUR
+	# II's median male, seated in the seat as the cockpit lays it out
+	# (layout.panel seat) and posed on the stick, the throttles and the
+	# pedals at rest, his head where the design eye puts it, in flight suit,
+	# torso harness, helmet with its visor down and oxygen mask and hose.
+	# Returns [(vertices, faces, finish)] in the cockpit's frame
+	body = {k: v / 25.4 for k, v in spec["body"].items()}   # mm to inches
+	gear = spec["gear"]
+	seat = FACTS["layout"]["panel"]["seat"]
+	panel = FACTS["layout"]["panel"]
+	eye = FACTS["layout"]["eye"]
+	pieces = []
+	add = lambda shape, finish: pieces.append((*shape, finish))
+	# the seat's back pad's face (its foot to its head) and the cushion's top
+	(f0, w0), (f1, w1) = seat["back"]["foot"], seat["back"]["head"]
+	(c0, v0), (c1, v1) = seat["cushion"]["front"], seat["cushion"]["back"]
+	# where they meet, the seat reference point (FS, WL)
+	slope = (v1 - v0) / (c1 - c0)
+	lean = (f1 - f0) / (w1 - w0)
+	wl = (v0 + slope * (f0 - lean * w0 - c0)) / (1 - slope * lean)
+	srp = (f0 + lean * (wl - w0), wl)
+	up = Vector((-(f1 - f0), 0, w1 - w0)).normalized()            # along the back pad, up (Blender: x forward, z up)
+	forward = Vector((-up.z, 0, up.x))                             # square to it, toward the pilot's front
+	if forward.x < 0:
+		forward = -forward
+	base = at(srp[0], srp[1], 0)
+
+	def torso(height, ahead, side=0.0):
+		# a point on the torso: height inches up the back pad from the seat
+		# reference point, ahead of the pad's face, side to starboard
+		return base + up * (height * INCH) + forward * (ahead * INCH) - PORT * (side * INCH)
+
+	# heights up the back, as ANSUR II measures them sitting (or standing,
+	# less the legs' share: stature less sitting height)
+	legs = body["stature"] - body["sittingheight"]
+	shoulder_h = body["acromialheight"] - legs - 1.0
+	neck_h = body["cervicaleheight"] - legs
+	chest_h = body["chestheight"] - legs
+	waist_h = body["waistheightomphalion"] - legs
+	vest = gear["vest"]
+	suit = gear["suit"]
+	# the trunk, ring by ring up the back, each its breadth and depth (plus
+	# the suit, and over the chest the survival vest)
+	rows = [(0.5, body["hipbreadthsitting"] - 1.0, body["buttockdepth"] - 1.0),
+		(3.5, body["hipbreadthsitting"], body["buttockdepth"]),
+		(waist_h, body["waistbreadth"] + 2 * suit, body["waistdepth"] + 2 * suit),
+		(chest_h, body["chestbreadth"] + 2 * vest, body["chestdepth"] + 2 * vest)]
+	# over the shoulders to the neck: the half breadth a cubic from the
+	# widest row, rising straight up its side to just under the acromions
+	# and rounding over them, to the neck's, which it meets along the
+	# trapezius (the line from the neck to the acromion, the bone's half
+	# breadth over the suit at the shoulders' height); a straight taper to
+	# 0.72 of the breadth just under the acromions cut them off 2.7 in inside
+	# the bone, in square pads. The depth as before: straight from the
+	# widest row to 0.75 of the chest's just under the acromions and on to
+	# the neck's
+	low, high = shoulder_h - 1.5, neck_h
+	neck = body["neckcircumferencebase"] / math.pi + 2 * suit
+	acromion = (body["biacromialbreadth"] / 2 + suit, shoulder_h)
+	edge = [((body["biacromialbreadth"] + 2 * vest) / 2, low), ((body["biacromialbreadth"] + 2 * vest) / 2, shoulder_h + 0.6),
+		(neck / 2 + (acromion[0] - neck / 2) / 3, high + (acromion[1] - high) / 3), (neck / 2, high)]
+	knots = [(low, body["chestdepth"] + vest), (shoulder_h + 0.6, body["chestdepth"] * 0.75), (high, neck)]
+	def depth(h):
+		for (h0, d0), (h1, d1) in zip(knots, knots[1:]):
+			if h <= h1:
+				return d0 + (d1 - d0) * (h - h0) / (h1 - h0)
+		return knots[-1][1]
+	for k in range(9):
+		t = k / 8
+		weights = ((1 - t) ** 3, 3 * (1 - t) ** 2 * t, 3 * (1 - t) * t ** 2, t ** 3)
+		half = sum(w * q[0] for w, q in zip(weights, edge))
+		h = sum(w * q[1] for w, q in zip(weights, edge))
+		rows.append((h, 2 * half, depth(h)))
+
+	def draped(path, radius):
+		# a path lifted off the trunk wherever it runs inside it or within
+		# `radius` (inches) of its surface: each point to the nearest of the
+		# trunk's surface and `radius` out along its normal there (out from
+		# the trunk's middle on the level, the shoulders' top lay over a point
+		# under it and the bar stayed sunk in them). The harness's and the
+		# hose's routes are estimates, and the trunk's shape moves under them
+		vs, fs, _ = pieces[parts["trunk"]]
+		tree = BVHTree.FromPolygons(vs, fs)
+		middle = torso(chest_h, (body["chestdepth"] + 2 * vest) / 2)
+		q, n = tree.find_nearest(middle)[:2]
+		outward = -1 if (middle - q).dot(n) > 0 else 1   # the loft's winding, from a point inside it
+		out_ = []
+		for p in path:
+			for _ in range(4):
+				q, n = tree.find_nearest(p)[:2]
+				n = n * outward
+				if (p - q).dot(n) >= radius * INCH * 0.999:
+					break
+				p = q + n * (radius * INCH)
+			out_.append(p)
+		return out_
+
+	trunk = [ellipse(torso(h, d / 2), up, w / 2, d / 2, 24) for h, w, d in rows]
+	parts = {"trunk": len(pieces)}   # the pieces the suit's seams lie on, by lines()'s names
+	add(loft(trunk), "suit")
+	# the head, upright, its eyes on the design eye; the neck from the
+	# trunk's top to under the skull
+	e = at(eye["station"], eye["waterline"], 0)
+	head_centre = e + Vector((-3.2, 0, -0.1)) * INCH   # the crown 4.5 in over the eyes (sitting height less eye height), the chin as far under them
+	# (its height from the crown to the chin: the crown above the ear
+	# canal, and the chin as far below it, less the mask's hidden share)
+	half = Vector((body["headlength"] / 2, body["headbreadth"] / 2, (body["tragiontopofhead"] + gear["chin"]) / 2))
+	vs, fs = spheroid(head_centre, UP, 1.0 * INCH, 2.0 * INCH, 16, 10)
+	vs = [head_centre + Vector(((q - head_centre).x * half.x, (q - head_centre).y * half.y, (q - head_centre).z * half.z)) for q in vs]
+	add((vs, fs), "skin")
+	neck_top = head_centre + Vector((-1.0, 0, -half.z * 0.75)) * INCH
+	neck_base = torso(neck_h - 0.5, 2.6)
+	radius = body["neckcircumference"] / (2 * math.pi) + suit
+	add(limb([neck_base, neck_base.lerp(neck_top, 0.5), neck_top], [radius + 0.4, radius, radius]), "suit")
+	# the helmet: a shell over the skull, its rim low at the back and over the
+	# ears, up over the face's opening; the visor's housing across its brow
+	h = gear["helmet"]
+	axes = (half.x + h["shell"], half.y + h["shell"], half.z + h["shell"])
+	centre = head_centre + Vector((-0.2, 0, 0.3)) * INCH
+
+	def rim(turn):
+		# the rim's latitude about the head, radians: from the brow (turn 0) to the nape (pi)
+		front, back = math.radians(h["brow"]), math.radians(h["nape"])
+		return front + (back - front) * (1 - math.cos(turn)) / 2
+
+	add(shell(centre, axes, math.radians(89), rim), "helmet")
+	# the visor, down: a band of the shell's shape just outside it over the face
+	visor = gear["visor"]
+	def visor_rim(turn):
+		return math.radians(visor["bottom"])
+	band = []
+	sides, levels = 17, 6
+	for level in range(levels + 1):
+		phi = math.radians(visor["top"]) + (math.radians(visor["bottom"]) - math.radians(visor["top"])) * level / levels
+		ring = []
+		for k in range(sides):
+			turn = math.radians(-visor["width"] + 2 * visor["width"] * k / (sides - 1))
+			x = (axes[0] + visor["standoff"]) * math.cos(phi) * math.cos(turn)
+			y = (axes[1] + visor["standoff"]) * math.cos(phi) * math.sin(turn)
+			z = (axes[2] + visor["standoff"]) * math.sin(phi)
+			ring.append(centre + Vector((x, y, z)) * INCH)
+		band.append(ring)
+	thickness = visor["thickness"] * INCH
+	vertices = [p for ring in band for p in ring]
+	vertices += [centre + (p - centre) * (1 - thickness / max((p - centre).length, 1e-6)) for p in vertices]
+	m = len(vertices) // 2
+	faces = []
+	for i in range(levels):
+		for k in range(sides - 1):
+			a_, b_, c_, d_ = i * sides + k, i * sides + k + 1, (i + 1) * sides + k + 1, (i + 1) * sides + k
+			faces.append((a_, b_, c_, d_))
+			faces.append((m + d_, m + c_, m + b_, m + a_))
+	for i in range(levels):   # the band's ends
+		for k in (0, sides - 1):
+			a_, d_ = i * sides + k, (i + 1) * sides + k
+			faces.append((a_, d_, m + d_, m + a_) if k == 0 else (a_, m + a_, m + d_, d_))
+	for k in range(sides - 1):   # its top and bottom edges
+		a_, b_ = k, k + 1
+		faces.append((a_, m + a_, m + b_, b_))
+		a_, b_ = levels * sides + k, levels * sides + k + 1
+		faces.append((a_, b_, m + b_, m + a_))
+	add((vertices, faces), "visor")
+	housing = centre + Vector((axes[0] * math.cos(math.radians(visor["top"] + 6)), 0, axes[2] * math.sin(math.radians(visor["top"] + 6)))) * INCH
+	add(limb([housing - PORT * (h["housing"][0] / 2 * INCH), housing + PORT * (h["housing"][0] / 2 * INCH)], [h["housing"][1], h["housing"][1]], 10), "helmet")
+	# the oxygen mask over the nose and mouth, its hose from its chin down
+	# the chest to the connector on the left and on to the seat's left side
+	mask = gear["mask"]
+	front = e + Vector((mask["ahead"], 0, -mask["below"])) * INCH
+	add(spheroid(front, FORWARD, mask["radius"] * INCH, mask["depth"] * INCH, 14, 7), "black")
+	hose = gear["hose"]
+	chin = front + Vector((0.2, 0, -mask["radius"] * 0.8)) * INCH
+	route = [chin] + draped([torso(*p) for p in hose["path"]], hose["radius"])
+	harness = [(route[1:], hose["radius"])]   # the routes draped on the trunk, each with its bar's radius (inches)
+	add(swept(route, hose["radius"] * INCH, 10), "webbing")
+	# the arms: shoulder to elbow to the grip, the elbows bent out and down
+	shoulder_half = body["biacromialbreadth"] / 2 - 1.0
+	stick_spec = panel["stick"]
+	stick_grip = at(*stick_spec["neck"]).lerp(at(*stick_spec["top"]), 0.42)
+	throttle = rested(c, ("throttle_left", "throttle_right"))
+	tops = sorted(throttle, key=lambda q: -q.z)[: max(1, len(throttle) // 8)]
+	throttle_grip = sum(tops, Vector()) / len(tops)
+	upper_arm, forearm = body["shoulderelbowlength"] * INCH, body["forearmcenterofgriplength"] * INCH
+	arms = []   # each arm's shoulder, elbow and wrist with its radii there, and its bent line and radii (rounded())
+	for side, grip in ((1, stick_grip), (-1, throttle_grip)):
+		s = torso(shoulder_h, gear["shoulder"], side * shoulder_half)
+		elbow = two_bone(s, grip, upper_arm, forearm, Vector((-0.2, 0, -1.0)) - PORT * (side * 0.35))   # the elbows low by the hips, a little out
+		wrist = elbow + (grip - elbow) * (1 - 3.0 / (forearm / INCH))
+		# the arm one tube from the shoulder to the wrist, bent round the
+		# elbow (two tubes meeting there crossed in a jagged crease the
+		# occlusion bake drew dark)
+		parts[("arm", len(arms))] = len(pieces)
+		bicep = body["bicepscircumferenceflexed"] / (2 * math.pi) + suit
+		centre, radii = rounded([s, s.lerp(elbow, 0.5), elbow, elbow.lerp(wrist, 0.45), wrist], [bicep + 0.2, bicep, 1.8 + suit, body["forearmcircumferenceflexed"] / (2 * math.pi) + suit, body["wristcircumference"] / (2 * math.pi) + suit], 2)
+		add(limb(centre, radii), "suit")
+		arms.append((s, elbow, wrist, bicep, body["forearmcircumferenceflexed"] / (2 * math.pi) + suit, body["wristcircumference"] / (2 * math.pi) + suit, centre, radii))
+		# the gloved hand closed round the grip: a rounded block along the
+		# forearm's line, as long as the palm and fingers wrapped
+		along = (grip - wrist).normalized()
+		hand = [wrist, grip, grip + along * (1.6 * INCH)]
+		add(limb(hand, [body["wristcircumference"] / (2 * math.pi) + 0.25, body["handbreadth"] / 2 + 0.1, body["handbreadth"] / 2 - 0.3], 12), "suit")
+	# the legs: hips to knees to the ankles over the pedals' plates
+	pedals = panel["pedals"]
+	thigh = (body["buttockkneelength"] - body["buttockdepth"] * 0.55) * INCH
+	shin = (body["tibialheight"] - body["lateralmalleolusheight"]) * INCH
+	for side in (-1, 1):
+		hip = torso(3.5, 5.2, side * gear["hips"])
+		ball = at(pedals["plate"][0], pedals["plate"][1], side * pedals["plate"][2])
+		ankle = ball + Vector((-gear["ankle"][0], 0, gear["ankle"][1])) * INCH
+		knee = two_bone(hip, ankle, thigh, shin, Vector((0, 0, 1)) - PORT * (side * 0.15))
+		# the leg likewise one tube from the hip to the ankle, bent round the knee
+		add(limb(*rounded([hip, hip.lerp(knee, 0.5), knee, knee.lerp(ankle, 0.4), ankle], [body["thighcircumference"] / (2 * math.pi) + suit, (body["thighcircumference"] + body["lowerthighcircumference"]) / (4 * math.pi) + suit, body["lowerthighcircumference"] / (2 * math.pi) + suit, body["calfcircumference"] / (2 * math.pi) + suit, body["anklecircumference"] / (2 * math.pi) + suit], 2)), "suit")
+		# the boot, heel to toe along the pedal's face
+		heel = ankle + Vector((-1.9, 0, -gear["ankle"][1] * 0.8)) * INCH
+		toe = ball + Vector((body["footlength"] - body["balloffootlength"] + 0.5, 0, 0.6)) * INCH
+		add(limb([heel, ball, toe], [1.9, body["footbreadthhorizontal"] / 2 + 0.25, 1.3], 12), "black")
+		add(limb([ankle + Vector((0, 0, 3.0)) * INCH, heel], [body["anklecircumference"] / (2 * math.pi) + 0.45, 1.9], 12), "black")
+	# the torso harness: a strap over each shoulder down the chest to the
+	# hips, standing on the vest
+	strap = gear["strap"]
+	for side in (-1, 1):
+		path = draped([torso(*q[:2], side * q[2]) for q in strap["path"]], strap["width"] / 2)
+		harness.append((path, strap["width"] / 2))
+		add(swept(path, strap["width"] / 2 * INCH, 6), "webbing")
+	seams = laid(lines(gear["seams"], rows, torso, (waist_h, neck_h, shoulder_h), arms), {name: pieces[k] for name, k in parts.items()})
+	return pieces, {"seat reference": srp, "eye": e, "stick": stick_grip, "throttle": throttle_grip, "seams": seams,
+		"trunk": parts["trunk"], "rows": rows, "acromion": acromion, "harness": harness}
+
+
+def laid(lines, parts):
+	# lines() moved onto the surfaces of the pieces they name (`parts`, by
+	# lines()'s names: the trunk and each arm), each
+	# point to the nearest of its own piece: laid on the nearest of the whole
+	# figure, a line hopped wherever another piece lay nearer, onto the hose
+	# and the harness down the chest, onto the trunk where an arm meets it,
+	# onto the forearm in the elbow's crook, and painted in dashes. Where its
+	# piece is buried in another the line is buried with it, unseen.
+	# [(kind, points)]
+	trees = {name: BVHTree.FromPolygons(vs, fs) for name, (vs, fs, _) in parts.items()}
+	return [(kind, [trees[part].find_nearest(p)[0] for p in points]) for kind, points, part in lines]
+
+
+def lines(spec, rows, torso, heights, arms, step=0.25):
+	# The flight suit's and survival vest's seams, zips, pouches and folds
+	# (layout.pilot gear seams) as lines over the figure: [(kind, points,
+	# part)], kind "seam", "zip" or "fold", part the piece it lies on ("trunk",
+	# or ("arm", k) for arm k), each line's points about `step` inches
+	# apart, on or near the trunk's and limbs' surfaces as figure() builds
+	# them (laid() lays them on the suit before build.py paints them).
+	# rows: the trunk's (height, breadth, depth) up the back; torso(height,
+	# ahead, side) a point by the back pad; heights the waist's, the neck's
+	# and the shoulders'
+	waist, neck, shoulder = heights
+	out = []
+
+	def around(h, turn):
+		# a point on the trunk h inches up the back, turn degrees round from
+		# straight ahead (+ to starboard)
+		w, d = girth(rows, h)
+		t = math.radians(turn)
+		return torso(h, d / 2 + d / 2 * math.cos(t), w / 2 * math.sin(t))
+
+	def path(points):
+		# the points with more between them, none further than step apart
+		out_ = [points[0]]
+		for a, b in zip(points, points[1:]):
+			n = max(1, math.ceil((b - a).length / (step * INCH)))
+			out_ += [a.lerp(b, k / n) for k in range(1, n + 1)]
+		return out_
+
+	def arc(h, a, b):
+		# round the trunk at height h from turn a to turn b
+		n = max(2, int(abs(b - a) / 4) + 1)
+		return path([around(h, a + (b - a) * k / (n - 1)) for k in range(n)])
+
+	def down(turn, top, bottom):
+		# down the trunk at a turn from height top to bottom, on its surface
+		# (a straight line between the ends cuts inside the chest's bulge,
+		# up to 4 in under the vest's front)
+		n = max(2, math.ceil(abs(top - bottom) / (step / 2)) + 1)
+		return path([around(top + (bottom - top) * k / (n - 1), turn) for k in range(n)])
+
+	def ring(centre, axis, radius):
+		# round a limb: a ring square to its axis about centre, radius inches
+		axis = axis.normalized()
+		first = axis.orthogonal().normalized()
+		second = axis.cross(first)
+		turns = [math.radians(-180 + 10 * k) for k in range(37)]
+		return path([centre + (first * math.cos(t) + second * math.sin(t)) * (radius * INCH) for t in turns])
+
+	# the vest: its hem round the front, its zip up the middle, its pouches
+	hem, sweep = spec["hem"]
+	out.append(("seam", arc(waist + hem, -sweep, sweep), "trunk"))
+	out.append(("zip", down(0, neck - spec["zip"], waist + hem), "trunk"))
+	for above, turn, width, height in spec["pouches"]:
+		h = waist + above
+		w, d = girth(rows, h)
+		spread = math.degrees(width / 2 / ((w + d) / 4))
+		out.append(("seam", arc(h - height / 2, turn - spread, turn + spread), "trunk"))
+		out.append(("seam", arc(h + height / 2, turn - spread, turn + spread), "trunk"))
+		out.append(("seam", down(turn - spread, h + height / 2, h - height / 2), "trunk"))
+		out.append(("seam", down(turn + spread, h + height / 2, h - height / 2), "trunk"))
+	# the suit's collar, and the seams over the shoulders down to the arms
+	out.append(("seam", arc(neck - spec["collar"], -180, 180), "trunk"))
+	for side in (-1, 1):
+		turn = side * spec["shoulder"]
+		out.append(("seam", down(turn, neck - spec["collar"], shoulder - 1.5), "trunk"))
+	# the sleeves: round each arm at its armhole and cuff, and a seam along
+	# its underside between, each on its arm (no folds at the elbows or
+	# knees: the crooks' occlusion shades them)
+	for arm, (s, elbow, wrist, upper, fore, cuff, centre, radii) in enumerate(arms):
+		start, end = s.lerp(elbow, spec["armhole"]), elbow.lerp(wrist, spec["cuff"])
+		out.append(("seam", ring(start, elbow - s, upper), ("arm", arm)))
+		out.append(("seam", ring(end, wrist - elbow, cuff), ("arm", arm)))
+		# the underside seam from the armhole to the cuff along the arm's own
+		# line, bent round the elbow as the tube is (rounded())
+		reach = [0.0]
+		for a, b in zip(centre, centre[1:]):
+			reach.append(reach[-1] + (b - a).length)
+		first, last = (start - s).length, reach[-1] - (wrist - end).length
+		line = [(start, upper)] + [(c, r) for c, r, d in zip(centre, radii, reach) if first < d < last] + [(end, cuff)]
+		points = []
+		for k, (c, r) in enumerate(line):
+			axis = (line[min(k + 1, len(line) - 1)][0] - line[max(k - 1, 0)][0]).normalized()
+			under = -UP - axis * (-UP).dot(axis)
+			points.append(c + under.normalized() * (r * INCH))
+		out.append(("seam", path(points), ("arm", arm)))
+	# folds across the waist's front
+	count, spacing, sweep = spec["folds"]
+	for k in range(count):
+		out.append(("fold", arc(waist + (k - (count - 1) / 2) * spacing, -sweep, sweep), "trunk"))
+	return out
+
+
+def rested(c, bones):
+	# every point of the pieces riding these bones, where their controls rest
+	rests = {}
+	for j in c.joints.values():
+		if "rest" in j:
+			rests.setdefault(j["drive"], j["rest"])
+	points = []
+	for entries in c.pieces.values():
+		for vertices, faces, bone, finish in entries:
+			if bone in bones:
+				move = posed(c, bone, lambda d: rests.get(d, 0))
+				points += [move @ Vector(v) for v in vertices]
+	return points
+
+
+def assembled(layout, parts=False, lay=True):
+	# A cockpit of layout's panel (layout.panel when None), its pieces laid
+	# but no Blender object made yet; lay False leaves it empty (the prototype)
+	layout = FACTS["layout"]["panel"] if layout is None else layout
+	FINISHES.update(FACTS["layout"]["panel"]["finishes"]["colours"])
+	FINISHES.update((layout.get("finishes") or {}).get("colours", {}))
+	c = Cockpit(parts)
+	if lay:
+		panel(c, layout)
+	return c
+
+
+def posed(c, joint, value):
+	# Where a joint at its drive's value takes a point at rest: its parents'
+	# moves after its own, each read off its keys as the engine reads them
+	# (linear, held at the ends); a shown part hidden at the value takes None
+	def read(keys, x):
+		if x <= keys[0][0]:
+			return keys[0][1]
+		for (x0, y0), (x1, y1) in zip(keys, keys[1:]):
+			if x <= x1:
+				return y0 + (y1 - y0) * (x - x0) / ((x1 - x0) or 1)
+		return keys[-1][1]
+	matrix = Matrix.Identity(4)
+	while joint != "fixed":
+		j = c.joints[joint]
+		e = j["axis"]
+		axis = Vector((e[0], -e[2], e[1]))   # the engine's frame back to Blender's
+		y = read(j["keys"], value(j["drive"]))
+		hinge = c.hinges[joint]
+		if j["motion"] == "rotate":
+			own = Matrix.Translation(hinge) @ Matrix.Rotation(y, 4, axis) @ Matrix.Translation(-hinge)
+		elif j["motion"] == "slide":
+			own = Matrix.Translation(axis * y)
+		elif j["motion"] == "show":
+			if y < 0.5:
+				return None
+			own = Matrix.Identity(4)
+		else:
+			raise ValueError(f"{joint}: no motion {j['motion']}")
+		matrix = own @ matrix
+		joint = j["parent"]
+	return matrix
+
+
+def simple(c, smallest):
+	# The simple cockpit the exterior carries (the plan's step 6): every
+	# piece frozen where its controls rest (each drive at the rest its
+	# joints carry, else 0), the pieces whose largest extent is under
+	# smallest (inches) dropped, merged into one mesh per material, each face
+	# with its finish. Pieces riding the canopy go apart (`canopy`), for the
+	# exterior's canopy to carry. Returns {group: {material: (vertices,
+	# faces, finishes)}}, group "fixed" or "canopy"
+	rests = {}
+	for j in c.joints.values():
+		if "rest" in j:
+			rests.setdefault(j["drive"], j["rest"])
+	carried = set()
+	for name in c.joints:
+		n = name
+		while n != "fixed":
+			if n == "canopy_slide":
+				carried.add(name)
+			n = c.joints[n]["parent"]
+	moves = {}
+	out = {}
+	for material, entries in sorted(c.pieces.items()):
+		for vertices, faces, bone, finish in entries:
+			if bone not in moves:
+				moves[bone] = Matrix.Identity(4) if bone == "fixed" else posed(c, bone, lambda d: rests.get(d, 0))
+			move = moves[bone]
+			if move is None:
+				continue
+			lo = [min(v[i] for v in vertices) for i in range(3)]
+			hi = [max(v[i] for v in vertices) for i in range(3)]
+			if max(h - l for h, l in zip(hi, lo)) < smallest * INCH:
+				continue
+			group = out.setdefault("canopy" if bone in carried else "fixed", {})
+			vs, fs, finishes = group.setdefault(material, ([], [], []))
+			base = len(vs)
+			vs += [move @ Vector(v) for v in vertices]
+			fs += [tuple(base + i for i in f) for f in faces]
+			finishes += [finish] * len(faces)
+	return out
+
+
+def main():
+	out = [a for a in ARGS if not a.startswith("--")]
+	copies = int(ARGS[ARGS.index("--copies") + 1]) if "--copies" in ARGS else 1
+	if "--copies" in ARGS:
+		out.remove(str(copies))
+	layout = FACTS["layout"].get("panel")
+	if "--layout" in ARGS:   # a draft's layout from a file in place of the facts' (tests, trials)
+		path = ARGS[ARGS.index("--layout") + 1]
+		out.remove(path)
+		layout = json.loads(Path(path).read_text())
+	bpy.ops.wm.read_factory_settings(use_empty=True)
+	if "--prototype" in ARGS:
+		c = assembled(layout, "--parts" in ARGS, False)
+		columns = max(1, math.ceil(math.sqrt(copies)))
+		for k in range(copies):
+			row, col = divmod(k, columns)
+			controls(c, k, ((col - (columns - 1) / 2) * PLATE["width"], -row * PLATE["height"]))
+	else:
+		c = assembled(layout, "--parts" in ARGS)
+	c.build()
+	bpy.ops.export_scene.gltf(filepath=out[0], export_format="GLB", export_yup=True, use_selection=False,
+		export_apply=False, export_animations=False, export_extras=False, export_skins=True)
+	Path(out[1]).write_text(json.dumps(c.document(), indent=1) + "\n")
+
+
+if __name__ == "__main__":   # build.py imports it for the exterior's simple cockpit (simple())
+	main()

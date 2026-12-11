@@ -4,7 +4,10 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import * as THREE from 'three'
+import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
+import { fit, fly, type Points } from './cockpit'
 
 // Configuration is a state, so it lives on the bottom-right status stack where
 // it can be read back; the centre banner keeps the events. Wing fold and the
@@ -13,22 +16,55 @@ import { describe, expect, it } from 'vitest'
 // engine.ts cannot be imported (WebGL at module scope), so the status stack
 // and the configuration cautions are read as text and run against a stand-in
 // jet, as trim-law.test.ts does.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 const catalogue = readFileSync(fileURLToPath(new URL('../components/GameCanvas.tsx', import.meta.url)), 'utf8')
+const points = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c-cockpit.json', import.meta.url)), 'utf8')) as Points
 
-const stackCode = /\n\t\{ const rows=\[\]; {3}\/\/ bottom of the stack first\n[\s\S]*?\n\t\thud_stack\.right=stack_draw\(rows,HW-40,HH-52\); \}\n/.exec(source)?.[0] ?? ''
+// The detailed cockpit (#308) flown a frame as the engine flies it: cockpit.ts fits the points file's joints, each a
+// node under its parent at rest, and engine.ts's pit_wiring and pit_new_wire, their types stripped, read each wired
+// control's drive from the game, in a scope that hands every name they reach the test's state or a stand-in answering
+// everything.
+const loose: unknown = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPrimitive ? () => 0 : loose), apply: () => loose })
+function frame(scope: Record<string, unknown>) {
+  const root = new THREE.Group(), nodes = new Map<string, THREE.Object3D>()
+  const node = (name: string): THREE.Object3D => {
+    const made = nodes.get(name)
+    if (made) return made
+    const o = new THREE.Object3D(); o.name = name; nodes.set(name, o)
+    const parent = points.joints[name]?.parent
+    ;(parent ? node(parent) : root).add(o)
+    return o
+  }
+  for (const name of Object.keys(points.joints)) node(name)
+  const f = fit(root, points, () => new THREE.MeshBasicMaterial())
+  const lift = (name: string) => { const start = source.indexOf(`\nfunction ${name}(`); expect(start, name).toBeGreaterThan(0); const end = /\n(?=\S)/.exec(source.slice(start + 1)); return source.slice(start, end ? start + 1 + end.index + 1 : undefined) }
+  const text = ts.transpileModule(lift('pit_wiring') + lift('pit_new_wire'), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
+  scope.pit_wires = null
+  scope.pit_wire_lists = new WeakMap()
+  const world = new Proxy(scope as Record<string | symbol, unknown>, {
+    has: (t, k) => k in t || !(k in globalThis),
+    get: (t, k) => (k in t ? t[k] : k === Symbol.unscopables ? undefined : loose),
+    set: (t, k, v) => { t[k] = v; return true },
+  })
+  const wire = new Function('world', `with(world){ ${text}\n return pit_new_wire; }`)(world)
+  fly(f, wire(f, {}))
+  return f
+}
+
+const stackCode = /\n\t\{ const rows=\[\]; {3}\/\/ bottom of the stack first\n[\s\S]*?\n\t\thud_stack\.right=stack_draw\(rows,HW-40,HH-52-raise\); \}\n/.exec(source)?.[0] ?? ''
 const cautionCode = /\n\tif\(fold_handle!=="lock"\) push\("WING UNLK"\);[\s\S]*?push\("PROBE UNLK"\);/.exec(source)?.[0] ?? ''
 
 interface Jet { hook?: number; gear?: number; speedbrake?: number; fold?: number; foldTarget?: number; canopy?: number; canopyTarget?: number; probe?: number; probeTarget?: number; gauges?: { rpmL: number; rpmR: number } }
-interface World { jet?: Jet; handle?: string; parking?: boolean; gone?: boolean; dump?: boolean; secured?: [boolean, boolean]; sil?: boolean; acm?: string | null; jammer?: 'off' | 'armed' | 'loud'; declutter?: number; authentic?: boolean }
+interface World { jet?: Jet; handle?: string; parking?: boolean; gone?: boolean; dump?: boolean; secured?: [boolean, boolean]; sil?: boolean; acm?: string | null; jammer?: 'off' | 'armed' | 'loud'; declutter?: number; authentic?: boolean; ai?: 0 | 1 | 2; lit?: boolean; overlay?: 'full' | 'edge' | 'clean' | 'bare' }
 
 // The rows the stack draws for a world, as [colour, text] with GR/AM as names.
 function stack(world: World): string[] {
   if (!stackCode) throw new Error('status stack not found in engine.ts')
-  const run = new Function('w', `const ownship={gear:1,hook:0,...w.jet}, authentic=!!w.authentic, GR="GR", AM="AM", STATE={datum:0,bank:1}, last_out=null, trim_manual=false, stab_cycle=0, flap_select=0;
+  const run = new Function('w', `const ownship={gear:1,hook:0,...w.jet}, authentic=!!w.authentic, furnished=!w.authentic&&!["clean","bare"].includes(w.overlay), GR="GR", AM="AM", STATE={datum:0,bank:1}, last_out=null, trim_manual=false, stab_cycle=0, flap_select=0;
     const parking=!!w.parking, fuel_dump=!!w.dump, secured=w.secured||[false,false], declutter=w.declutter||0, fold_handle=w.handle||"lock";
     const RADAR={sil:!!w.sil, auto:!!w.acm, acm:w.acm||"bst"}, jammer_armed=()=>(w.jammer||"off")!=="off", jammer_loud=()=>w.jammer==="loud";
-    const translate=t=>t, hud_stack={}, hctx={}, HW=0, HH=0; let drawn=[];
+    const translate=t=>t, hud_stack={}, hctx={}, HW=0, HH=0, raise=0, rwr_ai=()=>w.ai||0, rwr_flash=()=>w.lit!==false; let drawn=[];
     const stack_draw=(rows)=>{ drawn=rows.map(([c,t])=>c+":"+t); return drawn; };
     ${/\nfunction trim_text\(pitch,roll\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''}
     ${stackCode}
@@ -72,8 +108,14 @@ describe('wing fold and the parking brake follow their handles', () => {
   })
 
   it('stands the handle out of the panel along its shaft while it is out of LOCK', () => {
-    expect(source).toMatch(/\{ name:"foldpull",\s+node:"Wing_Fold_Switch_AN_Switch_743", trans:\[0,0,-1\], gain:0\.015, gauge:"foldpull" \}/)
-    expect(source).toMatch(/\n\t\tfoldpull:fold_handle==="lock"\?0:1,/)
+    const joint = points.joints.wing_fold_pull, shaft = new THREE.Vector3().fromArray(joint.axis!).normalize()
+    expect(joint.keys!.map(([at, out]) => [at, +out.toFixed(5)])).toEqual([[0, 0], [1, 0.01524]]) // 0.6 in out
+    expect(points.joints.wing_fold.parent).toBe('wing_fold_pull') // the handle's turn rides it out
+    for (const [handle, out] of [['lock', 0], ['spread', 1], ['hold', 1], ['fold', 1]] as [string, number][]) {
+      const f = frame({ fold_handle: handle })
+      expect(f.values[joint.drive!], handle).toBe(out)
+      expect(f.nodes.get('wing_fold_pull')!.position.distanceTo(shaft.clone().multiplyScalar(0.01524 * out)), handle).toBeCloseTo(0, 9)
+    }
   })
 
   it('lights PARK green on the handle, with no in-motion state', () => {
@@ -147,5 +189,34 @@ describe('the gear and hook legends', () => {
     const rows = stack({ jet, authentic: true })
     expect(rows.some((row) => row.endsWith(':GEAR') || row.endsWith(':HOOK'))).toBe(false)
   })
+  it("leave the HUD view's clean and bare overlays with the rest of the edge, and stay at full and edge (#260)", () => {
+    for (const overlay of ['full', 'edge'] as const) expect(stack({ jet, overlay }), overlay).toEqual(expect.arrayContaining(['AM:GEAR', 'GR:HOOK']))
+    for (const overlay of ['clean', 'bare'] as const) expect(stack({ jet, overlay, sil: true }), overlay).toEqual([])
+  })
 })
 
+// The glareshield's AI light (#241), which the HUD view has no glareshield to
+// show: the status stack carries it at its foot, steady for an air intercept
+// radar locked on and flashing for a threat engaging us, its row held through
+// a dark flash so the rows above do not jump.
+describe('the AI light in the HUD view', () => {
+  it('stands at the foot of the stack, steady for a lock', () => {
+    expect(stack({ ai: 1, sil: true })).toEqual(['AM:AI', 'GR:SIL'])
+    expect(stack({ ai: 1, lit: false })).toEqual(['AM:AI']) // a lock does not flash
+  })
+  it('flashes for a threat engaging us, keeping its row while dark', () => {
+    expect(stack({ ai: 2, sil: true })).toEqual(['AM:AI', 'GR:SIL'])
+    expect(stack({ ai: 2, sil: true, lit: false })).toEqual(['AM:', 'GR:SIL'])
+  })
+  it('is gone with nothing locked on, and never in the cockpit view, whose glareshield has the light itself', () => {
+    expect(stack({ ai: 0 })).toEqual([])
+    expect(stack({ ai: 2, authentic: true })).toEqual([])
+  })
+  it('follows the light: the lamp and the row read one state', () => {
+    const line = /\n\t\{ const ai=rwr_ai\(\); lit\.threat_interceptor=[^\n]*\n/.exec(source)?.[0] ?? ''
+    expect(line).not.toBe('')
+    const lamp = (ai: number, flash: boolean) => new Function('ai', 'flash', `const lit={}, rwr_ai=()=>ai, rwr_flash=()=>flash; ${line} return lit.threat_interceptor;`)(ai, flash) as boolean
+    for (const ai of [0, 1, 2] as const) for (const lit of [true, false]) expect(lamp(ai, lit), `${ai} ${lit}`).toBe(stack({ ai, lit }).includes('AM:AI'))
+    expect(points.cockpit.lamps!.threat_interceptor.colour).toBeTruthy() // the glareshield's AI lens
+  })
+})

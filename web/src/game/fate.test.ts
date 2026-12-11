@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { demise, opponent, report } from './fate'
+import { credit, demise, opponent, report } from './fate'
 
 // Reported from live testing: shot down twice by the bandit's missiles, nowhere
 // near the ground, and the banner read CRASHED both times. The engine knew - it
@@ -19,6 +19,15 @@ describe('demise', () => {
         callsign: 'BANDIT',
       })
     }
+  })
+
+  // A wreck's pilot is gone, and he is never the other party: the name the
+  // banner is given for a wreck is the damager the server credits with a jet
+  // already alight, or with its pilot dead, that rammed one.
+  it('names nobody for a wreck itself, and the damager credited with a jet the fight was killing', () => {
+    expect(demise('wreck', '', false)).toEqual({ text: 'COLLIDED WITH A WRECK' })
+    expect(demise('wreck', 'BANDIT', false)).toEqual({ text: 'DESTROYED BY {callsign}', callsign: 'BANDIT' })
+    expect(demise('wreck', '', true)).toEqual({ text: 'EJECTED' })
   })
 
   it('names the other aircraft in a midair', () => {
@@ -115,6 +124,24 @@ describe('report', () => {
     })
   })
 
+  it('reports a collision with a wreck, naming the credited damager as the killer', () => {
+    expect(report('wreck', '', 'CHRIS')).toEqual({
+      text: '{victim} collided with a wreck',
+      values: { victim: 'CHRIS' },
+    })
+    expect(report('wreck', 'BANDIT', 'CHRIS')).toEqual({
+      text: '{killer} destroyed {victim}',
+      values: { killer: 'BANDIT', victim: 'CHRIS' },
+    })
+    expect(report('wreck', '', '')).toBeNull()
+  })
+
+  it('words every line in the catalogue the canvas translates with', () => {
+    const canvas = readFileSync(fileURLToPath(new URL('../components/GameCanvas.tsx', import.meta.url)), 'utf8')
+    for (const text of [demise('wreck', '', false).text, report('wreck', '', 'CHRIS')!.text])
+      expect(canvas, text).toContain(`'${text}': msg`)
+  })
+
   it('says nothing at all when the victim has no name', () => {
     // A roster entry that has not arrived must not print " crashed".
     expect(report('battle', 'NUMAN', '')).toBeNull()
@@ -142,7 +169,54 @@ describe('opponent', () => {
       undefined,
     ]) {
       expect(opponent(fate)).toBe(fate)
+      expect(opponent(fate, -1), 'never damaged').toBe(fate)
     }
+  })
+
+  it('credits the pilot with a bandit he shot up that then meets the sea, inside the minute a match gives', () => {
+    // A bandit his gun leaves uncontrollable can fall for most of a minute
+    // before the sea takes it, and the fall is still his kill.
+    for (const fate of ['sea', 'ground', 'building', 'post', 'island']) {
+      expect(report(opponent(fate, 43.5), 'CHRIS', 'BANDIT')?.text, fate).toBe(
+        '{killer} destroyed {victim}'
+      )
+      expect(opponent(fate, 0), fate).toBe('battle')
+      expect(opponent(fate, 60), `${fate}: a minute on, the sea's own`).toBe(fate)
+      expect(opponent(fate), `${fate}: never damaged`).toBe(fate)
+    }
+    for (const fate of ['fire', 'pilot', 'missile', 'midair', 'wreck'])
+      expect(opponent(fate, 5), `${fate} names itself`).toBe(fate)
+  })
+})
+
+// The comms log credited the pilot with a bandit he shot up that then fell
+// into the sea, but its recording kept only Fate=sea, so a debrief read
+// "flew into the sea" for his kill. The recording now carries the name the
+// log gave, by the same rule.
+describe('credit', () => {
+  it('names the pilot exactly where the comms log does', () => {
+    const fates = ['sea', 'ground', 'building', 'post', 'island', 'fire', 'pilot', 'missile', 'verdict', 'midair', 'wreck', undefined]
+    for (const fate of fates)
+      for (const damaged of [undefined, -1, 0, 14.7, 59.9, 60, 300]) {
+        const credited = report(opponent(fate, damaged), 'CHRIS', 'BANDIT')?.text === '{killer} destroyed {victim}'
+        expect(credit(fate, damaged, 'CHRIS'), `${fate} ${damaged}`).toBe(credited ? 'CHRIS' : '')
+      }
+  })
+
+  it('credits the sea inside the minute and no later', () => {
+    expect(credit('sea', 14.7, 'Little Nellie')).toBe('Little Nellie')
+    expect(credit('sea', 60, 'Little Nellie')).toBe('')
+    expect(credit('sea', -1, 'Little Nellie')).toBe('')
+    expect(credit('pilot', -1, 'Little Nellie')).toBe('Little Nellie')
+    expect(credit('midair', 5, 'Little Nellie')).toBe('')
+  })
+
+  it('is what the bandit recording carries, set wherever its fate is', () => {
+    const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+    expect(engine).toMatch(/function bandit_destroy\(why\)\{ bandit\.fate=[^\n]*bandit\.killer=credit\(bandit\.fate,bandit\.harm\?\.damaged,/)
+    expect(engine).toMatch(/bandit\.fate="pilot"; bandit\.killer=credit\("pilot",h\.damaged,/)
+    expect(engine).toMatch(/bandit\.fate=undefined;[^\n]*bandit\.killer=undefined;/)
+    expect(engine).toMatch(/fate:bandit\.fate,intact:!bandit\.fated,\.\.\.\(bandit\.killer\?\{killer:bandit\.killer\}:\{\}\)/)
   })
 })
 
@@ -154,7 +228,7 @@ describe('the ejection', () => {
   const canvas = readFileSync(fileURLToPath(new URL('../components/GameCanvas.tsx', import.meta.url)), 'utf8')
   it('ends the life with the fate "eject"', () => {
     const branch = /else if\(ch===key_of\("eject"\)[\s\S]*?crash_ownship\(([^)]*)\); \}/.exec(engine)
-    expect(branch?.[1]).toBe('"eject"')
+    expect(branch?.[1]).toBe('"eject",""') // a match's ends at the server's kill, whose eject event gives the fate (net_event)
   })
   it('reads as Ejected on the game-over panel', () => {
     expect(canvas).toMatch(/over\.fate === 'eject' \? \(\s*<Trans>Ejected<\/Trans>/)

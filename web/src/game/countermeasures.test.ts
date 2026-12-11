@@ -56,6 +56,31 @@ describe('the programmes', () => {
     expect(C.bingo(mixed)).toEqual({ flare: 6, chaff: 4 })
     expect(C.bingo(radar)).toEqual({ flare: 4, chaff: 6 })
   })
+  it('loads the 60 cartridges in the ratio the programme releases them, so flares and chaff run dry on the same press', () => {
+    expect(C.load(radar)).toEqual({ flare: 24, chaff: 36 })
+    expect(C.load(mixed)).toEqual({ flare: 36, chaff: 24 })
+    expect(C.load(heat)).toEqual({ flare: 60, chaff: 0 })
+    for (const p of [heat, mixed, radar]) {
+      const c = C.load(p)
+      expect(c.flare + c.chaff).toBe(C.CARTRIDGES)
+      if (p.chaff.count) expect(c.flare / p.flare.count).toBe(c.chaff / p.chaff.count)
+    }
+  })
+  it("loads the pilot's chosen split, whole cartridges inside the dispenser, and the programme's ratio where none was chosen (#233)", () => {
+    expect(C.split(50, radar)).toEqual({ flare: 10, chaff: 50 })
+    expect(C.split(0, radar)).toEqual({ flare: 60, chaff: 0 }) // all flares is a choice
+    expect(C.split(60, heat)).toEqual(C.load(heat)) // where nothing radar-guided flies, flares alone whatever was chosen (#221)
+    expect(C.split(12.6, mixed)).toEqual({ flare: 47, chaff: 13 })
+    expect(C.split(-4, mixed)).toEqual({ flare: 60, chaff: 0 })
+    expect(C.split(99, mixed)).toEqual({ flare: 0, chaff: 60 })
+    expect(C.split(undefined, radar)).toEqual(C.load(radar))
+    expect(C.split(Number.NaN, mixed)).toEqual(C.load(mixed))
+    // The fight's own split, which a preset leaves the dispenser to (#221).
+    expect(C.split(undefined, C.programme('open', true)).chaff).toBe(36)
+    expect(C.split(undefined, C.programme('open', false)).chaff).toBe(24)
+    expect(C.split(undefined, C.programme('fox2', true)).chaff).toBe(0)
+    expect(C.split(undefined, C.programme('guns', false)).chaff).toBe(0)
+  })
 })
 
 describe('the DISPENSER switch', () => {
@@ -152,10 +177,13 @@ describe('the dispenser advisories', () => {
     expect(C.advisories(s, { chaff: 4, flare: 7 }, mixed)).toEqual(['D LOW'])
     expect(C.advisories(s, { chaff: 5, flare: 6 }, mixed)).toEqual(['D LOW'])
   })
-  it('show D LOW for a category the programme leaves alone only once it is empty', () => {
+  it('never show D LOW for a category the programme releases none of (#221)', () => {
+    // A heat fight loads no chaff at all: lit at an empty chaff bucket, D LOW
+    // showed from the first frame of every heaters and guns flight.
     const s = air()
     expect(C.advisories(s, { chaff: 1, flare: 9 }, heat)).toEqual([])
-    expect(C.advisories(s, { chaff: 0, flare: 9 }, heat)).toEqual(['D LOW'])
+    expect(C.advisories(s, { chaff: 0, flare: 9 }, heat)).toEqual([])
+    expect(C.advisories(s, { chaff: 0, flare: 2 }, heat)).toEqual(['D LOW'])
   })
   it('show nothing from a set that is off', () => {
     const s = air(); s.dispenser = 'off'
@@ -171,19 +199,50 @@ describe('the ECM knob', () => {
     for (let k = 0; k < 6; k++) C.turn(s, -1, 10)
     expect(s.jammer).toBe('off')
   })
-  it('radiates only at XMIT and only while painted', () => {
+  it('radiates only at XMIT, and only once a threat has painted the jet', () => {
     const s = air()
-    expect(C.radiating(s, true, true)).toBe(false)
+    expect(C.radiating(s, true, true, 10)).toBe(false)
     s.jammer = 'transmit'
-    expect(C.radiating(s, true, true)).toBe(true)
-    expect(C.radiating(s, false, true)).toBe(false)
+    expect(C.radiating(air(), false, true, 10)).toBe(false)
+    const armed = air()
+    armed.jammer = 'transmit'
+    expect(C.radiating(armed, false, true, 10)).toBe(false) // armed, nothing has painted it
+    expect(C.radiating(armed, true, true, 10)).toBe(true)
+  })
+  it('keeps radiating for its hold after the last paint, and no longer', () => {
+    // The lock it starves drops after the radar's memory; quiet at once, it
+    // let that radar lock straight back.
+    const s = air()
+    s.jammer = 'transmit'
+    C.radiating(s, true, true, 100)
+    expect(C.radiating(s, false, true, 107.99)).toBe(true) // eight seconds: as long as the RWR keeps a contact it has stopped hearing
+    expect(C.radiating(s, false, true, 108.01)).toBe(false)
+    expect(C.radiating(s, true, true, 120)).toBe(true) // a fresh paint starts it again
+  })
+  it('remembers a paint it heard at REC, and none it could not hear', () => {
+    const s = air()
+    C.radiating(s, true, true, 100) // listening at REC
+    s.jammer = 'transmit'
+    expect(C.radiating(s, false, true, 103)).toBe(true)
+    const off = air()
+    off.jammer = 'standby'
+    C.radiating(off, true, true, 100) // standing by: nothing listens
+    off.jammer = 'transmit'
+    expect(C.radiating(off, false, true, 103)).toBe(false)
   })
   it('neither listens nor radiates without ac power', () => {
     const s = air()
     s.jammer = 'transmit'
     expect(C.operating(s, true)).toBe(true)
     expect(C.operating(s, false)).toBe(false)
-    expect(C.radiating(s, true, false)).toBe(false)
+    expect(C.radiating(s, true, false, 10)).toBe(false)
+  })
+  it('forgets the last life\'s paint at a fresh spawn', () => {
+    const s = air()
+    s.jammer = 'transmit'
+    C.radiating(s, true, true, 100)
+    Object.assign(s, C.fresh(true), { jammer: 'transmit' })
+    expect(C.radiating(s, false, true, 101)).toBe(false)
   })
   it('goes to XMIT on its key from any position, and back to REC', () => {
     const s = C.fresh(false)

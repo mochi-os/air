@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { afterEach, describe, it, expect, vi } from 'vitest'
-import { migrate, normalize } from '../game/stores'
+import { PRESETS, migrate, normalize } from '../game/stores'
 import { DEFAULT_CONFIG, TAB_FIELDS, type MissionConfig } from './config'
 import {
   absorb,
@@ -22,6 +22,7 @@ import {
   SAVE_DELAY,
   Saver,
   seeded,
+  type Answer,
   type Label,
   type Taken,
   stripRetired,
@@ -109,7 +110,7 @@ describe('stripRetired', () => {
   })
 
   it('names every retired key in one place', () => {
-    expect([...RETIRED]).toEqual(['missiles', 'sens'])
+    expect([...RETIRED]).toEqual(['missiles', 'sens', 'ddi'])
   })
 })
 
@@ -202,12 +203,29 @@ describe('the partial a flush applies', () => {
     expect(absorb({ callsign: 'x' }).stores).toEqual(normalize(migrate(true)))
   })
 
+  it('brings saved key and stick bindings up to the present controls', () => {
+    const whole = absorb({ keys: { 'view.padlock': 'KeyP' }, sticks: { pad: { axes: {}, buttons: { repeater: '3' } } } })
+    expect(whole.keys).toMatchObject({ 'view.weapon': 'KeyP' })
+    expect(whole.sticks.pad.buttons).toEqual({ 'view.hud': '3' })
+    expect(absorb({ keys: 'x' } as unknown as Partial<MissionConfig>).keys).toBe('x') // not a map: left to the defaults' readers, as before
+  })
+
   it("reads a bandit saved under a tier's former name as the tier it became", () => {
     const former = (bandit: string) => absorb({ bandit } as unknown as Partial<MissionConfig>).bandit
     expect(former('pilot')).toBe('intermediate')
     expect(former('ace')).toBe('expert')
     for (const tier of ['novice', 'intermediate', 'expert', 'superhuman']) expect(former(tier)).toBe(tier)
     expect(absorb({ callsign: 'x' }).bandit).toBe(DEFAULT_CONFIG.bandit)
+  })
+  it("keeps a split the player chose, and leaves any other to the fight (#233, #221)", () => {
+    expect(absorb({ stores: PRESETS.fox3 }).chaff).toBeUndefined()
+    expect(absorb({ callsign: 'x' }).chaff).toBeUndefined()
+    expect(absorb({ stores: PRESETS.fox3, chaff: 12 }).chaff).toBe(12)
+    expect(absorb({ stores: PRESETS.fox3, chaff: 0 }).chaff).toBe(0) // all flares is a choice
+    expect(absorb({ stores: PRESETS.fox3, chaff: Number.NaN } as Partial<MissionConfig>).chaff).toBeUndefined()
+    expect(absorb({ stores: PRESETS.fox3, chaff: null }).chaff).toBeUndefined() // a preset pressed after the slider moved: the save kept null
+    expect(absorb({ stores: PRESETS.fox3, chaff: '12' } as unknown as Partial<MissionConfig>).chaff).toBeUndefined()
+    expect('chaff' in DEFAULT_CONFIG).toBe(false) // the defaults leave it to the fight
   })
 })
 
@@ -311,12 +329,14 @@ describe('the saves', () => {
 
   function saving(answers: boolean[] = []) {
     const posts: [Partial<MissionConfig>, boolean][] = []
+    const fills: Partial<MissionConfig>[] = []
     const pending = new PendingConfig(DEFAULT_CONFIG)
-    const saver = new Saver(pending, async (config, keepalive) => {
+    const saver = new Saver(pending, async (config, keepalive, _label, fill) => {
       posts.push([config, keepalive])
+      fills.push(fill)
       return answers.shift() ?? true
     })
-    return { posts, pending, saver }
+    return { posts, fills, pending, saver }
   }
   const settled = { signed: true, saved: { callsign: 'Little Nellie' } }
 
@@ -362,10 +382,13 @@ describe('the saves', () => {
     expect(posts).toEqual([[{ world: 'https://w.example' }, false]])
   })
 
-  it('seed a fresh account whole, apply a saved one, and send nothing for one never loaded', () => {
+  it('seed a fresh account, apply a saved one, and send nothing for one never loaded', () => {
     const fresh = saving()
     expect(fresh.saver.load({ signed: true, saved: null })).toEqual(seeded(DEFAULT_CONFIG))
-    expect(fresh.posts).toEqual([[seeded(DEFAULT_CONFIG), false]])
+    // No edit to set: the seed's whole config goes as fill, stored only
+    // where the account has no value yet (#321).
+    expect(fresh.posts).toEqual([[{}, false]])
+    expect(fresh.fills).toEqual([seeded(DEFAULT_CONFIG)])
     const returning = saving()
     expect(returning.saver.load(settled)?.callsign).toBe('Little Nellie')
     expect(returning.posts).toEqual([])
@@ -375,7 +398,7 @@ describe('the saves', () => {
     expect(anonymous.posts).toEqual([])
   })
 
-  it("seed a fresh account edited while loading over the device's own settings, and send it whole", async () => {
+  it("seed a fresh account edited while loading over the device's own settings, the edit set and the rest filled", async () => {
     // The browser's cache holds this device's stick, keys, sound and graphics;
     // a server entered as the page opened edits the config before the load
     // answers that nothing is saved yet.
@@ -387,16 +410,22 @@ describe('the saves', () => {
       callsign: 'Maverick', // the last account's, not the device's
     } as MissionConfig
     const posts: [Partial<MissionConfig>, boolean][] = []
+    const fills: Partial<MissionConfig>[] = []
     const pending = new PendingConfig(cached)
-    const saver = new Saver(pending, async (config, keepalive) => {
+    const saver = new Saver(pending, async (config, keepalive, _label, fill) => {
       posts.push([config, keepalive])
+      fills.push(fill)
       return true
     })
     saver.edit({ ...pending.current(), world: 'https://w.example' })
     const whole = saver.load({ signed: true, saved: null })
     expect(whole).toMatchObject({ joystick: 'pad', keys: { fire: 'KeyF' }, render_scale: 0.6, world: 'https://w.example' })
     expect(whole?.callsign).toBe('')
-    expect(posts).toEqual([[whole, false]]) // the seed, the edit in it, as a first load sends one
+    // The seed: the edit set, as any save sets it, and the device's settings
+    // with the defaults filled where the account has none.
+    expect(posts).toEqual([[{ world: 'https://w.example' }, false]])
+    expect(fills[0]).toEqual(seeded(whole as MissionConfig))
+    expect(fills[0]).toMatchObject({ joystick: 'pad', keys: { fire: 'KeyF' }, render_scale: 0.6 })
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(pending.partial()).toEqual({}) // spent once the server took it
     expect(merged(null, { world: 'w' }, cached).joystick).toBe('pad')
@@ -438,24 +467,41 @@ describe('the saves', () => {
   })
 })
 
-// The saves in turn (#236, #253): config_save takes each key a save carries
-// unless the same page last saved it under a later number; a key another page
-// saved last is taken, the later save winning.
+// The saves in turn (#236, #253, #275, #288, #321, #322, #357): config_save
+// judges each key a save carries on its own, by the stamp of the page's edit
+// it carries. It leaves a key the same page has already had this edit or a
+// later one of taken, however the save carrying it is numbered or sent; it
+// takes any other, a key another page saved last going to the later save. A
+// key a seed only fills is stored where the account has none.
 describe('the saves in turn', () => {
   afterEach(() => {
     vi.useRealTimers()
   })
 
-  // The server behind the posts, ordering each key as config_save does.
+  // The server behind the posts, ordering each key as config_save does: by
+  // the stamp of the page's edit each key carries.
   function storage() {
     const values: Partial<MissionConfig> = {}
-    const last: Record<string, { session: string; sequence: number }> = {}
-    const take = (config: Partial<MissionConfig>, label: Label) => {
+    const last: Record<string, { session: string; stamp: number }> = {}
+    // Each page's highest edit taken, by key.
+    const saves: Record<string, number> = {}
+    const take = (config: Partial<MissionConfig>, label: Label, fill: Partial<MissionConfig> = {}) => {
       for (const [key, value] of Object.entries(config)) {
+        const stamp = label.stamps[key]
+        // config_save refuses a save with a key it gives no stamp.
+        if (!Number.isInteger(stamp) || stamp < 1) throw new Error(`no stamp for ${key}`)
+        const mark = label.session + '\n' + key
+        if ((saves[mark] ?? 0) >= stamp) continue
+        saves[mark] = stamp
         const before = last[key]
-        if (before && before.session === label.session && label.sequence < before.sequence) continue
+        if (before && before.session === label.session && stamp < before.stamp) continue
         ;(values as Record<string, unknown>)[key] = value
-        last[key] = { session: label.session, sequence: label.sequence }
+        last[key] = { session: label.session, stamp }
+      }
+      for (const [key, value] of Object.entries(fill)) {
+        if (key in config || key in values) continue
+        ;(values as Record<string, unknown>)[key] = value
+        last[key] = { session: label.session, stamp: 0 }
       }
     }
     return { values, take }
@@ -463,23 +509,28 @@ describe('the saves in turn', () => {
 
   // A page's poster whose answers the test gives: answer has the server take
   // a post, if it has not yet, and answers it; take only has it taken, for an
-  // answer that comes back late.
-  function holding(store = storage()) {
+  // answer that comes back late; refuse fails it untaken. It loads `loaded`,
+  // unless that is null.
+  function holding(store = storage(), loaded: Answer | null = { signed: true, saved: { callsign: 'Little Nellie' } }) {
     const posts: [Partial<MissionConfig>, boolean][] = []
+    const labels: Label[] = []
+    const fills: Partial<MissionConfig>[] = []
     const takes: (() => void)[] = []
-    const answers: (() => void)[] = []
+    const answers: ((taken: boolean) => void)[] = []
     const pending = new PendingConfig(DEFAULT_CONFIG)
     const saver = new Saver(
       pending,
-      (config, keepalive, label) =>
+      (config, keepalive, label, fill) =>
         new Promise((resolve) => {
           posts.push([config, keepalive])
+          labels.push(label)
+          fills.push(fill)
           let taken = false
           takes.push(() => {
-            if (!taken) store.take(config, label)
+            if (!taken) store.take(config, label, fill)
             taken = true
           })
-          answers.push(() => resolve(true))
+          answers.push(resolve)
         })
     )
     const take = async (index: number) => {
@@ -488,11 +539,19 @@ describe('the saves in turn', () => {
     }
     const answer = async (index: number) => {
       takes[index]()
-      answers[index]()
+      answers[index](true)
       await vi.advanceTimersByTimeAsync(0)
     }
-    saver.load({ signed: true, saved: { callsign: 'Little Nellie' } })
-    return { posts, pending, saver, server: store.values, store, take, answer }
+    const refuse = async (index: number) => {
+      answers[index](false)
+      await vi.advanceTimersByTimeAsync(0)
+    }
+    // The server holds what the load answered with.
+    for (const [key, value] of Object.entries(loaded?.saved ?? {})) {
+      if (!(key in store.values)) (store.values as Record<string, unknown>)[key] = value
+    }
+    if (loaded) saver.load(loaded)
+    return { posts, labels, fills, pending, saver, server: store.values, store, take, answer, refuse }
   }
 
   it('send a save only once the one before it has answered, carrying the edits made meanwhile', async () => {
@@ -569,6 +628,377 @@ describe('the saves in turn', () => {
     })
   }
 
+  it('send a flush that failed again as it went, in turn and with its own stamps, while the page stays', async () => {
+    vi.useFakeTimers()
+    const { posts, labels, pending, saver, server, answer, refuse } = holding()
+    const page = new EventTarget()
+    saver.attach(page, Object.assign(new EventTarget(), { visibilityState: 'visible' }))
+    saver.edit({ ...pending.current(), fuel: 6000 })
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+    saver.edit({ ...pending.current(), tod: 'night' })
+    page.dispatchEvent(new Event('pagehide')) // the flush goes beside the save
+    expect(posts[1]).toEqual([{ fuel: 6000, tod: 'night' }, true])
+    await refuse(1)
+    expect(posts).toHaveLength(2) // waiting for the save still out
+    await answer(0)
+    // The flush again, with its own stamps, without the fuel the save
+    // beside it delivered.
+    expect(posts[2]).toEqual([{ tod: 'night' }, false])
+    expect(labels[2]).toEqual({ ...labels[1], stamps: { tod: labels[1].stamps.tod } })
+    await answer(2)
+    expect(server).toMatchObject({ fuel: 6000, tod: 'night' })
+    expect(pending.partial()).toEqual({})
+    // A flush alone that failed goes again at once.
+    saver.edit({ ...pending.current(), clouds: 'cumulus' })
+    page.dispatchEvent(new Event('pagehide'))
+    await refuse(3)
+    expect(posts[4]).toEqual([{ clouds: 'cumulus' }, false])
+    expect(labels[4]).toEqual(labels[3])
+  })
+
+  it("send a flush that failed again with its own stamps, so one the server took, its answer lost, does not undo another page's later save", async () => {
+    vi.useFakeTimers()
+    const store = storage()
+    const one = holding(store)
+    const two = holding(store)
+    const page = new EventTarget()
+    one.saver.attach(page, Object.assign(new EventTarget(), { visibilityState: 'visible' }))
+    one.saver.edit({ ...one.pending.current(), fuel: 6000 })
+    page.dispatchEvent(new Event('pagehide'))
+    await one.take(0) // the server took the flush; its answer is lost
+    two.saver.edit({ ...two.pending.current(), fuel: 7000 })
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+    await two.answer(0)
+    expect(store.values.fuel).toBe(7000)
+    await one.refuse(0)
+    expect(one.posts[1]).toEqual([{ fuel: 6000 }, false]) // sent again, in turn
+    expect(one.labels[1]).toEqual(one.labels[0])
+    await one.answer(1)
+    expect(store.values.fuel).toBe(7000) // the other page's later save stands
+    expect(one.pending.partial()).toEqual({})
+  })
+
+  it("send nothing again for a failed flush whose keys the save beside it delivered, so another page's later save stands", async () => {
+    vi.useFakeTimers()
+    const store = storage()
+    const one = holding(store)
+    const two = holding(store)
+    const page = new EventTarget()
+    one.saver.attach(page, Object.assign(new EventTarget(), { visibilityState: 'visible' }))
+    one.saver.edit({ ...one.pending.current(), fuel: 6000 })
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY) // save 1 goes
+    page.dispatchEvent(new Event('pagehide')) // flush 2 goes beside it, and never arrives
+    await one.take(0) // save 1 lands
+    two.saver.edit({ ...two.pending.current(), fuel: 7000 })
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+    await two.answer(0)
+    await one.refuse(1) // the flush failed: its retry waits for save 1
+    await one.answer(0) // save 1 answers and spends fuel
+    expect(one.posts).toHaveLength(2) // nothing unsaved is left to send again
+    expect(store.values.fuel).toBe(7000)
+    expect(one.pending.partial()).toEqual({})
+  })
+
+  // A save the server took whose answer was lost leaves its edit unspent, so
+  // the next save to carry the key sends it again, under whatever number:
+  // the edit's stamp is what the server takes once (#357).
+  it("send a failed flush's edit again when the save beside it was taken with its answer lost too, and leave another page's later save", async () => {
+    vi.useFakeTimers()
+    const store = storage()
+    const one = holding(store)
+    const two = holding(store)
+    const page = new EventTarget()
+    one.saver.attach(page, Object.assign(new EventTarget(), { visibilityState: 'visible' }))
+    one.saver.edit({ ...one.pending.current(), fuel: 6000 })
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY) // save 1 goes
+    page.dispatchEvent(new Event('pagehide')) // flush 2 goes beside it, and never arrives
+    await one.take(0) // save 1 lands
+    two.saver.edit({ ...two.pending.current(), fuel: 7000 })
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+    await two.answer(0)
+    await one.refuse(1) // the flush failed
+    await one.refuse(0) // and save 1's answer is lost
+    expect(one.posts[2]).toEqual([{ fuel: 6000 }, false]) // the flush's retry
+    await one.answer(2)
+    expect(store.values.fuel).toBe(7000)
+    expect(one.pending.partial()).toEqual({})
+  })
+
+  it("send a save's edit again in the next save once its answer was lost, and leave another page's later save", async () => {
+    vi.useFakeTimers()
+    const store = storage()
+    const one = holding(store)
+    const two = holding(store)
+    one.saver.edit({ ...one.pending.current(), fuel: 6000 })
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+    await one.take(0)
+    await one.refuse(0) // taken, its answer lost
+    two.saver.edit({ ...two.pending.current(), fuel: 7000 })
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+    await two.answer(0)
+    one.saver.edit({ ...one.pending.current(), tod: 'night' })
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+    expect(one.posts[1]).toEqual([{ fuel: 6000, tod: 'night' }, false]) // the lost edit rides along
+    expect(one.labels[1].stamps.fuel).toBe(one.labels[0].stamps.fuel)
+    await one.answer(1)
+    expect(store.values).toMatchObject({ fuel: 7000, tod: 'night' })
+    expect(one.pending.partial()).toEqual({})
+  })
+
+  it("send a save's edit again in the flush once its answer was lost, and leave another page's later save", async () => {
+    vi.useFakeTimers()
+    const store = storage()
+    const one = holding(store)
+    const two = holding(store)
+    const page = new EventTarget()
+    one.saver.attach(page, Object.assign(new EventTarget(), { visibilityState: 'visible' }))
+    one.saver.edit({ ...one.pending.current(), fuel: 6000 })
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+    await one.take(0)
+    await one.refuse(0) // taken, its answer lost
+    two.saver.edit({ ...two.pending.current(), fuel: 7000 })
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+    await two.answer(0)
+    page.dispatchEvent(new Event('pagehide'))
+    expect(one.posts[1]).toEqual([{ fuel: 6000 }, true])
+    await one.answer(1)
+    expect(store.values.fuel).toBe(7000)
+  })
+
+  it("send a flush's edit again in the save queued behind it once its answer was lost, and leave another page's later save", async () => {
+    vi.useFakeTimers()
+    const store = storage()
+    const one = holding(store)
+    const two = holding(store)
+    const page = new EventTarget()
+    one.saver.attach(page, Object.assign(new EventTarget(), { visibilityState: 'visible' }))
+    one.saver.edit({ ...one.pending.current(), fuel: 6000 })
+    page.dispatchEvent(new Event('pagehide')) // the flush alone
+    await one.take(0) // taken, its answer to come
+    one.saver.edit({ ...one.pending.current(), tod: 'night' }) // the player is back
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY) // the save waits behind the flush
+    two.saver.edit({ ...two.pending.current(), fuel: 7000 })
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+    await two.answer(0)
+    await one.refuse(0) // the flush's answer is lost
+    expect(one.posts[1]).toEqual([{ fuel: 6000, tod: 'night' }, false]) // the queued save goes first
+    await one.answer(1)
+    expect(one.posts).toHaveLength(2) // the flush's retry finds its edit spent
+    expect(store.values).toMatchObject({ fuel: 7000, tod: 'night' })
+  })
+
+  it('seed a fresh account from the config as it is when the seed goes: a flush answered while it waited is not written back', async () => {
+    vi.useFakeTimers()
+    const { posts, fills, pending, saver, server, answer } = holding(storage(), null)
+    const page = new EventTarget()
+    saver.attach(page, Object.assign(new EventTarget(), { visibilityState: 'visible' }))
+    saver.edit({ ...pending.current(), callsign: 'Goose' })
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY) // the save goes before the load answers
+    saver.load({ signed: true, saved: null }) // the seed waits for the save
+    saver.edit({ ...pending.current(), callsign: 'Maverick' })
+    page.dispatchEvent(new Event('pagehide')) // the flush goes beside the save
+    expect(fills[1]).toEqual(seeded(pending.current())) // and carries the seed's fill
+    await answer(1)
+    await answer(0)
+    expect(server.callsign).toBe('Maverick')
+    expect(server.tod).toBe(DEFAULT_CONFIG.tod) // filled
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+    expect(posts).toHaveLength(2) // the seed has nothing left to send
+    expect(server.callsign).toBe('Maverick')
+    expect(pending.partial()).toEqual({})
+  })
+
+  it('seed a fresh account with the edits as they are when the seed goes, a flush beside its wait having failed', async () => {
+    vi.useFakeTimers()
+    const { posts, fills, pending, saver, server, answer, refuse } = holding(storage(), null)
+    const page = new EventTarget()
+    saver.attach(page, Object.assign(new EventTarget(), { visibilityState: 'visible' }))
+    saver.edit({ ...pending.current(), callsign: 'Goose' })
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+    saver.load({ signed: true, saved: null }) // the seed waits for the save
+    saver.edit({ ...pending.current(), callsign: 'Maverick' })
+    page.dispatchEvent(new Event('pagehide'))
+    await refuse(1) // the flush fails
+    await answer(0) // the save answers, and the seed goes
+    expect(posts[2]).toEqual([{ callsign: 'Maverick' }, false])
+    expect(fills[2]).toEqual(seeded(pending.current()))
+    await answer(2)
+    expect(server.callsign).toBe('Maverick')
+    expect(server.tod).toBe(DEFAULT_CONFIG.tod)
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+    expect(posts).toHaveLength(3) // the flush's retry finds nothing owed
+  })
+
+  // A seed that failed is owed until a post carrying its fill is taken: the
+  // account would otherwise get the edits and never this device's settings,
+  // and its next load, an apply, would put the defaults over them (#373).
+  it("send a failed seed's fill again with the next save, until one carrying it is taken", async () => {
+    vi.useFakeTimers()
+    const { posts, fills, pending, saver, server, answer, refuse } = holding(storage(), { signed: true, saved: null })
+    expect(fills[0]).toEqual(seeded(DEFAULT_CONFIG)) // the seed goes at once
+    await refuse(0) // and fails
+    saver.edit({ ...pending.current(), tod: 'night' })
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+    expect(posts[1]).toEqual([{ tod: 'night' }, false])
+    expect(fills[1]).toEqual(seeded(pending.current()))
+    await refuse(1) // that fails too
+    saver.edit({ ...pending.current(), clouds: 'cumulus' })
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+    expect(fills[2]).toEqual(seeded(pending.current()))
+    await answer(2)
+    expect(server).toEqual({ ...seeded(pending.current()), tod: 'night', clouds: 'cumulus' })
+    saver.edit({ ...pending.current(), tod: 'day' })
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+    expect(fills[3]).toEqual({}) // owed no more
+  })
+
+  it("flush a failed seed's fill when the page hides with no edit", async () => {
+    vi.useFakeTimers()
+    const { posts, fills, saver, server, answer, refuse } = holding(storage(), { signed: true, saved: null })
+    const page = new EventTarget()
+    saver.attach(page, Object.assign(new EventTarget(), { visibilityState: 'visible' }))
+    await refuse(0) // the seed fails
+    page.dispatchEvent(new Event('pagehide'))
+    expect(posts[1]).toEqual([{}, true])
+    expect(fills[1]).toEqual(seeded(DEFAULT_CONFIG))
+    await answer(1)
+    expect(server).toEqual(seeded(DEFAULT_CONFIG))
+    page.dispatchEvent(new Event('pagehide'))
+    expect(posts).toHaveLength(2) // nothing owed, nothing to flush
+  })
+
+  // A mount saves under the account its own load answered for, and a save
+  // without one is not sent (saveConfig): an edit made before the load waits
+  // for it, and an account with nothing saved is then seeded with it (#392).
+  it("hold a mount's edits until its own load answers, then seed them with the fill", async () => {
+    vi.useFakeTimers()
+    const store = storage()
+    const owner = { identity: '' }
+    const posts: Partial<MissionConfig>[] = []
+    const fills: Partial<MissionConfig>[] = []
+    const pending = new PendingConfig(DEFAULT_CONFIG)
+    const saver = new Saver(
+      pending,
+      async (config, _keepalive, label, fill) => {
+        if (!label.identity) return false
+        posts.push(config)
+        fills.push(fill)
+        store.take(config, label, fill)
+        return true
+      },
+      SAVE_DELAY,
+      () => owner.identity
+    )
+    saver.edit({ ...pending.current(), tod: 'night' })
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+    expect(posts).toHaveLength(0) // no account yet: nothing goes
+    owner.identity = 'alice' // the mount's own load answers
+    saver.load({ signed: true, saved: null, identity: 'alice' })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(posts).toEqual([{ tod: 'night' }])
+    expect(fills[0]).toEqual(seeded(pending.current()))
+    expect(store.values).toEqual({ ...seeded(pending.current()), tod: 'night' })
+  })
+
+  it('owe no seed to an account once a keep load or a load finding its config answers', async () => {
+    vi.useFakeTimers()
+    for (const [answer, edit] of [
+      [{ signed: false, saved: null }, false], // keep: no one is signed in
+      [{ signed: true, saved: { callsign: 'Goose' } }, true], // flush: the edits go onto the saved config
+    ] as const) {
+      const { posts, fills, pending, saver, refuse } = holding(storage(), { signed: true, saved: null })
+      await refuse(0) // the seed fails
+      if (edit) saver.edit({ ...pending.current(), tod: 'night' })
+      saver.load(answer)
+      saver.edit({ ...pending.current(), clouds: 'cumulus' })
+      await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+      expect(posts.length).toBeGreaterThan(1)
+      expect(fills.slice(1).every((fill) => Object.keys(fill).length === 0)).toBe(true)
+    }
+  })
+
+  it("send a seed's fill only under the account owed it", async () => {
+    vi.useFakeTimers()
+    const owner = { identity: 'alice' }
+    const labels: Label[] = []
+    const fills: Partial<MissionConfig>[] = []
+    const pending = new PendingConfig(DEFAULT_CONFIG)
+    let accept = false
+    const saver = new Saver(
+      pending,
+      async (_config, _keepalive, label, fill) => {
+        labels.push(label)
+        fills.push(fill)
+        return accept
+      },
+      SAVE_DELAY,
+      () => owner.identity
+    )
+    saver.load({ signed: true, saved: null, identity: 'alice' }) // the seed is owed to alice, and fails
+    await vi.advanceTimersByTimeAsync(0)
+    expect(fills[0]).toEqual(seeded(DEFAULT_CONFIG))
+    owner.identity = 'bob' // an in-place switch
+    accept = true
+    saver.edit({ ...pending.current(), tod: 'night' })
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+    expect(labels[labels.length - 1].identity).toBe('bob')
+    expect(fills[fills.length - 1]).toEqual({}) // bob is owed nothing
+  })
+
+  it('owe no seed to an account once a load answers with its config', async () => {
+    vi.useFakeTimers()
+    const { posts, fills, pending, saver, refuse } = holding(storage(), { signed: true, saved: null })
+    await refuse(0) // the seed fails
+    saver.load({ signed: true, saved: { callsign: 'Goose' } }) // a load finds the account's config
+    saver.edit({ ...pending.current(), tod: 'night' })
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+    expect(posts[1]).toEqual([{ tod: 'night' }, false])
+    expect(fills[1]).toEqual({})
+  })
+
+  it("fill a fresh account's defaults only where nothing is stored: another page's edit stands", async () => {
+    vi.useFakeTimers()
+    const store = storage()
+    const one = holding(store, { signed: true, saved: null }) // its seed goes at once
+    const two = holding(store)
+    two.saver.edit({ ...two.pending.current(), callsign: 'Goose' })
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+    await two.answer(0)
+    await one.answer(0) // the seed lands after the other page's edit
+    expect(store.values.callsign).toBe('Goose')
+    expect(store.values.tod).toBe(DEFAULT_CONFIG.tod) // filled, as nothing was stored
+  })
+
+  it('seed a fresh account with the edits made while the seed waited behind a save', async () => {
+    vi.useFakeTimers()
+    const posts: Partial<MissionConfig>[] = []
+    const fills: Partial<MissionConfig>[] = []
+    const answers: (() => void)[] = []
+    const pending = new PendingConfig(DEFAULT_CONFIG)
+    const saver = new Saver(
+      pending,
+      (config, _keepalive, _label, fill) =>
+        new Promise((resolve) => {
+          posts.push(config)
+          fills.push(fill)
+          answers.push(() => resolve(true))
+        })
+    )
+    saver.edit({ ...pending.current(), world: 'https://w.example' })
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+    saver.load({ signed: true, saved: null }) // the seed waits for the save
+    saver.edit({ ...pending.current(), tod: 'night' })
+    answers[0]()
+    await vi.advanceTimersByTimeAsync(0)
+    // The save took world; the seed sets the edit made since and fills the rest.
+    expect(posts[1]).toEqual({ tod: 'night' })
+    expect(fills[1]).toEqual(seeded(pending.current()))
+    answers[1]()
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
+    expect(pending.partial()).toEqual({})
+    expect(posts).toHaveLength(2) // the seed carried the edit, so nothing goes after it
+  })
+
   it("send nothing again after a flush over a save still out, so another page's later save stands", async () => {
     vi.useFakeTimers()
     const store = storage()
@@ -598,13 +1028,15 @@ describe('the saves in turn', () => {
   it('seed a fresh account only once a save made before the load has answered', async () => {
     vi.useFakeTimers()
     const posts: Partial<MissionConfig>[] = []
+    const fills: Partial<MissionConfig>[] = []
     const answers: (() => void)[] = []
     const pending = new PendingConfig(DEFAULT_CONFIG)
     const saver = new Saver(
       pending,
-      (config) =>
+      (config, _keepalive, _label, fill) =>
         new Promise((resolve) => {
           posts.push(config)
+          fills.push(fill)
           answers.push(() => resolve(true))
         })
     )
@@ -614,7 +1046,8 @@ describe('the saves in turn', () => {
     expect(posts).toEqual([{ world: 'https://w.example' }])
     answers[0]()
     await vi.advanceTimersByTimeAsync(0)
-    expect(posts).toEqual([{ world: 'https://w.example' }, whole])
+    expect(posts).toEqual([{ world: 'https://w.example' }, {}]) // the save took the edit
+    expect(fills[1]).toEqual(seeded(whole as MissionConfig))
   })
 })
 
@@ -788,7 +1221,7 @@ describe('the config hook', () => {
   const hook = readFileSync(fileURLToPath(new URL('./config-store.ts', import.meta.url)), 'utf8')
 
   it('settles once config/load has answered, and asks again while it fails (#96, #229)', () => {
-    expect(hook).toMatch(/ask\(loadConfig, \(\) => stopped\)\.then\(\(answer\) => \{\s*if \(!answer\) return\s*const whole = saver\.load\(answer\)\s*if \(whole\) setStored\(whole\)\s*setSettled\(true\)/)
+    expect(hook).toMatch(/ask\(loadConfig, \(\) => stopped\)\.then\(\(answer\) => \{\s*if \(!answer\) return\s*identityRef\.current = answer\.identity \?\? ''\s*const whole = saver\.load\(answer\)\s*if \(whole\) setStored\(whole\)\s*setSettled\(true\)/)
     expect(hook).toMatch(/catch \(problem\) \{\s*const status = isHttpError\(problem\) \? problem\.response\?\.status : undefined\s*return anonymous\(status, useAuthStore\.getState\(\)\.token, isInShell\(\)\)\s*\? \{ signed: false, saved: null \}\s*: null/) // only an anonymous failure answers
     expect(hook).toMatch(/return \(\) => \{\s*stopped = true\s*detach\(\)/)
     expect(hook).toMatch(/return \[config, setConfig, settled\]/)
@@ -799,8 +1232,12 @@ describe('the config hook', () => {
   })
 
   it('sends a save kept alive when asked (#105), under the label the saver gives it (#245, #253)', () => {
-    expect(hook).toMatch(/config: JSON\.stringify\(config\),\s*identity: label\.identity,\s*session: label\.session,\s*sequence: String\(label\.sequence\),\s*\},\s*\{ keepalive \}/)
-    expect(hook).toMatch(/new Saver\(\s*pending,\s*saveConfig,\s*undefined,\s*\(\) => config_identity,/)
+    expect(hook).toMatch(/config: JSON\.stringify\(config\),\s*identity: label\.identity,\s*session: label\.session,\s*stamps: JSON\.stringify\(label\.stamps\),\s*\.\.\.\(Object\.keys\(fill\)\.length \? \{ fill: JSON\.stringify\(fill\) \} : \{\}\),\s*\},\s*\{ keepalive \}/)
+    // Each mount saves under the account its own load answered for (#392).
+    expect(hook).toMatch(/new Saver\(\s*pending,\s*saveConfig,\s*undefined,\s*\(\) => identityRef\.current,/)
+    expect(hook).toMatch(/const identityRef = useRef\(''\)/)
+    expect(hook).toMatch(/if \(!label\.identity\) return false/)
+    expect(hook).not.toMatch(/config_identity/)
     expect(hook).toMatch(/\{ keepalive \}\s*\)\s*return answered\(res\)\s*\} catch \{\s*return false/) // the answer is read by answered, below
   })
 })
@@ -881,25 +1318,40 @@ describe('the label on a save and its answer', () => {
     ])
   })
 
-  it('number the saves of one page, so a flush over a save still out is the newer', async () => {
+  it('send a failed flush again under the account it went under', async () => {
     vi.useFakeTimers()
-    const { posts, pending, saver, reply } = labelled({ identity: 'alice' })
+    const owner = { identity: 'alice' }
+    let refused = 1
+    const { posts, pending, saver, reply } = labelled(owner, () => refused-- <= 0)
     saver.load({ signed: true, saved: { callsign: 'Goose' } })
     const page = new EventTarget()
     saver.attach(page, Object.assign(new EventTarget(), { visibilityState: 'visible' }))
     saver.edit({ ...pending.current(), tod: 'night' })
+    page.dispatchEvent(new Event('pagehide'))
+    owner.identity = 'bob' // an in-place switch while the flush is out
+    await reply(0) // refused: the flush's keys go again
+    expect(posts.map(([config, , label]) => [config, label.identity])).toEqual([
+      [{ tod: 'night' }, 'alice'],
+      [{ tod: 'night' }, 'alice'],
+    ])
+  })
+
+  it("stamp each key with the page's edit of it, so a flush over a save still out carries the newer", async () => {
+    vi.useFakeTimers()
+    const { posts, pending, saver } = labelled({ identity: 'alice' })
+    saver.load({ signed: true, saved: { callsign: 'Goose' } })
+    const page = new EventTarget()
+    saver.attach(page, Object.assign(new EventTarget(), { visibilityState: 'visible' }))
+    saver.edit({ ...pending.current(), tod: 'night', clouds: 'cumulus' })
     await vi.advanceTimersByTimeAsync(SAVE_DELAY)
     saver.edit({ ...pending.current(), tod: 'day' })
     page.dispatchEvent(new Event('pagehide'))
     const [[, , save], [, , flush]] = posts
     expect(save.session).toMatch(/^[0-9a-f]{24}$/)
     expect(flush.session).toBe(save.session)
-    expect(flush.sequence).toBeGreaterThan(save.sequence) // the server keeps the flush, whichever it takes last
-    await reply(1)
-    await reply(0)
-    saver.edit({ ...pending.current(), clouds: 'cumulus' })
-    await vi.advanceTimersByTimeAsync(SAVE_DELAY)
-    expect(posts[2][2].sequence).toBeGreaterThan(flush.sequence)
+    expect(Object.keys(save.stamps).sort()).toEqual(['clouds', 'tod']) // a stamp for each key it carries, no more
+    expect(flush.stamps.tod).toBeGreaterThan(save.stamps.tod) // the server keeps the flush's, whichever it takes last
+    expect(flush.stamps.clouds).toBe(save.stamps.clouds) // the same edit, which the server takes once
     const other = labelled({ identity: 'alice' })
     other.saver.load({ signed: true, saved: null })
     expect(other.posts[0][2].session).not.toBe(save.session) // another page is ordered by time

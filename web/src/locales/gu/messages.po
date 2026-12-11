@@ -43,6 +43,7 @@ msgstr "(તમે)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[સેટ નથી]"
@@ -79,7 +80,7 @@ msgstr "{0, plural, one {# પરિણામ} other {# પરિણામ}}"
 msgid "{0, plural, one {# round taken} other {# rounds taken}}"
 msgstr "{0, plural, one {# ગોળી વાગી} other {# ગોળીઓ વાગી}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -162,10 +163,6 @@ msgstr "{count, plural, one {#અઠ} other {#અઠ}}"
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} થી {to}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel} નામ"
-
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
@@ -220,6 +217,10 @@ msgstr "{unreadCount, plural, one {મેનૂ ખોલો (# વણવાં�
 #: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
 msgstr "{victim} {other} સાથે અથડાયો"
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} collided with a wreck"
+msgstr "{victim} કાટમાળ સાથે અથડાયો"
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
@@ -432,10 +433,6 @@ msgstr "બધા મોડ"
 msgid "All servers"
 msgstr "બધા સર્વર"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "કોઈપણને {entityLabel} શોધવાની મંજૂરી આપો"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Allow developers to read your flight recordings to improve the game"
@@ -444,6 +441,11 @@ msgstr "રમતને સુધારવા માટે ડેવલપર્
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "આના દ્વારા સૉર્ટની મંજૂરી આપો"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "અંબર"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ambient"
@@ -652,6 +654,10 @@ msgstr "શ્રેષ્ઠ ગ્લાઇડ (એન્જિન બંધ)"
 msgid "Best sustained turn speed"
 msgstr "શ્રેષ્ઠ સતત વળાંક ઝડપ"
 
+#: src/components/MissionSetup.tsx
+msgid "Beyond visual range"
+msgstr "દૃષ્ટિ મર્યાદાની બહાર"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
 msgstr "બાઈનરી ફાઇલ બતાવેલ નથી"
@@ -660,10 +666,18 @@ msgstr "બાઈનરી ફાઇલ બતાવેલ નથી"
 msgid "BINGO FUEL"
 msgstr "બિંગો ઇંધણ"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "કાળો"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "{name}ને બ્લૉક કરો"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "સભ્યને બ્લૉક કરો"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -682,6 +696,11 @@ msgid "Blocks"
 msgstr "અવરોધે છે"
 
 #: src/components/Multiplayer.tsx
+msgid "Blue"
+msgstr "વાદળી"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
 msgid "Blue"
 msgstr "વાદળી"
 
@@ -764,10 +783,6 @@ msgstr "બટન મેપિંગ"
 #: src/components/Multiplayer.tsx
 msgid "BVR — weapons free from spawn"
 msgstr "BVR — શરૂઆતથી જ શસ્ત્રો મુક્ત"
-
-#: src/components/MissionSetup.tsx
-msgid "BVR, fight's on from the start"
-msgstr "BVR, શરૂઆતથી જ શસ્ત્રો મુક્ત"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -893,6 +908,7 @@ msgstr "શ્રેણી અપડેટ થઈ"
 msgid "Centreline"
 msgstr "કેન્દ્ર રેખા"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chaff"
 msgstr "ચાફ"
@@ -976,9 +992,15 @@ msgstr "સમય પસંદ કરો"
 msgid "Choose language"
 msgstr "ભાષા પસંદ કરો"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "વર્ગ"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -994,10 +1016,6 @@ msgstr "સાફ કરો"
 msgctxt "weather"
 msgid "Clear"
 msgstr "સ્વચ્છ"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "બધું સાફ કરો"
 
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
@@ -1024,13 +1042,9 @@ msgstr "બંધ કરો"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "નેવિગેશન બંધ કરો"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "પેનલ બંધ કરો"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1051,6 +1065,10 @@ msgstr "કોકપિટ ડિસ્પ્લે ફોન્ટ <0>“Hornet
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
 msgstr "કોકપિટ દૃશ્ય"
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit view options"
+msgstr "કોકપિટ દૃશ્યના વિકલ્પો"
 
 #: src/components/MissionSetup.tsx
 msgid "Cold and dark"
@@ -1082,6 +1100,10 @@ msgstr "અથડામણ"
 #: src/components/GameCanvas.tsx
 msgid "COLLIDED WITH {callsign}"
 msgstr "{callsign} સાથે અથડામણ"
+
+#: src/components/GameCanvas.tsx
+msgid "COLLIDED WITH A WRECK"
+msgstr "કાટમાળ સાથે અથડામણ"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1180,10 +1202,6 @@ msgstr "સામગ્રી મળી નથી."
 msgid "Content not modified"
 msgstr "સામગ્રી સુધારી નથી"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "સંદર્ભ માહિતી અને વિગતો."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/components/Multiplayer.tsx
 msgid "Continue"
@@ -1206,6 +1224,7 @@ msgid "Copied"
 msgstr "કૉપિ થયું"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "ક્લિપબોર્ડ પર કૉપિ કર્યું"
@@ -1307,10 +1326,6 @@ msgstr "તૂટી પડ્યું"
 msgid "Create"
 msgstr "બનાવો"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "{entityLabel} બનાવો"
-
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
@@ -1349,10 +1364,6 @@ msgstr "શ્રેય"
 msgid "Cumulus"
 msgstr "ક્યુમ્યુલસ"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "વર્તમાન સ્થાન"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
@@ -1362,6 +1373,11 @@ msgstr "કસ્ટમ"
 #: src/components/MatchLog.tsx
 msgid "CUT"
 msgstr "જોખમી"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "સ્યાન"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cycle view"
@@ -1529,10 +1545,6 @@ msgstr "વિગતનું સ્તર"
 msgid "Details"
 msgstr "વિગતો"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "વિગતો પૅનલ"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Detect"
@@ -1602,12 +1614,12 @@ msgid "DISPENSER OFF"
 msgstr "ડિસ્પેન્સર બંધ"
 
 #: src/components/SettingsDialog.tsx
-msgid "Display repeater"
-msgstr "ડિસ્પ્લે રિપીટર"
-
-#: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "ડિસ્પ્લે દૃશ્ય"
+
+#: src/components/SettingsDialog.tsx
+msgid "Display view options"
+msgstr "ડિસ્પ્લે દૃશ્યના વિકલ્પો"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
@@ -1616,6 +1628,10 @@ msgstr "મોબાઇલ સાઇડબાર દર્શાવે છે."
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "જરૂરી પેટર્ન સાથે મેળ ખાતું નથી"
+
+#: src/components/MissionSetup.tsx
+msgid "Dogfight, weapons disabled until the merge"
+msgstr "ડોગફાઇટ, મર્જ સુધી શસ્ત્રો નિષ્ક્રિય"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1652,6 +1668,10 @@ msgstr "દૂર જતું"
 #: src/components/Multiplayer.tsx
 msgid "Drone"
 msgstr "ડ્રોન"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "દ્વારા ડુપ્લિકેટ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1878,13 +1898,19 @@ msgid "Failed to add account"
 msgstr "એકાઉન્ટ ઉમેરવામાં નિષ્ફળ"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
 msgstr "કૉપિ કરવામાં નિષ્ફળ"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "આઇટમ બનાવવામાં નિષ્ફળ"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "લિંક બનાવવામાં નિષ્ફળ"
 
@@ -2053,6 +2079,10 @@ msgstr "ફ્લૅપ"
 
 #: src/components/GameCanvas.tsx
 msgid "flares"
+msgstr "ભડકા"
+
+#: src/components/MissionSetup.tsx
+msgid "Flares"
 msgstr "ભડકા"
 
 #: src/components/GameCanvas.tsx
@@ -2238,6 +2268,11 @@ msgstr "ગ્રાફિક્સ"
 msgid "Graphics preset"
 msgstr "ગ્રાફિક્સ પ્રીસેટ"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "લીલો"
+
 #: src/components/MissionSetup.tsx
 msgid "Gross weight"
 msgstr "કુલ વજન"
@@ -2295,6 +2330,10 @@ msgstr "હેડિંગ સેટ ડાબે"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "હેડિંગ સેટ જમણે"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "હેક્સ કોડ"
 
 #: src/components/SettingsDialog.tsx
 msgid "High"
@@ -2358,7 +2397,13 @@ msgstr "HUD સોયો: ગ્લાઇડસ્લોપ અને સેન�
 msgid "HUD view"
 msgstr "HUD દૃશ્ય"
 
+#: src/components/SettingsDialog.tsx
+msgid "HUD view options"
+msgstr "HUD દૃશ્યના વિકલ્પો"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "આઈડી"
 
@@ -2600,6 +2645,10 @@ msgstr "ડાબી પાંખ"
 msgid "Left wingtip"
 msgstr "ડાબી પાંખની ટોચ"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "માત્ર અક્ષરો, અંકો, હાઇફન અને અંડરસ્કોર"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "ફક્ત અક્ષરો, અંકો, જગ્યાઓ, હાઇફન અને સ્લેશ"
@@ -2628,11 +2677,9 @@ msgstr "લાઇટ્સ"
 msgid "Lights test"
 msgstr "બત્તી પરીક્ષણ"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "લિંક"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "લિંક્સ"
@@ -2681,10 +2728,6 @@ msgstr "લોડ થઈ રહ્યું છે..."
 #: src/components/Multiplayer.tsx
 msgid "Loadout"
 msgstr "શસ્ત્રસજ્જા"
-
-#: src/components/GameCanvas.tsx
-msgid "LOCK REQUIRED"
-msgstr "લૉક જરૂરી"
 
 #: src/routes/log.tsx
 msgid "Log"
@@ -2833,6 +2876,7 @@ msgid "menu"
 msgstr "મેનુ"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Menu"
 msgstr "મેનૂ"
@@ -2933,9 +2977,19 @@ msgstr "મહિનો"
 msgid "Moon from the <0>CGI Moon Kit</0> by <1>NASA’s Scientific Visualization Studio</1>, built from the <2>Lunar Reconnaissance Orbiter</2> camera mosaic (public domain); positions from <3>JPL Horizons</3>. Modified: rendered as the near side seen from Midway at the game’s day and night times."
 msgstr "ચંદ્ર <1>NASA Scientific Visualization Studio</1> ના <0>CGI Moon Kit</0> માંથી, <2>Lunar Reconnaissance Orbiter</2> કેમેરા મોઝેકમાંથી બનાવેલ (સાર્વજનિક ડોમેન); સ્થાનો <3>JPL Horizons</3> માંથી. સંશોધિત: રમતના દિવસ અને રાતના સમયે મિડવે પરથી દેખાતી નજીકની બાજુ તરીકે રેન્ડર કરેલ."
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "વધુ ક્રિયાઓ"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "વધુ વિકલ્પો"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "આમાં ખસેડો"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -2969,6 +3023,7 @@ msgstr "પરસ્પર કિલ"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Name"
 msgstr "નામ"
 
@@ -3096,18 +3151,10 @@ msgstr "કોઈ લોકો મળ્યા નથી"
 msgid "No places found"
 msgstr "કોઈ સ્થળો મળ્યા નથી"
 
-#: src/components/GameCanvas.tsx
-msgid "NO RADAR LOCK"
-msgstr "રડાર લૉક નથી"
-
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "No results found"
 msgstr "કોઈ પરિણામ મળ્યું નથી"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "કોઈ પરિણામો મળ્યા નથી."
 
 #: src/components/GameCanvas.tsx
 msgid "NO TANKS"
@@ -3137,6 +3184,10 @@ msgstr "કોઈ યુઝર્સ મળ્યા નથી"
 msgid "No views"
 msgstr "કોઈ વ્યૂ નથી"
 
+#: src/components/GameCanvas.tsx
+msgid "NO WEAPON IN FLIGHT"
+msgstr "ઉડાનમાં કોઈ હથિયાર નથી"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
@@ -3151,6 +3202,7 @@ msgstr "કોઈ ગ્રેડ નહીં"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3257,10 +3309,6 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "ચાલુ"
-
 #: src/components/GameCanvas.tsx
 msgid "On catapult: extend launch bar to hook up"
 msgstr "કેટપલ્ટ પર: જોડાવા માટે લૉન્ચ બાર નીચે કરો"
@@ -3292,7 +3340,6 @@ msgid "Open menu"
 msgstr "મેનૂ ખોલો"
 
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "નેવિગેશન ખોલો"
 
@@ -3323,6 +3370,11 @@ msgstr "વિકલ્પ નામ"
 msgid "Options"
 msgstr "વિકલ્પો"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "નારંગી"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
 msgstr "અન્ય"
@@ -3340,18 +3392,6 @@ msgstr "G મર્યાદા ઓળંગવી"
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Owner"
 msgstr "માલિક"
-
-#: src/components/GameCanvas.tsx
-msgid "PADLOCK"
-msgstr "નજર સ્થિર"
-
-#: src/components/GameCanvas.tsx
-msgid "PADLOCK OFF"
-msgstr "નજર મુક્ત"
-
-#: src/components/SettingsDialog.tsx
-msgid "Padlock view"
-msgstr "પેડલૉક દૃશ્ય"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3428,6 +3468,11 @@ msgstr "પાયલટ માર્યા ગયા"
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
 msgstr "પાઇલટ માર્યો ગયો"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "ગુલાબી"
 
 #: src/components/GameCanvas.tsx
 msgid "pitch"
@@ -3560,6 +3605,10 @@ msgid "Profile saved"
 msgstr "પ્રોફાઇલ સાચવી"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "પ્રોમ્પ્ટ ડિફૉલ્ટ પર રીસેટ થયો"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "પ્રોમ્પ્ટ સાચવ્યું"
 
@@ -3665,6 +3714,11 @@ msgstr "રેકોર્ડિંગ સાચવ્યું"
 msgid "Red"
 msgstr "લાલ"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "લાલ"
+
 #: src/components/GameCanvas.tsx
 msgid "RED {score}"
 msgstr "લાલ {score}"
@@ -3722,19 +3776,13 @@ msgstr "રિમાઇન્ડર"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Remove"
 msgstr "દૂર કરો"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "{0} ફિલ્ટર દૂર કરો"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3773,6 +3821,10 @@ msgstr "આઇટમ દૂર કરો"
 msgid "Remove link"
 msgstr "લિંક દૂર કરો"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "સભ્ય દૂર કરો"
+
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 msgid "Rename"
@@ -3797,10 +3849,11 @@ msgstr "પુનરાવર્તિત થાય છે"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "જવાબ આપો"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "{0} ને જવાબ આપો"
@@ -3932,12 +3985,9 @@ msgid "RSS access revoked"
 msgstr "RSS ઍક્સેસ પાછું ખેંચ્યું"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "RSS ફીડ"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS URL ક્લિપબોર્ડ પર કૉપિ થઈ"
 
 #: src/components/GameCanvas.tsx
 msgid "RUN UP ENGINE"
@@ -3976,12 +4026,10 @@ msgstr "સમુદ્ર સપાટી <1>National Geospatial-Intelligence A
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "શોધો"
 
@@ -4180,6 +4228,7 @@ msgstr "પડછાયા"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "શેર કરો"
 
@@ -4236,6 +4285,11 @@ msgstr "ફક્ત ટેક્સ્ટની એક જ લાઇન"
 #: src/components/MissionSetup.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "એક-એન્જિન શ્રેષ્ઠ ચઢાણ (Vyse, આફ્ટરબર્નર)"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "સ્લેટ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4298,10 +4352,6 @@ msgstr "વિભાજિત કરો"
 #: src/components/GameCanvas.tsx
 msgid "SPREAD WINGS"
 msgstr "પાંખો ફેલાવો"
-
-#: src/components/GameCanvas.tsx
-msgid "STAB {cycle}"
-msgstr "સ્ટેબ {cycle}"
 
 #: src/components/MissionSetup.tsx
 msgid "Stall, clean (Vs1)"
@@ -4417,6 +4467,11 @@ msgstr "દુશ્મન નજરમાં"
 #: src/components/MissionSetup.tsx
 msgid "Task"
 msgstr "કાર્ય"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "Team"
@@ -4594,13 +4649,6 @@ msgstr "પ્રતિ"
 msgid "Toggle section"
 msgstr "વિભાગ ટૉગલ કરો"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "સાઇડબાર ટૉગલ કરો"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "દૃશ્ય વિકલ્પો ટૉગલ કરો"
@@ -4692,10 +4740,6 @@ msgstr "મંગળવાર"
 msgid "Type"
 msgstr "પ્રકાર"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "કમાન્ડ ટાઇપ કરો અથવા શોધો"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
 msgstr "સંદેશ ટાઇપ કરો"
@@ -4747,9 +4791,10 @@ msgstr "યુનાઇટેડ સ્ટેટ્સ"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4881,6 +4926,11 @@ msgstr "નિયંત્રણો જુઓ"
 msgid "views"
 msgstr "દૃશ્યો"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr ""
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "આ બ્રાઉઝરમાં વૉઇસ રેકોર્ડિંગ સમર્થિત નથી"
@@ -4903,7 +4953,6 @@ msgid "Watch a bot fly it"
 msgstr "બોટને ઉડાવતા જુઓ"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "વૉચ કરેલ"
 
@@ -4937,6 +4986,14 @@ msgstr "હથિયાર"
 msgid "Weapon select hat"
 msgstr "હથિયાર પસંદગી હેટ"
 
+#: src/components/SettingsDialog.tsx
+msgid "Weapon view"
+msgstr "હથિયાર દૃશ્ય"
+
+#: src/components/SettingsDialog.tsx
+msgid "Weapon view options"
+msgstr "હથિયાર દૃશ્યના વિકલ્પો"
+
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -4954,6 +5011,11 @@ msgstr "બુધવાર"
 #: src/components/SettingsDialog.tsx
 msgid "Wheel brakes"
 msgstr "પૈડાના બ્રેક"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "સફેદ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Wind"
@@ -4992,10 +5054,6 @@ msgstr "વર્લ્ડ સર્વર"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "વર્લ્ડ સર્વર સુધી પહોંચી શકાતું નથી"
-
-#: src/components/MissionSetup.tsx
-msgid "WVR, fight's on at the pass"
-msgstr "WVR, પસાર થતી વખતે શસ્ત્રો મુક્ત"
 
 #: src/components/GameCanvas.tsx
 msgid "yaw"

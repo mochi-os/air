@@ -414,7 +414,7 @@ describe("the carrier's island", () => {
 
 describe('the carrier under way in recordings', () => {
   it('records the ship by its compass heading, and a replay turns that back into the heading it steamed on', () => {
-    const recorded = /yaw:(\(degrees\(Math\.atan2\(CARRIER_C,CARRIER_S\)\)\+360\)%360),[^\n]*\n\t\tname:"Gerald R\. Ford", label:SHIP\.ident, colour:"Blue", kind:"Sea\+Watercraft\+AircraftCarrier" \}\);\n\tfor\(const o of list\)[^\n]*\n\trecorder\.add\(sim_time,list\); \}/.exec(source)?.[1]
+    const recorded = /yaw:(\(degrees\(Math\.atan2\(CARRIER_C,CARRIER_S\)\)\+360\)%360),[^\n]*\n\t\tname:"Gerald R\. Ford", label:SHIP\.ident, colour:"Blue", kind:"Sea\+Watercraft\+AircraftCarrier" \}\);\n\tfor\(const o of list\)[^\n]*\n\tif\(MULTIPLAYER\)\{ wreck_ends_record[^\n]*\n\trecorder\.add\(sim_time,list\); \}/.exec(source)?.[1]
     const replayed = /if\(type\.includes\("Watercraft"\)\)\{ carrier_place\(pose,([^;]*)\); continue; \}/.exec(source)?.[1]
     expect(recorded).toBeTruthy()
     expect(replayed).toBe('pose.yaw*D2R') // the compass heading, which carrier_place turns back into the engine's
@@ -536,12 +536,12 @@ describe('the carrier under way in the engine', () => {
   })
 })
 
-// The temporary carrier speed select, run in the flight core itself: the
+// The carrier speed developer code sets, run in the flight core itself: the
 // built wasm under node, as autopilot-core.test.ts runs it, skipped without
 // one. Single player's ship is planned into the trades at steerage way; a
-// speed chosen is taken at once and held on her straight runs, and a
-// fresh mission's plan starts her at steerage way again. The client keeps the
-// choice from mission to mission and offers it only in developer mode, where
+// speed set is taken at once and held on her straight runs, and a fresh
+// mission's plan starts her at steerage way again. The client keeps the
+// speed from mission to mission and takes it only in developer mode, where
 // it steers the ship.
 const assets = fileURLToPath(new URL('../assets/', import.meta.url))
 const built = existsSync(assets + 'flight.wasm') && existsSync(assets + 'wasm_exec.js')
@@ -555,7 +555,7 @@ interface Core {
   carrier(time: number): number[]
 }
 
-describe.skipIf(!built)('the temporary carrier speed select', () => {
+describe.skipIf(!built)('the carrier speed developer code sets', () => {
   let core: Core
   beforeAll(async () => {
     createRequire(import.meta.url)(assets + 'wasm_exec.js')
@@ -593,7 +593,7 @@ describe.skipIf(!built)('the temporary carrier speed select', () => {
     expect(core.speed(0)).toBeCloseTo(steerage, 9)
     expect(core.speed(20 * knots)).toBeCloseTo(20 * knots, 9)
     fly(1)
-    expect(way()).toBeCloseTo(20 * knots, 6) // at once, as the select is resumed from
+    expect(way()).toBeCloseTo(20 * knots, 6) // at once, as a held speed is resumed from
     start()
     expect(core.speed(0)).toBeCloseTo(steerage, 9)
     fly(10)
@@ -602,7 +602,7 @@ describe.skipIf(!built)('the temporary carrier speed select', () => {
 
   it('is kept from mission to mission, and offered only in developer mode where single player steers the ship', () => {
     const client = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
-    expect(client).toMatch(/export function flight_plan\(\): void \{\n  core\?\.plan\?\.\(\)\n  if \(held > 0\) core\?\.speed\?\.\(held\)\n\}/)
+    expect(client).toMatch(/export function flight_plan\(\): void \{\n {2}core\?\.plan\?\.\(\)\n {2}if \(held > 0\) core\?\.speed\?\.\(held\)\n\}/)
     expect(client).toMatch(/if \(speed && speed > 0\) held = speed\n/)
     expect(source).toMatch(/speed: \(knots\) => \{ if \(!DEV_MODE \|\| MULTIPLAYER \|\| playback\) return null; const now = flight_speed\(knots \? knots \* 0\.514444 : undefined\); return now === null \? null : now \/ 0\.514444 \},/)
   })

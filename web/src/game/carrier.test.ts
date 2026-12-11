@@ -775,7 +775,7 @@ describe('the turnaround after a stop', () => {
       `const wire = ${trapped ? 0 : -1}
        let prev_wire = wire
        const notice = () => {}, translate = (s) => s
-       const MAGAZINE = 578, magazine = () => 2, stores_amraams = () => [1, 2], loadout = () => ({}), FLARE_LOAD = 60, CHAFF_LOAD = 60
+       const MAGAZINE = 578, magazine = () => 2, stores_amraams = () => [1, 2], loadout = () => ({}), dispenser_fill = (st) => { st.flares = 60; st.chaff = 60 }
        const rearm_order = () => {}, update_rails = () => {}, STATE = { fuel: 0 }, FUEL = () => 4900, external_fill = () => {}
        const flight_get = () => [0], flight_set = (b) => fuel.push(b[0]), on_strip = () => true
        ${tail}`

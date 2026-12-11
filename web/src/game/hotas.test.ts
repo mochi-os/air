@@ -4,6 +4,9 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import * as THREE from 'three'
+import ts from 'typescript'
+import { fit, fly, press as work, release, step, type Fitted, type Points } from './cockpit'
 import * as countermeasures from './countermeasures'
 import { describe, expect, it } from 'vitest'
 
@@ -12,7 +15,8 @@ import { describe, expect, it } from 'vitest'
 // nosewheel steering modes, the ejection seat's SAFE/ARMED handle and the
 // canopy's emergency controls. engine.ts cannot be imported (WebGL at module
 // scope), so the pieces are lifted as text and run against stand-ins.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 function lift(name: string): string {
   const start = ((at: number) => (at >= 0 ? at : source.search(new RegExp(`\\n(?:const|let) ${name}=`)) + 1))(source.indexOf(`function ${name}(`)) // a function, or a scratch record declared on a line of its own
   if (start < 0) throw new Error(`${name} not found in engine.ts`)
@@ -21,46 +25,86 @@ function lift(name: string): string {
   return end ? rest.slice(0, end.index + 1) : rest
 }
 const constant = (name: string) => new RegExp(`\\nconst ${name}=[^\\n]*\\n`).exec(source)?.[0] ?? ''
-const grip = /\nconst GRIP=\[[\s\S]*?\];[^\n]*\n/.exec(source)?.[0] ?? ''
 
-// The rig drives' cases for the trigger and the pedals, run as apply_anim runs them.
-function drive(name: string, o: { own?: boolean; trigger?: boolean; pedals?: number } = {}): number {
-  const cases = [/\n\t\tcase "trigger":[^\n]*\n/, /\n\t\tcase "pedals":[^\n]*\n/].map((re) => re.exec(source)?.[0] ?? '').join('')
-  if (!cases.includes('trigger') || !cases.includes('pedals')) throw new Error('the trigger and pedal drives not found in engine.ts')
-  return new Function('name', 'o', `${constant('PEDALS')} ${constant('hotas')}
-    hotas.trigger=!!o.trigger; hotas.pedals=o.pedals??0;
-    const ownship={}, st=o.own===false?{}:ownship, r={ name };
-    let f; switch(name==="pedalleft"||name==="pedalright"?"pedals":name){ ${cases} } return f;`)(name, o) as number
+// The detailed cockpit (#308) as the engine works it, the player's jet's alone (pit_new_attach): cockpit.ts fits the
+// points file's joints, each a node under its parent at rest, and engine.ts's pit_wiring, pit_new_click and
+// pit_new_wire, their types stripped, tie each control to the game; frame runs pit_new_light's flight of the cockpit,
+// the hands, feet and levers and every wired control, in a scope that hands every name they reach the test's state or
+// a stand-in answering everything.
+const points = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c-cockpit.json', import.meta.url)), 'utf8')) as Points & { cockpit: Points['cockpit'] & { mirrors?: { joint: string }[] } }
+const loose: unknown = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPrimitive ? () => 0 : loose), apply: () => loose })
+const flown = /\n\t\{ const g=ownship\.gauges, v=pit_values; if\(g\)\{[\s\S]*?\n\t\tif\(pit_fly\(pit_new\.fitted,pit_new_wire\(pit_new\.fitted,v\)\)\) pit_new\.pose\+\+; \} \}/.exec(source)?.[0] ?? ''
+const hands = () => new Function(`${constant('hotas')} return hotas;`)() as { pedals: number; trigger: boolean; paddle: boolean; dispense: { way: number; at: number }; atc: number; tdc: { x: number; y: number; at: number; slewed: number } }
+let stripped: string | undefined
+function cockpit(scope: Record<string, unknown>) {
+  const root = new THREE.Group(), nodes = new Map<string, THREE.Object3D>()
+  const node = (name: string): THREE.Object3D => {
+    const made = nodes.get(name)
+    if (made) return made
+    const o = new THREE.Object3D(); o.name = name; nodes.set(name, o)
+    const parent = points.joints[name]?.parent
+    ;(parent ? node(parent) : root).add(o)
+    return o
+  }
+  for (const name of Object.keys(points.joints)) node(name)
+  const f = fit(root, points, () => new THREE.MeshBasicMaterial())
+  if (!flown) throw new Error('pit_new_light\'s flight of the cockpit not found in engine.ts')
+  const text = stripped ??= ts.transpileModule(['pit_wiring', 'pit_new_wire', 'pit_new_spring', 'pit_answering', 'pit_new_click', 'pit_press', 'speedbrake_switch'].map(lift).join('\n'), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
+  Object.assign(scope, { pit_wires: null, pit_answers: new WeakMap(), pit_work: work, pit_let: release, pit_step: step, pit_fly: fly, pit_new: { fitted: f, pose: 0 }, pit_values: {}, pit_wire_lists: new WeakMap(), setTimeout: (fn: () => void) => fn() }, { hotas: hands(), ...scope })
+  scope.ownship = { gauges: { throttleL: 0, throttleR: 0, stickPitch: 0, stickRoll: 0, compass: null }, ...(scope.ownship as object) }
+  const world = new Proxy(scope as Record<string | symbol, unknown>, {
+    has: (t, k) => k in t || !(k in globalThis),
+    get: (t, k) => (k in t ? t[k] : k === Symbol.unscopables ? undefined : loose),
+    set: (t, k, v) => { t[k] = v; return true },
+  })
+  const engine = new Function('world', `with(world){ ${text}\n return { click:pit_new_click, frame:()=>{ ${flown} } }; }`)(world)
+  return {
+    f,
+    click: (name: string, d: number) => engine.click(f, { name, x: 0, y: 0, radius: 1, depth: 1, world: new THREE.Vector3() }, d) as boolean,
+    frame: () => { engine.frame(); return f },
+  }
 }
+// turned: how far a joint's node stands turned about its own axis from its rest, radians; slid: how far along it
+const turned = (f: Fitted, name: string) => { const q = f.nodes.get(name)!.quaternion, axis = new THREE.Vector3().fromArray(points.joints[name].axis!).normalize(); return 2 * Math.atan2(new THREE.Vector3(q.x, q.y, q.z).dot(axis), q.w) }
+const slid = (f: Fitted, name: string) => f.nodes.get(name)!.position.dot(new THREE.Vector3().fromArray(points.joints[name].axis!).normalize())
 
 describe('the stick and the pedals', () => {
-  it('drive the trigger and the pedals from their clips, and nothing as the pedal adjust lever any more', () => {
-    expect(source).toMatch(/\{ name:"trigger",\s+track:\/\^node95_AN\/i,\s+drive:"trigger" \}/)
-    expect(source).toMatch(/\{ name:"pedalleft",\s+track:\/\^Rudder_Left_AN\/i,\s+drive:"pedals" \}/)
-    expect(source).toMatch(/\{ name:"pedalright",\s+track:\/\^Rudder_Right_AN\/i,\s+drive:"pedals" \}/)
-    expect(source).not.toMatch(/pedaladjust/) // node95_AN is the trigger (figure 2-13), never the panel's pedal adjust lever
+  it('drive the trigger from the hand on it and the pedals from the feet, through their joints', () => {
+    expect(flown).toMatch(/v\["cockpit\.pitch"\]=g\.stickPitch\|\|0; v\["cockpit\.roll"\]=g\.stickRoll\|\|0; v\["cockpit\.rudder"\]=hotas\.pedals\|\|0;/)
+    for (const pedal of ['pedal_left', 'pedal_right']) expect([points.joints[pedal].drive, points.joints[pedal].flown], pedal).toEqual(['cockpit.rudder', true])
+    expect([points.joints.stick_trigger.parent, points.joints.stick_trigger.momentary]).toEqual(['stick_roll', true]) // on the grip, sprung
+    const held = hands(); held.trigger = true; held.pedals = 0.5
+    const f = cockpit({ hotas: held }).frame()
+    expect([f.values['cockpit.stick_trigger'], f.values['cockpit.rudder']]).toEqual([1, 0.5])
+  })
+
+  // pit_new.pose counts the frames the cockpit moved, which the pointer's ring is found again on (pointer_draw)
+  it('counts a pose only when a frame moves the cockpit', () => {
+    const held = hands(), scope: Record<string, unknown> = { hotas: held }, pit = cockpit(scope)
+    const pose = () => (scope.pit_new as { pose: number }).pose
+    pit.frame(); const first = pose()
+    pit.frame()
+    expect([first, pose()]).toEqual([1, 1]) // the first frame lays the game's state; nothing moved since
+    held.trigger = true; pit.frame()
+    expect(pose()).toBe(2)
   })
 
   it('squeezes the ownship\'s trigger while it is held, and no other jet\'s', () => {
-    expect(drive('trigger', { trigger: true })).toBe(1)
-    expect(drive('trigger')).toBe(0)
-    expect(drive('trigger', { trigger: true, own: false })).toBe(0)
+    const held = hands(); held.trigger = true
+    expect(turned(cockpit({ hotas: held }).frame(), 'stick_trigger')).toBeCloseTo(4 * Math.PI / 180, 6) // to its first detent
+    expect(turned(cockpit({}).frame(), 'stick_trigger')).toBeCloseTo(0, 9)
+    expect(source).toMatch(/\n\tif\(g\.userData\.player\)\{ layer_own_group\(g\); mirror_jet_attach\(g,kind\); void pit_new_attach\(g\); \}/) // the detailed cockpit is the player's jet's alone
   })
 
-  // The clips, measured in the model, ease in and out: the authored pose is full
-  // left rudder, the left pedal 9.8 cm ahead of the right. Sampled from their
-  // keyframes, they put both pedals level at 6.5215 m at 0.473 (left) and 0.439
-  // (right), and 4.3 cm either side of it at 0.143 and 0.768 (left), 0.687 and
-  // 0.134 (right).
-  it('levels the pedals with the feet off them, and takes them 4.3 cm at full rudder, right rudder taking the right pedal forward', () => {
-    expect(drive('pedalleft')).toBeCloseTo(0.473, 3)
-    expect(drive('pedalright')).toBeCloseTo(0.439, 3)
-    expect(drive('pedalleft', { pedals: 1 })).toBeCloseTo(0.768, 6)
-    expect(drive('pedalright', { pedals: 1 })).toBeCloseTo(0.687, 6)
-    expect(drive('pedalleft', { pedals: -1 })).toBeCloseTo(0.143, 6)
-    expect(drive('pedalright', { pedals: -1 })).toBeCloseTo(0.134, 6)
-    expect(drive('pedalleft', { pedals: 0.5 })).toBeCloseTo((0.473 + 0.768) / 2, 3)
-    expect(drive('pedalleft', { pedals: 1, own: false })).toBeCloseTo(0.473, 3) // another jet's stay centred
+  // The pedals slide fore and aft on their adjuster, 3 in either way at full
+  // rudder, the right one forward for right rudder.
+  it('levels the pedals with the feet off them, and takes them 3 in at full rudder, right rudder taking the right pedal forward', () => {
+    const travel = (pedals: number) => { const feet = hands(); feet.pedals = pedals; const f = cockpit({ hotas: feet }).frame(); return [slid(f, 'pedal_left'), slid(f, 'pedal_right')].map((m) => +(m / 0.0254).toFixed(6) + 0) } // inches forward
+    expect(points.joints.pedal_left.axis!.map((v) => v + 0)).toEqual([1, 0, 0]) // forward
+    expect(travel(0)).toEqual([0, 0])
+    expect(travel(1)).toEqual([-3, 3])
+    expect(travel(-1)).toEqual([3, -3])
+    expect(travel(0.5)).toEqual([-1.5, 1.5])
   })
 
   it('reads the pedals before the rudder trim, the trigger and the paddle from their keys, every frame', () => {
@@ -70,58 +114,87 @@ describe('the stick and the pedals', () => {
   })
 })
 
-// The grip switches the model draws as loose parts (#26, #30), each moved from
-// its drawn place in its lever's frame. The frames were read off the model: in
-// each lever's frame forward is +z, up +y and right -x.
-type Part = { node: string; move: () => [number, number, number] }
-function parts(o: { paddle?: boolean; tdc?: [number, number]; pressed?: number; target?: number; brake?: number; way?: number; dispensed?: number; atc?: number } = {}): Record<string, [number, number, number]> {
-  if (!grip) throw new Error('GRIP not found in engine.ts')
-  const list = new Function('o', `const glance=10, ownship={ speedbrakeTarget:o.target??0, speedbrake:o.brake??0 }; ${constant('hotas')} ${lift('speedbrake_switch')}
-    hotas.paddle=!!o.paddle; hotas.tdc.x=(o.tdc||[0,0])[0]; hotas.tdc.y=(o.tdc||[0,0])[1]; hotas.tdc.at=o.pressed??-Infinity;
-    hotas.dispense.way=o.way??0; hotas.dispense.at=o.dispensed??-Infinity; hotas.atc=o.atc??-Infinity;
-    ${grip} return GRIP;`)(o) as Part[]
-  return Object.fromEntries(list.map((p) => [p.node, p.move().map((v) => Math.round(v * 1e4) / 1e4 + 0) as [number, number, number]]))
+// The grips' switches (#26, #30), each a joint of the detailed cockpit under its
+// lever, drawn where the hand's keys put it: positions and travel from the points
+// file's schedules, at glance 10 s on the pilot's clock.
+interface Grips { paddle?: boolean; tdc?: [number, number]; slewed?: number; pressed?: number; target?: number; brake?: number; way?: number; dispensed?: number; atc?: number }
+function grips(o: Grips = {}): Fitted {
+  const held = hands()
+  held.paddle = !!o.paddle; held.tdc.x = (o.tdc || [0, 0])[0]; held.tdc.y = (o.tdc || [0, 0])[1]; held.tdc.at = o.pressed ?? -Infinity; held.tdc.slewed = o.slewed ?? (o.tdc ? 10 : -Infinity)
+  held.dispense.way = o.way ?? 0; held.dispense.at = o.dispensed ?? -Infinity; held.atc = o.atc ?? -Infinity
+  return cockpit({ glance: 10, hotas: held, ownship: { speedbrakeTarget: o.target ?? 0, speedbrake: o.brake ?? 0 } }).frame()
 }
-describe('the grips\' loose switches', () => {
-  it('rest where the model draws them', () => {
-    const rest = parts({ target: 1, brake: 1 })
-    for (const [node, move] of Object.entries(rest)) expect(move, node).toEqual([0, 0, 0])
-    expect(Object.keys(rest).sort()).toEqual(['Push_Spoiler_584', 'node100_581', 'node102_582', 'node95001_376', 'node98_577'])
+const at = (f: Fitted, name: string) => f.values[points.joints[name].drive!]
+const GRIP = ['throttle_speedbrake', 'throttle_dispense', 'stick_paddle', 'stick_trigger', 'throttle_designator_lateral', 'throttle_designator_longitudinal', 'throttle_designator_press', 'throttle_automatic']
+describe('the grips\' switches', () => {
+  it('rest at their rests with the hands off them', () => {
+    const f = grips({ target: 1, brake: 1 })
+    expect(GRIP.map((name) => at(f, name))).toEqual([1, 1, 0, 0, 0, 0, 0, 0]) // the speedbrake and dispense switches centred
+    for (const name of GRIP) expect([turned(f, name), slid(f, name)].map((v) => +v.toFixed(9) + 0), name).toEqual([0, 0])
+    expect([points.joints.throttle_speedbrake.rest, points.joints.throttle_dispense.rest]).toEqual([1, 1])
   })
 
   it('draw the paddle aft to the grip while it is held', () => {
-    expect(parts({ paddle: true }).node95001_376).toEqual([-0.008, 0, 0])
+    const f = grips({ paddle: true }), grip = new THREE.Vector3().fromArray(points.cockpit.grips.stick_paddle.centre)
+    expect(at(f, 'stick_paddle')).toBe(1)
+    expect(turned(f, 'stick_paddle')).toBeCloseTo(10 * Math.PI / 180, 6)
+    expect(grip.clone().applyQuaternion(f.nodes.get('stick_paddle')!.quaternion).sub(grip).x).toBeCloseTo(-0.0026, 4) // its lever 2.6 mm aft
   })
 
-  it('rock the TDC with the slew, forward for up and down for right, and sink it in when pressed', () => {
-    expect(parts({ tdc: [0, 1], target: 1, brake: 1 }).node100_581).toEqual([0.0015, 0, 0])
-    expect(parts({ tdc: [1, 0], target: 1, brake: 1 }).node100_581).toEqual([0, -0.0015, 0])
-    expect(parts({ pressed: 9.9, target: 1, brake: 1 }).node100_581).toEqual([0, 0, -0.0015])
-    expect(parts({ pressed: 9.5, target: 1, brake: 1 }).node100_581).toEqual([0, 0, 0]) // released after a quarter second
+  it('rock the TDC with the slew and sink it in when pressed', () => {
+    expect(at(grips({ pressed: 9.9 }), 'throttle_designator_press')).toBe(1)
+    expect(slid(grips({ pressed: 9.9 }), 'throttle_designator_press')).toBeCloseTo(-0.00127, 9) // 0.05 in
+    expect(at(grips({ pressed: 9.5 }), 'throttle_designator_press')).toBe(0) // released after a quarter second
+    for (const [tdc, lateral, longitudinal] of [[[0, 1], 0, 1], [[1, 0], 1, 0], [[-0.5, -1], -0.5, -1]] as [[number, number], number, number][]) {
+      const f = grips({ tdc })
+      expect([at(f, 'throttle_designator_lateral'), at(f, 'throttle_designator_longitudinal')], String(tdc)).toEqual([lateral, longitudinal]) // slewed, pressed or not
+    }
+    const left = grips({ tdc: [1, -1], slewed: 9.5 }) // the slew let go half a second ago: tdc_slew is not called again to zero it
+    expect([at(left, 'throttle_designator_lateral'), at(left, 'throttle_designator_longitudinal')]).toEqual([0, 0])
+    const slew = new Function('hotas', `let glance=10; const hsi_slew=()=>{}, tdc_grid=()=>false, grid_slew=()=>{}, tdc_radar=()=>false; ${/\nfunction tdc_slew\(x,y,dt\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''} tdc_slew(0.5,0,0.02); const a=hotas.tdc.slewed; glance=11; tdc_slew(0,0,0.02); return [a, hotas.tdc.slewed];`)
+    expect(slew(hands())).toEqual([10, 10]) // marked while it moves, not when it stops
   })
 
   it('throw the speedbrake switch aft while the brake extends, centre once it holds, and forward for in (2.8.4.8.1)', () => {
-    expect(parts({ target: 1, brake: 0.4 }).Push_Spoiler_584).toEqual([-0.004, 0, 0])
-    expect(parts({ target: 1, brake: 1 }).Push_Spoiler_584).toEqual([0, 0, 0])
-    expect(parts({ target: 0.5, brake: 0.5 }).Push_Spoiler_584).toEqual([0, 0, 0])
-    expect(parts({ target: 0, brake: 0.5 }).Push_Spoiler_584).toEqual([0.004, 0, 0])
+    expect([grips({ target: 1, brake: 0.4 }), grips({ target: 1, brake: 1 }), grips({ target: 0.5, brake: 0.5 }), grips({ target: 0, brake: 0.5 })].map((f) => at(f, 'throttle_speedbrake'))).toEqual([2, 1, 1, 0]) // EXTEND, OFF, OFF, RETRACT
+    expect(turned(grips({ target: 1, brake: 0.4 }), 'throttle_speedbrake')).toBeCloseTo(15 * Math.PI / 180, 6)
+    expect(points.joints.throttle_speedbrake.springs).toEqual([2]) // sprung back from EXTEND
   })
 
   it('throw the dispense switch forward for chaff and aft for the programme, springing back, and press the ATC button', () => {
-    expect(parts({ way: 1, dispensed: 9.9, target: 1, brake: 1 }).node102_582).toEqual([0.003, 0, 0])
-    expect(parts({ way: -1, dispensed: 9.9, target: 1, brake: 1 }).node102_582).toEqual([-0.003, 0, 0])
-    expect(parts({ way: -1, dispensed: 9, target: 1, brake: 1 }).node102_582).toEqual([0, 0, 0])
-    expect(parts({ atc: 9.9, target: 1, brake: 1 }).node98_577).toEqual([-0.002, 0, 0])
+    expect([grips({ way: 1, dispensed: 9.9 }), grips({ way: -1, dispensed: 9.9 }), grips({ way: -1, dispensed: 9 })].map((f) => at(f, 'throttle_dispense'))).toEqual([0, 2, 1]) // FWD, AFT, then OFF once let go
+    expect(turned(grips({ way: 1, dispensed: 9.9 }), 'throttle_dispense')).toBeCloseTo(-15 * Math.PI / 180, 6)
+    expect([at(grips({ atc: 9.9 }), 'throttle_automatic'), at(grips({ atc: 9 }), 'throttle_automatic')]).toEqual([1, 0]) // pressed by its key a quarter second
   })
 
-  it('place each part from its rest in its lever\'s frame, for the ownship only', () => {
-    expect(source).toMatch(/if\(st===ownship&&g\.userData\.grip\) for\(const p of g\.userData\.grip\)\{ const \[forward,up,right\]=p\.move\(\); p\.object\.position\.set\(p\.rest\.x-right,p\.rest\.y\+up,p\.rest\.z\+forward\); \}/)
-    expect(source).toMatch(/g\.userData\.grip=GRIP\.map\(p=>\{ const o=m\.getObjectByName\(p\.node\); return o\?\{ \.\.\.p, object:o, rest:o\.position\.clone\(\) \}:null; \}\)\.filter\(Boolean\);/)
+  it('ride their levers, for the ownship only', () => {
+    const under = (names: string[]) => names.map((name) => points.joints[name].parent)
+    expect(under(['throttle_speedbrake', 'throttle_dispense', 'throttle_designator_longitudinal'])).toEqual(['throttle_right', 'throttle_right', 'throttle_right'])
+    expect(under(['throttle_designator_lateral', 'throttle_designator_press'])).toEqual(['throttle_designator_longitudinal', 'throttle_designator_lateral'])
+    expect(under(['throttle_automatic', 'stick_paddle', 'stick_trigger'])).toEqual(['throttle_left', 'stick_roll', 'stick_roll'])
+    expect(source).toMatch(/\n\tif\(g\.userData\.player\)\{ layer_own_group\(g\); mirror_jet_attach\(g,kind\); void pit_new_attach\(g\); \}/)
   })
 
   it('press the ATC button with the ATC key, and the TDC with its own', () => {
     expect(source).toMatch(/if\(ch===key_of\("atc"\)\)\{ hotas\.atc=glance; pit_press\("atc",0\); \}/) // the grip's button, not the UFC's A/P selector
     expect(lift('tdc_press')).toMatch(/hotas\.tdc\.at=glance;/)
+  })
+
+  // The stick's trim and sensor control hats, its weapon select switch and undesignate button, and the throttle's
+  // cage button, each drawn where its key holds it, and the antenna elevation wheel where the gimbal stands (#341)
+  it('follow their keys: the hats, weapon select, undesignate and cage, and the elevation wheel the antenna', () => {
+    const keyed = (down: string[], elevation = 0) => cockpit({ glance: 10, held: (action: string) => down.includes(action), RADAR: { elevation }, RADAR_TILT: 1 }).frame()
+    const still = keyed([])
+    expect(['stick_trim_longitudinal', 'stick_trim_lateral', 'stick_sensor_longitudinal', 'stick_sensor_lateral', 'stick_undesignate', 'throttle_cage'].map((n) => at(still, n))).toEqual([0, 0, 0, 0, 0, 0])
+    expect(at(still, 'stick_weapon')).toBe(1) // sprung to its middle
+    for (const [keys, name, value] of [[['trim.down'], 'stick_trim_longitudinal', -1], [['trim.up'], 'stick_trim_longitudinal', 1], [['trim.left'], 'stick_trim_lateral', -1], [['trim.right'], 'stick_trim_lateral', 1],
+      [['sensor.forward'], 'stick_sensor_longitudinal', -1], [['sensor.aft'], 'stick_sensor_longitudinal', 1], [['sensor.left'], 'stick_sensor_lateral', -1], [['sensor.right'], 'stick_sensor_lateral', 1],
+      [['select'], 'stick_weapon', 0], [['radar.undesignate'], 'stick_undesignate', 1], [['uncage'], 'throttle_cage', 1]] as [string[], string, number][])
+      expect(at(keyed(keys), name), `${keys} ${name}`).toBe(value)
+    // the trim hat's forward is nose down: at drive -1 its cap stands forward of where it rests
+    const crown = new THREE.Vector3().fromArray(points.cockpit.grips.stick_trim_longitudinal.centre)
+    expect(crown.clone().applyQuaternion(keyed(['trim.down']).nodes.get('stick_trim_longitudinal')!.quaternion).sub(crown).x).toBeGreaterThan(0)
+    expect([at(keyed([], -1), 'throttle_elevation'), at(keyed([], 0), 'throttle_elevation'), at(keyed([], 1), 'throttle_elevation')]).toEqual([0, 0.5, 1]) // the gimbal's travel the wheel's
   })
 })
 
@@ -158,11 +231,33 @@ describe('the dispense switch', () => {
   it('runs the match\'s programme: by its weapons rule and start in a match, by the bandit\'s weapons alone', () => {
     const chosen = (body: string) => new Function('countermeasures', `const calls=[]; const C={ programme:(rule,apart)=>{ calls.push([rule,apart]); return null; } };
       ${body} ${lift('dispenser_programme').replace(/countermeasures\./g, 'C.')} dispenser_programme(); return calls[0];`)(countermeasures)
-    expect(chosen('const MULTIPLAYER=true, weapons_rule="open", net={ welcome:{ parameters:{ start:"bvr" } } }, cfg={};')).toEqual(['open', true])
+    expect(chosen('const MULTIPLAYER=true, weapons_rule="open", net={ welcome:{ parameters:{ start:"bvr" }, spawn:{ mode:"joust" } } }, cfg={};')).toEqual(['open', true])
+    expect(chosen('const MULTIPLAYER=true, weapons_rule="open", net={ welcome:{ parameters:{ start:"bvr" }, spawn:{ mode:"furball" } } }, cfg={};')).toEqual(['open', false]) // a start outside a joust is not one (#221)
     expect(chosen('const MULTIPLAYER=true, weapons_rule="fox2", net={ welcome:{ parameters:{} } }, cfg={};')).toEqual(['fox2', false])
     expect(chosen('const MULTIPLAYER=false, cfg={ task:"joust", duel:"bvr" }, missiles_on=()=>true;')).toEqual(['open', true])
     expect(chosen('const MULTIPLAYER=false, cfg={ task:"joust", duel:"merge" }, missiles_on=()=>true;')).toEqual(['fox2', false])
     expect(chosen('const MULTIPLAYER=false, cfg={ task:"free" }, missiles_on=()=>false;')).toEqual(['guns', false])
+  })
+  it('loads the dispenser in the match\'s programme ratio, the split the server arms the jet with, at every fill', () => {
+    const filled = (body: string) => new Function('countermeasures', `const st={ flares:-1, chaff:-1 }; ${body}
+      ${lift('dispenser_programme')}
+      ${lift('dispenser_fill')}
+      dispenser_fill(st); return st;`)(countermeasures)
+    expect(filled('const MULTIPLAYER=true, weapons_rule="open", net={ welcome:{ parameters:{ start:"bvr" }, spawn:{ mode:"joust" } } }, cfg={};')).toEqual({ flares: 24, chaff: 36 })
+    expect(filled('const MULTIPLAYER=true, weapons_rule="open", net={ welcome:{ parameters:{} } }, cfg={};')).toEqual({ flares: 36, chaff: 24 })
+    expect(filled('const MULTIPLAYER=true, weapons_rule="fox2", net={ welcome:{ parameters:{} } }, cfg={};')).toEqual({ flares: 60, chaff: 0 })
+    expect(filled('const MULTIPLAYER=false, cfg={ task:"joust", duel:"bvr" }, missiles_on=()=>true;')).toEqual({ flares: 24, chaff: 36 })
+    expect(filled('const MULTIPLAYER=false, cfg={ task:"joust", duel:"merge" }, missiles_on=()=>true;')).toEqual({ flares: 60, chaff: 0 })
+    // The pilot's own split, chosen in the loadout (#233), is the load in single
+    // player and in a match alike - the split the server arms his jet with.
+    expect(filled('const MULTIPLAYER=true, weapons_rule="open", net={ welcome:{ parameters:{ start:"bvr" }, spawn:{ mode:"joust" } } }, cfg={ chaff:50 };')).toEqual({ flares: 10, chaff: 50 })
+    expect(filled('const MULTIPLAYER=false, cfg={ task:"joust", duel:"merge", chaff:36 }, missiles_on=()=>true;')).toEqual({ flares: 60, chaff: 0 }) // nothing radar-guided flies: flares alone, whatever was set (#221)
+    expect(filled('const MULTIPLAYER=false, cfg={ task:"joust", duel:"bvr", chaff:null }, missiles_on=()=>true;')).toEqual({ flares: 24, chaff: 36 }) // a preset's null: the fight's own
+    expect(filled('const MULTIPLAYER=false, cfg={ task:"joust", duel:"bvr", chaff:0 }, missiles_on=()=>true;')).toEqual({ flares: 60, chaff: 0 })
+    expect(lift('reset_ownship')).toMatch(/dispenser_fill\(ownship\);/) // every single-player start and respawn
+    expect(source.match(/ownship\.amraam=stores_amraams\(ownship\.loadout\|\|loadout\(\)\)\.length; dispenser_fill\(ownship\);/g)).toHaveLength(2) // the deck crew's and the strip's service
+    expect(source).toMatch(/master=default_master\(\); default_radar\(\); sa_reset\(\); dispenser_fill\(ownship\);/) // a match's welcome: its rule and start set the mix
+    expect(source).not.toMatch(/FLARE_LOAD|CHAFF_LOAD/)
   })
 
   it('keeps each half of the programme on its own magazine, and does nothing empty or on the wheels', () => {
@@ -277,24 +372,87 @@ describe('nosewheel steering', () => {
 
 // The ejection seat (2.15.3, #112) and the canopy's emergency controls (2.15.1.2, #113).
 describe('the seat and the canopy\'s emergency controls', () => {
-  it('puts the jettison handle, the hand crank and the SAFE/ARMED handle among the pit\'s click spots', () => {
-    const spots = /\nconst PIT_SPOTS=\[([\s\S]*?)\];/.exec(source)?.[1] ?? ''
-    for (const action of ['canopy.jettison', 'canopy.crank', 'seat']) expect(spots, action).toContain(`action:"${action}"`)
+  it('puts the jettison handle, the hand crank and the SAFE/ARMED handle under the pilot\'s hand', () => {
+    for (const name of ['canopy_jettison', 'canopy_crank', 'seat_safety']) expect(points.cockpit.grips[name], name).toBeDefined() // each ringed and clicked at its grip
+    const cranked: number[] = [], scope: Record<string, unknown> = { seat_armed: true, canopy_gone: false, canopy_crank: (d: number) => cranked.push(d) }
+    const pit = cockpit(scope)
+    pit.click('seat_safety', 1); const safe = scope.seat_armed; pit.click('seat_safety', -1)
+    expect([safe, scope.seat_armed]).toEqual([false, true]) // rotated up to SAFE, down to ARMED: two positions, either button
+    pit.click('canopy_crank', 1); pit.click('canopy_crank', -1)
+    expect(cranked).toEqual([1, -1])
   })
 
   it('pulls the jettison handle with a middle click', () => {
-    expect(source).toMatch(/else if\(s&&s\.action==="canopy\.jettison"\) pit_press\("canopy\.jettison",0\);/)
+    const scope: Record<string, unknown> = { canopy_gone: false }
+    const pit = cockpit(scope)
+    pit.click('canopy_jettison', 1); pit.click('canopy_jettison', -1)
+    expect(scope.canopy_gone).toBe(false) // a left or right click only touches it
+    pit.click('canopy_jettison', 0)
+    expect(scope.canopy_gone).toBe(true)
+    expect(turned(pit.frame(), 'canopy_jettison')).toBeCloseTo(Math.PI / 4, 6) // drawn pulled
     expect(source).toMatch(/if\(ch===key_of\("canopy\.jettison"\)&&!playback\) pit_press\("canopy\.jettison",0\);/)
   })
 
+  // The ejection chord as the key handler runs it.
+  const chord = /\n\t\tif\(ch===key_of\("eject"\)[\s\S]*?else crash_ownship\("eject",""\); \}/.exec(source)?.[0] ?? ''
+  const pull = (state: { armed?: boolean; waiting?: boolean; multiplayer?: boolean; dialing?: boolean }) => {
+    expect(chord).not.toBe('')
+    return new Function('state', `let seat_armed=state.armed??true, net_waiting=!!state.waiting, ejected=false, canopy_gone=false, eject_flag=false; const notices=[], crashes=[];
+      const ch="E", dev_parked=false, MULTIPLAYER=state.multiplayer??true, net=state.dialing?null:{ slot:0 }; const key_of=()=>"E", lost=()=>false, notice=n=>notices.push(n), translate=s=>s, audio_eject=()=>{}, crash_ownship=(...a)=>crashes.push(a);
+      ${chord}
+      return { canopy_gone, ejected, eject_flag, notices, crashes };`)(state)
+  }
+
   it('refuses the ejection handle at SAFE, and fires the canopy away first when it pulls', () => {
-    expect(source).toMatch(/if\(ch===key_of\("eject"\) && !dev_parked && !lost\(\) && !ejected && !seat_armed\) notice\(translate\("SEAT SAFE"\)\);/)
-    expect(source).toMatch(/else if\(ch===key_of\("eject"\) && !dev_parked && !lost\(\) && !ejected\)\{\n\t\t\tcanopy_gone=true;/)
+    expect(pull({ armed: false })).toMatchObject({ canopy_gone: false, ejected: false, notices: ['SEAT SAFE'], crashes: [] })
+    expect(pull({ armed: true, multiplayer: false })).toMatchObject({ canopy_gone: true, ejected: true, eject_flag: false, notices: [], crashes: [['eject', '']] })
   })
 
-  it('hides every canopy the model carries once it has gone, leaving the actuator arm, and puts it back for a fresh jet', () => {
-    expect(source).toMatch(/if\(\/\^Canopy_ParentAction_AN_Parent\/i\.test\(o\.name\)\) for\(const c of o\.children\) if\(!\/\^Canopy_Arm\/i\.test\(c\.name\)\) g\.userData\.canopy\.push\(c\);/)
-    expect(source).toMatch(/if\(st===ownship&&g\.userData\.canopy\) for\(const c of g\.userData\.canopy\) c\.visible=!canopy_gone;/)
+  // In a match the handle fires the seat and tells the server, and the life
+  // ends when the server's kill event comes (net_event), naming the wreck that
+  // claimed him or whoever is credited. Ended here first, it ignored that
+  // event, and his recording named neither.
+  it('leaves a match’s life to the server’s kill, and tells the pilot meanwhile', () => {
+    expect(pull({ armed: true })).toMatchObject({ canopy_gone: true, ejected: true, eject_flag: true, notices: ['EJECTED'], crashes: [] })
+  })
+
+  // A joust's waiting room holds the jet frozen at the ring, and its server
+  // ignores an eject there: the chord does nothing, at SAFE or ARMED (#520).
+  it('ignores the ejection handle in a joust\'s waiting room', () => {
+    for (const armed of [true, false]) expect(pull({ armed, waiting: true })).toMatchObject({ canopy_gone: false, ejected: false, eject_flag: false, notices: [], crashes: [] })
+  })
+
+  // A match's seat needs its server, which there is none of on the loading
+  // screen, through the dial or after the match ends. Pulled before the match
+  // began, the handle was held through the waiting room, which ignores it, and
+  // ejected the fresh jet on the match's first sample.
+  it('ignores the ejection handle in a match with no server to tell', () => {
+    for (const armed of [true, false]) expect(pull({ armed, dialing: true })).toMatchObject({ canopy_gone: false, ejected: false, eject_flag: false, notices: [], crashes: [] })
+    expect(pull({ armed: true, dialing: true, multiplayer: false })).toMatchObject({ ejected: true, crashes: [['eject', '']] }) // single player has none to wait for
+  })
+
+  // A match's respawn is a fresh jet: the seat armed and the canopy on, as
+  // reset_ownship leaves a new flight, whatever the last life fired (#520).
+  it('gives a match respawn its seat and canopy back', () => {
+    const respawn = /\n\tcase "respawn":[\s\S]*?\n\t\tbreak;\n/.exec(source)?.[0] ?? ''
+    expect(respawn).not.toBe('')
+    const after = new Function(`let seat_armed=false, canopy_gone=true, cranked=true, net_waiting=false, own_killer="x", ejected=true, eject_flag=true, crash_t=4;
+      const fallen=new Map(), remotes=new Map(), net={ slot:3 }, ownship={ group:{ visible:false }, msl:2 }, hmd={}, helmet={ fresh:()=>({}) };
+      const views_fresh=()=>{}, apply_own_state=()=>{}, arrival=s=>s, flight_push=()=>{}, latch=()=>{}, rearm_order=()=>{}, update_rails=()=>{}, systems_fresh=()=>{}, remote_magazine=()=>0, filled=[], dispenser_fill=(st)=>filled.push(st===ownship);
+      const e={ kind:"respawn", slot:3, state:{} }, slot=3;
+      switch(e.kind){ ${respawn} }
+      return { seat_armed, canopy_gone, cranked, ejected, eject_flag, visible:ownship.group.visible, filled };`)()
+    expect(after).toEqual({ seat_armed: true, canopy_gone: false, cranked: false, ejected: false, eject_flag: false, visible: true, filled: [true] }) // the dispenser refilled, as the server rearms the jet
+  })
+
+  it('hides the canopy once it has gone, leaving its slide, and puts it back for a fresh jet', () => {
+    expect(source).toMatch(/g\.userData\.exterior=\{ object:e, [^\n]*, canopy:e\.getObjectByName\("canopy"\) \};/) // our model's canopy, which rides its slide
+    const line = /\n\tif\(st===ownship&&g\.userData\.exterior&&g\.userData\.exterior\.canopy\) g\.userData\.exterior\.canopy\.visible=!canopy_gone;[^\n]*\n/.exec(source)?.[0] ?? ''
+    expect(line).not.toBe('')
+    const shown = (gone: boolean, own: boolean) => new Function('gone', 'own', `const canopy_gone=gone, ownship={}, canopy={ visible:true }, st=own?ownship:{}, g={ userData:{ exterior:{ canopy } } }; ${line} return canopy.visible;`)(gone, own) as boolean
+    expect([shown(true, true), shown(false, true), shown(true, false)]).toEqual([false, true, true]) // the player's jet's alone
+    for (const gone of [true, false]) expect(slid(cockpit({ canopy_gone: gone }).frame(), 'canopy_gone'), String(gone)).toBe(gone ? 50 : 0) // in the cockpit, what rides it leaves with it
+    expect(points.cockpit.mirrors!.map((m) => m.joint)).toEqual(['canopy_gone', 'canopy_gone', 'canopy_gone'])
     expect(source).toMatch(/seat_armed=true; canopy_gone=false; cranked=false;/)
   })
 })

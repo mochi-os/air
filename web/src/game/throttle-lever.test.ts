@@ -87,9 +87,16 @@ describe('the throttle levers', () => {
     expect(travel(1, 1)).toBe(1)
   })
 
-  it('turn each lever through the whole clip from its own gauge', () => {
-    expect(source).toMatch(/\{ name:"throttleA",[^\n]*gain:0\.698, gauge:"throttleL" \}/)
-    expect(source).toMatch(/\{ name:"throttleB",[^\n]*gain:0\.698, gauge:"throttleR" \}/)
+  it('turn each lever through its whole travel, OFF to MAX, from its own gauge', () => {
+    expect(source).toMatch(/v\["cockpit\.throttle_left"\]=g\.throttleL; v\["cockpit\.throttle_right"\]=g\.throttleR;/) // the cockpit's levers, flown from their own gauges (pit_new_light)
+    const joints = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c-cockpit.json', import.meta.url)), 'utf8')).joints as Record<string, { drive: string; keys: number[][] }>
+    const off = Number(/\nconst THROTTLE_OFF=(-?[\d.]+);/.exec(source)?.[1])
+    for (const side of ['left', 'right']) {
+      const keys = joints[`throttle_${side}`].keys
+      expect(joints[`throttle_${side}`].drive).toBe(`cockpit.throttle_${side}`)
+      expect([keys[0][0], keys[keys.length - 1][0]], side).toEqual([off, 1])   // the gauge's OFF at the aft stop, MAX at the forward
+      expect(keys.every((k, i) => i === 0 || k[1] > keys[i - 1][1]), side).toBe(true)   // forward all the way
+    }
     expect(source).toContain('throttleL:secured[0]?THROTTLE_OFF:throttle_travel(), throttleR:secured[1]?THROTTLE_OFF:throttle_travel(),')
   })
 })

@@ -88,7 +88,7 @@ function engine(setup: string) {
      let net=null, match_started=0, session_over=false; const join={ server:'world', title:'Match', session:'world-session' }; const remotes=new Map();
      const saves=[], rows=[];
      const checkpoint_save=(row,replay)=>{ saves.push([row,replay]); }, net_record=(row)=>rows.push(row);
-     const setTimeout=(f)=>f(), lounge_stop=()=>{};
+     const setTimeout=(f)=>f(), lounge_stop=()=>{}, wrecks_clear=()=>{};
      const CHECKPOINT_FLYING='flying', CHECKPOINT_SORTIE=5;
      const recording_file=()=>({ session:MULTIPLAYER?'world-session':'local-1700', started:MULTIPLAYER?900:1700, text:'at '+Math.round(sim_time) });
      let traded=false;

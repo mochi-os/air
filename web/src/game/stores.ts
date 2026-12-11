@@ -135,15 +135,17 @@ export const PRESETS: Record<string, Loadout> = {
     8: { fixture: 'rail', stores: ['9m'] },
     9: { fixture: 'rail', stores: ['9m'] },
   }),
+  // Ten AMRAAMs and no tank (#234): twins on both wing stations each side and
+  // the cheeks. The server's beyond-visual-range bot flies the same fit
+  // (world/games/air/stores.go bots_loadout).
   fox3: normalize({
     1: { fixture: 'rail', stores: ['9m'] },
-    2: { fixture: 'rail', stores: ['120c'] },
-    3: { fixture: 'pylon', stores: ['120c'] },
+    2: { fixture: 'twin', stores: ['120c', '120c'] },
+    3: { fixture: 'twin', stores: ['120c', '120c'] },
     4: { fixture: 'rail', stores: ['120c'] },
-    5: { fixture: 'pylon', stores: ['tank'] },
     6: { fixture: 'rail', stores: ['120c'] },
-    7: { fixture: 'pylon', stores: ['120c'] },
-    8: { fixture: 'rail', stores: ['120c'] },
+    7: { fixture: 'twin', stores: ['120c', '120c'] },
+    8: { fixture: 'twin', stores: ['120c', '120c'] },
     9: { fixture: 'rail', stores: ['9m'] },
   }),
 }
@@ -176,6 +178,23 @@ export const FUEL: Record<string, number> = {
   fox3: 10800,
 }
 
+// request is the stores map a join carries (#17): the stations, with the fuel
+// (#221) and the dispenser split (#233) riding in the same map rather than
+// fields of their own - the world server passes it through verbatim, and air's
+// normalizer walks stations 1..9 and ignores every other key, so neither needed
+// a protocol change. A value left out takes the match's own.
+export function request(
+  loadout: Record<string, { fixture: string; stores: string[] }> | undefined,
+  fuel?: number,
+  chaff?: number | null
+): Record<string, unknown> {
+  return {
+    ...(loadout ?? {}),
+    ...(fuel ? { fuel } : {}),
+    ...(typeof chaff === 'number' && Number.isFinite(chaff) ? { chaff } : {}), // none, null or garbage: the match's own load
+  }
+}
+
 // migrate maps the retired boolean to its preset: armed configs become
 // Fox 2, guns-only becomes Gun.
 export function migrate(missiles: boolean): Loadout {
@@ -193,11 +212,15 @@ export function matches(loadout: Loadout): string {
 }
 
 // chosen is the preset button the setup highlights, without storing a name:
-// the fit and the fuel both as that button loads them, so a preset whose fuel
-// has been moved off its figure reads as a fill of the player's own.
-export function chosen(loadout: Loadout, fuel: number): string {
+// the fit, the fuel and the split all as that button loads them, so a preset
+// whose fuel or split has been moved off it reads as a fill of the player's
+// own. A preset leaves the split to the fight (#221): chaff undefined, the
+// programme's own load where radar rounds fly and all flares where none do
+// (countermeasures.ts split), so a Fox 2 pilot in a BVR joust still carries
+// chaff against the bandit's AMRAAMs.
+export function chosen(loadout: Loadout, fuel: number, chaff?: number | null): string {
   const name = matches(loadout)
-  return name && FUEL[name] === fuel ? name : ''
+  return name && FUEL[name] === fuel && chaff == null ? name : ''
 }
 
 // missiles_loaded: the derived predicate that replaced cfg.missiles — it

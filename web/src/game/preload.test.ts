@@ -14,6 +14,19 @@ vi.mock('@mochi/web', () => ({
   shellGet: async () => null,
 }))
 
+// The shell's carrying, as a test of 'through the shell' sets it, and the
+// module itself otherwise, which outside the shell answers null. One mock for
+// the whole file (#254): a vi.doMock queued in each test raced the
+// vi.doUnmock queued after the test before it, both resolved as the next
+// import ran, and under load the unmock could land last, so the test ran
+// against a carried it never set and its shell never failed.
+type Carried = (url: string, progress?: (received: number) => void) => Promise<ArrayBuffer | null>
+const shell = vi.hoisted(() => ({ carried: undefined as Carried | undefined }))
+vi.mock('./carried', async (original) => {
+  const real = await original<typeof import('./carried')>()
+  return { carried: ((url, progress) => (shell.carried ?? real.carried)(url, progress)) as Carried }
+})
+
 // A response whose body the test feeds by hand, as a download arrives.
 function feed(headers: Record<string, string>) {
   let push: (bytes: number) => void = () => {}
@@ -142,7 +155,7 @@ describe('a failed download', () => {
 
 describe('through the shell', () => {
   afterEach(() => {
-    vi.doUnmock('./carried')
+    shell.carried = undefined
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
   })
@@ -154,12 +167,10 @@ describe('through the shell', () => {
     let report: (received: number) => void = () => {}
     let land: (bytes: ArrayBuffer) => void = () => {}
     vi.resetModules()
-    vi.doMock('./carried', () => ({
-      carried: (_url: string, progress?: (received: number) => void) => {
-        report = progress ?? (() => {})
-        return new Promise<ArrayBuffer>((resolve) => (land = resolve))
-      },
-    }))
+    shell.carried = (_url, progress) => {
+      report = progress ?? (() => {})
+      return new Promise<ArrayBuffer>((resolve) => (land = resolve))
+    }
     const fetch = vi.fn()
     vi.stubGlobal('fetch', fetch)
     const preload = await import('./preload')
@@ -177,7 +188,7 @@ describe('through the shell', () => {
 
   it('fetches it itself when the shell will not carry it', async () => {
     vi.resetModules()
-    vi.doMock('./carried', () => ({ carried: async () => null }))
+    shell.carried = async () => null
     const download = feed({ 'Content-Length': '10' })
     vi.stubGlobal(
       'fetch',
@@ -197,12 +208,10 @@ describe('through the shell', () => {
     let report: (received: number) => void = () => {}
     let fail: () => void = () => {}
     vi.resetModules()
-    vi.doMock('./carried', () => ({
-      carried: (_url: string, progress?: (received: number) => void) => {
-        report = progress ?? (() => {})
-        return new Promise<null>((resolve) => (fail = () => resolve(null)))
-      },
-    }))
+    shell.carried = (_url, progress) => {
+      report = progress ?? (() => {})
+      return new Promise<null>((resolve) => (fail = () => resolve(null)))
+    }
     const download = feed({ 'Content-Length': '10' })
     vi.stubGlobal(
       'fetch',
