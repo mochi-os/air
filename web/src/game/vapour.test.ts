@@ -9,6 +9,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { humidity, shows, vapour, type Flight } from './vapour'
 
 const cruise: Flight = { alpha: 3, g: 1, speed: 180, mach: 0.55 }
+// The vortices' points, the drawn model's (fa18c.json vapour): what engine.ts reads.
+const VAPOUR = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c.json', import.meta.url)), 'utf8')).points.vapour
 
 describe('the sky', () => {
   it('is moist under its cloud, saturated in it and dry above it', () => {
@@ -285,8 +287,8 @@ describe('the streamers', () => {
   }
   // The starboard LEX core: where it starts over the strake, where it leaves
   // the airframe, and how far outboard it runs per metre aft.
-  const APEX = { x: 5.0, y: 0.35, z: 0.85 }
-  const LEX = { x: -2.4, spread: 0.09, tail: 20, fade: 2.0 }
+  const APEX = { x: VAPOUR.lex[0], y: VAPOUR.lex[1], z: VAPOUR.lex[2] }
+  const LEX = { x: VAPOUR.root[0], spread: 0.09, tail: 20, fade: 2.0 }
   function streamers(pool: object, air = { x: 0, z: 0 }) {
     return new Function(
       'THREE',
@@ -362,10 +364,19 @@ describe('the streamers', () => {
         source.indexOf('\n', source.indexOf(name))
       )
     const [apex, lex] = new Function(
-      `${line('const VAPOUR_APEX=')}\n${line('const VAPOUR_LEX=')}\nreturn [VAPOUR_APEX, VAPOUR_LEX];`
-    )() as [typeof APEX, typeof LEX]
+      'fa18c_points',
+      `${line('const VAPOUR_AT=')}\n${line('const VAPOUR_APEX=')}\n${line('const VAPOUR_LEX=')}\nreturn [VAPOUR_APEX, VAPOUR_LEX];`
+    )({ points: { vapour: VAPOUR } }) as [typeof APEX, typeof LEX]
     expect(apex).toEqual(APEX)
     expect(lex).toEqual(LEX)
+    // In the true frame: the strake's front over the nose gear, a little outboard
+    // of the centreline and above the CG, the wing root's trailing edge behind it.
+    expect(apex.x).toBeGreaterThan(3)
+    expect(apex.x).toBeLessThan(6)
+    expect(apex.z).toBeGreaterThan(0.3)
+    expect(apex.z).toBeLessThan(1.5)
+    expect(apex.y).toBeGreaterThan(0)
+    expect(apex.x - lex.x).toBeGreaterThan(6)
     expect(lex.spread).toBeGreaterThan(0.02)
     expect(lex.spread).toBeLessThan(0.15)
     expect(lex.tail).toBeGreaterThan(5) // fading out behind the airframe over some metres
@@ -384,8 +395,8 @@ describe('the streamers', () => {
 })
 
 describe('the LEX ropes', () => {
-  const APEX = { x: 5.0, y: 0.35, z: 0.85 },
-    LEX = { x: -2.4, spread: 0.09, tail: 20, fade: 2.0 },
+  const APEX = { x: VAPOUR.lex[0], y: VAPOUR.lex[1], z: VAPOUR.lex[2] },
+    LEX = { x: VAPOUR.root[0], spread: 0.09, tail: 20, fade: 2.0 },
     LENGTH = APEX.x - LEX.x,
     FAR = -60 // a burst far behind the jet, past where the rope has faded
   const thin = (past: number) => Math.exp(-((past / LEX.fade) ** 2))
@@ -897,8 +908,9 @@ describe("each jet's cloud", () => {
 describe("the cloud's points", () => {
   const geometry = new Function(
     'THREE',
-    `${['const VAPOUR_APEX=', 'const VAPOUR_LEX='].map((name) => source.slice(source.indexOf(name), source.indexOf('\n', source.indexOf(name)))).join('\n')}\n${lift('vapour_points')}\nreturn vapour_points();`
-  )(THREE) as THREE.BufferGeometry
+    'fa18c_points',
+    `${['const VAPOUR_AT=', 'const VAPOUR_APEX=', 'const VAPOUR_LEX='].map((name) => source.slice(source.indexOf(name), source.indexOf('\n', source.indexOf(name)))).join('\n')}\n${lift('vapour_points')}\nreturn vapour_points();`
+  )(THREE, { points: { vapour: VAPOUR } }) as THREE.BufferGeometry
   const position = geometry.getAttribute('position'),
     part = geometry.getAttribute('part')
   const of = (k: number) =>

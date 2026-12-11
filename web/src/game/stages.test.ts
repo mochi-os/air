@@ -305,11 +305,11 @@ describe('distance stages in the engine', () => {
     run.fleet_far.fa18c = far
     const g = new THREE.Group()
     const object = new THREE.Group()
-    g.userData = { exterior: { object, frame: new THREE.Vector3(1.5, -2.25, 0), points: { stores: ['pylon_2', 'tank_5', 'rack_7'] } } }
+    g.userData = { exterior: { object, points: { stores: ['pylon_2', 'tank_5', 'rack_7'] } } }
     run.stages_attach(g, 'fa18c')
     const s = g.userData.stages
     expect(s.holder.parent).toBe(g)
-    expect(s.holder.position.toArray()).toEqual([1.5, -2.25, 0]) // the exterior's own offset in the group, no turn or scale
+    expect(s.holder.position.toArray()).toEqual([0, 0, 0]) // at the group's origin: our model hangs in its true frame, the jet's, with no turn or scale
     expect(s.holder.quaternion.equals(new THREE.Quaternion())).toBe(true)
     expect(s.holder.scale.toArray()).toEqual([1, 1, 1])
     expect(s.root.parent).toBe(s.holder)

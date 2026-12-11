@@ -250,8 +250,11 @@ LAYOUT = {"modules": {"trial": {"corners": [[208, 140, -3], [208, 140, 3], [212,
 	"faces": {"trial_backing": {"outline": [[220, 228, -6], [220, 228, 6], [224, 220, 6], [224, 220, -6]], "depth": 0.25, "finish": "grey"},
 		# a backing with a unit standing in it, open where the unit stands so its window shows its glass
 		"holed_backing": {"outline": [[300, 190, -6], [300, 190, 6], [304, 182, 6], [304, 182, -6]], "depth": 0.25, "holes": ["hatch"]}},
-	# a wall strip ruled between two lines of different point counts, well clear of the rest
-	"surfaces": {"trial_wall": {"a": [[300, 140, 20], [310, 141, 20.5], [320, 141, 21]], "b": [[300, 130, 19], [320, 130, 20]], "samples": 5, "finish": "grey"}},
+	# a wall strip ruled between two lines of different point counts, and a
+	# lining given as three rows, its middle row standing 1 in further out,
+	# each well clear of the rest
+	"surfaces": {"trial_wall": {"a": [[300, 140, 20], [310, 141, 20.5], [320, 141, 21]], "b": [[300, 130, 19], [320, 130, 20]], "samples": 5, "finish": "grey"},
+		"trial_lining": {"rows": [[[300, 110, -20], [320, 110, -20]], [[300, 115, -21], [320, 115, -21]], [[300, 120, -20], [320, 120, -20]]], "samples": 3, "finish": "black"}},
 	# a throttle grip well clear of the rest: 3 in long forward from its base
 	# at FS 270, WL 100, BL 30, 2 in across and 2 in tall, its plan
 	# chamfered off at its forward starboard corner, on a stem 0.8 in long;
@@ -1211,6 +1214,24 @@ class PanelTest(unittest.TestCase):
 			u, v = uvs[a]
 			self.assertEqual(image.getpixel((int(u * image.width), int(v * image.height))), (130, 135, 140))
 		self.assertAlmostEqual(area / INCH ** 2, 12 * slope, delta=0.5, msg="fills its 12 in by 8.9 in outline")
+
+	def test_a_surface_given_as_rows_is_ruled_between_each_row_and_the_next(self):
+		# the lining's two bands meet on its middle row, which stands out 1 in
+		# past the line between the outer rows: a surface ruled only from the
+		# first row to the last would miss it
+		positions, triangles, _, _ = self.mesh("panels")
+		near = lambda p: 299.9 * INCH < 456 * INCH - p[0] < 320.1 * INCH and p[2] < -19.5 * INCH and (109.9 - 105) * INCH < p[1] < (120.1 - 105) * INCH
+		lining = [t for t in triangles if all(near(positions[i]) for i in t)]
+		self.assertTrue(lining, "the lining")
+		for corner in ((300, 110, -20), (320, 110, -20), (300, 115, -21), (320, 115, -21), (300, 120, -20), (320, 120, -20)):
+			self.assertLess(min(math.dist(positions[i], seat(*corner)) for t in lining for i in t), 1e-5, f"the lining reaches {corner}")
+		# each band its own closed shell, so the two together close too
+		edges = collections.Counter()
+		for t in lining:
+			for k in range(3):
+				a, b = tuple(round(v, 6) for v in positions[t[k]]), tuple(round(v, 6) for v in positions[t[(k + 1) % 3]])
+				edges[(a, b)] += 1
+		self.assertTrue(all(edges[(b, a)] == n for (a, b), n in edges.items()), "closed shells")
 
 	def test_a_ruled_surface_closes_between_its_lines_facing_the_eye_in_its_finish(self):
 		positions, triangles, uvs, _ = self.mesh("panels")

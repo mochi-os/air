@@ -81,11 +81,11 @@ export const PACE = 3
 // current - (bottom - ground). Beyond `reach` above the surface the wheel is
 // flying and the correction retires, which also keeps a bad terrain sample
 // from stretching the gear: nothing can displace a wheel further than `reach`.
-// `reach` bounds a bad terrain sample, not the rotation artefact — the caller
-// seats only a LOADED strut, and that is what keeps a flying wheel attached.
-// It must still clear the real geometric shortfall: the drawn gear is shorter
-// than the physics strut, and asymmetrically so (the left main needs 17 cm, the
-// right 13), which is why this is not a couple of centimetres.
+// `reach` bounds a bad terrain sample, not the rotation artefact. `low` is the
+// least offset the wheel may take: a loaded strut may draw its wheel below its
+// authored place (-reach), an unloaded one never (0), so a wheel riding the
+// surface while its strut extends is held up by it and never pulled down onto
+// it, which was the rotation artefact.
 export function oleo(
   bottom: number,
   ground: number,
@@ -93,10 +93,11 @@ export function oleo(
   dt: number,
   reach = REACH,
   rate = PACE,
+  low = -reach,
 ): number {
   if (!Number.isFinite(bottom) || !Number.isFinite(ground) || ground < -1e7)
     return ease(current, 0, dt, rate) // no surface under this wheel
   const gap = bottom - ground // >0 the tyre floats, <0 it is through the surface
   if (gap > reach) return ease(current, 0, dt, rate) // airborne: draw the gear as authored
-  return ease(current, clamp(current - gap, -reach, reach), dt, rate)
+  return ease(current, clamp(current - gap, low, reach), dt, rate)
 }

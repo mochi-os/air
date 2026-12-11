@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
@@ -101,6 +101,24 @@ describe('oleo', () => {
     expect(ticks / 60).toBeLessThan(0.05)
   })
 
+  // An unloaded strut on the ground (low 0): the flight model's strut has let
+  // go, but the drawn one still has its stroke to extend. Its wheel rides the
+  // surface as the jet climbs, never through it, and hangs at full extension
+  // once clear; a wheel over the surface is never drawn down onto it.
+  it('lets an unloaded wheel ride the surface up as its strut extends, then hang', () => {
+    let lift = 0.33
+    let jet = 0 // how far the jet has climbed since the strut let go
+    const authored = -0.33 // the wheel's bottom at full extension, at the start
+    for (let i = 0; i < 120; i++) {
+      jet += 1.2 / 60 // climbing at 1.2 m/s
+      lift = oleo(authored + jet + lift, 0, lift, 1 / 60, 0.388, 3, 0)
+      expect(authored + jet + lift).toBeGreaterThan(-1e-9) // never through the runway
+    }
+    expect(lift).toBe(0) // the stroke run out: hanging at its length in flight
+    expect(oleo(0.1, 0, 0, 1 / 60, 0.388, 3, 0)).toBe(0) // above the surface: not dragged down to it
+    expect(oleo(0.1, 0, 0, 1 / 60, 0.388)).toBeLessThan(0) // what low 0 prevents: a loaded strut's seat
+  })
+
   // Slewed, so a step in the surface under the wheel does not pop the tyre.
   it('slews rather than jumping', () => {
     expect(Math.abs(oleo(-0.4, 0, 0, 1 / 60))).toBeLessThanOrEqual(3 / 60 + 1e-9)
@@ -193,12 +211,31 @@ describe('oleo wiring', () => {
 
   // The strut constants are a deliberate second copy of flight/fa18c.go's
   // Gear.{Nose,Left,Right}. If they drift, the drawn tyre flattens against a
-  // load the physics is not carrying.
+  // load the physics is not carrying. Each leg's contact stands under the
+  // points file's axle, in the true frame, lowered below the drawn tyre's
+  // static bottom by what its strut takes at rest (world aircraft/fa18c
+  // points_test.go holds that against the core's rest).
   it('mirrors the physics strut constants on the wheel spec', () => {
     expect(source).toMatch(/\bflatten\(/)
-    expect(source).toMatch(/attach:\[4\.9,-2\.63,0\]/)
-    expect(source).toMatch(/attach:\[-0\.5,-2\.63,-1\.55\]/)
-    expect(source).toMatch(/attach:\[-0\.5,-2\.63,1\.55\]/)
+    const points = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c.json', import.meta.url)), 'utf8'))
+    const server = ((path: URL) => (existsSync(path) ? readFileSync(path, 'utf8') : null))(new URL('../../../../../world/games/air/aircraft/fa18c/fa18c.go', import.meta.url))
+    const names: Record<string, string> = { nose: 'Nose', left: 'Left', right: 'Right' }
+    for (const leg of ['nose', 'left', 'right']) {
+      const found = new RegExp(`\\b${leg}:\\{ attach:\\[([-\\d.]+),([-\\d.]+),([-\\d.]+)\\]`).exec(source)
+      expect(found, `${leg} contact`).not.toBeNull()
+      const [x, y, z] = found!.slice(1).map(Number)
+      const { axle, radius } = points.points.gear[leg]
+      expect(x).toBeCloseTo(axle[0], 4)
+      expect(z).toBeCloseTo(axle[2], 4)
+      const compression = axle[1] - radius - y // what the strut takes at rest
+      expect(compression, `${leg} strut at rest`).toBeGreaterThan(0.03)
+      expect(compression, `${leg} strut at rest`).toBeLessThan(0.1)
+      if (server) {   // the monorepo: the server's own numbers, where they are beside it
+        const go = new RegExp(`Gear\\.${names[leg]} = flight\\.Strut\\{Attach: flight\\.Vec3\\{X: ([-\\d.]+), Y: ([-\\d.]+)(?:, Z: ([-\\d.]+))?\\}`).exec(server)
+        expect(go, `fa18c.go Gear.${names[leg]}`).not.toBeNull()
+        expect([x, y, z]).toEqual([Number(go![1]), Number(go![2]), Number(go![3] ?? 0)])
+      }
+    }
     // Both mains, not just whichever the edit anchor happened to match.
     expect(source.match(/limit:0\.048/g)?.length).toBe(2)
     expect(source).toMatch(/limit:0\.008/)
@@ -220,13 +257,15 @@ describe('oleo wiring', () => {
   })
 
   // The wheel is translated relative to its strut, so seating one that is NOT
-  // carrying weight pulls the tyre visibly off its own oleo. Proximity is not
-  // contact: through rotation the wheel sits inches above the runway with the
-  // strut unloaded, and the first cut dragged it down there for as long as it
-  // stayed within reach.
+  // carrying weight onto the surface pulls the tyre visibly off its own oleo.
+  // Proximity is not contact: through rotation the wheel sits inches above the
+  // runway with the strut unloaded, and the first cut dragged it down there for
+  // as long as it stayed within reach. Only a loaded strut presses its tyre
+  // into the surface; an unloaded one rides the bare surface with its lift
+  // floored at nought, held up by it as its strut extends, never drawn down.
   it('seats only a loaded strut, never a wheel merely near the ground', () => {
-    expect(source).toMatch(/const depth=under>-1e8\?under-c\.y:0; l\.depth=depth;\n\t+if\(depth>0&&surface>-1e8\) plane=surface-flatten\(depth,l\.strut,l\.tyre,l\.travel,l\.limit\); \}\n\t+else l\.depth=0;/)
-    expect(source).toMatch(/let plane=-1e9;/) // an unloaded leg's plane: none, so it hangs at full extension
+    expect(source).toMatch(/const depth=under>-1e8\?under-c\.y:0; l\.depth=depth;\n\t+if\(depth>0&&surface>-1e8\) plane=surface-flatten\(depth,l\.strut,l\.tyre,l\.travel,l\.limit\);\n\t+else if\(surface>-1e8\)\{ plane=surface; low=0; \} \}\n\t+else l\.depth=0;/)
+    expect(source).toMatch(/let plane=-1e9, low=-l\.reach;/) // gear moving or no contact: no plane, so it hangs at full extension
   })
 
   // Each drawn leg seats within its own reach: its stroke from its length in
@@ -237,7 +276,7 @@ describe('oleo wiring', () => {
   // default bound on a bad terrain sample plus the leg's static stroke.
   it('gives each drawn leg its own reach, its stroke to fully in', () => {
     expect(source).toMatch(/reach:point\.full!==undefined\?point\.full\*r:REACH\+\(point\.static\|\|0\)\*r\b/)
-    expect(source).toMatch(/oleo\(_exterior_wheel\.y-l\.radius,plane,l\.lift,dt,l\.reach\)/)
+    expect(source).toMatch(/oleo\(_exterior_wheel\.y-l\.radius,plane,l\.lift,dt,l\.reach,PACE,low\)/)
   })
 
   // The fixed squat scrub is what this replaces: one clip fraction for all

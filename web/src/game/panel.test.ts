@@ -1091,7 +1091,7 @@ describe('the pilot and the stick in the cockpit view', () => {
     const object=new THREE.Group(), mesh=(name,parent,material)=>{ const m=new THREE.Mesh(new THREE.BufferGeometry(),material||new THREE.MeshBasicMaterial()); m.name=name; parent.add(m); return m; };
     for(const name of ["cockpit","cockpit_canopy","pilot","fuselage"]){ const part=new THREE.Group(); part.name=name; object.add(part); mesh(name+"_mesh",part); }
     mesh("windscreen",object,glass);
-    const x={ object, frame:new THREE.Vector3() }, root=new THREE.Group(), g={ userData:{ exterior:x, player:true, pitnew:[root] } };
+    const x={ object }, root=new THREE.Group(), g={ userData:{ exterior:x, player:true, pitnew:[root] } };
     ${/\n\tfor\(const n of \["cockpit","cockpit_canopy","pilot"\]\) x\.object\.getObjectByName\(n\)\?\.traverse\(c=>\{ c\.userData\.simple=true; \}\);/.exec(source)?.[0] ?? 'throw new Error("the simple parts\' marks not found in engine.ts");'}
     x.airframe=[]; object.traverse(o=>{ if(o.isMesh) x.airframe.push(o); });
     ${lift('airframe_show')}

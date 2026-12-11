@@ -509,9 +509,10 @@ peak). Each wing mesh carries the rest as the shape key
 The game flies this model (claude/plans/air-fa18c.md, step 4). After a painted build that passes its checks,
 copy the model and its points file in together, `cp OUT.glb ../../web/src/assets/fa18c.glb` and
 `cp OUT.json ../../web/src/assets/fa18c.json`, then `/build air`: the engine reads its joints and points from the
-JSON, so the two must come from one build. The old model (`fa18c-old.glb`) is no longer loaded: the pilot's
-cockpit is ours (`fa18c-cockpit.glb`), and only the distant stages, cut from it until they are rebuilt from ours,
-still stand in its frame (`AIRCRAFT_MODELS.fa18c.stages` in `engine.ts`).
+JSON, so the two must come from one build. The engine hangs the model at its own origin, the true frame's, and
+the flight model's gear contacts, hook, gun, cockpit, belly skids and crash probes are the points file's
+(`world/games/air/aircraft/fa18c/points_test.go` fails when a new points file moves one): a build that moves any
+of them is copied into `fa18c.go` in the same change.
 
 The model carries its own stores (claude/plans/air-fa18c.md #9; `stores()` in `build.py`): the SUU-63 and SUU-62
 pylons, the LAU-115C/As with a LAU-7 and a LAU-127 on each side, the LAU-116s (a hook on each hanger of its round,

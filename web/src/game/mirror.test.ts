@@ -361,7 +361,7 @@ describe('the engine draws the mirrors', () => {
     const jet = (player: boolean) => {
       const g = new THREE.Group()
       g.userData.player = player
-      g.userData.exterior = { frame: new THREE.Vector3(1, 2, 3), points: { stores: ['pylon_2'] } }
+      g.userData.exterior = { points: { stores: ['pylon_2'] } }
       return { g }
     }
     // the airframe carries a glass-tinted triangle beside a painted one
@@ -385,7 +385,7 @@ describe('the engine draws the mirrors', () => {
     attach({ fa18c: far })(player.g, 'fa18c')
     const holder = player.g.userData.mirror_jet.holder as THREE.Object3D, root = player.g.userData.mirror_jet.root as THREE.Object3D
     expect(player.g.children).toEqual([holder])   // hung where our model hangs, as the stages are (stages_attach)
-    expect(holder.position.toArray()).toEqual([1, 2, 3]); expect(holder.quaternion.equals(new THREE.Quaternion())).toBe(true)
+    expect(holder.position.toArray()).toEqual([0, 0, 0]); expect(holder.quaternion.equals(new THREE.Quaternion())).toBe(true)
     expect(root.parent).toBe(holder); expect(holder.scale.toArray()).toEqual([1, 1, 1])
     expect(player.g.userData.mirror_jet.pieces.pylon_2.parent).toBe(player.g.userData.mirror_jet.loadout) // its loadout, as the stages carry it
     holder.traverse((o) => {

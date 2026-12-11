@@ -433,7 +433,7 @@ describe('the wiring', () => {
   })
 
   it('starts at the same nozzles the burner cones sit on', () => {
-    expect(source).toMatch(/\nconst nozzle=\{ x:-9\.3, y:-0\.37, z:0\.48 \};/)
+    expect(source).toMatch(/\nconst nozzle=\(\(\[x,y,z\]\)=>\(\{ x, y, z \}\)\)\(fa18c_points\.points\.nozzles\.right\.exit\);/)
     expect(source).toMatch(/ab\.position\.set\(nozzle\.x,nozzle\.y,side\*nozzle\.z\)/)
   })
 

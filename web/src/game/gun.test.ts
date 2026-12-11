@@ -226,20 +226,25 @@ describe('the trail behind the jet', () => {
 })
 
 describe('the port', () => {
+  const points = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c.json', import.meta.url)), 'utf8'))
   const station = (fleet: object, st: object) =>
-    new Function('fleet', `${lift('gun_station')}\nreturn gun_station;`)(fleet)(st) as { x: number; y: number; z: number }
+    new Function('fleet', 'fa18c_points', `${lift('MUZZLE')}\n${lift('gun_station')}\nreturn gun_station;`)(fleet, points)(st) as { x: number; y: number; z: number }
 
-  it('is where the model was measured, and the old hand-placed spot until it is', () => {
+  // The model is hung in its true frame, so the points file's muzzle is where the port is drawn, the server's
+  // rounds leave and the HUD's gun cross is laid from, before the mesh is measured and on a jet without it.
+  it('is where the model was measured, and the points file\'s muzzle until it is', () => {
     const measured = { x: 8.1, y: -0.3, z: 0 }
     const fleet = { fa18c: { profile: { port: measured } }, bare: { profile: null } }
+    const [x, y, z] = points.points.gun.muzzle
     expect(station(fleet, { group: { userData: { hasModel: 'fa18c' } } })).toBe(measured)
-    expect(station(fleet, { group: { userData: { hasModel: 'bare' } } })).toEqual({ x: 6.53, y: 0.43, z: 0 })
-    expect(station(fleet, { group: null })).toEqual({ x: 6.53, y: 0.43, z: 0 })
+    expect(station(fleet, { group: { userData: { hasModel: 'bare' } } })).toEqual({ x, y, z })
+    expect(station(fleet, { group: null })).toEqual({ x, y, z })
+    expect(x).toBeGreaterThan(8)   // the gun's port, ahead of the windscreen: not the old frame's 6.53 m
   })
 
   it('is measured from the mesh when the model loads, at the points file\'s muzzle aft of the radome tip', () => {
     expect(source).toMatch(/fleet\[kind\]=\{ profile:exterior_profile\(fleet_exterior\[kind\]\) \};/)
-    expect(source).toMatch(/muzzle=x\.points\.gun\.muzzle;\n\treturn gun_profile\(x\.proto,\{ muzzle:box\.max\.x-\(muzzle\[0\]\+x\.frame\.x\) \}\); \}/)
+    expect(source).toMatch(/muzzle=x\.points\.gun\.muzzle;\n\treturn gun_profile\(x\.proto,\{ muzzle:box\.max\.x-muzzle\[0\] \}\); \}/)
     expect(source).toMatch(/const station=box\.max\.x-\(spec\.muzzle\|\|2\.4\), height=skin\(station\);/)
     expect(source).toMatch(/return \{ port:\{ x:station, y:height\+0\.04, z:0 \}, top, tip:box\.max\.x \};/)
   })

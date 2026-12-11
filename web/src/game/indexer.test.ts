@@ -1017,4 +1017,32 @@ describe('the seat\'s height', () => {
     expect(source).toMatch(/g\.userData\.design=\{ \.\.\.g\.userData\.eye \}/) // the design eye kept beside the eye
     expect(source.match(/seat_lift=seat_aim=0;/g)?.length).toBe(2) // a new life starts with the bucket at the middle
   })
+
+  // From the top of the bucket's travel the eye stands above the combiner's top, and from the bottom the housing
+  // cuts the glass above the eye: a field taken from there is negative, the symbols' scale with it, and the HUD's
+  // arcs throw. pit_hud is run on a stand-in housing, a plate between the eye and the glass's lower half.
+  it('keeps the HUD\'s field the design eye\'s, its window following the seat', () => {
+    const start = source.indexOf('\nfunction pit_hud(){')
+    const text = ts.transpileModule(source.slice(start, source.indexOf('\n// ', start + 1)), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
+    const keys = points.joints.seat_bucket.keys!, rise = keys[keys.length - 1][1]
+    const [x, y] = (points as unknown as { cockpit: { eye: number[] } }).cockpit.eye
+    const fit = (lift: number) => {
+      const group = new THREE.Group(), root = new THREE.Group()
+      const housing = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.2, 0.6)); housing.name = 'housing'; housing.position.set(5.45, 1.115, 0)
+      root.add(housing); group.add(root)
+      group.userData = { design: { x, y }, eye: { x, y: y + lift * rise } }
+      new Function('THREE', 'ownship', 'PIT_NEW_POINTS', 'pit_new', `const D2R=Math.PI/180; ${text}; pit_hud();`)(THREE, { group }, points, { root })
+      return group.userData as { glass: { field: { top: number; floor: number; side: number } }; outline: number[][] }
+    }
+    const middle = fit(0), top = fit(1), bottom = fit(-1)
+    expect(start).toBeGreaterThan(0)
+    for (const k of ['top', 'floor', 'side'] as const) {
+      expect(middle.glass.field[k]).toBeGreaterThan(0)
+      expect(top.glass.field[k]).toBeCloseTo(middle.glass.field[k], 6) // the scale the design eye's at every height
+      expect(bottom.glass.field[k]).toBeCloseTo(middle.glass.field[k], 6)
+    }
+    const floor = (u: { outline: number[][] }) => Math.min(...u.outline.map((p) => p[1]))
+    expect(floor(top)).toBeLessThan(floor(middle) - 0.01) // from higher up the plate hides less of the glass
+    expect(floor(bottom)).toBeGreaterThan(floor(middle) + 0.03) // and from lower down more
+  })
 })
