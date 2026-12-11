@@ -3,7 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
-// Missile "dart" parser for the poses datagram. The 25-byte records arrive from
+// Missile "dart" parser for the poses datagram. The 26-byte records arrive from
 // an UNTRUSTED server as an opaque byte string, so float fields are validated
 // here (the CBOR finite guard never sees floats packed inside a byte string)
 // and the record count is capped.
@@ -13,6 +13,8 @@ export type Dart = {
   velocity: [number, number, number]
   shooter: number
   radar: boolean // the round's kind (#27): an AIM-120 rather than a heater
+  burning: boolean // the motor still burns: the flame drawn at its nozzle
+  number: number // the round's own name (its launch count, low 16 bits): what keeps one RWR symbol per round as it closes (#253)
 }
 
 // DART_MOST caps the rendered darts: the server sends the nearest six, so a
@@ -20,9 +22,10 @@ export type Dart = {
 export const DART_MOST = 6
 
 // DART_STRIDE is the wire size of one dart: position f32x3, velocity f32x3,
-// shooter u8 (its high bit the round's kind) — all little-endian, matching
-// the server's snapshot assembly.
-export const DART_STRIDE = 25
+// shooter u8 (its high bit the round's kind), flags u8 (bit 0 the motor
+// burning), number u16 — all little-endian, matching the server's
+// dart_record.
+export const DART_STRIDE = 28
 
 // parseDarts decodes darts from the missile byte string. A length that is not a
 // whole number of records is a build/stride mismatch and yields no darts (show
@@ -53,14 +56,16 @@ export function parseDarts(missiles: Uint8Array): Dart[] {
     ]
     if (!position.every(Number.isFinite) || !velocity.every(Number.isFinite))
       continue
-    // The shooter byte carries the round's KIND in its high bit (#27):
-    // slots stop at 62, so the bit is free and the record stays 25 bytes.
+    // The shooter byte carries the round's KIND in its high bit (#27): the
+    // server's slots stop at 127 (slot_most), so the bit is free.
     const who = view.getUint8(base + 24)
     list.push({
       position,
       velocity,
       shooter: who & 0x7f,
       radar: (who & 0x80) !== 0,
+      burning: (view.getUint8(base + 25) & 1) !== 0,
+      number: view.getUint16(base + 26, true),
     })
   }
   return list

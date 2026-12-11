@@ -1,18 +1,27 @@
 #!/usr/bin/env python3
-"""Check the F/A-18C's distant models (fa18c-far.glb, from pose.ts, far.py and decimate.py) against the
-jet they stand in for (pose.json, the shipped model posed as the engine draws it):
-  parts     airframe, up, down, burner and far are all there, each within its triangle budget
-  place     nearly every vertex lies on the posed jet (gear up for airframe, up, burner and far; gear
-            down for down), and each stage spans the jet as the full model does
+"""Check the F/A-18C's distant models (fa18c-far.glb, from stages.py and decimate.py) against the jet
+they stand in for (pose.json, our model posed as the engine draws it, every store part shown):
+  parts     airframe, up, down, burner, far and every store part pose.json names are all there, each
+            within its triangle budget
+  place     nearly every vertex lies on the posed jet (gear up for airframe, up, burner, far and the
+            store parts; gear down for down), each store part on its own part, and each stage spans
+            the jet as the full model does
   colour    the stages carry the jet's colours: their area-weighted mean is the full model's
+and, given --rounds, the rounds' distant stage (rounds-far.glb) against each round's model: every
+round there, within its budget, on its model and spanning it.
 -v also draws side, top and front views of each stage and of the full jet to views.png.
-Exits non-zero on a failure. Usage: farcheck.py [-v] [fa18c-far.glb] [pose.json]"""
+Exits non-zero on a failure.
+Usage: farcheck.py [-v] [fa18c-far.glb] [pose.json] [--rounds rounds-far.glb aim9m.glb aim120c.glb ...]"""
 import json, struct, sys
 from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-BUDGET = {'airframe': 4300, 'up': 300, 'down': 750, 'burner': 100, 'far': 450}
+BUDGET = {'airframe': 4300, 'up': 350, 'down': 750, 'burner': 100, 'far': 450, 'pylon_5': 100, 'aim9m': 130, 'aim120c': 160}
+KINDS = {'pylon_': 70, 'rack_': 60, 'launcher_': 50, 'rail_': 50, 'tank_': 110, 'ejector_': 30}   # a store part's, by its kind
+ROUND = 0.02              # metres: a round's distant stage lies within this of its model, under half a pixel at the 80 px
+                          # its stage starts at (a fin's thin edge collapses about a centimetre off)
+SIDES = 0.05              # how far a stage's port and starboard areas may differ, as a share of either
 NEAR, ON = 0.10, 0.97     # this share of a stage's vertices lies within NEAR metres of the posed jet
 SPAN = 0.30               # metres a stage's extent may fall short of the full jet's
 COLOUR = 0.08             # how far a stage's mean linear colour may stray from the full jet's
@@ -38,9 +47,17 @@ def load(path):
     return out
 
 
-def posed(pose, gear):
+def budget(name):
+    if name in BUDGET: return BUDGET[name]
+    return next((n for prefix, n in KINDS.items() if name.startswith(prefix)), None)
+
+
+def posed(pose, gear, store=None):
+    # the posed jet's triangles; given a store, that store part's alone, and given False the jet with none
     tris, cols = [], []
     for m in pose[gear]:
+        if store is False and m.get('store'): continue
+        if store not in (None, False) and m.get('store') != store: continue
         p = np.array(m['positions'], np.float64).reshape(-1, 3)
         idx = np.array(m['indices'] if m['indices'] is not None else range(len(p)), np.int64)
         tris.append(p[idx[:len(idx) // 3 * 3]].reshape(-1, 3, 3))
@@ -66,6 +83,12 @@ def surface(tris, spacing):
     return np.concatenate(pts)
 
 
+def area(tris, side):
+    # the area of the triangles on one side of the centreline (side -1 port, 1 starboard), by their centres
+    a = np.linalg.norm(np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]), axis=1) / 2
+    return float(a[np.sign(tris[:, :, 2].mean(1)) == side].sum())
+
+
 def area_mean(tris, cols):
     area = np.linalg.norm(np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]), axis=1) / 2
     return (cols.mean(1) * area[:, None]).sum(0) / max(area.sum(), 1e-9)
@@ -74,19 +97,30 @@ def area_mean(tris, cols):
 def check(far_path, pose_path, verbose=False):
     failures = []
     stages = load(far_path); pose = json.loads(Path(pose_path).read_text())
-    up, down = posed(pose, 'up'), posed(pose, 'down')
+    up, down, bare = posed(pose, 'up'), posed(pose, 'down'), posed(pose, 'up', False)
     full = {'up': surface(up, NEAR / 2), 'down': surface(down, NEAR / 2)}
-    for name, budget in BUDGET.items():
+    stores = sorted({m['store'] for m in pose['up'] if m.get('store')})
+    if not stores: failures.append('pose.json names no store parts')
+    for name in ['airframe', 'up', 'down', 'burner', 'far'] + stores:
         if name not in stages: failures.append(f'{name} missing'); continue
         tris, cols = stages[name]
-        if len(tris) > budget: failures.append(f'{name}: {len(tris)} triangles, over {budget}')
-        share = on(tris.reshape(-1, 3), full['down' if name == 'down' else 'up'], NEAR)
-        if share < ON: failures.append(f'{name}: only {share:.1%} of its vertices on the posed jet')
-        print(f'{name}: {len(tris)} triangles, {share:.1%} on the posed jet')
+        if budget(name) is None: failures.append(f'{name}: no budget'); continue
+        if len(tris) > budget(name): failures.append(f'{name}: {len(tris)} triangles, over {budget(name)}')
+        if not len(tris): failures.append(f'{name}: no triangles'); continue
+        # a store part is judged against its own part, so one laid on another station's fails
+        surface_points = surface(posed(pose, 'up', name), NEAR / 2) if name in stores else full['down' if name == 'down' else 'up']
+        share = on(tris.reshape(-1, 3), surface_points, NEAR)
+        if share < ON: failures.append(f'{name}: only {share:.1%} of its vertices on the posed {"part" if name in stores else "jet"}')
+        print(f'{name}: {len(tris)} triangles, {share:.1%} on the posed {"part" if name in stores else "jet"}')
+    extra = sorted(set(stages) - set(['airframe', 'up', 'down', 'burner', 'far'] + stores))
+    if extra: failures.append(f'parts pose.json does not name: {extra}')
     for name in ('airframe', 'far'):
         if name not in stages: continue
-        span = np.ptp(stages[name][0].reshape(-1, 3), 0); want = np.ptp(up.reshape(-1, 3), 0)
+        span = np.ptp(stages[name][0].reshape(-1, 3), 0); want = np.ptp(bare.reshape(-1, 3), 0)   # the stage carries no stores
         if (want - span).max() > SPAN: failures.append(f'{name}: spans {np.round(span, 2).tolist()} m of {np.round(want, 2).tolist()}')
+        # the jet is symmetric about its centreline (z = 0): a collapse that took one wing leaves its halves unequal
+        port, starboard = (area(stages[name][0], side) for side in (-1, 1))
+        if abs(port - starboard) > SIDES * (port + starboard) / 2: failures.append(f'{name}: {port:.1f} m2 to port against {starboard:.1f} to starboard')
     if 'airframe' in stages and 'far' in stages:
         a = area_mean(*stages['airframe']); f = area_mean(*stages['far'])
         print(f'colour: airframe {np.round(a, 3).tolist()}, far {np.round(f, 3).tolist()}')
@@ -96,10 +130,33 @@ def check(far_path, pose_path, verbose=False):
     return failures
 
 
+def rounds(far_path, models):
+    # each round's distant stage against its own model: there, within its budget, on it and spanning it
+    sys.path.insert(0, str(HERE.parent / 'verify'))
+    import model as mod
+    failures = []
+    stages = load(far_path)
+    for path in models:
+        name = Path(path).stem
+        if name not in stages: failures.append(f'{name} missing'); continue
+        tris = stages[name][0]
+        whole = mod.Model(path).triangles()
+        if len(tris) > BUDGET[name]: failures.append(f'{name}: {len(tris)} triangles, over {BUDGET[name]}')
+        share = on(tris.reshape(-1, 3), surface(whole, ROUND / 2), ROUND)
+        if share < ON: failures.append(f'{name}: only {share:.1%} of its vertices on its model')
+        span, want = np.ptp(tris.reshape(-1, 3), 0), np.ptp(whole.reshape(-1, 3), 0)
+        if (want - span).max() > 0.1 * want.max(): failures.append(f'{name}: spans {np.round(span, 3).tolist()} m of {np.round(want, 3).tolist()}')
+        print(f'{name}: {len(tris)} triangles, {share:.1%} on its model, spanning {np.round(span, 3).tolist()} of {np.round(want, 3).tolist()} m')
+    extra = sorted(set(stages) - {Path(p).stem for p in models})
+    if extra: failures.append(f'rounds the models do not name: {extra}')
+    return failures
+
+
 def views(stages, up, out):
     from PIL import Image, ImageDraw
-    rows = [('full', [(up, np.full((len(up), 3, 3), 0.35))])] + [(n, [stages[n]] + ([stages['up']] if n == 'airframe' else [])) for n in ('airframe', 'far', 'down')]
-    W, H, pad = 360, 240, 10
+    loadout = [v for k, v in stages.items() if k not in ('airframe', 'up', 'down', 'burner', 'far')]   # every store part, shown on the airframe's row
+    rows = [('full', [(up, np.full((len(up), 3, 3), 0.35))])] + [(n, [stages[n]] + ([stages['up']] + loadout if n == 'airframe' else [])) for n in ('airframe', 'far', 'down')]
+    W, H, pad = 360, 360, 10   # square cells: the top view runs the jet's length up the cell
     img = Image.new('RGB', (3 * W, len(rows) * H), (40, 40, 48)); d = ImageDraw.Draw(img)
     pts = up.reshape(-1, 3); lo, hi = pts.min(0), pts.max(0); scale = (W - 2 * pad) / np.ptp(pts, 0).max()
     light = np.array([0.4, 0.8, 0.45]); light /= np.linalg.norm(light)
@@ -119,7 +176,10 @@ def views(stages, up, out):
 
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if a != '-v']
+    given = args[args.index('--rounds') + 1:] if '--rounds' in args else []
+    args = args[:args.index('--rounds')] if '--rounds' in args else args
     bad = check(args[0] if args else HERE / 'fa18c-far.glb', args[1] if len(args) > 1 else HERE / 'pose.json', '-v' in sys.argv)
+    if given: bad += rounds(given[0], given[1:])
     for f in bad: print('FAIL', f)
     print('ALL PASS' if not bad else 'FAILED')
     sys.exit(1 if bad else 0)

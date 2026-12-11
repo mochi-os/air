@@ -150,93 +150,6 @@ function parse(clean: ArrayBuffer): Promise<GLTF> {
   })
 }
 
-// fa18c model-preparation data shared by the engine's AIRCRAFT_MODELS spec and
-// the setup preview. POSE: the stabs' shared parent is authored mid-animation
-// 180°-flipped, so this is its animation END key. GEAR: the landing-gear track
-// family.
-export const POSE: {
-  node: string
-  quaternion: [number, number, number, number]
-}[] = [
-  {
-    node: 'elevator_percent_key_AN_238_100',
-    quaternion: [0, -0.996, 0.087, 0],
-  },
-]
-export const GEAR = /(^|_)[clr]_(gear|wheel)_AN_/i
-
-// SCRUBS: the engine's scrubbed-clip track families (AIRCRAFT_MODELS fa18c
-// rig). Each family's timeline holds its NEUTRAL value at the first key, while
-// some authored static poses rest deployed. Keep in sync when the engine gains
-// a family.
-const SCRUBS: RegExp[] = [
-  GEAR,
-  /^Hook_AN_/i,
-  /^RefuelDoorAction_AN/i,
-  /^Canopy_ParentAction_AN/i,
-  /^EXHAUSTS_/i,
-  /wing_outer_AN/i,
-  /^c_launch_bar_AN/i,
-  /^SPOILER_L/i,
-]
-
-// NEUTRAL: the direct-driven control surfaces' neutral base quaternions (x, y,
-// z, w), mirrored from the engine's rig entries - the authored static poses
-// rest deflected. Keep in sync with AIRCRAFT_MODELS fa18c.
-const NEUTRAL: {
-  node: string
-  quaternion: [number, number, number, number]
-}[] = [
-  { node: 'Elevator_Left_94', quaternion: [0.96593, 0, 0, 0.25882] },
-  { node: 'Elevator_right_97', quaternion: [0.96502, 0, 0, 0.26219] },
-  { node: 'AileronL_69', quaternion: [-0.17365, 0, 0, 0.98481] },
-  { node: 'AileronR_309', quaternion: [-0.17365, 0, 0, 0.98481] },
-  {
-    node: 'rudder_percent_key_AN_Left_319',
-    quaternion: [0, 0.15471, 0, 0.98796],
-  },
-  {
-    node: 'rudder_percent_key_AN_Right_322',
-    quaternion: [0, 0.19423, 0, 0.98096],
-  },
-]
-
-// posed returns a clone of the parsed fa18c at rest, as the engine poses it
-// before anything else: the library's stock is shared with the flight, so it
-// is never posed in place.
-export function posed(jet: GLTF): THREE.Group {
-  const airframe = jet.scene.clone(true)
-  for (const fix of POSE) {
-    // The static pose corrections - without them the stabs render
-    // planform-reversed.
-    const node = airframe.getObjectByName(fix.node)
-    if (node) node.quaternion.set(...fix.quaternion)
-  }
-  // Every animated family to its first key: some authored static poses rest
-  // deployed (the port spoiler plate); the engine drives these per frame.
-  const mixer = new THREE.AnimationMixer(airframe)
-  for (const family of SCRUBS) {
-    const tracks = jet.animations.flatMap((clip) =>
-      clip.tracks.filter((track) =>
-        family.test(track.name.slice(0, track.name.lastIndexOf('.')))
-      )
-    )
-    if (!tracks.length) continue
-    const action = mixer.clipAction(new THREE.AnimationClip('prep', -1, tracks))
-    action.play()
-    action.paused = true
-    action.time = tracks[0].times[0]
-  }
-  mixer.update(0)
-  for (const rest of NEUTRAL) {
-    // Direct-driven surfaces (stabs, ailerons, rudders) to their neutral: the
-    // mixer never touches these.
-    const node = airframe.getObjectByName(rest.node)
-    if (node) node.quaternion.set(...rest.quaternion)
-  }
-  return airframe
-}
-
 // decode turns captured image bytes into a texture: KTX2 through the transcoder
 // (self-hosted under basis/), everything else through createImageBitmap. glTF
 // UVs are NOT flipped - a flipped decode scrambles the livery atlas.
@@ -312,6 +225,235 @@ export function finish(m: THREE.MeshStandardMaterial): void {
   m.roughness = 0.88
 }
 
+// The glass finishes (claude/plans/air-fa18c.md, decision 8 Glass): the
+// canopy's clear acrylic (glass) and the windscreen's gold (windscreen).
+export const GLASS = new Set(['glass', 'windscreen'])
+
+// through is the share of light a clear pane lets through at the angle a line
+// of sight meets it (its cosine to the pane's normal), for the pane's
+// refractive index: Fresnel's equations for unpolarised light at its two
+// faces, the light bouncing between them included. 0.925 face on for acrylic
+// (1.49), 0.69 at 72 degrees, none at grazing.
+export function through(cosine: number, index: number): number {
+  const ci = Math.min(1, Math.abs(cosine))
+  const st = Math.sqrt(1 - ci * ci) / index
+  const ct = Math.sqrt(Math.max(0, 1 - st * st))
+  const rs = ((ci - index * ct) / (ci + index * ct)) ** 2
+  const rp = ((index * ci - ct) / (index * ci + ct)) ** 2
+  return ((1 - rs) / (1 + rs) + (1 - rp) / (1 + rp)) / 2
+}
+const THROUGH = `float through( float ci, float index ) {
+  ci = min( 1.0, abs( ci ) );
+  float st = sqrt( 1.0 - ci * ci ) / index;
+  float ct = sqrt( max( 0.0, 1.0 - st * st ) );
+  float rs = ( ci - index * ct ) / ( ci + index * ct ); rs *= rs;
+  float rp = ( index * ci - ct ) / ( index * ci + ct ); rp *= rp;
+  return 0.5 * ( ( 1.0 - rs ) / ( 1.0 + rs ) + ( 1.0 - rp ) / ( 1.0 + rp ) );
+}
+`
+
+// A glass finish is drawn as the photos show glass, in two passes over the same
+// faces: pane() multiplies what is already drawn by the light the pane lets
+// through, colour by colour and by the angle each line of sight meets it, and
+// glaze() then adds the light it reflects. Both faces are drawn, so a view
+// through both sides of the canopy passes two panes, as through the real one.
+// The fog fades both with distance: the pane toward letting all through, the
+// reflection toward nothing (fog is already in what lies behind it).
+function faded(shader: { fragmentShader: string }, toward: string) {
+  const fog = THREE.ShaderChunk.fog_fragment // as the engine's atmosphere has patched it
+  const mix = 'mix( gl_FragColor.rgb, fogColor, fogFactor )'
+  if (!fog.includes(mix)) throw new Error('glass: the fog chunk no longer mixes toward its colour')
+  shader.fragmentShader = shader.fragmentShader.replace('#include <fog_fragment>', fog.replace(mix, toward))
+}
+
+// pane: the build writes each pane's face-on transmission, its measured colour
+// at the physics' level, as the material's base colour and the plastic's
+// refractive index as its ior (KHR_materials_ior, which the loader reads into a
+// physical material); the colour over the face-on share is the pane's own.
+// Its output is a factor on the drawing buffer, which holds encoded colour, so
+// it is encoded as colour is and not tone mapped.
+export function pane(
+  m: THREE.MeshStandardMaterial | THREE.MeshPhysicalMaterial
+): THREE.MeshLambertMaterial {
+  const index = (m as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial
+    ? (m as THREE.MeshPhysicalMaterial).ior
+    : 1.5
+  const g = new THREE.MeshLambertMaterial({ name: m.name })
+  g.transparent = true
+  g.depthWrite = false
+  g.side = THREE.DoubleSide
+  g.toneMapped = false
+  g.blending = THREE.CustomBlending
+  g.blendEquation = THREE.AddEquation
+  g.blendSrc = THREE.ZeroFactor
+  g.blendDst = THREE.SrcColorFactor // what is drawn, times what the pane lets through
+  g.blendSrcAlpha = THREE.ZeroFactor // the drawing buffer's alpha stays as it was
+  g.blendDstAlpha = THREE.OneFactor
+  g.userData.glass = true
+  g.userData.pane = true
+  g.userData.index = index
+  g.userData.tint = m.color.toArray().map((c) => c / through(1, index))
+  // `this`, not g: a copy shares this function and must reach its own uniforms
+  g.onBeforeCompile = function (this: THREE.Material, shader) {
+    shader.uniforms.tint = { value: new THREE.Vector3().fromArray(this.userData.tint) }
+    shader.uniforms.index = { value: this.userData.index }
+    shader.fragmentShader =
+      'uniform vec3 tint;\nuniform float index;\n' +
+      THROUGH +
+      shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        'gl_FragColor = vec4( tint * through( dot( normal, normalize( vViewPosition ) ), index ), 1.0 );'
+      )
+    faded(shader, 'mix( gl_FragColor.rgb, vec3( 1.0 ), fogFactor )')
+  }
+  return g
+}
+
+// glaze: what a pane returns is all a black, smooth surface returns, its sky
+// (an environment map, when its renderer gives one, glazed() below) and the
+// sun's glint, both by Fresnel's law, added to what is drawn. Only the outer
+// face reflects: from inside, the pane would return the dark cockpit, not the
+// sky the map holds. A coated pane returns its light coloured (the
+// windscreen's gold): the build writes that colour as the material's specular
+// colour (KHR_materials_specular, read into a physical material); a plain
+// pane's is white.
+export function glaze(
+  m: THREE.MeshStandardMaterial | THREE.MeshPhysicalMaterial
+): THREE.MeshStandardMaterial {
+  const g = new THREE.MeshStandardMaterial({
+    name: m.name,
+    color: 0x000000,
+    metalness: 0,
+    roughness: 0.04,
+    envMapIntensity: 2, // a pane's two faces each return their share
+  })
+  g.transparent = true
+  g.depthWrite = false
+  g.side = THREE.DoubleSide
+  g.blending = THREE.CustomBlending
+  g.blendEquation = THREE.AddEquation
+  g.blendSrc = THREE.OneFactor
+  g.blendDst = THREE.OneFactor
+  g.blendSrcAlpha = THREE.ZeroFactor // the drawing buffer's alpha stays as it was
+  g.blendDstAlpha = THREE.OneFactor
+  g.userData.glass = true
+  g.userData.reflection = (m as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial
+    ? (m as THREE.MeshPhysicalMaterial).specularColor.toArray()
+    : [1, 1, 1]
+  g.onBeforeCompile = function (this: THREE.Material, shader) {
+    shader.uniforms.reflection = {
+      value: new THREE.Vector3().fromArray(this.userData.reflection),
+    }
+    shader.fragmentShader =
+      'uniform vec3 reflection;\n' +
+      shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        'outgoingLight *= reflection * float( gl_FrontFacing );\n#include <opaque_fragment>'
+      )
+    faded(shader, 'gl_FragColor.rgb * ( 1.0 - fogFactor )')
+  }
+  return g
+}
+
+// glass gives every mesh under root that wears a glass finish its two passes:
+// the mesh's glass becomes its pane, and a child over the same faces, drawn
+// next (the same place, so the same depth, and made after it), carries the
+// reflection, its other finishes hidden. The child is no target for a pointer
+// and casts no shadow. Each finish's passes are made once, however many meshes
+// share it.
+const HIDDEN = new THREE.MeshBasicMaterial({ visible: false })
+// A reflection is no target for a ray: a class of its own, since a clone is
+// made by its constructor and would drop a raycast set on the object itself
+class Reflection extends THREE.Mesh {
+  raycast() {}
+}
+export function glass(root: THREE.Object3D) {
+  const made = new Map<THREE.Material, { pane: THREE.Material; glaze: THREE.Material }>()
+  const meshes: THREE.Mesh[] = []
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh
+    if (mesh.isMesh && [mesh.material].flat().some((m) => m && GLASS.has(m.name))) meshes.push(mesh)
+  })
+  for (const mesh of meshes) {
+    const list = [mesh.material].flat()
+    const passes = list.map((m) => {
+      if (!GLASS.has(m.name)) return null
+      if (!made.has(m)) made.set(m, { pane: pane(m as THREE.MeshStandardMaterial), glaze: glaze(m as THREE.MeshStandardMaterial) })
+      return made.get(m)!
+    })
+    const panes = list.map((m, i) => passes[i]?.pane ?? m)
+    const glazes = passes.map((p) => p?.glaze ?? HIDDEN)
+    mesh.material = Array.isArray(mesh.material) ? panes : panes[0]
+    const reflection = new Reflection(mesh.geometry, Array.isArray(mesh.material) ? glazes : glazes[0])
+    reflection.name = 'reflection'
+    reflection.userData.reflection = true
+    reflection.castShadow = false
+    reflection.receiveShadow = false
+    mesh.add(reflection)
+  }
+}
+
+// dome makes an environment map for a renderer with no sky of its own (the
+// model viewer), for the glass to reflect: a clear sky, its zenith's colour
+// overhead paling to its horizon's, and its ground's below the horizon.
+export function dome(
+  renderer: THREE.WebGLRenderer,
+  zenith: number,
+  horizon: number,
+  ground: number
+): THREE.Texture {
+  const geometry = new THREE.SphereGeometry(10, 32, 16)
+  const material = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    uniforms: {
+      zenith: { value: new THREE.Color(zenith) },
+      horizon: { value: new THREE.Color(horizon) },
+      ground: { value: new THREE.Color(ground) },
+    },
+    vertexShader:
+      'varying vec3 v;\nvoid main() { v = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader:
+      'uniform vec3 zenith;\nuniform vec3 horizon;\nuniform vec3 ground;\nvarying vec3 v;\nvoid main() { float y = normalize(v).y; vec3 sky = mix(horizon, zenith, smoothstep(0.0, 0.6, y)); gl_FragColor = vec4(mix(ground, sky, smoothstep(-0.05, 0.02, y)), 1.0); }',
+  })
+  const room = new THREE.Scene()
+  room.add(new THREE.Mesh(geometry, material))
+  const generator = new THREE.PMREMGenerator(renderer)
+  const target = generator.fromScene(room, 0, 0.1, 100)
+  generator.dispose()
+  material.dispose()
+  geometry.dispose()
+  return target.texture
+}
+
+// glazed gives every glass material under root its own copy carrying env, the
+// environment map of the renderer that draws it: a map belongs to one
+// renderer, and the model library's materials are shared by every canvas that
+// draws a clone. Returns the copies, for a caller that swaps the map later.
+export function glazed(
+  root: THREE.Object3D,
+  env: THREE.Texture | null
+): THREE.MeshStandardMaterial[] {
+  const copies = new Map<THREE.Material, THREE.MeshStandardMaterial>()
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh
+    if (!mesh.isMesh || !mesh.material) return
+    const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+    const swapped = list.map((m) => {
+      if (!m.userData.glass || m.userData.pane) return m // the pane reflects nothing
+      if (!copies.has(m)) {
+        const c = (m as THREE.MeshStandardMaterial).clone()
+        c.onBeforeCompile = m.onBeforeCompile
+        c.envMap = env
+        copies.set(m, c)
+      }
+      return copies.get(m)!
+    })
+    mesh.material = Array.isArray(mesh.material) ? swapped : swapped[0]
+  })
+  return [...copies.values()]
+}
+
 // load runs the whole pipeline: bytes to a textured scene. The model library
 // (library.ts) runs it once per model for the loadout preview and the flight
 // alike; the flight adds its per-jet extras on a clone.
@@ -363,12 +505,14 @@ export async function load(
       }
     })
   )
+  glass(gltf.scene)
   gltf.scene.traverse((o) => {
     const mesh = o as THREE.Mesh
     if (!mesh.isMesh || !mesh.material) return
     for (const mm of Array.isArray(mesh.material)
       ? mesh.material
       : [mesh.material]) {
+      if (mm.userData.glass || mm === HIDDEN) continue
       const m = mm as THREE.MeshStandardMaterial
       const d = decoded[m.name]
       if (d && d.base) m.map = d.base
@@ -385,3 +529,4 @@ export async function load(
   ktx2.dispose()
   return gltf
 }
+

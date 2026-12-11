@@ -43,6 +43,7 @@ msgstr ""
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr ""
@@ -79,7 +80,7 @@ msgstr ""
 msgid "{0, plural, one {# round taken} other {# rounds taken}}"
 msgstr ""
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -162,10 +163,6 @@ msgstr ""
 msgid "{day}, {from} to {to}"
 msgstr ""
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr ""
-
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
@@ -219,6 +216,10 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "{victim} collided with {other}"
+msgstr ""
+
+#: src/components/GameCanvas.tsx
+msgid "{victim} collided with a wreck"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
@@ -432,10 +433,6 @@ msgstr ""
 msgid "All servers"
 msgstr ""
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr ""
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Allow developers to read your flight recordings to improve the game"
@@ -443,6 +440,11 @@ msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
+msgstr ""
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
 msgstr ""
 
 #: src/components/SettingsDialog.tsx
@@ -652,6 +654,10 @@ msgstr ""
 msgid "Best sustained turn speed"
 msgstr ""
 
+#: src/components/MissionSetup.tsx
+msgid "Beyond visual range"
+msgstr ""
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
 msgstr ""
@@ -660,9 +666,17 @@ msgstr ""
 msgid "BINGO FUEL"
 msgstr ""
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr ""
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
+msgstr ""
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
 msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
@@ -684,6 +698,11 @@ msgstr ""
 #: src/components/Multiplayer.tsx
 msgid "Blue"
 msgstr "Azul"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "BLUE {score}"
@@ -763,10 +782,6 @@ msgstr ""
 
 #: src/components/Multiplayer.tsx
 msgid "BVR — weapons free from spawn"
-msgstr ""
-
-#: src/components/MissionSetup.tsx
-msgid "BVR, fight's on from the start"
 msgstr ""
 
 #: src/components/SettingsDialog.tsx
@@ -893,6 +908,7 @@ msgstr ""
 msgid "Centreline"
 msgstr ""
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chaff"
 msgstr ""
@@ -976,9 +992,15 @@ msgstr ""
 msgid "Choose language"
 msgstr ""
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr ""
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -993,10 +1015,6 @@ msgstr ""
 #: src/components/Multiplayer.tsx
 msgctxt "weather"
 msgid "Clear"
-msgstr ""
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
 msgstr ""
 
 #: ../../../lib/web/src/components/search-input.tsx
@@ -1024,12 +1042,8 @@ msgstr ""
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
-msgstr ""
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
 msgstr ""
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
@@ -1050,6 +1064,10 @@ msgstr ""
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
+msgstr ""
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit view options"
 msgstr ""
 
 #: src/components/MissionSetup.tsx
@@ -1081,6 +1099,10 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "COLLIDED WITH {callsign}"
+msgstr ""
+
+#: src/components/GameCanvas.tsx
+msgid "COLLIDED WITH A WRECK"
 msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
@@ -1180,10 +1202,6 @@ msgstr ""
 msgid "Content not modified"
 msgstr ""
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr ""
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/components/Multiplayer.tsx
 msgid "Continue"
@@ -1206,6 +1224,7 @@ msgid "Copied"
 msgstr ""
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr ""
@@ -1307,10 +1326,6 @@ msgstr "ESTRELLADO"
 msgid "Create"
 msgstr ""
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr ""
-
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
@@ -1349,10 +1364,6 @@ msgstr ""
 msgid "Cumulus"
 msgstr ""
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr ""
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
@@ -1362,6 +1373,11 @@ msgstr ""
 #: src/components/MatchLog.tsx
 msgid "CUT"
 msgstr "PELIGROSO"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr ""
 
 #: src/components/SettingsDialog.tsx
 msgid "Cycle view"
@@ -1529,10 +1545,6 @@ msgstr ""
 msgid "Details"
 msgstr ""
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr ""
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Detect"
@@ -1602,11 +1614,11 @@ msgid "DISPENSER OFF"
 msgstr ""
 
 #: src/components/SettingsDialog.tsx
-msgid "Display repeater"
+msgid "Display view"
 msgstr ""
 
 #: src/components/SettingsDialog.tsx
-msgid "Display view"
+msgid "Display view options"
 msgstr ""
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
@@ -1615,6 +1627,10 @@ msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
+msgstr ""
+
+#: src/components/MissionSetup.tsx
+msgid "Dogfight, weapons disabled until the merge"
 msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
@@ -1651,6 +1667,10 @@ msgstr ""
 
 #: src/components/Multiplayer.tsx
 msgid "Drone"
+msgstr ""
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
 msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
@@ -1878,13 +1898,19 @@ msgid "Failed to add account"
 msgstr ""
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
 msgstr ""
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr ""
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr ""
 
@@ -2053,6 +2079,10 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "flares"
+msgstr ""
+
+#: src/components/MissionSetup.tsx
+msgid "Flares"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
@@ -2238,6 +2268,11 @@ msgstr ""
 msgid "Graphics preset"
 msgstr ""
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr ""
+
 #: src/components/MissionSetup.tsx
 msgid "Gross weight"
 msgstr ""
@@ -2294,6 +2329,10 @@ msgstr ""
 
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
+msgstr ""
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
 msgstr ""
 
 #: src/components/SettingsDialog.tsx
@@ -2358,7 +2397,13 @@ msgstr ""
 msgid "HUD view"
 msgstr ""
 
+#: src/components/SettingsDialog.tsx
+msgid "HUD view options"
+msgstr ""
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr ""
 
@@ -2600,6 +2645,10 @@ msgstr ""
 msgid "Left wingtip"
 msgstr ""
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr ""
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr ""
@@ -2628,11 +2677,9 @@ msgstr "LUCES"
 msgid "Lights test"
 msgstr ""
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr ""
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr ""
@@ -2680,10 +2727,6 @@ msgstr ""
 
 #: src/components/Multiplayer.tsx
 msgid "Loadout"
-msgstr ""
-
-#: src/components/GameCanvas.tsx
-msgid "LOCK REQUIRED"
 msgstr ""
 
 #: src/routes/log.tsx
@@ -2833,6 +2876,7 @@ msgid "menu"
 msgstr ""
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Menu"
 msgstr ""
@@ -2933,8 +2977,18 @@ msgstr ""
 msgid "Moon from the <0>CGI Moon Kit</0> by <1>NASA’s Scientific Visualization Studio</1>, built from the <2>Lunar Reconnaissance Orbiter</2> camera mosaic (public domain); positions from <3>JPL Horizons</3>. Modified: rendered as the near side seen from Midway at the game’s day and night times."
 msgstr ""
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr ""
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
+msgstr ""
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
 msgstr ""
 
 #: src/components/SettingsDialog.tsx
@@ -2969,6 +3023,7 @@ msgstr ""
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Name"
 msgstr ""
 
@@ -3096,17 +3151,9 @@ msgstr ""
 msgid "No places found"
 msgstr ""
 
-#: src/components/GameCanvas.tsx
-msgid "NO RADAR LOCK"
-msgstr ""
-
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "No results found"
-msgstr ""
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
 msgstr ""
 
 #: src/components/GameCanvas.tsx
@@ -3137,6 +3184,10 @@ msgstr ""
 msgid "No views"
 msgstr ""
 
+#: src/components/GameCanvas.tsx
+msgid "NO WEAPON IN FLIGHT"
+msgstr ""
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
@@ -3151,6 +3202,7 @@ msgstr "SIN NOTA"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3257,10 +3309,6 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr ""
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr ""
-
 #: src/components/GameCanvas.tsx
 msgid "On catapult: extend launch bar to hook up"
 msgstr ""
@@ -3292,7 +3340,6 @@ msgid "Open menu"
 msgstr ""
 
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr ""
 
@@ -3323,6 +3370,11 @@ msgstr ""
 msgid "Options"
 msgstr ""
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr ""
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
 msgstr ""
@@ -3339,18 +3391,6 @@ msgstr ""
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Owner"
-msgstr ""
-
-#: src/components/GameCanvas.tsx
-msgid "PADLOCK"
-msgstr ""
-
-#: src/components/GameCanvas.tsx
-msgid "PADLOCK OFF"
-msgstr ""
-
-#: src/components/SettingsDialog.tsx
-msgid "Padlock view"
 msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3427,6 +3467,11 @@ msgstr "PILOTO ABATIDO"
 
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
+msgstr ""
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
@@ -3560,6 +3605,10 @@ msgid "Profile saved"
 msgstr ""
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr ""
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr ""
 
@@ -3665,6 +3714,11 @@ msgstr "Grabación guardada"
 msgid "Red"
 msgstr "Rojo"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr ""
+
 #: src/components/GameCanvas.tsx
 msgid "RED {score}"
 msgstr ""
@@ -3722,19 +3776,13 @@ msgstr ""
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Remove"
 msgstr ""
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr ""
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3773,6 +3821,10 @@ msgstr ""
 msgid "Remove link"
 msgstr ""
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr ""
+
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 msgid "Rename"
@@ -3797,10 +3849,11 @@ msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr ""
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr ""
@@ -3932,11 +3985,8 @@ msgid "RSS access revoked"
 msgstr ""
 
 #: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS feed"
-msgstr ""
-
 #: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
+msgid "RSS feed"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
@@ -3976,12 +4026,10 @@ msgstr ""
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr ""
 
@@ -4180,6 +4228,7 @@ msgstr ""
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr ""
 
@@ -4235,6 +4284,11 @@ msgstr ""
 
 #: src/components/MissionSetup.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
+msgstr ""
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
 msgstr ""
 
 #: src/components/SettingsDialog.tsx
@@ -4297,10 +4351,6 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "SPREAD WINGS"
-msgstr ""
-
-#: src/components/GameCanvas.tsx
-msgid "STAB {cycle}"
 msgstr ""
 
 #: src/components/MissionSetup.tsx
@@ -4416,6 +4466,11 @@ msgstr ""
 
 #: src/components/MissionSetup.tsx
 msgid "Task"
+msgstr ""
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
@@ -4594,13 +4649,6 @@ msgstr ""
 msgid "Toggle section"
 msgstr ""
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr ""
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr ""
@@ -4692,10 +4740,6 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr ""
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
 msgstr ""
@@ -4747,9 +4791,10 @@ msgstr ""
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4881,6 +4926,11 @@ msgstr ""
 msgid "views"
 msgstr ""
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr ""
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr ""
@@ -4903,7 +4953,6 @@ msgid "Watch a bot fly it"
 msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr ""
 
@@ -4937,6 +4986,14 @@ msgstr ""
 msgid "Weapon select hat"
 msgstr ""
 
+#: src/components/SettingsDialog.tsx
+msgid "Weapon view"
+msgstr ""
+
+#: src/components/SettingsDialog.tsx
+msgid "Weapon view options"
+msgstr ""
+
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -4953,6 +5010,11 @@ msgstr ""
 
 #: src/components/SettingsDialog.tsx
 msgid "Wheel brakes"
+msgstr ""
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
 msgstr ""
 
 #: src/components/SettingsDialog.tsx
@@ -4991,10 +5053,6 @@ msgstr ""
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
-msgstr ""
-
-#: src/components/MissionSetup.tsx
-msgid "WVR, fight's on at the pass"
 msgstr ""
 
 #: src/components/GameCanvas.tsx

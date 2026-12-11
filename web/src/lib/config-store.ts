@@ -31,12 +31,6 @@ type ConfigPayload = {
   identity?: string
 }
 
-// The identity the loaded config belongs to, echoed back with every save; the
-// server requires it to match the session, so a save after an in-place account
-// switch is refused. Empty until config/load resolves, and saveConfig defers
-// while empty.
-let config_identity = ''
-
 // The signed-in identity's display name (from config/load) — the default
 // multiplayer callsign. Empty until loaded / for anonymous visitors.
 let identity_name = ''
@@ -115,15 +109,16 @@ async function loadConfig(): Promise<Answer | null> {
       '-/config/load'
     )
     const payload = unwrap<ConfigPayload>(res)
-    config_identity = payload?.identity ?? ''
+    const identity = payload?.identity ?? ''
     if (payload?.name) {
       identity_name = payload.name
       for (const waiter of identity_waiters.splice(0)) waiter(identity_name)
     }
     const config = payload?.config ?? {}
     return {
-      signed: !!config_identity,
+      signed: !!identity,
       saved: Object.keys(config).length ? config : null,
+      identity,
     }
   } catch (problem) {
     const status = isHttpError(problem) ? problem.response?.status : undefined
@@ -134,13 +129,15 @@ async function loadConfig(): Promise<Answer | null> {
 }
 
 // Persist the keys given, under the label the Saver gives them; the server
-// upserts each. Answers whether it took them, and the pilot secret it kept
-// over the one sent, if it did. Best-effort: the in-memory config still
-// applies this session.
+// upserts each, and stores each key of fill only where the account has none.
+// Answers whether it took them, and the pilot secret it kept over the one
+// sent, if it did. Best-effort: the in-memory config still applies this
+// session.
 async function saveConfig(
   config: Partial<MissionConfig>,
   keepalive: boolean,
-  label: Label
+  label: Label,
+  fill: Partial<MissionConfig>
 ): Promise<Taken> {
   // Defer until config/load has established the owning identity: the server
   // requires a matching identity, and a save queued before it is known (or for
@@ -155,7 +152,8 @@ async function saveConfig(
         config: JSON.stringify(config),
         identity: label.identity,
         session: label.session,
-        sequence: String(label.sequence),
+        stamps: JSON.stringify(label.stamps),
+        ...(Object.keys(fill).length ? { fill: JSON.stringify(fill) } : {}),
       },
       { keepalive }
     )
@@ -201,12 +199,19 @@ export function useMissionConfig(): [
   // secret) on screen, through the latest setter.
   const shownRef = useRef(setStored)
   shownRef.current = setStored
+  // The account this mount's own config/load answered for, which its saves
+  // go under: empty until that load answers, and saveConfig sends nothing
+  // while it is, so an edit made before then waits for the load, which seeds
+  // an account with nothing saved. Read from another mount's load, a new
+  // mount's first edit went out before its own load and without the seed's
+  // fill, and the account kept the defaults over this device's settings.
+  const identityRef = useRef('')
   const saverRef = useRef<Saver | null>(null)
   saverRef.current ??= new Saver(
     pending,
     saveConfig,
     undefined,
-    () => config_identity,
+    () => identityRef.current,
     (shown) => shownRef.current(shown)
   )
   const saver = saverRef.current
@@ -216,6 +221,7 @@ export function useMissionConfig(): [
     let stopped = false
     void ask(loadConfig, () => stopped).then((answer) => {
       if (!answer) return
+      identityRef.current = answer.identity ?? ''
       const whole = saver.load(answer)
       if (whole) setStored(whole)
       setSettled(true)

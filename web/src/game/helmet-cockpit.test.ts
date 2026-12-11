@@ -9,7 +9,6 @@ import * as THREE from 'three'
 import * as helmet from './helmet'
 import * as avionics from './avionics'
 import * as navigate from './navigation'
-import * as plates from './plates'
 
 // The cockpit's side of the helmet (#103, #82, NATOPS 2.21): its frame - power,
 // alignment, the exits, the IBIT's patterns, HACQ's fall back to VACQ - where it
@@ -17,7 +16,8 @@ import * as plates from './plates'
 // the helmet display. engine.ts cannot be imported (WebGL at module scope), so
 // its functions are lifted as text and run around the real helmet and avionics
 // modules and a real three.js camera for the pilot's eye.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 function lift(name: string): string {
   const start = ((at: number) => (at >= 0 ? at : source.search(new RegExp(`\\n(?:const|let) ${name}=`)) + 1))(source.indexOf(`function ${name}(`)) // a function, or a scratch record declared on a line of its own
   if (start < 0) throw new Error(`${name} not found in engine.ts`)
@@ -173,7 +173,7 @@ describe('the 9M\'s seeker under the helmet', () => {
   })
   it('sends the round after what it has, and unguided without tone', () => {
     const fired = (seen: string) => new Function(`let aim='unset'; const arms={ arm:true }, mc=()=>({ one:true, two:true }), notice=()=>{}, translate=(t)=>t, weapons_hold=false, ownship={ launching:false, gear:1, msl:2 }, MULTIPLAYER=false, has_enemy=true, bandit='bandit', master='9m';
-      const seeker_now=${seen}, trigger_amraam=()=>{}, launch_missile=(st,target)=>{ aim=target; return true; }, cheat=()=>false, audio_launch=()=>{}, update_rails=()=>{}; ${lift('trigger_missile')}
+      const seeker_now=${seen}, trigger_amraam=()=>{}, launch_missile=(st,target)=>{ aim=target; return true; }, cheat=()=>false, audio_launch=()=>{}, update_rails=()=>{}, lost=()=>false; ${lift('trigger_missile')}
 } trigger_missile(); return aim;`)() as unknown
     expect([fired('{ quarry:"held" }'), fired('{ quarry:null }')]).toEqual(['held', null]) // no tone, unguided: never the bandit for being there (#147)
   })
@@ -239,6 +239,32 @@ describe('the helmet display', () => {
     // Held at the edge it flashes, so it is never read as the box on the jet; on the jet it stays steady.
     expect(show(`glance=0.3; const boxed={ pos:at(40,0,2000) };`, 'draw_hmd(null,false,boxed,0,null,null)').rects).toHaveLength(0)
     expect(show(`glance=0.3; const boxed={ pos:at(3,0,2000) };`, 'draw_hmd(null,false,boxed,0,null,null)').rects).toHaveLength(1)
+  })
+  it('leaves the target to the HUD while the HUD\'s own box is on him: no box, locator or SHOOT of its own', () => {
+    // Two squares for one jet, the helmet's parked flashing at its field's edge beside the HUD's on him, distracted.
+    const framed = (degrees: number, on: boolean) => show(`master='120c'; const attack_cue=()=>({ shoot:true, brk:false }); const boxed={ pos:at(${degrees},0,2000) };`, `draw_hmd(null,false,boxed,0,null,null,${on})`)
+    for (const degrees of [3, 18, 40]) {
+      const own = framed(degrees, false), deferred = framed(degrees, true)
+      expect(own.text, `${degrees}°`).toContain('SHOOT')
+      expect([deferred.rects.length, deferred.text.includes('SHOOT'), deferred.text.includes(String(degrees))], `${degrees}°`).toEqual([0, false, false])
+      expect(deferred.cluster, `${degrees}°`).toHaveLength(1) // its repeat of the HUD's windows keeps the range and closure
+    }
+    expect(framed(18, false).rects).toHaveLength(1) // without the HUD's box, its own, held at the field's edge
+    expect(framed(18, false).text).toContain('18')
+    // draw_hud says so only for its box on the jet, never for the box it holds flashing at the field's edge with the 9M
+    expect(source).toContain('hctx.strokeRect(box[0]-14*hs,box[1]-14*hs,28*hs,28*hs); framed=hud_framed(edge,box); }')
+    expect(source).toContain('draw_hmd(glass,pa,boxed,vc,ranged?rng:null,heat_shown,framed);')
+  })
+  it('keeps its own box when the head is turned until the HUD\'s is off the screen', () => {
+    // The target 3° off the nose, inside the HUD's field, as the head turns away from it: framed while its box is in view.
+    const turned = (azimuth: number) => pit<boolean>(`${lift('proj_point')} ${lift('hud_framed')} look(${azimuth}); const box=proj_point(at(3,0,2000)); return !!box&&hud_framed({ limited:false },box);`)
+    expect([0, 20, 35].map(turned)).toEqual([true, true, true]) // the view is 36° to its side edge
+    expect([-40, 45, 55, 70].map(turned)).toEqual([false, false, false, false])
+    const tilted = (elevation: number) => pit<boolean>(`${lift('proj_point')} ${lift('hud_framed')} look(0,${elevation}); return hud_framed({ limited:false },proj_point(at(0,0,2000)));`)
+    expect([-34, -20, 20, 34].map(tilted)).toEqual([false, true, true, false]) // and 30° to its top and its bottom
+    expect(pit<boolean>(`${lift('hud_framed')} return hud_framed({ limited:true },[500,400]);`)).toBe(false) // held at the field's edge
+    const helmet = (azimuth: number) => show(`look(${azimuth}); const boxed={ pos:at(3,0,2000) };`, `draw_hmd(null,false,boxed,0,null,null,${turned(azimuth)})`).rects.length
+    expect([helmet(20), helmet(55)]).toEqual([0, 1])
   })
   it('writes the AMRAAM\'s SHOOT over its box, as the HUD does over its own, and leaves it to the HUD through the glass', () => {
     const shoot = (lit: boolean, setup = '', call = 'draw_hmd(null,false,boxed,0,null,null)') => show(`master='120c'; const attack_cue=()=>({ shoot:${lit}, brk:false }); const boxed={ pos:at(3,0,2000) }; ${setup}`, call).text.includes('SHOOT')
@@ -523,6 +549,17 @@ describe('a symbol limited to the HUD\'s field', () => {
     expect(top.at[1]).toBeCloseTo(320, 6)
     expect(edge(`${glass} return hud_edge(at(5,0,2000),[500,400],hud_field(glass),20,{ at:[0,0], limited:false }).limited;`)).toBe(false)
   })
+  // SHOOT over a symbol held at the field's edge (#243): centred on it, half the word ran off the window.
+  it('keeps a label wholly inside the field, pushed in from any edge it crosses', () => {
+    const inside = (body: string) => edge(`${line('_hud_inside')} ${lift('hud_inside')} ${body}`) as unknown as number[]
+    expect(inside('return [...hud_inside(990,400,90,18,hud_field(null))];')).toEqual([955, 400]) // the window's right edge
+    expect(inside('return [...hud_inside(5,3,90,18,hud_field(null))];')).toEqual([45, 9]) // its corner
+    expect(inside('return [...hud_inside(500,400,90,18,hud_field(null))];')).toEqual([500, 400]) // already inside: untouched
+    expect(inside(`${glass} return [...hud_inside(590,305,90,18,hud_field(glass))];`)).toEqual([555, 309]) // the glass in the pit, its right edge and its top
+    for (const word of [/\n\t\tconst at=hud_inside\(edge\.at\[0\],room\?above:edge\.at\[1\]\+34\*hs,hctx\.measureText\("SHOOT"\)\.width,18\*hs,field\);[^\n]*\n\t\thctx\.fillText\("SHOOT",at\[0\],at\[1\]\);/,
+      /\n\t\t\tconst word=hud_inside\(at\[0\],room\?above:at\[1\]\+seeker\+16\*hs,hctx\.measureText\("SHOOT"\)\.width,16\*hs,field\);[^\n]*\n\t\t\thctx\.fillText\("SHOOT",word\[0\],word\[1\]\);/])
+      expect(source).toMatch(word) // the AMRAAM's SHOOT and the 9M's both go through it
+  })
   it('is where the HUD draws the 9M\'s circle and box, flashing while limited, SHOOT kept on the glass, and the locator line then', () => {
     const hud = lift('draw_hud')
     expect(hud).toContain('const spot=look?hud_edge(look,bore,field,seeker,_hud_seeker_edge):(_hud_resting.at=bore,_hud_resting), at=spot.at;')
@@ -530,7 +567,7 @@ describe('a symbol limited to the HUD\'s field', () => {
     expect(hud).toContain('if(!worn&&(!spot.limited||blink)){ hctx.strokeStyle=GR;')
     expect(hud).toContain('const box=edge?(edge.limited?(master==="9m"&&blink?edge.at:null):edge.at):null;')
     expect(hud).toContain('if(edge&&edge.limited){   // target locator line')
-    expect(hud).toContain('hctx.fillText("SHOOT",at[0],room?above:at[1]+seeker+16*hs);')
+    expect(hud).toContain('const word=hud_inside(at[0],room?above:at[1]+seeker+16*hs,hctx.measureText("SHOOT").width,16*hs,field);') // over the circle or under it, then kept on the field (#243)
   })
 })
 
@@ -558,23 +595,25 @@ describe('the AIM-120\'s field-of-view circle (the DCS guide, figure 154)', () =
     expect(lift('draw_hud')).toContain('hctx.arc(c[0],c[1],VISUAL/D2R*ppd,0,Math.PI*2);')
   })
   it('takes alone what lies inside it with a VISUAL shot, and nothing outside it', () => {
-    const shot = (az: number, visual: boolean, burning = false) => pit<string | null>(`let aim='unset'; amraam_visual=${visual}; const weapons_hold=false, notice=()=>{}, cheat=()=>false, audio_launch=()=>{}, update_rails=()=>{};
+    const shot = (az: number, visual: boolean, burning = false, locked = !visual && !burning) => pit<string | null>(`let aim='unset'; amraam_visual=${visual}; const weapons_hold=false, notice=()=>{}, cheat=()=>false, audio_launch=()=>{}, update_rails=()=>{};
       const amraam_departure=()=>({ name:'120c4' }), burning_stores=()=>${burning ? "['120c4']" : '[]'};
-      ownship.amraam=2; RADAR.stt=${visual || burning ? 'null' : '"bandit"'}; const launch_amraam=(st,target)=>{ aim=target&&target.name; return true; };
+      ownship.amraam=2; RADAR.stt=${locked ? '"bandit"' : 'null'}; RADAR.ls=null; const launch_amraam=(st,target)=>{ aim=target&&target.name; return true; };
       bandit.name='bandit'; bandit.pos.copy(at(${az},0,4000)); ${lift('trigger_amraam')}
 } trigger_amraam(); return aim;`)
     expect([shot(5, true), shot(10, true), shot(20, false)]).toEqual(['bandit', null, 'bandit']) // a supported shot is the radar's, wherever it points
     expect([shot(5, false, true), shot(10, false, true)]).toEqual(['bandit', null]) // a round burning on its rail goes off as a VISUAL shot, no lock needed
+    expect([shot(5, false, false, false), shot(10, false, false, false)]).toEqual(['bandit', null]) // no target designated: the maddog the circle shows, without UNCAGE (#269)
   })
-  it('in a match, says a VISUAL shot is one with the trigger edge, and still refuses a supported shot without a lock (#155)', () => {
-    const edge = (visual: boolean, stt: string, burning = false) => pit<[boolean, boolean, number]>(`let fox3_flag=false, fox3_visual=false; MULTIPLAYER=true; amraam_visual=${visual}; RADAR.stt=${stt};
+  it('in a match, says a VISUAL shot is one with the trigger edge, names the L&S for a TWS shot with no lock (#270), fires one with neither as VISUAL (#155, #269), and keeps the round until the server says it flew (#271)', () => {
+    const edge = (visual: boolean, stt: string, burning = false, ls = 'null') => pit<[boolean, boolean, number, number]>(`let fox3_flag=false, fox3_visual=false, fox3_track=-1; MULTIPLAYER=true; amraam_visual=${visual}; RADAR.stt=${stt}; RADAR.ls=${ls};
       const amraam_departure=()=>({ name:'120c4' }), burning_stores=()=>${burning ? "['120c4']" : '[]'};
       const weapons_hold=false, notice=()=>{}, translate=(t)=>t, cheat=()=>false, audio_launch=()=>{}, update_rails=()=>{}; ownship.amraam=2; ${lift('trigger_amraam')}
-} trigger_amraam(); return [fox3_flag,fox3_visual,ownship.amraam];`)
-    expect(edge(true, 'null')).toEqual([true, true, 1])
-    expect(edge(false, 'null')).toEqual([false, false, 2])
-    expect(edge(false, '"bandit"')).toEqual([true, false, 1])
-    expect(edge(false, 'null', true)).toEqual([true, true, 1]) // a burning round goes off as a VISUAL shot: the server fires it, lock or none
+} trigger_amraam(); return [fox3_flag,fox3_visual,ownship.amraam,fox3_track];`)
+    expect(edge(true, 'null')).toEqual([true, true, 2, -1])
+    expect(edge(false, 'null')).toEqual([true, true, 2, -1]) // no lock and no L&S: a VISUAL shot, as the field-of-view circle shown then says (#269)
+    expect(edge(false, '3')).toEqual([true, false, 2, -1]) // the STT's shot names no track: the server reads the lock
+    expect(edge(false, 'null', false, '3')).toEqual([true, false, 2, 3]) // TWS: the L&S's slot, which the server checks its search paints
+    expect(edge(false, 'null', true)).toEqual([true, true, 2, -1]) // a burning round goes off as a VISUAL shot: the server fires it, lock or none
   })
 })
 
@@ -603,8 +642,8 @@ describe('the heading scale on the helmet (the DCS guide)', () => {
 })
 
 describe('the wiring', () => {
-  it('has its OFF/BRT knob on the spin recovery panel, where the model paints MAP GAIN, OFF on the wheels', () => {
-    expect(plates.PLATES.spin.knobs!['knob.hmd']).toMatchObject({ at: [0.3403, 0.341], shape: 'round' }) // the plate's own knob, clicked where it stands (#141)
+  it('has its OFF/BRT knob on the spin recovery panel, OFF on the wheels', () => {
+    expect(source).toMatch(/\n\tw\.helmet_brightness=level\("hmd"\);/) // the cockpit's knob, wired to the brightness (pit_wiring)
     expect(source).not.toMatch(/\{ action:"knob\.hmd", at:\[/)
     expect(line('knobs')).toContain('hmd:null')
     expect(lift('reset_ownship')).toMatch(/Object\.assign\(hmd,helmet\.fresh\(air,[^\n]*\); if\(!air\) knobs\.hmd=0; \}/)
@@ -621,7 +660,7 @@ describe('the wiring', () => {
     expect(lift('bit_press')).toContain('hmd.patterns=-1;')
   })
   it('draws in the first-person views only, and the HUD draws the AIM-9 circle only when the helmet does not', () => {
-    expect(lift('draw_hud')).toContain('if(cfg.view==="hud"||cfg.view==="cockpit") draw_hmd(glass,pa,boxed,vc,ranged?rng:null,heat_shown);')
+    expect(lift('draw_hud')).toContain('if(cfg.view==="cockpit"||(cfg.view==="hud"&&overlay_shows(overlay,"symbology"))) draw_hmd(glass,pa,boxed,vc,ranged?rng:null,heat_shown,framed);') // and not in the HUD view's bare overlay (#260)
     expect(lift('draw_hud')).toContain('const worn=hmd_seeker();')
     expect(lift('draw_hud')).toContain('if(!worn&&(!spot.limited||blink)){ hctx.strokeStyle=GR;')
     expect(lift('draw_hud')).toContain('if(!worn&&heat_shown.shoot){') // its SHOOT goes with it

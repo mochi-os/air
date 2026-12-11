@@ -192,7 +192,7 @@ def check(parts, far, slack=PIXEL):
 def main():
 	args = sys.argv[1:]
 	ratio = float(args[args.index("--ratio") + 1]) if "--ratio" in args else RATIO
-	work = Path(args[args.index("--work") + 1]) if "--work" in args else HERE / "references" / "pack"
+	work = Path(args[args.index("--work") + 1]) if "--work" in args else pack.WORK
 	source, ship, out = [Path(a).resolve() for a in args[:3]]
 	work = work.resolve()
 	work.mkdir(parents=True, exist_ok=True)

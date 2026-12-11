@@ -55,7 +55,7 @@ describe('a lobby failure', () => {
 // create passes through the loadout dialog, so it is asked there.
 describe('the loadout dialog', () => {
   it('asks the recordings question, and its Join or Create and fly answers it', () => {
-    expect(source).toMatch(/\{loadout\}\s*\{sharing\}\s*<ResponsiveDialogFooter>/)
+    expect(source).toMatch(/\{loadout\([^]*?\)\}\s*\{sharing\}\s*<ResponsiveDialogFooter>/)
     expect(source).toMatch(/const fly = \(\) => \{\s*const now = pending\s*setPending\(null\)\s*if \(!now\) return\s*onFly\?\.\(\)/)
   })
 })
@@ -123,7 +123,8 @@ describe('the loadout', () => {
   })
 
   it('marks the preset in force with a tint, never the filled primary button (#123)', () => {
-    const presets = menu.slice(menu.indexOf('{presets.map((entry) => {'), menu.indexOf('{entry.title}'))
+    const presets = menu.slice(menu.indexOf('const preset_cell = (entry'), menu.indexOf('{entry.title}')) // each in the station grid's middle column (#261)
+    expect(presets.length).toBeGreaterThan(0)
     expect(presets).toContain("variant='outline'")
     expect(presets).not.toMatch(/variant=\{active/)
     expect(presets).toMatch(/active && 'bg-primary\/10 text-primary'/)

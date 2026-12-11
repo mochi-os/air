@@ -18,22 +18,27 @@ import {
 } from '@mochi/web'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { clone as skinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { Button } from '@mochi/web/components/ui/button'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import amraam_model_url from '../assets/aim120c.glb?url'
 import fa18c_model_url from '../assets/fa18c.glb?url'
-import fa18c_old_url from '../assets/fa18c-old.glb?url'
+import fa18c_cockpit_url from '../assets/fa18c-cockpit.glb?url'
+import fa18c_cockpit_points from '../assets/fa18c-cockpit.json'
+import fa18c_far_url from '../assets/fa18c-far.glb?url'
+import rounds_far_url from '../assets/rounds-far.glb?url'
 import ford_model_url from '../assets/ford.glb?url'
 import ford_ship from '../assets/ford.json'
 import aim9m_model_url from '../assets/aim9m.glb?url'
 import aim9m_points from '../assets/aim9m.json'
 import aim120c_points from '../assets/aim120c.json'
 import fa18c_points from '../assets/fa18c.json'
+import { fit, point, press, release, wheel, type Points as CockpitPoints, type Ring } from '../game/cockpit'
 import * as cycle from '../game/cycle'
 import { outfit, type Fittings, type Kind, type Seat } from '../game/hang'
 import { pose, rig, type Joint } from '../game/joints'
 import { model } from '../game/library'
-import { posed } from '../game/model'
+import { dome, glazed } from '../game/model'
 import { deflectors, layout, meatball, raising, stations } from '../game/ship'
 import { PRESETS, SHOWCASE, type Loadout } from '../game/stores'
 
@@ -41,6 +46,7 @@ interface Entry {
   name: string // the asset's file name: the bundle serves it under a content-hashed one
   url: string
   prepare: (gltf: GLTF) => THREE.Object3D // a clone: the library's stock is shared and never changed in place
+  along?: [number, number, number] // where the camera first looks from, about the model's centre: three-quarters from ahead and above unless given
 }
 
 // The jet's points for hanging its loadout (hang.ts), and the loadouts its
@@ -59,7 +65,82 @@ const LOADOUTS: { name: string; stores: Loadout }[] = [
   { name: 'showcase', stores: SHOWCASE },
 ]
 
+// The detailed cockpit (tools/fa18c/cockpit.py), the pilot's in first person,
+// with its points file.
+const PIT = { file: 'fa18c-cockpit.glb', url: fa18c_cockpit_url, points: fa18c_cockpit_points as unknown as CockpitPoints }
+
+// A distant stage's parts coloured by their vertices, lit as the engine lights them
+// (init_far_model), so the viewer shows what a distant jet or round looks like.
+const STAGE = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.1 })
+function staged(gltf: GLTF): THREE.Object3D {
+  const root = gltf.scene.clone(true)
+  root.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).material = STAGE
+  })
+  return root
+}
+
+// The distant rounds (rounds-far.glb), each held in a group of its own so it can
+// be placed without losing its packed mesh's own transform, as the engine holds them.
+function held(gltf: GLTF): Record<Kind, THREE.Object3D> {
+  const out = {} as Record<Kind, THREE.Object3D>
+  for (const name of ['aim9m', 'aim120c'] as Kind[]) {
+    const part = staged(gltf).getObjectByName(name)
+    const group = new THREE.Group()
+    if (part) group.add(part)
+    out[name] = group
+  }
+  return out
+}
+
 const MODELS: Entry[] = [
+  // The F/A-18C's distant stages (tools/fa18c stages.py and decimate.py), in
+  // its own frame: the medium stage gear up, wearing the loadout its button
+  // hangs, and beside it to port the far silhouette.
+  {
+    name: 'fa18c-far.glb',
+    url: fa18c_far_url,
+    prepare: (gltf: GLTF) => {
+      const stage = staged(gltf)
+      for (const name of (fa18c_points as unknown as { points: { stores: string[] } }).points.stores) {
+        const part = stage.getObjectByName(name)
+        if (part) part.visible = false
+      }
+      const down = stage.getObjectByName('down')
+      if (down) down.visible = false
+      const far = stage.getObjectByName('far')
+      if (far) far.position.z -= 14
+      return stage
+    },
+  },
+  // The rounds' distant stage, one part per missile in its own frame, laid side by side.
+  {
+    name: 'rounds-far.glb',
+    url: rounds_far_url,
+    prepare: (gltf: GLTF) => {
+      const rounds = held(gltf)
+      const group = new THREE.Group()
+      Object.values(rounds).forEach((round, i) => {
+        round.position.z = i * 0.8
+        group.add(round)
+      })
+      return group
+    },
+  },
+  // The cockpit's controls are bones of its skinned meshes: a clone needs its
+  // own skeleton (SkeletonUtils), or it would pose the library's stock.
+  // Its bones need their world matrices before its bounds are read, and it is
+  // seen as the pilot sees it, from aft and above.
+  {
+    name: PIT.file,
+    url: PIT.url,
+    prepare: (gltf: GLTF) => {
+      const pit = skinned(gltf.scene)
+      pit.updateMatrixWorld(true)
+      return pit
+    },
+    along: [-1, 0.45, 0.15] as [number, number, number],
+  },
   // Our own missiles as tools/missiles/build.py builds them, at rest.
   { name: 'aim120c.glb', url: amraam_model_url, prepare: (gltf: GLTF) => gltf.scene.clone(true) },
   { name: 'aim9m.glb', url: aim9m_model_url, prepare: (gltf: GLTF) => gltf.scene.clone(true) },
@@ -78,9 +159,6 @@ const MODELS: Entry[] = [
       return jet
     },
   },
-  // The model it replaces, still the pilot's cockpit in first person until
-  // ours is built (claude/plans/air-fa18c.md, step 6).
-  { name: 'fa18c-old.glb', url: fa18c_old_url, prepare: posed },
   // Our own Gerald R. Ford, the carrier the game flies from, as
   // tools/ford/build.py builds it, at rest: elevators up, deflectors flush,
   // the port whips upright; but its catapult control stations raised, which
@@ -216,6 +294,7 @@ interface View {
   shown: THREE.Object3D | null
   radius: number
   lens: Lens | null // the Ford's lens lights while they are shown
+  sky: THREE.Texture // what the glass reflects: a clear day sky (dome())
   draw: () => void
 }
 
@@ -237,12 +316,12 @@ function polygons(object: THREE.Object3D): number {
 // frame puts the camera on a three-quarter view from above, orbiting the
 // model's centre, at the distance where its box fills most of the screen: the
 // bounding sphere alone leaves a long ship a third of the width.
-function frame(view: View, object: THREE.Object3D): void {
+function frame(view: View, object: THREE.Object3D, from: [number, number, number] = [1, 0.6, 1]): void {
   const { camera, controls } = view
   const box = new THREE.Box3().setFromObject(object)
   const sphere = box.getBoundingSphere(new THREE.Sphere())
   const radius = sphere.radius || 1
-  const along = new THREE.Vector3(1, 0.6, 1).normalize()
+  const along = new THREE.Vector3(...from).normalize()
   let distance = (radius / Math.sin((camera.fov * Math.PI) / 360)) * 1.05
   const corner = new THREE.Vector3()
   view.radius = radius
@@ -317,7 +396,9 @@ export function ModelViewer({
     renderer.domElement.style.display = 'block'
     host.appendChild(renderer.domElement)
     const scene = new THREE.Scene()
-    scene.add(new THREE.HemisphereLight(0xdfe8f2, 0x54595e, 2.2))
+    const zenith = 0xdfe8f2
+    const ground = 0x54595e
+    scene.add(new THREE.HemisphereLight(zenith, ground, 2.2))
     // A light carried by the camera, up and to the left of it: whatever side
     // the model is turned to is the lit side.
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000)
@@ -336,6 +417,11 @@ export function ModelViewer({
       shown: null,
       radius: 1,
       lens: null,
+      // what the glass reflects: the game's clear day sky (its zenith, horizon
+      // and the field below, read off the game's own rendering), not the
+      // studio light, whose near-white overhead turned the windscreen's gold
+      // reflection a flat cream over the whole pane
+      sky: dome(renderer, 0x48669a, 0x8aa2bc, 0x585b5a),
       draw: () => {
         // The clip planes follow the zoom, so a detail a metre away and the
         // far end of the ship both keep their depth precision.
@@ -366,6 +452,7 @@ export function ModelViewer({
       view.current = null
       // dispose() does not hand the WebGL context back; forceContextLoss
       // first, as the loadout preview does.
+      current.sky.dispose()
       renderer.forceContextLoss()
       renderer.dispose()
       renderer.domElement.remove()
@@ -386,9 +473,10 @@ export function ModelViewer({
         if (!wanted || view.current !== current) return
         if (current.shown) current.scene.remove(current.shown)
         current.shown = entry.prepare(gltf)
+        glazed(current.shown, current.sky)
         time.current = 0 // a fresh model stands at rest
         current.scene.add(current.shown)
-        frame(current, current.shown)
+        frame(current, current.shown, entry.along)
         current.draw()
         setCount(polygons(current.shown))
         setLoaded(current.shown)
@@ -503,17 +591,113 @@ export function ModelViewer({
     }
   }, [moving, loaded, chosen])
 
+  // The cockpit's controls worked as the pilot works them (claude/plans/air-fa18c.md,
+  // decision 6): a ring round the control whose grip holds the pointer, a left
+  // click down, aft or anticlockwise and a right click the other way (a
+  // two-position control flips on either), the wheel turning the knob under the
+  // pointer, a momentary control held while the button is; and its legends,
+  // laid by the engine as vector text.
+  useEffect(() => {
+    const current = view.current
+    const host = mount.current
+    if (!current || !host || !loaded || chosen !== PIT.file) return
+    const ink = new THREE.MeshStandardMaterial({ color: 0xe6e6e0, roughness: 0.8 })
+    const pit = fit(loaded, PIT.points, () => ink)
+    const overlay = document.createElement('canvas')
+    overlay.style.cssText = 'position:absolute;inset:0;pointer-events:none'
+    host.appendChild(overlay)
+    const context = overlay.getContext('2d')!
+    const element = current.renderer.domElement
+    let pointer: [number, number] | null = null
+    let under: Ring | null = null
+    let pressed: [number, number] | null = null
+    const look = () => {
+      const box = element.getBoundingClientRect()
+      under = pointer ? point(pit, current.camera, box.width, box.height, pointer[0] - box.left, pointer[1] - box.top) : null
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      overlay.width = Math.round(box.width * dpr)
+      overlay.height = Math.round(box.height * dpr)
+      context.setTransform(dpr, 0, 0, dpr, 0, 0)
+      context.clearRect(0, 0, box.width, box.height)
+      if (!under) return
+      context.shadowColor = 'rgba(0,0,0,0.85)'
+      context.shadowBlur = 3
+      context.strokeStyle = '#ffffff'
+      context.lineWidth = 1.5
+      context.beginPath()
+      context.arc(under.x, under.y, Math.max(under.radius, 6), 0, Math.PI * 2)
+      context.stroke()
+    }
+    const redraw = () => {
+      current.draw()
+      look()
+    }
+    const move = (e: PointerEvent) => {
+      pointer = [e.clientX, e.clientY]
+      look()
+    }
+    const leave = () => {
+      pointer = null
+      look()
+    }
+    const down = (e: PointerEvent) => {
+      pressed = [e.clientX, e.clientY]
+      if (under && PIT.points.joints[under.name]?.momentary && e.button !== 1 && press(pit, under, 1)) redraw()
+    }
+    const up = (e: PointerEvent) => {
+      const was = pressed
+      pressed = null
+      if (release(pit)) return redraw()
+      if (!was || Math.hypot(e.clientX - was[0], e.clientY - was[1]) > 4) return // a drag turns the view
+      if (press(pit, under, e.button === 2 ? 1 : e.button === 0 ? -1 : 0)) redraw()
+    }
+    const roll = (e: WheelEvent) => {
+      if (!wheel(pit, under, -Math.sign(e.deltaY))) return // the wheel away from the pilot turns a knob clockwise
+      e.preventDefault()
+      e.stopImmediatePropagation() // the knob turns; the view does not zoom
+      redraw()
+    }
+    const menu = (e: Event) => e.preventDefault()
+    element.addEventListener('pointermove', move)
+    element.addEventListener('pointerleave', leave)
+    element.addEventListener('pointerdown', down)
+    element.addEventListener('pointerup', up)
+    element.addEventListener('wheel', roll, { capture: true, passive: false })
+    element.addEventListener('contextmenu', menu)
+    current.controls.addEventListener('change', look)
+    current.draw()
+    return () => {
+      element.removeEventListener('pointermove', move)
+      element.removeEventListener('pointerleave', leave)
+      element.removeEventListener('pointerdown', down)
+      element.removeEventListener('pointerup', up)
+      element.removeEventListener('wheel', roll, { capture: true })
+      element.removeEventListener('contextmenu', menu)
+      current.controls.removeEventListener('change', look)
+      overlay.remove()
+      for (const mesh of pit.legends.values()) {
+        mesh.removeFromParent()
+        mesh.geometry.dispose()
+      }
+      ink.dispose()
+      pose(pit.posed, () => 0)
+      current.draw()
+    }
+  }, [loaded, chosen])
+
   // The F/A-18C wears the loadout asked for, its rounds our own missiles hung as
   // the flight hangs them.
   useEffect(() => {
     const current = view.current
-    if (!current || !loaded || chosen !== 'fa18c.glb') return
+    if (!current || !loaded || (chosen !== 'fa18c.glb' && chosen !== 'fa18c-far.glb')) return
     const jet = loaded
     let wanted = true
-    Promise.all([model(aim9m_model_url, current.renderer), model(amraam_model_url, current.renderer)]).then(
-      ([nine, amraam]) => {
+    // the distant stage wears the rounds' distant stage, the jet our own missiles
+    const sources = chosen === 'fa18c-far.glb' ? [model(rounds_far_url, current.renderer)] : [model(aim9m_model_url, current.renderer), model(amraam_model_url, current.renderer)]
+    Promise.all(sources).then(
+      (loads) => {
         if (!wanted || current.shown !== jet) return
-        const missiles: Record<Kind, THREE.Object3D> = { aim9m: nine.scene, aim120c: amraam.scene }
+        const missiles: Record<Kind, THREE.Object3D> = loads.length === 1 ? held(loads[0]) : { aim9m: loads[0].scene, aim120c: loads[1].scene }
         outfit(jet, LOADOUTS[worn].stores, missiles, FITTINGS)
         current.draw()
         setCount(polygons(jet))
@@ -570,7 +754,7 @@ export function ModelViewer({
             Lights: {lighting === 'waveoff' ? 'wave-off' : lighting}
           </Button>
         )}
-        {chosen === 'fa18c.glb' && loaded && (
+        {(chosen === 'fa18c.glb' || chosen === 'fa18c-far.glb') && loaded && (
           <Button variant='outline' size='sm' onClick={() => setWorn((i) => (i + 1) % LOADOUTS.length)}>
             {/* jsx-text-ok: developer page, English only by decision */}
             Stores: {LOADOUTS[worn].name}

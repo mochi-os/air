@@ -53,7 +53,7 @@ export const FRAME = 2.5 // s: the longest frame TWS scans, so each trackfile is
 const BURNTHROUGH = 9000 // m — inside this the skin echo beats the jammer
 const NOTCH = 60 // m/s — radial speed under this sits in the clutter gate
 const MEMORY = 4 // s — how long a track survives on memory before the lock drops
-const BASE = 55 * NM // beam-aspect detection range against the game's one fighter: 44 nm nose-on, so a head-on bandit paints before the AIM-120's ~38 nm head-on reach, within the APG-65/73's published 40-50 nm against a fighter
+const BASE = 55 * NM // beam-aspect range at which half the looks paint the game's one fighter, 44 nm nose-on: the APG-65/73's published 40-50 nm against a fighter
 const BRICK_AGE = 12 // seconds an RWS paint stays on the format
 const TRACK_AGE = 8 // seconds a TWS trackfile survives without a fresh paint
 export const GIMBAL = 1.222 // STT gimbal limit off the nose, rad (±70°)
@@ -144,14 +144,35 @@ export function notched(
   )
 }
 
-// detect_range: how far this target paints, this look.
+// jammed: his jammer drowns his echo, which it does beyond BURNTHROUGH. With
+// notched, what starves a tracker of its fix.
+export function jammed(own: RadarOwn, target: RadarTarget): boolean {
+  return !!target.jamming && geometry(own, target).range > BURNTHROUGH
+}
+
+// fixes: whether a lock on the target takes a fix this step - inside the
+// gimbal and the hold range, and neither drowned by his jammer nor in the
+// notch: the conditions step() breaks or starves a lock on.
+export function fixes(own: RadarOwn, target: RadarTarget): boolean {
+  const g = geometry(own, target)
+  if (Math.abs(g.azimuth) > GIMBAL || g.range > HOLD * detect_range(own, target)) return false
+  return !jammed(own, target) && !notched(own, target)
+}
+
+// detect_range: how far this target paints at all, this look - the edge past
+// which no look paints, where BASE, scaled the same way, is the range at
+// which half of them do.
 export function detect_range(
   own: RadarOwn,
   target: RadarTarget
 ): number {
   const look = 1 - CLUTTER * clutter(own, target) // look-down: sea clutter behind a target below the horizon
-  return BASE * aspect_factor(own, target) * look
+  return (BASE * aspect_factor(own, target) * look) / HALF
 }
+
+// HALF is where paint_probability gives even odds, as a fraction of the
+// detection edge.
+const HALF = 0.55 + (0.45 * (0.97 - 0.5)) / (0.97 - 0.15)
 
 // paint_probability: certain close in, fading toward the detection edge.
 export function paint_probability(range: number, detection: number): number {
@@ -344,14 +365,13 @@ export class Radar {
       // MEMORY (#31): a starved tracker coasts on the track's last state (no
       // fix), the display says MEM, and the lock drops if the condition
       // outlasts the window.
-      const jammed = target.jamming && g.range > BURNTHROUGH
-      const starved = jammed || notched(own, target)
-      if (starved) {
+      const drowned = jammed(own, target)
+      if (drowned || notched(own, target)) {
         this.memory += dt
         if (this.memory > MEMORY) {
           this.stt = null
           this.memory = 0
-          this.breakReason = jammed ? 'jam' : 'notch' // the condition AT EXPIRY: the one that finally starved it, not whichever opened the window
+          this.breakReason = drowned ? 'jam' : 'notch' // the condition AT EXPIRY: the one that finally starved it, not whichever opened the window
         }
         return
       }

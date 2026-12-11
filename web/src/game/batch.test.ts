@@ -13,8 +13,8 @@ import type { InputSample } from './net'
 // stays inside what a datagram carries.
 const sample = (over: Partial<InputSample> = {}): InputSample => ({
   pitch: -0.123456789, roll: 0.123456789, yaw: 0.0123456789, throttle: 0.87654321, speedbrake: 0.25, reheat: 0.5, brake: false, bypass: false, emergency: false, mechanical: false, spin: false, uncooled: false,
-  wing: 0, centre: 0, steering: 0, trim: 0, lean: 0, reset: false, flap: 0, gear: false, hook: false, probe: false, eject: false, override: false, retract: false, dump: false, port: false, starboard: false, fire: false, flare: false, chaff: false, missile: false, radar: false, jammer: false,
-  solo: false, extinguish: false, onspeed: false, reverted: false, held: 0, visual: false, status: { reply: true, challenge: true, link: true, antenna: 'both', tracks: [] }, seeker: null, steps: 1, ...over,
+  wing: 0, centre: 0, steering: 0, trim: 0, lean: 0, reset: false, flap: 0, unlocked: false, gear: false, hook: false, probe: false, eject: false, override: false, retract: false, dump: false, port: false, starboard: false, fire: false, flare: false, chaff: false, missile: false, radar: false, jammer: false,
+  solo: false, extinguish: false, onspeed: false, reverted: false, held: 0, visual: false, track: -1, status: { reply: true, challenge: true, link: true, antenna: 'both', tracks: [], deaf: false }, seeker: null, steps: 1, ...over,
 })
 const filled = (samples: InputSample[]) => { const batch: Queued[] = []; samples.forEach((s, k) => queue(batch, s, 100 + k)); return batch }
 
@@ -32,9 +32,15 @@ describe('the input batch', () => {
     const [plain] = filled([sample()])
     expect('solo' in plain || 'extinguish' in plain || 'visual' in plain).toBe(false)
     expect(filled([sample({ radar: true, visual: true })])[0]).toMatchObject({ radar: true, visual: true }) // the AIM-120's VISUAL edge (#155)
+    expect('track' in plain).toBe(false) // no TWS shot: nothing named, the bytes not spent (#270)
+    expect(filled([sample({ radar: true, track: 3 })])[0]).toMatchObject({ radar: true, track: 3 }) // a TWS shot names the L&S's slot
     const [set] = filled([sample({ solo: true, extinguish: true })])
     expect([set.solo, set.extinguish]).toEqual([true, true])
     expect(filled([sample({ solo: true })])[0]).not.toHaveProperty('extinguish')
+  })
+  it('leaves the wing fold handle out unless it is out of LOCK, which it is only on deck (NATOPS 2.11)', () => {
+    expect('unlocked' in filled([sample()])[0]).toBe(false) // THE POINT: a datagram in flight spends nothing on it
+    expect(filled([sample({ unlocked: true })])[0]).toMatchObject({ unlocked: true })
   })
   it('leaves the launch bar out unless it is retracted, which the engine says only on the wheels (#127)', () => {
     expect('retract' in filled([sample()])[0]).toBe(false)
@@ -57,10 +63,21 @@ describe('the input batch', () => {
     expect(filled([sample({ held: 1 })])[0].held).toBe(1)
   })
   it('carries the status packed, on the newest sample alone', () => {
-    const tracking = { reply: true, challenge: false, link: true, antenna: 'upper' as const, tracks: [4, 9] }
+    const tracking = { reply: true, challenge: false, link: true, antenna: 'upper' as const, tracks: [4, 9], deaf: false }
     const batch = filled([sample(), sample(), sample({ status: tracking })])
     expect(batch.map((s) => s.status)).toEqual([undefined, undefined, [13, 4, 9]])
     expect('status' in batch[0]).toBe(false) // gone, not sent as an empty field
+  })
+  // Nothing decides whether a status has changed: the newest sample always
+  // carries it, so the ECM knob's turn goes with the sample it was turned in.
+  it('carries the jammer set going deaf, and hearing again, on the very sample, nothing else having changed', () => {
+    const heard = { reply: true, challenge: true, link: true, antenna: 'both' as const, tracks: [4], deaf: false }
+    const batch: Queued[] = []
+    const sent = [false, true, true, false].map((deaf, k) => {
+      queue(batch, sample({ status: { ...heard, deaf } }), k + 1)
+      return batch[batch.length - 1].status
+    })
+    expect(sent).toEqual([[7, 4], [39, 4], [39, 4], [7, 4]])
   })
   it('carries the seeker\'s line on the newest sample alone, and none while the helmet does not slave it', () => {
     const batch = filled([sample({ seeker: [100, 200] }), sample({ seeker: [300, 400] }), sample({ seeker: [-17999, 8999] })])
@@ -71,7 +88,7 @@ describe('the input batch', () => {
     // The levels - the dispenser at BYPASS, mission computer 1 lost, both wings' fuel held - ride every
     // sample; an edge is one sample's, and the datagram carries that sample once.
     const tracks = Array.from({ length: 16 }, (_, k) => 40 + k)
-    const level = sample({ solo: true, reverted: true, held: 526, trim: 1, lean: -1, status: { reply: true, challenge: true, link: true, antenna: 'lower', tracks } })
+    const level = sample({ solo: true, reverted: true, held: 526, trim: 1, lean: -1, status: { reply: true, challenge: true, link: true, antenna: 'lower', tracks, deaf: true } })
     const edge = { ...level, extinguish: true, onspeed: true, radar: true, visual: true, seeker: [-17999, -8999] as [number, number] } // the newest, with the helmet's line at its widest and a VISUAL shot
     const size = cbor_encode({ kind: 'input', inputs: filled([level, level, edge]) }).length
     expect(BUDGET).toBe(1100)

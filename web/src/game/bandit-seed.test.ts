@@ -81,10 +81,10 @@ describe('the single-player bandit carries the fit its brain flies', () => {
     )
   }
 
-  it('flies the Fox 3 preset beyond visual range, tank included', () => {
+  it('flies the Fox 3 preset beyond visual range, ten AMRAAMs and no tank (#234)', () => {
     expect(fit('bvr', true)).toEqual(normalize(PRESETS.fox3))
     expect(fit('bvr', false)).toEqual(normalize(PRESETS.fox3))
-    expect(amraams(fit('bvr', true))).toHaveLength(6)
+    expect(amraams(fit('bvr', true))).toHaveLength(10)
   })
 
   it('flies the twin-rail heaters or the gun within visual range', () => {
@@ -118,7 +118,7 @@ describe('the single-player bandit carries the fit its brain flies', () => {
 // cannot be imported here, so its declaration is read from the source and the
 // built core (untracked; without one this is skipped) fills a buffer of that
 // length.
-const assets = fileURLToPath(new URL('../assets/', import.meta.url))
+const assets = process.env.AIR_FLIGHT_ASSETS ?? fileURLToPath(new URL('../assets/', import.meta.url)) // a negative control's own build
 const built = existsSync(assets + 'flight.wasm') && existsSync(assets + 'wasm_exec.js')
 describe.skipIf(!built)("the bandit's state", () => {
   interface Core {
@@ -127,6 +127,9 @@ describe.skipIf(!built)("the bandit's state", () => {
     bandit_place(spawn: string): void
     bandit_step(output: Uint8Array, rounds: number): number
     bandit_coast(lean: number, output: Uint8Array): number
+    bandit_mirror(input: Uint8Array): string
+    bandit_menace(input: Uint8Array, count: number): string
+    bandit_aim(handed: Uint8Array): number
   }
   let core: Core
   beforeAll(async () => {
@@ -139,6 +142,61 @@ describe.skipIf(!built)("the bandit's state", () => {
     for (let k = 0; k < 500 && !g.air_flight; k++) await new Promise((r) => setTimeout(r, 10))
     core = g.air_flight as Core
   }, 30000)
+
+  // The bandit's jammer across the wire (#246): the mirror's bit 8 is the
+  // player's STT on it, which it hears as a spike and its jammer at XMIT
+  // answers; bit 1024 of the step is the jammer radiating, which the client
+  // strobes and starves the player's lock on and lets his AMRAAM home on, and
+  // bit 2048 the knob, for the recording.
+  it('hears the player\'s lock and answers with its jammer beyond visual range, never in a heater match, and only at the intermediate tier', () => {
+    const flight = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
+    const SIZE = Number(/export const SIZE = (\d+)/.exec(flight)?.[1])
+    const EXTRA = Number(/const EXTRA = (\d+)/.exec(flight)?.[1])
+    const fly = (weapons: string, locked: boolean, round?: number[], level = 'intermediate') => {
+      expect(core.bandit_init(JSON.stringify({ level, seed: 7, sky: 'clear', night: false, missiles: true, weapons }))).toBe('')
+      core.bandit_place(JSON.stringify({ position: [20000, 6000, 0], velocity: [-240, 0, 0] }))
+      const state = new Float64Array(SIZE + EXTRA)
+      core.bandit_step(new Uint8Array(state.buffer), 0) // a state of its own to mirror the player from, moved to where he flies
+      const mirror = new Float64Array(SIZE + 1)
+      mirror.set(state.subarray(0, SIZE))
+      mirror[0] = 0; mirror[3] = 240
+      mirror[SIZE] = 2 | (locked ? 8 : 0) // alive, and the lock
+      const shots = new Float64Array(round ?? [])
+      let flags = 0
+      for (let k = 0; k < 10; k++) {
+        core.bandit_mirror(new Uint8Array(mirror.buffer))
+        core.bandit_menace(new Uint8Array(shots.buffer), shots.length / 8)
+        flags = core.bandit_step(new Uint8Array(state.buffer), 0)
+      }
+      return { loud: (flags & 1024) !== 0, armed: (flags & 2048) !== 0 }
+    }
+    expect(fly('open', true)).toEqual({ loud: true, armed: true })
+    expect(fly('open', false)).toEqual({ loud: false, armed: true }) // at XMIT, but nothing paints it
+    expect(fly('fox2', true)).toEqual({ loud: false, armed: false })
+    // A round of the player's in the air at it, its seeker up: the
+    // intermediate forgets the jammer and keeps radiating for it to home on.
+    const round = [8000, 6000, 0, 900, 0, 0, 0, 2]
+    expect(fly('open', true, round)).toEqual({ loud: true, armed: true })
+    // The other tiers never jam (#256): a radiating jet draws home-on-jam.
+    for (const level of ['novice', 'expert', 'superhuman']) {
+      expect(fly('open', true, undefined, level)).toEqual({ loud: false, armed: false })
+      expect(fly('open', true, round, level)).toEqual({ loud: false, armed: false })
+    }
+  })
+
+  // What the bandit's AMRAAM was handed of the player (#266), read back for
+  // the client to launch its round with: nothing on a step that launched none.
+  it('answers what its round was handed only on the step that launched one', () => {
+    expect(core.bandit_init(JSON.stringify({ level: 'expert', seed: 7, sky: 'clear', night: false, missiles: true, weapons: 'open' }))).toBe('')
+    core.bandit_place(JSON.stringify({ position: [60000, 6000, 0], velocity: [-240, 0, 0] }))
+    const flight = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
+    const SIZE = Number(/export const SIZE = (\d+)/.exec(flight)?.[1])
+    const EXTRA = Number(/const EXTRA = (\d+)/.exec(flight)?.[1])
+    const state = new Float64Array(SIZE + EXTRA)
+    const flags = core.bandit_step(new Uint8Array(state.buffer), 0)
+    expect(flags & 4).toBe(0) // 60 km out: no round leaves
+    expect(core.bandit_aim(new Uint8Array(new Float64Array(6).buffer))).toBe(0)
+  })
 
   it("arrives whole, the centre of mass at the ownship's index with it", () => {
     const flight = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')

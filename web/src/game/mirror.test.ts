@@ -33,7 +33,7 @@ const D2R = Math.PI / 180
 
 // engine.ts cannot be imported (WebGL at module scope): its mirror wiring is
 // read from its source, and lift cuts one top-level function out.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8') // AIR_ENGINE_SOURCE: a negative control's scratch copy
 function lift(name: string): string {
   const start = source.indexOf(`function ${name}(`)
   expect(start, `${name} in engine.ts`).toBeGreaterThan(0)
@@ -116,7 +116,7 @@ describe("the mirrors' copy of the airframe leaves out the canopy glass", () => 
     expect(mirror_clear([0, 1, 2, 2, 3, 4, 4, 5, 0], (v) => colours[v])).toEqual([0, 1, 2, 4, 5, 0])
   })
   it('knows the tint the distant stages are built with', () => {
-    for (const tool of ['far.py', 'stages.py']) {
+    for (const tool of ['stages.py']) {
       const text = readFileSync(fileURLToPath(new URL(`../../../tools/fa18c/${tool}`, import.meta.url)), 'utf8')
       const tint = /\nTINT = np\.array\(\[([^\]]+)\]\)/.exec(text)
       expect(tint, tool).not.toBeNull()
@@ -350,7 +350,7 @@ describe('the engine draws the mirrors', () => {
 
   it('hangs a copy of the distant stage on the player jet alone, on the mirror layer, casting no shadow', () => {
     const far = new THREE.Group()
-    for (const name of ['airframe', 'up', 'down', 'burner', 'far']) {
+    for (const name of ['airframe', 'up', 'down', 'burner', 'far', 'pylon_2']) {
       const part = new THREE.Group()
       part.name = name
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial())
@@ -359,16 +359,10 @@ describe('the engine draws the mirrors', () => {
       far.add(part)
     }
     const jet = (player: boolean) => {
-      const g = new THREE.Group(),
-        m = new THREE.Group(),
-        proto = new THREE.Group(),
-        inner = new THREE.Group()
-      m.userData.model = true
-      m.add(proto)
-      proto.add(inner)
-      g.add(m)
+      const g = new THREE.Group()
       g.userData.player = player
-      return { g, inner }
+      g.userData.exterior = { frame: new THREE.Vector3(1, 2, 3), points: { stores: ['pylon_2'] } }
+      return { g }
     }
     // the airframe carries a glass-tinted triangle beside a painted one
     const airframe = far.getObjectByName('airframe')!.children[0] as THREE.Mesh
@@ -379,19 +373,22 @@ describe('the engine draws the mirrors', () => {
     airframe.geometry = painted
     const glassless = new WeakMap()
     const attach = (fleet_far: Record<string, unknown>) =>
-      new Function('THREE', 'fleet_far', 'LAYER_MIRROR', 'model_of', 'mirror_glassless', 'mirror_clear', `${lift('mirror_jet_attach')} return mirror_jet_attach;`)(
+      new Function('THREE', 'fleet_far', 'LAYER_MIRROR', 'mirror_glassless', 'mirror_clear',
+        `${lift('stages_stores')} ${lift('mirror_jet_attach')} return mirror_jet_attach;`)(
         THREE,
         fleet_far,
         2,
-        (g: THREE.Object3D) => g.children.find((c) => c.userData && c.userData.model) || g,
         glassless,
         mirror_clear,
       ) as (g: THREE.Object3D, kind: string) => void
     const player = jet(true)
     attach({ fa18c: far })(player.g, 'fa18c')
-    expect(player.inner.children.length).toBe(1)
-    const root = player.inner.children[0]
-    root.traverse((o) => {
+    const holder = player.g.userData.mirror_jet.holder as THREE.Object3D, root = player.g.userData.mirror_jet.root as THREE.Object3D
+    expect(player.g.children).toEqual([holder])   // hung where our model hangs, as the stages are (stages_attach)
+    expect(holder.position.toArray()).toEqual([1, 2, 3]); expect(holder.quaternion.equals(new THREE.Quaternion())).toBe(true)
+    expect(root.parent).toBe(holder); expect(holder.scale.toArray()).toEqual([1, 1, 1])
+    expect(player.g.userData.mirror_jet.pieces.pylon_2.parent).toBe(player.g.userData.mirror_jet.loadout) // its loadout, as the stages carry it
+    holder.traverse((o) => {
       expect(o.layers.mask).toBe(1 << 2)
       expect(o.userData.mirror).toBe(true)
       if ((o as THREE.Mesh).isMesh) expect(o.castShadow).toBe(false)
@@ -403,13 +400,13 @@ describe('the engine draws the mirrors', () => {
     expect(Array.from(copied.index!.array)).toEqual([0, 1, 2]) // the glass left out of the mirrors' copy
     expect(Array.from(painted.index!.array)).toEqual([0, 1, 2, 3, 4, 5]) // and kept on the stage
     attach({ fa18c: far })(player.g, 'fa18c')
-    expect(player.inner.children.length).toBe(1) // once
+    expect(player.g.children.length).toBe(1) // once
     const other = jet(false)
     attach({ fa18c: far })(other.g, 'fa18c')
-    expect(other.inner.children.length).toBe(0)
+    expect(other.g.children.length).toBe(0)
     const early = jet(true)
     attach({ fa18c: 'loading' })(early.g, 'fa18c')
-    expect(early.inner.children.length).toBe(0)
+    expect(early.g.children.length).toBe(0)
   })
 
   type Piece = { mesh: THREE.Mesh; points: THREE.Vector3[]; centre: THREE.Vector3; normal: THREE.Vector3 }
@@ -601,7 +598,10 @@ describe("the sun's shadow map is drawn once a frame", () => {
     const asked = frame.indexOf('renderer.shadowMap.needsUpdate=true;')
     expect(asked).toBeGreaterThan(0)
     expect(asked).toBeLessThan(frame.indexOf('renderer.render('))
-    expect(source.match(/shadowMap\.needsUpdate=true/g)!.length).toBe(1)
+    // and the detailed cockpit's own sun (#302) draws its map once more, in the cockpit's pass, nowhere else
+    const cockpit = lift('pit_new_light')
+    expect(cockpit).toMatch(/pit_sun\.visible=true; renderer\.shadowMap\.needsUpdate=true;/)
+    expect(source.replace(cockpit, '').match(/shadowMap\.needsUpdate=true/g)!.length).toBe(1)
   })
 
   // three's own shadow map, driven as the renderer drives it: each render of

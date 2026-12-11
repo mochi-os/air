@@ -867,7 +867,7 @@ describe("the sun's glare", () => {
   it('adds it in linear light, as the change it makes, over everything drawn', () => {
     expect(pass).toMatch(/vec3 col=frame\+shown\(base\+veil,u_exposure\)-shown\(base,u_exposure\);/)
     expect(pass).toMatch(/vec3 base=unshown\(frame,u_exposure\);/)
-    expect(engine).toMatch(/renderer\.render\(scene,cockpit_cam\); renderer\.autoClear=true;\n\t\}\n\tglare_render\(\);\n\}/)   // every frame, last
+    expect(engine).toMatch(/renderer\.render\(scene,cockpit_cam\); renderer\.autoClear=true;\n(?:\t\t[^\n]*\n)*\t\}\n\tglare_render\(\);\n\}/)   // every frame, last: after the cockpit pass and its own bookkeeping (the detailed cockpit's cost and its sun put back, #302)
   })
 })
 

@@ -204,27 +204,19 @@ describe('oleo wiring', () => {
     expect(source).toMatch(/limit:0\.008/)
   })
 
-  // `radius` on the wheel spec is the REAL tyre's size (30x11.5 mains, 22x6.6
-  // nose); the modeller's mesh is 8-13 mm bigger. Seating on the constant drove
-  // every wheel that much into the runway - measured 4.924 m against a 5.000 m
-  // runway where the model believed 4.937. The drawn radius must be measured
-  // off the mesh.
-  it('seats on the measured drawn radius, not the real-world tyre size', () => {
-    expect(source).toMatch(/const measured=w\.y-low/)
-    // and the measurement is only accepted when it is plausible: the one-shot can
-    // land on a frame where a leg has not posed, and a wrong radius is permanent -
-    // it stranded one main 17 cm off its tyre while the other seated correctly.
-    expect(source).toMatch(/measured>s\.radius\*0\.8\s*&&\s*measured<s\.radius\*1\.3/)
-    expect(source).toMatch(/oleo\(w\.y-outer,/)
-    expect(source).not.toMatch(/oleo\(w\.y-s\.radius,/)
+  // `radius` on the contacts is the REAL tyre's size (30x11.5 mains, 22x6.6 nose); the drawn tyre is the model's,
+  // whose radius the build measures off its own mesh into the points file. Seating on the real size drove every
+  // drawn wheel 8-13 mm into the runway (the old model's measured 4.924 m against a 5.000 m runway).
+  it('seats on the drawn tyre\'s radius from the points file, not the real-world tyre size', () => {
+    expect(source).toMatch(/legs\.push\(\{ leg, wheel, oleo, radius:point\.radius,/)
+    expect(source).toMatch(/oleo\(_exterior_wheel\.y-l\.radius,/)
+    expect(source).not.toMatch(/oleo\([^,]*spin[^,]*\.radius,/)
   })
 
-  // getWorldPosition refreshes ANCESTORS only. Without an explicit descendant
-  // update the tyre's own mesh matrices are stale when measured, the radius
-  // comes out absurd, and the correction slams into its 0.6 m cap - which is
-  // exactly what the live probe caught.
-  it('refreshes the tyre mesh matrices before measuring it', () => {
-    expect(source).toMatch(/updateWorldMatrix\(false,\s*true\)/)
+  // getWorldPosition refreshes ANCESTORS only: the wheels' world places are read after the whole group's matrices
+  // are brought up to date for the pose just set.
+  it('refreshes the jet\'s matrices before reading where its wheels are', () => {
+    expect(source).toMatch(/if\(legs\.length\)\{ g\.updateMatrixWorld\(true\);\n\t\tfor\(const l of legs\)\{ l\.wheel\.getWorldPosition\(_exterior_wheel\);/)
   })
 
   // The wheel is translated relative to its strut, so seating one that is NOT
@@ -233,8 +225,8 @@ describe('oleo wiring', () => {
   // strut unloaded, and the first cut dragged it down there for as long as it
   // stayed within reach.
   it('seats only a loaded strut, never a wheel merely near the ground', () => {
-    expect(source).toMatch(/if\(s\.depth>0\)\{\s*s\.sink=flatten\(/)
-    expect(source).toMatch(/plane=surface-s\.sink/)
+    expect(source).toMatch(/const depth=under>-1e8\?under-c\.y:0; l\.depth=depth;\n\t+if\(depth>0&&surface>-1e8\) plane=surface-flatten\(depth,l\.strut,l\.tyre,l\.travel,l\.limit\); \}\n\t+else l\.depth=0;/)
+    expect(source).toMatch(/let plane=-1e9;/) // an unloaded leg's plane: none, so it hangs at full extension
   })
 
   // Each drawn leg seats within its own reach: its stroke from its length in

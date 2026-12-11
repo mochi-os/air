@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import { KINDS } from './hang'
-import { dress, holder } from './weapons'
+import { burn, dress, holder, motor, MOTOR_SEEN } from './weapons'
 
 // A model as the missile builds lay one out: a body along x, named.
 function model(name: string, length: number): THREE.Group {
@@ -84,6 +84,62 @@ describe('dress', () => {
   })
 })
 
+// A flame as the engine builds one: a group carrying its far point's material.
+function flame(): THREE.Group {
+  const light = new THREE.Group()
+  light.userData.far = new THREE.PointsMaterial({ transparent: true })
+  return light
+}
+
+describe('motor and burn', () => {
+  it('hangs the flame on the holder, dark until the motor burns', () => {
+    const group = holder(dart())
+    const light = flame()
+    motor(group, light)
+    expect(light.parent).toBe(group)
+    expect(light.visible).toBe(false)
+  })
+
+  it('keeps the flame through a dress: it rides the holder, not the model', () => {
+    const group = holder(dart())
+    const light = flame()
+    motor(group, light)
+    dress(group, '120c', PROTOTYPES)
+    dress(group, '9m', PROTOTYPES)
+    expect(light.parent).toBe(group)
+  })
+
+  it('shows the flame at the nozzle exit while the motor burns, and hides it after', () => {
+    const group = holder(dart())
+    const light = flame()
+    motor(group, light)
+    burn(group, -1.636, true, 500)
+    expect(light.visible).toBe(true)
+    expect(light.position.toArray()).toEqual([-1.636, 0, 0])
+    burn(group, -1.636, false, 500)
+    expect(light.visible).toBe(false)
+  })
+
+  it('keeps the far point whole close in and fades it out with range', () => {
+    const group = holder(dart())
+    const light = flame()
+    motor(group, light)
+    const far = light.userData.far as THREE.Material
+    const [near, gone] = MOTOR_SEEN
+    burn(group, -1.5, true, near)
+    expect(far.opacity).toBe(1)
+    burn(group, -1.5, true, (near + gone) / 2)
+    expect(far.opacity).toBeCloseTo(0.5, 9)
+    burn(group, -1.5, true, gone + 1000)
+    expect(far.opacity).toBe(0)
+  })
+
+  it('leaves a holder with no flame alone', () => {
+    const group = holder(dart())
+    expect(() => burn(group, -1.5, true, 100)).not.toThrow()
+  })
+})
+
 // The engine's side (engine.ts dress_round, draw_darts and the launches): every
 // round in flight, ours, the bandit's or another player's, is drawn as its own
 // model, pointing along its flight.
@@ -102,6 +158,7 @@ function lift(name: string): string {
 describe('the engine draws each round in flight as its own model', () => {
   function engine_draw(prototypes: Record<string, THREE.Object3D>) {
     const fetched: string[] = []
+    const trails = { count: 0 }
     const scene = new THREE.Group()
     const darts_pool: { mesh: THREE.Group }[] = []
     const fox3_pool: { mesh: THREE.Group }[] = []
@@ -120,6 +177,12 @@ describe('the engine draws each round in flight as its own model', () => {
       'missile_mat',
       'flight_wind',
       'trail_puff',
+      'motor',
+      'burn',
+      'motor_light',
+      'MOTOR_EXIT',
+      'camera',
+      'round_stage',
       `const _v=new THREE.Vector3(), _dart_axis=new THREE.Vector3(1,0,0), _dart_q=new THREE.Quaternion();
       ${lift('dress_round')}\n${lift('draw_darts')}\nreturn draw_darts;`
     )(
@@ -136,9 +199,18 @@ describe('the engine draws each round in flight as its own model', () => {
       new THREE.BoxGeometry(2.4, 0.24, 0.24),
       new THREE.MeshBasicMaterial(),
       () => ({ x: 0, y: 0, z: 0 }),
-      () => true
+      () => {
+        trails.count++
+        return true
+      },
+      motor,
+      burn,
+      flame,
+      { '9m': -1.4732, '120c': -1.63576 },
+      { position: new THREE.Vector3(0, 3000, 2000) },
+      () => {} // the round's distant stage is stages.test.ts's
     )
-    return { draw, darts_pool, fox3_pool, fetched }
+    return { draw, darts_pool, fox3_pool, fetched, trails }
   }
   const darts = [
     { radar: true, position: [0, 3000, 0], velocity: [0, 0, 600] },
@@ -162,6 +234,35 @@ describe('the engine draws each round in flight as its own model', () => {
         if ((o as THREE.Mesh).isMesh) expect(o.castShadow).toBe(true)
       })
     }
+  })
+
+  it('marks every round lit as it leaves, whatever the pool slot last flew', () => {
+    const launches = ['launch_missile', 'launch_amraam'].map(lift)
+    for (const launch of launches) expect(launch).toContain('m.motor=true;')
+    expect(engine.match(/m\.motor=true;/g)).toHaveLength(3) // the pilot's two and the bandit's AMRAAM
+  })
+
+  it("lights another player's round while its motor burns, at its own nozzle, and trails only then", () => {
+    const { draw, darts_pool, fox3_pool, trails } = engine_draw(PROTOTYPES)
+    const lit = darts.map((d) => ({ ...d, burning: true }))
+    draw(lit, 0, 0.1)
+    const fox3 = fox3_pool[0].mesh.userData.motor as THREE.Object3D,
+      heater = darts_pool[0].mesh.userData.motor as THREE.Object3D
+    expect([fox3.visible, heater.visible]).toEqual([true, true])
+    expect(fox3.position.x).toBeCloseTo(-1.63576, 9)
+    expect(heater.position.x).toBeCloseTo(-1.4732, 9)
+    expect(trails.count).toBeGreaterThan(0)
+    trails.count = 0
+    draw(
+      darts.map((d) => ({ ...d, burning: false })),
+      0,
+      0.1
+    )
+    expect([fox3.visible, heater.visible]).toEqual([false, false])
+    expect(trails.count).toBe(0) // burnt out: no smoke either
+    draw(darts, 0, 0.1) // a dart that does not say: a recording from before the Motor channel
+    expect([fox3.visible, heater.visible]).toEqual([false, false])
+    expect(trails.count).toBeGreaterThan(0) // trails throughout, as it always did
   })
 
   it('flies a round as the dart until its model lands, and fetches the model', () => {

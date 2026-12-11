@@ -273,12 +273,13 @@ describe('the waveoff', () => {
 
   it('flashes the WAVE OFF banner in the HUD view only', () => {
     expect(banner).not.toBe('')
-    const drawn = (view: string) => new Function('view', `const shown=[], crash_t=0, net_notice_t=0, cfg={ view }, ownship={ waving:true, wavet:1 };
-      const sim_time=1.1, translate=(t)=>t, hud_message=(t)=>shown.push(t);
+    const drawn = (view: string, told = true) => new Function('view', 'told', `const shown=[], crash_t=0, net_notice_t=0, cfg={ view }, ownship={ waving:true, wavet:1 };
+      const sim_time=1.1, translate=(t)=>t, hud_message=(t)=>shown.push(t), messages_shown=()=>told;
       ${banner}
-      return shown;`)(view) as string[]
+      return shown;`)(view, told) as string[]
     expect(drawn('hud')).toEqual(['WAVE OFF'])
     expect(drawn('cockpit')).toEqual([])
+    expect(drawn('hud', false)).toEqual([]) // the HUD view's bare overlay (#260) shows no messages
   })
 })
 
@@ -386,6 +387,7 @@ describe("the LSO's wave-off call", () => {
       'ownship',
       'calls',
       `const carrier_ols = { ramp: 0 }, GROOVE = { slope: 3.5 }, D2R = Math.PI / 180, HOOK_AFT = 9, deck_closed = false, HINT = { wave: 'wave', abort: 'abort' }
+       const abandoned = () => false // a pilot in his jet (midair.test.ts has the one who left)
        let sim_time = 0
        const ols_dev = () => ({ along: 900, lat: 0, dist: 900, dev: 0 })
        const pass_start = () => ({}), pass_end = () => {}, pass_sample = () => {}, pass_ramp = () => {}

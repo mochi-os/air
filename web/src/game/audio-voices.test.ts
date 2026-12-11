@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { credit } from './fate'
 import {
   audio_enable,
   audio_gesture,
@@ -194,6 +195,7 @@ describe("the bandit's roar", () => {
     new Function(
       'dropped',
       'joust',
+      'credit',
       `let has_enemy = true, traded = false, crash_t = 0, sim_time = 1
        const bandit = { group: { visible: true }, pos: { x: 0, y: 0, z: 0 } }
        const audio_remote_drop = (key) => dropped.push(key)
@@ -202,7 +204,7 @@ describe("the bandit's roar", () => {
        const cfg = {}, BANDIT = 'bandit'
        ${lift(name)}
        ${call}`
-    )(dropped, joust)
+    )(dropped, joust, credit)
     return dropped
   }
   it('goes with the bandit when it is destroyed', () => {

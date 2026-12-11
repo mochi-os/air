@@ -3,9 +3,9 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { describe, expect, it } from 'vitest'
-import { acmi, metres, position, type Recorded, type Sample } from './acmi'
+import { acmi, metres, position, type Recorded, type Sample, SPLASH_KIND, WRECK_KIND } from './acmi'
 import { between, EARTH, HOME, point, vector } from './earth'
-import { items, number, parse, type Playback, type Pose, scene as world } from './playback'
+import { deaths, items, number, parse, type Playback, type Pose, scene as world } from './playback'
 
 // The tests lay their jets on Midway's chart, and a recording keeps the world frame, Earth-centred:
 // outward carries a chart point into it as the engine does before writing, inward back as a replay does.
@@ -114,6 +114,35 @@ describe('parse', () => {
     expect(p.information.Title).toBe('Mochi Air: flight')
   })
 
+  it('reads every text back exactly as it was written, whatever it holds', () => {
+    const p = parse(
+      record(
+        [{ time: 0, objects: [jet({ label: 'a\\b\\\\c\\', data: { radio: ['x\\y, z; \\w'] } })] }],
+        { world: 'C:\\maps\\\\midway' }
+      )
+    )
+    const [pose] = scene(p, 0)
+    expect(pose.properties.Pilot).toBe('a\\b\\\\c\\')
+    expect(p.information.Match_world).toBe('C:\\maps\\\\midway')
+    expect(items(p.tracks.get(1)!.frames[0].properties.Radio)).toEqual(['x\\y, z; \\w'])
+  })
+
+  // Before the writer escaped its backslashes it wrote them single, and the
+  // three sequences it now writes are the only ones a replay reads as escapes.
+  it('keeps the lone backslashes of a recording written before the escaping', () => {
+    const now = record([{ time: 0, objects: [jet()] }], { world: 'w' })
+    for (const written of ['0,Title=Mochi Air: flight\n', '0,Match_world=w\n', ',Pilot=Viper,'])
+      expect(now).toContain(written)
+    const old = now
+      .replace('0,Title=Mochi Air: flight\n', '0,Title=C:\\Users\\flight\n')
+      .replace('0,Match_world=w\n', '0,Match_world=\\\\host\\share\n')
+      .replace(',Pilot=Viper,', ',Pilot=Vi\\per,')
+    const p = parse(old)
+    expect(p.information.Title).toBe('C:\\Users\\flight')
+    expect(p.information.Match_world).toBe('\\host\\share') // a doubled one reads as the escape it is today
+    expect(scene(p, 0)[0].properties.Pilot).toBe('Vi\\per')
+  })
+
   it('carries a property the writer suppressed forward to the samples that did not repeat it', () => {
     const data = { gear: 0, flaps: 2, trim: 0, hook: 1 }
     const text = record(
@@ -127,6 +156,27 @@ describe('parse', () => {
     expect(number(late.properties, 'Gear', 1)).toBe(0)
     expect(number(late.properties, 'Flaps', 0)).toBe(2)
     expect(number(late.properties, 'Hook', 0)).toBe(1)
+  })
+
+  it('reads the sensor picture as the recorder writes it, whole: a lock or a box left out has gone', () => {
+    const sensed = [
+      { radar: 'stt', lock: 0x1b, target: 0x1b },
+      { radar: 'stt', lock: 0x1b, target: 0x1b }, // unchanged: not written
+      { radar: 'rws', target: 0x1b }, // the lock dropped, the box held
+      { radar: 'rws' }, // the box gone
+      { radar: 'rws' },
+    ]
+    const text = record(sensed.map((d, i) => ({ time: i / 10, objects: [jet({ data: { gear: 0, ...d } })] })))
+    expect(text.match(/Lock=1b/g)?.length).toBe(1) // in hex, as every object reference
+    const p = parse(text)
+    const at = (time: number) => {
+      const [pose] = scene(p, time)
+      return [pose.properties.Radar, pose.properties.Lock, pose.properties.Target, pose.properties.Gear]
+    }
+    expect(at(0.1)).toEqual(['stt', '1b', '1b', '0'])
+    expect(at(0.2)).toEqual(['rws', undefined, '1b', '0'])
+    expect(at(0.3)).toEqual(['rws', undefined, undefined, '0'])
+    expect(at(0.4)).toEqual(['rws', undefined, undefined, '0'])
   })
 
   it('writes the speed brake only as it moves, and reads it back blended between samples', () => {
@@ -339,6 +389,25 @@ describe('scene', () => {
     expect(number(pose.properties, 'Flaps', -1)).toBe(0)
   })
 
+  it('blends the external tanks, and carries one that held still', () => {
+    const p = parse(
+      record([
+        {
+          time: 0,
+          objects: [jet({ data: { fuel: 2000, pylon: 1000, centre: 600 } })],
+        },
+        {
+          time: 0.1,
+          objects: [jet({ data: { fuel: 1990, pylon: 1000, centre: 580 } })],
+        },
+      ])
+    )
+    const [pose] = scene(p, 0.05)
+    expect(number(pose.properties, 'FuelWeight', 0)).toBeCloseTo(1995, 5)
+    expect(number(pose.properties, 'FuelWeight2', -1)).toBeCloseTo(1000, 5)
+    expect(number(pose.properties, 'FuelWeight3', 0)).toBeCloseTo(590, 5)
+  })
+
   it('blends the control surfaces number by number, and the hands on the controls', () => {
     const d = Math.PI / 180
     const p = parse(
@@ -394,5 +463,45 @@ describe('scene', () => {
     expect(scene(p, 0.1).find((pose) => pose.id === 0x80)!.final).toBe(false)
     // Past the end the recording holds its last sample.
     expect(scene(p, 9).map((pose) => pose.id)).toEqual([1])
+  })
+})
+
+describe('the deaths in a recording', () => {
+  const down = { fate: 'battle', killer: 'VIPER', intact: false }
+  // each object's data in each of the samples a tenth of a second apart, null where it is not in one
+  const flown = (objects: Record<number, (Recorded['data'] | null)[]>, kind = 'Air+FixedWing') =>
+    parse(
+      record(
+        Array.from({ length: Math.max(...Object.values(objects).map((l) => l.length)) }, (_, k) => ({
+          time: k / 10,
+          objects: Object.entries(objects).flatMap(([id, lives]) => (lives[k] ? [jet({ id: +id, kind, x: 100 * k, data: lives[k] ?? undefined })] : [])),
+        }))
+      )
+    )
+  const told = (p: Playback) => deaths(p).map((d) => [d.id, d.time, d.properties.Fate])
+
+  it('are each aircraft’s every life’s, in the order they happened and where', () => {
+    const up = { struck: 0 }
+    const p = flown({ 1: [up, up, down, null, null, up, up, { ...down, fate: 'wreck' }], 17: [up, { ...down, fate: 'midair' }, null, up, up, up], 18: [up, up, up, up] })
+    expect(told(p)).toEqual([[17, 0.1, 'midair'], [1, 0.2, 'battle'], [1, 0.7, 'wreck']])
+    const first = point(inward, deaths(p)[1])
+    expect([first.x, first.y, first.z]).toEqual([expect.closeTo(200, 0), expect.closeTo(500, 0), expect.closeTo(0, 0)])
+    expect([0.15, 0.25, 0.55].map((t) => scene(p, t).find((o) => o.id === 1)!.over)).toEqual([false, true, false]) // a life's last sample
+  })
+  // The wreck that claimed a life is written beside its Fate, and goes with
+  // it: the pilot's next life is no wreck's doing.
+  it('keep the wreck that claimed a life with that life alone', () => {
+    const up = { struck: 0 }
+    const p = flown({ 1: [up, { ...down, killer: '', wreck: 5 }, null, null, up, up] })
+    expect(deaths(p).map((d) => d.properties.Wreck)).toEqual(['5'])
+    expect(scene(p, 0.5).find((o) => o.id === 1)!.properties).not.toHaveProperty('Wreck')
+  })
+  it('are none where the recording does not say one was: a jet that went out of range, or one still flying at the end', () => {
+    const up = { struck: 0 }
+    expect(told(flown({ 1: [up, up, up], 17: [up, null, up, up] }))).toEqual([])
+  })
+  it('are no missile’s, wreck’s or splash’s', () => {
+    expect(told(flown({ 128: [{ struck: 0 }, { fate: 'fuse' }, null] }, 'Weapon+Missile'))).toEqual([])
+    for (const kind of [WRECK_KIND, SPLASH_KIND, 'Sea+Watercraft+AircraftCarrier']) expect(told(flown({ 5: [{ struck: 0 }, { fate: 'shatter' }, null] }, kind))).toEqual([])
   })
 })

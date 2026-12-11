@@ -3,7 +3,7 @@
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 #
 # usage: python3 -I test_check.py
-import json, math, re, subprocess, sys, tempfile, unittest
+import ast, json, math, re, struct, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -74,19 +74,93 @@ class EntriesTest(unittest.TestCase):
 
 	def test_no_fact_is_a_guess(self):
 		# A shape no source shows is asked about, never guessed: any facts.json
-		# text saying it is guessed ("by eye", "estimated", "not measured", "unseen": verify's GUESS) is a guess unless the user signed it off
+		# text saying it is guessed ("by eye", "estimated", "not measured", "unseen": verify's GUESS) is a guess, which check.GUESSES must count
 		# (check.GUESSES), and a sign-off names a text that still says it
 		counts = guess_counts(check.FACTS)
-		unsigned = [f"{p}: says it is guessed (verify's GUESS words), no source measured it and the user has not signed it off (check.GUESSES)" for p in sorted(set(counts) - set(check.GUESSES))]
+		unsigned = [f"{p}: says it is guessed (verify's GUESS words), no source measured it and check.GUESSES does not enter it with what was guessed and why" for p in sorted(set(counts) - set(check.GUESSES))]
 		stale = [f"{p}: signed off in check.GUESSES but no longer says it is guessed" for p in sorted(set(check.GUESSES) - set(counts))]
-		grown = [f"{p}: holds {counts[p]} guesses where the sign-off covers {check.GUESSES[p][0]}: ask the user about the new one" for p in sorted(set(counts) & set(check.GUESSES)) if counts[p] != check.GUESSES[p][0]]
+		grown = [f"{p}: holds {counts[p]} guesses where the sign-off covers {check.GUESSES[p][0]}: enter the new one in check.GUESSES" for p in sorted(set(counts) & set(check.GUESSES)) if counts[p] != check.GUESSES[p][0]]
 		self.assertFalse(unsigned + stale + grown, "\n" + "\n".join(unsigned + stale + grown))
+
+
+class ResultTest(unittest.TestCase):
+	# A row fails on a NaN wherever it stands, its measurement, its expected
+	# value or its tolerance (one taken off the model), as it does off tolerance;
+	# within tolerance it passes
+	def test_a_nan_anywhere_fails(self):
+		nan = float("nan")
+		self.assertFalse(check.failed(check.result("x", "within", 1.0, 1.05, 0.1)))
+		self.assertTrue(check.failed(check.result("x", "off", 1.0, 1.2, 0.1)))
+		for expected, measured, tolerance in ((nan, 1.0, 0.1), (1.0, nan, 0.1), (1.0, 1.0, nan)):
+			self.assertTrue(check.failed(check.result("x", "nan", expected, measured, tolerance)), (expected, measured, tolerance))
+
+
+class SwingTest(unittest.TestCase):
+	# swing()'s worst reading against check.BENT: a level bottom bends none,
+	# a bump of 0.05 in passes, and one of 0.35 in, 12 in long, fails
+	class Bottom:
+		# a flat skin at WL 70 across BL -45 to 45, a cosine bump `height`
+		# inches deep and 12 in long centred on FS 576 under every buttline
+		def __init__(self, height):
+			self.height = height
+
+		def cut(self, names, point, normal):
+			s = point[0]
+			across = np.linspace(-45.0, 45.0, 91)
+			wl = 70.0 - (self.height * 0.5 * (1 + math.cos(math.pi * (s - 576.0) / 6.0)) if abs(s - 576.0) < 6.0 else 0.0)
+			q = np.stack([np.full_like(across, s), np.full_like(across, wl), across], 1)
+			return np.stack([q[:-1], q[1:]], 1).reshape(-1, 3)
+
+	def read(self, height):
+		return check.swing(self.Bottom(height), np.arange(546.0, 607.0, 1.0), (16.0, 30.0))
+
+	def test_a_level_bottom_bends_none(self):
+		rms, worst = self.read(0.0)
+		self.assertLess(worst, 1e-6)
+
+	def test_a_twentieth_of_an_inch_passes_and_a_third_fails(self):
+		self.assertLess(self.read(0.05)[1], check.BENT)
+		self.assertGreater(self.read(0.35)[1], check.BENT)
+
+
+class CrosswiseTest(unittest.TestCase):
+	# crosswise()'s worst reading: a level belly bends none, a soft groove 3 in
+	# deep across BL -24 to 24 stays under the row's 12 deg, a V 3 in deep
+	# over 8 in across exceeds it
+	class Belly:
+		def __init__(self, profile):
+			self.profile = profile
+
+		def cut(self, names, point, normal):
+			s = point[0]
+			across = np.linspace(-45.0, 45.0, 361)
+			q = np.stack([np.full_like(across, s), self.profile(across), across], 1)
+			return np.stack([q[:-1], q[1:]], 1).reshape(-1, 3)
+
+	def read(self, profile):
+		return check.crosswise(self.Belly(profile), np.arange(500.0, 511.0, 2.0), 20.0)
+
+	def test_a_level_belly_bends_none(self):
+		rms, worst, _ = self.read(lambda b: np.full_like(b, 76.0))
+		self.assertLess(worst, 1e-6)
+
+	def test_a_soft_groove_passes_and_a_v_fails(self):
+		def groove(b):
+			u = np.clip(np.abs(b) / 24.0, 0, 1)
+			return 77.0 - 3.0 * u * u * (3 - 2 * u)
+		self.assertLess(self.read(groove)[1], 12.0)
+		self.assertGreater(self.read(lambda b: 77.0 - 3.0 * np.clip(np.abs(b) / 4.0, 0, 1))[1], 12.0)
+
+	def test_it_says_where(self):
+		_, _, where = self.read(lambda b: 77.0 - 3.0 * np.clip(np.abs(b - 6.0) / 4.0, 0, 1))
+		self.assertEqual(where[0] % 2, 0.0)
+		self.assertLess(abs(where[1] - 6.0), 4.5)
 
 
 class ProvenanceTest(unittest.TestCase):
 	# Our model's scripts never open the old model or the vendor downloads (the
-	# plan's Provenance check): no line of their code names them. far.py,
-	# fresh.py and pose.json serve the old model until the swap retires them.
+	# plan's Provenance check): no line of their code names them. fresh.py
+	# serves the old model until #312 retires it.
 	OURS = ["build.py", "stages.py", "check.py", "outline.py", "views.py", "fetch.py", "render.py",
 		"../verify/model.py", "../verify/camera.py", "../verify/photos.py", "../verify/cast.py", "../verify/crop.py", "../verify/view.py"]
 	FORBIDDEN = re.compile(r"downloads|fa18c-far|stores\.glb|fa18c\.glb|pose\.json|far\.py|fresh\.py")
@@ -116,6 +190,39 @@ class GeometryTest(unittest.TestCase):
 		chain = np.array([[[2, 0], [3, 0]], [[1, 0], [2, 0]], [[0, 0], [1, 0]], [[3, 0], [4, 0]]], float)
 		(loop,) = check.loops(chain)
 		self.assertEqual([tuple(p) for p in loop], [(0, 0), (1, 0), (2, 0), (3, 0), (4, 0)])
+
+	def test_inverted_finds_a_closed_island_turned_inward(self):
+		# a box turned out passes, the same box turned in is found with its
+		# volume, and beside an outward one only the inward island counts,
+		# far from the origin as a part's islands lie
+		v, f = box((400, 100, 30), (410, 102, 33))
+		out = np.asarray(v, float)[np.asarray(f)]
+		inward = out[:, ::-1]
+		self.assertEqual(check.inverted(out), [])
+		(volume,) = check.inverted(inward)
+		self.assertAlmostEqual(volume, -60.0, places=6)
+		self.assertEqual(len(check.inverted(np.concatenate([out + [0, 0, 20], inward]))), 1)
+
+	def test_inverted_judges_an_island_without_faces_touching_it_at_corners(self):
+		# a thin closed slab turned out (the cabin scoop's door), with a broad
+		# flap at each side touching it at one corner and sharing none of its
+		# edges, facing each other: joined at the corners, the three enclose
+		# -47 in3 wherever the volume is taken from; judged as the build's
+		# islands are, the slab stands alone, turned out
+		v, f = box((400, 100, 30), (410, 100.1, 33))
+		slab = np.asarray(v, float)[np.asarray(f)]
+		flaps = np.array([[[400, 100, 33], [400, 110, 33], [410, 110, 33]], [[400, 100, 30], [410, 110, 30], [400, 110, 30]]], float)
+		self.assertEqual(check.inverted(np.concatenate([slab, flaps])), [])
+
+	def test_inverted_leaves_an_open_shell_unjudged(self):
+		# a box with one end left open turned in, as an inlet's skin and duct
+		# or a well are open shells: its volume swings with the origin, so it
+		# is not judged
+		v, f = box((400, 100, 30), (410, 102, 33))
+		inward = np.asarray(v, float)[np.asarray(f)][:, ::-1]
+		ends = np.abs(inward[:, :, 0] - 400).max(axis=1) < 1e-9
+		self.assertEqual(ends.sum(), 2)
+		self.assertEqual(check.inverted(inward[~ends]), [])
 
 	def test_leading_sweep(self):
 		# an untapered wing's leading edge sweeps as its quarter chord does
@@ -186,6 +293,80 @@ class GeometryTest(unittest.TestCase):
 			self.assertIn("layout.motion", run.stderr)
 
 
+class UnoccludedTest(unittest.TestCase):
+	# The ambient occlusion check.py casts as build.py's lend() does
+	# (unoccluded()), at a point facing up: an open sky with a floor 200 in
+	# below, lying on a floor, under a roof 40 in up, under the roof with a
+	# round hole 40 in across overhead (half the cosine-weighted sky; 0.29
+	# were the rays spread evenly over the hemisphere)
+	@staticmethod
+	def plane(z, big=1e4):
+		return np.array([[[-big, -big, z], [big, -big, z], [big, big, z]], [[-big, -big, z], [big, big, z], [-big, big, z]]])
+
+	def cast(self, tris):
+		return float(check.unoccluded(tris, np.array([[0.0, 0.0, 0.0]]), np.array([[0.0, 0.0, 1.0]]))[0])
+
+	def test_an_open_sky_is_unoccluded_and_a_roof_hides_it_all(self):
+		self.assertEqual(self.cast(self.plane(-200.0)), 1.0)
+		self.assertEqual(self.cast(self.plane(40.0)), 0.0)
+
+	def test_a_point_on_a_face_is_not_shaded_by_that_face(self):
+		self.assertEqual(self.cast(self.plane(0.0)), 1.0)
+
+	def test_a_face_a_hair_over_the_point_does_not_shade_it(self):
+		# a thousandth of an inch up, inside the tenth of a millimetre the
+		# rays start off the face, as build.py's do
+		self.assertEqual(self.cast(np.concatenate([self.plane(0.0), self.plane(0.001)])), 1.0)
+
+	def test_a_hole_overhead_passes_its_share_of_the_cosine_weighted_sky(self):
+		ring = [(40 * math.cos(2 * math.pi * k / 256), 40 * math.sin(2 * math.pi * k / 256)) for k in range(256)]
+		quads = [((x0, y0, 40.0), (x1, y1, 40.0), (1e4 * x1, 1e4 * y1, 40.0), (1e4 * x0, 1e4 * y0, 40.0)) for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1])]
+		holed = np.array([t for a, b, c, d in quads for t in ((a, b, c), (a, c, d))])
+		self.assertAlmostEqual(self.cast(holed), 0.5, delta=0.04)
+
+
+class AcrossTest(unittest.TestCase):
+	# The points a narrow strip's light is judged at (check.across()), at a
+	# triangle's middle from its longest edge to the side opposite
+	def test_they_run_from_the_longest_edge_to_the_side_opposite_at_the_middle(self):
+		# a sliver 6 long and 0.3 across, its far corner a third of the way
+		# along: its middle (8/3 along) lies past that corner, so the far end
+		# is on the side from the far corner to the long edge's end
+		t = np.array([[0.0, 0.0, 0.0], [6.0, 0.0, 0.0], [2.0, 0.3, 0.0]])
+		points = check.across(t)
+		self.assertEqual(points.shape, (5, 3))
+		np.testing.assert_allclose(points[:, 0], 8 / 3)
+		np.testing.assert_allclose(points[0], [8 / 3, 0.0, 0.0], atol=1e-12)
+		np.testing.assert_allclose(points[-1, 1], 0.25)
+		np.testing.assert_allclose(np.diff(points[:, 1]), 0.25 / 4)
+
+	def test_a_far_corner_past_the_middle_puts_the_far_end_on_the_side_from_the_start(self):
+		t = np.array([[0.0, 0.0, 0.0], [6.0, 0.0, 0.0], [4.0, 0.3, 0.0]])
+		points = check.across(t)
+		np.testing.assert_allclose(points[:, 0], 10 / 3)
+		np.testing.assert_allclose(points[-1], [10 / 3, 0.25, 0.0], atol=1e-12)
+
+
+class ShownTest(unittest.TestCase):
+	# The shade an atlas brightness shows on a face (check.shown()), the
+	# inverse of build.py's paint: the grey there times 0.4 + 0.6 of the shade
+	def grey(self, colour):
+		return float(np.dot(colour, [0.299, 0.587, 0.114])) / 255
+
+	def test_a_face_up_shows_its_shade_on_the_upper_grey_and_one_facing_down_on_the_lower(self):
+		p = check.FACTS["layout"]["paint"]
+		for shade in (0.0, 0.3, 1.0):
+			self.assertAlmostEqual(check.shown(self.grey(p["upper"]) * (0.4 + 0.6 * shade), [0.0, 1.0, 0.0]), shade, places=9)
+			self.assertAlmostEqual(check.shown(self.grey(p["lower"]) * (0.4 + 0.6 * shade), [0.0, -1.0, 0.0]), shade, places=9)
+
+	def test_a_face_in_the_turn_shows_it_on_the_greys_blended_as_the_build_blends_them(self):
+		p = check.FACTS["layout"]["paint"]
+		start, end = p["turn"]
+		f = 0.25 * 0.25 * (3 - 2 * 0.25)   # a quarter of the way through the turn, eased
+		grey = self.grey(p["upper"]) * (1 - f) + self.grey(p["lower"]) * f
+		self.assertAlmostEqual(check.shown(grey * (0.4 + 0.6 * 0.7), [0.0, start + (end - start) / 4, 0.0]), 0.7, places=9)
+
+
 class BuriedTest(unittest.TestCase):
 	# A flush lens's outer face under the skin it stands on (check.buried()),
 	# on models of boxes: a lens plate on the right at BL 50-50.2 and a
@@ -208,6 +389,418 @@ class BuriedTest(unittest.TestCase):
 
 	def test_a_lens_half_under_the_skin_reads_half(self):
 		self.assertAlmostEqual(self.share(((370.0, 117.6, 0.0), (400.0, 125.0, 51.0))), 0.5, places=6)
+
+
+class CastEdgeTest(unittest.TestCase):
+	# A closed door's free edge against the photos' casts (check.cast_edge):
+	# a flat door from FS 233 to 280, hinged at BL 6, its free edge at BL
+	# -8.25, or tapering in to -6.8 at its aft end as the old door did, cut
+	# across at a station as two corners only, the edge's ends, as a door
+	# whose edge runs along the skin's grid is
+	CAST = {"a": [[234.4, -8.33], [275.5, -8.31]], "b": [[241.1, -7.81], [278.9, -8.07]]}
+
+	def section(self, aft=-8.25):
+		def cut(fs):
+			if not 233.0 <= fs <= 280.0:
+				return np.zeros((0, 3))
+			return np.array([[fs, 87.0, -8.25 + (aft + 8.25) * (fs - 233.0) / 47.0], [fs, 87.0, 6.0]])
+		return cut
+
+	def test_reads_the_free_edge_at_each_cast(self):
+		rows = check.cast_edge(self.section(), self.CAST)
+		self.assertEqual([(p, fs) for p, fs, _, _ in rows], [("a", 234.4), ("a", 275.5), ("b", 241.1), ("b", 278.9)])
+		for _, _, want, got in rows:
+			self.assertAlmostEqual(got, -8.25, places=6)
+			self.assertLess(abs(got - want), 0.5)
+
+	def test_a_tapered_edge_misses_the_aft_casts(self):
+		rows = {(p, fs): got - want for p, fs, want, got in check.cast_edge(self.section(aft=-6.79), self.CAST)}
+		self.assertGreater(rows[("b", 278.9)], 0.5)
+		self.assertGreater(rows[("a", 275.5)], 0.5)
+
+	def test_a_station_the_door_does_not_reach_is_an_error(self):
+		with self.assertRaises(KeyError):
+			check.cast_edge(self.section(), {"a": [[300.0, -8.3]]})
+
+
+class HingedTest(unittest.TestCase):
+	# Each hinged surface's seam (check.hinged(), build.py hinges()): a panel
+	# FS 500-520 and two surfaces behind it side by side, FS 520-530, the
+	# first outboard (BL 80-100) and the second inboard (BL 60-80), each
+	# lying against the panel's aft face and against each other at BL 80;
+	# WL 110-112, on both sides
+	FAMILY = [("panel", ("first", "second"))]
+
+	def jet(self, folder, second=(520.0, 530.0), aft=0.0):
+		# the panel and surfaces as a jet in `folder`, `aft` inches further aft
+		nodes = []
+		for side, sign in (("left", -1), ("right", 1)):
+			ends = lambda a, b: (min(sign * a, sign * b), max(sign * a, sign * b))
+			for name, (f0, f1), (b0, b1) in (("panel", (500, 520), (60, 100)), ("first", (520, 530), (80, 100)), ("second", second, (60, 80))):
+				lo, hi = ends(b0, b1)
+				nodes.append({"name": f"{name}_{side}", "mesh": box_mesh([f0 + aft, 110, lo], [f1 + aft, 112, hi])})
+		path, points = Path(folder) / "m.glb", Path(folder) / "m.json"
+		glb(path, nodes)
+		points.write_text(json.dumps({"joints": {}, "points": {}}))
+		return check.Jet(path, points)
+
+	def seams(self, second=(520.0, 530.0)):
+		with tempfile.TemporaryDirectory() as d:
+			return check.hinged(self.jet(d, second), self.FAMILY)
+
+	def test_each_draws_its_edge_with_the_panel_and_the_first_the_edge_they_share(self):
+		# the first: round its face on the panel's (top, bottom and outer end;
+		# the inner corner lies between two faces lying on parts) and round
+		# its face on the second's; the second: round its face on the panel's
+		# alone, the edge the two share drawn once, by the first
+		seams = self.seams()
+		for side, sign in (("left", -1), ("right", 1)):
+			first, ups = seams[f"first_{side}"]
+			second, _ = seams[f"second_{side}"]
+			self.assertEqual((len(first), len(second)), (6, 3), side)
+			on_panel = lambda s: np.allclose(s[:, 0], 520.0)
+			on_second = lambda s: np.allclose(s[:, 2], sign * 80.0)
+			self.assertTrue(all(on_panel(s) or on_second(s) for s in first), first)
+			self.assertEqual(sum(on_second(s) for s in first), 3)
+			self.assertTrue(all(on_panel(s) and not on_second(s) for s in second), second)
+			# each with its open face's normal: up along the top, down along the bottom
+			for s, up in zip(first, ups):
+				if np.allclose(s[:, 1], 112.0):
+					np.testing.assert_allclose(up, [0.0, 1.0, 0.0], atol=1e-6)
+				if np.allclose(s[:, 1], 110.0):
+					np.testing.assert_allclose(up, [0.0, -1.0, 0.0], atol=1e-6)
+
+	def test_a_surface_standing_off_its_panel_is_refused(self):
+		# the second a tenth of an inch aft of the panel lies only on the first,
+		# whose seam that is: none of its own to draw
+		with self.assertRaisesRegex(ValueError, "second_left lies against none"):
+			self.seams(second=(520.1, 530.1))
+
+	def test_the_tones_step_across_a_seam_as_the_build_lays_them(self):
+		# the panels' tones check.py reads the paint over (laid()) step across
+		# the first's seam as finish.tones() steps them across the seams
+		# hinged() finds, keyed by each surface's name: the panel's top 2 in
+		# ahead of it and the first's 2 in behind it apart, the skin 30 in
+		# off both at 1. Far aft of the jet (FS 1200-1230), where no line
+		# layout.panels gives reaches
+		from unittest import mock
+		finish = check.finishing()
+		wear = check.FACTS["layout"]["weathering"]
+		points = np.array([[1218.0, 112.0, -90.0], [1222.0, 112.0, -90.0], [1260.0, 112.0, -90.0]])
+		normals = np.tile([0.0, 1.0, 0.0], (3, 1))
+		with tempfile.TemporaryDirectory() as d, mock.patch.object(check, "HINGED", self.FAMILY):
+			jet = self.jet(d, aft=700.0)
+			tone = check.laid(jet, points, normals)
+			seams = check.hinged(jet)
+		segments = np.concatenate([s for s, _ in seams.values()])
+		keys = np.concatenate([np.full(len(s), finish.named(n)) for n, (s, _) in seams.items()])
+		blender = lambda v: np.stack([-v[..., 0], -v[..., 2], v[..., 1]], -1)
+		want = finish.tones(blender(points), blender(normals), blender(segments), finish.joined(segments, keys), wear["tone"], wear["reach"])
+		np.testing.assert_allclose(tone, want, atol=1e-9)
+		self.assertGreater(abs(tone[0] - tone[1]), 0.001, tone)
+		self.assertAlmostEqual(tone[2], 1.0, places=9)
+
+
+class RootTest(unittest.TestCase):
+	# The wing root's rows (check.py root(), layout.wing root and layout.lex
+	# aft): the skin's top over a station and buttline is the highest surface
+	# there (skin_top()), and a section's thickness is read off its lower half,
+	# so the root's upper skin standing above its airfoil leaves the cited
+	# thickness as it is (thickness())
+	@staticmethod
+	def plate(waterline, fs=(400, 500), bl=(40, 60)):
+		a, b, c, d = [fs[0], waterline, bl[0]], [fs[1], waterline, bl[0]], [fs[1], waterline, bl[1]], [fs[0], waterline, bl[1]]
+		return np.array([[a, b, c], [a, c, d]], float)
+
+	def test_the_skin_top_is_the_highest_surface_over_the_point(self):
+		both = np.concatenate([self.plate(110.0), self.plate(115.0)])
+		self.assertAlmostEqual(check.skin_top(both, 450.0, 50.0), 115.0)
+		self.assertAlmostEqual(check.skin_top(self.plate(110.0), 450.0, 50.0), 110.0)
+
+	def test_a_sloping_skin_reads_its_height_at_the_point(self):
+		sloped = np.array([[[400, 100, 40], [500, 120, 40], [500, 120, 60]], [[400, 100, 40], [500, 120, 60], [400, 100, 60]]], float)
+		self.assertAlmostEqual(check.skin_top(sloped, 425.0, 50.0), 105.0)
+
+	def test_no_skin_over_the_point_reads_none(self):
+		self.assertIsNone(check.skin_top(self.plate(110.0), 450.0, 70.0))
+
+	@staticmethod
+	def section(bump=0.0):
+		# a symmetric 5% section of 100 in chord at WL 100 (its thickest at 0.4,
+		# a NACA 65A's), optionally a bump on its upper skin around 0.3
+		xs = np.linspace(0, 1, 201)
+		half = np.where(xs <= 0.4, 2.5 * np.sin(np.pi / 2 * xs / 0.4), 2.5 * np.cos(np.pi / 2 * (xs - 0.4) / 0.6))
+		upper = half + bump * np.exp(-((xs - 0.3) / 0.1) ** 2)
+		q = np.concatenate([np.stack([400 + 100 * xs, 100 + upper, np.full_like(xs, 56.9)], 1), np.stack([400 + 100 * xs, 100 - half, np.full_like(xs, 56.9)], 1)])
+		return q
+
+	def test_a_symmetric_section_reads_its_thickness_and_where(self):
+		share, where = check.thickness(self.section())
+		self.assertAlmostEqual(share, 0.05, places=3)
+		self.assertAlmostEqual(where, 0.4, delta=0.02)
+
+	def test_an_upper_skin_standing_above_the_airfoil_leaves_the_thickness_as_cited(self):
+		share, _ = check.thickness(self.section(bump=3.0))
+		self.assertAlmostEqual(share, 0.05, places=3)
+
+
+class PanelLinesTest(unittest.TestCase):
+	# Every panel line layout.panels gives against the skin (check.panel_lines()):
+	# those cast by hand and mirrored, and those marked in the photos (cast)
+	# with the mirror images of those marked "mirror", each keyed as build.py
+	# given_lines() counts them, so a row names the line the paint would
+	# refuse; on a plate of skin at WL 120
+	plate = np.array([[[590, 120, -60], [710, 120, -60], [710, 120, 60]], [[590, 120, -60], [710, 120, 60], [590, 120, 60]]], float)
+	panels = {"lines": [[[610, 120, 10], [620, 120, 10]]], "mirrored": [[[630, 120, 20], [640, 120, 20]]],
+		"cast": [{"name": "on", "points": [[650, 120, 30], [660, 120, 30]], "mirror": True},
+			{"name": "off", "points": [[670, 122, 40], [680, 122, 40]], "mirror": False}]}
+
+	def rows(self, panels, plate=None):
+		return {r["what"].split(" (")[0]: r for r in check.panel_lines(self.plate if plate is None else plate, panels)}
+
+	def test_a_marked_line_off_the_skin_fails_under_the_key_the_build_gives_it(self):
+		# 0 the hand-cast line, 1 and 2 the mirrored one's two sides, 3 and 4
+		# the marked ones, 5 the first's mirror image
+		rows = self.rows(self.panels)
+		self.assertEqual(sorted(rows), [f"panel line {k}" for k in range(6)])
+		self.assertTrue(check.failed(rows["panel line 4"]))
+		self.assertAlmostEqual(rows["panel line 4"]["measured"], 2.0, places=6)
+		self.assertFalse(any(check.failed(rows[f"panel line {k}"]) for k in (0, 1, 2, 3, 5)))
+
+	def test_its_key_is_the_one_build_py_counts(self):
+		tree = ast.parse((HERE / "build.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "given_lines"]
+		space = {"LAYOUT": {"panels": self.panels}}
+		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), space)
+		built = [[list(map(float, q)) for q in line] for line in space["given_lines"]()]
+		checked = [[list(map(float, q)) for q in line] for line in check.given_lines(self.panels)]
+		self.assertEqual(built, checked)
+		self.assertEqual(built[4], [[670, 122, 40], [680, 122, 40]])
+		self.assertEqual(built[5], [[650, 120, -30], [660, 120, -30]])
+
+	def test_a_marked_lines_mirror_image_is_checked_on_its_own_side(self):
+		# on a plate on the right side only, the mirror image of a line marked
+		# on the right has no skin under it
+		right = self.plate.copy()
+		right[..., 2] = np.where(right[..., 2] < 0, 1.0, right[..., 2])
+		with self.assertRaises(KeyError):
+			self.rows({"lines": [], "mirrored": [], "cast": [{"name": "on", "points": [[650, 120, 30], [660, 120, 30]], "mirror": True}]}, right)
+		self.assertEqual(sorted(self.rows({"lines": [], "mirrored": [], "cast": [{"name": "on", "points": [[650, 120, 30], [660, 120, 30]], "mirror": False}]}, right)), ["panel line 0"])
+
+	def test_a_line_with_no_skin_near_it_is_missing(self):
+		with self.assertRaises(KeyError):
+			list(check.panel_lines(self.plate, {"lines": [], "mirrored": [], "cast": [{"name": "far", "points": [[900, 120, 0], [910, 120, 0]]}]}))
+
+
+def rewrite(path, change):
+	# rewrite a GLB's JSON chunk through change(document), its binary as it was
+	data = Path(path).read_bytes()
+	length = int.from_bytes(data[12:16], "little")
+	document, rest = json.loads(data[20:20 + length]), data[20 + length:]
+	change(document)
+	text = json.dumps(document).encode()
+	text += b" " * (-len(text) % 4)
+	Path(path).write_bytes(struct.pack("<III", 0x46546C67, 2, 20 + len(text) + len(rest)) + struct.pack("<II", len(text), 0x4E4F534A) + text + rest)
+
+
+class GlassTest(unittest.TestCase):
+	# The glass (check.glass()), on a model of boxes: the fixed windscreen in
+	# its gold, the canopy's glass and its frame's paint, each glass carrying
+	# its pane's measured transmission and marked see-through, the
+	# windscreen's reflection its measured colour; then each broken in turn
+	G = check.FACTS["layout"]["glass"]
+
+	def results(self, broken=None):
+		parts = {"windscreen": ("windscreen", box((1, 0, -0.3), (2, 0.5, 0.3))), "canopy": ("glass", box((-1, 0, -0.3), (1, 0.5, 0.3)))}
+		face = 2 * self.G["index"] / (self.G["index"] ** 2 + 1)
+		colours = {name: tuple(c * face for c in self.G[name]) for name in ("glass", "windscreen")}
+		index = {"glass": self.G["index"], "windscreen": self.G["index"]}
+		blend = {"glass", "windscreen"}
+		frame = {"canopy": "paint"}
+		specular = {"windscreen": tuple(self.G["reflection"])}
+		if broken:
+			broken(parts, colours, blend, frame, specular, index)
+		with tempfile.TemporaryDirectory() as d:
+			path = Path(d) / "m.glb"
+			glb(path, [{"name": n, "mesh": m, "material": f} for n, (f, m) in parts.items()], colours)
+
+			def change(document):
+				names = [m["name"] for m in document["materials"]]
+				for m in document["materials"]:
+					if m["name"] in blend:
+						m["alphaMode"] = "BLEND"
+					if m["name"] in specular:
+						m.setdefault("extensions", {})["KHR_materials_specular"] = {"specularColorFactor": list(specular[m["name"]])}
+					if m["name"] in index:
+						m.setdefault("extensions", {})["KHR_materials_ior"] = {"ior": index[m["name"]]}
+				for node in document["nodes"]:
+					if node["name"] in frame:
+						primitive = document["meshes"][node["mesh"]]["primitives"][0]
+						document["meshes"][node["mesh"]]["primitives"].append({**primitive, "material": names.index(frame[node["name"]])})
+			rewrite(path, change)
+			(Path(d) / "m.json").write_text(json.dumps({"joints": {}, "points": {}}))
+			rows = list(check.glass(check.Jet(path, Path(d) / "m.json")))
+		return [r["what"] for r in rows if check.failed(r)], len(rows)
+
+	def test_glass_built_to_the_photos_passes(self):
+		self.assertEqual(self.results(), ([], 10))
+
+	def test_a_windscreen_off_its_measured_tint_fails(self):
+		def broken(parts, colours, blend, frame, specular, index):
+			colours["windscreen"] = colours["glass"]
+		self.assertEqual(self.results(broken)[0], ["windscreen's base colour off its face-on transmission, linear"])
+
+	def test_a_pane_at_its_measured_colour_unscaled_by_the_physics_fails(self):
+		def broken(parts, colours, blend, frame, specular, index):
+			colours["glass"] = tuple(self.G["glass"])
+		self.assertEqual(self.results(broken)[0], ["glass's base colour off its face-on transmission, linear"])
+
+	def test_a_pane_without_its_index_fails(self):
+		def broken(parts, colours, blend, frame, specular, index):
+			del index["windscreen"]
+		self.assertEqual(self.results(broken)[0], ["windscreen's refractive index (IOR)"])
+
+	def test_glass_drawn_opaque_fails(self):
+		def broken(parts, colours, blend, frame, specular, index):
+			blend.discard("glass")
+		self.assertEqual(self.results(broken)[0], ["glass marked see-through (OPAQUE)"])
+
+	def test_a_windscreen_in_the_canopy_glass_fails(self):
+		def broken(parts, colours, blend, frame, specular, index):
+			parts["windscreen"] = ("glass", parts["windscreen"][1])
+		failed = self.results(broken)[0]
+		self.assertIn("windscreen wearing windscreen (it wears glass)", failed)
+
+	def test_a_windscreen_reflecting_uncoloured_fails(self):
+		def broken(parts, colours, blend, frame, specular, index):
+			del specular["windscreen"]
+		self.assertEqual(self.results(broken)[0], ["windscreen's reflection colour off its measured reflection, linear"])
+
+	def test_a_canopy_reflecting_the_windscreen_gold_fails(self):
+		def broken(parts, colours, blend, frame, specular, index):
+			specular["glass"] = specular["windscreen"]
+		self.assertEqual(self.results(broken)[0], ["glass's reflection colour off its measured reflection, linear"])
+
+
+class LensesTest(unittest.TestCase):
+	# The lamps' lenses (check.lenses()), on models of boxes built to
+	# layout.lights lenses: each wearing its glass's finish in its measured
+	# colour, the LEX lenses full width over their forward 60% and narrowed to
+	# their aft share behind, the strobes, the tail light and the fold lights
+	# their measured sizes; then each broken in turn
+	L = check.FACTS["layout"]["lights"]["lenses"]
+
+	def lens(self, at, length, up, across):
+		# a box about [FS, WL, BL], its length along the station, its height up
+		# and its width across, in source inches
+		i, (f, w, b) = 0.0254, at
+		return box(((456 - f - length / 2) * i, (w - up / 2 - 105) * i, (b - across / 2) * i), ((456 - f + length / 2) * i, (w + up / 2 - 105) * i, (b + across / 2) * i))
+
+	def tapered(self, at, length, width, aft):
+		# the LEX lens: full width over its forward 60%, its aft share behind
+		f, w, b = at
+		front, back = self.lens((f - length / 2 + 0.3 * length, w, b), 0.6 * length, width, 0.2), self.lens((f + 0.3 * length, w, b), 0.4 * length, width * aft, 0.2)
+		return np.concatenate([front[0], back[0]]), np.concatenate([front[1], back[1] + len(front[0])])
+
+	def results(self, broken=None):
+		L, points = self.L, check.FACTS["layout"]["lights"]["points"]
+		parts = {}
+		for side, sign in (("left", -1), ("right", 1)):
+			f, w, b = points[f"position_lex_{side}"]["at"]
+			parts[f"lamp_position_lex_{side}"] = self.tapered((f, w, b), L["lex"]["length"], L["lex"]["width"], L["lex"]["aft"])
+			f, w, b = points[f"strobe_{side}"]["at"]
+			parts[f"lamp_strobe_{side}"] = self.lens((f, w, b), L["strobe"]["length"], L["strobe"]["width"], 0.2)
+			f, w, b = points[f"position_fold_{side}"]["at"]
+			parts[f"lamp_position_fold_{side}"] = self.lens((f, w, b), L["fold"]["width"], L["fold"]["width"], L["fold"]["width"])
+		parts["lamp_position_tail"] = self.lens(points["position_tail"]["at"], 0.2, L["tail"]["diameter"], L["tail"]["diameter"])
+		finishes = dict(check.LENSES)
+		colours = {name: tuple(np.where(np.asarray(c) / 255 <= 0.04045, np.asarray(c) / 255 / 12.92, ((np.asarray(c) / 255 + 0.055) / 1.055) ** 2.4)) for name, c in L["colours"].items()}
+		if broken:
+			broken(parts, finishes, colours)
+		with tempfile.TemporaryDirectory() as d:
+			glb(Path(d) / "m.glb", [{"name": n, "mesh": m, "material": finishes[n]} for n, m in parts.items()], colours)
+			(Path(d) / "m.json").write_text(json.dumps({"joints": {}, "points": {}}))
+			rows = list(check.lenses(check.Jet(Path(d) / "m.glb", Path(d) / "m.json")))
+		return [r["what"] for r in rows if check.failed(r)], len(rows)
+
+	def test_lenses_built_to_the_photos_pass(self):
+		failed, count = self.results()
+		self.assertEqual(failed, [])
+		self.assertEqual(count, 4 + 7 + 2 * 5 + 2 + 2)
+
+	def test_a_lens_in_the_strips_finish_fails(self):
+		def broken(parts, finishes, colours):
+			finishes["lamp_position_lex_right"] = "lights"
+		self.assertEqual(self.results(broken)[0], ["lamp_position_lex_right wearing starboard (it wears lights)"])
+
+	def test_a_finish_off_the_photos_colour_fails(self):
+		def broken(parts, finishes, colours):
+			colours["starboard"] = colours["port"]
+		self.assertEqual(self.results(broken)[0], ["starboard lenses' base colour off the photos', linear"])
+
+	def test_a_strobe_too_short_fails(self):
+		def broken(parts, finishes, colours):
+			f, w, b = check.FACTS["layout"]["lights"]["points"]["strobe_left"]["at"]
+			parts["lamp_strobe_left"] = self.lens((f, w, b), 7.0, self.L["strobe"]["width"], 0.2)
+		self.assertEqual(self.results(broken)[0], ["strobe_left lens's length"])
+
+	def test_a_lex_lens_not_narrowing_aft_fails(self):
+		def broken(parts, finishes, colours):
+			f, w, b = check.FACTS["layout"]["lights"]["points"]["position_lex_left"]["at"]
+			parts["lamp_position_lex_left"] = self.lens((f, w, b), self.L["lex"]["length"], self.L["lex"]["width"], 0.2)
+		self.assertEqual(self.results(broken)[0], ["position_lex_left lens's width near its aft end (5/6 of the way aft)"])
+
+	def test_a_tail_lens_too_small_and_a_fold_lens_too_wide_fail(self):
+		def broken(parts, finishes, colours):
+			points = check.FACTS["layout"]["lights"]["points"]
+			parts["lamp_position_tail"] = self.lens(points["position_tail"]["at"], 0.2, 1.0, 1.0)
+			parts["lamp_position_fold_right"] = self.lens(points["position_fold_right"]["at"], 1.2, 1.2, 2.0)
+		self.assertEqual(self.results(broken)[0], ["position_fold_right lens across", "tail light's lens up", "tail light's lens across"])
+
+	def test_a_lens_not_built_is_missing(self):
+		def broken(parts, finishes, colours):
+			del parts["lamp_strobe_right"]
+		with self.assertRaises(KeyError):
+			self.results(broken)
+
+
+class SlotTest(unittest.TestCase):
+	# A slot cut down through a surface (check.slot_open()), on triangles in
+	# [FS, WL, BL] inches: a top at WL 127 from BL 10 to 50 over FS 400-460,
+	# with or without the strip BL 24.3-27.3, FS 405-450 taken out, and a floor
+	# at WL 110 beneath it
+	ends = np.array([[408.7, 127.0, 25.8], [446.7, 127.0, 25.8]])
+
+	def quad(self, f0, f1, b0, b1, wl):
+		a, b, c, d = [[f0, wl, b0], [f1, wl, b0], [f1, wl, b1], [f0, wl, b1]]
+		return [[a, b, c], [a, c, d]]
+
+	def surface(self, cut):
+		tris = self.quad(400, 460, 10, 50, 110.0)
+		if cut:
+			for f0, f1, b0, b1 in ((400, 460, 10, 24.3), (400, 460, 27.3, 50), (400, 405, 24.3, 27.3), (450, 460, 24.3, 27.3)):
+				tris += self.quad(f0, f1, b0, b1, 127.0)
+		else:
+			tris += self.quad(400, 460, 10, 50, 127.0)
+		return np.array(tris, float)
+
+	def test_an_open_slot_drops_to_its_floor_and_leaves_the_top_beside_it(self):
+		drop, beside = check.slot_open(self.surface(True), self.ends, 1)
+		self.assertAlmostEqual(drop, 17.0, places=6)
+		self.assertAlmostEqual(beside, 0.0, places=6)
+
+	def test_an_uncut_top_does_not_drop(self):
+		drop, beside = check.slot_open(self.surface(False), self.ends, 1)
+		self.assertAlmostEqual(drop, 0.0, places=6)
+		self.assertAlmostEqual(beside, 0.0, places=6)
+
+	def test_a_top_cut_away_beside_the_slot_reads_how_far_it_falls(self):
+		drop, beside = check.slot_open(self.quad_only_floor(), self.ends, 1)
+		self.assertEqual(drop, 17.0)
+		self.assertAlmostEqual(beside, 17.0, places=6)
+
+	def quad_only_floor(self):
+		return np.array(self.quad(400, 460, 10, 50, 110.0), float)
 
 
 class AloftTest(unittest.TestCase):
@@ -1415,6 +2008,100 @@ class TipsTest(unittest.TestCase):
 		k = self.tips.kinds()
 		self.assertEqual(k["wing"]["span"][0], check.FACTS["layout"]["wing"]["buttline"])
 		self.assertAlmostEqual(k["stabilator"]["span"][1] - k["stabilator"]["span"][0], check.value(check.FACTS["stabilator"]["exposed"]) * 6)
+
+
+class PaintTest(unittest.TestCase):
+	def test_a_texel_takes_its_longer_step_as_the_build_does(self):
+		# a face stretched along one of the atlas's axes: build.py texel_size()
+		# takes a texel's largest step to a neighbour, and draws its heads by it
+		face = np.array([[0.0, 0.0, 0.0], [4.4, 0.0, 0.0], [0.0, 3.5, 0.0]])
+		uv = np.array([[0.0, 0.0], [10.0, 0.0], [0.0, 10.0]]) / 4096
+		self.assertAlmostEqual(check.texel_of(face, uv, 4096), 0.44)
+		square = np.array([[0.0, 0.0, 0.0], [3.5, 0.0, 0.0], [0.0, 3.5, 0.0]])
+		self.assertAlmostEqual(check.texel_of(square, uv, 4096), 0.35)
+
+	def test_a_head_reads_the_photos_shade_on_fine_texels_and_fades_on_coarse(self):
+		# drawn as the build draws it: on texels far finer than the head it
+		# reads its own shade against the paint between heads, and lighter as
+		# the texel grows past it
+		fine, usual, coarse = (check.drawn(t, 0.92, 0.14, 0.71) for t in (0.04, 0.35, 0.6))
+		self.assertAlmostEqual(fine, 0.71, delta=0.02)
+		self.assertTrue(fine < usual < coarse < 1.0)
+		self.assertAlmostEqual(usual, 0.939, delta=0.01)                  # each texel darkened by the share of it a head covers
+		# heads closer than a texel run together into a line: no dots stand
+		# out against the paint between them
+		self.assertGreater(check.drawn(0.35, 0.2, 0.14, 0.71), 0.99)
+		self.assertEqual(check.drawn(0.35, 0.92, 0.14, 1.0), 1.0)        # undrawn heads read the paint
+
+	def test_a_row_reads_its_own_heads_phase_across_the_texels(self):
+		# a face whose texels are 0.35 in: heads on the texels' corners read
+		# the four round each at a share's tenth, on their centres the one
+		# under each at half; the paint between them 1; heads at random
+		# phases read as drawn() has them
+		size, t = 4096, 0.35
+		face = np.array([[0.0, 0.0, 0.0], [t * 100, 0.0, 0.0], [0.0, t * 100, 0.0]])
+		uv = np.array([[0.0, 0.0], [100.0, 0.0], [0.0, 100.0]]) / size
+		corners = np.array([[10 * t, 10 * t, 0.0], [16 * t, 10 * t, 0.0], [22 * t, 10 * t, 0.0]])
+		centres = corners + [0.5 * t, 0.5 * t, 0.0]
+		share = lambda gap: np.clip((0.14 - gap) / t + 0.5, 0, 1) * (0.28 / t) ** 2
+		np.testing.assert_allclose(check.phased(face, uv, size, corners, corners, 0.14, 0.71), 1 - 0.29 * share(t / math.sqrt(2)))
+		np.testing.assert_allclose(check.phased(face, uv, size, centres, centres, 0.14, 0.71), 1 - 0.29 * share(0.0))
+		self.assertAlmostEqual(check.phased(face, uv, size, corners, corners, 0.14, 0.71)[0], 0.964, delta=0.002)
+		np.testing.assert_allclose(check.phased(face, uv, size, corners[:2] + [3 * t, 0.0, 0.0], corners, 0.14, 0.71), 1.0)
+		np.testing.assert_allclose(check.phased(face, uv, size, corners, np.zeros((0, 3)), 0.14, 0.71), 1.0)   # undrawn
+		rng = np.random.default_rng(0)
+		heads, middles = [], []
+		for _ in range(300):
+			o, a = 30 * t + rng.random(2) * t, rng.random() * math.pi
+			d = np.array([math.cos(a), math.sin(a), 0.0])
+			row = np.array([o[0], o[1], 0.0]) + np.arange(-3, 4)[:, None] * 0.92 * d
+			heads.append(check.phased(face, uv, size, row[3:4], row, 0.14, 0.71)[0])
+			middles.append(check.phased(face, uv, size, row[3:4] + 0.46 * d, row, 0.14, 0.71)[0])
+		self.assertAlmostEqual(np.median(heads) / np.median(middles), check.drawn(t, 0.92, 0.14, 0.71), delta=0.005)
+
+	def test_a_fasteners_read_by_a_proud_edge_is_refused_and_one_on_a_curve_kept(self):
+		# a sheet of skin with a frame 0.6 in proud of it from x 0.3 on, as
+		# the canopy's frame over the sill: a read 0.3 in from its edge on
+		# the skin, or on the frame, is refused; one 1.3 in off is kept
+		def sheet(x0, x1, z, n=8):
+			xs, ys = np.linspace(x0, x1, n + 1), np.linspace(-3, 3, n + 1)
+			out = []
+			for i in range(n):
+				for j in range(n):
+					a, b, c, d = ([xs[i], ys[j], z], [xs[i + 1], ys[j], z], [xs[i + 1], ys[j + 1], z], [xs[i], ys[j + 1], z])
+					out += [[a, b, c], [a, c, d]]
+			return np.array(out, float)
+		skin = sheet(-3.0, 3.0, 0.0)
+		up, along = np.array([0.0, 0.0, 1.0]), np.array([0.0, 1.0, 0.0])
+		framed = np.concatenate([skin, sheet(0.3, 3.0, 0.6)])
+		near = np.ones(len(framed), bool)
+		self.assertTrue(check.stepped(np.zeros(3), up, along, framed, near))
+		self.assertTrue(check.stepped(np.array([0.6, 0.0, 0.6]), up, along, framed, near))
+		self.assertFalse(check.stepped(np.array([-1.0, 0.0, 0.0]), up, along, framed, near))
+		self.assertFalse(check.stepped(np.zeros(3), up, along, skin, np.ones(len(skin), bool)))
+		# a hole in the skin within reach (glass, an opening) counts as an edge
+		holed = skin[~((skin.mean(1)[:, 0] > 0.4) & (skin.mean(1)[:, 0] < 1.2) & (np.abs(skin.mean(1)[:, 1]) < 1.0))]
+		self.assertTrue(check.stepped(np.zeros(3), up, along, holed, np.ones(len(holed), bool)))
+		# a fillet curving 0.27 in over the reach (rows 45 and 50), and a
+		# 2 in radius whose nearest face leans 5 deg off it, keep their reads
+		angles = np.linspace(-1.2, 1.2, 25)
+		ring = np.c_[2 * np.sin(angles), 2 * np.cos(angles) - 2]
+		corner = lambda i, y: [ring[i, 0], y, ring[i, 1]]
+		curved = np.array([t for i in range(len(ring) - 1) for t in ([corner(i, -3), corner(i + 1, -3), corner(i + 1, 3)], [corner(i, -3), corner(i + 1, 3), corner(i, 3)])], float)
+		leaning = np.array([math.sin(math.radians(5)), 0.0, math.cos(math.radians(5))])
+		self.assertFalse(check.stepped(np.zeros(3), leaning, along, curved, np.ones(len(curved), bool)))
+
+	def test_eroded_keeps_only_what_holds_all_round(self):
+		mask = np.zeros((20, 20), bool)
+		mask[5:15, 5:15] = True
+		out = check.eroded(mask, 2)
+		self.assertEqual(int(out.sum()), 36)                            # 10 x 10 less 2 each side
+		self.assertEqual(out[7, 7], 1.0)
+		self.assertEqual(out[6, 6], 0.0)
+		self.assertEqual(int(check.eroded(np.ones((6, 6), bool), 1).sum()), 16)   # the image's edge holds nothing beyond
+		holed = np.ones((9, 9), bool)
+		holed[4, 4] = False
+		self.assertEqual([check.eroded(holed, 1)[y, x] for y, x in ((3, 3), (3, 5), (5, 3), (5, 5))], [0.0] * 4)   # a square reach: the hole's corner neighbours go too
 
 
 if __name__ == "__main__":

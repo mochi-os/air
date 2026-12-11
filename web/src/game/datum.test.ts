@@ -54,7 +54,7 @@ describe('datum wiring', () => {
     // flight.ts pulls in the UI kit, so its layout is read as text too: the
     // three words follow the spin display's, where wasm/main.go emits them
     const flight = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
-    expect(flight).toMatch(/\n  spin: 131,[^\n]*\n  center: 132,[^\n]*\n  rest: 135,/)
+    expect(flight).toMatch(/\n {2}spin: 131,[^\n]*\n {2}center: 132,[^\n]*\n {2}rest: 135,/)
     expect(flight).toMatch(/\nconst EXTRA = 13\n/)
     expect(source).toMatch(/ownship\.center\?\?=new THREE\.Vector3\(\)\)\.set\(out\[STATE\.center\]/)
     expect(source.match(/bandit\.center\?\?=new THREE\.Vector3\(\)\)\.set\(w\[STATE\.center\]/g)?.length).toBe(2)

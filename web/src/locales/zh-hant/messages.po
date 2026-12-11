@@ -20,11 +20,11 @@ msgstr "請檢查您的網際網路連線後再試一次。"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
-msgstr "(已編輯)"
+msgstr "（已編輯）"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(expand)"
-msgstr "(展開)"
+msgstr "（展開）"
 
 #. placeholder {0}: file.oldPath
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -38,8 +38,9 @@ msgstr "（無標題）"
 
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "(you)"
-msgstr "(你)"
+msgstr "（你）"
 
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
@@ -79,7 +80,7 @@ msgstr "{0, plural, one {# 個結果} other {# 個結果}}"
 msgid "{0, plural, one {# round taken} other {# rounds taken}}"
 msgstr "{0, plural, other {中彈 # 發}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -162,10 +163,6 @@ msgstr "{count, plural, one {#週} other {#週}}"
 msgid "{day}, {from} to {to}"
 msgstr "{day} {from} 至 {to}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel}名稱"
-
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
@@ -222,6 +219,10 @@ msgid "{victim} collided with {other}"
 msgstr "{victim} 與 {other} 相撞"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} collided with a wreck"
+msgstr "{victim} 與殘骸相撞"
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr "{victim} 墜毀"
 
@@ -252,7 +253,7 @@ msgstr "1% 低幀"
 
 #: src/components/GameCanvas.tsx
 msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: 起落架，襟翼全放，尾鉤，6 NM 前達到進場攻角 8.1° AOA，最後進場方位 {heading}"
+msgstr "10NM：起落架，襟翼全放，尾鉤，6 NM 前達到進場攻角 8.1° AOA，最後進場方位 {heading}"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
@@ -260,7 +261,7 @@ msgstr "12 小時"
 
 #: src/components/GameCanvas.tsx
 msgid "140 knots: rotate to 8° nose up"
-msgstr "140 節: 抬前輪，機頭上仰 8°"
+msgstr "140 節：抬前輪，機頭上仰 8°"
 
 #: src/components/MissionSetup.tsx
 msgid "15,000 AMSL"
@@ -286,7 +287,7 @@ msgstr "30,000 AMSL"
 
 #: src/components/GameCanvas.tsx
 msgid "7 miles: climb on course"
-msgstr "7 英里: 沿航向爬升"
+msgstr "7 英里：沿航向爬升"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
@@ -294,11 +295,11 @@ msgstr "已有錄音正在進行。"
 
 #: src/components/GameCanvas.tsx
 msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "正橫跑道數字，600': 坡度 27-30°，以 200-300 FPM 開始下降"
+msgstr "正橫跑道數字，600'：坡度 27-30°，以 200-300 FPM 開始下降"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
-msgstr "絕對 (日期與時間)"
+msgstr "絕對（日期與時間）"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Accept"
@@ -432,10 +433,6 @@ msgstr "所有模式"
 msgid "All servers"
 msgstr "所有伺服器"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "允許任何人搜尋{entityLabel}"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Allow developers to read your flight recordings to improve the game"
@@ -444,6 +441,11 @@ msgstr "允許開發者讀取你的飛行記錄以改進遊戲"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "允許排序依據"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "琥珀色"
 
 #: src/components/SettingsDialog.tsx
 msgid "Ambient"
@@ -486,44 +488,44 @@ msgstr "任何訂閱此訂閱源的程式都將無法再接收更新。之後你
 
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
-msgstr "進場功率 (ATC)"
+msgstr "進場功率（ATC）"
 
 #: src/components/MissionSetup.tsx
 msgid "Approach, on-speed (Vapp)"
-msgstr "進場，正確速度 (Vapp)"
+msgstr "進場，正確速度（Vapp）"
 
 #: src/components/GameCanvas.tsx
 msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R，N2 達 15% 時右油門推至 IDLE"
+msgstr "APU READY：ENG CRANK R，N2 達 15% 時右油門推至 IDLE"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 msgid "Are you sure you want to delete \"{0}\"?"
-msgstr "您確定要刪除「{0}」嗎?"
+msgstr "您確定要刪除「{0}」嗎？"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Are you sure you want to delete \"{title}\"? This action cannot be undone."
-msgstr "您確定要刪除「{title}」嗎?此操作無法復原。"
+msgstr "您確定要刪除「{title}」嗎？此操作無法復原。"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 msgid "Are you sure you want to delete the \"{name}\" column? This cannot be undone."
-msgstr "您確定要刪除「{name}」欄位嗎?此操作無法復原。"
+msgstr "您確定要刪除「{name}」欄位嗎？此操作無法復原。"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Are you sure you want to delete this comment? This will also delete all replies."
-msgstr "您確定要刪除此留言嗎?這也會刪除所有回覆。"
+msgstr "您確定要刪除此留言嗎？這也會刪除所有回覆。"
 
 #: ../../../lib/web/src/components/sign-out-dialog.tsx
 msgid "Are you sure you want to log out? You will need to log in again to access your account."
-msgstr "您確定要登出嗎?您將需要再次登入才能存取您的帳戶。"
+msgstr "您確定要登出嗎？您將需要再次登入才能存取您的帳戶。"
 
 #: ../../../lib/web/src/components/game/game-end-dialogs.tsx
 msgid "Are you sure you want to resign?"
-msgstr "確定要認輸嗎?"
+msgstr "確定要認輸嗎？"
 
 #: ../../../lib/web/src/components/game/game-end-dialogs.tsx
 msgid "Are you sure you want to resign? {opponentName} will win the game."
-msgstr "確定要認輸嗎?{opponentName} 將贏得比賽。"
+msgstr "確定要認輸嗎？{opponentName} 將贏得比賽。"
 
 #: src/components/SettingsDialog.tsx
 msgid "Arrestor hook"
@@ -596,7 +598,7 @@ msgstr "返回首頁"
 
 #: src/components/GameCanvas.tsx
 msgid "Ball call: answer, fly ball to touchdown"
-msgstr "呼叫光球: 作答，跟住光球直到接地"
+msgstr "呼叫光球：作答，跟住光球直到接地"
 
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
@@ -626,31 +628,35 @@ msgstr "低於250 — 起落架和襟翼"
 
 #: src/components/GameCanvas.tsx
 msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "低於 250 節: 起落架，襟翼全放，尾鉤，下降到 600'，減速至進場攻角"
+msgstr "低於 250 節：起落架，襟翼全放，尾鉤，下降到 600'，減速至進場攻角"
 
 #: src/components/GameCanvas.tsx
 msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "低於 250 節: 起落架，襟翼全放; 下降到 600'，減速至進場攻角"
+msgstr "低於 250 節：起落架，襟翼全放；下降到 600'，減速至進場攻角"
 
 #: src/components/GameCanvas.tsx
 msgid "Below 5000': keep FPM less than altitude"
-msgstr "低於 5000': 保持 FPM 小於高度"
+msgstr "低於 5000'：保持 FPM 小於高度"
 
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
-msgstr "最佳爬升 (Vy, 100% 推力)"
+msgstr "最佳爬升（Vy，100% 推力）"
 
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, afterburner)"
-msgstr "最佳爬升 (Vy, 後燃器)"
+msgstr "最佳爬升（Vy，後燃器）"
 
 #: src/components/MissionSetup.tsx
 msgid "Best glide (engines out)"
-msgstr "最佳滑翔 (發動機熄火)"
+msgstr "最佳滑翔（發動機熄火）"
 
 #: src/components/MissionSetup.tsx
 msgid "Best sustained turn speed"
 msgstr "最佳持續轉彎速度"
+
+#: src/components/MissionSetup.tsx
+msgid "Beyond visual range"
+msgstr "超視距"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
@@ -660,10 +666,18 @@ msgstr "未顯示二進位檔案"
 msgid "BINGO FUEL"
 msgstr "返航油量"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "黑色"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "封鎖{name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "封鎖成員"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -684,6 +698,11 @@ msgstr "阻擋"
 #: src/components/Multiplayer.tsx
 msgid "Blue"
 msgstr "藍隊"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "藍色"
 
 #: src/components/GameCanvas.tsx
 msgid "BLUE {score}"
@@ -709,11 +728,11 @@ msgstr "逃逸復飛"
 
 #: src/components/GameCanvas.tsx
 msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "未掛索: 滿推力，減速板收回，尾鉤放下，爬升到 1200'，轉入順風邊，{heading}"
+msgstr "未掛索：滿推力，減速板收回，尾鉤放下，爬升到 1200'，轉入順風邊，{heading}"
 
 #: src/components/GameCanvas.tsx
 msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "未掛索: 滿推力，減速板收回，尾鉤放下，爬升到 600'，轉入順風邊，{heading}"
+msgstr "未掛索：滿推力，減速板收回，尾鉤放下，爬升到 600'，轉入順風邊，{heading}"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -746,7 +765,7 @@ msgstr "準備好即可轉彎"
 
 #: src/components/GameCanvas.tsx
 msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "破入轉彎: 平飛轉彎，油門收怠速，減速板放出，每 100 節拉 1 g"
+msgstr "破入轉彎：平飛轉彎，油門收怠速，減速板放出，每 100 節拉 1 g"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -764,10 +783,6 @@ msgstr "按鍵對應"
 #: src/components/Multiplayer.tsx
 msgid "BVR — weapons free from spawn"
 msgstr "BVR — 開局即可自由開火"
-
-#: src/components/MissionSetup.tsx
-msgid "BVR, fight's on from the start"
-msgstr "BVR，開局即可自由開火"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
@@ -859,27 +874,27 @@ msgstr "說明文字"
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
-msgstr "情況 I (晝間)"
+msgstr "情況 I（晝間）"
 
 #: src/components/GameCanvas.tsx
 msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: 沿艦尾尾流飛行，{heading}，800'，350 節"
+msgstr "Case I：沿艦尾尾流飛行，{heading}，800'，350 節"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
-msgstr "情況 II (氣象)"
+msgstr "情況 II（氣象）"
 
 #: src/components/GameCanvas.tsx
 msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: 最後進場，{heading}，1200'，起落架，襟翼放下，進場攻角 8.1° AOA，140 節"
+msgstr "Case II：最後進場，{heading}，1200'，起落架，襟翼放下，進場攻角 8.1° AOA，140 節"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
-msgstr "情況 III (夜間)"
+msgstr "情況 III（夜間）"
 
 #: src/components/GameCanvas.tsx
 msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: 待命 6000'，250 節，最後進場方位 {heading}，歸零即開始"
+msgstr "Case III：待命 6000'，250 節，最後進場方位 {heading}，歸零即開始"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -893,6 +908,7 @@ msgstr "類別已更新"
 msgid "Centreline"
 msgstr "中線"
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chaff"
 msgstr "箔條"
@@ -976,9 +992,15 @@ msgstr "選擇時間"
 msgid "Choose language"
 msgstr "選擇語言"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "類別"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -995,10 +1017,6 @@ msgctxt "weather"
 msgid "Clear"
 msgstr "晴朗"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "全部清除"
-
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
 msgstr "清除搜尋"
@@ -1009,7 +1027,7 @@ msgstr "向{side}做脫離轉彎，隨後在 500' 平行於 {heading}，300 節�
 
 #: src/components/GameCanvas.tsx
 msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "爬升離場: 跑道航向 {heading}，350 節"
+msgstr "爬升離場：跑道航向 {heading}，350 節"
 
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1024,13 +1042,9 @@ msgstr "關閉"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "關閉導航"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "關閉面板"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1052,13 +1066,17 @@ msgstr "座艙顯示器字型 <0>“Hornet Display”</0>，作者 <1>Mørkvitni
 msgid "Cockpit view"
 msgstr "座艙視角"
 
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit view options"
+msgstr "座艙視角選項"
+
 #: src/components/MissionSetup.tsx
 msgid "Cold and dark"
 msgstr "冷艙"
 
 #: src/components/GameCanvas.tsx
 msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "冷啟動: BATT 開關置於 ON，接著 APU 開關置於 ON"
+msgstr "冷啟動：BATT 開關置於 ON，接著 APU 開關置於 ON"
 
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
@@ -1082,6 +1100,10 @@ msgstr "相撞"
 #: src/components/GameCanvas.tsx
 msgid "COLLIDED WITH {callsign}"
 msgstr "與 {callsign} 相撞"
+
+#: src/components/GameCanvas.tsx
+msgid "COLLIDED WITH A WRECK"
+msgstr "與殘骸相撞"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1110,7 +1132,7 @@ msgstr "開始進場"
 
 #: src/components/GameCanvas.tsx
 msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "開始進場: 向內 {heading}，250 節，以 4000 FPM 下降至 5000' 平台高度"
+msgstr "開始進場：向內 {heading}，250 節，以 4000 FPM 下降至 5000' 平台高度"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1129,7 +1151,7 @@ msgstr "備註"
 #. placeholder {0}: data.comments.count || 0
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Comments ({0})"
-msgstr "留言 ({0})"
+msgstr "留言（{0}）"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Compact"
@@ -1180,10 +1202,6 @@ msgstr "找不到內容。"
 msgid "Content not modified"
 msgstr "內容未修改"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "情境資訊與詳細資料。"
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/components/Multiplayer.tsx
 msgid "Continue"
@@ -1206,6 +1224,7 @@ msgid "Copied"
 msgstr "已複製"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "已複製到剪貼簿"
@@ -1223,7 +1242,7 @@ msgstr "複製"
 
 #: src/components/MissionSetup.tsx
 msgid "Corner speed (best instant turn)"
-msgstr "角點速度 (最佳瞬時轉彎)"
+msgstr "角點速度（最佳瞬時轉彎）"
 
 #: src/components/Multiplayer.tsx
 msgid "Could not create the match"
@@ -1231,7 +1250,7 @@ msgstr "無法建立對戰"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
-msgstr "無法載入此文件,請稍後再試。"
+msgstr "無法載入此文件，請稍後再試。"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -1307,10 +1326,6 @@ msgstr "墜毀"
 msgid "Create"
 msgstr "建立"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "建立{entityLabel}"
-
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
@@ -1349,10 +1364,6 @@ msgstr "製作群"
 msgid "Cumulus"
 msgstr "積雲"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "目前位置"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
@@ -1362,6 +1373,11 @@ msgstr "自訂"
 #: src/components/MatchLog.tsx
 msgid "CUT"
 msgstr "危險"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "青色"
 
 #: src/components/SettingsDialog.tsx
 msgid "Cycle view"
@@ -1443,7 +1459,7 @@ msgstr "刪除欄位"
 
 #: ../../../lib/web/src/components/game/game-end-dialogs.tsx
 msgid "Delete game?"
-msgstr "刪除對局?"
+msgstr "刪除對局？"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -1529,10 +1545,6 @@ msgstr "細節"
 msgid "Details"
 msgstr "詳細資料"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "詳細資料面板"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Detect"
@@ -1574,7 +1586,7 @@ msgstr "捨棄"
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard draft?"
-msgstr "捨棄草稿?"
+msgstr "捨棄草稿？"
 
 #: src/components/SettingsDialog.tsx
 msgid "disconnected"
@@ -1602,12 +1614,12 @@ msgid "DISPENSER OFF"
 msgstr "投放器關閉"
 
 #: src/components/SettingsDialog.tsx
-msgid "Display repeater"
-msgstr "顯示複示器"
-
-#: src/components/SettingsDialog.tsx
 msgid "Display view"
 msgstr "顯示器視角"
+
+#: src/components/SettingsDialog.tsx
+msgid "Display view options"
+msgstr "顯示器視角選項"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
@@ -1616,6 +1628,10 @@ msgstr "顯示行動裝置側邊欄。"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
 msgstr "與所需的模式不符"
+
+#: src/components/MissionSetup.tsx
+msgid "Dogfight, weapons disabled until the merge"
+msgstr "近距空戰，會合前武器停用"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
@@ -1642,7 +1658,7 @@ msgstr "順風邊 600英尺"
 
 #: src/components/GameCanvas.tsx
 msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "順風邊: 600' 平飛，軍艦在翼側 1NM"
+msgstr "順風邊：600' 平飛，軍艦在翼側 1NM"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1652,6 +1668,10 @@ msgstr "遠離"
 #: src/components/Multiplayer.tsx
 msgid "Drone"
 msgstr "無人機"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "被以下重複"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1789,11 +1809,11 @@ msgstr "發動機"
 
 #: src/components/GameCanvas.tsx
 msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "雙發怠速: INS 旋鈕轉至 {mode} 進行對準"
+msgstr "雙發怠速：INS 旋鈕轉至 {mode} 進行對準"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
-msgstr "輸入橫幅文字 (支援 markdown)"
+msgstr "輸入橫幅文字（支援 markdown）"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Error"
@@ -1878,13 +1898,19 @@ msgid "Failed to add account"
 msgstr "新增帳號失敗"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
 msgstr "複製失敗"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "建立項目失敗"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "建立連結失敗"
 
@@ -2016,7 +2042,7 @@ msgstr "最後進場，跑道 {end}"
 
 #: src/components/GameCanvas.tsx
 msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "最後進場: 跑道航向 {heading}，用油門保持 PAPI 兩紅兩白"
+msgstr "最後進場：跑道航向 {heading}，用油門保持 PAPI 兩紅兩白"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2053,6 +2079,10 @@ msgstr "襟翼"
 
 #: src/components/GameCanvas.tsx
 msgid "flares"
+msgstr "熱焰彈"
+
+#: src/components/MissionSetup.tsx
+msgid "Flares"
 msgstr "熱焰彈"
 
 #: src/components/GameCanvas.tsx
@@ -2102,7 +2132,7 @@ msgstr "再飛一次"
 
 #: src/components/GameCanvas.tsx
 msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "跟隨指針下降: 3NM 時 1200'，2NM 時 800'，1NM 時 400'"
+msgstr "跟隨指針下降：3NM 時 1200'，2NM 時 800'，1NM 時 400'"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2210,11 +2240,11 @@ msgstr "一般"
 
 #: src/components/GameCanvas.tsx
 msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "下滑道啟動: 開始下降，2NM 時 800'，1NM 時 400'，½NM 時 200'"
+msgstr "下滑道啟動：開始下降，2NM 時 800'，1NM 時 400'，½NM 時 200'"
 
 #: src/components/GameCanvas.tsx
 msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "重飛: 滿推力，減速板收回，機翼改平，沿航向 {heading} 爬升至 600'"
+msgstr "重飛：滿推力，減速板收回，機翼改平，沿航向 {heading} 爬升至 600'"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2237,6 +2267,11 @@ msgstr "圖形"
 #: src/components/SettingsDialog.tsx
 msgid "Graphics preset"
 msgstr "圖形預設"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "綠色"
 
 #: src/components/MissionSetup.tsx
 msgid "Gross weight"
@@ -2270,7 +2305,7 @@ msgstr "僅機砲"
 
 #: src/components/GameCanvas.tsx
 msgid "Hand off stick; press {key} to salute and launch"
-msgstr "鬆開駕駛桿; 按 {key} 敬禮並彈射"
+msgstr "鬆開駕駛桿；按 {key} 敬禮並彈射"
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
@@ -2295,6 +2330,10 @@ msgstr "航向設定向左"
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
 msgstr "航向設定向右"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "十六進位代碼"
 
 #: src/components/SettingsDialog.tsx
 msgid "High"
@@ -2331,7 +2370,7 @@ msgstr "攔阻鉤旁路"
 
 #: src/components/GameCanvas.tsx
 msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "已掛彈射器: 推油門至 {power}，全行程檢查操縱面"
+msgstr "已掛彈射器：推油門至 {power}，全行程檢查操縱面"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
@@ -2352,13 +2391,19 @@ msgstr "HUD簡化顯示"
 
 #: src/components/GameCanvas.tsx
 msgid "HUD needles: hold glideslope and centreline"
-msgstr "HUD 指針: 保持下滑道與中線"
+msgstr "HUD 指針：保持下滑道與中線"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
 msgstr "HUD視角"
 
+#: src/components/SettingsDialog.tsx
+msgid "HUD view options"
+msgstr "HUD視角選項"
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -2389,7 +2434,7 @@ msgstr "包括匿名使用者"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "初始進場: 跑道上空，{heading}，800'，350 節"
+msgstr "初始進場：跑道上空，{heading}，800'，350 節"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2561,7 +2606,7 @@ msgstr "延遲"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
-msgstr "彈射起飛 (彈射器)"
+msgstr "彈射起飛（彈射器）"
 
 #: src/components/GameCanvas.tsx
 msgid "launch / target"
@@ -2600,13 +2645,17 @@ msgstr "左翼"
 msgid "Left wingtip"
 msgstr "左翼尖"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "僅限字母、數字、連字號和底線"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "僅限字母、數字、空格、連字號和斜線"
 
 #: src/components/GameCanvas.tsx
 msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200保持平飛,放起落架"
+msgstr "1200保持平飛，放起落架"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2628,11 +2677,9 @@ msgstr "燈光"
 msgid "Lights test"
 msgstr "燈光測試"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "連結"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "連結"
@@ -2681,10 +2728,6 @@ msgstr "載入中..."
 #: src/components/Multiplayer.tsx
 msgid "Loadout"
 msgstr "掛載"
-
-#: src/components/GameCanvas.tsx
-msgid "LOCK REQUIRED"
-msgstr "需要鎖定"
 
 #: src/routes/log.tsx
 msgid "Log"
@@ -2833,6 +2876,7 @@ msgid "menu"
 msgstr "選單"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Menu"
 msgstr "選單"
@@ -2933,9 +2977,19 @@ msgstr "月"
 msgid "Moon from the <0>CGI Moon Kit</0> by <1>NASA’s Scientific Visualization Studio</1>, built from the <2>Lunar Reconnaissance Orbiter</2> camera mosaic (public domain); positions from <3>JPL Horizons</3>. Modified: rendered as the near side seen from Midway at the game’s day and night times."
 msgstr "月球取自 <1>NASA Scientific Visualization Studio</1> 的 <0>CGI Moon Kit</0>，以 <2>Lunar Reconnaissance Orbiter</2> 相機鑲嵌圖製作（公有領域）；位置資料來自 <3>JPL Horizons</3>。經修改：呈現為遊戲中白天與夜晚時刻從中途島看到的正面。"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "更多操作"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "更多選項"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "移動到"
 
 #: src/components/SettingsDialog.tsx
 msgid "Move…"
@@ -2969,6 +3023,7 @@ msgstr "同歸於盡"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Name"
 msgstr "名稱"
 
@@ -3096,18 +3151,10 @@ msgstr "找不到人員"
 msgid "No places found"
 msgstr "找不到地點"
 
-#: src/components/GameCanvas.tsx
-msgid "NO RADAR LOCK"
-msgstr "無雷達鎖定"
-
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "No results found"
 msgstr "找不到結果"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "找不到結果。"
 
 #: src/components/GameCanvas.tsx
 msgid "NO TANKS"
@@ -3137,6 +3184,10 @@ msgstr "找不到使用者"
 msgid "No views"
 msgstr "無檢視"
 
+#: src/components/GameCanvas.tsx
+msgid "NO WEAPON IN FLIGHT"
+msgstr "無飛行中的武器"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
@@ -3151,6 +3202,7 @@ msgstr "無評分"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3245,7 +3297,7 @@ msgstr "海洋細節"
 
 #: src/components/GameCanvas.tsx
 msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "脫離彈射器: 鬆開駕駛桿，讓飛機上仰 12°"
+msgstr "脫離彈射器：鬆開駕駛桿，讓飛機上仰 12°"
 
 #: src/components/ServerList.tsx
 msgid "offline"
@@ -3257,21 +3309,17 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "開啟"
-
 #: src/components/GameCanvas.tsx
 msgid "On catapult: extend launch bar to hook up"
-msgstr "在彈射器上: 放下彈射桿以掛接"
+msgstr "在彈射器上：放下彈射桿以掛接"
 
 #: src/components/GameCanvas.tsx
 msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "跑道上: 襟翼半放，推油門至軍用推力，鬆煞車"
+msgstr "跑道上：襟翼半放，推油門至軍用推力，鬆煞車"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
-msgstr "糟糕!找不到頁面!"
+msgstr "糟糕！找不到頁面！"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -3291,7 +3339,6 @@ msgstr "開啟動作選單"
 msgid "Open menu"
 msgstr "開啟選單"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "開啟導覽"
@@ -3323,6 +3370,11 @@ msgstr "選項名稱"
 msgid "Options"
 msgstr "選項"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "橙色"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
 msgstr "其他"
@@ -3340,18 +3392,6 @@ msgstr "超越G限制"
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Owner"
 msgstr "擁有者"
-
-#: src/components/GameCanvas.tsx
-msgid "PADLOCK"
-msgstr "視線鎖定"
-
-#: src/components/GameCanvas.tsx
-msgid "PADLOCK OFF"
-msgstr "視線解鎖"
-
-#: src/components/SettingsDialog.tsx
-msgid "Padlock view"
-msgstr "鎖定視角"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3395,7 +3435,7 @@ msgstr "此瀏覽器不支援通行密鑰"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Pattern (regex)"
-msgstr "格式(正規表示式)"
+msgstr "格式（正規表示式）"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3429,6 +3469,11 @@ msgstr "飛行員陣亡"
 msgid "Pilot killed"
 msgstr "飛行員陣亡"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "粉紅色"
+
 #: src/components/GameCanvas.tsx
 msgid "pitch"
 msgstr "俯仰"
@@ -3451,7 +3496,7 @@ msgstr "平台"
 
 #: src/components/GameCanvas.tsx
 msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "平台高度: 2000 FPM，1200' 平飛"
+msgstr "平台高度：2000 FPM，1200' 平飛"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3494,11 +3539,11 @@ msgstr "位置"
 
 #: src/components/GameCanvas.tsx
 msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "爬升率為正: 收起落架; 過 250 節襟翼置自動"
+msgstr "爬升率為正：收起落架；過 250 節襟翼置自動"
 
 #: src/components/GameCanvas.tsx
 msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "爬升率為正: 握桿，收起落架，襟翼置自動"
+msgstr "爬升率為正：握桿，收起落架，襟翼置自動"
 
 #: src/components/Feedback.tsx
 msgid "Post feedback"
@@ -3558,6 +3603,10 @@ msgstr "處理中…"
 #: src/components/SettingsDialog.tsx
 msgid "Profile saved"
 msgstr "已儲存個人檔案"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "已將提示重設為預設值"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
@@ -3643,7 +3692,7 @@ msgstr "推薦"
 
 #: ../../../lib/web/src/lib/chat-ui.ts
 msgid "Reconnecting ({retries})..."
-msgstr "正在重新連線 ({retries})..."
+msgstr "正在重新連線（{retries}）..."
 
 #: src/components/SettingsDialog.tsx
 msgid "Record flights"
@@ -3664,6 +3713,11 @@ msgstr "飛行記錄已儲存"
 #: src/components/Multiplayer.tsx
 msgid "Red"
 msgstr "紅隊"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "紅色"
 
 #: src/components/GameCanvas.tsx
 msgid "RED {score}"
@@ -3701,11 +3755,11 @@ msgstr "關聯"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative (5m, 3h, 2d)"
-msgstr "相對(5m、3h、2d)"
+msgstr "相對（5m、3h、2d）"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
-msgstr "24 小時內相對,否則絕對"
+msgstr "24 小時內相對，否則絕對"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3722,19 +3776,13 @@ msgstr "提醒"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Remove"
 msgstr "移除"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "移除 {0} 篩選"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3757,7 +3805,7 @@ msgstr "移除「{0}」的存取規則？"
 
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Remove access?"
-msgstr "移除存取權?"
+msgstr "移除存取權？"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -3772,6 +3820,10 @@ msgstr "移除項目"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Remove link"
 msgstr "移除連結"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "移除成員"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -3797,10 +3849,11 @@ msgstr "會重複"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "回覆"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "回覆 {0}"
@@ -3835,7 +3888,7 @@ msgstr "認輸"
 
 #: ../../../lib/web/src/components/game/game-end-dialogs.tsx
 msgid "Resign game?"
-msgstr "認輸?"
+msgstr "認輸？"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
@@ -3883,7 +3936,7 @@ msgstr "右"
 
 #: src/components/GameCanvas.tsx
 msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "右發怠速: ENG CRANK L，N2 達 15% 時左油門推至 IDLE"
+msgstr "右發怠速：ENG CRANK L，N2 達 15% 時左油門推至 IDLE"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -3908,11 +3961,11 @@ msgstr "向左滾轉"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "改平進入順風邊: {heading}，正橫軍艦 1NM"
+msgstr "改平進入順風邊：{heading}，正橫軍艦 1NM"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "改平進入順風邊: {heading}，800'，正橫跑道 1 NM"
+msgstr "改平進入順風邊：{heading}，800'，正橫跑道 1 NM"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3932,12 +3985,9 @@ msgid "RSS access revoked"
 msgstr "已撤銷 RSS 存取權限"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "RSS 訂閱源"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "已複製 RSS URL 至剪貼簿"
 
 #: src/components/GameCanvas.tsx
 msgid "RUN UP ENGINE"
@@ -3976,12 +4026,10 @@ msgstr "海平面來自 <1>National Geospatial-Intelligence Agency</1> 的 <0>Ea
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "搜尋"
 
@@ -4076,7 +4124,7 @@ msgstr "選擇武器"
 #. placeholder {0}: getSelectedName()
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Selected: <0>{0}</0>"
-msgstr "已選擇: <0>{0}</0>"
+msgstr "已選擇：<0>{0}</0>"
 
 #: src/components/MissionSetup.tsx
 msgid "Send"
@@ -4180,12 +4228,13 @@ msgstr "陰影"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "分享"
 
 #: src/components/GameCanvas.tsx
 msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "軍艦正橫: 坡度 27-30°，以 200-300 FPM 開始下降"
+msgstr "軍艦正橫：坡度 27-30°，以 200-300 FPM 開始下降"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4235,7 +4284,12 @@ msgstr "僅限單行文字"
 
 #: src/components/MissionSetup.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
-msgstr "單發動機最佳爬升 (Vyse, 後燃器)"
+msgstr "單發動機最佳爬升（Vyse，後燃器）"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "石板灰"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4299,21 +4353,17 @@ msgstr "分割"
 msgid "SPREAD WINGS"
 msgstr "展開機翼"
 
-#: src/components/GameCanvas.tsx
-msgid "STAB {cycle}"
-msgstr "平尾 {cycle}"
-
 #: src/components/MissionSetup.tsx
 msgid "Stall, clean (Vs1)"
-msgstr "失速，乾淨構型 (Vs1)"
+msgstr "失速，乾淨構型（Vs1）"
 
 #: src/components/MissionSetup.tsx
 msgid "Stall, landing config (Vs0)"
-msgstr "失速，著陸構型 (Vs0)"
+msgstr "失速，著陸構型（Vs0）"
 
 #: src/components/GameCanvas.tsx
 msgid "Starboard side: hold 800'; break past bow"
-msgstr "右舷: 保持 800'; 過艦艏後破入轉彎"
+msgstr "右舷：保持 800'；過艦艏後破入轉彎"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4325,11 +4375,11 @@ msgstr "新增第一則留言以開啟討論。"
 
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
-msgstr "最陡爬升 (Vx, 100% 推力)"
+msgstr "最陡爬升（Vx，100% 推力）"
 
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
-msgstr "最陡爬升 (Vx, 後燃器)"
+msgstr "最陡爬升（Vx，後燃器）"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4418,6 +4468,11 @@ msgstr "發現敵機"
 msgid "Task"
 msgstr "任務"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr ""
+
 #: src/components/GameCanvas.tsx
 msgid "Team"
 msgstr "團隊"
@@ -4464,11 +4519,11 @@ msgstr "檔案太大，無法上傳。請移除或縮小檔案後再試。"
 
 #: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "45 位: 325-375'，轉入著艦航道，{heading}，用油門跟住光球"
+msgstr "45 位：325-375'，轉入著艦航道，{heading}，用油門跟住光球"
 
 #: src/components/GameCanvas.tsx
 msgid "The 90: 450', 500 FPM"
-msgstr "90 位: 450'，500 FPM"
+msgstr "90 位：450'，500 FPM"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4594,13 +4649,6 @@ msgstr "到"
 msgid "Toggle section"
 msgstr "展開/收合區段"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "切換側邊欄"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "切換檢視選項"
@@ -4631,7 +4679,7 @@ msgstr "頂層"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "接地: 油門收怠速; 機頭上仰 10° 氣動減速，100 節時放下機頭，煞車"
+msgstr "接地：油門收怠速；機頭上仰 10° 氣動減速，100 節時放下機頭，煞車"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4651,7 +4699,7 @@ msgstr "配平 {pitch} {roll}"
 
 #: src/components/GameCanvas.tsx
 msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "配平至 HUD 旁琥珀燈點亮 (8.1° AOA)，用油門控制高度"
+msgstr "配平至 HUD 旁琥珀燈點亮（8.1° AOA），用油門控制高度"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4691,10 +4739,6 @@ msgstr "星期二"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Type"
 msgstr "類型"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "輸入指令或搜尋"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
@@ -4747,9 +4791,10 @@ msgstr "美國"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4828,7 +4873,7 @@ msgstr "傑拉德·R·福特號航艦"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Variables: {variables}"
-msgstr "變數:{variables}"
+msgstr "變數：{variables}"
 
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "Verification code"
@@ -4881,6 +4926,11 @@ msgstr "檢視控制項"
 msgid "views"
 msgstr "視角"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr ""
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "此瀏覽器不支援語音錄製"
@@ -4903,7 +4953,6 @@ msgid "Watch a bot fly it"
 msgstr "觀看機器人飛行"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "已關注"
 
@@ -4918,11 +4967,11 @@ msgstr "重飛"
 
 #: src/components/GameCanvas.tsx
 msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "強制重飛: 滿推力，減速板收回，機翼改平，爬升到 1200'，{heading}"
+msgstr "強制重飛：滿推力，減速板收回，機翼改平，爬升到 1200'，{heading}"
 
 #: src/components/GameCanvas.tsx
 msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "強制重飛: 滿推力，減速板收回，機翼改平，爬升，{heading}"
+msgstr "強制重飛：滿推力，減速板收回，機翼改平，爬升，{heading}"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
@@ -4936,6 +4985,14 @@ msgstr "武器"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
 msgstr "武器選擇帽"
+
+#: src/components/SettingsDialog.tsx
+msgid "Weapon view"
+msgstr "武器視角"
+
+#: src/components/SettingsDialog.tsx
+msgid "Weapon view options"
+msgstr "武器視角選項"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -4954,6 +5011,11 @@ msgstr "星期三"
 #: src/components/SettingsDialog.tsx
 msgid "Wheel brakes"
 msgstr "機輪剎車"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "白色"
 
 #: src/components/SettingsDialog.tsx
 msgid "Wind"
@@ -4992,10 +5054,6 @@ msgstr "世界伺服器"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "無法連上世界伺服器"
-
-#: src/components/MissionSetup.tsx
-msgid "WVR, fight's on at the pass"
-msgstr "WVR，交錯時開戰"
 
 #: src/components/GameCanvas.tsx
 msgid "yaw"

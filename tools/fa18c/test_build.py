@@ -25,6 +25,7 @@
 #
 # usage: systemd-run --user --scope --slice=probe.slice -p MemoryMax=6G -p MemorySwapMax=0 python3 -I test_build.py
 import ast, json, math, os, re, struct, subprocess, tempfile, unittest
+import numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -43,6 +44,50 @@ def changed(change):
 	facts = json.loads(json.dumps(FACTS))
 	change(facts["layout"])
 	return facts
+
+
+class FairedTest(unittest.TestCase):
+	# Knots moved within their slack to bend least (build.py faired()),
+	# without Blender: python3 -I test_build.py FairedTest
+	@classmethod
+	def setUpClass(cls):
+		tree = ast.parse((HERE / "build.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "faired"]
+		import numpy
+		space = {"np": numpy, "math": math}
+		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), space)
+		cls.faired = staticmethod(space["faired"])
+
+	@staticmethod
+	def bending(knots):
+		# the sum of the squares of the slope's change at each inner knot
+		import numpy
+		x, y = numpy.array(knots, float).T
+		s = numpy.diff(y) / numpy.diff(x)
+		return float((numpy.diff(s) ** 2).sum())
+
+	def test_a_zigzag_within_its_slack_comes_out_straight(self):
+		# a straight line with every other knot 0.3 in off: with 0.4 in of
+		# slack, the line again, each knot within its slack
+		import numpy
+		knots = [(float(x), 70.0 + 0.1 * x + (0.3 if k % 2 else -0.3) * (0 < k < 6)) for k, x in enumerate(range(0, 70, 10))]
+		out = self.faired(knots, [0.0] + [0.4] * 5 + [0.0])
+		numpy.testing.assert_allclose([y for _, y in out], [70.0 + 0.1 * x for x, _ in knots], atol=1e-3)
+		self.assertTrue(all(abs(a[1] - b[1]) <= 0.4 + 1e-9 for a, b in zip(knots, out)))
+
+	def test_held_knots_stay_and_a_step_past_the_slack_is_kept(self):
+		# the ends held; a 2 in step with 0.3 in of slack eases but stays a
+		# step, each knot no more than its slack off, and bends less than before
+		knots = [(0.0, 0.0), (10.0, 0.0), (20.0, 0.0), (30.0, 2.0), (40.0, 2.0), (50.0, 2.0)]
+		out = self.faired(knots, [0.0, 0.3, 0.3, 0.3, 0.3, 0.0])
+		self.assertEqual((out[0], out[-1]), ((0.0, 0.0), (50.0, 2.0)))
+		self.assertTrue(all(abs(a[1] - b[1]) <= 0.3 + 1e-9 for a, b in zip(knots, out)))
+		self.assertGreater(out[3][1] - out[2][1], 1.3)
+		self.assertLess(self.bending(out), self.bending(knots))
+
+	def test_no_slack_leaves_the_knots_as_given(self):
+		knots = [(0.0, 1.0), (5.0, 3.0), (12.0, 2.0)]
+		self.assertEqual(self.faired(knots, [0.0, 0.0, 0.0]), knots)
 
 
 class ThinnedTest(unittest.TestCase):
@@ -71,6 +116,180 @@ class ThinnedTest(unittest.TestCase):
 		self.assertLess(len(kept), len(curve) / 4)
 		# denser where it turns fastest: more keys in the last tenth than the first
 		self.assertGreater(sum(x > 0.9 for x, _ in kept), sum(x < 0.1 for x, _ in kept))
+
+
+class RootLiftTest(unittest.TestCase):
+	# The inner wing's upper skin over its airfoil near the root (build.py
+	# root_lift(), layout.wing root): through each line's lift at its chord
+	# fraction, none at the leading and trailing edges, none outside the
+	# root's reach, with no overshoot across the chord and no step along the
+	# span where a line's points end
+	@classmethod
+	def setUpClass(cls):
+		tree = ast.parse((HERE / "build.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("root_lift", "smooth", "between")]
+		cls.space = {"math": math}
+		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), cls.space)
+		cls.lines = {"from": 40.0, "to": 132.0, "lines": [
+			([(42.0, 0.2), (54.0, 0.18)], [(40.0, 5.5), (42.0, 7.0), (48.0, 5.4), (54.0, 3.2), (60.0, 1.9), (128.0, 0.2), (132.0, 0.0)]),
+			([(46.0, 0.57), (128.0, 0.56)], [(46.0, 5.3), (54.0, 3.1), (60.0, 1.9), (128.0, 0.17), (132.0, 0.0)]),
+			([(54.0, 0.71), (94.0, 0.70)], [(54.0, 1.45), (94.0, 0.5), (132.0, 0.0)])]}
+
+	def lift(self, u, x):
+		return self.space["root_lift"](self.lines, u, x)
+
+	def test_it_runs_through_each_line_at_its_chord_fraction(self):
+		self.assertAlmostEqual(self.lift(48.0, self.space["between"]([(42.0, 0.2), (54.0, 0.18)], 48.0)), 5.4, places=6)
+		self.assertAlmostEqual(self.lift(54.0, self.space["between"]([(46.0, 0.57), (128.0, 0.56)], 54.0)), 3.1, places=6)
+		self.assertAlmostEqual(self.lift(94.0, 0.70), 0.5, places=6)
+
+	def test_none_at_the_edges_or_outside_the_root(self):
+		for u in (40.0, 60.0, 100.0):
+			self.assertEqual(self.lift(u, 0.0), 0.0)
+			self.assertEqual(self.lift(u, 1.0), 0.0)
+		self.assertEqual(self.lift(39.9, 0.4), 0.0)
+		self.assertEqual(self.lift(132.0, 0.4), 0.0)
+
+	def test_no_overshoot_across_the_chord(self):
+		for u in (42.0, 50.0, 70.0, 120.0):
+			highest = max(self.space["smooth"](lifts, u) for _, lifts in self.lines["lines"])
+			self.assertLessEqual(max(self.lift(u, x / 200) for x in range(201)), highest + 1e-9)
+			self.assertGreaterEqual(min(self.lift(u, x / 200) for x in range(201)), 0.0)
+
+	def test_no_step_along_the_span(self):
+		for x in (0.1, 0.25, 0.5, 0.7, 0.85):
+			heights = [self.lift(40.0 + k * 0.1, x) for k in range(920)]
+			self.assertLess(max(abs(b - a) for a, b in zip(heights, heights[1:])), 0.1, x)
+
+
+class RootedTest(unittest.TestCase):
+	# The root's lines read off the photos' points (build.py rooted()): each
+	# point keyed on the span station whose upper skin, lifted along the
+	# surface's up to the point's height, stands at its buttline. On a wing
+	# with anhedral the up tilts outboard, so a point lifted 9 in stands about
+	# a quarter inch outboard of its station
+	@classmethod
+	def setUpClass(cls):
+		tree = ast.parse((HERE / "build.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("rooted", "smooth", "between")]
+		cls.space = {"math": math, "INCH": 0.0254, "ORIGIN": {"station": 456, "waterline": 105}}
+		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), cls.space)
+
+	class Point:
+		def __init__(self, x, y, z):
+			self.x, self.y, self.z = x, y, z
+
+		def __add__(self, o):
+			return RootedTest.Point(self.x + o.x, self.y + o.y, self.z + o.z)
+
+		def __mul__(self, k):
+			return RootedTest.Point(self.x * k, self.y * k, self.z * k)
+
+	class Wing:
+		# a right wing, chord falling outboard, swept, its section 6% thick,
+		# its span falling 1 in 20
+		def __init__(self):
+			norm = math.hypot(0.05, 1.0)
+			self.up = RootedTest.Point(0.0, -0.05 / norm, 1.0 / norm)
+
+		def station(self, u):
+			inch = 0.0254
+			return RootedTest.Point(-u * 0.6 * inch, -u * inch, -0.05 * u * inch), 150.0 - 0.3 * u, 0.06
+
+		def point(self, u, x, side=0.0):
+			leading, chord, thickness = self.station(u)
+			height = 0.06 * chord * math.sin(math.pi * x) * side
+			return leading + RootedTest.Point(-x * chord * 0.0254, 0.0, 0.0) + self.up * (height * 0.0254)
+
+	def placed(self, wing, u, x, lift):
+		# the photo's point of a known station, chord fraction and lift
+		p = wing.point(u, x, 1) + wing.up * (lift * 0.0254)
+		return [456 - p.x / 0.0254, 105 + p.z / 0.0254, -p.y / 0.0254]
+
+	def test_each_point_keys_on_the_station_its_lifted_skin_stands_at(self):
+		wing = self.Wing()
+		truth = {
+			"front": [(42.0, 0.2, 7.0), (46.0, 0.19, 5.5), (52.0, 0.18, 3.5)],
+			"spar": [(46.0, 0.57, 5.3), (51.0, 0.57, 3.4), (60.0, 0.565, 1.9), (90.0, 0.56, 0.8)],
+			"hinge": [(54.5, 0.71, 1.45), (70.0, 0.705, 1.0), (94.0, 0.70, 0.5)],
+		}
+		aft = [(54.0, 0.25, 3.0), (56.0, 0.25, 2.6)]
+		root = {key: [self.placed(wing, *k) for k in v] for key, v in truth.items()}
+		root.update({"end": 132.0, "inboard": {"buttline": 40.0, "front": 5.5, "spar": 6.0}})
+		self.space["LAYOUT"] = {"wing": {"root": root}, "lex": {"aft": {"points": [self.placed(wing, *k) for k in aft]}}}
+		lines = self.space["rooted"](wing)["lines"]
+		for (chords, lifts), key in zip(lines, ("front", "spar", "hinge")):
+			for u, x, lift in truth[key]:
+				# the photo's point stands outboard of its station
+				self.assertGreater(abs(self.placed(wing, u, x, lift)[2] - u), 0.15)
+				found = min(chords, key=lambda k: abs(k[0] - u))
+				self.assertAlmostEqual(found[0], u, places=3, msg=(key, u))
+				self.assertAlmostEqual(found[1], x, places=4, msg=(key, u))
+				self.assertAlmostEqual(dict(lifts)[found[0]], lift, places=3, msg=(key, u))
+
+
+class QuarterTest(unittest.TestCase):
+	# The nacelles' upper outboard quarter's exponent along the stations
+	# (build.py quarter()): the section's own before the fade, the shoulder's
+	# full exponent between the fade and the fade-out, eased back to the
+	# section's own through `out`, and without `out` only the end circle's
+	# rounding takes it back
+	@classmethod
+	def setUpClass(cls):
+		tree = ast.parse((HERE / "build.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("quarter", "ease")]
+		cls.space = {"rounding": lambda station: 0.0}
+		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), cls.space)
+
+	def exponent(self, shoulder, station, power=2.3):
+		self.space["QUARTER"] = shoulder
+		return self.space["quarter"](station, power)
+
+	def test_the_shoulder_fades_in_holds_and_fades_out(self):
+		shoulder = {"exponent": 7.0, "fade": [605, 635], "out": [660, 685]}
+		self.assertAlmostEqual(self.exponent(shoulder, 600), 2.3)
+		self.assertAlmostEqual(self.exponent(shoulder, 620), 2.3 + 4.7 / 2)
+		self.assertAlmostEqual(self.exponent(shoulder, 650), 7.0)
+		self.assertAlmostEqual(self.exponent(shoulder, 672.5), 2.3 + 4.7 / 2)
+		self.assertAlmostEqual(self.exponent(shoulder, 690), 2.3)
+
+	def test_without_a_fade_out_the_shoulder_holds_to_the_end(self):
+		self.assertAlmostEqual(self.exponent({"exponent": 7.0, "fade": [605, 635]}, 690), 7.0)
+
+
+class OutlineTest(unittest.TestCase):
+	# The lenses' outlines (build.py taper(), pill() and disc()), each a share
+	# of the lens's width at a share of its length from its first end: the
+	# LEX's square across its forward end and narrowing to its aft share 85%
+	# of the way aft before a rounded end, the strobes' full but for rounded
+	# ends, the tail light's a circle; none narrower than a tenth, so no ring
+	# of the plate collapses to a point
+	@classmethod
+	def setUpClass(cls):
+		tree = ast.parse((HERE / "build.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("taper", "pill", "disc")]
+		cls.space = {"math": math}
+		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), cls.space)
+
+	def test_the_lex_lens_is_square_forward_and_narrows_to_its_aft_share_before_its_rounded_end(self):
+		taper = self.space["taper"]
+		self.assertEqual(taper(0.0, 0.55), 1.0)
+		self.assertAlmostEqual(taper(0.85, 0.55), 0.55)
+		self.assertAlmostEqual(taper(0.425, 0.55), 0.775)
+		self.assertTrue(0.1 < taper(0.95, 0.55) < 0.55)
+		self.assertEqual(taper(1.0, 0.55), 0.1)
+		shares = [taper(s / 24, 0.55) for s in range(25)]
+		self.assertEqual(shares, sorted(shares, reverse=True))
+
+	def test_the_strobe_is_a_pill_and_the_tail_light_a_circle(self):
+		pill, disc = self.space["pill"], self.space["disc"]
+		self.assertEqual(pill(0.5), 1.0)
+		self.assertGreater(pill(0.25), 0.99)
+		self.assertAlmostEqual(pill(0.1), pill(0.9))
+		self.assertEqual(pill(0.0), 0.1)
+		self.assertEqual(disc(0.5), 1.0)
+		self.assertAlmostEqual(disc(0.25), math.sqrt(0.75))
+		self.assertEqual(disc(1.0), 0.1)
 
 
 class PivotTest(unittest.TestCase):
@@ -251,6 +470,26 @@ class ShadeTest(unittest.TestCase):
 		out = self.soften(shade, where, covered, size)
 		self.assertAlmostEqual(out[10, 10], 0.8, places=6)
 		numpy.testing.assert_allclose(out[8:13, 8:13], 0.8)
+
+	def test_lent_texels_keep_their_cast_among_their_own_kind(self):
+		# a strip's lent texels (finish.lent()) on the jet beside an island's
+		# own, cast 0 along half its length (a crack that sees nothing) and 0.3
+		# along the rest: the 0s are no buried samples, so they keep their 0
+		# and blend only with the 0.3s where the two meet; the 0.3s keep their
+		# 0.3 beside the island's 0.8, and the island's texels its 0.8; and two
+		# strips lent 0.1 and 0.2 side by side meet each other
+		import numpy
+		where, covered, size = self.atlas()
+		shade = numpy.full((20, 41), 0.8)
+		lent = numpy.zeros((20, 41), bool)
+		lent[:, 5] = lent[:, 30:32] = True
+		shade[:10, 5], shade[10:, 5], shade[:, 30], shade[:, 31] = 0.0, 0.3, 0.1, 0.2
+		out = self.soften(shade, where, covered, size, lent=lent)
+		numpy.testing.assert_allclose(out[:8, 5], 0.0)
+		self.assertLess(out[9, 5], 0.15)
+		numpy.testing.assert_allclose(out[12:, 5], 0.3)
+		self.assertTrue((out[:, 30] > 0.1 + 1e-6).all() and (out[:, 31] < 0.2 - 1e-6).all() and (out[:, 30:32] < 0.2).all())
+		numpy.testing.assert_allclose(out[:, [3, 4, 6, 7, 29, 32]], 0.8)
 
 
 class TexelTest(unittest.TestCase):
@@ -456,6 +695,52 @@ class FittingTest(unittest.TestCase):
 		self.assertEqual(len(faces), len(vertices) // 2 + 2)
 
 
+class ExitTest(unittest.TestCase):
+	# How far rays from a section's centre reach in a superellipse (build.py
+	# exit_distances()), without Blender: python3 -I test_build.py ExitTest.
+	# A unit section whose outboard half (x > 0) has its own exponent above
+	# the centre, as a nacelle's upper outboard quarter has (quarter()); a
+	# superellipse of exponent n meets the diagonal at 2^(-1/n) along each axis
+	@classmethod
+	def setUpClass(cls):
+		tree = ast.parse((HERE / "build.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "exit_distances"]
+		import numpy
+		space = {"np": numpy}
+		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), space)
+		cls.exits = staticmethod(space["exit_distances"])
+
+	def test_each_quarter_takes_its_own_exponent(self):
+		diagonal = [(1, 1), (1, -1), (-1, 1), (-1, -1)]
+		directions = [(x / math.sqrt(2), y / math.sqrt(2)) for x, y in diagonal]
+		got = self.exits((0.0, 0.0), ({"in": 1.0, "out": 1.0, "sign": 1}, 1.0, 1.0), {"in": 2.0, "out": (4.0, 2.0)}, (0.0, 0.0), directions, reach=2.0)
+		want = [math.sqrt(2) * 2 ** (-1 / n) for n in (4.0, 2.0, 2.0, 2.0)]
+		for g, w in zip(got, want):
+			self.assertAlmostEqual(g, w, delta=2.0 / 960)
+
+	def test_a_plain_exponent_in_and_out_is_as_before(self):
+		directions = [(math.cos(t), math.sin(t)) for t in (0.3, 1.2, 2.5, 4.0)]
+		plain = self.exits((0.0, 0.0), ({"in": 1.0, "out": 1.0, "sign": 1}, 1.0, 1.0), {"in": 2.3, "out": 2.3}, (0.0, 0.0), directions, reach=2.0)
+		paired = self.exits((0.0, 0.0), ({"in": 1.0, "out": 1.0, "sign": 1}, 1.0, 1.0), {"in": 2.3, "out": (2.3, 2.3)}, (0.0, 0.0), directions, reach=2.0)
+		self.assertEqual(plain, paired)
+
+	def test_a_reach_lies_on_the_boundary_between_samples(self):
+		# a circle of radius 10.06 sampled every 1/8 in (reach 120): each ray
+		# reaches its rim, not the last sample inside it (10.0)
+		directions = [(math.cos(t), math.sin(t)) for t in (0.0, 0.7, 1.9, 3.3, 5.1)]
+		for r in self.exits((0.0, 0.0), (10.06, 10.06), 2.0, (0.0, 0.0), directions):
+			self.assertAlmostEqual(r, 10.06, delta=0.002)
+
+	def test_a_reach_grows_with_its_part_by_less_than_a_sample(self):
+		# a superellipse growing by 0.01 in at a time, its exponent with it,
+		# seen along a ray from off its centre (as the body's centre sees a
+		# nacelle): every step moves the reach, none by a whole sample
+		ray = [(math.sin(1.25), math.cos(1.25))]
+		reaches = [self.exits((22.7, 105.4), (20.0 + k * 0.01, 18.0, 26.0), 3.9 + k * 0.002, (0.0, 103.0), ray)[0] for k in range(30)]
+		steps = [b - a for a, b in zip(reaches, reaches[1:])]
+		self.assertTrue(all(0.0 < s < 0.03 for s in steps), steps)
+
+
 class WalledTest(unittest.TestCase):
 	# The V's walls behind the speedbrake (build.py walled()), without
 	# Blender: python3 -I test_build.py WalledTest. A half section from the
@@ -501,6 +786,59 @@ class WalledTest(unittest.TestCase):
 	def test_a_top_level_to_the_nacelle_is_left_alone(self):
 		flat = [(x * 0.5, 10.0) for x in range(21)]
 		self.assertEqual(self.walled(flat, (0.0, 0.0), 10.0, 1.0, 0.0), flat)
+
+
+class GroovedTest(unittest.TestCase):
+	# The groove between the nacelles (build.py grooved()), without Blender:
+	# python3 -I test_build.py GroovedTest. A half section from the top
+	# round to the keel, as union_ring() walks it: over the nacelle's top and
+	# down its outer side from its centre (WL 100) to its lowest point at x 24
+	# (WL 74), up its inner flank into a V with the body at x 12 (WL 84), and
+	# along the body's bottom to the keel (WL 82); the belly's centreline at
+	# WL 80
+	@classmethod
+	def setUpClass(cls):
+		tree = ast.parse((HERE / "build.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("grooved", "ease")]
+		import numpy
+		cls.space = {"np": numpy, "math": math, "LAYOUT": {"groove": {"fade": [440.0, 452.0, 619.0, 692.0]}},
+			"nacelle_at": lambda station: (24.0, 100.0, 18.0, 20.0, 26.0), "belly": lambda station: 80.0}
+		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), cls.space)
+
+	def section(self):
+		top = [(0.0, 125.0), (10.0, 124.0), (20.0, 120.0), (30.0, 115.0), (38.0, 108.0)]
+		outer = [(24.0 + 18.0 * math.cos(math.pi / 2 * k / 12), 100.0 - 26.0 * math.sin(math.pi / 2 * k / 12)) for k in range(13)]   # to (24, 74)
+		flank = [(24.0 - 12.0 * math.sin(math.pi / 2 * k / 10), 74.0 + 10.0 * (1 - math.cos(math.pi / 2 * k / 10))) for k in range(1, 11)]   # to (12, 84)
+		bottom = [(12.0 - 1.2 * k, 84.0 - 0.2 * k) for k in range(1, 11)]   # to the keel (0, 82)
+		return top + outer + flank + bottom
+
+	def test_the_groove_runs_level_from_the_centreline_to_the_nacelles_lowest_point(self):
+		ring = self.section()
+		out = self.space["grooved"](500.0, ring, 0.05)
+		low = [(x, y) for x, y in out if y < 100.0 and x <= 24.0]
+		self.assertAlmostEqual(out[-1][1], 80.0, places=9)   # the keel on the centreline
+		# monotone down to the nacelle's bottom, level at both ends, no fold
+		xs = np.array([x for x, _ in low]); ys = np.array([y for _, y in low])
+		order = np.argsort(xs); xs, ys = xs[order], ys[order]
+		self.assertTrue((np.diff(ys) <= 1e-9).all())
+		slopes = np.diff(ys) / np.maximum(np.diff(xs), 1e-9)
+		self.assertLess(abs(slopes[0]), 0.1)
+		self.assertLess(abs(slopes[-1]), 0.15)
+		self.assertLess(float(np.abs(np.diff(slopes)).max()), 0.2)
+
+	def test_the_outline_above_the_nacelles_centre_and_outboard_is_left_alone(self):
+		ring = self.section()
+		out = self.space["grooved"](500.0, ring, 0.05)
+		for (x, y), (u, v) in zip(ring, out):
+			if y >= 100.0 or x >= 24.0:
+				self.assertEqual((x, y), (u, v))
+
+	def test_it_eases_in_from_join(self):
+		ring = self.section()
+		self.assertEqual(self.space["grooved"](440.0, ring, 0.05), ring)
+		full, half = self.space["grooved"](500.0, ring, 0.05), self.space["grooved"](446.0, ring, 0.05)
+		for (x, y), (u, v), (a, b) in zip(ring, half, full):
+			self.assertAlmostEqual(v, y + (b - y) * 0.5, places=9)
 
 
 class StraightTest(unittest.TestCase):
@@ -579,6 +917,395 @@ print("result " + json.dumps({name: [faces(c, p, fix) for fix in (False, True)] 
 			self.assertAlmostEqual(sum(fixed) / whole, 1.0, places=6, msg=name)   # single precision
 
 
+class TidyTest(unittest.TestCase):
+	# tidy() (build.py, in Blender) turns a closed island outward by the volume
+	# it encloses, whichever way Blender's own turn guessed: here the guess
+	# leaves every face as given, as it left the right LEX wholly inward. A
+	# closed box given inward comes out outward; one given outward stays so;
+	# an open box (one end missing) is left as given, having no inside to
+	# judge by; all three far from the origin, as a part's faces lie
+	SCRIPT = """
+import bmesh as real, bpy, json, math, sys
+from types import SimpleNamespace
+from mathutils import Vector
+exec(sys.argv[sys.argv.index("--") + 1])
+bmesh = SimpleNamespace(new=real.new, ops=SimpleNamespace(remove_doubles=real.ops.remove_doubles, reverse_faces=real.ops.reverse_faces, recalc_face_normals=lambda bm, faces: None))
+
+def box(x, inward, open_=False):
+	lo, hi = (x, 0.0, 0.0), (x + 0.3, 0.05, 0.08)
+	corners = [(a, b, c) for a in (lo[0], hi[0]) for b in (lo[1], hi[1]) for c in (lo[2], hi[2])]
+	quads = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]   # outward
+	quads = quads[1:] if open_ else quads
+	return corners, [q[::-1] for q in quads] if inward else quads
+
+def volume(data):
+	total = 0.0
+	for p in data.polygons:
+		c = [Vector(data.vertices[i].co) for i in p.vertices]
+		total += sum(c[0].dot(c[i].cross(c[i + 1])) for i in range(1, len(c) - 1)) / 6
+	return total
+
+out = {}
+for name, (x, inward, open_) in {"inward": (40.0, True, False), "outward": (41.0, False, False), "open": (42.0, True, True)}.items():
+	corners, faces = box(x, inward, open_)
+	data = bpy.data.meshes.new(name)
+	data.from_pydata(corners, [], faces)
+	given = volume(data)
+	tidy(data)
+	out[name] = [given, volume(data)]
+print("result " + json.dumps(out))
+"""
+
+	@classmethod
+	def setUpClass(cls):
+		tree = ast.parse((HERE / "build.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("tidy", "sealed", "enclosure")]
+		with tempfile.TemporaryDirectory() as d:
+			script = Path(d) / "tidy.py"
+			script.write_text(cls.SCRIPT)
+			run = subprocess.run(["blender", "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(script), "--", ast.unparse(ast.Module(body=found, type_ignores=[]))], capture_output=True, text=True, timeout=600)
+		if run.returncode or "Traceback" in run.stdout + run.stderr:
+			raise RuntimeError(run.stdout[-3000:] + run.stderr[-3000:])
+		cls.result = json.loads(re.search(r"^result (.*)$", run.stdout, re.M)[1])
+
+	def test_a_closed_island_given_inward_comes_out_outward(self):
+		given, tidied = self.result["inward"]
+		self.assertLess(given, 0)
+		self.assertAlmostEqual(tidied / (0.3 * 0.05 * 0.08), 1.0, places=5)   # single precision
+
+	def test_a_closed_island_given_outward_stays_outward(self):
+		given, tidied = self.result["outward"]
+		self.assertAlmostEqual(given, tidied, places=9)
+		self.assertGreater(tidied, 0)
+
+	def test_an_open_island_is_left_as_given(self):
+		given, tidied = self.result["open"]
+		self.assertAlmostEqual(given, tidied, places=9)
+
+
+class DoubledTest(unittest.TestCase):
+	# doubled() (build.py, in Blender) settles faces on the same corners, cut
+	# into triangles as the cull cuts them, before the glTF exporter drops one
+	# of each pair whichever way it faces; validated() fails the build on a
+	# mesh the exporter would change. Two boxes merged across the face they
+	# share lose the wall whole; a box whose end is capped twice, back to
+	# back, keeps the outward cap; a fold off an edge goes whole; a face's copy
+	# the same way round goes. Each comes out closed and turned outward
+	SCRIPT = """
+import bmesh, bpy, json, sys
+from mathutils import Vector
+exec(sys.argv[sys.argv.index("--") + 1])
+
+QUADS = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]   # outward; 0 the low end, 1 the high
+
+def corners(x0, x1):
+	return [(a, b, c) for a in (x0, x1) for b in (0.0, 1.0) for c in (0.0, 1.0)]
+
+def solid(faces):
+	# faces as lists of corner coordinates, corners at one place shared, laid
+	# as the build lays a part (bmesh refuses a face on another's corners)
+	at = {}
+	for f in faces:
+		for c in f:
+			at.setdefault(c, len(at))
+	data = bpy.data.meshes.new("given")
+	data.from_pydata(list(at), [], [[at[c] for c in f] for f in faces])
+	bm = bmesh.new()
+	bm.from_mesh(data)
+	bpy.data.meshes.remove(data)
+	bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3], quad_method="FIXED")
+	return bm
+
+def box(x0, x1):
+	c = corners(x0, x1)
+	return [[c[i] for i in q] for q in QUADS]
+
+def measure(bm):
+	volume = sum(f.verts[0].co.dot(f.verts[1].co.cross(f.verts[2].co)) for f in bm.faces) / 6
+	return {"triangles": len(bm.faces), "open": sum(1 for e in bm.edges if len(e.link_faces) == 1),
+		"crowded": sum(1 for e in bm.edges if len(e.link_faces) > 2), "volume": volume}
+
+def exported(bm):
+	# would the exporter's validate() change it, as built
+	data = bpy.data.meshes.new("part")
+	bm.to_mesh(data)
+	obj = bpy.data.objects.new("part", data)
+	bpy.context.scene.collection.objects.link(obj)
+	try:
+		validated()
+		refused = False
+	except SystemExit:
+		refused = True
+	bpy.data.objects.remove(obj)
+	return refused
+
+cap = box(0.0, 1.0)[1]
+cases = {
+	"wall": box(0.0, 1.0) + box(1.0, 2.0),
+	# turned from the same corner, so the cull splits both on one diagonal, as
+	# the doubled caps the build makes come out
+	"cap": box(0.0, 1.0) + [cap[:1] + cap[:0:-1]],
+	"fold": box(0.0, 1.0) + [[(0.0, 0.0, 1.0), (1.0, 0.0, 1.0), (0.5, 0.0, 2.0)], [(0.5, 0.0, 2.0), (1.0, 0.0, 1.0), (0.0, 0.0, 1.0)]],
+	"copy": box(0.0, 1.0) + [box(0.0, 1.0)[3]],
+}
+out = {}
+for name, faces in cases.items():
+	bm = solid(faces)
+	before, refused = measure(bm), exported(bm)
+	removed = doubled(bm)
+	out[name] = {"before": before, "refused": refused, "removed": removed, "after": measure(bm), "passed": not exported(bm)}
+	bm.free()
+print("result " + json.dumps(out))
+"""
+
+	@classmethod
+	def setUpClass(cls):
+		tree = ast.parse((HERE / "build.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("doubled", "validated")]
+		with tempfile.TemporaryDirectory() as d:
+			script = Path(d) / "doubled.py"
+			script.write_text(cls.SCRIPT)
+			run = subprocess.run(["blender", "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(script), "--", ast.unparse(ast.Module(body=found, type_ignores=[]))], capture_output=True, text=True, timeout=600)
+		if run.returncode or "Traceback" in run.stdout + run.stderr:
+			raise RuntimeError(run.stdout[-3000:] + run.stderr[-3000:])
+		cls.result = json.loads(re.search(r"^result (.*)$", run.stdout, re.M)[1])
+
+	def test_the_exporter_would_change_each_as_built(self):
+		for name, r in self.result.items():
+			self.assertTrue(r["refused"], name)
+			self.assertGreater(r["before"]["crowded"], 0, name)
+
+	def test_each_comes_out_closed_outward_and_as_the_exporter_takes_it(self):
+		volumes = {"wall": 2.0, "cap": 1.0, "fold": 1.0, "copy": 1.0}
+		for name, r in self.result.items():
+			self.assertEqual(r["after"]["open"], 0, name)
+			self.assertEqual(r["after"]["crowded"], 0, name)
+			self.assertAlmostEqual(r["after"]["volume"], volumes[name], places=5, msg=name)
+			self.assertTrue(r["passed"], name)
+
+	def test_a_wall_between_merged_pieces_goes_whole(self):
+		r = self.result["wall"]
+		self.assertEqual(r["removed"], 4)
+		self.assertEqual(r["after"]["triangles"], 20)
+
+	def test_a_doubled_cap_keeps_one_face_and_a_fold_or_copy_none(self):
+		self.assertEqual(self.result["cap"]["removed"], 2)
+		self.assertEqual(self.result["fold"]["removed"], 2)
+		self.assertEqual(self.result["copy"]["removed"], 2)
+		for name in ("cap", "fold", "copy"):
+			self.assertEqual(self.result[name]["after"]["triangles"], 12, name)
+
+
+class BakingTest(unittest.TestCase):
+	# The parts joined into one copy for Cycles to bake (build.py baking()):
+	# two quads, each on its own half of a 32-texel atlas with a face
+	# attribute of its own, one under a joint turned a quarter turn and moved,
+	# as a posed part stands, beside a mesh left out
+	SCRIPT = """
+import bpy, json, math, sys
+import numpy as np
+from contextlib import contextmanager
+exec(sys.argv[sys.argv.index("--") + 1])
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+material = bpy.data.materials.new("paint")
+material.use_nodes = True
+nodes, links = material.node_tree.nodes, material.node_tree.links
+image = bpy.data.images.new("atlas", 32, 32, alpha=False, float_buffer=True)
+target = nodes.new("ShaderNodeTexImage")
+target.image = image
+nodes.active = target
+
+def part(name, left, value, parent=None):
+	mesh = bpy.data.meshes.new(name)
+	mesh.from_pydata([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], [], [(0, 1, 2, 3)])
+	layer = mesh.uv_layers.new(name="UVMap")
+	for loop, uv in zip(layer.data, ((left, 0), (left + 0.5, 0), (left + 0.5, 1), (left, 1))):
+		loop.uv = uv
+	mesh.attributes.new("kind", "FLOAT", "FACE").data.foreach_set("value", [value])
+	mesh.materials.append(material)
+	o = bpy.data.objects.new(name, mesh)
+	scene.collection.objects.link(o)
+	o.parent = parent
+	return o
+joint = bpy.data.objects.new("joint", None)
+scene.collection.objects.link(joint)
+joint.location, joint.rotation_euler = (2, 3, 4), (0, 0, math.pi / 2)
+a, b, other = part("a", 0.0, 0.25), part("b", 0.5, 0.75, joint), part("other", 0.0, 0.5)
+bpy.context.view_layer.update()
+placed = lambda o: [[round(c, 5) for c in o.matrix_world @ v.co] for v in o.data.vertices]
+scene.render.engine = "CYCLES"
+scene.cycles.samples, scene.cycles.device = 1, "CPU"
+with baking([a, b]) as whole:
+	inside = {"objects": sorted(o.name for o in scene.objects), "faces": len(whole.data.polygons),
+		"vertices": sorted(placed(whole)), "expected": sorted(placed(a) + placed(b)),
+		"uvs": sorted([round(c, 5) for c in loop.uv] for loop in whole.data.uv_layers["UVMap"].data),
+		"kind": sorted(round(d.value, 5) for d in whole.data.attributes["kind"].data),
+		"hidden": [a.hide_render, b.hide_render, other.hide_render],
+		"selected": sorted(o.name for o in bpy.context.selected_objects) == [whole.name], "active": bpy.context.view_layer.objects.active == whole}
+	# the attribute emitted by a node made after the copy, as bakes() does
+	kind = nodes.new("ShaderNodeAttribute")
+	kind.attribute_type, kind.attribute_name = "GEOMETRY", "kind"
+	emission = nodes.new("ShaderNodeEmission")
+	links.new(kind.outputs["Fac"], emission.inputs["Color"])
+	links.new(emission.outputs["Emission"], nodes["Material Output"].inputs["Surface"])
+	bpy.ops.object.bake(type="EMIT", use_clear=True, margin=0)
+pixels = np.array(image.pixels[:]).reshape(32, 32, 4)
+after = {"objects": sorted(o.name for o in scene.objects), "meshes": sorted(m.name for m in bpy.data.meshes),
+	"hidden": [a.hide_render, b.hide_render, other.hide_render], "selected": sorted(o.name for o in bpy.context.selected_objects),
+	"baked": [round(float(pixels[16, 8, 0]), 4), round(float(pixels[16, 24, 0]), 4)]}
+print("result " + json.dumps({"inside": inside, "after": after}))
+"""
+
+	@classmethod
+	def setUpClass(cls):
+		tree = ast.parse((HERE / "build.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "baking"]
+		source = ast.unparse(ast.Module(body=found, type_ignores=[]))
+		with tempfile.TemporaryDirectory() as d:
+			script = Path(d) / "baking.py"
+			script.write_text(cls.SCRIPT)
+			run = subprocess.run(["blender", "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(script), "--", source], capture_output=True, text=True, timeout=600)
+		if run.returncode or "Traceback" in run.stdout + run.stderr:
+			raise RuntimeError(run.stdout[-3000:] + run.stderr[-3000:])
+		cls.result = json.loads(re.search(r"^result (.*)$", run.stdout, re.M)[1])
+
+	def test_the_copy_holds_every_face_where_it_stands_with_its_uvs_and_attributes(self):
+		inside = self.result["inside"]
+		self.assertEqual(inside["faces"], 2)
+		self.assertEqual(inside["vertices"], inside["expected"])
+		self.assertEqual(inside["uvs"], sorted([[0, 0], [0.5, 0], [0.5, 1], [0, 1], [0.5, 0], [1, 0], [1, 1], [0.5, 1]]))
+		self.assertEqual(inside["kind"], [0.25, 0.75])
+		self.assertTrue(inside["selected"] and inside["active"])
+
+	def test_the_parts_stand_hidden_from_the_render_while_the_copy_bakes(self):
+		# coincident with the copy, they would shade it
+		self.assertEqual(self.result["inside"]["hidden"], [True, True, False])
+
+	def test_it_bakes_each_part_into_its_own_texels(self):
+		self.assertEqual(self.result["after"]["baked"], [0.25, 0.75])
+
+	def test_it_leaves_the_scene_as_it_found_it(self):
+		after = self.result["after"]
+		self.assertEqual(after["objects"], ["a", "b", "joint", "other"])
+		self.assertEqual(after["meshes"], ["a", "b", "other"])
+		self.assertEqual(after["hidden"], [False, False, False])
+		self.assertEqual(after["selected"], ["a", "b"])
+
+
+class OcclusionTest(unittest.TestCase):
+	# The ambient occlusion cast at a lent texel (build.py occlusion()), at a
+	# point facing up: under an open sky with a floor 5 m below; lying on a
+	# floor; under a roof a metre up; under the roof with a round hole a metre
+	# across straight overhead, which passes half the sky's cosine weight (a
+	# hole of half-angle a passes sin² a: 0.29 spread evenly over the
+	# hemisphere); and under the roof with a reach short of it
+	SCRIPT = """
+import json, math, sys
+import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+exec(sys.argv[sys.argv.index("--") + 1])
+big = 1000.0
+plane = lambda z: BVHTree.FromPolygons([(-big, -big, z), (big, -big, z), (big, big, z), (-big, big, z)], [(0, 1, 2, 3)])
+ring = [(math.cos(2 * math.pi * k / 256), math.sin(2 * math.pi * k / 256), 1.0) for k in range(256)]
+holed = BVHTree.FromPolygons(ring + [(big * x, big * y, 1.0) for x, y, _ in ring], [(k, (k + 1) % 256, 256 + (k + 1) % 256, 256 + k) for k in range(256)])
+point, up = np.array([[0.0, 0.0, 0.0]]), np.array([[0.0, 0.0, 1.0]])
+cast = lambda tree, reach=1e4: float(occlusion(tree, point, up, reach)[0])
+print("result " + json.dumps({"open": cast(plane(-5.0)), "floor": cast(plane(0.0)), "roof": cast(plane(1.0)), "hole": cast(holed), "reach": cast(plane(1.0), 0.5)}))
+"""
+
+	@classmethod
+	def setUpClass(cls):
+		tree = ast.parse((HERE / "build.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "occlusion"]
+		with tempfile.TemporaryDirectory() as d:
+			script = Path(d) / "occlusion.py"
+			script.write_text(cls.SCRIPT)
+			run = subprocess.run(["blender", "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(script), "--", ast.unparse(ast.Module(body=found, type_ignores=[]))], capture_output=True, text=True, timeout=600)
+		if run.returncode or "Traceback" in run.stdout + run.stderr:
+			raise RuntimeError(run.stdout[-3000:] + run.stderr[-3000:])
+		cls.result = json.loads(re.search(r"^result (.*)$", run.stdout, re.M)[1])
+
+	def test_an_open_sky_is_unoccluded_and_a_roof_hides_it_all(self):
+		self.assertEqual(self.result["open"], 1.0)
+		self.assertEqual(self.result["roof"], 0.0)
+
+	def test_a_point_on_a_face_is_not_shaded_by_that_face(self):
+		self.assertEqual(self.result["floor"], 1.0)
+
+	def test_a_hole_overhead_passes_its_share_of_the_cosine_weighted_sky(self):
+		self.assertAlmostEqual(self.result["hole"], 0.5, delta=0.03)
+
+	def test_a_roof_beyond_the_reach_hides_nothing(self):
+		self.assertEqual(self.result["reach"], 1.0)
+
+
+class SeatTest(unittest.TestCase):
+	# A cut panel's open edge put back on its plan outline (build.py seat()):
+	# a unit square panel on the skin z = 0.1 y², a 4 by 4 grid of quads,
+	# its corner at (0, 1) pulled 0.02 in along one side and the edge's
+	# vertex at (0.5, 0) pulled 0.01 off it, as the cut's cleanup leaves
+	# them, one at (1, 0.5) pulled 0.08 off, past the reach of 0.05, and an
+	# inside vertex moved to 0.03 from the edge, which is no edge's own
+	SCRIPT = """
+import json, math, sys
+import bmesh
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+exec(sys.argv[sys.argv.index("--") + 1])
+z = lambda x, y: 0.1 * y * y
+skin = bmesh.new()
+n = 40
+grid = [[skin.verts.new((-0.5 + 2 * i / n, -0.5 + 2 * j / n, z(-0.5 + 2 * i / n, -0.5 + 2 * j / n))) for j in range(n + 1)] for i in range(n + 1)]
+for i in range(n):
+	for j in range(n):
+		skin.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
+surface = BVHTree.FromBMesh(skin)
+bm = bmesh.new()
+verts = {(i, j): bm.verts.new((i / 4, j / 4, z(i / 4, j / 4))) for i in range(5) for j in range(5)}
+for i in range(4):
+	for j in range(4):
+		bm.faces.new((verts[i, j], verts[i + 1, j], verts[i + 1, j + 1], verts[i, j + 1]))
+verts[0, 4].co = Vector((0.0, 0.98, z(0.0, 0.98)))
+verts[2, 0].co = Vector((0.5, 0.01, z(0.5, 0.01)))
+verts[4, 2].co = Vector((0.92, 0.5, z(0.92, 0.5)))
+verts[1, 1].co = Vector((0.25, 0.03, z(0.25, 0.03)))
+moved = seat(bm, [(0, 0), (1, 0), (1, 1), (0, 1)], surface, Vector((0, 0, 1)), 0.05)
+at = lambda k: list(verts[k].co)
+print("result " + json.dumps({"moved": moved, "corner": at((0, 4)), "edge": at((2, 0)), "far": at((4, 2)), "inside": at((1, 1)), "other": at((4, 4))}))
+"""
+
+	@classmethod
+	def setUpClass(cls):
+		tree = ast.parse((HERE / "build.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "seat"]
+		with tempfile.TemporaryDirectory() as d:
+			script = Path(d) / "seat.py"
+			script.write_text(cls.SCRIPT)
+			run = subprocess.run(["blender", "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(script), "--", ast.unparse(ast.Module(body=found, type_ignores=[]))], capture_output=True, text=True, timeout=600)
+		if run.returncode or "Traceback" in run.stdout + run.stderr:
+			raise RuntimeError(run.stdout[-3000:] + run.stderr[-3000:])
+		cls.result = json.loads(re.search(r"^result (.*)$", run.stdout, re.M)[1])
+
+	def test_a_corner_pulled_in_goes_back_to_the_outline_s_corner_on_the_skin(self):
+		for got, want in zip(self.result["corner"], (0.0, 1.0, 0.1)):
+			self.assertAlmostEqual(got, want, places=6)
+
+	def test_an_edge_s_vertex_pulled_off_goes_back_onto_the_edge_on_the_skin(self):
+		for got, want in zip(self.result["edge"], (0.5, 0.0, 0.0)):
+			self.assertAlmostEqual(got, want, places=6)
+
+	def test_a_vertex_past_the_reach_and_one_inside_stay_where_they_are(self):
+		for got, want in zip(self.result["far"], (0.92, 0.5, 0.025)):
+			self.assertAlmostEqual(got, want, places=6)
+		for got, want in zip(self.result["inside"], (0.25, 0.03, 0.1 * 0.03 * 0.03)):
+			self.assertAlmostEqual(got, want, places=6)
+		for got, want in zip(self.result["other"], (1.0, 1.0, 0.1)):
+			self.assertAlmostEqual(got, want, places=6)
+		self.assertEqual(self.result["moved"], 2)
+
+
 class KeyTest(unittest.TestCase):
 	# Each case a draft build writing its keys (build.py --keys): a changed
 	# facts file, or a copy of build.py beside it with its code changed
@@ -592,7 +1319,8 @@ class KeyTest(unittest.TestCase):
 		"bakes": (None, ("	shade = texels(occlusion)[..., 0]\n", "	shade = texels(occlusion)[..., 0]   # changed\n")),
 		"opened": (None, ('OPENED = {"gear.doors": 1.0, "gear.nose": 1.0, "gear.main": 1.0, "speedbrake": 1.0, "probe": 1.0}', 'OPENED = {"gear.doors": 1.0, "gear.nose": 1.0, "gear.main": 0.9, "speedbrake": 1.0, "probe": 1.0}')),
 		"finish": (lambda l: l["paint"]["gear"].update(white=[150, 150, 152]), None),
-		"atlas": (None, ("ATLAS = 2048\n", "ATLAS = 4096\n")),
+		"glass": (lambda l: l["glass"].update(glass=[1.0, 0.9, 0.8]), None),
+		"atlas": (None, ("ATLAS = 4096\n", "ATLAS = 2048\n")),
 		"store_bakes": (None, ("	occlusion = np.ones((size, size), np.float32)\n", "	occlusion = np.ones((size, size), np.float32)   # changed\n")),
 		"reach": (None, ("STORE_REACH = 12.0\n", "STORE_REACH = 12.5\n")),
 		"store_atlas": (lambda l: l["stores"]["paint"].update(atlas=512), None),
@@ -601,6 +1329,7 @@ class KeyTest(unittest.TestCase):
 		"open_reach": (None, ("OPEN_REACH = 24.0   #", "OPEN_REACH = 25.0   #")),
 		"margin": (None, ("STENCIL_MARGIN = 1.5    #", "STENCIL_MARGIN = 2.0    #")),
 		"nozzles": (None, ("			NOZZLE_PARTS.append(petal)\n", "			NOZZLE_PARTS.append(petal) if k else None\n")),
+		"baking": (None, ("		mesh.transform(o.matrix_world)\n", "		mesh.transform(o.matrix_world)   # changed\n")),
 	}
 
 	@classmethod
@@ -653,6 +1382,10 @@ class KeyTest(unittest.TestCase):
 	def test_the_gears_finishes_bake_nowhere(self):
 		self.assertEqual(self.moved("finish"), {"paint": False, "stores": False})
 
+	def test_the_glass_bakes_the_jet_alone(self):
+		# the occlusion's rays pass through the canopy to the cockpit under it
+		self.assertEqual(self.moved("glass"), {"paint": True, "stores": False})
+
 	def test_the_open_pose_counts_in_the_jets_key_alone(self):
 		self.assertEqual(self.moved("opened"), {"paint": True, "stores": False})
 
@@ -694,6 +1427,9 @@ class KeyTest(unittest.TestCase):
 
 	def test_the_nozzles_flaps_count_in_the_jets_key_alone(self):
 		self.assertEqual(self.moved("nozzles"), {"paint": True, "stores": False})
+
+	def test_the_joined_copy_both_bake_on_counts_in_both_keys(self):
+		self.assertEqual(self.moved("baking"), {"paint": True, "stores": True})
 
 
 class CacheTest(unittest.TestCase):

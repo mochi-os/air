@@ -43,6 +43,7 @@ msgstr ""
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr ""
@@ -79,7 +80,7 @@ msgstr ""
 msgid "{0, plural, one {# round taken} other {# rounds taken}}"
 msgstr ""
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -109,7 +110,7 @@ msgstr ""
 #. placeholder {0}: formatNumber(moment - CATAPULT)
 #: src/components/MissionSetup.tsx
 msgid "{0} ft·lb over the catapult asymmetry limit"
-msgstr "超出彈射器不對稱限制 {0} ft·lb"
+msgstr ""
 
 #. placeholder {0}: formatNumber(gross - LAUNCH)
 #: src/components/MissionSetup.tsx
@@ -160,10 +161,6 @@ msgstr ""
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{day}, {from} to {to}"
-msgstr ""
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
 msgstr ""
 
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -222,6 +219,10 @@ msgid "{victim} collided with {other}"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} collided with a wreck"
+msgstr ""
+
+#: src/components/GameCanvas.tsx
 msgid "{victim} crashed"
 msgstr ""
 
@@ -244,7 +245,7 @@ msgstr ""
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "1 WIRE"
-msgstr "1號攔阻索"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
@@ -269,7 +270,7 @@ msgstr ""
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 WIRE"
-msgstr "2號攔阻索"
+msgstr ""
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "24 hours"
@@ -278,7 +279,7 @@ msgstr ""
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "3 WIRE"
-msgstr "3號攔阻索"
+msgstr ""
 
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
@@ -432,10 +433,6 @@ msgstr ""
 msgid "All servers"
 msgstr ""
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr ""
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Allow developers to read your flight recordings to improve the game"
@@ -443,6 +440,11 @@ msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
+msgstr ""
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
 msgstr ""
 
 #: src/components/SettingsDialog.tsx
@@ -622,7 +624,7 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "低於250 — 起落架和襟翼"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
@@ -652,6 +654,10 @@ msgstr ""
 msgid "Best sustained turn speed"
 msgstr ""
 
+#: src/components/MissionSetup.tsx
+msgid "Beyond visual range"
+msgstr ""
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Binary file not shown"
 msgstr ""
@@ -660,9 +666,17 @@ msgstr ""
 msgid "BINGO FUEL"
 msgstr ""
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr ""
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
+msgstr ""
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
 msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
@@ -683,7 +697,12 @@ msgstr ""
 
 #: src/components/Multiplayer.tsx
 msgid "Blue"
-msgstr "藍隊"
+msgstr ""
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "BLUE {score}"
@@ -705,7 +724,7 @@ msgstr ""
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
-msgstr "逃逸復飛"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
@@ -742,7 +761,7 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "BREAK WHEN READY"
-msgstr "準備好即可轉彎"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
@@ -765,10 +784,6 @@ msgstr ""
 msgid "BVR — weapons free from spawn"
 msgstr ""
 
-#: src/components/MissionSetup.tsx
-msgid "BVR, fight's on from the start"
-msgstr ""
-
 #: src/components/SettingsDialog.tsx
 msgid "Cage / uncage"
 msgstr ""
@@ -779,7 +794,7 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "CALL THE BALL"
-msgstr "報告燈球"
+msgstr ""
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -793,7 +808,7 @@ msgstr ""
 #: ../../../lib/web/src/lib/shell-errors.ts
 #: src/lib/parked.ts
 msgid "Camera unavailable"
-msgstr "相機不可用"
+msgstr ""
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -859,7 +874,7 @@ msgstr ""
 
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
-msgstr "情況 I (晝間)"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "Case I: fly up wake, {heading}, 800', 350 knots"
@@ -867,7 +882,7 @@ msgstr ""
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
-msgstr "情況 II (天氣)"
+msgstr "情況 II（天氣）"
 
 #: src/components/GameCanvas.tsx
 msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
@@ -875,7 +890,7 @@ msgstr ""
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
-msgstr "情況 III (夜間)"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
@@ -893,6 +908,7 @@ msgstr ""
 msgid "Centreline"
 msgstr ""
 
+#: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chaff"
 msgstr ""
@@ -976,9 +992,15 @@ msgstr ""
 msgid "Choose language"
 msgstr ""
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr ""
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -993,10 +1015,6 @@ msgstr ""
 #: src/components/Multiplayer.tsx
 msgctxt "weather"
 msgid "Clear"
-msgstr ""
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
 msgstr ""
 
 #: ../../../lib/web/src/components/search-input.tsx
@@ -1024,12 +1042,8 @@ msgstr ""
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
-msgstr ""
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
 msgstr ""
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
@@ -1050,6 +1064,10 @@ msgstr ""
 
 #: src/components/SettingsDialog.tsx
 msgid "Cockpit view"
+msgstr ""
+
+#: src/components/SettingsDialog.tsx
+msgid "Cockpit view options"
 msgstr ""
 
 #: src/components/MissionSetup.tsx
@@ -1083,6 +1101,10 @@ msgstr ""
 msgid "COLLIDED WITH {callsign}"
 msgstr ""
 
+#: src/components/GameCanvas.tsx
+msgid "COLLIDED WITH A WRECK"
+msgstr ""
+
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Colour"
@@ -1106,7 +1128,7 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "COMMENCING"
-msgstr "開始進場"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
@@ -1180,10 +1202,6 @@ msgstr ""
 msgid "Content not modified"
 msgstr ""
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr ""
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/components/Multiplayer.tsx
 msgid "Continue"
@@ -1206,6 +1224,7 @@ msgid "Copied"
 msgstr ""
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr ""
@@ -1249,7 +1268,7 @@ msgstr ""
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
 msgid "Could not save the recording"
-msgstr "無法儲存飛行記錄"
+msgstr ""
 
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
@@ -1297,7 +1316,7 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "CRASHED"
-msgstr "墜毀"
+msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1305,10 +1324,6 @@ msgstr "墜毀"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "Create"
-msgstr ""
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
 msgstr ""
 
 #: src/components/Multiplayer.tsx
@@ -1349,10 +1364,6 @@ msgstr ""
 msgid "Cumulus"
 msgstr ""
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr ""
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
@@ -1361,7 +1372,12 @@ msgstr ""
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "CUT"
-msgstr "危險"
+msgstr ""
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr ""
 
 #: src/components/SettingsDialog.tsx
 msgid "Cycle view"
@@ -1529,10 +1545,6 @@ msgstr ""
 msgid "Details"
 msgstr ""
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr ""
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Detect"
@@ -1564,7 +1576,7 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "DIRTY UP"
-msgstr "放起落架"
+msgstr ""
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
@@ -1602,11 +1614,11 @@ msgid "DISPENSER OFF"
 msgstr ""
 
 #: src/components/SettingsDialog.tsx
-msgid "Display repeater"
+msgid "Display view"
 msgstr ""
 
 #: src/components/SettingsDialog.tsx
-msgid "Display view"
+msgid "Display view options"
 msgstr ""
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
@@ -1615,6 +1627,10 @@ msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"
+msgstr ""
+
+#: src/components/MissionSetup.tsx
+msgid "Dogfight, weapons disabled until the merge"
 msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
@@ -1638,7 +1654,7 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "DOWNWIND 600 FEET"
-msgstr "順風邊 600英尺"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "Downwind: level at 600', ship 1NM off wing"
@@ -1651,6 +1667,10 @@ msgstr ""
 
 #: src/components/Multiplayer.tsx
 msgid "Drone"
+msgstr ""
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
 msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
@@ -1672,7 +1692,7 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "EARLY"
-msgstr "提前"
+msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1731,7 +1751,7 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "EJECTED"
-msgstr "彈射"
+msgstr ""
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Email"
@@ -1817,7 +1837,7 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "Exit mission"
-msgstr "退出任務"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -1878,13 +1898,19 @@ msgid "Failed to add account"
 msgstr ""
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
 msgstr ""
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr ""
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr ""
 
@@ -1989,7 +2015,7 @@ msgstr ""
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "FAIR"
-msgstr "尚可"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2055,6 +2081,10 @@ msgstr ""
 msgid "flares"
 msgstr ""
 
+#: src/components/MissionSetup.tsx
+msgid "Flares"
+msgstr ""
+
 #: src/components/GameCanvas.tsx
 msgid "FLARES"
 msgstr ""
@@ -2073,7 +2103,7 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "FLIGHT CORE FAILED"
-msgstr "飛行核心故障"
+msgstr ""
 
 #: src/components/SettingsDialog.tsx
 msgid "Flight hints"
@@ -2085,16 +2115,16 @@ msgstr ""
 
 #: src/components/MatchLog.tsx
 msgid "Flights"
-msgstr "飛行次數"
+msgstr ""
 
 #: src/components/MatchLog.tsx
 msgid "Flown"
-msgstr "已飛行"
+msgstr ""
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fly"
-msgstr "起飛"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
@@ -2125,7 +2155,7 @@ msgstr ""
 #: src/components/MatchLog.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
-msgstr "自由飛行"
+msgstr ""
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Friday"
@@ -2190,7 +2220,7 @@ msgstr ""
 
 #: src/lib/parked.ts
 msgid "Gain"
-msgstr "增益"
+msgstr ""
 
 #: src/components/SettingsDialog.tsx
 msgid "Game"
@@ -2238,6 +2268,11 @@ msgstr ""
 msgid "Graphics preset"
 msgstr ""
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr ""
+
 #: src/components/MissionSetup.tsx
 msgid "Gross weight"
 msgstr ""
@@ -2274,7 +2309,7 @@ msgstr ""
 
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
-msgstr "硬體圖形加速已關閉 — 請檢查瀏覽器設定或顯示卡驅動程式。"
+msgstr ""
 
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
@@ -2282,11 +2317,11 @@ msgstr ""
 
 #: src/lib/parked.ts
 msgid "Head"
-msgstr "頭部"
+msgstr ""
 
 #: src/lib/parked.ts
 msgid "Head tracking"
-msgstr "頭部追蹤"
+msgstr ""
 
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
@@ -2294,6 +2329,10 @@ msgstr ""
 
 #: src/components/SettingsDialog.tsx
 msgid "Heading set right"
+msgstr ""
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
 msgstr ""
 
 #: src/components/SettingsDialog.tsx
@@ -2358,7 +2397,13 @@ msgstr ""
 msgid "HUD view"
 msgstr ""
 
+#: src/components/SettingsDialog.tsx
+msgid "HUD view options"
+msgstr ""
+
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr ""
 
@@ -2474,7 +2519,7 @@ msgstr ""
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Join server"
-msgstr "加入伺服器"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "JOINED"
@@ -2523,7 +2568,7 @@ msgstr ""
 
 #: src/components/MatchLog.tsx
 msgid "Killed"
-msgstr "被擊落"
+msgstr ""
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
@@ -2548,7 +2593,7 @@ msgstr ""
 
 #: src/components/SettingsDialog.tsx
 msgid "Landing gear"
-msgstr "起落架"
+msgstr ""
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -2557,11 +2602,11 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "LATE"
-msgstr "延遲"
+msgstr ""
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
-msgstr "彈射起飛 (彈射器)"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "launch / target"
@@ -2577,7 +2622,7 @@ msgstr ""
 
 #: src/components/Multiplayer.tsx
 msgid "Leave server"
-msgstr "離開伺服器"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "left"
@@ -2600,13 +2645,17 @@ msgstr ""
 msgid "Left wingtip"
 msgstr ""
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr ""
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200保持平飛，放起落架"
+msgstr ""
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
@@ -2614,25 +2663,23 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "lights"
-msgstr "燈光"
+msgstr ""
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
-msgstr "燈光"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "LIGHTS"
-msgstr "燈光"
+msgstr ""
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr ""
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr ""
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr ""
@@ -2651,7 +2698,7 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "LOADING"
-msgstr "載入中"
+msgstr ""
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2663,7 +2710,7 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "LOADING FAILED"
-msgstr "載入失敗"
+msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2680,10 +2727,6 @@ msgstr ""
 
 #: src/components/Multiplayer.tsx
 msgid "Loadout"
-msgstr ""
-
-#: src/components/GameCanvas.tsx
-msgid "LOCK REQUIRED"
 msgstr ""
 
 #: src/routes/log.tsx
@@ -2833,6 +2876,7 @@ msgid "menu"
 msgstr ""
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Menu"
 msgstr ""
@@ -2933,8 +2977,18 @@ msgstr ""
 msgid "Moon from the <0>CGI Moon Kit</0> by <1>NASA’s Scientific Visualization Studio</1>, built from the <2>Lunar Reconnaissance Orbiter</2> camera mosaic (public domain); positions from <3>JPL Horizons</3>. Modified: rendered as the near side seen from Midway at the game’s day and night times."
 msgstr ""
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr ""
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
+msgstr ""
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
 msgstr ""
 
 #: src/components/SettingsDialog.tsx
@@ -2969,6 +3023,7 @@ msgstr ""
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Name"
 msgstr ""
 
@@ -3061,7 +3116,7 @@ msgstr ""
 
 #: src/components/MatchLog.tsx
 msgid "No flights yet"
-msgstr "尚無飛行記錄"
+msgstr ""
 
 #: ../../../lib/web/src/components/game/game-empty-state.tsx
 msgid "No games yet"
@@ -3096,17 +3151,9 @@ msgstr ""
 msgid "No places found"
 msgstr ""
 
-#: src/components/GameCanvas.tsx
-msgid "NO RADAR LOCK"
-msgstr ""
-
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "No results found"
-msgstr ""
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
 msgstr ""
 
 #: src/components/GameCanvas.tsx
@@ -3137,6 +3184,10 @@ msgstr ""
 msgid "No views"
 msgstr ""
 
+#: src/components/GameCanvas.tsx
+msgid "NO WEAPON IN FLIGHT"
+msgstr ""
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
@@ -3145,12 +3196,13 @@ msgstr ""
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "NO-GRADE"
-msgstr "無評分"
+msgstr ""
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -3257,10 +3309,6 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr ""
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr ""
-
 #: src/components/GameCanvas.tsx
 msgid "On catapult: extend launch bar to hook up"
 msgstr ""
@@ -3292,7 +3340,6 @@ msgid "Open menu"
 msgstr ""
 
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr ""
 
@@ -3323,6 +3370,11 @@ msgstr ""
 msgid "Options"
 msgstr ""
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr ""
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
 msgstr ""
@@ -3339,18 +3391,6 @@ msgstr ""
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Owner"
-msgstr ""
-
-#: src/components/GameCanvas.tsx
-msgid "PADLOCK"
-msgstr ""
-
-#: src/components/GameCanvas.tsx
-msgid "PADLOCK OFF"
-msgstr ""
-
-#: src/components/SettingsDialog.tsx
-msgid "Padlock view"
 msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3429,6 +3469,11 @@ msgstr "機師陣亡"
 msgid "Pilot killed"
 msgstr ""
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr ""
+
 #: src/components/GameCanvas.tsx
 msgid "pitch"
 msgstr ""
@@ -3447,7 +3492,7 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "PLATFORM"
-msgstr "平台"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "Platform: 2000 FPM, level at 1200'"
@@ -3560,6 +3605,10 @@ msgid "Profile saved"
 msgstr ""
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr ""
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr ""
 
@@ -3578,7 +3627,7 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "PUSH TIME"
-msgstr "進場時刻"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3635,7 +3684,7 @@ msgstr ""
 
 #: src/components/MissionSetup.tsx
 msgid "Recent"
-msgstr "最近"
+msgstr ""
 
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "Recommended"
@@ -3659,11 +3708,16 @@ msgstr ""
 
 #: src/components/MatchLog.tsx
 msgid "Recording saved"
-msgstr "飛行記錄已儲存"
+msgstr ""
 
 #: src/components/Multiplayer.tsx
 msgid "Red"
-msgstr "紅隊"
+msgstr ""
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "RED {score}"
@@ -3692,7 +3746,7 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "REJOINING"
-msgstr "正在歸隊"
+msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -3722,19 +3776,13 @@ msgstr ""
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Remove"
 msgstr ""
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr ""
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3773,6 +3821,10 @@ msgstr ""
 msgid "Remove link"
 msgstr ""
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr ""
+
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 msgid "Rename"
@@ -3797,10 +3849,11 @@ msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr ""
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr ""
@@ -3932,11 +3985,8 @@ msgid "RSS access revoked"
 msgstr ""
 
 #: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS feed"
-msgstr ""
-
 #: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
+msgid "RSS feed"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
@@ -3976,12 +4026,10 @@ msgstr ""
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr ""
 
@@ -4180,6 +4228,7 @@ msgstr ""
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr ""
 
@@ -4237,6 +4286,11 @@ msgstr ""
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr ""
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr ""
+
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
 msgstr ""
@@ -4260,7 +4314,7 @@ msgstr ""
 
 #: src/components/SettingsDialog.tsx
 msgid "Sound"
-msgstr "聲音"
+msgstr ""
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Sources"
@@ -4297,10 +4351,6 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "SPREAD WINGS"
-msgstr ""
-
-#: src/components/GameCanvas.tsx
-msgid "STAB {cycle}"
 msgstr ""
 
 #: src/components/MissionSetup.tsx
@@ -4412,10 +4462,15 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "TALLY"
-msgstr "發現敵機"
+msgstr ""
 
 #: src/components/MissionSetup.tsx
 msgid "Task"
+msgstr ""
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
@@ -4429,11 +4484,11 @@ msgstr ""
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
 msgid "Teams"
-msgstr "團隊戰"
+msgstr ""
 
 #: src/components/Multiplayer.tsx
 msgid "Teams — red versus blue"
-msgstr "團隊戰 — 紅隊對藍隊"
+msgstr ""
 
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
@@ -4525,7 +4580,7 @@ msgstr ""
 
 #: src/components/MissionSetup.tsx
 msgid "This browser does not support WebGL 2, so the game cannot run — try a different browser."
-msgstr "此瀏覽器不支援 WebGL 2，遊戲無法執行 — 請嘗試其他瀏覽器。"
+msgstr ""
 
 #: src/components/Multiplayer.tsx
 msgid "This lobby is sending your game connection to a different host ({redirectHost}). Only continue if you trust this server."
@@ -4533,7 +4588,7 @@ msgstr ""
 
 #: src/components/MissionSetup.tsx
 msgid "This machine may be too slow for smooth flight."
-msgstr "此機器可能太慢，無法流暢飛行。"
+msgstr ""
 
 #: ../../../lib/web/src/components/game/game-end-dialogs.tsx
 msgid "This permanently deletes the game and its chat. This cannot be undone."
@@ -4569,7 +4624,7 @@ msgstr ""
 
 #: src/components/MatchLog.tsx
 msgid "Time"
-msgstr "時長"
+msgstr ""
 
 #: src/components/MissionSetup.tsx
 msgid "Time of day"
@@ -4592,13 +4647,6 @@ msgstr ""
 #: ../../../lib/web/src/components/layout/nav-group.tsx
 #: ../../../lib/web/src/components/layout/nav-group.tsx
 msgid "Toggle section"
-msgstr ""
-
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
 msgstr ""
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
@@ -4692,10 +4740,6 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr ""
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
 msgstr ""
@@ -4747,9 +4791,10 @@ msgstr ""
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4849,7 +4894,7 @@ msgstr ""
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
-msgstr "勝利"
+msgstr ""
 
 #: ../../../lib/web/src/components/attachment-gallery.tsx
 msgid "Video thumbnail"
@@ -4881,6 +4926,11 @@ msgstr ""
 msgid "views"
 msgstr ""
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr ""
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr ""
@@ -4903,7 +4953,6 @@ msgid "Watch a bot fly it"
 msgstr ""
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr ""
 
@@ -4914,7 +4963,7 @@ msgstr ""
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "WAVE OFF"
-msgstr "重飛"
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
@@ -4937,6 +4986,14 @@ msgstr ""
 msgid "Weapon select hat"
 msgstr ""
 
+#: src/components/SettingsDialog.tsx
+msgid "Weapon view"
+msgstr ""
+
+#: src/components/SettingsDialog.tsx
+msgid "Weapon view options"
+msgstr ""
+
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -4953,6 +5010,11 @@ msgstr ""
 
 #: src/components/SettingsDialog.tsx
 msgid "Wheel brakes"
+msgstr ""
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
 msgstr ""
 
 #: src/components/SettingsDialog.tsx
@@ -4991,10 +5053,6 @@ msgstr ""
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
-msgstr ""
-
-#: src/components/MissionSetup.tsx
-msgid "WVR, fight's on at the pass"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
@@ -5043,11 +5101,11 @@ msgstr ""
 
 #: src/components/MatchLog.tsx
 msgid "Your flights appear here once you've flown one."
-msgstr "飛行一次後，你的飛行記錄會顯示在這裡。"
+msgstr ""
 
 #: src/components/Multiplayer.tsx
 msgid "your offer"
-msgstr "你的邀請"
+msgstr ""
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Your text and attachments will be lost."

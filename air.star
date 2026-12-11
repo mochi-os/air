@@ -19,8 +19,12 @@ def database_create():
 	# Per-key mission/graphics settings for the signed-in user. The app DB is
 	# already per-user, so no account column is needed. `updated` is when the
 	# key was last saved; `session` and `sequence` name the page that saved it
-	# and that page's count of saves, which orders two saves of one page.
+	# and the stamp of that page's edit, which orders two edits of one page.
 	mochi.db.execute("create table if not exists settings (name text not null primary key, value text not null, updated integer not null, session text not null default '', sequence integer not null default 0)")
+	# Each page's highest edit taken of each key (config_save), kept a year
+	# after the page last saved (SAVE_KEPT): an edit of the key stamped no
+	# higher is one the server has already taken, or older.
+	mochi.db.execute("create table if not exists saves (session text not null, name text not null, sequence integer not null, updated integer not null, primary key (session, name))")
 	mochi.db.execute("create table if not exists matches (id text not null primary key, world text not null, session text not null, mode text not null, team text not null default '', started integer not null, ended integer not null, reason text not null, players text not null, kills integer not null, deaths integer not null, cheated integer not null default 0, grade text not null default '', remarks text not null default '', wire integer not null default 0, created integer not null, recording text not null default '', size integer not null default 0, title text not null default '', passes integer not null default 0, traps integer not null default 0, points integer not null default 0, scored integer not null default 0, developer integer not null default 0)")
 	# A match is identified by where and when it ran; the unique index makes the
 	# dedup atomic (insert ... on conflict do nothing) instead of a racy check-
@@ -38,6 +42,16 @@ def database_create():
 # database_upgrade(version): schema migrations run on demand at the first
 # request after the version bump (app.json "schema").
 def database_upgrade(version):
+	if version == 19:
+		# The page's highest save number by key, not for the page as a whole: a
+		# seed carries every key and the flush beside it only the edits, so a
+		# page's older save is refused only for the keys a later one carried.
+		mochi.db.execute("drop table if exists pages")
+		mochi.db.execute("create table if not exists saves (session text not null, name text not null, sequence integer not null, updated integer not null, primary key (session, name))")
+	if version == 18:
+		# Each page's highest save number taken, so a page's older save landing
+		# after another page wrote the key does not beat the page's newer one.
+		mochi.db.execute("create table if not exists pages (session text not null primary key, sequence integer not null, updated integer not null)")
 	if version == 17:
 		# The page that saved each key and its count of saves (config_save), so
 		# a flush a leaving page sends beside a save still out is not undone by
@@ -172,6 +186,18 @@ SETTINGS_LONGEST = 64
 # ceiling, not its shape.
 SESSION_LONGEST = 64
 
+# How long a page's record of the edits taken from it is kept: a year after
+# the page last saved. A page whose answer was lost sends the edit again with
+# whatever save next carries its keys, which can be days later (a laptop
+# asleep, a tab left open), and only the record tells the server it took the
+# edit already. Each save from a page keeps the page's whole record fresh, and
+# a page lives far less than a year without a reload, which starts a new one.
+SAVE_KEPT = 365 * 86400
+
+# The highest edit number config_save takes: the largest integer a page's
+# JavaScript counts to exactly.
+STAMP_MOST = 9007199254740991
+
 # A stored pilot secret in the shape crypto.randomUUID() gave, JSON-encoded:
 # the secret from before per-server tokens, which every server it entered
 # holds. pilot_mint's are 32 hex digits with no dashes.
@@ -186,7 +212,7 @@ def config_load(a):
 		config[row["name"]] = json.decode(row["value"], None)
 	return {"data": {"config": config, "name": a.user.identity.name, "identity": a.user.identity.id}}
 
-# config_save() -> {"data": {"saved": bool, "kept": dict}}: upsert each posted key. Two saves of one page (its session) are ordered by the sequence the page numbers them with: one leaving sends a flush beside a save still out, and the server takes the two in either order. Saves of different pages are ordered by the time the server takes them. A minted pilot secret, once stored, is never replaced or blanked: a tab that minted another, or still owes the blank that replaced a disclosed one, is answered with the stored secret under kept, to adopt.
+# config_save() -> {"data": {"saved": bool, "kept": dict}}: upsert each posted key. Each key carries its stamp, the number of the page's (its session's) edit of it: the server takes a page's edit of a key once, and never one older than an edit of the key it has taken from that page, so a flush sent beside a save still out, or a save sent again after its answer was lost, cannot undo a later save, the page's own or another page's made in between. The save's other keys are written. Saves of different pages are ordered by the time the server takes them. A minted pilot secret, once stored, is never replaced or blanked: a tab that minted another, or still owes the blank that replaced a disclosed one, is answered with the stored secret under kept, to adopt.
 def config_save(a):
 	if not a.user or not a.user.identity.id:
 		a.error.label(401, "errors.not_logged_in")
@@ -213,20 +239,89 @@ def config_save(a):
 		if len(name) > SETTINGS_LONGEST:
 			a.error.label(400, "errors.invalid_request")
 			return
+	# fill is what a seed stores only where the account has no value yet: the
+	# defaults and this device's settings, which initialise an empty account
+	# and must not overwrite what another page saved since. Its edits come in
+	# config, as any save's do.
+	fill = {}
+	if a.input("fill", ""):
+		fill = json.decode(a.input("fill", ""), None)
+	if type(fill) != "dict" or len(fill) > SETTINGS_MAXIMUM:
+		a.error.label(400, "errors.invalid_request")
+		return
+	for name in fill:
+		if len(name) > SETTINGS_LONGEST:
+			a.error.label(400, "errors.invalid_request")
+			return
+	# The ceiling is on what one save writes: its keys and its fill together.
+	if len(config) + len([name for name in fill if name not in config]) > SETTINGS_MAXIMUM:
+		a.error.label(400, "errors.invalid_request")
+		return
 	session = a.input("session", "")
 	if len(session) > SESSION_LONGEST:
 		a.error.label(400, "errors.invalid_request")
 		return
-	sequence = whole(a, "sequence")
+	# stamps gives each key the number of the page's edit the save carries:
+	# a page counts its edits from 1, across every key. A page loaded before
+	# stamps numbers its saves instead, and each key then carries the save's
+	# number; that fallback is for pages left open across the release that
+	# brought stamps.
+	stamps = {}
+	if session:
+		if a.input("stamps", ""):
+			stamps = json.decode(a.input("stamps", ""), None)
+			if type(stamps) != "dict" or len(stamps) > SETTINGS_MAXIMUM:
+				a.error.label(400, "errors.invalid_request")
+				return
+		else:
+			sequence = whole(a, "sequence")
+			stamps = {name: sequence for name in config}
+		# A key without a stamp, or one below 1, would read as already taken
+		# and be answered as saved while nothing was written.
+		for name in config:
+			stamp = stamps.get(name)
+			if type(stamp) != "int" or stamp < 1 or stamp > STAMP_MOST:
+				a.error.label(400, "errors.invalid_request")
+				return
 	now = mochi.time.now()
+	# A page's edit of a key is taken once, and never after a later edit of
+	# the key from the same page, even where another page wrote it between
+	# the two. Each key's stamp is recorded before the key is written, and the
+	# check is in the write's own WHERE, so an older edit arriving at any
+	# point between a newer one's statements is still refused. A save sent
+	# again, under any number and in any save, once the server took it and
+	# the answer was lost, is taken once, so it cannot undo another page's
+	# save of the key made in between. One transaction, so a stamp is never
+	# recorded for a key whose value it did not also write: a request that
+	# died between the two would have its resend skip the key, answered as
+	# taken. It holds the write lock from its start, so two saves of the same
+	# key never interleave either. The saves and settings tables keep the
+	# stamp in their sequence column.
+	handle = mochi.db.transaction()
+	taken = {}
+	if session:
+		for row in handle.rows("select name, sequence from saves where session=?", session):
+			taken[row["name"]] = row["sequence"]
 	for name in config:
-		mochi.db.execute("insert into settings (name, value, updated, session, sequence) values (?, ?, ?, ?, ?) on conflict(name) do update set value=excluded.value, updated=excluded.updated, session=excluded.session, sequence=excluded.sequence where (case when excluded.session!='' and settings.session=excluded.session then excluded.sequence>=settings.sequence else excluded.updated>=settings.updated end) and (settings.name!='pilot' or settings.value='\"\"' or settings.value like ?)", name, json.encode(config[name]), now, session, sequence, DISCLOSED)
+		stamp = stamps.get(name, 0)
+		if session and taken.get(name, 0) >= stamp:
+			continue
+		if session:
+			handle.execute("insert into saves (session, name, sequence, updated) values (?, ?, ?, ?) on conflict(session, name) do update set sequence=max(saves.sequence, excluded.sequence), updated=excluded.updated", session, name, stamp, now)
+		handle.execute("insert into settings (name, value, updated, session, sequence) values (?, ?, ?, ?, ?) on conflict(name) do update set value=excluded.value, updated=excluded.updated, session=excluded.session, sequence=excluded.sequence where (case when excluded.session!='' and settings.session=excluded.session then excluded.sequence>=settings.sequence else excluded.updated>=settings.updated end) and not exists (select 1 from saves where saves.session=excluded.session and saves.name=excluded.name and saves.sequence>excluded.sequence) and (settings.name!='pilot' or settings.value='\"\"' or settings.value like ?)", name, json.encode(config[name]), now, session, stamp, DISCLOSED)
+	for name in fill:
+		if name not in config:
+			handle.execute("insert into settings (name, value, updated, session, sequence) values (?, ?, ?, ?, ?) on conflict(name) do nothing", name, json.encode(fill[name]), now, session, 0)
+	if session:
+		handle.execute("update saves set updated=? where session=?", now, session)
+		handle.execute("delete from saves where updated<?", now - SAVE_KEPT)
 	kept = {}
 	if "pilot" in config:
-		row = mochi.db.row("select value from settings where name='pilot'")
+		row = handle.row("select value from settings where name='pilot'")
 		stored = json.decode(row["value"], None) if row else None
 		if row and stored != config["pilot"]:
 			kept["pilot"] = stored
+	handle.commit()
 	return {"data": {"saved": True, "kept": kept}}
 
 # whole(a, name) -> int: a non-negative numeric input, zero for anything

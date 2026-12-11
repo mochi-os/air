@@ -134,6 +134,17 @@ describe('rig and pose', () => {
     pose(posed, (drive) => (drive === 'gear' ? 0.2 : undefined))
     expect(root.getObjectByName('brace')!.visible).toBe(false)
   })
+  // A skinned mesh draws a bone's vertices whatever the bone's visible says (the cockpit's flags and stowed parts, #335)
+  it('collapses a shown bone to its head instead, and opens it again', () => {
+    const root = new THREE.Group(), bone = new THREE.Bone()
+    bone.name = 'flag'
+    root.add(bone)
+    const posed = rig(root, { flag: { motion: 'show', drive: 'flag', keys: [[0, 0], [1, 1]] } })
+    pose(posed, () => 0)
+    expect([bone.visible, bone.scale.x, bone.scale.y, bone.scale.z].map((v) => +v)).toEqual([1, 1e-4, 1e-4, 1e-4])
+    pose(posed, () => 1)
+    expect(bone.scale.toArray()).toEqual([1, 1, 1])
+  })
 })
 
 // The points file is the build's (tools/fa18c/build.py), copied beside the
@@ -182,32 +193,34 @@ function lift(name: string): string {
 }
 
 describe('the airframe each view draws', () => {
+  // our model's airframe: a part, a painted part, the simple cockpit and pilot (simple), and the canopy's glass (a pane, model.ts)
   const jet = (player: boolean) => {
-    const node = () => ({ visible: true })
-    return { userData: { player, exterior: { object: node(), airframe: [node(), node()] }, legacy: [node(), node()], pit: [node()], cockpitHide: [node()] } }
+    const node = (material?: object, simple = false) => ({ visible: true, userData: { simple }, material })
+    return { userData: { player, exterior: { object: node(), airframe: [node(), node([{ name: 'paint', userData: {} }]), node({ name: 'pilot', userData: {} }, true), node({ name: 'glass', userData: { pane: true } })] },
+      pitnew: [{ visible: false }] } }
   }
   const run = new Function(`const cfg={ view:"chase" };
     ${lift('airframe_show')}
-    return (g,view,force)=>{ cfg.view=view; airframe_show(g,force); const u=g.userData; return { ours:u.exterior.object.visible, frame:u.exterior.airframe.map((o)=>o.visible), old:u.legacy.map((o)=>o.visible), pit:u.pit[0].visible, pilot:u.cockpitHide[0].visible }; };`)() as (
-    g: ReturnType<typeof jet>, view: string, force?: boolean) => { ours: boolean; frame: boolean[]; old: boolean[]; pit: boolean; pilot: boolean }
-  it('draws our model outside and the old cockpit in first person on the pilot\'s jet, our stores in both', () => {
+    return (g,view,force)=>{ cfg.view=view; airframe_show(g,force); const u=g.userData; return { ours:u.exterior.object.visible, frame:u.exterior.airframe.map((o)=>o.visible), pit:u.pitnew[0].visible }; };`)() as (
+    g: ReturnType<typeof jet>, view: string, force?: boolean) => { ours: boolean; frame: boolean[]; pit: boolean }
+  it('draws our whole model outside, and in first person on the pilot\'s jet the detailed cockpit in place of the simple one and the pilot, through no glass', () => {
     const g = jet(true)
-    expect(run(g, 'chase', true)).toEqual({ ours: true, frame: [true, true], old: [false, false], pit: false, pilot: false })
-    // in first person our airframe's meshes hide behind the old one, our model (its stores and rounds) still drawn;
-    // the figure is cockpit_hidden's to hide
-    expect(run(g, 'cockpit')).toEqual({ ours: true, frame: [false, false], old: [true, true], pit: true, pilot: false })
-    expect(run(g, 'hud')).toEqual({ ours: true, frame: [true, true], old: [false, false], pit: false, pilot: false })
+    expect(run(g, 'chase', true)).toEqual({ ours: true, frame: [true, true, true, true], pit: false })
+    expect(run(g, 'cockpit')).toEqual({ ours: true, frame: [true, true, false, false], pit: true })
+    expect(run(g, 'hud')).toEqual({ ours: true, frame: [true, true, true, true], pit: false })
   })
-  it('hides the old pilot every frame outside, whoever showed him', () => {
+  it('redraws only when the view crosses into or out of the cockpit, or is made to', () => {
     const g = jet(true)
     run(g, 'chase', true)
-    g.userData.cockpitHide[0].visible = true   // cockpit_hidden on a switch between two outside views
-    expect(run(g, 'flypast').pilot).toBe(false)
+    g.userData.exterior.airframe[2].visible = false
+    expect(run(g, 'flypast').frame[2]).toBe(false)   // outside to outside: left as it is
+    expect(run(g, 'flypast', true).frame[2]).toBe(true)
   })
-  it('never draws the old airframe on another jet, and leaves its model to the distance stages', () => {
+  it('never touches another jet\'s meshes, and leaves its model to the distance stages', () => {
     const g = jet(false)
     g.userData.exterior.object.visible = false   // a distant stage has it hidden
-    expect(run(g, 'cockpit', true)).toEqual({ ours: false, frame: [true, true], old: [false, false], pit: false, pilot: false })
+    g.userData.exterior.airframe[3].visible = true
+    expect(run(g, 'cockpit', true)).toEqual({ ours: false, frame: [true, true, true, true], pit: false })
   })
 })
 
@@ -280,15 +293,15 @@ describe('the wires the hooks hold', () => {
     pos: new THREE.Vector3(x, 0, z), fwd: new THREE.Vector3(1, 0, 0), right: new THREE.Vector3(0, 0, 1),
     group: { visible: true, updateMatrixWorld() {} }, ...extra,
   })
-  const run = (ownship: Jet, remotes: Map<number, Jet>) => {
+  const run = (ownship: Jet, remotes: Map<number, Jet>, lost = false) => {
     const wires = [0, 1, 2].map((i) => ({ ax: -10 * i, az: -15, bx: -10 * i, bz: 15, mesh: { visible: true }, vsegs: [mesh(), mesh()] }))
     const carrier = { wires, dy: 0 }
-    const update = new Function('THREE', 'ownship', 'remotes', 'carrier_ols', 'claw_world', 'rig_local', '_wireApex', 'carrier_rig', 'MOTION', 'D2R', '_swing_q', '_swing_fwd', '_swing_right',
+    const update = new Function('THREE', 'ownship', 'remotes', 'carrier_ols', 'claw_world', 'rig_local', '_wireApex', 'carrier_rig', 'MOTION', 'D2R', '_swing_q', '_swing_fwd', '_swing_right', 'lost',
       `${lift('seg_between')}\n${lift('wire_holders')}\n${lift('hook_swing')}\n${lift('update_wire_drag')}\nreturn update_wire_drag`)(
       THREE, ownship, remotes, carrier,
       (st: { pos: THREE.Vector3 }, out: THREE.Vector3) => out.set(st.pos.x - 6, 0, st.pos.z),   // the claw 6 m aft of each jet
       (v: THREE.Vector3) => v, new THREE.Vector3(), { getWorldQuaternion: (q: THREE.Quaternion) => q.identity() },
-      { swing: 20 }, D2R, new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3()
+      { swing: 20 }, D2R, new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3(), () => lost
     ) as () => void
     update()
     return wires
@@ -310,6 +323,13 @@ describe('the wires the hooks hold', () => {
     expect(own.pull).toBeCloseTo(0, 6)   // on the middle: straight aft
     expect(other.pull!).toBeLessThan(0)   // the port leg's longer pull leans it to port
     expect(idle.pull).toBe(0)
+  })
+  it('lets go of the pilot\'s wire once his jet is lost, so it is not drawn out to where the jet is put away', () => {
+    const own = jet(30, 0, { trapped: true, wire: 1, pull: 0.3 })
+    const other = jet(40, 4, { wire: 3 })
+    const wires = run(own, new Map([[5, other]]), true)
+    expect(wires.map((w) => w.mesh.visible)).toEqual([true, true, false])
+    expect(own.pull).toBe(0)
   })
   it('centres the hook of a jet not drawn, and gives it no wire', () => {
     const own = jet(30, 0, { trapped: false, wire: 0 })

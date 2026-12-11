@@ -74,7 +74,8 @@ function frame(jet: Jet): Frame {
     const v=()=>{ const o={ copy(){ return o; }, addScaledVector(){ return o; } }; return o; }, point=()=>({ visible:false, material:{ opacity:1 } });
     const ownship={ lights:!!jet.lights, gear:jet.gear??1, gearTarget:jet.gearTarget??1, group:{ userData:{} }, pos:v(), fwd:v(), up:v() }, datum=(st)=>st.pos;
     const aircraft_lights={ pos:[point(),point(),point(),point(),point(),point(),point()], strobe:[point(),point()], landing:[point()], spot:{ visible:false, position:v() }, spotTarget:{ position:v() }, nose:{ x:4.6, y:-1.2 } };
-    ${body('handle_down')} ${update} update_aircraft_lights();
+    ${body('handle_down')} ${body('strobing')}
+    ${update} update_aircraft_lights();
     return { pos:aircraft_lights.pos, strobe:aircraft_lights.strobe, landing:aircraft_lights.landing, spot:aircraft_lights.spot.visible, flood:cockpit_flood.intensity, chart:chart_light.intensity };`)(jet) as Frame
 }
 const shown = (points: Point[]) => points.map((p) => (p.visible ? p.material.opacity : 0))
@@ -114,37 +115,20 @@ describe('the exterior lights', () => {
     expect(shown(frame({ ...down, exterior: { landing: true } }).landing)).toEqual([1])
   })
 
-  it('put the white just below the right fin tip and the strobes on the fins\' outboard faces, the LEX and hinge pairs where measured', () => {
-    const place = body('position_aircraft_lights')
-    expect(place).toMatch(/const f=fins\(each\); if\(f\)\{ set\(L\.pos\[2\], f\.stbd\.aft\+0\.05, f\.stbd\.top-0\.12, f\.stbd\.z\);/)
-    expect(place).toMatch(/set\(L\.strobe\[0\], f\.port\.x, f\.port\.top-0\.45, f\.port\.face-0\.03\); set\(L\.strobe\[1\], f\.stbd\.x, f\.stbd\.top-0\.45, f\.stbd\.face\+0\.03\);/)
-    expect(place).toMatch(/set\(L\.pos\[3\], lx, ly, -lz\); set\(L\.pos\[4\], lx, ly, lz\); set\(L\.pos\[5\], hx, hy, -hz\); set\(L\.pos\[6\], hx, hy, hz\);/)
-    expect(source).toMatch(/lights:\{ lex:\[1\.25,-0\.21,1\.45\], hinge:\[-0\.79,-0\.50,4\.13\] \},/)
+  it('hang the white tail light, the strobes, the fold and LEX pairs and the landing light at the points file\'s lights, on the parts that carry them', () => {
+    expect(body('position_aircraft_lights')).toMatch(/if\(aircraft_lights&&x\) exterior_lights\(x\);/)
+    const hang = body('exterior_lights')
+    expect(hang).toMatch(/hang\(L\.pos\[0\],"position_fold_left"\); hang\(L\.pos\[1\],"position_fold_right"\); hang\(L\.pos\[2\],"position_tail"\);/)
+    expect(hang).toMatch(/hang\(L\.pos\[3\],"position_lex_left"\); hang\(L\.pos\[4\],"position_lex_right"\);/)
+    expect(hang).toMatch(/hang\(L\.strobe\[0\],"strobe_left"\); hang\(L\.strobe\[1\],"strobe_right"\); hang\(L\.landing\[0\],"landing"\);/)
+    expect(hang).toMatch(/const node=\(l\.node&&x\.object\.getObjectByName\(l\.node\)\)\|\|x\.object/) // riding the folding wing or the nose strut where the points file says
+    const points = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c.json', import.meta.url)), 'utf8')).points.lights as Record<string, { position: number[] }>
+    for (const name of ['position_fold_left', 'position_fold_right', 'position_tail', 'position_lex_left', 'position_lex_right', 'strobe_left', 'strobe_right', 'landing'])
+      expect(points[name]?.position, name).toHaveLength(3)
     // two red strobes where there were three white, and red, green, white, then the red and green pairs
     const build = body('build_aircraft_lights')
     expect(build.match(/strobe:\[[^\n]*/)?.[0].match(/mk\(0xff2020/g)?.length).toBe(2)
     expect(build.match(/pos:\[[\s\S]*?\],/)?.[0].match(/mk\(0x(\w+)/g)).toEqual(['mk(0xff2020', 'mk(0x20ff20', 'mk(0xffffff', 'mk(0xff2020', 'mk(0x20ff20', 'mk(0xff2020', 'mk(0x20ff20'])
-  })
-
-  it('find each fin\'s tip, trailing edge and outboard face among the airframe\'s vertices', () => {
-    // two fins canted outboard, root 1.3 m out at 0.5 m up and tip 1.84 m out at 2.3 m, 2 cm thick; a fuselage and wings besides
-    const points: { x: number; y: number; z: number }[] = []
-    for (const side of [-1, 1])
-      for (let i = 0; i <= 45; i++) {
-        const y = 0.5 + i * 0.04
-        for (let k = 0; k <= 12; k++) for (const skin of [-0.02, 0.02]) points.push({ x: -4.85 + k * 0.1, y, z: side * (1.3 + (y - 0.5) * 0.3 + skin) })
-      }
-    for (let x = -6; x <= 10; x += 0.5) points.push({ x, y: 1.0, z: 0.4 }, { x, y: -0.4, z: 6 }, { x, y: -0.4, z: -6 })
-    const fins = body('fins')
-    expect(fins).not.toBe('')
-    const f = new Function('points', `${fins} return fins(g=>points.forEach(g));`)(points) as Record<'port' | 'stbd', { x: number; top: number; aft: number; face: number; z: number }>
-    for (const [name, side] of [['port', -1], ['stbd', 1]] as const) {
-      expect(f[name].top, name).toBeCloseTo(2.3, 6)
-      expect(f[name].aft, name).toBeCloseTo(-4.85, 6)
-      expect(f[name].x, name).toBeCloseTo(-4.25, 6)
-      expect(f[name].face, name).toBeCloseTo(side * (1.3 + 1.44 * 0.3 + 0.02), 6) // the outboard skin 0.36 m below the tip, the highest in the band
-    }
-    expect(new Function(`${fins} return fins(g=>[{x:0,y:0,z:0}].forEach(g));`)()).toBe(null) // no fins, no placement
   })
 
   it('light the ownship\'s formation strips on the FORMATION knob under the master switch, and other jets\' after dark', () => {

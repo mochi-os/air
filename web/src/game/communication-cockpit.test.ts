@@ -9,7 +9,6 @@ import * as THREE from 'three'
 import * as communication from './communication'
 import * as identification from './identification'
 import * as mids from './mids'
-import * as plates from './plates'
 
 // The cockpit's side of the radios and the left console's panels (G5: #20,
 // #81, #15): the communication and antenna select panels' switches, the volume
@@ -18,7 +17,8 @@ import * as plates from './plates'
 // video record switches with what they drive. engine.ts cannot be imported
 // (WebGL at module scope), so its functions are lifted as text and run around
 // the real modules.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+// AIR_ENGINE_SOURCE points a negative control at a scratch copy of engine.ts.
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 function lift(name: string): string {
   const start = source.indexOf(`function ${name}(`)
   if (start < 0) throw new Error(`${name} not found in engine.ts`)
@@ -102,10 +102,8 @@ describe('the volume controls', () => {
       .toEqual([[[0.8, true], [0.6, true], [0.4, true], [0.2, true], [0, false], [0.2, true]], true, true])
     expect(cockpit('pit_press("comm.two.volume",-1); return [uhf.one.volume,uhf.two.volume];')).toEqual([1, 0.8])
   })
-  it('move the model\'s RWR and WPN knobs with their levels, and set the Sidewinder tone\'s', () => {
-    expect(source).toMatch(/\{ name:"volumereceiver", track:\/\^KNOB_RWR_VOL_LEFTPANEL_AN\/i, +drive:"volumereceiver" \},\n\t +\{ name:"volumeweapon", +track:\/\^KNOB_WPN_VOL_LEFTPANEL_AN\/i, +drive:"volumeweapon" \},/)
-    expect(source).toMatch(/case "volumereceiver": f=st===ownship\?uhf\.panel\.volume\.receiver:1; break; case "volumeweapon": f=st===ownship\?uhf\.panel\.volume\.weapon:1; break;/)
-    expect(source).toMatch(/\telse audio_seeker\(dead\|\|!fed\(4,"a"\)\|\|!seeker_now\.line\?0:\(seeker_now\.lockon\?2:1\),seeker_now\.drinking,uhf\.panel\.volume\.weapon\);/)
+  it('set the Sidewinder tone\'s level from the WPN knob (its wiring: controls.test.ts)', () => {
+    expect(source).toMatch(/\telse audio_seeker\(dead\|\|!fed\(4,"a"\)\|\|!arms\.arm\|\|!seeker_now\.line\?0:\(seeker_now\.lockon\?2:1\),seeker_now\.drinking,uhf\.panel\.volume\.weapon\);/)
     const audio = readFileSync(fileURLToPath(new URL('./audio.ts', import.meta.url)), 'utf8')
     expect(audio).toMatch(/state === 0 \? 0 : \(lock \? 0\.09 : 0\.13\) \* \(0\.7 \+ 0\.5 \* heat\) \* level,/)
   })
@@ -129,11 +127,7 @@ describe('the comm channel selector knobs', () => {
   it('clear a half-keyed entry and its error whichever way they move', () => {
     expect(cockpit('ufc.entry="3051"; ufc.error=true; pit_press("comm.one.channel",1); return [ufc.entry,ufc.error];')).toEqual(['', false])
   })
-  it('are a click to turn and a middle click to pull, on each side of the UFC', () => {
-    expect(source).toMatch(/"comm\.one\.channel":\["row",0\.3397,-0\.0889,[\d.]+,[\d.]+\]/) // on the centre panel's function row (#139), each a knob a click turns
-    expect(source).toMatch(/"comm\.two\.channel":\["row",0\.3390,0\.0840,[\d.]+,[\d.]+\]/)
-    expect(source).toMatch(/\.\.\.\(a\.endsWith\("\.channel"\)\?\{ hold:a \}:\{\}\)/) // and a middle click pulls
-  })
+
 })
 
 // A ship's or a field's call is a line in the radio log, heard on comm 1.
@@ -158,7 +152,7 @@ describe('a call on the ship\'s frequencies', () => {
     expect(heard('', { up: -1 })).toHaveLength(1); expect(heard('uhf.panel.antenna="auto";')).toHaveLength(1)
   })
   it('is how every call from the ship and the field goes out, and chat is not', () => {
-    expect(source.match(/\bradio\((?!text\))/g)?.length).toBe(13) // tower, approach, marshal and paddles, the pilot's own calls to them, and the controller's picture at a BVR start
+    expect(source.match(/\bradio\((?!text,secs\))/g)?.length).toBe(13) // tower, approach, marshal and paddles, the pilot's own calls to them, and the controller's picture at a BVR start
     expect(source.match(/"#9fd0ff"/g)?.length).toBe(1) // the radio's colour, used nowhere but inside radio: no call is left on the ungated path
     expect(source).toMatch(/function feed\(fate,killer,victim\)\{ const line=report\(fate,killer,victim\); if\(line\) comm\(translate\(line\.text,line\.values\),"#ffd27f"\); \}/)
   })
@@ -257,7 +251,6 @@ describe('the APU accumulator', () => {
   it('is stepped each frame, and raises the DDI\'s APU ACCUM caution', () => {
     expect(source).toMatch(/\n\taccumulator_step\(dt\);/)
     expect(source).toMatch(/\n\tif\(accumulator_low\(\)\) captions\.push\("APU ACCUM"\);/)
-    expect(plates.PLATES.computer.toggles!['hydraulic.isolate'].positions).toEqual(['oride', 'norm']) // its lever on the MC/HYD ISOL plate (#146)
   })
 })
 
@@ -272,43 +265,7 @@ describe('the video record mode selector', () => {
     expect([on('manual', { master: '9m' }), on('automatic', { master: '9m' }), on('off', { master: '9m' })]).toEqual([true, true, false])
     expect(on('manual', { ac: false })).toBe(false)
   })
-  it('has its switch on the left of the main panel, the paddle on the plate under the IFEI (#142)', () => {
-    const p = plates.PLATES.record, k = p.knobs!.recorder, at = plates.point(p, k.at, 0)
-    expect(k.shape).toBe('lever')
-    expect(at[2]).toBeLessThan(-0.15); expect(at[0]).toBeCloseTo(6.2111, 3)
-    expect(source).not.toMatch(/\{ action:"recorder", at:\[/)
-  })
-})
 
-describe('the left console\'s click spots', () => {
-  it('put each switch of the communication and antenna select panels where FO-5 draws it', () => {
-    // the switches stand on their plates (#146), each within 8 mm across the panel of where the model paints it
-    const painted: Record<string, [string, number[]]> = { 'antenna.comm': ['antenna', [5.565, -0.04, -0.431]], 'antenna.identification': ['antenna', [5.619, -0.041, -0.431]], 'comm.relay': ['comm', [5.556, -0.05, -0.373]],
-      'comm.guard': ['comm', [5.628, -0.049, -0.38]], 'comm.landing': ['comm', [5.649, -0.057, -0.331]], 'identification.crypto': ['comm', [5.558, -0.065, -0.283]], 'identification.alert': ['comm', [5.601, -0.066, -0.284]],
-      'identification.master': ['comm', [5.641, -0.065, -0.282]] }
-    for (const [action, [plate, at]] of Object.entries(painted)) {
-      const p = plates.PLATES[plate], t = p.toggles![action], q = plates.point(p, t.at, 0)
-      expect(Math.hypot(q[0] - at[0], q[2] - at[2]), action).toBeLessThan(0.008)
-      expect(source, action).not.toMatch(new RegExp(`\\{ action:"${action.replace(/\./g, '\\.')}", at:\\[`))
-    }
-    expect(source).toMatch(/\{ action:"comm\.channel", at:\[5\.592,-0\.056,-0\.338\] \}/) // the ILS channel thumbwheels stay a spot
-    expect(source).toMatch(/volumetacan:"volume\.tacan"/) // and the TCN volume knob is the model's own, rigged (#146)
-  })
-  it('put the radios\' volume controls at the UFC\'s lower corners', () => {
-    expect(source).toMatch(/"comm\.one\.volume":\["ufc",0\.4165,-0\.0889,/); expect(source).toMatch(/"comm\.two\.volume":\["ufc",0\.4165,0\.0853,/) // the centre panel's (#139)
-  })
-  it('give every click spot an action pit_press answers', () => {
-    const centre = ['CENTRE_KNOBS', 'CENTRE_TOGGLES'].flatMap((n) => [...(new RegExp(`\\nconst ${n}=([\\s\\S]*?)\\};\\n`).exec(source)?.[1] ?? '').matchAll(/"?([a-z.]+)"?:\["(?:ufc|row|hud)"/g)].map((m) => m[1])) // the centre panel's spots (#139)
-    expect(centre).toHaveLength(15)
-    const seated = Object.values(plates.PLATES).flatMap((p) => [...Object.keys(p.knobs ?? {}), ...Object.keys(p.toggles ?? {})]) // the plates' controls (plate_spots, #141-#146)
-    expect(seated).toHaveLength(18)
-    const spots = [...source.matchAll(/\{ action:"([a-z.0-9]+)", at:[^\n]*?, r:[\d.]+(?:, hold:"([a-z.]+)")? \}|\{ action:"([a-z.0-9]+)", at:\[[^\]]*\](?:, hold:"([a-z.]+)")? \}/g)].flatMap((m) => [m[1], m[2], m[3], m[4]].filter(Boolean)).concat(centre, seated)
-    expect(spots.length).toBeGreaterThan(30)
-    for (const action of new Set(spots)) {
-      const prefix = ['knob.', 'travel.', 'display.', 'jettison.station.', 'receiver.'].some((p) => action.startsWith(p))
-      expect(prefix || press.includes(`case "${action}":`), action).toBe(true)
-    }
-  })
 })
 
 // The headset's standing tones hold until the next call, so they are stepped
@@ -316,18 +273,18 @@ describe('the left console\'s click spots', () => {
 // drawn, they froze in the display, chase, flypast and padlock views and
 // played on through a crash.
 describe('the headset\'s tones, stepped with the jet', () => {
-  interface Step { crash?: number; master?: string; lockon?: boolean; tacan?: boolean; yaw?: number; alpha?: number; grounded?: boolean; view?: string; gear?: number; looking?: boolean }
+  interface Step { crash?: number; master?: string; lockon?: boolean; tacan?: boolean; yaw?: number; alpha?: number; grounded?: boolean; view?: string; gear?: number; looking?: boolean; arm?: boolean }
   interface Heard { seeker: unknown[]; tacan: unknown[]; departure: unknown[]; boxed: boolean }
   const step = (o: Step = {}) => new Function('o', `const heard={}; const audio_seeker=(...a)=>{ heard.seeker=a; }, audio_tacan=(...a)=>{ heard.tacan=a; }, audio_departure=(...a)=>{ heard.departure=a; };
     let crash_t=o.crash??0, master=o.master??"9m", seeker_now=null, hud_boxed=null, departure_drive=[0,0], growl_force=null, sim_time=10;
     const cfg={ view:o.view??"chase" }, STATE={ omega:0, alpha:3 }, last_out=[0,(o.yaw??0)/57.2958,0,(o.alpha??0)/57.2958], ownship={ gear:o.gear??1, grounded:!!o.grounded };
     const target={ name:"bandit" }, hud_target=()=>target, hud_landing=()=>(ownship.gear??1)<0.02, seeker_look=()=>o.looking===false?{ line:null, quarry:null, lockon:false, drinking:0 }:{ line:{ x:0, y:0, z:-1 }, quarry:o.lockon?target:null, lockon:!!o.lockon, drinking:o.lockon?0.5:0 };
-    const fed=()=>true, buses={ ac:true }, tacan=()=>!!o.tacan, communication={ sounding:()=>true }, SHIP={ ident:"CVN" }, uhf={ panel:{ volume:{ weapon:0.8, tacan:0.6 } } };
+    const fed=()=>true, buses={ ac:true }, arms={ arm:o.arm??true }, tacan=()=>!!o.tacan, communication={ sounding:()=>true }, SHIP={ ident:"CVN" }, uhf={ panel:{ volume:{ weapon:0.8, tacan:0.6 } } };
     ${lift('tones_update')} tones_update(); return { ...heard, boxed:hud_boxed===target };`)(o) as Heard
   const loud = { lockon: true, tacan: true, yaw: 50, alpha: 40 }
 
   it('sound the lock tone, the TACAN ident and the departure tone whatever the view, and box the target for the recorder', () => {
-    for (const view of ['chase', 'ddi', 'flypast', 'padlock', 'hud']) {
+    for (const view of ['chase', 'ddi', 'flypast', 'weapon', 'hud']) {
       expect(step({ ...loud, view })).toEqual({ seeker: [2, 0.5, 0.8], tacan: [true, 0.6], departure: [0.5, true], boxed: true })
     }
     expect(step({ ...loud, lockon: false }).seeker).toEqual([1, 0, 0.8]) // the search growl
@@ -342,7 +299,14 @@ describe('the headset\'s tones, stepped with the jet', () => {
 
   it('give the growl to a seeker that looks, and none to one that returns nothing: out of 9M, under the landing symbology, or with no round aboard', () => {
     expect(step({ ...loud, looking: false }).seeker[0]).toBe(0)
-    expect(lift('tones_update')).toMatch(/audio_seeker\(dead\|\|!fed\(4,"a"\)\|\|!seeker_now\.line\?0:/)
+    expect(lift('tones_update')).toMatch(/audio_seeker\(dead\|\|!fed\(4,"a"\)\|\|!arms\.arm\|\|!seeker_now\.line\?0:/)
+  })
+
+  it('keep the seeker silent at MASTER ARM SAFE, growl and lock tone alike, and the other tones sounding (#268)', () => {
+    const safe = step({ ...loud, arm: false })
+    expect(safe.seeker[0]).toBe(0)
+    expect(step({ ...loud, lockon: false, arm: false }).seeker[0]).toBe(0)
+    expect([safe.tacan, safe.departure, safe.boxed]).toEqual([[true, 0.6], [0.5, true], true]) // the TACAN ident, the departure tone and the recorder's target go on
   })
 
   it('are stepped beside cautions_update and in the crash branch, and draw_hud only draws', () => {

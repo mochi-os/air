@@ -208,6 +208,82 @@ export function hooked(hook: number, swing: number, seconds: number): { hook: Mo
   }
 }
 
+// faired runs the wings spread while the ailerons stroke through their throws,
+// then brings the ailerons to neutral at their rate, folds the wings, holds
+// them folded, spreads them and lets the ailerons go again, without end: the
+// flight core fairs both ailerons at neutral once the fold handle leaves LOCK
+// and keeps them there until the wings are spread and locked (NATOPS 2.11),
+// and a raised aileron folded with its panel would sweep into the flap. The
+// wings fold and spread in their own seconds; the time spread and the time
+// folded are estimates, long enough to see each
+export function faired(
+  fold: number,
+  aileron: { low: number; high: number; rate: number },
+  spread = 3,
+  folded = 1
+): { fold: Mover; aileron: Mover } {
+  let swinging = stroke(aileron.low, aileron.high, aileron.rate)
+  let phase: 'spread' | 'fairing' | 'folding' | 'folded' | 'spreading' = 'spread'
+  let clock = 0 // seconds into a timed phase
+  let angle = 0 // the ailerons' angle once swinging stops
+  let wing = 0
+  return {
+    fold: {
+      get value() {
+        return wing
+      },
+      step(seconds: number) {
+        let left = seconds
+        // each pass uses time or changes phase; the bound only guards the loop
+        for (let legs = 0; left > 1e-12 && legs < 100000; legs++) {
+          if (phase === 'spread') {
+            // in slices: a stroke turns at most a few times in one step
+            const used = Math.min(left, spread - clock, 0.05)
+            swinging.step(used)
+            clock += used
+            left -= used
+            if (clock >= spread) {
+              angle = swinging.value
+              phase = 'fairing'
+            }
+          } else if (phase === 'fairing') {
+            const used = Math.min(left, Math.abs(angle) / aileron.rate)
+            angle -= Math.sign(angle) * aileron.rate * used
+            left -= used
+            if (Math.abs(angle) < 1e-12) {
+              angle = 0
+              phase = 'folding'
+            }
+          } else if (phase === 'folding' || phase === 'spreading') {
+            const rising = phase === 'folding'
+            const used = Math.min(left, (rising ? 1 - wing : wing) * fold)
+            wing += ((rising ? 1 : -1) * used) / fold
+            left -= used
+            if (rising ? wing >= 1 - 1e-12 : wing <= 1e-12) {
+              wing = rising ? 1 : 0
+              clock = 0
+              phase = rising ? 'folded' : 'spread'
+              if (!rising) swinging = stroke(aileron.low, aileron.high, aileron.rate)
+            }
+          } else {
+            const used = Math.min(left, folded - clock)
+            clock += used
+            left -= used
+            if (clock >= folded) phase = 'spreading'
+          }
+        }
+      },
+    },
+    aileron: {
+      get value() {
+        return phase === 'spread' ? swinging.value : angle
+      },
+      // the fold's step moves both
+      step() {},
+    },
+  }
+}
+
 // by builds a motion from movers keyed by drive
 function by(movers: Record<string, Mover>): Motion {
   return {
@@ -241,6 +317,8 @@ export function fa18c(points: Points = fa18c_points as unknown as Points): Motio
   // game's own rate, its time from centre to either stop
   // (motion.seconds.swing), and only with the hook down
   const hook = hooked(seconds.hook, points.motion.swing * DEGREE, seconds.swing)
+  // 45 deg down and 25 up at 100 deg/s, faired at neutral while the wings fold
+  const wings = faired(seconds.fold, { low: -25 * DEGREE, high: 45 * DEGREE, rate: 100 * DEGREE })
   return by({
     ...flight(points.motion.gear),
     speedbrake: stroke(0, 1, 0.4), // 2.5 s to full travel (Control.Rate.Brake)
@@ -254,16 +332,15 @@ export function fa18c(points: Points = fa18c_points as unknown as Points): Motio
       [canopy.unlatch]
     ),
     probe: stroked(seconds.probe),
-    fold: stroked(seconds.fold),
+    fold: wings.fold,
     hook: hook.hook,
     scoop: stroked(seconds.scoop),
     cabin: stroked(seconds.cabin),
     // +10.5 deg trailing edge down, -24 up, at 40 deg/s
     'stabilator.left': stroke(-0.42, 0.183, 40 * DEGREE),
     'stabilator.right': stroke(-0.42, 0.183, 40 * DEGREE),
-    // 45 deg down and 25 up at 100 deg/s
-    'aileron.left': stroke(-25 * DEGREE, 45 * DEGREE, 100 * DEGREE),
-    'aileron.right': stroke(-25 * DEGREE, 45 * DEGREE, 100 * DEGREE),
+    'aileron.left': wings.aileron,
+    'aileron.right': wings.aileron,
     // 45 deg down and 8 up at 18 deg/s
     'trailing.left': stroke(-8 * DEGREE, 45 * DEGREE, 18 * DEGREE),
     'trailing.right': stroke(-8 * DEGREE, 45 * DEGREE, 18 * DEGREE),

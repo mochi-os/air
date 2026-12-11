@@ -51,3 +51,41 @@ export function dress(
   if (fallback) fallback.visible = false
   return true
 }
+
+// motor hangs a flame on a holder: the light a round's motor makes, drawn at
+// its nozzle exit while the motor burns. It rides the holder, which dress
+// leaves in place, so it keeps its round whatever model the holder shows. The
+// light's userData.far is the material of its far point, the mark that keeps
+// the flame in sight where the flame itself draws under a pixel.
+export function motor(group: THREE.Group, light: THREE.Object3D): void {
+  light.visible = false
+  group.add(light)
+  group.userData.motor = light
+}
+
+// MOTOR_SEEN is the range, m, over which a burning motor's far point fades:
+// whole inside the first, gone past the second. The game's figures: a
+// rocket's flame reads as a bright point across a few miles of daylight, not
+// across a beyond-visual-range fight.
+export const MOTOR_SEEN: [number, number] = [4000, 16000]
+
+// burn shows a holder's flame while its round's motor burns, at the nozzle
+// exit (x along the round, in the model's own frame, from its points file),
+// its far point dimmed by the range from the eye.
+export function burn(
+  group: THREE.Object3D,
+  exit: number,
+  burning: boolean,
+  range: number
+): void {
+  const light = group.userData.motor as THREE.Object3D | undefined
+  if (!light) return
+  light.visible = burning
+  if (!burning) return
+  light.position.set(exit, 0, 0)
+  const far = light.userData.far as THREE.Material | undefined
+  if (far) {
+    const [near, gone] = MOTOR_SEEN
+    far.opacity = Math.min(1, Math.max(0, (gone - range) / (gone - near)))
+  }
+}

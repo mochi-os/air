@@ -99,6 +99,7 @@ export interface Controls {
   reverted: boolean // mission computer 1 lost: the g limiter at 7.5 g whatever the weight, and no roll rate limiting for stores (NATOPS 2.8.2.2, 25.1)
   held: number // internal wing fuel the INTR WING switch at INHIBIT holds out of the feed, kg (NATOPS 2.2.3.3)
   flap: number // flap switch: 0 AUTO, 1 HALF, 2 FULL
+  unlocked: boolean // the wing fold handle out of LOCK: the ailerons faired at neutral, the roll on the differential stabilators (NATOPS 2.11)
   brake: boolean
   bypass: boolean // the ANTI SKID switch OFF: the pedals get the full pressure, and the core blows the main tyres braking at speed
   gear: boolean
@@ -176,6 +177,7 @@ interface Core {
   bandit_mirror?(state: Uint8Array): string
   bandit_menace?(shots: Uint8Array, count: number): string
   bandit_step?(state: Uint8Array, rounds: number): number
+  bandit_aim?(handed: Uint8Array): number
   bandit_coast?(lean: number, state: Uint8Array): number
   racks?(index: number, mask: number): boolean
   bandit_mode?(): string
@@ -314,6 +316,7 @@ function fill(controls: Controls, count: number): void {
     (controls.emergency ? 4096 : 0) |
     (controls.mechanical ? 8192 : 0) |
     (controls.spin ? 131072 : 0) |
+    (controls.unlocked ? 1048576 : 0) |
     (controls.hook ? 8 : 0) |
     (controls.launch ? 16 : 0) |
     (controls.retract ? 65536 : 0) |
@@ -427,21 +430,21 @@ export function flight_clear(): void {
 // The core flies the ship's track, a pure function of time (world/wasm/ship.go):
 // single player plans and steers it here, a match takes the server's.
 
-// held is the speed single player's temporary speed select holds the ship
-// to, m/s, kept from one mission to the next; 0 leaves her to her plan.
+// held is the speed developer code holds single player's ship to, m/s, kept
+// from one mission to the next; 0 leaves her to her plan.
 let held = 0
 
 // flight_plan sets single player's ship under way from the jet's clock, at
-// the speed the select holds if one was chosen.
+// the speed held if one was set.
 export function flight_plan(): void {
   core?.plan?.()
   if (held > 0) core?.speed?.(held)
 }
 
-// flight_speed is single player's temporary speed select, so her bow wave and
-// wake can be seen at every speed: given a speed in m/s she holds it on her
-// straight runs. Either way it returns her speed into the wind, m/s, or null
-// when this core does not steer her (a match, a replay).
+// flight_speed holds single player's ship to a speed from developer code, so
+// her bow wave and wake can be seen at every speed: given a speed in m/s she
+// holds it on her straight runs. Either way it returns her speed into the
+// wind, m/s, or null when this core does not steer her (a match, a replay).
 export function flight_speed(speed?: number): number | null {
   if (speed && speed > 0) held = speed
   const now = core?.speed?.(speed ?? 0)
@@ -521,6 +524,8 @@ const mirror = new Float64Array(SIZE + 1)
 const mirror_bytes = new Uint8Array(mirror.buffer)
 const bandit_out = new Float64Array(SIZE + EXTRA) // state plus the core's whole tail at the ownship's own indices: the instruments (#33 debrief) and the centre of mass the airframe is drawn from (#188). A shorter view drops what lies past it, as the copy fills only what the view holds
 const bandit_bytes = new Uint8Array(bandit_out.buffer)
+const bandit_handed = new Float64Array(6) // what the bandit's AMRAAM was handed of the player as it left the rail (#266): position, velocity
+const handed_bytes = new Uint8Array(bandit_handed.buffer)
 const menace = new Float64Array(64)
 const menace_bytes = new Uint8Array(menace.buffer)
 
@@ -558,11 +563,13 @@ export function bandit_mirror(
   state: Float64Array,
   firing: boolean,
   alive: boolean,
-  radiating = false // the player's jammer, armed and painted: the bandit's radar starves on it
+  radiating = false, // the player's jammer, armed and painted: the bandit's radar starves on it
+  locked = false // the player's STT holds the bandit, fed or on memory: its warning receiver's spike, which its own jammer answers (#246)
 ): void {
   if (!core?.bandit_mirror) return
   mirror.set(state.subarray(0, SIZE))
-  mirror[SIZE] = (firing ? 1 : 0) | (alive ? 2 : 0) | (radiating ? 4 : 0)
+  mirror[SIZE] =
+    (firing ? 1 : 0) | (alive ? 2 : 0) | (radiating ? 4 : 0) | (locked ? 8 : 0)
   core.bandit_mirror(mirror_bytes)
 }
 
@@ -586,13 +593,26 @@ export function bandit_step(rounds: number): {
   launch: boolean
   emitter: number
   locked: boolean
+  fed: boolean
   heater: boolean
   chaff: boolean
   free: boolean
+  loud: boolean
+  armed: boolean
+  aim: { position: { x: number; y: number; z: number }; velocity: { x: number; y: number; z: number } } | null
 } | null {
   if (!core?.bandit_step) return null
   const flags = core.bandit_step(bandit_bytes, rounds)
   if (typeof flags !== 'number' || flags < 0) return null
+  // An AMRAAM this step: what the brain's radar handed it of the player - the
+  // STT's look, a lock on memory's last echo, or the search track when his
+  // jammer denies the lock (#266) - or nothing, a round sent with its seeker
+  // live.
+  let aim = null
+  if ((flags & 4) !== 0 && core.bandit_aim?.(handed_bytes) === 1) {
+    const w = bandit_handed
+    aim = { position: { x: w[0], y: w[1], z: w[2] }, velocity: { x: w[3], y: w[4], z: w[5] } }
+  }
   return {
     state: bandit_out,
     fire: (flags & 1) !== 0,
@@ -600,9 +620,13 @@ export function bandit_step(rounds: number): {
     launch: (flags & 4) !== 0,
     emitter: (flags >> 3) & 3,
     locked: (flags & 32) !== 0,
+    fed: (flags & 512) !== 0, // the lock was fed this frame: on memory it paints nothing a round could be told
     heater: (flags & 64) !== 0,
     chaff: (flags & 128) !== 0,
     free: (flags & 256) !== 0, // the brain's joust weapons are free: the merge is made, or there was no hold
+    loud: (flags & 1024) !== 0, // its jammer radiates (#246): the player's radar strobes and starves on it, and his AMRAAM homes on it
+    armed: (flags & 2048) !== 0, // its ECM knob at XMIT, for the recording
+    aim,
   }
 }
 
@@ -872,7 +896,7 @@ export function battle_progress(
 
 const round_input = new Float64Array(17)
 const round_input_bytes = new Uint8Array(round_input.buffer)
-const round_output = new Float64Array(18)
+const round_output = new Float64Array(19)
 const round_output_bytes = new Uint8Array(round_output.buffer)
 
 export interface Aimed {
@@ -897,6 +921,7 @@ export interface RoundState {
   mach: number
   least: number // closest approach to the target so far, m
   struck: { x: number; y: number; z: number } // where the target stood as the warhead fired: the burst is read against him there
+  burning: boolean // the motor still burns: the flame drawn at its nozzle
 }
 
 export function round_launch(
@@ -978,6 +1003,7 @@ export function round_step(
     mach: o[13],
     least: o[14],
     struck: { x: o[15], y: o[16], z: o[17] },
+    burning: o[18] > 0.5,
   }
 }
 
@@ -1071,8 +1097,8 @@ export function heater_ladder(
 }
 
 // round_distract offers the seeker a chaff bloom (#29). The core's doppler
-// gate decides: in the notch it seduces, out of it the velocity gate
-// rejects it. Returns whether it took.
+// gate decides: a jet beaming the cloud seduces it, whatever is behind him
+// (#258), and any other the velocity gate rejects. Returns whether it took.
 export function round_distract(
   slot: number,
   bloom: { x: number; y: number; z: number },

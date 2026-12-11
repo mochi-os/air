@@ -35,10 +35,10 @@ import { MenuDialog } from './menu-parts'
 
 // Mirrors LONGEST and SHORTEST in air.star, in bytes as the server counts them:
 // .length counts UTF-16 code units.
-export const LONGEST = { title: 500, body: 50000 }
-export const SHORTEST = 20
+const LONGEST = { title: 500, body: 50000 }
+const SHORTEST = 20
 const encoder = new TextEncoder()
-export const bytes = (text: string) => encoder.encode(text).length
+const bytes = (text: string) => encoder.encode(text).length
 
 type Forum =
   | { status: 'checking' }

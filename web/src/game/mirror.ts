@@ -59,7 +59,7 @@ export function mirror_normal(eye: THREE.Vector3, centre: THREE.Vector3, toward:
 }
 
 // The distant stages paint the canopy glass one dark tint, linear (TINT in
-// tools/fa18c/far.py), the glass as it reads from outside at range. From the
+// tools/fa18c/stages.py), the glass as it reads from outside at range. From the
 // mirrors it would be a black shell round the eye, hiding everything the glass
 // lets through, so their copy leaves it out.
 export const MIRROR_GLASS: [number, number, number] = [0.02, 0.026, 0.034]

@@ -146,6 +146,28 @@ describe.skipIf(!built)('a store fire in the battle core', () => {
     expect([out[31], out[32]]).toEqual([0, 0])
   }, 60000)
 
+  // Word 60 is how long since the pilot last damaged the bandit, -1 if he never
+  // has: the client credits the bandit's fall to him inside the minute a
+  // match's server gives its killer.
+  it('says how long since the pilot last damaged the bandit', () => {
+    let tick = 300000
+    step(tick++, true)
+    core.hulk(0, 'fa18c', 0)
+    step(tick++)
+    expect(out[60], 'never damaged').toBe(-1)
+    for (let frame = 0; frame < 120 && out[60] < 0; frame++) burst(tick++)
+    expect(out[60]).toBeGreaterThanOrEqual(0)
+    for (let k = 0; k < 120; k++) step(tick++) // every round of the bursts has landed or gone by
+    const settled = out[60]
+    for (let k = 0; k < 60; k++) step(tick++)
+    expect(out[60] - settled, 'a second of the cascade').toBeCloseTo(1, 6)
+    expect(out[60]).toBeGreaterThanOrEqual(2)
+    step(tick++, true)
+    core.hulk(0, 'fa18c', 0)
+    step(tick++)
+    expect(out[60], 'a fresh bandit').toBe(-1)
+  }, 60000)
+
   // rig accepted nine hulks, and progress writes nine words for each from word
   // 6 into its 64: the first used hulk past the sixth indexed off the buffer,
   // the core faulted, and the client read the last frame's fires and kills.

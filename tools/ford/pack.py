@@ -12,7 +12,8 @@ A part stays whole if it moves (a joint of the ship file, or under one), or if t
 stage finds it by name (KEEP). A part that only holds a joint keeps its node, empty.
 
 usage: python3 -I pack.py OUT.glb OUT.json GAME.glb [--work DIR]
-(DIR, default references/pack, must lie inside the project: the encoders run sandboxed to it)"""
+(DIR, default apps/air/local/pack, must lie inside the project but outside tools/: the encoders run
+sandboxed to it, and the sandbox keeps tools/ read-only)"""
 import collections, json, os, struct, subprocess, sys, tempfile
 from pathlib import Path
 
@@ -21,6 +22,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 GLTFPACK = HERE.parent / "gltfpack-native"   # not committed: ../texswap.py says where it comes from
+WORK = HERE.parents[1] / "local" / "pack"   # the encoders' working files: ignored, outside the read-only tools/
 UNPACK = HERE / "unpack.mjs"
 # Parts kept whole though they never move: the engine's deck grid leaves out the vehicles and tells
 # the island's walkways from its body by these names (engine.ts build_deck_grid), and the far stage
@@ -452,7 +454,7 @@ def sandboxed(command):
 
 def main():
 	args = sys.argv[1:]
-	work = Path(args[args.index("--work") + 1]) if "--work" in args else HERE / "references" / "pack"
+	work = Path(args[args.index("--work") + 1]) if "--work" in args else WORK
 	source, ship, out = [Path(a).resolve() for a in args[:3]]
 	work = work.resolve()
 	work.mkdir(parents=True, exist_ok=True)

@@ -48,13 +48,70 @@ describe('a poll of a world server', () => {
     expect([poll.status.name, poll.sessions, poll.chat.lines.length]).toEqual(['w', [], 1])
   })
 
-  it('asks a server that predates it the old way, and from then on goes straight there', async () => {
+  it('asks a server that predates it the old way, and for a while goes straight there', async () => {
     const asked = serve(true)
     const poll = await world_poll('https://old.example:4433', 'air', 0)
     expect(poll.status.name).toBe('w')
     await world_poll('https://old.example:4433', 'air', poll.chat.sequence)
     expect(asked.filter((p) => p === '/poll')).toHaveLength(1)
     expect(asked).toHaveLength(7)
+  })
+
+  // One unanswered /poll - a server at its connection cap, a request dropped
+  // on the way - looks just like a server without it, so it is asked again
+  // later instead of three times over for the rest of the page's life.
+  it('asks /poll again after a wait that doubles while it stays unanswered', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(0)
+    const asked = serve(true)
+    const polls = () => asked.filter((p) => p === '/poll').length
+    await world_poll('https://capped.example:4433', 'air', 0)
+    vi.setSystemTime(59000)
+    await world_poll('https://capped.example:4433', 'air', 0)
+    expect(polls()).toBe(1)
+    vi.setSystemTime(60000)
+    await world_poll('https://capped.example:4433', 'air', 0)
+    expect(polls()).toBe(2) // unanswered again: two minutes now
+    vi.setSystemTime(60000 + 119000)
+    await world_poll('https://capped.example:4433', 'air', 0)
+    expect(polls()).toBe(2)
+    vi.setSystemTime(60000 + 120000)
+    await world_poll('https://capped.example:4433', 'air', 0)
+    expect(polls()).toBe(3)
+    expect(asked).toHaveLength(3 + 5 * 3) // every poll still answered, by the three reads
+  })
+
+  it('goes back to the one read once /poll answers', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(0)
+    serve(true)
+    await world_poll('https://back.example:4433', 'air', 0)
+    const asked = serve(false) // it answers /poll now
+    vi.setSystemTime(60000)
+    await world_poll('https://back.example:4433', 'air', 0)
+    vi.setSystemTime(61000)
+    const poll = await world_poll('https://back.example:4433', 'air', 0)
+    expect(asked).toEqual(['/poll', '/poll'])
+    expect(poll.status.name).toBe('w')
+    const again = serve(true) // and unanswered once more: the wait starts afresh, not doubled
+    await world_poll('https://back.example:4433', 'air', 0)
+    vi.setSystemTime(61000 + 60000)
+    await world_poll('https://back.example:4433', 'air', 0)
+    expect(again.filter((p) => p === '/poll')).toHaveLength(2)
+  })
+
+  it('takes a /poll that timed out as the poll\'s, without asking three times over', async () => {
+    const asked: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        asked.push(new URL(url).pathname)
+        throw new DOMException('signal timed out', 'TimeoutError')
+      })
+    )
+    await expect(world_poll('https://slow.example:4433', 'air', 0)).rejects.toMatchObject({ kind: 'timeout' })
+    await expect(world_poll('https://slow.example:4433', 'air', 0)).rejects.toMatchObject({ kind: 'timeout' })
+    expect(asked).toEqual(['/poll', '/poll'])
   })
 
   it('takes an error from /poll as the poll\'s, without asking three times over', async () => {
@@ -397,7 +454,7 @@ describe('the match connection', () => {
     link.input({ status: { reply: false, challenge: false, link: false, antenna: 'both', tracks: [] } } as unknown as Parameters<typeof link.input>[0])
     link.chat('hi', 'all')
     link.jettison([])
-    link.radar(0, -1)
+    link.radar(0, -1, 1)
     link.leave()
     link.chat('after', 'all')
     await new Promise((resolve) => setTimeout(resolve, 10))

@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { number } from './playback'
 
 // What the engine releases when it stops, and what it makes once rather than
 // again each time. engine.ts cannot be imported (WebGL at module scope), so
@@ -17,6 +18,20 @@ function lift(name: string): string {
   const end = /\n(?=\S)/.exec(rest.slice(1))
   return end ? rest.slice(0, end.index + 1) : rest
 }
+
+// engine.ts is never loaded as a module here, so a name two imports bind went
+// unseen until the bundle kept one of them and the game failed to start.
+describe("the engine's imports", () => {
+  it('bind every name once', () => {
+    const names: string[] = []
+    for (const [, list] of engine.matchAll(/^import\s+(?:type\s+)?\{([^}]*)\}\s+from/gm))
+      for (const part of list.split(','))
+        if (part.trim()) names.push(part.trim().replace(/^type\s+/, '').split(/\s+as\s+/).pop() as string)
+    for (const [, name] of engine.matchAll(/^import\s+(?:\*\s+as\s+)?(\w+)\s+from/gm)) names.push(name)
+    expect(names.length).toBeGreaterThan(100)
+    expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([])
+  })
+})
 
 // sandbox runs code with the names in vars read and written through it, and
 // every other name an inert stand-in that answers any call or property
@@ -181,6 +196,21 @@ describe("a replay's clock", () => {
     }
     sandbox(`${lift('playback_own')}\n playback_own({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, properties: {} }, 0.016)`, vars)
     expect(fed).toBe(42.5)
+  })
+  it('reads the external tanks back, so the IFEI shows the total the pilot saw', () => {
+    let fed: number[] = []
+    const vars = {
+      playback_out: new Float64Array(16),
+      playback_clock: 0,
+      playback_number: number,
+      STATE: new Proxy({}, { get: (_, k) => ({ time: 3, fuel: 4, wing: 5, centre: 6 } as Record<string, number>)[k as string] ?? 9 }),
+      sync_core: (o: Float64Array) => {
+        fed = [o[4], o[5], o[6]]
+      },
+    }
+    const properties = { FuelWeight: '2000', FuelWeight2: '600.5', FuelWeight3: '900' }
+    sandbox(`${lift('playback_own')}\n playback_own({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, properties: ${JSON.stringify(properties)} }, 0.016)`, vars)
+    expect(fed).toEqual([2000, 600.5, 900])
   })
   it('sets back the turn needle and the cabin altimeter on a seek', () => {
     const vars = {

@@ -37,6 +37,7 @@ export interface Suite {
   dispensed: number // when a programme last released a cartridge
   running: Running | null // the programme under way
   receiver: Receiver
+  painted: number // when a threat last painted the jet while the set listened: a lock, or a missile's seeker
 }
 // fresh: how a spawn finds the panel - in the air the dispenser on and the
 // jammer listening, on the deck both off. The RWR is on, as the pre-flight
@@ -44,7 +45,7 @@ export interface Suite {
 export function fresh(airborne: boolean): Suite {
   return {
     dispenser: airborne ? 'on' : 'off', jammer: airborne ? 'receive' : 'off', tested: -Infinity, dispensed: -Infinity, running: null,
-    receiver: { power: true, limit: false, offset: false, special: false, tested: -Infinity },
+    receiver: { power: true, limit: false, offset: false, special: false, tested: -Infinity }, painted: -Infinity,
   }
 }
 
@@ -83,6 +84,28 @@ export function programme(rule: string, apart: boolean): Programme {
 // programme releases, and empty for one it does not.
 export function bingo(p: Programme): { chaff: number; flare: number } {
   return { chaff: 2 * p.chaff.count, flare: 2 * p.flare.count }
+}
+// CARTRIDGES: the legacy Hornet's two ALE-47 buckets hold 60 between them.
+export const CARTRIDGES = 60
+// load: the flares and chaff a jet carries, the cartridges split in the ratio
+// its default programme releases them, so the two run dry on the same press.
+// The radar programme loads 24 flares and 36 chaff, the mixed programme 36 and
+// 24, and the heat programme all 60 as flares, since chaff decoys only a radar
+// round. The world server arms every jet of a match with the same split.
+export function load(p: Programme): { flare: number; chaff: number } {
+  const flare = Math.round((CARTRIDGES * p.flare.count) / (p.flare.count + p.chaff.count))
+  return { flare, chaff: CARTRIDGES - flare }
+}
+// split: the load the pilot chose for the flight (#233) - that many chaff
+// bundles of the 60 cartridges, the rest flares - or, where none was chosen,
+// the programme's own ratio (load). A choice is whole cartridges inside the
+// dispenser. A fight where nothing radar-guided flies (the heat programme)
+// loads flares alone whatever was chosen, as the world server arms such a
+// match and clamps its stores to the class (#221).
+export function split(chaff: number | undefined, p: Programme): { flare: number; chaff: number } {
+  if (typeof chaff !== 'number' || !Number.isFinite(chaff) || p.chaff.count === 0) return load(p)
+  const bundles = Math.min(CARTRIDGES, Math.max(0, Math.round(chaff)))
+  return { flare: CARTRIDGES - bundles, chaff: bundles }
 }
 // A programme under way: what it is, when it started, and what of each
 // category it has released.
@@ -141,7 +164,10 @@ export function due(s: Suite, now: number, grounded: boolean): Drop | null {
 // raise it: no cartridge in the game fails to fire.
 export function advisories(s: Suite, left: { chaff: number; flare: number }, p: Programme): string[] {
   const level = bingo(p)
-  return s.dispenser !== 'off' && (left.chaff <= level.chaff || left.flare <= level.flare) ? ['D LOW'] : []
+  // A category the programme releases none of has no bingo to fall to: a heat
+  // fight's empty chaff bucket lit D LOW from the first frame (#221).
+  const low = (k: 'chaff' | 'flare') => level[k] > 0 && left[k] <= level[k]
+  return s.dispenser !== 'off' && (low('chaff') || low('flare')) ? ['D LOW'] : []
 }
 // FLASH: how long the DISP light stays on after a programme's last release,
 // seconds; it is on while the programme runs.
@@ -167,9 +193,16 @@ export function toggle(s: Suite): void {
 export function operating(s: Suite, power: boolean): boolean {
   return power && (s.jammer === 'receive' || s.jammer === 'transmit')
 }
-// radiating: at XMIT it transmits only while a threat radar paints the jet.
-export function radiating(s: Suite, painted: boolean, power: boolean): boolean {
-  return power && s.jammer === 'transmit' && painted
+// HOLD: seconds the jammer keeps transmitting after the last threat painted
+// the jet - as long as the RWR keeps a contact it has stopped hearing, and the
+// world server's jam_hold. Without it the jammer fell quiet the moment the lock
+// it starved dropped, and the radar that had held it locked again at once.
+export const HOLD = 8
+// radiating: at XMIT it transmits while a threat radar paints the jet and for
+// HOLD seconds after the last paint the set heard, at REC or XMIT.
+export function radiating(s: Suite, painted: boolean, power: boolean, now: number): boolean {
+  if (painted && operating(s, power)) s.painted = now
+  return power && s.jammer === 'transmit' && now - s.painted <= HOLD
 }
 // lamps: the jammer's lights on the left warning/caution/advisory panel -
 // STBY at the knob's STBY, ASPJ ON while it operates, XMIT while it radiates
@@ -185,7 +218,7 @@ export interface Lamps {
 }
 // painted: a threat radar has the jet. power: the ac buses are up.
 export function lamps(s: Suite, painted: boolean, power: boolean, span: number, now: number): Lamps {
-  const loud = radiating(s, painted, power), up = operating(s, power)
+  const loud = radiating(s, painted, power, now), up = operating(s, power)
   return { standby: power && s.jammer === 'standby', on: up, receive: up && !loud, transmit: loud, go: power && s.jammer === 'test' && now - s.tested >= span }
 }
 
