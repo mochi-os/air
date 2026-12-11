@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { BUDGET, DEPTH, queue, type Queued } from './batch'
+import { BUDGET, DEPTH, datagram, queue, room, type Queued } from './batch'
 import { cbor_encode } from './cbor'
 import type { InputSample } from './net'
 
@@ -84,15 +84,19 @@ describe('the input batch', () => {
     expect(batch.map((s) => s.seeker)).toEqual([undefined, undefined, [-17999, 8999]])
     expect('seeker' in filled([sample()])[0]).toBe(false)
   })
-  it('carries the round the weapon view rides on the newest sample alone, and none while it rides none (#285)', () => {
+  it('carries the round the weapon view rides on the newest sample alone, as -1 while it rides none (#285)', () => {
     const batch = filled([sample({ watched: 7 }), sample({ watched: 7 }), sample({ watched: 65535 })])
     expect(batch.map((s) => s.watched)).toEqual([undefined, undefined, 65535])
-    expect('watched' in filled([sample()])[0]).toBe(false)
+    // The server keeps the last round it was told through samples without one,
+    // so riding none has to be said, or the round left would be kept.
+    expect(filled([sample(), sample()]).map((s) => s.watched)).toEqual([undefined, -1])
     expect(filled([sample({ watched: 0 })])[0].watched).toBe(0) // the round numbered 0 after the count wraps is a round
   })
-  it('stays inside a datagram with sixteen tracks, every level set and every edge on its sample', () => {
+  it('carries all three samples of a fight’s busiest datagram: sixteen tracks, its levels set and every edge on its sample', () => {
     // The levels - the dispenser at BYPASS, mission computer 1 lost, both wings' fuel held - ride every
-    // sample; an edge is one sample's, and the datagram carries that sample once.
+    // sample; an edge is one sample's, and the datagram carries that sample once. The rarer levels (the
+    // spin switch, the cooling, the wings unlocked, the launch bar) set all at once as well do not fit,
+    // and the oldest sample gives way (below).
     const tracks = Array.from({ length: 16 }, (_, k) => 40 + k)
     const level = sample({ solo: true, reverted: true, held: 526, trim: 1, lean: -1, status: { reply: true, challenge: true, link: true, antenna: 'lower', tracks, deaf: true } })
     const edge = { ...level, extinguish: true, onspeed: true, radar: true, visual: true, seeker: [-17999, -8999] as [number, number], watched: 65535 } // the newest, with the helmet's line at its widest, a VISUAL shot and the weapon view riding a round
@@ -101,6 +105,27 @@ describe('the input batch', () => {
     expect(size).toBeLessThanOrEqual(BUDGET)
     expect(size).toBeGreaterThan(BUDGET - 60) // which is most of the room: a field added to every sample has to be paid for
     expect(size - cbor_encode({ kind: 'input', inputs: filled([sample(), sample(), sample()]) }).length).toBeLessThan(165) // what the worst costs over a quiet one: the helmet's line is 14 bytes of it, the VISUAL flag 8, the weapon view's round 11
+  })
+  it('sheds the oldest samples of a datagram past its limit, down to the newest alone (#289)', () => {
+    // Every level that rides each sample set at once, as no fight sets them,
+    // with a TWS shot while the helmet slaves the seeker: past the datagram.
+    const tracks = Array.from({ length: 16 }, (_, k) => 40 + k)
+    const level = sample({ solo: true, reverted: true, spin: true, uncooled: true, unlocked: true, retract: true, held: 526, trim: 1, lean: -1, status: { reply: true, challenge: true, link: true, antenna: 'lower', tracks, deaf: true } })
+    const edge = { ...level, extinguish: true, onspeed: true, radar: true, track: 99, seeker: [-17999, -8999] as [number, number], watched: 65535 }
+    const batch = filled([level, level, edge])
+    const whole = cbor_encode({ kind: 'input', inputs: batch })
+    expect(whole.length).toBeGreaterThan(BUDGET) // which is why the sender must shed
+    const sent = datagram(batch, BUDGET)
+    expect(sent.length).toBeLessThanOrEqual(BUDGET)
+    expect(sent).toEqual(cbor_encode({ kind: 'input', inputs: batch.slice(1) })) // the oldest goes first, the newest stays
+    expect(datagram(batch, 10)).toEqual(cbor_encode({ kind: 'input', inputs: batch.slice(2) })) // the newest goes even alone past the limit: the transport refuses it, not the sender
+    expect(datagram(batch, whole.length)).toEqual(whole)
+  })
+  it('holds a datagram to what the transport reports, or the budget where it reports nothing', () => {
+    expect(room(1180)).toBe(1180)
+    expect(room(undefined)).toBe(BUDGET)
+    expect(room(0)).toBe(BUDGET)
+    expect(room(Number.NaN)).toBe(BUDGET)
   })
   it('measures the sample the engine sends: the same fields, no more and no fewer', () => {
     const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
@@ -111,6 +136,6 @@ describe('the input batch', () => {
   })
   it('is what the session sends', () => {
     const net = readFileSync(fileURLToPath(new URL('./net.ts', import.meta.url)), 'utf8')
-    expect(net).toMatch(/\n {4}queue\(this\.batch, sample, this\.sequence\)\n {4}this\.send\(this\.datagrams, cbor_encode\(\{ kind: 'input', inputs: this\.batch \}\)\)/)
+    expect(net).toMatch(/\n {4}queue\(this\.batch, sample, this\.sequence\)\n {4}this\.send\(this\.datagrams, datagram\(this\.batch, room\(this\.transport\.datagrams\.maxDatagramSize\)\)\)/)
   })
 })

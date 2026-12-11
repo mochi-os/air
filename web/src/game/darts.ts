@@ -11,7 +11,7 @@
 export type Dart = {
   position: [number, number, number]
   velocity: [number, number, number]
-  shooter: number
+  shooter: number // the firing slot, or -1 for a stray: its pilot gone, the slot's present jet did not fire it
   radar: boolean // the round's kind (#27): an AIM-120 rather than a heater
   burning: boolean // the motor still burns: the flame drawn at its nozzle
   number: number // the round's own name (its launch count, low 16 bits): what keeps one RWR symbol per round as it closes (#253)
@@ -23,7 +23,8 @@ export const DART_MOST = 6
 
 // DART_STRIDE is the wire size of one dart: position f32x3, velocity f32x3,
 // shooter u8 (its high bit the round's kind), flags u8 (bit 0 the motor
-// burning), number u16 — all little-endian, matching the server's
+// burning, bit 1 a stray: a round the slot's present jet did not fire, its
+// pilot gone), number u16 — all little-endian, matching the server's
 // dart_record.
 export const DART_STRIDE = 28
 
@@ -59,12 +60,13 @@ export function parseDarts(missiles: Uint8Array): Dart[] {
     // The shooter byte carries the round's KIND in its high bit (#27): the
     // server's slots stop at 127 (slot_most), so the bit is free.
     const who = view.getUint8(base + 24)
+    const flags = view.getUint8(base + 25)
     list.push({
       position,
       velocity,
-      shooter: who & 0x7f,
+      shooter: flags & 2 ? -1 : who & 0x7f, // a stray is nobody's: the newcomer in its slot did not fire it
       radar: (who & 0x80) !== 0,
-      burning: (view.getUint8(base + 25) & 1) !== 0,
+      burning: (flags & 1) !== 0,
       number: view.getUint16(base + 26, true),
     })
   }

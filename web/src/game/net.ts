@@ -12,7 +12,7 @@ import { cbor_encode, cbor_decode } from './cbor'
 import { parseDarts, type Dart } from './darts'
 import { SIZE, STATE } from './flight'
 import { frame, frames } from './framing'
-import { queue, type Queued } from './batch'
+import { datagram, queue, room, type Queued } from './batch'
 import { read as status_read, type Report, type Status } from './mids'
 import { request } from './stores'
 import { attitude as earth_attitude, point as earth_point, theatre, vector as earth_vector } from './earth'
@@ -953,7 +953,7 @@ export class Net {
     this.last = now
     this.sequence++
     queue(this.batch, sample, this.sequence)
-    this.send(this.datagrams, cbor_encode({ kind: 'input', inputs: this.batch }))
+    this.send(this.datagrams, datagram(this.batch, room(this.transport.datagrams.maxDatagramSize)))
     return this.sequence
   }
 
