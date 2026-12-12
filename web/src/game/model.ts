@@ -66,18 +66,19 @@ export function repack(json: any, bin: Uint8Array | null): ArrayBuffer {
   return out.buffer
 }
 
-// textures maps each material's baseColor/emissive image bytes by material
-// name, following KTX2 sources into the basisu extension.
-export function textures(
-  parts: Parts
-): Record<
-  string,
-  { base: Source | null; emissive: Source | null; hadEmissive: boolean }
-> {
-  const out: Record<
-    string,
-    { base: Source | null; emissive: Source | null; hadEmissive: boolean }
-  > = {}
+// Captured is one material's images: its base colour, emissive and normal
+// map, and whether it named an emissive image at all.
+export type Captured = {
+  base: Source | null
+  emissive: Source | null
+  normal: Source | null
+  hadEmissive: boolean
+}
+
+// textures maps each material's baseColor/emissive/normal image bytes by
+// material name, following KTX2 sources into the basisu extension.
+export function textures(parts: Parts): Record<string, Captured> {
+  const out: Record<string, Captured> = {}
   const images = parts.json.images || []
   const texturelist = parts.json.textures || []
   const views = parts.json.bufferViews || []
@@ -111,8 +112,14 @@ export function textures(
       m.pbrMetallicRoughness && m.pbrMetallicRoughness.baseColorTexture
     )
     const emissive = image(m.emissiveTexture)
-    if (base || emissive)
-      out[m.name] = { base, emissive, hadEmissive: !!m.emissiveTexture }
+    const normal = image(m.normalTexture)
+    if (base || emissive || normal)
+      out[m.name] = {
+        base,
+        emissive,
+        normal,
+        hadEmissive: !!m.emissiveTexture,
+      }
   }
   return out
 }
@@ -472,11 +479,16 @@ export async function load(
   const decoding = once((source: Source) =>
     decode(ktx2, source, true, anisotropy)
   )
+  // a normal map is data, not colour: decoded apart, linear
+  const data = once((source: Source) =>
+    decode(ktx2, source, false, anisotropy)
+  )
   const decoded: Record<
     string,
     {
       base: THREE.Texture | null
       emissive: THREE.Texture | null
+      normal: THREE.Texture | null
       hadEmissive: boolean
     }
   > = {}
@@ -490,12 +502,16 @@ export async function load(
           emissive: captured[name].emissive
             ? await decoding(captured[name].emissive!)
             : null,
+          normal: captured[name].normal
+            ? await data(captured[name].normal!)
+            : null,
           hadEmissive: captured[name].hadEmissive,
         }
       } catch (error) {
         decoded[name] = {
           base: null,
           emissive: null,
+          normal: null,
           hadEmissive: captured[name].hadEmissive,
         }
         console.warn(
@@ -516,6 +532,13 @@ export async function load(
       const m = mm as THREE.MeshStandardMaterial
       const d = decoded[m.name]
       if (d && d.base) m.map = d.base
+      if (d && d.normal && mesh.geometry.attributes.uv) {
+        m.normalMap = d.normal
+        // without the file's tangents three takes them from the screen's
+        // derivatives, whose green runs the other way (GLTFLoader's own flip)
+        if (!mesh.geometry.attributes.tangent)
+          m.normalScale.y = -Math.abs(m.normalScale.y)
+      }
       if (d && d.emissive) {
         m.emissiveMap = d.emissive
         m.emissiveIntensity = Math.min(m.emissiveIntensity || 1, 1.1) // cap: a hot emissive blows to white under tone mapping

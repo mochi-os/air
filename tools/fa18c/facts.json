@@ -6149,6 +6149,7 @@
 				"hud": 3.2,
 				"headbox": 5.5
 			},
+			"paint": {"atlas": 2048, "unit": "the simple cockpit's own atlas (build.py paint_simple()): pixels a side; the rest as the detailed cockpit's (layout.panel paint)"},
 			"smallest": 1.0,
 			"clear": 0.6,
 			"trimmed": 4.0,
@@ -6169,6 +6170,27 @@
 				"source": "photo match",
 				"where": "c30798309 (measured only), the median of tight boxes on flat faces square to the camera: black, the HUD control panel's face (680-780, 1130-1160: 45, 49, 49; 830-880, 1255-1275: 52, 53, 57), the AMPCD's HDG plate (51, 55, 55) and the IFEI's face (47, 49, 50); grey, the instrument panel's face beside the AMPCD (308-336, 1560-1640: 150, 150, 160; 1340-1420, 1326-1342: 134, 137, 147; 1445-1495, 1360-1400: 119, 121, 133, the three faces turned differently to the light) and the HUD panel's BRT and BLK LVL knobs (123, 126, 130; 129, 134, 137); cap, the right DDI's pushbutton caps (111, 115, 118). Which finish each part takes is MIL-C-8779E's scheme 5, the neutral grey scheme its 3.5 sets for single-seat cockpits (Table II): control panels, instrument bezels and mounting flanges, the glareshield and the canopy and windshield framing lusterless black FS 37038; the instrument panel, the knobs, the sidewalls, consoles, pedestals and the seat medium gray FS 36231; flight control handles and levers gull gray FS 36440. The knobs and the panel's face, both 36231 by it, read alike in the photo (123-137 against 119-150), the check on the readings; red, the stick's release button seen from above in c30798309 (700-820, 1660-1760: 163, 18, 27; quartiles 126-195), read again in c30798307 (148, 25, 31); yellow, the ejection handle's loop in c30798307 (860-1070, 1640-1960: 194, 155, 59; quartiles 182-204), the same jet as c30798309; brush, the throttle quadrant's slot brushes in f3361896761 (measured only), whose GND PWR panel face reads as black does here (503-513, 1190-1200: 45, 51, 52): its outboard brush (480-516, 1250-1263: 68, 62, 62; 616-640, 1186-1203: 51, 49, 49) and inboard brush (560-600, 1276-1296: 74, 71, 73; 693-726, 1216-1226: 66, 69, 73); screw, the quadrant strips' five screw heads there (5 by 5 px about each mark: their median 174, 175, 174); cushion and green from f24417612740 (measured only), looking down on the seat from aft: cushion, the seat cushion's olive mesh on its top (660-760, 950-1010: 93, 90, 80; quartiles 84-99, the pad's shaded front 79, 78, 74), green, the emergency oxygen handle's ring (its strongly green pixels in 620-700, 880-930: 85, 128, 88); the ejection handle's yellow there (183, 149, 65) agrees with yellow's; screen, an unlit display's glass, the detailed cockpit's display material's colour, for the simple cockpit's screens; the pilot's: suit, the sage flight suit on a crew member seated on the right sill in f5540697267 (in sun: 880-1000, 160-230 of its 1200 px wide copy: 185, 182, 162, quartiles 174-189), at three quarters for the canopy's shade, the scale guessed; webbing, the seat's olive harness strap in the same photo (590-640, 490-520: 62, 54, 36); helmet, the pilot's helmet's top in dvids9820782 through the canopy (147, 165, 170), scaled by the canopy frame beside it against layout.paint upper (90, 104, 120 against 81, 93, 104); visor, a dark smoked visor, guessed; skin, guessed, shown only round the mask",
 				"note": "the photo's own light is in them, as in layout.paint: lit from the front, the faces turned up read lighter than those turned aside. The housing round the AMPCD, turned away from the light, reads 20, 27, 23; the black is taken from the faces square to the camera"
+			},
+			"paint": {
+				"atlas": 4096,
+				"margin": 3,
+				"hidden": 0.15,
+				"quality": 92,
+				"head": {"travel": 3.05, "side": 4.0, "ahead": 3.0},
+				"reach": 4.0,
+				"cavity": 0.4,
+				"bevel": 0.06,
+				"samples": 64,
+				"shade": 0.35,
+				"grain": {"scale": 0.05, "spread": {"black": 0.09, "grey": 0.04, "other": 0.05}},
+				"mottle": {"scale": 2.0, "spread": 0.06},
+				"weave": {"finishes": ["cushion"], "pitch": 0.3, "groove": 0.3, "depth": 0.15, "bump": 0.03},
+				"dust": {"colour": [92, 89, 82], "amount": 0.18, "cavity": 0.6, "up": 0.35, "scale": 3.0},
+				"wear": {"finishes": ["black", "grey", "cap"], "colour": [110, 108, 104], "amount": 0.5, "edge": 0.29, "open": 0.85, "scale": 0.3},
+				"unit": "atlas: pixels a side; margin: texels between islands; hidden: the share across an island keeps where the eye sees none of its faces; quality: the JPEG's; head: inches the eye moves from the design eye, up and down (the seat's travel), to either side and leaning forward, for what it sees; reach, cavity and bevel: inches, the occlusion's reach, the cavity's and the radius every edge is rounded to in the normal map; samples: the occlusion bakes' a texel (the bevel's a quarter); shade: the paint's share left where the occlusion saw nothing; grain: its scale in inches and each finish's spread, a share of its paint; mottle: its scale in inches and spread; weave: the woven finishes, the cells' pitch in inches, the groove's width a share of it, its depth a share of the paint and the pads' height in the normal map, inches; dust: its sRGB colour, the share it reaches, the cavity's shade it fills fully at, the share on what faces up and its patches' scale in inches; wear: the finishes that wear, the colour worn to, the share it reaches, the bevel's turn from the face (one less its cosine) counted fully worn, the cavity's shade over which an edge counts as convex, and the breaks' scale in inches",
+				"source": "photo match",
+				"where": "grain: c30798309 (measured only), the spread of linear luminance about a plane fitted to each box layout.panel finishes reads its black and grey in, in 4 by 4 pixel means (about 0.05 in on the panel): black 0.093 and 0.205 (the HUD control panel's face; the second box takes in legend edges), grey 0.030 and 0.068 (the instrument panel's face), the smaller of each taken; the pixel-to-pixel spread (0.13-0.25 and 0.05-0.11) is mostly the camera's noise at these levels. weave: the seat cushion's waffle in c11609676, 11.6-12.8 px a cell (the strongest frequency over three 200 by 140 px patches) beside the lap belt's webbing across it, 69 px wide, taken as 1.75 in (layout.pilot gear strap): 0.30 in",
+				"note": "the panels' atlas (#347): each finish's colour with its grain and mottle, the cushions' weave, dust in the hollows and on what faces up, the convex edges worn toward a lighter grey, all shaded by the baked occlusion; and a normal map, every edge rounded 0.06 in and the weave's pads raised. Estimated under the standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the mottle, dust and wear (their colours, shares and scales), the occlusion's floor and the weave's groove and depth, the photos showing dust in the panels' corners, lighter worn edges on the consoles and glareshield and the cushion's waffle but no measure of them; the head's lean either side and forward, which the game's look-around does not move but a pilot's head does"
 			},
 			"glareshield": {
 				"lips": {

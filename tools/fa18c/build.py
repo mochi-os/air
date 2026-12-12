@@ -7802,15 +7802,20 @@ def jet_key(parts, frames):
 	# The jet's bakes' key: every part's faces (each lies within the
 	# occlusion's reach of the rest), the stencils' frames on the built skin,
 	# the atlas's layout, the nozzles' parts, the finishes, the open pose's
-	# joints and drives, the glass and the code that unwraps and bakes
+	# joints and drives, the glass and the code that unwraps and bakes; and
+	# the simple cockpit's and the pilot's faces (SIMPLE), which the bake's
+	# rays meet under the canopy, so the walls round the cockpit's opening
+	# shade by what stands in it
 	key = cache.Key("paint")
 	key.meshes(parts)
+	key.meshes([o for o in bpy.data.objects if o.name in SIMPLE])
 	key.add([[spec, list(c), list(a), list(u), list(n)] for spec, c, a, u, n in frames], [ATLAS, STRIP, STENCIL_DENSITY, STENCIL_TEXEL, STENCIL_MARGIN, DUCT_DENSITY, duct_run()[0][0]], sorted(NOZZLE_PARTS))
 	key.add(list(ATLASED), sorted(OPENED.items()), OPEN_REACH, sorted([n, j] for n, j in JOINTS.items() if j.get("drive") in OPENED), sorted(o.name for o in parts if exposed(o.name)))
 	# the glass the occlusion's rays pass through (its see-through share, its
 	# colour and its index), which lights what lies under the canopy
 	key.add(sorted([name, list(COLOURS[name]), INDEX] for name in GLASS))
-	key.code(bakes, baking, kinds, texels, stencil_islands, stencil_texel, flattened, unfolded, coarsened, posed, interp, exposed, closes, built)
+	key.add(BAKE_MARGIN)
+	key.code(bakes, detailed.banded, baking, kinds, texels, stencil_islands, stencil_texel, flattened, unfolded, coarsened, posed, interp, exposed, closes, built)
 	return key
 
 
@@ -7944,7 +7949,7 @@ def paint(directory, folder=None):
 	for o in stored:
 		o.hide_render = True
 	frames = stencil_frames()
-	keys = jet_key(parts, frames), store_key(stored, parts), pilot_key()
+	keys = jet_key(parts, frames), store_key(stored, parts), pilot_key(), simple_key()
 	image = bpy.data.images.new("paint", ATLAS, ATLAS, alpha=False)
 	for m in MATERIALS.values():
 		nodes = m.node_tree.nodes
@@ -7958,89 +7963,11 @@ def paint(directory, folder=None):
 	print(f"unshaded: {lifted} texels round the thin fittings, the most {most:.3f} lighter")
 	for m in MATERIALS.values():
 		next(n for n in m.node_tree.nodes if n.type == "TEX_IMAGE").image = image
-	# The two greys (layout.paint): each texel's surface normal, baked in the
-	# objects' own axes (every node rests unrotated, so they are the jet's),
-	# picks the upper grey or, facing down, the lower
-	# the bake's own arrays let go once taken (the painted build ran out of
-	# memory in its paint with them held beside their float64 copies)
-	normal = baked.pop("normal").astype(np.float64) * 2 - 1
-	up = normal[..., 2]
-	covered = np.abs(np.linalg.norm(normal, axis=-1) - 1) < 0.1   # texels the bake reached: a unit normal
-	where = baked.pop("where").astype(np.float64)
-	size = texel_size(where, covered)
-	shade = soften(baked.pop("shade").astype(np.float64), where, covered, size, lent=lent)
-	nozzle = baked["nozzle"]
-	p = LAYOUT["paint"]
-	upper, lower = np.array(p["upper"]) / 255, np.array(p["lower"]) / 255
-	start, end = p["turn"]
-	f = np.clip((up - start) / (end - start), 0, 1)
-	f = (f * f * (3 - 2 * f))[..., None]
-	grey = upper[None, None, :] * (1 - f) + lower[None, None, :] * f
-	# the radome's tip cap (layout.paint cap) ahead of its joint, one of the
-	# panel lines' rings
-	cap = p["cap"]
-	if cap["station"] not in LAYOUT["panels"].get("rings", []):
-		raise SystemExit(f"paint: the tip cap's joint at FS {cap['station']} is not among layout.panels rings")
-	ahead = (ORIGIN["station"] - where[..., 0] / INCH) < cap["station"]
-	grey = np.where(ahead[..., None], np.array(cap["colour"]) / 255, grey)
-	# each layer's factor taken into one in turn, so no two whole atlases of
-	# them are held at once
-	lines = panel_lines()
-	factor = panels(where, covered, size, normal, lines)
-	factor *= stencils(where, covered, size)
-	factor *= fasteners(where, covered, size)
-	factor *= weathering(where, covered, normal, lines)
-	colour = grey * (0.4 + 0.6 * shade[..., None]) * factor[..., None]
-	del factor
-	colour *= markings(where, covered, size)
-	# The nozzles' flaps: bare metal outside; inside, the divergent flaps'
-	# faces from the exit to the throat and the dark beyond it, each texel
-	# by which way it faces from its engine's axis (layout.paint.nozzle)
-	n = p["nozzle"]
-	station = ORIGIN["station"] - where[..., 0] / INCH
-	buttline = -where[..., 1] / INCH
-	waterline = ORIGIN["waterline"] + where[..., 2] / INCH
-	axis = np.vectorize(engine_buttline)(np.where(nozzle, station, NOZZLE["start"])) * np.sign(buttline)
-	out = np.stack([-(buttline - axis), waterline - NOZZLE["waterline"]], -1)   # the radial direction in Blender's y and z
-	out /= np.maximum(np.linalg.norm(out, axis=-1, keepdims=True), 1e-9)
-	facing = normal[..., 1] * out[..., 0] + normal[..., 2] * out[..., 1]
-	metal = np.array(n["outer"]) / 255
-	dark = np.array(n["deep"]) / 255
-	divergent = (station >= NOZZLE_WAIST[0]) & (facing < -0.3)
-	inside = np.where(divergent[..., None], np.array(n["inner"]) / 255, dark)
-	tint = np.where((facing < -0.3)[..., None], inside, metal)
-	# the exit's ring of brackets, the faces that look aft, dark
-	tint = np.where((normal[..., 0] < -0.7)[..., None], dark, tint)
-	# the divergent flaps' cooling holes: columns across each flap, rows
-	# along it from the throat to the exit
-	columns, rows, hole = n["holes"]
-	turn = np.degrees(np.arctan2((buttline - axis) * np.sign(buttline), waterline - NOZZLE["waterline"]))   # nozzles(): from the top, + outboard
-	width = 360 / LAYOUT["petals"]["count"]
-	across = (turn / width + 0.5) % 1                                  # 0..1 across a flap, its seams at 0 and 1
-	along = (station - NOZZLE_WAIST[0]) / (NOZZLE["exit"] - NOZZLE_WAIST[0])
-	radius = (NOZZLE["radius"][1] - 1.5) * np.pi * 2 / LAYOUT["petals"]["count"]   # a flap's width at the exit, in
-	du = (across * columns % 1 - 0.5) * radius / columns
-	dv = (along * rows % 1 - 0.5) * (NOZZLE["exit"] - NOZZLE_WAIST[0]) / rows
-	tint = np.where((divergent & (np.hypot(du, dv) < hole))[..., None], dark, tint)
-	colour = np.where(nozzle[..., None], tint * (0.4 + 0.6 * shade[..., None]), colour)
-	# the engine faces at the ducts' ends, the engines' bare metal (faced());
-	# the ducts' walls keep the greys, shaded by the occlusion alone
-	colour = np.where(faced(station, waterline, buttline)[..., None], metal * (0.4 + 0.6 * shade[..., None]), colour)
-	# the finishes of their own (FINISHES: the landing gear's and the
-	# scoop's red), shaded, with no panel lines or stencils
-	surface = baked["finish"]
-	for k, name in enumerate(ATLASED):
-		if name in FINISHES:
-			colour = np.where((surface == k + 1)[..., None], np.array(FINISHES[name]) / 255 * (0.4 + 0.6 * shade[..., None]), colour)
-	# JPEG at QUALITY with full colour resolution (a fraction of PNG's size,
-	# as texture is what lossless PNG compresses worst), each island's paint
-	# carried into the gutters round it first (finish.bleed()), so the JPEG's
-	# blocks and the mipmaps meet no edge there
-	colour, painted = finish.bleed(np.clip(colour, 0, 1), covered)
-	colour[~painted] = lower
+	colour = atlas(baked, lent)
 	from PIL import Image
 	path = Path(directory) / "paint.jpg"
-	Image.fromarray((colour[::-1] * 255 + 0.5).astype(np.uint8)).save(path, "JPEG", quality=QUALITY, subsampling=0)
+	Image.fromarray(finish.encoded(colour)).save(path, "JPEG", quality=QUALITY, subsampling=0)
+	del colour
 	bpy.data.images.remove(image)
 	image = bpy.data.images.load(str(path))
 	image.pack()
@@ -8055,6 +7982,111 @@ def paint(directory, folder=None):
 			m.node_tree.nodes.remove(next(n for n in m.node_tree.nodes if n.type == "TEX_IMAGE"))
 	paint_stores(stored, keys[1], folder)
 	paint_pilot(keys[2], folder)
+	paint_simple(keys[3], folder)
+
+
+def atlas(baked, lent):
+	# The jet's atlas painted over its bakes (paint()): the JPEG's values from
+	# 0 to 1, rows from the atlas's bottom; `baked` loses the arrays it takes
+	# as it goes. Painted on the covered texels alone, as vectors, and laid
+	# into the atlas for the bleed, which reads no other texel: the whole
+	# atlas in float64 at every step held 6.6 GB
+	# The two greys (layout.paint): each texel's surface normal, baked in the
+	# objects' own axes (every node rests unrotated, so they are the jet's),
+	# picks the upper grey or, facing down, the lower
+	encoded = baked.pop("normal")   # Blender's encoding, 0.5 + half each component
+	covered = np.empty(encoded.shape[:2], bool)   # texels the bake reached: a unit normal
+	for start, stop, _, _ in finish.bands(len(covered), 0):
+		covered[start:stop] = np.abs(np.linalg.norm(encoded[start:stop].astype(np.float64) * 2 - 1, axis=-1) - 1) < 0.1
+	normal = encoded[covered].astype(np.float64) * 2 - 1
+	del encoded
+	placed = baked.pop("where")
+	size = finish.texel_size(placed, covered)
+	shade = finish.soften(baked.pop("shade"), placed, covered, size, lent=lent)[covered]
+	texel = size[covered]
+	del size
+	where = placed[covered].astype(np.float64)
+	del placed
+	up = normal[:, 2]
+	p = LAYOUT["paint"]
+	upper, lower = np.array(p["upper"]) / 255, np.array(p["lower"]) / 255
+	start, end = p["turn"]
+	f = np.clip((up - start) / (end - start), 0, 1)
+	f = (f * f * (3 - 2 * f))[:, None]
+	grey = upper[None, :] * (1 - f) + lower[None, :] * f
+	del f
+	# the radome's tip cap (layout.paint cap) ahead of its joint, one of the
+	# panel lines' rings
+	cap = p["cap"]
+	if cap["station"] not in LAYOUT["panels"].get("rings", []):
+		raise SystemExit(f"paint: the tip cap's joint at FS {cap['station']} is not among layout.panels rings")
+	ahead = (ORIGIN["station"] - where[:, 0] / INCH) < cap["station"]
+	grey = np.where(ahead[:, None], np.array(cap["colour"]) / 255, grey)
+	del ahead
+	# each layer's factor taken into one in turn
+	lines = panel_lines()
+	factor = panels(where, texel, normal, lines)
+	factor *= stencils(where, texel)
+	factor *= fasteners(where, texel)
+	factor *= weathering(where, normal, lines)
+	colour = grey * (0.4 + 0.6 * shade[:, None]) * factor[:, None]
+	del factor, grey
+	colour *= markings(where, texel)
+	# The nozzles' flaps: bare metal outside; inside, the divergent flaps'
+	# faces from the exit to the throat and the dark beyond it, each texel
+	# by which way it faces from its engine's axis (layout.paint.nozzle)
+	n = p["nozzle"]
+	metal = np.array(n["outer"]) / 255
+	dark = np.array(n["deep"]) / 255
+	nozzle = baked["nozzle"][covered]
+	on, faces = where[nozzle], normal[nozzle]
+	station = ORIGIN["station"] - on[:, 0] / INCH
+	buttline = -on[:, 1] / INCH
+	waterline = ORIGIN["waterline"] + on[:, 2] / INCH
+	axis = np.vectorize(engine_buttline, otypes=[float])(station) * np.sign(buttline)
+	out = np.stack([-(buttline - axis), waterline - NOZZLE["waterline"]], -1)   # the radial direction in Blender's y and z
+	out /= np.maximum(np.linalg.norm(out, axis=-1, keepdims=True), 1e-9)
+	facing = faces[:, 1] * out[:, 0] + faces[:, 2] * out[:, 1]
+	divergent = (station >= NOZZLE_WAIST[0]) & (facing < -0.3)
+	inside = np.where(divergent[:, None], np.array(n["inner"]) / 255, dark)
+	tint = np.where((facing < -0.3)[:, None], inside, metal)
+	# the exit's ring of brackets, the faces that look aft, dark
+	tint = np.where((faces[:, 0] < -0.7)[:, None], dark, tint)
+	# the divergent flaps' cooling holes: columns across each flap, rows
+	# along it from the throat to the exit
+	columns, rows, hole = n["holes"]
+	turn = np.degrees(np.arctan2((buttline - axis) * np.sign(buttline), waterline - NOZZLE["waterline"]))   # nozzles(): from the top, + outboard
+	width = 360 / LAYOUT["petals"]["count"]
+	across = (turn / width + 0.5) % 1                                  # 0..1 across a flap, its seams at 0 and 1
+	along = (station - NOZZLE_WAIST[0]) / (NOZZLE["exit"] - NOZZLE_WAIST[0])
+	radius = (NOZZLE["radius"][1] - 1.5) * np.pi * 2 / LAYOUT["petals"]["count"]   # a flap's width at the exit, in
+	du = (across * columns % 1 - 0.5) * radius / columns
+	dv = (along * rows % 1 - 0.5) * (NOZZLE["exit"] - NOZZLE_WAIST[0]) / rows
+	tint = np.where((divergent & (np.hypot(du, dv) < hole))[:, None], dark, tint)
+	colour[nozzle] = tint * (0.4 + 0.6 * shade[nozzle][:, None])
+	del normal, nozzle, on, faces
+	# the engine faces at the ducts' ends, the engines' bare metal (faced());
+	# the ducts' walls keep the greys, shaded by the occlusion alone
+	face = faced(ORIGIN["station"] - where[:, 0] / INCH, ORIGIN["waterline"] + where[:, 2] / INCH, -where[:, 1] / INCH)
+	colour[face] = metal * (0.4 + 0.6 * shade[face][:, None])
+	del where, face
+	# the finishes of their own (FINISHES: the landing gear's and the
+	# scoop's red), shaded, with no panel lines or stencils
+	surface = baked["finish"][covered]
+	for k, name in enumerate(ATLASED):
+		if name in FINISHES:
+			own = surface == k + 1
+			colour[own] = np.array(FINISHES[name]) / 255 * (0.4 + 0.6 * shade[own][:, None])
+	# JPEG at QUALITY with full colour resolution (a fraction of PNG's size,
+	# as texture is what lossless PNG compresses worst), each island's paint
+	# carried into the gutters round it first (finish.bleed()), so the JPEG's
+	# blocks and the mipmaps meet no edge there
+	laid = np.zeros(covered.shape + (3,))
+	laid[covered] = np.clip(colour, 0, 1, out=colour)
+	del colour
+	laid, painted = finish.bleed(laid, covered)
+	laid[~painted] = lower
+	return laid
 
 
 def texels(image):
@@ -8118,6 +8150,7 @@ def baking(parts):
 # open shadows the belly it is stowed against
 OPENED = {"gear.doors": 1.0, "gear.nose": 1.0, "gear.main": 1.0, "speedbrake": 1.0, "probe": 1.0}
 OPEN_REACH = 24.0   # inches: the ambient occlusion's reach on what stands open
+BAKE_MARGIN = 6   # texels the bakes extend each island by, past its faces
 # The thin fittings standing off the skin, whose own share of the ambient
 # occlusion is taken back off the skin round them (unshade()): wholly within
 # THIN_NEAR of one, easing to none at THIN_REACH, inches
@@ -8322,49 +8355,43 @@ def bakes(parts, frames):
 	else:
 		raise SystemExit("faces still lie over others on the packed atlas")
 	targets = [next(n for n in m.node_tree.nodes if n.type == "TEX_IMAGE") for m in MATERIALS.values()]
-	occlusion = bpy.data.images.new("occlusion", ATLAS, ATLAS, alpha=False)
-	for target in targets:
-		target.image = occlusion
 	scene = bpy.context.scene
 	scene.render.engine = "CYCLES"
 	scene.cycles.samples = 48
 	scene.cycles.device = "CPU"
-	scene.render.bake.margin = 6
+	# each pass a band of the atlas's rows at a time (banded()), its margin
+	# EXTEND: what lies across a seam is on another island, in another band
+	scene.render.bake.margin, scene.render.bake.margin_type = BAKE_MARGIN, "EXTEND"
+
+	def band(whole, run, data=True):
+		return detailed.banded([whole], targets, ATLAS, BAKE_MARGIN, run, data=data)
+
 	# which texels are the nozzles' flaps and which are seen open only: each
 	# face's kind (kinds()), emitted below
 	for o in parts:
 		(o.data.attributes.get("kind") or o.data.attributes.new("kind", "FLOAT", "FACE")).data.foreach_set("value", kinds(o))
-	with baking(parts):
-		bpy.ops.object.bake(type="AO", use_clear=True)
-		shade = texels(occlusion)[..., 0]
-		normals = bpy.data.images.new("normals", ATLAS, ATLAS, alpha=False, float_buffer=True)
-		normals.colorspace_settings.name = "Non-Color"
-		for target in targets:
-			target.image = normals
-		bpy.ops.object.bake(type="NORMAL", normal_space="OBJECT", use_clear=True)
-		normal = texels(normals)[..., :3]
+	with baking(parts) as whole:
+		# the occlusion in 8 bits, sRGB, as a colour bake keeps it
+		shade = band(whole, lambda: bpy.ops.object.bake(type="AO", use_clear=True), data=False)[..., 0].copy()
+		normal = band(whole, lambda: bpy.ops.object.bake(type="NORMAL", normal_space="OBJECT", use_clear=True))[..., :3].copy()
 		# Each texel's place on the jet: a temporary shader emits its position
-		positions = bpy.data.images.new("positions", ATLAS, ATLAS, alpha=False, float_buffer=True)
-		positions.colorspace_settings.name = "Non-Color"
 		scene.cycles.samples = 1
 		temporary = []
-		for m, target in zip(MATERIALS.values(), targets):
+		for m in MATERIALS.values():
 			nodes, links = m.node_tree.nodes, m.node_tree.links
-			target.image = positions
 			geometry, emission = nodes.new("ShaderNodeNewGeometry"), nodes.new("ShaderNodeEmission")
 			links.new(geometry.outputs["Position"], emission.inputs["Color"])
 			links.new(emission.outputs["Emission"], nodes["Material Output"].inputs["Surface"])
 			temporary.append((m, geometry, emission))
-		bpy.ops.object.bake(type="EMIT", use_clear=True)
-		where = texels(positions)[..., :3]
+		emit = lambda: bpy.ops.object.bake(type="EMIT", use_clear=True)
+		where = band(whole, emit)[..., :3].copy()
 		indices = []
 		for m, geometry, emission in temporary:
 			index = m.node_tree.nodes.new("ShaderNodeAttribute")
 			index.attribute_type, index.attribute_name = "GEOMETRY", "kind"
 			m.node_tree.links.new(index.outputs["Fac"], emission.inputs["Color"])
 			indices.append((m, index))
-		bpy.ops.object.bake(type="EMIT", use_clear=True)
-		kind = np.rint(texels(positions)[..., 0])
+		kind = np.rint(band(whole, emit)[..., 0])
 		for m, index in indices:
 			m.node_tree.nodes.remove(index)
 		# and each texel's finish: 1 and up for ATLASED's, 0 for the rest
@@ -8372,8 +8399,7 @@ def bakes(parts, frames):
 			value = m.node_tree.nodes.new("ShaderNodeValue")
 			value.outputs[0].default_value = float(ATLASED.index(m.name) + 1) if m.name in ATLASED else 0.0
 			m.node_tree.links.new(value.outputs[0], next(e for n, g, e in temporary if n == m).inputs["Color"])
-		bpy.ops.object.bake(type="EMIT", use_clear=True)
-		finish = np.rint(texels(positions)[..., 0]).astype(np.int8)
+		finish = np.rint(band(whole, emit)[..., 0]).astype(np.int8)
 		for m, _ in indices:
 			m.node_tree.nodes.remove(next(n for n in m.node_tree.nodes if n.type == "VALUE"))
 		for m, geometry, emission in temporary:
@@ -8389,23 +8415,16 @@ def bakes(parts, frames):
 	# under the jet to light it from below, where the photos show the legs
 	# white
 	# (the scene has no world here: one for this bake alone)
-	for target in targets:
-		target.image = occlusion
 	scene.cycles.samples = 48
 	world = scene.world
 	scene.world = bpy.data.worlds.new("open")
 	scene.world.light_settings.distance = OPEN_REACH * INCH
-	with posed(OPENED), baking(parts):
-		bpy.ops.object.bake(type="AO", use_clear=True)
+	with posed(OPENED), baking(parts) as whole:
+		open_ = band(whole, lambda: bpy.ops.object.bake(type="AO", use_clear=True), data=False)[..., 0].copy()
 	bpy.data.worlds.remove(scene.world)
 	scene.world = world
-	open_ = texels(occlusion)[..., 0]
 	nozzle = kind == 1
 	shade = np.where(kind == 2, open_, shade)
-	for target in targets:
-		target.image = None
-	for made in (occlusion, normals, positions):
-		bpy.data.images.remove(made)
 	return {"shade": shade, "normal": normal, "where": where, "nozzle": nozzle, "finish": finish}
 
 
@@ -8442,13 +8461,13 @@ def paint_stores(stored, key, folder=None):
 	part = baked["part"].astype(int)
 	where = baked["where"].astype(np.float64)
 	covered = part > 0
-	size = texel_size(where, covered)
+	size = finish.texel_size(where, covered)
 	inches = size / INCH
 	# the occlusion bake's noise smoothed as the airframe's is (soften()),
 	# twice as wide: 48 samples a texel left steps of up to 17% between
 	# neighbouring texels on the wingtip rails (the 95th percentile) on a rail
 	# meant to read as one even tone
-	occlusion = soften(baked["occlusion"].astype(np.float64), where, covered, size, sigma=2.0, reach=4)
+	occlusion = finish.soften(baked["occlusion"].astype(np.float64), where, covered, size, sigma=2.0, reach=4)
 	frames = [FRAMES.get(o.name, {"kind": store_kind(o), "nose": [0, 0, 0], "axis": [-1, 0, 0], "up": [0, 0, 1]}) for o in stored]
 	grey = np.array(LAYOUT["paint"]["lower"]) / 255
 	# the wingtip LAU-7's light ends: its cap to the cap's joint and its cone
@@ -8458,7 +8477,9 @@ def paint_stores(stored, key, folder=None):
 	out = finish.colour(spec, grey, occlusion, where, part, frames, inches)
 	# the fasteners the photos found on the stores' own parts (the wingtip
 	# rails' rows, layout.fasteners)
-	out *= fasteners(where, covered, size, on=[o.name for o in stored])[..., None]
+	factor = np.ones(covered.shape)
+	factor[covered] = fasteners(where[covered], size[covered], on=[o.name for o in stored])
+	out *= factor[..., None]
 	# each island's paint carried into the gutters round it, the JPEG's blocks
 	# seeing no edge there (finish.bleed()); grey past them
 	out, painted = finish.bleed(out, covered)
@@ -8638,6 +8659,103 @@ def pilot_bakes(o, seated, size, target):
 	return {"finish": surface, "where": where, "occlusion": occlusion}
 
 
+def simple_parts():
+	# The simple cockpit's meshes its own atlas covers (paint_simple())
+	return [NODES[n] for n in ("cockpit_panels", "cockpit_canopy") if n in NODES]
+
+
+def simple_spec():
+	# The simple cockpit's paint: the detailed cockpit's (layout.panel paint)
+	# at its own atlas's size (layout.cockpit paint)
+	return {**LAYOUT["panel"]["paint"], **LAYOUT["cockpit"]["paint"]}
+
+
+def simple_key():
+	# The simple cockpit's bakes' key: its faces, the pilot's within the
+	# occlusion's reach of them, the numbers its bakes read and the code that
+	# unwraps and bakes
+	spec = simple_spec()
+	parts = simple_parts()
+	key = cache.Key("simple")
+	key.meshes(parts)
+	key.surroundings(parts, [NODES["pilot"]] if "pilot" in NODES else [], spec["reach"] * INCH, INCH)
+	key.add({k: spec[k] for k in ("atlas", "margin", "reach", "cavity", "bevel", "samples")})
+	key.code(simple_bakes, detailed.maps, detailed.banded, baking, texels)
+	return key
+
+
+def simple_bakes(parts, spec, target):
+	# The simple cockpit's UVs, one atlas over its meshes (Blender's smart
+	# projection, its islands cut at 60 degrees, packed), and its maps
+	# (cockpit.py maps()), its occlusion cast by itself and the pilot alone
+	scene = bpy.context.scene
+	bpy.ops.object.select_all(action="DESELECT")
+	for o in parts:
+		o.select_set(True)
+	bpy.context.view_layer.objects.active = parts[0]
+	bpy.ops.object.mode_set(mode="EDIT")
+	bpy.ops.mesh.select_all(action="SELECT")
+	bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.0, scale_to_bounds=False)
+	bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", scale=True, margin_method="FRACTION", margin=spec["margin"] / spec["atlas"], shape_method="AABB")
+	bpy.ops.object.mode_set(mode="OBJECT")
+	shown = {*parts, *([NODES["pilot"]] if "pilot" in NODES else [])}
+	hidden = {x: x.hide_render for x in scene.objects}
+	for x in scene.objects:
+		x.hide_render = x not in shown
+
+	def run(kind):
+		with baking(parts):
+			bpy.ops.object.bake(type=kind, normal_space="TANGENT", use_clear=True, margin=spec["margin"], margin_type="EXTEND")
+	try:
+		return detailed.maps(OWN["cockpit"], spec, target, run, parts)
+	finally:
+		for x, was in hidden.items():
+			x.hide_render = was
+
+
+def paint_simple(key, folder=None):
+	# The simple cockpit's own atlas (layout.cockpit paint) in place of the
+	# detailed cockpit's swatches it wore: each face's finish read off the
+	# swatch its UVs stand on (detailed.swatch()), the bakes from the cache
+	# folder when it holds an entry under the key (simple_key()), painted as
+	# the detailed cockpit's panels are (cockpit.py painted()), as JPEG
+	spec = simple_spec()
+	parts = simple_parts()
+	if not parts:
+		return
+	names = sorted(detailed.FINISHES)
+	grid = detailed.GRID
+	for o in parts:
+		layer = o.data.uv_layers.active
+		faces = [float(int(layer.data[f.loop_indices[0]].uv[1] * grid) * grid + int(layer.data[f.loop_indices[0]].uv[0] * grid) + 1) for f in o.data.polygons]
+		for old in list(o.data.uv_layers):
+			o.data.uv_layers.remove(old)
+		o.data.uv_layers.new(name="UVMap")
+		attribute = o.data.attributes.new("finish", "FLOAT", "FACE")
+		attribute.data.foreach_set("value", faces)
+	material = OWN["cockpit"]
+	nodes, links = material.node_tree.nodes, material.node_tree.links
+	swatches = next(n for n in nodes if n.type == "TEX_IMAGE")
+	target = nodes.new("ShaderNodeTexImage")
+	nodes.active = target
+	scene = bpy.context.scene
+	scene.world = scene.world or bpy.data.worlds.new("world")
+	baked = cache.fetch(folder, "simple", key, parts, lambda: simple_bakes(parts, spec, target))
+	for o in parts:
+		o.data.attributes.remove(o.data.attributes["finish"])
+	colour = detailed.painted(baked, names, spec)
+	from PIL import Image
+	import tempfile
+	path = Path(tempfile.mkdtemp()) / "cockpit.jpg"
+	Image.fromarray((colour[::-1] * 255 + 0.5).astype(np.uint8)).save(path, "JPEG", quality=QUALITY, subsampling=0)
+	image = bpy.data.images.load(str(path))
+	image.pack()
+	image.name = "cockpit"
+	target.image = image
+	links.new(target.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
+	nodes.remove(swatches)
+
+
 def stitched(where, covered, size):
 	# The pilot's seams, zips and folds (STITCHES, laid on his suit by
 	# figure(); layout.pilot gear seams lines) over his atlas, as a factor on
@@ -8700,8 +8818,8 @@ def paint_pilot(key, folder=None):
 	surface = baked["finish"].astype(np.int64)
 	where = baked["where"].astype(np.float64)
 	covered = (surface > 0) & (surface <= len(names))
-	texel = texel_size(where, covered)
-	occlusion = soften(baked["occlusion"].astype(np.float64), where, covered, texel, sigma=1.5, reach=3)
+	texel = finish.texel_size(where, covered)
+	occlusion = finish.soften(baked["occlusion"].astype(np.float64), where, covered, texel, sigma=1.5, reach=3)
 	palette = np.array([[0, 0, 0]] + [detailed.FINISHES[n] for n in names], float) / 255
 	colour = palette[np.where(covered, surface, 0)] * (0.4 + 0.6 * occlusion[..., None])
 	suit = names.index("suit") + 1
@@ -8718,78 +8836,6 @@ def paint_pilot(key, folder=None):
 	target.image = image
 	links.new(target.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
 	nodes.remove(swatches)
-
-
-def soften(shade, where, covered, size, sigma=1.0, reach=2, buried=0.02, lent=None):
-	# The occlusion bake's noise smoothed within each island: 48 samples a
-	# texel leave 0.4-0.5% of noise from texel to texel, blotches 0.47 in
-	# across up close. Each covered texel takes a Gaussian mean (`sigma`
-	# texels, out to `reach`) of the neighbours the bake reached that lie on
-	# the jet within half as far again as their step across the atlas (across
-	# an island's edge the next texel lies elsewhere on the jet) and are not
-	# buried: a texel whose sample lay inside another part saw nothing, and
-	# its black ran along the fin fairing's edges in a sawtooth. A buried
-	# texel takes its unburied neighbours' shade; one with none keeps its own.
-	# The texels lent a strip too narrow for the bake (`lent`, finish.lent())
-	# hold the shade cast there and are never buried, and they and the bake's
-	# own are each smoothed among their own kind only: a closed door's edge
-	# in its crack casts no light at all, and read as buried it took the
-	# light of the door's face, whose margin the packing had laid beside it,
-	# 0.5 where its cast was 0
-	h, w = shade.shape
-	lent = np.zeros((h, w), bool) if lent is None else lent
-	keep = covered & ((shade >= buried) | lent)
-	padded = lambda a, v: np.pad(a, [(reach, reach), (reach, reach)] + [(0, 0)] * (a.ndim - 2), constant_values=v)
-	shade_, where_, keep_, lent_ = padded(shade, 0.0), padded(where, 1e9), padded(keep, False), padded(lent, False)
-	total, weight = np.zeros((h, w)), np.zeros((h, w))
-	for dy in range(-reach, reach + 1):
-		for dx in range(-reach, reach + 1):
-			if dx * dx + dy * dy > reach * reach:
-				continue
-			k = math.exp(-(dx * dx + dy * dy) / (2 * sigma * sigma))
-			cut = (slice(reach + dy, reach + dy + h), slice(reach + dx, reach + dx + w))
-			near = np.linalg.norm(where_[cut] - where, axis=-1) <= 1.5 * math.hypot(dx, dy) * size
-			m = keep_[cut] & near & covered & (lent_[cut] == lent)
-			total += np.where(m, k * shade_[cut], 0.0)
-			weight += np.where(m, k, 0.0)
-	return np.where(covered & (weight > 0), total / np.maximum(weight, 1e-12), shade)
-
-
-def texel_size(where, covered):
-	# Each texel's size on the jet (metres): the largest step to a neighbour
-	# across the atlas on the same island (one no more than three times the
-	# atlas's usual step away), else the usual step. A texel the bake's margin
-	# filled repeats its neighbour's place across the island's edge, or all but
-	# repeats it, while along the edge it stands a texel's step from the next:
-	# the nearer neighbour, taken as the size, made the edge's texels and the
-	# margin's 0 to 0.001 in where the rest were 0.7, so a panel line beside
-	# them shaded none (a door's seam, which runs along an island's edge) or
-	# shaded them by 0/0 and they painted black
-	steps = []
-	for a, b, ok in ((where[:, 1:], where[:, :-1], covered[:, 1:] & covered[:, :-1]), (where[1:], where[:-1], covered[1:] & covered[:-1])):
-		d = np.linalg.norm(a - b, axis=-1)
-		steps.append(np.where(ok & (d > 0), d, np.nan))
-	usual = np.nanmedian(np.concatenate([s.ravel() for s in steps]))
-	size = np.full(where.shape[:2], -np.inf)
-	for axis, d in enumerate(steps):
-		d = np.where(d < 3 * usual, d, -np.inf)
-		for pad in (((0, 0), (1, 0)), ((0, 0), (0, 1))) if axis == 0 else (((1, 0), (0, 0)), ((0, 1), (0, 0))):
-			size = np.maximum(size, np.pad(d, pad, constant_values=-np.inf))
-	size = np.where(size > 0, size, usual)
-	# and the margin's texels the size of the texel each repeats: their own
-	# steps run only along the edge, so on an island longer across its edge
-	# than along it (a forward nose door's, 1.07 in across and 0.70 along) a
-	# seam within the edge texel's reach lay beyond the margin's, which kept
-	# the door's grey a texel past the seam's, and the seam read no darker
-	# than the door. Carried across as many texels as the bake's margin
-	# reaches (6)
-	for _ in range(6):
-		for a, b in (((slice(None), slice(1, None)), (slice(None), slice(None, -1))), ((slice(1, None), slice(None)), (slice(None, -1), slice(None)))):
-			same = covered[a] & covered[b] & (np.linalg.norm(where[a] - where[b], axis=-1) < 0.01 * usual)
-			larger = np.where(same, np.maximum(size[a], size[b]), 0.0)
-			size[a] = np.maximum(size[a], larger)
-			size[b] = np.maximum(size[b], larger)
-	return size
 
 
 # each cut panel's outline (cut(): its outer face's open edges, but where
@@ -8939,18 +8985,16 @@ def given_lines():
 		+ [c["points"] for c in cast] + [[(s, w, -b) for s, w, b in c["points"]] for c in cast if c.get("mirror")])
 
 
-def panels(where, covered, size, normal=None, lines=None):
-	# The panel lines' shading over the atlas (layout.panels): 1 where none
-	# runs, darker by the share of each texel (size, its width on the jet) a
-	# line covers. Each texel's place on the jet (where, Blender's axes,
-	# metres) is measured against the lines: rings round the fuselage at a
-	# station, and polylines given on the skin. A texel wholly on or off a
-	# line by its centre broke lines narrower than two texels into dots
+def panels(points, texel, normals=None, lines=None):
+	# The panel lines' shading at the atlas's covered texels (layout.panels):
+	# 1 where none runs, darker by the share of each texel (texel, its width
+	# on the jet) a line covers. Each texel's place on the jet (points,
+	# Blender's axes, metres) is measured against the lines: rings round the
+	# fuselage at a station, and polylines given on the skin. A texel wholly
+	# on or off a line by its centre broke lines narrower than two texels into
+	# dots
 	p = LAYOUT["panels"]
-	factor = np.ones(where.shape[:2])
 	half = p["width"] * INCH / 2
-	points = where[covered]
-	texel = size[covered]
 	reach = half + texel.max() / 2
 	order = np.argsort(points[:, 0])
 	xs = points[order, 0]
@@ -8975,22 +9019,22 @@ def panels(where, covered, size, normal=None, lines=None):
 			d = b - a
 			t = np.clip(((q - a) @ d) / max(d @ d, 1e-12), 0, 1)
 			into[pick] = np.minimum(into[pick], np.linalg.norm(q - (a + t[:, None] * d), axis=1))
-	factor[covered] = 1 - (1 - p["shade"]) * covering(gap, seam, texel, half)
+	factor = 1 - (1 - p["shade"]) * covering(gap, seam, texel, half)
 	# the slot along each LEX's root (layout.lex slot), cut through the LEX
 	# (lex()), painted dark down to what shows through it from above: inside
 	# its outline in plan (and a little past it), below its rim, every texel
-	# not facing down (normal): its cut walls, the splitter's sides, and the
+	# not facing down (normals): its cut walls, the splitter's sides, and the
 	# texels facing up an inch or more under the rim, the inlet's top and the
 	# splitter's in the cavity under the LEX. All reach down only to that
 	# floor, the highest texel facing up in each half-inch cell along and
 	# across the slot, never into the inlet's duct under it, which lies inside
 	# the outline too
-	if normal is None:
+	if normals is None:
 		return factor
 	slot = LAYOUT["lex"]["slot"]
 	half, near = slot["width"] / 2 * INCH, 0.3 * INCH
-	facing = normal[covered][:, 2] > 0.3
-	steep = normal[covered][:, 2] > -0.3   # upright or facing up, not down
+	facing = normals[:, 2] > 0.3
+	steep = normals[:, 2] > -0.3   # upright or facing up, not down
 	reach = half + near + texel.max() / 2
 	wall = np.zeros(len(points), bool)
 	for sign in (1, -1):
@@ -9025,8 +9069,7 @@ def panels(where, covered, size, normal=None, lines=None):
 			floor[:, c] = np.interp(np.arange(steps + 1), np.flatnonzero(rows), floor[rows, c])
 		deep = (q[:, 2] < rim) & (q[:, 2] > floor[step, column] - INCH)
 		wall[pick] |= deep & (plan < half + near) & ((facing[pick] & (q[:, 2] < rim - INCH)) | (~facing[pick] & steep[pick]))
-	factor[covered] = np.where(wall, np.minimum(factor[covered], slot["shade"]), factor[covered])
-	return factor
+	return np.where(wall, np.minimum(factor, slot["shade"]), factor)
 
 
 def on_parts(tree, corners, k, step=0.5, far=1.0):
@@ -9439,15 +9482,13 @@ def stencil_image(spec, dark, light):
 	return np.asarray(image, float) / 255
 
 
-def stencils(where, covered, size):
-	# The stencils' shading over the atlas (layout.stencils), each texel the
-	# stencil's average over its own width on the jet (size): sampled at its
-	# centre, lettering finer than a texel read as speckle
+def stencils(points, texel):
+	# The stencils' shading at the atlas's covered texels (layout.stencils;
+	# points, their places on the jet), each texel the stencil's average over
+	# its own width on the jet (texel): sampled at its centre, lettering finer
+	# than a texel read as speckle
 	from PIL import Image, ImageFilter
 	p = LAYOUT["stencils"]
-	factor = np.ones(where.shape[:2])
-	points = where[covered]
-	texel = size[covered]
 	shade = np.ones(len(points))
 	images = {}
 	for spec, centre, across, up, normal in stencil_frames():
@@ -9472,26 +9513,25 @@ def stencils(where, covered, size):
 		value = (image[y0, x0] * (1 - fx) * (1 - fy) + image[y0, x0 + 1] * fx * (1 - fy)
 			+ image[y0 + 1, x0] * (1 - fx) * fy + image[y0 + 1, x0 + 1] * fx * fy)
 		shade[pick] = np.minimum(shade[pick], value)
-	factor[covered] = shade
-	return factor
+	return shade
 
 
-def weathering(where, covered, normal, lines):
-	# The light weathering every skin is laid over (layout.weathering,
-	# finish.weathering()): the panels' tones stepping across every panel
-	# line and door seam (lines, panel_lines(); finish.tones()), a fine
+def weathering(points, normals, lines):
+	# The light weathering every skin is laid over at the atlas's covered
+	# texels (layout.weathering, finish.weathering(); points, their places on
+	# the jet, normals their skin's): the panels' tones stepping across every
+	# panel line and door seam (lines, panel_lines(); finish.tones()), a fine
 	# mottle, grime under the aft fuselage and the exhaust's staining near
-	# the nozzles: (H, W) factors, 1 where nothing is covered
+	# the nozzles, a factor a texel
 	wear = LAYOUT["weathering"]
 	segments, seams, keys = lines
-	inches = (where[covered] / INCH).astype(np.float32)
+	inches = (points / INCH).astype(np.float32)
 	walls = np.array([(a / INCH, b / INCH) for a, b in segments + seams])
 	joins = finish.joined(walls, keys)
-	tone = finish.tones(inches, normal[covered], walls, joins, wear["tone"], wear["reach"])
+	tone = finish.tones(inches, normals, walls, joins, wear["tone"], wear["reach"])
 	print(f"weathering: the panels' tones step across {len(set(joins.tolist()))} lines and seams")
-	factor = np.ones(where.shape[:2])
-	up = normal[..., 2][covered]
-	stained = stains(where[covered], wear)
+	up = normals[:, 2]
+	stained = stains(points, wear)
 	values = np.empty(len(inches))
 	# a million texels at a time: the noise's octaves over every texel at
 	# once took 1.2 GB on top of the composite, and the painted build ran out
@@ -9500,8 +9540,7 @@ def weathering(where, covered, normal, lines):
 		part = slice(start, start + 1000000)
 		chunk = inches[part].astype(np.float64)
 		values[part] = finish.weathering(chunk, ORIGIN["station"] - chunk[:, 0], up[part], tone[part], wear, stained[part])
-	factor[covered] = values
-	return factor
+	return values
 
 
 def stains(points, wear):
@@ -9593,16 +9632,14 @@ def marking_frames():
 	return out
 
 
-def markings(where, covered, size):
-	# The markings' colour over the atlas (layout.markings): each texel the
-	# paint's colour times the marking's ink ratio (its colour against the
-	# paint round it, measured in the photos) by the share of the texel the
-	# ink covers, the drawing averaged over the texel's own width (size): (H,
-	# W, 3) factors, 1 where none is painted
+def markings(points, texel):
+	# The markings' colour at the atlas's covered texels (layout.markings;
+	# points, their places on the jet): each texel the paint's colour times
+	# the marking's ink ratio (its colour against the paint round it,
+	# measured in the photos) by the share of the texel the ink covers, the
+	# drawing averaged over the texel's own width (texel): (N, 3) factors, 1
+	# where none is painted
 	from PIL import Image, ImageFilter
-	factor = np.ones(where.shape[:2] + (3,))
-	points = where[covered]
-	texel = size[covered]
 	shade = np.ones((len(points), 3))
 	images = {}
 	cells = finish.Cells(points, 6 * INCH)
@@ -9637,8 +9674,7 @@ def markings(where, covered, size):
 			+ blurred[y0 + 1, x0] * (1 - fx) * fy + blurred[y0 + 1, x0 + 1] * fx * fy)
 		ratio = np.asarray(spec["ink"], float)
 		shade[pick] = np.minimum(shade[pick], 1 - alpha[:, None] * (1 - ratio[None, :]))
-	factor[covered] = shade
-	return factor
+	return shade
 
 
 def fastener_centres(skin):
@@ -9681,23 +9717,21 @@ def outermost(tree, point, reach=1.0):
 	return seen
 
 
-def fasteners(where, covered, size, on=None):
-	# The fasteners' shading over the atlas (layout.fasteners): 1 where none
-	# is, darker by the share of each texel (size, its width on the jet) a
-	# head's disc covers, read by its centre's distance from the head; with
-	# `on` (node names), the heads lying on those parts alone (the stores'
-	# atlas: the wingtip rails, always fitted, carry rows the photos found)
+def fasteners(points, texel, on=None):
+	# The fasteners' shading at an atlas's covered texels (layout.fasteners;
+	# points, their places on the jet): 1 where none is, darker by the share
+	# of each texel (texel, its width on the jet) a head's disc covers, read
+	# by its centre's distance from the head; with `on` (node names), the
+	# heads lying on those parts alone (the stores' atlas: the wingtip rails,
+	# always fitted, carry rows the photos found)
 	p = LAYOUT.get("fasteners", {})
-	factor = np.ones(where.shape[:2])
 	if not p:
-		return factor
+		return np.ones(len(points))
 	skin = built([n for n, o in NODES.items() if o.type == "MESH" and n not in STORE_PARTS])
 	heads = fastener_centres(skin)
 	if on is not None:
 		own = built(on)
 		heads = np.array([h for h in heads if own.find_nearest(Vector(h))[3] < 0.05 * INCH]).reshape(-1, 3)
-	points = where[covered]
-	texel = size[covered]
 	radius = p["diameter"] / 2 * INCH
 	reach = radius + texel.max()
 	cells = finish.Cells(points, INCH)
@@ -9709,8 +9743,7 @@ def fasteners(where, covered, size, on=None):
 	# the share of a texel a disc of the head's radius covers, by its
 	# centre's distance from the head: whole inside, linear across a texel
 	share = np.clip((radius - gap) / texel + 0.5, 0, 1) * np.minimum(1.0, (2 * radius / texel) ** 2)
-	factor[covered] = 1 - (1 - p["shade"]) * share
-	return factor
+	return 1 - (1 - p["shade"]) * share
 
 
 # The F/A-18C's own stores (claude/plans/air-fa18c.md #9 and the contract's
@@ -10644,7 +10677,7 @@ def main():
 	if keys:
 		# the keys the atlases would bake under, and nothing more (test_build.py)
 		stored, parts = painted_parts()
-		Path(keys).write_text(json.dumps({"paint": jet_key(parts, stencil_frames()).hex(), "stores": store_key(stored, parts).hex(), "pilot": pilot_key().hex()}))
+		Path(keys).write_text(json.dumps({"paint": jet_key(parts, stencil_frames()).hex(), "stores": store_key(stored, parts).hex(), "pilot": pilot_key().hex(), "simple": simple_key().hex()}))
 		return
 	if "--draft" not in args:
 		paint(Path(out[0]).parent, folder)

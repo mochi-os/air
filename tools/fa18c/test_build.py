@@ -413,16 +413,14 @@ class DuctTest(unittest.TestCase):
 
 
 class ShadeTest(unittest.TestCase):
-	# The occlusion bake's noise smoothed within each island (build.py
+	# The occlusion bake's noise smoothed within each island (finish.py
 	# soften()), without Blender: python3 -I test_build.py ShadeTest
 	@classmethod
 	def setUpClass(cls):
-		tree = ast.parse((HERE / "build.py").read_text())
-		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "soften"]
-		import numpy
-		space = {"np": numpy, "math": math}
-		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), space)
-		cls.soften = staticmethod(space["soften"])
+		import sys
+		sys.path.insert(0, str(HERE))
+		import finish
+		cls.soften = staticmethod(finish.soften)
 
 	def atlas(self, step=0.012):
 		# two islands side by side on the atlas, 20 texels each, each a flat
@@ -493,16 +491,14 @@ class ShadeTest(unittest.TestCase):
 
 
 class TexelTest(unittest.TestCase):
-	# Each texel's size on the jet (build.py texel_size()), without Blender:
+	# Each texel's size on the jet (finish.py texel_size()), without Blender:
 	# python3 -I test_build.py TexelTest
 	@classmethod
 	def setUpClass(cls):
-		tree = ast.parse((HERE / "build.py").read_text())
-		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "texel_size"]
-		import numpy
-		space = {"np": numpy, "math": math}
-		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), space)
-		cls.texel_size = staticmethod(space["texel_size"])
+		import sys
+		sys.path.insert(0, str(HERE))
+		import finish
+		cls.texel_size = staticmethod(finish.texel_size)
 
 	def test_a_margin_repeating_its_edge_takes_the_usual_step(self):
 		# an island 20 texels square a texel's step apart, its last three
@@ -1316,7 +1312,7 @@ class KeyTest(unittest.TestCase):
 		"tanks": (lambda l: l["stores"]["tank"]["profile"][7].__setitem__(1, 14.6), None),
 		"pitot": (lambda l: l["pitot"].update(tube=0.9), None),
 		"near": (lambda l: l["antennas"]["ventral"][2].__setitem__(1, 75.3), None),   # the blade under the nose, within the centreline tank's reach
-		"bakes": (None, ("	shade = texels(occlusion)[..., 0]\n", "	shade = texels(occlusion)[..., 0]   # changed\n")),
+		"bakes": (None, ("	nozzle = kind == 1\n", "	nozzle = kind == 1   # changed\n")),
 		"opened": (None, ('OPENED = {"gear.doors": 1.0, "gear.nose": 1.0, "gear.main": 1.0, "speedbrake": 1.0, "probe": 1.0}', 'OPENED = {"gear.doors": 1.0, "gear.nose": 1.0, "gear.main": 0.9, "speedbrake": 1.0, "probe": 1.0}')),
 		"finish": (lambda l: l["paint"]["gear"].update(white=[150, 150, 152]), None),
 		"glass": (lambda l: l["glass"].update(glass=[1.0, 0.9, 0.8]), None),
@@ -1327,6 +1323,8 @@ class KeyTest(unittest.TestCase):
 		"strip": (None, ("STRIP = 0.03   #", "STRIP = 0.04   #")),
 		"density": (None, ("STENCIL_DENSITY = 4.6   #", "STENCIL_DENSITY = 3.0   #")),
 		"open_reach": (None, ("OPEN_REACH = 24.0   #", "OPEN_REACH = 25.0   #")),
+		"bake_margin": (None, ("BAKE_MARGIN = 6   #", "BAKE_MARGIN = 7   #")),
+		"pilot": (lambda l: l["pilot"]["gear"]["mask"].update(radius=1.9), None),   # under the canopy, out of the stores' reach
 		"margin": (None, ("STENCIL_MARGIN = 1.5    #", "STENCIL_MARGIN = 2.0    #")),
 		"nozzles": (None, ("			NOZZLE_PARTS.append(petal)\n", "			NOZZLE_PARTS.append(petal) if k else None\n")),
 		"baking": (None, ("		mesh.transform(o.matrix_world)\n", "		mesh.transform(o.matrix_world)   # changed\n")),
@@ -1391,6 +1389,14 @@ class KeyTest(unittest.TestCase):
 
 	def test_the_open_parts_reach_counts_in_the_jets_key_alone(self):
 		self.assertEqual(self.moved("open_reach"), {"paint": True, "stores": False})
+
+	def test_the_bakes_margin_counts_in_the_jets_key_alone(self):
+		self.assertEqual(self.moved("bake_margin"), {"paint": True, "stores": False})
+
+	def test_the_pilot_under_the_canopy_bakes_the_jet_alone(self):
+		# the bake's rays meet the simple cockpit and the pilot through the
+		# canopy: the walls round the opening shade by what stands in it
+		self.assertEqual(self.moved("pilot"), {"paint": True, "stores": False})
 
 	def test_the_tanks_bake_the_stores_alone(self):
 		self.assertEqual(self.moved("tanks"), {"paint": False, "stores": True})

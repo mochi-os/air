@@ -250,6 +250,17 @@ describe('textures', () => {
     expect(captured.glass.base).not.toBe(captured.paint.base)
     expect(Array.from(captured.glass.base!.bytes)).toEqual([5, 6, 7, 8])
   })
+
+  it("captures a material's normal map beside its colour, and none where it names none", () => {
+    // the cockpit's panels carry a bevel normal map (#347): stripped before
+    // the parse like every other texture, it must come back with the colour
+    const parts = shared()
+    ;(parts.json.materials[0] as Record<string, unknown>).normalTexture = { index: 2 }
+    const captured = textures(parts)
+    expect(Array.from(captured.paint.normal!.bytes)).toEqual([5, 6, 7, 8])
+    expect(captured.paint.base).not.toBe(captured.paint.normal)
+    expect(captured.metal.normal).toBeNull()
+  })
 })
 
 describe('once', () => {
