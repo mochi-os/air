@@ -114,8 +114,8 @@ describe('the UFC comm display', () => {
 })
 
 describe('the communication panel', () => {
-  it('starts with its switches centred, ILS on the UFC and the volumes up', () => {
-    expect(C.panel(11)).toEqual({ relay: 'off', guard: 'off', landing: 'ufc', channel: 11, antenna: 'auto', volume: { tacan: 1, receiver: 1, weapon: 1 } })
+  it('starts with its switches centred, ILS on the UFC, the RWR and WPN volumes up and the TCN’s off', () => {
+    expect(C.panel(11)).toEqual({ relay: 'off', guard: 'off', landing: 'ufc', channel: 11, antenna: 'auto', volume: { tacan: 0, receiver: 1, weapon: 1 } }) // the TCN control at OFF: the ident in Morse is the pilot's to turn up
   })
   it('steps a three-position switch along its throw, stopping at the ends', () => {
     const positions = ['upper', 'auto', 'lower'] as const

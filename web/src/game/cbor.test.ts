@@ -29,6 +29,11 @@ describe('cbor_decode round-trip', () => {
     }
   })
 
+  it('carries a byte string through as bytes: the input sample\u2019s packed controls (#294)', () => {
+    const bytes = new Uint8Array([0, 1, 254, 255])
+    expect(cbor_encode(bytes)).toEqual(new Uint8Array([0x44, 0, 1, 254, 255]))
+    expect(cbor_decode(cbor_encode({ controls: bytes }))).toEqual({ controls: bytes })
+  })
   it('decodes float64 fractional values', () => {
     expect(cbor_decode(cbor_encode(1.5))).toBe(1.5)
   })

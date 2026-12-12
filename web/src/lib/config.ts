@@ -446,6 +446,8 @@ export interface MissionConfig {
   cheats: Record<string, boolean> // invulnerable (humans only), ammunition, fuel — mission cheats; a multiplayer match takes its own set from the creator
   rules: Record<string, unknown> // the creator's persisted match rules (#17/#32): the weapons class and spacing, with missiles derived for old servers
   duel: 'merge' | 'bvr' // the joust's start (#32): today's merge, or head-on across the derived BVR separation, weapons free
+  loadouts: Partial<Record<Start, Kept>> // the loadout each start was last armed with (#293); stores, fuel and chaff above are the one in hand
+  armed?: Start // the start stores, fuel and chaff belong to; unset on a save from before #293, whose loadout is its task's
   [key: string]:
     | string
     | number
@@ -458,6 +460,39 @@ export interface MissionConfig {
     | Record<string, StationSlot>
     | null // chaff, which a preset leaves to the fight
     | undefined // sharing, which is unset until the player changes it
+}
+
+// The starts a loadout is remembered for (#293): free flight, the dogfight joust
+// and the BVR joust, single player's and a match's alike, each keeping the
+// stores, fuel and dispenser split the pilot last armed it with.
+export type Start = 'free' | 'merge' | 'bvr'
+export interface Kept {
+  stores: Record<string, StationSlot>
+  fuel: number
+  chaff: number | null
+}
+// FRESH is the preset a start takes before the pilot has armed it.
+export const FRESH: Record<Start, 'gun' | 'fox2' | 'fox3'> = { free: 'gun', merge: 'fox2', bvr: 'fox3' }
+
+// start_of is the start single player's setup is armed for.
+export function start_of(config: Pick<MissionConfig, 'task' | 'duel'>): Start {
+  return config.task !== 'joust' ? 'free' : config.duel === 'bvr' ? 'bvr' : 'merge'
+}
+
+// fight_of is a match's: a BVR joust's, else the dogfight's.
+export function fight_of(fight: { mode: string; parameters: Record<string, unknown> }): Start {
+  return fight.mode === 'joust' && fight.parameters.start === 'bvr' ? 'bvr' : 'merge'
+}
+
+// arm puts the loadout remembered for start in hand - the config's own stores,
+// fuel and split, which the engine and a join read - keeping the one they held
+// for the start they were armed for. A start never armed takes its preset.
+export function arm(config: MissionConfig, start: Start): MissionConfig {
+  const from = config.armed ?? start_of(config)
+  if (from === start) return config.armed === start ? config : { ...config, armed: start }
+  const loadouts = { ...config.loadouts, [from]: { stores: config.stores, fuel: config.fuel, chaff: config.chaff ?? null } }
+  const kept = loadouts[start] ?? { stores: PRESETS[FRESH[start]], fuel: FUEL[FRESH[start]], chaff: null }
+  return { ...config, loadouts, armed: start, stores: structuredClone(kept.stores), fuel: kept.fuel, chaff: kept.chaff }
 }
 
 // seedStart applies a start choice with everything it defines: the recovery
@@ -520,7 +555,7 @@ export const TAB_FIELDS: Record<string, string[]> = {
 export const DEFAULT_CONFIG: MissionConfig = {
   task: 'free', // a first-time player starts in free flight, in the air; a returning player's saved task and start stand
   bandit: 'expert',
-  fuel: FUEL.fox2, // the load of the Fox 2 preset the default stores carry
+  fuel: FUEL.gun, // the load of the gun-only preset free flight starts on (#293)
   record: true, // flight recorder (#212): always running, saved from the log
   hints: true, // ON, matching the `!== false` idiom every consumer already used while this key was undeclared (#116)
   aircraft: 'fa18c',
@@ -547,7 +582,9 @@ export const DEFAULT_CONFIG: MissionConfig = {
   afterburner: true,
   tracers: true,
   effects_quality: 2,
-  stores: PRESETS.fox2, // new players fly the Fox 2 preset — six heaters, the armed bot standard's round count (#17, decided 2026-08-05)
+  stores: PRESETS.gun, // new players start in free flight, on its preset (#293): the dogfight's is Fox 2 and the BVR start's Fox 3 (FRESH)
+  loadouts: {},
+  armed: 'free',
   sound: true,
   volume: {
     master: 80,

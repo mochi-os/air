@@ -1428,7 +1428,7 @@ describe('stamp', () => {
     expect(stamp({ ...fight, multiplayer: true, mode: 'joust', opening: '9000|5000|250|30|120000' }).match.opening).toBe('')
     expect(stamp({ ...fight, mode: 'free', opening: '9000|5000|250|30|120000' }).match.opening).toBe('')
     expect(stamp(fight).match.opening).toBe('') // a merge, or a BVR joust flown before the draw: acmi() drops it
-    expect(source).toMatch(/opening:\(cfg\.duel==="bvr"&&joust_start\)\?\[joust_start\.altitude\[0\],joust_start\.altitude\[1\],joust_start\.speed,joust_start\.flank\/D2R,joust_start\.apart\]/)
+    expect(source).toMatch(/opening:\(cfg\.duel==="bvr"&&joust_start\)\?\[joust_start\.altitude\[0\],joust_start\.altitude\[1\],joust_start\.speed,joust_start\.flank\/D2R,joust_start\.apart,\(joust_start\.bearing\|\|0\)\/D2R\]/) // the line's bearing last (#295)
   })
 
   it('names a multiplayer match by the mode the SERVER says it is', () => {

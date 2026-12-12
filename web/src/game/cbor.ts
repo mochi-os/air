@@ -61,6 +61,11 @@ export function cbor_encode(value: unknown): Uint8Array {
       for (const x of bytes) parts.push(x)
       return
     }
+    if (v instanceof Uint8Array) {
+      head(2, v.length) // a byte string: the input sample's packed controls (#294)
+      for (const x of v) parts.push(x)
+      return
+    }
     if (Array.isArray(v)) {
       head(4, v.length)
       for (const item of v) put(item)

@@ -8,8 +8,13 @@ import { describe, expect, it } from 'vitest'
 import { KEY_DEFAULTS } from '../game/keys'
 import { FUEL, PRESETS, matches, normalize } from '../game/stores'
 import {
+  type MissionConfig,
   DEFAULT_CONFIG,
+  FRESH,
   SHARED,
+  arm,
+  fight_of,
+  start_of,
   TAB_FIELDS,
   bindings,
   deviceDefaults,
@@ -532,5 +537,42 @@ describe('rebind', () => {
     expect(rebind({ gear: 'KeyQ' }, 'gear', 'KeyG').keys).not.toHaveProperty(
       'gear'
     )
+  })
+})
+
+// Each start remembers the loadout it was last armed with (#293): a change of
+// start puts that start's in hand and keeps the one in hand for the start it
+// was armed for; a start never armed takes its preset.
+describe('the loadout each start keeps', () => {
+  it('starts a new player in free flight on the gun-only preset, with the dogfight on Fox 2 and BVR on Fox 3 to come', () => {
+    expect([DEFAULT_CONFIG.task, DEFAULT_CONFIG.armed, matches(DEFAULT_CONFIG.stores), DEFAULT_CONFIG.fuel]).toEqual(['free', 'free', 'gun', FUEL.gun])
+    expect(FRESH).toEqual({ free: 'gun', merge: 'fox2', bvr: 'fox3' })
+  })
+  it('names the start single player and a match arm for', () => {
+    expect([start_of({ task: 'free', duel: 'bvr' }), start_of({ task: 'joust', duel: 'merge' }), start_of({ task: 'joust', duel: 'bvr' })]).toEqual(['free', 'merge', 'bvr'])
+    expect(fight_of({ mode: 'joust', parameters: { start: 'bvr' } })).toBe('bvr')
+    expect([fight_of({ mode: 'joust', parameters: {} }), fight_of({ mode: 'furball', parameters: { start: 'bvr' } })]).toEqual(['merge', 'merge']) // a BVR joust's, any other the dogfight's
+  })
+  it('puts a start\u2019s own loadout in hand and keeps the one it held, the presets for starts never armed', () => {
+    const mine = { 1: { fixture: 'rail', stores: ['9m'] } } as MissionConfig['stores']
+    const free = { ...DEFAULT_CONFIG, stores: mine, fuel: 4000, chaff: 7 }
+    const dogfight = arm(free, 'merge')
+    expect([dogfight.armed, matches(dogfight.stores), dogfight.fuel, dogfight.chaff]).toEqual(['merge', 'fox2', FUEL.fox2, null])
+    expect(dogfight.loadouts.free).toEqual({ stores: mine, fuel: 4000, chaff: 7 })
+    const bvr = arm({ ...dogfight, fuel: 5000 }, 'bvr')
+    expect([matches(bvr.stores), bvr.fuel]).toEqual(['fox3', FUEL.fox3])
+    expect(bvr.loadouts.merge?.fuel).toBe(5000) // the dogfight keeps what was set while it was in hand
+    const back = arm(bvr, 'free')
+    expect([back.stores, back.fuel, back.chaff]).toEqual([mine, 4000, 7])
+    expect(back.stores).not.toBe(bvr.loadouts.free?.stores) // a copy: an edit in hand leaves the kept one alone
+    expect(arm(back, 'free')).toBe(back) // armed for it already: nothing to do
+    expect(PRESETS.fox3).toEqual(structuredClone(PRESETS.fox3)) // the presets themselves untouched
+  })
+  it('arms a save from before #293 for its own task, keeping its loadout in hand', () => {
+    const legacy = { ...DEFAULT_CONFIG, task: 'joust' as const, duel: 'bvr' as const, stores: structuredClone(PRESETS.fox2), fuel: 7000, armed: undefined }
+    const same = arm(legacy, 'bvr')
+    expect([same.armed, matches(same.stores), same.fuel]).toEqual(['bvr', 'fox2', 7000])
+    const free = arm(legacy, 'free')
+    expect(free.loadouts.bvr).toEqual({ stores: PRESETS.fox2, fuel: 7000, chaff: null })
   })
 })
