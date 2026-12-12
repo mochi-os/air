@@ -231,12 +231,23 @@ export class PendingConfig {
   // edit records a user change; current() reflects it immediately, before the
   // render that would otherwise sync it. The keys whose value changed are
   // kept as the partial a flush applies.
+  //
+  // The loadout in hand goes with the start it is armed for (#293): an edit of
+  // the stores, fuel or split sends `armed` beside them, so a save from a page
+  // armed for another start than the last one saved cannot leave its loadout
+  // filed, on the next load, under the other page's start.
   edit(next: MissionConfig): void {
+    let held = false
     for (const key of Object.keys(next) as (keyof MissionConfig)[]) {
       if (next[key] !== this.value[key]) {
         ;(this.edits as Record<string, unknown>)[key] = next[key]
         this.stamps[key] = ++this.clock
+        held ||= key === 'stores' || key === 'fuel' || key === 'chaff'
       }
+    }
+    if (held && next.armed !== undefined) {
+      this.edits.armed = next.armed
+      this.stamps.armed = ++this.clock
     }
     this.dirty = true
     this.value = next

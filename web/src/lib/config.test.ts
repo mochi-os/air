@@ -552,6 +552,7 @@ describe('the loadout each start keeps', () => {
     expect([start_of({ task: 'free', duel: 'bvr' }), start_of({ task: 'joust', duel: 'merge' }), start_of({ task: 'joust', duel: 'bvr' })]).toEqual(['free', 'merge', 'bvr'])
     expect(fight_of({ mode: 'joust', parameters: { start: 'bvr' } })).toBe('bvr')
     expect([fight_of({ mode: 'joust', parameters: {} }), fight_of({ mode: 'furball', parameters: { start: 'bvr' } })]).toEqual(['merge', 'merge']) // a BVR joust's, any other the dogfight's
+    expect([fight_of({ mode: 'teams', parameters: { spaced: true } }), fight_of({ mode: 'teams', parameters: { spaced: false } })]).toEqual(['bvr', 'merge']) // anchored teams start beyond visual range, as the engine's joust_duel has it
   })
   it('puts a start\u2019s own loadout in hand and keeps the one it held, the presets for starts never armed', () => {
     const mine = { 1: { fixture: 'rail', stores: ['9m'] } } as MissionConfig['stores']

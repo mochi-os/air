@@ -114,7 +114,7 @@ describe("a move of the engine's frame", () => {
   it("reads the server's rounds in the engine's frame, as everything it draws or warns of from the wire", () => {
     // the RWR measures a seeker's reach and closure against the jet: from the
     // raw wire, 20 km from Midway, every round was out of reach and B never heard MISSILE
-    expect(source).toMatch(/const r=theatre\.inward; for\(const d of \(net\.darts\|\|\[\]\)\)\{\n\t+if\(!d\.radar\|\|d\.shooter===net\.slot\) continue;\n\t+const at=earth_point\(r,\{ x:d\.position\[0\], y:d\.position\[1\], z:d\.position\[2\] \}\), v=earth_vector\(r,/)
+    expect(source).toMatch(/const r=theatre\.inward; for\(const d of \(net\.darts\|\|\[\]\)\)\{\n\t+if\(!d\.radar\|\|d\.shooter===net\.slot\|\|d\.spent\) continue;[^\n]*\n\t+const at=earth_point\(r,\{ x:d\.position\[0\], y:d\.position\[1\], z:d\.position\[2\] \}\), v=earth_vector\(r,/)
     expect(source).not.toMatch(/d\.position\[0\]-ownship\.pos\.x/)
     expect(lift('update_darts')).toMatch(/const r=theatre\.inward;/)
   })

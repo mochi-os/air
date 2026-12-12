@@ -2042,36 +2042,60 @@ describe('a store fire is recorded', () => {
 
 // A match's own AIM-120s fly on the server, and the client knows them only by
 // their darts: the recording carries each under its launch number, so a
-// replay's weapon view can ride it, with no seeker state the client never had.
+// replay's weapon view can ride it, with the seeker state and the target the
+// server sends of his own rounds (#298).
 describe("a match's own AIM-120s", () => {
-  const recorded = (darts: Record<string, unknown>[], late = 0) =>
+  const recorded = (darts: Record<string, unknown>[], late = 0, slots: number[] = []) =>
     new Function(
       'darts',
       'late',
+      'slots',
       `const list=[], net={ slot:3, darts, dartsAt:performance.now()-late }, theatre={ inward:null };
        const earth_point=(r,p)=>p, earth_vector=(r,v)=>v, DART_OBJECT=1048576;   // no degrees: the engine has none at module scope (#283)
+       const remotes=new Map(slots.map((slot)=>[slot,{}]));
+       ${lift('DART_SEEKERS')}
        ${lift('darts_record')}
        darts_record(list,1); return list;`
-    )(darts, late) as Recorded[]
+    )(darts, late, slots) as Recorded[]
   const dart = (number: number, shooter: number, radar = true) => ({ position: [1000, 3000, 0], velocity: [300, 0, 0], shooter, radar, burning: true, number })
   it('are written from their darts, his alone and radar rounds alone, each under its number', () => {
     const list = recorded([dart(7, 3), dart(8, 5), dart(9, 3, false)])
     expect(list.map((o) => o.id)).toEqual([1048576 + 7])
     expect(list[0]).toMatchObject({ kind: 'Weapon+Missile', name: 'AIM-120C', yaw: 90, pitch: 0, round: { shooter: 1, motor: true } })
-    expect(list[0].round?.seeker).toBeUndefined()
+  })
+  it('carry the seeker state and the jet each goes for, under the id that jet is recorded by', () => {
+    const own = (extra: Record<string, unknown>) => ({ ...dart(7, 3), ...extra })
+    const rounds = (darts: Record<string, unknown>[], slots: number[]) => recorded(darts, 0, slots).map((o) => o.round)
+    expect(rounds([own({ seeker: 2, target: 5 })], [5])).toEqual([{ shooter: 1, motor: true, seeker: 'pitbull', target: 15 }])
+    expect(rounds([own({ seeker: 3, target: 5 })], [])).toEqual([{ shooter: 1, motor: true, seeker: 'loose' }]) // a jet the client has not drawn
+    expect(rounds([own({ seeker: 1, chaff: true, target: -1 })], [5])).toEqual([{ shooter: 1, motor: true, seeker: 'active' }]) // on chaff, active to the channel
   })
   it('are left out once the dart set is a second old', () => {
     expect(recorded([dart(7, 3)], 1500)).toEqual([])
   })
-  it('are written with their parent and motor, and no seeker channel', () => {
+  it('are written with their parent, target, motor and seeker', () => {
     const line = acmi(
-      [{ time: 0, objects: [{ id: 1048583, x: 0, y: 3000, z: 0, roll: 0, pitch: 0, yaw: 90, name: 'AIM-120C', label: '120C', colour: 'Blue', kind: 'Weapon+Missile', round: { shooter: 1, motor: true } }] }],
+      [{ time: 0, objects: [{ id: 1048583, x: 0, y: 3000, z: 0, roll: 0, pitch: 0, yaw: 90, name: 'AIM-120C', label: '120C', colour: 'Blue', kind: 'Weapon+Missile', round: { shooter: 1, motor: true, seeker: 'pitbull', target: 15 } }] }],
       new Date(0),
       't'
     ).split('\n').find((l) => l.startsWith('100007,')) ?? ''
     expect(line).toContain('Parent=1')
+    expect(line).toContain('LockedTarget=f')
     expect(line).toContain('Motor=1')
-    expect(line).not.toContain('Seeker=')
+    expect(line).toContain('Seeker=pitbull')
+  })
+  // An AIM-120 gone loose is recorded as loose (#298): the channel read
+  // "pitbull" for it, the phase test taking 3 for past 2.
+  it("record a single player's AIM-120 gone loose as loose, and each seeker's state", () => {
+    const bandit = { group: { visible: true } }
+    const word = (m: Record<string, unknown>, drawn = bandit) => new Function('m', 'bandit', `${lift('seeing')}\n${lift('seeker_word')}\nreturn seeker_word(m);`)(m, drawn) as string
+    expect([0, 1, 2, 3, undefined].map((phase) => word({ kind: '120c', phase }))).toEqual(['midcourse', 'active', 'pitbull', 'loose', 'midcourse'])
+    const heater = (extra: Record<string, unknown>) => ({ kind: '9m', loose: false, blind: 0, ...extra })   // as launch_missile lays one
+    expect([word(heater({ target: bandit })), word(heater({ target: bandit, blind: 1 })), word(heater({ target: bandit, loose: true }))]).toEqual(['track', 'lure', 'loose'])
+    // A 9M with nothing to hold is lost, not tracking (#298): fired with no target, or the bandit no longer drawn
+    const gone = { group: { visible: false } }
+    expect([word(heater({ target: null })), word(heater({ target: gone }), gone)]).toEqual(['loose', 'loose'])
+    expect(lift('recording_sample')).toContain('\t\tconst seeker=seeker_word(m);')
   })
   it('are written on every sample of a match', () => {
     expect(lift('recording_sample')).toContain('\n\tif(MULTIPLAYER&&net) darts_record(list,recorded(ownship));')

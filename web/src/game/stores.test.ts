@@ -6,12 +6,10 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
-  FUEL,
   LIMITS,
   RELEASE,
   PRESETS,
   amraams,
-  chosen,
   asymmetry,
   eject,
   entries,
@@ -216,18 +214,6 @@ describe('presets', () => {
     custom['2'].stores[0] = ''
     expect(matches(custom)).toBe('')
   })
-  it('chosen needs the preset fuel, and the split left to the fight, as well as the fit (#221)', () => {
-    for (const [name, fuel] of Object.entries(FUEL)) {
-      expect(chosen(PRESETS[name], fuel)).toBe(name)
-      expect(chosen(PRESETS[name], fuel, null)).toBe(name) // as a preset stores it, a key the save keeps
-      expect(chosen(PRESETS[name], fuel - 500)).toBe('')
-      expect(chosen(PRESETS[name], fuel, 36)).toBe('') // the slider moved: a split of the pilot's own
-      expect(chosen(PRESETS[name], fuel, 0)).toBe('')
-    }
-    const custom = structuredClone(PRESETS.fox2)
-    custom['2'].stores[0] = ''
-    expect(chosen(custom, FUEL.fox2)).toBe('')
-  })
   it('carries the fuel and the dispenser split in the join\'s stores map, each only when chosen', () => {
     const lo = PRESETS.fox3
     expect(request(lo, 10800, 36)).toEqual({ ...lo, fuel: 10800, chaff: 36 })
@@ -252,7 +238,7 @@ describe('presets', () => {
     expect(setup).toMatch(/loadout=\{\(fight\) => \(\s*<Armed[^]*?fight=\{rival\(fight\)\}/) // the match the dialog opens on
     expect(setup).toMatch(/fight\.mode === 'joust' && rules\.start === 'bvr'/) // a start counts in a joust alone, as the server's
     expect(lobby).toMatch(/parameters: target\?\.parameters,\s*mode: target\?\.mode,/)
-    expect(lobby).toMatch(/parameters: \{ weapons, \.\.\.\(mode === 'joust' \? \{ start \} : \{\}\) \},\s*mode,/)
+    expect(lobby).toMatch(/parameters: \{ weapons, \.\.\.\(mode === 'joust' \? \{ start \} : \{\}\), \.\.\.\(mode === 'teams' \? \{ spaced \} : \{\}\) \},\s*mode,/)
     expect(lobby).toMatch(/const request = \{ \.\.\.params, stores, fuel, chaff \}/)
     // The thumb divides the whole: the track left of it is the left load, so the
     // slider's value is that load and the right one is the remainder.

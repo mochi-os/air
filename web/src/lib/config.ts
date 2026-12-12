@@ -481,7 +481,8 @@ export function start_of(config: Pick<MissionConfig, 'task' | 'duel'>): Start {
 
 // fight_of is a match's: a BVR joust's, else the dogfight's.
 export function fight_of(fight: { mode: string; parameters: Record<string, unknown> }): Start {
-  return fight.mode === 'joust' && fight.parameters.start === 'bvr' ? 'bvr' : 'merge'
+  const { mode, parameters } = fight
+  return (mode === 'joust' && parameters.start === 'bvr') || (mode === 'teams' && parameters.spaced === true) ? 'bvr' : 'merge' // as the engine's joust_duel: anchored teams start beyond visual range
 }
 
 // arm puts the loadout remembered for start in hand - the config's own stores,

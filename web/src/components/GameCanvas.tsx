@@ -43,6 +43,14 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   'Slowed to {rate}': msg({ message: 'Slowed to {rate}' }),
   FLARES: msg`FLARES`,
   CHAFF: msg`CHAFF`,
+  // The weapon view's caption (#298), after the missile's designation and its
+  // time of flight: what its seeker is doing. CHAFF above doubles as a round
+  // flying on a chaff cloud.
+  MIDCOURSE: msg({ message: 'MIDCOURSE', context: 'seeker' }),
+  ACTIVE: msg({ message: 'ACTIVE', context: 'seeker' }),
+  TRACKING: msg({ message: 'TRACKING', context: 'seeker' }),
+  FLARE: msg({ message: 'FLARE', context: 'seeker' }),
+  LOST: msg({ message: 'LOST', context: 'seeker' }),
   GEAR: msg`GEAR`,
   HOOK: msg`HOOK`,
   // The rest of the configuration stack, which sat untranslated beside GEAR and

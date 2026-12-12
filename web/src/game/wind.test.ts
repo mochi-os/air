@@ -463,6 +463,8 @@ describe("the heater's step through the air", () => {
      const burn=()=>{}, round_stage=()=>{}, MOTOR_EXIT={ "9m":0, "120c":0 }, camera={ position:{ distanceTo:()=>0 } };   // the motor's flame is weapons.test.ts's, the round's stage stages.test.ts's
      ${lift('ahead')}
      ${lift('stood')}
+     ${lift('MISSILE_COAST')}
+     ${lift('seeing')}
      ${lift('step_missiles').replace(/ as any/g, '')}
      return { missiles, step_missiles, blow:(w)=>{ blowing=w; } };`)
   type Round = { vx: number; vy: number; vz: number; active: boolean; loose: boolean }
@@ -594,6 +596,8 @@ describe('the rounds read the jets at their own time', () => {
      const burn=()=>{}, round_stage=()=>{}, MOTOR_EXIT={ "9m":0, "120c":0 }, camera={ position:{ distanceTo:()=>0 } };   // the motor's flame is weapons.test.ts's, the round's stage stages.test.ts's
      ${lift('ahead')}
      ${lift('stood')}
+     ${lift('MISSILE_COAST')}
+     ${lift('seeing')}
      ${lift('step_missiles').replace(/ as any/g, '')}
      return (at, round, behind)=>{ bandit.pos={ ...at };
        const m={ active:true, kind:'9m', mesh:{ visible:true, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() }, px:0, py:3000, pz:0,
@@ -789,5 +793,68 @@ describe("the director gunsight's solution", () => {
     expect(miss(gale, false) - calm).toBeGreaterThan(0.3) // over the ground, the wind the rounds are carried by moves the burst off him: two thirds of a metre at 700 m in this gale
     expect(source).toMatch(/const mw=flight_wind\(muz\.x,muz\.y,muz\.z\);\n\t\t\tconst solution=pipper_impact\(muz,ownship\.fwd,\{x:\(ownship\.velx\?\?ownship\.fwd\.x\*ownship\.speed\)-mw\.x,/)
     expect(source).toMatch(/\{x:\(boxed\.velx\?\?boxed\.fwd\.x\*boxed\.speed\)-mw\.x,y:\(boxed\.vely\?\?boxed\.fwd\.y\*boxed\.speed\)-mw\.y,z:\(boxed\.velz\?\?boxed\.fwd\.z\*boxed\.speed\)-mw\.z\}/)
+  })
+})
+
+// A 9M out of time (#302): its power out at 20 s, the seeker and the fins die
+// and the fuse goes safe, and it coasts on, falling, until its timed fuze blows
+// it up MISSILE_COAST seconds later, as the Sidewinder's does. It vanished in
+// mid-air before, and so did one whose guidance gave up on a target it could
+// not catch.
+describe('a 9M out of time', () => {
+  type Flown = { round: Record<string, unknown>; track: { y: number; loose: boolean }[]; booms: { x: number; y: number; z: number }[]; word: string }
+  const sortie = new Function(
+    'THREE',
+    'seeker_sight',
+    'seeker_break',
+    'seeker_steer',
+    'SEEKERS',
+    `let sim_time=10, crash_t=0, bandit_acc=0;
+     const flight_wind=()=>({ x:0, y:0, z:0 }), flight_debt=()=>0, missiles=[], ownship={ pos:{ x:0, y:0, z:0 } }, booms=[];
+     const bandit={ group:{ visible:true }, fwd:{ x:-1, y:0, z:0 }, speed:250, velx:-250, vely:0, velz:0, pos:{ x:600, y:3000, z:0 } };
+     const MULTIPLAYER=false, DEV_MODE=false, has_enemy=false;
+     const step_amraam=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0, explosion_at=(x,y,z)=>booms.push({ x, y, z });
+     const burn=()=>{}, round_stage=()=>{}, MOTOR_EXIT={ "9m":0, "120c":0 }, camera={ position:{ distanceTo:()=>0 } };
+     ${lift('ahead')}
+     ${lift('stood')}
+     ${lift('MISSILE_COAST')}
+     ${lift('seeing')}
+     ${lift('seeker_word')}
+     ${lift('step_missiles').replace(/ as any/g, '')}
+     return (extra, seconds, target)=>{ if(target) Object.assign(bandit, target); booms.length=0;
+       const round={ active:true, kind:'9m', mesh:{ visible:true, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() }, px:0, py:3000, pz:0,
+         vx:400, vy:0, vz:0, life:10, flew:2, target:null, burn:0, loose:false, blind:0, window:false, rejected:0, least:1e9, smoke_acc:0, enemy:false, ...extra };
+       if(extra.target==="bandit") round.target=bandit;
+       missiles.length=0; missiles.push(round); const track=[];
+       for(let k=0;k<seconds*60&&round.active;k++){ sim_time+=1/60; step_missiles(1/60,0); track.push({ y:round.py, loose:round.loose }); }
+       return { round, track, booms, word:seeker_word(round) }; };`
+  )(THREE, seeker_sight, seeker_break, seeker_steer, SEEKERS) as (extra: Record<string, unknown>, seconds: number, target?: Record<string, unknown>) => Flown
+  it('coasts on, falling, and blows itself up four seconds after its time runs out', () => {
+    const { round, track, booms } = sortie({ life: 0.5 }, 10)
+    expect(round.active).toBe(false)
+    expect(round.fate).toBe('destruct')
+    expect(track.length).toBeGreaterThanOrEqual(Math.floor(4.5 * 60) - 1) // it flew its half second and then its four
+    expect(track.length).toBeLessThanOrEqual(Math.ceil(4.5 * 60) + 1)
+    expect(track[track.length - 2].loose).toBe(true)
+    expect(track[track.length - 2].y).toBeLessThan(3000 - 50) // it fell as it coasted
+    expect(booms).toEqual([{ x: round.px, y: round.py, z: round.pz }])
+  })
+  it('drops the flare it was chasing once spent: the weapon view calls it loose, not on a lure', () => {
+    const { round, word } = sortie({ life: 0.1, blind: 10, lx: 2000, ly: 3000, lz: 0 }, 0.5)
+    expect(round.active).toBe(true)
+    expect(word).toBe('loose')
+  })
+  it('keeps its fuse safe once spent, passing through a jet without bursting', () => {
+    const { round, booms } = sortie({ life: 0.1, target: 'bandit', flew: 2 }, 2)
+    expect(round.fate).not.toBe('fuse')
+    expect(round.active).toBe(true) // still coasting at two seconds: it passed him at about 0.9 s
+    expect(booms).toEqual([])
+  })
+  it('coasts to its self-destruct when its guidance gives up on a jet it cannot catch', () => {
+    const { round, track } = sortie({ target: 'bandit', vx: 290 }, 0.05, { pos: { x: 2000, y: 3000, z: 0 }, fwd: { x: 1, y: 0, z: 0 }, speed: 300, velx: 300 }) // he runs at 300 m/s, the round closes at 10
+    expect(track.length).toBeGreaterThan(1) // the round flew on past its first step
+    expect(round.active).toBe(true)
+    expect(round.life).toBeLessThanOrEqual(0)
+    expect(round.why).toBe('energy')
   })
 })
