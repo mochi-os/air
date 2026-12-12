@@ -1381,6 +1381,22 @@ describe('the launch zones fly the radar trackfile, not the jet', () => {
     expect(none).toBeNull()
     expect(blind).toBe(false)
   })
+  it('starts a fresh AMRAAM with its time ahead of it, whatever the pool slot held (#302)', () => {
+    const pool = [{ active: false, mesh: {}, life: -3 }] // a slot a spent 9M left
+    new Function(
+      'missiles',
+      'RADAR',
+      `let sim_time=10, radar_stamp=10;
+       const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:280, y:0, z:0 } }), store_position=()=>null, launch_puff=()=>{}, dress_round=()=>{}, round_launch=()=>{}, radar_fixes=()=>null;
+       const radar_own=()=>({ x:0, y:3000, z:0, heading:Math.PI/2 });
+       ${lift('filed')}
+       ${lift('sighted')}
+       ${lift('launch_amraam')}
+       launch_amraam({}, { pos:{ x:9000, y:3000, z:600 }, velx:0, vely:0, velz:250 }, 7);`
+    )(pool, { time: 50, tracks: [], silent: () => false })
+    expect(pool[0].active).toBe(true)
+    expect(pool[0].life).toBe(Infinity) // its battery is its core's, read back from its first step
+  })
   it('hands a round fired before a fresh lock is first fixed the jet as that fix reads him (#221)', () => {
     const [, , , first, supported] = shoot([], 10, { stt: 7 }) // locked this frame: no trackfile until the radar steps
     expect(first).toEqual({ position: { x: 9000, y: 3000, z: 600 }, velocity: { x: 0, y: 0, z: 250 } })

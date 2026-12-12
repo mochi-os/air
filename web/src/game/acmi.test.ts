@@ -2088,13 +2088,16 @@ describe("a match's own AIM-120s", () => {
   // "pitbull" for it, the phase test taking 3 for past 2.
   it("record a single player's AIM-120 gone loose as loose, and each seeker's state", () => {
     const bandit = { group: { visible: true } }
-    const word = (m: Record<string, unknown>, drawn = bandit) => new Function('m', 'bandit', `${lift('seeing')}\n${lift('seeker_word')}\nreturn seeker_word(m);`)(m, drawn) as string
+    const own = { group: { visible: true } }
+    const word = (m: Record<string, unknown>, drawn = bandit, crash = 0) => new Function('m', 'bandit', 'ownship', 'crash_t', `${lift('seeing')}\n${lift('seeker_word')}\nreturn seeker_word(m);`)(m, drawn, own, crash) as string
     expect([0, 1, 2, 3, undefined].map((phase) => word({ kind: '120c', phase }))).toEqual(['midcourse', 'active', 'pitbull', 'loose', 'midcourse'])
     const heater = (extra: Record<string, unknown>) => ({ kind: '9m', loose: false, blind: 0, ...extra })   // as launch_missile lays one
     expect([word(heater({ target: bandit })), word(heater({ target: bandit, blind: 1 })), word(heater({ target: bandit, loose: true }))]).toEqual(['track', 'lure', 'loose'])
     // A 9M with nothing to hold is lost, not tracking (#298): fired with no target, or the bandit no longer drawn
     const gone = { group: { visible: false } }
     expect([word(heater({ target: null })), word(heater({ target: gone }), gone)]).toEqual(['loose', 'loose'])
+    // the bandit's 9M on the pilot's jet holds him while he flies, and has nothing once he has crashed, though his jet is still drawn
+    expect([word(heater({ target: own })), word(heater({ target: own }), bandit, 1.5)]).toEqual(['track', 'loose'])
     expect(lift('recording_sample')).toContain('\t\tconst seeker=seeker_word(m);')
   })
   it('are written on every sample of a match', () => {

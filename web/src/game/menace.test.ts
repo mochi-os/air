@@ -85,6 +85,18 @@ describe('words', () => {
     ).toEqual([])
   })
 
+  // A spent round falls with its fuse safe: declared, a heater read as merely
+  // beaten (which only the top tiers let go) and an AMRAAM as a Loose round
+  // with a full battery.
+  it('declares no round whose time has run out', () => {
+    for (const kind of ['9m', '120c']) {
+      expect(words([round({ kind, life: 0, loose: true })], bandit), kind).toEqual([])
+      expect(words([round({ kind, life: -2, enemy: true, target: null })], bandit), kind).toEqual([])
+      expect(words([round({ kind, life: 0.5 })], bandit).length, kind).toBe(MENACE_STRIDE)
+    }
+    expect(words([round({ kind: '120c', life: Infinity, phase: 1 })], bandit)[7], 'an AMRAAM before its first step').toBe(1)
+  })
+
   it('caps the declaration rather than growing without bound', () => {
     const many = Array.from({ length: 20 }, () => round())
     expect(words(many, bandit).length).toBe(MENACE_MOST)

@@ -213,6 +213,9 @@ export function merged(
 // the saved config, since the in-memory config an early edit was made on may
 // be nothing but the defaults. The keys are also what every save sends: those
 // edited since the last save that succeeded.
+// HAND is the loadout in hand, the keys that belong to the start it is armed for.
+const HAND: readonly (keyof MissionConfig)[] = ['stores', 'fuel', 'chaff']
+
 export class PendingConfig {
   private value: MissionConfig
   private edits: Partial<MissionConfig> = {}
@@ -233,21 +236,23 @@ export class PendingConfig {
   // kept as the partial a flush applies.
   //
   // The loadout in hand goes with the start it is armed for (#293): an edit of
-  // the stores, fuel or split sends `armed` beside them, so a save from a page
-  // armed for another start than the last one saved cannot leave its loadout
-  // filed, on the next load, under the other page's start.
+  // the stores, fuel or split sends the whole hand and `armed` beside it, so a
+  // save from a page armed for another start than the last one saved cannot
+  // leave its loadout filed, on the next load, under the other page's start -
+  // nor that page's stores under this start, beside a fuel edited alone.
   edit(next: MissionConfig): void {
     let held = false
     for (const key of Object.keys(next) as (keyof MissionConfig)[]) {
       if (next[key] !== this.value[key]) {
         ;(this.edits as Record<string, unknown>)[key] = next[key]
         this.stamps[key] = ++this.clock
-        held ||= key === 'stores' || key === 'fuel' || key === 'chaff'
+        held ||= HAND.includes(key)
       }
     }
     if (held && next.armed !== undefined) {
-      this.edits.armed = next.armed
-      this.stamps.armed = ++this.clock
+      const hand = { stores: next.stores, fuel: next.fuel, chaff: next.chaff ?? null, armed: next.armed } // a preset's split as null, which a save carries where it drops an undefined key
+      Object.assign(this.edits, hand)
+      for (const key of Object.keys(hand)) this.stamps[key] = ++this.clock
     }
     this.dirty = true
     this.value = next
