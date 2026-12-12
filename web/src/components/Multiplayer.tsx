@@ -39,6 +39,7 @@ import {
   type WorldStatus,
   crossHost,
 } from '../game/net'
+import { available } from '../game/ground'
 import { useIdentityName } from '../lib/config-store'
 import {
   CLOUD_ICONS,
@@ -89,6 +90,7 @@ function deviations(parameters: Record<string, unknown> | undefined): string[] {
   )
     out.push('guns')
   if (parameters.weapons === 'fox2') out.push('fox2')
+  if (parameters.ground === true) out.push('ground')
   if (parameters.start === 'bvr') out.push('bvr')
   if (parameters.spaced === true) out.push('spaced') // teams: anchored sides
   if (parameters.tod === 'night') out.push('night')
@@ -111,6 +113,7 @@ const BOTS = 99
 const DEVIATIONS: Record<string, React.ReactNode> = {
   guns: <Trans>Guns only</Trans>,
   fox2: 'Fox 2',
+  ground: <Trans>Air-to-ground</Trans>,
   bvr: 'BVR',
   spaced: <Trans>Anchored sides</Trans>, // the chip reuses the switch's own words rather than a second string to translate
   night: <Trans context='daytime'>Night</Trans>,
@@ -253,6 +256,7 @@ export function Multiplayer({
   const [start, setStart] = useState<'merge' | 'bvr'>('merge') // joust start (#32): today's merge, or the BVR pair across the derived separation
   const [spaced, setSpaced] = useState(false) // open/teams (#32): spaced re-entries / anchored walls
   const [cheats, setCheats] = useState<Record<string, boolean>>({}) // invulnerable (humans only), ammunition, fuel
+  const [ground, setGround] = useState(false) // air-to-ground open: offered to developers only, until it is opened to every player (game/ground.ts)
   const [bots, setBots] = useState<Record<string, number>>({
     drone: 0,
     novice: 0,
@@ -278,7 +282,12 @@ export function Multiplayer({
   useEffect(() => {
     const handle = lobby_watch(address, 'air', pilot, (view) => {
       setStatus(view.status)
-      setSessions(view.sessions)
+      // A match with air-to-ground open is listed to developers alone.
+      setSessions(
+        available()
+          ? view.sessions
+          : view.sessions.filter((s) => s.parameters?.ground !== true)
+      )
       setFailure(view.failure ?? null)
     })
     watch.current = handle
@@ -373,6 +382,7 @@ export function Multiplayer({
           // their own load in the join request. The parameter survives on the
           // server as the default for bots and for clients that send none.
           cheats,
+          ...(ground && available() ? { ground: true } : {}),
         },
       })
       dispatch({
@@ -846,6 +856,18 @@ export function Multiplayer({
                   label={<Trans>Unlimited</Trans>}
                 />
               </RadioGroup>
+              {available() && (
+                <div className='flex items-center gap-2'>
+                  <Switch
+                    id='rule-ground'
+                    checked={ground}
+                    onCheckedChange={setGround}
+                  />
+                  <Label htmlFor='rule-ground' className='font-normal'>
+                    <Trans>Air-to-ground</Trans>
+                  </Label>
+                </div>
+              )}
             </div>
 
             {/* An open match has no start rule to choose: arrivals are placed

@@ -34,6 +34,17 @@ describe('creating a match', () => {
   })
 })
 
+// Air-to-ground is for developers until it is opened to every player
+// (game/ground.ts): only their create form offers it, only they see such a
+// match listed, and a match carries the rule only when it is on.
+describe('air-to-ground', () => {
+  it('is offered, sent and listed to developers alone', () => {
+    expect(source).toMatch(/\{available\(\) && \(\s*<div className='flex items-center gap-2'>\s*<Switch\s+id='rule-ground'/)
+    expect(source).toMatch(/\.\.\.\(ground && available\(\) \? \{ ground: true \} : \{\}\)/)
+    expect(source).toMatch(/available\(\)\s*\?\s*view\.sessions\s*:\s*view\.sessions\.filter\(\(s\) => s\.parameters\?\.ground !== true\)/)
+  })
+})
+
 // A lobby failure in the player's language (#99): by its kind, and a reason a
 // server named only through the reasons the page knows.
 describe('a lobby failure', () => {
