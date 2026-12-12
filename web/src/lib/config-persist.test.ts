@@ -60,7 +60,7 @@ describe('PendingConfig', () => {
   it('sends the start the loadout in hand is armed for with every edit of its stores, fuel or split', () => {
     const pending = new PendingConfig({ ...DEFAULT_CONFIG, armed: 'free' })
     pending.edit({ ...pending.current(), stores: PRESETS.fox2 })
-    expect(Object.keys(pending.partial()).sort()).toEqual(['armed', 'stores'])
+    expect(Object.keys(pending.partial()).sort()).toEqual(['armed', 'chaff', 'fuel', 'stores'])
     expect(pending.partial().armed).toBe('free')
     const quiet = new PendingConfig({ ...DEFAULT_CONFIG, armed: 'free' })
     quiet.edit({ ...quiet.current(), callsign: 'VIPER' })
@@ -68,6 +68,22 @@ describe('PendingConfig', () => {
     const old = new PendingConfig({ ...DEFAULT_CONFIG, armed: undefined })
     old.edit({ ...old.current(), fuel: 5000 })
     expect(Object.keys(old.partial())).toEqual(['fuel']) // a save from before #293 names no start to send
+  })
+
+  // Sent with armed alone, a fuel or split edit left the stores the account
+  // last saved, perhaps another page's for another start, to be filed under
+  // this one.
+  it('sends the whole loadout in hand with an edit of any part of it', () => {
+    for (const edit of [{ fuel: 5000 }, { chaff: 20 }, { stores: PRESETS.fox2 }]) {
+      const pending = new PendingConfig({ ...DEFAULT_CONFIG, armed: 'bvr', chaff: undefined })
+      pending.edit({ ...pending.current(), ...edit })
+      const sent = pending.partial()
+      expect(Object.keys(sent).sort(), JSON.stringify(edit)).toEqual(['armed', 'chaff', 'fuel', 'stores'])
+      expect(sent.stores).toEqual(pending.current().stores)
+      expect(sent.fuel).toBe(pending.current().fuel)
+      expect(sent.chaff, 'a preset split goes as null, which JSON keeps').toBe(edit.chaff ?? null)
+      expect(sent.armed).toBe('bvr')
+    }
   })
 
   it('reflects the latest edit synchronously — before any render sync (the load-race fix)', () => {

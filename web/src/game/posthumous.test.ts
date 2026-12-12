@@ -37,7 +37,7 @@ interface World {
     harm: { burning: boolean; fire: number[] }
     struck?: number
   }
-  missiles: { active: boolean; enemy: boolean }[]
+  missiles: { active: boolean; enemy: boolean; life?: number }[]
   stores: string[]
   over: unknown[]
   after: number
@@ -82,6 +82,7 @@ function world(
      const audio_remote_drop = () => {};
      ${extra}
      ${lift('lost')}
+     ${lift('lethal')}
      ${names.map(lift).join('\n')}
      ${body}
      return { ...w, has_enemy, own_aloft, own_kills, crash_t, mission_done };`
@@ -124,6 +125,22 @@ describe('a joust the pilot has lost', () => {
     expect(
       pending({ stores: ['9m'] }).pending,
       'a round cooking on its rail'
+    ).toBe(true)
+  })
+
+  // A round whose time has run out coasts on with its fuse safe (#302): the
+  // verdict waits on none, a 9M's life or an AIM-120's battery read back from
+  // its core alike.
+  it('waits on no round that is spent', () => {
+    for (const life of [0, -2]) {
+      expect(
+        pending({ missiles: [{ active: true, enemy: false, life }] }).pending,
+        `life ${life}`
+      ).toBe(false)
+    }
+    expect(
+      pending({ missiles: [{ active: true, enemy: false, life: 0.1 }] }).pending,
+      'one with time left'
     ).toBe(true)
   })
 
@@ -348,6 +365,7 @@ describe('a mutual kill', () => {
        let stores = [];
        const burning_stores = (st) => (st === ownship ? stores : []);
        ${set}
+       ${lift('lethal')}
        ${lift('bandit_pending')}
        return bandit_pending();`
     )() as boolean
@@ -373,6 +391,17 @@ describe('a mutual kill', () => {
       pending('missiles.push({ active: true, enemy: false });', 40),
       'his own round'
     ).toBe(false)
+  })
+
+  it('is not the pilot falling once what the bandit fired is spent', () => {
+    expect(
+      pending('missiles.push({ active: true, enemy: true, life: 0 });', 40),
+      'its spent round'
+    ).toBe(false)
+    expect(
+      pending('missiles.push({ active: true, enemy: true, life: 3 });', 40),
+      'its round with time left'
+    ).toBe(true)
   })
 
   it('is no such thing outside a single-player joust the bandit has lost', () => {

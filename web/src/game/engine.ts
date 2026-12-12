@@ -5888,7 +5888,11 @@ function airflow(st){ const w=flight_wind(st.pos.x,st.pos.y,st.pos.z), vx=st.vel
 const MISSILE_COAST=4;   // s a spent 9M coasts before its timed fuze blows it up (air.go missile_coast, #302): the AIM-9B/J's power was out at 22-24 s and it self-destructed at 27-28 s
 // seeing: heater m's seeker holds its target: not lost, not on a flare, and the target there to see (the bandit
 // only while it is drawn). The flight loop guides on it, and the weapon view and the recording name the round by it.
-function seeing(m){ const t=m.target; return !m.loose && m.blind<=0 && !!t && (t!==bandit || bandit.group.visible); }
+function seeing(m){ const t=m.target; return !m.loose && m.blind<=0 && !!t && (t===ownship ? crash_t<=0 : !!(t.group && t.group.visible)); }   // the target as the fuse reads it: the ownship while he flies, any other jet while it is drawn (a remote shot down or gone is not)
+// lethal is whether round m can still hurt anyone: in the air, and its time not run out (#302). A spent round coasts
+// on, falling, but its fuse is safe, so nothing waits on it and no one answers it. An AIM-120's life is its core's
+// battery, read back each step (step_amraam).
+function lethal(m){ return m.active && !(m.life<=0); }
 function launch_missile(st,target){ const m=missiles.find(x=>!x.active); if(!m) return false;
 	let sp=local_offset(st,1,-0.8,0);   // fallback: near the nose
 	if(st.group&&st.msl>0){
@@ -5975,7 +5979,7 @@ function launch_amraam(st,target,track){ const m=missiles.find(x=>!x.active); if
 	m.active=true; m.mesh.visible=true; m.px=sp.x;m.py=sp.y;m.pz=sp.z;
 	launch_puff(sp.x,sp.y,sp.z);
 	m.vx=velocity.x; m.vy=velocity.y; m.vz=velocity.z;
-	m.kind="120c"; dress_round(m.mesh,m.kind); m.target=target; m.track=track??null; m.enemy=false; m.smoke_acc=0; m.flew=0; m.mask=-1; m.killed=false; m.phase=0; m.stale=0; m.mach=0; m.took=0; m.fate=undefined; m.fated=0; m.burst=undefined; m.closure=undefined; m.off=undefined; m.judged=undefined; m.spot=undefined; m.neared=undefined; m.heard=false; m.shot=(m.shot||0)+1; m.launcher=st; m.supported=undefined; m.motor=true;
+	m.kind="120c"; dress_round(m.mesh,m.kind); m.target=target; m.track=track??null; m.enemy=false; m.smoke_acc=0; m.flew=0; m.mask=-1; m.killed=false; m.phase=0; m.stale=0; m.mach=0; m.took=0; m.fate=undefined; m.fated=0; m.burst=undefined; m.closure=undefined; m.off=undefined; m.judged=undefined; m.spot=undefined; m.neared=undefined; m.heard=false; m.shot=(m.shot||0)+1; m.launcher=st; m.supported=undefined; m.motor=true; m.life=Infinity;   // life: its core's battery, read back from its first step (lethal); a 9M's spent life left in the pool slot would end it at once
 	m.slot=missiles.indexOf(m);
 	const file=filed(track)??sighted(target,track), estimate=file?{ position:file.position, velocity:file.velocity }:null;   // the round is handed what the radar holds of him, not where he is
 	round_launch(m.slot,{x:m.px,y:m.py,z:m.pz},{x:m.vx,y:m.vy,z:m.vz},estimate,!!estimate);
@@ -5999,7 +6003,7 @@ function launch_bandit_round(aim){ const m=missiles.find(x=>!x.active); if(!m||!
 	m.active=true; m.mesh.visible=true; m.px=sp.x;m.py=sp.y;m.pz=sp.z;
 	launch_puff(sp.x,sp.y,sp.z);
 	{ const a=airflow(bandit); m.vx=a.wind.x+bandit.fwd.x*(a.speed+30); m.vy=a.wind.y+bandit.fwd.y*(a.speed+30); m.vz=a.wind.z+bandit.fwd.z*(a.speed+30); }   // its rail, at its airspeed in the air it flies
-	m.kind="120c"; dress_round(m.mesh,m.kind); m.target=null; m.track=null; m.enemy=true; m.smoke_acc=0; m.flew=0; m.mask=-1; m.killed=false; m.phase=0; m.stale=0; m.mach=0; m.took=0; m.fate=undefined; m.fated=0; m.burst=undefined; m.closure=undefined; m.off=undefined; m.judged=undefined; m.spot=undefined; m.neared=undefined; m.heard=false; m.shot=(m.shot||0)+1; m.launcher=bandit; m.supported=undefined; m.motor=true;
+	m.kind="120c"; dress_round(m.mesh,m.kind); m.target=null; m.track=null; m.enemy=true; m.smoke_acc=0; m.flew=0; m.mask=-1; m.killed=false; m.phase=0; m.stale=0; m.mach=0; m.took=0; m.fate=undefined; m.fated=0; m.burst=undefined; m.closure=undefined; m.off=undefined; m.judged=undefined; m.spot=undefined; m.neared=undefined; m.heard=false; m.shot=(m.shot||0)+1; m.launcher=bandit; m.supported=undefined; m.motor=true; m.life=Infinity;
 	m.slot=missiles.indexOf(m);
 	round_launch(m.slot,{x:m.px,y:m.py,z:m.pz},{x:m.vx,y:m.vy,z:m.vz},aim??null,!!aim);   // handed what the brain's radar handed the round (bandit_step's aim): its STT's look at us, a lock on memory's last echo carried on, or its search track when our jammer denies the lock (#266); with none, its seeker is live off the rail
 	bandit.amraam=Math.max(0,(bandit.amraam??0)-1); bandit.launched=(bandit.launched??0)+1; update_rails(bandit,bandit.msl??bandit_remaining());   // its cheek round leaves the drawn jet and the hulk's rack, port first as the player's do
@@ -6046,7 +6050,7 @@ function step_amraam(m,dt,behind=0){
 	const state=round_step(m.slot,dt,support,truth,!!truth&&(m.enemy?jammer_loud():!!t?.jamming));   // a radiating target draws the round to home on it, as the server's rounds do: ours on the bandit's round, and the bandit's or a remote's on ours (#246)
 	if(!state){ m.active=false; m.mesh.visible=false; round_drop(m.slot); post_round(m,"lost"); return; }
 	m.px=state.x; m.py=state.y; m.pz=state.z; m.vx=state.vx; m.vy=state.vy; m.vz=state.vz;
-	m.phase=state.phase; m.stale=state.stale; m.flew=state.time; m.mach=state.mach; m.rangeToGo=state.range; m.least=state.least;
+	m.phase=state.phase; m.stale=state.stale; m.flew=state.time; m.mach=state.mach; m.rangeToGo=state.range; m.least=state.least; m.life=state.life;
 	m.mesh.position.set(m.px,m.py,m.pz);
 	m.motor=state.burning; { const range=camera.position.distanceTo(m.mesh.position); burn(m.mesh,MOTOR_EXIT["120c"],m.motor,range); round_stage(m.mesh,range); }   // its flame while the motor burns (#205), and its stage at this range
 	{ const w=flight_wind(m.px,m.py,m.pz); m.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),new THREE.Vector3(m.vx-w.x,m.vy-w.y,m.vz-w.z).normalize()); }   // it points into the air it flies through
@@ -6181,7 +6185,7 @@ function step_missiles(dt,behind=0){ for(const m of missiles){ if(!m.active){ co
 		const drift=tracking?{x:t.velx??t.fwd.x*t.speed, y:t.vely??t.fwd.y*t.speed, z:t.velz??t.fwd.z*t.speed}:{x:lured.x,y:lured.y-45,z:lured.z};   // the aim point's own motion: the target's, or a swallowed flare's fall and drift
 		const sight=seeker_sight({x:m.px,y:m.py,z:m.pz},{x:m.vx-w.x,y:m.vy-w.y,z:m.vz-w.z},{x:ax,y:ay,z:az},{x:drift.x-w.x,y:drift.y-w.y,z:drift.z-w.z});   // through the air: the sight line turns the same, and the gimbal is off the round's axis, which points along its way through the air
 		const broke=seeker_break(sight,SEEKERS.heater);   // ±40° gimbal and a 20°/s track ceiling — beaming saturates it
-		if(broke){ if(!m.loose){ m.why=broke; m.at=Math.round(sight.distance); m.rate=sight.rate; } m.loose=true; }   // recorded, not just logged: a debrief must be able to say WHY a lock went
+		if(broke){ if(!m.loose&&!(m.blind>0)){ m.why=broke; m.at=Math.round(sight.distance); m.rate=sight.rate; } m.loose=true; }   // recorded, not just logged: a debrief must be able to say WHY a lock went. A seeker on a flare records nothing as it passes the flare: the burn-out decides, the jet found again or "flare"
 		if(!m.loose){
 			// PROPORTIONAL NAVIGATION: a = N·Vc·λ̇ — fly the collision course.
 			const pull=seeker_steer(sight,spd);
@@ -6191,7 +6195,7 @@ function step_missiles(dt,behind=0){ for(const m of missiles){ if(!m.active){ co
 			const bleed=5e-5*spd*spd*(1+3*frac*frac);
 			const next=Math.max(spd-bleed*dt,60)/spd; m.vx=w.x+(m.vx-w.x)*next; m.vy=w.y+(m.vy-w.y)*next; m.vz=w.z+(m.vz-w.z)*next;   // the drag slows it through the air
 			if(m.burn<=0 && tracking){ const tw=flight_wind(at.x,at.y,at.z), ts=Math.hypot(drift.x-tw.x,drift.y-tw.y,drift.z-tw.z);   // his speed through the air, as the round's
-				if(spd<ts+60 && sight.closing<40){ m.life=Math.min(m.life,0); m.why=m.why||"energy"; } }   // energy death: its guidance gives up and it coasts to its self-destruct as a round out of time does (#302); it vanished here before
+				if(spd<ts+60 && sight.closing<40){ m.life=Math.min(m.life,0); m.why="energy"; } }   // energy death: its guidance gives up and it coasts to its self-destruct as a round out of time does (#302); it vanished here before
 		}
 	}
 	if(m.burn>0){ m.burn-=dt; spd=Math.hypot(m.vx-w.x,m.vy-w.y,m.vz-w.z)||1; const thrust=260;   // the 9M's motor: ~780 m/s over 3 s, along its axis through the air
@@ -6397,7 +6401,7 @@ function bandit_harm(battle){ const h=bandit.harm; h.thrust=battle[11]; h.wing=b
 // is the trade. (The bandit falling first needs no wait: the pilot flies on,
 // and its rounds and wreckage keep their chance at him.)
 function joust_pending(){ if(!has_enemy||!bandit.group.visible) return false;
-	if(own_aloft>0||missiles.some(m=>m.active&&!m.enemy)) return true;
+	if(own_aloft>0||missiles.some(m=>lethal(m)&&!m.enemy)) return true;   // a spent round coasts on, harmless (lethal)
 	const h=bandit.harm; return !!h&&(h.burning||h.fire[0]>0||h.fire[1]>0||burning_stores(bandit).length>0); }
 // stand_down: the duel is decided the other way, and the winner stands down
 // rather than circle a respawning target - once nothing the pilot left can
@@ -6408,7 +6412,7 @@ function stand_down(){ if(has_enemy&&!joust_pending()){ has_enemy=false; bandit.
 // wreckage while the cloud lasts, a fire burning in his jet. Nothing waits on
 // it, since he flies on; his falling while it holds is the mutual kill.
 function bandit_pending(){ if(MULTIPLAYER||cfg.task!=="joust"||has_enemy||!bandit.fate) return false;
-	if(bandit_aloft>0||missiles.some(m=>m.active&&m.enemy)) return true;
+	if(bandit_aloft>0||missiles.some(m=>lethal(m)&&m.enemy)) return true;
 	if(sim_time-(bandit.wrecked??-Infinity)<WRECKAGE) return true;
 	return own_burning||own_burn[0]>0||own_burn[1]>0||burning_stores(ownship).length>0; }
 // battle_after keeps the fight's clock running through the pilot's death while
@@ -10333,6 +10337,7 @@ function demonstration_drive(dt){
 // darts. Nothing is simulated and nothing is recorded, the player has no
 // controls, and leaving writes nothing to the log.
 const playback_jets=new Map();   // recorded id -> the jet state drawing it
+const PLAYBACK_ASTRAY=new Set(["loose","lure","chaff"]);   // the recorded Seeker words of a round no longer guiding on the jet it was locked to
 let playback_weapons=[];   // the pilot's own recorded rounds this frame, as the weapon view reads them (views.ts Flying)
 const playback_rounds=new Map(), playback_fired=new Map();   // recorded id -> the last Rounds read, and when it last fell: a burst
 const playback_counts=new Map();   // recorded id and channel -> the last Flares, Chaff or Struck read: a dispense or a hit is a step in it
@@ -10611,7 +10616,7 @@ function playback_step(frame){ const dt=playback_held?0:frame;
 			darts.push({ position:[pose.x,pose.y,pose.z], velocity:[pose.vx,pose.vy,pose.vz], radar:pose.properties.Name==="AIM-120C",
 				...(pose.properties.Motor!==undefined?{burning:pose.properties.Motor==="1"}:{}) });   // its motor as recorded (#205); a recording from before the channel says nothing
 			if(playback.own>=0&&parseInt(pose.properties.Parent||"",16)===playback.own) mine.push(pose);   // the pilot's own, for the weapon view
-			if(pose.final&&pose.properties.Fate==="fuse"&&!playback_gone.has(pose.id)){ playback_gone.add(pose.id); explosion_at(pose.x,pose.y,pose.z); }   // its warhead, where it went off
+			if(pose.final&&(pose.properties.Fate==="fuse"||pose.properties.Fate==="destruct")&&!playback_gone.has(pose.id)){ playback_gone.add(pose.id); explosion_at(pose.x,pose.y,pose.z); }   // its warhead, where it went off: on a target, or a spent 9M's timed fuze (#302)
 			continue; }
 		if(type.includes("Watercraft")){ carrier_place(pose,pose.yaw*D2R); continue; }   // the ship where the recording has it: its yaw is the compass heading
 		if(type===WRECK_KIND){ seen.add(pose.id); playback_wreck(pose,dt); continue; }
@@ -10620,7 +10625,7 @@ function playback_step(frame){ const dt=playback_held?0:frame;
 		seen.add(pose.id); playback_jet(pose,dt); }
 	playback_weapons=mine.map(pose=>{ const track=playback.tracks.get(pose.id), born=track?playback.times[track.samples[0]]??playback_clock:playback_clock;
 		const jet=playback_jets.get(parseInt(pose.properties.LockedTarget||"",16));   // the jet it was locked to, where it is drawn this frame
-		const shown=!!(jet&&jet.group.visible);
+		const shown=!!(jet&&jet.group.visible)&&!PLAYBACK_ASTRAY.has(pose.properties.Seeker||"");   // a seeker lost or on a decoy goes for nothing the replay can place, as weapon_aim has it live
 		return { key:"r"+pose.id, age:playback_clock-born, position:{ x:pose.x, y:pose.y, z:pose.z }, velocity:{ x:pose.vx, y:pose.vy, z:pose.vz },
 			aim:shown?{ x:jet.pos.x, y:jet.pos.y, z:jet.pos.z }:null, motion:shown?{ x:jet.velx||0, y:jet.vely||0, z:jet.velz||0 }:null,
 			name:pose.properties.Name||"", state:pose.properties.Seeker||"" }; });
@@ -12776,7 +12781,7 @@ function weapon_aim(m){ const t=m.target, shown=t&&(!t.group||t.group.visible);
 	if(on_chaff(m)){ const c=drifted(t); return { x:c.x, y:c.y, z:c.z }; }
 	return shown?{ x:t.pos.x, y:t.pos.y, z:t.pos.z }:null; }
 // on_chaff: our AMRAAM m flies on the chaff cloud it took, for the hold weapon_aim has started.
-function on_chaff(m){ const t=m.target, held=decoyed.get(m); return m.kind!=="9m"&&!!t&&!!t.bloom&&!!held&&sim_time<held.until; }
+function on_chaff(m){ const t=m.target, held=decoyed.get(m); return m.kind!=="9m"&&(m.phase??0)<3&&!!t&&!!t.bloom&&!!held&&sim_time<held.until; }   // a round its core has let go (Loose) is on nothing, the cloud included
 // weapon_motion is the velocity of what round m guides on, aim as weapon_aim gave it: its target's, and nothing known
 // for a flare or a chaff cloud (views.ts arrival then reads the closure from the round's own speed).
 function weapon_motion(m,aim){ const t=m.target; return aim&&t&&!(m.kind==="9m"&&m.blind>0)&&!on_chaff(m)?{ x:t.velx||0, y:t.vely||0, z:t.velz||0 }:null; }
@@ -13680,7 +13685,7 @@ function jet_owned(g){ const own=new Set([...(g.userData.glow||[]),...(g.userDat
 	g.traverse(o=>{ if(o.isMesh&&o.userData.liveried) own.add(o.material); }); return own; }
 function remote_drop(slot){ const st=remotes.get(slot); if(!st) return; remotes.delete(slot); jets_stale=true; audio_remote_drop("r"+slot);
 	if(st===bandit){ st.group.visible=false; }
-	else { scene.remove(st.group); for(const m of jet_owned(st.group)) m.dispose(); } }
+	else { st.group.visible=false; scene.remove(st.group); for(const m of jet_owned(st.group)) m.dispose(); } }   // hidden as well as removed: a round still holding the jet reads it gone by its visibility (seeing, the fuse)
 // apply_own_state adopts an authoritative state. reset=true (spawn/respawn)
 // also restores the clean control configuration; a mid-flight snap correction
 // (e.g. after a background tab wakes far off the prediction) must keep the

@@ -60,8 +60,9 @@ describe('a jet that leaves the match', () => {
     const remotes = new Map<number, unknown>([[3, { group: g }]])
     const removed: unknown[] = []
     new Function('remotes', 'scene', `const bandit = {}, audio_remote_drop = () => {}
-      ${lift('jet_owned')}${lift('remote_drop')} remote_drop(3)`)(remotes, { remove: (o: unknown) => removed.push(o) })
+      ${lift('jet_owned')}${lift('remote_drop')}\n remote_drop(3)`)(remotes, { remove: (o: unknown) => removed.push(o) })
     expect(removed).toEqual([g])
+    expect(g.visible, 'hidden too: a round still holding it reads it gone').toBe(false)
     expect(owned.map((m) => m.disposed)).toEqual([1, 1, 1, 1])
     expect(shared.disposed, 'the fleet prototype’s, every other jet’s too').toBe(0)
   })
@@ -149,8 +150,8 @@ describe('the weapon view', () => {
       'saved_cfg',
       'jets',
       `const { follow, newer, oldest, retake, vantage_load, vantage_next, vantage_place, watch_on, framing } = views
-       const remotes=new Map(Object.entries(jets).map(([slot,jet])=>[Number(slot),jet])), bandit={ group:{ visible:true } }
-       let sim_time=0, playback=null, playback_weapons=[], hist_valid=true
+       const remotes=new Map(Object.entries(jets).map(([slot,jet])=>[Number(slot),jet])), bandit={ group:{ visible:true } }, ownship={ group:{ visible:true } }
+       let sim_time=0, playback=null, playback_weapons=[], hist_valid=true, crash_t=0
        const MULTIPLAYER=darts.length>0, net=MULTIPLAYER?{ slot:3, darts, dartsAt:performance.now() }:null
        const theatre={ inward:null }, earth_point=(r,p)=>p, earth_vector=(r,v)=>v
        const cfg={ view, ...saved_cfg }, notices=[], saved=[], looked=[], eyes=[]
@@ -1129,6 +1130,7 @@ function replay(text: string, view = 'chase') {
     theatre: { inward: { plain: true } }, cfg: { view }, STATE: new Proxy({}, { get: (_, k) => ({ position: 0, velocity: 3, attitude: 6 } as Record<string, number>)[String(k)] ?? 100 }), playback_out: new Float64Array(200),
     playback: null, playback_held: false, playback_ends: [], playback_ended: 0, playback_absent: false, playback_gone: new Set(), playback_jets: new Map(), playback_rounds: new Map(), playback_fired: new Map(), playback_counts: new Map(), playback_words: new Map(), wrecks: [],
     crash_t: 0, mission_done: false, own_killer: '', ejected: false, sim_time: 0,
+    PLAYBACK_ASTRAY: new Function(`${/\nconst PLAYBACK_ASTRAY=[^;]*;/.exec(engine)![0]}\nreturn PLAYBACK_ASTRAY;`)(),
     sync_core: (o: Float64Array) => ownship.pos.set(o[0], o[1], o[2]),
     datum: (st: { pos: THREE.Vector3 }) => st.pos,
     remote_for: (id: number) => (jets.has(id) ? jets.get(id) : jets.set(id, jet()).get(id)),

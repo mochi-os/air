@@ -357,7 +357,7 @@ describe('the weapons fly through the air', () => {
   type Estimate = { position: W; velocity: W }
   const handed = { position: { x: 30250, y: 3000, z: 0 }, velocity: { x: -250, y: 0, z: 0 } } // what the brain's radar handed its round: not where we are
   const rail = (aim: Estimate | null) => {
-    const missiles = [{ active: false, mesh: { visible: false } } as Record<string, unknown>]
+    const missiles = [{ active: false, mesh: { visible: false }, life: -3 } as Record<string, unknown>] // a pool slot a spent 9M left
     let launched: W | null = null, estimate: Estimate | null = null, seeker: boolean | null = null
     const dressed: unknown[][] = []
     const bandit = { ...jet(gale), amraam: 2, msl: 2 }
@@ -369,6 +369,9 @@ describe('the weapons fly through the air', () => {
   }
   it('count each launch on the bandit, which the RWR hears rise under its lock (#257)', () => {
     expect((rail(handed).bandit as { launched?: number }).launched).toBe(1)
+  })
+  it("start the bandit's round with its time ahead of it, whatever the pool slot held (#302)", () => {
+    expect(rail(handed).missiles[0].life).toBe(Infinity) // its battery is its core's, read back from its first step
   })
   it("leave the bandit's rail the same way", () => {
     const { missiles, launched, dressed } = rail(handed)
@@ -689,6 +692,9 @@ describe('the rounds read the jets at their own time', () => {
     expect(world.handed[0].truth.position.z).toBe(600)
     expect(world.handed[0].support.position.z).toBe(0)
     expect(world.handed[0].support.position.x).toBeCloseTo(5000 + 250 / 60, 9) // the file carried on its two seconds, to the round's time
+  })
+  it("reads an AMRAAM's time left back from its core, so a spent round is known spent (#302)", () => {
+    for (const life of [40, 0, -3]) expect(radar(THREE, FRAME).fly(false, 1 / 60, 0, { ...flying, life }).life).toBe(life)
   })
   it('supports nothing once the trackfile has missed a scan frame', () => {
     const world = radar(THREE, FRAME)
