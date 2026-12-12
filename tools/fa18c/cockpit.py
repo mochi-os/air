@@ -30,7 +30,11 @@
 # them (the cost of a whole cockpit's worth of joints); --parts builds each
 # control as a node of its own instead of a bone, for the comparison.
 #
-# usage: blender -b --factory-startup --python-exit-code 1 -P cockpit.py -- OUT.glb OUT.json [--layout FILE] [--prototype [--copies N] [--parts]]
+# The panels wear an atlas painted from Cycles' bakes (paint(), layout.panel
+# paint); --draft keeps their flat swatches and skips the bakes, --cache DIR
+# keeps the bakes between builds.
+#
+# usage: blender -b --factory-startup --python-exit-code 1 -P cockpit.py -- OUT.glb OUT.json [--draft] [--cache DIR] [--layout FILE] [--prototype [--copies N] [--parts]]
 
 import collections, copy, json, math, sys
 from pathlib import Path
@@ -41,6 +45,8 @@ from mathutils.bvhtree import BVHTree
 from mathutils.geometry import tessellate_polygon
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))   # cache.py
+sys.path.insert(0, str(HERE))   # finish.py
 ARGS = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 INCH = 0.0254
 ORIGIN = {"station": 456, "waterline": 105}
@@ -661,6 +667,7 @@ class Cockpit:
 		self.lamps = {}   # each named warning light's lens: where it lies, its size and colour, for the engine to light
 		self.mirrors = []   # each rear-view mirror's glass: its middle in its joint's frame, its face, across and up, and size, for the engine's live reflection
 		self.combiner = []   # the HUD's combiner glass: each plate's four corners in the engine's frame, for the engine to fit the HUD's symbology to
+		self.meshes = {}   # each material's skinned mesh once built (armature()), and its faces' finishes in order
 
 	def joint(self, name, hinge, motion, axis, drive, keys, parent="fixed", **kind):
 		# a control's joint: its bone's head on the hinge, its rest unrotated;
@@ -762,6 +769,7 @@ class Cockpit:
 			obj = bpy.data.objects.new(MESHES[material], mesh)
 			bpy.context.scene.collection.objects.link(obj)
 			obj.parent = rig
+			self.meshes[material] = (obj, finishes)
 			for bone in sorted(set(owners)):
 				group = obj.vertex_groups.new(name=bone)
 				group.add([i for i, o in enumerate(owners) if o == bone], 1.0, "REPLACE")
@@ -2718,11 +2726,531 @@ def simple(c, smallest):
 	return out
 
 
+# ---- the panels' paint (#347): an atlas of their own ----
+#
+# Flat swatches read as plastic: the panels' mesh (material `cockpit`) wears
+# an atlas painted from what Cycles bakes on it (layout.panel paint), as the
+# exterior's skin and the pilot do. Each face gets a place of its own in the
+# atlas, those the eye sees from the seat (eyes()) at full size and the rest
+# at `hidden` of it across; the bakes give each texel its finish, place and
+# facing, its ambient occlusion out to `reach`, its cavity (the occlusion out
+# to `cavity`) and how near it lies to an edge (`bevel`); painted() lays each
+# finish's colour over them in linear light: its grain and mottle, the
+# cushions' weave, dust in the hollows, wear on the convex edges, and the
+# occlusion's shade. --draft keeps the swatches.
+
+
+def eyes():
+	# Where the eye may stand: the design eye (layout.eye) raised and lowered
+	# through the seat's travel, leaned to either side and forward (layout.panel
+	# paint head, inches)
+	head = FACTS["layout"]["panel"]["paint"]["head"]
+	eye = FACTS["layout"]["eye"]
+	out = []
+	for up in (-head["travel"], 0.0, head["travel"]):
+		for side in (-head["side"], 0.0, head["side"]):
+			out.append(at(eye["station"], eye["waterline"] + up, side))
+	out.append(at(eye["station"] - head["ahead"], eye["waterline"], 0.0))
+	return out
+
+
+def seen(o, points):
+	# Which of a mesh's faces the eye sees from any of points: a sight line from
+	# one to the face's middle, or to one of its corners drawn a tenth of the way
+	# in, that meets its front and meets it first
+	mesh = o.data
+	tree = BVHTree.FromPolygons([v.co.copy() for v in mesh.vertices], [tuple(p.vertices) for p in mesh.polygons], epsilon=0.0)
+	out = []
+	for p in mesh.polygons:
+		middle, normal = p.center.copy(), p.normal.copy()
+		samples = [middle] + [mesh.vertices[i].co.lerp(middle, 0.1) for i in p.vertices]
+		found = False
+		for e in points:
+			for s in samples:
+				d = s - e
+				length = d.length
+				if length < 1e-6 or d.dot(normal) >= 0:
+					continue
+				_, _, index, distance = tree.ray_cast(e, d / length, length + 1e-4)
+				if index == p.index or index is None or distance >= length - 1e-4:
+					found = True
+					break
+			if found:
+				break
+		out.append(found)
+	return out
+
+
+def islands(mesh, layer):
+	# Each face's island on a UV layer: faces joined across an edge whose two
+	# corners both lay at the same places in each
+	import bmesh
+	b = bmesh.new()
+	b.from_mesh(mesh)
+	uv = b.loops.layers.uv[layer]
+	parent = list(range(len(b.faces)))
+
+	def find(i):
+		while parent[i] != i:
+			parent[i] = parent[parent[i]]
+			i = parent[i]
+		return i
+	for edge in b.edges:
+		if len(edge.link_loops) != 2:
+			continue
+		a, c = edge.link_loops
+		pairs = {a.vert.index: a[uv].uv.copy(), a.link_loop_next.vert.index: a.link_loop_next[uv].uv.copy()}
+		other = {c.vert.index: c[uv].uv.copy(), c.link_loop_next.vert.index: c.link_loop_next[uv].uv.copy()}
+		if pairs.keys() == other.keys() and all((pairs[k] - other[k]).length < 1e-7 for k in pairs):
+			parent[find(a.face.index)] = find(c.face.index)
+	out = [find(i) for i in range(len(b.faces))]
+	b.free()
+	return out
+
+
+def unwrapped(o, sees, spec):
+	# The mesh's UVs: Blender's smart projection, its islands cut where faces
+	# turn more than 60 degrees; each island scaled about its middle to
+	# `hidden` of its size where the eye sees none of its faces; packed into
+	# the square with `margin` texels between islands
+	bpy.ops.object.select_all(action="DESELECT")
+	o.select_set(True)
+	bpy.context.view_layer.objects.active = o
+	bpy.ops.object.mode_set(mode="EDIT")
+	bpy.ops.mesh.select_all(action="SELECT")
+	bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.0, scale_to_bounds=False)
+	bpy.ops.object.mode_set(mode="OBJECT")
+	mesh = o.data
+	layer = mesh.uv_layers.active
+	owner = islands(mesh, layer.name)
+	shown = {}
+	for p, s in zip(mesh.polygons, sees):
+		shown[owner[p.index]] = shown.get(owner[p.index], False) or s
+	corners = {}
+	for p in mesh.polygons:
+		corners.setdefault(owner[p.index], []).extend(p.loop_indices)
+	for island, loops in corners.items():
+		if shown[island]:
+			continue
+		points = [layer.data[i].uv.copy() for i in loops]
+		middle = sum(points, Vector((0.0, 0.0))) / len(points)
+		for i, q in zip(loops, points):
+			layer.data[i].uv = middle + (q - middle) * spec["hidden"]
+	bpy.ops.object.mode_set(mode="EDIT")
+	bpy.ops.mesh.select_all(action="SELECT")
+	bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", scale=True, margin_method="FRACTION", margin=spec["margin"] / spec["atlas"], shape_method="AABB")
+	bpy.ops.object.mode_set(mode="OBJECT")
+	return sum(shown.values()), len(shown)
+
+
+def texels(image):
+	# An image's pixels as Blender keeps them (rows from its bottom, RGBA)
+	import numpy as np
+	out = np.empty(len(image.pixels), np.float32)
+	image.pixels.foreach_get(out)
+	return out.reshape(image.size[1], image.size[0], 4)
+
+
+def banded(objects, targets, size, margin, run, rows=1024, data=True):
+	# What `run()` bakes into `targets` (texture nodes) on the objects' UVs,
+	# an image `size` texels a side, as texels() gives it, baked `rows` rows
+	# at a time: Cycles holds about 190 bytes a texel while it bakes, whatever
+	# its tiles, 3.2 GB for a 4096 atlas at once. Each band's image takes
+	# `margin` rows more either side, the objects' UVs shifted onto it, so the
+	# bake's EXTEND margin (`margin` texels, each pass reading only a texel's
+	# neighbours) fills the band's own rows as the whole atlas's would. With
+	# `data` the bands hold the values as baked (float, Non-Color); without,
+	# 8 bits in a new image's own colour space, as Blender keeps a colour bake
+	import numpy as np
+	layers = [o.data.uv_layers.active.data for o in objects]
+	kept = []
+	for layer in layers:
+		uv = np.empty(len(layer) * 2, np.float32)
+		layer.foreach_get("uv", uv)
+		kept.append(uv)
+	out = np.empty((size, size, 4), np.float32)
+	try:
+		for start in range(0, size, rows):
+			stop = min(start + rows, size)
+			low, high = max(0, start - margin), min(size, stop + margin)
+			for o, layer, uv in zip(objects, layers, kept):
+				shifted = uv.copy()
+				shifted[1::2] = (uv[1::2] * size - low) / (high - low)
+				layer.foreach_set("uv", shifted)
+				o.data.update()
+			image = bpy.data.images.new("band", size, high - low, alpha=False, float_buffer=data)
+			if data:
+				image.colorspace_settings.name = "Non-Color"
+			for target in targets:
+				target.image = image
+			try:
+				run()
+				out[start:stop] = texels(image)[start - low:stop - low]
+			finally:
+				for target in targets:
+					target.image = None
+				bpy.data.images.remove(image)
+	finally:
+		for o, layer, uv in zip(objects, layers, kept):
+			layer.foreach_set("uv", uv)
+			o.data.update()
+	return out
+
+
+def maps(material, spec, target, run, objects):
+	# What Cycles bakes on a cockpit's UVs (the objects', a band of rows at a
+	# time: banded()) into `target` (`material`'s texture node), `run(kind)`
+	# baking the meshes it bakes (selected, active) as that kind: each
+	# texel's finish (its index in the finishes' order, from 1: the
+	# face attribute `finish`), place and facing, its occlusion out to `reach`
+	# and out to `cavity`, and its bevel: the normal of the faces rounded
+	# `bevel` over every edge, in the face's tangent space (Blender's
+	# encoding, 0.5 + half each component), which the normal map carries and
+	# whose turn from the face measures how near an edge a texel lies
+	scene = bpy.context.scene
+	size = spec["atlas"]
+	nodes, links = material.node_tree.nodes, material.node_tree.links
+	output = nodes["Material Output"]
+
+	def bake(kind, emit=None, samples=1, normal=None):
+		made = []
+		if normal:
+			source, made = normal(nodes, links)
+			links.new(source, nodes["Principled BSDF"].inputs["Normal"])
+		if emit:
+			emission = nodes.new("ShaderNodeEmission")
+			source, made = emit(nodes, links)
+			links.new(source, emission.inputs["Color"])
+			links.new(emission.outputs["Emission"], output.inputs["Surface"])
+			made = made + [emission]
+		scene.cycles.samples = samples
+		out = banded(objects, [target], size, spec["margin"], lambda: run("EMIT" if emit else kind))
+		for n in made:
+			nodes.remove(n)
+		if normal:
+			for link in list(nodes["Principled BSDF"].inputs["Normal"].links):
+				links.remove(link)
+		links.new(nodes["Principled BSDF"].outputs["BSDF"], output.inputs["Surface"])
+		return out
+
+	def finished(n, l):
+		node = n.new("ShaderNodeAttribute")
+		node.attribute_type, node.attribute_name = "GEOMETRY", "finish"
+		return node.outputs["Fac"], [node]
+
+	def placed(n, l):
+		node = n.new("ShaderNodeNewGeometry")
+		return node.outputs["Position"], [node]
+
+	def facing(n, l):
+		node = n.new("ShaderNodeNewGeometry")
+		return node.outputs["True Normal"], [node]
+
+	def bevelled(n, l):
+		bevel = n.new("ShaderNodeBevel")
+		bevel.samples = 16
+		bevel.inputs["Radius"].default_value = spec["bevel"] * INCH
+		return bevel.outputs["Normal"], [bevel]
+	scene.render.engine = "CYCLES"
+	scene.cycles.device = "CPU"
+	reach = scene.world.light_settings.distance
+	# each bake's channels copied out, so its four-channel image goes as soon
+	# as it is read
+	try:
+		surface = bake("finish", finished)[..., 0].copy()
+		where = bake("where", placed)[..., :3].copy()
+		normal = bake("normal", facing)[..., :3].copy()
+		bevel = bake("NORMAL", samples=spec["samples"] // 4, normal=bevelled)[..., :3].copy()
+		scene.world.light_settings.distance = spec["reach"] * INCH
+		occlusion = bake("AO", samples=spec["samples"])[..., 0].copy()
+		scene.world.light_settings.distance = spec["cavity"] * INCH
+		cavity = bake("AO", samples=spec["samples"])[..., 0].copy()
+	finally:
+		scene.world.light_settings.distance = reach
+	return {"finish": surface, "where": where, "normal": normal, "bevel": bevel, "occlusion": occlusion, "cavity": cavity}
+
+
+def bakes(o, spec, target):
+	# The panels' UVs (unwrapped(), the faces the eye sees from the seat at
+	# full size) and their maps()
+	sees = seen(o, eyes())
+	shown, count = unwrapped(o, sees, spec)
+	print(f"paint: {sum(sees)} of {len(sees)} faces seen, {shown} of {count} islands full size", flush=True)
+
+	def run(kind):
+		bpy.ops.object.select_all(action="DESELECT")
+		o.select_set(True)
+		bpy.context.view_layer.objects.active = o
+		bpy.ops.object.bake(type=kind, normal_space="TANGENT", use_clear=True, margin=spec["margin"], margin_type="EXTEND")
+	return maps(o.material_slots[0].material, spec, target, run, [o])
+
+
+def lattice(cells, seed):
+	# A value in -1..1 for each lattice point (N, 3 integers), the same for the
+	# same point and seed on every run
+	import numpy as np
+	h = (cells[:, 0] * 73856093) ^ (cells[:, 1] * 19349663) ^ (cells[:, 2] * 83492791) ^ (seed * 2654435761)
+	h = h & 0xFFFFFFFF
+	h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+	h = h ^ (h >> 16)
+	return (h & 0xFFFF) / 32767.5 - 1.0
+
+
+def noise(points, scale, seed, chunk=1 << 20):
+	# Value noise at points (N, 3, metres), its lattice `scale` metres apart,
+	# smoothly blended between lattice points: -1..1, its spread about 0.3
+	# (spread() scales it to one). A `chunk` of points at a time, so its
+	# working arrays stay small however many points an atlas holds
+	import numpy as np
+	out = np.zeros(len(points))
+	for start in range(0, len(points), chunk):
+		p = points[start:start + chunk] / scale
+		base = np.floor(p).astype(np.int64)
+		f = p - base
+		f = f * f * (3.0 - 2.0 * f)
+		part = out[start:start + chunk]
+		for dx in (0, 1):
+			for dy in (0, 1):
+				for dz in (0, 1):
+					w = (f[:, 0] if dx else 1 - f[:, 0]) * (f[:, 1] if dy else 1 - f[:, 1]) * (f[:, 2] if dz else 1 - f[:, 2])
+					part += w * lattice(base + np.array([dx, dy, dz]), seed)
+	return out
+
+
+def spread(values):
+	# Values scaled to a spread of one about their mean: a share given as a
+	# finish's spread is then the paint's own spread, not the noise's
+	import numpy as np
+	if len(values) < 2:
+		return values
+	return (values - values.mean()) / max(values.std(), 1e-9)
+
+
+def linear(srgb):
+	import numpy as np
+	c = np.asarray(srgb, float) / 255.0
+	return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def weave(points, normals, pitch, groove):
+	# The cushions' waffle weave (layout.panel paint weave) as a height, 0 to
+	# 1: square cells `pitch` metres apart on the plane the face most nearly
+	# lies in, each a raised pad rounded from its middle, parted from the next
+	# by a groove `groove` of the pitch wide
+	import numpy as np
+	axis = np.argmax(np.abs(normals), axis=1)
+	u = np.where(axis == 0, points[:, 1], points[:, 0]) / pitch
+	v = np.where(axis == 2, points[:, 1], points[:, 2]) / pitch
+	fu, fv = u - np.floor(u), v - np.floor(v)
+	edge = np.minimum(np.minimum(fu, 1 - fu), np.minimum(fv, 1 - fv))
+	inside = np.clip(edge / (groove / 2), 0.0, 1.0)
+	pad = np.sin(np.pi * fu) * np.sin(np.pi * fv)
+	return inside * (0.75 + 0.25 * pad)
+
+
+def painted(baked, names, spec):
+	# The panels' paint over their bakes, in sRGB (rows from the atlas's
+	# bottom, as Blender keeps them): each finish's measured colour (layout.panel
+	# finishes) with its grain and mottle, the weave where it is woven, dust in
+	# the hollows and on what faces up, the convex edges worn toward `wear`'s
+	# colour where it wears, then shaded by the occlusion: the share `shade`
+	# where the bake saw nothing, all of it in the open
+	import numpy as np
+	import finish
+	surface = np.rint(baked["finish"])
+	where = baked["where"]
+	covered = (surface > 0) & (surface <= len(names))
+	if covered.mean() < 0.05:
+		raise ValueError(f"a finish covers {covered.mean():.1%} of the atlas: the face attribute `finish` did not reach the bake")
+	# each step in place on the covered texels alone, the atlas-wide ones a
+	# band of rows at a time from the bakes as they are (finish.bands()), so
+	# a 4096 atlas paints in under 2 GB
+	texel = finish.texel_size(where, covered)
+	occlusion = finish.soften(baked["occlusion"], where, covered, texel, sigma=1.5, reach=3)[covered]
+	cavity = finish.soften(baked["cavity"], where, covered, texel, sigma=1.0, reach=2)[covered]
+	points = where[covered].astype(np.float64)
+	ids = surface[covered].astype(np.int64)
+	del texel, where, surface
+	# how near an edge: the bevel's turn from the face (one less the cosine,
+	# 0.29 on a right-angled edge itself)
+	edge = np.clip((1.0 - (2.0 * baked["bevel"][..., 2][covered].astype(np.float64) - 1.0)) / spec["wear"]["edge"], 0.0, 1.0)
+	palette = np.array([[0, 0, 0]] + [linear(FINISHES[n]) for n in names])
+	normals = baked["normal"][covered][:, :3].astype(np.float64)
+	colour = palette[ids]
+	grain = spec["grain"]
+	spreads = np.array([0.0] + [grain["spread"].get(n, grain["spread"]["other"]) for n in names])[ids]
+	shade = 1.0 + spreads * spread(noise(points, grain["scale"] * INCH, 1))
+	shade *= 1.0 + spec["mottle"]["spread"] * spread(0.6 * noise(points, spec["mottle"]["scale"] * INCH, 2) + 0.4 * noise(points, spec["mottle"]["scale"] * INCH / 3, 3))
+	colour *= shade[:, None]
+	del spreads, shade
+	woven = np.isin(ids, [names.index(n) + 1 for n in spec["weave"]["finishes"] if n in names])
+	if woven.any():
+		w = spec["weave"]
+		colour[woven] *= ((1.0 - w["depth"]) + w["depth"] * weave(points[woven], normals[woven], w["pitch"] * INCH, w["groove"]))[:, None]
+	# dust: settled in the hollows (the cavity's shade) and on what faces up,
+	# in patches
+	dust = spec["dust"]
+	up = np.clip(normals[:, 2], 0.0, 1.0)
+	patch = np.clip(0.5 + 0.5 * noise(points, dust["scale"] * INCH, 4), 0.0, 1.0)
+	settled = np.clip((1.0 - cavity) / (1.0 - dust["cavity"]), 0.0, 1.0)
+	amount = dust["amount"] * np.clip(settled + dust["up"] * up * patch, 0.0, 1.0)
+	colour *= 1 - amount[:, None]
+	colour += linear(dust["colour"])[None, :] * amount[:, None]
+	del up, patch, settled, amount
+	# wear: on the convex edges (an edge the cavity's rays leave open) of the
+	# finishes that wear, broken up along the edge
+	wear = spec["wear"]
+	worn = np.isin(ids, [names.index(n) + 1 for n in wear["finishes"] if n in names])
+	convex = edge * np.clip((cavity - wear["open"]) / (1.0 - wear["open"]), 0.0, 1.0)
+	broken = np.clip(0.5 + noise(points, wear["scale"] * INCH, 5), 0.0, 1.0)
+	rub = np.where(worn, wear["amount"] * convex * broken, 0.0)
+	colour *= 1 - rub[:, None]
+	colour += linear(wear["colour"])[None, :] * rub[:, None]
+	colour *= (spec["shade"] + (1.0 - spec["shade"]) * occlusion)[:, None]
+	del points, normals, ids, edge, cavity, occlusion, worn, convex, broken, rub
+	out = np.zeros(covered.shape + (3,))
+	out[covered] = colour
+	del colour
+	out, have = finish.bleed(np.clip(out, 0.0, 1.0, out=out), covered)
+	out[~have] = palette[names.index("black") + 1]
+	del have
+	for start, stop, low, high in finish.bands(len(out), 0):
+		band = out[start:stop]
+		out[start:stop] = np.where(band <= 0.0031308, band * 12.92, 1.055 * np.power(np.clip(band, 0, 1), 1 / 2.4) - 0.055)
+	return out
+
+
+def normalled(baked, names, spec):
+	# The panels' normal map in their faces' tangent space, as glTF reads it
+	# (0.5 + half each component; rows from the atlas's bottom, as Blender
+	# keeps them): the bevel's rounded edges as baked, with the weave's pads
+	# and grooves raised `weave bump` inches on the woven finishes, each
+	# texel's slope taken against its neighbours on its own island
+	import numpy as np
+	import finish
+	surface = np.rint(baked["finish"])
+	where = baked["where"]
+	covered = (surface > 0) & (surface <= len(names))
+	height = np.zeros(surface.shape)
+	w = spec["weave"]
+	woven = covered & np.isin(surface, [names.index(f) + 1 for f in w["finishes"] if f in names])
+	del surface
+	if woven.any():
+		height[woven] = weave(where[woven].astype(np.float64), baked["normal"][woven][:, :3].astype(np.float64), w["pitch"] * INCH, w["groove"]) * w["bump"] * INCH
+	del woven
+	texel = finish.texel_size(where, covered)
+	# a band of rows at a time (finish.bands()), each read with the row
+	# beyond it each side, the atlas's first and last rows neighbours as
+	# np.roll takes them
+	out, rows = np.empty(covered.shape + (3,)), len(covered)
+	for start, stop, low, high in finish.bands(rows, 0):
+		around = np.arange(start - 1, stop + 1) % rows
+		place, lies, rise, step = where[around].astype(np.float64), covered[around], height[around], texel[around]
+
+		def slope(axis):
+			# the height's slope along the atlas's columns (axis 1, the
+			# tangent) or rows (axis 0, the bitangent), between neighbours on
+			# the island
+			steps = []
+			for shift in (-1, 1):
+				apart = np.linalg.norm(np.roll(place, shift, axis) - place, axis=-1)
+				near = np.roll(lies, shift, axis) & lies & (apart < 1.5 * step)
+				steps.append((np.where(near, np.roll(rise, shift, axis), rise), np.where(near, apart, 0.0)))
+			(ahead, a), (behind, b) = steps
+			return np.where(a + b > 0, (ahead - behind) / np.maximum(a + b, 1e-12), 0.0)[1:-1]
+		n = 2.0 * baked["bevel"][start:stop, :, :3].astype(np.float64) - 1.0
+		n[~covered[start:stop]] = (0.0, 0.0, 1.0)
+		n[..., 0] -= slope(1)
+		n[..., 1] -= slope(0)
+		n /= np.linalg.norm(n, axis=-1, keepdims=True)
+		out[start:stop] = 0.5 + 0.5 * n
+	del where, height, texel
+	out, have = finish.bleed(out, covered)
+	out[~have] = (0.5, 0.5, 1.0)
+	return out
+
+
+def paint_key(o, spec):
+	# The bakes' key: the panels' faces, every number the unwrap and bakes
+	# read, the eye's places and the code that unwraps and bakes
+	import cache
+	key = cache.Key("cockpit")
+	key.meshes([o])
+	key.add({k: spec[k] for k in ("atlas", "margin", "hidden", "head", "reach", "cavity", "bevel", "samples")}, [list(e) for e in eyes()])
+	key.code(bakes, maps, banded, unwrapped, islands, seen, eyes, texels)
+	return key
+
+
+def paint(c, folder=None):
+	# The panels' atlas (layout.panel paint) in place of their swatches: the
+	# bakes from the cache folder when it holds them under the key, else baked
+	# (and kept there); painted(); laid on the panels' material as JPEG
+	import cache
+	spec = FACTS["layout"]["panel"]["paint"]
+	o, finishes = c.meshes["cockpit"]
+	names = sorted(FINISHES)
+	# the swatches' UV layer goes first: it is named `finish` too, and
+	# removed after the face attribute it takes that with it
+	for old in list(o.data.uv_layers):
+		o.data.uv_layers.remove(old)
+	o.data.uv_layers.new(name="UVMap")
+	attribute = o.data.attributes.new("finish", "FLOAT", "FACE")
+	attribute.data.foreach_set("value", [float(names.index(f) + 1) for f in finishes])
+	material = o.material_slots[0].material
+	nodes, links = material.node_tree.nodes, material.node_tree.links
+	swatches = next(n for n in nodes if n.type == "TEX_IMAGE")
+	target = nodes.new("ShaderNodeTexImage")
+	nodes.active = target
+	scene = bpy.context.scene
+	scene.world = scene.world or bpy.data.worlds.new("world")
+	# the armature's modifier set aside while the key reads the mesh and the
+	# bakes see it: at rest it moves nothing, and the cache keys meshes alone
+	rig = o.modifiers["cockpit"].object
+	o.modifiers.remove(o.modifiers["cockpit"])
+	baked = cache.fetch(folder, "cockpit", paint_key(o, spec), [o], lambda: bakes(o, spec, target))
+	o.modifiers.new("cockpit", "ARMATURE").object = rig
+	o.data.attributes.remove(o.data.attributes["finish"])
+	from PIL import Image
+	import finish
+	import tempfile
+	folder = Path(tempfile.mkdtemp())
+	# each map saved as soon as it is made, so no two atlases are held at once
+	for name, make in (("cockpit", painted), ("cockpit_normal", normalled)):
+		pixels = finish.encoded(make(baked, names, spec))
+		Image.fromarray(pixels).save(folder / f"{name}.jpg", "JPEG", quality=spec["quality"], subsampling=0)
+		del pixels
+	del baked
+	image = bpy.data.images.load(str(folder / "cockpit.jpg"))
+	image.pack()
+	image.name = "cockpit"
+	target.image = image
+	links.new(target.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
+	nodes.remove(swatches)
+	# the normal map: data, read in the faces' tangent space (the export
+	# writes the mesh's tangents, so the engine reads it as baked)
+	normal = bpy.data.images.load(str(folder / "cockpit_normal.jpg"))
+	normal.pack()
+	normal.name = "cockpit_normal"
+	normal.colorspace_settings.name = "Non-Color"
+	texture = nodes.new("ShaderNodeTexImage")
+	texture.image = normal
+	mapped = nodes.new("ShaderNodeNormalMap")
+	mapped.space = "TANGENT"
+	mapped.uv_map = "UVMap"
+	links.new(texture.outputs["Color"], mapped.inputs["Color"])
+	links.new(mapped.outputs["Normal"], nodes["Principled BSDF"].inputs["Normal"])
+
+
 def main():
 	out = [a for a in ARGS if not a.startswith("--")]
 	copies = int(ARGS[ARGS.index("--copies") + 1]) if "--copies" in ARGS else 1
 	if "--copies" in ARGS:
 		out.remove(str(copies))
+	folder = None
+	if "--cache" in ARGS:   # the bakes kept between builds (tools/cache.py)
+		folder = ARGS[ARGS.index("--cache") + 1]
+		out.remove(folder)
+		folder = Path(folder)
 	layout = FACTS["layout"].get("panel")
 	if "--layout" in ARGS:   # a draft's layout from a file in place of the facts' (tests, trials)
 		path = ARGS[ARGS.index("--layout") + 1]
@@ -2738,8 +3266,11 @@ def main():
 	else:
 		c = assembled(layout, "--parts" in ARGS)
 	c.build()
+	painting = "--prototype" not in ARGS and "--parts" not in ARGS and "--draft" not in ARGS
+	if painting:
+		paint(c, folder)
 	bpy.ops.export_scene.gltf(filepath=out[0], export_format="GLB", export_yup=True, use_selection=False,
-		export_apply=False, export_animations=False, export_extras=False, export_skins=True)
+		export_apply=False, export_animations=False, export_extras=False, export_skins=True, export_tangents=painting)
 	Path(out[1]).write_text(json.dumps(c.document(), indent=1) + "\n")
 
 

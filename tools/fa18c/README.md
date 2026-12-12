@@ -33,7 +33,7 @@ python3 -I views.py    # true-scale top, side and front silhouettes from the HAT
   each inch of station, registered on the nose apex (FS 60.5, WL 100) and moved in by half the drawn line.
 
 ```
-blender -b --factory-startup --python-exit-code 1 -P build.py -- OUT.glb OUT.json FEATURES.json [--draft] [--cache DIR]   # under the probe.slice memory cap
+blender -b --factory-startup --python-exit-code 1 -P build.py -- OUT.glb OUT.json FEATURES.json [--draft] [--cache DIR]   # through heavy.py: 4 GB painted
 python3 -I check.py OUT.glb OUT.json [--only GROUP[,GROUP...]]   # --only: just those groups (overall, layout, layout.motion, ...), as for a negative control
 python3 -I outline.py OUT.glb [OVERLAY.png] [--threshold INCHES]
 ```
@@ -160,7 +160,9 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   a shallower tail piece on the aileron, both folding and flexing with the panel), and a simple cockpit with
   its pilot sits under the canopy: the detailed cockpit's own pieces (`cockpit.py` `simple()`), each where its
   controls rest, those under `layout.cockpit` smallest dropped, merged into `cockpit_panels` (the material
-  `cockpit`, the detailed cockpit's swatches, out of the paint's atlas) and `cockpit_combiner`, the mirrors and
+  `cockpit`, out of the paint's atlas: the detailed cockpit's swatches in a draft, and in the painted build an
+  atlas of its own, `paint_simple()`, `layout.cockpit` paint, painted as the detailed cockpit's panels are over its
+  own bakes, its occlusion cast by itself and the pilot) and `cockpit_combiner`, the mirrors and
   chart light riding the canopy as `cockpit_canopy`, held `layout.cockpit` clear inside the skin (a piece wider
   than its trimmed taken in at that line point by point, a smaller one moved in whole); and the pilot (`figure()`, `layout.pilot`): ANSUR II's
   median male in the seat, eyes on the design eye, hands on the stick and throttles, feet on the pedals (the
@@ -282,9 +284,10 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   the whole gear by one value through the retraction's timeline (`verify/model.py` `sequence()`). The third
   output, the features file, names points and curves on the model with the node each rides on, for the photo
   match. `--draft` leaves out the paint bake (seconds instead of minutes). `--cache DIR` keeps the atlases'
-  UVs and bakes between builds (`../cache.py`): the jet's under a key of every part's faces, the stencils'
-  frames, the atlas's layout, the nozzles' flaps, the glass (its see-through share, colour and index: the
-  occlusion's rays reach the cockpit through the canopy) and the code that unwraps and bakes; the stores' under their
+  UVs and bakes between builds (`../cache.py`): the jet's under a key of every part's faces, the simple cockpit's
+  and the pilot's faces, the stencils' frames, the atlas's layout, the nozzles' flaps, the glass (its see-through
+  share, colour and index: the occlusion's rays reach the cockpit through the canopy), the bakes' margin and the
+  code that unwraps and bakes; the stores' under their
   own faces, the airframe's within 13 in of them and that reach, their atlas's size and their code. Both keys
   are taken before either bakes. A build whose key an entry holds takes the UVs and bakes from it and makes
   the model a cold build makes, byte for byte: a painted build of 11 min takes 51 s when nothing the bakes
@@ -419,7 +422,9 @@ buried faces their right-hand twins had lost). `validated()` then fails the buil
 change a mesh.
 
 The build also unwraps every part into one atlas and bakes its ambient occlusion in Cycles (`paint.png`
-beside OUT.glb), the shading the paint is laid over, its texel-to-texel noise smoothed within each island
+beside OUT.glb), a band of 1,024 rows at a time (`cockpit.py` `banded()`, so the bake holds a quarter of the atlas),
+each island's margin extended `BAKE_MARGIN` texels from its edge (Blender's default margin copies the faces across
+the seam, which may lie in another band), the shading the paint is laid over, its texel-to-texel noise smoothed within each island
 (`soften()`). An island too narrow to hold a texel centre of its own is lent the texels beside it, each the occlusion
 cast across the strip there (`lend()`, `finish.lent()`), which the smoothing keeps among their own kind and never takes
 for a buried sample. The skin round the thin fittings standing off it (the LEX fences, the blade antennas, the
@@ -653,7 +658,7 @@ FIRE lights' barber poles) is hidden by collapsing its bone to its head (`joints
 bone's vertices whatever the bone's own visibility says.
 
 ```
-blender -b --factory-startup --python-exit-code 1 -P cockpit.py -- OUT.glb OUT.json [--layout FILE] [--prototype [--copies N] [--parts]]   # under the probe.slice memory cap
+blender -b --factory-startup --python-exit-code 1 -P cockpit.py -- OUT.glb OUT.json [--draft] [--cache DIR] [--layout FILE] [--prototype [--copies N] [--parts]]   # through heavy.py: 4 GB painted
 python3 -m unittest test_cockpit                                                                             # runs Blender
 ```
 
@@ -699,6 +704,18 @@ It builds the cockpit from `layout.panel` (#305):
   a press; `squeeze`, a trigger or paddle swung into the grip about its top edge; `lift`, a finger lift swung out
   of it). A throttle is `flown`: no grip
   ring, its drive set each frame from the engine's lever travel (`fly` in `game/cockpit.ts`).
+
+The panels' mesh wears an atlas of its own (`paint()`, `layout.panel` paint; `--draft` keeps the flat swatches and
+skips the bakes, `--cache DIR` keeps the bakes between builds, `tools/cache.py`): each face a place of its own
+(Blender's smart projection), the faces the eye sees from the seat's travel (`eyes()`, `seen()`) at full size and the
+rest at `hidden` of it across; Cycles bakes each texel's finish, place and facing, its occlusion out to `reach`
+and to `cavity`, and the normal of its faces rounded `bevel` over every edge, in tangent space (`maps()`);
+`painted()` lays each finish's measured colour over them in linear light with its grain and mottle (each noise scaled
+to the spread the photos measure), the cushions' waffle weave, dust in the hollows and on what faces up, the convex
+edges of the black, grey and cap finishes worn lighter (by the bevel's turn from the face), all shaded by the
+occlusion; `normalled()` makes the normal map, the bevel's rounded edges with the weave's pads raised. Both go into
+the GLB as JPEG, the mesh's tangents with them, and the engine's loader (`game/model.ts` `load()`) applies the normal
+map. `test_cockpit.py` `PaintTest` holds the painter without Blender.
 
 Each display's glass (`screens`) goes into the points file for the engine to draw on: the DDIs' and the AMPCD's
 pages, and the IFEI's and UFC's readouts, each window on a canvas of its own (`cockpit.ts` WINDOWS). Each legend's

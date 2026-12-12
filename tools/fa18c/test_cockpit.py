@@ -36,7 +36,7 @@ def accessor(document, binary, index):
 def build(*options):
 	folder = tempfile.mkdtemp(prefix="cockpit")
 	out, points = Path(folder) / "c.glb", Path(folder) / "c.json"
-	run = subprocess.run(["blender", "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(HERE / "cockpit.py"), "--", str(out), str(points), *options],
+	run = subprocess.run(["blender", "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(HERE / "cockpit.py"), "--", str(out), str(points), "--draft", *options],
 		capture_output=True, text=True, timeout=600)
 	if run.returncode:
 		raise AssertionError(run.stdout[-3000:] + run.stderr[-3000:])
@@ -1424,6 +1424,154 @@ class PartsTest(unittest.TestCase):
 
 
 
+class PaintTest(unittest.TestCase):
+	# The panels' paint over their bakes (cockpit.py painted()), without
+	# Blender: PYTHONPATH=. python3 -m unittest test_cockpit.PaintTest
+	@classmethod
+	def setUpClass(cls):
+		import ast, sys
+		import numpy
+		sys.path.insert(0, str(HERE))
+		tree = ast.parse((HERE / "cockpit.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("lattice", "noise", "spread", "linear", "weave", "painted", "normalled")]
+		cls.space = {"np": numpy, "math": math, "INCH": 0.0254, "FINISHES": {"black": [48, 51, 53], "grey": [131, 135, 141], "cushion": [93, 90, 80], "red": [163, 18, 27]}}
+		exec(compile(ast.Module(body=found, type_ignores=[]), "cockpit.py", "exec"), cls.space)
+		cls.spec = json.loads((HERE / "facts.json").read_text())["layout"]["panel"]["paint"]
+		cls.names = sorted(cls.space["FINISHES"])
+		cls.np = numpy
+
+	def baked(self, finish, occlusion=1.0, cavity=1.0, edge=0.0, normal=(0.0, 1.0, 0.0), n=64):
+		# a flat patch n texels square, a millimetre a texel, facing `normal`
+		# (sideways: no dust settles on it for facing up), all of `finish`,
+		# each bake the given value; `edge` the share of a right-angled edge's
+		# turn the bevel's normal takes (one less its cosine, 0.29 at the edge)
+		np = self.np
+		j, i = np.mgrid[0:n, 0:n].astype(float)
+		where = np.stack([i * 0.001, np.zeros_like(i), j * 0.001], -1) if normal[1] else np.stack([i * 0.001, j * 0.001, np.zeros_like(i)], -1)
+		z = 1.0 - edge * self.spec["wear"]["edge"]
+		bevel = (0.5 + 0.5 * math.sqrt(max(0.0, 1.0 - z * z)), 0.5, 0.5 + 0.5 * z)
+		return {"finish": np.full((n, n), self.names.index(finish) + 1.0), "where": where, "normal": np.broadcast_to(np.array(normal), (n, n, 3)).copy(),
+			"occlusion": np.full((n, n), occlusion), "cavity": np.full((n, n), cavity), "bevel": np.broadcast_to(np.array(bevel), (n, n, 3)).copy()}
+
+	def paint(self, finish, spec=None, **bakes):
+		# the patch's paint (baked()) in linear light
+		np = self.np
+		out = self.space["painted"](self.baked(finish, **bakes), self.names, spec or self.spec)
+		return np.where(out <= 0.04045, out / 12.92, ((out + 0.055) / 1.055) ** 2.4)
+
+	def bumps(self, finish, **bakes):
+		# the patch's normal map (normalled()), decoded to unit vectors
+		return 2.0 * self.space["normalled"](self.baked(finish, **bakes), self.names, self.spec) - 1.0
+
+	def test_the_occlusion_shades_the_paint_to_its_floor(self):
+		dark, open_ = self.paint("black", occlusion=0.0), self.paint("black", occlusion=1.0)
+		self.assertAlmostEqual(float((dark / open_).mean()), self.spec["shade"], places=3)
+
+	def test_each_finish_keeps_its_measured_colour_on_average(self):
+		for name in ("black", "grey"):
+			got = self.paint(name).reshape(-1, 3).mean(0)
+			want = self.space["linear"](self.space["FINISHES"][name])
+			for g, w in zip(got, want):
+				self.assertAlmostEqual(g / w, 1.0, delta=0.06, msg=name)
+
+	def test_a_finish_varies_by_its_grain_and_mottle_but_not_beyond_them(self):
+		np = self.np
+		for name in ("black", "grey"):
+			lum = self.paint(name).mean(-1)
+			spread = float(lum.std() / lum.mean())
+			self.assertGreater(spread, 0.005, name)
+			self.assertLess(spread, self.spec["grain"]["spread"][name] + self.spec["mottle"]["spread"], name)
+
+	def test_the_grain_alone_gives_each_finish_its_measured_spread(self):
+		# with the mottle stilled, a flat open patch's tone spreads as much as
+		# the photo's paint did (layout.panel paint grain, 4 px means of
+		# c30798309): the noise scaled to that spread, not its own
+		still = {**self.spec, "mottle": {**self.spec["mottle"], "spread": 0.0}}
+		for name in ("black", "grey"):
+			lum = self.paint(name, spec=still).mean(-1)
+			self.assertAlmostEqual(float(lum.std() / lum.mean()), self.spec["grain"]["spread"][name], delta=0.25 * self.spec["grain"]["spread"][name], msg=name)
+
+	def test_wear_lightens_the_convex_edges_of_the_finishes_that_wear_alone(self):
+		edge, flat = self.paint("black", edge=1.0), self.paint("black", edge=0.0)
+		self.assertGreater(float(edge.mean()), 1.3 * float(flat.mean()))
+		red_edge, red_flat = self.paint("red", edge=1.0), self.paint("red", edge=0.0)
+		self.assertTrue(self.np.allclose(red_edge, red_flat))
+
+	def test_an_edge_in_a_hollow_does_not_wear(self):
+		# a concave edge: the cavity's rays meet the faces beside it
+		hollow, flat = self.paint("black", edge=1.0, cavity=0.5), self.paint("black", edge=0.0, cavity=0.5)
+		self.assertTrue(self.np.allclose(hollow, flat))
+
+	def test_dust_settles_in_the_hollows_and_on_what_faces_up(self):
+		hollow, open_ = self.paint("black", cavity=0.4), self.paint("black", cavity=1.0)
+		self.assertGreater(float(hollow.mean()), 1.2 * float(open_.mean()))
+		# the same patch facing up, with and without the share that settles
+		# on what faces up
+		up = self.paint("black", normal=(0.0, 0.0, 1.0))
+		bare = self.paint("black", normal=(0.0, 0.0, 1.0), spec={**self.spec, "dust": {**self.spec["dust"], "up": 0.0}})
+		self.assertGreater(float(up.mean()), 1.03 * float(bare.mean()))
+
+	def test_the_weave_marks_the_cushions_alone(self):
+		cushion = self.paint("cushion").mean(-1)
+		plain = self.paint("cushion", spec={**self.spec, "weave": {**self.spec["weave"], "depth": 0.0}}).mean(-1)
+		self.assertGreater(float(cushion.std() / cushion.mean()), 1.1 * float(plain.std() / plain.mean()))
+		grey = self.paint("grey", spec={**self.spec, "weave": {**self.spec["weave"], "finishes": ["cushion", "grey"]}}).mean(-1)
+		self.assertTrue(self.np.allclose(self.paint("grey").mean(-1), self.paint("grey", spec={**self.spec, "weave": {**self.spec["weave"], "depth": 0.0}}).mean(-1)))
+		self.assertFalse(self.np.allclose(grey, self.paint("grey").mean(-1)))
+		# its cells repeat at the pitch: the patch's columns' means, a
+		# millimetre apart, correlate most at the pitch's lag
+		np = self.np
+		columns = cushion.mean(0) - cushion.mean()
+		lags = range(4, 15)
+		best = max(lags, key=lambda k: float(np.dot(columns[:-k], columns[k:])) / (len(columns) - k))
+		self.assertAlmostEqual(best * 0.001, self.spec["weave"]["pitch"] * 0.0254, delta=0.0015)
+
+	def test_it_paints_the_same_every_run(self):
+		self.assertTrue(self.np.array_equal(self.paint("grey", edge=0.5, cavity=0.9), self.paint("grey", edge=0.5, cavity=0.9)))
+
+	def test_a_band_of_rows_at_a_time_paints_as_the_whole_atlas_at_once(self):
+		# two islands of cushion and grey 2 m apart on the jet, uncovered rows
+		# and a column between them and round them, every bake varying: the
+		# paint and the normal map a few rows at a time (finish.bands()) are
+		# the same to the bit as in one band
+		import finish
+		np = self.np
+		rng = np.random.default_rng(5)
+		j, i = np.mgrid[0:45, 0:30].astype(float)
+		where = np.stack([i * 0.001, j * 0.0012, 0.0003 * np.sin(i / 3.0)], -1)
+		where[23:, :, 0] += 2.0
+		surface = np.where(j < 23, self.names.index("cushion") + 1.0, self.names.index("grey") + 1.0)
+		surface[20:26], surface[:, 14], surface[:2], surface[-2:] = 0.0, 0.0, 0.0, 0.0
+		baked = {"finish": surface, "where": where, "normal": np.broadcast_to(np.array([0.0, 0.3, 0.95]), (45, 30, 3)).copy(),
+			"occlusion": rng.uniform(0.3, 1.0, (45, 30)), "cavity": rng.uniform(0.7, 1.0, (45, 30)), "bevel": np.clip(0.5 + rng.normal(0.0, 0.05, (45, 30, 3)) + [0.0, 0.0, 0.45], 0.0, 1.0)}
+		whole, normals = self.space["painted"](baked, self.names, self.spec), self.space["normalled"](baked, self.names, self.spec)
+		band = finish.BAND
+		try:
+			finish.BAND = 4
+			self.assertTrue(np.array_equal(self.space["painted"](baked, self.names, self.spec), whole))
+			self.assertTrue(np.array_equal(self.space["normalled"](baked, self.names, self.spec), normals))
+		finally:
+			finish.BAND = band
+
+	def test_the_normal_map_carries_the_bevels_turn_and_is_flat_on_a_flat_face(self):
+		np = self.np
+		flat = self.bumps("black")
+		self.assertTrue(np.allclose(flat, (0.0, 0.0, 1.0), atol=0.01))
+		turned = self.bumps("black", edge=1.0)
+		self.assertAlmostEqual(float(turned[..., 2].mean()), 1.0 - self.spec["wear"]["edge"], delta=0.01)
+
+	def test_the_normal_map_raises_the_cushions_weave_alone(self):
+		# the weave's pads and grooves tilt the cushion's normals about the face,
+		# both ways along each axis; the grey beside it stays flat
+		np = self.np
+		cushion = self.bumps("cushion")
+		self.assertGreater(float(np.abs(cushion[..., 0]).max()), 0.05)
+		self.assertGreater(float(np.abs(cushion[..., 1]).max()), 0.05)
+		self.assertLess(abs(float(cushion[..., 0].mean())), 0.02)
+		self.assertTrue(np.allclose(self.bumps("grey"), (0.0, 0.0, 1.0), atol=0.01))
+		self.assertTrue(np.allclose(np.linalg.norm(cushion, axis=-1), 1.0, atol=0.02))
+
+
 # A driver that loads cockpit.py as a module (its main() does not run) and
 # writes what simple() and figure() return, in inches: run inside Blender
 DRIVER = r"""
@@ -1505,6 +1653,133 @@ def drive(layout, posed=()):
 	if run.returncode:
 		raise AssertionError(run.stdout[-3000:] + run.stderr[-3000:])
 	return json.loads(out.read_text())
+
+
+BAND = r"""
+import sys
+sys.path.insert(0, %(here)r)
+import bpy
+import numpy as np
+import cockpit as d
+args = sys.argv[sys.argv.index("--") + 1:]
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+scene.world = bpy.data.worlds.new("world")
+scene.render.engine = "CYCLES"
+scene.cycles.device = "CPU"
+scene.cycles.samples = 1
+material = bpy.data.materials.new("panels")
+material.use_nodes = True
+nodes, links = material.node_tree.nodes, material.node_tree.links
+geometry, emission = nodes.new("ShaderNodeNewGeometry"), nodes.new("ShaderNodeEmission")
+# a tenth of the place, within the 8-bit image's range
+scale = nodes.new("ShaderNodeVectorMath")
+scale.operation = "SCALE"
+scale.inputs["Scale"].default_value = 0.1
+links.new(geometry.outputs["Position"], scale.inputs[0])
+links.new(scale.outputs["Vector"], emission.inputs["Color"])
+links.new(emission.outputs["Emission"], nodes["Material Output"].inputs["Surface"])
+target = nodes.new("ShaderNodeTexImage")
+nodes.active = target
+SIZE = 64
+objects = []
+# two meshes, an island each, a grid of cells 8 texels by 5 (no triangle's
+# edge through a texel's centre) running across the bands' edges
+for name, (left, bottom, columns, rows) in (("a", (4, 3, 3, 7)), ("b", (36, 10, 3, 10))):
+	vertices, uvs, faces = [], [], []
+	for j in range(rows + 1):
+		for i in range(columns + 1):
+			u, v = left + 8 * i, bottom + 5 * j
+			vertices.append((u / 10, v / 10, 0.002 * u * v))
+			uvs.append((u / SIZE, v / SIZE))
+	for j in range(rows):
+		for i in range(columns):
+			k = j * (columns + 1) + i
+			faces.append((k, k + 1, k + columns + 2, k + columns + 1))
+	mesh = bpy.data.meshes.new(name)
+	mesh.from_pydata(vertices, [], faces)
+	layer = mesh.uv_layers.new(name="UVMap")
+	for loop in mesh.loops:
+		layer.data[loop.index].uv = uvs[loop.vertex_index]
+	mesh.materials.append(material)
+	o = bpy.data.objects.new(name, mesh)
+	scene.collection.objects.link(o)
+	objects.append(o)
+
+
+def run():
+	bpy.ops.object.select_all(action="DESELECT")
+	for o in objects:
+		o.select_set(True)
+	bpy.context.view_layer.objects.active = objects[0]
+	bpy.ops.object.bake(type="EMIT", use_clear=True, margin=3, margin_type="EXTEND")
+
+
+def layers():
+	out = []
+	for o in objects:
+		uv = np.empty(len(o.data.uv_layers.active.data) * 2, np.float32)
+		o.data.uv_layers.active.data.foreach_get("uv", uv)
+		out.append(uv)
+	return np.concatenate(out)
+
+
+before = layers()
+image = bpy.data.images.new("whole", SIZE, SIZE, alpha=False, float_buffer=True)
+image.colorspace_settings.name = "Non-Color"
+target.image = image
+run()
+np.save(args[0] + "/whole.npy", d.texels(image))
+byte = bpy.data.images.new("byte", SIZE, SIZE, alpha=False)
+target.image = byte
+run()
+np.save(args[0] + "/byte.npy", d.texels(byte))
+np.save(args[0] + "/banded.npy", d.banded(objects, [target], SIZE, 3, run, rows=16))
+np.save(args[0] + "/bytes.npy", d.banded(objects, [target], SIZE, 3, run, rows=16, data=False))
+np.save(args[0] + "/bare.npy", d.banded(objects, [target], SIZE, 0, run, rows=16))
+np.save(args[0] + "/uvs.npy", np.stack([before, layers()]))
+"""
+
+
+class BandTest(unittest.TestCase):
+	# cockpit.py banded(): a bake a band of rows at a time, each band's image
+	# with the bake's margin in rows either side, gives what the whole atlas
+	# baked at once does, its margin included, and leaves the UVs as they
+	# were
+	@classmethod
+	def setUpClass(cls):
+		import numpy
+		folder = Path(tempfile.mkdtemp(prefix="band"))
+		script = folder / "driver.py"
+		script.write_text(BAND % {"here": str(HERE)})
+		run = subprocess.run(["blender", "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(script), "--", str(folder)],
+			capture_output=True, text=True, timeout=600)
+		if run.returncode:
+			raise AssertionError(run.stdout[-3000:] + run.stderr[-3000:])
+		cls.out = {k: numpy.load(folder / f"{k}.npy") for k in ("whole", "banded", "byte", "bytes", "bare", "uvs")}
+		cls.np = numpy
+
+	def test_the_bands_bake_what_the_whole_atlas_does(self):
+		whole, banded = self.out["whole"], self.out["banded"]
+		reached = whole[..., :3].any(-1)   # the faces' texels and the margin round them
+		self.assertGreater(int(reached.sum()), 1000)
+		self.np.testing.assert_array_equal(banded[..., :3].any(-1), reached)
+		self.np.testing.assert_allclose(banded, whole, atol=1e-5)
+
+	def test_the_bands_bake_8_bits_as_the_whole_atlas_does(self):
+		# a colour bake's bands in 8 bits, as Blender keeps the whole atlas's
+		whole, banded = self.out["byte"], self.out["bytes"]
+		self.assertGreater(len(self.np.unique(whole)), 50)
+		self.np.testing.assert_array_equal(banded, whole)
+
+	def test_the_margin_reaches_across_the_bands_edges(self):
+		# told to take no rows past its own, a band's margin at its edges
+		# misses what lies past them: the islands cross the edges
+		self.assertGreater(float(self.np.abs(self.out["bare"] - self.out["whole"]).max()), 1e-3)
+
+	def test_the_uvs_are_as_they_were(self):
+		before, after = self.out["uvs"]
+		self.np.testing.assert_array_equal(after, before)
 
 
 class SimpleTest(unittest.TestCase):
