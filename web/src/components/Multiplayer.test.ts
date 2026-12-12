@@ -117,15 +117,27 @@ describe('the lobby chat', () => {
 })
 
 describe('the loadout', () => {
+  // The dialog's content stays mounted for its exit animation: read from
+  // pending, now null, a join's editor re-rendered as the create form's fight
+  // and armed that fight's loadout under the join already sent.
+  it('keeps the fight the loadout dialog was opened for while it closes, and arms anchored teams as BVR', () => {
+    expect(source).toContain('const shown = pending ?? opened.current')
+    expect(source).toMatch(/\{loadout\(\s*shown\?\.kind === 'join'/)
+    expect(source).toMatch(/\{shown\?\.kind === 'create' \?/)
+    expect(source).toMatch(/parameters: \{ weapons, \.\.\.\(mode === 'joust' \? \{ start \} : \{\}\), \.\.\.\(mode === 'teams' \? \{ spaced \} : \{\}\) \}/)
+  })
   it('spells the centre station as the rest of the base English does (#119)', () => {
     expect(menu).toContain('<Trans>Centreline</Trans>')
     expect(menu).not.toContain('Centerline')
   })
 
   it('arms each start with the loadout it keeps, single player\u2019s and a match\u2019s, and offers no presets (#293)', () => {
-    expect(menu).toMatch(/<Armed\s+config=\{config\}\s+onChange=\{onChange\}\s+start=\{start_of\(config\)\}\s+fight=\{solo\(config\)\}/)
-    expect(menu).toMatch(/<Armed\s+config=\{config\}\s+onChange=\{onChange\}\s+start=\{fight_of\(fight\)\}\s+fight=\{rival\(fight\)\}/)
-    expect(menu).toMatch(/useEffect\(\(\) => \{\s*if \(config\.armed !== start\) onChange\(arm\(config, start\)\)\s*\}, \[config, onChange, start\]\)/) // a change of start puts its loadout in hand
+    expect(menu).toMatch(/<Armed\s+config=\{config\}\s+settled=\{settled\}\s+onChange=\{onChange\}\s+start=\{start_of\(config\)\}\s+fight=\{solo\(config\)\}/)
+    expect(menu).toMatch(/<Armed\s+config=\{config\}\s+settled=\{settled\}\s+onChange=\{onChange\}\s+start=\{fight_of\(fight\)\}\s+fight=\{rival\(fight\)\}/)
+    expect(menu).toMatch(/<MissionPanel\s+config=\{config\}\s+settled=\{settled\}/)
+    // A change of start puts its loadout in hand, once config/load has answered:
+    // an arm before it is an edit the load lays over the saved kept loadouts.
+    expect(menu).toMatch(/useEffect\(\(\) => \{\s*if \(settled && config\.armed !== start\) onChange\(arm\(config, start\)\)\s*\}, \[config, settled, onChange, start\]\)/)
     expect(menu).not.toMatch(/onPreset|preset_cell|DropdownMenu|t`Presets`/)
     expect(menu).toContain("<div className='flex flex-col justify-end'>{[5].map(cell)}</div>") // the centreline alone at the middle column's foot
   })

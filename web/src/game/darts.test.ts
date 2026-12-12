@@ -5,14 +5,15 @@
 import { describe, it, expect } from 'vitest'
 import { parseDarts, DART_STRIDE, DART_MOST } from './darts'
 
-// dart packs one 28-byte record: position f32x3, velocity f32x3, shooter u8,
-// flags u8, number u16 (LE).
+// dart packs one record: position f32x3, velocity f32x3, shooter u8, flags
+// u8, number u16 (LE), target u8 (0xff for none).
 function dart(
   position: [number, number, number],
   velocity: [number, number, number],
   shooter: number,
   flags = 0,
-  number = 0
+  number = 0,
+  target = 0xff
 ): Uint8Array {
   const b = new Uint8Array(DART_STRIDE)
   const v = new DataView(b.buffer)
@@ -21,6 +22,7 @@ function dart(
   v.setUint8(24, shooter)
   v.setUint8(25, flags)
   v.setUint16(26, number, true)
+  v.setUint8(28, target)
   return b
 }
 
@@ -43,6 +45,10 @@ describe('parseDarts', () => {
         radar: false,
         burning: false,
         number: 0,
+        target: -1,
+        seeker: 0,
+        chaff: false,
+        spent: false,
       },
       {
         position: [8, 9, 10],
@@ -51,6 +57,10 @@ describe('parseDarts', () => {
         radar: false,
         burning: false,
         number: 0,
+        target: -1,
+        seeker: 0,
+        chaff: false,
+        spent: false,
       },
     ])
   })
@@ -58,7 +68,27 @@ describe('parseDarts', () => {
   it("reads the round's own number, which names its RWR symbol (#253)", () => {
     const out = parseDarts(concat([dart([1, 2, 3], [4, 5, 6], 7 | 0x80, 1, 4471), dart([8, 9, 10], [11, 12, 13], 2, 0, 9)]))
     expect(out.map((d) => d.number)).toEqual([4471, 9])
-    expect(DART_STRIDE).toBe(28) // world air.go dart_record, in the same release
+    expect(DART_STRIDE).toBe(29) // world air.go dart_record, in the same release
+  })
+
+  it("reads what the weapon view shows of his own AIM-120: its target, seeker phase and chaff hold (#298)", () => {
+    const out = parseDarts(
+      concat([
+        dart([1, 2, 3], [4, 5, 6], 0x80, 1 | (2 << 2), 4, 9),
+        dart([1, 2, 3], [4, 5, 6], 0x80, 1 | (1 << 2) | 16, 5, 0),
+        dart([1, 2, 3], [4, 5, 6], 0x80, 3 << 2, 6),
+      ])
+    )
+    expect(out.map((d) => [d.target, d.seeker, d.chaff, d.burning])).toEqual([
+      [9, 2, false, true],
+      [0, 1, true, true],
+      [-1, 3, false, false],
+    ])
+  })
+
+  it('reads a round whose time has run out, on any round (#302)', () => {
+    const out = parseDarts(concat([dart([1, 2, 3], [4, 5, 6], 0x80 | 5, 32 | (3 << 2), 7), dart([1, 2, 3], [4, 5, 6], 5, 0, 8)]))
+    expect(out.map((d) => d.spent)).toEqual([true, false])
   })
 
   it('reads the round kind from the shooter byte high bit (#27)', () => {

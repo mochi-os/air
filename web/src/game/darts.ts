@@ -3,7 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
-// Missile "dart" parser for the poses datagram. The 26-byte records arrive from
+// Missile "dart" parser for the poses datagram. The records arrive from
 // an UNTRUSTED server as an opaque byte string, so float fields are validated
 // here (the CBOR finite guard never sees floats packed inside a byte string)
 // and the record count is capped.
@@ -15,6 +15,13 @@ export type Dart = {
   radar: boolean // the round's kind (#27): an AIM-120 rather than a heater
   burning: boolean // the motor still burns: the flame drawn at its nozzle
   number: number // the round's own name (its launch count, low 16 bits): what keeps one RWR symbol per round as it closes (#253)
+  // What the weapon view shows of the recipient's own AIM-120 (#298), sent on
+  // no other round: the slot it goes for (-1 for none), its seeker's phase
+  // (0 midcourse, 1 active, 2 pitbull, 3 loose) and a chaff hold.
+  target: number
+  seeker: number
+  chaff: boolean
+  spent: boolean // its time has run out (#302), on every round: it falls with its seeker dead, and no warning receiver answers it
 }
 
 // DART_MOST caps the rendered darts: the server sends the nearest six, so a
@@ -24,9 +31,11 @@ export const DART_MOST = 6
 // DART_STRIDE is the wire size of one dart: position f32x3, velocity f32x3,
 // shooter u8 (its high bit the round's kind), flags u8 (bit 0 the motor
 // burning, bit 1 a stray: a round the slot's present jet did not fire, its
-// pilot gone), number u16 — all little-endian, matching the server's
+// pilot gone; bits 2-3 the seeker's phase and bit 4 a chaff hold, on his own
+// AIM-120s only; bit 5 its time run out), number u16, target u8 (0xff for none, and on every round
+// not his own AIM-120) — all little-endian, matching the server's
 // dart_record.
-export const DART_STRIDE = 28
+export const DART_STRIDE = 29
 
 // parseDarts decodes darts from the missile byte string. A length that is not a
 // whole number of records is a build/stride mismatch and yields no darts (show
@@ -68,6 +77,10 @@ export function parseDarts(missiles: Uint8Array): Dart[] {
       radar: (who & 0x80) !== 0,
       burning: (flags & 1) !== 0,
       number: view.getUint16(base + 26, true),
+      target: view.getUint8(base + 28) === 0xff ? -1 : view.getUint8(base + 28),
+      seeker: (flags >> 2) & 3,
+      chaff: (flags & 16) !== 0,
+      spent: (flags & 32) !== 0,
     })
   }
   return list

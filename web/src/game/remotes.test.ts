@@ -132,7 +132,7 @@ describe('the weapon view', () => {
     note: (t: number) => void
     darts: () => Round[]
     watched: () => number
-    flying: () => { key: string; age: number; aim: unknown }[]
+    flying: () => { key: string; age: number; aim: unknown; motion?: unknown; name?: string; state?: string }[]
     replay: (list: Round[]) => void
     seek: () => void
     stale: () => void
@@ -140,14 +140,16 @@ describe('the weapon view', () => {
   }
   // rig lifts the view's engine half with the real views.ts beneath it: the
   // single player's rounds, or a match's darts, and the view it starts in
-  const rig = (missiles: Round[], view = 'hud', darts: Round[] = [], cfg: Record<string, unknown> = {}): Rig =>
+  const rig = (missiles: Round[], view = 'hud', darts: Round[] = [], cfg: Record<string, unknown> = {}, jets: Record<number, Round> = {}): Rig =>
     new Function(
       'views',
       'missiles',
       'darts',
       'view',
       'saved_cfg',
-      `const { follow, newer, oldest, retake, vantage_load, vantage_next, vantage_place, watch_on } = views
+      'jets',
+      `const { follow, newer, oldest, retake, vantage_load, vantage_next, vantage_place, watch_on, framing } = views
+       const remotes=new Map(Object.entries(jets).map(([slot,jet])=>[Number(slot),jet])), bandit={ group:{ visible:true } }
        let sim_time=0, playback=null, playback_weapons=[], hist_valid=true
        const MULTIPLAYER=darts.length>0, net=MULTIPLAYER?{ slot:3, darts, dartsAt:performance.now() }:null
        const theatre={ inward:null }, earth_point=(r,p)=>p, earth_vector=(r,v)=>v
@@ -160,13 +162,14 @@ describe('the weapon view', () => {
        ${line('const dart_seen=new Map();')}
        ${line('const decoyed=new WeakMap();')}
        ${line('const CHAFF_HELD=')}
-       ${['dart_note', 'watched_dart', 'weapon_aim', 'weapons_flying', 'weapon_press', 'vantage_press', 'weapon_camera'].map(lift).join('\n')}
+       ${line('const DART_SEEKERS=')}
+       ${['dart_note', 'watched_dart', 'weapon_aim', 'on_chaff', 'weapon_motion', 'seeing', 'seeker_word', 'weapons_flying', 'weapon_press', 'vantage_press', 'weapon_camera'].map(lift).join('\n')}
        return { press:()=>weapon_press("key"), shift:()=>vantage_press("key"), frame:(t)=>{ sim_time=t; weapon_camera(); }, note:(t)=>{ sim_time=t; dart_note(); },
          flying:()=>weapons_flying(),
          darts:()=>net.darts, watched:()=>watched_dart(), replay:(list)=>{ playback={}; playback_weapons=list; }, seek:()=>{ rewatch=!!watch; }, stale:()=>{ net.dartsAt=performance.now()-1500; },
          state:()=>({ view:cfg.view, watch:watch&&watch.key, ended:watch&&watch.ended, vantage, notices, saved, looked, eyes }) }`
-    )(views, missiles, darts, view, cfg) as Rig
-  const bandit = { pos: { x: 5000, y: 3000, z: 0 }, group: { visible: true } }
+    )(views, missiles, darts, view, cfg, jets) as Rig
+  const bandit = { pos: { x: 5000, y: 3000, z: 0 }, velx: -200, vely: 0, velz: 0, group: { visible: true } }
   const heater = (flew: number, extra: Round = {}): Round => ({ active: true, enemy: false, kind: '9m', flew, px: 0, py: 3000, pz: 0, vx: 300, vy: 0, vz: 0, target: bandit, loose: false, blind: 0, ...extra })
 
   it("rides the oldest of the pilot's own rounds, never the bandit's", () => {
@@ -226,18 +229,128 @@ describe('the weapon view', () => {
     r.frame(7)
     expect(r.state()).toMatchObject({ view: 'weapon', watch: 'm1', ended: null })
   })
-  it('moves the camera on Shift+6, saving it, and places it there', () => {
-    const r = rig([heater(1)], 'hud', [], { vantage: 'behind' })
+  it('opens behind the round, moves the camera on Shift+6, saving it, and places it there', () => {
+    const r = rig([heater(1)])
     r.press()
     r.frame(1)
-    expect(r.state().eyes[0]).toEqual([-15, 3003, 0]) // behind the round, above the line
+    expect(r.state().eyes[0]).toEqual([-15, 3003, 0]) // behind the round, above the line (#298)
     r.shift()
     r.frame(2)
-    expect(r.state()).toMatchObject({ vantage: 'target', saved: [{ vantage: 'target' }] })
-    expect(r.state().eyes[1]).toEqual([5030, 3006, 0]) // beyond the bandit
-    expect(r.state().looked[1]).toEqual([0, 3000, 0]) // looking back at the round
+    expect(r.state()).toMatchObject({ vantage: 'weapon', saved: [{ vantage: 'weapon' }] })
+    expect(r.state().eyes[1]).toEqual([2, 3000, 0]) // just ahead of its nose
+    r.shift()
+    r.frame(3)
+    expect(r.state()).toMatchObject({ vantage: 'target', saved: [{ vantage: 'weapon' }, { vantage: 'target' }] })
+    expect(r.state().eyes[2]).toEqual([5030, 3006, 0]) // beyond the bandit
+    expect(r.state().looked[2]).toEqual([0, 3000, 0]) // looking back at the round
   })
-  it("rides a match's own AMRAAMs from their darts, aimed along their path, and none of another's", () => {
+  // The endgame (#298): from behind, the camera moves onto the nose for the
+  // last seconds; a pilot who chose the view from the target keeps it.
+  it('closes onto the nose for the last seconds before the round arrives', () => {
+    const near = { ...bandit, pos: { x: 600, y: 3000, z: 0 }, velx: 0 }
+    const r = rig([heater(1, { target: near })])
+    r.press()
+    r.frame(1)
+    expect(r.state().eyes[0]).toEqual([2, 3000, 0])
+    const kept = rig([heater(1, { target: near })], 'hud', [], { vantage: 'target' })
+    kept.press()
+    kept.frame(1)
+    expect(kept.state().eyes[0]).toEqual([630, 3006, 0])
+  })
+  it('names each round and what its seeker is doing, for the caption', () => {
+    const named = (m: Round) => {
+      const f = rig([m]).flying()[0]
+      return [f.name, f.state]
+    }
+    expect(named(heater(1))).toEqual(['AIM-9M', 'track'])
+    expect(named(heater(1, { blind: 1, lx: 1, ly: 2, lz: 3 }))).toEqual(['AIM-9M', 'lure'])
+    expect(named(heater(1, { loose: true }))).toEqual(['AIM-9M', 'loose'])
+    const amraam = (extra: Round): Round => ({ ...heater(3), kind: '120c', ...extra })
+    expect([0, 1, 2, 3].map((phase) => named(amraam({ phase }))[1])).toEqual(['midcourse', 'active', 'pitbull', 'loose'])
+    expect(named(amraam({ phase: 1 }))[0]).toBe('AIM-120C')
+    const cloud = amraam({ phase: 1, target: { ...bandit, bloom: { x: 4900, y: 2950, z: 0 } }, took: 0 })
+    const r = rig([cloud])
+    r.flying()
+    cloud.took = 1
+    expect(r.flying()[0].state).toBe('chaff')
+  })
+  // A lost AIM-120, or one spent and falling (#302), guides on nothing: the
+  // view follows its path down rather than looking at the jet it was fired at.
+  it('looks along the path of an AIM-120 that is lost or spent, and of a dart whose seeker is', () => {
+    expect(rig([{ ...heater(3), kind: '120c', phase: 3 }]).flying()[0].aim).toBeNull()
+    const jet = { pos: { x: 9000, y: 3100, z: 50 }, velx: -250, vely: 0, velz: 5, group: { visible: true } }
+    const dart = { position: [0, 3000, 0], velocity: [300, 0, 0], shooter: 3, radar: true, number: 7, target: 5, seeker: 3, chaff: false, spent: true }
+    expect(rig([], 'hud', [dart], {}, { 5: jet }).flying()[0]).toMatchObject({ aim: null, state: 'loose' })
+  })
+  // heard runs a match's warning receiver over the darts and answers the
+  // seekers it hands the set.
+  function heard(darts: Record<string, unknown>[]) {
+    const seen = { seekers: [] as { id: string }[] }
+    new Function('darts', 'seen', `const MULTIPLAYER=true, running=true, presenting=false, net={ slot:2, darts, emitters:new Map() }, remotes=new Map();
+       const ownship={ pos:{ x:0, y:3000, z:0 } }, theatre={ inward:null }, earth_point=(r,p)=>p, earth_vector=(r,v)=>v;
+       const RWR={ step:(dt,own,emitters,random,seekers)=>{ seen.seekers=seekers; return { fresh:0 }; } };
+       let rwr_fresh=0;
+       ${lift('rwr_step')}
+       rwr_step(1/60);`)(darts, seen)
+    return seen.seekers.map((s) => s.id)
+  }
+  it('answers no spent dart on the warning receiver (#302): its seeker is dead', () => {
+    const inbound = { position: [6000, 3000, 0], velocity: [-700, 0, 0], shooter: 7, radar: true, spent: false }
+    expect(heard([{ ...inbound, number: 1 }, { ...inbound, number: 2, spent: true }])).toEqual(['m1'])
+  })
+  // burst runs net_event over the events and answers the bursts it drew.
+  function burst(events: Record<string, unknown>[]) {
+    const seen: number[][] = []
+    new Function('events', 'seen', `const net={ slot:2 }, remotes=new Map();
+       const theatre_point=(p)=>({ x:p.x+1, y:p.y, z:p.z }), explosion_at=(x,y,z)=>seen.push([x,y,z]);
+       ${lift('net_event')}
+       for(const e of events) net_event(e);`)(events, seen)
+    return seen
+  }
+  it("bursts another's spent 9M where the server's round was, and not our own, whose visual bursts itself (#302)", () => {
+    expect(burst([{ kind: 'destruct', slot: 7, position: [10, 20, 30] }])).toEqual([[11, 20, 30]]) // the server's frame, into the engine's
+    expect(burst([{ kind: 'destruct', slot: 2, position: [10, 20, 30] }])).toEqual([])
+    expect(burst([{ kind: 'destruct', slot: 7 }])).toEqual([])
+  })
+  it('gives the speed of what a round guides on, and none for a flare or a chaff cloud', () => {
+    expect(rig([heater(1)]).flying()[0].motion).toEqual({ x: -200, y: 0, z: 0 })
+    expect(rig([heater(1, { blind: 1, lx: 1, ly: 2, lz: 3 })]).flying()[0].motion).toBeNull()
+    expect(rig([heater(1, { loose: true })]).flying()[0].motion).toBeNull()
+  })
+  it("looks at the jet the server names for a match's own AMRAAM, and at nothing on chaff or a jet unseen", () => {
+    const dart = (extra: Round) => ({ position: [0, 3000, 0], velocity: [300, 0, 0], shooter: 3, radar: true, number: 7, target: 5, seeker: 2, chaff: false, ...extra })
+    const jet = { pos: { x: 9000, y: 3100, z: 50 }, velx: -250, vely: 0, velz: 5, group: { visible: true } }
+    const first = (extra: Round, jets: Record<number, Round> = { 5: jet }) => rig([], 'hud', [dart(extra)], {}, jets).flying()[0]
+    expect(first({})).toMatchObject({ key: 'd7', aim: { x: 9000, y: 3100, z: 50 }, motion: { x: -250, y: 0, z: 5 }, name: 'AIM-120C', state: 'pitbull' })
+    expect(first({ chaff: true, seeker: 1 })).toMatchObject({ aim: null, motion: null, state: 'chaff' })
+    expect(first({}, { 5: { ...jet, group: { visible: false } } })).toMatchObject({ aim: null, motion: null })
+    expect(first({ target: -1, seeker: 0 })).toMatchObject({ aim: null, state: 'midcourse' })
+  })
+  it('captions the round and boxes what it goes for with its range, while it flies', () => {
+    const drawn = new Function(
+      'views',
+      `const { framing, STATES } = views
+       const texts=[], boxes=[]
+       const hctx={ save(){}, restore(){}, setLineDash(){}, strokeRect:(x,y,w,h)=>boxes.push([x,y,w,h]), fillText:(t)=>texts.push(t) }
+       const THREE={ Vector3: class { set(x,y,z){ this.x=x; this.y=y; this.z=z; return this; } } }
+       const proj_point=(v,out)=>v.x>0?(out[0]=400,out[1]=300,out):null
+       const GR="#0f0", HW=800, HH=600, translate=(t)=>"<"+t+">"
+       let vantage="behind", watch={ key:"m0", age:75.6, position:{ x:0, y:3000, z:0 }, velocity:{ x:300, y:0, z:0 }, aim:{ x:3704, y:3000, z:0 }, name:"AIM-120C", state:"pitbull", ended:null, back:"hud" }
+       ${line('const _weapon_aim=')}
+       ${lift('weapon_overlay')}
+       const take=()=>{ weapon_overlay(); const seen={ texts:[...texts], boxes:[...boxes] }; texts.length=0; boxes.length=0; return seen; }
+       const flying=take(); vantage="target"; const beyond=take(); vantage="behind"
+       watch={ ...watch, aim:null, state:"midcourse", age:4 }; const blind=take()
+       watch={ ...watch, ended:3 }; const gone=take()
+       return { flying, beyond, blind, gone }`
+    )(views)
+    expect(drawn.flying).toEqual({ texts: ['2.0 NM', 'AIM-120C · 1:15 · <TRACKING>'], boxes: [[386, 286, 28, 28]] })
+    expect(drawn.beyond).toEqual({ texts: ['AIM-120C · 1:15 · <TRACKING>'], boxes: [] }) // from the target the jet is 30 m off
+    expect(drawn.blind).toEqual({ texts: ['AIM-120C · 0:04 · <MIDCOURSE>'], boxes: [] })
+    expect(drawn.gone).toEqual({ texts: [], boxes: [] })
+    expect(engine).toContain('\tif(cfg.view==="weapon") weapon_overlay();\n\tif(cfg.view!=="hud" && cfg.view!=="cockpit"){ return; }')
+  })
+  it("rides a match's own AMRAAMs from their darts, and none of another's", () => {
     const dart = (number: number, shooter: number, radar = true) => ({ position: [0, 3000, 0], velocity: [300, 0, 0], shooter, radar, number })
     const r = rig([], 'hud', [dart(7, 3), dart(8, 5), dart(9, 3, false)])
     const list = r.flying()
@@ -1003,7 +1116,7 @@ const track = (objects: Record<number, Life[]>) =>
 function replay(text: string, view = 'chase') {
   type Frame = { clock: number; shown: boolean; fate: unknown; killer: unknown; ejected: unknown; crash: unknown }
   const names = ['playback_arm', 'playback_local', 'playback_messages', 'playback_own', 'playback_jet', 'playback_fallen', 'playback_death', 'playback_life', 'playback_seek', 'playback_step', 'lost', 'own_park']
-  const real = new Set(['Math', 'Number', 'Set', 'Map', 'String', 'JSON', 'Float64Array', 'NaN', 'Infinity', 'undefined', 'parseFloat'])
+  const real = new Set(['Math', 'Number', 'Set', 'Map', 'String', 'JSON', 'Float64Array', 'NaN', 'Infinity', 'undefined', 'parseFloat', 'parseInt'])
   const inert: unknown = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : k === Symbol.iterator ? () => [][Symbol.iterator]() : inert), apply: () => inert, construct: () => inert as object })
   const jets = new Map<number, unknown>(), blasts: { clock: number; lane: number; kind: unknown }[] = [], drawn: { clock: number; ids: number[] }[] = []
   const ownship = { group: { visible: true, position: new THREE.Vector3(), quaternion: inert }, pos: new THREE.Vector3(), fate: undefined as unknown }
@@ -1042,9 +1155,36 @@ function replay(text: string, view = 'chase') {
     out.seek(t)
     vars.playback_held = false // the end holds it
   }
-  return { step, through, blasts, drawn, seek, duration, group: ownship.group }
+  return { step, through, blasts, drawn, seek, duration, group: ownship.group, weapons: () => vars.playback_weapons as { key: string; aim: unknown; motion: { x: number; y: number; z: number } | null; name: string; state: string }[] }
 }
 const many = (n: number, data: Life): Life[] => Array.from({ length: n }, () => data)
+
+// A replay's weapon view (#298) reads each of the pilot's rounds from the
+// recording: its name and Seeker for the caption, and the jet it is locked to,
+// which it looks at and marks, with that jet's speed for the endgame.
+describe("a replay's weapon view", () => {
+  it("names the pilot's round and its seeker state, and looks at the jet it is locked to", () => {
+    const at = (k: number, lane: number, x = 20 * k) => point(theatre.outward, { x, y: 3000, z: 500 * lane })
+    const text = acmi(
+      Array.from({ length: 4 }, (_, k) => ({
+        time: k / 10,
+        objects: [
+          { id: 1, ...at(k, 0), roll: 0, pitch: 0, yaw: 90, name: 'FA-18C', label: 'P1', colour: 'Blue', kind: 'Air+FixedWing' },
+          { id: 12, ...at(k, 1), roll: 0, pitch: 0, yaw: 90, name: 'FA-18C', label: 'P12', colour: 'Red', kind: 'Air+FixedWing' },
+          { id: 300, ...at(k, 0, 100 + 60 * k), roll: 0, pitch: 0, yaw: 90, name: 'AIM-120C', label: '120C', colour: 'Blue', kind: 'Weapon+Missile', round: { shooter: 1, target: 12, seeker: 'pitbull', motor: true } },
+        ] as Recorded[],
+      })),
+      new Date(0),
+      't'
+    )
+    const r = replay(text)
+    r.through(0.25)
+    const [round] = r.weapons()
+    expect(round).toMatchObject({ key: 'r300', name: 'AIM-120C', state: 'pitbull' })
+    expect(round.aim).not.toBeNull()
+    expect(Math.hypot(round.motion!.x, round.motion!.y, round.motion!.z)).toBeCloseTo(200, -1) // the jet's 20 m each tenth of a second
+  })
+})
 
 // A match's recording holds several of the pilot's lives on one object: he is
 // written once as he dies, not at all until he respawns, and then alive again.

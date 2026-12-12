@@ -7,9 +7,13 @@ import {
   BACK,
   BEHIND,
   BEYOND,
+  CLOSE,
   HOLD,
+  LEAVE,
   RISE,
+  arrival,
   declutter_load,
+  framing,
   follow,
   newer,
   oldest,
@@ -87,11 +91,16 @@ function round(key: string, age: number, aim: { x: number; y: number; z: number 
 }
 
 describe("the weapon view's camera", () => {
-  it('steps from the weapon to behind it to its target, and round', () => {
-    expect([vantage_next('weapon'), vantage_next('behind'), vantage_next('target')]).toEqual(['behind', 'target', 'weapon'])
+  it('steps from behind the weapon to on it to its target, and round', () => {
+    expect([vantage_next('behind'), vantage_next('weapon'), vantage_next('target')]).toEqual(['weapon', 'target', 'behind'])
   })
-  it('reads the saved camera, the weapon for anything else', () => {
-    expect([vantage_load({ vantage: 'target' }), vantage_load({ vantage: 'nose' }), vantage_load({})]).toEqual(['target', 'weapon', 'weapon'])
+  it('reads the saved camera, behind the weapon for none or anything else, so the weapon is in frame (#298)', () => {
+    expect([vantage_load({ vantage: 'target' }), vantage_load({ vantage: 'weapon' }), vantage_load({ vantage: 'nose' }), vantage_load({})]).toEqual([
+      'target',
+      'weapon',
+      'behind',
+      'behind',
+    ])
   })
 })
 
@@ -154,5 +163,43 @@ describe("the weapon view's camera place", () => {
     expect(held.look).toEqual(at(1000, 1000, 0))
     const beyond = vantage_place('target', { ...w, ended: 3 })
     expect(beyond.eye.x).toBeGreaterThan(1000 + BEYOND) // pulled away from the burst, not into it
+  })
+})
+
+// The endgame (#298): from behind the weapon the camera moves onto its nose
+// for the last seconds before it arrives, and frames the burst from there.
+describe("the weapon view's endgame", () => {
+  it('reads the arrival from the closure on what it guides on', () => {
+    expect(arrival(round('m0', 1))).toBeCloseTo(1000 / 300)
+    expect(arrival({ ...round('m0', 1), motion: at(100) })).toBeCloseTo(1000 / 200)
+    expect(arrival({ ...round('m0', 1), motion: at(400) })).toBe(Infinity) // the range opening
+    expect(arrival(round('m0', 1, null))).toBe(Infinity)
+  })
+  it('moves onto the nose inside CLOSE seconds from behind, and back only past LEAVE', () => {
+    const out = (seconds: number) => at(300 * seconds) // aim this many seconds ahead of a round closing at 300 m/s
+    let w = follow(watch_on(round('m0', 1), 'hud'), [{ ...round('m0', 1.1), aim: out(CLOSE + 0.3) }], 1)!
+    expect(w.close).toBe(false)
+    expect(framing('behind', w)).toBe('behind')
+    w = follow(w, [{ ...round('m0', 1.2), aim: out(CLOSE - 0.3) }], 1.1)!
+    expect(w.close).toBe(true)
+    expect(framing('behind', w)).toBe('weapon')
+    w = follow(w, [{ ...round('m0', 1.3), aim: out(LEAVE - 0.2) }], 1.2)!
+    expect(w.close).toBe(true) // a closure wavering past CLOSE does not swap the camera back
+    w = follow(w, [{ ...round('m0', 1.4), aim: out(LEAVE + 0.2) }], 1.3)!
+    expect(w.close).toBe(false)
+    expect(framing('behind', w)).toBe('behind')
+  })
+  it("keeps the pilot's own choice of the view on the weapon or from its target", () => {
+    const w = { ...watch_on(round('m0', 1), 'hud'), close: true }
+    expect(framing('weapon', w)).toBe('weapon')
+    expect(framing('target', w)).toBe('target')
+  })
+  it('frames the burst from where the endgame stood, pulled back', () => {
+    const near = { ...round('m0', 1), aim: at(600) }
+    const w = follow(watch_on(near, 'hud'), [{ ...near, age: 1.1 }], 1)!
+    expect(w.close).toBe(true)
+    const gone = follow(w, [], 2)!
+    expect(gone).toMatchObject({ ended: 2, close: true })
+    expect(vantage_place(framing('behind', gone), gone).eye.x).toBeCloseTo(2 - BACK)
   })
 })

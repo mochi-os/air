@@ -225,6 +225,13 @@ export function Multiplayer({
     | { kind: 'create' }
     | null
   >(null)
+  // shown is the fight the loadout dialog was opened for, kept while it closes:
+  // its content stays mounted for the exit animation, and read from pending,
+  // now null, a join's editor re-rendered as the create form's fight and armed
+  // that fight's loadout under the join already sent.
+  const opened = useRef(pending)
+  if (pending) opened.current = pending
+  const shown = pending ?? opened.current
   const [mode, setMode] = useState<'furball' | 'joust' | 'teams'>('furball')
   const [tod, setTod] = useState<'day' | 'night'>('day')
   const [clouds, setClouds] = useState('none')
@@ -469,13 +476,13 @@ export function Multiplayer({
               </ResponsiveDialogTitle>
             </ResponsiveDialogHeader>
             {loadout(
-              pending?.kind === 'join'
+              shown?.kind === 'join'
                 ? {
-                    parameters: pending.parameters ?? {},
-                    mode: pending.mode ?? '',
+                    parameters: shown.parameters ?? {},
+                    mode: shown.mode ?? '',
                   }
                 : {
-                    parameters: { weapons, ...(mode === 'joust' ? { start } : {}) },
+                    parameters: { weapons, ...(mode === 'joust' ? { start } : {}), ...(mode === 'teams' ? { spaced } : {}) },
                     mode,
                   }
             )}
@@ -485,7 +492,7 @@ export function Multiplayer({
                 <Trans>Cancel</Trans>
               </Button>
               <Button onClick={fly} disabled={busy}>
-                {pending?.kind === 'create' ? (
+                {shown?.kind === 'create' ? (
                   <>
                     <Plus className='size-4' />
                     <Trans>Create and fly</Trans>

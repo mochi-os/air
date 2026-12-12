@@ -54,6 +54,22 @@ describe('loadOutcome', () => {
 })
 
 describe('PendingConfig', () => {
+  // The loadout in hand goes with the start it is armed for (#293): sent alone,
+  // a station edit from a page armed for free flight could land beside another
+  // page's armed BVR, and the next load would file it under BVR.
+  it('sends the start the loadout in hand is armed for with every edit of its stores, fuel or split', () => {
+    const pending = new PendingConfig({ ...DEFAULT_CONFIG, armed: 'free' })
+    pending.edit({ ...pending.current(), stores: PRESETS.fox2 })
+    expect(Object.keys(pending.partial()).sort()).toEqual(['armed', 'stores'])
+    expect(pending.partial().armed).toBe('free')
+    const quiet = new PendingConfig({ ...DEFAULT_CONFIG, armed: 'free' })
+    quiet.edit({ ...quiet.current(), callsign: 'VIPER' })
+    expect(Object.keys(quiet.partial())).toEqual(['callsign']) // an edit of anything else sends it alone
+    const old = new PendingConfig({ ...DEFAULT_CONFIG, armed: undefined })
+    old.edit({ ...old.current(), fuel: 5000 })
+    expect(Object.keys(old.partial())).toEqual(['fuel']) // a save from before #293 names no start to send
+  })
+
   it('reflects the latest edit synchronously — before any render sync (the load-race fix)', () => {
     const a = cfg(1)
     const b = cfg(2)

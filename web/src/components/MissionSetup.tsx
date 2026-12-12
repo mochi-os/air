@@ -690,23 +690,28 @@ const REFERENCE_ROWS: {
 // Armed is the loadout editor for one start (#293): each start remembers the
 // loadout it was last armed with, so the editor first puts that start's in hand
 // (arm), keeping the one it held for the start it was armed for. The free
-// flight, dogfight and BVR starts each start on their preset.
+// flight, dogfight and BVR starts each start on their preset. It arms only once
+// config/load has answered (settled): before that config is the cache or the
+// defaults, and an arm is an edit, which the load lays over the saved config,
+// kept loadouts and all.
 function Armed({
   config,
+  settled,
   onChange,
   start,
   fight,
   catapult,
 }: {
   config: MissionConfig
+  settled: boolean
   onChange: (config: MissionConfig) => void
   start: Start
   fight: countermeasures.Programme
   catapult: boolean
 }) {
   useEffect(() => {
-    if (config.armed !== start) onChange(arm(config, start))
-  }, [config, onChange, start])
+    if (settled && config.armed !== start) onChange(arm(config, start))
+  }, [config, settled, onChange, start])
   return (
     <Armament
       stores={config.stores}
@@ -1519,6 +1524,7 @@ function ServerFlow({
             loadout={(fight) => (
               <Armed
                 config={config}
+                settled={settled}
                 onChange={onChange}
                 start={fight_of(fight)}
                 fight={rival(fight)}
@@ -1590,11 +1596,13 @@ function SharingSwitch({
 
 function MissionPanel({
   config,
+  settled,
   set,
   setCheat,
   onChange,
 }: {
   config: MissionConfig
+  settled: boolean // config/load has answered (Armed)
   set: <K extends keyof MissionConfig>(key: K, value: MissionConfig[K]) => void
   setCheat: (name: string, value: boolean) => void
   onChange: (config: MissionConfig) => void
@@ -1814,6 +1822,7 @@ function MissionPanel({
       <section>
         <Armed
           config={config}
+          settled={settled}
           onChange={onChange}
           start={start_of(config)}
           fight={solo(config)}
@@ -1985,6 +1994,7 @@ export function MissionSetup({
       >
         <MissionPanel
           config={config}
+          settled={settled}
           set={set}
           setCheat={setCheat}
           onChange={onChange}

@@ -211,18 +211,6 @@ export function matches(loadout: Loadout): string {
   return ''
 }
 
-// chosen is the preset button the setup highlights, without storing a name:
-// the fit, the fuel and the split all as that button loads them, so a preset
-// whose fuel or split has been moved off it reads as a fill of the player's
-// own. A preset leaves the split to the fight (#221): chaff undefined, the
-// programme's own load where radar rounds fly and all flares where none do
-// (countermeasures.ts split), so a Fox 2 pilot in a BVR joust still carries
-// chaff against the bandit's AMRAAMs.
-export function chosen(loadout: Loadout, fuel: number, chaff?: number | null): string {
-  const name = matches(loadout)
-  return name && FUEL[name] === fuel && chaff == null ? name : ''
-}
-
 // missiles_loaded: the derived predicate that replaced cfg.missiles — it
 // feeds the trigger gate, the bandit doctrine flag, and the joust rule.
 // Any missile arms the fight: heaters and the AMRAAM alike (#27).
