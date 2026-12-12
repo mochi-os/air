@@ -237,19 +237,19 @@ describe('presets', () => {
     expect(request(lo, 10800, Number.NaN)).toEqual({ ...lo, fuel: 10800 })
     expect(request(undefined, undefined, 12)).toEqual({ chaff: 12 })
   })
-  it('wires the dispenser split from the dialog to the join and the presets', () => {
+  it('wires the dispenser split from the dialog to the join and each start\u2019s kept loadout', () => {
     const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
     const setup = read('../components/MissionSetup.tsx'), lobby = read('../components/Multiplayer.tsx'), parts = read('../components/menu-parts.tsx')
-    expect(setup.match(/chaff=\{config\.chaff\}/g)).toHaveLength(3) // both armament editors and the lobby
-    expect(setup.match(/onPreset=\{\(stores, fuel, chaff\) =>\s*onChange\(\{ \.\.\.config, stores, fuel, chaff \}\)/g)).toHaveLength(2)
-    expect(setup).toMatch(/FUEL\[entry\.name\],\s*null \/\/ the fight's own split/) // a preset leaves the split to the fight (#221), as null: JSON drops an undefined key, and the save would keep the number before it
-    expect(setup).toMatch(/const preset = chosen\(loadout, fuel, chaff\)/)
+    expect(setup.match(/chaff=\{config\.chaff\}/g)).toHaveLength(2) // the one armament editor (Armed, for every start) and the lobby
+    expect(setup).toMatch(/onChaff=\{\(chaff\) => onChange\(\{ \.\.\.config, chaff \}\)\}/)
+    // A start never armed takes its preset's split as null, the fight's own (#221, #293): JSON drops an undefined key, and the save would keep the number before it.
+    expect(read('../lib/config.ts')).toMatch(/\?\? \{ stores: PRESETS\[FRESH\[start\]\], fuel: FUEL\[FRESH\[start\]\], chaff: null \}/)
     // The slider shows what the jet loads in this fight (#221): his own split
     // where chaff is carried, the fight's where he set none, and none,
     // unmovable, where nothing radar-guided flies.
     expect(setup).toMatch(/<SplitRow\s+left=\{<Trans>Chaff<\/Trans>\}\s+right=\{<Trans>Flares<\/Trans>\}\s+value=\{countermeasures\.split\(chaff \?\? undefined, fight\)\.chaff\}\s+total=\{countermeasures\.CARTRIDGES\}\s+tight\s+disabled=\{fight\.chaff\.count === 0\}/)
     expect(setup).toMatch(/fight=\{solo\(config\)\}/)
-    expect(setup).toMatch(/loadout=\{\(fight\) => \(\s*<Armament[^]*?fight=\{rival\(fight\)\}/) // the match the dialog opens on
+    expect(setup).toMatch(/loadout=\{\(fight\) => \(\s*<Armed[^]*?fight=\{rival\(fight\)\}/) // the match the dialog opens on
     expect(setup).toMatch(/fight\.mode === 'joust' && rules\.start === 'bvr'/) // a start counts in a joust alone, as the server's
     expect(lobby).toMatch(/parameters: target\?\.parameters,\s*mode: target\?\.mode,/)
     expect(lobby).toMatch(/parameters: \{ weapons, \.\.\.\(mode === 'joust' \? \{ start \} : \{\}\) \},\s*mode,/)

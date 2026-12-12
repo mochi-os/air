@@ -122,12 +122,11 @@ describe('the loadout', () => {
     expect(menu).not.toContain('Centerline')
   })
 
-  it('marks the preset in force with a tint, never the filled primary button (#123)', () => {
-    const presets = menu.slice(menu.indexOf('const preset_cell = (entry'), menu.indexOf('{entry.title}')) // each in the station grid's middle column (#261)
-    expect(presets.length).toBeGreaterThan(0)
-    expect(presets).toContain("variant='outline'")
-    expect(presets).not.toMatch(/variant=\{active/)
-    expect(presets).toMatch(/active && 'bg-primary\/10 text-primary'/)
-    expect(presets).toContain('aria-pressed={active}')
+  it('arms each start with the loadout it keeps, single player\u2019s and a match\u2019s, and offers no presets (#293)', () => {
+    expect(menu).toMatch(/<Armed\s+config=\{config\}\s+onChange=\{onChange\}\s+start=\{start_of\(config\)\}\s+fight=\{solo\(config\)\}/)
+    expect(menu).toMatch(/<Armed\s+config=\{config\}\s+onChange=\{onChange\}\s+start=\{fight_of\(fight\)\}\s+fight=\{rival\(fight\)\}/)
+    expect(menu).toMatch(/useEffect\(\(\) => \{\s*if \(config\.armed !== start\) onChange\(arm\(config, start\)\)\s*\}, \[config, onChange, start\]\)/) // a change of start puts its loadout in hand
+    expect(menu).not.toMatch(/onPreset|preset_cell|DropdownMenu|t`Presets`/)
+    expect(menu).toContain("<div className='flex flex-col justify-end'>{[5].map(cell)}</div>") // the centreline alone at the middle column's foot
   })
 })

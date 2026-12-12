@@ -84,7 +84,7 @@ describe("a remote jet's rails", () => {
     )() as Record<string, unknown>
 
   it('are his own loadout’s when he respawns, not the player’s', () => {
-    const respawn = /\n\t\telse \{ const st=remotes\.get\(slot\); if\(st\)\{ st\.msl=[^\n]*\n/.exec(engine)?.[0] ?? ''
+    const respawn = /\n\t\telse \{ const st=remotes\.get\(slot\); if\(st\)\{ remote_racks\(st,slot\); st\.msl=[^\n]*\n/.exec(engine)?.[0] ?? ''
     expect(respawn).not.toBe('')
     const st = world(`const st = remote_for(5); st.msl = 0; const slot = 5; ${respawn.trim().replace(/^else /, '')}\n return st`)
     expect(st.msl).toBe(2)
@@ -762,9 +762,9 @@ describe('our own radar round', () => {
 describe('a kill by a wreck', () => {
   // heard runs net_event's kill and respawn for the pilot on slot 2, slot 7 a
   // remote named VIPER and slot 4 one named HORNET
-  function heard(events: Record<string, unknown>[], stores: { own?: Record<string, unknown>; granted?: Record<string, unknown> } = {}) {
-    const seen = { granted: stores.granted ?? {}, pushed: null as unknown, crashed: [] as unknown[][], fed: [] as unknown[][], blasts: 0, ended: [] as unknown[][], splashed: [] as unknown[], own: { fate: 'battle', intact: true, group: {}, ...(stores.own ? { loadout: stores.own } : {}) } as Record<string, unknown>, left: null as unknown, fallen: new Map<number, unknown>() }
-    const remote = { group: { visible: true }, downed: false }
+  function heard(events: Record<string, unknown>[], stores: { own?: Record<string, unknown>; granted?: Record<string, unknown>; shed?: string[]; regranted?: string[] } = {}) {
+    const seen = { granted: stores.granted ?? {}, regranted: stores.regranted, pushed: null as unknown, crashed: [] as unknown[][], fed: [] as unknown[][], blasts: 0, ended: [] as unknown[][], splashed: [] as unknown[], own: { fate: 'battle', intact: true, group: {}, ...(stores.own ? { loadout: stores.own } : {}) } as Record<string, unknown>, left: null as unknown, fallen: new Map<number, unknown>() }
+    const remote: { group: { visible: boolean }; downed: boolean; loadout?: string[]; msl?: number } = { group: { visible: true }, downed: false, ...(stores.shed ? { loadout: stores.shed } : {}) }
     seen.left = new Function(
       'events',
       'seen',
@@ -774,7 +774,7 @@ describe('a kill by a wreck', () => {
        const wreck_look=(slot)=>({ look:slot }), wreck_end=(...a)=>seen.ended.push(a), splash_note=(p)=>seen.splashed.push(p), apply_own_state=()=>{}, arrival=(s)=>s, flight_push=()=>{ seen.pushed=[ownship.msl, ownship.amraam, ownship.loadout]; }, latch=()=>{}, systems_fresh=()=>{};
        const crash_ownship=(...a)=>seen.crashed.push(a), feed=(...a)=>seen.fed.push(a), notice=()=>{}, translate=(s)=>s;
        const theatre_point=(p)=>p, explosion_at=()=>seen.blasts++, fall_note=()=>{};
-       const remote_magazine=()=>2, rearm_order=()=>{}, dispenser_fill=()=>{}, update_rails=()=>{};
+       const remote_racks=(st)=>{ if(seen.regranted) st.loadout=seen.regranted; }, remote_magazine=(st)=>st.loadout==null?2:st.loadout.length, rearm_order=()=>{}, dispenser_fill=()=>{}, update_rails=()=>{};
        const MAGAZINE=578, magazine=()=>6, stores_amraams=()=>[1,2,3,4], loadout=()=>seen.granted, stores_normalize=(lo)=>lo, assign_loadout=(st,lo)=>{ st.loadout=lo; };
        ${lift('regrant')}
        ${lift('net_event')}
@@ -803,6 +803,14 @@ describe('a kill by a wreck', () => {
     expect((seen.pushed as unknown[])[2]).toEqual(full) // hung before flight_push trims the jet for its stores
     const kept = heard([{ kind: 'respawn', slot: 2, state: {} }], { own: full, granted: { ...full } })
     expect(kept.own.loadout).toBe(full) // nothing shed: the loadout is not hung again
+  })
+
+  // Another pilot's regranted rack: the roster names it in the tick his respawn
+  // does, and his fresh magazine is counted from it, not from the jettisoned
+  // rack he died with.
+  it('counts a remote pilot’s fresh magazine from the rack the roster regranted him', () => {
+    const seen = heard([{ kind: 'respawn', slot: 7, state: {} }], { shed: ['9m1', '9m2', '9m3', '9m4'], regranted: ['9m1', '9m2', '9m3', '9m4', '9m5', '9m6'] })
+    expect(seen.remote.msl).toBe(6)
   })
 
   it('ends the pilot’s life as a collision with a wreck, naming nobody', () => {
@@ -1202,7 +1210,7 @@ describe('the deaths in a replay', () => {
        let net={ slot:2, names:new Map([[7,'VIPER'],[4,'HORNET']]), teams:new Map([[7,'red']]), emitters:new Map(), leave:()=>{} };
        let own_deaths=0, own_kills=0, list=[], session_over=false, eject_flag=false;
        const match_started=0, lounge_stop=()=>{}, net_record=()=>{}, scene={ remove:()=>{} }, jet_owned=()=>[];
-       const worldward=(p)=>({ x:p.x+1000, y:p.y, z:p.z }), theatre_point=(p)=>p, presented=(s)=>s.pos, burning_stores=()=>[], explosion_at=()=>{}, feed=()=>{}, notice=()=>{}, translate=(s)=>s, wreck_look=()=>null, remote_magazine=()=>2, rearm_order=()=>{}, update_rails=()=>{};
+       const worldward=(p)=>({ x:p.x+1000, y:p.y, z:p.z }), theatre_point=(p)=>p, presented=(s)=>s.pos, burning_stores=()=>[], explosion_at=()=>{}, feed=()=>{}, notice=()=>{}, translate=(s)=>s, wreck_look=()=>null, remote_racks=()=>{}, remote_magazine=()=>2, rearm_order=()=>{}, update_rails=()=>{};
        const add=(s,id,label,colour,mode,data)=>list.push({ id, label, colour, x:s.pos.x+1000, y:s.pos.y, z:s.pos.z, name:'FA-18C', kind:'Air+FixedWing', data });
        ${/\nconst SPLASH_OBJECT=[^\n]*\n/.exec(engine)?.[0] ?? ''}${/\nconst falls=[^\n]*\n/.exec(engine)?.[0] ?? ''}${/\nconst wrecks=[^\n]*\n/.exec(engine)?.[0] ?? ''}
        wrecks.push({ number:5, recorded:4200, team:'red', group:{ quaternion:new THREE.Quaternion() } });

@@ -148,7 +148,7 @@ describe("the engine's dial", () => {
   async function dial(settle: 'resolve' | 'reject', stopped: boolean) {
     let finish: { resolve: (n: unknown) => void; reject: (e: unknown) => void } = { resolve: () => {}, reject: () => {} }
     const pending = new Promise((resolve, reject) => (finish = { resolve, reject }))
-    const seen = { left: 0, lounge: 0, notices: [] as string[], joined: null as unknown }
+    const seen = { left: 0, lounge: 0, notices: [] as string[], joined: null as unknown, situation: 0, filled: 0, cheats: undefined as unknown }
     const quit = new AbortController()
     const world = new Function(
       'pending',
@@ -160,22 +160,24 @@ describe("the engine's dial", () => {
        const lounge_start = () => seen.lounge++
        const notice = (s) => seen.notices.push(s), translate = (s) => s
        const apply_own_state = () => {}, arrival = () => {}, apply_model_all = () => {}, assign_loadout = () => {}, loadout = () => {}, magazine = () => 0, update_rails = () => {}, default_master = () => '', default_radar = () => {}
+       const sa_reset = () => seen.situation++, dispenser_fill = () => seen.filled++
        const ownship = {}, cfg = {}, TOD = {}, CLOUDS = {}
        let net_waiting = false, weapons_hold = false, weapons_rule = '', master = ''
        let running = true, onExit = null
        ${lift('net_connect')}
        net_connect()
-       return { stop() { session_over = true }, get net() { return net } }`
-    )(pending, seen, quit.signal) as { stop(): void; net: unknown }
+       return { stop() { session_over = true }, get net() { return net }, get cheats() { return cfg.cheats } }`
+    )(pending, seen, quit.signal) as { stop(): void; net: unknown; cheats: unknown }
     if (stopped) {
       world.stop()
       quit.abort()
     }
-    const n = { leave: () => seen.left++, welcome: { parameters: {} } }
+    const n = { leave: () => seen.left++, welcome: { parameters: { cheats: { ammunition: true } } } }
     if (settle === 'resolve') finish.resolve(n)
     else finish.reject(new Error('aborted'))
     await new Promise((r) => setTimeout(r, 0))
     seen.joined = world.net
+    seen.cheats = world.cheats
     return seen
   }
 
@@ -187,9 +189,16 @@ describe("the engine's dial", () => {
   })
 
   it('takes the match it dialled while it runs', async () => {
+    const failed = vi.spyOn(console, 'error').mockImplementation(() => {})
     const seen = await dial('resolve', false)
     expect([seen.left, seen.lounge]).toEqual([0, 1])
     expect(seen.joined).not.toBeNull()
+    // The welcome runs to its end: the SA page cleared, the dispenser filled
+    // for the match's rule, and the creator's cheats taken, nothing thrown.
+    expect([seen.situation, seen.filled]).toEqual([1, 1])
+    expect(seen.cheats).toEqual({ ammunition: true })
+    expect(failed).not.toHaveBeenCalled()
+    failed.mockRestore()
   })
 
   it('reports no failure for a dial it abandoned, and does for one that failed', async () => {

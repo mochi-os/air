@@ -9,8 +9,8 @@
 // the seed on a fresh account, and persist it), a saved config -> APPLY,
 // nothing saved -> SEED the server from local. A load that failed is no
 // answer: it is asked again, and until one comes the account is unknown.
-import { migrate, normalize } from '../game/stores'
-import { DEFAULT_CONFIG, record, settle, succeed, type MissionConfig } from './config'
+import { FUEL, migrate, normalize } from '../game/stores'
+import { DEFAULT_CONFIG, FRESH, record, settle, succeed, type MissionConfig, type StationSlot } from './config'
 
 export type LoadOutcome = 'keep' | 'flush' | 'apply' | 'seed'
 
@@ -117,9 +117,21 @@ export function absorb(saved: Partial<MissionConfig>): MissionConfig {
   if (bandit) kept.bandit = bandit
   if (record(kept.keys)) kept.keys = settle(kept.keys)
   if (record(kept.sticks)) kept.sticks = succeed(kept.sticks)
-  const { chaff, ...rest } = kept
+  const { chaff, loadouts: saved_loadouts, armed: saved_armed, ...rest } = kept
   const own = typeof chaff === 'number' && Number.isFinite(chaff) ? { chaff } : {}
-  return { ...DEFAULT_CONFIG, ...rest, stores, ...own } as MissionConfig
+  // Each start's loadout (#293), normalized as the one in hand is; a start
+  // whose entry is not a loadout is left to its preset. A save from before
+  // #293 names no start: its loadout in hand is its task's (arm).
+  const loadouts: MissionConfig['loadouts'] = {}
+  for (const start of ['free', 'merge', 'bvr'] as const) {
+    const entry = record(saved_loadouts) ? (saved_loadouts as Record<string, unknown>)[start] : undefined
+    if (!record(entry) || !record(entry.stores)) continue
+    const fuel = typeof entry.fuel === 'number' && Number.isFinite(entry.fuel) && entry.fuel > 0 ? entry.fuel : FUEL[FRESH[start]]
+    const split = typeof entry.chaff === 'number' && Number.isFinite(entry.chaff) ? entry.chaff : null
+    loadouts[start] = { stores: normalize(entry.stores as Record<string, StationSlot>), fuel, chaff: split }
+  }
+  const armed = saved_armed === 'free' || saved_armed === 'merge' || saved_armed === 'bvr' ? saved_armed : undefined
+  return { ...DEFAULT_CONFIG, ...rest, stores, ...own, loadouts, armed } as MissionConfig
 }
 
 // The settings a new account takes from the browser it first signs in on: the

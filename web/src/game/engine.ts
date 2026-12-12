@@ -296,7 +296,7 @@ let load_failure=null;   // why the first of the gate's own model downloads fail
 function load_failed(error){ if(!load_failure) load_failure=String((error&&error.message)||error); }
 const load_marks={}; let load_pending=[];   // loading-screen profiling: per-gate ready times + what is still pending (drawn under LOADING)   // flight-start LOADING screen: the sim + render hold until assets_ready(), and give up when one of the gate's own loads fails (load_failure, flight_failure) or 20 s pass with no byte arriving anywhere (load_progress) - a slow load holds as long as bytes keep coming
 let joust_side=1;   // which end of the merge the player drew this round (+1 = start west heading east); coin-flipped per joust start
-let joust_start=null;   // the BVR joust's drawn start (#46): each end's block (the player's first), the block speed, the flank and the separation; null for the merge
+let joust_start=null;   // the BVR joust's drawn start (#46): each end's block (the player's first), the block speed, the flank, the separation and the line's bearing (#295); null for the merge
 const sun_dir = new THREE.Vector3(0.45,0.42,-0.32).normalize();
 // Where the wind blows, a unit vector in the world's xz (x east, z south). The sea's waves and
 // foam and the clouds' streets and drift all follow it; one uniform object, shared by every
@@ -9176,7 +9176,7 @@ function recording_file(){
 	const {kind,match}=stamp({ multiplayer:MULTIPLAYER,
 		mode:MULTIPLAYER?String((net&&net.welcome&&net.welcome.spawn&&net.welcome.spawn.mode)||"furball"):(cfg.task||""),
 		duel:cfg.duel||"", bandit:cfg.bandit||"", weapons:armed,
-		opening:(cfg.duel==="bvr"&&joust_start)?[joust_start.altitude[0],joust_start.altitude[1],joust_start.speed,joust_start.flank/D2R,joust_start.apart].map(v=>Math.round(v)).join("|"):"",   // the BVR start drawn (#46): the player's block|the bandit's (m)|speed (m/s)|flank (deg)|separation (m) — i18n-format-ok: recording header data, not display text
+		opening:(cfg.duel==="bvr"&&joust_start)?[joust_start.altitude[0],joust_start.altitude[1],joust_start.speed,joust_start.flank/D2R,joust_start.apart,(joust_start.bearing||0)/D2R].map(v=>Math.round(v)).join("|"):"",   // the BVR start drawn (#46): the player's block|the bandit's (m)|speed (m/s)|flank (deg)|separation (m)|the line's bearing from east toward +z (deg, #295) — i18n-format-ok: recording header data, not display text
 		start:cfg.start||"", clouds:cfg.clouds||"", tod:cfg.tod||"", world:cfg.world||"", callsign:cfg.callsign||"",
 		cheats:cfg.cheats as Record<string,boolean>|undefined, effects:cfg.effects_quality as number|undefined, version:flight_version(), passes:passes_text(),
 		wind:(()=>{ const w=weather().wind, speed=Math.hypot(w.x,w.z); if(speed<0.1) return "calm";   // the vector points where the air goes: it comes from the reciprocal
@@ -11479,8 +11479,7 @@ function reset_ownship(){
 	else if(st==="joust"){   // 1v1 merge: head-on east-west directly over the atoll at 15,000 ft, 1 NM either side, equal AIRSPEED — symmetric in every respect (island below both at all fight orientations, sun/moon abeam both noses); the side is a coin flip so the sun-left/sun-right mirror can't systematically favour one player - except a single-player BVR joust, whose pilot takes the carrier's end (joust_end, #250)
 		const bvr=joust_duel()==="bvr";   // in a match the welcome's start, not the single player's setting. #32: the BVR start — the same head-on symmetry across the DERIVED separation, at the block, weapons free (the distance is the hold)
 		weapons_hold=!bvr;   // #87: fight's on at the merge, not before — except the BVR start, which is free from spawn
-		joust_side=joust_end(bvr);
-		joust_start=bvr?bvr_opening():null; joust_place(); ownship.throttle=0.85;
+		joust_start=bvr?bvr_opening():null; joust_side=joust_end(bvr); joust_place(); ownship.throttle=0.85;   // the start first: a BVR end is picked along its line
 		picture_due=bvr?sim_time+PICTURE_AFTER:-1; picture_line=null;
 		if(bvr&&!MULTIPLAYER) merge_events.push(`${sim_time.toFixed(1)}|start`); }   // a match's is recorded by fight_on, on the server's word. Weapons free from spawn, recorded but not announced: FIGHT'S ON is the dogfight's hold opening, and this joust has none — i18n-format-ok: ACMI event timestamp, not display text
 	else {   // air start (free flight): ~15 km ENE of the runway at 5000 ft, heading at the carrier
@@ -11844,7 +11843,7 @@ function tones_update(){ const pa=hud_landing(), dead=crash_t>0;
 	hud_boxed=hud_target();   // recorded as the Target channel (#33 debrief)
 	if(growl_force&&sim_time<growl_force.until&&!dead) audio_seeker(growl_force.state,growl_force.strength);
 	else audio_seeker(dead||!fed(4,"a")||!arms.arm||!seeker_now.line?0:(seeker_now.lockon?2:1),seeker_now.drinking,uhf.panel.volume.weapon);   // the WPN volume control sets the tone's level (23.1.1); silent at MASTER ARM SAFE (#268), where the seeker still looks and its circles still draw
-	audio_tacan(!dead&&buses.ac&&fed(4,"a")&&!!tacan()&&communication.sounding(SHIP.ident,sim_time),uhf.panel.volume.tacan);   // the ship's TACAN identity in Morse, at the TCN volume control's level (23.1.1): heard while the set receives her
+	audio_tacan(!dead&&buses.ac&&fed(4,"a")&&!!tacan()&&communication.sounding(SHIP.ident,glance),uhf.panel.volume.tacan);   // the ship's TACAN identity in Morse, at the TCN volume control's level (23.1.1): heard while the set receives her, keyed on the wall clock, since on the world's a time compression's frame steps over most of each letter and leaves blips
 	// Departure / AoA warning tone (NATOPS 2.8.2.5, #53): yaw-rate intensity
 	// from the 40°/s onset to the 60°/s ceiling, steady above 35° AoA. Ground
 	// excluded — a HI-mode nosewheel turn yaws faster than the onset.
@@ -11895,34 +11894,39 @@ function bvr_separation(){ if(bvr_apart>0) return bvr_apart;
 // the head-on block at the derivation's present figure, marked pending for
 // joust_drawn to draw once the core binds: the buffer is only a few kilometres,
 // so a start left on a stand-in figure could begin inside the round's reach.
-function bvr_opening(){ const apart=bvr_separation(), head={ altitude:[6096,6096], speed:272, flank:0, apart:apart||91700 };
+function bvr_opening(){ const apart=bvr_separation(), head={ altitude:[6096,6096], speed:272, flank:0, apart:apart||91700, bearing:0 };
 	if(DEV_MODE&&new URLSearchParams(location.search).get("opening")==="head") return apart?head:{ ...head, pending:true };
 	return joust_opening(Math.floor(Math.random()*2147483647))||{ ...head, pending:true }; }
 // joust_end picks the end a joust's pilot starts at, as joust_side counts it
-// (+1 the west end). In a single-player BVR joust it is the end nearer his
-// carrier (#250), so the bandit comes in from the open sea toward the boat
-// rather than starting beside it. Read from the ship's charted station: at a
-// spawn the ship is not yet planned, and CARRIER holds wherever it was last
-// posed. A dogfight joust's ends sit 1.5 nm either side of the atoll, about as
-// far from the boat, and keep the coin toss that puts the sun on his left or
-// his right; a match's pair the world server places.
-function joust_end(bvr){ return bvr&&!MULTIPLAYER?(CHART.x<0?1:-1):Math.random()<0.5?1:-1; }
+// (+1 the end behind the line's bearing, the west end on the classic line). In
+// a single-player BVR joust it is the end nearer his carrier (#250), so the
+// bandit comes in from the open sea toward the boat rather than starting beside
+// it, from anywhere in the half of the compass the drawn bearing (#295) puts on
+// the open sea's side. Read from the ship's charted station: at a spawn the ship
+// is not yet planned, and CARRIER holds wherever it was last posed. A dogfight
+// joust's ends sit 1.5 nm either side of the atoll on its fixed east-west line,
+// about as far from the boat, and keep the coin toss that puts the sun on his
+// left or his right; a match's pair the world server places.
+function joust_end(bvr){ const b=joust_start?joust_start.bearing||0:0;
+	return bvr&&!MULTIPLAYER?(Math.cos(b)*CHART.x+Math.sin(b)*CHART.z<0?1:-1):Math.random()<0.5?1:-1; }
 // joust_heading is the heading an end of the joust starts on: along the line
-// toward the other end (side +1 east), turned the flank off it - the same way
-// for both ends, so each sees the other the same angle off its nose.
-function joust_heading(side){ const f=joust_start?joust_start.flank:0; return new THREE.Vector3(side*Math.cos(f),0,side*Math.sin(f)); }
+// toward the other end (side +1 along the bearing, east on the classic line),
+// turned the flank off it - the same way for both ends, so each sees the other
+// the same angle off its nose.
+function joust_heading(side){ const f=joust_start?joust_start.flank+(joust_start.bearing||0):0; return new THREE.Vector3(side*Math.cos(f),0,side*Math.sin(f)); }
 // joust_place puts both ends of the joust on joust_start - the pilot on the
 // first block, the bandit on the second - or on the merge ring when it is null.
 function joust_place(){ const bvr=!!joust_start; const reach=bvr?joust_start.apart/2:1.5*NM, pace=bvr?joust_start.speed:220;
-	ownship.pos.set(-joust_side*reach, bvr?joust_start.altitude[0]:4572, 0); ownship.fwd.copy(joust_heading(joust_side)); ownship.speed=pace;
+	const b=bvr?joust_start.bearing||0:0, ax=Math.cos(b), az=Math.sin(b);   // the line: drawn for BVR (#295), east-west for the merge
+	ownship.pos.set(-joust_side*reach*ax, bvr?joust_start.altitude[0]:4572, -joust_side*reach*az); ownship.fwd.copy(joust_heading(joust_side)); ownship.speed=pace;
 	const r=new THREE.Vector3().crossVectors(ownship.fwd,world_up).normalize(); const u=new THREE.Vector3().crossVectors(r,ownship.fwd).normalize();
 	ownship.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ownship.fwd,u,r)); ownship.vel_dir.copy(ownship.fwd);
-	bandit.pos.set(joust_side*reach, bvr?joust_start.altitude[1]:4572, 0); bandit.fwd.copy(joust_heading(-joust_side)); bandit.speed=pace; }
+	bandit.pos.set(joust_side*reach*ax, bvr?joust_start.altitude[1]:4572, joust_side*reach*az); bandit.fwd.copy(joust_heading(-joust_side)); bandit.speed=pace; }
 // joust_drawn draws a single-player BVR joust's start that its spawn could not,
 // the core not having booted yet - a page's first mission - and puts both ends
 // on it, on the frame the core binds and before either jet has flown.
 function joust_drawn(){ if(MULTIPLAYER||!joust_start||!joust_start.pending) return;
-	joust_start=bvr_opening(); joust_place(); }
+	joust_start=bvr_opening(); joust_side=joust_end(true); joust_place(); }   // the drawn line lies at its own bearing: pick his end along it again
 // The picture (#196): a BVR joust starts beyond the radar's reach with the
 // bandit up to 45 degrees off the nose, and nothing else tells the pilot where
 // he is, so a controller calls the single group a few seconds in, as an
@@ -13691,7 +13695,7 @@ function net_event(e){ const slot=Number(e.slot);
 			regrant(); ownship.rounds=MAGAZINE; ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||loadout()).length;   // a fresh jet, its granted stores and full magazines, as the server rearms it: before flight_push, which trims the jet for the stores aboard
 			apply_own_state(arrival(e.state)); flight_push(); crash_t=0; ownship.group.visible=true; net_waiting=false; latch(false,"auto");
 			rearm_order(ownship); dispenser_fill(ownship); update_rails(ownship, ownship.msl); systems_fresh(true); Object.assign(hmd,helmet.fresh(true,hmd.error,hmd.direction)); }   // in a joust the match-starting double-respawn releases the waiting room
-		else { const st=remotes.get(slot); if(st){ st.msl=remote_magazine(st); rearm_order(st); update_rails(st,st.msl); st.downed=false; } }   // a fresh jet comes with fresh rails: his own loadout's, not the player's
+		else { const st=remotes.get(slot); if(st){ remote_racks(st,slot); st.msl=remote_magazine(st); rearm_order(st); update_rails(st,st.msl); st.downed=false; } }   // a fresh jet comes with fresh rails: his own loadout's, not the player's, and the loadout the roster just regranted him before its count, or a jettison's short rack would carry into the new life
 		break;
 	case "store": { const st=(net&&slot===net.slot)?ownship:remotes.get(slot); if(st&&e.name) ignite(st,String(e.name)); break; }   // a round's motor caught fire on that jet's rail: it goes first in the launch order, and its fire is drawn until it leaves
 	case "missile":

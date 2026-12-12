@@ -52,7 +52,6 @@ import {
   TooltipTrigger,
 } from '@mochi/web/components/ui/tooltip'
 import {
-  Check,
   ChevronRight,
   CircleDot,
   CloudRain,
@@ -98,10 +97,7 @@ import {
 } from '../game/net'
 import * as countermeasures from '../game/countermeasures'
 import {
-  FUEL,
-  PRESETS,
   asymmetry,
-  chosen,
   missiles_loaded,
   normalize,
   outcome,
@@ -111,7 +107,7 @@ import {
   type Catalog,
 } from '../game/stores'
 import { useServers } from '../hooks/use-servers'
-import { type MissionConfig, type StationSlot, seedStart } from '../lib/config'
+import { type MissionConfig, type Start, type StationSlot, arm, fight_of, seedStart, start_of } from '../lib/config'
 import { useIdentityName } from '../lib/config-store'
 import { diagnose } from '../lib/graphics'
 import { LobbyFailure, Multiplayer } from './Multiplayer'
@@ -390,7 +386,6 @@ function Armament({
   onChange,
   onFuel,
   onChaff,
-  onPreset,
 }: {
   stores: Record<string, StationSlot>
   fuel: number
@@ -400,7 +395,6 @@ function Armament({
   onChange: (stores: Record<string, StationSlot>) => void
   onFuel: (fuel: number) => void
   onChaff: (chaff: number) => void
-  onPreset: (stores: Record<string, StationSlot>, fuel: number, chaff: number | null) => void
 }) {
   // Through the app's formatter, not the browser's: the flight log and the
   // server list already group their numbers on the account's locale, and this
@@ -422,7 +416,6 @@ function Armament({
     }
   }, [book])
   const loadout = normalize(stores)
-  const preset = chosen(loadout, fuel, chaff)
   const positions: Record<number, ReactNode> = {
     1: <Trans>Left wingtip</Trans>,
     2: <Trans>Left wing</Trans>,
@@ -463,11 +456,6 @@ function Armament({
         return <Trans>None</Trans>
     }
   }
-  const presets: { name: 'gun' | 'fox2' | 'fox3'; title: ReactNode }[] = [
-    { name: 'gun', title: <Trans>Gun only</Trans> },
-    { name: 'fox2', title: 'Fox 2' },
-    { name: 'fox3', title: 'Fox 3' },
-  ]
   const w = book ? weight(loadout, book) : { hardware: 0, fuel: 0 }
   const gross = book
     ? Math.round(((book.empty + w.hardware + w.fuel) * 2.2046 + fuel) / 10) * 10
@@ -492,38 +480,6 @@ function Armament({
       </div>
 
       {(() => {
-        // The presets stand in the station grid's middle column, each on a
-        // station row, where only the centreline's cell sat at the foot: a row
-        // of their own pushed the dialog past its height (#261).
-        const preset_cell = (entry: (typeof presets)[number]) => {
-          const active = preset === entry.name
-          return (
-            <div key={entry.name} className='space-y-1'>
-              {/* a station label's height, so the button sits level with that row's dropdown */}
-              <div className='h-4' aria-hidden />
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                aria-pressed={active}
-                className={cn(
-                  'h-7 w-full gap-1.5 text-xs font-semibold',
-                  active && 'bg-primary/10 text-primary'
-                )}
-                onClick={() =>
-                  onPreset(
-                    structuredClone(PRESETS[entry.name]),
-                    FUEL[entry.name],
-                    null // the fight's own split (#221)
-                  )
-                }
-              >
-                {active && <Check className='size-3.5' />}
-                {entry.title}
-              </Button>
-            </div>
-          )
-        }
         const cell = (station: number) => {
           const slot = loadout[String(station)]
           const open = outcomes(station)
@@ -575,10 +531,8 @@ function Armament({
         return (
           <div className='grid grid-cols-3 gap-2'>
             <div className='space-y-1.5'>{[9, 8, 7, 6].map(cell)}</div>
-            <div className='space-y-1.5'>
-              {presets.map(preset_cell)}
-              {[5].map(cell)}
-            </div>
+            {/* the centreline at the foot of the middle column, level with the fuselage stations */}
+            <div className='flex flex-col justify-end'>{[5].map(cell)}</div>
             <div className='space-y-1.5'>{[1, 2, 3, 4].map(cell)}</div>
           </div>
         )
@@ -732,6 +686,40 @@ const REFERENCE_ROWS: {
     cells: ['126-148', '126-147', '—'],
   },
 ]
+
+// Armed is the loadout editor for one start (#293): each start remembers the
+// loadout it was last armed with, so the editor first puts that start's in hand
+// (arm), keeping the one it held for the start it was armed for. The free
+// flight, dogfight and BVR starts each start on their preset.
+function Armed({
+  config,
+  onChange,
+  start,
+  fight,
+  catapult,
+}: {
+  config: MissionConfig
+  onChange: (config: MissionConfig) => void
+  start: Start
+  fight: countermeasures.Programme
+  catapult: boolean
+}) {
+  useEffect(() => {
+    if (config.armed !== start) onChange(arm(config, start))
+  }, [config, onChange, start])
+  return (
+    <Armament
+      stores={config.stores}
+      fuel={Number(config.fuel) || FULL_FUEL}
+      chaff={config.chaff}
+      fight={fight}
+      catapult={catapult}
+      onChange={(stores) => onChange({ ...config, stores })}
+      onFuel={(fuel) => onChange({ ...config, fuel })}
+      onChaff={(chaff) => onChange({ ...config, chaff })}
+    />
+  )
+}
 
 function ReferenceDialog() {
   return (
@@ -1529,18 +1517,12 @@ function ServerFlow({
                no catapult in multiplayer (every spawn is airborne on the merge
                ring), so that warning is not passed. */
             loadout={(fight) => (
-              <Armament
-                stores={config.stores}
-                fuel={Number(config.fuel) || FULL_FUEL}
-                chaff={config.chaff}
+              <Armed
+                config={config}
+                onChange={onChange}
+                start={fight_of(fight)}
                 fight={rival(fight)}
                 catapult={false}
-                onChange={(v) => set('stores', v)}
-                onFuel={(v) => set('fuel', v)}
-                onChaff={(v) => set('chaff', v)}
-                onPreset={(stores, fuel, chaff) =>
-                  onChange({ ...config, stores, fuel, chaff })
-                }
               />
             )}
             /* The recordings question rides the dialog every join and create
@@ -1830,18 +1812,12 @@ function MissionPanel({
       </div>
 
       <section>
-        <Armament
-          stores={config.stores}
-          fuel={Number(config.fuel) || FULL_FUEL}
-          chaff={config.chaff}
+        <Armed
+          config={config}
+          onChange={onChange}
+          start={start_of(config)}
           fight={solo(config)}
           catapult={config.start === 'carrier'}
-          onChange={(v) => set('stores', v)}
-          onFuel={(v) => set('fuel', v)}
-          onChaff={(v) => set('chaff', v)}
-          onPreset={(stores, fuel, chaff) =>
-            onChange({ ...config, stores, fuel, chaff })
-          }
         />
       </section>
     </div>

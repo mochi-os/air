@@ -1407,3 +1407,27 @@ describe('the label on a save and its answer', () => {
     expect(pending.partial()).toEqual({})
   })
 })
+
+// Each start's kept loadout (#293) comes back normalized, an entry that is not
+// a loadout left to its preset, and a start the save does not name read as none.
+describe('absorbing the loadout each start keeps', () => {
+  it('keeps each start\u2019s loadout, normalized, and drops what is not one', () => {
+    const saved = {
+      armed: 'bvr',
+      loadouts: {
+        free: { stores: PRESETS.gun, fuel: 4000, chaff: 7 },
+        merge: { stores: { 1: { fixture: 'rail', stores: ['9m'] } }, fuel: Number.NaN, chaff: 'x' },
+        bvr: 'nonsense',
+        other: { stores: PRESETS.fox3, fuel: 1, chaff: null },
+      },
+    } as unknown as Partial<MissionConfig>
+    const config = absorb(saved)
+    expect(config.armed).toBe('bvr')
+    expect(config.loadouts.free).toEqual({ stores: normalize(PRESETS.gun), fuel: 4000, chaff: 7 })
+    expect(config.loadouts.merge?.fuel).toBe(6500) // the dogfight preset's, for a fuel that is not one
+    expect(config.loadouts.merge?.chaff).toBeNull()
+    expect(Object.keys(config.loadouts).sort()).toEqual(['free', 'merge'])
+    expect(absorb({ armed: 'carrier' } as unknown as Partial<MissionConfig>).armed).toBeUndefined()
+    expect(absorb({}).armed).toBeUndefined() // a save from before #293: its loadout is its task's
+  })
+})
