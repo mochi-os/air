@@ -1786,8 +1786,8 @@ const TRAVEL_REST={ crank:1, extpwr:1, groundone:1, groundtwo:1, groundthree:1, 
 const THROTTLE_OFF=-0.1;
 // hotas: the hands and feet on the controls, as the pit draws them - the pedals' own deflection
 // before the rudder trim, which biases the flight computers and not the pedals (#19); the trigger
-// and paddle held; and when the dispense switch, the ATC button and the TDC were last worked
-const hotas={ pedals:0, trigger:false, paddle:false, dispense:{ way:0, at:-Infinity }, atc:-Infinity, tdc:{ x:0, y:0, at:-Infinity, slewed:-Infinity } };
+// and paddle held; and when the dispense switch, the ATC button, the RAID/FLIR FOV button and the TDC were last worked
+const hotas={ pedals:0, trigger:false, paddle:false, dispense:{ way:0, at:-Infinity }, atc:-Infinity, raid:-Infinity, tdc:{ x:0, y:0, at:-Infinity, slewed:-Infinity } };
 // speedbrake_switch: where the speedbrake switch sits (2.8.4.8.1) - aft (-1) while the brake
 // extends, its spring returning it to the centre (0), which holds the brake where it stands, and
 // forward (+1) once the brake is commanded in, its detent keeping it there
@@ -6452,6 +6452,11 @@ let aircraft_lights=null;
 // strobe lights, and not the landing/taxi light.
 const STROBE=["dim","off","bright"];
 const exterior={ position:1, formation:1, strobe:"bright", landing:false };
+// SENSORS: the sensor panel's air-to-ground switches as the pre-flight leaves them (FO-5), each held in sensors:
+// FLIR (ON, STBY, OFF) powering the targeting pod, LTD/R (ARM, SAFE) arming its laser designator, LST/NFLR (ON,
+// OFF) its laser spot tracker. With no pod aboard they act on nothing.
+const SENSORS={ infrared:"off", laser:"safe", tracker:"off" };
+const sensors={ ...SENSORS };
 // the nose strut's lamps' colours (NATOPS 2.6.1.5-6): the landing light's white and the approach lights' green
 // (high angle of attack), amber (optimum) and red (low), lit through their lenses as their light is on
 const GEAR_LAMPS={ landing:[1,0.95,0.85], green:[0.25,1,0.35], amber:[1,0.62,0.12], red:[1,0.12,0.08] };
@@ -8521,10 +8526,14 @@ function pit_wiring(){ if(pit_wires) return pit_wires;
 	w.lights_test={ read:()=>lights_switch()?0:1, set:v=>{ if(v===0) lights_clicked=glance; } };   // TEST, OFF: a click holds it two seconds, as a hand would
 	w.sensor_radar={ read:()=>RADAR.sil?1:2, set:v=>{ RADAR.sil=v<2; } };   // OFF, STBY, OPR, EMERG: silent at STBY (and OFF, which the game does not model)
 	w.sensor_inertial=list(navigate.KNOB,()=>nav.ins.knob,v=>{ nav.ins.knob=v; ddi_dirty=true; });   // OFF to TEST (24.1.6.1)
+	w.sensor_infrared=list(["on","standby","off"],()=>sensors.infrared,v=>{ sensors.infrared=v; });
+	w.sensor_laser=list(["arm","safe"],()=>sensors.laser,v=>{ sensors.laser=v; });
+	w.sensor_tracker=list(["on","off"],()=>sensors.tracker,v=>{ sensors.tracker=v; });
 	w.canopy_switch={ read:()=>{ const up=(ownship.canopyTarget??0)>0.5, at=ownship.canopy??0; return cranked?1:up&&at<0.98?0:!up&&at>0.02?2:1; }, set:v=>{ if(v!==1) pit_press("canopy",v===0?1:-1); } };   // OPEN, HOLD, CLOSE
 	// the throttles, the stick and the seat: what the hands and keys move
 	w.throttle_lights={ read:()=>ownship.lights?1:0, set:v=>{ ownship.lights=v===1; } };   // OFF aft, ON forward (2.6.1.1)
 	w.throttle_automatic={ read:()=>glance-hotas.atc<0.25?1:0, press:()=>{ hotas.atc=glance; pit_press("atc",0); } };   // pressed by its key or a click, drawn in for a moment
+	w.throttle_raid={ read:()=>glance-hotas.raid<0.25?1:0, press:()=>{ hotas.raid=glance; } };   // RAID/FLIR FOV, drawn in for a moment: no raid mode in the radar, and no FLIR without the pod
 	w.throttle_speedbrake={ read:()=>1-speedbrake_switch() };   // RETRACT, OFF, EXTEND: worked by the speedbrake keys
 	w.throttle_dispense={ read:()=>glance-hotas.dispense.at<0.25?1-hotas.dispense.way:1 };   // FWD, OFF, AFT: worked by the dispense keys
 	w.stick_trigger={ read:()=>hotas.trigger?1:0 }; w.stick_paddle={ read:()=>hotas.paddle?1:0 };
@@ -11423,6 +11432,7 @@ function reset_ownship(){
 	baro_armed=false; baro_shown=-1e9; baro_flash=false; baro_set=2992; baro_last=2992;   // a fresh spawn shows no baro-set readout until it has climbed through 10,000 ft (#16)
 	lights_clicked=-Infinity; sari_clicked=-Infinity; sari_pulled=-Infinity; sari_trim=0;   // a fresh jet's LT TEST switch at OFF, and the standby indicator's TEST switch out, its knob in and its miniature airplane centred
 	exterior.landing=cfg.tod!=="day"&&!recovery_start();   // LDG/TAXI as the pre-flight leaves it: on after dark, and off for a carrier recovery
+	Object.assign(sensors,SENSORS);
 	ownship.foldTarget=ownship.fold=st==="deck"?1:0;   // parked on the deck with the wings folded (#133), spread everywhere else
 	fold_handle=(ownship.foldTarget??0)>0.5?"fold":"lock";   // the wing fold handle as its wings are
 	adi_source=wheels?"stby":"ins";   // the EADI initialises to STBY on a weight-on-wheels power-up (2.13.4.3, #24)

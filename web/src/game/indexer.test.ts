@@ -257,7 +257,7 @@ describe('the state-driven switches', () => {
   it('bind a wire that reads its state to each switch, and the parking brake to both of its joints', () => {
     const wires = pit({}).wires
     for (const name of ['canopy_switch', 'wing_fold', 'wing_fold_pull', 'brake_handle', 'brake_handle_twist', 'fuel_probe', 'altitude_source', 'symbology_reject', 'lights_landing', 'lights_strobe',
-      'lights_formation', 'lights_position', 'fuel_dump', 'sensor_radar', 'launch_bar_switch', 'flap', 'hook_bypass', 'hook_handle', 'gear_handle', 'lights_test']) {
+      'lights_formation', 'lights_position', 'fuel_dump', 'sensor_radar', 'sensor_infrared', 'sensor_laser', 'sensor_tracker', 'launch_bar_switch', 'flap', 'hook_bypass', 'hook_handle', 'gear_handle', 'lights_test']) {
       expect(points.joints[name]?.drive, name).toBe(`cockpit.${name}`)
       expect(typeof wires[name]?.read, name).toBe('function')
       expect(typeof (wires[name].set ?? wires[name].act), name).toBe('function') // and a click moves the game, not the switch alone
@@ -313,6 +313,33 @@ describe('the state-driven switches', () => {
     expect(read('sensor_radar', { RADAR: { sil: false } })).toBe(2)
     const RADAR = { sil: false }, w = pit({ RADAR }).wires.sensor_radar
     expect([0, 1, 2, 3].map((v) => (w.set!(v), RADAR.sil))).toEqual([true, true, false, false]) // silent at STBY, and at OFF, which the game does not model
+  })
+
+  // The sensor panel's air-to-ground switches (FO-5): FLIR ON, STBY, OFF; LTD/R
+  // ARM, SAFE; LST/NFLR ON, OFF. Held by the game, for the targeting pod to read.
+  it('hold the FLIR, LTD/R and LST/NFLR switches, and leave them OFF, SAFE and OFF at each new flight', () => {
+    const names = ['sensor_infrared', 'sensor_laser', 'sensor_tracker']
+    const sensors = { infrared: 'standby', laser: 'arm', tracker: 'on' }
+    expect(names.map((name) => read(name, { sensors }))).toEqual([1, 0, 0])
+    const w = pit({ sensors }).wires
+    w.sensor_infrared.set!(0); w.sensor_laser.set!(1); w.sensor_tracker.set!(1)
+    expect(sensors).toEqual({ infrared: 'on', laser: 'safe', tracker: 'off' })
+    const scope = { sensors: { infrared: 'off', laser: 'safe', tracker: 'off' } }
+    expect(click(scope, 'sensor_tracker', -1)).toBe(true)
+    expect(scope.sensors.tracker, 'a click throws the game\'s switch').toBe('on')
+    const rest = new Function(`return ${/\nconst SENSORS=(\{[^\n]*\});/.exec(source)?.[1] ?? 'null'};`)() as typeof sensors | null
+    expect(names.map((name) => read(name, { sensors: { ...rest } }))).toEqual(names.map((name) => points.joints[name].rest)) // where the model rests them
+    const reset = source.slice(source.indexOf('\nfunction reset_ownship(){'), source.indexOf('\n}\n', source.indexOf('\nfunction reset_ownship(){')))
+    expect(reset).toContain('\n\tObject.assign(sensors,SENSORS);') // every single-player start and respawn
+  })
+
+  it('draw the RAID/FLIR FOV button in for a moment when it is pressed', () => {
+    const hotas = { raid: -Infinity }, scope = { hotas, glance: 10 }
+    expect(read('throttle_raid', scope)).toBe(0)
+    pit(scope).wires.throttle_raid.press!()
+    expect(hotas.raid).toBe(10)
+    expect(read('throttle_raid', scope)).toBe(1)
+    expect(read('throttle_raid', { hotas, glance: 10.3 })).toBe(0)
   })
 
   // The FLAP switch (NATOPS 2.8.2.2.1) stands where the pilot put it, whatever the
