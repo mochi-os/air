@@ -326,11 +326,6 @@ msgstr "Rekeningtipe"
 msgid "Acquire target"
 msgstr "Sluit teiken vas"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "ACTIVE"
-msgstr "AKTIEF"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Activity"
 msgstr "Aktiwiteit"
@@ -2100,11 +2095,6 @@ msgid "flaps"
 msgstr "kleppe"
 
 #: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "FLARE"
-msgstr "FAKKEL"
-
-#: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "fakkels"
 
@@ -2797,11 +2787,6 @@ msgstr "Kyk regs"
 msgid "Look up"
 msgstr "Kyk op"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "LOST"
-msgstr "VERLORE"
-
 #: src/components/SettingsDialog.tsx
 msgid "Low"
 msgstr "Laag"
@@ -2947,11 +2932,6 @@ msgstr "Middel stratus"
 #: src/components/GameCanvas.tsx
 msgid "Midair collision"
 msgstr "Botsing in die lug"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "MIDCOURSE"
-msgstr "MIDDELKOERS"
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
@@ -4378,6 +4358,11 @@ msgstr "Versnel tyd"
 msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
 msgstr "Snelhede in KCAS, as 'n reeks van lig (minimum brandstof, geen buitelaste) tot swaar (maksimum bruto gewig). Data eksperimenteel in die spel afgelei. Enige verskille van die werklike vliegtuig weerspieël foute in die simulator se vlugmodel."
 
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "SPENT"
+msgstr "UITGEPUT"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Verdeel"
@@ -4717,11 +4702,6 @@ msgstr "Wielraking: gasklep luier; lugrem teen 10° neus op, laat die neus sak t
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
 msgstr "Spoorkoeëls"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "TRACKING"
-msgstr "VOLG"
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"

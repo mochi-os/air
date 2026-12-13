@@ -99,25 +99,50 @@ export function vantage_load(config: Record<string, unknown>): Vantage {
     : 'behind'
 }
 
-// STATES words a seeker's state for the view's caption (#298), keyed by the
-// recording's Seeker channel ("chaff" is an AIM-120 on a cloud, which the
-// channel calls active): the AIM-120 on the datalink, its seeker on and
-// hunting, holding its target, lost; the 9M holding, on a flare, lost.
-export const STATES: Record<string, string> = {
-  midcourse: 'MIDCOURSE',
-  active: 'ACTIVE',
-  pitbull: 'TRACKING',
-  track: 'TRACKING',
-  lure: 'FLARE',
-  chaff: 'CHAFF',
-  loose: 'LOST',
+// A fire control's forecast for one of its rounds in flight (#309): seconds
+// left until its seeker goes active and until it arrives, -1 for either it
+// never comes to (world round.Predict).
+export interface Countdown {
+  active: number
+  impact: number
+}
+
+// countdown words a forecast for the view's caption as the Hornet's
+// post-launch cue does (#309): the seconds to active while the seeker has yet
+// to go active, then the seconds to go, and nothing once the forecast arrival
+// has passed or without a forecast. The datalink only talks to the round, so
+// this, and never the seeker's state, is what a pilot knows of it. ACT and TTG
+// are the HUD's own legends, untranslated like SHOOT.
+export function countdown(forecast: Countdown | null | undefined): string {
+  if (!forecast) return ''
+  if (forecast.active > 0) return Math.ceil(forecast.active) + ' ACT'
+  if (forecast.impact > 0) return Math.ceil(forecast.impact) + ' TTG'
+  return ''
+}
+
+// ENDURANCE is how long each round flies, by its designation, as known before
+// the shot (#310): the AIM-120's thermal battery (world round.go Battery) and
+// the AIM-9M's life (launch_missile in engine.ts).
+export const ENDURANCE: Readonly<Record<string, number>> = {
+  'AIM-120C': 100,
+  'AIM-9M': 20,
+}
+
+// spent says a round has flown its whole endurance (#310): its guidance and
+// fuse are dead, and it falls on harmless. It is read from the time of flight
+// alone, which the pilot knows, never from the round's own state.
+export function spent(weapon: { name?: string; age: number }): boolean {
+  const life = ENDURANCE[weapon.name ?? '']
+  return life !== undefined && weapon.age >= life
 }
 
 // A weapon of the pilot's in flight. key names it while it flies; age is how
 // long it has flown, which orders the launches; aim is what it guides on (its
 // target, or a decoy that has drawn it), null for nothing, and motion that
-// point's velocity where it is known. name is its designation and state its
-// seeker's (a STATES key), for the caption.
+// point's velocity where it is known: what the camera frames. track is where
+// the radar's trackfile has the jet it was fired at while the radar still holds
+// it, and forecast the fire control's countdown for it (#309): what the
+// caption and its box show. name is its designation.
 export interface Flying {
   key: string
   age: number
@@ -125,8 +150,9 @@ export interface Flying {
   velocity: Point
   aim: Point | null
   motion?: Point | null
+  track?: Point | null
+  forecast?: Countdown | null
   name?: string
-  state?: string
 }
 
 // The weapon watched: its last state, the world time it went (null while it

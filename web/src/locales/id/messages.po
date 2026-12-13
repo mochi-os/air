@@ -326,11 +326,6 @@ msgstr "Tipe akun"
 msgid "Acquire target"
 msgstr "Kunci target"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "ACTIVE"
-msgstr "AKTIF"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Activity"
 msgstr "Aktivitas"
@@ -2100,11 +2095,6 @@ msgid "flaps"
 msgstr "flap"
 
 #: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "FLARE"
-msgstr "SUAR"
-
-#: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "suar"
 
@@ -2797,11 +2787,6 @@ msgstr "Lihat ke kanan"
 msgid "Look up"
 msgstr "Lihat ke atas"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "LOST"
-msgstr "HILANG"
-
 #: src/components/SettingsDialog.tsx
 msgid "Low"
 msgstr "Rendah"
@@ -2947,11 +2932,6 @@ msgstr "Stratus sedang"
 #: src/components/GameCanvas.tsx
 msgid "Midair collision"
 msgstr "Tabrakan di udara"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "MIDCOURSE"
-msgstr "TENGAH LINTASAN"
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
@@ -4378,6 +4358,11 @@ msgstr "Percepat waktu"
 msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
 msgstr "Kecepatan dalam KCAS, sebagai rentang dari ringan (bahan bakar minimum, tanpa muatan) hingga berat (berat kotor maksimum). Data diperoleh secara eksperimental di dalam permainan. Perbedaan apa pun dari pesawat sebenarnya mencerminkan kesalahan model terbang simulator."
 
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "SPENT"
+msgstr "HABIS"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Bagi"
@@ -4717,11 +4702,6 @@ msgstr "Sentuhan roda: throttle idle; pengereman aerodinamis di 10° hidung naik
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
 msgstr "Peluru pelacak"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "TRACKING"
-msgstr "MELACAK"
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"

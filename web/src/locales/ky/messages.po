@@ -326,11 +326,6 @@ msgstr "Аккаунт түрү"
 msgid "Acquire target"
 msgstr "Бутаны кармоо"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "ACTIVE"
-msgstr "АКТИВДҮҮ"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Activity"
 msgstr "Активдүүлүк"
@@ -2100,11 +2095,6 @@ msgid "flaps"
 msgstr "флаптар"
 
 #: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "FLARE"
-msgstr "ФЛЕЙР"
-
-#: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "флерлер"
 
@@ -2797,11 +2787,6 @@ msgstr "Оңго кароо"
 msgid "Look up"
 msgstr "Өйдө кароо"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "LOST"
-msgstr "ЖОГОЛДУ"
-
 #: src/components/SettingsDialog.tsx
 msgid "Low"
 msgstr "Төмөн"
@@ -2947,11 +2932,6 @@ msgstr "Ортоңку стратус"
 #: src/components/GameCanvas.tsx
 msgid "Midair collision"
 msgstr "Абада кагылышуу"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "MIDCOURSE"
-msgstr "ОРТО ФАЗА"
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
@@ -4378,6 +4358,11 @@ msgstr "Убакытты тездетүү"
 msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
 msgstr "Ылдамдыктар KCAS менен, жеңилден (минималдуу күйүүчү май, тышкы жүксүз) оорго (максималдуу толук салмак) чейинки диапазон катары. Маалыматтар оюндун ичинде эксперименталдык жол менен алынган. Чыныгы учактан кандайдыр бир айырмачылыктар симулятордун учуу моделинин каталарын чагылдырат."
 
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "SPENT"
+msgstr "ТҮГӨНДҮ"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Бөлүү"
@@ -4717,11 +4702,6 @@ msgstr "Тийүү: газ минимумга; тумшук 10° жогору а
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
 msgstr "Трассерлер"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "TRACKING"
-msgstr "КӨЗӨМӨЛДӨӨДӨ"
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
