@@ -13,7 +13,7 @@ import { entries, normalize, type Slot } from './stores'
 export type Kind = 'aim9m' | 'aim120c'
 
 export interface Round {
-  name: string // the round as stores.ts names it: tip1, 9m2a, 120c4
+  name: string // the round as stores.ts names it: 9m1, 9m2a, 120c4
   part: string // the part it rides: rail_1, rail_2a, launcher_2b, rack_3, ejector_4
   kind: Kind
 }
@@ -39,16 +39,13 @@ export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c' }
 export function rounds(station: number, slot: Slot): Round[] {
   const out: Round[] = []
   for (const name of entries(station, slot)) {
-    if (name.startsWith('tip')) {
-      out.push({ name, part: `rail_${station}`, kind: 'aim9m' })
-      continue
-    }
     const m = /^(9m|120c)(\d)([ab]?)$/.exec(name)
     if (!m) continue
     const kind = KINDS[m[1]]
     const point = m[3]
     let part: string
-    if (station === 4 || station === 6) part = `ejector_${station}`
+    if (station === 1 || station === 9) part = `rail_${station}`
+    else if (station === 4 || station === 6) part = `ejector_${station}`
     else if (point)
       part = `${kind === 'aim9m' ? 'rail' : 'launcher'}_${station}${point}`
     else part = kind === 'aim9m' ? `rail_${station}a` : `rack_${station}`

@@ -139,7 +139,7 @@ interface Core {
     speed: number,
     fuel: number
   ): string
-  stores(mask: number): string
+  stores(mask: number, fitting?: string): string
   catalog(aircraft: string): string
   wake_shed?(count: number, poses: Uint8Array): string
   wake_state?(): string
@@ -160,7 +160,12 @@ interface Core {
   power?(altitude: number, slope: number): [number, number] | string
   climb?(altitude: number): [number, number, number] | string
   clear(): string
-  hulk(index: number, aircraft: string, stores?: number): boolean
+  hulk(
+    index: number,
+    aircraft: string,
+    stores?: number,
+    fitting?: string
+  ): boolean
   volley(input: Uint8Array, output: Uint8Array): number
   fly(input: Uint8Array, output: Uint8Array): number
   blast(input: Uint8Array, output: Uint8Array): boolean
@@ -179,7 +184,7 @@ interface Core {
   bandit_step?(state: Uint8Array, rounds: number): number
   bandit_aim?(handed: Uint8Array): number
   bandit_coast?(lean: number, state: Uint8Array): number
-  racks?(index: number, mask: number): boolean
+  racks?(index: number, mask: number, fitting?: string): boolean
   bandit_mode?(): string
   bandit_journal?(): string
   plan?(): string
@@ -655,17 +660,23 @@ export function bandit_journal(): Journal | null {
 export function battle_hulk(
   index: number,
   aircraft: string,
-  stores?: number
+  stores?: number,
+  fitting?: number[]
 ): boolean {
-  return !!core?.hulk(index, aircraft, stores ?? 0)
+  return !!core?.hulk(index, aircraft, stores ?? 0, fitting?.join(','))
 }
 
-// battle_racks sets a hulk's attached-station mask (bit i = the airframe's
-// store catalog index). A real aircraft's rails come from its flight model;
-// a hulk has none, so the client pushes the bandit's mask as rounds leave —
-// an empty rail must stop being a cook-off target.
-export function battle_racks(index: number, stores: number): boolean {
-  return !!(core?.racks && core.racks(index, stores)) // optional export: an older core simply has no rails to set
+// battle_racks sets a hulk's attached-point mask (bit i = the airframe's
+// point i) and its fitting (stores.ts fitting), whose rounds its hit
+// geometry carries. A real aircraft's rails come from its flight model; a
+// hulk has none, so the client pushes the bandit's mask as rounds leave — an
+// empty rail must stop being a cook-off target.
+export function battle_racks(
+  index: number,
+  stores: number,
+  fitting?: number[]
+): boolean {
+  return !!(core?.racks && core.racks(index, stores, fitting?.join(','))) // optional export: an older core simply has no rails to set
 }
 
 // battle_volley fires REAL rounds into the shared airborne set: identity 0 =
@@ -886,7 +897,7 @@ export function battle_blast(
 // until the next call. Layout: 0-5 ownship (fire L, fire R, burning, killed,
 // mask, leak); 6+i*9.. per hulk (adds thrust loss, wing loss, element total
 // before leak); 62 and 63 the rounds whose motors burn on the ownship's and
-// hulk 0's rails, as catalog masks (bit i the catalog's store i).
+// hulk 0's rails, as point masks (bit i the airframe's point i).
 export function battle_progress(
   throttle: number,
   tick: number,
@@ -1271,20 +1282,24 @@ export function flight_wake(): {
   }
 }
 
-// flight_stores sets the attached-store bitmask over the airframe's fitment
-// catalog (bit i = catalog entry i): the engine asserts the flown loadout and
+// flight_stores sets the attached-store bitmask over the airframe's points
+// (bit i = point i) and the fitting that says which store each point
+// carries (stores.ts fitting): the engine asserts the flown loadout and
 // clears bits as stores depart, dropping their mass and carriage drag in the
-// core. Tanks fill on the off-to-on transition and clamp on departure.
-export function flight_stores(mask: number): void {
-  core?.stores(mask)
+// core. Tanks fill on the off-to-on transition and clamp on departure. The
+// core mounts a fitting only when it changes; without one it keeps its own.
+export function flight_stores(mask: number, fitting?: number[]): void {
+  core?.stores(mask, fitting?.join(','))
 }
 
 // flight_catalog reads the named aircraft's fitment catalog from the core:
-// the mask bit order, per-entry mass/drag/fuel, the default (bare) mask, and
-// the internal fuel capacity and empty mass for gross-weight arithmetic.
+// a row per store per point, with its mask bit, its store's index, its
+// mass/drag/fuel as it hangs there; the point count; the bare jet's entries;
+// and the internal fuel capacity and empty mass for gross-weight arithmetic.
 export function flight_catalog(aircraft: string): {
   stores: Fitment[]
-  default: number
+  points: number
+  default: string[]
   internal: number
   empty: number
 } | null {
@@ -1293,7 +1308,8 @@ export function flight_catalog(aircraft: string): {
   try {
     return JSON.parse(raw) as {
       stores: Fitment[]
-      default: number
+      points: number
+      default: string[]
       internal: number
       empty: number
     }

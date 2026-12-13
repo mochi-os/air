@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { PRESETS, mask, masked, resolve, type Fitment } from './stores'
+import { PRESETS, entries, fitting, mask, masked, normalize, outcomes, resolve, type Fitment } from './stores'
 
 // A store fire as single player meets it: gun rounds into the bandit's battle
 // hulk through the built wasm under node, the battle output's word 63 naming
@@ -19,8 +19,10 @@ interface Core {
   init(world: string): string
   level(x: number, y: number, z: number, dx: number, dz: number, speed: number, fuel: number): string
   catalog(aircraft: string): string
-  hulk(index: number, aircraft: string, stores: number): boolean
-  racks(index: number, stores: number): boolean
+  stores(mask: number, fitting?: string): string
+  cruise(altitude: number, mach: number): [number, number]
+  hulk(index: number, aircraft: string, stores: number, fitting?: string): boolean
+  racks(index: number, stores: number, fitting?: string): boolean
   volley(input: Uint8Array, output: Uint8Array): number
   fly(input: Uint8Array, output: Uint8Array): number
   progress(input: Uint8Array, output: Uint8Array): unknown
@@ -64,30 +66,30 @@ describe.skipIf(!built)('a store fire in the battle core', () => {
   }, 30000)
 
   it('names the burning round on the bandit, and puts the fire out when the round leaves', () => {
-    const book = resolve(JSON.parse(core.catalog('fa18c')) as { stores: Fitment[]; default: number; internal: number; empty: number })
-    const rack = mask(PRESETS.fox2, 0, book)
+    const book = resolve(JSON.parse(core.catalog('fa18c')) as { stores: Fitment[]; points: number; default: string[]; internal: number; empty: number })
+    const rack = mask(PRESETS.fox2, 0, book), fitted = fitting(PRESETS.fox2, book).join(',')
     let tick = 1, lit: string[] = []
     for (let attempt = 0; attempt < 40 && !lit.length; attempt++) {
       step(tick++, true) // a fresh hulk each attempt: a kill ends the attempt
-      core.hulk(0, 'fa18c', rack)
+      core.hulk(0, 'fa18c', rack, fitted)
       for (let frame = 0; frame < 60 && !lit.length && !out[9]; frame++) {
         burst(tick++)
-        lit = masked(out[63], book.index)
+        lit = masked(out[63], PRESETS.fox2, book)
       }
     }
     expect(lit.length).toBeGreaterThan(0)
-    for (const name of lit) expect(name).toMatch(/^(tip|9m|120c)/) // only a round on a rail burns there
+    for (const name of lit) expect(name).toMatch(/^(9m|120c)/) // only a round on a rail burns there
     expect(out[62]).toBe(0) // no ownship model, no ownship fires
     // The bursts every frame leave a quarter of a second of rounds still
     // inbound, and one may yet light another round on a loaded rail: let them
     // land before asking what burns.
     for (let k = 0; k < 30; k++) step(tick++)
-    const burning = masked(out[63], book.index)
+    const burning = masked(out[63], PRESETS.fox2, book)
     expect(burning).toEqual(expect.arrayContaining(lit))
     for (let k = 0; k < 30; k++) step(tick++)
-    expect(masked(out[63], book.index)).toEqual(burning) // the motor burns on while the round is carried
-    const gone = burning.reduce((m, name) => m - 2 ** book.index.get(name)!, rack)
-    core.racks(0, gone)
+    expect(masked(out[63], PRESETS.fox2, book)).toEqual(burning) // the motor burns on while the round is carried
+    const gone = burning.reduce((m, name) => m - 2 ** book.stores[book.index.get(name)!].bit, rack)
+    core.racks(0, gone, fitted)
     step(tick++)
     expect(out[63]).toBe(0) // the round has left the rail: nothing burns there
   }, 60000)
@@ -275,4 +277,88 @@ describe.skipIf(!built)('a store fire in the battle core', () => {
       flush(450000)
     }, 120000)
   })
+
+  // The client names every store a slot can hang as the core does, on the
+  // station the core puts it: a name the core cannot place hangs nothing.
+  it("names every store a slot can hang as the core's catalogue does", () => {
+    const book = resolve(JSON.parse(core.catalog('fa18c')) as { stores: Fitment[]; points: number; default: string[]; internal: number; empty: number })
+    let named = 0
+    for (let station = 1; station <= 9; station++)
+      for (const o of outcomes(station))
+        for (const name of entries(station, o.slot)) {
+          const row = book.index.get(name)
+          expect(row, `station ${station} ${o.id}: ${name}`).toBeDefined()
+          expect(book.stores[row!].station, name).toBe(station)
+          named++
+        }
+    expect(named).toBeGreaterThan(50)
+    expect(book.default).toEqual(['9m1', '9m9'])
+  })
+
+  // The mask attaches only what the fitting hangs: tanks set by their bits
+  // alone hang nothing on the bare jet, and the same bits with the fitting
+  // that hangs them cost the cruise its drag and weight.
+  it('hangs the stores the fitting names, and only those', () => {
+    const book = resolve(JSON.parse(core.catalog('fa18c')) as { stores: Fitment[]; points: number; default: string[]; internal: number; empty: number })
+    const tanked = { ...PRESETS.gun, 3: { fixture: 'pylon', stores: ['tank'] }, 5: { fixture: 'pylon', stores: ['tank'] }, 7: { fixture: 'pylon', stores: ['tank'] } }
+    const flow = (bits: number, fitted?: number[]) => {
+      core.init(JSON.stringify({ aircraft: 'fa18c', environment: { seed: 1 }, world: { sea: 3 } }))
+      core.level(0, 6000, 0, 0, -1, 200, 3000)
+      core.stores(bits, fitted?.join(','))
+      return core.cruise(6000, 0.8)[0]
+    }
+    const clean = flow(mask(PRESETS.gun, 0, book))
+    expect(clean).toBeGreaterThan(0)
+    expect(flow(mask(tanked, 0, book)), 'the bits alone').toBe(clean)
+    expect(flow(mask(tanked, 0, book), fitting(tanked, book)), 'the bits with their fitting').toBeGreaterThan(clean * 1.05)
+    const wrong = fitting(tanked, book).map((kind) => (kind < 0 ? kind : 99))
+    expect(flow(mask(tanked, 0, book), wrong), 'a fitting naming stores the airframe has not got').toBe(clean)
+    expect(flow(mask(tanked, 0, book), [...fitting(tanked, book), -1]), 'a fitting for more points than the airframe has').toBe(clean)
+  })
+
+  // A round burns where the fitting hangs one: the bandit's hulk carries the
+  // fit its rig hands it, and the ownship's geometry follows a refit made in
+  // flight, so a round on a wing rail, not only a wingtip's, can catch fire.
+  it("lights the rounds a jet's fitting hangs, beyond its wingtips", () => {
+    const book = resolve(JSON.parse(core.catalog('fa18c')) as { stores: Fitment[]; points: number; default: string[]; internal: number; empty: number })
+    const tips = new Set(['9m1', '9m9'])
+    const rack = mask(PRESETS.fox2, 0, book), fitted = fitting(PRESETS.fox2, book).join(',')
+    let tick = 600000
+    const bandit = (rig: () => void) => {
+      let wing: string[] = []
+      for (let attempt = 0; attempt < 120 && !wing.length; attempt++) {
+        step(tick++, true)
+        rig()
+        for (let frame = 0; frame < 60 && !wing.length && !out[9]; frame++) {
+          burst(tick++)
+          wing = masked(out[63], PRESETS.fox2, book).filter((name) => !tips.has(name))
+        }
+      }
+      return wing
+    }
+    expect(bandit(() => core.hulk(0, 'fa18c', rack, fitted)).length, "the bandit's wing rounds, rigged fitted").toBeGreaterThan(0)
+    expect(bandit(() => { core.hulk(0, 'fa18c', rack); core.racks(0, rack, fitted) }).length, "the bandit's wing rounds, refitted on its racks").toBeGreaterThan(0)
+    core.init(JSON.stringify({ aircraft: 'fa18c', environment: { seed: 1 }, world: { sea: 3 } }))
+    core.level(0, 3000, 0, 1, 0, 200, 3000) // flying east, side-on to the bursts from the south, as the hulk sits
+    const bare = normalize({ 1: { fixture: 'rail', stores: ['9m'] }, 9: { fixture: 'rail', stores: ['9m'] } })
+    core.stores(mask(bare, 0, book), fitting(bare, book).join(','))
+    const fire = () => {
+      input.fill(0)
+      input.set([1, 0, 3000, 250, 0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, -200, 2, tick]) // the bandit's guns, from 250 m off our beam
+      core.volley(sent, read)
+      step(tick++)
+    }
+    fire() // the bare jet's geometry is built
+    core.stores(rack, fitted)
+    let own: string[] = []
+    for (let attempt = 0; attempt < 120 && !own.length; attempt++) {
+      step(tick++, true)
+      for (let frame = 0; frame < 60 && !own.length && !out[3]; frame++) {
+        fire()
+        own = masked(out[62], PRESETS.fox2, book).filter((name) => !tips.has(name))
+      }
+    }
+
+    expect(own.length, "the ownship's wing rounds, refitted in flight").toBeGreaterThan(0)
+  }, 120000)
 })

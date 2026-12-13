@@ -42,7 +42,7 @@ import { journal_notes } from './journal'
 import { due as checkpoint_due, save as checkpoint_save, FLYING as CHECKPOINT_FLYING, SORTIE as CHECKPOINT_SORTIE } from './checkpoint'
 import { SEEKERS, seeker_sight, seeker_break, seeker_steer } from './seeker'
 import { decoy_aspect, decoy_chance, decoy_lure } from './decoy'
-import { normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, PRESETS as stores_presets, jettison as stores_jettison, LIMITS as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, masked as stores_masked, revised as stores_revised } from './stores'
+import { normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, PRESETS as stores_presets, jettison as stores_jettison, LIMITS as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, masked as stores_masked, revised as stores_revised, fitting as stores_fitting, hardware as stores_hardware } from './stores'
 import { burn, dress, holder, motor } from './weapons'
 import { split as model_split, repack as model_repack, glazed as model_glazed } from './model'
 import { WINDOWS as PIT_WINDOWS, disc as pit_disc, glass as pit_glass, pane as pit_pane, fit as pit_fit, point as pit_point, press as pit_work, release as pit_let, wheel as pit_roll, shade as pit_shade, rings as pit_rings, fly as pit_fly, shine as pit_shine, wired as pit_wired, step as pit_step, turn as pit_turn } from './cockpit'
@@ -79,7 +79,6 @@ import { geometry_canonical, geometry_hash } from './geometry'
 import { audio_pace, audio_pass, audio_gesture, audio_enable, audio_state, audio_volumes, audio_frame, audio_view, audio_gun, audio_hit, audio_explosion, audio_launch, audio_flare, audio_catapult, audio_trap, audio_touchdown, audio_servo, audio_gear, audio_gearlock, audio_geardoor, audio_eject, audio_caution, audio_voice, audio_voiced, audio_horn, audio_seeker, audio_tacan, audio_departure, audio_law, audio_remote, audio_remote_drop, audio_reset, audio_listener, audio_rwr, audio_rwr_paint, audio_flyby } from './audio'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 // Model binaries are content-hashed bundle assets (assets/ford-<hash>.glb):
 // the URL changes when the bytes do, so there is no version constant to bump on
@@ -4515,8 +4514,8 @@ function ddi_sms(x,display){   // SMS (#5): the stores format over the real load
 	for(let station=1;station<=9;station++){
 		const slot=lo[String(station)]||{fixture:"",stores:[]};
 		const [sx,sy]=spots[station];
-		const names=stores_entries(station,slot).filter(n=>!n.startsWith("rail")&&!n.startsWith("twin")&&!n.startsWith("pylon"));
-		const missiles_here=names.filter(n=>(n.startsWith("tip")||n.startsWith("9m"))&&live.has(n)).length;
+		const names=stores_entries(station,slot).filter(n=>!stores_hardware(n));
+		const missiles_here=names.filter(n=>n.startsWith("9m")&&live.has(n)).length;
 		const amraam_here=names.filter(n=>n.startsWith("120c")&&alive.has(n)).length;
 		const tank_here=names.some(n=>n.startsWith("tank"));
 		let label="—";
@@ -4658,7 +4657,7 @@ function ddi_fcs(x,display){ const o=last_out||[], gz=ownship.gauges||{};
 	{ const a=(ownship.aoa??0).toFixed(1);   // i18n-format-ok: canvas-drawn instrument readout, fixed-format like the real display
 		x.font="18px monospace"; x.textAlign="left"; x.fillText("L "+a,90,456); x.fillText("R "+a,360,456);
 		const text="AOA "+a, w=x.measureText(text).width; x.textAlign="center"; x.fillText(text,236,456); x.strokeRect(236-w/2-6,456-12,w+12,24); } }
-const TIP_PAIR=["tip9","tip1"];   // the wingtip pair a jet with no known loadout carries (a remote before the roster carries its own), departing in turn
+const TIP_PAIR=["9m9","9m1"];   // the wingtip pair a jet with no known loadout carries (a remote before the roster carries its own), departing in turn
 const TIPS_ONLY=stores_normalize({ 1:{fixture:"rail",stores:["9m"]}, 9:{fixture:"rail",stores:["9m"]} });   // and how it is drawn: the pair the server grants a join that asks for none
 const BOT_ARMED=stores_normalize({ 1:{fixture:"rail",stores:["9m"]}, 2:{fixture:"twin",stores:["9m","9m"]}, 8:{fixture:"twin",stores:["9m","9m"]}, 9:{fixture:"rail",stores:["9m"]} });   // the bot's armed standard (decided 2026-08-06): six AIM-9Ms on tips and outboard twins, PINNED to match the server's bots_loadout — the calibrated doctrine flies this fit regardless of how the player presets are shaped; the brain's two-round discipline fires from it in SMS order (opening it is #25's re-sweep)
 const BOT_CLEAN=stores_normalize({});
@@ -4683,7 +4682,7 @@ function regrant(){ const lo=loadout(); if(JSON.stringify(stores_normalize(ownsh
 // cooked adopts the stores the battle core reports burning on a jet's rails
 // (single player's battle output words 62 and 63): each new one jumps the
 // jet's launch order (stores.ts sequence), and its fire is drawn.
-function cooked(st,mask){ const book=stores_catalog(); if(book) adopt(st,stores_masked(mask,book.index)); }
+function cooked(st,mask){ const book=stores_catalog(); if(book) adopt(st,stores_masked(mask,st.loadout||TIPS_ONLY,book)); }
 // store_fires draws a burning round's motor at its station: flame and smoke,
 // the only cue (a real Hornet has no light or voice for it).
 function store_fires(st,dt){ for(const name of burning_stores(st)){ const p=store_position(st,name); if(p) burn_trail(p,0.6,st.velx??st.fwd.x*st.speed,st.vely,st.velz??st.fwd.z*st.speed,dt); } }
@@ -4702,7 +4701,7 @@ function apply_stores(st){ const x=st.group&&st.group.userData.exterior; if(!x) 
 	for(let station=1;station<=9;station++){ const slot=lo[String(station)]; if(!slot) continue;
 		const hung=hang_parts(station,slot); for(const p of hung) shown.add(p);
 		for(const name of stores_entries(station,slot)){
-			const own=name.startsWith("tank")?hung.filter(p=>p.startsWith("tank")):/^(rail|twin|pylon)\d/.test(name)?hung.filter(p=>!p.startsWith("tank")):[];
+			const own=name.startsWith("tank")?hung.filter(p=>p.startsWith("tank")):stores_hardware(name)?hung.filter(p=>!p.startsWith("tank")):[];
 			if(own.length) parts[name]=own.map(p=>x.object.getObjectByName(p)).filter(Boolean); }
 		const seats=((x.points.hardpoints||{})[String(station)]||{}).rounds||{};
 		for(const r of hang_rounds(station,slot)){ const proto=missile_protos[r.kind], seat=seats[r.part], part=x.object.getObjectByName(r.part);
@@ -4725,7 +4724,7 @@ function update_rails(st,count){ if(!st.group) return; const nodes=(st.racks&&st
 	if(!lo){ TIP_PAIR.forEach((name,i)=>{ if(nodes[name]) nodes[name].visible=i<count; }); rails_stages(st.group,nodes); return; }
 	const order=sequence(st);
 	const live=new Set(order.heaters.slice(departed(order.heaters,count|0)));
-	for(const [name,node] of Object.entries(nodes)){ if(name.startsWith("tip")||name.startsWith("9m")) node.visible=live.has(name); }
+	for(const [name,node] of Object.entries(nodes)){ if(name.startsWith("9m")) node.visible=live.has(name); }
 	{ const spent=departed(order.amraams,st.amraam);   // #27: expended AMRAAMs disappear port cheek first; a jet with no count (remote) keeps them all
 		order.amraams.forEach((name,i)=>{ const node=nodes[name]; if(node) node.visible=i>=spent; }); }
 	rails_stages(st.group,nodes); }
@@ -4747,6 +4746,13 @@ function own_mask(){ const book=stores_catalog(); if(!book) return 0b11;
 	const key=loadout_rev+"|"+stores_revised()+"|"+remaining+"|"+aleft;
 	if(own_mask_memo.key!==key) own_mask_memo={ key, value:stores_mask(lo, Math.max(0,order.heaters.length-remaining), book, order.amraams.length-aleft, order) };
 	return own_mask_memo.value; }
+// own_fitting: the store the flown loadout puts on each of the core's points, memoised on the loadout
+// revision, for flight_stores to mount beside the mask; before the catalog is readable the core keeps its own.
+let own_fitting_memo={ key:"", value:undefined };
+function own_fitting(){ const book=stores_catalog(); if(!book) return undefined;
+	const key=loadout_rev+"|"+(ownship.loadout?"own":"flown");
+	if(own_fitting_memo.key!==key) own_fitting_memo={ key, value:stores_fitting(ownship.loadout||loadout(),book) };
+	return own_fitting_memo.value; }
 // external_capacity is the flown loadout's full-tank external fuel, kg — the
 // deck crew's fill line and the setup's gross-weight arithmetic both use it.
 function external_capacity(){ const book=stores_catalog(); if(!book) return { wing:0, centre:0 };
@@ -4780,9 +4786,9 @@ function falling_update(dt){
 // the debris to spawn. 'stores' keeps the fixture hardware on the jet.
 function departure_names(station, slot, what){
 	const out=[];
+	if(station===1||station===9) return out;   // the wingtips never jettison
 	for(const name of stores_entries(station,slot)){
-		if(name.startsWith("tip")) continue;
-		if(what==="stores"&&(name.startsWith("rail")||name.startsWith("twin")||name.startsWith("pylon"))) continue;
+		if(what==="stores"&&stores_hardware(name)) continue;
 		out.push(name); }
 	return out; }
 // jettison_stations applies a departure to the ownship and tells the server.
@@ -5054,7 +5060,7 @@ if(DEV_MODE) (dev_global as any).dev_pitwhat=(x,y)=>{ const ray=new THREE.Raycas
 if(DEV_MODE) (dev_global as any).dev_pitwork=(name,direction)=>{ const f=pit_new.fitted; if(!f) return null; const c=f.points.joints[name];   // dev (#324): work a control of the detailed cockpit by name as a click does (+1 right button, -1 left), and read back every drive it may move and its lamps
 	const moved=pit_work(f,{ name, x:0, y:0, radius:1, depth:1, world:new THREE.Vector3() },direction); if(f.held) pit_let(f);
 	pit_new_light(); return { moved, value:c&&f.values[c.drive], held:c?.holds&&f.values[c.holds.drive], lamps:[...f.lamps].filter(([,m])=>m.visible).map(([n])=>n) }; };
-if(DEV_MODE) (dev_global as any).dev_pitnew=()=>pit_new.fitted?{ info:pit_new.info, screens:{ laid:pit_new.faces, list:(ownship.group.userData.screens||[]).map(k=>[k.display,k.canvas.width,k.mesh.visible,k.mesh.layers.mask]), quads:(()=>{ const out=[]; pit_new.root.traverse(o=>{ if(o.name.startsWith("screen_")||o.name.startsWith("window_")||o.name.startsWith("dial_")){ o.updateMatrixWorld(true); const v=new THREE.Vector3().fromBufferAttribute(o.geometry.attributes.position,0).applyMatrix4(o.matrixWorld); const c=new THREE.Vector3().fromBufferAttribute(o.geometry.attributes.position,0); o.geometry.computeBoundingBox(); const m=o.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(o.matrixWorld).project(cockpit_cam), px=[Math.round((m.x+1)/2*HW),Math.round((1-m.y)/2*HH)]; out.push([o.name,o.visible,px,(dev_global as any).dev_pitwhat(px[0],px[1]),o.material.color.getHexString(),o.material.map&&o.material.map.image&&o.material.map.image.width]); } }); return out; })(), legend0:(()=>{ let m=null; pit_new.root.traverse(o=>{ if(!m&&o.name.startsWith("legends")) m=o; }); return m?[m.name,m.layers.mask]:null; })(), glass:Object.keys((PIT_NEW_POINTS as any)?.cockpit?.screens||{}) }, joints:pit_new.fitted.posed.length, values:{ ...pit_new.fitted.values }, legends:[...pit_new.fitted.legends.keys()],
+if(DEV_MODE) (dev_global as any).dev_pitnew=()=>pit_new.fitted?{ info:pit_new.info, screens:{ laid:pit_new.faces, list:(ownship.group.userData.screens||[]).map(k=>[k.display,k.canvas.width,k.mesh.visible,k.mesh.layers.mask]), quads:(()=>{ const out=[]; pit_new.root.traverse(o=>{ if(o.name.startsWith("screen_")||o.name.startsWith("window_")||o.name.startsWith("dial_")){ o.updateMatrixWorld(true); o.geometry.computeBoundingBox(); const m=o.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(o.matrixWorld).project(cockpit_cam), px=[Math.round((m.x+1)/2*HW),Math.round((1-m.y)/2*HH)]; out.push([o.name,o.visible,px,(dev_global as any).dev_pitwhat(px[0],px[1]),o.material.color.getHexString(),o.material.map&&o.material.map.image&&o.material.map.image.width]); } }); return out; })(), legend0:(()=>{ let m=null; pit_new.root.traverse(o=>{ if(!m&&o.name.startsWith("legends")) m=o; }); return m?[m.name,m.layers.mask]:null; })(), glass:Object.keys((PIT_NEW_POINTS as any)?.cockpit?.screens||{}) }, joints:pit_new.fitted.posed.length, values:{ ...pit_new.fitted.values }, legends:[...pit_new.fitted.legends.keys()],
 	rings:pit_rings(pit_new.fitted.nodes,pit_new.fitted.points,cockpit_cam,HW,HH).map(r=>({ name:r.name, x:Math.round(r.x), y:Math.round(r.y), radius:+r.radius.toFixed(1) })),   // i18n-format-ok: developer probe readout, never shown to a player
 	bytes:(()=>{ let n=0; pit_new.root.traverse(o=>{ if(!o.isMesh) return; for(const a of Object.values(o.geometry.attributes)) n+=a.array.byteLength; if(o.geometry.index) n+=o.geometry.index.array.byteLength; if(o.isSkinnedMesh&&o.skeleton.boneTexture) n+=o.skeleton.boneTexture.image.data.byteLength; }); return n; })(),   // its geometry's and bone texture's bytes on the graphics card
 	meshes:(()=>{ let n=0; pit_new.root.traverse(o=>{ if(o.isMesh) n++; }); return n; })() }:null;   // dev (#302): the prototype's cockpit pass cost, its joints, its drives and where its rings land (css px)
@@ -6451,14 +6457,14 @@ function battle_pose(st){ const up=st.up||world_up; return { position:{x:st.pos.
 // hulk (#33): a hulk has no flight model, so without this its rails read as
 // permanently loaded and empty stations would keep cooking off. Memoised on
 // the remaining counts — it is called every frame.
-let bandit_rack_memo={ key:"", value:0 };
+let bandit_rack_memo={ key:"", value:0, fitting:undefined };
 function bandit_racks(){ const book=stores_catalog(); if(!book||!battle_rigged) return;
 	const lo=bandit.loadout; if(!lo) return;
 	const order=sequence(bandit);
 	const left=Math.min(Math.max(0,(bandit.msl??order.heaters.length)|0), order.heaters.length), aleft=Math.min(Math.max(0,(bandit.amraam??order.amraams.length)|0), order.amraams.length);   // the counts default to a FULL rack: an undefined count means carried, not fired
-	const key=stores_revised()+"|"+left+"|"+aleft;
-	if(bandit_rack_memo.key!==key) bandit_rack_memo={ key, value:stores_mask(lo, order.heaters.length-left, book, order.amraams.length-aleft, order) };
-	battle_racks(0,bandit_rack_memo.value); }
+	const key=loadout_rev+"|"+stores_revised()+"|"+left+"|"+aleft;
+	if(bandit_rack_memo.key!==key) bandit_rack_memo={ key, value:stores_mask(lo, order.heaters.length-left, book, order.amraams.length-aleft, order), fitting:stores_fitting(lo,book) };
+	battle_racks(0,bandit_rack_memo.value,bandit_rack_memo.fitting); }
 function battle_rig(){ battle_rigged=battle_hulk(0,"fa18c");   // battle_rigged: mission start races the async wasm load and battle_hulk silently no-ops until the core lands — the frame loop retries until the rig takes (an unrigged hulk made the bandit UNHITTABLE: every gun burst and missile blast on him no-opped for the whole mission)
 	bandit.harm={thrust:0,wing:0,killed:false,burning:false,fire:[0,0],leak:0}; battle_reset=true; bandit_dispensed=0; bandit_words=null; bandit_fed=false; bandit.jamming=false; bandit.armed=false;   // a fresh fight: its radar has seen nothing of us yet, nor we its jammer
 	for(const m of impact_marks.splice(0)) m.parent?.remove(m); }   // a fresh fight starts unscarred — marks otherwise survive the respawn on the persistent bandit group
@@ -7187,7 +7193,7 @@ function exterior_lights_ride(){ const L=aircraft_lights; if(!L||!L.ride) return
 	for(const r of L.ride){ g.worldToLocal(_ride.copy(r.local).applyMatrix4(r.node.matrixWorld));
 		const a=r.sprite.geometry.getAttribute("position"); a.setXYZ(0,_ride.x,_ride.y,_ride.z); a.needsUpdate=true;
 		if(r.name==="landing") L.nose={ x:_ride.x, y:_ride.y }; } }
-let build_error="";   // first cockpit-builder failure, surfaced via dev_probe
+const build_error="";   // first cockpit-builder failure, surfaced via dev_probe
 const instrument_mats=[];   // the two gauge-atlas materials and the panel's emissive placards: they stay shared with the loaded model (apply_model_to), where instrument_backlight sets them from INST PNL
 let backlight_state="";
 let unpowered=false;   // both generators off the line: the emergency instrument light's only trigger (NATOPS 2.6.2.8, #17), and the integral lighting's loss
@@ -10222,8 +10228,8 @@ if(DEV_MODE) (dev_global as any).dev_hook=()=>{   // the actual claw (aft-most l
 if(DEV_MODE) (dev_global as any).dev_mass=()=>{   // #220: the gross weight the CORE is actually carrying — the mask the engine sends, and every store that mask attaches, against the catalog's own masses. weigh() is empty+fuel+SUM(store.Mass + its share of External)
 	const book=stores_catalog(); if(!book) return JSON.stringify({error:"no catalog"});
 	const bits=own_mask(), attached=[]; let hardware=0, tanks=0;
-	book.stores.forEach((entry:any,i:number)=>{ if(!(Math.floor(bits/(2**i))%2)) return;
-		attached.push({ n:entry.name, kg:entry.mass, fuel:entry.fuel||0 }); hardware+=entry.mass||0; if(entry.fuel>0) tanks+=entry.fuel; });   // i18n-format-ok: dev probe payload, never rendered to a user
+	for(const name of stores_masked(bits,ownship.loadout||loadout(),book)){ const entry=book.stores[book.index.get(name)];
+		attached.push({ n:entry.name, kg:entry.mass, fuel:entry.fuel||0 }); hardware+=entry.mass||0; if(entry.fuel>0) tanks+=entry.fuel; }   // i18n-format-ok: dev probe payload, never rendered to a user
 	return JSON.stringify({ bits:String(bits), catalog:book.stores.length, loadout:ownship.loadout?Object.keys(ownship.loadout).length:-1, empty:book.empty, internal:ownship.fuel, external:+(ownship.external??0).toFixed(0), tanks,   // i18n-format-ok: dev probe payload, never rendered to a user
 		hardware, stores:attached.length, gross:+(book.empty+(ownship.fuel||0)+(ownship.external??0)+hardware).toFixed(0), attached });   // i18n-format-ok: dev probe payload, never rendered to a user
 };
@@ -10944,20 +10950,20 @@ function flight_push(){   // deliver the ownship pose to the core: trimmed level
 		// level (slope 0) at 1,200 ft on the final bearing; the intercept ~3 nm ahead
 		// is the pilot's (CV-1). The trim is of the jet as loaded: the loadout goes on first, or its weight and
 		// drag arrive on the first frame and sink the hands-off start 70 m in 25 s.
-		flight_stores(own_mask()); seated();
+		flight_stores(own_mask(),own_fitting()); seated();
 		const slope={ groove:GROOVE.slope, final:FINAL.slope }[mission_start()];   // the groove and final descend on their paths over the deck or the field (#133)
 		ownship.throttle=slope===undefined?flight_approach(ownship.pos.x,ownship.pos.y,ownship.pos.z, ownship.fwd.x,ownship.fwd.z, 0, FUEL()):approach_over(slope);
 		sync_core(flight_get()); return;
 	}
 	if(!test_active && ownship.speed>50 && !ownship.grounded){
-		flight_stores(own_mask()); seated();   // trimmed as loaded, as Case II is: mounted after, the loadout's weight and drag took 14 kt and 31 m off a Case I entry in 30 s
+		flight_stores(own_mask(),own_fitting()); seated();   // trimmed as loaded, as Case II is: mounted after, the loadout's weight and drag took 14 kt and 31 m off a Case I entry in 30 s
 		flight_level(ownship.pos.x,ownship.pos.y,ownship.pos.z, ownship.fwd.x,ownship.fwd.z, ownship.speed, FUEL());   // trimmed CLEAN level flight — right for air starts, but it threw away the landing start's composed on-speed pose (the PA law then wrestled a clean trim onto approach alpha: nose-down lurch, dead stick)
 		{ const entry=mission_start();
 			if(entry==="case1"||entry==="case3"){   // pattern and marshal entries HOLD their entry speed: command the power the core just solved, or the spawn's high default spools back up and the jet runs away from 350/250 kt (the free-flight air start keeps its power-on feel). (spool − idle)/(1 − idle) inverts the propulsion idle floor back to a lever position
 				const trimmed=flight_get(); ownship.throttle=Math.max(0,Math.min(1,(trimmed[STATE.engine]-IDLE)/(1-IDLE))); } }
 		sync_core(flight_get()); return;
 	}
-	flight_stores(own_mask());   // the loadout before the state: its tanks' fuel goes into it, and its centre of mass places the jet (seated)
+	flight_stores(own_mask(),own_fitting());   // the loadout before the state: its tanks' fuel goes into it, and its centre of mass places the jet (seated)
 	const b=flight_get();   // keep time (carrier pose, wind field) and fuel across resets
 	// ...but never the damage block: every flight_push is a fresh-airframe moment
 	// (mission start, re-spot, scenario, respawn), and a recycled snapshot carries
@@ -11055,7 +11061,7 @@ function fly_player(dt){
 		trim:input.trim||0, lean:input.lean||0, reset:reset_flag, onspeed:onspeed_flag, reverted:!MULTIPLAYER&&!mc().one, held:wing_kept(), flap:flap_select, unlocked:fold_handle!=="lock",
 		launch:launch_flag, retract:bar_switch==="retract", override:keys.has(key_of("override"))&&!(DEV_MODE&&on_ground()),
 		dump:fuel_dump, port:secured[0], starboard:secured[1], crank:cranking(), fire:trigger_own(), steering, sequence:++control_sequence };   // the core kicks back while rounds leave
-	flight_stores(own_mask());   // the flown loadout follows the magazine every frame (idempotent): firing sheds each round's mass and carriage drag in the core in the SMS order; respawns re-arm through the same line, and a tank bit's off-to-on transition fills it (#17)
+	flight_stores(own_mask(),own_fitting());   // the flown loadout follows the magazine every frame (idempotent): firing sheds each round's mass and carriage drag in the core in the SMS order; respawns re-arm through the same line, and a tank bit's off-to-on transition fills it (#17)
 	const out=flight_frame(controls,dt);
 	if(flight_steps.value>0){ launch_flag=false; reset_flag=false; onspeed_flag=false; }   // the edges were consumed by the core
 	last_controls=controls; marked_steps+=flight_steps.value;

@@ -2024,18 +2024,18 @@ describe('a store fire is recorded', () => {
 
   it('writes the burning rounds when they change, and clears them', () => {
     const text = acmi(
-      [at(0, ''), at(0.1, 'tip9'), at(0.2, 'tip9'), at(0.3, '')],
+      [at(0, ''), at(0.1, '9m9'), at(0.2, '9m9'), at(0.3, '')],
       new Date(0),
       't'
     )
     const lines = text.split('\n').filter((l) => l.includes('Cooking='))
     expect(lines).toHaveLength(3)
-    expect(lines[1]).toContain('Cooking=tip9')
+    expect(lines[1]).toContain('Cooking=9m9')
     expect(lines[2]).toMatch(/Cooking=(,|$)/)
   })
 
   it('carries a remote jet\'s burning rounds', () => {
-    expect(channels({ cooking: ['9m2', '120c4'] }).cooking).toBe('9m2+120c4')
+    expect(channels({ cooking: ['9m2a', '120c4'] }).cooking).toBe('9m2a+120c4')
     expect(channels({}).cooking).toBe('')
   })
 })

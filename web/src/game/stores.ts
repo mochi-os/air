@@ -12,14 +12,19 @@
 // One fitment-catalog entry, as the flight core publishes it: the
 // world-owned property table (this module deliberately does NOT import the
 // flight module — the core hands its catalog to resolve() at the call site,
-// which keeps this file pure for unit tests).
+// which keeps this file pure for unit tests). An entry is one store on one
+// point, named as entries() names it: the core's mask has a bit per point,
+// and its fitting says which store each point carries.
 export interface Fitment {
   name: string
+  bit: number // the point's bit in the core's masks
+  kind: number // the store's index among the core's stores: the fitting's value
   station: number
   mass: number // kg (dry mass for tanks)
-  area: number // m² flat plate
+  area: number // m² flat plate, as the point carries it
   fuel: number // kg usable capacity; 0 = dry store
   lateral: number // m buttline arm, signed port-negative — asymmetry arithmetic
+  fixture: boolean // fixture hardware: a rail, twin, pylon or ejector, never a store that hangs on one
 }
 
 // One station's configuration. fixture: "" none | "rail" single launcher
@@ -70,28 +75,46 @@ export function options(station: number, fixture: string): string[] {
   return ['']
 }
 
-// entries names the catalog entries a station's slot attaches: the fixture
-// hardware (tips: none — the integral rail lives in the empty weight), then
-// one entry per occupied point. Twin points map outer first ("a"), matching
-// the firing order. A single AIM-9 on a wing pylon adds the empty LAU-7 on
-// its inboard shoulder (the LAU-115C/A carries its side launchers in pairs).
+// entries names the catalog entries a station's slot attaches, each a store
+// on a point: the fixture hardware (tips: none — the integral rail lives in
+// the empty weight), then one entry per occupied point. Twin points map outer
+// first ("a"), matching the firing order. A single AIM-9 on a wing pylon
+// rides the outboard LAU-7 and leaves the empty one on its inboard shoulder
+// (the LAU-115C/A carries its side launchers in pairs). The cheeks' rail is
+// the LAU-116 ejector and the centreline's pylon the SUU-62. Mirrors
+// world/games/air/stores.go stores_entries.
 export function entries(station: number, slot: Slot): string[] {
   const out: string[] = []
   if (station === 1 || station === 9) {
-    if (slot.stores[0] === '9m') out.push('tip' + station)
+    if (slot.stores[0] === '9m') out.push('9m' + station)
     return out
   }
   if (!slot.fixture) return out
-  out.push(slot.fixture + station)
+  if (slot.fixture === 'rail' && (station === 4 || station === 6))
+    out.push('ejector' + station)
+  else if (slot.fixture === 'pylon' && station === 5)
+    out.push('centreline' + station)
+  else out.push(slot.fixture + station)
   if (slot.fixture === 'twin') {
     if (slot.stores[0]) out.push(slot.stores[0] + station + 'a')
     if (slot.stores[1]) out.push(slot.stores[1] + station + 'b')
+  } else if (
+    slot.stores[0] === '9m' &&
+    station !== 4 &&
+    station !== 5 &&
+    station !== 6
+  ) {
+    out.push('9m' + station + 'a', 'shoulder' + station + 'b')
   } else if (slot.stores[0]) {
-    out.push(slot.stores[0] + station) // any occupied single point: 9m2, 120c4, tank3, 9m7...
-    if (slot.stores[0] === '9m' && station !== 4 && station !== 5 && station !== 6)
-      out.push('shoulder' + station)
+    out.push(slot.stores[0] + station) // any other occupied single point: 120c2, 120c4, tank3...
   }
   return out
+}
+
+// hardware reports whether an entry is a station's fixture: its rail,
+// twin, pylon, the cheeks' ejector or the centreline's pylon.
+export function hardware(name: string): boolean {
+  return /^(rail|twin|pylon|ejector|centreline)\d$/.test(name)
 }
 
 // normalize coerces arbitrary persisted or wire data into a legal loadout:
@@ -343,12 +366,12 @@ export function rounds(loadout: Loadout): { station: number; name: string }[] {
       const slot = loadout[String(station)] ?? { fixture: '', stores: [] }
       const names: string[] = []
       if (station === 1 || station === 9) {
-        if (slot.stores[0] === '9m') names.push('tip' + station)
+        if (slot.stores[0] === '9m') names.push('9m' + station)
       } else if (slot.fixture === 'twin') {
         if (slot.stores[0] === '9m') names.push('9m' + station + 'a')
         if (slot.stores[1] === '9m') names.push('9m' + station + 'b')
       } else if (slot.stores[0] === '9m') {
-        names.push('9m' + station) // a single on the wing rail or the inboard LAU-115C
+        names.push('9m' + station + 'a') // a single on the wing rail or the inboard LAU-115C, on its outboard LAU-7
       }
       return { station, names }
     })
@@ -500,11 +523,12 @@ export function outcome(station: number, slot: Slot): string {
 }
 
 // Catalog access: the caller reads the core's raw catalog (flight_catalog)
-// and resolve() adds the name -> bit index map for mask and weight
+// and resolve() adds the name -> entry index map for mask and weight
 // arithmetic.
 export interface Catalog {
   stores: Fitment[]
-  default: number
+  points: number // the core's point count: a fitting's length
+  default: string[] // the bare jet's entries
   internal: number
   empty: number
   index: Map<string, number>
@@ -512,7 +536,8 @@ export interface Catalog {
 
 export function resolve(raw: {
   stores: Fitment[]
-  default: number
+  points: number
+  default: string[]
   internal: number
   empty: number
 }): Catalog {
@@ -656,13 +681,41 @@ export function retain(
   revision++
 }
 
-// masked names the catalog stores a mask carries: bit i the catalog's store i,
-// as a float64 the way the battle core's masks cross.
-export function masked(mask: number, index: Map<string, number>): string[] {
+// masked names the loadout's entries a mask carries: bit i the core's point
+// i, as a float64 the way the battle core's masks cross.
+export function masked(
+  mask: number,
+  loadout: Loadout,
+  book: Catalog
+): string[] {
   const out: string[] = []
   if (mask > 0)
-    for (const [name, bit] of index)
-      if (Math.floor(mask / 2 ** bit) % 2 === 1) out.push(name)
+    for (let station = 1; station <= 9; station++)
+      for (const name of entries(
+        station,
+        loadout[String(station)] ?? { fixture: '', stores: [] }
+      )) {
+        const row = book.index.get(name)
+        if (row !== undefined && Math.floor(mask / 2 ** book.stores[row].bit) % 2 === 1)
+          out.push(name)
+      }
+  return out
+}
+
+// fitting is the core's fitting for a loadout: by point, the store its entry
+// puts there, -1 for none. An entry the catalog has no row for is left off,
+// as mask() leaves it.
+export function fitting(loadout: Loadout, book: Catalog): number[] {
+  const out = new Array<number>(book.points).fill(-1)
+  for (let station = 1; station <= 9; station++)
+    for (const name of entries(
+      station,
+      loadout[String(station)] ?? { fixture: '', stores: [] }
+    )) {
+      const row = book.index.get(name)
+      if (row !== undefined && out[book.stores[row].bit] < 0)
+        out[book.stores[row].bit] = book.stores[row].kind
+    }
   return out
 }
 
@@ -687,8 +740,8 @@ export function mask(
       loadout[String(station)] ?? { fixture: '', stores: [] }
     )) {
       if (spent.has(name)) continue
-      const bit = book.index.get(name)
-      if (bit !== undefined) bits += 2 ** bit // NOT |=: the catalog outgrew 32 bits and JS bitwise is int32; f64 addition is exact here (unique names, bits far below 2^53)
+      const row = book.index.get(name)
+      if (row !== undefined) bits += 2 ** book.stores[row].bit // NOT |=: JS bitwise is int32; f64 addition is exact here (a loadout names each point once, bits far below 2^53)
     }
   }
   return bits
