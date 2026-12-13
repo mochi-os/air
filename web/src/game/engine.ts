@@ -42,7 +42,7 @@ import { journal_notes } from './journal'
 import { due as checkpoint_due, save as checkpoint_save, FLYING as CHECKPOINT_FLYING, SORTIE as CHECKPOINT_SORTIE } from './checkpoint'
 import { SEEKERS, seeker_sight, seeker_break, seeker_steer } from './seeker'
 import { decoy_aspect, decoy_chance, decoy_lure } from './decoy'
-import { normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, PRESETS as stores_presets, jettison as stores_jettison, LIMITS as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, masked as stores_masked, revised as stores_revised, fitting as stores_fitting, hardware as stores_hardware } from './stores'
+import { normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, PRESETS as stores_presets, jettison as stores_jettison, LIMITS as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, masked as stores_masked, revised as stores_revised, fitting as stores_fitting, hardware as stores_hardware, ORDNANCE as stores_ordnance } from './stores'
 import { burn, dress, holder, motor } from './weapons'
 import { split as model_split, repack as model_repack, glazed as model_glazed } from './model'
 import { WINDOWS as PIT_WINDOWS, disc as pit_disc, glass as pit_glass, pane as pit_pane, fit as pit_fit, point as pit_point, press as pit_work, release as pit_let, wheel as pit_roll, shade as pit_shade, rings as pit_rings, fly as pit_fly, shine as pit_shine, wired as pit_wired, step as pit_step, turn as pit_turn } from './cockpit'
@@ -75,6 +75,7 @@ import { shellStorage } from '@mochi/web'
 import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_succeed } from '../lib/config'
 import { CREDIT, credit, demise, opponent, report } from './fate'
 import { available } from './ground'
+import * as delivery from './delivery'
 import { geometry_canonical, geometry_hash } from './geometry'
 import { audio_pace, audio_pass, audio_gesture, audio_enable, audio_state, audio_volumes, audio_frame, audio_view, audio_gun, audio_hit, audio_explosion, audio_launch, audio_flare, audio_catapult, audio_trap, audio_touchdown, audio_servo, audio_gear, audio_gearlock, audio_geardoor, audio_eject, audio_caution, audio_voice, audio_voiced, audio_horn, audio_seeker, audio_tacan, audio_departure, audio_law, audio_remote, audio_remote_drop, audio_reset, audio_listener, audio_rwr, audio_rwr_paint, audio_flyby } from './audio'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -279,6 +280,7 @@ if(MULTIPLAYER){ cfg.task="joust"; cfg.cheats={}; }   // multiplayer: air start,
 const cheat=(name)=>!!(cfg.cheats&&cfg.cheats[name]);   // mission cheats: invulnerable (humans only — the server enforces it in multiplayer), ammunition, fuel
 const DEV_MODE=(new URLSearchParams(location.search).get("developer")||"").replace(/"/g,"")==="1";   // tolerant of BOTH ?developer=1 and the ?developer="1" the router writes when it round-trips the flag through a navigation (search values are JSON-encoded)   // &developer=1: landing/trap test autopilot (Shift+1..0), deck align (0), stab cycle (Shift+E), cloud A/B (Shift+X), position copy (Shift+P), and ALL query hooks (?fly/clouds/tod/harm/view/start/sweep/shot/cat/glassdebug) — outside developer mode none of the scaffolding parses (#105)
 const STRIKE=!MULTIPLAYER&&available();   // a single-player mission open to air-to-ground (game/ground.ts): a jet's own rounds and missile bursts can strike it, and a burst reaches every jet near it, as the server's rules do in a match created with them
+let ground_rule=STRIKE;   // whether the flown loadout may carry air-to-ground stores: a developer's single-player mission, or a match whose welcome names it open to them (the server's grant, stores.go)
 const SURFACE=available();   // the air-to-ground sensors for developers (game/ground.ts), in single player and in a match alike: what the radar does in A/G is the pilot's own picture, no rule of the match
 const GLASS_DEBUG=DEV_MODE&&new URLSearchParams(location.search).get("glassdebug")==="1";   // magenta outline of the HUD-glass clip quad
 const PANEL_POINT=DEV_MODE&&new URLSearchParams(location.search).get("panelpoint")==="1";   // cockpit clicks that miss the DDIs report the panel point hit (group-frame y,z on the dev HUD + clipboard) — feeds &radalt=y,z calibration
@@ -2982,7 +2984,7 @@ let adi_source="ins";   // the EADI's attitude source option (2.13.4.3): STBY bo
 function adi_press(pb){ if(pb===20) adi_source="ins"; else if(pb===16) adi_source="stby"; else return false; return true; }
 const DDI_PAGES={ eng:{draw:ddi_eng}, adi:{draw:ddi_adi,press:adi_press}, hsi:{draw:ddi_hsi,range:hsi_range,reset:hsi_reset,press:hsi_press},
 	sa:{draw:ddi_sa,range:sa_range,reset:sa_reset,press:sa_press}, hud:{draw:ddi_hud},
-	fuel:{draw:ddi_fuel,press:fuel_press}, fcs:{draw:ddi_fcs}, chklst:{draw:ddi_chklst}, ew:{draw:ddi_ew}, sms:{draw:ddi_sms}, fpas:{draw:ddi_fpas,press:fpas_press}, mumi:{draw:ddi_mumi,press:mumi_press}, backup:{draw:ddi_backup,press:backup_press}, grid:{draw:ddi_grid,press:grid_press}, bit:{draw:ddi_bit,press:bit_press},
+	fuel:{draw:ddi_fuel,press:fuel_press}, fcs:{draw:ddi_fcs}, chklst:{draw:ddi_chklst}, ew:{draw:ddi_ew}, sms:{draw:ddi_sms,press:sms_press}, fpas:{draw:ddi_fpas,press:fpas_press}, mumi:{draw:ddi_mumi,press:mumi_press}, backup:{draw:ddi_backup,press:backup_press}, grid:{draw:ddi_grid,press:grid_press}, bit:{draw:ddi_bit,press:bit_press},
 	rdr:{draw:ddi_rdr,range:rdr_range,reset:rdr_reset,press:rdr_press,animated:true}, hmd:{draw:ddi_hmd,press:hmd_press} };   // animated: continuous motion (the sweep, the TDC, fading bricks) — displays showing it redraw at frame rate instead of the 120 ms economy below
 // HSI page state (#99): one nav picture shared by every display showing the
 // format. scale: the distance to the inside of the rose; north: N UP, else T UP;
@@ -4182,9 +4184,10 @@ function ifei_hold_step(){ const hold=ifei_hold; if(!hold) return;
 function ifei_hold_end(){ const hold=ifei_hold; ifei_hold=null; return !!hold&&hold.steps>0; }   // true when the hold has already stepped, so the release adds none
 const UFC_PAGES={ ap:["ATTH","HSEL","BALT","RALT","CPL"], iff:["","","","",""], tcn:["T/R","RCV","A/A","X","Y"], ils:["CHNL","","","",""], dl:["","","","",""], link:["","","","",""], bcn:["","","","",""], comm:["","","","",""], time:["","ET","CD","ZTOD",""],   // IFF and COMM write their own windows (ufc_face), and D/L, its Link 16 display and BCN have none NATOPS draws - time: the HSI's TIMEUFC loads it (24.1.3.15), with the MC OFP 10A windows (figure 24-9)
 	wypt:["POSN","HDTH","ELEV","GRID","O/S"], offset:["RNG","BRG","ELEV","GRID",""], elevation:["FEET","MTRS","","",""], range:["FEET","MTRS","NM","YARD",""], bearing:["TRUE","","","",""], seq:["GSPD","TGT","TOT","INS","DEL"], ac:["POSN","","WSPD","WDIR","MVAR"], alt:["ALT","","","",""],   // the HSI's DATA sublevels load these (figure 24-9): a waypoint and its offset, a sequence, the aircraft's data, a low altitude warning
+	bomb:["QTY","MULT","INT","",""],   // the selected A/G weapon's program (#20), brought up from the stores page's UFC option: the quantity, the multiples and the interval (the DCS F/A-18C guide, figure 161)
 	station:["X","Y","POSN","ELEV","MVAR"], cv:["POSN","","CHDG","CVEL",""] };   // a TACAN station's data (figure 24-18), and a manual carrier alignment's (figure 24-3)
 // UFC_ENTRY: the pages whose options take a keypad entry, the option selected first
-const UFC_ENTRY=new Set(["wypt","offset","elevation","range","bearing","seq","ac","alt","station","cv"]);
+const UFC_ENTRY=new Set(["wypt","offset","elevation","range","bearing","seq","ac","alt","station","cv","bomb"]);
 // UFC_UNITS: the options that take their entry on a units page (figure 24-9 sheet 4): an elevation in feet or
 // metres, an offset's range in feet, metres, nautical miles or yards, its bearing true or magnetic - the
 // units page, and which of the units it sets
@@ -4263,6 +4266,7 @@ function ufc_enter(func,entry){
 	if(func==="time") return timer_enter(entry);
 	if(func==="comm") return communication.enter(uhf[uhf.pulled],entry);   // a frequency into the channel selected (23.2.2)
 	if(func==="iff") return identification.enter(squawk,entry);   // a code for the mode in the scratchpad (23.6.1.2)
+	if(func==="bomb") return entry!==""&&delivery.enter(sms_delivery,UFC_PAGES.bomb[ufc.option]||"",+entry);   // the option selected, into the selected weapon's program in use (#20)
 	if(UFC_ENTRY.has(func)) return data_enter();
 	const limit=func==="tcn"?126:func==="ils"?20:0, channel=+entry;
 	if(!limit||channel<1||channel>limit) return false;
@@ -4494,10 +4498,97 @@ function ddi_fuel(x){ const gz=ownship.gauges||{};
 	tank("R WG",412,236,tanks.wing.right,FUEL_TANKS.wing);
 	for(const t of aboard) tank({3:"L EXT",5:"C/L",7:"R EXT"}[t.station],{3:120,5:256,7:392}[t.station],392,tanks.external[t.station],t.capacity);
 	ddi_legend(x,20,"FLBIT",true,flbit_running()); }
-function ddi_sms(x,display){   // SMS (#5): the stores format over the real loadout model (#17) — planform with per-station contents, remaining rounds, and the SMS priority station boxed when the missile is selected. Display and employment only; configuration lives in the menus.
+// sms_label names a station's stores as the stores page writes them at the station: TK, the rounds still aboard
+// (9M, 120C, with ×2 for a twin's pair), an air-to-ground store's mnemonic, PYL for hardware carrying nothing, FAIL
+// where a store tore away (2.20.3.2, #109), and — for nothing. live, alive: the AIM-9 and AIM-120 entries not yet fired.
+function sms_label(station,slot,live,alive){
+	if((ownship.failures||[]).includes(station)) return "FAIL";
+	const names=stores_entries(station,slot).filter(n=>!stores_hardware(n));
+	const missiles_here=names.filter(n=>n.startsWith("9m")&&live.has(n)).length;
+	const amraam_here=names.filter(n=>n.startsWith("120c")&&alive.has(n)).length;
+	const kind=Object.keys(stores_ordnance).find(k=>names.some(n=>n.startsWith(k)));
+	if(names.some(n=>n.startsWith("tank"))) return "TK";
+	if(missiles_here>0) return "9M"+(missiles_here>1?"×"+missiles_here:"");
+	if(amraam_here>0) return "120C"+(amraam_here>1?"×"+amraam_here:"");
+	if(kind){ const here=names.filter(n=>n.startsWith(kind)).length; return stores_ordnance[kind].mnemonic+(here>1?"×"+here:""); }
+	if(slot.fixture&&names.length===0) return "PYL";   // hardware aboard, nothing on it
+	return "—"; }
+// The stores page's A/G format (#20, developers): the air-to-ground weapons aboard on the top row, one option each,
+// the selected one boxed with RDY below it in a release condition and an X through it otherwise; its delivery program
+// options down the left, which an option pressed turns into its choices; the program data, crossed out while it
+// cannot release; PROG, UFC and STEP on the right; and the wingform, each A/G station's mnemonic, boxed where the
+// selected weapon hangs, with its count and its status, SEL at the station releasing next, then RDY or STBY (the DCS
+// F/A-18C guide, the A/G stores page). sms_delivery is what the page sets.
+const sms_delivery=delivery.fresh();
+// sms_ground: whether the stores page shows its A/G format: in A/G master mode, and in NAV with an air-to-ground weapon
+// aboard, where its programs are set before the run (the guide: A/G stores programming from either A/G or NAV).
+function sms_ground(lo){ return SURFACE&&(master==="ag"||(master==="nav"&&delivery.weapons(lo).length>0)); }
+// sms_ready: the selected weapon in a release condition: A/G master mode, the ARM conditions met, one left, and a
+// program that can release.
+function sms_ready(lo){ const program=delivery.current(sms_delivery);
+	return !!program&&master==="ag"&&armament.armed(arms,arm_sense())&&delivery.count(lo,sms_delivery.selected)>0&&delivery.valid(program,sms_delivery.selected); }
+function ddi_sms_ground(x,lo,live,alive,spots){
+	const state=sms_delivery; delivery.sync(state,lo);
+	const kinds=delivery.weapons(lo), program=delivery.current(state), ready=sms_ready(lo), priority=delivery.priority(state,lo);
+	kinds.forEach((kind,i)=>{ const pb=6+i, tx=96+80*i, selected=kind===state.selected;
+		ddi_legend(x,pb,stores_ordnance[kind].mnemonic,true,selected);
+		if(!selected) return;
+		x.save(); x.font="16px monospace"; x.textAlign="center"; x.textBaseline="middle";
+		if(ready) x.fillText("RDY",tx,60);
+		else { x.font="20px monospace"; const w=x.measureText(stores_ordnance[kind].mnemonic).width+12; x.strokeStyle="#39e07a"; x.lineWidth=2;
+			x.beginPath(); x.moveTo(tx-w/2,16); x.lineTo(tx+w/2,44); x.moveTo(tx+w/2,16); x.lineTo(tx-w/2,44); x.stroke(); }
+		x.restore(); });
+	if(program){
+		if(state.option){ const option=delivery.OPTIONS[state.option];
+			option.choices.forEach(([value,legend],i)=>ddi_legend(x,5-i,legend,true,program[state.option]===value)); }
+		else delivery.offered(state).forEach((option,i)=>ddi_legend(x,5-i,delivery.OPTIONS[option].legend,true,false));
+		const index=(state.program[state.selected]??0)+1, rows=["PROG "+index, "MODE "+delivery.legend("mode",program.mode), "MFUZ "+delivery.legend("mechanical",program.mechanical),
+			"EFUZ "+delivery.legend("electronic",program.electronic), "DRAG "+delivery.legend("drag",program.drag), "QTY "+program.quantity, "MULT "+program.multiple, "INT "+program.interval];
+		x.save(); x.font="14px monospace"; x.textAlign="left"; x.textBaseline="middle";
+		rows.forEach((row,i)=>x.fillText(row,96,112+14*i));
+		if(!delivery.valid(program,state.selected)){ const w=x.measureText(rows[0]).width; x.strokeStyle="#39e07a"; x.lineWidth=2;
+			x.beginPath(); x.moveTo(94,105); x.lineTo(98+w,119); x.moveTo(98+w,105); x.lineTo(94,119); x.stroke(); }   // the invalid program's PROG crossed out
+		x.restore();
+		ddi_legend(x,11,"PROG",true,false);
+		ddi_legend(x,12,"UFC",true,ufc.func==="bomb");
+		if(delivery.stations(lo,state.selected).length>1) ddi_legend(x,14,"STEP",true,false); }
+	x.save(); x.font="18px monospace"; x.textAlign="center"; x.textBaseline="alphabetic";
+	x.fillText((ownship.rounds??0)>0?String(ownship.rounds):"XXX",256,88);   // the gun's rounds at the top of the wingform
+	for(let station=1;station<=9;station++){
+		const slot=lo[String(station)]||{fixture:"",stores:[]}, [sx,sy]=spots[station];
+		const names=stores_entries(station,slot).filter(n=>!stores_hardware(n)), kind=kinds.find(k=>names.some(n=>n.startsWith(k)));
+		x.font="15px monospace"; x.fillStyle="#39e07a";
+		if(!kind||(ownship.failures||[]).includes(station)){ const label=sms_label(station,slot,live,alive); if(label==="—") x.fillStyle="rgba(57,224,122,0.4)"; x.fillText(label,sx,sy+34); continue; }
+		const mnemonic=stores_ordnance[kind].mnemonic, chosen=kind===state.selected;
+		x.fillText(mnemonic,sx,sy+34);
+		if(chosen){ const w=x.measureText(mnemonic).width+8; x.strokeStyle="#39e07a"; x.lineWidth=2; x.strokeRect(sx-w/2,sy+20,w,19); }
+		x.font="13px monospace";
+		x.fillText(String(names.filter(n=>n.startsWith(kind)).length),sx,sy+52);
+		x.fillText(chosen&&station===priority?"SEL":chosen&&ready?"RDY":"STBY",sx,sy+68); }
+	x.font="26px monospace"; x.fillText(armament.armed(arms,arm_sense())?"ARM":"SAFE",256,446);   // the master arm status, under the wingform
+	x.restore(); }
+// sms_press works the A/G format's pushbuttons (#20): a weapon option selects or unselects its weapon, taking the UFC's
+// program page off with it; a program option shows its choices and a choice sets it; PROG steps the program; UFC brings
+// the program's entries up on the UFC and takes them off again; and STEP moves the release to the weapon's next station.
+// The A/A format has none.
+function sms_press(pb){ const lo=ownship.loadout||{}, state=sms_delivery;
+	if(!sms_ground(lo)) return false;
+	delivery.sync(state,lo);
+	if(pb>=6&&pb<=10){ const kind=delivery.weapons(lo)[pb-6]; if(!kind||!delivery.select(state,lo,kind)) return false;
+		if(!state.selected&&ufc.func==="bomb"){ ufc.func=""; ufc.option=-1; ufc.entry=""; ufc.error=false; ufc_dirty=true; ufc_update(true); }   // no weapon, no program to enter
+		return true; }
+	if(pb>=1&&pb<=5){
+		if(state.option){ const choice=delivery.OPTIONS[state.option].choices[5-pb]; return !!choice&&delivery.choose(state,choice[0]); }
+		const option=delivery.offered(state)[5-pb]; return !!option&&delivery.open(state,option); }
+	if(pb===11) return delivery.cycle(state);
+	if(pb===12&&delivery.current(state)){ ufc.func=ufc.func==="bomb"?"":"bomb"; ufc.option=-1; ufc.entry=""; ufc.letter=""; ufc.error=false; ufc.back=""; ufc.half=null; ufc.after=null; uhf.pulled=""; ufc_dirty=true; ufc_update(true); return true; }
+	if(pb===14) return delivery.step(state,lo);
+	return false; }
+function ddi_sms(x,display){   // SMS (#5): the stores format over the real loadout model (#17) — planform with per-station contents, remaining rounds, and the SMS priority station boxed when the missile is selected; in A/G and in NAV with A/G weapons aboard, the A/G format (#20). Configuration lives in the menus.
 	const colour=display==="center";
 	const lo=ownship.loadout||{};
-	x.fillText("SMS",256,36);
+	const ground=sms_ground(lo);
+	if(!ground) x.fillText("SMS",256,36);
 	// Planform sketch: nose up, wing line across the middle, stations 1..9
 	// port to starboard along it (wingtips at the ends, cheeks inboard,
 	// centerline on the keel).
@@ -4511,21 +4602,13 @@ function ddi_sms(x,display){   // SMS (#5): the stores format over the real load
 	const aorder=sequence(ownship).amraams;   // #27: the cheek AMRAAMs, their own magazine
 	const aspent=departed(aorder,ownship.amraam|0);
 	const alive=new Set(aorder.slice(aspent));
+	if(ground){ ddi_sms_ground(x,lo,live,alive,spots); return; }
 	for(let station=1;station<=9;station++){
 		const slot=lo[String(station)]||{fixture:"",stores:[]};
 		const [sx,sy]=spots[station];
-		const names=stores_entries(station,slot).filter(n=>!stores_hardware(n));
-		const missiles_here=names.filter(n=>n.startsWith("9m")&&live.has(n)).length;
-		const amraam_here=names.filter(n=>n.startsWith("120c")&&alive.has(n)).length;
-		const tank_here=names.some(n=>n.startsWith("tank"));
-		let label="—";
-		if(tank_here) label="TK";
-		else if(missiles_here>0) label="9M"+(missiles_here>1?"×"+missiles_here:"");
-		else if(amraam_here>0) label="120C"+(amraam_here>1?"×"+amraam_here:"");
-		else if(slot.fixture&&names.length===0) label="PYL";   // hardware aboard, nothing on it
+		const label=sms_label(station,slot,live,alive);
 		x.font="15px monospace"; x.textAlign="center";
-		if((ownship.failures||[]).includes(station)) label="FAIL";   // a station whose store tore away: the SMS failure, named at its station (2.20.3.2, #109)
-		if(colour&&label!=="—"&&label!=="PYL") x.fillStyle=tank_here?"#ffd24a":"#39e07a"; else x.fillStyle=label==="—"?"rgba(57,224,122,0.4)":"#39e07a";
+		if(colour&&label!=="—"&&label!=="PYL") x.fillStyle=label==="TK"?"#ffd24a":"#39e07a"; else x.fillStyle=label==="—"?"rgba(57,224,122,0.4)":"#39e07a";
 		x.fillText(label,sx,sy+34);
 		x.font="12px monospace"; x.fillStyle="rgba(57,224,122,0.6)"; x.fillText(String(station),sx,sy+52);
 		if(master==="9m"&&next&&stations.get(next)===station){ x.strokeStyle="#39e07a"; x.lineWidth=2; x.strokeRect(sx-22,sy+20,44,20);   // the priority station's round launches next
@@ -4672,7 +4755,7 @@ function stores_catalog(){ if(!stores_book){ const raw=flight_catalog(own_aircra
 // power and energy are tuned on it, and a clean jet floats every pass long.
 const DEMONSTRATION={ stores:"fox2", fuel:4500 };   // preset name; pounds, as the menu speaks
 function demonstrating(){ return !MULTIPLAYER&&!!cfg.demonstration&&cfg.start==="case1"; }
-function loadout(){ return stores_granted(demonstrating()?stores_normalize(stores_presets[DEMONSTRATION.stores]):cfg.stores, weapons_rule); }   // the FLOWN loadout: the match rule clamps the spawn, never the persisted choice — the same clamp the server applies at Join (stores_grant)
+function loadout(){ return stores_granted(demonstrating()?stores_normalize(stores_presets[DEMONSTRATION.stores]):cfg.stores, weapons_rule, ground_rule); }   // the FLOWN loadout: the match rule clamps the spawn, never the persisted choice — the same clamp the server applies at Join (stores_grant)
 function missiles_on(){ return missiles_loaded(loadout()); }   // the derived flag that replaced cfg.missiles: joust rule (bandit arms when the player does), SHOOT cue, dev probe. Read off the FLOWN loadout, so a class that strips every round reads cold without a second rule
 function bandit_remaining(){ return stores_rounds(bandit_fit()).length; }   // the heaters the SP bandit spawns with; launch_bandit_heater counts them down from here, and server bots decrement their own masks
 function assign_loadout(st,lo){ st.loadout=lo; loadout_rev++; rearm_order(st); if(stores_amraams(lo).length) st.amraam=stores_amraams(lo).length; apply_stores(st); }   // #27: a fresh loadout's AMRAAM count seeds full; apply_stores fetches the missiles it hangs
@@ -11533,6 +11616,7 @@ function reset_ownship(){
 	pattern=null;   // ...and any visual-pattern procedure (#50)
 	ufc.func=""; ufc.entry=""; ufc.error=false; ufc.blink=0; ufc_dirty=true; Object.assign(radios,radios_tuned()); emcon_set(false);   // the UFC powers up clear (#15), its radios on and tuned to the ship
 	timer_reset();   // ET at 00:00, CD at 06:00, none on the HUD (24.2.5.7.5, 24.2.5.7.6)
+	Object.assign(sms_delivery,delivery.fresh());   // no A/G weapon selected, its programs as they come (#20)
 	ifei_state=ifei_reset(ifei_state,new Date().getTimezoneOffset()/60);   // the clock on the host's time, out of any time set (2.12.8.1)
 	nav_reset();   // the navigation suite as the pre-flight leaves it, readied on the first frame (#93)
 	Object.assign(hold,autopilot.fresh()); Object.assign(link,datalink.fresh()); coupled="";   // the autopilot off and ACL unboxed (#100, #101)
@@ -14257,6 +14341,7 @@ function net_connect(){
 		if(typeof rules.clouds==="string"&&(rules.clouds==="none"||CLOUDS[rules.clouds])){
 			cfg.clouds=rules.clouds; apply_clouds(); if(cloud_active()) size_rt(); }   // apply_clouds runs even for "none": it zeroes the overcast/shadow uniforms on the ocean and sky. Validated against the TABLES, not a hand-copied list: the second list had drifted and silently refused mid_stratus, a preset the match-creation form offers
 		weapons_rule=(rules.weapons==="guns"||rules.weapons==="fox2"||rules.weapons==="open")?rules.weapons:(rules.missiles===true?"open":"guns");   // the creator's rule clamps the FLOWN loadout (#17/#32), the persisted choice untouched. Old servers and old rows send only the boolean: derive the class it always meant, exactly as the server's Create does
+		ground_rule=rules.ground===true;   // a match open to air-to-ground grants its stores, as the server's grant does (#20)
 		assign_loadout(ownship, loadout()); ownship.msl=magazine(); update_rails(ownship, ownship.msl); master=default_master(); default_radar(); sa_reset(); dispenser_fill(ownship);   // the rule decides the flown loadout, and with the start the dispenser's mix; and the loadout decides the weapon that is up when the fight starts, and the radar mode with it
 		cfg.cheats=(rules.cheats&&typeof rules.cheats==="object")?rules.cheats:{};   // the creator's match cheats: the server enforces them; the client mirrors the ammo gates so the HUD counters and the launch gate agree
 		})
@@ -14283,12 +14368,13 @@ function start_mission(){
 	livery_pending=devq.get("livery");   // ?livery=red|blue — paint ownship that side and the bandit the other (headless livery verification)
 	const viewq=devq.get("view"); if(viewq) set_view(viewq,"start");   // ?view=cockpit|hud|chase — headless capture hook (#105)
 	{ const pounds=parseFloat(devq.get("fuel")||""); if(pounds>0) cfg.fuel=pounds; }   // &fuel=<lb> — headless fuel pin: ?fly=1 mounts with the saved config or the defaults, whichever arrives first, and the catapult shot flown at 2,100 lb and at 10,800 lb are different shots
-	const storesq=devq.get("stores");   // &stores=gun|fox2|fox3|tanks|right|spam|heat — headless loadout hook (#17): the presets plus a three-tank fit, a starboard-only tank (the port/starboard sign check), the ten-round AMRAAM twin fit, and the ten-heater fit (#27)
+	const storesq=devq.get("stores");   // &stores=gun|fox2|fox3|tanks|right|spam|heat|strike — headless loadout hook (#17): the presets plus a three-tank fit, a starboard-only tank (the port/starboard sign check), the ten-round AMRAAM twin fit, the ten-heater fit (#27), and four BLU-111s on the wing pylons, flown only where air-to-ground is open (#20)
 	if(storesq){ const extra={
 		tanks:{ 1:{fixture:"rail",stores:["9m"]}, 3:{fixture:"pylon",stores:["tank"]}, 5:{fixture:"pylon",stores:["tank"]}, 7:{fixture:"pylon",stores:["tank"]}, 9:{fixture:"rail",stores:["9m"]} },
 		right:{ 7:{fixture:"pylon",stores:["tank"]} },
 		spam:{ 1:{fixture:"rail",stores:["9m"]}, 2:{fixture:"twin",stores:["120c","120c"]}, 3:{fixture:"twin",stores:["120c","120c"]}, 4:{fixture:"rail",stores:["120c"]}, 6:{fixture:"rail",stores:["120c"]}, 7:{fixture:"twin",stores:["120c","120c"]}, 8:{fixture:"twin",stores:["120c","120c"]}, 9:{fixture:"rail",stores:["9m"]} },
-		heat:{ 1:{fixture:"rail",stores:["9m"]}, 2:{fixture:"twin",stores:["9m","9m"]}, 3:{fixture:"twin",stores:["9m","9m"]}, 7:{fixture:"twin",stores:["9m","9m"]}, 8:{fixture:"twin",stores:["9m","9m"]}, 9:{fixture:"rail",stores:["9m"]} } };
+		heat:{ 1:{fixture:"rail",stores:["9m"]}, 2:{fixture:"twin",stores:["9m","9m"]}, 3:{fixture:"twin",stores:["9m","9m"]}, 7:{fixture:"twin",stores:["9m","9m"]}, 8:{fixture:"twin",stores:["9m","9m"]}, 9:{fixture:"rail",stores:["9m"]} },
+		strike:{ 1:{fixture:"rail",stores:["9m"]}, 2:{fixture:"pylon",stores:["blu111"]}, 3:{fixture:"pylon",stores:["blu111"]}, 7:{fixture:"pylon",stores:["blu111"]}, 8:{fixture:"pylon",stores:["blu111"]}, 9:{fixture:"rail",stores:["9m"]} } };
 		const pick=stores_presets[storesq]||extra[storesq];
 		if(pick){ cfg.stores=stores_normalize(pick); assign_loadout(ownship, loadout()); ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||{}).length; update_rails(ownship, ownship.msl); } }
 	dev_fps=parseFloat(devq.get("fps")||"0")||0; dev_jitter=devq.get("jitter")==="1";   // ?fps=N + ?jitter=1: forced frame dt with optional stutter spikes

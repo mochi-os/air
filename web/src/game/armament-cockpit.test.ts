@@ -11,6 +11,7 @@ import * as communication from './communication'
 import * as identification from './identification'
 import * as mids from './mids'
 import * as stores from './stores'
+import * as delivery from './delivery'
 import * as THREE from 'three'
 import ts from 'typescript'
 import { fit, fly, press as work, release, step, type Fitted, type Points } from './cockpit'
@@ -39,7 +40,7 @@ function line(name: string): string {
 const press = /\nfunction pit_press\(action,direction\)\{ const d=[\s\S]*?\n\t\} \}\n/.exec(source)?.[0] ?? ''
 // the panels' state and how a spawn leaves it, as the engine declares them
 const panels = /\nconst CODES=[\s\S]*?\nfunction arm_sense\(\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
-const modules = { armament, countermeasures, communication, identification, mids, stores }
+const modules = { armament, countermeasures, communication, identification, mids, stores, delivery }
 interface Jet { grounded?: boolean; handle?: number; gear?: number; rounds?: number; missiles?: number; amraams?: number; master?: string; pushed?: boolean[] }
 // cockpit runs a body against the panels in a jet flying clean with the gear up, armed as an air start leaves it
 function cockpit<T>(body: string, o: Jet = {}): T {
@@ -274,8 +275,9 @@ describe('the FIRE EXTGH pushbutton', () => {
 describe('the STORES page', () => {
   const page = (o: Jet & { failures?: number[]; arm?: boolean } = {}) => cockpit<[string, number, number][]>(`arms.arm=o.arm??true; ownship.failures=o.failures||[]; const hud_sms=0;
     const stores_rounds=stores.rounds, stores_amraams=stores.amraams, stores_entries=stores.entries, sequence=stores.sequence, departed=stores.departed, text=[];
+    const SURFACE=false, stores_hardware=stores.hardware, stores_ordnance=stores.ORDNANCE;
     const x=new Proxy({}, { get:(t,k)=>k==="fillText"?(s,px,py)=>text.push([String(s),px,py]):()=>{}, set:()=>true });
-    ${lift('ddi_sms')}
+    ${lift('sms_label')} ${lift('sms_ground')} ${lift('ddi_sms')}
     ddi_sms(x,"left"); return text;`, o)
   const status = (o: Parameters<typeof page>[0]) => page(o).filter((t) => t[0] === 'ARM' || t[0] === 'SAFE')
   it('reads ARM with the ARM conditions met: MASTER ARM at ARM, off the wheels, the gear handle up', () => {
@@ -293,6 +295,117 @@ describe('the STORES page', () => {
   })
   it('is told which station it was when a rack lets go under load', () => {
     expect(source).toMatch(/jettison_stations\(\[station\],"rack"\); ownship\.torn=true; \(ownship\.failures\|\|\(ownship\.failures=\[\]\)\)\.push\(station\); \}/)
+  })
+})
+
+// The STORES page's A/G format (#20, developers): in A/G master mode, and in NAV with an A/G weapon aboard, the
+// weapons aboard on the top row, the selected one's program options down the left and its program data, PROG, UFC and
+// STEP on the right, and the wingform with each A/G station's mnemonic, count and status (the DCS F/A-18C guide).
+describe('the STORES page in A/G', () => {
+  const STRIKE = { 1: { fixture: 'rail', stores: ['9m'] }, 2: { fixture: 'pylon', stores: ['blu111'] }, 3: { fixture: 'pylon', stores: ['blu111'] },
+    7: { fixture: 'pylon', stores: ['blu111'] }, 8: { fixture: 'pylon', stores: ['blu111'] }, 9: { fixture: 'rail', stores: ['9m'] } }
+  interface Drawn { text: [string, number, number][]; boxes: number[][]; lines: number[][]; state: delivery.Delivery; ufc: string; pressed: boolean[] }
+  type Page = Jet & { surface?: boolean; loadout?: unknown; presses?: number[]; arm?: boolean; setup?: string }
+  const page = (o: Page = {}) => cockpit<Drawn>(`arms.arm=o.arm??true; ownship.failures=[]; ownship.loadout=stores.normalize(o.loadout); const hud_sms=0;
+    const SURFACE=o.surface??true, stores_rounds=stores.rounds, stores_amraams=stores.amraams, stores_entries=stores.entries, stores_hardware=stores.hardware, stores_ordnance=stores.ORDNANCE, sequence=stores.sequence, departed=stores.departed;
+    const text=[], boxes=[], lines=[], ufc={ func:"", entry:"", error:false, option:-1, letter:"", back:"", half:null, after:null }, ufc_update=()=>{}, sms_delivery=delivery.fresh();
+    const x={ fillText:(s,px,py)=>text.push([String(s),px,py]), strokeRect:(...r)=>boxes.push(r), moveTo:(...p)=>lines.push(p), lineTo:(...p)=>lines.push(p), measureText:(s)=>({ width:String(s).length*10 }),
+      save(){}, restore(){}, beginPath(){}, closePath(){}, stroke(){}, fill(){} };
+    ${lift('sms_label')} ${lift('sms_ground')} ${lift('sms_ready')} ${lift('ddi_sms_ground')} ${lift('sms_press')} ${lift('ddi_legend')} ${lift('ddi_sms')}
+    ${o.setup ?? ''}
+    const pressed=(o.presses||[]).map(pb=>sms_press(pb));
+    ddi_sms(x,"left"); return { text, boxes, lines, state:sms_delivery, ufc:ufc.func, pressed };`, { master: 'ag', loadout: STRIKE, ...o })
+  const at = (d: Drawn, px: number, py: number) => d.text.filter((t) => t[1] === px && t[2] === py).map((t) => t[0])
+  const has = (d: Drawn, s: string) => d.text.some((t) => t[0] === s)
+  it('shows the A/G format in A/G master mode: the weapon on the top row, each bomb at its station, ARM under the wingform', () => {
+    const d = page()
+    expect(at(d, 96, 30)).toEqual(['82LD'])
+    expect(has(d, 'SMS')).toBe(false)
+    for (const [px, py] of [[112, 352], [160, 362], [352, 362], [400, 352]]) {
+      expect(at(d, px, py)).toEqual(['82LD'])
+      expect(at(d, px, py + 18)).toEqual(['1'])
+      expect(at(d, px, py + 34)).toEqual(['STBY'])
+    }
+    expect(at(d, 64, 342)).toEqual(['9M'])
+    expect(at(d, 256, 446)).toEqual(['ARM'])
+    expect(at(d, 256, 88)).toEqual(['578'])
+  })
+  it('shows it in NAV with an A/G weapon aboard, where the programs are set before the run', () => {
+    expect(at(page({ master: 'nav' }), 96, 30)).toEqual(['82LD'])
+  })
+  it('keeps the A/A format in an A/A master mode, in NAV with no A/G weapon, and for anyone but a developer', () => {
+    for (const o of [{ master: '9m' }, { master: 'nav', loadout: { 1: { fixture: 'rail', stores: ['9m'] } } }, { surface: false }]) {
+      const d = page(o)
+      expect(has(d, 'SMS'), JSON.stringify(o)).toBe(true)
+      expect(at(d, 96, 30)).toEqual([])
+    }
+    expect(at(page({ surface: false }), 112, 352)).toEqual(['82LD']) // the A/A format names the bomb at its station too
+    expect(page({ surface: false, presses: [6] }).state.selected).toBe('') // and has no options
+  })
+  it('selects the weapon: boxed, RDY below it, its program options and data, SEL at the station releasing next and RDY at the rest', () => {
+    const d = page({ presses: [6] })
+    expect(d.pressed).toEqual([true])
+    expect(d.boxes).toContainEqual([96 - 20 - 6, 16, 52, 28])
+    expect(at(d, 96, 60)).toEqual(['RDY'])
+    expect([at(d, 10, 96), at(d, 10, 176), at(d, 10, 256), at(d, 10, 336)]).toEqual([['MODE'], ['MFUZ'], ['EFUZ'], []])
+    expect([112, 126, 140, 154, 168, 182, 196, 210].map((py) => at(d, 96, py)[0])).toEqual(['PROG 1', 'MODE CCIP', 'MFUZ NOSE', 'EFUZ INST', 'DRAG FF', 'QTY 1', 'MULT 1', 'INT 100'])
+    expect([at(d, 502, 96), at(d, 502, 176), at(d, 502, 336)]).toEqual([['PROG'], ['UFC'], ['STEP']])
+    expect([at(d, 112, 386), at(d, 400, 386), at(d, 160, 396), at(d, 352, 396)]).toEqual([['SEL'], ['RDY'], ['RDY'], ['RDY']])
+    expect(d.boxes).toContainEqual([112 - 24, 338, 48, 19])
+  })
+  it('crosses the weapon out, RDY nowhere, without a release condition: SAFE, NAV, or a program that cannot release', () => {
+    for (const o of [{ arm: false }, { master: 'nav' }, { setup: 'delivery.select(sms_delivery,ownship.loadout,"blu111"); Object.assign(delivery.current(sms_delivery),{ mechanical:"off", electronic:"off" });' }]) {
+      const d = page({ presses: o.setup ? [] : [6], ...o })
+      expect(d.state.selected, JSON.stringify(o)).toBe('blu111')
+      expect(has(d, 'RDY'), JSON.stringify(o)).toBe(false)
+      expect(d.lines, JSON.stringify(o)).toContainEqual([96 - 26, 16])
+      expect(at(d, 400, 386)).toEqual(['STBY'])
+    }
+    expect(at(page({ arm: false }), 256, 446)).toEqual(['SAFE'])
+  })
+  it('crosses out PROG while the program cannot release', () => {
+    const lines = (setup: string) => page({ setup: 'delivery.select(sms_delivery,ownship.loadout,"blu111"); ' + setup }).lines
+    expect(lines('Object.assign(delivery.current(sms_delivery),{ quantity:1, multiple:2 });')).toContainEqual([94, 105])
+    expect(lines('')).not.toContainEqual([94, 105])
+  })
+  it('turns an option\'s pushbutton into its choices, the current one boxed, and a choice sets it', () => {
+    const open = page({ presses: [6, 4] })
+    expect([at(open, 10, 96), at(open, 10, 176), at(open, 10, 256), at(open, 10, 336)]).toEqual([['OFF'], ['NOSE'], ['TAIL'], ['NT']])
+    expect(open.boxes).toContainEqual([4, 162, 52, 28])
+    const set = page({ presses: [6, 4, 2] })
+    expect(set.state.programs.blu111[0].mechanical).toBe('both')
+    expect(at(set, 96, 140)).toEqual(['MFUZ NT'])
+    expect(at(set, 10, 176)).toEqual(['MFUZ'])
+  })
+  it('steps the program with PROG and the station with STEP', () => {
+    expect(at(page({ presses: [6, 11] }), 96, 112)).toEqual(['PROG 2'])
+    const stepped = page({ presses: [6, 14] })
+    expect([at(stepped, 112, 386), at(stepped, 400, 386)]).toEqual([['RDY'], ['SEL']])
+  })
+  it('offers no STEP with the weapon on one station', () => {
+    const d = page({ loadout: { 3: { fixture: 'pylon', stores: ['blu111'] } }, presses: [6, 14] })
+    expect(at(d, 502, 336)).toEqual([])
+    expect(d.pressed).toEqual([true, false])
+  })
+  it('brings the program up on the UFC and takes it off again, only with a weapon selected', () => {
+    expect(page({ presses: [6, 12] }).ufc).toBe('bomb')
+    expect(page({ presses: [6, 12, 12] }).ufc).toBe('')
+    expect(page({ presses: [6, 12, 6] }).ufc).toBe('') // the weapon unselected takes its program off the UFC
+    const none = page({ presses: [12] })
+    expect(none.ufc).toBe('')
+    expect(none.pressed).toEqual([false])
+  })
+  it('unselects the weapon with its option pressed again, and offers nothing without one', () => {
+    const d = page({ presses: [6, 6] })
+    expect(d.state.selected).toBe('')
+    expect(at(d, 10, 96)).toEqual([])
+    expect(at(d, 502, 96)).toEqual([])
+  })
+  it('reads XXX for the gun with no rounds left', () => {
+    expect(at(page({ rounds: 0 }), 256, 88)).toEqual(['XXX'])
+  })
+  it('starts each flight with no weapon selected and the programs as they come', () => {
+    expect(source).toMatch(/\n\ttimer_reset\(\);[^\n]*\n\tObject\.assign\(sms_delivery,delivery\.fresh\(\)\);/)
   })
 })
 

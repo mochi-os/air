@@ -9,6 +9,8 @@ import {
   LIMITS,
   RELEASE,
   PRESETS,
+  ORDNANCE,
+  air,
   amraams,
   asymmetry,
   eject,
@@ -573,7 +575,7 @@ describe('amraam (#27)', () => {
   })
   it('the inboards carry heaters too: singles on the LAU-115C, pairs on its twin rails', () => {
     expect(options(3, 'twin')).toEqual(['', '9m', '120c'])
-    expect(options(7, 'pylon')).toEqual(['', 'tank', '9m', '120c'])
+    expect(options(7, 'pylon')).toEqual(['', 'tank', '9m', '120c', 'blu111'])
     const lo = normalize({
       3: { fixture: 'twin', stores: ['9m', '120c'] },
       7: { fixture: 'pylon', stores: ['9m'] },
@@ -685,7 +687,7 @@ describe('amraam (#27)', () => {
     expect(outcomes(3).find((o) => o.id === 'mixedb')?.hidden).toBe(true)
   })
   it('the inboard pylons trade fuel for magazine; the centreline never carries one', () => {
-    expect(options(3, 'pylon')).toEqual(['', 'tank', '9m', '120c'])
+    expect(options(3, 'pylon')).toEqual(['', 'tank', '9m', '120c', 'blu111'])
     expect(options(5, 'pylon')).toEqual(['', 'tank'])
     expect(entries(7, { fixture: 'pylon', stores: ['120c'] })).toEqual([
       'pylon7',
@@ -719,11 +721,11 @@ describe('amraam (#27)', () => {
 // makes at Join, or the editor promises rounds the spawn will not carry.
 describe('the match weapons class', () => {
   it('leaves an open match untouched', () => {
-    expect(granted(PRESETS.fox3, 'open')).toEqual(PRESETS.fox3)
+    expect(granted(PRESETS.fox3, 'open', false)).toEqual(PRESETS.fox3)
   })
 
   it('takes every missile in a guns match, and no more', () => {
-    const lo = granted(TANKED, 'guns')
+    const lo = granted(TANKED, 'guns', false)
     expect(missiles_loaded(lo)).toBe(false)
     expect(amraams(lo)).toEqual([])
     expect(lo['5']).toEqual({ fixture: 'pylon', stores: ['tank'] }) // the tank is not a weapon
@@ -731,7 +733,7 @@ describe('the match weapons class', () => {
   })
 
   it('takes the radar missiles in a Fox 2 match and leaves the heaters', () => {
-    const lo = granted(TANKED, 'fox2')
+    const lo = granted(TANKED, 'fox2', false)
     expect(amraams(lo)).toEqual([])
     expect(missiles_loaded(lo)).toBe(true) // a Fox 2 match is still a missile fight
     expect(rounds(lo).length).toBe(rounds(TANKED).length) // every AIM-9 kept
@@ -742,18 +744,86 @@ describe('the match weapons class', () => {
   // server had already stripped at Join.
   it('distinguishes Fox 2 from open, which one boolean cannot', () => {
     const armed = normalize({ 4: { fixture: 'rail', stores: ['120c'] } })
-    expect(amraams(granted(armed, 'open')).length).toBe(1)
-    expect(amraams(granted(armed, 'fox2')).length).toBe(0)
+    expect(amraams(granted(armed, 'open', false)).length).toBe(1)
+    expect(amraams(granted(armed, 'fox2', false)).length).toBe(0)
   })
 
   it('keeps an unknown class permissive rather than disarming the jet', () => {
-    expect(granted(PRESETS.fox3, '')).toEqual(PRESETS.fox3)
+    expect(granted(PRESETS.fox3, '', false)).toEqual(PRESETS.fox3)
   })
 
   it('never writes back the persisted choice', () => {
     const before = structuredClone(PRESETS.fox3)
-    granted(PRESETS.fox3, 'guns')
+    granted(PRESETS.fox3, 'guns', false)
     expect(PRESETS.fox3).toEqual(before)
+  })
+})
+
+// The air-to-ground stores (#20): the BLU-111 on a wing pylon's BRU-32, and
+// the clamp that keeps them, and the outboard pylons that carry nothing else,
+// off a jet whose mission is not open to them. Mirrors the server's
+// stores_option, stores_air and grant (world/games/air/stores.go).
+const STRIKE = normalize({
+  1: { fixture: 'rail', stores: ['9m'] },
+  2: { fixture: 'pylon', stores: ['blu111'] },
+  3: { fixture: 'pylon', stores: ['blu111'] },
+  5: { fixture: 'pylon', stores: ['tank'] },
+  7: { fixture: 'pylon', stores: ['blu111'] },
+  8: { fixture: 'pylon', stores: ['blu111'] },
+  9: { fixture: 'rail', stores: ['9m'] },
+})
+describe('air-to-ground stores', () => {
+  it('hangs a bomb singly on the pylons of stations 2, 3, 7 and 8, and nowhere else', () => {
+    for (const station of [2, 3, 7, 8]) expect(options(station, 'pylon')).toContain('blu111')
+    expect(options(5, 'pylon')).not.toContain('blu111')
+    for (const station of [2, 3, 7, 8]) for (const fixture of ['rail', 'twin']) expect(options(station, fixture)).not.toContain('blu111')
+    expect(options(4, 'rail')).not.toContain('blu111')
+    expect(options(1, 'rail')).not.toContain('blu111')
+  })
+
+  it('gives the outboard pylon nothing but air-to-ground stores', () => {
+    expect(options(2, 'pylon')).toEqual(['', 'blu111'])
+    expect(options(8, 'pylon')).toEqual(['', 'blu111'])
+    expect(options(3, 'pylon')).toEqual(['', 'tank', '9m', '120c', 'blu111'])
+  })
+
+  it('keeps a bomb through normalize, and drops what an outboard pylon cannot carry', () => {
+    expect(STRIKE['2']).toEqual({ fixture: 'pylon', stores: ['blu111'] })
+    expect(normalize({ 2: { fixture: 'pylon', stores: ['tank'] } })['2']).toEqual({ fixture: 'pylon', stores: [''] })
+    expect(normalize({ 5: { fixture: 'pylon', stores: ['blu111'] } })['5']).toEqual({ fixture: 'pylon', stores: [''] })
+  })
+
+  it('names each bomb on its station\'s point, its pylon the hardware', () => {
+    expect(entries(2, STRIKE['2'])).toEqual(['pylon2', 'blu1112'])
+    expect(entries(7, STRIKE['7'])).toEqual(['pylon7', 'blu1117'])
+    expect(hardware('pylon2')).toBe(true)
+    expect(hardware('blu1112')).toBe(false)
+  })
+
+  it('takes the bombs, and the outboard pylons with them, where air-to-ground is not open', () => {
+    const lo = air(STRIKE)
+    expect(lo['2']).toEqual({ fixture: '', stores: [] })
+    expect(lo['8']).toEqual({ fixture: '', stores: [] })
+    expect(lo['3']).toEqual({ fixture: 'pylon', stores: [''] })
+    expect(lo['5']).toEqual({ fixture: 'pylon', stores: ['tank'] })
+    expect(lo['1']).toEqual({ fixture: 'rail', stores: ['9m'] })
+    expect(granted(STRIKE, 'open', false)).toEqual(lo)
+  })
+
+  it('keeps them where it is, whatever the weapons class takes of the missiles', () => {
+    expect(granted(STRIKE, 'open', true)).toEqual(STRIKE)
+    const guns = granted(STRIKE, 'guns', true)
+    expect(guns['2'].stores).toEqual(['blu111'])
+    expect(guns['1'].stores).toEqual(['']) // the class still takes the missiles
+  })
+
+  it('jettisons a bomb as a store, and its pylon with RACK/LCHR', () => {
+    expect(jettison(STRIKE, 2, 'stores')['2']).toEqual({ fixture: 'pylon', stores: [''] })
+    expect(jettison(STRIKE, 8, 'rack')['8']).toEqual({ fixture: '', stores: [] })
+  })
+
+  it('names the BLU-111 82LD on the stores page, a low-drag bomb with no retarding tail', () => {
+    expect(ORDNANCE.blu111).toEqual({ mnemonic: '82LD', retard: false })
   })
 })
 
@@ -788,8 +858,21 @@ describe('the flown loadout is wired to the class', () => {
   )
 
   it('clamps the flown loadout through granted(), not a local rule', () => {
-    expect(engine).toMatch(/stores_granted\(demonstrating\(\)\?[^:]+:cfg\.stores, weapons_rule\)/)
+    expect(engine).toMatch(/stores_granted\(demonstrating\(\)\?[^:]+:cfg\.stores, weapons_rule, ground_rule\)/)
     expect(engine).not.toContain('missiles_rule')
+  })
+
+  it('opens the flown loadout to air-to-ground in a developer\'s single player or a match whose welcome opens it (#20)', () => {
+    expect(engine).toMatch(/\nlet ground_rule=STRIKE;/)
+    expect(engine).toMatch(/\t\tground_rule=rules\.ground===true;[^\n]*\n\t\tassign_loadout\(ownship, loadout\(\)\);/)
+  })
+
+  it('hangs four BLU-111s on the wing pylons for a developer\'s &stores=strike, every one legal', () => {
+    const text = /\n\t\tstrike:(\{[^\n]*\}) \};/.exec(engine)
+    expect(text).not.toBeNull()
+    const strike = normalize(new Function(`return ${text![1]}`)())
+    for (const station of ['2', '3', '7', '8']) expect(strike[station]).toEqual({ fixture: 'pylon', stores: ['blu111'] })
+    expect(strike['1'].stores).toEqual(['9m'])
   })
 
   it('reads the class from the welcome, with the old boolean as a fallback', () => {
@@ -823,6 +906,7 @@ describe('the demonstration flies its own fit', () => {
       'stores_normalize',
       'stores_presets',
       'weapons_rule',
+      'ground_rule',
       'THREE',
       `${fit}\n${lift('demonstrating')}\n${lift('loadout')}\n${fuel}\nreturn { stores: loadout(), fuel: FUEL() };`
     )(
@@ -832,6 +916,7 @@ describe('the demonstration flies its own fit', () => {
       (stores: unknown) => stores,
       PRESETS,
       'open',
+      false,
       { MathUtils: { clamp: (v: number, low: number, high: number) => Math.min(high, Math.max(low, v)) } }
     ) as { stores: unknown; fuel: number }
   const clean = { 1: { fixture: 'rail', stores: [''] }, 9: { fixture: 'rail', stores: [''] } }
