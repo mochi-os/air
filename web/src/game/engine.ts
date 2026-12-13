@@ -3935,11 +3935,20 @@ function ddi_sa(x,display,panel=false){ const gz=ownship.gauges||{}; const hdg=g
 			if(designated) rdr_star(x,0,-18);
 			x.restore(); } };
 	{ const kx=(CARRIER.x-ownship.pos.x)*ppm, kz=(CARRIER.z-ownship.pos.z)*ppm;   // the boat
-		if(Math.hypot(kx,kz)<=R){ x.fillStyle=colour?"#5a86ff":"#39e07a"; x.fillRect(kx-5,kz-5,10,10); } }   // in its side's blue (#247), under the tracks and their labels: in the amber of an unidentified track it read as part of one beside it
+		if(Math.hypot(kx,kz)<=R){ x.fillStyle=colour?"#5a86ff":"#39e07a"; x.fillRect(kx-5,kz-5,10,10);
+			if(RADAR.picture.track?.id==="ship"){ x.strokeStyle="#39e07a"; x.lineWidth=2.5; x.beginPath(); x.arc(kx,kz,12,0,Math.PI*2); x.stroke(); } } }   // ringed while the radar's SEA tracks her (#46), as its format rings her   // in its side's blue (#247), under the tracks and their labels: in the amber of an unidentified track it read as part of one beside it
 	for(const c of known()) jet(c,colour?(c.team==="red"?"#ff5a48":c.team==="blue"?"#5a86ff":"#ffb04a"):"#39e07a");
 	{ const w=hsi_state.air===null?null:navigate.spot(nav,hsi_state.air);   // the air-to-air waypoint (A/A WP, #110): a ring with an arrow to north. NATOPS names the option and leaves the SA format to the NATIP: the mark is ours
 		if(w){ const dx=(w.x-ownship.pos.x)*ppm, dz=(w.z-ownship.pos.z)*ppm;
 			if(Math.hypot(dx,dz)<=R){ x.strokeStyle="#39e07a"; x.lineWidth=2; x.beginPath(); x.arc(dx,dz,8,0,Math.PI*2); x.moveTo(dx,dz-8); x.lineTo(dx,dz-20); x.moveTo(dx-4,dz-15); x.lineTo(dx,dz-20); x.lineTo(dx+4,dz-15); x.stroke(); } } }
+	{ const d=surfaced()&&nav.designation&&nav.designation.stage==="tgt"?nav.designation:null;   // in A/G the target (#46): the HSI's pointer inside the ring at its bearing, and its diamond where it lies, held inside the pointer past the scale - the steering the SA format shares with the HSI (the DCS guide)
+		const here=d?navigate.place(nav,nav_sense(0)):null, ox=d?d.x-here.x:0, oz=d?d.z-here.z:0, far=Math.hypot(ox,oz);   // from the position the suite keeps, as the HSI steers
+		if(far>1){ const ux=ox/far, uz=oz/far, rx=-uz, rz=ux, held=Math.min(far*ppm,R-26);
+			x.strokeStyle="#39e07a"; x.lineWidth=2; x.beginPath();
+			x.moveTo(ux*(R-4),uz*(R-4)); x.lineTo(ux*(R-18)+rx*6,uz*(R-18)+rz*6); x.lineTo(ux*(R-18)-rx*6,uz*(R-18)-rz*6); x.closePath();   // the pointer's head
+			x.moveTo(-ux*(R-4),-uz*(R-4)); x.lineTo(-ux*(R-18),-uz*(R-18)); x.stroke();   // and its tail
+			x.save(); x.translate(ux*held,uz*held); x.rotate(hdg);   // the diamond stands upright as the page turns
+			x.beginPath(); x.moveTo(0,-8); x.lineTo(8,0); x.lineTo(0,8); x.lineTo(-8,0); x.closePath(); x.stroke(); x.restore(); } }
 	x.fillStyle="#39e07a"; x.strokeStyle="#39e07a"; x.font="15px monospace"; x.textBaseline="middle";
 	for(const c of countermeasures.shown(suite.receiver,RWR.contacts)){   // the bearings the RWR hears, in the band outside the ring (#110, #236): the format is the NATIP's, which we do not hold, so the mark is the azimuth indicator's own symbol, ringed for a lock and flashing for a threat engaging us as it is there (#241)
 		x.save(); x.translate(Math.sin(c.bearing)*rim,-Math.cos(c.bearing)*rim); x.rotate(hdg); rwr_symbol(x,c,0,0,15); x.restore(); }
