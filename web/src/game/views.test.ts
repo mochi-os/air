@@ -14,6 +14,7 @@ import {
   HOLD,
   LEAVE,
   RISE,
+  anchored,
   arrival,
   countdown,
   declutter_load,
@@ -149,17 +150,17 @@ describe('following the weapon', () => {
 describe("the weapon view's camera place", () => {
   const w = watch_on({ key: 'm0', age: 2, position: at(0, 1000, 0), velocity: at(0, 0, 300), aim: at(1000, 1000, 0) }, 'hud')
   it('on the weapon, just ahead of its nose, looks at what it guides on', () => {
-    expect(vantage_place('weapon', w)).toEqual({ eye: at(2, 1000, 0), look: at(1000, 1000, 0) })
+    expect(vantage_place('weapon', w)).toEqual({ eye: at(2, 1000, 0), look: at(1000, 1000, 0), anchor: null })
   })
   it('behind it, above the line, with it in the foreground', () => {
-    expect(vantage_place('behind', w)).toEqual({ eye: at(-BEHIND, 1000 + RISE, 0), look: at(1000, 1000, 0) })
+    expect(vantage_place('behind', w)).toEqual({ eye: at(-BEHIND, 1000 + RISE, 0), look: at(1000, 1000, 0), anchor: at(0, 1000, 0) })
   })
   it('beyond its target, looking back at it', () => {
-    expect(vantage_place('target', w)).toEqual({ eye: at(1000 + BEYOND, 1000 + 2 * RISE, 0), look: at(0, 1000, 0) })
+    expect(vantage_place('target', w)).toEqual({ eye: at(1000 + BEYOND, 1000 + 2 * RISE, 0), look: at(0, 1000, 0), anchor: null }) // the look already on the weapon
   })
   it('along its flight path with nothing to guide on, the view from the target falling back to behind', () => {
     const loose = { ...w, aim: null }
-    expect(vantage_place('weapon', loose)).toEqual({ eye: at(0, 1000, 2), look: at(0, 1000, 1000) })
+    expect(vantage_place('weapon', loose)).toEqual({ eye: at(0, 1000, 2), look: at(0, 1000, 1000), anchor: null })
     expect(vantage_place('target', loose)).toEqual(vantage_place('behind', loose))
   })
   it('stands back from where a weapon went, the burst in front of it', () => {
@@ -168,6 +169,47 @@ describe("the weapon view's camera place", () => {
     expect(held.look).toEqual(at(1000, 1000, 0))
     const beyond = vantage_place('target', { ...w, ended: 3 })
     expect(beyond.eye.x).toBeGreaterThan(1000 + BEYOND) // pulled away from the burst, not into it
+    expect(vantage_place('behind', { ...w, ended: 3 }).anchor).toEqual(at(0, 1000, 0)) // the zoom held on where it went
+  })
+})
+
+// The zoom from behind the weapon (#308): the field narrows about the weapon,
+// not about the point it goes for, so the weapon keeps its place on the screen
+// and grows there. The engine divides the view's 45 degrees by the zoom.
+describe("the weapon view's zoom from behind", () => {
+  const D = Math.PI / 180
+  const w = watch_on({ key: 'm0', age: 2, position: at(0, 1000, 0), velocity: at(300, 0, 0), aim: at(1000, 1000, 0) }, 'hud')
+  const place = vantage_place('behind', w)
+  const angle = (from: { x: number; y: number; z: number }, a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => {
+    const u = [a.x - from.x, a.y - from.y, a.z - from.z],
+      v = [b.x - from.x, b.y - from.y, b.z - from.z]
+    return Math.acos((u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / (Math.hypot(...u) * Math.hypot(...v)))
+  }
+  const off = angle(place.eye, place.look, place.anchor!) // the weapon below the line of sight at 1x, about atan(RISE / BEHIND)
+  // screen is where a point at angle a off the line of sight sits, as a share
+  // of the half-height, at zoom z
+  const screen = (a: number, z: number) => Math.tan(a) / Math.tan((22.5 / z) * D)
+  it('holds the weapon where it sits at 1x, inside the frame, at every zoom', () => {
+    expect(off).toBeCloseTo(Math.atan(RISE / BEHIND), 2)
+    for (const z of [0.6, 1.5, 2, 3, 4]) {
+      const magnification = Math.tan(22.5 * D) / Math.tan((22.5 / z) * D)
+      const look = anchored(place.eye, place.look, place.anchor!, magnification)
+      const a = angle(place.eye, look, place.anchor!)
+      expect(screen(a, z), `zoom ${z}`).toBeCloseTo(screen(off, 1), 6)
+      expect(screen(a, z)).toBeLessThan(1)
+      expect(look.z, 'in the plane of the eye, the look and the weapon').toBeCloseTo(0, 9)
+      expect(look.y, 'turned toward the weapon below when zooming in, away when out').toSatisfy((y: number) => (z > 1 ? y < place.look.y : y > place.look.y))
+    }
+  })
+  it('leaves the look alone at 1x, and keeps its distance', () => {
+    expect(anchored(place.eye, place.look, place.anchor!, 1)).toBe(place.look)
+    const look = anchored(place.eye, place.look, place.anchor!, 4)
+    expect(Math.hypot(look.x - place.eye.x, look.y - place.eye.y, look.z - place.eye.z)).toBeCloseTo(
+      Math.hypot(place.look.x - place.eye.x, place.look.y - place.eye.y, place.look.z - place.eye.z), 6)
+  })
+  it('without a zoom the weapon would leave the frame: at 2x it is on the edge, at 3x beyond', () => {
+    expect(screen(off, 2)).toBeGreaterThan(0.98)
+    expect(screen(off, 3)).toBeGreaterThan(1)
   })
 })
 

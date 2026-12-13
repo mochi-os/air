@@ -65,7 +65,7 @@ import { blast_plan, Blasts } from './blast'
 import { surface as impact_surface } from './impact'
 import { impact as pipper_impact } from './pipper'
 import { Hysteresis, Pacing } from './pacing'
-import { overlay_next, overlay_kept, overlay_load, overlay_shows, declutter_load, ring, vantage_next, vantage_load, oldest, newer, watch_on, follow, retake, vantage_place, framing, countdown, spent } from './views'
+import { overlay_next, overlay_kept, overlay_load, overlay_shows, declutter_load, ring, vantage_next, vantage_load, oldest, newer, watch_on, follow, retake, vantage_place, framing, anchored, countdown, spent } from './views'
 import { PATTERN_VERTEX as FOAM_VERTEX, PATTERN_FRAGMENT as FOAM_FRAGMENT } from './foam'
 import { Waves } from './waves'
 import { Wake, WAKE, POINTS as WAKE_POINTS, GROUPS as WAKE_GROUPS, HULL as WAKE_HULL, TRAIL as WAKE_TRAIL, hull as wake_hull, before as wake_before, point as wake_point } from './wake'
@@ -7878,6 +7878,9 @@ function view_note(kind,value,source){ const entry=`${sim_time.toFixed(1)}|${kin
 // The 45° it had kept the HUD's fixed overlay (the boxes, waterline and bracket are laid out at HH/45 a degree)
 // conformal with the world at 1x; at 60° the overlay's angles run a third large, as they already did a notch out.
 const HUD_FIELD=60;
+// view_field is a view's vertical field at 1x, in degrees, which its zoom divides: wide in the pit, where at 45° the
+// glareshield swallowed the canopy; the HUD view's 60° reaching 30° above the boresight (HUD_FIELD); 45° elsewhere.
+function view_field(view=cfg.view){ return view==="cockpit"?72:view==="hud"?HUD_FIELD:45; }
 function zoom_floor(view=cfg.view){ return view==="chase"?0.5:view==="hud"?HUD_FIELD/75:0.6; }   // chase zooms out to 90° wide; first person to ~75°, which is nearer what a pilot actually takes in than the 45° a 1x floor pinned it to - the HUD view's floor follows its wider base to the same 75°
 // The zoom each view keeps (#209, #138): the HUD view's, the chase's and the flypast's carry from match to match in
 // the config; the cockpit's lasts the match, as its head does, and every match starts it at 1x (views_fresh).
@@ -13187,8 +13190,15 @@ function weapon_camera(){ if(!watch){ set_view("hud","auto"); return; }
 	const was=watch.key, back=watch.back; watch=rewatch?retake(watch,weapons_flying()):follow(watch,weapons_flying(),sim_time); rewatch=false;
 	if(!watch){ set_view(back,"auto"); return; }
 	if(watch.key!==was){ hist_valid=false; view_note("weapon",watch.key,"auto"); }
-	const place=vantage_place(framing(vantage,watch),watch);
-	camera_floor(camera.position.set(place.eye.x,place.eye.y,place.eye.z)); camera.up.set(0,1,0); camera.lookAt(place.look.x,place.look.y,place.look.z); }
+	weapon_sight=vantage_place(framing(vantage,watch),watch);
+	camera_floor(camera.position.set(weapon_sight.eye.x,weapon_sight.eye.y,weapon_sight.eye.z)); camera.up.set(0,1,0); weapon_look(); }
+// weapon_look turns the weapon view's camera on its look, zoomed about the weapon in the view from behind it (#308):
+// the anchor held where it sits at 1x, by the field the camera has now against the view's own at 1x. It runs once the
+// eye is placed and again once the frame's field is set.
+let weapon_sight=null;   // the weapon view's place this frame: its eye, look and anchor (vantage_place)
+function weapon_look(){ if(!weapon_sight) return;
+	const s=weapon_sight, look=s.anchor?anchored(camera.position,s.look,s.anchor,Math.tan(view_field()*D2R/2)/Math.tan(camera.fov*D2R/2)):s.look;
+	camera.lookAt(look.x,look.y,look.z); }
 // weapon_overlay boxes the radar's trackfile of the jet the watched weapon was fired at, with its range from the
 // weapon, the jet a dot or nothing at the ranges a missile flies, and captions the weapon while it flies: its name,
 // time of flight and the fire control's countdown (#309), or SPENT once it has flown its whole endurance (#310). It
@@ -14652,8 +14662,8 @@ function frame(){ const wall=clock.getDelta(); let dt=Math.min(wall,0.05);   // 
 	if(map_on&&running){ const pad=read_gamepad(); if(pad) scan_zoom(pad,pad_bindings(pad)); }   // read_input does not run in a replay or after a crash: poll the wheel here so it still zooms the map
 	if(!map_on&&zoom_wheel&&running&&!game_paused) zoom_to(zoom_target*Math.pow(3,zoom_wheel*4*dt),"axis");   // axis-form wheels steer the target too
 	view_zoom+=(zoom_target-view_zoom)*Math.min(1,dt*10);   // ease toward the notch target — direct FOV steps read as jerky
-	{ const base=cfg.view==="cockpit"?72:cfg.view==="hud"?HUD_FIELD:45;   // wide field in the pit — at 45° the glareshield swallowed the canopy; the HUD view's 60° reaches 30° above the boresight (HUD_FIELD); 45° elsewhere
-		const fov=base/view_zoom; if(Math.abs(camera.fov-fov)>0.01){ camera.fov=fov; camera.updateProjectionMatrix(); cockpit_cam.fov=fov; cockpit_cam.updateProjectionMatrix(); } }
+	{ const fov=view_field()/view_zoom; if(Math.abs(camera.fov-fov)>0.01){ camera.fov=fov; camera.updateProjectionMatrix(); cockpit_cam.fov=fov; cockpit_cam.updateProjectionMatrix(); } }
+	if(running&&cfg.view==="weapon") weapon_look();   // aimed again at the field just set, so the weapon holds still through the zoom's ease as well (#308)
 	if(ocean){ ocean.position.x=camera.position.x; ocean.position.z=camera.position.z; }
 	wake_frame();   // after the camera: the wake is laid about the ship's image nearest the eye
 	sky.position.copy(camera.position); stars.position.copy(camera.position);

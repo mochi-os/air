@@ -285,16 +285,20 @@ function heading(watch: Flying): Point {
 }
 
 // vantage_place is the camera's eye and the point it looks at, the horizon
-// kept level by the caller. With no aim, the view from the target is the view
-// from behind.
+// kept level by the caller, and the point a zoom holds still on the screen
+// (#308): the weapon, or where it went, in the view from behind it, which
+// frames it in the foreground below what it goes for; null where the look
+// already falls on it (from its target) or the view is its own (on it). With
+// no aim, the view from the target is the view from behind.
 export function vantage_place(
   vantage: Vantage,
   watch: Watch
-): { eye: Point; look: Point } {
+): { eye: Point; look: Point; anchor: Point | null } {
   const d = heading(watch),
     look = watch.aim ?? step(watch.position, d, 1000)
   let eye: Point
   let toward = look
+  let anchor: Point | null = null
   if (vantage === 'target' && watch.aim) {
     eye = step(step(watch.aim, d, BEYOND), { x: 0, y: 1, z: 0 }, RISE * 2)
     toward = watch.position
@@ -302,10 +306,32 @@ export function vantage_place(
     eye = step(watch.position, d, 2) // just ahead of its own nose
   } else {
     eye = step(step(watch.position, d, -BEHIND), { x: 0, y: 1, z: 0 }, RISE)
+    anchor = watch.position
   }
   if (watch.ended !== null) {
     const back = along(eye, toward)
     if (back) eye = step(eye, back, -BACK)
   }
-  return { eye, look: toward }
+  return { eye, look: toward, anchor }
+}
+
+// anchored is the point to look at from eye so that a zoom of magnification
+// (the image's scale against 1x) holds anchor where it sits on the screen at
+// 1x looking at look (#308): the scene grows about the weapon rather than
+// about the screen's centre, which would carry the weapon off the frame. On a
+// pinhole camera a point at angle a off the line of sight sits at tan(a) over
+// the tangent of the half-field, so the look turns toward the anchor until the
+// anchor is atan(tan(a) / magnification) off it, in the plane of the two.
+export function anchored(eye: Point, look: Point, anchor: Point, magnification: number): Point {
+  const u = along(eye, look),
+    w = along(eye, anchor)
+  if (!u || !w || magnification === 1) return look
+  const a = Math.acos(Math.min(1, Math.max(-1, u.x * w.x + u.y * w.y + u.z * w.z)))
+  if (a < 1e-9) return look
+  const b = Math.atan(Math.tan(a) / magnification),
+    s = Math.sin(a),
+    p = Math.sin(a - b) / s,
+    q = Math.sin(b) / s,
+    reach = Math.hypot(look.x - eye.x, look.y - eye.y, look.z - eye.z)
+  return step(eye, { x: w.x * p + u.x * q, y: w.y * p + u.y * q, z: w.z * p + u.z * q }, reach)
 }
