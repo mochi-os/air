@@ -45,6 +45,9 @@ export const WRECK_KIND = 'Misc+Shrapnel'
 // server names the place and not the wreck. A replay made before it skips it,
 // as it skips every type it does not know.
 export const SPLASH_KIND = 'Misc+Explosion'
+// BOMB_KIND is a bomb in its fall (#36), from its release to the sample that
+// writes its fate: burst, or dud for one whose fuze did not function.
+export const BOMB_KIND = 'Weapon+Bomb'
 
 export interface Recorded {
   id: number // stable per object for the whole recording
@@ -94,7 +97,7 @@ interface Round {
   when?: number // exact sim time of the fuse, s (the frame grid is ~9 Hz)
   off?: { ahead: number; above: number; right: number } // target -> burst in the target's body frame
   judged?: number // the miss as the damage core measured it, metres (#85) — disagreement with burst is a client/core position split
-  fate?: string // written once, on the last sample: fuse / energy / life / ocean / lost / battery
+  fate?: string // written once, on the last sample: fuse / energy / life / ocean / lost / battery; a bomb's burst / dud
   killed?: boolean // the fuse's verdict, when it fused
 }
 

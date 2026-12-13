@@ -845,12 +845,22 @@ export interface InputSample {
   status: Report // this aircraft's identification and link status, relayed to the session, and whether its jammer set is deaf, which is not (mids.ts): a server that predates it reads nothing
   seeker: [number, number] | null // the 9M seeker's line while the helmet slaves it (helmet.ts pack: world azimuth and elevation, hundredths of a degree), else null; a server that predates it searches the nose cone
   watched: number // the number of the AIM-120 the weapon view rides, its dart's low 16 bits, which the server keeps among the six darts it sends (#285); -1 for none
+  release?: Release // the bombs this sample lets go (#36): the server releases them at its tick; a server that predates it reads nothing
   // How many fixed 1/60 steps the core integrated this sample for (#176). The
   // client has always recorded it against the mark ring; sending it lets the
   // server apply the sample for the same number of ticks, so the state the
   // snapshot acknowledges is the state the prediction actually reached. A
   // frame that produced two steps, or none, was the whole divergence.
   steps: number
+}
+
+// Release is a bomb release (#36): the stations whose bombs leave, and the
+// delivery program's fuzing by the names delivery.ts gives them (world air
+// stores.go dropping).
+export interface Release {
+  stations: number[]
+  mechanical: string
+  electronic: string
 }
 
 export interface Welcome {
