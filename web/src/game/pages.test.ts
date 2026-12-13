@@ -15,6 +15,8 @@ import * as autopilot from './autopilot'
 import * as communication from './communication'
 import * as identification from './identification'
 import * as mids from './mids'
+import * as delivery from './delivery'
+import { normalize as stores_normalize } from './stores'
 import { overlay_kept, overlay_next, overlay_shows } from './views'
 
 // The DDI pages against NATOPS (#24): the EADI (2.13.4.3), the engine monitor
@@ -1625,8 +1627,8 @@ function ufcface(state: Ufc, live: Live = {}, now = 0): Face {
   const { scratch, options } = ufcwhole(state, live, now)
   return { scratch, options }
 }
-function ufcpress(buttons: string[], start: Partial<Ufc> = {}, index = 200, sounding = false, flying: Record<string, unknown> = {}, couple: autopilot.Couple | null = null): Pressed {
-  const run = new Function('buttons', 'start', 'index', 'sounding', 'autopilot', 'flying', 'given', 'communication', 'identification', 'mids', `${ufcdefs} ${shipdefs} ${pilotdefs} ${commdefs} couple=given;
+function ufcpress(buttons: string[], start: Partial<Ufc> = {}, index = 200, sounding = false, flying: Record<string, unknown> = {}, couple: autopilot.Couple | null = null, sms: delivery.Delivery = delivery.fresh()): Pressed {
+  const run = new Function('buttons', 'start', 'index', 'sounding', 'autopilot', 'flying', 'given', 'communication', 'identification', 'mids', 'delivery', 'sms_delivery', `${ufcdefs} ${shipdefs} ${pilotdefs} ${commdefs} couple=given;
     let law_index=index, law_primary=sounding, law_disabled=false, ufc_dirty=false, ddi_dirty=false; const RADAR={ emcon:false }, pressed=[], data_enter=()=>false, grid_sync=()=>{}, grid_open=()=>{}, nav={ precise:false, units:{}, meridian:"true" };
     const pit_press=(a)=>pressed.push(a), timer_enter=()=>false, timer={ shown:"" };
     const ufc_update=()=>{}; const performance={ now:()=>1000 };
@@ -1635,9 +1637,39 @@ function ufcpress(buttons: string[], start: Partial<Ufc> = {}, index = 200, soun
     ${lift('ufc_live')} const sim_time=0, ufc_test={ at:-Infinity };
     for(const b of buttons){ const knob=/^(one|two)([+-]?)$/.exec(b); if(knob) comm_knob(knob[1],knob[2]==="+"?1:knob[2]==="-"?-1:0); else ufc_press(b); }   // one, two: a comm channel selector pulled; one+, one-: turned
     return { ufc, index:law_index, disabled:law_disabled, pressed, emcon, radar:RADAR.emcon, radios, face:ufc_face(ufc, ufc_live(), 2000), hold, coupled, uhf, squawk, terminal };`)
-  return run(buttons, start, index, sounding, autopilot, flying, couple, communication, identification, mids) as Pressed
+  return run(buttons, start, index, sounding, autopilot, flying, couple, communication, identification, mids, delivery, sms) as Pressed
 }
 const blank = ' '.repeat(9)
+
+// The selected A/G weapon's program on the UFC (#20), brought up from the stores page: QTY, MULT and INT, each
+// selected by its option and entered on the keypad, into the program in use.
+describe('the UFC\'s bomb program page', () => {
+  const STRIKE = stores_normalize({ 2: { fixture: 'pylon', stores: ['blu111'] }, 8: { fixture: 'pylon', stores: ['blu111'] } })
+  const chosen = () => {
+    const sms = delivery.fresh()
+    delivery.select(sms, STRIKE, 'blu111')
+    return sms
+  }
+  it('shows QTY, MULT and INT, the option being entered cued', () => {
+    expect(ufcface(fresh({ func: 'bomb' })).options).toEqual([' QTY', ' MULT', ' INT', '', ''])
+    expect(ufcpress(['opt1'], { func: 'bomb' }, 200, false, {}, null, chosen()).face.options).toEqual([' QTY', ':MULT', ' INT', '', ''])
+  })
+  it('enters each into the selected weapon\'s program in use', () => {
+    const sms = chosen()
+    const done = ufcpress(['opt0', '1', '2', 'ent', 'opt1', '2', 'ent', 'opt2', '2', '5', '0', 'ent'], { func: 'bomb' }, 200, false, {}, null, sms)
+    expect(done.ufc.error).toBe(false)
+    expect(delivery.current(sms)).toMatchObject({ quantity: 12, multiple: 2, interval: 250 })
+    delivery.cycle(sms)
+    expect(delivery.current(sms)).toMatchObject({ quantity: 1, multiple: 1, interval: 100 }) // the next program untouched
+  })
+  it('flashes ERROR for a value out of range, no option, no entry or no weapon selected, and keeps the program', () => {
+    for (const [buttons, sms] of [[['opt0', '3', '1', 'ent'], chosen()], [['3', 'ent'], chosen()], [['opt0', 'ent'], chosen()], [['opt2', 'ent'], chosen()], [['opt0', '3', 'ent'], delivery.fresh()]] as const) {
+      const done = ufcpress([...buttons], { func: 'bomb' }, 200, false, {}, null, sms)
+      expect(done.ufc.error, buttons.join(' ')).toBe(true)
+      if (sms.selected) expect(delivery.current(sms), buttons.join(' ')).toMatchObject({ quantity: 1, interval: 100 }) // an empty entry is no interval of 0
+    }
+  })
+})
 
 // The UFC redraws on the 120 ms tick it shares with the IFEI or on a press, and builds nothing between them: it
 // built its whole face, the live picture and a serialised copy every frame to redraw a 2 Hz flash.

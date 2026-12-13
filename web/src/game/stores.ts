@@ -29,7 +29,8 @@ export interface Fitment {
 
 // One station's configuration. fixture: "" none | "rail" single launcher
 // | "twin" dual adapter | "pylon" wet pylon. stores: one id per point,
-// "" empty | "9m" AIM-9 | "tank" 330 gal external tank.
+// "" empty | "9m" AIM-9 | "120c" AIM-120C | "tank" 330 gal external tank |
+// an air-to-ground store (ORDNANCE).
 export interface Slot {
   fixture: string
   stores: string[]
@@ -42,16 +43,17 @@ export type Loadout = Record<string, Slot>
 // Which fixtures each station accepts. Tips carry the integral LAU-7 and are
 // not removable, so the setup offers no fixture choice there. Cheeks 4/6 take
 // the LAU-116 ejector ('rail' here, with no visual piece); inboard pylons 3/7
-// also take the twin.
+// also take the twin. The outboard stations' pylon alone, with its BRU-32,
+// carries air-to-ground stores only (air).
 const STATIONS: Record<number, { fixtures: string[]; locked?: boolean }> = {
   1: { fixtures: ['rail'], locked: true },
-  2: { fixtures: ['', 'rail', 'twin'] },
+  2: { fixtures: ['', 'rail', 'twin', 'pylon'] },
   3: { fixtures: ['', 'pylon', 'twin'] },
   4: { fixtures: ['', 'rail'] },
   5: { fixtures: ['', 'pylon'] },
   6: { fixtures: ['', 'rail'] },
   7: { fixtures: ['', 'pylon', 'twin'] },
-  8: { fixtures: ['', 'rail', 'twin'] },
+  8: { fixtures: ['', 'rail', 'twin', 'pylon'] },
   9: { fixtures: ['rail'], locked: true },
 }
 
@@ -61,17 +63,31 @@ export function points(fixture: string): number {
   return fixture ? 1 : 0
 }
 
+// ORDNANCE is the air-to-ground stores, by loadout id: the stores page's
+// mnemonic for each (#20), and whether its tail can retard it. 82LD is the
+// page's name for a low-drag Mk 82 (the jet's own code for the BLU-111A/B is
+// not public; the DCS F/A-18C names a low-drag Mk 82 so). Only a match open to
+// air-to-ground grants them (granted). Mirrors world/games/air/stores.go
+// stores_ground.
+export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean }> = {
+  blu111: { mnemonic: '82LD', retard: false },
+}
+
 // options lists the store ids one point accepts, always including empty. The
 // cheeks are radar-missile positions (AIM-120C only), the centreline never
 // carries a missile, and every rail or twin point is a LAU-127 carrying both
-// families.
+// families. A bomb hangs singly on a wing pylon's BRU-32, stations 2, 3, 7
+// and 8 (the DCS F/A-18C guide's stations for each air-to-ground store).
 export function options(station: number, fixture: string): string[] {
   if (station === 1 || station === 9) return ['', '9m']
   if (station === 4 || station === 6)
     return fixture === 'rail' ? ['', '120c'] : ['']
   if (fixture === 'rail' || fixture === 'twin') return ['', '9m', '120c']
-  if (fixture === 'pylon')
-    return station === 5 ? ['', 'tank'] : ['', 'tank', '9m', '120c']
+  if (fixture === 'pylon') {
+    const bombs = Object.keys(ORDNANCE)
+    if (station === 2 || station === 8) return ['', ...bombs]
+    return station === 5 ? ['', 'tank'] : ['', 'tank', '9m', '120c', ...bombs]
+  }
   return ['']
 }
 
@@ -270,18 +286,35 @@ export function heaters(loadout: Loadout): Loadout {
   return out
 }
 
+// air removes the air-to-ground stores, and the outboard pylons that carry
+// nothing else: the clamp for a mission not open to air-to-ground.
+export function air(loadout: Loadout): Loadout {
+  const out = normalize(loadout)
+  for (let station = 1; station <= 9; station++) {
+    const slot = out[String(station)]
+    if (slot.fixture === 'pylon' && (station === 2 || station === 8)) {
+      out[String(station)] = { fixture: '', stores: [] }
+      continue
+    }
+    slot.stores = slot.stores.map((id) => (id in ORDNANCE ? '' : id))
+  }
+  return out
+}
+
 // granted is what the match actually lets this loadout fly, and it MIRRORS the
-// server's stores_grant (world/games/air/stores.go): guns -> strip,
-// fox2 -> heaters, open -> untouched. The persisted choice is never written
-// back; the clamp is spawn-level, so one guns-only match cannot disarm it.
+// server's grant (world/games/air/stores.go): guns -> strip, fox2 -> heaters,
+// open -> untouched, and the air-to-ground stores only where the mission is
+// open to them (ground). The persisted choice is never written back; the clamp
+// is spawn-level, so one guns-only match cannot disarm it.
 //
 // Reading the weapons CLASS rather than the missiles boolean is what makes a
 // Fox 2 match honest here: `missiles` is true for both fox2 and open, so the
 // boolean left the client flying AMRAAMs the server had already stripped.
-export function granted(loadout: Loadout, weapons: string): Loadout {
-  if (weapons === 'guns') return strip(loadout)
-  if (weapons === 'fox2') return heaters(loadout)
-  return loadout
+export function granted(loadout: Loadout, weapons: string, ground: boolean): Loadout {
+  const open = ground ? loadout : air(loadout)
+  if (weapons === 'guns') return strip(open)
+  if (weapons === 'fox2') return heaters(open)
+  return open
 }
 
 // amraams lists the loadout's AIM-120 entries in firing order - cheeks, then
