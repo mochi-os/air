@@ -287,7 +287,7 @@ describe('the weapon view', () => {
   // seekers it hands the set.
   function heard(darts: Record<string, unknown>[]) {
     const seen = { seekers: [] as { id: string }[] }
-    new Function('darts', 'seen', `const MULTIPLAYER=true, running=true, presenting=false, net={ slot:2, darts, emitters:new Map() }, remotes=new Map();
+    new Function('darts', 'seen', `const MULTIPLAYER=true, running=true, presenting=false, net={ slot:2, darts, emitters:new Map() }, remotes=new Map(), lost=()=>false;
        const ownship={ pos:{ x:0, y:3000, z:0 } }, theatre={ inward:null }, earth_point=(r,p)=>p, earth_vector=(r,v)=>v;
        const RWR={ step:(dt,own,emitters,random,seekers)=>{ seen.seekers=seekers; return { fresh:0 }; } };
        let rwr_fresh=0;

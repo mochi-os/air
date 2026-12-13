@@ -13621,6 +13621,7 @@ function radar_step(dt){ if(!running) return;
 // per new symbol, the warble while any lock holds us.
 const RWR=new Rwr();
 function rwr_step(dt){ if(!running) return;
+	if(lost()){ RWR.reset(); rwr_fresh=0; audio_rwr(0,0); return; }   // a destroyed jet's set hears nothing (#306): the world runs on through the fireball, the joust's wait on the rounds the pilot left flying and a match's wait for the respawn, and a threat closing on where the jet died warns no one - its tones, its symbols and its AI light go clear
 	const emitters=[];
 	if(!MULTIPLAYER){ if(bandit_emitter>0&&has_enemy&&bandit.group.visible){ const f=Math.hypot(bandit.fwd.x,bandit.fwd.z)||1;
 		emitters.push({ id:"bandit", x:bandit.pos.x, z:bandit.pos.z, nosex:bandit.fwd.x/f, nosez:bandit.fwd.z/f, mode:bandit_emitter, locked:bandit_emitter===2, guiding:bandit_emitter===2&&bandit_guiding(), launched:bandit.launched??0 }); } }   // launched: its radar rounds fired at us, whose rise under its lock the set hears as a launch (#257)
