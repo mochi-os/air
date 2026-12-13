@@ -66,10 +66,16 @@ describe('datum wiring', () => {
     expect(source).toMatch(/function presented\(st\)\{ const at=datum\(st\);/)
   })
 
+  it('hands the core the fitting with every store mask', () => {
+    const syncs = source.match(/flight_stores\([^;]*;/g) ?? []
+    expect(syncs.length).toBeGreaterThanOrEqual(4)
+    for (const sync of syncs) expect(sync).toBe('flight_stores(own_mask(),own_fitting());')
+  })
+
   it('places a spawn by its datum and hands the core the centre of mass', () => {
     const push = source.slice(source.indexOf('function flight_push()'), source.indexOf('function verdict('))
     // the air starts seat after the loadout goes on, the ground start after the state that weighs the tanks
-    expect(push.match(/flight_stores\(own_mask\(\)\); seated\(\);/g)?.length).toBe(2)
+    expect(push.match(/flight_stores\(own_mask\(\),own_fitting\(\)\); seated\(\);/g)?.length).toBe(2)
     // the ground start stands on the core's rest, then seats: the rest's pitch turns the centre too
     expect(push).toMatch(/flight_set\(b\);[^\n]*\n\tif\(ownship\.speed<1&&rested\(\)\)[^\n]*\n\tseated\(\); b\[STATE\.position\]=ownship\.pos\.x;/)
   })

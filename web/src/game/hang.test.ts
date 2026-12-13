@@ -9,18 +9,18 @@ import { describe, expect, it } from 'vitest'
 
 import points from '../assets/fa18c.json'
 import { outfit, parts, place, rounds, type Fittings } from './hang'
-import { departed, entries, normalize, PRESETS, sequence, SHOWCASE } from './stores'
+import { departed, entries, fitting, hardware, mask, masked, normalize, order, PRESETS, resolve, sequence, SHOWCASE, type Fitment } from './stores'
 
 const close = (a: number, b: number) => expect(a).toBeCloseTo(b, 6)
 
 describe('rounds', () => {
   it('hangs each round on the rail that suits it (claude/plans/air-fa18c.md #9)', () => {
-    expect(rounds(9, { fixture: 'rail', stores: ['9m'] })).toEqual([{ name: 'tip9', part: 'rail_9', kind: 'aim9m' }])
+    expect(rounds(9, { fixture: 'rail', stores: ['9m'] })).toEqual([{ name: '9m9', part: 'rail_9', kind: 'aim9m' }])
     expect(rounds(2, { fixture: 'twin', stores: ['9m', '120c'] })).toEqual([
       { name: '9m2a', part: 'rail_2a', kind: 'aim9m' },
       { name: '120c2b', part: 'launcher_2b', kind: 'aim120c' },
     ])
-    expect(rounds(8, { fixture: 'rail', stores: ['9m'] })).toEqual([{ name: '9m8', part: 'rail_8a', kind: 'aim9m' }])
+    expect(rounds(8, { fixture: 'rail', stores: ['9m'] })).toEqual([{ name: '9m8a', part: 'rail_8a', kind: 'aim9m' }])
     expect(rounds(8, { fixture: 'rail', stores: ['120c'] })).toEqual([{ name: '120c8', part: 'rack_8', kind: 'aim120c' }])
     expect(rounds(3, { fixture: 'pylon', stores: ['120c'] })).toEqual([{ name: '120c3', part: 'rack_3', kind: 'aim120c' }])
     expect(rounds(6, { fixture: 'rail', stores: ['120c'] })).toEqual([{ name: '120c6', part: 'ejector_6', kind: 'aim120c' }])
@@ -209,9 +209,9 @@ describe('the engine hangs the loadout on our model', () => {
     group.userData = { exterior: x, player: false }
     return { group, x, msl: 1, amraam: 1, loadout: null as unknown, order: undefined as unknown }
   }
-  const run = new Function('THREE', 'hang_parts', 'hang_rounds', 'hang_place', 'stores_entries', 'stores_normalize', 'sequence', 'departed', `
+  const run = new Function('THREE', 'hang_parts', 'hang_rounds', 'hang_place', 'stores_entries', 'stores_normalize', 'sequence', 'departed', 'stores_hardware', `
     const cfg={ shadows:false }, layer_own_group=()=>{}, init_missile_model=()=>{}, _v=new THREE.Vector3();
-    const TIP_PAIR=["tip9","tip1"], TIPS_ONLY=stores_normalize({ 1:{fixture:"rail",stores:["9m"]}, 9:{fixture:"rail",stores:["9m"]} });
+    const TIP_PAIR=["9m9","9m1"], TIPS_ONLY=stores_normalize({ 1:{fixture:"rail",stores:["9m"]}, 9:{fixture:"rail",stores:["9m"]} });
     const missile_protos={ aim9m:new THREE.Group(), aim120c:new THREE.Group() };
     const MISSILE_POINTS={ aim9m:{ points:{ mount:[-0.2,0.0635,0] } }, aim120c:{ points:{ mount:[-0.8,0.0889,0] } } };
     const LAYER_MIRROR=3, held=(name)=>{ const g=new THREE.Group(); g.name=name; g.add(new THREE.Mesh()); return g; };
@@ -223,7 +223,7 @@ describe('the engine hangs the loadout on our model', () => {
     ${lift('rails_stages')}
     ${lift('update_rails')}
     ${lift('apply_stores')}
-    return { apply_stores, store_position, stages_stores, update_rails, rounds_far };`)(THREE, parts, rounds, place, entries, normalize, sequence, departed) as {
+    return { apply_stores, store_position, stages_stores, update_rails, rounds_far };`)(THREE, parts, rounds, place, entries, normalize, sequence, departed, hardware) as {
     apply_stores: (st: ReturnType<typeof jet>) => void
     store_position: (st: ReturnType<typeof jet>, name: string) => { x: number; y: number; z: number } | null
     stages_stores: (root: THREE.Object3D, x: unknown) => { loadout: THREE.Group; pieces: Record<string, THREE.Object3D>; rounds: Record<string, THREE.Object3D> }
@@ -237,9 +237,9 @@ describe('the engine hangs the loadout on our model', () => {
     run.apply_stores(st)
     const racks = (st as unknown as { racks: { nodes: Record<string, THREE.Object3D> } }).racks
     // the tip round beside its rail, under the bend joint carrying both
-    expect(racks.nodes.tip9.parent?.name).toBe('flex_rail_right')
+    expect(racks.nodes['9m9'].parent?.name).toBe('flex_rail_right')
     // its mount, turned with it (forward x, lugs inboard), lands on the seat
-    const mount = new THREE.Vector3(-0.2, 0.0635, 0).applyQuaternion(racks.nodes.tip9.quaternion).add(racks.nodes.tip9.getWorldPosition(new THREE.Vector3()))
+    const mount = new THREE.Vector3(-0.2, 0.0635, 0).applyQuaternion(racks.nodes['9m9'].quaternion).add(racks.nodes['9m9'].getWorldPosition(new THREE.Vector3()))
     close(mount.x, 1)
     close(mount.y, 0.1)
     close(mount.z, 5.4)
@@ -248,8 +248,22 @@ describe('the engine hangs the loadout on our model', () => {
     expect([...shown].sort()).toEqual(['pylon_8', 'rack_8'])
     // the round's place in the world is its own origin, on its axis: its lugs
     // face inboard, so the axis lies outboard of the mount by its radius
-    const at = run.store_position(st, 'tip9')!
+    const at = run.store_position(st, '9m9')!
     close(at.z, 5.4 + 0.0635)
+  })
+  it('keeps the centreline pylon and the cheek ejector as hardware a jettison drops', () => {
+    const st = jet()
+    for (const name of ['pylon_5', 'tank_5', 'ejector_4']) {
+      const part = new THREE.Mesh()
+      part.name = name
+      st.x.object.add(part)
+    }
+    st.loadout = normalize({ 5: { fixture: 'pylon', stores: ['tank'] }, 4: { fixture: 'rail', stores: [''] } })
+    run.apply_stores(st)
+    const parts = (st as unknown as { racks: { parts: Record<string, THREE.Object3D[]> } }).racks.parts
+    expect(parts.centreline5?.map((o) => o.name)).toEqual(['pylon_5'])
+    expect(parts.tank5?.map((o) => o.name)).toEqual(['tank_5'])
+    expect(parts.ejector4?.map((o) => o.name)).toEqual(['ejector_4'])
   })
   it('takes the old rounds away when the loadout changes', () => {
     const st = jet()
@@ -289,7 +303,7 @@ describe('the engine hangs the loadout on our model', () => {
       const at = full.getWorldPosition(new THREE.Vector3())
       expect(far.position.distanceTo(at), name).toBeLessThan(1e-9)
       expect(far.quaternion.angleTo(full.getWorldQuaternion(new THREE.Quaternion())), name).toBeLessThan(1e-9)
-      const kind = name.startsWith('tip') || name.startsWith('9m') ? 'aim9m' : 'aim120c'
+      const kind = name.startsWith('9m') ? 'aim9m' : 'aim120c'
       expect((far.children[0] as THREE.Mesh).geometry, name).toBe((run.rounds_far[kind].children[0] as THREE.Mesh).geometry) // its own kind's stage
     }
     // a round fired from the full model leaves the stage too
@@ -305,7 +319,7 @@ describe('the engine hangs the loadout on our model', () => {
   it('hangs the wingtip pair on a jet whose loadout is not known', () => {
     const st = jet()
     run.apply_stores(st)
-    expect(Object.keys((st as unknown as { racks: { nodes: object } }).racks.nodes)).toEqual(['tip9'])
+    expect(Object.keys((st as unknown as { racks: { nodes: object } }).racks.nodes)).toEqual(['9m9'])
   })
 })
 
@@ -327,5 +341,80 @@ describe('the jettison drops our parts', () => {
     expect(falling.map((f) => f.piece.name)).toEqual(['tank_7'])
     separate(st, ['pylon7'])
     expect(falling.map((f) => f.piece.name)).toEqual(['tank_7', 'pylon_7'])
+  })
+})
+
+describe('the engine hands the cores what each jet carries', () => {
+  const row = (name: string, bit: number, kind: number, station: number, fixture = false): Fitment =>
+    ({ name, bit, kind, station, mass: 1, area: 0, fuel: 0, lateral: 0, fixture })
+  const book = resolve({
+    stores: [row('9m1', 0, 0, 1), row('9m9', 1, 0, 9), row('rail2', 2, 4, 2, true), row('9m2a', 4, 0, 2), row('shoulder2b', 5, 3, 2),
+      row('ejector4', 6, 8, 4, true), row('120c4', 7, 1, 4), row('centreline5', 8, 7, 5, true), row('tank5', 9, 2, 5)],
+    points: 10, default: ['9m1', '9m9'], internal: 4900, empty: 10700,
+  })
+  const tips = normalize({ 1: { fixture: 'rail', stores: ['9m'] }, 9: { fixture: 'rail', stores: ['9m'] } })
+  const wing = normalize({ 1: { fixture: 'rail', stores: ['9m'] }, 2: { fixture: 'rail', stores: ['9m'] }, 9: { fixture: 'rail', stores: ['9m'] } })
+
+  it('drops a station\'s stores, or its rack with them, and never a wingtip', () => {
+    const names = new Function('stores_entries', 'stores_hardware', `${lift('departure_names')} return departure_names;`)(entries, hardware) as
+      (station: number, slot: unknown, what: string) => string[]
+    expect(names(4, { fixture: 'rail', stores: ['120c'] }, 'stores')).toEqual(['120c4'])
+    expect(names(4, { fixture: 'rail', stores: ['120c'] }, 'rack')).toEqual(['ejector4', '120c4'])
+    expect(names(5, { fixture: 'pylon', stores: ['tank'] }, 'stores')).toEqual(['tank5'])
+    expect(names(5, { fixture: 'pylon', stores: ['tank'] }, 'rack')).toEqual(['centreline5', 'tank5'])
+    expect(names(1, { fixture: 'rail', stores: ['9m'] }, 'rack')).toEqual([])
+  })
+
+  it("fits the ownship's core with its loadout, again only when the loadout changes", () => {
+    const world = { book: null as unknown, rev: 0 }
+    const run = new Function('stores_fitting', 'world', `
+      const ownship={ loadout:null }, loadout=()=>world.flown;
+      const stores_catalog=()=>world.book;
+      let loadout_rev=0;
+      ${lift('own_fitting_memo')}
+      ${lift('own_fitting')}
+      return { own_fitting, ownship, bump:()=>loadout_rev++ };`)(fitting, world) as
+      { own_fitting: () => number[] | undefined; ownship: { loadout: unknown }; bump: () => void }
+    ;(world as { flown?: unknown }).flown = tips
+    expect(run.own_fitting(), 'before the catalogue').toBeUndefined()
+    world.book = book
+    const first = run.own_fitting()!
+    expect(first).toEqual(fitting(tips, book))
+    expect(run.own_fitting()).toBe(first)
+    run.ownship.loadout = wing
+    run.bump()
+    expect(run.own_fitting()).toEqual(fitting(wing, book))
+    expect(run.own_fitting()![4]).toBe(0) // the AIM-9 on station 2's outboard point
+  })
+
+  it("hands the bandit's hulk its fitting beside its rack", () => {
+    const calls: unknown[][] = []
+    const run = new Function('stores_mask', 'stores_fitting', 'sequence', 'book', 'calls', `
+      const stores_catalog=()=>book, battle_rigged=true, stores_revised=()=>0, battle_racks=(...a)=>calls.push(a);
+      const bandit={ loadout:null, msl:undefined, amraam:undefined };
+      let loadout_rev=0;
+      ${lift('bandit_rack_memo')}
+      ${lift('bandit_racks')}
+      return { bandit_racks, bandit, bump:()=>loadout_rev++ };`)(mask, fitting, (st: { loadout: never }) => order(st.loadout), book, calls) as
+      { bandit_racks: () => void; bandit: { loadout: unknown }; bump: () => void }
+    run.bandit.loadout = tips
+    run.bandit_racks()
+    expect(calls[calls.length - 1]).toEqual([0, mask(tips, 0, book), fitting(tips, book)])
+    const railed = normalize({ ...tips, 2: { fixture: 'rail', stores: [''] } }) // as many rounds, an empty rail more
+    run.bandit.loadout = railed
+    run.bump()
+    run.bandit_racks()
+    expect(calls[calls.length - 1]).toEqual([0, mask(railed, 0, book), fitting(railed, book)])
+    expect(fitting(railed, book)).not.toEqual(fitting(tips, book))
+  })
+
+  it('names the rounds the battle core says burn on a jet, by what its loadout hangs there', () => {
+    const adopted: string[][] = []
+    const cooked = new Function('stores_masked', 'book', 'TIPS_ONLY', 'adopt', `const stores_catalog=()=>book; ${lift('cooked')} return cooked;`)(
+      masked, book, tips, (_st: unknown, names: string[]) => adopted.push(names)) as (st: object, mask: number) => void
+    cooked({ loadout: wing }, 2 ** 4 + 2 ** 1)
+    expect(adopted[adopted.length - 1].sort()).toEqual(['9m2a', '9m9'])
+    cooked({}, 2 ** 0)
+    expect(adopted[adopted.length - 1]).toEqual(['9m1']) // a jet with no known loadout carries the wingtip pair
   })
 })
