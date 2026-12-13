@@ -227,6 +227,10 @@ msgid "{victim} crashed"
 msgstr "{victim} avarēja"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} tika iznīcināts ar paša ieroci"
+
+#: src/components/GameCanvas.tsx
 msgid "<0>{back}</0> to pull back"
 msgstr "<0>{back}</0> lai attālinātu"
 
@@ -1546,6 +1550,14 @@ msgstr "IZNĪCINĀJA {callsign}"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Iznīcināts ugunsgrēkā"
+
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Iznīcināts ar paša ieroci"
+
+#: src/components/GameCanvas.tsx
+msgid "DESTROYED BY YOUR OWN WEAPON"
+msgstr "IZNĪCINĀTS AR PAŠA IEROCI"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -4252,6 +4264,10 @@ msgstr "Kopīgot"
 #: src/components/GameCanvas.tsx
 msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
 msgstr "Kuģis traversā: sānsvere 27-30°, sāc samazināt augstumu ar 200-300 FPM"
+
+#: src/components/GameCanvas.tsx
+msgid "Shot down"
+msgstr "Notriekts"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"

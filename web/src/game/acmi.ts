@@ -154,7 +154,7 @@ interface Flight {
   wing?: number // wing loss the aero flies: what a performance claim rests on
   leak?: number // fuel loss, kg/s
   cooking?: string // the rounds whose motors burn on the rails, catalog names joined by '+', empty when none
-  fate?: string // how this life ended: pilot / eject / fire / sea / midair / wreck / building / post / island / verdict / probe / battle / surface; a wreck's own, shatter
+  fate?: string // how this life ended: pilot / eject / fire / sea / midair / wreck / building / post / island / verdict / probe / battle / surface / self (its own weapon); a wreck's own, shatter
   intact?: boolean // with the fate: the pilot alone was lost, and the airframe flew on as a wreck, so a replay draws no fireball
   // Who ended it, when anyone is credited: the debrief keeps the mechanism in
   // Fate and gains the attribution here, the way a missile carries Parent.

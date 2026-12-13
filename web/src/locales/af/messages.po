@@ -227,6 +227,10 @@ msgid "{victim} crashed"
 msgstr "{victim} het neergestort"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} is deur hul eie wapen vernietig"
+
+#: src/components/GameCanvas.tsx
 msgid "<0>{back}</0> to pull back"
 msgstr "<0>{back}</0> om terug te trek"
 
@@ -1546,6 +1550,14 @@ msgstr "VERNIETIG DEUR {callsign}"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Deur brand verwoes"
+
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Vernietig deur jou eie wapen"
+
+#: src/components/GameCanvas.tsx
+msgid "DESTROYED BY YOUR OWN WEAPON"
+msgstr "VERNIETIG DEUR JOU EIE WAPEN"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -4252,6 +4264,10 @@ msgstr "Deel"
 #: src/components/GameCanvas.tsx
 msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
 msgstr "Skip langsaan: bank 27-30°, begin daal teen 200-300 FPM"
+
+#: src/components/GameCanvas.tsx
+msgid "Shot down"
+msgstr "Neergeskiet"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"

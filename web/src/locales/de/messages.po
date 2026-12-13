@@ -227,6 +227,10 @@ msgid "{victim} crashed"
 msgstr "{victim} ist abgestürzt"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} wurde von der eigenen Waffe zerstört"
+
+#: src/components/GameCanvas.tsx
 msgid "<0>{back}</0> to pull back"
 msgstr "<0>{back}</0> zum Zurückziehen"
 
@@ -1546,6 +1550,14 @@ msgstr "ZERSTÖRT VON {callsign}"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Durch Brand zerstört"
+
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Von der eigenen Waffe zerstört"
+
+#: src/components/GameCanvas.tsx
+msgid "DESTROYED BY YOUR OWN WEAPON"
+msgstr "VON DER EIGENEN WAFFE ZERSTÖRT"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -4252,6 +4264,10 @@ msgstr "Teilen"
 #: src/components/GameCanvas.tsx
 msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
 msgstr "Schiff querab: Querneigung 27-30°, Sinkflug mit 200-300 FPM beginnen"
+
+#: src/components/GameCanvas.tsx
+msgid "Shot down"
+msgstr "Abgeschossen"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"

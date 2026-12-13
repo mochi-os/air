@@ -121,6 +121,9 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   // Flown into the pilotless airframe of a jet whose pilot was killed or
   // ejected, which nobody flies and nobody is credited with
   'COLLIDED WITH A WRECK': msg`COLLIDED WITH A WRECK`,
+  // Killed by its own rounds or missile, in a match or mission open to
+  // air-to-ground: nobody's kill
+  'DESTROYED BY YOUR OWN WEAPON': msg`DESTROYED BY YOUR OWN WEAPON`,
   // The same events in the third person, for the comms log: the banner
   // is gone in three seconds and tells only the pilot who died, so the log
   // carries who did what to whom for everyone still flying. Lower case because
@@ -136,6 +139,9 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
     message: '{victim} collided with a wreck',
   }),
   '{victim} crashed': msg({ message: '{victim} crashed' }),
+  '{victim} was destroyed by their own weapon': msg({
+    message: '{victim} was destroyed by their own weapon',
+  }),
   // The launch prompt on the catapult: {key} is the key the player has bound
   // to the launch, as its cap is labelled (ENTER by default)
   'PRESS {key} TO LAUNCH': msg({ message: 'PRESS {key} TO LAUNCH' }),
@@ -826,6 +832,10 @@ export function GameCanvas({
                     <Trans>Flew into the sea</Trans>
                   ) : over.fate === 'midair' ? (
                     <Trans>Midair collision</Trans>
+                  ) : over.fate === 'missile' ? (
+                    <Trans>Shot down</Trans>
+                  ) : over.fate === 'self' ? (
+                    <Trans>Destroyed by your own weapon</Trans>
                   ) : (
                     <Trans>Crashed</Trans>
                   )}

@@ -227,6 +227,10 @@ msgid "{victim} crashed"
 msgstr "Cwympodd {victim}"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} was destroyed by their own weapon"
+msgstr "Dinistriwyd {victim} gan eu harf eu hunain"
+
+#: src/components/GameCanvas.tsx
 msgid "<0>{back}</0> to pull back"
 msgstr "<0>{back}</0> i dynnu'n ôl"
 
@@ -1546,6 +1550,14 @@ msgstr "DINISTRIWYD GAN {callsign}"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Dinistriwyd gan dân"
+
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Dinistriwyd gan dy arf dy hun"
+
+#: src/components/GameCanvas.tsx
+msgid "DESTROYED BY YOUR OWN WEAPON"
+msgstr "DINISTRIWYD GAN DY ARF DY HUN"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -4252,6 +4264,10 @@ msgstr "Rhannu"
 #: src/components/GameCanvas.tsx
 msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
 msgstr "Y llong wrth yr ochr: gogwydd 27-30°, dechrau disgyn ar 200-300 FPM"
+
+#: src/components/GameCanvas.tsx
+msgid "Shot down"
+msgstr "Saethwyd i lawr"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"

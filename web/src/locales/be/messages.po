@@ -227,6 +227,10 @@ msgid "{victim} crashed"
 msgstr "{victim} разбіўся"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} знішчаны ўласнай зброяй"
+
+#: src/components/GameCanvas.tsx
 msgid "<0>{back}</0> to pull back"
 msgstr "<0>{back}</0> каб адсунуцца"
 
@@ -1546,6 +1550,14 @@ msgstr "ЗНІШЧАНЫ {callsign}"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Знішчаны пажарам"
+
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Знішчаны ўласнай зброяй"
+
+#: src/components/GameCanvas.tsx
+msgid "DESTROYED BY YOUR OWN WEAPON"
+msgstr "ЗНІШЧАНЫ ЎЛАСНАЙ ЗБРОЯЙ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -4252,6 +4264,10 @@ msgstr "Падзяліцца"
 #: src/components/GameCanvas.tsx
 msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
 msgstr "Карабель на траверзе: крэн 27-30°, пачынай зніжацца 200-300 FPM"
+
+#: src/components/GameCanvas.tsx
+msgid "Shot down"
+msgstr "Збіты"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"

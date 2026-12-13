@@ -73,7 +73,8 @@ import { slopes as spectrum_slopes, CASCADES } from './spectrum'
 import { tables as atmosphere_tables, radiance as sky_radiance, haze as aerosol_haze, baking as atmosphere_baking, ATMOSPHERE, FOG as AIR_FOG, SKY as SKY_SIZE, TRANSMITTANCE, SCATTERING, SKY_VIEW_VERTEX, SKY_VIEW_FRAGMENT } from './atmosphere'
 import { shellStorage } from '@mochi/web'
 import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_succeed } from '../lib/config'
-import { credit, demise, opponent, report } from './fate'
+import { CREDIT, credit, demise, opponent, report } from './fate'
+import { available } from './ground'
 import { geometry_canonical, geometry_hash } from './geometry'
 import { audio_pace, audio_pass, audio_gesture, audio_enable, audio_state, audio_volumes, audio_frame, audio_view, audio_gun, audio_hit, audio_explosion, audio_launch, audio_flare, audio_catapult, audio_trap, audio_touchdown, audio_servo, audio_gear, audio_gearlock, audio_geardoor, audio_eject, audio_caution, audio_voice, audio_voiced, audio_horn, audio_seeker, audio_tacan, audio_departure, audio_law, audio_remote, audio_remote_drop, audio_reset, audio_listener, audio_rwr, audio_rwr_paint, audio_flyby } from './audio'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -278,6 +279,7 @@ let weapons_rule=MULTIPLAYER?"guns":"open";      // the match's weapons CLASS (#
 if(MULTIPLAYER){ cfg.task="joust"; cfg.cheats={}; }   // multiplayer: air start, no local AI; the match rules from the welcome set the missiles rule and the match cheats (the menu's own cheats never leak into a match)
 const cheat=(name)=>!!(cfg.cheats&&cfg.cheats[name]);   // mission cheats: invulnerable (humans only — the server enforces it in multiplayer), ammunition, fuel
 const DEV_MODE=(new URLSearchParams(location.search).get("developer")||"").replace(/"/g,"")==="1";   // tolerant of BOTH ?developer=1 and the ?developer="1" the router writes when it round-trips the flag through a navigation (search values are JSON-encoded)   // &developer=1: landing/trap test autopilot (Shift+1..0), deck align (0), stab cycle (Shift+E), cloud A/B (Shift+X), position copy (Shift+P), and ALL query hooks (?fly/clouds/tod/harm/view/start/sweep/shot/cat/glassdebug) — outside developer mode none of the scaffolding parses (#105)
+const STRIKE=!MULTIPLAYER&&available();   // a single-player mission open to air-to-ground (game/ground.ts): a jet's own rounds and missile bursts can strike it, and a burst reaches every jet near it, as the server's rules do in a match created with them
 const GLASS_DEBUG=DEV_MODE&&new URLSearchParams(location.search).get("glassdebug")==="1";   // magenta outline of the HUD-glass clip quad
 const PANEL_POINT=DEV_MODE&&new URLSearchParams(location.search).get("panelpoint")==="1";   // cockpit clicks that miss the DDIs report the panel point hit (group-frame y,z on the dev HUD + clipboard) — feeds &radalt=y,z calibration
 const INDEXER_TEST=DEV_MODE?(new URLSearchParams(location.search).get("indexertest")||""):"";   // "1": force all three AoA lamps lit; "2": also depth-free draw-on-top — the render-vs-depth bisect
@@ -6062,7 +6064,7 @@ function step_amraam(m,dt,behind=0){
 			const wx=m.px-state.struck.x, wy=m.py-state.struck.y, wz=m.pz-state.struck.z;
 			m.burst=m.least; m.closure=Math.hypot(truth.velocity.x-m.vx,truth.velocity.y-m.vy,truth.velocity.z-m.vz);
 			m.off=(prey&&prey.fwd&&prey.up&&prey.right)?{ ahead:wx*prey.fwd.x+wy*prey.fwd.y+wz*prey.fwd.z, above:wx*prey.up.x+wy*prey.up.y+wz*prey.up.z, right:wx*prey.right.x+wy*prey.right.y+wz*prey.right.z }:undefined; }
-		if(m.enemy){ if(!cheat("invulnerable")){ const own=battle_blast(-1,burst,battle_aim(ownship),0,battle_tick,WARHEAD.radar,m.closure??0); m.judged=own.judged; m.spot=own.spot;
+		if(m.enemy){ if(!cheat("invulnerable")){ const own=battle_blast(-1,burst,battle_aim(ownship),1,battle_tick,WARHEAD.radar,m.closure??0); m.judged=own.judged; m.spot=own.spot;   // identity 1: the bandit's round, whom the wound is credited to
 				m.mask=own.mask; m.killed=own.kill;   // the verdict is the recorded fact (Killed), in every build
 				if(own.kill) crash_ownship("missile",BANDIT); }   // #85: the radar round carried the same asymmetry as the heater — the bandit branch below destroys on the verdict, the ownship branch dropped it   // target -1 is the OWNSHIP (non-negative selects a fleet hulk — passing 1 resolved a hulk that does not exist and silently did nothing, #53): the wound flows through the same battle pipeline the bandit's guns use
 			explosion_at(burst.x,burst.y,burst.z); }
@@ -6070,6 +6072,7 @@ function step_amraam(m,dt,behind=0){
 			m.mask=verdict.mask; m.killed=verdict.kill;
 			explosion_at(burst.x,burst.y,burst.z); if(verdict.kill){ own_kills++; bandit_destroy("verdict"); } }
 		else explosion_at(burst.x,burst.y,burst.z);
+		splash(burst,WARHEAD.radar,m,m.enemy?1:0,prey);
 		post_round(m,"fuse"); return; }
 	const wet=sunk(m.px,m.py,m.pz);
 	if(!state.alive||wet){ m.active=false; m.mesh.visible=false; round_drop(m.slot); post_round(m,wet?"ocean":"battery"); return; }
@@ -6132,7 +6135,7 @@ function step_missiles(dt,behind=0){ for(const m of missiles){ if(!m.active){ co
 			m.burst=near; m.closure=Math.sqrt(squared);   // the CONTINUOUS miss and closing speed, recorded (#58): the sampled Least could not tell a 4 m near-kill from an 11.9 m fringe graze, which is what forced #53 to be answered synthetically
 			m.off=(t.fwd&&t.up&&t.right)?{ ahead:-(nx*t.fwd.x+ny*t.fwd.y+nz*t.fwd.z), above:-(nx*t.up.x+ny*t.up.y+nz*t.up.z), right:-(nx*t.right.x+ny*t.right.y+nz*t.right.z) }:undefined;   // target -> burst in the TARGET's body frame: distance and bearing in one field
 			if(m.enemy){   // the bandit's own heater: target -1 is the ownship (#53 — passing 1 selected a nonexistent fleet hulk and every enemy fusing silently did nothing), and the cheat spares us as it does everywhere else
-				if(!cheat("invulnerable")){ const own=battle_blast(-1,{x:bx,y:by,z:bz},battle_aim(ownship),0,battle_tick,WARHEAD.heater,m.closure??0);
+				if(!cheat("invulnerable")){ const own=battle_blast(-1,{x:bx,y:by,z:bz},battle_aim(ownship),1,battle_tick,WARHEAD.heater,m.closure??0);   // identity 1: the bandit's round, whom the wound is credited to
 					m.judged=own.judged; m.spot=own.spot;   // #85: the miss and target position as the wasm measured them
 					m.mask=own.mask; m.killed=own.kill;   // #85: record the ENEMY round's verdict too. The bandit branch below has always done this; this one never did, so every enemy round read killed=false whatever the core decided — a diagnostic that could only ever confirm a suspicion, which is the worst kind
 					// Fragments in OUR jet feel like gun hits: flash and thud per strike (#62)
@@ -6158,6 +6161,7 @@ function step_missiles(dt,behind=0){ for(const m of missiles){ if(!m.active){ co
 				for(const p of verdict.impacts){ const w=_v.set(p.x,p.y,p.z).applyQuaternion(bandit.group.quaternion).add(bandit.group.position);
 					hit_sparks(w.x,w.y,w.z,bandit.velx??bandit.fwd.x*bandit.speed,bandit.vely??bandit.fwd.y*bandit.speed,bandit.velz??bandit.fwd.z*bandit.speed,bandit,p); }
 				if(verdict.kill){ own_kills++; bandit_destroy("verdict"); } }
+			splash({x:bx,y:by,z:bz},WARHEAD.heater,m,m.enemy?1:0,m.enemy?ownship:t);   // the jet the branch above judged: the bandit's round always the pilot's
 			post("fuse");
 			continue; } }
 	let ax=0, ay=0, az=0, guided=false, lured={ x:0, y:0, z:0 };
@@ -6342,8 +6346,9 @@ function apply_harm(kind){ const words=flight_get(); if(!words) return;
 	if(kind==="fire"){   // ...then rake the jet from astern through the real battle path: the kindle roll lights the fire honestly (visual verification of the burn trail, #78)
 		const pose={ position:{x:ownship.pos.x-ownship.fwd.x*300, y:ownship.pos.y-ownship.fwd.y*300, z:ownship.pos.z-ownship.fwd.z*300},
 			forward:{x:ownship.fwd.x,y:ownship.fwd.y,z:ownship.fwd.z}, up:{x:ownship.up.x,y:ownship.up.y,z:ownship.up.z} };
-		for(let volley=0;volley<6;volley++) battle_volley(1,{...pose,velocity:{x:ownship.velx,y:ownship.vely,z:ownship.velz}},40,battle_tick+volley); } }   // real rounds now: they arrive over the next frames
+		for(let volley=0;volley<6;volley++) battle_volley(1,{...pose,velocity:{x:ownship.velx,y:ownship.vely,z:ownship.velz}},40,battle_tick+volley,STRIKE); } }   // real rounds now: they arrive over the next frames
 let own_burn=[0,0], own_burning=false, own_leak=0;   // ownship condition mirrored from progress()
+let own_self=-1;   // seconds since the pilot's jet last damaged itself (a mission open to air-to-ground), -1 never or another since: inside the credit minute its death is its own weapon's
 let own_aloft=0, bandit_aloft=0;   // each side's gun rounds still in the air after the last battle step: a joust waits on the fallen jet's (joust_pending, bandit_pending)
 let traded=false;   // the single-player joust ended as a mutual kill: each jet downed, the second by what the first left flying
 const WRECKAGE=5;   // seconds a kill's wreckage can strike (world battle/debris.go debris_life)
@@ -6371,6 +6376,21 @@ function bandit_racks(){ const book=stores_catalog(); if(!book||!battle_rigged) 
 function battle_rig(){ battle_rigged=battle_hulk(0,"fa18c");   // battle_rigged: mission start races the async wasm load and battle_hulk silently no-ops until the core lands — the frame loop retries until the rig takes (an unrigged hulk made the bandit UNHITTABLE: every gun burst and missile blast on him no-opped for the whole mission)
 	bandit.harm={thrust:0,wing:0,killed:false,burning:false,fire:[0,0],leak:0}; battle_reset=true; bandit_dispensed=0; bandit_words=null; bandit_fed=false; bandit.jamming=false; bandit.armed=false;   // a fresh fight: its radar has seen nothing of us yet, nor we its jammer
 	for(const m of impact_marks.splice(0)) m.parent?.remove(m); }   // a fresh fight starts unscarred — marks otherwise survive the respawn on the persistent bandit group
+// splash is a missile's burst reaching the jets beside the one it fused on, in a
+// single-player mission open to air-to-ground (STRIKE), as the server's splash
+// does in a match: the pilot's jet and the bandit, whichever was not its
+// target, the jet that fired it included, each read with its own closing speed.
+// identity is the shooter's (0 the pilot, 1 the bandit), whom a wound is
+// credited to: a jet downed by its own missile dies by its own weapon.
+function splash(burst,klass,m,identity,prey){ if(!STRIKE) return;
+	const closing=(j)=>Math.hypot((j.velx??j.fwd.x*j.speed)-m.vx,(j.vely??j.fwd.y*j.speed)-m.vy,(j.velz??j.fwd.z*j.speed)-m.vz);
+	if(prey!==ownship&&crash_t<=0&&!cheat("invulnerable")){ const own=battle_blast(-1,burst,battle_aim(ownship),identity,battle_tick,klass,closing(ownship));
+		if(own.impacts.length){ hit_flash=Math.min(1,hit_flash+0.2*own.impacts.length); audio_hit(Math.min(own.impacts.length,4)); }
+		if(own.kill) crash_ownship(identity===0?"self":"missile",identity===0?"":BANDIT); }
+	if(prey!==bandit&&has_enemy&&bandit.group.visible){ const hulk=battle_blast(0,burst,battle_aim(bandit),identity,battle_tick,klass,closing(bandit));
+		for(const p of hulk.impacts){ const w=_v.set(p.x,p.y,p.z).applyQuaternion(bandit.group.quaternion).add(bandit.group.position);
+			hit_sparks(w.x,w.y,w.z,bandit.velx??bandit.fwd.x*bandit.speed,bandit.vely??bandit.fwd.y*bandit.speed,bandit.velz??bandit.fwd.z*bandit.speed,bandit,p); }
+		if(hulk.kill){ if(identity===0){ own_kills++; bandit_destroy("verdict"); } else bandit_destroy("self"); } } }
 // bandit_destroy ends the duel: the bandit does not respawn; the pilot ends the
 // mission from the menu. `why` names the cause, as crash_ownship(why) does; the
 // fallback is for a caller that cannot say.
@@ -6392,8 +6412,10 @@ function bandit_struck(flown){
 // and destroys it when its tank vapour goes up.
 function bandit_harm(battle){ const h=bandit.harm; h.thrust=battle[11]; h.wing=battle[12]; h.killed=battle[9]>0; h.burning=battle[8]>0;
 	h.fire=[battle[6]||0,battle[7]||0]; h.leak=battle[14]||0;   // per-engine fire intensity (always exported, never read until #244) and the hulk leak (new wasm row)
-	h.wreck=battle[13]; h.damaged=battle[60]; if(h.killed&&!bandit.fate){ bandit.fate="pilot"; bandit.killer=credit("pilot",h.damaged,cfg.callsign||"701"); }   // damaged: seconds since the pilot last hurt it, -1 never
-	if(battle[10]&BATTLE.explode){ own_kills++; bandit_destroy("fire"); } }   // the tank-vapour detonation: the one place "fire" is the honest word
+	h.wreck=battle[13]; h.damaged=battle[60]; h.self=battle[64];   // damaged: seconds since the pilot last hurt it, -1 never; self: since it last hurt itself
+	const mine=h.self>=0&&h.self<CREDIT;   // its own rounds or missile hurt it last: its own weapon's doing, not the pilot's kill
+	if(h.killed&&!bandit.fate){ bandit.fate=mine?"self":"pilot"; bandit.killer=credit(bandit.fate,h.damaged,cfg.callsign||"701"); }
+	if(battle[10]&BATTLE.explode){ if(mine) bandit_destroy("self"); else { own_kills++; bandit_destroy("fire"); } } }   // the tank-vapour detonation: the one place "fire" is the honest word
 // joust_pending: a joust's first kill decides it only once nothing the fallen
 // jet left behind can still down the other, as the server's reckon has it.
 // The pilot shot down, the bandit flies on as his target while his missiles
@@ -6419,7 +6441,7 @@ function bandit_pending(){ if(MULTIPLAYER||cfg.task!=="joust"||has_enemy||!bandi
 // the joust waits on him: his rounds fly on against the bandit, and its wounds
 // burn on. His own jet is gone, so nothing lands on it.
 function battle_after(dt){
-	bandit_struck(battle_fly(Math.min(dt,0.1), true, battle_aim(bandit), burst_tick));
+	bandit_struck(battle_fly(Math.min(dt,0.1), true, battle_aim(bandit), burst_tick, STRIKE));
 	battle_acc+=dt; let due=Math.floor(battle_acc*60+1e-9); battle_acc-=due/60;
 	for(;due>0&&has_enemy;due--){ const battle=battle_progress(ownship.throttle,battle_tick++,false,0); cooked(bandit,battle[63]); bandit_harm(battle); }
 	if(has_enemy) bandit_racks(); }
@@ -9656,7 +9678,7 @@ if(DEV_MODE) (dev_global as any).dev_wound=function(volleys,rounds,side,below){ 
 	const pose={ position:{x:bandit.pos.x-bandit.fwd.x*back+right.x*off-up.x*low, y:bandit.pos.y-bandit.fwd.y*back+right.y*off-up.y*low, z:bandit.pos.z-bandit.fwd.z*back+right.z*off-up.z*low},
 		forward:{x:bandit.fwd.x,y:bandit.fwd.y,z:bandit.fwd.z}, up:{x:up.x,y:up.y,z:up.z},
 		velocity:{x:bandit.velx,y:bandit.vely,z:bandit.velz} };
-	for(let v=0;v<n;v++) battle_volley(0,pose,shots,battle_tick+v);
+	for(let v=0;v<n;v++) battle_volley(0,pose,shots,battle_tick+v,STRIKE);
 	return { volleys:n, shots }; };
 let growl_force=null;
 if(DEV_MODE) (dev_global as any).dev_growl=(state,strength,seconds)=>{ growl_force={state:+state||0,strength:+strength||0,until:sim_time+(+seconds||6)}; return growl_force; };   // #59: audition the seeker voice from the console — dev_growl(1,0.2) search cold, dev_growl(2,1) lock point-blank burner
@@ -10958,7 +10980,7 @@ function fly_player(dt){
 		// against where everyone IS this frame, so a break after the trigger is
 		// a real defence. Sparks land where ownship rounds strike the bandit;
 		// the flash and thud are the bandit's rounds arriving on us.
-		{ const flown=battle_fly(Math.min(dt,0.1), !!cheat("invulnerable"), (has_enemy&&bandit.group.visible)?battle_aim(bandit):null, burst_tick);
+		{ const flown=battle_fly(Math.min(dt,0.1), !!cheat("invulnerable"), (has_enemy&&bandit.group.visible)?battle_aim(bandit):null, burst_tick, STRIKE);
 			bandit_struck(flown);
 			if(flown.own>0){ hit_flash=Math.min(1,hit_flash+0.25*flown.own); audio_hit(Math.min(flown.own,4)); }
 			ownship.struck=(ownship.struck||0)+flown.own;   // cumulative rounds taken, for the recording (#238): the total survives 10 Hz sampling losslessly
@@ -10969,7 +10991,7 @@ function fly_player(dt){
 		// leaks and a rail round's cook-off went twice as fast at 120 fps.
 		battle_acc+=dt; let due=Math.floor(battle_acc*60+1e-9), exploded=false, downed=false; battle_acc-=due/60;
 		for(;due>0;due--){ const battle=battle_progress(ownship.throttle,battle_tick++,battle_reset,(secured[0]?1:0)|(secured[1]?2:0)|(extinguish_flag?4:0)); battle_reset=false; extinguish_flag=false;   // bit 4: the fire extinguisher discharged this step (2.14.2)
-			own_burn[0]=battle[0]; own_burn[1]=battle[1]; own_burning=battle[2]>0; own_leak=battle[5];
+			own_burn[0]=battle[0]; own_burn[1]=battle[1]; own_burning=battle[2]>0; own_leak=battle[5]; own_self=battle[61];
 			cooked(ownship,battle[62]); if(has_enemy) cooked(bandit,battle[63]);   // a round's motor alight on a rail: it jumps the launch order, and its fire is drawn at the station
 			if(has_enemy) bandit_harm(battle);
 			if(battle[4]&BATTLE.explode) exploded=true;   // the fuel fire's fuse ran out
@@ -10984,8 +11006,9 @@ function fly_player(dt){
 		burn_trail(ownship.pos,Math.max(own_burn[0],own_burn[1],own_burning?1:0),ownship.velx,ownship.vely,ownship.velz,dt);
 		store_fires(ownship,dt);
 		if(own_leak>0.05) leak_trail(ownship.pos,own_leak,ownship.velx,ownship.vely,ownship.velz,dt);
-		if(exploded){ ownship.grade=""; return crash_ownship("fire",has_enemy?BANDIT:""); }   // the fuel fire's fuse ran out
-		if(downed&&crash_t<=0){ notice(translate("PILOT DOWN")); return crash_ownship("pilot",has_enemy?BANDIT:""); }
+		const mine=own_self>=0&&own_self<CREDIT;   // its own rounds or missile hurt it last: its own weapon's doing, nobody's kill
+		if(exploded){ ownship.grade=""; return mine?crash_ownship("self",""):crash_ownship("fire",has_enemy?BANDIT:""); }   // the fuel fire's fuse ran out
+		if(downed&&crash_t<=0){ notice(translate("PILOT DOWN")); return mine?crash_ownship("self",""):crash_ownship("pilot",has_enemy?BANDIT:""); }
 	}
 	if(weapons_hold&&!MULTIPLAYER&&has_enemy){   // SP merge check (#87): either jet crossing the other's 3/9 line frees the weapons (mirrors the server's rule)
 		const rx=bandit.pos.x-ownship.pos.x, ry=bandit.pos.y-ownship.pos.y, rz=bandit.pos.z-ownship.pos.z;
@@ -11170,7 +11193,7 @@ function fly_bandit(dt){
 			if(step.flare){ dispense_flare(bandit); bandit.flared_at=sim_time; bandit_dispensed++; }
 			if(step.chaff){ dispense_chaff(bandit); }   // the split programme (#43): a bloom for the player's AMRAAM, no flare and no flared_at
 			const fired=fire_gun(bandit,ownship,"bandit",count/60,step.fire&&!weapons_hold);   // the time the brain flew, not the frame's: above 60 fps the brain steps on some frames only, and metered by the frame's dt the gun fired half its rounds at 120 fps   // the joust hold binds BOTH jets: the brain may pull its trigger on the run-in, but nothing leaves the barrel before the merge (#87 — the player's trigger has always been gated; the bandit's never was)
-			if(fired>0 && !cheat("invulnerable")){ battle_volley(1,battle_pose(bandit),fired,battle_tick); }   // real rounds: arrival, and the hit feedback, come from battle_fly
+			if(fired>0 && !cheat("invulnerable")){ battle_volley(1,battle_pose(bandit),fired,battle_tick,STRIKE); }   // real rounds: arrival, and the hit feedback, come from battle_fly
 		}
 		return;   // the brain owns the bandit even on a zero-step render frame (above 60 fps most frames step 0 or 1) — falling through would hand those frames to the legacy AI
 	}
@@ -11180,7 +11203,7 @@ function fly_bandit(dt){
 		if(rng<500 || to_own.dot(bandit.fwd)<0){ bandit.merging=false; }
 		else { steer(bandit,to_own.clone(),dt,0.3,1.0); apply_orientation(bandit);
 			const fired=weapons_hold?0:fire_gun(bandit,ownship,"bandit",dt);   // legacy AI: no head-on gunnery during the run-in — the hold binds both jets
-			if(fired>0 && !cheat("invulnerable")){ battle_volley(1,battle_pose(bandit),fired,battle_tick); }   // real rounds: arrival, and the hit feedback, come from battle_fly
+			if(fired>0 && !cheat("invulnerable")){ battle_volley(1,battle_pose(bandit),fired,battle_tick,STRIKE); }   // real rounds: arrival, and the hit feedback, come from battle_fly
 			return; }
 	}
 	const threatened = rng<1800 && ownship.fwd.dot(to_own.clone().multiplyScalar(-1).normalize())>0.5; // ownship pointing at bandit from behind-ish
@@ -11192,7 +11215,7 @@ function fly_bandit(dt){
 	// bandit guns at ownship: the burst lands in the flight core's damage
 	// state, so the jet genuinely flies worse after every hit
 	{ const fired=weapons_hold?0:fire_gun(bandit,ownship,"bandit",dt);
-		if(fired>0 && !cheat("invulnerable")) battle_volley(1,battle_pose(bandit),fired,battle_tick); }   // real rounds: arrival via battle_fly
+		if(fired>0 && !cheat("invulnerable")) battle_volley(1,battle_pose(bandit),fired,battle_tick,STRIKE); }   // real rounds: arrival via battle_fly
 }
 
 // Degraded bandit flying: pilot dead = a frozen shallow dive; a lost wing =
@@ -11339,7 +11362,7 @@ function step_world(dt){ sim_time+=dt;
 		if(pull&&!firing){ graze=null; burst_tick=battle_tick; }   // the TRIGGER opening starts a new burst, and a new burst starts a new miss. Not `fired>0`: at 100 rounds/s a frame faster than 100 Hz often emits no whole round, and every such frame would read as a fresh burst
 		firing=pull;
 		const fired=fire_gun(ownship,MULTIPLAYER?null:bandit,"own",dt,pull);   // weapons safe unless the gear is fully up (a weight-on-wheels-style interlock) or before the joust merge; in multiplayer the tracers are local, the damage is the server's
-		if(fired>0&&!MULTIPLAYER){ battle_volley(0,battle_pose(ownship),fired,battle_tick); } }
+		if(fired>0&&!MULTIPLAYER){ battle_volley(0,battle_pose(ownship),fired,battle_tick,STRIKE); } }
 	visuals(dt);
 	if(carrier_ols && !ownship.trapped && !abandoned() && ((ownship.hook??0)>0.5 || (ownship.gear??1)<0.5)){   // LSO watch: accumulate glideslope/lineup deviation through the in-close portion of a pass, and call the waveoff — the LSO waves off ANY unlandable pass, not just a low one. Not for a jet its pilot has left in a match, which flies no pass: no book, no call, no grade
 		const s=ols_dev(ownship.pos,carrier_ols), calling=ownship.waving;   // calling: the call standing at the last step, which the onset is judged against
@@ -13718,9 +13741,9 @@ function net_event(e){ const slot=Number(e.slot);
 		// check_collisions, which runs in multiplayer too, so what reaches here is a
 		// wound the wire cannot attribute - the banner says DESTROYED without
 		// inventing either a shooter or a surface.
-		const by=Number(e.by), midair=e.cause==="midair", wreck=e.cause==="wreck";   // a midair names the other jet, and credits nobody; a wreck never names whoever flew it, who is gone and whose slot may be someone else's now, but a jet already alight or with its pilot dead that rams one is its damager's kill, and he is named as any other
+		const by=Number(e.by), midair=e.cause==="midair", wreck=e.cause==="wreck", mine=e.cause==="self";   // mine: the jet's own weapon (a match open to air-to-ground), nobody's kill   // a midair names the other jet, and credits nobody; a wreck never names whoever flew it, who is gone and whose slot may be someone else's now, but a jet already alight or with its pilot dead that rams one is its damager's kill, and he is named as any other
 		const named=!net?"":midair?(net.names.get(Number(e.other))||""):(by>=0&&by!==slot?(net.names.get(by)||""):"");
-		const fate=wreck?"wreck":midair?"midair":intact?gone.why:"battle";
+		const fate=wreck?"wreck":midair?"midair":mine&&!(intact&&gone.why==="eject")?"self":intact?gone.why:"battle";   // an ejection is still an ejection, whatever hurt the jet
 		const claimed=!wreck&&Number.isInteger(e.wreck)&&e.wreck>0&&e.wreck<256?e.wreck:0;   // a wreck claimed a death by another mechanism (a joust's winner its pieces or a clip killed): the recording names it beside the fate
 		if(net&&slot===net.slot){ own_deaths++; eject_flag=false; ejected=fate==="eject";   // the life is over, and a handle still held would eject the next one. He ejected only if the server says so: a kill that overtook the pull (the jet destroyed, a midair, a ram) sends no eject event, and the banner and the recording say how he died
 			crash_ownship(fate,named,intact,claimed); }   // through crash_ownship, which sets the fate and the killer: this path used to move crash_t by hand, so multiplayer recorded no cause at all and the banner said CRASHED however the jet was lost
@@ -13729,7 +13752,7 @@ function net_event(e){ const slot=Number(e.slot);
 			const st=remotes.get(slot); if(st){ if(net) fall_note(slot,st,intact?null:at,{ fate, intact, killer:named, ...(claimed?{wreck:claimed}:{}) });
 				st.group.visible=false; st.downed=true; }   // gone until he respawns: a pilot the server took off its pose records (a wreck now, drawn as one) would otherwise fly on in his last pose
 			if(net&&by===net.slot){ own_kills++; notice(translate("KILL")); } }
-		if(net) feed(wreck?"wreck":midair?"midair":"battle", named, net.names.get(slot)||"");   // every death in the match, named for everyone flying it or watching it: the wire says who is credited, and an uncredited death reads as a crash rather than inventing a mechanism the server did not send
+		if(net) feed(wreck?"wreck":midair?"midair":mine?"self":"battle", named, net.names.get(slot)||"");   // every death in the match, named for everyone flying it or watching it: the wire says who is credited, and an uncredited death reads as a crash rather than inventing a mechanism the server did not send
 		break; }
 	case "respawn": fallen.delete(slot);
 		if(net&&slot===net.slot){ if(net_waiting) views_fresh();   // a joust's match starts here, in the flight already running (#138)

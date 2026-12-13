@@ -26,7 +26,7 @@ interface Core {
   progress(input: Uint8Array, output: Uint8Array): unknown
 }
 let core: Core
-const input = new Float64Array(32), out = new Float64Array(64)
+const input = new Float64Array(32), out = new Float64Array(65)
 const sent = new Uint8Array(input.buffer), read = new Uint8Array(out.buffer)
 const BANDIT = { x: 0, y: 4000, z: 0 }
 
@@ -42,9 +42,9 @@ function burst(tick: number) {
 // step flies the rounds in the air one frame against the hulk, then runs the
 // damage cascade with the fire drill's word, and leaves the cascade's words in
 // out.
-function step(tick: number, reset = false, bandit = BANDIT, drill = 0) {
+function step(tick: number, reset = false, bandit = BANDIT, drill = 0, ground = 0) {
   input.fill(0)
-  input.set([1 / 60, 0, 1, bandit.x, bandit.y, bandit.z, 1, 0, 0, 0, 0, 0, -200])
+  input.set([1 / 60, 0, 1, bandit.x, bandit.y, bandit.z, 1, 0, 0, 0, 0, 0, -200, -1, ground])
   core.fly(sent, read)
   input.fill(0)
   input.set([0.8, tick, reset ? 1 : 0, drill])
@@ -179,5 +179,100 @@ describe.skipIf(!built)('a store fire in the battle core', () => {
     expect(core.progress(sent, read)).toBeFalsy() // a fault would come back as its message
     step(50001, true)
     core.hulk(0, 'fa18c', 0)
+  })
+
+  // In a mission open to air-to-ground (words 18 of volley and 14 of fly) a
+  // round lives long enough for a jet to fly into its own, and strikes the jet
+  // that fired it once clear of its gun; progress says how long since each jet
+  // last hurt itself, the ownship's at 61 and the bandit's at 64.
+  describe('a mission open to air-to-ground', () => {
+    // flush flies every round still in the air down, long-lived ones included
+    const flush = (tick: number) => {
+      for (let k = 0; k < 2700; k++) {
+        input.fill(0)
+        input.set([1 / 60, 1, 0])
+        core.fly(sent, read)
+      }
+      step(tick, true)
+      core.hulk(0, 'fa18c', 0)
+      step(tick + 1)
+    }
+    // fire sweeps bursts from 1,600 m astern of a jet up through the drop the
+    // rounds take on the way, so that some arrive, at least a second old
+    const fire = (shooter: number, jet: { x: number; y: number; z: number }, ground: number, tick: number) => {
+      for (let frame = 0; frame < 60; frame++) {
+        const e = frame * 0.0004
+        input.fill(0)
+        input.set([shooter, jet.x, jet.y, jet.z + 1600, 0, Math.sin(e), -Math.cos(e), 0, Math.cos(e), Math.sin(e), 1, 0, 0, 0, 0, -200, 2, tick + frame, ground])
+        core.volley(sent, read)
+        step(tick + frame, false, BANDIT, 0, ground)
+      }
+      for (let k = 0; k < 180; k++) step(tick + 60 + k, false, BANDIT, 0, ground) // the last of them arrive
+    }
+
+    beforeAll(() => {
+      core.init(JSON.stringify({ aircraft: 'fa18c', environment: { seed: 1 }, world: { sea: 3 } }))
+      core.level(0, 3000, 0, 0, -1, 200, 3000)
+    })
+
+    it("lets the bandit's own rounds strike it, and says so apart from the pilot's", () => {
+      flush(400000)
+      fire(1, BANDIT, 1, 400010)
+      expect(out[64], "the bandit's own").toBeGreaterThanOrEqual(0)
+      expect(out[60], "not the pilot's").toBe(-1)
+      expect(out[61], 'the pilot untouched').toBe(-1)
+      flush(410000)
+      fire(1, BANDIT, 0, 410010)
+      expect(out[64], 'any other mission').toBe(-1)
+    }, 120000)
+
+    it("lets the pilot's own rounds strike him", () => {
+      const pilot = { x: 0, y: 3000, z: 0 }
+      flush(420000)
+      fire(0, pilot, 1, 420010)
+      expect(out[61], 'his own').toBeGreaterThanOrEqual(0)
+      expect(out[64], 'the bandit untouched').toBe(-1)
+      flush(430000)
+      fire(0, pilot, 0, 430010)
+      expect(out[61], 'any other mission').toBe(-1)
+    }, 120000)
+
+    // Word 27 is the closest the pilot's burst came to the bandit when it
+    // missed, -1 when nothing came near: the bandit's own rounds going by are
+    // not his miss.
+    it("measures the pilot's near misses, never the bandit's own rounds going by", () => {
+      const passing = (shooter: number, tick: number) => {
+        flush(tick)
+        input.fill(0)
+        input.set([shooter, 25, BANDIT.y, BANDIT.z + 1600, 0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, -200, 2, tick + 10, 1]) // 25 m wide of it
+        core.volley(sent, read)
+        let nearest = -1
+        for (let k = 0; k < 180; k++) {
+          input.fill(0)
+          input.set([1 / 60, 1, 1, BANDIT.x, BANDIT.y, BANDIT.z, 1, 0, 0, 0, 0, 0, -200, tick + 10, 1])
+          core.fly(sent, read)
+          if (out[27] >= 0) nearest = out[27]
+        }
+        return nearest
+      }
+      expect(passing(0, 460000), "the pilot's").toBeGreaterThanOrEqual(0)
+      expect(passing(1, 470000), "the bandit's own").toBe(-1)
+    }, 120000)
+
+    it('keeps its rounds in the air past the four seconds of any other', () => {
+      flush(440000)
+      for (const ground of [0, 1]) {
+        input.fill(0)
+        input.set([0, 0, 3000, 5000, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 200, 2, 440010 + ground, ground]) // fired north, away from both jets
+        core.volley(sent, read)
+      }
+      for (let k = 0; k < 300; k++) {
+        input.fill(0)
+        input.set([1 / 60, 1, 0])
+        core.fly(sent, read)
+      }
+      expect(out[31], 'five seconds on').toBe(2)
+      flush(450000)
+    }, 120000)
   })
 })

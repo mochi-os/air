@@ -227,6 +227,10 @@ msgid "{victim} crashed"
 msgstr "{victim} ตก"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} ถูกทำลายด้วยอาวุธของตัวเอง"
+
+#: src/components/GameCanvas.tsx
 msgid "<0>{back}</0> to pull back"
 msgstr "<0>{back}</0> เพื่อถอยออก"
 
@@ -1546,6 +1550,14 @@ msgstr "ถูก {callsign} ทำลาย"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "ถูกไฟเผาทำลาย"
+
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "ถูกทำลายด้วยอาวุธของตัวเอง"
+
+#: src/components/GameCanvas.tsx
+msgid "DESTROYED BY YOUR OWN WEAPON"
+msgstr "ถูกทำลายด้วยอาวุธของตัวเอง"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -4252,6 +4264,10 @@ msgstr "แชร์"
 #: src/components/GameCanvas.tsx
 msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
 msgstr "เรืออยู่ด้านข้าง: เอียง 27-30°, เริ่มลดระดับ 200-300 FPM"
+
+#: src/components/GameCanvas.tsx
+msgid "Shot down"
+msgstr "ถูกยิงตก"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"

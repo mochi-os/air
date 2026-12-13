@@ -227,6 +227,10 @@ msgid "{victim} crashed"
 msgstr "{victim} ಪತನಗೊಂಡರು"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} ತಮ್ಮದೇ ಆಯುಧದಿಂದ ನಾಶವಾದರು"
+
+#: src/components/GameCanvas.tsx
 msgid "<0>{back}</0> to pull back"
 msgstr "<0>{back}</0> ಹಿಂದೆ ಸರಿಯಲು"
 
@@ -1546,6 +1550,14 @@ msgstr "{callsign} ನಾಶಪಡಿಸಿದರು"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "ಬೆಂಕಿಯಿಂದ ನಾಶವಾಯಿತು"
+
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "ನಿಮ್ಮದೇ ಆಯುಧದಿಂದ ನಾಶ"
+
+#: src/components/GameCanvas.tsx
+msgid "DESTROYED BY YOUR OWN WEAPON"
+msgstr "ನಿಮ್ಮದೇ ಆಯುಧದಿಂದ ನಾಶ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -4252,6 +4264,10 @@ msgstr "ಹಂಚಿಕೊಳ್ಳಿ"
 #: src/components/GameCanvas.tsx
 msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
 msgstr "ಹಡಗು ಪಕ್ಕದಲ್ಲಿ: ಬ್ಯಾಂಕ್ 27-30°, 200-300 FPM ನಲ್ಲಿ ಇಳಿಯಲು ಆರಂಭಿಸು"
+
+#: src/components/GameCanvas.tsx
+msgid "Shot down"
+msgstr "ಹೊಡೆದುರುಳಿಸಲಾಯಿತು"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"

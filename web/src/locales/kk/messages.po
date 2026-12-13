@@ -227,6 +227,10 @@ msgid "{victim} crashed"
 msgstr "{victim} құлады"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} өз қаруымен жойылды"
+
+#: src/components/GameCanvas.tsx
 msgid "<0>{back}</0> to pull back"
 msgstr "<0>{back}</0> артқа шегіну үшін"
 
@@ -1546,6 +1550,14 @@ msgstr "{callsign} ЖОЙДЫ"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Өрттен жойылды"
+
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Өз қаруыңмен жойылдың"
+
+#: src/components/GameCanvas.tsx
+msgid "DESTROYED BY YOUR OWN WEAPON"
+msgstr "ӨЗ ҚАРУЫҢМЕН ЖОЙЫЛДЫҢ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -4252,6 +4264,10 @@ msgstr "Бөлісу"
 #: src/components/GameCanvas.tsx
 msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
 msgstr "Кеме траверсте: еңкею 27-30°, 200-300 FPM төмендеуді баста"
+
+#: src/components/GameCanvas.tsx
+msgid "Shot down"
+msgstr "Атып түсірілді"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"

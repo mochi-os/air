@@ -227,6 +227,10 @@ msgid "{victim} crashed"
 msgstr "{victim} が墜落"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} が自分の武器で撃墜"
+
+#: src/components/GameCanvas.tsx
 msgid "<0>{back}</0> to pull back"
 msgstr "<0>{back}</0> で引く"
 
@@ -1546,6 +1550,14 @@ msgstr "{callsign} に撃墜された"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "焼失"
+
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "自分の武器で撃墜された"
+
+#: src/components/GameCanvas.tsx
+msgid "DESTROYED BY YOUR OWN WEAPON"
+msgstr "自分の武器で撃墜された"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -4252,6 +4264,10 @@ msgstr "共有"
 #: src/components/GameCanvas.tsx
 msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
 msgstr "艦アビーム: バンク27-30°、200-300 FPMで降下開始"
+
+#: src/components/GameCanvas.tsx
+msgid "Shot down"
+msgstr "撃墜"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"

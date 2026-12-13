@@ -227,6 +227,10 @@ msgid "{victim} crashed"
 msgstr "{victim} বিধ্বস্ত হয়েছে"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} নিজের অস্ত্রে ধ্বংস হয়েছে"
+
+#: src/components/GameCanvas.tsx
 msgid "<0>{back}</0> to pull back"
 msgstr "<0>{back}</0> পিছিয়ে যেতে"
 
@@ -1546,6 +1550,14 @@ msgstr "{callsign} ধ্বংস করেছে"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "আগুনে ধ্বংস হয়েছে"
+
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "নিজের অস্ত্রে ধ্বংস"
+
+#: src/components/GameCanvas.tsx
+msgid "DESTROYED BY YOUR OWN WEAPON"
+msgstr "নিজের অস্ত্রে ধ্বংস"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -4252,6 +4264,10 @@ msgstr "শেয়ার করুন"
 #: src/components/GameCanvas.tsx
 msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
 msgstr "জাহাজ পাশে: 27-30° ব্যাংক, 200-300 FPM-এ নামা শুরু করুন"
+
+#: src/components/GameCanvas.tsx
+msgid "Shot down"
+msgstr "গুলি করে ভূপাতিত"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
