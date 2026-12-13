@@ -6230,7 +6230,7 @@ function step_amraam(m,dt,behind=0){
 	if(!state){ m.active=false; m.mesh.visible=false; round_drop(m.slot); post_round(m,"lost"); return; }
 	if(m.hunting&&!m.enemy&&!state.searching){ m.hunting=false; m.target=t=bandit; }   // its seeker took the bandit it was shown (#307): the round is his from here, as one launched after him is
 	m.px=state.x; m.py=state.y; m.pz=state.z; m.vx=state.vx; m.vy=state.vy; m.vz=state.vz;
-	m.phase=state.phase; m.stale=state.stale; m.flew=state.time; m.mach=state.mach; m.rangeToGo=state.range; m.least=state.least; m.life=state.life;
+	m.phase=state.phase; m.stale=state.stale; m.flew=state.time; m.mach=state.mach; m.rangeToGo=state.range; m.least=state.least>0?state.least:undefined; m.life=state.life;   // the core's least is 0 until its seeker first sees him (round.go): no distance, so neither the recording nor the log writes one (#305)
 	m.mesh.position.set(m.px,m.py,m.pz);
 	m.motor=state.burning; { const range=camera.position.distanceTo(m.mesh.position); burn(m.mesh,MOTOR_EXIT["120c"],m.motor,range); round_stage(m.mesh,range); }   // its flame while the motor burns (#205), and its stage at this range
 	{ const w=flight_wind(m.px,m.py,m.pz); m.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),new THREE.Vector3(m.vx-w.x,m.vy-w.y,m.vz-w.z).normalize()); }   // it points into the air it flies through
