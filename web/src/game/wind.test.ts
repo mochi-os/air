@@ -645,8 +645,9 @@ describe('the rounds read the jets at their own time', () => {
      const flight_debt=()=>debt, flight_wind=()=>({ x:0, y:0, z:0 }), cheat=()=>false, jammer_loud=()=>false, trail_puff=()=>true;
      const burn=()=>{}, round_stage=()=>{}, MOTOR_EXIT={ "9m":0, "120c":0 }, camera={ position:{ distanceTo:()=>0 } };   // the motor's flame is weapons.test.ts's, the round's stage stages.test.ts's
      const handed=[], blasts=[], booms=[];
-     const round_step=(_slot,_dt,support,truth)=>{ handed.push({ support, truth }); return next; };
-     const round_drop=()=>{}, round_distract=()=>false, post_round=()=>{}, crash_ownship=()=>{}, bandit_destroy=()=>{}, splash=()=>{}, sunk=(x,y,z)=>y<=0;
+     let distracted=0;
+     const round_step=(_slot,_dt,support,truth,beacon)=>{ handed.push({ support, truth, beacon }); return next; };
+     const round_drop=()=>{}, round_distract=()=>{ distracted++; return false; }, post_round=()=>{}, crash_ownship=()=>{}, bandit_destroy=()=>{}, splash=()=>{}, sunk=(x,y,z)=>y<=0;
      const explosion_at=(x,y,z)=>booms.push({ x, y, z }), battle_aim=(st)=>({ position:{ ...st.pos } });
      const battle_blast=(target,burst)=>{ blasts.push({ target, burst }); return { judged:0, spot:null, mask:0, kill:false, impacts:[] }; };
      ${lift('drifted')}
@@ -655,9 +656,11 @@ describe('the rounds read the jets at their own time', () => {
      ${lift('filed')}
      ${lift('radar_target')}
      ${lift('step_amraam')}
-     return { ownship, bandit, handed, blasts, booms, RADAR, feed:(fed)=>{ bandit_fed=fed; }, fly:(enemy, behind, own, state)=>{ debt=own; next=state;
+     return { ownship, bandit, handed, blasts, booms, RADAR, distracted:()=>distracted, feed:(fed)=>{ bandit_fed=fed; }, enemy:(on)=>{ has_enemy=on; }, fly:(enemy, behind, own, state)=>{ debt=own; next=state;
        const m={ active:true, kind:'120c', enemy, target:enemy?null:bandit, track:7, slot:0, smoke_acc:0, mesh:{ visible:true, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() } };
-       step_amraam(m, 1/60, behind); return m; } };`
+       step_amraam(m, 1/60, behind); return m; },
+       hunt:(m, state)=>{ debt=0; next=state; m=m??{ active:true, kind:'120c', enemy:false, target:null, track:null, hunting:true, slot:0, smoke_acc:0, mesh:{ visible:true, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() } };   // a VISUAL shot after nothing (#307)
+       step_amraam(m, 1/60, 0); return m; } };`
   )
   const flying = {
     alive: true,
@@ -739,6 +742,65 @@ describe('the rounds read the jets at their own time', () => {
       z: 0,
     })
     expect(world.booms[0]).toEqual(world.blasts[0].burst)
+  })
+  it('shows a VISUAL round after nothing the bandit as it hunts, and makes it his once its own seeker takes him (#307)', () => {
+    const world = radar(THREE, FRAME)
+    Object.assign(world.bandit, { jamming: true, chaffed: 9.5, bloom: { x: 5000, y: 3000, z: 0 } }) // radiating, and a bloom half a second old
+    const m = world.hunt(null, { ...flying, searching: true })
+    expect(world.handed[0].truth.position.x).toBe(5000) // shown him: the core decides whether he is in its circle
+    expect(world.handed[0].support).toBeNull()
+    expect(world.handed[0].beacon, 'his jamming draws no round that has not taken him').toBe(false)
+    expect(world.distracted(), 'nor can his chaff seduce it').toBe(0)
+    expect([m.target, m.hunting], 'the core has not taken him: not his round yet').toEqual([null, true])
+    world.hunt(m, { ...flying, searching: false })
+    expect([m.target, m.hunting], "its seeker took him: the round is his").toEqual([world.bandit, false])
+    world.hunt(m, { ...flying, searching: false })
+    expect(world.handed[2].beacon, 'his jamming draws it from then, as it does a round fired after him').toBe(true)
+    expect(world.distracted()).toBe(1)
+  })
+  it('judges a hunting round that bursts on the bandit against him (#307)', () => {
+    const world = radar(THREE, FRAME)
+    const m = world.hunt(null, { ...flying, searching: false, fused: true, x: 4990, y: 3005, z: 0, struck: { x: 4995.8, y: 3000, z: 0 } }) // the core fuses only on a jet its seeker took
+    expect(m.target).toBe(world.bandit)
+    expect(world.blasts).toHaveLength(1)
+    expect(world.blasts[0].target).toBe(0)
+  })
+  it("never makes the bandit's own round his, whatever a pooled slot left (#307)", () => {
+    const world = radar(THREE, FRAME)
+    const m = world.hunt({ active: true, kind: '120c', enemy: true, target: null, track: null, hunting: true, slot: 0, smoke_acc: 0, mesh: { visible: true, position: new THREE.Vector3(), quaternion: new THREE.Quaternion() } }, { ...flying, searching: false })
+    expect(world.handed[0].truth.position.x).toBe(0) // it chases us
+    expect(m.target).toBeNull()
+  })
+  it('shows a round after no one nothing when it is not hunting', () => {
+    const world = radar(THREE, FRAME)
+    const m = world.hunt({ active: true, kind: '120c', enemy: false, target: null, track: null, hunting: false, slot: 0, smoke_acc: 0, mesh: { visible: true, position: new THREE.Vector3(), quaternion: new THREE.Quaternion() } }, { ...flying, searching: false })
+    expect(world.handed[0].truth).toBeNull()
+    expect(m.target).toBeNull()
+    world.enemy(false) // the bandit destroyed: a hunting round has nothing to find in his wreck
+    world.hunt(null, { ...flying, searching: true })
+    expect(world.handed[1].truth).toBeNull()
+  })
+  // launched is what launch_amraam hands the round's core for a shot after
+  // the given target and track: whether it hunts its boresight.
+  const launched = (target: object | null, track: number | null) => {
+    const calls: unknown[][] = []
+    new Function(
+      'calls',
+      'target',
+      'track',
+      `const missiles=[{ active:false, mesh:{ visible:false } }];
+       const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:300, y:0, z:0 } }), store_position=()=>null, launch_puff=()=>{}, dress_round=()=>{};
+       const filed=(id)=>id===7?{ position:{ x:20000, y:3000, z:0 }, velocity:{ x:-250, y:0, z:0 } }:null, sighted=()=>null;
+       const round_launch=(...args)=>calls.push(args);
+       ${lift('launch_amraam')}
+       launch_amraam({}, target, track);`
+    )(calls, target, track)
+    return calls[0][5]
+  }
+  it('hunts its boresight only when fired after nothing: no jet in the circle and no trackfile (#307)', () => {
+    expect(launched(null, null)).toBe(true)
+    expect(launched({}, null), 'a VISUAL shot after a jet in the circle searches its whole cone').toBe(false)
+    expect(launched(null, 7), 'a shot on a trackfile flies its datalink').toBe(false)
   })
 })
 

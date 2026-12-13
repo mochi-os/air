@@ -919,7 +919,7 @@ export function battle_progress(
 
 const round_input = new Float64Array(17)
 const round_input_bytes = new Uint8Array(round_input.buffer)
-const round_output = new Float64Array(19)
+const round_output = new Float64Array(20)
 const round_output_bytes = new Uint8Array(round_output.buffer)
 
 export interface Aimed {
@@ -945,6 +945,7 @@ export interface RoundState {
   least: number // closest approach to the target so far, m
   struck: { x: number; y: number; z: number } // where the target stood as the warhead fired: the burst is read against him there
   burning: boolean // the motor still burns: the flame drawn at its nozzle
+  searching: boolean // a VISUAL shot still hunting, its seeker yet to take anything (#307)
 }
 
 export function round_launch(
@@ -952,7 +953,8 @@ export function round_launch(
   position: { x: number; y: number; z: number },
   velocity: { x: number; y: number; z: number },
   estimate: Aimed | null,
-  loft: boolean
+  loft: boolean,
+  boresight = false // a VISUAL shot after nothing: it hunts the circle about its boresight (#307)
 ): void {
   if (!core) return
   const r = round_input
@@ -973,6 +975,7 @@ export function round_launch(
     r[13] = estimate.velocity.z
   }
   r[14] = loft ? 1 : 0
+  r[15] = boresight ? 1 : 0
   core.round_launch(round_input_bytes)
 }
 
@@ -1027,6 +1030,7 @@ export function round_step(
     least: o[14],
     struck: { x: o[15], y: o[16], z: o[17] },
     burning: o[18] > 0.5,
+    searching: o[19] > 0.5,
   }
 }
 
