@@ -1025,7 +1025,7 @@ describe('the known picture: what the SA page and the map draw', () => {
     expect(solo.status().tracks).toEqual([])
   })
   it('sends its status with every input sample, and takes the others\' from the session\'s status events', () => {
-    expect(source).toMatch(/solo:solo_flag, extinguish:extinguish_flag, status:status_own\(\), seeker:seeker_now\.line\?seeker_wire\(seeker_now\.line\):null, watched:watched_dart\(\) \};/) // whatever it is slaved to, whenever the 9M is selected (#143); the weapon view's round beside it (#285)
+    expect(source).toMatch(/solo:solo_flag, extinguish:extinguish_flag, status:status_own\(\), seeker:seeker_now\.line\?seeker_wire\(seeker_now\.line\):null, watched:watched_dart\(\), release:bomb_owed\?\?undefined \};/) // whatever it is slaved to, whenever the 9M is selected (#143); the weapon view's round beside it (#285)
     const net = readFileSync(fileURLToPath(new URL('./net.ts', import.meta.url)), 'utf8')
     expect(net).toMatch(/if \(ev\.kind === 'status' && validSlot\(ev\.slot\)\) this\.statuses\.set\(ev\.slot as number, status_read\(ev, MAX_SLOT\)\)/)
   })
