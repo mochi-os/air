@@ -326,11 +326,6 @@ msgstr "Tipo de conta"
 msgid "Acquire target"
 msgstr "Travar alvo"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "ACTIVE"
-msgstr "ATIVO"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Activity"
 msgstr "Atividade"
@@ -2100,11 +2095,6 @@ msgid "flaps"
 msgstr "flaps"
 
 #: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "FLARE"
-msgstr "SINALIZADOR"
-
-#: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "sinalizadores"
 
@@ -2797,11 +2787,6 @@ msgstr "Olhar para a direita"
 msgid "Look up"
 msgstr "Olhar para cima"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "LOST"
-msgstr "PERDIDO"
-
 #: src/components/SettingsDialog.tsx
 msgid "Low"
 msgstr "Baixo"
@@ -2947,11 +2932,6 @@ msgstr "Estratos médios"
 #: src/components/GameCanvas.tsx
 msgid "Midair collision"
 msgstr "Colisão em voo"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "MIDCOURSE"
-msgstr "MEIO DO PERCURSO"
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
@@ -4378,6 +4358,11 @@ msgstr "Acelerar o tempo"
 msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
 msgstr "Velocidades em KCAS, como faixa de leve (combustível mínimo, sem cargas externas) a pesado (peso bruto máximo). Dados obtidos experimentalmente no jogo. Quaisquer diferenças em relação à aeronave real refletem erros do modelo de voo do simulador."
 
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "SPENT"
+msgstr "ESGOTADO"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Dividir"
@@ -4717,11 +4702,6 @@ msgstr "Toque: manete em marcha lenta; aerofrenagem com 10° de nariz acima, bai
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
 msgstr "Traçantes"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "TRACKING"
-msgstr "RASTREANDO"
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"

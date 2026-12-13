@@ -326,11 +326,6 @@ msgstr "खाता प्रकार"
 msgid "Acquire target"
 msgstr "लक्ष्य लक गर्नुहोस्"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "ACTIVE"
-msgstr "सक्रिय"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Activity"
 msgstr "गतिविधि"
@@ -2100,11 +2095,6 @@ msgid "flaps"
 msgstr "फ्ल्याप"
 
 #: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "FLARE"
-msgstr "फ्लेयर"
-
-#: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "फ्लेयर"
 
@@ -2797,11 +2787,6 @@ msgstr "दायाँ हेर्नुहोस्"
 msgid "Look up"
 msgstr "माथि हेर्नुहोस्"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "LOST"
-msgstr "हराएको"
-
 #: src/components/SettingsDialog.tsx
 msgid "Low"
 msgstr "न्यून"
@@ -2947,11 +2932,6 @@ msgstr "मध्यम स्ट्र्याटस"
 #: src/components/GameCanvas.tsx
 msgid "Midair collision"
 msgstr "हावामा ठक्कर"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "MIDCOURSE"
-msgstr "मध्य मार्ग"
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
@@ -4378,6 +4358,11 @@ msgstr "समय छिटो गर्नुहोस्"
 msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
 msgstr "गति KCAS मा, हलुका (न्यूनतम इन्धन, कुनै बाह्य भार छैन) देखि गह्रौं (अधिकतम कुल तौल) सम्मको दायराको रूपमा। डेटा खेलभित्रै प्रयोगात्मक रूपमा निकालिएको। वास्तविक विमानसँगको कुनै पनि भिन्नताले सिमुलेटरको उडान मोडेलका त्रुटिहरू झल्काउँछ।"
 
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "SPENT"
+msgstr "सकिएको"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "विभाजन"
@@ -4717,11 +4702,6 @@ msgstr "टचडाउन: थ्रोटल आइडल; 10° नाक म�
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
 msgstr "ट्रेसर"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "TRACKING"
-msgstr "ट्र्याकिङ"
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"

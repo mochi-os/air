@@ -326,11 +326,6 @@ msgstr "Намуди ҳисоб"
 msgid "Acquire target"
 msgstr "Гирифтани ҳадаф"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "ACTIVE"
-msgstr "ФАЪОЛ"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Activity"
 msgstr "Фаъолият"
@@ -2100,11 +2095,6 @@ msgid "flaps"
 msgstr "флапҳо"
 
 #: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "FLARE"
-msgstr "ФАШАНГ"
-
-#: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "машъалҳо"
 
@@ -2797,11 +2787,6 @@ msgstr "Нигоҳ ба рост"
 msgid "Look up"
 msgstr "Нигоҳ ба боло"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "LOST"
-msgstr "ГУМ ШУД"
-
 #: src/components/SettingsDialog.tsx
 msgid "Low"
 msgstr "Паст"
@@ -2947,11 +2932,6 @@ msgstr "Абри қабатии миёна"
 #: src/components/GameCanvas.tsx
 msgid "Midair collision"
 msgstr "Бархӯрд дар ҳаво"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "MIDCOURSE"
-msgstr "МАРҲИЛАИ МИЁНА"
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
@@ -4378,6 +4358,11 @@ msgstr "Вақтро тезонидан"
 msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
 msgstr "Суръатҳо бо KCAS, ҳамчун маҳдуда аз сабук (сӯзишвории ҳадди ақал, бе бори берунӣ) то вазнин (вазни умумии ҳадди аксар). Маълумот дар дохили бозӣ ба таври таҷрибавӣ ба даст оварда шудааст. Ҳама гуна фарқият аз ҳавопаймои воқеӣ хатогиҳои модели парвози симуляторро инъикос мекунад."
 
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "SPENT"
+msgstr "ТАМОМШУДА"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Тақсим"
@@ -4717,11 +4702,6 @@ msgstr "Расидан: газ ба ҳадди ақал; бо бинии 10° б
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
 msgstr "Тирҳои равшанкунанда"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "TRACKING"
-msgstr "ПАЙГИРӢ"
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"

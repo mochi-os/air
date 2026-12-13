@@ -326,11 +326,6 @@ msgstr "အကောင့်အမျိုးအစား"
 msgid "Acquire target"
 msgstr "ပစ်မှတ် လော့ခ်လုပ်ရန်"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "ACTIVE"
-msgstr "အသက်ဝင်"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Activity"
 msgstr "လှုပ်ရှားမှု"
@@ -2100,11 +2095,6 @@ msgid "flaps"
 msgstr "ဖလက်ပ်"
 
 #: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "FLARE"
-msgstr "မီးပန်း"
-
-#: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "မီးပန်းများ"
 
@@ -2797,11 +2787,6 @@ msgstr "ညာသို့ကြည့်"
 msgid "Look up"
 msgstr "အပေါ်သို့ကြည့်"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "LOST"
-msgstr "ဆုံးရှုံး"
-
 #: src/components/SettingsDialog.tsx
 msgid "Low"
 msgstr "နိမ့်"
@@ -2947,11 +2932,6 @@ msgstr "အလယ် စထရေးတပ်စ်"
 #: src/components/GameCanvas.tsx
 msgid "Midair collision"
 msgstr "လေထဲတွင် တိုက်မိသည်"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "MIDCOURSE"
-msgstr "လမ်းလယ်"
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
@@ -4378,6 +4358,11 @@ msgstr "အချိန်ကို အရှိန်မြှင့်ရန�
 msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
 msgstr "အမြန်နှုန်းများကို KCAS ဖြင့်၊ ပေါ့ပါးသော (လောင်စာအနည်းဆုံး၊ ပြင်ပတပ်ဆင်ပစ္စည်းမရှိ) မှ လေးလံသော (အများဆုံးစုစုပေါင်းအလေးချိန်) အထိ အပိုင်းအခြားအဖြစ်။ ဒေတာကို ဂိမ်းအတွင်း စမ်းသပ်၍ ရရှိထားသည်။ တကယ့်လေယာဉ်နှင့် ကွာခြားချက်များသည် ဆင်မြူလေတာ၏ ပျံသန်းမှုပုံစံအမှားများကို ထင်ဟပ်သည်။"
 
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "SPENT"
+msgstr "ကုန်ပြီ"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "ခွဲခြားမည်"
@@ -4717,11 +4702,6 @@ msgstr "ဆင်းသက်: သော့တယ်အနိမ့်ဆုံ�
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
 msgstr "ခြေရာခံကျည်များ"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "TRACKING"
-msgstr "ခြေရာခံနေ"
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"

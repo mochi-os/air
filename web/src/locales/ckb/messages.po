@@ -326,11 +326,6 @@ msgstr "جۆری هەژمار"
 msgid "Acquire target"
 msgstr "ئامانج دەستنیشان بکە"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "ACTIVE"
-msgstr "چالاک"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Activity"
 msgstr "چالاکی"
@@ -2100,11 +2095,6 @@ msgid "flaps"
 msgstr "فلاپەکان"
 
 #: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "FLARE"
-msgstr "بڵێسە"
-
-#: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "فلێر"
 
@@ -2797,11 +2787,6 @@ msgstr "ڕوانین بۆ ڕاست"
 msgid "Look up"
 msgstr "ڕوانین بۆ سەرەوە"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "LOST"
-msgstr "ونبوو"
-
 #: src/components/SettingsDialog.tsx
 msgid "Low"
 msgstr "نزم"
@@ -2947,11 +2932,6 @@ msgstr "ستراتۆسی ناوەند"
 #: src/components/GameCanvas.tsx
 msgid "Midair collision"
 msgstr "پێکدادان لە ئاسماندا"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "MIDCOURSE"
-msgstr "ناوەڕاستی ڕێگا"
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
@@ -4378,6 +4358,11 @@ msgstr "خێراکردنی کات"
 msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
 msgstr "خێراییەکان بە KCAS، وەک مەودایەک لە سووک (کەمترین سووتەمەنی، بێ چەک) بۆ قورس (زۆرترین کێشی گشتی). داتاکان بە شێوەی ئەزموونی لەناو یارییەکەدا وەرگیراون. هەر جیاوازییەک لەگەڵ فڕۆکەی ڕاستەقینەدا ڕەنگدانەوەی هەڵەکانی مۆدێلی فڕینی هاوشێوەکارە."
 
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "SPENT"
+msgstr "تەواوبوو"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "دابەشکردن"
@@ -4717,11 +4702,6 @@ msgstr "نیشتنەوە: گازی کەم; بە لووتی 10° بەرزەوە �
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
 msgstr "گوللەی ڕووناک"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "TRACKING"
-msgstr "شوێنکەوتن"
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"

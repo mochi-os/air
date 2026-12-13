@@ -326,11 +326,6 @@ msgstr "Тип аккаунта"
 msgid "Acquire target"
 msgstr "Захват цели"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "ACTIVE"
-msgstr "АКТИВНАЯ"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Activity"
 msgstr "Активность"
@@ -2100,11 +2095,6 @@ msgid "flaps"
 msgstr "закрылки"
 
 #: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "FLARE"
-msgstr "ЛОВУШКА"
-
-#: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "тепловые ловушки"
 
@@ -2797,11 +2787,6 @@ msgstr "Взгляд вправо"
 msgid "Look up"
 msgstr "Взгляд вверх"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "LOST"
-msgstr "СРЫВ ЗАХВАТА"
-
 #: src/components/SettingsDialog.tsx
 msgid "Low"
 msgstr "Низкое"
@@ -2947,11 +2932,6 @@ msgstr "Средние слоистые"
 #: src/components/GameCanvas.tsx
 msgid "Midair collision"
 msgstr "Столкновение в воздухе"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "MIDCOURSE"
-msgstr "МАРШЕВЫЙ УЧАСТОК"
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
@@ -4378,6 +4358,11 @@ msgstr "Ускорить время"
 msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
 msgstr "Скорости в KCAS, в виде диапазона от лёгкого (минимум топлива, без подвесок) до тяжёлого (максимальная взлётная масса). Данные получены экспериментально в игре. Любые расхождения с реальным самолётом отражают ошибки лётной модели симулятора."
 
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "SPENT"
+msgstr "ИСЧЕРПАНА"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Разделить"
@@ -4717,11 +4702,6 @@ msgstr "Касание: РУД на малый газ; аэродинамиче�
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
 msgstr "Трассеры"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "TRACKING"
-msgstr "СОПРОВОЖДЕНИЕ"
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"

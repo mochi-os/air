@@ -176,6 +176,7 @@ interface Core {
   round_launch(input: Uint8Array): string | null
   round_step(input: Uint8Array, output: Uint8Array): string | null
   round_ladder(input: Uint8Array, output: Uint8Array): string | null
+  round_predict?(input: Uint8Array, output: Uint8Array): string | null
   heater_ladder?(input: Uint8Array, output: Uint8Array): string | null
   joust_opening?(input: Uint8Array, output: Uint8Array): string | null
   round_distract(input: Uint8Array): boolean | string
@@ -1066,6 +1067,34 @@ export function round_ladder(
   core.round_ladder(round_input_bytes, round_output_bytes)
   const o = round_output
   return { aero: o[0], max: o[1], escape: o[2], minimum: o[3], active: o[4] }
+}
+
+// round_predict (#309) is the fire control's forecast for one of the pilot's
+// rounds in flight (world round.Predict): the seconds until its seeker goes
+// active and until it arrives, -1 for either it never comes to, from a round
+// flown on from where it is, time seconds after launch, against the track
+// flying straight on. null before the core has booted.
+export function round_predict(
+  round: Aimed & { time: number },
+  track: Aimed
+): { active: number; impact: number } | null {
+  if (!core?.round_predict) return null
+  const r = round_input
+  r[0] = round.position.x
+  r[1] = round.position.y
+  r[2] = round.position.z
+  r[3] = round.velocity.x
+  r[4] = round.velocity.y
+  r[5] = round.velocity.z
+  r[6] = round.time
+  r[7] = track.position.x
+  r[8] = track.position.y
+  r[9] = track.position.z
+  r[10] = track.velocity.x
+  r[11] = track.velocity.y
+  r[12] = track.velocity.z
+  core.round_predict(round_input_bytes, round_output_bytes)
+  return { active: round_output[0], impact: round_output[1] }
 }
 
 // joust_opening is a BVR joust's start (#46), drawn from a seed by the same Go

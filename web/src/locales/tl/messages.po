@@ -326,11 +326,6 @@ msgstr "Uri ng account"
 msgid "Acquire target"
 msgstr "I-lock ang target"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "ACTIVE"
-msgstr "AKTIBO"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Activity"
 msgstr "Aktibidad"
@@ -2100,11 +2095,6 @@ msgid "flaps"
 msgstr "flaps"
 
 #: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "FLARE"
-msgstr "FLARE"
-
-#: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "flares"
 
@@ -2797,11 +2787,6 @@ msgstr "Tingin sa kanan"
 msgid "Look up"
 msgstr "Tingin pataas"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "LOST"
-msgstr "NAWALA"
-
 #: src/components/SettingsDialog.tsx
 msgid "Low"
 msgstr "Mababa"
@@ -2947,11 +2932,6 @@ msgstr "Katamtamang stratus"
 #: src/components/GameCanvas.tsx
 msgid "Midair collision"
 msgstr "Banggaan sa himpapawid"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "MIDCOURSE"
-msgstr "GITNANG BAHAGI"
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
@@ -4378,6 +4358,11 @@ msgstr "Pabilisin ang oras"
 msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
 msgstr "Mga bilis sa KCAS, bilang saklaw mula magaan (pinakamababang gasolina, walang kargada) hanggang mabigat (pinakamataas na kabuuang timbang). Ang datos ay nakuha nang eksperimental sa loob ng laro. Anumang pagkakaiba sa tunay na eroplano ay bunga ng mga pagkakamali sa modelo ng paglipad ng simulator."
 
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "SPENT"
+msgstr "UBOS NA"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Hatiin"
@@ -4717,11 +4702,6 @@ msgstr "Pagdapo: throttle idle; aerobrake sa 10° ilong pataas, ibaba ang ilong 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
 msgstr "Mga tracer"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "TRACKING"
-msgstr "SINUSUNDAN"
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"

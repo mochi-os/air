@@ -161,7 +161,7 @@ describe('a joust the pilot has lost', () => {
 
   const fireball = (set: Partial<World>, steps: number, between = '') =>
     world(
-      ['joust_pending', 'stand_down', 'fireball'],
+      ['joust_pending', 'stand_down', 'FIREBALL', 'fireball'],
       `for (let n = 0; n < ${steps}; n++) { if (!mission_done) fireball(1 / 60); ${between} }`, // as fly_player calls it
       set,
       'const battle_after = () => { w.after++; };'
@@ -186,6 +186,27 @@ describe('a joust the pilot has lost', () => {
     expect(w.has_enemy || w.bandit.group.visible).toBe(false)
     expect(w.over).toEqual([{ fate: 'missile', struck: 2, seconds: 15 }])
     expect(w.after).toBe(10)
+  })
+
+  // Decided at last, the joust plays a fireball's length more before the menu
+  // (#310): the round he left is seen to go harmless, or to down the bandit,
+  // rather than the menu coming the frame it does.
+  it('holds the menu three seconds past the decision, whatever decides it', () => {
+    const run = (between: string) => {
+      const w = world(
+        ['joust_pending', 'stand_down', 'FIREBALL', 'fireball'],
+        `w.done = -1; for (let n = 0; n < 30; n++) { ${between} if (!mission_done) { fireball(1 / 60); if (mission_done) w.done = n; } }`,
+        { missiles: [{ active: true, enemy: false, life: 5 }] },
+        'const battle_after = () => { w.after++; };'
+      ) as World & { done: number }
+      return w
+    }
+    const spent = run('if (n === 12) missiles[0].life = 0;') // its battery runs out on the thirteenth step
+    expect(spent.done, 'six half-second steps past the decision').toBe(17)
+    expect(spent.after, 'the fight went on only while it was undecided').toBe(12)
+    expect(spent.over).toHaveLength(1)
+    const downed = run('if (n === 12) { has_enemy = false; bandit.group.visible = false; }') // his round downs the bandit between two steps (bandit_destroy)
+    expect(downed.done).toBe(17)
   })
 
   it('ends as it always did when he left nothing flying', () => {

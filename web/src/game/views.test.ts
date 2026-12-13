@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { existsSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
   BACK,
+  ENDURANCE,
   BEHIND,
   BEYOND,
   CLOSE,
@@ -12,7 +15,9 @@ import {
   LEAVE,
   RISE,
   arrival,
+  countdown,
   declutter_load,
+  spent,
   framing,
   follow,
   newer,
@@ -201,5 +206,47 @@ describe("the weapon view's endgame", () => {
     const gone = follow(w, [], 2)!
     expect(gone).toMatchObject({ ended: 2, close: true })
     expect(vantage_place(framing('behind', gone), gone).eye.x).toBeCloseTo(2 - BACK)
+  })
+})
+
+// The weapon view's countdown (#309): the Hornet's own post-launch cue, the
+// seconds to active and then to go, from the fire control's forecast.
+describe("the weapon view's countdown", () => {
+  it('counts to active, then to go, and says nothing once the round should have arrived', () => {
+    expect(countdown({ active: 12.2, impact: 40 })).toBe('13 ACT')
+    expect(countdown({ active: 0, impact: 33.1 })).toBe('34 TTG') // already inside its seeker's range
+    expect(countdown({ active: -1, impact: 20 })).toBe('20 TTG')
+    expect(countdown({ active: 0, impact: 0 })).toBe('')
+    expect(countdown({ active: 3, impact: -1 })).toBe('3 ACT')
+    expect(countdown({ active: -1, impact: -1 })).toBe('') // it never arrives
+    expect(countdown(null)).toBe('')
+    expect(countdown(undefined)).toBe('')
+  })
+})
+
+// A round that has flown its whole endurance is spent (#310): its battery or
+// life gone, it falls harmless, and the pilot knows it from the clock alone.
+describe('a spent round', () => {
+  it('is one that has flown its whole battery or life, by its time of flight', () => {
+    expect(spent({ name: 'AIM-120C', age: 99.9 })).toBe(false)
+    expect(spent({ name: 'AIM-120C', age: 100 })).toBe(true)
+    expect(spent({ name: 'AIM-9M', age: 19.9 })).toBe(false)
+    expect(spent({ name: 'AIM-9M', age: 20 })).toBe(true)
+    expect(spent({ name: 'GBU-12', age: 500 }), 'a store with no known endurance').toBe(false)
+    expect(spent({ age: 500 })).toBe(false)
+  })
+
+  const round = fileURLToPath(new URL('../../../../../world/games/air/round/round.go', import.meta.url))
+  it.skipIf(!existsSync(round))("knows the AIM-120's battery as round.go flies it", () => {
+    const battery = /\n\tBattery\s*=\s*([\d.]+)/.exec(readFileSync(round, 'utf8'))
+    expect(battery, 'Battery in round.go').not.toBeNull()
+    expect(ENDURANCE['AIM-120C']).toBe(Number(battery![1]))
+  })
+
+  const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+  it("knows the AIM-9M's life as launch_missile gives it", () => {
+    const life = /m\.life=([\d.]+); m\.kind="9m";/.exec(engine)
+    expect(life, 'the 9M life in launch_missile').not.toBeNull()
+    expect(ENDURANCE['AIM-9M']).toBe(Number(life![1]))
   })
 })

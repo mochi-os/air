@@ -326,11 +326,6 @@ msgstr "Tegund reiknings"
 msgid "Acquire target"
 msgstr "Læsa á skotmark"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "ACTIVE"
-msgstr "VIRKUR"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Activity"
 msgstr "Virkni"
@@ -2100,11 +2095,6 @@ msgid "flaps"
 msgstr "vængbörð"
 
 #: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "FLARE"
-msgstr "BLYS"
-
-#: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "blys"
 
@@ -2797,11 +2787,6 @@ msgstr "Horfa til hægri"
 msgid "Look up"
 msgstr "Horfa upp"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "LOST"
-msgstr "TAPAÐ"
-
 #: src/components/SettingsDialog.tsx
 msgid "Low"
 msgstr "Lágt"
@@ -2947,11 +2932,6 @@ msgstr "Miðlungs lagský"
 #: src/components/GameCanvas.tsx
 msgid "Midair collision"
 msgstr "Árekstur í lofti"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "MIDCOURSE"
-msgstr "MIÐFERILL"
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
@@ -4378,6 +4358,11 @@ msgstr "Hraða tíma"
 msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
 msgstr "Hraði í KCAS, sem bil frá léttri (lágmarkseldsneyti, engin vopn) til þungrar (hámarksþyngd). Gögn fengin með tilraunum í leiknum. Frávik frá raunverulegri flugvél endurspegla villur í fluglíkani hermisins."
 
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "SPENT"
+msgstr "UPPURIN"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Skipta"
@@ -4717,11 +4702,6 @@ msgstr "Snerting: inngjöf í hægagang; loftbremsun með nef í 10°, lækkaðu
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
 msgstr "Ljósskot"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "TRACKING"
-msgstr "ELTIR"
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"

@@ -43,14 +43,6 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   'Slowed to {rate}': msg({ message: 'Slowed to {rate}' }),
   FLARES: msg`FLARES`,
   CHAFF: msg`CHAFF`,
-  // The weapon view's caption (#298), after the missile's designation and its
-  // time of flight: what its seeker is doing. CHAFF above doubles as a round
-  // flying on a chaff cloud.
-  MIDCOURSE: msg({ message: 'MIDCOURSE', context: 'seeker' }),
-  ACTIVE: msg({ message: 'ACTIVE', context: 'seeker' }),
-  TRACKING: msg({ message: 'TRACKING', context: 'seeker' }),
-  FLARE: msg({ message: 'FLARE', context: 'seeker' }),
-  LOST: msg({ message: 'LOST', context: 'seeker' }),
   GEAR: msg`GEAR`,
   HOOK: msg`HOOK`,
   // The rest of the configuration stack, which sat untranslated beside GEAR and
@@ -160,6 +152,10 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   'TACTICAL MAP': msg`TACTICAL MAP`,
   'NO TARGET': msg`NO TARGET`,
   'NO WEAPON IN FLIGHT': msg`NO WEAPON IN FLIGHT`,
+  // The weapon view's caption (#310), after the missile's designation and its
+  // time of flight: the round has flown its whole battery, its guidance and
+  // fuse dead, and falls on harmless.
+  SPENT: msg({ message: 'SPENT', context: 'missile' }),
   // The tactical map's close prompt: {key} is the key the player has bound to
   // the map, as its cap is labelled (M by default)
   '{key} to close': msg({ message: '{key} to close' }),

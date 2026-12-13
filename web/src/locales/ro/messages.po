@@ -326,11 +326,6 @@ msgstr "Tip de cont"
 msgid "Acquire target"
 msgstr "Fixează ținta"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "ACTIVE"
-msgstr "ACTIV"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Activity"
 msgstr "Activitate"
@@ -2100,11 +2095,6 @@ msgid "flaps"
 msgstr "flapsuri"
 
 #: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "FLARE"
-msgstr "FLARE"
-
-#: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "flare-uri"
 
@@ -2797,11 +2787,6 @@ msgstr "Privește la dreapta"
 msgid "Look up"
 msgstr "Privește în sus"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "LOST"
-msgstr "PIERDUT"
-
 #: src/components/SettingsDialog.tsx
 msgid "Low"
 msgstr "Scăzut"
@@ -2947,11 +2932,6 @@ msgstr "Stratus mediu"
 #: src/components/GameCanvas.tsx
 msgid "Midair collision"
 msgstr "Coliziune în aer"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "MIDCOURSE"
-msgstr "FAZA MEDIANĂ"
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
@@ -4378,6 +4358,11 @@ msgstr "Accelerează timpul"
 msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
 msgstr "Viteze în KCAS, ca un interval de la ușor (combustibil minim, fără încărcătură externă) la greu (masă brută maximă). Date obținute experimental în joc. Orice diferențe față de aeronava reală reflectă erori ale modelului de zbor al simulatorului."
 
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "SPENT"
+msgstr "EPUIZATĂ"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Împarte"
@@ -4717,11 +4702,6 @@ msgstr "Contact: manetă la ralanti; frânare aerodinamică la 10° bot sus, cob
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
 msgstr "Trasoare"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "TRACKING"
-msgstr "URMĂREȘTE"
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"

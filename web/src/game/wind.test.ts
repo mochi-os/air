@@ -314,9 +314,10 @@ describe('the weapons fly through the air', () => {
       expect(a.wind).toEqual(wind)
       const missiles = [{ active: false, mesh: { visible: false } } as Record<string, number | object | boolean>]
       const dressed: unknown[][] = []
-      const launch = new Function('THREE', 'missiles', 'local_offset', 'launch_puff', 'wrap_axis', 'airflow', 'dress_round', `${lift('launch_missile')}\nreturn launch_missile;`)(
-        THREE, missiles, () => ({ x: 0, y: 3000, z: 0 }), () => {}, (v: number) => v, airflow(wind), (...a: unknown[]) => dressed.push(a))
-      expect(launch(jet(wind), null)).toBe(true)
+      const shooter = jet(wind)
+      const launch = new Function('THREE', 'missiles', 'local_offset', 'launch_puff', 'wrap_axis', 'airflow', 'dress_round', 'ownship', `${lift('launch_missile')}\nreturn launch_missile;`)(
+        THREE, missiles, () => ({ x: 0, y: 3000, z: 0 }), () => {}, (v: number) => v, airflow(wind), (...a: unknown[]) => dressed.push(a), shooter)
+      expect(launch(shooter, null)).toBe(true)
       expect(dressed).toEqual([[missiles[0].mesh, '9m']]) // drawn as the 9M's own model
       const m = missiles[0] as unknown as { vx: number; vy: number; vz: number }
       expect(m.vx - wind.x).toBeCloseTo(280, 9)

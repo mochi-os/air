@@ -326,11 +326,6 @@ msgstr "ანგარიშის ტიპი"
 msgid "Acquire target"
 msgstr "სამიზნის დაჭერა"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "ACTIVE"
-msgstr "აქტიური"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Activity"
 msgstr "აქტივობა"
@@ -2100,11 +2095,6 @@ msgid "flaps"
 msgstr "ფლაპები"
 
 #: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "FLARE"
-msgstr "ფლერი"
-
-#: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "სატყუარები"
 
@@ -2797,11 +2787,6 @@ msgstr "მარჯვნივ ყურება"
 msgid "Look up"
 msgstr "ზემოთ ყურება"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "LOST"
-msgstr "დაკარგული"
-
 #: src/components/SettingsDialog.tsx
 msgid "Low"
 msgstr "დაბალი"
@@ -2947,11 +2932,6 @@ msgstr "საშუალო სტრატუსი"
 #: src/components/GameCanvas.tsx
 msgid "Midair collision"
 msgstr "შეჯახება ჰაერში"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "MIDCOURSE"
-msgstr "შუა ფაზა"
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
@@ -4378,6 +4358,11 @@ msgstr "დროის აჩქარება"
 msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
 msgstr "სიჩქარეები KCAS-ში, დიაპაზონად მსუბუქიდან (მინიმალური საწვავი, დამატებითი დატვირთვის გარეშე) მძიმემდე (მაქსიმალური საერთო წონა). მონაცემები მიღებულია ექსპერიმენტულად თამაშში. ნებისმიერი განსხვავება რეალური თვითმფრინავისგან ასახავს სიმულატორის ფრენის მოდელის შეცდომებს."
 
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "SPENT"
+msgstr "ამოწურული"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "გაყოფა"
@@ -4717,11 +4702,6 @@ msgstr "შეხება: ძრავა მინიმუმზე; აე�
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
 msgstr "ტრასერები"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "TRACKING"
-msgstr "ადევნებს"
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"

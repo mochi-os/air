@@ -326,11 +326,6 @@ msgstr "Kontotype"
 msgid "Acquire target"
 msgstr "Lås mål"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "ACTIVE"
-msgstr "AKTIV"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Activity"
 msgstr "Aktivitet"
@@ -2100,11 +2095,6 @@ msgid "flaps"
 msgstr "flaps"
 
 #: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "FLARE"
-msgstr "FAKKEL"
-
-#: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "fakler"
 
@@ -2797,11 +2787,6 @@ msgstr "Kig til højre"
 msgid "Look up"
 msgstr "Kig op"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "LOST"
-msgstr "TABT"
-
 #: src/components/SettingsDialog.tsx
 msgid "Low"
 msgstr "Lav"
@@ -2947,11 +2932,6 @@ msgstr "Middel stratus"
 #: src/components/GameCanvas.tsx
 msgid "Midair collision"
 msgstr "Kollision i luften"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "MIDCOURSE"
-msgstr "MIDTFASE"
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
@@ -4378,6 +4358,11 @@ msgstr "Fremskynd tiden"
 msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
 msgstr "Hastigheder i KCAS, som et interval fra let (minimum brændstof, ingen ophæng) til tung (maksimal totalvægt). Data udledt eksperimentelt i spillet. Eventuelle forskelle fra det virkelige fly skyldes fejl i simulatorens flyvemodel."
 
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "SPENT"
+msgstr "OPBRUGT"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Opdel"
@@ -4717,11 +4702,6 @@ msgstr "Landing: gas i tomgang; aerobremse med 10° næse op, sænk næsen ved 1
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
 msgstr "Sporlys"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "TRACKING"
-msgstr "FØLGER"
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"

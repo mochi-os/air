@@ -326,11 +326,6 @@ msgstr "Հաշվի տեսակ"
 msgid "Acquire target"
 msgstr "Կողպել թիրախը"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "ACTIVE"
-msgstr "ԱԿՏԻՎ"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Activity"
 msgstr "Ակտիվություն"
@@ -2100,11 +2095,6 @@ msgid "flaps"
 msgstr "փեղկեր"
 
 #: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "FLARE"
-msgstr "ՋԵՐՄԱՅԻՆ ԹԱԿԱՐԴ"
-
-#: src/components/GameCanvas.tsx
 msgid "flares"
 msgstr "ջերմային ծուղակներ"
 
@@ -2797,11 +2787,6 @@ msgstr "Նայել աջ"
 msgid "Look up"
 msgstr "Նայել վերև"
 
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "LOST"
-msgstr "ԿՈՐԱԾ"
-
 #: src/components/SettingsDialog.tsx
 msgid "Low"
 msgstr "Ցածր"
@@ -2947,11 +2932,6 @@ msgstr "Միջին շերտավոր ամպեր"
 #: src/components/GameCanvas.tsx
 msgid "Midair collision"
 msgstr "Բախում օդում"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "MIDCOURSE"
-msgstr "ՄԻՋԱՆԿՅԱԼ ՓՈՒԼ"
 
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
@@ -4378,6 +4358,11 @@ msgstr "Արագացնել ժամանակը"
 msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
 msgstr "Արագությունները KCAS-ով, որպես միջակայք թեթևից (նվազագույն վառելիք, առանց կախովի բեռի) մինչև ծանր (առավելագույն ընդհանուր զանգված)։ Տվյալները ստացվել են խաղում փորձնական ճանապարհով։ Իրական ինքնաթիռից ցանկացած տարբերություն արտացոլում է սիմուլյատորի թռիչքի մոդելի սխալները։"
 
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "SPENT"
+msgstr "ՍՊԱՌՎԱԾ"
+
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Բաժանել"
@@ -4717,11 +4702,6 @@ msgstr "Հպում: գազը նվազագույնի; աերոդինամիկ ար
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
 msgstr "Հետագծային փամփուշտներ"
-
-#: src/components/GameCanvas.tsx
-msgctxt "seeker"
-msgid "TRACKING"
-msgstr "ՀԵՏԵՎՈՒՄ"
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
