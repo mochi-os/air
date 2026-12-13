@@ -76,7 +76,7 @@ function world(
     `let { has_enemy, own_aloft, own_kills, crash_t, mission_done } = w;
      const { bandit, missiles, over } = w;
      const burning_stores = () => w.stores;
-     const presenting = true, beat = 0.5, sim_time = 20, mission_zero = 5;
+     const presenting = true, beat = 0.5, sim_time = 20, mission_zero = 5, STRIKE = false;
      const ownship = { fate: 'missile', struck: 2, throttle: 0.4 };
      const on_over = (r) => over.push(r);
      const audio_remote_drop = () => {};

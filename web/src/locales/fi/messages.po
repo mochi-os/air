@@ -227,6 +227,10 @@ msgid "{victim} crashed"
 msgstr "{victim} syöksyi maahan"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} tuhoutui omaan aseeseensa"
+
+#: src/components/GameCanvas.tsx
 msgid "<0>{back}</0> to pull back"
 msgstr "<0>{back}</0> loitontaaksesi"
 
@@ -1546,6 +1550,14 @@ msgstr "{callsign} TUHOSI"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Tuhoutui tulipalossa"
+
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Oma aseesi tuhosi"
+
+#: src/components/GameCanvas.tsx
+msgid "DESTROYED BY YOUR OWN WEAPON"
+msgstr "OMA ASEESI TUHOSI"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -4252,6 +4264,10 @@ msgstr "Jaa"
 #: src/components/GameCanvas.tsx
 msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
 msgstr "Laiva kohdalla: kallistus 27-30°, aloita lasku 200-300 FPM"
+
+#: src/components/GameCanvas.tsx
+msgid "Shot down"
+msgstr "Ammuttu alas"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"

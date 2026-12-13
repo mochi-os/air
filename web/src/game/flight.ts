@@ -496,7 +496,7 @@ export function flight_reframe(latitude: number, longitude: number): void {
 
 const battle_input = new Float64Array(26)
 const battle_input_bytes = new Uint8Array(battle_input.buffer)
-const battle_output = new Float64Array(64)
+const battle_output = new Float64Array(65) // progress_words in world/wasm/battle.go
 const battle_output_bytes = new Uint8Array(battle_output.buffer)
 
 // Event mask bits (world/wasm/battle.go).
@@ -670,6 +670,8 @@ export function battle_racks(index: number, stores: number): boolean {
 
 // battle_volley fires REAL rounds into the shared airborne set: identity 0 =
 // the ownship shooting, 1 = the bandit. battle_fly resolves them tick by tick.
+// ground is a mission open to air-to-ground (game/ground.ts), whose rounds
+// live long enough for a jet to fly into its own.
 export function battle_volley(
   identity: number,
   shooter: {
@@ -680,7 +682,8 @@ export function battle_volley(
     velocity?: { x: number; y: number; z: number }
   },
   rounds: number,
-  tick: number
+  tick: number,
+  ground = false
 ): void {
   if (!core) return
   const b = battle_input
@@ -712,6 +715,7 @@ export function battle_volley(
   b[15] = shooter.velocity?.z ?? 0
   b[16] = rounds
   b[17] = tick
+  b[18] = ground ? 1 : 0
   core.volley(battle_input_bytes, battle_output_bytes)
 }
 
@@ -738,11 +742,14 @@ const ALOFT = GRAZED + 4
 //
 // aloft is how many of each side's rounds are still in the air after the step:
 // the ownship's, then the bandit's.
+// ground is a mission open to air-to-ground (game/ground.ts): a round clear of
+// its gun strikes the jet that fired it too, and counts among that jet's hits.
 export function battle_fly(
   dt: number,
   invulnerable: boolean,
   aim: Aim | null,
-  since = -1
+  since = -1,
+  ground = false
 ): {
   bandit: number
   own: number
@@ -768,6 +775,7 @@ export function battle_fly(
     b[12] = aim.velocity?.z ?? 0
   }
   b[13] = since
+  b[14] = ground ? 1 : 0
   core.fly(battle_input_bytes, battle_output_bytes)
   const count = Math.min(battle_output[2] || 0, 8)
   const impacts: { x: number; y: number; z: number }[] = []
@@ -799,8 +807,12 @@ export function battle_fly(
 // battle_blast detonates a missile warhead at a world point against a target.
 // battle_blast detonates a warhead. class scales the blast and fragment
 // radii with the cube root of the charge: WARHEAD.heater is the 9M's 9.4 kg
-// (the default), WARHEAD.radar the AIM-120's 22 kg directed-fragmentation charge.
-export const WARHEAD = { heater: 1.0, radar: 2.0 }
+// (the default), WARHEAD.radar the AIM-120's 22 kg directed-fragmentation
+// charge. The classes are the server's (world/games/air/battle/blast.go
+// Heater and Radar), so a shot reads the same in a match and alone.
+// identity is the shooter's, which the burst's damage is credited to: 0 the
+// ownship, 1 the bandit.
+export const WARHEAD = { heater: 1.0, radar: 1.4 }
 export function battle_blast(
   target: number,
   point: { x: number; y: number; z: number },

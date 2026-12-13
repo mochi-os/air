@@ -31,6 +31,9 @@ export function demise(
   ejected: boolean
 ): Demise {
   if (ejected) return { text: 'EJECTED' }
+  // Its own rounds or missile, in a match or mission open to air-to-ground:
+  // nobody's kill, and nobody to name.
+  if (fate === 'self') return { text: 'DESTROYED BY YOUR OWN WEAPON' }
   // A pilotless wreck is nobody's: whoever flew it is not the other party. A
   // jet the fight was already killing that rams one is its damager's kill,
   // and the banner names him as any battle death's does.
@@ -79,6 +82,8 @@ export function report(
   victim: string
 ): Line | null {
   if (!victim) return null
+  if (fate === 'self')
+    return { text: '{victim} was destroyed by their own weapon', values: { victim } }
   if (fate === 'wreck') {
     return killer
       ? { text: '{killer} destroyed {victim}', values: { killer, victim } }
@@ -106,7 +111,8 @@ export const CREDIT = 60
 // is the player's kill, where the ownship's is a wrecked landing. And a bandit
 // the pilot damaged inside the credit window that then meets the sea, a
 // building or a mast is his kill, as a match names it; damaged is the seconds
-// since he last hurt it, negative or absent if he never has. The fate itself
+// since he last hurt it, negative or absent if he never has. A bandit downed by
+// its own weapon is nobody's kill, whoever hurt it before. The fate itself
 // stays the mechanism, for the recording.
 export function opponent(
   fate: string | undefined,
@@ -119,6 +125,7 @@ export function opponent(
     damaged < CREDIT &&
     fate !== 'midair' &&
     fate !== 'wreck' &&
+    fate !== 'self' &&
     !(fate && BATTLE.has(fate))
   )
     return 'battle'

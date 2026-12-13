@@ -462,7 +462,7 @@ describe("the heater's step through the air", () => {
     `let blowing={ x:0, y:0, z:0 }, sim_time=10, crash_t=0, bandit_acc=0;
      const flight_wind=()=>blowing, flight_debt=()=>0, missiles=[], ownship={ pos:{ x:0, y:0, z:0 } }, bandit={ group:{ visible:true } };
      const MULTIPLAYER=false, DEV_MODE=false, has_enemy=false, wrap_axis=(v)=>v, wrap_distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
-     const step_amraam=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0;   // a flat test world: the frame's level is the sea
+     const step_amraam=()=>{}, splash=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0;   // a flat test world: the frame's level is the sea
      const burn=()=>{}, round_stage=()=>{}, MOTOR_EXIT={ "9m":0, "120c":0 }, camera={ position:{ distanceTo:()=>0 } };   // the motor's flame is weapons.test.ts's, the round's stage stages.test.ts's
      ${lift('ahead')}
      ${lift('stood')}
@@ -594,8 +594,8 @@ describe('the rounds read the jets at their own time', () => {
     `let sim_time=10, crash_t=0, bandit_acc=0;
      const flight_wind=()=>({ x:0, y:0, z:0 }), flight_debt=()=>0, missiles=[], ownship={ pos:{ x:0, y:0, z:0 } };
      const bandit={ group:{ visible:true }, fwd:{ x:0, y:0, z:-1 }, speed:250, velx:0, vely:0, velz:-250, pos:{ x:0, y:0, z:0 } };
-     const MULTIPLAYER=false, DEV_MODE=false, has_enemy=false;
-     const step_amraam=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0;   // a flat test world: the frame's level is the sea
+     const MULTIPLAYER=false, DEV_MODE=false, has_enemy=false, WARHEAD={ heater:1, radar:1.4 };
+     const step_amraam=()=>{}, splash=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0;   // a flat test world: the frame's level is the sea
      const burn=()=>{}, round_stage=()=>{}, MOTOR_EXIT={ "9m":0, "120c":0 }, camera={ position:{ distanceTo:()=>0 } };   // the motor's flame is weapons.test.ts's, the round's stage stages.test.ts's
      ${lift('ahead')}
      ${lift('stood')}
@@ -638,7 +638,7 @@ describe('the rounds read the jets at their own time', () => {
     'THREE',
     'RADAR_FRAME',
     `let sim_time=10, crash_t=0, bandit_acc=0, debt=0, bandit_locked=true, bandit_fed=true, has_enemy=true, own_kills=0, battle_tick=0, next=null, radar_stamp=10;
-     const MULTIPLAYER=false, WARHEAD={ radar:2 }, remotes=new Map();
+     const MULTIPLAYER=false, WARHEAD={ radar:1.4 }, remotes=new Map();
      const RADAR={ silent:()=>false, stt:7, time:50, tracks:[{ id:7, x:5000, y:3000, z:0, vx:-250, vy:0, vz:0, at:50 }] };   // painted this frame where he stands
      const ownship={ pos:{ x:0, y:3000, z:0 }, velx:250, vely:0, velz:0, fwd:{ x:1, y:0, z:0 }, up:{ x:0, y:1, z:0 }, right:{ x:0, y:0, z:1 } };
      const bandit={ pos:{ x:5000, y:3000, z:0 }, velx:-250, vely:0, velz:0, fwd:{ x:-1, y:0, z:0 }, up:{ x:0, y:1, z:0 }, right:{ x:0, y:0, z:-1 }, speed:250, group:{ visible:true } };
@@ -646,7 +646,7 @@ describe('the rounds read the jets at their own time', () => {
      const burn=()=>{}, round_stage=()=>{}, MOTOR_EXIT={ "9m":0, "120c":0 }, camera={ position:{ distanceTo:()=>0 } };   // the motor's flame is weapons.test.ts's, the round's stage stages.test.ts's
      const handed=[], blasts=[], booms=[];
      const round_step=(_slot,_dt,support,truth)=>{ handed.push({ support, truth }); return next; };
-     const round_drop=()=>{}, round_distract=()=>false, post_round=()=>{}, crash_ownship=()=>{}, bandit_destroy=()=>{}, sunk=(x,y,z)=>y<=0;
+     const round_drop=()=>{}, round_distract=()=>false, post_round=()=>{}, crash_ownship=()=>{}, bandit_destroy=()=>{}, splash=()=>{}, sunk=(x,y,z)=>y<=0;
      const explosion_at=(x,y,z)=>booms.push({ x, y, z }), battle_aim=(st)=>({ position:{ ...st.pos } });
      const battle_blast=(target,burst)=>{ blasts.push({ target, burst }); return { judged:0, spot:null, mask:0, kill:false, impacts:[] }; };
      ${lift('drifted')}
@@ -818,8 +818,8 @@ describe('a 9M out of time', () => {
     `let sim_time=10, crash_t=0, bandit_acc=0;
      const flight_wind=()=>({ x:0, y:0, z:0 }), flight_debt=()=>0, missiles=[], ownship={ pos:{ x:0, y:0, z:0 } }, booms=[];
      const bandit={ group:{ visible:true }, fwd:{ x:-1, y:0, z:0 }, speed:250, velx:-250, vely:0, velz:0, pos:{ x:600, y:3000, z:0 } };
-     const MULTIPLAYER=false, DEV_MODE=false, has_enemy=false;
-     const step_amraam=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0, explosion_at=(x,y,z)=>booms.push({ x, y, z });
+     const MULTIPLAYER=false, DEV_MODE=false, has_enemy=false, WARHEAD={ heater:1, radar:1.4 };
+     const step_amraam=()=>{}, splash=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0, explosion_at=(x,y,z)=>booms.push({ x, y, z });
      const burn=()=>{}, round_stage=()=>{}, MOTOR_EXIT={ "9m":0, "120c":0 }, camera={ position:{ distanceTo:()=>0 } };
      ${lift('ahead')}
      ${lift('stood')}

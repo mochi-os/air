@@ -227,6 +227,10 @@ msgid "{victim} crashed"
 msgstr "{victim} liwjatayna"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} pachpa armapampi t'unjatayna"
+
+#: src/components/GameCanvas.tsx
 msgid "<0>{back}</0> to pull back"
 msgstr "<0>{back}</0> qhipar kutiñataki"
 
@@ -1546,6 +1550,14 @@ msgstr "{callsign} T'UNJI"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Ninamp t'unjatawa"
+
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Juman armamampi t'unjata"
+
+#: src/components/GameCanvas.tsx
+msgid "DESTROYED BY YOUR OWN WEAPON"
+msgstr "JUMAN ARMAMAMPI T'UNJATA"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -4252,6 +4264,10 @@ msgstr "Compartiña"
 #: src/components/GameCanvas.tsx
 msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
 msgstr "Barco chikapana: 27-30° inclinama, 200-300 FPM saraqaña qalltma"
+
+#: src/components/GameCanvas.tsx
+msgid "Shot down"
+msgstr "Liwjatawa"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"

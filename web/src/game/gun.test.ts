@@ -253,7 +253,7 @@ describe('the port', () => {
     expect(source).toMatch(/const k=pool_spawn\(tracers\); if\(k<0\) break; const sp=gun_port\(st\);/)
     expect(source).toMatch(/\n\tspend\(fired\);\n\tst\.burst=\(st\.burst\|\|0\)\+fired; if\(fired>0\) gun_trail\(st,gun_port\(st\),fired,dt\);/)
     // The flash and gas for the burst run in the same frame, first thing in the shared visuals.
-    expect(source).toMatch(/battle_volley\(0,battle_pose\(ownship\),fired,battle_tick\); \} \}\n\tvisuals\(dt\);/)
+    expect(source).toMatch(/battle_volley\(0,battle_pose\(ownship\),fired,battle_tick,STRIKE\); \} \}\n\tvisuals\(dt\);/)
     expect(source).toMatch(/function visuals\(dt\)\{\n\tif\(presenting\) gun_effects\(framed\);/)
   })
 })

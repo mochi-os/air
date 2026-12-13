@@ -214,7 +214,7 @@ describe('credit', () => {
   it('is what the bandit recording carries, set wherever its fate is', () => {
     const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
     expect(engine).toMatch(/function bandit_destroy\(why\)\{ bandit\.fate=[^\n]*bandit\.killer=credit\(bandit\.fate,bandit\.harm\?\.damaged,/)
-    expect(engine).toMatch(/bandit\.fate="pilot"; bandit\.killer=credit\("pilot",h\.damaged,/)
+    expect(engine).toMatch(/bandit\.fate=mine\?"self":"pilot"; bandit\.killer=credit\(bandit\.fate,h\.damaged,/)
     expect(engine).toMatch(/bandit\.fate=undefined;[^\n]*bandit\.killer=undefined;/)
     expect(engine).toMatch(/fate:bandit\.fate,intact:!bandit\.fated,\.\.\.\(bandit\.killer\?\{killer:bandit\.killer\}:\{\}\)/)
   })
@@ -232,5 +232,38 @@ describe('the ejection', () => {
   })
   it('reads as Ejected on the game-over panel', () => {
     expect(canvas).toMatch(/over\.fate === 'eject' \? \(\s*<Trans>Ejected<\/Trans>/)
+  })
+})
+
+// In a match or mission open to air-to-ground a jet's own rounds and missile
+// bursts can down it: nobody's kill, and nobody's name on the banner.
+describe('death by your own weapon', () => {
+  const canvas = readFileSync(fileURLToPath(new URL('../components/GameCanvas.tsx', import.meta.url)), 'utf8')
+
+  it('names nobody, whoever else the engine has to hand', () => {
+    expect(demise('self', 'BANDIT', false)).toEqual({ text: 'DESTROYED BY YOUR OWN WEAPON' })
+    expect(demise('self', '', true)).toEqual({ text: 'EJECTED' })
+  })
+
+  it('reads in the comms log as its own line, crediting nobody', () => {
+    expect(report('self', 'BANDIT', 'CHRIS')).toEqual({
+      text: '{victim} was destroyed by their own weapon',
+      values: { victim: 'CHRIS' },
+    })
+  })
+
+  it("is not the pilot's kill even inside the minute after he hurt the bandit", () => {
+    expect(opponent('self', 5)).toBe('self')
+    expect(credit('self', 5, 'CHRIS')).toBe('')
+  })
+
+  it('is worded in the catalogue the canvas translates with', () => {
+    for (const text of [demise('self', '', false).text, report('self', '', 'CHRIS')!.text])
+      expect(canvas, text).toContain(`'${text}': msg`)
+  })
+
+  it('reads as its own end on the game-over panel, as a missile does', () => {
+    expect(canvas).toMatch(/over\.fate === 'self' \? \(\s*<Trans>Destroyed by your own weapon<\/Trans>/)
+    expect(canvas).toMatch(/over\.fate === 'missile' \? \(\s*<Trans>Shot down<\/Trans>/)
   })
 })

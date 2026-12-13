@@ -227,6 +227,10 @@ msgid "{victim} crashed"
 msgstr "{victim} ket"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} bi çekê xwe hate hilweşandin"
+
+#: src/components/GameCanvas.tsx
 msgid "<0>{back}</0> to pull back"
 msgstr "<0>{back}</0> ji bo paşvekişînê"
 
@@ -1546,6 +1550,14 @@ msgstr "JI ALIYÊ {callsign} HATE HILWEŞANDIN"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Bi agir wêran bû"
+
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Bi çekê xwe hatî hilweşandin"
+
+#: src/components/GameCanvas.tsx
+msgid "DESTROYED BY YOUR OWN WEAPON"
+msgstr "BI ÇEKÊ XWE HATÎ HILWEŞANDIN"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -4252,6 +4264,10 @@ msgstr "Parve bike"
 #: src/components/GameCanvas.tsx
 msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
 msgstr "Keştî li kêlekê: xwarbûn 27-30°, bi 200-300 FPM dest bi daketinê bike"
+
+#: src/components/GameCanvas.tsx
+msgid "Shot down"
+msgstr "Hate xistin"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"

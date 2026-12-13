@@ -227,6 +227,10 @@ msgid "{victim} crashed"
 msgstr "{victim}이(가) 추락"
 
 #: src/components/GameCanvas.tsx
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim}이(가) 자신의 무기에 격추됨"
+
+#: src/components/GameCanvas.tsx
 msgid "<0>{back}</0> to pull back"
 msgstr "<0>{back}</0> 로 물러나기"
 
@@ -1546,6 +1550,14 @@ msgstr "{callsign}에게 격추됨"
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "화재로 파괴됨"
+
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "자신의 무기에 격추됨"
+
+#: src/components/GameCanvas.tsx
+msgid "DESTROYED BY YOUR OWN WEAPON"
+msgstr "자신의 무기에 격추됨"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -4252,6 +4264,10 @@ msgstr "공유"
 #: src/components/GameCanvas.tsx
 msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
 msgstr "함 정횡: 뱅크 27-30°, 200-300 FPM으로 강하 시작"
+
+#: src/components/GameCanvas.tsx
+msgid "Shot down"
+msgstr "격추됨"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
