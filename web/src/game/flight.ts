@@ -145,6 +145,9 @@ interface Core {
   wake_state?(): string
   debris_lay?(words: Uint8Array): string
   debris_meet?(output: Uint8Array): number | string
+  bomb_drop?(store: string, station: number, number: number, mechanical: string, electronic: string): boolean | string
+  bomb_copy?(words: Uint8Array, store: string): boolean | string
+  bomb_fall?(dt: number, output: Uint8Array): number | string
   wind?(input: Uint8Array, output: Uint8Array): string | null
   footing?(input: Uint8Array, output: Uint8Array): string | null
   approach(
@@ -1262,6 +1265,67 @@ export function flight_debris_meet(): {
   for (let h = 0; h < debris_out[2]; h++)
     impacts.push({ x: debris_out[3 + h * 3], y: debris_out[4 + h * 3], z: debris_out[5 + h * 3] })
   return { strikes: debris_out[0], mask: debris_out[1], impacts }
+}
+
+// Bombs (world battle/bomb.go, #36): each bomb released falls in the core, by
+// the Go the world server flies it with. flight_bomb_drop releases the pilot's
+// own from a station, with the program's fuzing (delivery.ts names); false when
+// the jet does not carry that store there. flight_bomb_copy copies one another
+// host released, from the state it left at and the match's clock then, with a
+// safe fuze: a match's server says where it burst. flight_bomb_fall flies them
+// all on by dt and tells how each stands; a bomb done is told once and gone.
+// False and null from a core without bombs.
+export const BOMB_FALLING = 0
+export const BOMB_BURST = 1
+export const BOMB_DUD = 2
+const BOMBS_TOLD = 64 // world wasm bomb.go bombs_told and bomb_record
+const BOMB_RECORD = 8
+const bomb_words = new Float64Array(9)
+const bomb_out = new Float64Array(1 + BOMBS_TOLD * BOMB_RECORD)
+export interface Bomb {
+  number: number
+  position: { x: number; y: number; z: number }
+  velocity: { x: number; y: number; z: number }
+  fate: number
+}
+export function flight_bomb_drop(store: string, station: number, number: number, mechanical: string, electronic: string): boolean {
+  if (!core?.bomb_drop) return false
+  const done = core.bomb_drop(store, station, number, mechanical, electronic)
+  if (typeof done === 'string') console.error('flight bomb:', done)
+  return done === true
+}
+export function flight_bomb_copy(
+  number: number,
+  position: { x: number; y: number; z: number },
+  velocity: { x: number; y: number; z: number },
+  clock: number,
+  shooter: number,
+  store: string
+): boolean {
+  if (!core?.bomb_copy) return false
+  bomb_words.set([number, position.x, position.y, position.z, velocity.x, velocity.y, velocity.z, clock, shooter])
+  const done = core.bomb_copy(new Uint8Array(bomb_words.buffer), store)
+  if (typeof done === 'string') console.error('flight bomb:', done)
+  return done === true
+}
+export function flight_bomb_fall(dt: number): Bomb[] | null {
+  if (!core?.bomb_fall) return null
+  const told = core.bomb_fall(dt, new Uint8Array(bomb_out.buffer))
+  if (typeof told === 'string') {
+    console.error('flight bomb:', told)
+    return null
+  }
+  const out: Bomb[] = []
+  for (let k = 0; k < bomb_out[0]; k++) {
+    const at = 1 + k * BOMB_RECORD
+    out.push({
+      number: bomb_out[at],
+      position: { x: bomb_out[at + 1], y: bomb_out[at + 2], z: bomb_out[at + 3] },
+      velocity: { x: bomb_out[at + 4], y: bomb_out[at + 5], z: bomb_out[at + 6] },
+      fate: bomb_out[at + 7],
+    })
+  }
+  return out
 }
 
 // flight_wake reports what the pilot's core was handed on its last frame - how

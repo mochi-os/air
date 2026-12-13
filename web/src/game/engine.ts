@@ -37,7 +37,7 @@ import {
   world_say,
   type Join as NetJoin,
 } from './net'
-import { flight_cruise, flight_climb, flight_power, flight_load, flight_ready, flight_failure, flight_init, flight_set, flight_get, flight_frame, flight_interval, flight_debt, flight_debris_lay, flight_debris_meet, flight_mark, flight_ack, flight_level, flight_approach, flight_stores, flight_clear, flight_plan, flight_speed, flight_steer, flight_voyage, flight_carrier, flight_deck, flight_reframe, flight_wind, flight_footing, flight_version, flight_wake_shed, flight_wake, steps as flight_steps, STATE, battle_hulk, battle_racks, battle_volley, battle_fly, battle_blast, battle_progress, BATTLE, bandit_init, bandit_spawn, bandit_mirror, bandit_menace, bandit_step, bandit_mode, WARHEAD, round_launch, round_step, round_ladder, round_distract, round_drop, flight_catalog, bandit_coast, heater_ladder, bandit_journal, joust_opening } from './flight'
+import { flight_cruise, flight_climb, flight_power, flight_load, flight_ready, flight_failure, flight_init, flight_set, flight_get, flight_frame, flight_interval, flight_debt, flight_debris_lay, flight_debris_meet, flight_bomb_drop, flight_bomb_copy, flight_bomb_fall, BOMB_FALLING, BOMB_BURST, flight_mark, flight_ack, flight_level, flight_approach, flight_stores, flight_clear, flight_plan, flight_speed, flight_steer, flight_voyage, flight_carrier, flight_deck, flight_reframe, flight_wind, flight_footing, flight_version, flight_wake_shed, flight_wake, steps as flight_steps, STATE, battle_hulk, battle_racks, battle_volley, battle_fly, battle_blast, battle_progress, BATTLE, bandit_init, bandit_spawn, bandit_mirror, bandit_menace, bandit_step, bandit_mode, WARHEAD, round_launch, round_step, round_ladder, round_distract, round_drop, flight_catalog, bandit_coast, heater_ladder, bandit_journal, joust_opening } from './flight'
 import { journal_notes } from './journal'
 import { due as checkpoint_due, save as checkpoint_save, FLYING as CHECKPOINT_FLYING, SORTIE as CHECKPOINT_SORTIE } from './checkpoint'
 import { SEEKERS, seeker_sight, seeker_break, seeker_steer } from './seeker'
@@ -104,7 +104,7 @@ import moon_day_url from '../assets/moon-day.png?url'
 import moon_night_url from '../assets/moon-night.png?url'
 import { DAY as MOON_DAY, NIGHT as MOON_NIGHT, SIZE as MOON_SIZE } from './moon'
 import { asset as asset_bytes, progress as load_progress } from './preload'
-import { Recorder, stamp, channels, MIDWAY, airspeed, WRECK_KIND, SPLASH_KIND, rwr_read } from './acmi'
+import { Recorder, stamp, channels, MIDWAY, airspeed, WRECK_KIND, SPLASH_KIND, BOMB_KIND, rwr_read } from './acmi'
 import { between, settle, theatre, HOME, DEGREE, point as earth_point, placed as earth_placed, vector as earth_vector, attitude as earth_attitude, tangent as earth_tangent, centred as earth_centred } from './earth'
 import { Globe, project as globe_project, heading as globe_heading, step as globe_step, ring as globe_ring, offset as globe_offset } from './globe'
 import * as navigate from './navigation'
@@ -4865,6 +4865,88 @@ function falling_update(dt){
 		f.piece.position.addScaledVector(f.vel,dt);
 		f.piece.rotation.x+=f.spin.x*dt; f.piece.rotation.y+=f.spin.y*dt; f.piece.rotation.z+=f.spin.z*dt;
 		if(f.age>15||sunk(f.piece.position.x,f.piece.position.y,f.piece.position.z)){ scene.remove(f.piece); falling.splice(i,1); } } }
+// Bombs (#36): each bomb released falls in the flight core (world wasm bomb.go), by the Go the world server flies it
+// with. Single player releases its own there, and their fuzes burst them. A match's client copies each bomb the server
+// says a jet let go, its own included, flies the copy to draw it, and draws the burst where the server says the fuze
+// went off. bombs keeps each by its number: its kind, the jet that let it go, where it is and how fast it goes, a copy
+// of its store's node off that jet when the jet's model has one, and whether a match's copy has landed, awaiting the
+// server's word. bomb_ends keeps those done since the recorder's last sample; bomb_owed is a match's release the next
+// sample carries; bomb_numbers counts single player's.
+const bombs=new Map(), bomb_ends=[], BOMB_LANDED=10;   // a landed copy waits this long, s, for the server's burst
+let bomb_numbers=0, bomb_owed=null;
+// bomb_release lets the bombs on the stations given go (#36), with the fuzing of the selected weapon's program in use: in
+// a mission open to air-to-ground, in A/G master mode with the ARM conditions met, the jet flying and a joust past its
+// merge, from each station holding the selected weapon. Single player releases each in the core; a match asks the
+// server on the next sample, which releases them at its tick by the same rules. Either way they come off the loadout
+// here at once. Returns the stations released. #22's release button calls it with the stations its program's QTY, MULT
+// and INT choose; until then a developer's probe does (dev_release).
+function bomb_release(stations){
+	if(!running||!flight_active||!ground_rule||crash_t>0||ownship.grounded||weapons_hold||master!=="ag"||!armament.armed(arms,arm_sense())) return [];
+	const program=delivery.current(sms_delivery), kind=sms_delivery.selected; if(!program||!stores_ordnance[kind]) return [];
+	const lo=ownship.loadout||loadout(), next=stores_normalize(lo), gone=[];
+	for(const station of stations){ const key=String(station), slot=next[key];
+		if(!slot||slot.stores[0]!==kind) continue;   // a station named again holds none by then
+		if(!MULTIPLAYER){ const number=++bomb_numbers;
+			if(!flight_bomb_drop(kind,station,number,program.mechanical,program.electronic)) continue;
+			bomb_add(number,kind,ownship,bomb_piece(ownship,kind+key),ownship.pos,{ x:ownship.velx||0, y:ownship.vely||0, z:ownship.velz||0 }); }
+		slot.stores=slot.stores.map(()=>"");
+		gone.push(station); }
+	if(!gone.length) return [];
+	if(MULTIPLAYER) bomb_owed={ stations:[...new Set([...(bomb_owed?bomb_owed.stations:[]),...gone])], mechanical:program.mechanical, electronic:program.electronic };   // two releases before a sample goes ride it together
+	assign_loadout(ownship,next);
+	return gone; }
+// bomb_piece copies a bomb's store node off the jet that carried it, as it hung there, into the world; null when the
+// jet's model has none (a store not modelled yet, or a jet not drawn).
+function bomb_piece(st,name){ const node=st&&st.racks&&st.racks.nodes&&st.racks.nodes[name]; if(!node||!node.parent) return null;
+	const piece=node.clone(true);
+	node.parent.updateWorldMatrix(true,false);
+	piece.applyMatrix4(node.parent.matrixWorld);
+	piece.visible=true; piece.traverse(o=>{ o.layers.enable(0); });   // world furniture, as separate_debris has it: the store may already be off the jet, and hidden there
+	scene.add(piece);
+	return piece; }
+function bomb_add(number,store,owner,piece,position,velocity){
+	bombs.set(number,{ store, owner, piece, position:new THREE.Vector3(position.x,position.y,position.z), velocity:new THREE.Vector3(velocity.x,velocity.y,velocity.z), landed:null }); }
+// bombs_update flies the bombs on by dt and draws them, a store's copy turned to its flight path. Single player's that
+// end burst or fall dead here; a match's copy that lands is put away, and waits for the server's burst a while. One
+// the core no longer flies (a new mission's reset) goes.
+const _bomb_was=new THREE.Vector3(), _bomb_now=new THREE.Vector3(), _bomb_turn=new THREE.Quaternion();
+function bombs_update(dt){ if(!bombs.size) return;
+	const told=flight_bomb_fall(dt); if(!told) return;
+	const seen=new Set();
+	for(const t of told){ const b=bombs.get(t.number); if(!b) continue;
+		seen.add(t.number);
+		_bomb_was.copy(b.velocity).normalize();
+		b.position.set(t.position.x,t.position.y,t.position.z); b.velocity.set(t.velocity.x,t.velocity.y,t.velocity.z);
+		if(b.piece){ _bomb_now.copy(b.velocity).normalize(); b.piece.position.copy(b.position); if(_bomb_was.lengthSq()>0.5&&_bomb_now.lengthSq()>0.5) b.piece.quaternion.premultiply(_bomb_turn.setFromUnitVectors(_bomb_was,_bomb_now)); }
+		if(t.fate===BOMB_FALLING) continue;
+		if(!MULTIPLAYER){ bomb_end(t.number,t.fate===BOMB_BURST?"burst":"dud",b.position); continue; }
+		if(b.piece){ scene.remove(b.piece); b.piece=null; }
+		b.landed=sim_time; }
+	for(const [number,b] of bombs) if(b.landed!==null?sim_time-b.landed>BOMB_LANDED:!seen.has(number)){ if(b.piece) scene.remove(b.piece); bombs.delete(number); } }
+// bomb_end ends a bomb where it met something: a burst draws its explosion, at sea as spray; and the recording writes
+// its end once, on the next sample.
+function bomb_end(number,fate,at,owner){ const b=bombs.get(number);
+	if(b){ bombs.delete(number); if(b.piece) scene.remove(b.piece); }
+	if(fate==="burst") explosion_at(at.x,at.y,at.z,bomb_wet(at)?"water":undefined);
+	const who=b?b.owner:owner;
+	if(cfg.record&&who&&bomb_ends.length<ENDS) bomb_ends.push({ number, store:b?b.store:"", owner:who, position:new THREE.Vector3(at.x,at.y,at.z), velocity:b?b.velocity.clone():new THREE.Vector3(), fate }); }
+// bomb_copied copies a bomb the server says a jet let go (#36), from the state it left at, in the server's frame.
+function bomb_copied(e,slot){ if(!net||!flight_active||!Array.isArray(e.position)||!Array.isArray(e.velocity)) return;
+	const number=Number(e.number), station=Number(e.station), store=String(e.store||"");
+	if(!Number.isSafeInteger(number)||number<0||bombs.has(number)) return;
+	const p=theatre_point({ x:+e.position[0], y:+e.position[1], z:+e.position[2] }), v=earth_vector(theatre.inward,{ x:+e.velocity[0], y:+e.velocity[1], z:+e.velocity[2] });
+	if(![p.x,p.y,p.z,v.x,v.y,v.z].every(Number.isFinite)) return;
+	if(!flight_bomb_copy(number,p,v,Number.isFinite(+e.clock)?+e.clock:0,slot,store)) return;
+	const owner=slot===net.slot?ownship:remotes.get(slot)||null;
+	bomb_add(number,store,owner,Number.isInteger(station)?bomb_piece(owner,store+station):null,p,v); }
+// bomb_burst is the server's word that a bomb's fuze went off (#36), or that it fell dead.
+function bomb_burst(e,slot){ if(!net||!Array.isArray(e.position)) return;
+	const p=theatre_point({ x:+e.position[0], y:+e.position[1], z:+e.position[2] }); if(![p.x,p.y,p.z].every(Number.isFinite)) return;
+	bomb_end(Number(e.number),e.dud?"dud":"burst",p,slot===net.slot?ownship:remotes.get(slot)||null); }
+// bomb_wet: whether a bomb ended at the sea, which spray rather than fire marks: within a metre of it.
+function bomb_wet(at){ _sunk.x=at.x; _sunk.y=at.y; _sunk.z=at.z; return theatre.frame.altitude(_sunk)<1; }
+if(DEV_MODE) (dev_global as any).dev_release=(stations:number[])=>({ released:bomb_release(stations), falling:[...bombs].map(([number,b])=>({ number, store:b.store, position:b.position.toArray(), velocity:b.velocity.toArray() })) });   // dev: the release #22's button will make, and the bombs falling
+function bombs_clear(){ for(const b of bombs.values()) if(b.piece) scene.remove(b.piece); bombs.clear(); bomb_ends.length=0; bomb_owed=null; }
 // departure_names lists the catalog entries a jettison removes from a slot —
 // the debris to spawn. 'stores' keeps the fixture hardware on the jet.
 function departure_names(station, slot, what){
@@ -6933,6 +7015,7 @@ function theatre_carry(was,r){
 	for(const m of missiles) if(m.active){ moved_fields(m,"px","py","pz"); if(m.lx!==undefined) moved_fields(m,"lx","ly","lz"); turned_fields(m,"vx","vy","vz"); }   // the round, and the flare's lure a blinded heater steers for: left behind, it lay 4 km off in the new frame
 	for(const rig of contrails) for(let k=0;k<rig.n;k++){ moved_at(rig.cx,rig.cy,rig.cz,k); turned_at(rig.ox,rig.oy,rig.oz,k); turned_at(rig.fx,rig.fy,rig.fz,k); }
 	for(const f of falling) turned(f.vel);
+	for(const b of [...bombs.values(),...bomb_ends]){ moved(b.position); turned(b.velocity); }   // their pieces are the scene's, carried above
 	for(const q of soot_queue) moved(q);
 	for(const t of RADAR.tracks){ moved(t); turned_fields(t,"vx","vy","vz"); }
 	for(const b of RADAR.bricks){ _carried.x=b.x; _carried.y=0; _carried.z=b.z; moved(_carried); b.x=_carried.x; b.z=_carried.z; }   // a paint's plan position: the frames lean apart too little for its height to matter
@@ -9326,6 +9409,7 @@ function recording_sample(){
 				...(m.motor!==undefined?{motor:m.motor}:{}),   // the motor still burning this step (#205): a replay lights the flame from it
 				...(grace?{fate:m.fate||"lost",killed:!!m.killed,...(m.burst!==undefined?{burst:m.burst,closure:m.closure,when:m.fated,judged:m.judged,...(m.off?{off:m.off}:{})}:{})}:{}) } }); }
 	if(MULTIPLAYER&&net) darts_record(list,recorded(ownship));
+	bombs_record(list,recorded);
 	if(carrier_model) list.push({ id:3, x:CARRIER.x, y:theatre.frame.sea(CARRIER.x,CARRIER.z).point.y, z:CARRIER.z, roll:0, pitch:0, yaw:(degrees(Math.atan2(CARRIER_C,CARRIER_S))+360)%360,   // the ship under way, by its compass heading: a replay poses the carrier from it, and Tacview draws it
 		name:"Gerald R. Ford", label:SHIP.ident, colour:"Blue", kind:"Sea+Watercraft+AircraftCarrier" });
 	for(const o of list){ const p=worldward(o); o.x=p.x; o.y=p.y; o.z=p.z; }   // a recording keeps the world frame, Earth-centred: the engine's moves under it
@@ -9381,6 +9465,16 @@ function darts_record(list,shooter){ const age=(performance.now()-(net.dartsAt||
 				...(d.target>=0&&remotes.has(d.target)?{ target:10+d.target }:{}) } }); } }   // what it goes for, under the id the jet is recorded by (#298): a replay's weapon view looks at and marks it
 function splash_note(at){ if(splashes.length<ENDS) splashes.push(worldward(at)); }
 function splashes_record(list){ for(const p of splashes.splice(0)) list.push({ id:SPLASH_OBJECT+splash_count++, x:p.x, y:p.y, z:p.z, roll:0, pitch:0, yaw:0, name:"Splash", label:"", colour:"Orange", kind:SPLASH_KIND, data:{ fate:"splash" } }); }
+// bombs_record writes each bomb falling as its own object, under its number, and each done since the last sample once
+// more with its fate (#36): burst, or dud for one whose fuze did not function.
+const BOMB_OBJECT=2097152, BOMB_NAMES={ blu111:"BLU-111" };   // a bomb's recorded id is its number past this, clear of the darts' sixteen bits
+function bombs_record(list,recorded){ const degrees=(v)=>v*180/Math.PI;
+	const object=(number,b,shooter)=>({ id:BOMB_OBJECT+number, x:b.position.x, y:b.position.y, z:b.position.z, roll:0,
+		pitch:degrees(Math.atan2(b.velocity.y,Math.hypot(b.velocity.x,b.velocity.z)||1)), yaw:(degrees(Math.atan2(b.velocity.x,-b.velocity.z))+360)%360,
+		name:BOMB_NAMES[b.store]||"Bomb", label:"", colour:list.find(o=>o.id===shooter)?.colour??"Orange", kind:BOMB_KIND, round:{ shooter } });
+	for(const [number,b] of bombs){ const shooter=b.owner?recorded(b.owner):undefined; if(shooter!==undefined) list.push(object(number,b,shooter)); }
+	for(const end of bomb_ends.splice(0)){ const shooter=recorded(end.owner); if(shooter===undefined) continue;
+		const o=object(end.number,end,shooter); o.round.fate=end.fate; list.push(o); } }
 // recording_file renders what is buffered; null when nothing was captured.
 function recording_file(){
 	if(!recorder.length||!record_started) return null;
@@ -10636,6 +10730,8 @@ function playback_life(pose){ const track=playback.tracks.get(playback.own), las
 	if(end&&end.Fate){ ownship.fate=end.Fate; own_killer=end.Killer||""; ejected=end.Eject==="1"; crash_t=3.0; }
 	else if(crash_t>0){ ownship.fate=undefined; own_killer=""; ejected=false; crash_t=0; } }
 // playback_splash draws a wreck meeting the sea, once: its object stands for the sample it happened on.
+// playback_bomb draws a recorded bomb's burst where it went off (#36), once; the bomb itself waits for its model (#1).
+function playback_bomb(pose){ if(!pose.final||pose.properties.Fate!=="burst"||playback_gone.has(pose.id)) return; playback_gone.add(pose.id); explosion_at(pose.x,pose.y,pose.z,bomb_wet(pose)?"water":undefined); }
 function playback_splash(pose){ if(playback_gone.has(pose.id)) return; playback_gone.add(pose.id); explosion_at(pose.x,pose.y,pose.z,"water"); }
 // playback_wreck draws a recorded wreck (#185) as a match draws one: its own airframe, its fire, and the burst of a ram.
 function playback_wreck(pose,dt){ let w=null; for(const x of wrecks) if(x.number===pose.id) w=x;
@@ -10825,6 +10921,7 @@ function playback_step(frame){ const dt=playback_held?0:frame;
 			if(playback.own>=0&&parseInt(pose.properties.Parent||"",16)===playback.own) mine.push(pose);   // the pilot's own, for the weapon view
 			if(pose.final&&(pose.properties.Fate==="fuse"||pose.properties.Fate==="destruct")&&!playback_gone.has(pose.id)){ playback_gone.add(pose.id); explosion_at(pose.x,pose.y,pose.z); }   // its warhead, where it went off: on a target, or a spent 9M's timed fuze (#302)
 			continue; }
+		if(type===BOMB_KIND){ playback_bomb(pose); continue; }
 		if(type.includes("Watercraft")){ carrier_place(pose,pose.yaw*D2R); continue; }   // the ship where the recording has it: its yaw is the compass heading
 		if(type===WRECK_KIND){ seen.add(pose.id); playback_wreck(pose,dt); continue; }
 		if(type===SPLASH_KIND){ playback_splash(pose); continue; }
@@ -11126,6 +11223,7 @@ function fly_player(dt){
 		const world=flight_world();
 		flight_reframe(theatre.frame.latitude,theatre.frame.longitude);   // the core's positions are the engine's frame's, whichever it was left in
 		if(!flight_init(world)){ notice(translate("FLIGHT CORE FAILED")); return; }
+		bombs_clear();   // the core's went with its init
 		if(MULTIPLAYER) flight_voyage(ship_track||net.welcome.spawn.ship); else flight_plan();   // the ship under way: a match's track from the server, planned here in single player
 		carrier_pose(flight_get()[STATE.time]||0); if(MULTIPLAYER) placed=null; else carry_start();
 		joust_drawn(); flight_active=true; flight_push();
@@ -11155,7 +11253,7 @@ function fly_player(dt){
 	if(!MULTIPLAYER) flight_steer(); carrier_pose(out[STATE.time]);   // the ship where the jet's clock has it: the deck drawn is the deck flown
 	nav_ready();   // a fresh flight's suite, from the pose the core just gave and before this frame's cautions
 	emergency_update(dt/world_rate(), keys.has(key_of("jettison.emergency"))||glance-emergency_clicked<EMERGENCY_HOLD);   // the pairs go 0.3 s apart of the pilot's time for as long as the button is held: time compression does not turn a press into a full jettison   // #18: the held striped button — pairs release while held
-	carriage_update(dt); falling_update(dt);
+	carriage_update(dt); falling_update(dt); bombs_update(dt);
 	if(!MULTIPLAYER){   // SP damage cascade: fires, fuses, sheds — judged by the same Go as the server
 		if(harm_pending&&battle_tick>2){ apply_harm(harm_pending); harm_pending=null; }   // frame-gated: headless captures render only a handful of frames
 		if(blast_list){ if(!blasts) blasts=new Blasts(blast_list,sim_time+3); const b=blasts.due(sim_time); if(b) blast_fire(b); }   // &blast: the first burst three seconds into the flight, then each after the last report has landed
@@ -14018,6 +14116,8 @@ function net_event(e){ const slot=Number(e.slot);
 		else { const st=remotes.get(slot); if(st){ remote_racks(st,slot); st.msl=remote_magazine(st); rearm_order(st); update_rails(st,st.msl); st.downed=false; } }   // a fresh jet comes with fresh rails: his own loadout's, not the player's, and the loadout the roster just regranted him before its count, or a jettison's short rack would carry into the new life
 		break;
 	case "store": { const st=(net&&slot===net.slot)?ownship:remotes.get(slot); if(st&&e.name) ignite(st,String(e.name)); break; }   // a round's motor caught fire on that jet's rail: it goes first in the launch order, and its fire is drawn until it leaves
+	case "bomb": bomb_copied(e,slot); break;   // a jet let a bomb go (#36): its copy falls here as the server's does
+	case "burst": bomb_burst(e,slot); break;   // its fuze went off, or it fell dead (#36)
 	case "missile":
 		if(net&&slot===net.slot){ if(launch_missile(ownship,remotes.get(Number(e.target))||null)){ if(!cheat("ammunition")) ownship.msl=Math.max(0,(ownship.msl|0)-1); audio_launch(); update_rails(ownship,ownship.msl); } }   // our own heater flew: its visual after what the server's seeker took
 		else if(net){ const st=remotes.get(slot); if(st&&st.msl>0){ st.msl--; update_rails(st,st.msl); } }   // his wingtip empties as he shoots
@@ -14102,13 +14202,13 @@ function net_frame(dt){
 		reheat:ownship.burner??0, brake:input.brake, bypass:!guarded(), emergency:gear_emergency, mechanical:c?c.mechanical:false, spin:spin_switch==="rcvy", uncooled:uncooled(), wing:transfer.wing, centre:transfer.centre, trim:input.trim||0, lean:input.lean||0, reset:reset_owed, onspeed:onspeed_owed, reverted:c?c.reverted:false, held:c?c.held:wing_kept(), flap:flap_select,
 		gear:handle_down(ownship), hook:(ownship.hookTarget??0)>0.5, probe:(ownship.probeTarget??0)>0.5,   // wire gear/hook: true = down/deployed
 		override:c?c.override:false, retract:bar_switch==="retract"&&!!ownship.grounded, unlocked:fold_handle!=="lock", dump:fuel_dump, port:secured[0], starboard:secured[1], steering,
-		fire:input.guns&&!ownship.launching&&(ownship.gear??0)>0.98, flare:flare_flag, chaff:chaff_flag, missile:missile_flag, radar:fox3_flag, visual:fox3_flag&&fox3_visual, track:fox3_flag?fox3_track:-1, jammer:jammer_armed(), eject:eject_flag, solo:solo_flag, extinguish:extinguish_flag, status:status_own(), seeker:seeker_now.line?seeker_wire(seeker_now.line):null, watched:watched_dart() };
+		fire:input.guns&&!ownship.launching&&(ownship.gear??0)>0.98, flare:flare_flag, chaff:chaff_flag, missile:missile_flag, radar:fox3_flag, visual:fox3_flag&&fox3_visual, track:fox3_flag?fox3_track:-1, jammer:jammer_armed(), eject:eject_flag, solo:solo_flag, extinguish:extinguish_flag, status:status_own(), seeker:seeker_now.line?seeker_wire(seeker_now.line):null, watched:watched_dart(), release:bomb_owed??undefined };
 	// The step count rides the sample (#176): the server applies it for exactly
 	// the ticks the core integrated, so the acknowledged state and the marked
 	// state are the same instant. marked_steps is reset by the mark below, so
 	// this read and that one see the same number.
 	const sequence=net.input({...sample, steps:marked_steps});
-	if(sequence>0){ flare_flag=false; solo_flag=false; chaff_flag=false; missile_flag=false; fox3_flag=false; fox3_visual=false; fox3_track=-1; extinguish_flag=false; onspeed_owed=false; reset_owed=false; }   // not the eject: it is held until the server's word of this life's end comes (net_event), since an edge rides three samples, and three lost left the seat fired here and the pilot in his jet there. The server takes it once a life
+	if(sequence>0){ flare_flag=false; solo_flag=false; chaff_flag=false; missile_flag=false; fox3_flag=false; fox3_visual=false; fox3_track=-1; extinguish_flag=false; onspeed_owed=false; reset_owed=false; bomb_owed=null; }   // not the eject: it is held until the server's word of this life's end comes (net_event), since an edge rides three samples, and three lost left the seat fired here and the pilot in his jet there. The server takes it once a life
 	// Prediction: the wire sample IS the sample the core flew, so the mark ring
 	// replays exactly what the server applies. The mark covers every fixed step
 	// since the previous send (input sends are capped at the tick rate).

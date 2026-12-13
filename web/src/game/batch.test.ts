@@ -14,7 +14,7 @@ import type { InputSample } from './net'
 const sample = (over: Partial<InputSample> = {}): InputSample => ({
   pitch: -0.123456789, roll: 0.123456789, yaw: 0.0123456789, throttle: 0.87654321, speedbrake: 0.25, reheat: 0.5, brake: false, bypass: false, emergency: false, mechanical: false, spin: false, uncooled: false,
   wing: 0, centre: 0, steering: 0, trim: 0, lean: 0, reset: false, flap: 0, unlocked: false, gear: false, hook: false, probe: false, eject: false, override: false, retract: false, dump: false, port: false, starboard: false, fire: false, flare: false, chaff: false, missile: false, radar: false, jammer: false,
-  solo: false, extinguish: false, onspeed: false, reverted: false, held: 0, visual: false, track: -1, status: { reply: true, challenge: true, link: true, antenna: 'both', tracks: [], deaf: false }, seeker: null, watched: -1, steps: 1, ...over,
+  solo: false, extinguish: false, onspeed: false, reverted: false, held: 0, visual: false, track: -1, status: { reply: true, challenge: true, link: true, antenna: 'both', tracks: [], deaf: false }, seeker: null, watched: -1, release: undefined, steps: 1, ...over,
 })
 const filled = (samples: InputSample[], from = 100) => { const batch: Queued[] = []; samples.forEach((s, k) => queue(batch, s, from + k)); return batch }
 // read unpacks a queued sample's controls as the world server's unpack does.
@@ -92,18 +92,26 @@ describe('the input batch', () => {
     expect(filled([sample(), sample()]).map((s) => s.watched)).toEqual([undefined, -1])
     expect(filled([sample({ watched: 0 })])[0].watched).toBe(0) // the round numbered 0 after the count wraps is a round
   })
+  it('carries a bomb release on every copy of its sample, and none on a sample without one (#36)', () => {
+    const release = { stations: [2, 8], mechanical: 'off', electronic: 'delay1' }
+    const batch = filled([sample(), sample({ release }), sample()])
+    expect(batch.map((s) => s.release)).toEqual([undefined, release, undefined]) // the server takes it once, with its own sample, from whichever copy reaches it
+    expect('release' in batch[0]).toBe(false)
+    expect(filled([sample({ release }), sample(), sample()]).map((s) => s.release)).toEqual([release, undefined, undefined]) // still on the oldest copy, two samples on
+  })
   it('carries all three samples of the busiest datagram well inside the 1,024 bytes Chrome reports (#294)', () => {
     // Every switch set, sixteen tracks, the helmet's line at its widest, the weapon
     // view riding a round and sequences past 65,535, which CBOR writes in five bytes:
     // 1,106-1,115 bytes with named fields, so Chrome's report shed a sample.
     const tracks = Array.from({ length: 16 }, (_, k) => 40 + k)
     const all = Object.fromEntries(SWITCHES.map((name) => [name, true]))
-    const busy = sample({ ...all, held: 526, trim: 1, lean: -1, track: 99, status: { reply: true, challenge: true, link: true, antenna: 'lower', tracks, deaf: true }, seeker: [-17999, -8999], watched: 65535 })
+    const release = { stations: [2, 3, 4, 5, 6, 7, 8], mechanical: 'both', electronic: 'delay2' } // every bomb station at once (#36)
+    const busy = sample({ ...all, held: 526, trim: 1, lean: -1, track: 99, status: { reply: true, challenge: true, link: true, antenna: 'lower', tracks, deaf: true }, seeker: [-17999, -8999], watched: 65535, release })
     const batch = filled([busy, busy, busy], 2 ** 31)
     const size = cbor_encode({ kind: 'input', inputs: batch }).length
     expect(BUDGET).toBe(1024)
     expect(datagram(batch, BUDGET)).toEqual(cbor_encode({ kind: 'input', inputs: batch })) // whole: nothing shed
-    expect(size).toBeLessThanOrEqual(430) // measured 429: a sample's names were three quarters of it
+    expect(size).toBeLessThanOrEqual(610) // measured 609 with a release of every bomb station on each sample (#36), 429 without: a sample's names were three quarters of it
   })
   it('sheds the oldest samples of a datagram past its limit, down to the newest alone (#289)', () => {
     const batch = filled([sample(), sample(), sample()])
