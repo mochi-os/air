@@ -107,6 +107,7 @@ function rig(contacts: { id: string; x: number; y: number; z: number; vx?: numbe
     lift('sensor'),
     lift('aacq'),
     lift('acm_press'),
+    'const surfaced=()=>false;',   // A/A: the ground modes are ground.test.ts's
   ].join('\n')
   const run = new Function(
     'Radar',
@@ -320,7 +321,7 @@ describe('the RDR page draws the scan volume', () => {
        const RADAR=new Radar();
        const radar_cursor={ azimuth:0, range:20*NM };
        const ownship={ pos:{x:0,y:6096,z:0}, gauges:{heading:0}, speed:250, fwd:{x:0,y:0,z:-1} };
-       const attack_cue=()=>cue, breakaway=()=>{};
+       const attack_cue=()=>cue, breakaway=()=>{}, surfaced=()=>false;
        const theatre={ frame:{ altitude:(p)=>p.y } };   // the frame's level the sea's here: a flat test world
        ${[lift('radar_own'), lift('ddi_legend'), lift('rdr_x'), lift('rdr_y'), lift('rdr_stick'), lift('rdr_star'), lift('_rdr_at'), lift('rdr_height'), lift('rdr_block'), lift('ddi_rdr')].join('\n')}
        set(RADAR);
@@ -807,7 +808,7 @@ describe('the HUD box: what the pilot has designated, and nothing else', () => {
     expect(lift('seeker_look')).not.toMatch(/0\.866/) // no cone on the client: the seeker's own 2.5° field about its line
     expect(lift('seeker_look')).toMatch(/if\(master!=="9m"\|\|pa\|\|!seeker_aboard\(\)\)/)
     expect(hud).toMatch(/const look=lockon\?quarry\.pos:seeker_now\.line\?_seek_look\.copy\(camera\.position\)\.addScaledVector\(seeker_now\.line,1000\):null;/) // the seeker circle on its heat, boxed or not
-    expect(lift('radar_step')).toMatch(/RADAR\.step\(dt,radar_own\(\),contacts\(\)\); radar_stamp=sim_time;\n\tradar_held\(\);/) // stamped with the world's clock, which filed carries a trackfile on from
+    expect(lift('radar_step')).toMatch(/RADAR\.step\(dt,radar_own\(\),contacts\(\)\); radar_stamp=sim_time;\n\tagr=radar_agr\(\);\n\tradar_held\(\);/) // stamped with the world's clock, which filed carries a trackfile on from
   })
 
   it('designates the bandit alone as a match designates its remotes: the acquire key, the TWS L&S, the ACM cone', () => {

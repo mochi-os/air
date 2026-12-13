@@ -18,6 +18,8 @@ import {
   pick,
   WIDTHS,
   BARS,
+  REACH,
+  ranging,
   type RadarTarget,
 } from './radar'
 
@@ -638,5 +640,62 @@ describe('boresight', () => {
     // takes no such argument, so a caller cannot reintroduce it here.
     expect(boresight.length).toBe(2)
     expect(boresight('joust', 'merge')).toBe(boresight('joust', 'merge'))
+  })
+})
+
+// Air-to-ground ranging (AGR): the slant range along the line the mission
+// computer points the radar, to where it first meets the ground or the sea.
+describe('air-to-ground ranging', () => {
+  const north = { x: 0, y: 0, z: -1 } // the nose, level and heading north
+  const down = (degrees: number) => ({ x: 0, y: -Math.sin((degrees * Math.PI) / 180), z: -Math.cos((degrees * Math.PI) / 180) }) // a line ahead, that far below the horizon
+  const flat = (_x: number, y: number) => y <= 0 // the sea, or level ground at its height
+
+  it('measures the slant range to the ground along its line, to under a metre', () => {
+    expect(ranging(own, north, down(30), flat)).toBeCloseTo(6000, 0) // 3,000 m up, 30° down
+    expect(Math.abs(ranging(own, north, down(45), flat)! - 3000 * Math.SQRT2)).toBeLessThan(1)
+  })
+
+  it('stops at the first ground the line meets: a ridge short of the point', () => {
+    const ridge = (_x: number, y: number, z: number) => y <= 0 || (z < -2000 && z > -2400 && y <= 2500)
+    const r = ranging(own, north, down(20), ridge)!
+    expect(r).toBeLessThan(3000 / Math.sin((20 * Math.PI) / 180)) // short of where the line meets the plain
+    expect(Math.abs(r * Math.cos((20 * Math.PI) / 180) - 2000)).toBeLessThan(1) // on the ridge's near face
+  })
+
+  it('ranges in a steep dive: the gimbal is measured off the nose, not the horizon', () => {
+    const dive = down(70) // the nose 70° down, and the line along it
+    expect(ranging(own, dive, dive, flat)).toBeCloseTo(3000 / Math.sin((70 * Math.PI) / 180), 0)
+    expect(ranging(own, north, down(80), flat), 'level, 80° below the nose: past the gimbal').toBeNull()
+  })
+
+  it('cannot range behind or into the sky, or past its reach', () => {
+    expect(ranging(own, north, { x: 0, y: -0.6, z: 0.8 }, flat), 'behind the jet').toBeNull()
+    expect(ranging(own, north, down(-10), flat), 'above the horizon').toBeNull()
+    expect(ranging({ ...own, y: 9000 }, north, down(1), flat), 'a grazing line meets the sea past its reach').toBeNull()
+    expect(REACH).toBe(20 * NM)
+    expect(ranging(own, north, down(30), flat, 5000), 'a shorter reach').toBeNull()
+  })
+
+  it('cannot range from under the surface', () => {
+    expect(ranging({ ...own, y: -5 }, north, down(30), flat)).toBeNull()
+  })
+})
+
+// In the air-to-ground modes the set leaves the air: one or the other, as the
+// APG-73 is.
+describe('the air-to-ground modes', () => {
+  it('drop the air picture: no search, no trackfile and no lock, and no ACM condition commanded', () => {
+    const radar = new Radar()
+    radar.designate(7)
+    swept(radar, [beam], 1)
+    expect(radar.stt).toBe(7)
+    radar.auto = true
+    radar.surface = true
+    swept(radar, [beam], 2)
+    expect([radar.stt, radar.ls, radar.tracks, radar.bricks, radar.auto]).toEqual([null, null, [], [], false])
+    expect(radar.emitter(), 'still transmitting, on the ground').toBe(1)
+    radar.surface = false
+    swept(radar, [beam], 4)
+    expect(radar.bricks.length, 'back in A/A it searches again').toBeGreaterThan(0)
   })
 })

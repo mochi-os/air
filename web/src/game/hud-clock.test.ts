@@ -129,7 +129,7 @@ describe('the lower-right data block', () => {
   it('reads the TACAN block as slant range and ident, and draws no push clock', () => {
     expect(data).not.toBe('')
     expect(block()).toEqual(['10.0 NIM'])
-    expect(data).toMatch(/const steer=hud_steer\(\);\n\t\tif\(steer&&steer\.range!=null\)/) // the steering the HSI has selected: here the TACAN's fix
+    expect(data).toMatch(/const steer=hud_steer\(\);[^\n]*\n\t\tif\(steer&&steer\.range!=null&&/) // the steering the HSI has selected: here the TACAN's fix
   })
 
   // NWS and NWS HI share ATC's place above the distance display while nosewheel
