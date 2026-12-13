@@ -56,7 +56,7 @@ import { rig as joints_rig, pose as joints_pose, roll as wheel_roll, schedule as
 import { advance as gear_advance, settled as gear_settled, type Timeline as GearTimeline } from './gear'
 import { rounds as hang_rounds, parts as hang_parts, place as hang_place, KINDS as round_kinds } from './hang'
 // #57 parked: import { start as head_start, shape as head_shape, Euro as HeadEuro } from './head'
-import { Radar, boresight, ranging as radar_range, notched as radar_notched, fixes as radar_fixes, geometry as radar_geometry, pick as radar_pick, WIDTHS as RADAR_WIDTHS, SCALES as RADAR_SCALES, BARS as RADAR_BARS, TILT as RADAR_TILT, GIMBAL as RADAR_GIMBAL, FRAME as RADAR_FRAME } from './radar'
+import { Radar, Picture as RadarPicture, COLUMNS as MAP_COLUMNS, ROWS as MAP_ROWS, LEVELS as MAP_LEVELS, boresight, ranging as radar_range, notched as radar_notched, fixes as radar_fixes, geometry as radar_geometry, pick as radar_pick, WIDTHS as RADAR_WIDTHS, SCALES as RADAR_SCALES, BARS as RADAR_BARS, TILT as RADAR_TILT, GIMBAL as RADAR_GIMBAL, FRAME as RADAR_FRAME } from './radar'
 import { Rwr, threats, arrived as rwr_arrived, band as rwr_band } from './rwr'
 import { attained, chunking, faster, shortfall, slower, stepping, written } from './compression'
 import { words as menace_words } from './menace'
@@ -2489,6 +2489,9 @@ function ground_press(){ set_master(master==="ag"?"nav":"ag"); }
 // surfaced: the A/G master mode with the air-to-ground sensors open (SURFACE), where the radar works the ground
 // and leaves the air, and the sensor control switch is not A/A's
 function surfaced(){ return SURFACE&&master==="ag"; }
+// agr_commanded: the mission computer commands AGR (#23, the DCS guide): a target designated in A/G by anything but
+// the radar itself, which goes on mapping with its own designation stabilised on its picture (#24)
+function agr_commanded(){ const d=nav.designation; return surfaced()&&!!d&&d.stage==="tgt"&&d.sensor!=="radar"; }
 // next_master cycles GUN -> 9M -> 120C -> NAV, skipping any station with
 // nothing left to fire; NAV always stays. select_master is the positional pick,
 // ignored for an empty station. default_master is the match's weapon at spawn:
@@ -3267,7 +3270,7 @@ function rdr_range(direction){ const i=RADAR_SCALES.indexOf(RADAR.scale);
 	RADAR.scale=RADAR_SCALES[THREE.MathUtils.clamp(i-Math.sign(direction),0,RADAR_SCALES.length-1)]; }   // zoom-in steps the scale DOWN, like the HSI
 function rdr_reset(){ RADAR.scale=radar_scale(); RADAR.elevation=0; radar_cursor.azimuth=0; radar_cursor.range=RADAR.scale*NM/2; }   // the page's transients back to the match's spawn defaults
 function rdr_press(pb){
-	if(surfaced()&&pb!==8) return false;   // in A/G the air-to-air options are gone, and AGR's mode button does nothing (the DCS guide)
+	if(surfaced()) return map_press(pb);   // in A/G the air-to-air options are gone
 	if(pb===4){ rdr_range(-1); return true; }
 	if(pb===3){ rdr_range(1); return true; }
 	if(pb===6){ RADAR.mode=RADAR.mode==="rws"?"tws":"rws"; return true; }
@@ -3284,12 +3287,31 @@ function rdr_press(pb){
 // again for STT), bricks in RWS straight to STT — where a stale brick whose
 // target has moved on simply fails, which is the honest lesson about RWS.
 function rdr_face(lx,ly){ if(lx<60||lx>452||ly<54||ly>446) return false;
+	rdr_point(lx,ly); tdc_designate(); return true; }
+// rdr_point: the cursor to a point on the format - A/A's B-scan, or in A/G the PPI's sector, the jet at its foot
+function rdr_point(lx,ly){
+	if(surfaced()){ const scaleM=RADAR.picture.scale*NM; map_cursor.across=(lx-256)/360*scaleM; map_cursor.along=THREE.MathUtils.clamp((430-ly)/360,0,1)*scaleM; return; }
 	const half=RADAR.half(), scaleM=RADAR.scale*NM;
-	radar_cursor.azimuth=rdr_azimuth(lx,half); radar_cursor.range=THREE.MathUtils.clamp((430-ly)/360,0,1)*scaleM;
-	tdc_designate(); return true; }
+	radar_cursor.azimuth=rdr_azimuth(lx,half); radar_cursor.range=THREE.MathUtils.clamp((430-ly)/360,0,1)*scaleM; }
+// map_press: the A/G format's pushbuttons (#24, the DCS guide): SIL and UNDES; under AGR nothing else, its mode button
+// doing nothing; otherwise the mode, MAP or SEA, the sector's width, and the range arrows, gone with a target designated
+function map_press(pb){ const p=RADAR.picture, held=!!nav.designation;
+	if(pb===8){ RADAR.sil=!RADAR.sil; return true; }
+	if(pb===10) return map_undesignate();
+	if(agr_commanded()) return false;
+	if(pb===6){ p.swap(); return true; }
+	if(pb===7){ p.spread(); return true; }
+	if(pb===4&&!held){ p.zoom(1); return true; }
+	if(pb===3&&!held){ p.zoom(-1); return true; }
+	return false; }
+// map_slew: the TDC held moves the A/G cursor across and up the PPI, full deflection crossing it in two seconds
+function map_slew(x,y,dt){ const scaleM=RADAR.picture.scale*NM;
+	map_cursor.across=THREE.MathUtils.clamp(map_cursor.across+x*scaleM*0.5*dt,-scaleM/2,scaleM/2);
+	map_cursor.along=THREE.MathUtils.clamp(map_cursor.along+y*scaleM*0.5*dt,0,scaleM); }
 // tdc_designate: the TDC pressed with the cursor where it stands (#32) - a click on the face, or
 // the throttle's TDC on the format that has the TDC
 function tdc_designate(){
+	if(surfaced()){ map_designate(); return; }
 	const half=RADAR.half(), scaleM=RADAR.scale*NM, azimuth=radar_cursor.azimuth, range=radar_cursor.range;
 	const own=radar_own();
 	// A TDC press lands on the same ladder Enter climbs (#33 debrief),
@@ -3330,19 +3352,57 @@ function rdr_block(x,t,own,g){   // the L&S/STT data block: closure, altitude, t
 	x.fillText("VC "+(vc>=0?"+":"")+Math.round(vc),84,392);
 	x.fillText(Math.round(theatre.frame.altitude(t)*3.281/1000)+" KFT",84,412);
 	x.fillText(Math.round(Math.hypot(t.vx,t.vy,t.vz)*1.944)+" KTS",84,432); }
-// ddi_agr is the attack format in A/G (the DCS guide): AGR beside the mode button while the mission computer commands
-// it, with the slant range it measures in feet, dashed while it cannot range, and VEL, its velocity error in knots. The
-// ground map and sea modes are not held, so with no target designated the format holds SIL alone.
-function ddi_agr(x){
-	if(agr) ddi_legend(x,6,"AGR",true,false);
+// ddi_surface is the attack format in A/G (#23, #24, the DCS guide). Under AGR, commanded by a target designated by
+// anything but the radar, the legend AGR stands beside the mode button, which does nothing, over the slant range
+// measured in feet, dashed while it cannot range, and VEL, its velocity error in knots. Otherwise the picture: MAP's
+// ground in its eight levels, or SEA's ships as bricks, in a PPI sector with the jet at its foot and the range scale
+// at its top; the sweep; the TDC's cursor; and a target the radar designated as its stabilised cue, a tracked ship's
+// brick ringed. The range arrows go with a designation, which the scale follows instead.
+function ddi_surface(x){ const p=RADAR.picture, held=!!nav.designation;
 	ddi_legend(x,8,"SIL",true,RADAR.sil);
+	ddi_legend(x,10,"UNDES",held,false);
 	x.strokeStyle="rgba(57,224,122,0.5)"; x.lineWidth=1.5; x.strokeRect(76,70,360,360);
-	if(!agr) return;
-	x.font="18px monospace"; x.textAlign="left"; x.fillStyle="#39e07a";
-	x.fillText((agr.range==null?"-----":String(Math.round(agr.range*3.281)))+" FT",84,392);
-	const vel=Math.round(agr.error); x.fillText("VEL "+(vel>=0?"+":"-")+Math.abs(vel),84,412); }
+	if(agr_commanded()){ ddi_legend(x,6,"AGR",true,false);
+		if(!agr) return;
+		x.font="18px monospace"; x.textAlign="left"; x.fillStyle="#39e07a";
+		x.fillText((agr.range==null?"-----":String(Math.round(agr.range*3.281)))+" FT",84,392);
+		const vel=Math.round(agr.error); x.fillText("VEL "+(vel>=0?"+":"-")+Math.abs(vel),84,412); return; }
+	const half=p.half(), scaleM=p.scale*NM, k=360/scaleM, own=map_own();
+	ddi_legend(x,6,p.mode==="sea"?"SEA":"MAP",true,false);
+	ddi_legend(x,7,Math.round(2*half/D2R)+"°",true,false);   // the whole sector, as the guide gives its widths
+	if(!held){ ddi_legend(x,4,"↑",true,false); ddi_legend(x,3,"↓",true,false); }
+	x.fillStyle="#39e07a"; x.font="20px monospace"; x.textAlign="left"; x.fillText(String(p.scale),14,216);
+	x.save(); x.beginPath(); x.rect(76,70,360,360); x.clip();
+	map_cells(x,p,half,k);
+	x.strokeStyle="rgba(57,224,122,0.35)"; x.lineWidth=1.5; x.beginPath();
+	for(const a of [-half,half]){ x.moveTo(256,430); x.lineTo(256+Math.sin(a)*360,430-Math.cos(a)*360); }   // the sector's edges
+	for(const q of [0.25,0.5,0.75,1]){ x.moveTo(256+Math.sin(-half)*360*q,430-Math.cos(half)*360*q); x.arc(256,430,360*q,-Math.PI/2-half,-Math.PI/2+half); }   // range arcs at each quarter of the scale
+	x.stroke();
+	if(!RADAR.silent()){ x.strokeStyle="rgba(57,224,122,0.6)"; x.lineWidth=2; x.beginPath(); x.moveTo(256,430); x.lineTo(256+Math.sin(p.sweep)*360,430-Math.cos(p.sweep)*360); x.stroke(); }   // the sweep
+	x.fillStyle="#39e07a";
+	for(const b of p.bricks){ if(Math.abs(b.azimuth)>half||b.range>scaleM) continue;   // SEA's ships, fading with age
+		x.globalAlpha=Math.max(0.15,1-(p.time-b.at)/12);
+		x.fillRect(256+Math.sin(b.azimuth)*b.range*k-6,430-Math.cos(b.azimuth)*b.range*k-2,12,5); }
+	x.globalAlpha=1;
+	if(p.track){ const g=radar_geometry(own,{ x:p.track.x, y:own.y, z:p.track.z }), r=Math.hypot(p.track.x-own.x,p.track.z-own.z);   // the ship SEA tracks, ringed
+		x.strokeStyle="#39e07a"; x.lineWidth=2.5; x.beginPath(); x.arc(256+Math.sin(g.azimuth)*r*k,430-Math.cos(g.azimuth)*r*k,12,0,Math.PI*2); x.stroke(); }
+	{ const cue=nav.designation?.sensor==="radar"?map_cue(own):null;   // the radar's designation, stabilised on the ground
+		if(cue&&Math.abs(cue.azimuth)<=half&&cue.range<=scaleM){ const cx=256+Math.sin(cue.azimuth)*cue.range*k, cy=430-Math.cos(cue.azimuth)*cue.range*k;
+			x.strokeStyle="#39e07a"; x.lineWidth=2; x.beginPath(); x.arc(cx,cy,7,0,Math.PI*2); x.stroke(); x.fillRect(cx-1.5,cy-1.5,3,3); } }
+	{ const cx=THREE.MathUtils.clamp(256+map_cursor.across*k,76,436), cy=THREE.MathUtils.clamp(430-map_cursor.along*k,70,430);   // the TDC: two bars
+		x.strokeStyle="#39e07a"; x.lineWidth=2.5; x.beginPath(); x.moveTo(cx-5,cy-9); x.lineTo(cx-5,cy+9); x.moveTo(cx+5,cy-9); x.lineTo(cx+5,cy+9); x.stroke(); }
+	x.restore();
+	if(RADAR.sil){ x.font="22px monospace"; x.textAlign="center"; x.fillStyle="#39e07a"; x.fillText("SIL",256,108); } }
+// map_cells: the picture's cells, one path to a level, each the quadrilateral between its column's edges and its row's
+function map_cells(x,p,half,k){ const span=2*half/MAP_COLUMNS, depth=p.scale*NM/MAP_ROWS*k;
+	for(let level=1;level<MAP_LEVELS;level++){ let any=false; x.beginPath();
+		for(let c=0;c<MAP_COLUMNS;c++){ const a=-half+c*span, s0=Math.sin(a), c0=Math.cos(a), s1=Math.sin(a+span), c1=Math.cos(a+span);
+			for(let r=0;r<MAP_ROWS;r++){ if(p.cells[c*MAP_ROWS+r]!==level) continue;
+				const near=r*depth, far=near+depth; any=true;
+				x.moveTo(256+s0*near,430-c0*near); x.lineTo(256+s1*near,430-c1*near); x.lineTo(256+s1*far,430-c1*far); x.lineTo(256+s0*far,430-c0*far); x.closePath(); } }
+		if(any){ x.fillStyle="rgba(57,224,122,"+level/(MAP_LEVELS-1)+")"; x.fill(); } } }
 function ddi_rdr(x){
-	if(surfaced()) return ddi_agr(x);
+	if(surfaced()) return ddi_surface(x);
 	const own=radar_own(); const half=RADAR.half(), scaleM=RADAR.scale*NM;
 	ddi_legend(x,6,RADAR.mode==="rws"?"RWS":"TWS",true,false);
 	ddi_legend(x,7,Math.round(half/D2R)+"°",true,false);   // the EFFECTIVE width — TWS caps the ask
@@ -8239,9 +8299,7 @@ stage.addEventListener("pointermove",e=>{ if(cfg.view!=="ddi"||!running||map_on|
 	const st=ddi_state[ddi_focus()]; if(!st||st.menu||st.page!=="rdr") return;
 	const lx=(e.clientX-ddi_view_rect.ox)/ddi_view_rect.size*512, ly=(e.clientY-ddi_view_rect.oy)/ddi_view_rect.size*512;
 	if(lx<60||lx>452||ly<54||ly>446) return;
-	const half=RADAR.half(), scaleM=RADAR.scale*NM;
-	radar_cursor.azimuth=rdr_azimuth(lx,half);
-	radar_cursor.range=THREE.MathUtils.clamp((430-ly)/360,0,1)*scaleM; },{ signal });
+	rdr_point(lx,ly); },{ signal });
 // A stationary press-release in the pit is a pushbutton CLICK, not a head look
 // (movement past a few px stays a drag, with its snap-back): raycast the
 // pointer through the near camera at the DDI quads and press the bezel
@@ -9082,7 +9140,7 @@ function recording_sample(){
 		flares:ownship.flares|0, chaff:ownship.chaff|0, throttle:ownship.throttle??0, burner:ownship.burner??0,   // countermeasure inventory and the hand on the throttle
 		gear:ownship.gear??1, flaps:flap_select|0, trim:input.trim||0, hook:ownship.hook??0, speedbrake:ownship.speedbrake??0,   // configuration (#86): which pitch law the FCS was flying, and the hook a replay draws
 		override:!!(last_controls&&last_controls.override),   // (#33 debrief): the g-limit paddle switch - raises the commanded ceiling from 7.5 to 10 g and is what lets Stress accrue in that band at all
-		radar:RADAR.silent()?"sil":RADAR.surface?(agr?"agr":"surface"):(RADAR.stt!=null?"stt":RADAR.mode), ...(RADAR.stt!=null?{lock:recorded_track(RADAR.stt)}:{}),   // the sensor picture
+		radar:RADAR.silent()?"sil":RADAR.surface?(agr_commanded()?"agr":RADAR.picture.mode):(RADAR.stt!=null?"stt":RADAR.mode), ...(RADAR.stt!=null?{lock:recorded_track(RADAR.stt)}:{}),   // the sensor picture
 		antenna:Math.round(RADAR.centre.elevation/D2R), bars:RADAR.count(),   // where the scan pointed and how many bars it swept: a target the bars never covered was never there to find
 		// Acquire/undesignate presses that actually landed (#33 debrief): drained
 		// exactly where the bandit's own decision journal is, on a frame the
@@ -12416,7 +12474,7 @@ function draw_hud(){
 
 	if(fpm){ hud_ladder.marker=fpm; hud_ladder.limited=fpm_limited; hud_ladder.bore=bore; hud_ladder.caged=cage; hud_ladder.ghost=ghost; }   // dev: where the marker was drawn, for the probes
 	hud_symbols(hctx,GR,bore,fpm,fpm_limited,ghost,ghost_limited,pa,ppd,hs);
-	if(master==="nav"){ const sight=designation_line(), at=sight?proj_dir(sight,_hud_diamond):null;   // the target diamond on the designated point's line of sight (24.2.10)
+	if(master==="nav"||surfaced()){ const sight=designation_line(), at=sight?proj_dir(sight,_hud_diamond):null;   // the target diamond on the designated point's line of sight (24.2.10), and in A/G on the radar's designation too (the DCS guide)
 		if(at){ hctx.strokeStyle=GR; hctx.setLineDash([]); hctx.beginPath(); hctx.moveTo(at[0],at[1]-8*hs); hctx.lineTo(at[0]+8*hs,at[1]); hctx.lineTo(at[0],at[1]+8*hs); hctx.lineTo(at[0]-8*hs,at[1]); hctx.closePath(); hctx.stroke(); } }
 	if(law_active){ hctx.strokeStyle=GR; gpws_arrow(hctx,centre[0],centre[1],HH/45*hs,-Math.atan2(ownship.right.y,ownship.up.y)); }   // the GPWS recovery arrow (NATOPS 2.17.5.3)
 	hctx.globalAlpha=1; }
@@ -13176,7 +13234,7 @@ function draw_hmd(glass,pa,boxed,vc,rng,heat,framed=false){
 	{ const a=0.95*ppd, g=0.3*ppd; hctx.beginPath(); hctx.moveTo(cx-a,cy); hctx.lineTo(cx-g,cy); hctx.moveTo(cx+g,cy); hctx.lineTo(cx+a,cy); hctx.moveTo(cx,cy-a); hctx.lineTo(cx,cy-g); hctx.moveTo(cx,cy+g); hctx.lineTo(cx,cy+a); hctx.stroke();   // the open aiming cross, 1.9° across (figure 2-58)
 		if(hmd.priority){ hctx.beginPath(); hctx.arc(cx,cy,Math.max(1.5,0.12*ppd),0,Math.PI*2); hctx.fill(); } }
 	if(set==="one"||!shown){ hctx.restore(); return; }   // MC1's backup carries neither the L&S nor the AIM-9's line of sight
-	const box=boxed&&!framed?_hmd_box.set((boxed.pos.x-ownship.pos.x),boxed.pos.y-ownship.pos.y,(boxed.pos.z-ownship.pos.z)).normalize():null, point=master==="nav"?designation_line():null;   // with the HUD's box on him, its box, locator and SHOOT are the HUD's alone: a second box beside it, or parked at the field's edge, only distracted
+	const box=boxed&&!framed?_hmd_box.set((boxed.pos.x-ownship.pos.x),boxed.pos.y-ownship.pos.y,(boxed.pos.z-ownship.pos.z)).normalize():null, point=master==="nav"||surfaced()?designation_line():null;   // with the HUD's box on him, its box, locator and SHOOT are the HUD's alone: a second box beside it, or parked at the field's edge, only distracted
 	if(box){ const at=hmd_mark(box,false,cx,cy,R,_hmd_box_at);
 		if(master==="120c"&&!blanked&&attack_cue().shoot){ hctx.font="18px 'Hornet Display', monospace"; hctx.fillText("SHOOT",at[0],at[1]-26*hud_scale()); hud_shoot=true; } }   // the AMRAAM's over the helmet's box, as on the HUD; through the HUD, the HUD's
 	if(point) hmd_mark(point,true,cx,cy,R,_hmd_point_at);
@@ -13354,6 +13412,7 @@ function hud_symbols(hctx,GR,bore,fpm,fpm_limited,ghost,ghost_limited,pa,ppd,hs)
 // pilots' RWR (#28), and the SP bandit's emitter.
 const RADAR=new Radar();
 const radar_cursor={ azimuth:0, range:20*1852 };   // the TDC's position on the format
+const map_cursor={ across:0, along:10*1852 };   // the A/G format's TDC (#24): metres right of the nose and ahead, the PPI's own axes
 let radar_sent={ mode:-1, target:-1 };             // last emitter state told to the server
 let radar_stamp=0;                                 // the sim time the radar last stepped: the world steps first, so its rounds read a picture a step old (filed)
 let radar_sequence=0;                              // the number of the last report sent: an unlock names the report it broke, and one older than this our newer report has overtaken
@@ -13468,10 +13527,61 @@ function radar_agr(){ const d=nav.designation, line=d&&d.stage==="tgt"&&RADAR.su
 	if(!line) return null;
 	const range=RADAR.silent()?null:radar_range(radar_own(),ownship.fwd,line,(x,y,z)=>sunk(x,y,z)||y<=ground_height(x,z));
 	return { range, error:-(nav.ins.drift.x*line.x+nav.ins.drift.z*line.z)*1.944 }; }   // the INS's velocity is the truth plus its drift
+// The ground picture (#24): the map's buildings and masts are laid in the chart, so the picture is worked there.
+// map_own: the jet in it, its height over the sea, and its heading from the nose as the chart has it.
+function map_own(){ const home=homeward(ownship.pos), f=earth_vector(theatre.charting,ownship.fwd);
+	return { x:home.x, y:theatre.frame.altitude(ownship.pos), z:home.z, heading:Math.atan2(f.x,-f.z) }; }
+// map_area: the ground at a chart point as a return sees it: the sea, land, or the runway and aprons' smooth ground
+function map_area(x,z){ const h=land_height(x,z); return h<-1e8?"sea":_ground_kind==="runway"||_ground_kind==="apron"?"smooth":"land"; }
+// map_reflectors: the map's buildings and masts, gathered again whenever the airfield has laid more of them, and the
+// ship where she is now
+let _reflectors=[], _reflected=-1;
+function map_reflectors(){ const n=obstacles.buildings.length+obstacles.posts.length;
+	if(n!==_reflected){ _reflected=n;
+		_reflectors=obstacles.buildings.map((b,i)=>({ id:"building"+i, x:(b.minx+b.maxx)/2, y:b.topY, z:(b.minz+b.maxz)/2, kind:"building" }))
+			.concat(obstacles.posts.map((q,i)=>({ id:"post"+i, x:q.x, y:q.y1, z:q.z, kind:"post" }))); }
+	const ship=homeward({ x:CARRIER.x, y:CARRIER.deckY, z:CARRIER.z });
+	return _reflectors.concat([{ id:"ship", x:ship.x, y:ship.y, z:ship.z, kind:"ship" }]); }
+// map_fix: a chart point as the suite designates it - its offset from the jet, as the radar measures it, laid on the
+// position the mission computer keeps - at the land's height or the sea's
+function map_fix(x,z){ const h=land_height(x,z), elevation=h<-1e8?0:h, at=earth_placed(theatre.charted,x,elevation,z,{ x:0, y:0, z:0 }), here=navigate.place(nav,nav_sense(0));
+	return { x:here.x+at.x-ownship.pos.x, z:here.z+at.z-ownship.pos.z, elevation }; }
+// map_cue: where the designated target lies off the jet in the picture, null with none: its offset from the position
+// the suite keeps, laid from the jet's true place
+function map_cue(own){ const d=nav.designation; if(!d) return null;
+	const here=navigate.place(nav,nav_sense(0)), at=homeward({ x:ownship.pos.x+d.x-here.x, y:d.elevation, z:ownship.pos.z+d.z-here.z });
+	return { azimuth:radar_geometry(own,at).azimuth, range:Math.hypot(at.x-own.x,at.z-own.z) }; }
+// map_scale: with a target designated the scale keeps it between 45% and 93% of the range (the DCS guide); the
+// scales double, so one stepped in to keeps it under 93% of the new
+function map_scale(own){ const at=map_cue(own); if(!at) return;
+	const p=RADAR.picture;
+	if(at.range>0.93*p.scale*NM) p.zoom(1);
+	else if(at.range<0.45*p.scale*NM) p.zoom(-1); }
+// map_step: the picture swept while the radar maps - not silent, nor ranging for AGR. A tracked ship carries the
+// target with her; a target the radar did not designate, or none, frees her.
+function map_step(dt){ const p=RADAR.picture;
+	if(nav.designation?.sensor!=="radar") p.track=null;
+	if(RADAR.silent()||agr_commanded()) return;
+	const own=map_own(); p.step(dt,own,map_area,map_reflectors());
+	if(p.track) Object.assign(nav.designation,map_fix(p.track.x,p.track.z));
+	map_scale(own); }
+// map_designate: the TDC pressed on the A/G format (the DCS guide): in SEA on a ship's brick the radar tracks her and
+// the target follows her; anywhere else the point under the cursor is designated, stabilised. A silent radar, or
+// one ranging for AGR, maps nothing to designate on.
+function map_designate(){ if(RADAR.silent()||agr_commanded()) return;
+	const p=RADAR.picture, own=map_own(), azimuth=Math.atan2(map_cursor.across,map_cursor.along), range=Math.hypot(map_cursor.across,map_cursor.along);
+	const id=p.mode==="sea"?radar_pick(p.bricks.map(b=>({ id:b.id, azimuth:b.azimuth, range:b.range })),azimuth,range,p.half(),p.scale*NM):null;
+	let x, z;
+	if(id!=null&&p.lock(id)){ x=p.track.x; z=p.track.z; }
+	else { const b=own.heading+azimuth; x=own.x+Math.sin(b)*range; z=own.z-Math.cos(b)*range; p.track=null; }
+	nav.designation={ ...map_fix(x,z), stage:"tgt", sensor:"radar" }; nav.auto=false; ddi_dirty=true; }
+// map_undesignate: UNDES, or the undesignate switch, in A/G drops the target and any ship tracked
+function map_undesignate(){ RADAR.picture.track=null; if(!navigate.undesignate(nav)) return false; ddi_dirty=true; return true; }
 function radar_step(dt){ if(!running) return;
 	RADAR.surface=surfaced();
 	RADAR.step(dt,radar_own(),contacts()); radar_stamp=sim_time;
 	agr=radar_agr();
+	if(RADAR.surface) map_step(dt);
 	radar_held();
 	if(RADAR.breakReason) radar_breaks.push(`${sim_time.toFixed(1)}|${RADAR.breakReason}`);   // i18n-format-ok: ACMI event timestamp, not display text
 	// A commanded ACM condition runs its own cone: with no lock held the radar
@@ -13556,6 +13666,7 @@ function acquire_press(){
 // its support), otherwise it releases the lock or the L&S outright.
 function undesignate_press(){
 	if(master==="nav"&&navigate.undesignate(nav)){ ddi_dirty=true; return; }   // a navigation designation is dropped first (24.2.10)
+	if(surfaced()){ map_undesignate(); return; }   // in A/G the target and any ship tracked: the radar holds nothing in the air
 	if(RADAR.mode==="tws"&&RADAR.stt==null&&!RADAR.silent()&&RADAR.tracks.length>1&&RADAR.ls!=null){
 		const own=radar_own();
 		const order=[...RADAR.tracks].sort((a,b)=>radar_geometry(own,a).range-radar_geometry(own,b).range);
@@ -13645,6 +13756,7 @@ function tdc_press(){ hotas.tdc.at=glance; if(tdc_radar()) tdc_designate(); else
 function tdc_slew(x,y,dt){ hotas.tdc.x=x; hotas.tdc.y=y; if(x||y) hotas.tdc.slewed=glance;
 	if(x||y){ hsi_slew(x,y,dt); if(tdc_grid()) grid_slew(x,y,dt); }
 	if(!(x||y)||!tdc_radar()) return;
+	if(surfaced()){ map_slew(x,y,dt); return; }
 	const half=RADAR.half(), scaleM=RADAR.scale*NM, c=RADAR.centre.azimuth;
 	radar_cursor.azimuth=THREE.MathUtils.clamp(THREE.MathUtils.clamp(radar_cursor.azimuth,c-half,c+half)+x*half*dt,c-half,c+half);
 	radar_cursor.range=THREE.MathUtils.clamp(radar_cursor.range+y*scaleM*0.5*dt,0,scaleM); }
@@ -13675,6 +13787,7 @@ function merge_joust(){ return boresight(cfg.task,joust_duel()); }   // the rule
 function radar_scale(){ return merge_joust()?10:bvr_start()?80:40; }
 function default_radar(){
 	RADAR.sil=false; RADAR.width=0; RADAR.bars=2; RADAR.stt=null; RADAR.ls=null; RADAR.memory=0; RADAR.auto=false; RADAR.acm="bst";
+	RADAR.picture=new RadarPicture(); map_cursor.across=0; map_cursor.along=RADAR.picture.scale*NM/2;   // the A/G modes at MAP, their widest sector and 20 nm
 	if(merge_joust()){ RADAR.mode="rws"; RADAR.auto=true; }
 	else RADAR.mode=master==="120c"&&!bvr_start()?"tws":"rws";
 	rdr_reset(); }

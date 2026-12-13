@@ -8,7 +8,7 @@ import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import { CREDIT, credit } from './fate'
 import { available } from './ground'
-import { ranging } from './radar'
+import { ranging, geometry, pick, Picture, Radar, COLUMNS, ROWS, LEVELS, NM } from './radar'
 
 describe('available', () => {
   it('opens air-to-ground in developer mode', () => {
@@ -222,6 +222,42 @@ describe("single player's warheads", () => {
 
 // The radar in the A/G master mode, for developers: it leaves the air, and with
 // a target designated the mission computer commands air-to-ground ranging.
+// The map world: the chart a kilometre west of the engine's frame, an island 5 km out in it whose western strip is a
+// runway, a building and a mast on it, the ship to the north-west, the jet 3,000 m up heading north, and the INS 300 m
+// off to the east.
+const MAP_WORLD = `const D2R=Math.PI/180, THREE={ MathUtils:{ clamp:(v,a,b)=>Math.min(Math.max(v,a),b) } };
+  let master="ag", ddi_dirty=false, agr=null; const SURFACE=true;
+  const RADAR=new Radar(), ownship={ pos:{ x:0, y:3000, z:0 }, fwd:{ x:0, y:0, z:-1 } }, error={ x:300, z:0 };
+  const nav={ designation:null, auto:true };
+  const navigate={ place:(n,t)=>({ x:t.x+error.x, z:t.z+error.z }), undesignate:(n)=>{ if(!n.designation) return false; n.designation=null; return true; } };
+  const nav_sense=()=>({ x:ownship.pos.x, z:ownship.pos.z });
+  const theatre={ frame:{ altitude:(p)=>p.y }, charting:"home", charted:"frame" };
+  const earth_placed=(r,x,y,z,out)=>{ out.x=x+(r==="frame"?1000:-1000); out.y=y; out.z=z; return out; };
+  const homeward=(p)=>({ x:p.x-1000, y:p.y??0, z:p.z }), earth_vector=(r,v)=>({ x:v.x, y:v.y, z:v.z });
+  let _ground_kind="";
+  const land_height=(x,z)=>{ if(x>4000&&x<6000&&z>-6000&&z<-4000){ _ground_kind=x<4500?"runway":"ground"; return 5; } return -1e9; };
+  const obstacles={ buildings:[{ minx:4900, maxx:5100, minz:-5100, maxz:-4900, topY:25 }], posts:[{ x:5500, z:-5500, y1:40 }] };
+  const CARRIER={ x:-9000, z:-9000, deckY:20 }, map_cursor={ across:0, along:10*NM };
+  const radar_geometry=geometry, radar_pick=pick;
+  ${/\nlet _reflectors=[^\n]*\n/.exec(source)![0]}`
+const MAP_FUNCTIONS = ['surfaced', 'agr_commanded', 'map_own', 'map_area', 'map_reflectors', 'map_fix', 'map_cue', 'map_scale', 'map_step', 'map_designate', 'map_undesignate', 'map_press', 'map_slew', 'rdr_point']
+function mapped(body: string): unknown {
+  return new Function('Radar', 'geometry', 'pick', 'NM', `${MAP_WORLD}
+    ${MAP_FUNCTIONS.map(lift).join('\n')}
+    ${body}`)(Radar, geometry, pick, NM)
+}
+// format draws the A/G format into a context that keeps its legends, its text and the circles it strokes
+function format(o: { agr?: { range: number | null; error: number } | null; body?: string; master?: string }) {
+  return new Function('Radar', 'geometry', 'pick', 'NM', 'COLUMNS', 'ROWS', 'LEVELS', 'o', `${MAP_WORLD}
+    const MAP_COLUMNS=COLUMNS, MAP_ROWS=ROWS, MAP_LEVELS=LEVELS; agr=o.agr===undefined?null:o.agr;
+    const legends=[], texts=[], arcs=[], fills=[], ddi_legend=(x,pb,text,on,boxed)=>legends.push(on?[pb,text,true]:[pb,text]);
+    const x=new Proxy({}, { get:(t,k)=>k==="fillText"?(s)=>texts.push(s):k==="arc"?(cx,cy,r)=>arcs.push([Math.round(cx),Math.round(cy),r]):k==="fill"?()=>fills.push(x.fillStyle):k in t?t[k]:()=>{}, set:(t,k,v)=>{ t[k]=v; return true; } });
+    ${[...MAP_FUNCTIONS, 'ddi_surface', 'map_cells'].map(lift).join('\n')}
+    ${o.agr !== undefined ? 'nav.designation={ x:0, z:-6000, elevation:0, stage:"tgt" };' : ''}
+    ${o.body ?? ''}
+    ddi_surface(x); return { legends, texts, arcs, fills };`)(Radar, geometry, pick, NM, COLUMNS, ROWS, LEVELS, o) as { legends: unknown[][]; texts: string[]; arcs: number[][]; fills: string[] }
+}
+
 describe('the radar in A/G', () => {
   const surfaced = (gate: boolean, master: string) =>
     new Function(`const SURFACE=${gate}; let master="${master}"; ${lift('surfaced')}
@@ -231,7 +267,7 @@ return surfaced();`)() as boolean
     expect(source).toMatch(/\nconst SURFACE=available\(\);/)
     expect(surfaced(true, 'ag')).toBe(true)
     expect([surfaced(false, 'ag'), surfaced(true, 'nav'), surfaced(true, 'gun'), surfaced(true, '120c')]).toEqual([false, false, false, false])
-    expect(lift('radar_step')).toContain('\n\tRADAR.surface=surfaced();\n\tRADAR.step(dt,radar_own(),contacts()); radar_stamp=sim_time;\n\tagr=radar_agr();')
+    expect(lift('radar_step')).toContain('\n\tRADAR.surface=surfaced();\n\tRADAR.step(dt,radar_own(),contacts()); radar_stamp=sim_time;\n\tagr=radar_agr();\n\tif(RADAR.surface) map_step(dt);')
   })
 
   interface Agr { range: number | null; error: number }
@@ -272,27 +308,25 @@ sensor("forward"); return [RADAR.auto, hmd.priority];`)() as [boolean, boolean]
     expect(forward(false), 'without the gate A/G keeps today\'s boresight').toEqual([true, false])
   })
 
-  it('gives the attack format AGR beside its mode button, with the range in feet and VEL, and no A/A option', () => {
-    const format = (agr: Agr | null) => {
-      const legends: unknown[][] = [], texts: string[] = []
-      new Function('agr', 'legends', 'texts',
-        `const RADAR={ sil:false }, ddi_legend=(x,pb,text,on,boxed)=>legends.push([pb,text]);
-         const x={ strokeRect:()=>{}, fillText:(t)=>texts.push(t) };
-         ${lift('ddi_agr')}
-ddi_agr(x);`)(agr, legends, texts)
-      return { legends, texts }
-    }
-    expect(format({ range: 6000, error: 3.4 })).toEqual({ legends: [[6, 'AGR'], [8, 'SIL']], texts: ['19686 FT', 'VEL +3'] })
-    expect(format({ range: null, error: -2.6 }).texts).toEqual(['----- FT', 'VEL -3'])
-    expect(format(null)).toEqual({ legends: [[8, 'SIL']], texts: [] })
-    expect(lift('ddi_rdr')).toMatch(/^function ddi_rdr\(x\)\{\n\tif\(surfaced\(\)\) return ddi_agr\(x\);\n/)
-    const press = (gate: boolean) =>
-      new Function(`let master="ag"; const SURFACE=${gate}, RADAR={ mode:"rws", sil:false };
+  it('commands AGR for a target designated in A/G by anything but the radar, which goes on mapping with its own', () => {
+    const commanded = (designation: string, gate = true, master = 'ag') =>
+      new Function(`const SURFACE=${gate}; let master="${master}"; const nav={ designation:${designation} };
         ${lift('surfaced')}
-${lift('rdr_press')}
-return [rdr_press(6), RADAR.mode, rdr_press(8), RADAR.sil];`)() as unknown[]
-    expect(press(true)).toEqual([false, 'rws', true, true]) // the mode button does nothing; SIL still silences it
-    expect(press(false)).toEqual([true, 'tws', true, true])
+${lift('agr_commanded')}
+return agr_commanded();`)() as boolean
+    expect(commanded('{ stage:"tgt" }')).toBe(true)
+    expect([commanded('{ stage:"tgt", sensor:"radar" }'), commanded('{ stage:"oap" }'), commanded('null')]).toEqual([false, false, false])
+    expect([commanded('{ stage:"tgt" }', false), commanded('{ stage:"tgt" }', true, 'nav')]).toEqual([false, false])
+  })
+
+  it('gives the attack format AGR beside its mode button, with the range in feet and VEL, and nothing but SIL and UNDES', () => {
+    expect(format({ agr: { range: 6000, error: 3.4 } })).toMatchObject({ legends: [[8, 'SIL', true], [10, 'UNDES', true], [6, 'AGR', true]], texts: ['19686 FT', 'VEL +3'] })
+    expect(format({ agr: { range: null, error: -2.6 } }).texts).toEqual(['----- FT', 'VEL -3'])
+    expect(format({ agr: null })).toMatchObject({ legends: [[8, 'SIL', true], [10, 'UNDES', true], [6, 'AGR', true]], texts: [] })
+    expect(lift('ddi_rdr')).toMatch(/^function ddi_rdr\(x\)\{\n\tif\(surfaced\(\)\) return ddi_surface\(x\);\n/)
+    const pressed = mapped(`nav.designation={ x:0, z:-6000, elevation:0, stage:"tgt" };
+      const p=RADAR.picture; return [map_press(6), p.mode, map_press(7), p.width, map_press(4), p.scale, map_press(3), map_press(8), RADAR.sil, map_press(10), nav.designation];`)
+    expect(pressed).toEqual([false, 'map', false, 0, false, 20, false, true, true, true, null]) // the mode button does nothing; SIL and UNDES still work
   })
 
   it("puts AGR's range in the HUD's data block for the designated target, and the computed range otherwise", () => {
@@ -308,6 +342,122 @@ return hud_steer();`)(agr) as { range: number }).range
   })
 
   it('records the ground modes in the flight recording', () => {
-    expect(source).toContain('radar:RADAR.silent()?"sil":RADAR.surface?(agr?"agr":"surface"):(RADAR.stt!=null?"stt":RADAR.mode),')
+    expect(source).toContain('radar:RADAR.silent()?"sil":RADAR.surface?(agr_commanded()?"agr":RADAR.picture.mode):(RADAR.stt!=null?"stt":RADAR.mode),')
+  })
+})
+
+// The ground picture in the engine (#24): MAP and SEA on the A/G format, designating on them, and the ship tracked.
+describe('the ground picture in A/G', () => {
+  it('works in the chart, where the map lies: the jet in it, its height over the sea, and its heading off its nose', () => {
+    expect(mapped('return map_own();')).toEqual({ x: -1000, y: 3000, z: 0, heading: 0 })
+    expect((mapped('ownship.fwd={ x:1, y:0.2, z:0 }; return map_own();') as { heading: number }).heading).toBeCloseTo(Math.PI / 2, 9)
+    expect(mapped('return [map_area(5000,-5000), map_area(4200,-5000), map_area(0,0)];')).toEqual(['land', 'smooth', 'sea'])
+  })
+
+  it('sees the map\'s buildings and masts where they stand, gathered again as the airfield lays more, and the ship where she is', () => {
+    const r = mapped(`const a=map_reflectors(), b=map_reflectors(); obstacles.posts.push({ x:0, z:0, y1:9 }); const c=map_reflectors(); CARRIER.x=-8000;
+      return [a, a[0]===b[0], c.length, map_reflectors().at(-1)];`) as [unknown[], boolean, number, unknown]
+    expect(r[0]).toEqual([
+      { id: 'building0', x: 5000, y: 25, z: -5000, kind: 'building' },
+      { id: 'post0', x: 5500, y: 40, z: -5500, kind: 'post' },
+      { id: 'ship', x: -10000, y: 20, z: -9000, kind: 'ship' },
+    ])
+    expect(r.slice(1)).toEqual([true, 4, { id: 'ship', x: -9000, y: 20, z: -9000, kind: 'ship' }])
+  })
+
+  it('designates the point under the cursor in MAP, laid on the position the suite keeps, at the land\'s height or the sea\'s', () => {
+    expect(mapped('map_cursor.along=6000; map_designate(); return [nav.designation, nav.auto, ddi_dirty];'))
+      .toEqual([{ x: 300, z: -6000, elevation: 0, stage: 'tgt', sensor: 'radar' }, false, true])
+    expect(mapped('map_cursor.across=6000; map_cursor.along=5000; map_designate(); const d=nav.designation; return { ...d, x:Math.round(d.x*1e6)/1e6, z:Math.round(d.z*1e6)/1e6 };'), 'on the island, 5 m up')
+      .toEqual({ x: 6300, z: -5000, elevation: 5, stage: 'tgt', sensor: 'radar' })
+    const cue = mapped('map_cursor.across=6000; map_cursor.along=5000; map_designate(); return map_cue(map_own());') as { azimuth: number; range: number }
+    expect(cue.azimuth).toBeCloseTo(Math.atan2(6000, 5000), 9)
+    expect(cue.range).toBeCloseTo(Math.hypot(6000, 5000), 6)
+    expect(mapped('return map_cue(map_own());')).toBeNull()
+  })
+
+  it('tracks a ship whose SEA brick is under the cursor, the target on her; elsewhere a point; and nothing silent or under AGR', () => {
+    const sea = (cursor: number, extra = '') => mapped(`const p=RADAR.picture; p.mode="sea"; p.bricks=[{ id:"ship", azimuth:0, range:6000, at:0, x:-1000, z:-6000 }];
+      map_cursor.along=${cursor}; ${extra} map_designate(); return [nav.designation, p.track&&p.track.id];`)
+    expect(sea(6100)).toEqual([{ x: 300, z: -6000, elevation: 0, stage: 'tgt', sensor: 'radar' }, 'ship'])
+    expect(sea(15000)).toEqual([{ x: 300, z: -15000, elevation: 0, stage: 'tgt', sensor: 'radar' }, null])
+    expect(sea(15000, 'p.track={ id:"ship", x:-1000, z:-6000, at:0 };'), 'a point designated frees a ship tracked').toEqual([{ x: 300, z: -15000, elevation: 0, stage: 'tgt', sensor: 'radar' }, null])
+    expect(sea(6100, 'RADAR.sil=true;')).toEqual([null, null])
+    expect(sea(6100, 'nav.designation={ x:1, z:2, elevation:0, stage:"tgt" };')).toEqual([{ x: 1, z: 2, elevation: 0, stage: 'tgt' }, null])
+  })
+
+  it('sweeps the picture while it maps, carries a tracked ship\'s target with her, and frees her from a target it did not make', () => {
+    const stepped = (extra: string) => mapped(`const p=RADAR.picture; p.mode="sea"; p.track={ id:"ship", x:-10000, z:-9000, at:0 };
+      nav.designation={ x:-8700, z:-9000, elevation:0, stage:"tgt", sensor:"radar" }; ${extra}
+      CARRIER.x=-8000; map_step(0.1); return [p.time, p.track&&p.track.x, nav.designation, p.scale];`) as [number, number | null, unknown, number]
+    expect(stepped(''), 'the scale stepped in to the ship, 6.5 nm off').toEqual([0.1, -9000, { x: -7700, z: -9000, elevation: 0, stage: 'tgt', sensor: 'radar' }, 10])
+    expect(stepped('nav.designation.sensor=undefined;'), 'a target it did not make: AGR, no sweep').toEqual([0, null, { x: -8700, z: -9000, elevation: 0, stage: 'tgt', sensor: undefined }, 20])
+    expect(stepped('nav.designation=null;')).toEqual([0.1, null, null, 20])
+    expect(stepped('RADAR.sil=true;'), 'silent, it maps nothing').toEqual([0, -10000, { x: -8700, z: -9000, elevation: 0, stage: 'tgt', sensor: 'radar' }, 20])
+  })
+
+  it('keeps a designated target between 45% and 93% of the range scale (the DCS guide)', () => {
+    const scaled = (range: number, scale: number) => mapped(`RADAR.picture.scale=${scale}; nav.designation={ x:300, z:-${range}*NM, elevation:0, stage:"tgt", sensor:"radar" };
+      map_scale(map_own()); return RADAR.picture.scale;`)
+    expect([scaled(19, 20), scaled(18, 20), scaled(3, 20), scaled(3, 10), scaled(4.7, 10)]).toEqual([40, 20, 10, 5, 10])
+  })
+
+  it('steps MAP and SEA, the sector and the range scale on its pushbuttons, the arrows gone with a target designated', () => {
+    expect(mapped(`const p=RADAR.picture, seen=[];
+      seen.push(map_press(6), p.mode); seen.push(map_press(6), p.mode); seen.push(map_press(7), p.width); seen.push(map_press(4), p.scale); seen.push(map_press(3), p.scale);
+      seen.push(map_press(10)); seen.push(map_press(9)); return seen;`)).toEqual([true, 'sea', true, 'map', true, 1, true, 40, true, 20, false, false])
+    expect(mapped(`const p=RADAR.picture; nav.designation={ x:0, z:-6000, elevation:0, stage:"tgt", sensor:"radar" }; p.track={ id:"ship", x:0, z:0, at:0 };
+      return [map_press(4), map_press(3), p.scale, map_press(6), p.mode, map_press(10), nav.designation, p.track];`)).toEqual([false, false, 20, true, 'sea', true, null, null])
+    expect(lift('rdr_press')).toMatch(/^function rdr_press\(pb\)\{\n\tif\(surfaced\(\)\) return map_press\(pb\);/)
+  })
+
+  it('puts the cursor where the PPI is clicked, slews it with the TDC, and designates with the TDC pressed', () => {
+    expect(mapped('rdr_point(256+90,430-180); return map_cursor;')).toEqual({ across: 9260, along: 18520 })
+    expect(mapped('map_cursor.across=0; map_cursor.along=5000; map_slew(1,-1,0.1); const a={ ...map_cursor }; map_slew(1,-1,5); return [a,map_cursor];'))
+      .toEqual([{ across: 1852, along: 3148 }, { across: 18520, along: 0 }])
+    expect(mapped('master="nav"; const radar_cursor={ azimuth:9, range:9 }, rdr_azimuth=()=>0.1; rdr_point(256,250); return [map_cursor, radar_cursor.azimuth];'), 'A/A keeps its own')
+      .toEqual([{ across: 0, along: 10 * NM }, 0.1])
+    expect(lift('tdc_designate')).toMatch(/^function tdc_designate\(\)\{\n\tif\(surfaced\(\)\)\{ map_designate\(\); return; \}/)
+    expect(lift('tdc_slew')).toContain('\n\tif(!(x||y)||!tdc_radar()) return;\n\tif(surfaced()){ map_slew(x,y,dt); return; }\n')
+    expect(lift('rdr_face')).toContain('rdr_point(lx,ly); tdc_designate(); return true; }')
+    expect(source).toContain('\tif(lx<60||lx>452||ly<54||ly>446) return;\n\trdr_point(lx,ly); },{ signal });') // the pointer over the full-screen format
+  })
+
+  it('drops the target and any ship tracked with the undesignate switch in A/G', () => {
+    const undesignated = (master: string) => new Function('Radar', 'geometry', 'pick', 'NM', `${MAP_WORLD}
+      ${MAP_FUNCTIONS.map(lift).join('\n')}
+      master="${master}"; let calls=0; const radar_undesignate=()=>{ calls++; return false; }, radar_events=[], sim_time=0;
+      ${lift('undesignate_press')}
+      nav.designation={ x:0, z:-6000, elevation:0, stage:"tgt", sensor:"radar" }; RADAR.picture.track={ id:"ship", x:0, z:0, at:0 };
+      undesignate_press(); return [nav.designation, RADAR.picture.track, calls];`)(Radar, geometry, pick, NM)
+    expect(undesignated('ag')).toEqual([null, null, 0])
+    expect(undesignated('gun'), 'outside A/G and NAV the switch is the radar\'s').toEqual([{ x: 0, z: -6000, elevation: 0, stage: 'tgt', sensor: 'radar' }, { id: 'ship', x: 0, z: 0, at: 0 }, 1])
+  })
+
+  it('draws MAP\'s picture in a PPI sector with its legends, the arrows gone with a target designated, and the radar\'s target as its cue', () => {
+    const map = format({})
+    expect(map.legends).toEqual([[8, 'SIL', true], [10, 'UNDES'], [6, 'MAP', true], [7, '120°', true], [4, '↑', true], [3, '↓', true]])
+    expect(map.texts).toEqual(['20'])
+    expect(map.fills).toEqual([])
+    const designated = format({ body: 'nav.designation={ x:300, z:-10*NM, elevation:0, stage:"tgt", sensor:"radar" }; RADAR.picture.cells[32*MAP_ROWS+40]=5;' })
+    expect(designated.legends).toEqual([[8, 'SIL', true], [10, 'UNDES', true], [6, 'MAP', true], [7, '120°', true]])
+    expect(designated.arcs).toContainEqual([256, 250, 7]) // the cue: 10 nm dead ahead on the 20 nm scale, halfway up
+    expect(designated.fills).toEqual(['rgba(57,224,122,' + 5 / 7 + ')'])
+    expect(format({ body: 'nav.designation={ x:300, z:-10*NM, elevation:0, stage:"oap" };' }).arcs.filter((a) => a[2] === 7), 'an offset aimpoint waiting for its offset is no target').toEqual([])
+  })
+
+  it('draws SEA\'s ships as bricks, the tracked one ringed, and SIL over a silent picture', () => {
+    const sea = format({ body: 'const p=RADAR.picture; p.mode="sea"; p.bricks=[{ id:"ship", azimuth:0, range:10*NM, at:0, x:-1000, z:-10*NM }]; p.track={ id:"ship", x:-1000, z:-10*NM, at:0 }; RADAR.sil=true;' })
+    expect(sea.legends.slice(2, 4)).toEqual([[6, 'SEA', true], [7, '120°', true]])
+    expect(sea.arcs).toContainEqual([256, 250, 12])
+    expect(sea.texts).toEqual(['20', 'SIL'])
+  })
+
+  it('starts each new flight at MAP, its widest sector and 20 nm, the cursor halfway up', () => {
+    const fresh = new Function('RadarPicture', 'NM', `const RADAR={ picture:{ mode:"sea" } }, map_cursor={ across:500, along:1 }; let master="nav";
+      const merge_joust=()=>false, bvr_start=()=>false, rdr_reset=()=>{};
+      ${lift('default_radar')}
+      default_radar(); return [RADAR.picture.mode, RADAR.picture.width, RADAR.picture.scale, map_cursor];`)(Picture, NM)
+    expect(fresh).toEqual(['map', 0, 20, { across: 0, along: 10 * NM }])
   })
 })

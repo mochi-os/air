@@ -2017,7 +2017,9 @@ describe('the radar silence the game reads', () => {
     const reads = source.split('\n').filter((l) => /RADAR\.sil\b/.test(l)).map((l) => l.replace(/\s*\/\/.*$/, '').trim())
     expect(reads).toEqual([
       'if(pb===8){ RADAR.sil=!RADAR.sil; return true; }',
-      'ddi_legend(x,8,"SIL",true,RADAR.sil);',   // the A/G format's (ddi_agr)
+      'if(pb===8){ RADAR.sil=!RADAR.sil; return true; }',   // the A/G format's (map_press, ddi_surface)
+      'ddi_legend(x,8,"SIL",true,RADAR.sil);',
+      'if(RADAR.sil){ x.font="22px monospace"; x.textAlign="center"; x.fillStyle="#39e07a"; x.fillText("SIL",256,108); } }',
       'ddi_legend(x,8,"SIL",true,RADAR.sil);',
       'if(RADAR.sil){ x.font="22px monospace"; x.textAlign="center"; x.fillText("SIL",256,108); }',
       'case "radar": RADAR.sil=d>0?false:d<0?true:!RADAR.sil; break;',
@@ -2026,7 +2028,7 @@ describe('the radar silence the game reads', () => {
       'if(RADAR.sil) rows.push([GR,"SIL"]);',
       'RADAR.sil=false; RADAR.width=0; RADAR.bars=2; RADAR.stt=null; RADAR.ls=null; RADAR.memory=0; RADAR.auto=false; RADAR.acm="bst";',
     ])
-    expect(source.match(/RADAR\.silent\(\)/g)?.length).toBe(17) // the seventeenth: whether air-to-ground ranging measures anything (radar_agr); the sixteenth: whether a lock formed since the radar last stepped hands a round its first fix (#221); the tenth: whether the radar can give an inflight alignment its velocities; the eleventh: whether the ACM cone skips a jet in the clutter notch; the twelfth: whether RWS acquires for an AMRAAM by itself; the thirteenth: whether acquire leaves a lock held outside the ACM conditions; the fourteenth: the radar picture a replay draws, for the replay probe; the fifteenth: whether our STT on the single-player bandit reaches its brain as a spike (#246)
+    expect(source.match(/RADAR\.silent\(\)/g)?.length).toBe(20) // the eighteenth to twentieth: whether the ground picture sweeps, can be designated on, and draws its sweep (map_step, map_designate, ddi_surface); the seventeenth: whether air-to-ground ranging measures anything (radar_agr); the sixteenth: whether a lock formed since the radar last stepped hands a round its first fix (#221); the tenth: whether the radar can give an inflight alignment its velocities; the eleventh: whether the ACM cone skips a jet in the clutter notch; the twelfth: whether RWS acquires for an AMRAAM by itself; the thirteenth: whether acquire leaves a lock held outside the ACM conditions; the fourteenth: the radar picture a replay draws, for the replay probe; the fifteenth: whether our STT on the single-player bandit reaches its brain as a spike (#246)
   })
 })
 

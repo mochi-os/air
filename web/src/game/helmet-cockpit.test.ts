@@ -34,7 +34,7 @@ const D = Math.PI / 180
 // The eye at the origin looking down -z, the jet's nose there too; look turns the eye, azimuth + right.
 const world = `const D2R=Math.PI/180, HW=1000, HH=800, GR='g', AM='a';
   const devicePixelRatio=1;
-  let sim_time=0, glance=0, beat=0.1, presenting=true, ddi_dirty=false, master='nav', designator='right', canopy_gone=false, law_active=false, head_az=0, head_el=0;
+  let surfaced=()=>false, sim_time=0, glance=0, beat=0.1, presenting=true, ddi_dirty=false, master='nav', designator='right', canopy_gone=false, law_active=false, head_az=0, head_el=0;
   const cfg={ view:'cockpit', tod:'day' }, keys=new Set(), key_of=(a)=>a==='uncage'?'KeyU':a==='sensor.forward'?'Forward':'None';
   let buses={ ac:true }, computers={ one:true, two:true }; const mc=()=>computers;
   const knobs={ hmd:1 }, knob_level=(k)=>knobs[k]??1;
@@ -303,6 +303,8 @@ describe('the helmet display', () => {
     const both = show(`${point} const boxed={ pos:at(-50,0,2000) };`, 'draw_hmd(null,false,boxed,0,null,null)')
     expect([both.text.includes('50'), both.text.includes('30'), both.rects.length]).toEqual([true, false, 1])
     expect(show(`${point} master='9m';`).text).not.toContain('30') // a NAV designation: no diamond in the A/A masters
+    expect(show(`${point} master='ag'; surfaced=()=>true;`).text, 'in A/G with the air-to-ground sensors open (the DCS guide)').toContain('30')
+    expect(show(`${point} master='ag';`).text, 'and without them none, as before').not.toContain('30')
   })
   it('flashes ENTERING IBIT while its test runs, then shows its test patterns, and nothing else', () => {
     const testing = show(`bit.tests.hmd=10; glance=0;`)
