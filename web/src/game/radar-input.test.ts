@@ -1064,11 +1064,12 @@ describe('the known picture: what the SA page and the map draw', () => {
   // at 20 nm, the band at 198.
   type Emitter = { bearing: number; at: number; locked?: boolean; missile?: boolean; engaged?: boolean }
   type Known = { id: number | string | null; x: number; y: number | null; z: number; fx: number; fz: number; team: string; name: string }
-  function sa(o: { air?: number | null; waypoint?: { x: number; z: number } | null; emitters?: Emitter[]; power?: boolean; limit?: boolean; heading?: number; magnetic?: boolean; variation?: number; known?: Known[]; stt?: number | string | null; ls?: number | string | null; glance?: number; panel?: boolean; carrier?: { x: number; z: number }; display?: string; scale?: number } = {}) {
+  function sa(o: { surfaced?: boolean; designation?: { x: number; z: number; elevation: number; stage: string } | null; error?: { x: number; z: number }; track?: { id: string } | null; air?: number | null; waypoint?: { x: number; z: number } | null; emitters?: Emitter[]; power?: boolean; limit?: boolean; heading?: number; magnetic?: boolean; variation?: number; known?: Known[]; stt?: number | string | null; ls?: number | string | null; glance?: number; panel?: boolean; carrier?: { x: number; z: number }; display?: string; scale?: number } = {}) {
     return new Function('o', 'countermeasures', 'shown', 'live', `const NM=1852, D2R=Math.PI/180, sa_state={ scale:o.scale??20 }, wrap_axis=(v)=>v, CARRIER=o.carrier||{ x:1e7, z:1e7 }, known=()=>o.known||[], link={ selected:false }, legends=[], ddi_legend=(x,pb,label)=>legends.push(label);
-      const ownship={ pos:{ x:0, y:0, z:0 }, gauges:{ heading:o.heading||0 } }, hsi_state={ air:o.air??null }, nav={ magnetic:!!o.magnetic, variation:o.variation??0 }, navigate={ spot:(n,i)=>i===3?o.waypoint:null, shown };
+      const ownship={ pos:{ x:0, y:0, z:0 }, gauges:{ heading:o.heading||0 } }, hsi_state={ air:o.air??null }, nav={ magnetic:!!o.magnetic, variation:o.variation??0, designation:o.designation??null }, navigate={ spot:(n,i)=>i===3?o.waypoint:null, shown, place:(n,t)=>({ x:t.x+(o.error?o.error.x:0), z:t.z+(o.error?o.error.z:0) }) };
+      const nav_sense=()=>({ x:0, z:0 }), surfaced=()=>!!o.surfaced;
       const suite=countermeasures.fresh(true); suite.receiver.power=o.power??true; suite.receiver.limit=!!o.limit; const RWR={ time:10, contacts:o.emitters||[], live(c){ return live(c,this.time); } };
-      const RADAR={ stt:o.stt??null, ls:o.ls??null }, theatre={ frame:{ altitude:(p)=>p.y } }, glance=o.glance??0;
+      const RADAR={ stt:o.stt??null, ls:o.ls??null, picture:{ track:o.track??null } }, theatre={ frame:{ altitude:(p)=>p.y } }, glance=o.glance??0;
       const arcs=[], spans=[], frames=[], text=[], shifts=[], turns=[], strokes=[], boxes=[], style={};
       ${/\nconst SA_REACH=[^\n]*\n/.exec(source)?.[0] ?? ''}
       const x=new Proxy(style, { get:(t,k)=>k==="fillRect"?(bx,by)=>boxes.push([Math.round(bx),Math.round(by),style.fillStyle]):k==="arc"?(ax,ay,r,a0,a1)=>{ arcs.push([Math.round(ax),Math.round(ay),r]); spans.push([r,a0,a1]); }:k==="strokeRect"?(bx,by,bw,bh)=>frames.push([bx,by,bw,bh]):k==="fillText"?(w,px,py)=>text.push([String(w),px,py,style.font]):k==="translate"?(px,py)=>shifts.push([Math.round(px)+0,Math.round(py)+0]):k==="rotate"?(a)=>turns.push(a):k==="moveTo"?(px,py)=>strokes.push([px,py]):()=>{}, set:(t,k,v)=>{ style[k]=v; return true; } });
@@ -1079,6 +1080,32 @@ describe('the known picture: what the SA page and the map draw', () => {
       ddi_sa(x,o.display||"left",!!o.panel); return { arcs, spans, frames, text, shifts, turns, strokes, legends, boxes };`)(o, countermeasures, shown, live) as { arcs: number[][]; spans: number[][]; frames: number[][]; text: [string, number, number, string][]; shifts: number[][]; turns: number[]; strokes: number[][]; legends: string[]; boxes: [number, number, string][] }
   }
   const rings = (d: ReturnType<typeof sa>) => d.arcs.filter((a) => a[2] === 8)
+  // In A/G (#46) the page, and the HUD view's panel it draws, shows the target: the HSI's pointer at its bearing inside
+  // the ring, and its diamond, drawn at a translate of its own, where it lies.
+  const tgt = (z: number, x = 0) => ({ x, z, elevation: 0, stage: 'tgt' })
+  const diamond = (d: ReturnType<typeof sa>) => d.shifts.slice(1)
+  const points = (d: ReturnType<typeof sa>) => d.strokes.map((p) => p.map((v) => Math.round(v) + 0))
+  it('points to the target in A/G and puts its diamond where it lies, from the position the suite keeps', () => {
+    const d = sa({ surfaced: true, designation: tgt(-10 * 1852, 10 * 1852) })
+    expect(diamond(d)).toEqual([[75, -75]]) // ten miles east and ten north: half the scale each way
+    expect(points(d)).toContainEqual([103, -103]) // the pointer's head 4 px inside the ring, to the north-east
+    expect(points(d)).toContainEqual([-103, 103]) // and its tail across the rose
+    expect(diamond(sa({ surfaced: true, designation: tgt(-10 * 1852, 10 * 1852), error: { x: 10 * 1852, z: 0 } })), 'the suite ten miles east of the truth').toEqual([[0, -75]])
+    expect(diamond(sa({ surfaced: true, designation: tgt(-30 * 1852) })), 'past the scale: held inside the pointer').toEqual([[0, -124]])
+    expect(diamond(sa({ surfaced: true, designation: tgt(-10 * 1852), panel: true })), 'the panel: its ring 186 out').toEqual([[0, -93]])
+    expect(sa({ surfaced: true, designation: tgt(-10 * 1852), heading: 0.5 }).turns, 'upright as the page turns').toEqual([-0.5, 0.5])
+  })
+  it('draws no target outside A/G or without the gate, nor an offset aimpoint waiting for its offset, nor with none', () => {
+    expect(diamond(sa({ designation: tgt(-10 * 1852) }))).toEqual([])
+    expect(diamond(sa({ surfaced: true, designation: { ...tgt(-10 * 1852), stage: 'oap' } }))).toEqual([])
+    expect(diamond(sa({ surfaced: true, designation: null }))).toEqual([])
+    expect(sa({ surfaced: true, designation: null }).strokes, 'nor its pointer').toEqual(sa({}).strokes)
+  })
+  it('rings the ship while the radar\'s SEA tracks her', () => {
+    const ship = { x: 0, z: -10 * 1852 }
+    expect(sa({ carrier: ship, track: { id: 'ship' } }).arcs).toContainEqual([0, -75, 12])
+    expect(sa({ carrier: ship }).arcs.filter((a) => a[2] === 12)).toEqual([])
+  })
   it('reads the heading and puts north as the HSI does: magnetic with HDG MAG, true with HDG TRUE (24.2.5.7)', () => {
     const D = Math.PI / 180, heading = 92 * D, variation = 7 * D
     const north = (d: ReturnType<typeof sa>) => d.text.find((t) => t[0] === 'N')!.slice(1, 3).map((v) => Math.round(Number(v)))
