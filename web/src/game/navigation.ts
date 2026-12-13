@@ -173,6 +173,7 @@ export interface Named extends Fix {
 export interface Designation extends Fix {
   elevation: number
   stage: 'oap' | 'tgt' // an OAP designated waits for O/S to add its offset
+  sensor?: 'radar' // designated on the radar's ground picture (#24): the radar goes on mapping rather than ranging for AGR
 }
 export type Source = 'ains' | 'ins' | 'gps' | 'adc' | 'tcn'
 export const SOURCES: readonly Source[] = ['ains', 'ins', 'gps', 'adc']

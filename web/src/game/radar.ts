@@ -125,6 +125,188 @@ export function ranging(
   return null
 }
 
+// The ground picture (#24): the A/G radar's MAP and SEA modes, as the DCS F/A-18C
+// guide gives them - NATOPS's public edition leaves them out. MAP paints the
+// ground's returns in eight levels over a PPI sector, the jet at its foot and the
+// range scale at its top; SEA filters the sea's clutter for ships and small
+// islands, showing a ship as a brick it can track. Both sweep the antenna across
+// the sector, painting each column of the picture as the beam crosses it.
+export const SWATHS = [60, 45, 22.5, 10].map((d) => (d * Math.PI) / 180) // the sector's half-widths: the guide's 120°, 90°, 45° and 20°
+export const SEA = 80 // SEA's longest range scale, nmi (MAP's is SCALES's 160)
+export const COLUMNS = 64 // the picture's columns across the sector
+export const ROWS = 64 // and its rows up the range scale
+export const LEVELS = 8 // the picture's intensities, 0 dark (the guide's eight)
+const BENT = (4 / 3) * 6371000 // the effective earth a radar's horizon bends round, m: four thirds of the real one, for the atmosphere's refraction
+
+// horizon: how far a radar at height sees a top standing at top, m, both over
+// the sea: the two distances to the horizon of the four-thirds earth.
+export function horizon(height: number, top = 0): number {
+  return Math.sqrt(2 * BENT * Math.max(0, height)) + Math.sqrt(2 * BENT * Math.max(0, top))
+}
+
+export type Area = 'sea' | 'land' | 'smooth' // the ground under a cell: smooth is a runway or apron
+export type Reflector = {
+  id: number | string
+  x: number
+  y: number // its top's height over the sea, m
+  z: number
+  kind: 'building' | 'post' | 'ship'
+}
+
+// echo: the level a return paints at in mode, at the grazing angle the beam
+// meets the ground at. MAP: the sea a low clutter, the land brighter as the
+// beam steepens, a runway dark (smooth ground throws the beam on, not back),
+// buildings, masts and ships bright. SEA filters the sea out, leaving the
+// land faint; a ship is its brick, not a return.
+export function echo(kind: Area | Reflector['kind'], grazing: number, mode: 'map' | 'sea'): number {
+  if (mode === 'sea') return kind === 'building' ? 3 : kind === 'land' || kind === 'post' ? 2 : kind === 'smooth' ? 1 : 0
+  if (kind === 'sea') return grazing > 0.35 ? 2 : 1
+  if (kind === 'land') return grazing > 0.35 ? 5 : grazing > 0.09 ? 4 : 3
+  if (kind === 'smooth') return 0
+  return kind === 'post' ? 6 : 7
+}
+
+// swept: whether the antenna crossed azimuth stepping from one azimuth to the
+// next, half-open (from, to] so one crossing paints once.
+function swept(azimuth: number, from: number, to: number): boolean {
+  return (azimuth - from) * (azimuth - to) <= 0 && azimuth !== from
+}
+
+export class Picture {
+  mode: 'map' | 'sea' = 'map'
+  width = 0 // index into SWATHS
+  scale = 20 // display range, nmi
+  sweep = 0 // antenna azimuth, rad relative to heading
+  direction = 1
+  cells = new Uint8Array(COLUMNS * ROWS) // the levels painted, a column (left to right) of ROWS (out from the jet) after another
+  bricks: Brick[] = [] // SEA's ships
+  track: { id: number | string; x: number; z: number; at: number } | null = null // the ship SEA tracks, where it last saw her
+  time = 0
+
+  half(): number {
+    return SWATHS[this.width]
+  }
+  scales(): number[] {
+    return this.mode === 'sea' ? SCALES.filter((s) => s <= SEA) : SCALES
+  }
+  // clear forgets the picture and the bricks: what was painted at another
+  // mode, width or scale is in the wrong place now.
+  clear(): void {
+    this.cells.fill(0)
+    this.bricks = []
+  }
+  // swap changes MAP for SEA and back, keeping the scale inside the new mode's.
+  swap(): void {
+    this.mode = this.mode === 'map' ? 'sea' : 'map'
+    const scales = this.scales()
+    if (!scales.includes(this.scale)) this.scale = scales[scales.length - 1]
+    this.track = null
+    this.clear()
+  }
+  // spread steps the sector through its widths, the widest after the narrowest.
+  spread(): void {
+    this.width = (this.width + 1) % SWATHS.length
+    this.clear()
+  }
+  // zoom steps the range scale: in (direction < 0) down, out up, held inside
+  // the mode's scales.
+  zoom(direction: number): void {
+    const scales = this.scales()
+    const at = scales.indexOf(this.scale)
+    const next = scales[Math.max(0, Math.min(scales.length - 1, at + Math.sign(direction)))]
+    if (next === this.scale) return
+    this.scale = next
+    this.clear()
+  }
+
+  // step sweeps the antenna on: each column it crosses is painted afresh from
+  // area (what the ground is at a point), out to the range scale, the radar's
+  // horizon and the antenna's gimbal under the jet, with the reflectors in it
+  // painted over; in SEA a ship it crosses leaves a brick. own is the jet, its
+  // y its height over the sea. A tracked ship is followed every step, and lost
+  // past the gimbal, SEA's longest scale or the horizon.
+  step(dt: number, own: RadarOwn, area: (x: number, z: number) => Area, reflectors: Reflector[], random: () => number = Math.random): void {
+    this.time += dt
+    this.bricks = this.bricks.filter((b) => this.time - b.at < BRICK_AGE)
+    const half = this.half()
+    const reach = this.scale * NM
+    const from = Math.max(-half, Math.min(half, this.sweep)) // a narrower sector chosen brings the antenna inside it
+    let to = from + this.direction * SWEEP * dt
+    if (to > half) {
+      to = half
+      this.direction = -1
+    }
+    if (to < -half) {
+      to = -half
+      this.direction = 1
+    }
+    const span = (2 * half) / COLUMNS
+    const columns: Reflector[][] = Array.from({ length: COLUMNS }, () => [])
+    for (const r of reflectors) {
+      const c = Math.floor((geometry(own, r).azimuth + half) / span)
+      if (c >= 0 && c < COLUMNS) columns[c].push(r)
+    }
+    for (let c = 0; c < COLUMNS; c++) {
+      const azimuth = -half + (c + 0.5) * span
+      if (!swept(azimuth, from, to)) continue
+      for (let row = 0; row < ROWS; row++) this.cells[c * ROWS + row] = this.sample(own, azimuth, ((row + 0.5) * reach) / ROWS, area, random)
+      for (const r of columns[c]) this.reflect(own, c, r, reach)
+    }
+    this.sweep = to
+    if (this.track) {
+      const id = this.track.id
+      const ship = reflectors.find((r) => r.id === id)
+      if (!ship || !this.sees(own, ship, SEA * NM, GIMBAL)) this.track = null
+      else this.track = { id, x: ship.x, z: ship.z, at: this.time }
+    }
+  }
+
+  // sample is the level a cell's ground paints at: dark past the horizon or
+  // under the antenna's gimbal, speckled in MAP as a real return is.
+  private sample(own: RadarOwn, azimuth: number, range: number, area: (x: number, z: number) => Area, random: () => number): number {
+    if (range > horizon(own.y)) return 0
+    const grazing = Math.atan2(own.y, range)
+    if (grazing > TILT) return 0
+    const b = own.heading + azimuth
+    const level = echo(area(own.x + Math.sin(b) * range, own.z - Math.cos(b) * range), grazing, this.mode)
+    if (this.mode !== 'map' || level === 0) return level
+    const n = random()
+    return Math.max(0, Math.min(LEVELS - 1, level + (n < 0.15 ? -1 : n > 0.9 ? 1 : 0)))
+  }
+
+  // sees: whether the radar sees a reflector inside reach and the azimuth limit,
+  // over the horizon and above the antenna's gimbal under the jet.
+  private sees(own: RadarOwn, r: Reflector, reach: number, limit: number): boolean {
+    const ground = Math.hypot(r.x - own.x, r.z - own.z)
+    if (ground >= reach || ground > horizon(own.y, r.y)) return false
+    if (Math.atan2(own.y - r.y, ground) > TILT) return false
+    return Math.abs(geometry(own, r).azimuth) <= limit
+  }
+
+  // reflect paints a reflector in the column being swept: brighter than the
+  // ground under it, or in SEA a ship's brick, one to a ship.
+  private reflect(own: RadarOwn, column: number, r: Reflector, reach: number): void {
+    if (!this.sees(own, r, reach, this.half())) return
+    const ground = Math.hypot(r.x - own.x, r.z - own.z)
+    if (this.mode === 'sea' && r.kind === 'ship') {
+      const g = geometry(own, r)
+      this.bricks = this.bricks.filter((b) => b.id !== r.id)
+      this.bricks.push({ id: r.id, azimuth: g.azimuth, range: ground, at: this.time, x: r.x, z: r.z })
+      return
+    }
+    const cell = column * ROWS + Math.min(ROWS - 1, Math.floor((ground / reach) * ROWS))
+    this.cells[cell] = Math.max(this.cells[cell], echo(r.kind, Math.atan2(own.y - r.y, ground), this.mode))
+  }
+
+  // lock tracks the ship a SEA brick shows, where the brick put her.
+  lock(id: number | string): boolean {
+    const brick = this.bricks.find((b) => b.id === id) // bricks are SEA's alone: MAP paints its ships
+    if (!brick) return false
+    this.track = { id, x: brick.x, z: brick.z, at: this.time }
+    return true
+  }
+}
+
 // aspect_factor scales detection by the target's aspect: a beam-on fighter is
 // the biggest reflector (1.0), nose/tail the smallest (0.8). A near-stationary
 // target has no meaningful aspect — middle value.
@@ -256,6 +438,7 @@ export class Radar {
   unpowered = false // no ac power on the aircraft (engine.ts power_step, #116)
   testing = false // in initiated BIT (avionics.ts): the set is not doing its work
   surface = false // in the air-to-ground modes (the A/G master mode, for developers): the set leaves the air, as the APG-73 does one or the other
+  picture = new Picture() // the air-to-ground modes' MAP and SEA
   width = 0 // index into WIDTHS
   bars = 2 // index into BARS: four
   bar = 0 // the bar this sweep scans, 0 the top
@@ -387,8 +570,10 @@ export class Radar {
       this.bricks = []
       this.memory = 0
       this.auto = false
+      if (this.silent()) this.picture.track = null // a silent set tracks no ship either
       return
     }
+    this.picture.track = null // nor a ship once it is back in the air
     if (this.silent()) {
       this.stt = null // a silent radar tracks nothing — the picture freezes and ages
       return

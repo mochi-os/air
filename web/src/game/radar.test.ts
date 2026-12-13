@@ -20,6 +20,14 @@ import {
   BARS,
   REACH,
   ranging,
+  Picture,
+  SWATHS,
+  SEA,
+  COLUMNS,
+  ROWS,
+  horizon,
+  echo,
+  type Reflector,
   type RadarTarget,
 } from './radar'
 
@@ -697,5 +705,167 @@ describe('the air-to-ground modes', () => {
     radar.surface = false
     swept(radar, [beam], 4)
     expect(radar.bricks.length, 'back in A/A it searches again').toBeGreaterThan(0)
+  })
+})
+
+// The ground picture (#24): MAP and SEA, as the DCS F/A-18C guide gives them.
+describe('the ground picture', () => {
+  const high = { x: 0, y: 3000, z: 0, heading: 0 }
+  const land = () => 'land' as const
+  const sea = () => 'sea' as const
+  const even = () => 0.5 // random() that speckles nothing
+  const column = (p: Picture, c: number) => Array.from(p.cells.slice(c * ROWS, (c + 1) * ROWS))
+  const painted = (p: Picture) => Array.from({ length: COLUMNS }, (_, c) => c).filter((c) => column(p, c).some((v) => v > 0))
+  const building = (z: number, kind: Reflector['kind'] = 'building', x = 0, y = 20): Reflector => ({ id: kind, x, y, z, kind })
+
+  it('sees as far as the four-thirds earth lets it, to a top standing over the sea as well', () => {
+    expect(horizon(3000)).toBeCloseTo(225761, -1)
+    expect(horizon(3000, 20) - horizon(3000)).toBeCloseTo(18433, -1)
+    expect([horizon(0), horizon(-5)]).toEqual([0, 0])
+  })
+
+  it('paints MAP in eight levels: the sea low, land brighter as the beam steepens, a runway dark, buildings, masts and ships bright', () => {
+    expect([echo('sea', 0.05, 'map'), echo('sea', 0.5, 'map')]).toEqual([1, 2])
+    expect([echo('land', 0.05, 'map'), echo('land', 0.2, 'map'), echo('land', 0.5, 'map')]).toEqual([3, 4, 5])
+    expect([echo('smooth', 0.5, 'map'), echo('post', 0.1, 'map'), echo('building', 0.1, 'map'), echo('ship', 0.1, 'map')]).toEqual([0, 6, 7, 7])
+  })
+
+  it('filters the sea out in SEA, leaving the land faint and a ship to its brick', () => {
+    expect([echo('sea', 0.5, 'sea'), echo('smooth', 0.5, 'sea'), echo('land', 0.5, 'sea'), echo('post', 0.5, 'sea'), echo('building', 0.5, 'sea'), echo('ship', 0.5, 'sea')]).toEqual([0, 1, 2, 2, 3, 0])
+  })
+
+  it('paints each column the sweep crosses, and only those, from the ground under it out to the range scale', () => {
+    const p = new Picture()
+    p.scale = 10
+    p.step(0.1, high, land, [], even) // 0 to 0.131 rad: the columns centred 0.016, 0.049, 0.082 and 0.115 rad right of the nose
+    expect(painted(p)).toEqual([32, 33, 34, 35])
+    const c = column(p, 33)
+    expect(c.slice(0, 6), 'under the antenna\'s 60° gimbal, below the jet').toEqual([0, 0, 0, 0, 0, 0])
+    expect(c.slice(6, 28).every((v) => v === 5), 'steeper than 20°').toBe(true)
+    expect(c.slice(28).every((v) => v === 4)).toBe(true)
+    expect(p.sweep).toBeCloseTo(0.131, 6)
+    p.step(0.1, high, land, [], even)
+    expect(painted(p), 'the next step paints on from where the last left off').toEqual([32, 33, 34, 35, 36, 37, 38, 39])
+  })
+
+  it('turns at the sector\'s edge, and brings the antenna inside a narrower sector chosen', () => {
+    const p = new Picture()
+    p.step(1, high, land, [], even)
+    expect([p.sweep, p.direction]).toEqual([SWATHS[0], -1])
+    p.width = 3
+    p.step(0.01, high, land, [], even)
+    expect(p.sweep).toBeCloseTo(SWATHS[3] - 0.0131, 6)
+  })
+
+  it('paints nothing past the radar horizon', () => {
+    const p = new Picture()
+    p.scale = 40
+    p.step(0.1, { ...high, y: 100 }, land, [], even)
+    const c = column(p, 33)
+    expect(c[35]).toBeGreaterThan(0) // 41.1 km out, inside the 41.2 km horizon at 100 m
+    expect(c.slice(36).every((v) => v === 0)).toBe(true)
+  })
+
+  it('speckles MAP\'s returns a level either way, as a real return is, but not SEA\'s', () => {
+    const level = (mode: 'map' | 'sea', n: number) => {
+      const p = new Picture()
+      p.mode = mode
+      p.scale = 10
+      p.step(0.1, high, land, [], () => n)
+      return column(p, 33)[40]
+    }
+    expect([level('map', 0.1), level('map', 0.5), level('map', 0.95)]).toEqual([3, 4, 5])
+    expect([level('sea', 0.1), level('sea', 0.95)]).toEqual([2, 2])
+  })
+
+  it('paints buildings and masts over the ground in the column swept, inside the range scale', () => {
+    const p = new Picture()
+    p.scale = 10
+    p.step(0.1, high, sea, [building(-5000), building(-30000, 'post'), building(-6000, 'post', 3000), building(-500, 'post')], even)
+    expect(p.cells[32 * ROWS + 17], 'the building dead ahead, 5 km out').toBe(7)
+    expect(p.cells[32 * ROWS + 16]).toBe(2)
+    expect(Array.from(p.cells).filter((v) => v === 6), 'the mast past the scale, the one in a column not yet swept, and the one under the antenna\'s gimbal').toEqual([])
+  })
+
+  it('shows a ship as a brick in SEA, one to a ship, and lets it age away', () => {
+    const p = new Picture()
+    p.mode = 'sea'
+    p.scale = 10
+    const ship = building(-5000, 'ship')
+    p.step(0.1, high, sea, [ship], even)
+    expect(p.bricks).toHaveLength(1)
+    expect(p.bricks[0]).toMatchObject({ id: 'ship', x: 0, z: -5000 })
+    expect(p.bricks[0].range).toBeCloseTo(5000, 6)
+    expect(Array.from(p.cells).every((v) => v === 0), 'the sea filtered, and the ship a brick, not a return').toBe(true)
+    for (let t = 0; t < 2; t += 0.1) p.step(0.1, high, sea, [ship], even)
+    expect(p.bricks, 'painted again on the next pass, still one').toHaveLength(1)
+    for (let t = 0; t < 12.1; t += 0.1) p.step(0.1, high, sea, [], even)
+    expect(p.bricks).toEqual([])
+  })
+
+  it('tracks the ship a SEA brick shows, follows her, and loses her past the gimbal, SEA\'s longest scale or the horizon', () => {
+    const tracked = (moved: Reflector, own = high) => {
+      const p = new Picture()
+      p.mode = 'sea'
+      p.scale = 10
+      p.step(0.1, high, sea, [building(-5000, 'ship')], even)
+      expect(p.lock('ship')).toBe(true)
+      p.step(0.1, own, sea, [moved], even)
+      return p.track
+    }
+    expect(tracked(building(-5200, 'ship', 300))).toMatchObject({ id: 'ship', x: 300, z: -5200 })
+    expect(tracked(building(-100, 'ship', 5000)), '89° off the nose').toBeNull()
+    expect(tracked(building(-81 * NM, 'ship')), 'past 80 nm').toBeNull()
+    expect(tracked(building(-65000, 'ship'), { ...high, y: 100 }), 'under the horizon').toBeNull()
+    const p = new Picture()
+    expect(p.lock('ship'), 'nothing to lock with no brick').toBe(false)
+    expect(p.track).toBeNull()
+  })
+
+  it('steps its mode, width and scale, keeping SEA inside 80 nm, and forgets the picture when any changes', () => {
+    const p = new Picture()
+    const dirty = () => {
+      p.cells[5] = 3
+      p.bricks = [{ id: 1, azimuth: 0, range: 1, at: 0, x: 0, z: 0 }]
+    }
+    const clean = () => p.cells[5] === 0 && p.bricks.length === 0
+    p.scale = 160
+    p.track = { id: 'ship', x: 0, z: 0, at: 0 }
+    dirty()
+    p.swap()
+    expect([p.mode, p.scale, p.track, clean()]).toEqual(['sea', SEA, null, true])
+    expect(p.scales()).toEqual([5, 10, 20, 40, 80])
+    dirty()
+    p.zoom(1)
+    expect([p.scale, clean()], 'at the top of SEA\'s scales already: unchanged').toEqual([80, false])
+    p.zoom(-1)
+    expect([p.scale, clean()]).toEqual([40, true])
+    p.swap()
+    expect([p.mode, p.scale]).toEqual(['map', 40])
+    const widths = [p.width]
+    for (let i = 0; i < 4; i++) {
+      dirty()
+      p.spread()
+      widths.push(p.width)
+      expect(clean()).toBe(true)
+    }
+    expect(widths).toEqual([0, 1, 2, 3, 0])
+    expect(SWATHS.map((w) => Math.round((2 * w * 180) / Math.PI))).toEqual([120, 90, 45, 20])
+  })
+
+  it('tracks no ship once the set is silent or back in the air', () => {
+    const radar = new Radar()
+    radar.surface = true
+    radar.picture.track = { id: 'ship', x: 0, z: 0, at: 0 }
+    radar.step(0.1, own, [])
+    expect(radar.picture.track, 'mapping, it keeps her').not.toBeNull()
+    radar.sil = true
+    radar.step(0.1, own, [])
+    expect(radar.picture.track).toBeNull()
+    radar.sil = false
+    radar.picture.track = { id: 'ship', x: 0, z: 0, at: 0 }
+    radar.surface = false
+    radar.step(0.1, own, [])
+    expect(radar.picture.track).toBeNull()
   })
 })

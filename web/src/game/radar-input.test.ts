@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { Radar, SCALES, BARS, GIMBAL, FRAME, boresight, geometry, pick, notched, fixes, type Track } from './radar'
+import { Radar, Picture, SCALES, BARS, GIMBAL, FRAME, boresight, geometry, pick, notched, fixes, type Track } from './radar'
 import * as identification from './identification'
 import * as mids from './mids'
 import * as countermeasures from './countermeasures'
@@ -99,6 +99,7 @@ function rig(contacts: { id: string; x: number; y: number; z: number; vx?: numbe
     lift('rdr_y'),
     lift('rdr_press'),
     lift('rdr_face'),
+    lift('rdr_point'),
     lift('tdc_designate'),
     lift('antenna_step'),
     lift('tdc_radar'),
@@ -159,14 +160,15 @@ describe('a new mission sets the radar up afresh', () => {
       'Radar',
       'boresight',
       'welcome',
+      'RadarPicture',
       `const NM=1852, cfg={ task:'${task}', duel:'${duel}' }, master='${master}';
        const MULTIPLAYER=welcome!==null, net=welcome&&{ welcome };
-       const RADAR=new Radar(); const radar_cursor={ azimuth:0, range:0 };
+       const RADAR=new Radar(); const radar_cursor={ azimuth:0, range:0 }, map_cursor={ across:0, along:0 };
        ${[lift('joust_duel'), lift('bvr_start'), lift('merge_joust'), lift('radar_scale'), lift('rdr_reset'), lift('default_radar')].join('\n')}
        RADAR.bars=0; RADAR.elevation=0.3;
        default_radar();
        return RADAR;`
-    )(Radar, boresight, welcome) as Radar
+    )(Radar, boresight, welcome, Picture) as Radar
   const match = (mode: string, parameters: Record<string, unknown>): Welcome => ({ spawn: { mode }, parameters })
   it('starts a BVR joust on the 80 nm scale, where the format draws the bandit its opening puts 50-65 nm off', () => {
     expect(spawn('joust', 'bvr', '120c').scale).toBe(80)
@@ -808,7 +810,7 @@ describe('the HUD box: what the pilot has designated, and nothing else', () => {
     expect(lift('seeker_look')).not.toMatch(/0\.866/) // no cone on the client: the seeker's own 2.5° field about its line
     expect(lift('seeker_look')).toMatch(/if\(master!=="9m"\|\|pa\|\|!seeker_aboard\(\)\)/)
     expect(hud).toMatch(/const look=lockon\?quarry\.pos:seeker_now\.line\?_seek_look\.copy\(camera\.position\)\.addScaledVector\(seeker_now\.line,1000\):null;/) // the seeker circle on its heat, boxed or not
-    expect(lift('radar_step')).toMatch(/RADAR\.step\(dt,radar_own\(\),contacts\(\)\); radar_stamp=sim_time;\n\tagr=radar_agr\(\);\n\tradar_held\(\);/) // stamped with the world's clock, which filed carries a trackfile on from
+    expect(lift('radar_step')).toMatch(/RADAR\.step\(dt,radar_own\(\),contacts\(\)\); radar_stamp=sim_time;\n\tagr=radar_agr\(\);\n\tif\(RADAR\.surface\) map_step\(dt\);\n\tradar_held\(\);/) // stamped with the world's clock, which filed carries a trackfile on from
   })
 
   it('designates the bandit alone as a match designates its remotes: the acquire key, the TWS L&S, the ACM cone', () => {
