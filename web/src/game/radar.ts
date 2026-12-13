@@ -84,6 +84,47 @@ export function geometry(
   }
 }
 
+// REACH: the longest slant range air-to-ground ranging measures, m. No public
+// figure gives it: the CCIP gun reticle's range bar reads to 23,000 ft (the DCS
+// guide), and a designated target is ranged well beyond that, so this is an
+// estimate.
+export const REACH = 20 * NM
+
+// ranging is air-to-ground ranging (AGR): the slant range along line, a unit
+// vector in the world, from own to where it first meets the surface (below says
+// whether a point lies under the ground or the sea), found to under a metre. Null
+// where the radar cannot range: the line further off the nose (a unit vector)
+// than the antenna's gimbal, measured off the airframe so a steep dive still
+// ranges, or no surface within reach.
+export function ranging(
+  own: RadarOwn,
+  nose: { x: number; y: number; z: number },
+  line: { x: number; y: number; z: number },
+  below: (x: number, y: number, z: number) => boolean,
+  reach: number = REACH
+): number | null {
+  const off = Math.acos(Math.max(-1, Math.min(1, nose.x * line.x + nose.y * line.y + nose.z * line.z)))
+  if (off > GIMBAL) return null
+  const under = (t: number) => below(own.x + line.x * t, own.y + line.y * t, own.z + line.z * t)
+  if (under(0)) return null
+  let near = 0
+  while (near < reach) {
+    const far = Math.min(reach, near + Math.max(20, near * 0.01)) // 20 m steps, then a hundredth of the range: a ridge narrower than that is narrower than the beam
+    if (under(far)) {
+      let a = near
+      let b = far
+      while (b - a > 0.5) {
+        const m = (a + b) / 2
+        if (under(m)) b = m
+        else a = m
+      }
+      return b
+    }
+    near = far
+  }
+  return null
+}
+
 // aspect_factor scales detection by the target's aspect: a beam-on fighter is
 // the biggest reflector (1.0), nose/tail the smallest (0.8). A near-stationary
 // target has no meaningful aspect — middle value.
@@ -214,6 +255,7 @@ export class Radar {
   emcon = false // the UFC's EMCON, which silences it whatever SIL says (NATOPS 2.13.5.2)
   unpowered = false // no ac power on the aircraft (engine.ts power_step, #116)
   testing = false // in initiated BIT (avionics.ts): the set is not doing its work
+  surface = false // in the air-to-ground modes (the A/G master mode, for developers): the set leaves the air, as the APG-73 does one or the other
   width = 0 // index into WIDTHS
   bars = 2 // index into BARS: four
   bar = 0 // the bar this sweep scans, 0 the top
@@ -336,6 +378,17 @@ export class Radar {
         const g = geometry(own, t)
         this.strobes.push(g.azimuth)
       }
+    if (this.surface) {
+      // no air search, no trackfile and no lock while it works the ground: the
+      // air picture is gone, not frozen, when the pilot comes back to A/A
+      this.stt = null
+      this.ls = null
+      this.tracks = []
+      this.bricks = []
+      this.memory = 0
+      this.auto = false
+      return
+    }
     if (this.silent()) {
       this.stt = null // a silent radar tracks nothing — the picture freezes and ages
       return

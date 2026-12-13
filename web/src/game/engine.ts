@@ -56,7 +56,7 @@ import { rig as joints_rig, pose as joints_pose, roll as wheel_roll, schedule as
 import { advance as gear_advance, settled as gear_settled, type Timeline as GearTimeline } from './gear'
 import { rounds as hang_rounds, parts as hang_parts, place as hang_place, KINDS as round_kinds } from './hang'
 // #57 parked: import { start as head_start, shape as head_shape, Euro as HeadEuro } from './head'
-import { Radar, boresight, notched as radar_notched, fixes as radar_fixes, geometry as radar_geometry, pick as radar_pick, WIDTHS as RADAR_WIDTHS, SCALES as RADAR_SCALES, BARS as RADAR_BARS, TILT as RADAR_TILT, GIMBAL as RADAR_GIMBAL, FRAME as RADAR_FRAME } from './radar'
+import { Radar, boresight, ranging as radar_range, notched as radar_notched, fixes as radar_fixes, geometry as radar_geometry, pick as radar_pick, WIDTHS as RADAR_WIDTHS, SCALES as RADAR_SCALES, BARS as RADAR_BARS, TILT as RADAR_TILT, GIMBAL as RADAR_GIMBAL, FRAME as RADAR_FRAME } from './radar'
 import { Rwr, threats, arrived as rwr_arrived, band as rwr_band } from './rwr'
 import { attained, chunking, faster, shortfall, slower, stepping, written } from './compression'
 import { words as menace_words } from './menace'
@@ -280,6 +280,7 @@ if(MULTIPLAYER){ cfg.task="joust"; cfg.cheats={}; }   // multiplayer: air start,
 const cheat=(name)=>!!(cfg.cheats&&cfg.cheats[name]);   // mission cheats: invulnerable (humans only — the server enforces it in multiplayer), ammunition, fuel
 const DEV_MODE=(new URLSearchParams(location.search).get("developer")||"").replace(/"/g,"")==="1";   // tolerant of BOTH ?developer=1 and the ?developer="1" the router writes when it round-trips the flag through a navigation (search values are JSON-encoded)   // &developer=1: landing/trap test autopilot (Shift+1..0), deck align (0), stab cycle (Shift+E), cloud A/B (Shift+X), position copy (Shift+P), and ALL query hooks (?fly/clouds/tod/harm/view/start/sweep/shot/cat/glassdebug) — outside developer mode none of the scaffolding parses (#105)
 const STRIKE=!MULTIPLAYER&&available();   // a single-player mission open to air-to-ground (game/ground.ts): a jet's own rounds and missile bursts can strike it, and a burst reaches every jet near it, as the server's rules do in a match created with them
+const SURFACE=available();   // the air-to-ground sensors for developers (game/ground.ts), in single player and in a match alike: what the radar does in A/G is the pilot's own picture, no rule of the match
 const GLASS_DEBUG=DEV_MODE&&new URLSearchParams(location.search).get("glassdebug")==="1";   // magenta outline of the HUD-glass clip quad
 const PANEL_POINT=DEV_MODE&&new URLSearchParams(location.search).get("panelpoint")==="1";   // cockpit clicks that miss the DDIs report the panel point hit (group-frame y,z on the dev HUD + clipboard) — feeds &radalt=y,z calibration
 const INDEXER_TEST=DEV_MODE?(new URLSearchParams(location.search).get("indexertest")||""):"";   // "1": force all three AoA lamps lit; "2": also depth-free draw-on-top — the render-vs-depth bisect
@@ -2485,6 +2486,9 @@ function air_press(){ if(master!=="nav"&&master!=="ag"){ set_master("nav"); retu
 // mode delivers nothing: the HUD keeps the flight symbology every mode draws, without A/A's weapon cues or NAV's
 // steering, since A/G's own symbology is the NATIP's (2.13.4.8.11), which is not held.
 function ground_press(){ set_master(master==="ag"?"nav":"ag"); }
+// surfaced: the A/G master mode with the air-to-ground sensors open (SURFACE), where the radar works the ground
+// and leaves the air, and the sensor control switch is not A/A's
+function surfaced(){ return SURFACE&&master==="ag"; }
 // next_master cycles GUN -> 9M -> 120C -> NAV, skipping any station with
 // nothing left to fire; NAV always stays. select_master is the positional pick,
 // ignored for an empty station. default_master is the match's weapon at spawn:
@@ -3263,6 +3267,7 @@ function rdr_range(direction){ const i=RADAR_SCALES.indexOf(RADAR.scale);
 	RADAR.scale=RADAR_SCALES[THREE.MathUtils.clamp(i-Math.sign(direction),0,RADAR_SCALES.length-1)]; }   // zoom-in steps the scale DOWN, like the HSI
 function rdr_reset(){ RADAR.scale=radar_scale(); RADAR.elevation=0; radar_cursor.azimuth=0; radar_cursor.range=RADAR.scale*NM/2; }   // the page's transients back to the match's spawn defaults
 function rdr_press(pb){
+	if(surfaced()&&pb!==8) return false;   // in A/G the air-to-air options are gone, and AGR's mode button does nothing (the DCS guide)
 	if(pb===4){ rdr_range(-1); return true; }
 	if(pb===3){ rdr_range(1); return true; }
 	if(pb===6){ RADAR.mode=RADAR.mode==="rws"?"tws":"rws"; return true; }
@@ -3325,7 +3330,19 @@ function rdr_block(x,t,own,g){   // the L&S/STT data block: closure, altitude, t
 	x.fillText("VC "+(vc>=0?"+":"")+Math.round(vc),84,392);
 	x.fillText(Math.round(theatre.frame.altitude(t)*3.281/1000)+" KFT",84,412);
 	x.fillText(Math.round(Math.hypot(t.vx,t.vy,t.vz)*1.944)+" KTS",84,432); }
+// ddi_agr is the attack format in A/G (the DCS guide): AGR beside the mode button while the mission computer commands
+// it, with the slant range it measures in feet, dashed while it cannot range, and VEL, its velocity error in knots. The
+// ground map and sea modes are not held, so with no target designated the format holds SIL alone.
+function ddi_agr(x){
+	if(agr) ddi_legend(x,6,"AGR",true,false);
+	ddi_legend(x,8,"SIL",true,RADAR.sil);
+	x.strokeStyle="rgba(57,224,122,0.5)"; x.lineWidth=1.5; x.strokeRect(76,70,360,360);
+	if(!agr) return;
+	x.font="18px monospace"; x.textAlign="left"; x.fillStyle="#39e07a";
+	x.fillText((agr.range==null?"-----":String(Math.round(agr.range*3.281)))+" FT",84,392);
+	const vel=Math.round(agr.error); x.fillText("VEL "+(vel>=0?"+":"-")+Math.abs(vel),84,412); }
 function ddi_rdr(x){
+	if(surfaced()) return ddi_agr(x);
 	const own=radar_own(); const half=RADAR.half(), scaleM=RADAR.scale*NM;
 	ddi_legend(x,6,RADAR.mode==="rws"?"RWS":"TWS",true,false);
 	ddi_legend(x,7,Math.round(half/D2R)+"°",true,false);   // the EFFECTIVE width — TWS caps the ask
@@ -9065,7 +9082,7 @@ function recording_sample(){
 		flares:ownship.flares|0, chaff:ownship.chaff|0, throttle:ownship.throttle??0, burner:ownship.burner??0,   // countermeasure inventory and the hand on the throttle
 		gear:ownship.gear??1, flaps:flap_select|0, trim:input.trim||0, hook:ownship.hook??0, speedbrake:ownship.speedbrake??0,   // configuration (#86): which pitch law the FCS was flying, and the hook a replay draws
 		override:!!(last_controls&&last_controls.override),   // (#33 debrief): the g-limit paddle switch - raises the commanded ceiling from 7.5 to 10 g and is what lets Stress accrue in that band at all
-		radar:RADAR.silent()?"sil":(RADAR.stt!=null?"stt":RADAR.mode), ...(RADAR.stt!=null?{lock:recorded_track(RADAR.stt)}:{}),   // the sensor picture
+		radar:RADAR.silent()?"sil":RADAR.surface?(agr?"agr":"surface"):(RADAR.stt!=null?"stt":RADAR.mode), ...(RADAR.stt!=null?{lock:recorded_track(RADAR.stt)}:{}),   // the sensor picture
 		antenna:Math.round(RADAR.centre.elevation/D2R), bars:RADAR.count(),   // where the scan pointed and how many bars it swept: a target the bars never covered was never there to find
 		// Acquire/undesignate presses that actually landed (#33 debrief): drained
 		// exactly where the bandit's own decision journal is, on a frame the
@@ -11432,7 +11449,6 @@ function reset_ownship(){
 	baro_armed=false; baro_shown=-1e9; baro_flash=false; baro_set=2992; baro_last=2992;   // a fresh spawn shows no baro-set readout until it has climbed through 10,000 ft (#16)
 	lights_clicked=-Infinity; sari_clicked=-Infinity; sari_pulled=-Infinity; sari_trim=0;   // a fresh jet's LT TEST switch at OFF, and the standby indicator's TEST switch out, its knob in and its miniature airplane centred
 	exterior.landing=cfg.tod!=="day"&&!recovery_start();   // LDG/TAXI as the pre-flight leaves it: on after dark, and off for a carrier recovery
-	Object.assign(sensors,SENSORS);
 	ownship.foldTarget=ownship.fold=st==="deck"?1:0;   // parked on the deck with the wings folded (#133), spread everywhere else
 	fold_handle=(ownship.foldTarget??0)>0.5?"fold":"lock";   // the wing fold handle as its wings are
 	adi_source=wheels?"stby":"ins";   // the EADI initialises to STBY on a weight-on-wheels power-up (2.13.4.3, #24)
@@ -11451,6 +11467,7 @@ function reset_ownship(){
 	seat_armed=true; canopy_gone=false; cranked=false; seat_lift=seat_aim=0;   // ...the seat armed, its bucket at the middle of its travel and its canopy on (#112, #113, #336)
 	antiskid=st!=="carrier"&&st!=="deck"&&!recovery_start();   // the ANTI SKID switch as the pre-flight leaves it: OFF for all carrier operations, a cat shot or a recovery (NATOPS 8.2.3), ON from the field and in the air
 	brake_accumulator=ACCUMULATOR.full; drawn=false;   // a charged brake accumulator, over the 2,600 psi the exterior inspection asks (NATOPS 7.1.2)
+	Object.assign(sensors,SENSORS);   // the sensor panel's FLIR, LTD/R and LST/NFLR as the pre-flight leaves them
 	for(const k of Object.keys(knobs)) knobs[k]=null; for(const k of Object.keys(thrown)) delete thrown[k]; if(cold_start) thrown.extpwr=EXTERNAL.off;   // EXT PWR at OFF in a cold and dark jet (#133);   // G1: the panel as the pre-flight leaves it - knobs at their levels, the travel-only controls where the model draws them,
 	{ const air=!wheels, wild=()=>(Math.random()*2-1)*3*D2R;   // the helmet (#103): a start in the air hands it over on, warmed and aligned; on the wheels it is OFF, and its line of sight reads off by up to 3° until aligned
 		Object.assign(hmd,helmet.fresh(air,{ azimuth:wild(), elevation:wild(), roll:wild() },Math.random()*Math.PI*2)); if(!air) knobs.hmd=0; }
@@ -12942,7 +12959,7 @@ function hud_steer(){
 	if(!mc().one) return null;   // the HUD's steering displays go with MC1; the data link's stay (25.1.2)
 	if(nav.designation||nav.steer==="wypt"){ const goal=navigate.goal(nav); if(!goal) return null;
 		const leg=navigate.leg(navigate.place(nav,nav_sense(0)),goal), name=navigate.label(nav.current);
-		return { bearing:leg.bearing, range:leg.range, label:goal.kind==="tgt"?"TGT":(name[0]==="M"?"":goal.kind==="oap"?"O":"W")+name, target:goal.kind==="tgt", goal, course:nav.steer==="wypt"?nav.course:null }; }
+		return { bearing:leg.bearing, range:goal.kind==="tgt"&&agr&&agr.range!=null?agr.range:leg.range, label:goal.kind==="tgt"?"TGT":(name[0]==="M"?"":goal.kind==="oap"?"O":"W")+name, target:goal.kind==="tgt", goal, course:nav.steer==="wypt"?nav.course:null }; }
 	if(nav.steer==="tcn"){ const station=carrier_ols?tacan():null;
 		return station?{ bearing:station.bearing, range:station.slant, label:SHIP.ident, target:false, goal:null, course:station.range!=null?nav.course:null }:null; }
 	return null; }
@@ -13089,8 +13106,8 @@ function hud_cluster(hctx,GR,cx,cy,ppdv,glass,screen,pa,boxed,vc,rng,worn=null){
 	if(!limited){ const top=hud_link(), cue=hud_coupled();   // the data link's cue over the coupled cue, over ATC and the range (figure 24-24 b and c; 2.13.4.8 item 15)
 		if(top) hctx.fillText(top,lx,cy+7.2*ppdv-51);
 		if(cue) hctx.fillText(cue,lx,cy+7.2*ppdv-34); }
-	if(master==="nav"&&rej<2&&!limited){ const steer=hud_steer();
-		if(steer&&steer.range!=null) hctx.fillText((steer.range/1852).toFixed(1)+(steer.label?" "+steer.label:""),lx,cy+7.2*ppdv); }   // slant range and the station's ident, as the real data block reads (NATOPS item 14, figure 2-26: "21.1 STL") (REJ 2 removes it; NAV only, with the command heading marker — #224)   // i18n-format-ok: canvas HUD glyph: TACAN slant range, fixed-format like the real instrument
+	if((master==="nav"||surfaced())&&rej<2&&!limited){ const steer=hud_steer();   // in A/G the target's range alone, which AGR measures
+		if(steer&&steer.range!=null&&(master==="nav"||steer.target)) hctx.fillText((steer.range/1852).toFixed(1)+(steer.label?" "+steer.label:""),lx,cy+7.2*ppdv); }   // slant range and the station's ident, as the real data block reads (NATOPS item 14, figure 2-26: "21.1 STL") (REJ 2 removes it; NAV only, with the command heading marker — #224)   // i18n-format-ok: canvas HUD glyph: TACAN slant range, fixed-format like the real instrument
 	{ // The selected weapon and its count, centred at the bottom of the field as the
 		// jet's data block is: the gun's rounds on a line under the name, a missile's
 		// count beside it. NAV has no weapon block on the real HUD, so nothing is
@@ -13441,8 +13458,20 @@ function seeker_look(boxed,pa){ const o=seeker_seen;
 // again, it is caged back to the line it is slaved to (9.6.3, the DCS guide).
 function seeker_uncage(){ if(seeker_track){ seeker_track=null; return; } if(seeker_now.quarry) seeker_track=seeker_now.quarry; }
 let acm_clock=0;
+// agr is air-to-ground ranging (the DCS guide's AGR): the mission computer commands it in A/G with a target
+// designated (NATOPS 24.2.3.4.2: "for instance, via HUD designation"), the radar pointed along the line the suite
+// computes to the target and measuring the slant range to where it meets the ground. range: m, null while the
+// radar cannot range (silent, the line off its gimbal, nothing within reach); error: VEL, the closing speed it
+// measures along its line less the INS's, knots. null while AGR is not commanded.
+let agr=null;
+function radar_agr(){ const d=nav.designation, line=d&&d.stage==="tgt"&&RADAR.surface?designation_line():null;
+	if(!line) return null;
+	const range=RADAR.silent()?null:radar_range(radar_own(),ownship.fwd,line,(x,y,z)=>sunk(x,y,z)||y<=ground_height(x,z));
+	return { range, error:-(nav.ins.drift.x*line.x+nav.ins.drift.z*line.z)*1.944 }; }   // the INS's velocity is the truth plus its drift
 function radar_step(dt){ if(!running) return;
+	RADAR.surface=surfaced();
 	RADAR.step(dt,radar_own(),contacts()); radar_stamp=sim_time;
+	agr=radar_agr();
 	radar_held();
 	if(RADAR.breakReason) radar_breaks.push(`${sim_time.toFixed(1)}|${RADAR.breakReason}`);   // i18n-format-ok: ACMI event timestamp, not display text
 	// A commanded ACM condition runs its own cone: with no lock held the radar
@@ -13593,7 +13622,7 @@ function acm_press(){
 // it by the dot in its aiming cross (2.21.14.1) and designates nothing in this jet. A display given
 // the TDC takes it from the HMD, and ends a helmet alignment (2.21.12.3).
 function sensor(way){
-	const aa=master!=="nav";
+	const aa=master!=="nav"&&!surfaced();
 	if(aa&&RADAR.auto){ const slaved=helmet.slaving(hmd,mc());
 		if(way==="right"){ RADAR.auto=false; RADAR.acm="bst"; }
 		else if(way==="forward"){ if(RADAR.acm==="bst"&&slaved){ RADAR.acm="hacq"; castle=glance; } else RADAR.acm="bst"; }

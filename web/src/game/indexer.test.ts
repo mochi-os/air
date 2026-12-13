@@ -330,7 +330,7 @@ describe('the state-driven switches', () => {
     const rest = new Function(`return ${/\nconst SENSORS=(\{[^\n]*\});/.exec(source)?.[1] ?? 'null'};`)() as typeof sensors | null
     expect(names.map((name) => read(name, { sensors: { ...rest } }))).toEqual(names.map((name) => points.joints[name].rest)) // where the model rests them
     const reset = source.slice(source.indexOf('\nfunction reset_ownship(){'), source.indexOf('\n}\n', source.indexOf('\nfunction reset_ownship(){')))
-    expect(reset).toContain('\n\tObject.assign(sensors,SENSORS);') // every single-player start and respawn
+    expect(reset).toContain('\n\tObject.assign(sensors,SENSORS);   //') // every single-player start and respawn
   })
 
   it('draw the RAID/FLIR FOV button in for a moment when it is pressed', () => {
