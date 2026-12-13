@@ -696,6 +696,10 @@ describe('the rounds read the jets at their own time', () => {
     expect(world.handed[0].support.position.z).toBe(0)
     expect(world.handed[0].support.position.x).toBeCloseTo(5000 + 250 / 60, 9) // the file carried on its two seconds, to the round's time
   })
+  it("carries no miss for an AMRAAM whose seeker has not yet measured one (#305)", () => {
+    expect(radar(THREE, FRAME).fly(false, 1 / 60, 0, { ...flying, least: 0 }).least).toBeUndefined() // the core's 0 is "never measured", which the recording read as a direct hit
+    expect(radar(THREE, FRAME).fly(false, 1 / 60, 0, flying).least).toBe(4000)
+  })
   it("reads an AMRAAM's time left back from its core, so a spent round is known spent (#302)", () => {
     for (const life of [40, 0, -3]) expect(radar(THREE, FRAME).fly(false, 1 / 60, 0, { ...flying, life }).life).toBe(life)
   })
