@@ -1310,7 +1310,7 @@ export const BOMB_FALLING = 0
 export const BOMB_BURST = 1
 export const BOMB_DUD = 2
 const BOMBS_TOLD = 64 // world wasm bomb.go bombs_told and bomb_record
-const BOMB_RECORD = 8
+const BOMB_RECORD = 9
 const bomb_words = new Float64Array(9)
 const bomb_out = new Float64Array(1 + BOMBS_TOLD * BOMB_RECORD)
 export interface Bomb {
@@ -1318,6 +1318,7 @@ export interface Bomb {
   position: { x: number; y: number; z: number }
   velocity: { x: number; y: number; z: number }
   fate: number
+  aloft: boolean // it met a jet it struck in the air, not the ground or the sea
 }
 export function flight_bomb_drop(store: string, station: number, number: number, mechanical: string, electronic: string): boolean {
   if (!core?.bomb_drop) return false
@@ -1354,6 +1355,7 @@ export function flight_bomb_fall(dt: number): Bomb[] | null {
       position: { x: bomb_out[at + 1], y: bomb_out[at + 2], z: bomb_out[at + 3] },
       velocity: { x: bomb_out[at + 4], y: bomb_out[at + 5], z: bomb_out[at + 6] },
       fate: bomb_out[at + 7],
+      aloft: bomb_out[at + 8] > 0.5,
     })
   }
   return out

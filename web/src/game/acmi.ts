@@ -98,6 +98,7 @@ interface Round {
   off?: { ahead: number; above: number; right: number } // target -> burst in the target's body frame
   judged?: number // the miss as the damage core measured it, metres (#85) — disagreement with burst is a client/core position split
   fate?: string // written once, on the last sample: fuse / energy / life / ocean / lost / battery; a bomb's burst / dud
+  aloft?: boolean // with a bomb's fate: it met a jet it struck in the air, so a replay draws an air burst (#44)
   killed?: boolean // the fuse's verdict, when it fused
 }
 
@@ -949,8 +950,10 @@ export function writer(): (sample: Sample, out: string[]) => void {
           guide += `,Reason=${field(r.reason)}`
           if (r.rate !== undefined) guide += `,Rate=${round(r.rate, 3)}`
         }
-        if (r.fate !== undefined)
+        if (r.fate !== undefined) {
           guide += `,Fate=${field(r.fate)},Killed=${r.killed ? 1 : 0}`
+          if (r.aloft) guide += ',Aloft=1'
+        }
         if (r.burst !== undefined) {
           guide += `,Burst=${round(r.burst, 1)},Closure=${round(r.closure ?? 0, 0)},When=${round(r.when ?? 0, 2)}`
           if (r.off)

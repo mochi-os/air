@@ -464,6 +464,14 @@ describe('scene', () => {
     // Past the end the recording holds its last sample.
     expect(scene(p, 9).map((pose) => pose.id)).toEqual([1])
   })
+
+  it("reads a bomb's end back with its fate, and whether it burst in the air on a jet it struck (#44)", () => {
+    const bomb = (id: number, aloft: boolean) => jet({ id, kind: 'Weapon+Bomb', name: 'BLU-111', label: '', round: { shooter: 1, fate: 'burst', ...(aloft ? { aloft } : {}) } })
+    const p = parse(record([{ time: 0, objects: [jet(), bomb(0x200001, true), bomb(0x200002, false)] }]))
+    const end = (id: number) => scene(p, 0).find((pose) => pose.id === id)!.properties
+    expect([end(0x200001).Fate, end(0x200001).Aloft]).toEqual(['burst', '1'])
+    expect([end(0x200002).Fate, end(0x200002).Aloft]).toEqual(['burst', undefined])
+  })
 })
 
 describe('the deaths in a recording', () => {

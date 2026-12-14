@@ -1121,20 +1121,26 @@ export function audio_explosion(
   x?: number,
   y?: number,
   z?: number,
-  muffled = false // the jet's own fireball: the burst that killed it has already cracked, and a crash is felt, not heard sharp
+  muffled = false, // the jet's own fireball: the burst that killed it has already cracked, and a crash is felt, not heard sharp
+  magnitude = 1 // the burst's size against a missile's warhead (blast.ts magnitude): a bigger charge is heard as one that far nearer
 ): void {
   // #192: a pilot who had fought for weeks had never heard one. The chain was
   // intact; the reach was the defect. A warhead this size carries for miles in
   // open air, and the old gate went silent past 700 m — inside a missile fight
   // almost every burst is further out than that, so the cue effectively never
   // fired. It also fell off a cliff: 0.4 at 699 m, nothing at 701.
-  if (distance > BLAST_REACH) return
-  const fade = Math.max(0, Math.min(1, 1 - distance / BLAST_REACH))
+  // A charge `magnitude` times the warhead's size carries its overpressure,
+  // and so its loudness, that many times as far (#44): it is heard as the
+  // warhead's burst at its distance over the magnitude. The report still
+  // takes its own distance's time to arrive.
+  const heard = distance / Math.max(magnitude, 1e-3)
+  if (heard > BLAST_REACH) return
+  const fade = Math.max(0, Math.min(1, 1 - heard / BLAST_REACH))
   // Only a genuinely close burst keeps the impulsive edge: the lowpass opens
   // toward the raw buffer inside 150 m. Beyond it the air itself eats the highs,
   // so a distant burst arrives as a rumble, not a quiet crack.
-  const crack = muffled ? 0 : Math.max(0, Math.min(1, 1 - distance / 150))
-  const level = blast_level(distance)
+  const crack = muffled ? 0 : Math.max(0, Math.min(1, 1 - heard / 150))
+  const level = blast_level(heard)
   const cutoff = 180 + 7800 * crack + 1200 * fade * fade
   if (x !== undefined)
     playAt('explosion', level, x, y as number, z as number, cutoff, travel(distance))

@@ -61,7 +61,7 @@ import { Rwr, threats, arrived as rwr_arrived, band as rwr_band } from './rwr'
 import { attained, chunking, faster, shortfall, slower, stepping, written } from './compression'
 import { words as menace_words } from './menace'
 import { opening as chat_opening } from './chat'
-import { blast_plan, Blasts } from './blast'
+import { blast_plan, Blasts, magnitude as blast_magnitude, column as blast_column } from './blast'
 import { surface as impact_surface } from './impact'
 import { impact as pipper_impact } from './pipper'
 import { Hysteresis, Pacing } from './pacing'
@@ -5177,17 +5177,23 @@ function bombs_update(dt){ if(!bombs.size) return;
 		b.position.set(t.position.x,t.position.y,t.position.z); b.velocity.set(t.velocity.x,t.velocity.y,t.velocity.z);
 		if(b.piece){ _bomb_now.copy(b.velocity).normalize(); b.piece.position.copy(b.position); if(_bomb_was.lengthSq()>0.5&&_bomb_now.lengthSq()>0.5) b.piece.quaternion.premultiply(_bomb_turn.setFromUnitVectors(_bomb_was,_bomb_now)); }
 		if(t.fate===BOMB_FALLING) continue;
-		if(!MULTIPLAYER){ bomb_end(t.number,t.fate===BOMB_BURST?"burst":"dud",b.position); continue; }
+		if(!MULTIPLAYER){ bomb_end(t.number,t.fate===BOMB_BURST?"burst":"dud",b.position,null,t.aloft); continue; }
 		if(b.piece){ scene.remove(b.piece); b.piece=null; }
 		b.landed=sim_time; }
 	for(const [number,b] of bombs) if(b.landed!==null?sim_time-b.landed>BOMB_LANDED:!seen.has(number)){ if(b.piece) scene.remove(b.piece); bombs.delete(number); } }
-// bomb_end ends a bomb where it met something: a burst draws its explosion, at sea as spray; and the recording writes
-// its end once, on the next sample.
-function bomb_end(number,fate,at,owner){ const b=bombs.get(number);
+// bomb_end ends a bomb where it met something: a burst draws its explosion, sized by its store's charge (#44) and of
+// the kind bomb_kind says; and the recording writes its end once, on the next sample. store names a bomb never seen
+// falling (a match's burst of a bomb its copy missed).
+function bomb_end(number,fate,at,owner,aloft=false,store=""){ const b=bombs.get(number);
 	if(b){ bombs.delete(number); if(b.piece) scene.remove(b.piece); }
-	if(fate==="burst") explosion_at(at.x,at.y,at.z,bomb_wet(at)?"water":undefined);
+	const kind=b?b.store:store;
+	if(fate==="burst") explosion_at(at.x,at.y,at.z,bomb_kind(at,aloft),stores_ordnance[kind]?.charge);
 	const who=b?b.owner:owner;
-	if(cfg.record&&who&&bomb_ends.length<ENDS) bomb_ends.push({ number, store:b?b.store:"", owner:who, position:new THREE.Vector3(at.x,at.y,at.z), velocity:b?b.velocity.clone():new THREE.Vector3(), fate }); }
+	if(cfg.record&&who&&bomb_ends.length<ENDS) bomb_ends.push({ number, store:kind, owner:who, position:new THREE.Vector3(at.x,at.y,at.z), velocity:b?b.velocity.clone():new THREE.Vector3(), fate, aloft:!!aloft }); }
+// bomb_kind is the kind of burst a bomb's is, for explosion_at: in the air where it met a jet it struck, at sea where
+// it met the sea, else on the ground. The ground is told outright: explosion_at judges a burst of no kind by its height,
+// and land far from the frame's anchor lies under its 2 m, where the sea falls away below the frame's level.
+function bomb_kind(at,aloft){ return aloft?"air":bomb_wet(at)?"water":"ground"; }
 // bomb_copied copies a bomb the server says a jet let go (#36), from the state it left at, in the server's frame.
 function bomb_copied(e,slot){ if(!net||!flight_active||!Array.isArray(e.position)||!Array.isArray(e.velocity)) return;
 	const number=Number(e.number), station=Number(e.station), store=String(e.store||"");
@@ -5200,7 +5206,7 @@ function bomb_copied(e,slot){ if(!net||!flight_active||!Array.isArray(e.position
 // bomb_burst is the server's word that a bomb's fuze went off (#36), or that it fell dead.
 function bomb_burst(e,slot){ if(!net||!Array.isArray(e.position)) return;
 	const p=theatre_point({ x:+e.position[0], y:+e.position[1], z:+e.position[2] }); if(![p.x,p.y,p.z].every(Number.isFinite)) return;
-	bomb_end(Number(e.number),e.dud?"dud":"burst",p,slot===net.slot?ownship:remotes.get(slot)||null); }
+	bomb_end(Number(e.number),e.dud?"dud":"burst",p,slot===net.slot?ownship:remotes.get(slot)||null,e.aloft===true,String(e.store||"")); }
 // bomb_wet: whether a bomb ended at the sea, which spray rather than fire marks: within a metre of it.
 function bomb_wet(at){ _sunk.x=at.x; _sunk.y=at.y; _sunk.z=at.z; return theatre.frame.altitude(_sunk)<1; }
 if(DEV_MODE) (dev_global as any).dev_release=(stations:number[])=>({ released:bomb_release(stations), falling:[...bombs].map(([number,b])=>({ number, store:b.store, position:b.position.toArray(), velocity:b.velocity.toArray() })) });   // dev: a release of any stations, and the bombs falling
@@ -5725,6 +5731,7 @@ const light_dot=light_dot_texture();
 function windsock_texture(){ const c=document.createElement("canvas"); c.width=8; c.height=160; const x=c.getContext("2d");   // 5 alternating orange/white bands along the length (standard windsock)
 	const cols=["#e8531a","#f2f2f2"]; for(let i=0;i<5;i++){ x.fillStyle=cols[i%2]; x.fillRect(0,i*32,8,32); }
 	const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
+const PALE=0.75;   // how far a sized puff's colour goes toward the haze over its life, unless its pool or the puff itself says otherwise
 function pool(max){ return { px:new Float32Array(max),py:new Float32Array(max),pz:new Float32Array(max), vx:new Float32Array(max),vy:new Float32Array(max),vz:new Float32Array(max),
 	life:new Float32Array(max),ttl:new Float32Array(max), r:new Float32Array(max),g:new Float32Array(max),b:new Float32Array(max),
 	sz:new Float32Array(max),gr:new Float32Array(max), spin:new Float32Array(max), seed:new Float32Array(max), activeList:[], pos:new Int32Array(max),   // sized pools only (#239): scale at birth, growth per second of age
@@ -5734,9 +5741,11 @@ function pool_spawn(p){ if(p.activeList.length>=(p.limit??p.max)) return -1; for
 		// swap-remove it via the position map before reuse or it simulates twice.
 		// Order is immaterial - one draw call renders the pool.
 		const sp=p.pos[k]; if(sp<p.activeList.length&&p.activeList[sp]===k){ const last=p.activeList.pop(); if(sp<p.activeList.length){ p.activeList[sp]=last; p.pos[last]=sp; } }
+		if(p.paling) p.paling[k]=p.pale??PALE;
 		p.pos[k]=p.activeList.length; p.activeList.push(k); return k; } } return -1; }
 const TR_MAX=4000,FL_MAX=2500,SM_MAX=3000,ST_MAX=1200,DB_MAX=260;
 const tracers=pool(TR_MAX),flares=pool(FL_MAX),smoke=pool(SM_MAX),strikes=pool(ST_MAX),debris=pool(DB_MAX);
+smoke.paling=new Float32Array(SM_MAX);   // each puff's own paling, set to the pool's as it spawns: a bomb's dust keeps the earth's colour as it thins
 const VP_MAX=8000, vapour_pool=pool(VP_MAX); vapour_pool.rise=0.01; vapour_pool.pale=0; vapour_pool.alpha=new Float32Array(VP_MAX);   // condensation: shows at once, keeps its white as it goes, and each puff is as dense as the vapour it was laid in
 function effects_limits(){ const q=Math.max(0,Math.min(3,Number(cfg.effects_quality??2))), scale=[.28,.52,.78,1][q]; smoke.limit=Math.floor(SM_MAX*scale); strikes.limit=Math.floor(ST_MAX*scale); debris.limit=Math.max(60,Math.floor(DB_MAX*scale)); flares.limit=Math.max(500,Math.floor(FL_MAX*scale)); vapour_pool.limit=Math.floor(VP_MAX*scale); }
 effects_limits();   // and again from apply_effects: computed only at boot, a Settings change over a paused mission silently did nothing until reload
@@ -5758,7 +5767,7 @@ function flush_points(p,pts){ const pos=pts.geometry.attributes.position.array,c
 			grow[n]=p.sz[i]+p.gr[i]*elapsed;
 			spin[n]=p.spin[i]+elapsed*(0.08+0.08*Math.sin(p.seed[i]));
 			fade[n]=Math.min(1,elapsed/(p.rise??0.12))*Math.pow(left,0.6)*(p.alpha?p.alpha[i]:1);   // fade-in on WALL time: a fraction-of-ttl ramp left long-lived soot invisible for its first half second — the part nearest the jet
-			const t=age*(p.pale??0.75); col[o]=p.r[i]+(0.62-p.r[i])*t; col[o+1]=p.g[i]+(0.62-p.g[i])*t; col[o+2]=p.b[i]+(0.64-p.b[i])*t;
+			const t=age*(p.paling?p.paling[i]:(p.pale??PALE)); col[o]=p.r[i]+(0.62-p.r[i])*t; col[o+1]=p.g[i]+(0.62-p.g[i])*t; col[o+2]=p.b[i]+(0.64-p.b[i])*t;
 		} else {
 			const f=Math.max(0,p.life[i]/p.ttl[i]); col[o]=p.r[i]*f;col[o+1]=p.g[i]*f;col[o+2]=p.b[i]*f; }
 		n++; }
@@ -5780,7 +5789,7 @@ function update_pool_ballistic(p,dt,grav,drag,round,air=STILL){ const live=p.spa
 	// A low-frequency curl-like wander about the wind the drag carries it in. It is deliberately
 	// cheap and only applied to smoke; hot puffs also rise through negative grav.
 	if(p===smoke){ const age=p.ttl[i]-p.life[i], q=p.seed[i]; p.vx[i]+=(Math.sin(q+age*.7)*1.7-(p.vx[i]-air.x)*.018)*dt; p.vz[i]+=(Math.cos(q*.71+age*.55)*1.5-(p.vz[i]-air.z)*.018)*dt; }
-	p.px[i]+=p.vx[i]*dt; p.py[i]+=p.vy[i]*dt; p.pz[i]+=p.vz[i]*dt; p.life[i]-=dt; if(p.life[i]<=0||p.py[i]<0) p.active[i]=0; else { p.pos[i]=live.length; live.push(i); } } p.spare=p.activeList; p.activeList=live; }
+	p.px[i]+=p.vx[i]*dt; p.py[i]+=p.vy[i]*dt; p.pz[i]+=p.vz[i]*dt; p.life[i]-=dt; if(p.life[i]<=0||p.py[i]<-(p.px[i]*p.px[i]+p.pz[i]*p.pz[i])/12742000) p.active[i]=0; else { p.pos[i]=live.length; live.push(i); } } p.spare=p.activeList; p.activeList=live; }   // a piece goes into the sea where the sea lies (#44): under the frame's level by the square of its distance from the anchor over the earth's diameter, 5 m at 8 km, where a bomb thrown ahead of the jet bursts
 
 const muzzle=1050; const gun={};
 // 20 mm drag (mirrors battle.Length/Average in Go): v(x)=v0*exp(-x/L), L=2,600
@@ -9860,7 +9869,7 @@ function bombs_record(list,recorded){ const degrees=(v)=>v*180/Math.PI;
 		name:BOMB_NAMES[b.store]||"Bomb", label:"", colour:list.find(o=>o.id===shooter)?.colour??"Orange", kind:BOMB_KIND, round:{ shooter } });
 	for(const [number,b] of bombs){ const shooter=b.owner?recorded(b.owner):undefined; if(shooter!==undefined) list.push(object(number,b,shooter)); }
 	for(const end of bomb_ends.splice(0)){ const shooter=recorded(end.owner); if(shooter===undefined) continue;
-		const o=object(end.number,end,shooter); o.round.fate=end.fate; list.push(o); } }
+		const o=object(end.number,end,shooter); o.round.fate=end.fate; if(end.aloft) o.round.aloft=true; list.push(o); } }
 // recording_file renders what is buffered; null when nothing was captured.
 function recording_file(){
 	if(!recorder.length||!record_started) return null;
@@ -10442,17 +10451,22 @@ function boom_material(t){ return new THREE.ShaderMaterial({ transparent:true, d
 		+"float level(){ vec2 t=v*vec2(textureSize(map,0))/5.0; return min(log2(max(max(length(dFdx(t)),length(dFdy(t))),1.0)),"+BOOM_SHARP.toFixed(1)+"); }   // the cell's texels a pixel spans, held at the sharp level\n"   // i18n-format-ok: a GLSL literal, never shown to a user
 		+"vec4 cell(float f,float l){ return textureLod(map,vec2((v.x+mod(f,5.0))/5.0,(floor(f/5.0)+1.0-v.y)/5.0),l); }\n"
 		+"void main(){ float f=clamp(frame,0.0,24.0), l=level(); vec4 c=mix(cell(floor(f),l),cell(min(floor(f)+1.0,24.0),l),fract(f)); gl_FragColor=vec4(c.rgb,c.a*fade); }" }); }
-function transient_blast(x,y,z,water){ if((cfg.effects_quality??2)<1) return;
-	const light=blast_lights.pop()??null;
-	if(light){ light.color.setHex(water?0xcceeff:0xff8b32); light.intensity=water?14:38; light.distance=water?35:75; light.position.set(x,y+1,z); }
-	if(water){ const mat=new THREE.MeshBasicMaterial({color:0xd9f4ff,transparent:true,opacity:.72,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
-		const mesh=new THREE.Mesh(new THREE.RingGeometry(.45,1,48),mat); mesh.position.set(x,.12,z); mesh.rotation.x=-Math.PI/2; scene.add(mesh);
-		transient_fx.push({mesh,light,age:0,life:.75,water:true}); return; }
-	transient_fx.push({light,age:0,life:.34});   // the flash light keeps its own fast fade
+// transient_blast is a burst's flash, `scale` times a missile warhead's (#44: blast_magnitude). At sea it is a cold
+// light and a ring of spray running out over the water where the sea lies there; elsewhere a warm light and two
+// flipbook fireballs, and a burst on the ground sits its fireballs on the ground and runs the shock's pale flash out
+// across it. Each light keeps its own fast fade.
+function transient_blast(x,y,z,water,scale=1,ground=false){ if((cfg.effects_quality??2)<1) return;
+	const light=blast_lights.pop()??null, flash=(water?14:38)*scale;
+	if(light){ light.color.setHex(water?0xcceeff:0xff8b32); light.intensity=flash; light.distance=(water?35:75)*scale; light.position.set(x,y+scale,z); }
+	if(water||ground){ const mat=new THREE.MeshBasicMaterial({color:water?0xd9f4ff:0xfff0d8,transparent:true,opacity:.72,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
+		const mesh=new THREE.Mesh(new THREE.RingGeometry(.45,1,48),mat); mesh.position.set(x,water?theatre.frame.sea(x,z).point.y+.12:y+.15,z); mesh.rotation.x=-Math.PI/2; scene.add(mesh);
+		if(water){ transient_fx.push({mesh,light,age:0,life:.75*Math.sqrt(scale),water:true,reach:scale,flash}); return; }
+		transient_fx.push({mesh,age:0,life:.35,reach:1.3*scale}); }
+	transient_fx.push({light,age:0,life:.34,flash});
 	boom_texture().then(t=>{ if(!t) return;   // fetch failure: the particle stages still burn
 		for(let i=0;i<2;i++){ const mesh=new THREE.Mesh(boom_geo,boom_material(t));
-			const size=(i?15:11)+Math.random()*4; mesh.position.set(x,y+1,z); mesh.scale.setScalar(size); scene.add(mesh);
-			transient_fx.push({mesh,age:0,life:i?1.15:.9,boom:true,size,roll:Math.random()*Math.PI*2,stagger:i?-1.5:0}); } }); }
+			const size=((i?15:11)+Math.random()*4)*scale; mesh.position.set(x,y+(ground?.35*size:scale),z); mesh.scale.setScalar(size); scene.add(mesh);
+			transient_fx.push({mesh,age:0,life:(i?1.15:.9)*Math.sqrt(scale),boom:true,size,roll:Math.random()*Math.PI*2,stagger:i?-1.5:0}); } }); }
 // boom_floor: the least a fireball reach metres away is drawn across, metres, so a kill reads as a fireball, not a
 // dot: never under 1.3° of sky nor under BOOM_PIXELS of the view's 1080 reference pixels, whatever the field of view
 // and the zoom, out to 4 km; past 4 km it shrinks honestly. Close in the fireball's own size governs. BOOM_PIXELS is
@@ -10460,16 +10474,23 @@ function transient_blast(x,y,z,water){ if((cfg.effects_quality??2)<1) return;
 const BOOM_PIXELS=32;
 function boom_floor(reach){ return Math.min(reach,4000)*Math.max(0.0227,BOOM_PIXELS*2*Math.tan(camera.fov*D2R/2)/1080); }
 function update_transient_fx(dt){
-	for(let i=soot_queue.length-1;i>=0;i--) if(sim_time>=soot_queue[i].at){ const q=soot_queue.splice(i,1)[0]; soot_burst(q.x,q.y,q.z); }
+	for(let i=soot_queue.length-1;i>=0;i--) if(sim_time>=soot_queue[i].at){ const q=soot_queue.splice(i,1)[0]; soot_burst(q.x,q.y,q.z,q.scale??1); }
 	for(let i=transient_fx.length-1;i>=0;i--){ const f=transient_fx[i]; f.age+=dt; const t=f.age/f.life;
 	if(t>=1){ if(f.mesh){ scene.remove(f.mesh); f.mesh.material.dispose(); if(!f.boom) f.mesh.geometry.dispose(); } if(f.light){ f.light.intensity=0; blast_lights.push(f.light); } transient_fx.splice(i,1); continue; }   // the light goes back dark to the pool
 	if(f.boom){ f.mesh.material.uniforms.frame.value=Math.max(0,t*25+(f.stagger||0)); f.mesh.material.uniforms.fade.value=t>.75?(1-t)*4:1;
 		f.mesh.scale.setScalar(Math.max(f.size*(1+.5*t),boom_floor(camera.position.distanceTo(f.mesh.position)))); f.mesh.quaternion.copy(camera.quaternion); f.mesh.rotateZ(f.roll); }
-	else if(f.mesh){ const s=3+t*24; f.mesh.scale.setScalar(s); f.mesh.material.opacity=(1-t)*.55; }
-	if(f.light) f.light.intensity=(1-t)*(f.water?14:38); } }
-function explosion_at(x,y,z,kind){
-	audio_explosion(Math.hypot(x-ownship.pos.x,y-ownship.pos.y,z-ownship.pos.z),x,y,z,kind==="own");   // the burst arrives from its direction (#88 audit); the jet's own fireball is muffled - the burst that killed it has already cracked
-	const water=kind==="water"||(kind===undefined&&y<2); transient_blast(x,y,z,water);
+	else if(f.mesh){ const s=(3+t*24)*(f.reach??1); f.mesh.scale.setScalar(s); f.mesh.material.opacity=(1-t)*.55; }   // a ring running out over the water or the ground, as far as its burst's size
+	if(f.light) f.light.intensity=(1-t)*(f.flash??(f.water?14:38)); } }
+// explosion_at draws and sounds a burst (#44). kind says where it went off: "water" at sea, "ground" on the land, "air"
+// in the air, "own" the jet's own fireball, or none for the sea to be judged by its height (a missile's burst, a
+// wreck's end). charge, a bomb's kilograms, sizes everything it throws and how far it is heard (blast_magnitude), and
+// raises a burst on the surface's column: dust and earth on land, spray at sea. A burst of no charge is a missile
+// warhead's, the size the others are scaled from.
+function explosion_at(x,y,z,kind,charge){
+	const scale=blast_magnitude(charge), slow=Math.sqrt(scale);   // sizes and speeds grow with the burst, its stages' lives more gently
+	audio_explosion(Math.hypot(x-ownship.pos.x,y-ownship.pos.y,z-ownship.pos.z),x,y,z,kind==="own",scale);   // the burst arrives from its direction (#88 audit); the jet's own fireball is muffled - the burst that killed it has already cracked
+	const water=kind==="water"||(kind===undefined&&y<2), ground=kind==="ground"; transient_blast(x,y,z,water,scale,ground);
+	if(charge!==undefined){ if(ground) dust_burst(x,y,z,charge,scale); else if(water){ column_burst(x,z,charge,scale); return; } }   // a bomb at sea is its flash, its ring and its column: nothing burns there
 	// Two stages (#239): a fast-swelling fireball sooting into a slower dark
 	// cloud, plus shed wreckage on its own ballistic arcs. With the flipbook
 	// carrying the fireball (#82) only a few fire particles remain, for the
@@ -10477,26 +10498,69 @@ function explosion_at(x,y,z,kind){
 	// the full count.
 	const nf=(water||(cfg.effects_quality??2)<1)?14:5;
 	const burst=water?nf+22:nf;   // an air burst's soot arrives LATE (soot_burst): spawned with the fireball, 22 synchronized dark billboards curtained the flipbook for its entire second (#92)
-	if(!water) soot_queue.push({x,y,z,at:sim_time+0.7});
+	if(!water) soot_queue.push({x,y,z,at:sim_time+0.7*slow,scale});
 	for(let i=0;i<burst;i++){ const k=pool_spawn(smoke); if(k<0) break;
 	spawn_report.burst++;
-	const fire=i<nf, a=Math.random()*Math.PI*2, e=Math.random()*Math.PI-Math.PI/2, sp=fire?(9+Math.random()*40):(3+Math.random()*15);
-	smoke.px[k]=x; smoke.py[k]=y+1; smoke.pz[k]=z;
-	smoke.vx[k]=Math.cos(a)*Math.cos(e)*sp; smoke.vy[k]=Math.abs(Math.sin(e))*sp*0.8+6; smoke.vz[k]=Math.sin(a)*Math.cos(e)*sp;
-	smoke.ttl[k]=smoke.life[k]=fire?(0.5+Math.random()*0.7):(3.0+Math.random()*3.0);
-	smoke.sz[k]=fire?0.45:(0.35+Math.random()*0.2); smoke.gr[k]=fire?2.6:0.9;   // the fireball balloons; the soot billows
-	if(water){ smoke.r[k]=.82; smoke.g[k]=.92; smoke.b[k]=1.0; smoke.gr[k]=1.5; smoke.ttl[k]=smoke.life[k]=.8+Math.random()*1.5; }
+	const fire=i<nf, a=Math.random()*Math.PI*2, e=Math.random()*Math.PI-Math.PI/2, sp=(fire?(9+Math.random()*40):(3+Math.random()*15))*scale;
+	smoke.px[k]=x; smoke.py[k]=y+scale; smoke.pz[k]=z;
+	smoke.vx[k]=Math.cos(a)*Math.cos(e)*sp; smoke.vy[k]=Math.abs(Math.sin(e))*sp*0.8+6*scale; smoke.vz[k]=Math.sin(a)*Math.cos(e)*sp;
+	smoke.ttl[k]=smoke.life[k]=(fire?(0.5+Math.random()*0.7):(3.0+Math.random()*3.0))*slow;
+	smoke.sz[k]=(fire?0.45:(0.35+Math.random()*0.2))*scale; smoke.gr[k]=(fire?2.6:0.9)*slow;   // the fireball balloons; the soot billows. Grown over a life the root of the burst's size, each ends the burst's size
+	if(water){ smoke.r[k]=.82; smoke.g[k]=.92; smoke.b[k]=1.0; smoke.gr[k]=1.5*slow; smoke.ttl[k]=smoke.life[k]=(.8+Math.random()*1.5)*slow; }
 	else if(fire){ smoke.r[k]=1.3; smoke.g[k]=0.55+Math.random()*0.3; smoke.b[k]=0.10; } else { smoke.r[k]=0.16; smoke.g[k]=0.15; smoke.b[k]=0.15; } }
-	for(let i=0;i<9;i++){ const k=pool_spawn(debris); if(k<0) break;
-	const a=Math.random()*Math.PI*2, e=Math.random()*Math.PI-Math.PI/2, sp=12+Math.random()*30;
-	debris.px[k]=x; debris.py[k]=y+1; debris.pz[k]=z;
-	debris.vx[k]=Math.cos(a)*Math.cos(e)*sp; debris.vy[k]=Math.abs(Math.sin(e))*sp*0.7+8; debris.vz[k]=Math.sin(a)*Math.cos(e)*sp;
+	for(let i=0;i<Math.round(9*scale);i++){ const k=pool_spawn(debris); if(k<0) break;
+	const a=Math.random()*Math.PI*2, e=Math.random()*Math.PI-Math.PI/2, sp=(12+Math.random()*30)*slow;
+	debris.px[k]=x; debris.py[k]=y+scale; debris.pz[k]=z;
+	debris.vx[k]=Math.cos(a)*Math.cos(e)*sp; debris.vy[k]=Math.abs(Math.sin(e))*sp*0.7+8*slow; debris.vz[k]=Math.sin(a)*Math.cos(e)*sp;
 	debris.ttl[k]=debris.life[k]=3.5+Math.random()*3;
 	debris.r[k]=0.15;debris.g[k]=0.15;debris.b[k]=0.16; } }
-if(DEV_MODE) (dev_global as any).dev_boom=function(distance,az,el){   // #82: audition the detonation visuals — burst dead ahead of the camera, or az degrees left of the nose and el up in the jet's frame (a burst the mirrors see while the head stays put)
+// The smoke pool's drag (its step in visuals) leaves a puff 0.96 of its speed through the air each 60th of a second,
+// so one launched at v goes about v/SMOKE_SLOW metres before it rides the wind: a column's puffs are launched at the
+// height each is to reach, and its skirt's at the distance each is to run out, times SMOKE_SLOW.
+const SMOKE_DRAG=0.96, SMOKE_SLOW=-60*Math.log(SMOKE_DRAG);
+// PUFF is the metres a smoke puff spans for each unit of its size (sz, and gr each second) in the 60° view: sm_pts
+// draws a unit 70 points across, and a point spans tan 30° of a metre there.
+const PUFF=40;
+// dust_burst is what a burst on the land throws up (#44), sized by the burst (scale, its lives the root of it): a
+// column of dust and earth standing to blast_column's height and drifting off on the wind, a skirt of dust running out
+// along the ground, and clods of earth on their arcs.
+function dust_burst(x,y,z,charge,scale){ const top=blast_column("ground",charge), slow=Math.sqrt(scale);
+	for(let i=0;i<36;i++){ const k=pool_spawn(smoke); if(k<0) break;
+		const skirt=i>=24, a=Math.random()*Math.PI*2, out=(skirt?8+Math.random()*6:Math.random()*1.5)*scale*SMOKE_SLOW;
+		smoke.px[k]=x; smoke.py[k]=y+.5; smoke.pz[k]=z;
+		smoke.vx[k]=Math.cos(a)*out; smoke.vy[k]=skirt?.5+Math.random():top*(.2+.8*Math.random())*SMOKE_SLOW; smoke.vz[k]=Math.sin(a)*out;
+		smoke.ttl[k]=smoke.life[k]=(skirt?5+Math.random()*3:8+Math.random()*6)*slow;
+		smoke.sz[k]=(skirt?5+Math.random()*2:6+Math.random()*3)*scale/PUFF; smoke.gr[k]=(skirt?3:2)*slow/PUFF;
+		const tone=.85+Math.random()*.3; smoke.r[k]=.22*tone; smoke.g[k]=.17*tone; smoke.b[k]=.12*tone; smoke.paling[k]=.15; }   // a brown-grey of earth and smoke, darker than the ground it rises from, that stays earth as it thins where soot greys to the haze
+	for(let i=0;i<Math.round(8*scale);i++){ const k=pool_spawn(debris); if(k<0) break;
+		const a=Math.random()*Math.PI*2, e=(.35+Math.random()*.5)*Math.PI/2, sp=(14+Math.random()*24)*Math.sqrt(scale);
+		debris.px[k]=x; debris.py[k]=y+.5; debris.pz[k]=z;
+		debris.vx[k]=Math.cos(a)*Math.cos(e)*sp; debris.vy[k]=Math.sin(e)*sp; debris.vz[k]=Math.sin(a)*Math.cos(e)*sp;
+		debris.ttl[k]=debris.life[k]=3+Math.random()*2.5;
+		debris.r[k]=.24; debris.g[k]=.19; debris.b[k]=.13; } }
+// column_burst is the column of spray a burst at sea throws up (#44) where the sea lies there, sized by the burst
+// (scale, its lives the root of it): a narrow core standing to blast_column's height, a crown thrown out round its
+// foot, and the spray falling back into the sea.
+function column_burst(x,z,charge,scale){ const top=blast_column("water",charge), sea=theatre.frame.sea(x,z).point.y, slow=Math.sqrt(scale);
+	for(let i=0;i<36;i++){ const k=pool_spawn(smoke); if(k<0) break;
+		const crown=i>=24, a=Math.random()*Math.PI*2, out=(crown?6+Math.random()*6:Math.random()*1.5)*scale*SMOKE_SLOW;
+		smoke.px[k]=x; smoke.py[k]=sea+.3; smoke.pz[k]=z;
+		smoke.vx[k]=Math.cos(a)*out; smoke.vy[k]=top*(crown?.1+.2*Math.random():.2+.8*Math.random())*SMOKE_SLOW; smoke.vz[k]=Math.sin(a)*out;
+		smoke.ttl[k]=smoke.life[k]=(crown?2+Math.random()*1.5:2.5+Math.random()*2)*slow;
+		smoke.sz[k]=(crown?4+Math.random()*2:4+Math.random()*3)*scale/PUFF; smoke.gr[k]=(crown?3:1.5)*slow/PUFF;
+		smoke.r[k]=.88; smoke.g[k]=.93; smoke.b[k]=.98; }
+	for(let i=0;i<Math.round(10*scale);i++){ const k=pool_spawn(debris); if(k<0) break;
+		const a=Math.random()*Math.PI*2, e=(.65+Math.random()*.3)*Math.PI/2, sp=Math.sqrt(2*9.8*top*(.4+.6*Math.random()))/Math.sin(e);   // each drop thrown as high as the spray stands, or a little short of it
+		debris.px[k]=x; debris.py[k]=sea+.3; debris.pz[k]=z;
+		debris.vx[k]=Math.cos(a)*Math.cos(e)*sp; debris.vy[k]=Math.sin(e)*sp; debris.vz[k]=Math.sin(a)*Math.cos(e)*sp;
+		debris.ttl[k]=debris.life[k]=2*Math.sin(e)*sp/9.8+1;   // the sea takes it back as it falls through it
+		debris.r[k]=.85; debris.g[k]=.9; debris.b[k]=.95; } }
+if(DEV_MODE) (dev_global as any).dev_boom=function(distance,az,el,kind,charge){   // #82: audition the detonation visuals — burst dead ahead of the camera, or az degrees left of the nose and el up in the jet's frame (a burst the mirrors see while the head stays put); #44: kind "ground" or "water" lays it on the surface below that point, and charge (kg) sizes it as a bomb's; a point {x,y,z} for distance lays it there, where an earlier one went off
+	if(distance&&typeof distance==="object"){ const x=+distance.x, y=+distance.y, z=+distance.z; explosion_at(x,y,z,kind,charge===undefined?undefined:+charge); return { x, y, z }; }
 	const d=Number(distance)||150, v=az===undefined?new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion)
 		:new THREE.Vector3(Math.cos(el*D2R)*Math.cos(az*D2R),Math.sin(el*D2R),-Math.cos(el*D2R)*Math.sin(az*D2R)).applyQuaternion(ownship.group.getWorldQuaternion(new THREE.Quaternion()));
-	explosion_at(camera.position.x+v.x*d,camera.position.y+v.y*d,camera.position.z+v.z*d); };
+	const x=camera.position.x+v.x*d, z=camera.position.z+v.z*d, y=kind==="ground"?ground_height(x,z):kind==="water"?theatre.frame.sea(x,z).point.y:camera.position.y+v.y*d;
+	explosion_at(x,y,z,kind,charge===undefined?undefined:+charge); return { x, y, z }; };
 if(DEV_MODE) (dev_global as any).dev_fox=function(){ return launch_missile(ownship,null); };   // #83: audition the motor trail — a ballistic 9M off the rail
 if(DEV_MODE) (dev_global as any).dev_smoke=function(){ return smoke.activeList.length; };   // #83: live smoke-pool count — the decay curve the camera cannot fake
 if(DEV_MODE) (dev_global as any).dev_earth=()=>{ const f=theatre.frame, p=f.place(ownship.pos);   // #134 probe: the engine's frame and where the jet is on the earth
@@ -10545,14 +10609,14 @@ if(DEV_MODE) (dev_global as any).dev_start=()=>{ const g=ownship.gauges||{};
 // dev_switch (#133): throws a travel-only control to a position, as clicks would
 if(DEV_MODE) (dev_global as any).dev_switch=(name,at)=>{ thrown[name]=at; return travel_at(name); };
 const soot_queue=[];   // air bursts soot AFTER the fireball: the dark cloud is the fire's product, not its curtain (#92)
-function soot_burst(x,y,z){
-	for(let i=0;i<9;i++){ const k=pool_spawn(smoke); if(k<0) break;
+function soot_burst(x,y,z,scale=1){   // scale: the burst's size against a missile warhead's (#44)
+	for(let i=0;i<Math.round(9*scale);i++){ const k=pool_spawn(smoke); if(k<0) break;
 		spawn_report.soot++;
-		const a=Math.random()*Math.PI*2, e=Math.random()*Math.PI-Math.PI/2, sp=2+Math.random()*10;
-		smoke.px[k]=x; smoke.py[k]=y+1; smoke.pz[k]=z;
-		smoke.vx[k]=Math.cos(a)*Math.cos(e)*sp; smoke.vy[k]=Math.abs(Math.sin(e))*sp*0.7+4; smoke.vz[k]=Math.sin(a)*Math.cos(e)*sp;
-		smoke.ttl[k]=smoke.life[k]=3.0+Math.random()*3.5;
-		smoke.sz[k]=0.3+Math.random()*0.4; smoke.gr[k]=0.45+Math.random()*0.35;   // a drifting smudge in mixed tones and sizes, not a synchronized cauliflower
+		const a=Math.random()*Math.PI*2, e=Math.random()*Math.PI-Math.PI/2, sp=(2+Math.random()*10)*scale;
+		smoke.px[k]=x; smoke.py[k]=y+scale; smoke.pz[k]=z;
+		smoke.vx[k]=Math.cos(a)*Math.cos(e)*sp; smoke.vy[k]=Math.abs(Math.sin(e))*sp*0.7+4*scale; smoke.vz[k]=Math.sin(a)*Math.cos(e)*sp;
+		smoke.ttl[k]=smoke.life[k]=(3.0+Math.random()*3.5)*Math.sqrt(scale);
+		smoke.sz[k]=(0.3+Math.random()*0.4)*scale; smoke.gr[k]=(0.45+Math.random()*0.35)*Math.sqrt(scale);   // a drifting smudge in mixed tones and sizes, not a synchronized cauliflower
 		const tone=0.10+Math.random()*0.12;
 		smoke.r[k]=tone*1.1; smoke.g[k]=tone; smoke.b[k]=tone*0.95; } }
 // abandoned: a match's pilot has pulled the handle, and his jet's end is the server's to judge. The core flies on for
@@ -11130,8 +11194,11 @@ function playback_life(pose){ const track=playback.tracks.get(playback.own), las
 	if(end&&end.Fate){ ownship.fate=end.Fate; own_killer=end.Killer||""; ejected=end.Eject==="1"; crash_t=3.0; }
 	else if(crash_t>0){ ownship.fate=undefined; own_killer=""; ejected=false; crash_t=0; } }
 // playback_splash draws a wreck meeting the sea, once: its object stands for the sample it happened on.
-// playback_bomb draws a recorded bomb's burst where it went off (#36), once; the bomb itself waits for its model (#1).
-function playback_bomb(pose){ if(!pose.final||pose.properties.Fate!=="burst"||playback_gone.has(pose.id)) return; playback_gone.add(pose.id); explosion_at(pose.x,pose.y,pose.z,bomb_wet(pose)?"water":undefined); }
+// playback_bomb draws a recorded bomb's burst where it went off (#36), once, of the kind it was and sized by its charge
+// (#44); the bomb itself waits for its model (#1).
+function playback_bomb(pose){ if(!pose.final||pose.properties.Fate!=="burst"||playback_gone.has(pose.id)) return; playback_gone.add(pose.id);
+	const store=Object.keys(BOMB_NAMES).find(k=>BOMB_NAMES[k]===pose.properties.Name);   // its store by its recorded name, whose charge sizes the burst (#44)
+	explosion_at(pose.x,pose.y,pose.z,bomb_kind(pose,pose.properties.Aloft==="1"),store?stores_ordnance[store]?.charge:undefined); }
 function playback_splash(pose){ if(playback_gone.has(pose.id)) return; playback_gone.add(pose.id); explosion_at(pose.x,pose.y,pose.z,"water"); }
 // playback_wreck draws a recorded wreck (#185) as a match draws one: its own airframe, its fire, and the burst of a ram.
 function playback_wreck(pose,dt){ let w=null; for(const x of wrecks) if(x.number===pose.id) w=x;
