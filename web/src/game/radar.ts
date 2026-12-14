@@ -29,6 +29,8 @@ export type Brick = {
   at: number
   x: number // where the paint put the target, for the SA page's plan view
   z: number
+  vx?: number // a GMT brick's motion over the ground, m/s
+  vz?: number
 }
 export type Track = {
   id: number | string
@@ -125,45 +127,133 @@ export function ranging(
   return null
 }
 
-// The ground picture (#24): the A/G radar's MAP and SEA modes, as the DCS F/A-18C
-// guide gives them - NATOPS's public edition leaves them out. MAP paints the
-// ground's returns in eight levels over a PPI sector, the jet at its foot and the
-// range scale at its top; SEA filters the sea's clutter for ships and small
-// islands, showing a ship as a brick it can track. Both sweep the antenna across
-// the sector, painting each column of the picture as the beam crosses it.
+// The ground picture (#24, #49): the A/G radar's modes, as the DCS F/A-18C guide
+// gives them - NATOPS's public edition leaves them out. The mode button steps
+// MAP, GMT, SEA and TA. MAP paints the ground's returns in eight levels over a
+// PPI sector, the jet at its foot and the range scale at its top; GMT shows
+// only what moves, each a brick; SEA filters the sea's clutter for ships and
+// small islands, showing a ship as a brick; TA paints the terrain that rises
+// through a clearance plane under the jet. GMT and SEA interleave with MAP, its
+// ground under their bricks. Each sweeps the antenna across the sector,
+// painting each column of the picture as the beam crosses it. From MAP the
+// Doppler beam sharpened EXP1 sector and EXP2 patch, and EXP3's synthetic
+// aperture patch, map a piece of the ground finer, a frame at a time. A brick
+// can be tracked (GMTT, or a ship in SEA), and a point on the ground in MAP or
+// SEA (FTT). Every mode sees the ground as it stands: the earth's curve, the
+// terrain's height and slope, and the shadow higher ground throws.
 export const SWATHS = [60, 45, 22.5, 10].map((d) => (d * Math.PI) / 180) // the sector's half-widths: the guide's 120°, 90°, 45° and 20°
-export const SEA = 80 // SEA's longest range scale, nmi (MAP's is SCALES's 160)
+export const MODES = ['map', 'gmt', 'sea', 'ta'] as const // the mode button's steps, in the guide's order
+export type Mode = (typeof MODES)[number]
+export const SEA = 80 // SEA's longest range scale, nmi, and the furthest it shows a ship interleaved with MAP's 160
+export const GMT = 40 // GMT's longest range scale, nmi, interleaved or not
+export const TA = [5, 10] // TA's range scales, nmi
 export const COLUMNS = 64 // the picture's columns across the sector
 export const ROWS = 64 // and its rows up the range scale
 export const LEVELS = 8 // the picture's intensities, 0 dark (the guide's eight)
 const BENT = (4 / 3) * 6371000 // the effective earth a radar's horizon bends round, m: four thirds of the real one, for the atmosphere's refraction
-
-// horizon: how far a radar at height sees a top standing at top, m, both over
-// the sea: the two distances to the horizon of the four-thirds earth.
-export function horizon(height: number, top = 0): number {
-  return Math.sqrt(2 * BENT * Math.max(0, height)) + Math.sqrt(2 * BENT * Math.max(0, top))
-}
+const SUB = 3 // samples a cell's depth is walked in for the shadows: the middle one is the cell's own return, and all three let a ridge narrower than the cell throw its shadow
+const LEAD = 64 // the most samples the walk takes from the jet to an expanded patch's near edge
+const SIGHT = 128 // the most samples a line of sight to a point is walked in
+export const CREEP = 2.5 // m/s toward or away from the radar under which a mover hides in the ground's own clutter, from GMT and its track. No public figure: an estimate
+export const GMTT = 10 * NM // the furthest GMTT holds its track: "effective out to about 10 nautical miles" (the DCS guide)
+export const CLEARANCE = 1000 * 0.3048 // m under the jet: TA's clearance plane, the terrain rising through it painted. No public figure: an estimate
+// The expanded modes, from MAP (the DCS guide): EXP1 a 45° sector and EXP2 a
+// 12.6° patch, both out to 40 nm, EXP3 a square patch out to 30 nm whose side
+// is a tenth of its range (the guide: "based on range", the fraction an
+// estimate). Each is as deep as it is wide. The beam's 3.3° is sharpened by
+// the Doppler spread across it, sharpen times the sine of the angle off the
+// jet's track: EXP1's 19:1 (the 1999 combatsim.com APG-73 article), EXP2's
+// in proportion to its narrower patch, EXP3's an estimate. Toward the track it
+// sharpens nothing, and the picture smears across. A frame takes 3 s at the
+// gimbal's edge, longer in proportion nearer the nose, up to 8 s; FAST takes a
+// third of the time at a third of the sharpening.
+export const EXPANDS = [
+  { half: 0, reach: 0, sharpen: 1 },
+  { half: (22.5 * Math.PI) / 180, reach: 40 * NM, sharpen: 19 },
+  { half: (6.3 * Math.PI) / 180, reach: 40 * NM, sharpen: 67 },
+  { half: Math.atan(0.05), reach: 30 * NM, sharpen: 400 },
+]
+export const SAR = 5.7 * NM // inside this EXP3 steps down to EXP2 (the DCS guide)
+export const PATCH = 3 * NM // and inside this EXP2 or EXP3 to EXP1
+const FRAMES = { least: 3, most: 8 } // s an EXP frame takes, at the gimbal's edge and nearest the nose (the DCS guide)
 
 export type Area = 'sea' | 'land' | 'smooth' // the ground under a cell: smooth is a runway or apron
+// Ground is the earth the picture is worked over: what the ground is at a
+// point, and how high it stands over the sea, m (the sea's 0).
+export interface Ground {
+  area(x: number, z: number): Area
+  height(x: number, z: number): number
+}
 export type Reflector = {
   id: number | string
   x: number
   y: number // its top's height over the sea, m
   z: number
-  kind: 'building' | 'post' | 'ship'
+  kind: 'building' | 'post' | 'ship' | 'jet' // a jet on the ground or a deck: in the air the A/A radar's
+  vx?: number // its motion over the ground, m/s, what GMT sees
+  vz?: number
+  outline?: number[][] // its footprint's corners, [x, z]: painted cell by cell in an expanded picture, whose cells are finer than it
 }
+// Window is where an expanded frame's cells lie on the ground: polar about
+// the jet as the frame began, the bearing of their middle, their half-width
+// and the ranges they span. Each column is a bearing, each row a range.
+export type Window = { x: number; z: number; bearing: number; half: number; near: number; far: number }
+// Hold is the radar's track on the ground: FTT on a point (no id), GMTT on a
+// mover, or a ship in SEA, with where it is and how it moves over the ground.
+export type Hold = { id: number | string | null; kind: 'ftt' | 'gmtt' | 'sea'; x: number; z: number; vx: number; vz: number; at: number }
 
 // echo: the level a return paints at in mode, at the grazing angle the beam
 // meets the ground at. MAP: the sea a low clutter, the land brighter as the
 // beam steepens, a runway dark (smooth ground throws the beam on, not back),
-// buildings, masts and ships bright. SEA filters the sea out, leaving the
-// land faint; a ship is its brick, not a return.
+// buildings, masts, jets and ships bright. SEA filters the sea out, leaving
+// the land faint; a ship is its brick, not a return.
 export function echo(kind: Area | Reflector['kind'], grazing: number, mode: 'map' | 'sea'): number {
   if (mode === 'sea') return kind === 'building' ? 3 : kind === 'land' || kind === 'post' ? 2 : kind === 'smooth' ? 1 : 0
   if (kind === 'sea') return grazing > 0.35 ? 2 : 1
   if (kind === 'land') return grazing > 0.35 ? 5 : grazing > 0.09 ? 4 : 3
   if (kind === 'smooth') return 0
-  return kind === 'post' ? 6 : 7
+  return kind === 'post' || kind === 'jet' ? 6 : 7
+}
+
+// rising: TA's level for a top seen standing at top over the sea from a jet
+// at height: through the clearance plane dim, at or above the jet bright.
+export function rising(top: number, height: number): number {
+  return top >= height ? 7 : top >= height - CLEARANCE ? 4 : 0
+}
+
+// visible: whether a radar at own sees the point at x, y, z (y its height
+// over the sea) over the four-thirds earth and the ground between, walked
+// in samples no further apart than 200 m, up to SIGHT of them.
+export function visible(own: { x: number; y: number; z: number }, x: number, y: number, z: number, ground: Ground): boolean {
+  const dx = x - own.x
+  const dz = z - own.z
+  const range = Math.hypot(dx, dz)
+  if (range < 1) return true
+  const top = (y - (range * range) / (2 * BENT) - own.y) / range
+  const n = Math.min(SIGHT, Math.max(8, Math.ceil(range / 200)))
+  for (let i = 1; i < n; i++) {
+    const r = (range * i) / n
+    if ((ground.height(own.x + (dx * i) / n, own.z + (dz * i) / n) - (r * r) / (2 * BENT) - own.y) / r > top) return false
+  }
+  return true
+}
+
+// inside: whether a point lies inside an outline of [x, z] corners.
+function inside(x: number, z: number, outline: number[][]): boolean {
+  let within = false
+  for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+    const [xi, zi] = outline[i]
+    const [xj, zj] = outline[j]
+    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) within = !within
+  }
+  return within
+}
+
+// turned: an angle brought within half a turn either way.
+function turned(angle: number): number {
+  while (angle > Math.PI) angle -= 2 * Math.PI
+  while (angle < -Math.PI) angle += 2 * Math.PI
+  return angle
 }
 
 // swept: whether the antenna crossed azimuth stepping from one azimuth to the
@@ -173,35 +263,98 @@ function swept(azimuth: number, from: number, to: number): boolean {
 }
 
 export class Picture {
-  mode: 'map' | 'sea' = 'map'
+  mode: Mode = 'map'
+  interleaved = false // GMT's or SEA's bricks over MAP's ground
+  expanded = 0 // the EXP selected from MAP, 1 to 3, or 0
+  fast = false // EXP's FAST: a frame in a third of the time, at a third of the sharpening
+  patch: { x: number; z: number } | null = null // where the EXP maps; null while it waits to be placed, over MAP or the EXP picture shown
   width = 0 // index into SWATHS
   scale = 20 // display range, nmi
   sweep = 0 // antenna azimuth, rad relative to heading
   direction = 1
   cells = new Uint8Array(COLUMNS * ROWS) // the levels painted, a column (left to right) of ROWS (out from the jet) after another
-  bricks: Brick[] = [] // SEA's ships
-  track: { id: number | string; x: number; z: number; at: number } | null = null // the ship SEA tracks, where it last saw her
+  window: Window | null = null // where an expanded picture's cells lie; null for the swept modes, whose cells lie off the jet's nose where it is now
+  formed = false // an expanded frame is finished: the next is drawn aside and shown whole
+  progress = 0 // how far the expanded frame being drawn has come, 0 to 1
+  private draft = new Uint8Array(COLUMNS * ROWS)
+  private next: Window | null = null
+  bricks: Brick[] = [] // SEA's ships, GMT's movers
+  track: Hold | null = null
   time = 0
 
   half(): number {
     return SWATHS[this.width]
   }
   scales(): number[] {
-    return this.mode === 'sea' ? SCALES.filter((s) => s <= SEA) : SCALES
+    if (this.mode === 'ta') return TA
+    if (this.mode === 'gmt') return SCALES.filter((s) => s <= GMT)
+    if (this.mode === 'sea' && !this.interleaved) return SCALES.filter((s) => s <= SEA)
+    return SCALES
   }
   // clear forgets the picture and the bricks: what was painted at another
   // mode, width or scale is in the wrong place now.
   clear(): void {
     this.cells.fill(0)
     this.bricks = []
+    this.window = null
+    this.next = null
+    this.formed = false
+    this.progress = 0
   }
-  // swap changes MAP for SEA and back, keeping the scale inside the new mode's.
-  swap(): void {
-    this.mode = this.mode === 'map' ? 'sea' : 'map'
+  private fit(): void {
     const scales = this.scales()
     if (!scales.includes(this.scale)) this.scale = scales[scales.length - 1]
+  }
+  // cycle steps the mode button on, MAP to GMT to SEA to TA and round again,
+  // out of any EXP, interleave or track, the scale kept inside the new mode's.
+  cycle(): void {
+    this.mode = MODES[(MODES.indexOf(this.mode) + 1) % MODES.length]
+    this.interleaved = false
+    this.expanded = 0
+    this.patch = null
     this.track = null
+    this.fit()
     this.clear()
+  }
+  // interleave puts MAP's ground under GMT's or SEA's bricks, or takes it away.
+  interleave(): boolean {
+    if (this.mode !== 'gmt' && this.mode !== 'sea') return false
+    this.interleaved = !this.interleaved
+    this.fit()
+    this.clear()
+    return true
+  }
+  // expand selects an EXP from MAP, or the one selected again goes back to
+  // MAP (the DCS guide). With a target it maps around it. From EXP3 either
+  // other starts EXP1 on EXP3's patch. Otherwise it waits to be placed: over
+  // the EXP picture shown, or over MAP, which goes on sweeping.
+  expand(level: number, target: { x: number; z: number } | null = null): boolean {
+    if (this.mode !== 'map' || !(level >= 1 && level <= 3)) return false
+    if (level === this.expanded) {
+      this.expanded = 0
+      this.patch = null
+      this.clear()
+      return true
+    }
+    const from = this.expanded
+    this.expanded = level
+    if (target) this.patch = { x: target.x, z: target.z }
+    else if (from === 3 && this.patch) this.expanded = 1
+    else {
+      this.patch = null
+      if (!this.window) this.clear()
+      return true
+    }
+    this.clear()
+    return true
+  }
+  // place puts the EXP waiting to be placed on the ground at x, z, and starts
+  // its first frame there.
+  place(x: number, z: number): boolean {
+    if (!this.expanded) return false
+    this.patch = { x, z }
+    this.clear()
+    return true
   }
   // spread steps the sector through its widths, the widest after the narrowest.
   spread(): void {
@@ -219,15 +372,30 @@ export class Picture {
     this.clear()
   }
 
-  // step sweeps the antenna on: each column it crosses is painted afresh from
-  // area (what the ground is at a point), out to the range scale, the radar's
-  // horizon and the antenna's gimbal under the jet, with the reflectors in it
-  // painted over; in SEA a ship it crosses leaves a brick. own is the jet, its
-  // y its height over the sea. A tracked ship is followed every step, and lost
-  // past the gimbal, SEA's longest scale or the horizon.
-  step(dt: number, own: RadarOwn, area: (x: number, z: number) => Area, reflectors: Reflector[], random: () => number = Math.random): void {
+  // step works the picture on: an EXP placed draws its frame, one waiting
+  // over its own picture holds it, and otherwise the antenna sweeps on. A
+  // track is followed every step. own is the jet, its y its height over the
+  // sea; ground is the earth under it.
+  step(dt: number, own: RadarOwn, ground: Ground, reflectors: Reflector[], random: () => number = Math.random): void {
     this.time += dt
     this.bricks = this.bricks.filter((b) => this.time - b.at < BRICK_AGE)
+    if (this.expanded && this.patch) this.form(dt, own, ground, reflectors, random)
+    else if (!this.expanded || !this.window) this.scan(dt, own, ground, reflectors, random)
+    this.follow(own, ground, reflectors)
+  }
+
+  // painting: what the swept modes paint the ground's cells with: MAP's
+  // returns (MAP, or interleaved), SEA's, TA's, or nothing (GMT alone).
+  private painting(): 'map' | 'sea' | 'ta' | null {
+    if (this.mode === 'ta') return 'ta'
+    if (this.mode === 'map' || this.interleaved) return 'map'
+    return this.mode === 'sea' ? 'sea' : null
+  }
+
+  // scan sweeps the antenna on across the sector: each column it crosses is
+  // painted afresh out to the range scale, with the reflectors in it painted
+  // over, and in SEA or GMT the ships or movers it crosses left as bricks.
+  private scan(dt: number, own: RadarOwn, ground: Ground, reflectors: Reflector[], random: () => number): void {
     const half = this.half()
     const reach = this.scale * NM
     const from = Math.max(-half, Math.min(half, this.sweep)) // a narrower sector chosen brings the antenna inside it
@@ -246,64 +414,226 @@ export class Picture {
       const c = Math.floor((geometry(own, r).azimuth + half) / span)
       if (c >= 0 && c < COLUMNS) columns[c].push(r)
     }
+    const paint = this.painting()
     for (let c = 0; c < COLUMNS; c++) {
       const azimuth = -half + (c + 0.5) * span
       if (!swept(azimuth, from, to)) continue
-      for (let row = 0; row < ROWS; row++) this.cells[c * ROWS + row] = this.sample(own, azimuth, ((row + 0.5) * reach) / ROWS, area, random)
-      for (const r of columns[c]) this.reflect(own, c, r, reach)
+      if (paint) this.walk(own, own.heading + azimuth, 0, reach, ground, paint, this.cells, c * ROWS, random)
+      for (const r of columns[c]) this.reflect(own, c, r, reach, ground)
     }
     this.sweep = to
-    if (this.track) {
-      const id = this.track.id
-      const ship = reflectors.find((r) => r.id === id)
-      if (!ship || !this.sees(own, ship, SEA * NM, GIMBAL)) this.track = null
-      else this.track = { id, x: ship.x, z: ship.z, at: this.time }
+  }
+
+  // walk paints a column of cells from the ground along a bearing, from near
+  // to far off the radar at origin (y its height over the sea): out from the
+  // radar, a sample lower against the radar's horizontal than one before it
+  // lies in that one's shadow - over the earth's curve and every rise - and a
+  // cell is its middle sample's return, at the angle the beam meets the
+  // ground's own slope; dark where the antenna cannot look down so far.
+  private walk(origin: { x: number; y: number; z: number }, bearing: number, near: number, far: number, ground: Ground, paint: 'map' | 'sea' | 'ta', out: Uint8Array, offset: number, random: () => number): void {
+    const sin = Math.sin(bearing)
+    const cos = Math.cos(bearing)
+    const fine = (far - near) / ROWS / SUB
+    let peak = -Infinity
+    if (near > 0) {
+      const n = Math.min(LEAD, Math.ceil(near / fine))
+      for (let i = 0; i < n; i++) {
+        const r = (near * (i + 0.5)) / n
+        peak = Math.max(peak, (ground.height(origin.x + sin * r, origin.z - cos * r) - (r * r) / (2 * BENT) - origin.y) / r)
+      }
+    }
+    let last = NaN
+    for (let row = 0; row < ROWS; row++) {
+      let level = 0
+      for (let s = 0; s < SUB; s++) {
+        const r = near + (row * SUB + s + 0.5) * fine
+        const x = origin.x + sin * r
+        const z = origin.z - cos * r
+        const h = ground.height(x, z)
+        const drop = (r * r) / (2 * BENT)
+        const tangent = (h - drop - origin.y) / r
+        const seen = tangent >= peak
+        if (seen) peak = tangent
+        if (s === (SUB - 1) / 2 && seen) {
+          const depression = Math.atan2(origin.y - h + drop, r)
+          if (depression <= TILT) {
+            if (paint === 'ta') level = rising(h - drop, origin.y)
+            else {
+              const grazing = Math.max(0, Math.min(Math.PI / 2, depression + Math.atan2(Number.isNaN(last) ? 0 : h - last, fine)))
+              level = echo(ground.area(x, z), grazing, paint)
+              if (paint === 'map' && level > 0) {
+                const n = random()
+                level = Math.max(0, Math.min(LEVELS - 1, level + (n < 0.15 ? -1 : n > 0.9 ? 1 : 0))) // speckled a level either way, as a real return is
+              }
+            }
+          }
+        }
+        last = h
+      }
+      out[offset + row] = level
     }
   }
 
-  // sample is the level a cell's ground paints at: dark past the horizon or
-  // under the antenna's gimbal, speckled in MAP as a real return is.
-  private sample(own: RadarOwn, azimuth: number, range: number, area: (x: number, z: number) => Area, random: () => number): number {
-    if (range > horizon(own.y)) return 0
-    const grazing = Math.atan2(own.y, range)
-    if (grazing > TILT) return 0
-    const b = own.heading + azimuth
-    const level = echo(area(own.x + Math.sin(b) * range, own.z - Math.cos(b) * range), grazing, this.mode)
-    if (this.mode !== 'map' || level === 0) return level
-    const n = random()
-    return Math.max(0, Math.min(LEVELS - 1, level + (n < 0.15 ? -1 : n > 0.9 ? 1 : 0)))
+  // form draws the EXP's frame a column at a time over the frame's time, on
+  // its patch as the frame began: shown as it is drawn until one is whole,
+  // later frames drawn aside and shown whole. Under SAR's range EXP3 steps
+  // down to EXP2, and under PATCH's either to EXP1. Past its reach or the
+  // gimbal no frame is drawn, and the last stays.
+  private form(dt: number, own: RadarOwn, ground: Ground, reflectors: Reflector[], random: () => number): void {
+    const patch = this.patch!
+    const dx = patch.x - own.x
+    const dz = patch.z - own.z
+    const range = Math.hypot(dx, dz)
+    const level = this.expanded === 3 && range < SAR ? (range < PATCH ? 1 : 2) : this.expanded === 2 && range < PATCH ? 1 : this.expanded
+    if (level !== this.expanded) {
+      this.expanded = level
+      this.clear()
+    }
+    const e = EXPANDS[level]
+    const bearing = Math.atan2(dx, -dz)
+    const off = Math.abs(turned(bearing - own.heading))
+    if (range > e.reach || off > GIMBAL) return
+    if (!this.next) this.next = { x: own.x, z: own.z, bearing, half: e.half, near: range * (1 - Math.tan(e.half)), far: range * (1 + Math.tan(e.half)) }
+    if (!this.formed) this.window = this.next
+    const time = Math.min(FRAMES.most, Math.max(FRAMES.least, (FRAMES.least * GIMBAL) / Math.max(off, 1e-3))) / (this.fast ? 3 : 1)
+    const from = Math.floor(this.progress * COLUMNS)
+    this.progress = Math.min(1, this.progress + dt / time)
+    const to = this.progress >= 1 ? COLUMNS : Math.floor(this.progress * COLUMNS)
+    const into = this.formed ? this.draft : this.cells
+    for (let c = from; c < to; c++) this.column(own, c, this.next, e.sharpen / (this.fast ? 3 : 1), ground, reflectors, into, random)
+    if (this.progress < 1) return
+    if (this.formed) this.cells.set(this.draft)
+    this.window = this.next
+    this.formed = true
+    this.next = null
+    this.progress = 0
   }
 
-  // sees: whether the radar sees a reflector inside reach and the azimuth limit,
-  // over the horizon and above the antenna's gimbal under the jet.
-  private sees(own: RadarOwn, r: Reflector, reach: number, limit: number): boolean {
-    const ground = Math.hypot(r.x - own.x, r.z - own.z)
-    if (ground >= reach || ground > horizon(own.y, r.y)) return false
-    if (Math.atan2(own.y - r.y, ground) > TILT) return false
-    return Math.abs(geometry(own, r).azimuth) <= limit
+  // column paints an expanded frame's column from where the frame began: the
+  // bearings it resolves are its own, or where the Doppler cell is coarser,
+  // the cell its bearing falls in - the cells are even in the cosine of the
+  // angle off the jet's track, BEAM over the sharpening apart, so they widen
+  // toward the nose - and nearer the nose than that, the beam's own width.
+  // The ground along the middle of those bearings, each reflector among them
+  // and each cell inside a footprint bright over it.
+  private column(own: RadarOwn, c: number, w: Window, sharpen: number, ground: Ground, reflectors: Reflector[], out: Uint8Array, random: () => number): void {
+    const span = (2 * w.half) / COLUMNS
+    const exact = w.bearing - w.half + (c + 0.5) * span
+    const off = turned(exact - own.heading)
+    const cell = BEAM / sharpen
+    const n = Math.floor(Math.cos(off) / cell)
+    const nearer = Math.acos(Math.min(1, (n + 1) * cell)) // the Doppler cell's edges, off the track either side
+    const further = Math.acos(Math.max(-1, n * cell))
+    let line = exact
+    let width = span / 2
+    if (further - nearer > BEAM) width = BEAM / 2
+    else if (further - nearer > span) {
+      line = own.heading + (Math.sign(off) || 1) * (nearer + further) / 2
+      width = (further - nearer) / 2
+    }
+    const origin = { x: w.x, y: own.y, z: w.z }
+    this.walk(origin, line, w.near, w.far, ground, 'map', out, c * ROWS, random)
+    const depth = (w.far - w.near) / ROWS
+    const sin = Math.sin(line)
+    const cos = Math.cos(line)
+    for (const r of reflectors) {
+      const dx = r.x - w.x
+      const dz = r.z - w.z
+      const range = Math.hypot(dx, dz)
+      const off = Math.abs(turned(Math.atan2(dx, -dz) - line))
+      let size = 0 // how far its footprint reaches from it
+      if (r.outline) for (const [x, z] of r.outline) size = Math.max(size, Math.hypot(x - r.x, z - r.z))
+      if (off > width + (range > size ? Math.asin(size / range) : Math.PI) || range + size < w.near || range - size >= w.far) continue
+      const grazing = Math.atan2(origin.y - r.y, range)
+      if (grazing > TILT || !visible(origin, r.x, r.y, r.z, ground)) continue
+      const level = echo(r.kind, grazing, 'map')
+      if (range >= w.near && range < w.far && off <= width) {
+        const cell = c * ROWS + Math.floor((range - w.near) / depth)
+        out[cell] = Math.max(out[cell], level)
+      }
+      if (!r.outline) continue
+      const first = Math.max(0, Math.floor((range - size - w.near) / depth))
+      const last = Math.min(ROWS - 1, Math.floor((range + size - w.near) / depth))
+      for (let row = first; row <= last; row++) {
+        const reach = w.near + (row + 0.5) * depth
+        if (inside(w.x + sin * reach, w.z - cos * reach, r.outline)) out[c * ROWS + row] = Math.max(out[c * ROWS + row], level)
+      }
+    }
+  }
+
+  // sees: whether the radar sees a reflector inside reach and the azimuth
+  // limit, above the antenna's gimbal under the jet, over the earth's curve
+  // and the ground between.
+  private sees(own: RadarOwn, r: Reflector, reach: number, limit: number, ground: Ground): boolean {
+    const range = Math.hypot(r.x - own.x, r.z - own.z)
+    if (range >= reach || Math.atan2(own.y - r.y, range) > TILT) return false
+    return Math.abs(geometry(own, r).azimuth) <= limit && visible(own, r.x, r.y, r.z, ground)
+  }
+
+  // moving: whether GMT sees a reflector move, toward or away from the radar
+  // at CREEP or more.
+  private moving(own: RadarOwn, r: Reflector): boolean {
+    const dx = r.x - own.x
+    const dz = r.z - own.z
+    const range = Math.hypot(dx, dz) || 1
+    return Math.abs(((r.vx ?? 0) * dx + (r.vz ?? 0) * dz) / range) >= CREEP
   }
 
   // reflect paints a reflector in the column being swept: brighter than the
-  // ground under it, or in SEA a ship's brick, one to a ship.
-  private reflect(own: RadarOwn, column: number, r: Reflector, reach: number): void {
-    if (!this.sees(own, r, reach, this.half())) return
-    const ground = Math.hypot(r.x - own.x, r.z - own.z)
-    if (this.mode === 'sea' && r.kind === 'ship') {
+  // ground under it, or a brick, one to each: in SEA a ship's out to SEA's
+  // longest scale, in GMT a mover's.
+  private reflect(own: RadarOwn, column: number, r: Reflector, reach: number, ground: Ground): void {
+    if (!this.sees(own, r, reach, this.half(), ground)) return
+    const range = Math.hypot(r.x - own.x, r.z - own.z)
+    if ((this.mode === 'sea' && r.kind === 'ship' && range < SEA * NM) || (this.mode === 'gmt' && this.moving(own, r))) {
       const g = geometry(own, r)
       this.bricks = this.bricks.filter((b) => b.id !== r.id)
-      this.bricks.push({ id: r.id, azimuth: g.azimuth, range: ground, at: this.time, x: r.x, z: r.z })
+      this.bricks.push({ id: r.id, azimuth: g.azimuth, range, at: this.time, x: r.x, z: r.z, ...(this.mode === 'gmt' ? { vx: r.vx ?? 0, vz: r.vz ?? 0 } : {}) })
       return
     }
-    const cell = column * ROWS + Math.min(ROWS - 1, Math.floor((ground / reach) * ROWS))
-    this.cells[cell] = Math.max(this.cells[cell], echo(r.kind, Math.atan2(own.y - r.y, ground), this.mode))
+    const paint = this.painting()
+    if (!paint) return
+    const cell = column * ROWS + Math.min(ROWS - 1, Math.floor((range / reach) * ROWS))
+    const level = paint === 'ta' ? rising(r.y - (range * range) / (2 * BENT), own.y) : echo(r.kind, Math.atan2(own.y - r.y, range), paint)
+    this.cells[cell] = Math.max(this.cells[cell], level)
   }
 
-  // lock tracks the ship a SEA brick shows, where the brick put her.
+  // lock tracks what a brick shows, where the brick put it: a mover in GMT
+  // (GMTT), a ship in SEA.
   lock(id: number | string): boolean {
-    const brick = this.bricks.find((b) => b.id === id) // bricks are SEA's alone: MAP paints its ships
-    if (!brick) return false
-    this.track = { id, x: brick.x, z: brick.z, at: this.time }
+    const brick = this.bricks.find((b) => b.id === id)
+    if (!brick || (this.mode !== 'gmt' && this.mode !== 'sea')) return false
+    this.track = { id, kind: this.mode === 'gmt' ? 'gmtt' : 'sea', x: brick.x, z: brick.z, vx: brick.vx ?? 0, vz: brick.vz ?? 0, at: this.time }
     return true
+  }
+
+  // fix tracks a point on the ground (FTT), in MAP or SEA, which see what
+  // stands still.
+  fix(x: number, z: number): boolean {
+    if (this.mode !== 'map' && this.mode !== 'sea') return false
+    this.track = { id: null, kind: 'ftt', x, z, vx: 0, vz: 0, at: this.time }
+    return true
+  }
+
+  // follow keeps the track on what it tracks, lost once the radar cannot see
+  // it: past the gimbal or the earth's curve, behind higher ground, gone, and
+  // a ship past SEA's longest scale, a mover past GMTT's reach or slower
+  // along the line than CREEP.
+  private follow(own: RadarOwn, ground: Ground, reflectors: Reflector[]): void {
+    const t = this.track
+    if (!t) return
+    if (t.kind === 'ftt') {
+      const point: Reflector = { id: '', x: t.x, y: ground.height(t.x, t.z) + 1, z: t.z, kind: 'post' }
+      if (!this.sees(own, point, Infinity, GIMBAL, ground)) this.track = null
+      else t.at = this.time
+      return
+    }
+    const r = reflectors.find((q) => q.id === t.id)
+    if (!r || !this.sees(own, r, t.kind === 'gmtt' ? GMTT : SEA * NM, GIMBAL, ground) || (t.kind === 'gmtt' && !this.moving(own, r))) {
+      this.track = null
+      return
+    }
+    this.track = { ...t, x: r.x, z: r.z, vx: r.vx ?? 0, vz: r.vz ?? 0, at: this.time }
   }
 }
 
@@ -438,7 +768,7 @@ export class Radar {
   unpowered = false // no ac power on the aircraft (engine.ts power_step, #116)
   testing = false // in initiated BIT (avionics.ts): the set is not doing its work
   surface = false // in the air-to-ground modes (the A/G master mode, for developers): the set leaves the air, as the APG-73 does one or the other
-  picture = new Picture() // the air-to-ground modes' MAP and SEA
+  picture = new Picture() // the air-to-ground modes' picture
   width = 0 // index into WIDTHS
   bars = 2 // index into BARS: four
   bar = 0 // the bar this sweep scans, 0 the top
@@ -582,10 +912,10 @@ export class Radar {
       this.bricks = []
       this.memory = 0
       this.auto = false
-      if (this.silent()) this.picture.track = null // a silent set tracks no ship either
+      if (this.silent()) this.picture.track = null // a silent set tracks nothing on the ground either
       return
     }
-    this.picture.track = null // nor a ship once it is back in the air
+    this.picture.track = null // nor once it is back in the air
     if (this.silent()) {
       this.stt = null // a silent radar tracks nothing — the picture freezes and ages
       return

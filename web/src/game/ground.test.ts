@@ -8,7 +8,7 @@ import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import { CREDIT, credit } from './fate'
 import { available } from './ground'
-import { ranging, geometry, pick, Picture, Radar, COLUMNS, ROWS, LEVELS, NM } from './radar'
+import { ranging, geometry, pick, Picture, Radar, COLUMNS, ROWS, LEVELS, NM, EXPANDS } from './radar'
 
 describe('available', () => {
   it('opens air-to-ground in developer mode', () => {
@@ -236,11 +236,13 @@ const MAP_WORLD = `const D2R=Math.PI/180, THREE={ MathUtils:{ clamp:(v,a,b)=>Mat
   const homeward=(p)=>({ x:p.x-1000, y:p.y??0, z:p.z }), earth_vector=(r,v)=>({ x:v.x, y:v.y, z:v.z });
   let _ground_kind="";
   const land_height=(x,z)=>{ if(x>4000&&x<6000&&z>-6000&&z<-4000){ _ground_kind=x<4500?"runway":"ground"; return 5; } return -1e9; };
-  const obstacles={ buildings:[{ minx:4900, maxx:5100, minz:-5100, maxz:-4900, topY:25 }], posts:[{ x:5500, z:-5500, y1:40 }] };
-  const CARRIER={ x:-9000, z:-9000, deckY:20 }, map_cursor={ across:0, along:10*NM };
-  const radar_geometry=geometry, radar_pick=pick;
-  ${/\nlet _reflectors=[^\n]*\n/.exec(source)![0]}`
-const MAP_FUNCTIONS = ['surfaced', 'agr_commanded', 'map_own', 'map_area', 'map_reflectors', 'map_fix', 'map_cue', 'map_scale', 'map_step', 'map_designate', 'map_undesignate', 'map_press', 'map_slew', 'rdr_point']
+  const obstacles={ buildings:[{ pts:[[4900,-5100],[5100,-5100],[5100,-4900],[4900,-4900]], minx:4900, maxx:5100, minz:-5100, maxz:-4900, topY:25 }], posts:[{ x:5500, z:-5500, y1:40 }] };
+  const CARRIER={ x:-9000, z:-9000, deckY:20 }, SHIP={ length:332.6 }, map_cursor={ across:0, along:10*NM };
+  let CARRIER_YD=Math.PI/2, sim_time=0, jets=[];   // the ship's bow to the north
+  const contacts=()=>jets, ground_height=(x,z)=>land_height(x-1000,z);
+  const radar_geometry=geometry, radar_pick=pick, MAP_EXPANDS=${JSON.stringify(EXPANDS)};
+  ${['let _reflectors=', 'const map_terrain=', 'const DECKED=', 'const DECK_BEAM=', 'let _ship_was='].map((line) => new RegExp(`\\n${line}[^\\n]*\\n`).exec(source)![0]).join('')}`
+const MAP_FUNCTIONS = ['surfaced', 'agr_commanded', 'map_own', 'map_area', 'map_height', 'map_reflectors', 'map_hull', 'map_way', 'map_fix', 'map_cue', 'map_target', 'map_scale', 'map_step', 'map_state', 'map_expanded', 'map_view', 'map_screen', 'map_ground', 'map_aim', 'map_designate', 'map_acquire', 'map_undesignate', 'map_press', 'map_centre', 'map_slew', 'rdr_point']
 function mapped(body: string): unknown {
   return new Function('Radar', 'geometry', 'pick', 'NM', `${MAP_WORLD}
     ${MAP_FUNCTIONS.map(lift).join('\n')}
@@ -252,7 +254,7 @@ function format(o: { agr?: { range: number | null; error: number } | null; body?
     const MAP_COLUMNS=COLUMNS, MAP_ROWS=ROWS, MAP_LEVELS=LEVELS; agr=o.agr===undefined?null:o.agr;
     const legends=[], texts=[], arcs=[], fills=[], ddi_legend=(x,pb,text,on,boxed)=>legends.push(on?[pb,text,true]:[pb,text]);
     const x=new Proxy({}, { get:(t,k)=>k==="fillText"?(s)=>texts.push(s):k==="arc"?(cx,cy,r)=>arcs.push([Math.round(cx),Math.round(cy),r]):k==="fill"?()=>fills.push(x.fillStyle):k in t?t[k]:()=>{}, set:(t,k,v)=>{ t[k]=v; return true; } });
-    ${[...MAP_FUNCTIONS, 'ddi_surface', 'map_cells'].map(lift).join('\n')}
+    ${[...MAP_FUNCTIONS, 'ddi_surface', 'map_cells', 'map_patch', 'map_frame'].map(lift).join('\n')}
     ${o.agr !== undefined ? 'nav.designation={ x:0, z:-6000, elevation:0, stage:"tgt" };' : ''}
     ${o.body ?? ''}
     ddi_surface(x); return { legends, texts, arcs, fills };`)(Radar, geometry, pick, NM, COLUMNS, ROWS, LEVELS, o) as { legends: unknown[][]; texts: string[]; arcs: number[][]; fills: string[] }
@@ -350,8 +352,13 @@ return hud_steer();`)(agr) as { range: number }).range
     expect(source).toContain('if(steer&&steer.range!=null&&(master==="nav"||steer.target)) hctx.fillText(') // in A/G the target's alone
   })
 
-  it('records the ground modes in the flight recording', () => {
-    expect(source).toContain('radar:RADAR.silent()?"sil":RADAR.surface?(agr_commanded()?"agr":RADAR.picture.mode):(RADAR.stt!=null?"stt":RADAR.mode),')
+  it('records the ground modes in the flight recording: a track\'s, an EXP\'s, an interleave, or the mode', () => {
+    expect(source).toContain('radar:RADAR.silent()?"sil":RADAR.surface?(agr_commanded()?"agr":map_state()):(RADAR.stt!=null?"stt":RADAR.mode),')
+    expect(mapped(`const p=RADAR.picture, seen=[map_state()];
+      p.mode="gmt"; seen.push(map_state()); p.interleaved=true; seen.push(map_state()); p.track={ id:1, kind:"gmtt" }; seen.push(map_state());
+      p.mode="sea"; p.track={ id:"ship", kind:"sea" }; seen.push(map_state()); p.track=null; p.interleaved=false; seen.push(map_state());
+      p.mode="ta"; seen.push(map_state()); p.mode="map"; p.expanded=3; seen.push(map_state()); p.track={ id:null, kind:"ftt" }; seen.push(map_state()); return seen;`))
+      .toEqual(['map', 'gmt', 'gmt/map', 'gmtt', 'sea/map', 'sea', 'ta', 'exp3', 'ftt'])
   })
 })
 
@@ -363,15 +370,25 @@ describe('the ground picture in A/G', () => {
     expect(mapped('return [map_area(5000,-5000), map_area(4200,-5000), map_area(0,0)];')).toEqual(['land', 'smooth', 'sea'])
   })
 
-  it('sees the map\'s buildings and masts where they stand, gathered again as the airfield lays more, and the ship where she is', () => {
-    const r = mapped(`const a=map_reflectors(), b=map_reflectors(); obstacles.posts.push({ x:0, z:0, y1:9 }); const c=map_reflectors(); CARRIER.x=-8000;
-      return [a, a[0]===b[0], c.length, map_reflectors().at(-1)];`) as [unknown[], boolean, number, unknown]
-    expect(r[0]).toEqual([
+  it('sees the map\'s buildings, with their footprints, and masts where they stand, gathered again as the airfield lays more, and the ship where she is, her deck\'s outline and her way', () => {
+    const r = mapped(`const a=map_reflectors(), b=map_reflectors(); obstacles.posts.push({ x:0, z:0, y1:9 }); const c=map_reflectors(); CARRIER.x=-8990; sim_time=0.5;
+      return [a, a[0]===b[0], c.length, map_reflectors().at(-1)];`) as [{ outline?: number[][] }[], boolean, number, { outline: number[][] }]
+    expect(r[0].map(({ outline: _, ...rest }) => rest)).toEqual([
       { id: 'building0', x: 5000, y: 25, z: -5000, kind: 'building' },
       { id: 'post0', x: 5500, y: 40, z: -5500, kind: 'post' },
-      { id: 'ship', x: -10000, y: 20, z: -9000, kind: 'ship' },
+      { id: 'ship', x: -10000, y: 20, z: -9000, kind: 'ship', vx: 0, vz: 0 },
     ])
-    expect(r.slice(1)).toEqual([true, 4, { id: 'ship', x: -9000, y: 20, z: -9000, kind: 'ship' }])
+    expect(r[0][0].outline).toEqual([[4900, -5100], [5100, -5100], [5100, -4900], [4900, -4900]])
+    expect(r[0][1].outline).toBeUndefined()
+    expect(r[0][2].outline!.map(([x, z]) => [Math.round(x), Math.round(z)]), 'her deck, the bow north').toEqual([[-10000, -9166], [-9961, -9106], [-9961, -8834], [-10039, -8834], [-10039, -9106]])
+    expect(r.slice(1, 3)).toEqual([true, 4])
+    expect(r[3]).toMatchObject({ id: 'ship', x: -9990, z: -9000, vx: 20, vz: 0 }) // 10 m east in half a second
+  })
+
+  it('sees a jet on the ground or a deck, with its way over the ground, and none in the air or over the sea', () => {
+    const jets = mapped(`jets=[{ id:7, x:6000, y:6, z:-5000, vx:3, vy:0, vz:-4 }, { id:8, x:6000, y:500, z:-5000, vx:0, vy:0, vz:0 }, { id:9, x:-5000, y:1, z:0, vx:0, vy:0, vz:0 },
+      { id:10, x:5800, y:12, z:-5800, vx:0, vy:0, vz:0 }]; return [map_reflectors().filter((r)=>r.kind==="jet"), DECKED];`)
+    expect(jets, 'the one 1 m over the island; not 495 m over it, over the sea, or 7 m over it').toEqual([[{ id: 7, x: 5000, y: 8, z: -5000, kind: 'jet', vx: 3, vz: -4 }], 6])
   })
 
   it('designates the point under the cursor in MAP, laid on the position the suite keeps, at the land\'s height or the sea\'s', () => {
@@ -390,13 +407,13 @@ describe('the ground picture in A/G', () => {
       map_cursor.along=${cursor}; ${extra} map_designate(); return [nav.designation, p.track&&p.track.id];`)
     expect(sea(6100)).toEqual([{ x: 300, z: -6000, elevation: 0, stage: 'tgt', sensor: 'radar' }, 'ship'])
     expect(sea(15000)).toEqual([{ x: 300, z: -15000, elevation: 0, stage: 'tgt', sensor: 'radar' }, null])
-    expect(sea(15000, 'p.track={ id:"ship", x:-1000, z:-6000, at:0 };'), 'a point designated frees a ship tracked').toEqual([{ x: 300, z: -15000, elevation: 0, stage: 'tgt', sensor: 'radar' }, null])
+    expect(sea(15000, 'p.track={ id:"ship", kind:"sea", x:-1000, z:-6000, vx:0, vz:0, at:0 };'), 'a point designated frees a ship tracked').toEqual([{ x: 300, z: -15000, elevation: 0, stage: 'tgt', sensor: 'radar' }, null])
     expect(sea(6100, 'RADAR.sil=true;')).toEqual([null, null])
     expect(sea(6100, 'nav.designation={ x:1, z:2, elevation:0, stage:"tgt" };')).toEqual([{ x: 1, z: 2, elevation: 0, stage: 'tgt' }, null])
   })
 
   it('sweeps the picture while it maps, carries a tracked ship\'s target with her, and frees her from a target it did not make', () => {
-    const stepped = (extra: string) => mapped(`const p=RADAR.picture; p.mode="sea"; p.track={ id:"ship", x:-10000, z:-9000, at:0 };
+    const stepped = (extra: string) => mapped(`const p=RADAR.picture; p.mode="sea"; p.track={ id:"ship", kind:"sea", x:-10000, z:-9000, vx:0, vz:0, at:0 };
       nav.designation={ x:-8700, z:-9000, elevation:0, stage:"tgt", sensor:"radar" }; ${extra}
       CARRIER.x=-8000; map_step(0.1); return [p.time, p.track&&p.track.x, nav.designation, p.scale];`) as [number, number | null, unknown, number]
     expect(stepped(''), 'the scale stepped in to the ship, 6.5 nm off').toEqual([0.1, -9000, { x: -7700, z: -9000, elevation: 0, stage: 'tgt', sensor: 'radar' }, 10])
@@ -411,13 +428,111 @@ describe('the ground picture in A/G', () => {
     expect([scaled(19, 20), scaled(18, 20), scaled(3, 20), scaled(3, 10), scaled(4.7, 10)]).toEqual([40, 20, 10, 5, 10])
   })
 
-  it('steps MAP and SEA, the sector and the range scale on its pushbuttons, the arrows gone with a target designated', () => {
+  it('steps MAP, GMT, SEA and TA, the sector and the range scale on its pushbuttons, the arrows gone with a target designated', () => {
     expect(mapped(`const p=RADAR.picture, seen=[];
-      seen.push(map_press(6), p.mode); seen.push(map_press(6), p.mode); seen.push(map_press(7), p.width); seen.push(map_press(4), p.scale); seen.push(map_press(3), p.scale);
-      seen.push(map_press(10)); seen.push(map_press(9)); return seen;`)).toEqual([true, 'sea', true, 'map', true, 1, true, 40, true, 20, false, false])
-    expect(mapped(`const p=RADAR.picture; nav.designation={ x:0, z:-6000, elevation:0, stage:"tgt", sensor:"radar" }; p.track={ id:"ship", x:0, z:0, at:0 };
-      return [map_press(4), map_press(3), p.scale, map_press(6), p.mode, map_press(10), nav.designation, p.track];`)).toEqual([false, false, 20, true, 'sea', true, null, null])
+      for(let i=0;i<4;i++) seen.push(map_press(6), p.mode);
+      seen.push(map_press(7), p.width); seen.push(map_press(4), p.scale); seen.push(map_press(3), p.scale);
+      seen.push(map_press(10)); seen.push(map_press(9)); seen.push(map_press(2)); return seen;`), 'back in MAP at TA\'s 10 nm').toEqual([true, 'gmt', true, 'sea', true, 'ta', true, 'map', true, 1, true, 20, true, 10, false, false, false])
+    expect(mapped(`const p=RADAR.picture; nav.designation={ x:0, z:-6000, elevation:0, stage:"tgt", sensor:"radar" }; p.track={ id:null, kind:"ftt", x:0, z:0, vx:0, vz:0, at:0 };
+      return [map_press(4), map_press(3), p.scale, map_press(6), p.mode, p.track, map_press(10), nav.designation];`)).toEqual([false, false, 20, true, 'gmt', null, true, null])
     expect(lift('rdr_press')).toMatch(/^function rdr_press\(pb\)\{\n\tif\(surfaced\(\)\) return map_press\(pb\);/)
+  })
+
+  it('interleaves GMT and SEA with MAP on INTL, and in TA transmits, its SIL gone', () => {
+    expect(mapped(`const p=RADAR.picture, seen=[map_press(9)]; map_press(6); seen.push(map_press(9), p.interleaved); map_press(6); seen.push(p.interleaved, map_press(9), p.interleaved);
+      map_press(8); seen.push(RADAR.sil); map_press(6); seen.push(p.mode, RADAR.sil, map_press(8), RADAR.sil, map_press(9)); return seen;`))
+      .toEqual([false, true, true, false, true, true, true, 'ta', false, false, false, false])
+  })
+
+  it('selects an EXP from MAP, on the target designated or waiting to be placed with the TDC, FAST in one, and no sector or range arrows; the cursor to the middle of each new picture', () => {
+    const expanded = (body: string) => mapped(`const p=RADAR.picture; ${body}`)
+    expect(expanded('map_cursor.across=500; const seen=[map_press(11), p.expanded, p.patch, map_expanded(), { ...map_cursor }]; return seen;'), 'waiting to be placed over MAP')
+      .toEqual([true, 1, null, false, { across: 500, along: 10 * NM }])
+    expect(expanded('map_press(13); map_cursor.across=1000; map_cursor.along=12000; map_designate(); return [p.patch, nav.designation, { ...map_cursor }, map_expanded()];'), 'placed where the TDC is pressed')
+      .toEqual([{ x: 0, z: -12000 }, null, { across: 0, along: 0 }, true])
+    const target = expanded('nav.designation={ x:6300, z:-5000, elevation:5, stage:"tgt", sensor:"radar" }; map_cursor.across=700; return [map_press(12), p.expanded, p.patch, map_cursor];') as [boolean, number, { x: number; z: number }, object]
+    expect(target.slice(0, 2)).toEqual([true, 2])
+    expect([target[2].x, target[2].z].map(Math.round), 'on the target').toEqual([5000, -5000])
+    expect(target[3], 'the cursor in its middle').toEqual({ across: 0, along: 0 })
+    expect(expanded(`p.expand(2,{ x:-1000, z:-9000 }); const seen=[map_press(7), p.width, map_press(4), map_press(3), p.scale, map_press(2), p.fast, map_press(2), p.fast];
+      seen.push(map_press(12), p.expanded, { ...map_cursor }); return seen;`), 'out of EXP2 with its own button again, the cursor halfway up the PPI')
+      .toEqual([false, 0, false, false, 20, true, true, true, false, true, 0, { across: 0, along: 10 * NM }])
+    expect(expanded('p.mode="gmt"; return [map_press(11), map_press(2), p.expanded];'), 'not in GMT').toEqual([false, false, 0])
+  })
+
+  it('lays an EXP\'s frame on the format up its line from the jet, held for as long as it is shown, and puts the cursor on the ground there', () => {
+    const viewed = mapped(`const p=RADAR.picture; p.expanded=2; p.window={ x:-1000, z:0, bearing:Math.PI/2, half:0.1, near:9000, far:11000 };
+      const v=map_view(map_own()); ownship.fwd={ x:0.6, y:0, z:-0.8 }; const turned=map_view(map_own());
+      return [v, turned, map_screen(v,-1000+10000,0), map_screen(v,-1000+10000,-500), map_ground(v,90,-50)];`) as [{ x: number; z: number; up: number; extent: number; foot: boolean }, unknown, number[], number[], { x: number; z: number }]
+    const [v, turned, middle, north, ground] = viewed
+    const along = (11000 + 9000 * Math.cos(0.1)) / 2
+    expect(v.x).toBeCloseTo(-1000 + along, 6)
+    expect(v.z).toBeCloseTo(0, 6)
+    expect([v.up, v.foot]).toEqual([Math.PI / 2, false])
+    expect(v.extent, 'the frame\'s furthest corners across').toBeCloseTo(2 * 11000 * Math.sin(0.1), 6)
+    expect(turned, 'whichever way the jet turns').toEqual(v)
+    expect(middle[1], 'the point 10 km east, just past the frame\'s middle: up from it').toBeCloseTo(250 - (10000 - along) * (360 / v.extent), 6)
+    expect(middle[0]).toBeCloseTo(256, 9)
+    expect(north[0], 'north of the line east: left on the format').toBeCloseTo(256 - 500 * (360 / v.extent), 6)
+    expect(ground.x).toBeCloseTo(-1000 + along - 50, 6)
+    expect(ground.z).toBeCloseTo(90, 6)
+    const placed = mapped(`const p=RADAR.picture; p.expanded=3; p.patch={ x:-1000+8000, z:-6000 }; return map_view(map_own());`) as { x: number; z: number; up: number; extent: number }
+    const h = EXPANDS[3].half
+    expect(placed.up, 'before its first frame, the patch as it would be mapped from here').toBeCloseTo(Math.atan2(8000, 6000), 9)
+    expect(placed.extent).toBeCloseTo(Math.max(2 * 10000 * (1 + Math.tan(h)) * Math.sin(h), 10000 * (1 + Math.tan(h)) - 10000 * (1 - Math.tan(h)) * Math.cos(h)), 6)
+    expect(mapped('const v=map_view(map_own()); return [v, map_screen(v,-1000,-10*NM).map(Math.round), map_screen(v,-1000+5*NM,0).map(Math.round), map_ground(v,100,200)];'), 'the PPI: the jet at its foot, heading up')
+      .toEqual([{ x: -1000, z: 0, up: 0, extent: 20 * NM, foot: true }, [256, 250], [346, 430], { x: -900, z: -200 }])
+  })
+
+  it('puts the cursor where an EXP\'s frame is clicked, about its middle, and slews it across the whole frame', () => {
+    expect(mapped(`const p=RADAR.picture; p.expanded=2; p.window={ x:-1000, z:0, bearing:0, half:0.1, near:9000, far:11000 }; const e=map_view(map_own()).extent;
+      rdr_point(256+36,250-72); const a={ ...map_cursor }; map_cursor.across=0; map_cursor.along=0; map_slew(0,-1,5);
+      return [a.across/e, a.along/e, map_cursor.along/e].map((v)=>Math.round(v*1e6)/1e6);`)).toEqual([0.1, 0.2, -0.5])
+  })
+
+  it('keeps an EXP on a target centred on it while the radar maps', () => {
+    expect(mapped(`const p=RADAR.picture; p.expand(1,{ x:0, z:-9000 }); nav.designation={ x:300, z:-10000, elevation:0, stage:"tgt", sensor:"radar" }; map_step(0.1); return p.patch;`))
+      .toEqual({ x: -1000, z: -10000 })
+  })
+
+  it('tracks with the sensor control switch toward the radar\'s format what the cursor stands on: a mover\'s brick in GMT, a point in MAP; again it breaks the track, the target kept', () => {
+    const acquired = (body: string) => mapped(`const p=RADAR.picture; ${body}`)
+    expect(acquired('map_cursor.along=6000; return [map_acquire(), p.track, nav.designation];')).toEqual([
+      true,
+      { id: null, kind: 'ftt', x: -1000, z: -6000, vx: 0, vz: 0, at: 0 },
+      { x: 300, z: -6000, elevation: 0, stage: 'tgt', sensor: 'radar' },
+    ])
+    expect(acquired(`p.mode="gmt"; p.bricks=[{ id:7, azimuth:0, range:6000, at:0, x:-1000, z:-6000, vx:0, vz:5 }]; map_cursor.along=6100;
+      return [map_acquire(), p.track, nav.designation, map_acquire(), p.track, nav.designation];`)).toEqual([
+      true,
+      { id: 7, kind: 'gmtt', x: -1000, z: -6000, vx: 0, vz: 5, at: 0 },
+      { x: 300, z: -6000, elevation: 0, stage: 'tgt', sensor: 'radar' },
+      true,
+      null,
+      { x: 300, z: -6000, elevation: 0, stage: 'tgt', sensor: 'radar' },
+    ])
+    expect(acquired('p.mode="gmt"; map_cursor.along=6000; return [map_acquire(), p.track, nav.designation];'), 'GMT off a brick').toEqual([false, null, null])
+    expect(acquired('p.mode="ta"; map_cursor.along=6000; return [map_acquire(), p.track];')).toEqual([false, null])
+    expect(acquired('p.expand(1); return [map_acquire(), p.track];'), 'an EXP waiting to be placed').toEqual([false, null])
+    expect(acquired('RADAR.sil=true; return [map_acquire(), p.track];')).toEqual([false, null])
+  })
+
+  it('acquires with the sensor control switch toward the radar\'s format holding the TDC in A/G, and otherwise moves the TDC', () => {
+    const pressed = (way: string, designator: string, extra = '') =>
+      new Function(`let master="ag", castle=null, glance=0, ddi_dirty=false, designator="${designator}", hud_priority=false, acquired=0;
+        const SURFACE=true, RADAR={ auto:false, acm:"wacq" }, hmd={ priority:false };
+        const helmet={ slaving:()=>false, ready:()=>true, exit:()=>{} }, mc=()=>({}), aacq=()=>{}, map_acquire=()=>{ acquired++; return true; };
+        const ddi_state={ left:{ page:"rdr", menu:false }, right:{ page:"sms", menu:false }, center:{ page:"rdr", menu:false } };
+        ${extra}
+        ${lift('surfaced')}
+${lift('sensor')}
+sensor("${way}"); return [acquired, designator];`)() as [number, string]
+    expect(pressed('left', 'left')).toEqual([1, 'left'])
+    expect(pressed('right', 'left'), 'toward another display: the TDC to it').toEqual([0, 'right'])
+    expect(pressed('right', 'right'), 'the TDC on a format that is not the radar\'s').toEqual([0, 'right'])
+    expect(pressed('aft', 'center')).toEqual([1, 'center'])
+    expect(pressed('left', 'left', 'ddi_state.left.menu=true;')).toEqual([0, 'left'])
+    expect(pressed('left', 'left', 'hud_priority=true;'), 'the TDC at the HUD: back to the display').toEqual([0, 'left'])
   })
 
   it('puts the cursor where the PPI is clicked, slews it with the TDC, and designates with the TDC pressed', () => {
@@ -435,31 +550,62 @@ describe('the ground picture in A/G', () => {
   it('drops the target and any ship tracked with the undesignate switch in A/G', () => {
     const undesignated = (master: string) => new Function('Radar', 'geometry', 'pick', 'NM', `${MAP_WORLD}
       ${MAP_FUNCTIONS.map(lift).join('\n')}
-      master="${master}"; let calls=0; const radar_undesignate=()=>{ calls++; return false; }, radar_events=[], sim_time=0;
+      master="${master}"; let calls=0; const radar_undesignate=()=>{ calls++; return false; }, radar_events=[];
       ${lift('undesignate_press')}
-      nav.designation={ x:0, z:-6000, elevation:0, stage:"tgt", sensor:"radar" }; RADAR.picture.track={ id:"ship", x:0, z:0, at:0 };
+      nav.designation={ x:0, z:-6000, elevation:0, stage:"tgt", sensor:"radar" }; RADAR.picture.track={ id:7, kind:"gmtt", x:0, z:0, vx:0, vz:5, at:0 };
       undesignate_press(); return [nav.designation, RADAR.picture.track, calls];`)(Radar, geometry, pick, NM)
     expect(undesignated('ag')).toEqual([null, null, 0])
-    expect(undesignated('gun'), 'outside A/G and NAV the switch is the radar\'s').toEqual([{ x: 0, z: -6000, elevation: 0, stage: 'tgt', sensor: 'radar' }, { id: 'ship', x: 0, z: 0, at: 0 }, 1])
+    expect(undesignated('gun'), 'outside A/G and NAV the switch is the radar\'s').toEqual([{ x: 0, z: -6000, elevation: 0, stage: 'tgt', sensor: 'radar' }, { id: 7, kind: 'gmtt', x: 0, z: 0, vx: 0, vz: 5, at: 0 }, 1])
   })
 
   it('draws MAP\'s picture in a PPI sector with its legends, the arrows gone with a target designated, and the radar\'s target as its cue', () => {
     const map = format({})
-    expect(map.legends).toEqual([[8, 'SIL', true], [10, 'UNDES'], [6, 'MAP', true], [7, '120°', true], [4, '↑', true], [3, '↓', true]])
+    const expands = [[11, 'EXP1', true], [12, 'EXP2', true], [13, 'EXP3', true]]
+    expect(map.legends).toEqual([[8, 'SIL', true], [10, 'UNDES'], [6, 'MAP', true], ...expands, [7, '120°', true], [4, '↑', true], [3, '↓', true]])
     expect(map.texts).toEqual(['20'])
     expect(map.fills).toEqual([])
     const designated = format({ body: 'nav.designation={ x:300, z:-10*NM, elevation:0, stage:"tgt", sensor:"radar" }; RADAR.picture.cells[32*MAP_ROWS+40]=5;' })
-    expect(designated.legends).toEqual([[8, 'SIL', true], [10, 'UNDES', true], [6, 'MAP', true], [7, '120°', true]])
+    expect(designated.legends).toEqual([[8, 'SIL', true], [10, 'UNDES', true], [6, 'MAP', true], ...expands, [7, '120°', true]])
     expect(designated.arcs).toContainEqual([256, 250, 7]) // the cue: 10 nm dead ahead on the 20 nm scale, halfway up
     expect(designated.fills).toEqual(['rgba(57,224,122,' + 5 / 7 + ')'])
     expect(format({ body: 'nav.designation={ x:300, z:-10*NM, elevation:0, stage:"oap" };' }).arcs.filter((a) => a[2] === 7), 'an offset aimpoint waiting for its offset is no target').toEqual([])
   })
 
   it('draws SEA\'s ships as bricks, the tracked one ringed, and SIL over a silent picture', () => {
-    const sea = format({ body: 'const p=RADAR.picture; p.mode="sea"; p.bricks=[{ id:"ship", azimuth:0, range:10*NM, at:0, x:-1000, z:-10*NM }]; p.track={ id:"ship", x:-1000, z:-10*NM, at:0 }; RADAR.sil=true;' })
-    expect(sea.legends.slice(2, 4)).toEqual([[6, 'SEA', true], [7, '120°', true]])
+    const sea = format({ body: 'const p=RADAR.picture; p.mode="sea"; p.bricks=[{ id:"ship", azimuth:0, range:10*NM, at:0, x:-1000, z:-10*NM }]; p.track={ id:"ship", kind:"sea", x:-1000, z:-10*NM, vx:0, vz:0, at:0 }; RADAR.sil=true;' })
+    expect(sea.legends.slice(2, 5)).toEqual([[6, 'SEA', true], [9, 'INTL', true], [7, '120°', true]])
     expect(sea.arcs).toContainEqual([256, 250, 12])
-    expect(sea.texts).toEqual(['20', 'SIL'])
+    expect(sea.texts, 'her speed, and no course while she lies still').toEqual(['20', '0 KTS', 'SIL'])
+  })
+
+  it('names the mode and the track on the mode button, with a mover\'s speed and course, and in TA no SIL', () => {
+    const gmt = format({ body: 'const p=RADAR.picture; p.mode="gmt"; p.interleaved=true; p.track={ id:7, kind:"gmtt", x:-1000, z:-10*NM, vx:-10, vz:0, at:0 };' })
+    expect(gmt.legends.slice(0, 4)).toEqual([[8, 'SIL', true], [10, 'UNDES'], [6, 'GMTT', true], [9, 'INTL', true]])
+    expect(gmt.texts).toEqual(['20', '19 KTS', '270°'])
+    expect(gmt.arcs).toContainEqual([256, 250, 12])
+    expect(format({ body: 'RADAR.picture.track={ id:null, kind:"ftt", x:-1000, z:-10*NM, vx:0, vz:0, at:0 };' }).legends[2]).toEqual([6, 'FTT', true])
+    const ta = format({ body: 'RADAR.picture.mode="ta"; RADAR.picture.scale=10;' })
+    expect(ta.legends).toEqual([[10, 'UNDES'], [6, 'TA', true], [7, '120°', true], [4, '↑', true], [3, '↓', true]])
+    expect(ta.texts).toEqual(['10'])
+  })
+
+  it('draws an EXP\'s frame filling the format, its ranges at the right, FAST and no sector or arrows; and one waiting to be placed as its frame on the cursor', () => {
+    const exp = format({ body: `const p=RADAR.picture; p.expanded=2; p.patch={ x:-1000, z:-10*NM }; p.window={ x:-1000, z:0, bearing:0, half:MAP_EXPANDS[2].half, near:9*NM, far:11*NM };
+      p.cells.fill(3); nav.designation={ x:300, z:-10*NM, elevation:0, stage:"tgt", sensor:"radar" };` })
+    expect(exp.legends).toEqual([[8, 'SIL', true], [10, 'UNDES', true], [6, 'MAP', true], [11, 'EXP1', true], [12, 'EXP2', true], [13, 'EXP3', true], [2, 'FAST', true]])
+    expect(exp.texts).toEqual(['11', '9'])
+    expect(exp.fills).toEqual(['rgba(57,224,122,' + 3 / 7 + ')'])
+    const h2 = EXPANDS[2].half
+    const middle = (11 * NM + 9 * NM * Math.cos(h2)) / 2
+    const extent = Math.max(2 * 11 * NM * Math.sin(h2), 11 * NM - 9 * NM * Math.cos(h2)) // the frame's corners across, 4.5 km
+    expect(exp.arcs.filter((a) => a[2] === 7), 'the target, 10 nm out, just past the frame\'s middle').toEqual([[256, Math.round(250 - (10 * NM - middle) * (360 / extent)), 7]])
+    const waiting = mapped(`const p=RADAR.picture; p.expand(3); const lines=[]; const x={ moveTo:(a,b)=>lines.push([a,b]), lineTo:(a,b)=>lines.push([a,b]), beginPath:()=>{}, closePath:()=>{}, stroke:()=>{} };
+      ${lift('map_frame')}
+      map_frame(x,map_view(map_own()),map_own(),3,{ x:-1000, z:-10*NM }); return lines;`) as number[][]
+    const h = EXPANDS[3].half
+    const ys = waiting.map(([, y]) => y)
+    expect(waiting).toHaveLength(18)
+    expect(Math.max(...ys) - Math.min(...ys), 'as deep as EXP3 maps 10 nm out').toBeCloseTo((2 * 10 * NM * Math.tan(h) * 360) / (20 * NM), 0)
   })
 
   it('starts each new flight at MAP, its widest sector and 20 nm, the cursor halfway up', () => {
