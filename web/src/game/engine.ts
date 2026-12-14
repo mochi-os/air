@@ -293,6 +293,7 @@ const INDEXER_TEST=DEV_MODE?(new URLSearchParams(location.search).get("indexerte
 const BENCH_PARAMS=DEV_MODE?new URLSearchParams(location.search):null;
 const SSAA_OVERRIDE=BENCH_PARAMS?parseFloat(BENCH_PARAMS.get("ssaa")||""):NaN;
 const MSAA_OFF=BENCH_PARAMS?.get("msaa")==="0";
+const SHARP_OFF=BENCH_PARAMS?.get("sharp")==="0";   // &sharp=0 (dev): the faces left at the frame's pixels (sharp_pass), for comparing
 const CLOUD_SHADOW_OFF=BENCH_PARAMS?.get("cloudshadow")==="0";   // skips the cloud shadow pass and its fetch, the cloud layer itself unchanged
 const TEST_SCENARIOS=DEV_MODE;         // (DEV_MODE must be declared FIRST: initializing these from it a line early was a temporal-dead-zone crash at module load)
 let cat_idx=(()=>{ const u=DEV_MODE?parseInt(new URLSearchParams(location.search).get("cat")||"",10):NaN; const c=u>=1&&u<=4?u:(cfg.cat>=1&&cfg.cat<=4?cfg.cat:2); return c-1; })();   // selected catapult (0-based): &cat=1..4 (developer mode) wins, else the menu's Catapult choice, else #2 port bow
@@ -327,8 +328,13 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias:!MSAA_OFF && cfg.cl
 // render scale, where a fixed size was half as big on a 4K monitor and changed as dynamic
 // resolution moved the render scale (#12).
 const POINT_HEIGHT=1620, screen_points=[];
-function screen_point(material,size){ screen_points.push({ material, size }); material.size=size*renderer.domElement.height/POINT_HEIGHT; return material; }
-function screen_points_resize(){ const k=renderer.domElement.height/POINT_HEIGHT; for(const p of screen_points) p.material.size=p.size*k; }
+// frame_rt: the target the frame renders into while the faces are drawn at the screen's pixels (#18, sharp_pass), the
+// canvas (null) otherwise; frame_size and frame_height give the frame's own pixels either way.
+let frame_rt=null;
+function frame_size(v){ return frame_rt?v.set(frame_rt.width,frame_rt.height):renderer.getDrawingBufferSize(v); }
+function frame_height(){ return frame_rt?frame_rt.height:renderer.domElement.height; }
+function screen_point(material,size){ screen_points.push({ material, size }); material.size=size*frame_height()/POINT_HEIGHT; return material; }
+function screen_points_resize(){ const k=frame_height()/POINT_HEIGHT; for(const p of screen_points) p.material.size=p.size*k; }
 renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 // The sun's shadow map is drawn once a frame, by render_frame's first pass over the scene. Left to itself three
@@ -993,6 +999,9 @@ function glare_render(){   // after the world, the clouds and the cockpit: the e
 	u.u_inside.value=ahead?THREE.MathUtils.smoothstep(Math.min(x,w-x,y,h-y),0.0,u.u_radius.value*3.0):0.0;   // how far the disc's own pixels can be trusted to say whether it is hidden
 	renderer.autoClear=false; renderer.render(glare_scene,glare_view); renderer.autoClear=true; }
 const _glare_ahead=new THREE.Vector3();
+let glare_off=false;   // dev: the glare pass left out, for comparing a frame with and without it
+if(DEV_MODE) (dev_global as any).dev_glare=(off)=>{ if(off!==undefined) glare_off=!!off; const u=glare_mat.uniforms;   // dev: the glare's inputs as the last frame set them, the sun's direction, and the pass on or off
+	return { off:glare_off, sun:sun_dir.toArray(), forward:u.u_forward.value.toArray(), veil:u.u_veil.value.toArray(), exposure:u.u_exposure.value, inside:u.u_inside.value, at:u.u_at.value.toArray(), radius:u.u_radius.value, eye:u.u_eye.value.toArray() }; };
 let ocean=null;
 function build_ocean(seg){ if(ocean){scene.remove(ocean);ocean.geometry.dispose();}
 	// Camera-centred polar disc, not a square: a 20 km square rim sits at ~2° depression
@@ -1050,7 +1059,7 @@ const CLOUD_SHIFT=0;   // cloud buffer resolution: 0 full, 1 half
 let rt=null, rt_march=null; const rt_hist=[null,null]; let hist_write=0, hist_valid=false;   // temporal accumulation: the march output is blended into a reprojected history ping-pong
 const invVP=new THREE.Matrix4(), curVP=new THREE.Matrix4(), prevVP=new THREE.Matrix4(); const _buf=new THREE.Vector2();
 let cloud_frame=0;
-function size_rt(){ renderer.getDrawingBufferSize(_buf); const w=Math.max(2,_buf.x|0),h=Math.max(2,_buf.y|0);
+function size_rt(){ frame_size(_buf); const w=Math.max(2,_buf.x|0),h=Math.max(2,_buf.y|0);
 	const shift=CLOUD_SHIFT;   // 0 = full resolution, 1 = half. Half made the march cheap but decided occlusion once per 2x2 block of final pixels, which quantised every silhouette into stair-steps the canvas MSAA could not repair (it antialiases the geometry pass, which the cloud composite then paints over). Full res costs ~4x the march and is the only thing that removes them
 	const hw=Math.max(2,w>>shift), hh=Math.max(2,h>>shift);
 	if(!rt){ rt=new THREE.WebGLRenderTarget(hw,hh,{depthBuffer:true}); rt.depthTexture=new THREE.DepthTexture(hw,hh);   // depth-source pass only — the scene the player SEES renders directly to the canvas, exactly like the no-clouds path (the full-res RT detour alone cost ~40% frame time and lost MSAA)
@@ -1508,6 +1517,54 @@ function sun_follow(){ const aboard=!!carrier_model&&Math.hypot(ownship.pos.x-CA
 		for(const axis of [_sun_right,_sun_up]){ const a=_sun_focus.dot(axis); _sun_focus.addScaledVector(axis,Math.round(a/SUN_TEXEL)*SUN_TEXEL-a); } }
 	sun.target.position.copy(_sun_focus); sun.position.copy(_sun_focus).addScaledVector(sun_dir,4000); sun.target.updateMatrixWorld(); }
 const _listen_ahead=new THREE.Vector3(), _listen_up=new THREE.Vector3();   // the listener's forward and up, each frame
+// The faces at the screen's pixels (#18). Where the governor's render scale leaves the frame coarser than the screen
+// in the detailed cockpit, the canvas keeps the screen's pixels and the frame renders into frame_rt at the scale, to
+// be drawn up onto the canvas; the cockpit pass is then drawn again at the screen's pixels inside the faces the
+// engine draws (the displays, the IFEI's and the UFC's windows, the dials), so the upscale does not smear their
+// lettering. The mask is the faces' own area, whatever lies in front of them: the stick or the vapour over a face is
+// drawn again with it. frame_rt is the screen to three (isXRRenderTarget), so every material tone maps and encodes
+// into it as into the canvas, and keeps the bytes the canvas would (RGBA8, no sRGB storage to decode them again);
+// the copy up passes them through. The glare follows, over the whole screen.
+const sharp={ wanted:false, root:null, copy:new THREE.Scene(), mask:new THREE.Scene(), proxies:new Map(), materials:new Set(), info:null };
+const sharp_copy=new THREE.ShaderMaterial({ uniforms:{ u_frame:{ value:null } }, depthTest:false, depthWrite:false,
+	vertexShader:`varying vec2 v_uv; void main(){ v_uv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`,
+	fragmentShader:`uniform sampler2D u_frame; varying vec2 v_uv; void main(){ gl_FragColor=texture2D(u_frame,v_uv); }` });
+{ const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),sharp_copy); quad.frustumCulled=false; sharp.copy.add(quad); }
+const sharp_marker=new THREE.MeshBasicMaterial({ colorWrite:false, depthTest:false, depthWrite:false, side:THREE.DoubleSide,
+	stencilWrite:true, stencilRef:1, stencilFunc:THREE.AlwaysStencilFunc, stencilZPass:THREE.ReplaceStencilOp });   // marks a face's pixels, whatever covers them
+sharp.mask.matrixWorldAutoUpdate=false;   // each stand-in's place is copied from its face
+// sharp_frame sizes frame_rt to w by h pixels, or drops it (w 0).
+function sharp_frame(w,h){
+	if(!w){ if(frame_rt){ frame_rt.dispose(); frame_rt=null; } return; }
+	if(frame_rt){ if(frame_rt.width!==w||frame_rt.height!==h) frame_rt.setSize(w,h); return; }
+	frame_rt=new THREE.WebGLRenderTarget(w,h,{ samples:renderer.getContext().getContextAttributes().antialias?4:0 });   // multisampled as the canvas is
+	frame_rt.isXRRenderTarget=true; frame_rt.texture.colorSpace=THREE.SRGBColorSpace; frame_rt.texture.internalFormat="RGBA8"; }
+// sharp_stand places a stand-in on each face of the detailed cockpit, sharing its geometry, where the face is this
+// frame; the count placed.
+function sharp_stand(){ const root=pit_new.root; if(!root) return 0;
+	if(sharp.root!==root){ for(const p of sharp.proxies.values()) sharp.mask.remove(p); sharp.proxies.clear(); sharp.root=root; }   // a cockpit fitted afresh: its faces are new meshes
+	for(const p of sharp.proxies.values()) p.visible=false;
+	let n=0;
+	root.traverse(o=>{ if(!o.isMesh||!/^(screen|window|dial)_/.test(o.name)) return;
+		let p=sharp.proxies.get(o); if(!p){ p=new THREE.Mesh(o.geometry,sharp_marker); p.matrixAutoUpdate=false; p.layers.set(LAYER_OWN); sharp.mask.add(p); sharp.proxies.set(o,p); }
+		p.matrixWorld.copy(o.matrixWorld); p.visible=true; n++; });
+	return n; }
+// sharp_pass: after the cockpit pass into frame_rt, its lights still set. The frame copied up onto the canvas, the
+// faces marked in the stencil, and the cockpit pass again inside them, the airframe outside left out (nothing of it
+// lies over a face). Every material it draws tests the mark for the pass alone.
+function sharp_pass(){
+	const began=performance.now(); let calls=0;
+	renderer.setRenderTarget(null); sharp_copy.uniforms.u_frame.value=frame_rt.texture; renderer.render(sharp.copy,glare_view); calls+=renderer.info.render.calls;   // autoClear: the canvas's colour, depth and stencil cleared first
+	if(sharp_stand()){
+		const g=ownship.group, x=g.userData.exterior?.object, shown=x?x.visible:false, list=sharp.materials;
+		renderer.autoClear=false; renderer.render(sharp.mask,cockpit_cam); calls+=renderer.info.render.calls;
+		if(x) x.visible=false;
+		list.clear(); for(const c of g.children) if(c!==x) c.traverse(o=>{ if(o.material) for(const m of [o.material].flat()) if(m&&!m.stencilWrite) list.add(m); });
+		for(const m of list){ m.stencilWrite=true; m.stencilRef=1; m.stencilFunc=THREE.EqualStencilFunc; }   // the operations stay KEEP
+		renderer.render(scene,cockpit_cam); calls+=renderer.info.render.calls;   // the cockpit's shadow map reused: the frame's first pass drew it
+		for(const m of list){ m.stencilWrite=false; m.stencilRef=0; m.stencilFunc=THREE.AlwaysStencilFunc; }
+		if(x) x.visible=shown; renderer.autoClear=true; }
+	const ms=performance.now()-began, was=sharp.info; sharp.info={ calls, ms:was?was.ms+0.02*(ms-was.ms):ms }; }   // the pass's cost (dev_scale): its draws, and the time its render calls take to submit them, smoothed over about 50 frames
 function render_frame(){
 	if(cfg.view==="ddi") return;   // head-down: the opaque 2D panel covers the screen — skip the world passes entirely (the sim and audio run on; set_view marks cloud history stale for the return cut)
 	sun_follow(); renderer.shadowMap.needsUpdate=true;   // the sun placed, the frame's first pass over the scene draws its map; every later pass reuses it
@@ -1516,6 +1573,7 @@ function render_frame(){
 	// Cockpit split (#99), stateless per frame so nothing can strand a stale mask:
 	// in cockpit view the world passes skip the ownship layer entirely.
 	const pit = cfg.view==="cockpit" && !map_on;
+	{ const wanted=pit&&!!pit_new.fitted&&!!ownship.group.userData.pitnew; if(wanted!==sharp.wanted){ sharp.wanted=wanted; apply_size(); } }   // the detailed cockpit in view: its faces want the screen's pixels (sharp_pass)
 	camera.layers.set(0); if(!pit) camera.layers.enable(LAYER_OWN);
 	const dip=Math.max(camera.position.y,3)/45000;   // #108: where the cloud horizon band centres (sky_dome's ovc), a generous dip below the sea/sky line: a peak clipped below the line is invisible, a crest above it is the band
 	sky_mat.uniforms.u_dip.value=dip; cloud_mat.uniforms.uDip.value=dip;
@@ -1532,7 +1590,7 @@ function render_frame(){
 	// read as a lit grey ceiling over a grey sea.
 	{ const deck=CLOUDS[cfg.clouds], hour=cloud_shadow_uniforms.u_shadow_hour.value;
 		const blackout=deck&&deck.flat>0.5?1+(hour-1)*(1-THREE.MathUtils.smoothstep(camera.position.y,deck.base,deck.top)):1;
-		sky_mat.uniforms.u_blackout.value=blackout; cloud_mat.uniforms.uBlackout.value=deck&&deck.flat>0.5?hour:1; stars.material.uniforms.u_opacity.value=(TOD[cfg.tod]||TOD.day).stars*blackout; renderer.getDrawingBufferSize(star_buffer); stars.material.uniforms.u_scale.value=Math.max(1,star_buffer.y/1080); if(waves&&("WAVES" in ocean_mat.defines)) waves.update(renderer,ocean_mat.uniforms.u_time.value); }   // the spectrum's sea at this moment
+		sky_mat.uniforms.u_blackout.value=blackout; cloud_mat.uniforms.uBlackout.value=deck&&deck.flat>0.5?hour:1; stars.material.uniforms.u_opacity.value=(TOD[cfg.tod]||TOD.day).stars*blackout; frame_size(star_buffer); stars.material.uniforms.u_scale.value=Math.max(1,star_buffer.y/1080); if(waves&&("WAVES" in ocean_mat.defines)) waves.update(renderer,ocean_mat.uniforms.u_time.value); }   // the spectrum's sea at this moment
 	if(cloud_active()){ size_rt();
 		scene.overrideMaterial=depth_override; renderer.setRenderTarget(rt); renderer.render(scene,camera);
 		scene.overrideMaterial=null;   // depth-only pass at the cloud buffer's resolution, used for cloud occlusion — no colour, no lighting or textures
@@ -1549,22 +1607,23 @@ function render_frame(){
 		acc_mat.uniforms.uPrevVP.value.copy(prevVP); acc_mat.uniforms.uInvVP.value.copy(invVP); acc_mat.uniforms.uCamPos.value.copy(camera.position);
 		acc_mat.uniforms.uHistValid.value=hist_valid?1.0:0.0; acc_mat.uniforms.uHistory.value=cloud_history();
 		renderer.setRenderTarget(rt_hist[hist_write]); renderer.render(acc_scene,fs_cam);   // blend into the reprojected history
-		renderer.setRenderTarget(null); renderer.render(scene,camera);   // the player-visible scene: the EXACT no-clouds path (canvas MSAA and all)
+		renderer.setRenderTarget(frame_rt); renderer.render(scene,camera);   // the player-visible scene: the EXACT no-clouds path (canvas MSAA and all), into frame_rt as the canvas while the faces are drawn sharp
 		comp_mat.uniforms.tCloud.value=rt_hist[hist_write].texture; comp_mat.uniforms.uTexel.value.set(1/rt_march.width,1/rt_march.height);
 		comp_mat.uniforms.tDepthLow.value=rt.depthTexture; comp_mat.uniforms.tDepthHigh.value=rt.depthTexture;   // one buffer at full res: the depth weighting still stops the joint filter bleeding cloud across a silhouette, it simply no longer has a resolution gap to bridge
 		comp_mat.uniforms.uNear.value=camera.near; comp_mat.uniforms.uFar.value=camera.far;
 		renderer.autoClear=false; renderer.render(comp_scene,fs_cam); renderer.autoClear=true;   // blend the cloud layer over it
 		prevVP.copy(curVP); hist_valid=true; hist_write=hr;   // this frame's accumulation is next frame's history
-	} else { renderer.render(scene,camera); }
+	} else { renderer.setRenderTarget(frame_rt); renderer.render(scene,camera); }
 	mirror_frame();   // before the near pass, which draws the mirrors' faces
 	if(pit){   // the near pass: ownship only, depth cleared, drawn OVER the composited world+clouds — clouds can never bleed onto the panel, and the world shows through the glass
 		cockpit_cam.position.copy(camera.position); cockpit_cam.quaternion.copy(camera.quaternion);
 		const shaded=pit_new_light(), began=performance.now();   // the detailed cockpit's own sun, where it has one
 		renderer.autoClear=false; renderer.clearDepth(); renderer.render(scene,cockpit_cam); renderer.autoClear=true;
 		if(pit_new.fitted){ const ms=performance.now()-began, was=pit_new.info; pit_new.info={ calls:renderer.info.render.calls, triangles:renderer.info.render.triangles, ms:was&&was.ms!==undefined?was.ms+0.02*(ms-was.ms):ms }; }   // the cockpit pass's cost, its shadow map's included (#302): its calls, and the time its render call takes to submit them, smoothed over about 50 frames
+		if(frame_rt) sharp_pass();   // the frame up onto the canvas, the faces drawn again at its pixels, under the same light
 		if(shaded){ sun.visible=true; pit_sun.visible=false; }
 	}
-	glare_render();
+	if(!glare_off) glare_render();
 }
 // fog_toward gives the lit materials' haze the sky's horizon in the direction `view` faces (one colour a pass:
 // three's fog has no per-pixel sky).
@@ -2168,13 +2227,20 @@ function shown(o){ let n=o; while(n){ if(n.visible===false) return false; n=n.pa
 // (sharp_faces); every drawing starts at face_context, which scales the context to the canvas.
 const FACE_STEPS=[1,2,4], FACE_LIMIT=2048;   // FACE_LIMIT: the most canvas pixels a side
 function face_canvas(width,height){ const canvas=document.createElement("canvas"); canvas.width=width; canvas.height=height;
-	const tex=new THREE.CanvasTexture(canvas); tex.minFilter=THREE.LinearFilter; tex.generateMipmaps=false; tex.colorSpace=THREE.SRGBColorSpace;   // the default filter would REGENERATE mipmaps on every upload
-	return { canvas, tex, pixels:[width,height], scale:1 }; }
+	return { canvas, tex:face_texture(canvas), pixels:[width,height], scale:1 }; }
+// face_texture: a drawn face's texture, mipmapped and filtered across its slope, so its lettering stays whole wherever its
+// canvas has more pixels than the frame gives it (between its steps, under a lowered render scale, a display seen edgeways):
+// without mipmaps a minified stroke falls between the texels sampled and breaks up. The mipmaps are made again at each upload.
+function face_texture(canvas){ const tex=new THREE.CanvasTexture(canvas); tex.minFilter=THREE.LinearMipmapLinearFilter; tex.generateMipmaps=true;
+	tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy()); tex.colorSpace=THREE.SRGBColorSpace; return tex; }
 function face_context(f){ const x=f.canvas.getContext("2d"); x.setTransform(f.scale,0,0,f.scale,0,0); return x; }
 // face_extent: the device pixels a face's quad spans across and up on screen, or null when none of it is on screen.
+// A quad of four corners is read at its own corners, found by their uv (a plane laid flat and turned, or the
+// cockpit's glass laid where the points file puts it, cockpit.ts glass); anything else at its box's face in its plane.
 const _face_corners=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()];
-function face_extent(mesh,dpr){ const g=mesh.geometry; if(!g.boundingBox) g.computeBoundingBox(); const b=g.boundingBox, [a,c,d,e]=_face_corners;
-	a.set(b.min.x,b.min.y,0); c.set(b.max.x,b.min.y,0); d.set(b.min.x,b.max.y,0); e.set(b.max.x,b.max.y,0);
+function face_extent(mesh,dpr){ const g=mesh.geometry, position=g.getAttribute("position"), uv=g.getAttribute("uv"), [a,c,d,e]=_face_corners;
+	if(position&&uv&&position.count===4) for(let i=0;i<4;i++) [a,c,d,e][(uv.getX(i)>0.5?1:0)+(uv.getY(i)>0.5?2:0)].fromBufferAttribute(position,i);   // a its (0,0) corner, c (1,0), d (0,1), e (1,1)
+	else { if(!g.boundingBox) g.computeBoundingBox(); const b=g.boundingBox; a.set(b.min.x,b.min.y,0); c.set(b.max.x,b.min.y,0); d.set(b.min.x,b.max.y,0); e.set(b.max.x,b.max.y,0); }
 	let left=Infinity, right=-Infinity, low=Infinity, high=-Infinity;
 	for(const v of _face_corners){ v.applyMatrix4(mesh.matrixWorld).project(cockpit_cam); if(v.z>1) return null;   // behind the eye
 		left=Math.min(left,v.x); right=Math.max(right,v.x); low=Math.min(low,v.y); high=Math.max(high,v.y); }
@@ -2923,7 +2989,12 @@ function spin_draw(x,out){ const direction=Math.sign(out[STATE.spin]||0), engage
 		x.lineWidth=3; x.beginPath(); x.moveTo(tip,236); x.lineTo(base,196); x.lineTo(base,208); x.lineTo(end,208); x.lineTo(end,264); x.lineTo(base,264); x.lineTo(base,276); x.closePath(); x.stroke();
 		x.font="24px monospace"; x.fillText("STICK",(base+end)/2,222); x.fillText(direction<0?"LEFT":"RIGHT",(base+end)/2,250); x.lineWidth=2; }
 	x.font="24px monospace"; x.fillText("\u03b1 "+((out[STATE.alpha]||0)/D2R).toFixed(1),256,340); }   // i18n-format-ok: canvas-drawn instrument readout, fixed-format like the real display
-const DDI_STEPS=[256,512,1024,2048];
+const DDI_GRAIN=64, DDI_SIZES=[128,2048];   // a display's canvas: whole steps of DDI_GRAIN pixels a side, between the two sizes
+// ddi_size: the canvas size for a display whose quad spans px of the frame's pixels on its longer side, its canvas now
+// current: kept while px stays within 0.8 to 1.1 of it, against the head's and the zoom's flutter, else the step that
+// holds px, so the canvas is never much finer than the frame shows it; the smallest off screen (px 0).
+function ddi_size(px,current){ if(px>=current*0.8&&px<=current*1.1) return current;
+	return Math.min(DDI_SIZES[1],Math.max(DDI_SIZES[0],Math.ceil(px/DDI_GRAIN)*DDI_GRAIN)); }
 let screens_last=0;
 // The displays in each master mode family's order of usefulness (#236): the 3
 // key's head-down view steps through them, A/A leading with the radar and NAV
@@ -2964,18 +3035,15 @@ function screens_update(){
 	// stale gate is per-cycle, the spend per-screen, so the other MFDs stay cheap.
 	const now=performance.now(); const stale=ddi_dirty||now-screens_last>=120;
 	if(stale){ screens_last=now; ddi_dirty=false; }
-	const dpr=Math.min(devicePixelRatio||1,2);
+	const dpr=renderer.domElement.width/Math.max(1,innerWidth);   // the canvas's pixels to a CSS pixel, the pixels a face is drawn at: the frame's under the render scale the governor sets and any supersampling, or the screen's while sharp_pass draws the faces at them
 	for(const sc of list){
 		{ const st=ddi_state[sc.display];
 			if(!stale&&!(st&&!st.menu&&DDI_PAGES[st.page]&&DDI_PAGES[st.page].animated)) continue; }
-		// variable resolution: the canvas follows the longer of the quad's projected
-		// sides (stepped, with hysteresis against zoom flutter, and the smallest step
-		// off screen)
+		// variable resolution: the canvas follows the longer of the quad's projected sides in the frame's pixels
 		const e=face_extent(sc.mesh,dpr), px=e?Math.max(e[0],e[1]):0;
-		const cur=sc.canvas.width;
-		if(px>cur*1.15||px<cur*0.45){ const want=DDI_STEPS.find(v=>v>=px)||DDI_STEPS[DDI_STEPS.length-1];
-			if(want!==cur){ sc.canvas.width=sc.canvas.height=want;
-				sc.tex.dispose(); } }   // WebGL2 canvas textures get immutable texStorage2D storage at first upload; without a dispose a resized canvas texSubImage2Ds into one corner of the old allocation and the rest of the face keeps stale texels
+		const cur=sc.canvas.width, want=ddi_size(px,cur);
+		if(want!==cur){ sc.canvas.width=sc.canvas.height=want;
+			sc.tex.dispose(); }   // WebGL2 canvas textures get immutable texStorage2D storage at first upload; without a dispose a resized canvas texSubImage2Ds into one corner of the old allocation and the rest of the face keeps stale texels
 		ddi_blit(sc); }
 	if(stale) faces_sharpen(dpr); ifei_update(stale); ufc_update(stale); }   // the IFEI and the UFC share the 120 ms economy; a button press redraws at once through their dirty flags
 // Pages may declare optional handlers beyond draw: press(pb,display) for
@@ -5272,7 +5340,7 @@ function pit_faces(){ const u=ownship.group.userData, P=(PIT_NEW_POINTS as any).
 	const screens=[];
 	for(const [name,display] of PIT_NEW_DISPLAYS){ const q=glass[name]; if(!q) continue;
 		const canvas=document.createElement("canvas"); canvas.width=canvas.height=512;
-		const tex=new THREE.CanvasTexture(canvas); tex.minFilter=THREE.LinearFilter; tex.generateMipmaps=false; tex.colorSpace=THREE.SRGBColorSpace;   // the default filter would REGENERATE mipmaps on every upload
+		const tex=face_texture(canvas);
 		const mesh=lay(new THREE.Mesh(pit_glass(q),screen_contrast(new THREE.MeshBasicMaterial({ map:tex, toneMapped:false }),display)),"screen_"+display);
 		screens.push({ mesh, canvas, tex, display, height:pit_pane(q).height }); }
 	u.screens=screens; for(const sc of screens) ddi_blit(sc);
@@ -5889,7 +5957,7 @@ function contrail_effects(){   // lay each flying jet's segment when due, then a
 		if(!rig) rig=contrail_rig(st);
 		if(sim_time-rig.laid>=0.15){ contrail_lay(rig,st,sim_time,a.strength,b.strength,Math.max(a.life,b.life)); rig.trailing=forming; } }   // a last zero-strength segment closes a trail that stops
 	if(!presenting) return;   // laid every chunk, the ribbons are rebuilt once a frame, as drawn
-	const gone=[], pixel=2*Math.tan(camera.fov*Math.PI/360)/renderer.domElement.height;   // one pixel's width at unit distance
+	const gone=[], pixel=2*Math.tan(camera.fov*Math.PI/360)/frame_height();   // one pixel's width at unit distance
 	for(const rig of contrails){ const n=rig.n;
 		while(rig.count>0){ const k=(rig.head-rig.count+n)%n; if(sim_time-rig.born[k]<rig.life[k]) break; rig.count--; }   // expired oldest-first
 		if(rig.count===0){ rig.mesh.visible=false; if(!jets.includes(rig.owner)||rig.owner.contrail!==rig){ scene.remove(rig.mesh); rig.geo.dispose(); gone.push(rig); } continue; }
@@ -5913,14 +5981,14 @@ function contrail_effects(){   // lay each flying jet's segment when due, then a
 // film over the wings soft sprites, fixed in the jet's frame. What trails is
 // puffs left in the air, so it bends with the jet's path.
 // Places are in the drawn Hornet's frame (x nose, y up, z starboard), from
-// its measured planform: the LEX edge runs from (6.3, 0, 0.75) to (1.5, -0.2,
-// 1.5), the wing's leading edge from (1.3, 2.0) to (-0.5, 5.8) over a
-// trailing edge near x -2.2, the tip near z 5.9, the canopy's top at x 5.5,
-// 0.93 m up, falling to 0.64 at x 3.
+// its points file (fa18c.json vapour): where the vortices leave it, the
+// canopy at stations along it, the fuselage's axis and the wing's upper
+// surface at spans; the plume rises just behind the design eye.
 const VAPOUR_VERTEX=`
 attribute float size;
 attribute float part;
 attribute float grain;
+attribute float chord;    // how far back along the wing's chord the point was laid, 0 at its leading edge
 uniform float uHalf, uTime;
 uniform float uStrength;  // the transonic sheet over the wings
 uniform vec2 uWing;       // the film's strength, and the fraction of chord the sheet's shock stands at
@@ -5931,7 +5999,7 @@ varying float vSpin;
 #include <fog_pars_vertex>
 void main(){
 	vec3 p=position; float s=size; vec3 centre=p-vec3(0.0,0.5,0.0);
-	float lead=1.29-0.5*(abs(p.z)-2.0), c=clamp((lead-p.x)/(lead+2.2),0.0,1.0);
+	float c=chord;
 	float sheet=uStrength*(1.0-smoothstep(uWing.y-0.04,uWing.y+0.04,c))*smoothstep(0.05,max(uWing.y-0.1,0.06),c);   // the supersonic pocket, ending on its shock
 	float film=uWing.x*(1.0-smoothstep(0.15,0.6,c));   // the suction peak, near the leading edge
 	float a=max(sheet,film);
@@ -5960,6 +6028,7 @@ void main(){
 	#include <fog_fragment>
 }`;
 const VAPOUR_SLICES=56;   // across the sphere the volume lies in: half a metre apart across the biggest cloud
+const VAPOUR_GLASS=fa18c_points.points.vapour.canopy.length;   // the canopy's stations the volume keeps its vapour out from under (the points file's vapour.canopy)
 const VAPOUR_VOLUME_VERTEX=`
 attribute vec2 corner;
 attribute float slice;
@@ -5984,18 +6053,25 @@ const VAPOUR_VOLUME_FRAGMENT=`
 uniform vec2 uStrength;   // the transonic cloud, the canopy's plume
 uniform vec3 uCone;       // the transonic cloud: its shock's x on the axis, its length from there to its apex, its base's radius
 uniform float uCanopy;    // the canopy's plume: the x it rises from
+uniform vec4 uGlass[${VAPOUR_GLASS}];   // the canopy at stations from its tail forward (the points file's vapour.canopy): x, the glass's top, its half width, its lowest edge
+uniform float uAxis;      // the fuselage's axis, the height the transonic cloud wraps
 uniform vec3 uSun, uColour;
 uniform float uTime;
 varying vec3 vBody;
 varying float vStep;
 #include <fog_pars_fragment>
+vec3 glass(float x){   // the canopy at x: its top, half width and lowest edge, read between its stations and held past its ends
+	vec4 a=uGlass[0];
+	if(x<=a.x) return a.yzw;
+	for(int k=1;k<${VAPOUR_GLASS};k++){ vec4 b=uGlass[k]; if(x<=b.x) return mix(a.yzw,b.yzw,(x-a.x)/max(b.x-a.x,1e-4)); a=b; }
+	return a.yzw; }
 float hash(vec3 p){ return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453); }
 float noise(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
 	return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
 		mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z); }
 void main(){
-	vec3 p=vBody; float sigma=0.0, r=length(vec2(p.y-0.2,p.z));
-	float top=p.x>5.2?0.93-0.3*(p.x-5.2):0.93-0.13*(5.2-p.x);   // the canopy's crest, over the pilot's head and down to the windscreen and the spine
+	vec3 p=vBody; float sigma=0.0, r=length(vec2(p.y-uAxis,p.z));
+	vec3 g=glass(p.x); float top=g.x, wide=g.y, sill=g.z;   // the canopy over this station: its top, half width and lowest edge
 	if(uStrength.x>0.0){   // the transonic cloud: a cone from its apex behind the canopy, flaring to its base on the shock
 		float rim=r/uCone.z, base=uCone.x+0.15*uCone.z*rim*rim;   // the shock bulges aft on the axis
 		float u=(p.x-uCone.x)/uCone.y, reach=uCone.z*clamp(1.0-u,0.0,1.0);   // how far out the cone reaches at this station
@@ -6003,18 +6079,18 @@ void main(){
 		sigma+=0.8*uStrength.x*smoothstep(base-0.25,base+0.15,p.x)*(1.0-smoothstep(0.3,1.0,u))*(1.0-smoothstep(0.82*reach,reach+0.05,r))*surface;   // dense on the shock, thinning toward the apex
 	}
 	if(uStrength.y>0.0){   // the canopy's vapour: a column rooted on the glass behind the pilot's head, densest on it and thinning as it rises to a rounded top
-		float h=p.y-top+0.9*min(p.z*p.z,0.34), rise=max(h,0.0);   // its height over the canopy, whose glass falls away to either side
+		float across=clamp(p.z/max(wide,0.05),-1.0,1.0), h=p.y-(sill+(top-sill)*sqrt(1.0-across*across)), rise=max(h,0.0);   // its height over the canopy, whose glass falls away to either side
 		vec2 q=vec2((p.x-uCanopy)/0.62,p.z/(0.8+0.15*rise));
 		sigma+=6.0*uStrength.y*smoothstep(-0.1,0.05,h)*exp(-1.2*rise-0.6*rise*rise-2.0*dot(q,q));
 	}
-	if(p.x>2.0&&p.x<7.4&&p.y>0.3){   // none inside the canopy: the pilot looks out through clear air
-		float inside=pow((p.y-0.3)/max(top+0.06-0.3,0.05),2.0)+pow(p.z/0.58,2.0);
+	if(p.x>uGlass[0].x-0.1&&p.x<uGlass[${VAPOUR_GLASS-1}].x+0.1&&p.y>uAxis){   // none inside the canopy, nor in the cockpit under it: the pilot looks out through clear air
+		float above=max(p.y-sill,0.0)/max(top+0.06-sill,0.05), inside=above*above+pow(p.z/(wide+0.06),2.0);
 		sigma*=smoothstep(1.0,1.15,inside);
 	}
 	sigma*=0.85+0.3*noise(vec3(p.x*0.35+uTime*20.0,p.y*1.1,p.z*1.1));   // streaked aft with the flow through it
 	float alpha=1.0-exp(-sigma*vStep);
 	if(alpha<0.012) discard;   // a slice fainter than a few 8-bit steps: many of them blended round each colour channel apart, and tint the cloud's thin edge
-	float shade=0.74+0.32*dot(normalize(vec3(0.0,p.y-0.2,p.z)+vec3(0.0,1e-4,0.0)),uSun);   // lit on the sun's side, greyer beneath
+	float shade=0.74+0.32*dot(normalize(vec3(0.0,p.y-uAxis,p.z)+vec3(0.0,1e-4,0.0)),uSun);   // lit on the sun's side, greyer beneath
 	gl_FragColor=vec4(uColour*shade,alpha);
 	#include <tonemapping_fragment>
 	#include <colorspace_fragment>
@@ -6024,12 +6100,15 @@ void main(){
 // each wing. Which show, and how densely, the shader decides; a fixed seed
 // keeps captures stable.
 function vapour_points(){ let seed=11; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
-	const position=[], size=[], part=[], grain=[], add=(x,y,z,s,p)=>{ position.push(x,y,z); size.push(s); part.push(p); grain.push(rnd()); };
-	for(const side of [1,-1]) for(const lift of [0.12,0.38]) for(let i=0;i<=11;i++) for(let j=0;j<=9;j++){ const c=i/11, z=2.0+3.7*j/9, lead=1.29-0.5*(z-2.0);
-		add(lead+(-2.2-lead)*c+(rnd()-0.5)*0.15, -0.22-0.06*(z-2.0)+lift+(rnd()-0.5)*0.08, side*(z+(rnd()-0.5)*0.15), 0.8+0.3*rnd(), 0); }
+	const position=[], size=[], part=[], grain=[], chord=[], add=(x,y,z,s,p,c)=>{ position.push(x,y,z); size.push(s); part.push(p); grain.push(rnd()); chord.push(c); };
+	const wing=VAPOUR_AT.wing, inner=wing[0][0], outer=wing[wing.length-1][0];   // the wing's upper surface at spans (the points file's vapour.wing): [z, the leading edge's x, the trailing edge's, its highest point]
+	const section=(z)=>{ let k=1; while(k<wing.length-1&&z>wing[k][0]) k++; const a=wing[k-1], b=wing[k], f=(z-a[0])/(b[0]-a[0]); return a.map((v,i)=>v+(b[i]-v)*f); };
+	for(const side of [1,-1]) for(const lift of [0.12,0.38]) for(let i=0;i<=11;i++) for(let j=0;j<=9;j++){ const c=i/11, z=inner+(outer-inner)*j/9, [,lead,trail,top]=section(z);
+		add(lead+(trail-lead)*c+(rnd()-0.5)*0.15, top+lift+(rnd()-0.5)*0.08, side*(z+(rnd()-0.5)*0.15), 0.8+0.3*rnd(), 0, c); }
 	const geo=new THREE.BufferGeometry();
 	geo.setAttribute("position",new THREE.Float32BufferAttribute(position,3)); geo.setAttribute("size",new THREE.Float32BufferAttribute(size,1));
-	geo.setAttribute("part",new THREE.Float32BufferAttribute(part,1)); geo.setAttribute("grain",new THREE.Float32BufferAttribute(grain,1)); return geo; }
+	geo.setAttribute("part",new THREE.Float32BufferAttribute(part,1)); geo.setAttribute("grain",new THREE.Float32BufferAttribute(grain,1));
+	geo.setAttribute("chord",new THREE.Float32BufferAttribute(chord,1)); return geo; }
 // vapour_slices is the volume's stack: VAPOUR_SLICES squares, the farthest
 // first, whose corners the vertex shader places each pass.
 function vapour_slices(){ const corner=[], slice=[], index=[];
@@ -6043,9 +6122,9 @@ function vapour_slices(){ const corner=[], slice=[], index=[];
 // the transonic cloud's cone and the canopy's plume, or round either alone,
 // tight, so their slices lie close.
 function vapour_bounds(collar,cap,cone){
-	const disc={ x:5.1, y:1.3, z:0, radius:1.65 };   // the canopy's plume, out to where it has faded to a hundredth, wherever on the canopy it rises
+	const middle=VAPOUR_PLUME-0.4, disc={ x:middle, y:vapour_top(middle)+0.37, z:0, radius:1.7 };   // the canopy's plume, out to where it has faded to a hundredth, wherever on the canopy it rises
 	if(collar<=0) return disc;
-	const lens={ x:cone.x+0.5*cone.y, y:0.2, z:0, radius:Math.hypot(0.5*cone.y+0.25,cone.z) };   // from the cone's middle, past its apex, its base's rim and the soft face of its shock
+	const lens={ x:cone.x+0.5*cone.y, y:VAPOUR_AT.axis, z:0, radius:Math.hypot(0.5*cone.y+0.25,cone.z) };   // from the cone's middle, past its apex, its base's rim and the soft face of its shock
 	if(cap<=0) return lens;
 	const gap=Math.hypot(disc.x-lens.x,disc.y-lens.y);
 	if(gap+disc.radius<=lens.radius) return lens;
@@ -6056,6 +6135,12 @@ function vapour_bounds(collar,cap,cone){
 // airframe at half the alpha - the relative wind, turned down by the wing's
 // downwash - and on behind the jet along the same line, without a bend.
 const VAPOUR_AT=fa18c_points.points.vapour;   // where the vortices leave the starboard side (the points file's)
+const VAPOUR_CANOPY=VAPOUR_AT.canopy;   // the canopy at stations from its tail forward, each [x, the glass's top, its half width, its lowest edge]
+const VAPOUR_PLUME=fa18c_points.points.eye[0]-0.2;   // where the canopy's plume rises short of Mach 1: just behind the pilot's head, the helmet's back 0.2 m behind the eye
+// vapour_top is the canopy's top at x, read between its stations and held past its ends, as the volume's glass() reads it.
+function vapour_top(x){ const rows=VAPOUR_CANOPY; if(x<=rows[0][0]) return rows[0][1];
+	for(let k=1;k<rows.length;k++){ const a=rows[k-1], b=rows[k]; if(x<=b[0]) return a[1]+(b[1]-a[1])*(x-a[0])/Math.max(b[0]-a[0],1e-4); }
+	return rows[rows.length-1][1]; }
 const VAPOUR_APEX=(([x,y,z])=>({ x, y, z }))(VAPOUR_AT.lex);   // where it starts, over the strake inboard of its edge
 const VAPOUR_LEX={ x:VAPOUR_AT.root[0], spread:0.09, tail:20, fade:2.0 };   // where it leaves the airframe, at the wing root's trailing edge, how far outboard it runs per metre aft, how far behind the airframe it fades out, and how many metres past its burst its vapour is down to a third
 const VAPOUR_POINTS=vapour_points(), VAPOUR_STACK=vapour_slices();
@@ -6080,7 +6165,7 @@ function vapour_material(){ const material=new THREE.ShaderMaterial({ vertexShad
 	material.uniforms.uMap.value=vapour_sprite; return material; }   // shared: a merge would copy it for every jet
 function vapour_volume(){ return new THREE.ShaderMaterial({ vertexShader:VAPOUR_VOLUME_VERTEX, fragmentShader:VAPOUR_VOLUME_FRAGMENT, transparent:true, depthWrite:false, side:THREE.DoubleSide, fog:true,
 	uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{ uEye:{ value:new THREE.Vector3() }, uForward:{ value:new THREE.Vector3() }, uRight:{ value:new THREE.Vector3() }, uUp:{ value:new THREE.Vector3() }, uCentre:{ value:new THREE.Vector3() }, uRadius:{ value:1 }, uNear:{ value:0.1 },
-		uStrength:{ value:new THREE.Vector2() }, uCone:{ value:new THREE.Vector3() }, uCanopy:{ value:0 }, uSun:{ value:new THREE.Vector3(0,1,0) }, uColour:{ value:new THREE.Color(1,1,1) }, uTime:{ value:0 } }]) }); }
+		uStrength:{ value:new THREE.Vector2() }, uCone:{ value:new THREE.Vector3() }, uCanopy:{ value:0 }, uGlass:{ value:VAPOUR_CANOPY.map(([x,top,half,sill])=>new THREE.Vector4(x,top,half,sill)) }, uAxis:{ value:VAPOUR_AT.axis }, uSun:{ value:new THREE.Vector3(0,1,0) }, uColour:{ value:new THREE.Color(1,1,1) }, uTime:{ value:0 } }]) }); }
 // vapour_rig hangs a jet's vapour on its airframe, once per group: the
 // sprites and the volume, neither ever hit by a ray - the cockpit's clicks,
 // the eye's calibration and the picks all see through them.
@@ -6226,7 +6311,7 @@ function vapour_core(rows,side,k,climb,burst){ const length=VAPOUR_APEX.x-VAPOUR
 // vapour_ropes draws one jet's LEX ropes for this frame.
 function vapour_ropes(st,rig,shown,alpha,burst){ const k=shown?shown.lex:0, speed=Math.hypot(st.velx||0,st.vely||0,st.velz||0);
 	const climb=Math.tan(THREE.MathUtils.clamp(alpha||0,0,40)*D2R/2);   // the core's climb per metre aft: half the alpha, the wing's downwash turning the relative wind down
-	const g=st.group, eye=_vapour_eye.copy(camera.position).sub(g.position).applyQuaternion(_vapour_turn.copy(g.quaternion).invert()), pixel=2*Math.tan(camera.fov*Math.PI/360)/renderer.domElement.height;
+	const g=st.group, eye=_vapour_eye.copy(camera.position).sub(g.position).applyQuaternion(_vapour_turn.copy(g.quaternion).invert()), pixel=2*Math.tan(camera.fov*Math.PI/360)/frame_height();
 	for(const [i,side] of [[0,1],[1,-1]]){ const core=rig.cores[i];
 		if(k<=0.01||speed<30){ core.visible=false; continue; }
 		rope_fill(core,rig.rows[i],vapour_core(rig.rows[i],side,k,climb,burst),eye,pixel); } }
@@ -6254,7 +6339,7 @@ function vapour_effects(dt){ vapour_time+=dt;
 		u.uSun.value.copy(sun); u.uColour.value.copy(light); u.uTime.value=vapour_time;
 		v.uStrength.value.set(collar,cap);
 		v.uCone.value.set(0.5-9.0*edge,2.0+10.0*edge,1.8+7.2*edge);   // the shock walks aft from mid-wing to the nozzles, the apex staying behind the canopy: a small cone over the wing root first, lengthening and flaring as Mach 1 nears
-		v.uCanopy.value=5.45-0.8*edge;   // from just behind the pilot's head, further aft down the canopy's rear slope as the Mach rises
+		v.uCanopy.value=VAPOUR_PLUME-0.8*edge;   // from just behind the pilot's head, further aft down the canopy's rear slope as the Mach rises
 		const bounds=vapour_bounds(collar,cap,v.uCone.value); v.uCentre.value.set(bounds.x,bounds.y,bounds.z); v.uRadius.value=bounds.radius;
 		v.uSun.value.copy(sun); v.uColour.value.copy(light); v.uTime.value=vapour_time;
 		rig.drawn=[["lex",shown.lex],["collar",shown.collar],["canopy",cap],["wing",Math.max(shown.wing,shown.film)]].filter(([,value])=>value>0.005).map(([name])=>name);
@@ -9017,7 +9102,7 @@ function pit_wiring(){ if(pit_wires) return pit_wires;
 	w.throttle_dispense={ read:()=>glance-hotas.dispense.at<0.25?1-hotas.dispense.way:1 };   // FWD, OFF, AFT: worked by the dispense keys
 	w.stick_trigger={ read:()=>hotas.trigger?1:0 }; w.stick_paddle={ read:()=>hotas.paddle?1:0 }; w.stick_release={ read:()=>hotas.release?1:0 };   // the weapon release button pressed while held (#22)
 	w.stick_trim_longitudinal={ read:()=>held("trim.down")?-1:held("trim.up")?1:0 }; w.stick_trim_lateral={ read:()=>held("trim.left")?-1:held("trim.right")?1:0 };   // the trim hat on the crown as its keys hold it: forward nose down, aft nose up (#341)
-	w.stick_sensor_longitudinal={ read:()=>held("sensor.forward")?-1:held("sensor.aft")?1:0 }; w.stick_sensor_lateral={ read:()=>held("sensor.left")?-1:held("sensor.right")?1:0 };   // the sensor control switch under the thumb, forward and aft along the grip's side, left and right up and down it
+	w.stick_sensor_longitudinal={ read:()=>held("sensor.forward")?-1:held("sensor.aft")?1:0 }; w.stick_sensor_lateral={ read:()=>held("sensor.left")?-1:held("sensor.right")?1:0 };   // the sensor control switch under the thumb on the grip's face between the release and the trim hat, forward and aft along the face, left and right across it
 	w.stick_weapon={ read:()=>held("select")?0:1 };   // the weapon select switch, pushed while its key steps the weapon, sprung back to the middle
 	w.stick_undesignate={ read:()=>held("radar.undesignate")?1:0 }; w.throttle_cage={ read:()=>held("uncage")?1:0 };   // pressed while their keys are; the event mark, comm switch and RAID have no system and stay still
 	w.throttle_elevation={ read:()=>(RADAR.elevation/RADAR_TILT+1)/2 };   // the antenna elevation wheel where the gimbal stands, as its keys or an axis set it
@@ -13429,9 +13514,11 @@ function refresh_perf(dt){ pacing.record(dt);   // the frame's real length, uncl
 function supersample(dpr){ if(Number.isFinite(SSAA_OVERRIDE)) return SSAA_OVERRIDE;   // &ssaa=X (dev) pins it for benchmarking
 	return dpr>1.25?1.0:1.5; }
 function apply_size(){ const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2),sc=THREE.MathUtils.clamp(cfg.render_scale,0.3,2.0)*dpr*supersample(dpr);
-	renderer.setSize(Math.round(w*sc),Math.round(h*sc),false); screen_points_resize(); pacing.reset(); canvas.style.width=w+"px"; canvas.style.height=h+"px";
+	const sharpen=sharp.wanted&&sc<dpr&&!SHARP_OFF, at=sharpen?dpr:sc;   // the frame coarser than the screen in the detailed cockpit: the canvas kept at the screen's pixels for its faces (sharp_pass)
+	renderer.setSize(Math.round(w*at),Math.round(h*at),false); sharp_frame(sharpen?Math.round(w*sc):0,Math.round(h*sc)); screen_points_resize(); pacing.reset(); canvas.style.width=w+"px"; canvas.style.height=h+"px";
 	camera.aspect=w/h; camera.updateProjectionMatrix(); cockpit_cam.aspect=w/h; cockpit_cam.updateProjectionMatrix(); hud_resize(); if(cloud_active()||rt) size_rt(); }
 addEventListener("resize",apply_size,{ signal });
+if(DEV_MODE) (dev_global as any).dev_scale=(scale)=>{ if(scale!==undefined){ cfg.dyn_res=false; cfg.render_scale=scale; apply_size(); } return { scale:cfg.render_scale, dynamic:cfg.dyn_res, canvas:[renderer.domElement.width,renderer.domElement.height], frame:frame_rt?[frame_rt.width,frame_rt.height]:[renderer.domElement.width,renderer.domElement.height], sharp:!!frame_rt, pass:frame_rt?sharp.info:null }; };   // dev: the render scale pinned, the governor off, as a slow machine's governor leaves it; the canvas's pixels and the frame's, apart while sharp_pass draws the faces at the screen's
 let dyn_cd=0, dyn_ceiling=2.0, dyn_ceiling_t=0, dyn_strain=0, dyn_health=0, dyn_compressed=false;
 function dynamic_res(dt){ if(!cfg.dyn_res) return;
 	// A compressed frame's length is the world's work, which a lower render scale
