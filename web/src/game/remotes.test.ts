@@ -117,7 +117,7 @@ describe("a remote jet's rails", () => {
 })
 
 // The weapon view (#263): the camera rides one of the pilot's own weapons in
-// flight, the oldest first, looking at what it guides on; a weapon that goes is
+// flight, the foremost first (#312), looking at what it guides on; a weapon that goes is
 // held in view, then the next is taken up or the view goes back.
 describe('the weapon view', () => {
   const line = (fragment: string) => {
@@ -163,7 +163,7 @@ describe('the weapon view', () => {
       'saved_cfg',
       'jets',
       'fire',
-      `const { follow, newer, oldest, retake, vantage_load, vantage_next, vantage_place, watch_on, framing, anchored } = views
+      `const { follow, newer, foremost, retake, vantage_load, vantage_next, vantage_place, watch_on, framing, anchored } = views
        const D2R=Math.PI/180, view_field=()=>45
        const files=fire.files||{}, predicted=[], RADAR={ silent:()=>!!fire.silent }
        const radar_target=(id)=>(fire.stale||[]).includes(String(id))?null:files[id]||null, filed=(id)=>files[id]||null
@@ -346,6 +346,14 @@ describe('the weapon view', () => {
     r.crash(1)
     expect(r.flying()[0]).toMatchObject({ track: null, forecast: null })
     expect(r.forecasts()).toBe(0)
+  })
+  it('enters on the oldest round still expected to arrive, past one the fire control forecasts a miss for (#312)', () => {
+    const r = rig([amraam({ flew: 30 }), amraam({ flew: 10 })], 'hud', [], {}, {}, { files: forecasting.files, predict: (round) => ({ active: 0, impact: (round.time as number) > 20 ? -1 : 20 }) })
+    r.flying()
+    r.turn()
+    expect(r.flying().map((f) => f.forecast)).toEqual([{ active: 0, impact: -1 }, { active: 0, impact: 20 }]) // one forecast a frame
+    r.press()
+    expect(r.state()).toMatchObject({ view: 'weapon', watch: 'm1' })
   })
   it('forecasts afresh each half second of flight, and counts the last forecast down once the radar loses him', () => {
     const m = amraam({ flew: 3 }), files: Record<string, Round> = { bandit: file }

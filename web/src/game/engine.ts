@@ -65,7 +65,7 @@ import { blast_plan, Blasts } from './blast'
 import { surface as impact_surface } from './impact'
 import { impact as pipper_impact } from './pipper'
 import { Hysteresis, Pacing } from './pacing'
-import { overlay_next, overlay_kept, overlay_load, overlay_shows, declutter_load, ring, vantage_next, vantage_load, oldest, newer, watch_on, follow, retake, vantage_place, framing, anchored, countdown, spent } from './views'
+import { overlay_next, overlay_kept, overlay_load, overlay_shows, declutter_load, ring, vantage_next, vantage_load, foremost, newer, watch_on, follow, retake, vantage_place, framing, anchored, countdown, spent } from './views'
 import { PATTERN_VERTEX as FOAM_VERTEX, PATTERN_FRAGMENT as FOAM_FRAGMENT } from './foam'
 import { Waves } from './waves'
 import { Wake, WAKE, POINTS as WAKE_POINTS, GROUPS as WAKE_GROUPS, HULL as WAKE_HULL, TRAIL as WAKE_TRAIL, hull as wake_hull, before as wake_before, point as wake_point } from './wake'
@@ -8419,7 +8419,7 @@ addEventListener("keydown",e=>{ if(e.target instanceof HTMLInputElement||e.targe
 		if(ch===key_of("option.displays")){ if(cfg.view==="ddi") page_press(); else set_view("ddi",source); }   // Shift+3: the next page on that display
 		if(ch===key_of("view.chase")) set_view("chase",source);   // 4 Chase
 		if(ch===key_of("view.flypast")) set_view("flypast",source);   // 5 Flypast
-		if(ch===key_of("view.weapon")) weapon_press(source);   // 6 Weapon (#263): the oldest of the pilot's weapons in flight; again, the next newer
+		if(ch===key_of("view.weapon")) weapon_press(source);   // 6 Weapon (#263): the foremost of the pilot's weapons in flight (#312); again, the next newer
 		if(ch===key_of("option.weapon")){ if(cfg.view==="weapon") vantage_press(source); else weapon_press(source); }   // Shift+6: the camera on it, behind it, or from its target
 		}
 		if(ch===key_of("view")) set_view(cfg.view==="cockpit"?"hud":"cockpit",source);   // Cockpit↔HUD fast-swap (any other view → Cockpit); unbound by default since the number row selects views
@@ -13088,9 +13088,9 @@ function set_view(v,source){
 	cfg.view=v;
 }
 // ---- the weapon view (#263, views.ts): the camera rides one of the pilot's own weapons in flight - missiles today -
-// looking at what it guides on, or along its path with nothing, the horizon level. 6 enters on the oldest in flight,
-// and again steps to the next newer; Shift+6 moves the camera behind it or beyond its target (the vantage, saved).
-// A weapon that goes is held in view HOLD seconds of the world's time, then the oldest still flying is taken up, or
+// looking at what it guides on, or along its path with nothing, the horizon level. 6 enters on the foremost in flight
+// (the oldest still expected to arrive, #312), and again steps to the next newer; Shift+6 moves the camera behind it or beyond its target (the vantage, saved).
+// A weapon that goes is held in view HOLD seconds of the world's time, then the foremost still flying is taken up, or
 // the view goes back to the one it came from. With none in flight the key says so and the view stays.
 let watch=null, rewatch=false, vantage=vantage_load(cfg);   // rewatch: a replay's seek moved the time under the watch (retake)
 const dart_fired=new Map();   // a match's own AMRAAM (its dart number) -> { track, at }: the trackfile our fox3 says it was fired on, and when (#309)
@@ -13176,16 +13176,16 @@ function weapons_flying(){ const list=[];
 // round whose target the radar has since lost still counts down when the weapon view is first opened on it.
 function forecast_frame(){ forecast_turn++; if(cfg.view!=="weapon") weapons_flying(); }
 // weapon_press: 6 (or Shift+6 from another view). In the view it steps to the next newer weapon; from another, it
-// enters on the oldest, or says there is none and stays.
+// enters on the foremost (#312), or says there is none and stays.
 function weapon_press(source){ const list=weapons_flying();
 	if(cfg.view==="weapon"&&watch){ const next=newer(list,watch.key); if(next&&next.key!==watch.key){ watch=watch_on(next,watch.back); hist_valid=false; view_note("weapon",next.key,source); } return; }
-	const first=oldest(list); if(!first){ notice(translate("NO WEAPON IN FLIGHT")); return; }
+	const first=foremost(list); if(!first){ notice(translate("NO WEAPON IN FLIGHT")); return; }
 	const back=cfg.view; set_view("weapon",source); watch=watch_on(first,back); view_note("weapon",first.key,source); }
 // vantage_press: Shift+6 in the view moves the camera on, saved for the next flight.
 function vantage_press(source){ vantage=vantage_next(vantage); hist_valid=false; view_note("vantage",vantage,source);
 	if(cfg.vantage!==vantage){ cfg.vantage=vantage; if(on_config) on_config({ vantage }); } }
 // weapon_camera places the camera for the frame (update_camera), carrying the watch on (follow): held where a
-// weapon went, then on to the oldest still flying, or back to the view it came from.
+// weapon went, then on to the foremost still flying, or back to the view it came from.
 function weapon_camera(){ if(!watch){ set_view("hud","auto"); return; }
 	const was=watch.key, back=watch.back; watch=rewatch?retake(watch,weapons_flying()):follow(watch,weapons_flying(),sim_time); rewatch=false;
 	if(!watch){ set_view(back,"auto"); return; }
