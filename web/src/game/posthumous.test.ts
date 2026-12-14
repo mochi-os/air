@@ -581,3 +581,63 @@ describe("the bandit's fall in the log", () => {
     expect(fall(60)).toEqual(['{victim} crashed'])
   })
 })
+
+// A pilot shot down with the trigger held kept firing from where he died:
+// read_input stops at his death and was the only writer of input.guns, so the
+// dead jet's gun ran on, held the joust open and could still score.
+describe('his gun after he is shot down', () => {
+  const pulled = (crash_t: number, mission_done = false) =>
+    new Function(
+      `let crash_t = ${crash_t}, mission_done = ${mission_done};
+       const input = { guns: true }, weapons_hold = false, ownship = { launching: false, gear: 1, rounds: 100 };
+       ${lift('lost')}
+       ${lift('trigger_own')}
+       return trigger_own();`
+    )() as boolean
+
+  it('fires nothing once the jet is lost', () => {
+    expect(pulled(0), 'alive, the trigger fires').toBe(true)
+    expect(pulled(3)).toBe(false)
+    expect(pulled(0, true), 'the mission over').toBe(false)
+  })
+
+  // hands runs the frame's read of the pilot's hands, read_input standing in
+  // as a counter, and hands back what it left latched.
+  const hands = (multiplayer: boolean, crash_t: number, waiting = false) =>
+    new Function(
+      `let crash_t = ${crash_t}, mission_done = false, read = 0;
+       const MULTIPLAYER = ${multiplayer}, net_waiting = ${waiting};
+       const input = { guns: true }, hotas = { trigger: true };
+       const read_input = () => { read++; };
+       ${lift('lost')}
+       ${lift('hands')}
+       hands(1 / 60);
+       return { read, guns: input.guns, trigger: hotas.trigger };`
+    )() as { read: number; guns: boolean; trigger: boolean }
+
+  it('lets go of the trigger at his death in single player', () => {
+    expect(hands(false, 0), 'alive, his hands are read').toEqual({
+      read: 1,
+      guns: true,
+      trigger: true,
+    })
+    expect(hands(false, 3), 'lost, nothing he held is left held').toEqual({
+      read: 0,
+      guns: false,
+      trigger: false,
+    })
+  })
+
+  it('leaves a match to read as it does', () => {
+    expect(hands(true, 3), 'a match reads the hands always').toEqual({
+      read: 1,
+      guns: true,
+      trigger: true,
+    })
+    expect(hands(true, 0, true), 'waiting on the server').toEqual({
+      read: 0,
+      guns: true,
+      trigger: true,
+    })
+  })
+})

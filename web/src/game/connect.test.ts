@@ -207,3 +207,56 @@ describe("the engine's dial", () => {
     expect((await dial('reject', false)).notices).toEqual(['CONNECTION FAILED'])
   })
 })
+
+// Every join broadcast the whole roster to every player, and a few dozen joins
+// in one tick filled each player's reliable queue, which the server answers by
+// closing the player. The joiner is told every aircraft in its welcome, and
+// each newcomer after it comes as a roster event of its own.
+describe('the roster a match tells', () => {
+  // Live is a stand-in WebTransport for a match that runs: its stream hands
+  // over the server's frames once, then waits, and no datagram ever comes.
+  class Live {
+    static frames: Uint8Array = new Uint8Array(0)
+    closed = new Promise<void>(() => {})
+    ready = Promise.resolve()
+    datagrams = {
+      writable: { getWriter: () => ({ write: () => Promise.resolve() }) },
+      readable: { getReader: () => ({ read: () => new Promise(() => {}) }) },
+    }
+    createBidirectionalStream() {
+      let opening: Uint8Array | null = Live.frames
+      const read = () => {
+        if (!opening) return new Promise(() => {})
+        const value = opening
+        opening = null
+        return Promise.resolve({ value, done: false })
+      }
+      return Promise.resolve({
+        writable: { getWriter: () => ({ write: () => Promise.resolve() }) },
+        readable: { getReader: () => ({ read, releaseLock: () => {}, cancel: () => Promise.resolve() }) },
+      })
+    }
+    close() {}
+  }
+
+  it('names every aircraft flying from the welcome, and each newcomer from its event', async () => {
+    const rail = { '1': { fixture: 'rail', stores: ['9m'] } }, pylon = { '5': { fixture: 'pylon', stores: ['tank'] } }
+    const welcome = frame(cbor_encode({ kind: 'welcome', slot: 1, players: [{ slot: 1, name: 'me' }], spawn: { roster: [
+      { slot: 1, name: 'me', team: 'red', stores: rail },
+      { slot: 99, name: 'bot', team: 'blue', stores: pylon },
+      'junk',
+      { slot: -4, name: 'nobody', team: 'red', stores: rail },
+    ] } }))
+    const newcomer = frame(cbor_encode({ kind: 'event', tick: 2, event: { kind: 'roster', slot: 2, name: 'late', team: 'blue', stores: rail } }))
+    Live.frames = new Uint8Array([...welcome, ...newcomer])
+    vi.stubGlobal('WebTransport', Live)
+    const net = await connect(join, handlers)
+    await vi.waitFor(() => expect(net.names.get(2)).toBe('late'))
+    expect([...net.names].sort(([a], [b]) => a - b)).toEqual([[1, 'me'], [2, 'late'], [99, 'bot']])
+    expect([...net.teams].sort(([a], [b]) => a - b)).toEqual([[1, 'red'], [2, 'blue'], [99, 'blue']])
+    expect(net.racks.get(99)).toEqual(pylon)
+    expect(net.racks.get(2)).toEqual(rail)
+    expect(net.racksRevision).toBe(3)
+    net.leave()
+  })
+})

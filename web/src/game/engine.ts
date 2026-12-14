@@ -5824,8 +5824,9 @@ function systems_fresh(airborne){
 function arm_sense(){ return { airborne:!on_ground(), handle:!handle_down(ownship), locked:(ownship.gear??0)>0.98 }; }
 // The ownship's trigger as the gun sees it: safe with the weapons held, on
 // the catapult, or with the gear anything but fully up, and silent on an
-// empty drum. fire_gun and the flight core's recoil read the same answer.
-function trigger_own(){ return !!(input.guns&&!weapons_hold&&!ownship.launching&&(ownship.gear??0)>0.98&&(ownship.rounds??0)>0); }
+// empty drum or once the jet is lost, as trigger_missile is: the server lets
+// no dead jet fire. fire_gun and the flight core's recoil read the same answer.
+function trigger_own(){ return !!(!lost()&&input.guns&&!weapons_hold&&!ownship.launching&&(ownship.gear??0)>0.98&&(ownship.rounds??0)>0); }
 // The gun's signature while rounds leave. On the airframe, at the port: a
 // tongue of flame under a metre long, drawn only on frames a round leaves and
 // resized every frame so it strobes the way a 100-round-a-second gun reads on
@@ -9882,7 +9883,7 @@ function recording_file(){
 	// player flew against in single player).
 	const armed=missiles_on()?((ownship.amraam|0)>0||stores_amraams(ownship.loadout||loadout()).length>0?"open":"fox2"):"guns";
 	const {kind,match}=stamp({ multiplayer:MULTIPLAYER,
-		mode:MULTIPLAYER?String((net&&net.welcome&&net.welcome.spawn&&net.welcome.spawn.mode)||"furball"):(cfg.task||""),
+		mode:MULTIPLAYER?welcome_mode():(cfg.task||""),
 		duel:cfg.duel||"", bandit:cfg.bandit||"", weapons:armed,
 		opening:(cfg.duel==="bvr"&&joust_start)?[joust_start.altitude[0],joust_start.altitude[1],joust_start.speed,joust_start.flank/D2R,joust_start.apart,(joust_start.bearing||0)/D2R].map(v=>Math.round(v)).join("|"):"",   // the BVR start drawn (#46): the player's block|the bandit's (m)|speed (m/s)|flank (deg)|separation (m)|the line's bearing from east toward +z (deg, #295) — i18n-format-ok: recording header data, not display text
 		start:cfg.start||"", clouds:cfg.clouds||"", tod:cfg.tod||"", world:cfg.world||"", callsign:cfg.callsign||"",
@@ -13817,6 +13818,7 @@ function apply_effects(){ renderer.shadowMap.enabled=cfg.shadows; sun.castShadow
 // predictor, corrected from snapshots (snap when >20 m off, gentle pull
 // otherwise). Remotes are interpolated ~100 ms behind live.
 let net=null, flare_flag=false, solo_flag=false, chaff_flag=false, missile_flag=false, fox3_flag=false, fox3_visual=false, fox3_track=-1, session_over=false;   // fox3_track: the slot a TWS shot names (#270), -1 for none
+let match_mode="furball";   // the match's mode, kept by net_finish past the session it ends (welcome_mode)
 let net_notice="", net_notice_t=0;
 function feed(fate,killer,victim){ const line=report(fate,killer,victim); if(line) comm(translate(line.text,line.values),"#ffd27f"); }   // one death, told to everyone: merged into the chat log so it outlives the three-second banner and answers "where did he go" for anyone who missed the moment
 const comms=[];   // the radio/chat log (#84): {text, colour, until} — top-left, hud-view furniture (multiplayer chat + the Case III radio script)
@@ -13840,13 +13842,17 @@ function exit_match(){ if(!running) return; running=false; /* #57 parked: head_c
 	const sortie=sim_time-mission_zero>=CHECKPOINT_SORTIE;
 	if(MULTIPLAYER) net_finish("left");
 	else if(sortie) net_record(sortie_row(sortie_reason()));   // EVERY completed sortie is history (#212): a scoreless sortie or a carrier approach is exactly the one you want the recording of, and the cheat flag is data on the row, never a filter
-	// Upload the recording against that row (#213), after net_record and
-	// unawaited: the row must exist for the save to bind to, and the menu never
-	// waits on an upload. It queues behind any checkpoint still uploading (#16),
-	// so an older recording can never land after it.
-	if(sortie){ const replay=recording_file();   // multiplayer included (#118): the row above is what it binds to
-		setTimeout(()=>void checkpoint_save(null,replay),600); }
+	sortie_upload();
 	if(onExit) onExit(); }
+// sortie_upload uploads a sortie's recording, rendered now, against the row its
+// end wrote (#213): after net_record and unawaited, since the row must exist for
+// the save to bind to and the menu never waits on an upload. It queues behind
+// any checkpoint still uploading (#16), so an older recording can never land
+// after it. The pilot's exit and a match's end (net_end) alike end with it; a
+// flight under five seconds is no sortie and uploads nothing.
+function sortie_upload(){ if(sim_time-mission_zero<CHECKPOINT_SORTIE) return;
+	const replay=recording_file();   // multiplayer included (#118): the row its end wrote is what it binds to
+	setTimeout(()=>void checkpoint_save(null,replay),600); }
 // sortie_reason is how a single-player flight ended: a mutual kill, the bandit
 // downed, the pilot downed, or flown.
 function sortie_reason(){ return traded?"traded":own_kills>0?"victory":own_deaths>0?"killed":"flown"; }
@@ -14875,12 +14881,15 @@ function net_event(e){ const slot=Number(e.slot);
 		comm((team?"["+translate("TEAM")+"] ":"")+name+": "+(e.text||""),tint);
 		break; }
 	} }
+// welcome_mode is the match's mode as its welcome named it (#171), and once net_finish has let the session go, as it
+// was then: the recording an ended match uploads is rendered after that, on the pilot's exit and on net_end's.
+function welcome_mode(){ return net?String(net.welcome&&net.welcome.spawn&&net.welcome.spawn.mode||"furball"):match_mode; }
 function net_finish(reason){ if(session_over) return; session_over=true; lounge_stop(); wrecks_clear();
 	if(net&&match_started) net_record(match_row(reason));
-	if(net){ net.leave(); net=null; } }
+	if(net){ match_mode=welcome_mode(); net.leave(); net=null; } }
 // match_row is this player's history row for the match, ended now for reason.
 function match_row(reason){ return { world:join.server, title:join.title||"", session:join.session,
-	mode:String(net.welcome&&net.welcome.spawn&&net.welcome.spawn.mode||"furball"),   // the session's real mode (this recorded every match as a joust before)
+	mode:welcome_mode(),   // the session's real mode (this recorded every match as a joust before)
 	team:net.teams.get(net.slot)||"",
 	started:match_started, ended:Date.now(), reason,
 	players:JSON.stringify([...remotes.keys()].length+1), kills:own_kills, deaths:own_deaths,
@@ -14890,7 +14899,7 @@ function net_end(reason,results){ if(session_over) return;
 	if(results&&results.name){ notice(results.name+" "+translate("WINS")); }   // joust outcome
 	else if(results&&results.winner===-1&&results.loser===-1) notice(translate("MUTUAL KILL"));   // both down, each to the other or to what the other left flying (the server's reckon), a midair included
 	else notice(translate("SESSION ENDED"));
-	setTimeout(()=>{ if(running){ running=false; if(onExit) onExit(); } },1800); }
+	setTimeout(()=>{ if(running){ running=false; sortie_upload(); if(onExit) onExit(); } },1800); }   // the upload the pilot's exit makes, once the samples after the end are written: the deaths, breakups and splashes the match's last tick sent
 function net_frame(dt){
 	{ const moved=net&&racks_seen!==net.racksRevision; if(moved) racks_seen=net.racksRevision;
 		for(const [slot,st] of remotes.entries()){ if(!st.loadout||moved) remote_racks(st,slot); } }   // adopt a late roster grant (#17); re-apply on any stores change — a mid-flight jettison (#18)
@@ -15253,6 +15262,13 @@ function menu_backdrop(){ const a=performance.now()*0.00007; const r=440;
 	ownship.group.visible=true; ownship.group.position.copy(datum(ownship)); ownship.group.quaternion.copy(ownship.q); bandit.group.visible=false; }
 
 const clock=new THREE.Clock();
+// hands reads the pilot's hands, once a frame on wall time: while he flies,
+// and in a match always. A single-player pilot lost lets go of what read_input
+// latched, so nothing that reads the last sample (the bandit's mirror, the
+// stick's trigger) sees a dead pilot's grip.
+function hands(dt){
+	if(!net_waiting&&(MULTIPLAYER||(crash_t<=0&&!mission_done))) read_input(dt);
+	else if(!MULTIPLAYER&&lost()){ input.guns=false; hotas.trigger=false; } }
 // simulate advances the world by the frame's share of sim time: compression ×
 // the wall time, in chunks of at most 1/60 s (multiplayer: the frame whole, at
 // the server's pace). Past the budget the frame's last chunk runs at once and
@@ -15260,7 +15276,7 @@ const clock=new THREE.Clock();
 const simulated={ chunks:0, ms:0 };   // the last frame's world steps and what they cost (dev_time)
 function simulate(dt){ const rate=MULTIPLAYER?1:compression, chunk=MULTIPLAYER?Infinity:chunking(rate), began=performance.now(); beat=dt;
 	flight_interval(stepping(rate)); audio_pace(rate);
-	if(!net_waiting&&(MULTIPLAYER||(crash_t<=0&&!mission_done))) read_input(dt);   // the pilot's hands, once a frame on wall time
+	hands(dt);
 	let left=dt*rate, chunks=0; framed=0;
 	while(left>1e-9&&running){ const h=Math.min(left,chunk); left-=h;
 		if(performance.now()-began>BUDGET||compression!==rate) left=0;   // over the budget, or the rate changed under the frame (a crash returns it to 1×): this step is the frame's last

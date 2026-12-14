@@ -881,6 +881,7 @@ export interface Welcome {
     map?: { name: string; hash: string } // the match's map, served at <lobby>/maps/<name> (#28)
     ship?: { into: number; track: number[][] } // the carrier's track: the heading into the wind, and each leg as [start, x, z, heading, speed, turn, change]
     wind?: [number, number, number] // the match's wind at the 10 m reference, the way the air moves (x east, z south); a server that predates it flies still air
+    roster?: { slot: number; name: string; team: string; stores: Record<string, { fixture: string; stores: string[] }> | null }[] // every aircraft flying as we joined (Net.roster); later ones arrive as roster events
   }
   players: { slot: number; name: string; identity: string }[]
 }
@@ -1131,6 +1132,23 @@ export class Net {
     this.send(this.writer, frame(cbor_encode({ kind: 'chat', text, scope })))
   }
 
+  // roster takes one aircraft's entry: its callsign, its side and its granted
+  // loadout. The welcome carries every aircraft flying when we joined; after
+  // it, a roster event tells of one at a time, a newcomer or a regrant.
+  roster(entry: Record<string, unknown>) {
+    if (!validSlot(entry.slot)) return
+    const slot = entry.slot as number
+    this.names.set(slot, String(entry.name ?? '')) // names arrive out of the hot path (#81)
+    if (entry.team) this.teams.set(slot, String(entry.team))
+    if (entry.stores && typeof entry.stores === 'object') {
+      this.racks.set(
+        slot,
+        entry.stores as Record<string, { fixture: string; stores: string[] }>
+      )
+      this.racksRevision++
+    }
+  }
+
   // jettison reports a stores departure (#18): station numbers with 'stores'
   // or 'rack' semantics. The server validates (removal only, never the tips),
   // updates the granted loadout, and re-emits the roster — every client's
@@ -1326,17 +1344,7 @@ export class Net {
         const event = message.event
         if (typeof event !== 'object' || event === null) break // an event must be an object before it reaches the engine handler
         const ev = event as Record<string, unknown>
-        if (ev.kind === 'roster' && validSlot(ev.slot)) {
-          this.names.set(ev.slot as number, String(ev.name ?? '')) // names arrive out of the hot path (#81)
-          if (ev.team) this.teams.set(ev.slot as number, String(ev.team))
-          if (ev.stores && typeof ev.stores === 'object') {
-            this.racks.set(
-              ev.slot as number,
-              ev.stores as Record<string, { fixture: string; stores: string[] }>
-            )
-            this.racksRevision++
-          }
-        }
+        if (ev.kind === 'roster') this.roster(ev)
         if (ev.kind === 'status' && validSlot(ev.slot)) this.statuses.set(ev.slot as number, status_read(ev, MAX_SLOT))
         if (ev.kind === 'leave' && validSlot(ev.slot)) {
           // Nothing of a pilot who has gone: his last pose, alive or lost, would
@@ -1605,9 +1613,16 @@ export async function connect(join: Join, handlers: Handlers, signal?: AbortSign
         net.names.set(record.slot as number, String(record.name ?? '')) // players present before us; later joiners arrive via roster events
     }
     const spawn = first.spawn as
-      { team?: unknown; score?: unknown } | undefined
+      { team?: unknown; score?: unknown; roster?: unknown } | undefined
     if (spawn?.team) net.teams.set(slot, String(spawn.team))
     if (spawn?.score) net.score = finiteScore(spawn.score)
+    // Every aircraft flying as we joined, ourselves and the bots included:
+    // the server tells the joiner alone, and everyone else only of us.
+    const roster = spawn?.roster
+    for (const entry of Array.isArray(roster) ? roster : []) {
+      if (typeof entry === 'object' && entry !== null)
+        net.roster(entry as Record<string, unknown>)
+    }
     // The map the match flies against (#28): the server names it and serves
     // its geometry on the lobby, and the prediction core must fly the same
     // scenery the server collides us with. An older server names none, and a
