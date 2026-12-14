@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Stopa slijetanja na brod"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "POLOŽAJ BANDITA"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "Obavijesti preglednika"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Gumb {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Gumb {i} (držanje)"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "POLOŽAJ NA PALUBI SPREMLJEN"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Odbij"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Smanji domet radara"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "U grooveu"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Uključujući anonimne korisnike"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Povećaj domet radara"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "D TRAP"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Linije skeniranja radara"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Način rada radara (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Radarska tišina"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Radio"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "RADIO"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Kapica za odabir oružja"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Pogled oružja"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Opcije pogleda oružja"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

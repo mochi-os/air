@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "อัตราการลงจอดบนเรือ"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "ตำแหน่งข้าศึก"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "โบลเตอร์"
@@ -784,6 +788,11 @@ msgstr "การแจ้งเตือนของเบราว์เซอ
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "ปุ่ม {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "ปุ่ม {i} กดค้าง"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "บันทึกตำแหน่งบนดาดฟ้าแล้
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "ปฏิเสธ"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "ลดระยะเรดาร์"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "ในกรูฟ"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "รวมถึงผู้ใช้ที่ไม่ระบุตัวตน"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "เพิ่มระยะเรดาร์"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "ล้อขวา"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "แถบสแกนเรดาร์"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "โหมดเรดาร์ (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "เรดาร์เงียบ"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "วิทยุ"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "วิทยุ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "ปุ่มหมวกเลือกอาวุธ"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "มุมมองอาวุธ"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "ตัวเลือกมุมมองอาวุธ"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

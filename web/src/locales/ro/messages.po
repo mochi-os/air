@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Rata de apuntare"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "POZIȚIA INAMICULUI"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "Notificări de browser"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Buton {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Buton {i} ținut apăsat"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "POZIȚIE PE PUNTE SALVATĂ"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Respinge"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Micșorează raza radarului"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "În groove"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Inclusiv utilizatorii anonimi"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Mărește raza radarului"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "TREN DR"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Bare radar"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Mod radar (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Radar silențios"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Radio"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "RADIO"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Pălărie de selectare a armei"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Vedere armă"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Opțiunile vederii armă"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

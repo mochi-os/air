@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Nusileidimų laive dalis"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "PRIEŠO PADĖTIS"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "Naršyklės pranešimai"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Mygtukas {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Mygtukas {i} (laikyti)"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "DENIO POZICIJA IŠSAUGOTA"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Atmesti"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Sumažinti radaro nuotolį"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "Groove ruože"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Įskaitant anoniminius naudotojus"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Padidinti radaro nuotolį"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "DEŠ VAŽIUOKLĖ"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Radaro skenavimo juostos"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Radaro režimas (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Radaro tyla"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Radijas"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "RADIJAS"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Ginklo pasirinkimo skrybėlė"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Ginklo vaizdas"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Ginklo vaizdo parinktys"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

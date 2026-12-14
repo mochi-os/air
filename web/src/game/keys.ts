@@ -54,6 +54,7 @@ export const KEY_DEFAULTS: Record<string, string> = {
   map: 'KeyM',
   chat: 'Backquote',
   shout: 'Shift+Backquote',
+  radio: 'Backslash', // the radio menu's calls (#323): AWACS's bogey dope
   menu: 'Escape',
   view: 'None',
   probe: 'KeyR',
@@ -76,15 +77,16 @@ export const KEY_DEFAULTS: Record<string, string> = {
   'option.cockpit': 'Shift+Digit1', // the HUD's reject switch
   'option.hud': 'Shift+Digit2', // the HUD's reject switch
   'option.displays': 'Shift+Digit3', // the display's next page
-  'option.weapon': 'Shift+Digit6', // the camera's place about the weapon
   'look.up': 'ArrowUp', // the head in the first-person views, the chase camera's orbit, and the map's pan
   'look.down': 'ArrowDown',
   'look.left': 'ArrowLeft',
   'look.right': 'ArrowRight',
   pause: 'Space', // a replay's pause: Space fires in flight, and a replay answers no key that works the jet
   'look.target': 'KeyY',
-  'zoom.in': 'Equal',
-  'zoom.out': 'Minus',
+  'zoom.in': 'Shift+Equal', // a chord on the range keys (#329): every view's zoom, as the mouse wheel
+  'zoom.out': 'Shift+Minus',
+  'range.up': 'Minus', // the radar's range scale, longer, in the cockpit and HUD views (#329); the focused page's in the display view, and the zoom elsewhere
+  'range.down': 'Equal',
   'time.faster': 'Home', // single player's time compression: Home doubles the rate, End halves it, and the view reset returns it to 1×
   'time.slower': 'End',
   'jettison.tanks': 'KeyJ',
@@ -99,13 +101,15 @@ export const KEY_DEFAULTS: Record<string, string> = {
   'sensor.aft': 'None',
   'sensor.left': 'None',
   'sensor.right': 'None',
-  'tdc.up': 'None', // the throttle designator controller (#32): for a stick or throttle with a hat to spare
-  'tdc.down': 'None',
-  'tdc.left': 'None',
-  'tdc.right': 'None',
-  'tdc.designate': 'None',
+  'tdc.up': 'Shift+ArrowUp', // the throttle designator controller (#32), on the look keys' chord (#324): the radar cursor in every view while an air-to-air master puts the attack format under the TDC
+  'tdc.down': 'Shift+ArrowDown',
+  'tdc.left': 'Shift+ArrowLeft',
+  'tdc.right': 'Shift+ArrowRight',
+  'tdc.designate': 'None', // Enter acquires
   'antenna.down': 'KeyT', // the throttle's antenna elevation wheel, a step each press
   'antenna.up': 'Shift+KeyT',
+  'radar.mode': 'Shift+KeyV', // the attack format's RWS/TWS, pushbutton 6, and out of ACM to search (#318, #330)
+  'radar.bars': 'KeyI', // the attack format's bars, pushbutton 13 (#318)
   jammer: 'KeyX', // XMIT on the key marked X (#31): arm the jammer; it radiates only while a threat paints us
   arm: 'KeyU', // the MASTER ARM switch, ARM <-> SAFE (NATOPS 2.17.1.2): for the views without the panel
   dispenser: 'Shift+KeyU', // the DISPENSER switch, ON <-> OFF

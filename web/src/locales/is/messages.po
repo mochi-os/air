@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Hlutfall lendinga um borð"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "STAÐA ÓVINAR"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "Tilkynningar vafra"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Hnappur {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Hnappur {i} (halda inni)"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "STAÐA Á ÞILFARI VISTUÐ"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Hafna"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Minnka drægi ratsjár"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "Í groove"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Þar á meðal nafnlausir notendur"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Auka drægi ratsjár"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "H HJÓL"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Leitarlínur ratsjár"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Ratsjárhamur (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Ratsjárþögn"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Talstöð"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "TALSTÖÐ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Vopnavalshattur"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Vopnasýn"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Valkostir vopnasýnar"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

@@ -3,6 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import {
+  Fragment,
   useEffect,
   useId,
   useRef,
@@ -57,13 +58,18 @@ import {
   graphicsPreset,
   type MissionConfig,
   type StickBindings,
+  assign,
   bindings,
+  caught,
   deviceDefaults,
+  HOLD,
+  LEVELS,
   profileBindings,
   profileFor,
   PAIRS,
   reaches,
   rebind,
+  slot,
 } from '../lib/config'
 import { useIdentityName } from '../lib/config-store'
 import { SliderRow, SwitchRow, MenuDialog, SectionLabel } from './menu-parts'
@@ -253,6 +259,8 @@ const KEY_ROWS: Row[] = [
   { id: 'radar.silent', label: msg`Radar silent`, group: 'sensors' },
   { id: 'tdc.designate', label: msg`Designate`, group: 'sensors' },
   { id: 'radar.undesignate', label: msg`Undesignate target`, group: 'sensors' },
+  { id: 'radar.mode', label: msg`Radar mode (RWS/TWS)`, group: 'sensors' },
+  { id: 'radar.bars', label: msg`Radar bars`, group: 'sensors' },
   {
     id: 'sensor.forward',
     label: msg`Sensor control forward`,
@@ -267,6 +275,8 @@ const KEY_ROWS: Row[] = [
   { id: 'tdc.right', label: msg`Designator right`, group: 'sensors' },
   { id: 'antenna.up', label: msg`Raise radar antenna`, group: 'sensors' },
   { id: 'antenna.down', label: msg`Lower radar antenna`, group: 'sensors' },
+  { id: 'range.up', label: msg`Increase radar range`, group: 'sensors' },
+  { id: 'range.down', label: msg`Decrease radar range`, group: 'sensors' },
   { id: 'altitude', label: msg`HUD altitude source`, group: 'instruments' },
   { id: 'reject', label: msg`HUD declutter`, group: 'instruments' },
   { id: 'baro.up', label: msg`Raise altimeter setting`, group: 'instruments' },
@@ -308,9 +318,9 @@ const KEY_ROWS: Row[] = [
   { id: 'view.chase', label: msg`Chase view`, group: 'view' },
   { id: 'view.flypast', label: msg`Flypast view`, group: 'view' },
   { id: 'view.weapon', label: msg`Weapon view`, group: 'view' },
-  { id: 'option.weapon', label: msg`Weapon view options`, group: 'view' },
   { id: 'view', label: msg`Cycle view`, group: 'view' },
   { id: 'view.reset', label: msg`Reset view`, group: 'view' },
+  { id: 'map', label: msg`Map`, group: 'view' },
   { id: 'look.up', label: msg`Look up`, group: 'view' },
   { id: 'look.down', label: msg`Look down`, group: 'view' },
   { id: 'look.left', label: msg`Look left`, group: 'view' },
@@ -318,13 +328,13 @@ const KEY_ROWS: Row[] = [
   { id: 'zoom.in', label: msg`Zoom in`, group: 'view' },
   { id: 'zoom.out', label: msg`Zoom out`, group: 'view' },
   { id: 'look.target', label: msg`Look at target`, group: 'view' },
-  { id: 'map', label: msg`Map`, group: 'view' },
   { id: 'time.faster', label: msg`Speed up time`, group: 'game' },
   { id: 'time.slower', label: msg`Slow down time`, group: 'game' },
   { id: 'pause', label: msg`Pause replay`, group: 'game' },
   { id: 'menu', label: msg`Menu`, group: 'game' },
   { id: 'chat', label: msg`Chat`, group: 'game' },
   { id: 'shout', label: msg`Chat to everyone`, group: 'game' },
+  { id: 'radio', label: msg`Radio`, group: 'game' },
 ]
 
 // The controls a stick button can work: the rest are on the keyboard alone.
@@ -367,6 +377,8 @@ const BUTTONS = new Set([
   'acquire',
   'tdc.designate',
   'radar.undesignate',
+  'radar.mode',
+  'radar.bars',
   'sensor.forward',
   'sensor.aft',
   'sensor.left',
@@ -377,6 +389,8 @@ const BUTTONS = new Set([
   'tdc.right',
   'antenna.up',
   'antenna.down',
+  'range.up',
+  'range.down',
   'radar.silent',
   'index.up',
   'index.down',
@@ -400,6 +414,7 @@ const BUTTONS = new Set([
   'zoom.in',
   'zoom.out',
   'menu',
+  'radio',
   'time.faster',
   'time.slower',
 ])
@@ -430,7 +445,7 @@ function JoystickPanel({
   // number (an imported profile's, before import checked them) threw on every
   // render of the tab.
   const axes = { ...defaults.axes, ...bindings(saved?.axes) }
-  const pressed = bindings(saved?.buttons)
+  const pressed = bindings(saved?.buttons, true)
   const buttons = Object.keys(pressed).length ? pressed : defaults.buttons
   const axisCount = pad ? pad.axes.length : 10
   const buttonCount = pad ? pad.buttons.length : 24
@@ -439,6 +454,11 @@ function JoystickPanel({
     axes: number[]
     buttons: boolean[]
   } | null>(null)
+  // The button Detect saw go down and when: let go inside the hold time it
+  // binds the click, held past it the hold (#322).
+  const [holding, setHolding] = useState<{ index: number; at: number } | null>(
+    null
+  )
 
   const store = (
     nextAxes: Record<string, string>,
@@ -461,11 +481,7 @@ function JoystickPanel({
     store(next, buttons)
   }
   const setButton = (action: string, value: string) => {
-    const next = { ...buttons, [action]: value }
-    if (value !== '')
-      for (const other of Object.keys(next))
-        if (other !== action && next[other] === value) next[other] = ''
-    store(axes, next)
+    store(axes, assign(buttons, action, value))
   }
 
   const fileRef = useRef<HTMLInputElement>(null)
@@ -524,16 +540,37 @@ function JoystickPanel({
         }
       }
     } else {
+      const bind = (index: number, held: number) => {
+        setButton(name, caught(name, index, held))
+        setDetecting(null)
+        setBaseline(null)
+        setHolding(null)
+      }
+      if (holding) {
+        // Let go inside the hold time, the click; still down when it is up,
+        // the hold, read off the live pad, as the poll reports only changes.
+        if (!pad.buttons[holding.index])
+          return bind(holding.index, performance.now() - holding.at)
+        const timer = setTimeout(
+          () => {
+            const live = Array.from(navigator.getGamepads?.() ?? []).find(
+              (p) => p?.id === pad.id
+            )
+            bind(holding.index, live?.buttons[holding.index]?.pressed ? HOLD : 0)
+          },
+          Math.max(0, holding.at + HOLD - performance.now())
+        )
+        return () => clearTimeout(timer)
+      }
       for (let i = 0; i < pad.buttons.length; i++) {
         if (pad.buttons[i] && !baseline.buttons[i]) {
-          setButton(name, String(i))
-          setDetecting(null)
-          setBaseline(null)
+          if (LEVELS.has(name)) bind(i, 0) // a level takes no hold: bound on the press
+          else setHolding({ index: i, at: performance.now() })
           return
         }
       }
     }
-  }, [detecting, pad, baseline]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [detecting, pad, baseline, holding]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const axisOptions = Array.from({ length: axisCount }, (_, i) => String(i))
   const buttonOptions = Array.from({ length: buttonCount }, (_, i) => String(i))
@@ -545,8 +582,13 @@ function JoystickPanel({
   // matches its key caps the same way. The variable HAS to be `i` for the macro
   // to reuse the msgid the pickers already ship.
   const cap = (kind: 'axis' | 'button', mapped: string) => {
+    if (kind === 'button') {
+      const { index, hold } = slot(mapped)
+      const i = String(index + 1)
+      return hold ? t`Button ${i} hold` : t`Button ${i}`
+    }
     const i = String(Number(mapped.replace('-', '')) + 1)
-    return kind === 'axis' ? t`Axis ${i}` : t`Button ${i}`
+    return t`Axis ${i}`
   }
   const shows = (
     label: MessageDescriptor,
@@ -815,7 +857,10 @@ function JoystickPanel({
                   {rows.map(({ id, label }) => {
                     const value = buttons[id] ?? ''
                     const held =
-                      pad && value !== '' && pad.buttons[Number(value)]
+                      pad &&
+                      value
+                        .split(',')
+                        .some((part) => pad.buttons[slot(part).index])
                     return (
                       <div
                         key={id}
@@ -854,9 +899,16 @@ function JoystickPanel({
                               {buttonOptions.map((option) => {
                                 const i = String(Number(option) + 1)
                                 return (
-                                  <SelectItem key={option} value={option}>
-                                    <Trans>Button {i}</Trans>
-                                  </SelectItem>
+                                  <Fragment key={option}>
+                                    <SelectItem value={option}>
+                                      <Trans>Button {i}</Trans>
+                                    </SelectItem>
+                                    {!LEVELS.has(id) && (
+                                      <SelectItem value={`${option}:hold`}>
+                                        <Trans>Button {i} hold</Trans>
+                                      </SelectItem>
+                                    )}
+                                  </Fragment>
                                 )
                               })}
                             </SelectContent>
@@ -877,6 +929,7 @@ function JoystickPanel({
                             disabled={!pad}
                             onClick={() => {
                               setBaseline(null)
+                              setHolding(null)
                               setDetecting(
                                 detecting === 'button:' + id
                                   ? null

@@ -154,6 +154,12 @@ function lift(name: string): string {
   const end = /\n(?=[^\s}])/.exec(rest.slice(1)) // a lone closing brace ends the function, not the next line
   return end ? rest.slice(0, end.index + 1) : rest
 }
+// declared is the engine's one line that starts with the declaration given
+function declared(start: string): string {
+  const lines = engine.split('\n').filter((l) => l.startsWith(start))
+  if (lines.length !== 1) throw new Error(`${start}: ${lines.length} lines`)
+  return lines[0]
+}
 
 describe('the engine draws each round in flight as its own model', () => {
   function engine_draw(prototypes: Record<string, THREE.Object3D>) {
@@ -183,8 +189,10 @@ describe('the engine draws each round in flight as its own model', () => {
       'MOTOR_EXIT',
       'camera',
       'round_stage',
-      `const _v=new THREE.Vector3(), _dart_axis=new THREE.Vector3(1,0,0), _dart_q=new THREE.Quaternion();
-      ${lift('dress_round')}\n${lift('draw_darts')}\nreturn draw_darts;`
+      `const _v=new THREE.Vector3(), _dart_q=new THREE.Quaternion(), missiles=[];
+      ${declared('const _round_axis=')}\n${declared('const dart_poses=')}
+      ${['dress_round', 'draw_darts', 'dart_pose', 'round_turn', 'rounds_frame', 'round_judge'].map(lift).join('\n')}
+      return Object.assign((darts,age,dt)=>{ draw_darts(darts,age,dt); rounds_frame(); }, { poses:dart_poses });` // the frame lights the rounds once the camera has moved (#314)
     )(
       THREE,
       dress,
@@ -234,6 +242,75 @@ describe('the engine draws each round in flight as its own model', () => {
         if ((o as THREE.Mesh).isMesh) expect(o.castShadow).toBe(true)
       })
     }
+  })
+
+  // A round flying west, away from the x axis its model lies along, its path wobbling a little up and down and a
+  // little across, as a guided round's does (#314): laid afresh from x each frame, it spun about its path.
+  const west = (i: number) => [-600, 6 * Math.sin(i * 0.3), 0.6 * Math.cos(i * 0.3)] as [number, number, number]
+  const up = (q: THREE.Quaternion) => new THREE.Vector3(0, 1, 0).applyQuaternion(q)
+  const nose = (q: THREE.Quaternion) => new THREE.Vector3(1, 0, 0).applyQuaternion(q)
+  const degrees = (a: THREE.Vector3, b: THREE.Vector3) => (a.angleTo(b) * 180) / Math.PI
+  it('carries a round\'s roll from frame to frame as its path wobbles, turning it only as far as its path turns', () => {
+    const { draw, fox3_pool } = engine_draw(PROTOTYPES)
+    let was: THREE.Vector3 | null = null,
+      most = 0
+    for (let i = 0; i < 120; i++) {
+      const velocity = west(i)
+      draw([{ radar: true, number: 7, position: [-10 * i, 3000, 0], velocity }], 0, 1 / 60)
+      const q = fox3_pool[0].mesh.quaternion
+      expect(nose(q).distanceTo(new THREE.Vector3(...velocity).normalize())).toBeLessThan(1e-9)
+      if (was) most = Math.max(most, degrees(was, up(q)))
+      was = up(q)
+    }
+    expect(most).toBeLessThan(1)
+  })
+  it("keeps each round's turn with the round, whichever pool slot draws it", () => {
+    const { draw, darts_pool } = engine_draw(PROTOTYPES)
+    let was: THREE.Vector3 | null = null,
+      most = 0
+    for (let i = 1; i < 60; i++) {
+      const away = { radar: false, number: 1, position: [-10 * i, 3000, 0], velocity: west(i) },
+        north = { radar: false, number: 2, position: [0, 3000, -10 * i], velocity: [0, 0.6 * Math.sin(i), -600] }
+      draw(i % 2 ? [away, north] : [north, away], 0, 1 / 60) // the nearest six come in a new order
+      const q = darts_pool.find((p) => p.mesh.position.x < 0)!.mesh.quaternion
+      if (was) most = Math.max(most, degrees(was, up(q)))
+      was = up(q)
+    }
+    expect(most).toBeLessThan(1)
+  })
+  it('forgets a round gone, so a number used again is laid afresh', () => {
+    const { draw, fox3_pool } = engine_draw(PROTOTYPES)
+    draw([{ radar: true, number: 7, position: [0, 3000, 0], velocity: west(1) }], 0, 1 / 60)
+    expect(draw.poses.size).toBe(1)
+    draw([], 0, 1 / 60)
+    expect(draw.poses.size).toBe(0)
+    draw([{ radar: true, number: 7, position: [0, 3000, 0], velocity: [0, 0, 600] }], 0, 1 / 60)
+    const laid = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 1))
+    expect(fox3_pool[0].mesh.quaternion.angleTo(laid)).toBeLessThan(1e-6)
+  })
+  it('turns a flown round the same way, its turn carried within one shot and laid afresh on the next', () => {
+    const steer = new Function('THREE', `${declared('const _round_axis=')}\n${lift('round_turn')}\n${lift('round_steer')}\nreturn round_steer;`)(THREE)
+    const still = { x: 0, y: 0, z: 0 },
+      m = { shot: 1, vx: 0, vy: 0, vz: 0, mesh: { quaternion: new THREE.Quaternion() } }
+    let was: THREE.Vector3 | null = null,
+      most = 0
+    for (let i = 0; i < 120; i++) {
+      ;[m.vx, m.vy, m.vz] = west(i)
+      steer(m, still)
+      expect(nose(m.mesh.quaternion).distanceTo(new THREE.Vector3(...west(i)).normalize())).toBeLessThan(1e-9)
+      if (was) most = Math.max(most, degrees(was, up(m.mesh.quaternion)))
+      was = up(m.mesh.quaternion)
+    }
+    expect(most).toBeLessThan(1)
+    for (const way of [[0, 600, 0], [0, 0, 600], [600, 0, 0]]) {
+      ;[m.vx, m.vy, m.vz] = way // a loop to end the shot, from which it comes back rolled
+      steer(m, still)
+    }
+    m.shot = 2 // the pool slot fired again
+    ;[m.vx, m.vy, m.vz] = west(0)
+    steer(m, still)
+    expect(m.mesh.quaternion.angleTo(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), new THREE.Vector3(...west(0)).normalize()))).toBeLessThan(1e-6)
+    for (const name of ['step_missiles', 'step_amraam']) expect(lift(name), name).toContain('round_steer(m,')
   })
 
   it('marks every round lit as it leaves, whatever the pool slot last flew', () => {

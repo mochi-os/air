@@ -16,8 +16,13 @@ import {
   fight_of,
   start_of,
   TAB_FIELDS,
+  HOLD,
+  LEVELS,
+  assign,
   bindings,
+  caught,
   deviceDefaults,
+  slot,
   profileBindings,
   profileFor,
   reaches,
@@ -146,8 +151,8 @@ describe('DEFAULT_CONFIG', () => {
 // button map was discarded (#120).
 describe('profileBindings', () => {
   // The standard gamepad, NOT the generic joystick: the generic profile carries
-  // a single default binding, so a partial-map assertion against it is vacuous -
-  // it passes whether or not the merge happens.
+  // the fewest default bindings, so a partial-map assertion against it is
+  // nearly vacuous.
   const defaults = deviceDefaults('pad', 'standard')
 
   it('refuses null maps that pass a typeof test', () => {
@@ -202,6 +207,12 @@ describe('profileBindings', () => {
     expect(
       profileBindings({ air: 'joystick', axes, buttons }, defaults)
     ).toEqual({ axes, buttons })
+  })
+
+  it('brings back the holds a profile exported (#322)', () => {
+    const buttons = { ...defaults.buttons, acquire: '11:hold', 'radar.mode': '3,4:hold' }
+    const exported = JSON.parse(JSON.stringify({ air: 'joystick', version: 1, axes: defaults.axes, buttons }))
+    expect(profileBindings(exported, defaults)?.buttons).toEqual(buttons)
   })
 
   // A hand-written profile says "pitch": 1. Imported unchecked, the number
@@ -362,6 +373,13 @@ describe('reaches', () => {
     expect(reaches('-5+', 7)).toBe(true)
     expect(reaches('-5+', 6)).toBe(false)
   })
+  it("reads a button's hold as that button (#322)", () => {
+    expect(reaches('15:hold', 16)).toBe(true)
+    expect(reaches('15:hold', 15)).toBe(false)
+    expect(reaches('3,16:hold', 16)).toBe(false)
+    expect(unreachable({ axes: {}, buttons: { acquire: '11:hold', fire: '7' } }, 4, 11)).toBe('acquire')
+  })
+
   it('still treats a plain index as a single axis', () => {
     expect(reaches('5', 6)).toBe(true) // ...which "5+" would refuse
   })
@@ -400,7 +418,13 @@ describe('bindings', () => {
       'utf8'
     )
     expect(settings).toMatch(/\.\.\.bindings\(saved\?\.axes\)/)
-    expect(settings).toMatch(/= bindings\(saved\?\.buttons\)/)
+    expect(settings).toMatch(/= bindings\(saved\?\.buttons, true\)/)
+  })
+
+  it("keeps a button's hold in a button map, and nowhere else (#322)", () => {
+    expect(bindings({ acquire: '15:hold', look: '15', both: '3,15:hold', spaced: ' 16 :hold' }, true)).toEqual({ acquire: '15:hold', look: '15', both: '3,15:hold', spaced: '16:hold' })
+    expect(bindings({ acquire: '15:hold', a: '-5', b: '5+', c: '15:held', d: ':hold' }, true)).toEqual({ acquire: '15:hold' }) // a button has no sense and no wheel half
+    expect(bindings({ pitch: '1:hold' })).toEqual({}) // an axis has no hold
   })
 
   it('drops what is not a binding', () => {
@@ -418,6 +442,54 @@ describe('bindings', () => {
     ).toEqual({})
     expect(bindings(null)).toEqual({})
     expect(bindings([1, 2])).toEqual({})
+  })
+})
+
+// A stick button's click and its hold (#322): "15" names the press, or the
+// click once a hold is bound to the button, and "15:hold" the hold.
+describe("a stick button's click and hold", () => {
+  it('reads a binding part as its button and whether it is the hold, none for an empty part', () => {
+    expect(slot('15')).toEqual({ index: 15, hold: false })
+    expect(slot(' 15:hold ')).toEqual({ index: 15, hold: true })
+    expect(slot('').index).toBeNaN() // never button 0
+    expect(slot(':hold').index).toBeNaN()
+  })
+
+  it('binds a click and a hold of one button to two controls, each taking its own slot from the rest', () => {
+    const base = { 'look.target': '15', gear: '7' }
+    expect(assign(base, 'acquire', '15:hold')).toEqual({ 'look.target': '15', gear: '7', acquire: '15:hold' })
+    expect(assign({ ...base, acquire: '15:hold' }, 'hook', '15')).toEqual({ 'look.target': '', gear: '7', acquire: '15:hold', hook: '15' })
+    expect(assign({ ...base, acquire: '15:hold' }, 'hook', '15:hold')).toEqual({ 'look.target': '15', gear: '7', acquire: '', hook: '15:hold' })
+    expect(assign({ chaff: '2,7', gear: '7' }, 'hook', '7')).toEqual({ chaff: '2', gear: '', hook: '7' }) // one button out of a list
+  })
+
+  it('takes a button a hold is bound to from the levels on it, and a level the holds on its button', () => {
+    expect(assign({ fire: '17', 'brake.wheel': '17' }, 'acquire', '17:hold')).toEqual({ fire: '', 'brake.wheel': '', acquire: '17:hold' })
+    expect(assign({ acquire: '17:hold', 'look.target': '17' }, 'fire', '17')).toEqual({ acquire: '', 'look.target': '', fire: '17' })
+    expect(assign({ acquire: '17:hold' }, 'fire', '17:hold')).toEqual({ acquire: '', fire: '17' }) // a level takes the press
+  })
+
+  it('leaves a control its partner on the button they share', () => {
+    expect(assign({ 'brake.wheel': '17' }, 'fire', '17')).toEqual({ 'brake.wheel': '17', fire: '17' })
+    expect(assign({ 'trim.down': '12', gear: '12' }, 'antenna.down', '12')).toEqual({ 'trim.down': '12', gear: '', 'antenna.down': '12' })
+    expect(assign({ 'antenna.up': '13' }, 'trim.up', '13')).toEqual({ 'antenna.up': '13', 'trim.up': '13' })
+  })
+
+  it('unbinds a control without touching the rest', () => {
+    expect(assign({ fire: '17', acquire: '15:hold' }, 'acquire', '')).toEqual({ fire: '17', acquire: '' })
+  })
+
+  it("is the Joystick tab's binding, and its Detect's: a press held past the hold time binds the hold, where the control takes one", () => {
+    expect(caught('acquire', 15, HOLD - 1)).toBe('15')
+    expect(caught('acquire', 15, HOLD)).toBe('15:hold')
+    expect(caught('fire', 17, 2000)).toBe('17') // a level takes no hold
+    for (const level of ['fire', 'release', 'brake.wheel', 'trim.up', 'look.up', 'zoom.in']) expect(LEVELS.has(level), level).toBe(true)
+    for (const press of ['acquire', 'radar.undesignate', 'look.target', 'radar.mode', 'radar.bars']) expect(LEVELS.has(press), press).toBe(false)
+    const settings = readFileSync(fileURLToPath(new URL('../components/SettingsDialog.tsx', import.meta.url)), 'utf8')
+    expect(settings).toContain('store(axes, assign(buttons, action, value))')
+    expect(settings).toContain('setButton(name, caught(name, index, held))')
+    expect(settings).toMatch(/if \(LEVELS\.has\(name\)\) bind\(i, 0\)/) // a level is bound on its press, with no wait
+    expect(settings).toMatch(/\{!LEVELS\.has\(id\) && \(\n\s*<SelectItem value=\{`\$\{option\}:hold`\}>\n\s*<Trans>Button \{i\} hold<\/Trans>/) // a level's picker offers no hold
   })
 })
 
@@ -453,12 +525,20 @@ describe('settle', () => {
     expect(kept.dump).toBe('Shift+Digit1')
     expect(settle({ dump: 'Shift+Digit1' })['option.hud']).toBeUndefined() // the other new defaults stay
   })
+  it('leaves the range keys unbound on a zoom the player saved on − or =, and the zoom on a Shift chord he holds (#329)', () => {
+    expect(settle({})).toEqual({}) // a player who never rebound the zoom takes −/= for the range and Shift for the zoom
+    expect(settle({ 'zoom.in': 'Equal', 'zoom.out': 'Minus' })).toEqual({ 'zoom.in': 'Equal', 'zoom.out': 'Minus', 'range.up': 'None', 'range.down': 'None' })
+    expect(settle({ 'zoom.out': 'Equal' })).toEqual({ 'zoom.out': 'Equal', 'range.down': 'None' }) // − stays the range's, Shift+= the zoom's
+    expect(settle({ 'view.reset': 'Shift+Equal', dump: 'Shift+Minus' })).toEqual({ 'view.reset': 'Shift+Equal', dump: 'Shift+Minus', 'zoom.in': 'None', 'zoom.out': 'None' })
+    expect(settle({ 'look.up': 'Shift+ArrowUp', gear: 'KeyI' })).toEqual({ 'look.up': 'Shift+ArrowUp', gear: 'KeyI', 'tdc.up': 'None', 'radar.bars': 'None' }) // the cursor keys and the bars (#324, #318)
+  })
   it('is laid on every config the engine takes, a visitor\'s cache included, as well as on a load', () => {
     const engine = readFileSync(fileURLToPath(new URL('../game/engine.ts', import.meta.url)), 'utf8')
     const sanitize = engine.slice(engine.indexOf('function sanitize_cfg(){'), engine.indexOf('\nlet dev_cursor'))
-    expect(engine).toContain("import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_succeed } from '../lib/config'") // earth.ts has a settle of its own
+    expect(engine).toContain("import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_succeed, slot as pad_slot, HOLD as PAD_HOLD, LEVELS as PAD_LEVELS } from '../lib/config'") // earth.ts has a settle of its own
     expect(sanitize).toContain('\n\tif(cfg.keys&&typeof cfg.keys==="object") cfg.keys=keys_settle(cfg.keys);')
     expect(sanitize).toContain('\n\tif(cfg.sticks&&typeof cfg.sticks==="object") cfg.sticks=sticks_succeed(cfg.sticks); }')
+    expect(sanitize).toContain('\n\tdelete cfg.vantage;') // the weapon view's camera choice, retired with its key (#315)
   })
   it("counts a key only of a control's own name, never one an object inherits", () => {
     expect(settle({ constructor: 'Shift+Digit1' } as Record<string, string>)['option.cockpit']).toBeUndefined()
@@ -468,6 +548,17 @@ describe('settle', () => {
     expect(settle({ pause: 'Space' })).toEqual({ pause: 'Space' })
     expect(settle({ gear: 'KeyH', hook: 'None' })).toEqual({ gear: 'KeyH', hook: 'None' })
     expect(settle({})).toEqual({})
+  })
+  // The weapon view's camera key (#315) retired with no successor: a layout
+  // saved with it loads with no binding of it, and the key it held goes back
+  // to a control rebind took it from.
+  it("drops the weapon view's camera key, and gives back a default it had taken", () => {
+    expect(settle({ 'option.weapon': 'KeyK' })).toEqual({})
+    expect(settle({ 'option.weapon': 'None', 'view.chase': 'Shift+Digit6' })).toEqual({ 'view.chase': 'Shift+Digit6' })
+    expect(settle({ 'option.weapon': 'KeyK', altitude: 'None' })).toEqual({}) // K is the altitude switch's again
+    expect(settle({ 'option.weapon': 'KeyK', altitude: 'None', gear: 'KeyK' })).toEqual({ altitude: 'None', gear: 'KeyK' })
+    expect(succeed({ pad: { axes: {}, buttons: { 'option.weapon': '4', fire: '0' } } }).pad.buttons).toEqual({ fire: '0' })
+    expect(profileBindings({ air: 'joystick', axes: {}, buttons: { 'option.weapon': 5, fire: 0 } }, { axes: {}, buttons: {} })?.buttons).toEqual({ fire: '0' })
   })
   it('carries a stick button on the display repeater to the HUD view, which steps its overlay', () => {
     const stick = { axes: { pitch: '1' }, buttons: { repeater: '4', fire: '0' } }

@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "கப்பலில் தரையிறங்கும் விகிதம்"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "எதிரி இருப்பிடம்"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "போல்டர்"
@@ -784,6 +788,11 @@ msgstr "உலாவி அறிவிப்புகள்"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "பொத்தான் {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "பொத்தான் {i} பிடித்திருத்தல்"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "தள நிலை சேமிக்கப்பட்டது"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "மறு"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "ரேடார் வரம்பைக் குறைக்க"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "க்ரூவ்வில்"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "அநாமதேய பயனர்கள் உட்பட"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "ரேடார் வரம்பை அதிகரிக்க"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "வலது கியர்"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "ரேடார் பட்டைகள்"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "ரேடார் பயன்முறை (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "ரேடார் மௌனம்"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "வானொலி"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "வானொலி"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "ஆயுதத் தேர்வு தொப்பி"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "ஆயுதக் காட்சி"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "ஆயுதக் காட்சி விருப்பங்கள்"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

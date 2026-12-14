@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Cyfradd glanio ar fwrdd"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "SAFLE'R GELYN"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "Hysbysiadau porwr"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Botwm {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Botwm {i} wedi'i ddal"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "SAFLE'R DEC WEDI'I GADW"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Gwrthod"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Lleihau ystod y radar"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "Yn y rhigol"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Gan gynnwys defnyddwyr dienw"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Cynyddu ystod y radar"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "OLWYN DE"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Bariau sganio'r radar"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Modd y radar (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Radar tawel"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Radio"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "RADIO"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Het dewis arf"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Golwg arf"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Dewisiadau golwg arf"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

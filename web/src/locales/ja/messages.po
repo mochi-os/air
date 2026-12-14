@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "着艦率"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "敵機情報"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "ボルター"
@@ -784,6 +788,11 @@ msgstr "ブラウザ通知"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "ボタン {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "ボタン {i} 長押し"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "デッキ位置を保存しました"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "拒否"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "レーダーレンジを狭める"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "グルーブ"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "匿名ユーザーを含む"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "レーダーレンジを広げる"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "右脚"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "レーダーバー数"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "レーダーモード (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "レーダー停波"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "無線"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "無線"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "武器選択ハット"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "兵装視点"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "兵装視点のオプション"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

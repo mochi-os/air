@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Gemiye iniş oranı"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "DÜŞMAN KONUMU"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "Tarayıcı bildirimleri"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Düğme {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Düğme {i} basılı tut"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "GÜVERTE KONUMU KAYDEDİLDİ"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Reddet"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Radar menzilini azalt"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "Groove'da"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Anonim kullanıcılar dahil"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Radar menzilini artır"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "SAĞ İNİŞ TAKIMI"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Radar tarama satırları"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Radar modu (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Radar sessiz"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Telsiz"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "TELSİZ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Silah seçim şapkası"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Silah görünümü"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Silah görünümü seçenekleri"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

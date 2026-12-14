@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "გემზე დაშვების წილი"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "მტრის მდებარეობა"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "ბოლტერი"
@@ -784,6 +788,11 @@ msgstr "ბრაუზერის შეტყობინებები"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "ღილაკი {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "ღილაკი {i} (ხანგრძლივი დაჭერა)"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "გემბანის პოზიცია შენახული�
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "უარის თქმა"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "რადარის დიაპაზონის შემცირება"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "საბოლოო მიახლოების ხაზზე"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "ანონიმური მომხმარებლების ჩათვლით"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "რადარის დიაპაზონის გაზრდა"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "მარჯვენა შასი"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "რადარის სკანირების ზოლები"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "რადარის რეჟიმი (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "რადარის სიჩუმე"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "რადიო"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "რადიო"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "იარაღის არჩევის ქუდი"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "იარაღის ხედი"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "იარაღის ხედის პარამეტრები"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

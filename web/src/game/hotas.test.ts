@@ -8,6 +8,8 @@ import * as THREE from 'three'
 import ts from 'typescript'
 import { fit, fly, press as work, release, step, type Fitted, type Points } from './cockpit'
 import * as countermeasures from './countermeasures'
+import { HOLD, LEVELS, deviceDefaults, slot } from '../lib/config'
+import { KEY_DEFAULTS } from './keys'
 import { describe, expect, it } from 'vitest'
 
 // The hands and feet on the controls (G2): the stick's trigger and paddle, the
@@ -508,5 +510,116 @@ describe("the stick's bindings", () => {
       const d=pad_bindings(other);
       return { same:a===b, once, saved, roll:c.axes.roll, pitch:c.axes.pitch, fire:c.buttons.fire, other:made, apart:d!==c };`)() as Record<string, unknown>
     expect(r).toEqual({ same: true, once: 1, saved: 2, roll: 'a3', pitch: 'a1', fire: 'b0', other: 3, apart: true })
+  })
+})
+
+// The stick's buttons (#322, #318): pad_press and pad_switch lifted, the actions they work recorded as "ms action
+// down|up", over recorded edge sequences, each sample a time in ms and the buttons down then.
+type Sample = [number, number[]]
+interface Worked { worked: string[]; fired: number[]; levels: { at: number; fire: boolean; release: boolean; looks: Record<string, boolean> }[] }
+// The radio menu (#323) is stubbed: the radio action's press opens or shuts it, a send shuts it, and both are recorded.
+function buttons(bindings: Record<string, string>, samples: Sample[], master = 'nav', changes: Record<number, string> = {}): Worked {
+  return new Function('pad_slot', 'PAD_HOLD', 'PAD_LEVELS', 'bindings', 'samples', 'changes', 'start', `let master=start, pad_fire=false, pad_release=false, now=0, radio_open=false; const pad_buttons={}, pad_looks={}, worked=[], fired=[], levels=[];
+    const trigger_missile=()=>fired.push(now), pad_act=(action,down)=>{ worked.push(now+" "+action+" "+(down?"down":"up")); if(action==="radio"&&down) radio_open=!radio_open; };
+    const radio_shown=()=>radio_open, radio_move=(step)=>worked.push(now+" move "+step), radio_send=()=>{ worked.push(now+" send"); radio_open=false; };
+    ${[lift('PAD_BOUNCE'), lift('pad_switches'), lift('pad_switch'), lift('pad_holding'), lift('pad_press')].join('\n')}
+    const bind={ buttons:bindings };
+    for(const [at,down] of samples){ now=at; if(changes[at]) master=changes[at]; pad_fire=false; pad_release=false; for(const k in pad_looks) pad_looks[k]=false;
+      pad_press({ buttons:Array.from({ length:24 },(_,i)=>({ pressed:down.includes(i) })) },bind,at); levels.push({ at, fire:pad_fire, release:pad_release, looks:{ ...pad_looks } }); }
+    return { worked, fired, levels };`)(slot, HOLD, LEVELS, bindings, samples, changes, master) as Worked
+}
+const VELOCITYONE = 'Turtle Beach VelocityOne Flightstick (Vendor: 10f5 Product: 7055)'
+
+describe("the stick's buttons: a press, a click or a hold (#322), debounced (#318)", () => {
+  it('works a button no hold is bound to on its press, with no wait, as it always has', () => {
+    expect(buttons({ gear: '7' }, [[0, [7]], [16, [7]], [100, []]]).worked).toEqual(['0 gear down', '100 gear up'])
+  })
+
+  it('works the click of a button a hold is bound to on a release inside the threshold, down and up together', () => {
+    expect(HOLD).toBeGreaterThanOrEqual(400)
+    expect(HOLD).toBeLessThanOrEqual(500)
+    expect(buttons({ 'look.target': '15', acquire: '15:hold' }, [[0, [15]], [16, [15]], [200, [15]], [216, []]]).worked).toEqual(['216 look.target down', '216 look.target up'])
+  })
+
+  it('works its hold the moment the threshold passes, not at the release, and nothing more at the release', () => {
+    const { worked } = buttons({ 'look.target': '15', acquire: '15:hold' }, [[0, [15]], [400, [15]], [450, [15]], [900, [15]], [916, []], [1000, []]])
+    expect(worked).toEqual(['450 acquire down', '916 acquire up'])
+  })
+
+  it('reads a level as it stands, never as a hold', () => {
+    const r = buttons({ fire: '17:hold', 'brake.wheel': '17' }, [[0, [17]], [16, [17]], [500, [17]], [516, []]])
+    expect(r.fired).toEqual([0]) // the trigger's press, at once
+    expect(r.levels.map((level) => level.fire)).toEqual([true, true, true, false])
+    expect(r.worked).toEqual(['0 brake.wheel down', '516 brake.wheel up'])
+  })
+
+  it('never reads an unbound action as button 0', () => {
+    expect(buttons({ 'look.target': '', gear: '7' }, [[0, [0]], [100, []]]).worked).toEqual([])
+  })
+
+  it("ignores the thumbwheel click's bounce: chatter on the press, and a phantom press 2 ms after the release", () => {
+    // Measured: 3 of 5 slow clicks sent a phantom second press 4-22 ms long, 2 ms after the release, and the press chattered 2 ms.
+    const bounce: Sample[] = [[0, [14]], [2, []], [4, [14]], [190, []], [192, [14]], [202, []], [260, []]]
+    expect(buttons({ 'radar.bars': '14' }, bounce).worked).toEqual(['0 radar.bars down', '190 radar.bars up'])
+    expect(buttons({ 'radar.bars': '14', lights: '14:hold' }, bounce).worked).toEqual(['190 radar.bars down', '190 radar.bars up']) // one click, never a second
+    expect(buttons({ 'radar.bars': '14' }, [...bounce, [300, [14]], [400, []]]).worked).toEqual(['0 radar.bars down', '190 radar.bars up', '300 radar.bars down', '400 radar.bars up']) // a press past the bounce counts
+  })
+
+  it('works pitch trim on the thumbwheel in NAV and the antenna under an air-to-air master, a held trim let go as the master changes (#318)', () => {
+    const wheel = deviceDefaults(VELOCITYONE).buttons
+    const notches: Sample[] = [[0, [12]], [60, []], [200, [13]], [260, []]]
+    const trims = ['0 trim.down down', '60 trim.down up', '200 trim.up down', '260 trim.up up']
+    expect(buttons(wheel, notches, 'nav').worked).toEqual(trims)
+    expect(buttons(wheel, notches, 'ag').worked).toEqual(trims)
+    for (const master of ['gun', '9m', '120c'])
+      expect(buttons(wheel, notches, master).worked, master).toEqual(['0 antenna.down down', '60 antenna.down up', '200 antenna.up down', '260 antenna.up up'])
+    expect(buttons(wheel, [[0, [12]], [100, [12]], [200, []]], 'nav', { 100: 'gun' }).worked).toEqual(['0 trim.down down', '100 trim.down up', '100 antenna.down down', '200 antenna.down up'])
+  })
+
+  it("looks at the target on a click of the VelocityOne's 16 and acquires on its hold; steps RWS/TWS on 17's click and undesignates on its hold; steps the bars on 15's press (#318)", () => {
+    const stick = deviceDefaults(VELOCITYONE).buttons
+    expect(buttons(stick, [[0, [15, 16]], [200, []]], 'gun').worked).toEqual(['200 look.target down', '200 look.target up', '200 radar.mode down', '200 radar.mode up'])
+    expect(buttons(stick, [[0, [15, 16]], [460, [15, 16]], [700, []]], 'gun').worked).toEqual(['460 acquire down', '460 radar.undesignate down', '700 acquire up', '700 radar.undesignate up'])
+    expect(buttons(stick, [[0, [14]], [100, []]], 'gun').worked).toEqual(['100 radar.bars down', '100 radar.bars up']) // a click now, its hold the radio menu's (#323)
+    expect(buttons(stick, [[0, [0, 1, 2, 3]], [100, []]]).worked).toEqual(['0 override down', '0 atc down', '0 chaff down', '0 flares down', '100 override up', '100 atc up', '100 chaff up', '100 flares up']) // labels 1-4 (#328)
+  })
+
+  it("opens the radio menu on a hold of the VelocityOne's 15, moves its selection on the wheel, forward down, and sends on 15's click (#323)", () => {
+    const stick = deviceDefaults(VELOCITYONE).buttons
+    expect(stick.radio).toBe('14:hold')
+    const open: Sample[] = [[0, [14]], [460, [14]], [600, []]]
+    expect(buttons(stick, [...open, [700, [12]], [760, []], [800, [13]], [860, []], [900, [14]], [1000, []]], 'gun').worked).toEqual(['460 radio down', '600 radio up', '700 move 1', '800 move -1', '1000 send']) // neither the antenna nor the bars while it is open
+    expect(buttons(stick, [...open, [700, [14]], [800, []], [900, [14]], [1000, []], [1100, [12]], [1160, []]], 'nav').worked).toEqual(['460 radio down', '600 radio up', '800 send', '1000 radar.bars down', '1000 radar.bars up', '1100 trim.down down', '1160 trim.down up']) // sent, it is shut: the click and the wheel are theirs again
+    expect(buttons(stick, [[0, [12]], [100, [12, 14]], [560, [12, 14]], [580, [12]], [700, [12]], [760, []], [900, [12]], [960, []]], 'nav').worked).toEqual(['0 trim.down down', '560 radio down', '580 trim.down up', '580 radio up', '900 move 1']) // a trim held as it opens comes up, and moves nothing until the next notch
+    expect(buttons(stick, [...open, [700, [14]], [1150, [14]], [1300, []]], 'gun').worked).toEqual(['460 radio down', '600 radio up', '1150 radio down', '1300 radio up']) // a second hold shuts it
+  })
+
+  it("looks at the target on a click of the standard gamepad's right stick and acquires on its hold; undesignates on back (#333)", () => {
+    const pad = deviceDefaults('Xbox Wireless Controller', 'standard').buttons
+    expect(buttons(pad, [[0, [11]], [150, []]], 'gun').worked).toEqual(['150 look.target down', '150 look.target up'])
+    expect(buttons(pad, [[0, [11]], [460, [11]], [600, []]], 'gun').worked).toEqual(['460 acquire down', '600 acquire up'])
+    expect(buttons(pad, [[0, [8]], [100, []]], 'gun').worked).toEqual(['0 radar.undesignate down', '100 radar.undesignate up'])
+  })
+
+  it('steps the zoom once a notch on a button, its bounce ignored as every button\'s (scan_zoom)', () => {
+    const zoomed = new Function('pad_slot', 'samples', `let now=0; const performance={ now:()=>now }, pad_buttons={}, steps=[]; const zoom_step=(d)=>steps.push(now+" "+d);
+      ${[lift('PAD_BOUNCE'), lift('pad_switches'), lift('pad_switch'), lift('scan_zoom')].join('\n')}
+      for(const [at,down] of samples){ now=at; scan_zoom({ buttons:Array.from({ length:24 },(_,i)=>({ pressed:down.includes(i) })) },{ buttons:{ 'zoom.in':'12', 'zoom.out':'13' } }); }
+      return steps;`)(slot, [[0, [12]], [30, []], [32, [12]], [42, []], [150, [13]], [152, []], [154, [13]], [180, []], [300, [12]], [330, []]]) as string[]
+    expect(zoomed).toEqual(['0 1', '150 -1', '300 1'])
+  })
+
+  it("replays a carried action's current key, and works the keyless ones on the press (pad_act)", () => {
+    const r = new Function('KEYS', `const cfg={ view:"hud", keys:{ acquire:"KeyQ" } }, sent=[], acted=[];
+      ${lift('key_of')}
+      const target={ dispatchEvent:(e)=>sent.push(e.type+" "+(e.shiftKey?"Shift+":"")+e.code) }, window=target, document=target, stage=target;
+      class KeyboardEvent { constructor(type,o){ this.type=type; Object.assign(this,o); } }
+      const set_view=(v,s)=>acted.push(v+" "+s), pit_press=(n)=>acted.push(n), trim_reset=()=>acted.push("trim");
+      ${lift('pad_act')}
+      pad_act("radar.mode",true); pad_act("radar.mode",false); pad_act("acquire",true); pad_act("view",true); pad_act("view",false);
+      return { sent:[...new Set(sent)], acted };`)(KEY_DEFAULTS) as { sent: string[]; acted: string[] }
+    expect(r.sent).toEqual(['keydown Shift+KeyV', 'keyup Shift+KeyV', 'keydown KeyQ']) // the RWS/TWS key, and acquire as the player rebound it
+    expect(r.acted).toEqual(['cockpit stick'])
+    expect(source).toMatch(/\n\t\tpad_press\(pad,bind,performance\.now\(\)\);/) // every frame read_input sees the stick
   })
 })

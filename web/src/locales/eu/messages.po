@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Ontzi gaineko lurreratze-tasa"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "ETSAIAREN KOKAPENA"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "Nabigatzaile jakinarazpenak"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "{i}. botoia"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "{i}. botoiari eutsi"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "BIZKARREKO POSIZIOA GORDETA"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Ukatu"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Radarraren irismena txikitu"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "Groove-an"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Erabiltzaile anonimoak barne"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Radarraren irismena handitu"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "ESKUIN TREN"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Radarraren eskaneatze-barrak"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Radarraren modua (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Radar isila"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Irratia"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "IRRATIA"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Arma hautatzeko txapela"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Arma-ikuspegia"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Arma-ikuspegiaren aukerak"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

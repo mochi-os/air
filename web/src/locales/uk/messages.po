@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Частка посадок на палубу"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "ДЕ ПРОТИВНИК"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "БОЛТЕР"
@@ -784,6 +788,11 @@ msgstr "Сповіщення браузера"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Кнопка {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Кнопка {i}, утримання"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "ПОЗИЦІЮ НА ПАЛУБІ ЗБЕРЕЖЕНО"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Відхилити"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Зменшити дальність радара"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "На посадковій прямій"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Включно з анонімними користувачами"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Збільшити дальність радара"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "ПРАВ ШАСІ"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Рядки огляду радара"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Режим радара (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Мовчання радара"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Радіо"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "РАДІО"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Капелюшок вибору зброї"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Вид зі зброї"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Параметри виду зі зброї"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

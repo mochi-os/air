@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Taxa de apontagem"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "POSIÇÃO DO INIMIGO"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "Notificações do navegador"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Botão {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Botão {i} (manter premido)"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "POSIÇÃO NO CONVÉS GUARDADA"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Recusar"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Reduzir alcance do radar"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "No groove"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Incluindo utilizadores anónimos"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Aumentar alcance do radar"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "TREM DIR"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Barras do radar"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Modo do radar (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Radar em silêncio"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Rádio"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "RÁDIO"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Chapéu de seleção de arma"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Vista da arma"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Opções da vista da arma"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

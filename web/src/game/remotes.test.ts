@@ -129,12 +129,11 @@ describe('the weapon view', () => {
   type Rig = {
     zoom: (fov: number) => void
     press: () => void
-    shift: () => void
     frame: (t: number) => void
     note: (t: number) => void
     darts: () => Round[]
     watched: () => number
-    flying: () => { key: string; age: number; aim: unknown; motion?: unknown; name?: string; track?: unknown; forecast?: unknown }[]
+    flying: () => { key: string; age: number; aim: unknown; name?: string; track?: unknown; forecast?: unknown }[]
     replay: (list: Round[]) => void
     seek: () => void
     stale: () => void
@@ -145,7 +144,7 @@ describe('the weapon view', () => {
     time: (t: number) => void
     forecasts: () => number
     predicted: () => unknown[][]
-    state: () => { view: string; watch: string | null; ended: number | null; vantage: string; notices: string[]; saved: unknown[]; looked: number[][]; eyes: number[][] }
+    state: () => { view: string; watch: string | null; ended: number | null; notices: string[]; saved: unknown[]; looked: number[][]; eyes: number[][] }
   }
   // rig lifts the view's engine half with the real views.ts beneath it: the
   // single player's rounds, or a match's darts, and the view it starts in.
@@ -163,7 +162,7 @@ describe('the weapon view', () => {
       'saved_cfg',
       'jets',
       'fire',
-      `const { follow, newer, foremost, retake, vantage_load, vantage_next, vantage_place, watch_on, framing, anchored } = views
+      `const { follow, newer, foremost, retake, vantage, watch_on, anchored } = views
        const D2R=Math.PI/180, view_field=()=>45
        const files=fire.files||{}, predicted=[], RADAR={ silent:()=>!!fire.silent }
        const radar_target=(id)=>(fire.stale||[]).includes(String(id))?null:files[id]||null, filed=(id)=>files[id]||null
@@ -178,7 +177,7 @@ describe('the weapon view', () => {
        const set_view=(v)=>{ if(v!=="weapon") watch=null; cfg.view=v; }
        const camera={ fov:45, position:{ x:0, y:0, z:0, set(x,y,z){ eyes.push([x,y,z]); this.x=x; this.y=y; this.z=z; return this; } }, up:{ set(){} }, lookAt:(x,y,z)=>looked.push([x,y,z]) }
        const camera_floor=(p)=>p, drifted=(t)=>({ ...t.bloom })
-       ${line('let watch=null, rewatch=false, vantage=vantage_load(cfg);')}
+       ${line('let watch=null, rewatch=false;')}
        ${line('const dart_seen=new Map();')}
        ${line('const decoyed=new WeakMap();')}
        ${line('const CHAFF_HELD=')}
@@ -186,12 +185,12 @@ describe('the weapon view', () => {
        ${line('const forecasts=new Map(), FORECAST=')}
        ${line('let weapon_sight=null;')}
        ${line('let forecast_turn=0, forecast_made=')}
-       ${['dart_note', 'watched_dart', 'weapon_aim', 'on_chaff', 'weapon_motion', 'tracked', 'forecast', 'weapons_flying', 'weapon_press', 'vantage_press', 'weapon_camera', 'weapon_look'].map(lift).join('\n')}
-       return { press:()=>weapon_press("key"), shift:()=>vantage_press("key"), frame:(t)=>{ sim_time=t; weapon_camera(); }, note:(t)=>{ sim_time=t; dart_note(); },
+       ${['dart_note', 'watched_dart', 'weapon_aim', 'on_chaff', 'tracked', 'forecast', 'weapons_flying', 'weapon_press', 'weapon_camera', 'weapon_look'].map(lift).join('\n')}
+       return { press:()=>weapon_press("key"), frame:(t)=>{ sim_time=t; weapon_camera(); }, note:(t)=>{ sim_time=t; dart_note(); },
          flying:()=>weapons_flying(),
          darts:()=>net.darts, watched:()=>watched_dart(), replay:(list)=>{ playback={}; playback_weapons=list; }, seek:()=>{ rewatch=!!watch; }, stale:()=>{ net.dartsAt=performance.now()-1500; },
          zoom:(fov)=>{ camera.fov=fov; weapon_look(); }, turn:()=>{ forecast_turn++; }, fired:(key,track)=>dart_fired.set(key,{ track, at:sim_time }), crash:(t)=>{ crash_t=t; }, time:(t)=>{ sim_time=t; }, forecasts:()=>forecasts.size, predicted:()=>predicted, designated:()=>[...dart_fired.keys()],
-         state:()=>({ view:cfg.view, watch:watch&&watch.key, ended:watch&&watch.ended, vantage, notices, saved, looked, eyes }) }`
+         state:()=>({ view:cfg.view, watch:watch&&watch.key, ended:watch&&watch.ended, notices, saved, looked, eyes }) }`
     )(views, missiles, darts, view, cfg, jets, fire) as Rig
   const bandit = { pos: { x: 5000, y: 3000, z: 0 }, velx: -200, vely: 0, velz: 0, group: { visible: true } }
   const heater = (flew: number, extra: Round = {}): Round => ({ active: true, enemy: false, kind: '9m', flew, px: 0, py: 3000, pz: 0, vx: 300, vy: 0, vz: 0, target: bandit, loose: false, blind: 0, ...extra })
@@ -253,20 +252,17 @@ describe('the weapon view', () => {
     r.frame(7)
     expect(r.state()).toMatchObject({ view: 'weapon', watch: 'm1', ended: null })
   })
-  it('opens behind the round, moves the camera on Shift+6, saving it, and places it there', () => {
-    const r = rig([heater(1)])
-    r.press()
-    r.frame(1)
-    expect(r.state().eyes[0]).toEqual([-15, 3003, 0]) // behind the round, above the line (#298)
-    r.shift()
-    r.frame(2)
-    expect(r.state()).toMatchObject({ vantage: 'weapon', saved: [{ vantage: 'weapon' }] })
-    expect(r.state().eyes[1]).toEqual([2, 3000, 0]) // just ahead of its nose
-    r.shift()
-    r.frame(3)
-    expect(r.state()).toMatchObject({ vantage: 'target', saved: [{ vantage: 'weapon' }, { vantage: 'target' }] })
-    expect(r.state().eyes[2]).toEqual([5030, 3006, 0]) // beyond the bandit
-    expect(r.state().looked[2]).toEqual([0, 3000, 0]) // looking back at the round
+  // One camera (#315): behind the round and above its line, whatever a config
+  // saved before it chose, and nothing saved.
+  it('stands behind the round, above its line, looking at the bandit', () => {
+    for (const saved of [{}, { vantage: 'weapon' }, { vantage: 'target' }]) {
+      const r = rig([heater(1)], 'hud', [], saved)
+      r.press()
+      r.frame(1)
+      expect(r.state().eyes[0]).toEqual([-25, 3002.5, 0])
+      expect(r.state().looked[0]).toEqual([5000, 3000, 0])
+      expect(r.state().saved).toEqual([])
+    }
   })
   // The zoom from behind (#308): the camera turns toward the round by the field
   // it has against the view's 45 degrees at 1x, so the round keeps its place on
@@ -276,7 +272,7 @@ describe('the weapon view', () => {
     r.press()
     r.frame(1)
     expect(r.state().looked[0]).toEqual([5000, 3000, 0]) // at 1x, the composition: the bandit ahead
-    const eye = [-15, 3003, 0], round = [0, 3000, 0]
+    const eye = [-25, 3002.5, 0], round = [0, 3000, 0]
     const angle = (look: number[]) => {
       const u = look.map((v, i) => v - eye[i]), w = round.map((v, i) => v - eye[i])
       return Math.acos(u.reduce((sum, v, i) => sum + v * w[i], 0) / (Math.hypot(...u) * Math.hypot(...w)))
@@ -288,30 +284,22 @@ describe('the weapon view', () => {
       expect(Math.tan(angle(look)) / Math.tan((22.5 / z) * D), `zoom ${z}`).toBeCloseTo(Math.tan(off) / Math.tan(22.5 * D), 6)
       expect(look[2]).toBeCloseTo(0, 9)
     }
-    const near = { ...bandit, pos: { x: 600, y: 3000, z: 0 }, velx: 0 }
-    const nose = rig([heater(1, { target: near })]) // the endgame on its nose: the view looks ahead by design
-    nose.press()
-    nose.frame(1)
-    nose.zoom(45 / 4)
-    expect(nose.state().looked[1]).toEqual([600, 3000, 0])
   })
   it('aims the weapon view again once the frame has set its field', () => {
     const lines = engine.split('\n'), field = lines.findIndex((l) => l.includes('const fov=view_field()/view_zoom;'))
     expect(field, 'the frame sets the field from the view and the zoom').toBeGreaterThan(-1)
     expect(lines[field + 1]).toContain('if(running&&cfg.view==="weapon") weapon_look();')
   })
-  // The endgame (#298): from behind, the camera moves onto the nose for the
-  // last seconds; a pilot who chose the view from the target keeps it.
-  it('closes onto the nose for the last seconds before the round arrives', () => {
-    const near = { ...bandit, pos: { x: 600, y: 3000, z: 0 }, velx: 0 }
+  // The endgame (#315): the camera stays behind the round to the burst, the
+  // round in frame and the zoom held on it, where it moved onto the nose before.
+  it('stays behind the round in the last seconds before it arrives', () => {
+    const near = { ...bandit, pos: { x: 600, y: 3000, z: 0 }, velx: 0 } // two seconds off at 300 m/s
     const r = rig([heater(1, { target: near })])
     r.press()
     r.frame(1)
-    expect(r.state().eyes[0]).toEqual([2, 3000, 0])
-    const kept = rig([heater(1, { target: near })], 'hud', [], { vantage: 'target' })
-    kept.press()
-    kept.frame(1)
-    expect(kept.state().eyes[0]).toEqual([630, 3006, 0])
+    expect(r.state().eyes[0]).toEqual([-25, 3002.5, 0])
+    r.zoom(45 / 4)
+    expect(r.state().looked[1][1]).toBeLessThan(3000) // turned down toward the round, not straight ahead
   })
   // What the cockpit knows of its rounds (#309): the radar's trackfile of the
   // jet each was fired at, and for an AIM-120 the fire control's forecast,
@@ -447,18 +435,13 @@ describe('the weapon view', () => {
     expect(burst([{ kind: 'destruct', slot: 2, position: [10, 20, 30] }])).toEqual([])
     expect(burst([{ kind: 'destruct', slot: 7 }])).toEqual([])
   })
-  it('gives the speed of what a round guides on, and none for a flare or a chaff cloud', () => {
-    expect(rig([heater(1)]).flying()[0].motion).toEqual({ x: -200, y: 0, z: 0 })
-    expect(rig([heater(1, { blind: 1, lx: 1, ly: 2, lz: 3 })]).flying()[0].motion).toBeNull()
-    expect(rig([heater(1, { loose: true })]).flying()[0].motion).toBeNull()
-  })
   it("looks at the jet the server names for a match's own AMRAAM, and at nothing on chaff or a jet unseen", () => {
     const dart = (extra: Round) => ({ position: [0, 3000, 0], velocity: [300, 0, 0], shooter: 3, radar: true, number: 7, target: 5, seeker: 2, chaff: false, ...extra })
     const jet = { pos: { x: 9000, y: 3100, z: 50 }, velx: -250, vely: 0, velz: 5, group: { visible: true } }
     const first = (extra: Round, jets: Record<number, Round> = { 5: jet }) => rig([], 'hud', [dart(extra)], {}, jets).flying()[0]
-    expect(first({})).toMatchObject({ key: 'd7', aim: { x: 9000, y: 3100, z: 50 }, motion: { x: -250, y: 0, z: 5 }, name: 'AIM-120C' })
-    expect(first({ chaff: true, seeker: 1 })).toMatchObject({ aim: null, motion: null })
-    expect(first({}, { 5: { ...jet, group: { visible: false } } })).toMatchObject({ aim: null, motion: null })
+    expect(first({})).toMatchObject({ key: 'd7', aim: { x: 9000, y: 3100, z: 50 }, name: 'AIM-120C' })
+    expect(first({ chaff: true, seeker: 1 })).toMatchObject({ aim: null })
+    expect(first({}, { 5: { ...jet, group: { visible: false } } })).toMatchObject({ aim: null })
     expect(first({ target: -1, seeker: 0 })).toMatchObject({ aim: null })
   })
   it("marks and forecasts a match's own AMRAAM on the file our fox3 says it was fired on, whatever the server's round goes for", () => {
@@ -491,17 +474,17 @@ describe('the weapon view', () => {
   it("captions the round with the fire control's countdown and boxes the radar's file with its range, while it flies", () => {
     const drawn = new Function(
       'views',
-      `const { framing, countdown, spent } = views
+      `const { countdown, spent } = views
        const texts=[], boxes=[], projected=[]
        const hctx={ save(){}, restore(){}, setLineDash(){}, strokeRect:(x,y,w,h)=>boxes.push([x,y,w,h]), fillText:(t)=>texts.push(t) }
        const THREE={ Vector3: class { set(x,y,z){ this.x=x; this.y=y; this.z=z; return this; } } }
        const proj_point=(v,out)=>{ projected.push([v.x,v.y,v.z]); return v.x>0?(out[0]=400,out[1]=300,out):null; }
        const GR="#0f0", HW=800, HH=600, translate=(t)=>"<"+t+">"
-       let vantage="behind", watch={ key:"m0", age:75.6, position:{ x:0, y:3000, z:0 }, velocity:{ x:300, y:0, z:0 }, aim:{ x:900, y:2950, z:0 }, track:{ x:3704, y:3000, z:0 }, forecast:{ active:0, impact:11.2 }, name:"AIM-120C", ended:null, back:"hud" }
+       let watch={ key:"m0", age:75.6, position:{ x:0, y:3000, z:0 }, velocity:{ x:300, y:0, z:0 }, aim:{ x:900, y:2950, z:0 }, track:{ x:3704, y:3000, z:0 }, forecast:{ active:0, impact:11.2 }, name:"AIM-120C", ended:null, back:"hud" }
        ${line('const _weapon_aim=')}
        ${lift('weapon_overlay')}
        const take=()=>{ weapon_overlay(); const seen={ texts:[...texts], boxes:[...boxes] }; texts.length=0; boxes.length=0; return seen; }
-       const flying=take(); vantage="target"; const beyond=take(); vantage="behind"
+       const flying=take()
        watch={ ...watch, track:null, forecast:{ active:6.1, impact:30 }, age:4 }; const blind=take()
        watch={ ...watch, forecast:{ active:0, impact:0 } }; const arrived=take()
        watch={ ...watch, forecast:null, name:"AIM-9M" }; const heater=take()
@@ -509,11 +492,10 @@ describe('the weapon view', () => {
        watch={ ...watch, name:"AIM-120C", age:99.9, forecast:{ active:0, impact:0.4 } }; const last=take()
        watch={ ...watch, age:100 }; const flat=take()
        watch={ ...watch, ended:3 }; const gone=take()
-       return { flying, beyond, blind, arrived, heater, burnt, last, flat, gone, projected }`
+       return { flying, blind, arrived, heater, burnt, last, flat, gone, projected }`
     )(views)
     expect(drawn.flying).toEqual({ texts: ['2.0 NM', 'AIM-120C · 1:15 · 12 TTG'], boxes: [[386, 286, 28, 28]] })
     expect(drawn.projected).toEqual([[3704, 3000, 0]]) // the box rides the radar's file, never the chaff the round took
-    expect(drawn.beyond).toEqual({ texts: ['AIM-120C · 1:15 · 12 TTG'], boxes: [] }) // from the target the jet is 30 m off
     expect(drawn.blind).toEqual({ texts: ['AIM-120C · 0:04 · 7 ACT'], boxes: [] }) // the radar has lost him: the countdown runs on
     expect(drawn.arrived).toEqual({ texts: ['AIM-120C · 0:04'], boxes: [] })
     expect(drawn.heater).toEqual({ texts: ['AIM-9M · 0:04'], boxes: [] })
@@ -581,7 +563,7 @@ describe('the weapon view', () => {
   })
   it('takes the round up again where a seek back or forward puts it, paused or not', () => {
     const round = (age: number, x: number) => ({ key: 'r5', age, position: { x, y: 3000, z: 0 }, velocity: { x: 300, y: 0, z: 0 }, aim: null })
-    const r = rig([], 'chase', [], { vantage: 'behind' })
+    const r = rig([], 'chase')
     r.replay([round(6, 1800)])
     r.press()
     r.frame(20)
@@ -589,7 +571,7 @@ describe('the weapon view', () => {
     r.seek()
     r.frame(20) // paused: the world's time stands
     expect(r.state()).toMatchObject({ view: 'weapon', watch: 'r5', ended: null })
-    expect(r.state().eyes[r.state().eyes.length - 1]).toEqual([585, 3003, 0])
+    expect(r.state().eyes[r.state().eyes.length - 1]).toEqual([575, 3002.5, 0])
     r.replay([]) // forward past its end, paused
     r.seek()
     r.frame(20)
@@ -1367,13 +1349,13 @@ function replay(text: string, view = 'chase') {
     out.seek(t)
     vars.playback_held = false // the end holds it
   }
-  return { step, through, blasts, drawn, seek, duration, group: ownship.group, weapons: () => vars.playback_weapons as { key: string; aim: unknown; motion: { x: number; y: number; z: number } | null; name: string; track: unknown; forecast: { active: number; impact: number } | null }[], jet: (id: number) => (vars.playback_jets as Map<number, { pos: THREE.Vector3 }>).get(id)! }
+  return { step, through, blasts, drawn, seek, duration, group: ownship.group, weapons: () => vars.playback_weapons as { key: string; aim: unknown; name: string; track: unknown; forecast: { active: number; impact: number } | null }[], jet: (id: number) => (vars.playback_jets as Map<number, { pos: THREE.Vector3 }>).get(id)! }
 }
 const many = (n: number, data: Life): Life[] => Array.from({ length: n }, () => data)
 
 // A replay's weapon view (#298) reads each of the pilot's rounds from the
 // recording: its name for the caption, the jet it is locked to, which it looks
-// at, with that jet's speed for the endgame, and what the cockpit knew of it
+// at, and what the cockpit knew of it
 // (#309): the radar's file on the jet it was fired at, by the AIM-120's recorded
 // support or the radar's own lock for a 9M, and the AIM-120's countdown.
 describe("a replay's weapon view", () => {
@@ -1395,8 +1377,8 @@ describe("a replay's weapon view", () => {
     r.through(0.25)
     const [round] = r.weapons()
     expect(round).toMatchObject({ key: 'r300', name: 'AIM-120C' })
-    expect(round.aim).not.toBeNull()
-    expect(Math.hypot(round.motion!.x, round.motion!.y, round.motion!.z)).toBeCloseTo(200, -1) // the jet's 20 m each tenth of a second
+    const jet = r.jet(12).pos
+    expect(round.aim).toEqual({ x: jet.x, y: jet.y, z: jet.z })
   })
   it('marks the jet a round was fired at while the radar held him, and counts the AIM-120 down', () => {
     const at = (k: number, lane: number, x = 20 * k) => point(theatre.outward, { x, y: 3000, z: 500 * lane })

@@ -331,6 +331,102 @@ describe('TWS', () => {
   })
 })
 
+// The antenna's elevation (#327), which the attack format's caret shows: the
+// bar being scanned, the top one first, stepping down a beam at each turn.
+describe('the antenna elevation', () => {
+  const D = Math.PI / 180
+  it('points at the bar it is scanning, a beam apart about the antenna, top bar first', () => {
+    for (const [bars, tilt] of [[2, 0], [1, 10], [3, -20], [0, 30]] as const) {
+      const radar = new Radar()
+      radar.bars = bars
+      radar.elevation = tilt * D
+      swept(radar, [], 0.05) // aims the scan
+      const count = radar.count(), seen: number[] = []
+      for (let k = 0; k < count; k++) {
+        seen.push(radar.beam())
+        const direction = radar.direction
+        while (radar.direction === direction) radar.step(1 / 60, own, [], always) // to the next turn
+      }
+      const want = Array.from({ length: count }, (_, k) => tilt * D + ((count - 1) / 2 - k) * 3.3 * D)
+      seen.forEach((elevation, k) => expect(elevation, `${BARS[bars]} bars at ${tilt}°, bar ${k}`).toBeCloseTo(want[k], 3))
+      expect(radar.beam(), 'round again to the top bar').toBeCloseTo(want[0], 3)
+    }
+  })
+  it('takes the top bar when fewer bars are scanned than the bar it was on', () => {
+    const radar = new Radar()
+    radar.bars = 3
+    radar.bar = 4
+    radar.bars = 1 // two bars
+    expect(radar.beam()).toBeCloseTo(radar.centre.elevation + 1.65 * D, 4)
+  })
+})
+
+// Latent TWS (#325): RWS builds trackfiles from its paints in the background,
+// for the format to show under the cursor, and leaves everything else as RWS:
+// the scan, the ladder, and the trackfiles the L&S, the shots and the picture
+// read.
+describe('latent TWS', () => {
+  it('builds a latent trackfile from each RWS paint, freshened by the next, and no trackfile', () => {
+    const radar = new Radar()
+    radar.bars = 0
+    let paints = 0
+    swept(radar, [beam], 6, () => (paints++, 0))
+    expect(radar.latent.length).toBe(1)
+    const file = radar.latent[0]
+    expect([file.id, file.x, file.y, file.z, file.vx, file.vy, file.vz]).toEqual([7, beam.x, beam.y, beam.z, 250, 0, 0])
+    expect(paints).toBeGreaterThan(1)
+    expect(file.hits).toBe(paints) // one per paint
+    expect(file.at).toBe(Math.max(...radar.bricks.map((b) => b.at))) // its newest paint
+    expect([radar.tracks, radar.ls, radar.stt]).toEqual([[], null, null])
+  })
+  it('ages a latent trackfile as TWS ages its trackfiles', () => {
+    const rws = new Radar()
+    rws.bars = 0
+    const tws = new Radar()
+    tws.mode = 'tws'
+    tws.bars = 0
+    swept(rws, [beam], 4)
+    swept(tws, [beam], 4)
+    const latent = rws.latent[0].at, filed = tws.tracks[0].at
+    for (let i = 0; i < 10 * 60; i++) {
+      rws.step(1 / 60, own, [], always)
+      tws.step(1 / 60, own, [], always)
+      expect(rws.latent.length).toBe(rws.time - latent < 8 ? 1 : 0)
+      expect(tws.tracks.length).toBe(tws.time - filed < 8 ? 1 : 0) // the same eight seconds
+    }
+    expect(rws.latent).toEqual([])
+  })
+  it('scans as RWS does: the full width and bars asked, on the nose, however many latent trackfiles it holds', () => {
+    const off = { ...beam, id: 8, x: 15 * NM * Math.sin(0.5), z: -15 * NM * Math.cos(0.5), vx: 0, vz: 250 }
+    const radar = new Radar()
+    radar.bars = 3
+    swept(radar, [beam, off], radar.frame() + 1)
+    expect(radar.latent.map((t) => t.id).sort()).toEqual([7, 8])
+    expect([radar.half(), radar.count(), radar.frame()]).toEqual([WIDTHS[0], 6, (6 * 2 * WIDTHS[0]) / 1.31])
+    expect(radar.centre).toEqual({ azimuth: 0, elevation: 0 })
+  })
+  it('climbs no ladder on them: an RWS designation locks straight away, and TWS builds none', () => {
+    const radar = new Radar()
+    radar.bars = 0
+    swept(radar, [beam], 6)
+    expect(radar.latent.length).toBe(1)
+    expect(radar.designate(7)).toBe(true)
+    expect([radar.ls, radar.stt]).toEqual([7, 7])
+    const tws = new Radar()
+    tws.mode = 'tws'
+    swept(tws, [beam], 6)
+    expect([tws.tracks.length, tws.latent.length]).toEqual([1, 0])
+  })
+  it('keeps none in the air-to-ground modes', () => {
+    const radar = new Radar()
+    radar.bars = 0
+    swept(radar, [beam], 6)
+    radar.surface = true
+    swept(radar, [beam], 0.1)
+    expect(radar.latent).toEqual([])
+  })
+})
+
 // The server's bots fly the same radar (world games/air/hunt.go, extent and
 // probability), and the two must agree on where a jet paints: a client that
 // saw a bandit past the bot's edge, or short of it, fought a different radar

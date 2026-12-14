@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Tingkat pendaratan di kapal"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "POSISI MUSUH"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "Notifikasi browser"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Tombol {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Tombol {i} ditahan"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "POSISI DEK TERSIMPAN"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Tolak"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Kurangi jangkauan radar"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "Di groove"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Termasuk pengguna anonim"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Tambah jangkauan radar"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "RODA KANAN"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Baris pemindaian radar"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Mode radar (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Radar senyap"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Radio"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "RADIO"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Topi pilih senjata"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Tampilan senjata"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Opsi tampilan senjata"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

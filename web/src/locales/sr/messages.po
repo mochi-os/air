@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Стопа слетања на брод"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "ПОЛОЖАЈ НЕПРИЈАТЕЉА"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "БОЛТЕР"
@@ -784,6 +788,11 @@ msgstr "Обавештења прегледача"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Дугме {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Дугме {i}, држање"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "ПОЗИЦИЈА НА ПАЛУБИ САЧУВАНА"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Одбиј"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Смањи домет радара"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "У груву"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Укључујући анонимне кориснике"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Повећај домет радара"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "Д ШАСИЈА"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Линије скенирања радара"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Режим радара (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Радарска тишина"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Радио"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "РАДИО"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Капица за избор оружја"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Поглед оружја"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Опције погледа оружја"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Ráta tuirlingthe ar bord"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "SUÍOMH AN NAMHAD"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "Fógraí brabhsálaí"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Cnaipe {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Cnaipe {i} coinnithe"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "SUÍOMH DEICE SÁBHÁILTE"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Diúltaigh"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Laghdaigh raon an radair"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "Sa groove"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Úsáideoirí gan ainm san áireamh"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Méadaigh raon an radair"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "ROTH DEAS"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Línte scanadh an radair"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Mód an radair (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Radar ciúin"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Raidió"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "RAIDIÓ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Hata roghnaithe airm"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Amharc airm"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Roghanna amharc airm"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

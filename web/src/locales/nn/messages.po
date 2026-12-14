@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Del landingar om bord"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "POSISJONEN TIL FIENDEN"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "Nettlesarvarsel"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Knapp {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Knapp {i} (hald inne)"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "DEKKSPOSISJON LAGRA"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Avslå"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Reduser radarrekkjevidda"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "I groove"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Inkludert anonyme brukarar"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Auk radarrekkjevidda"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "H HJUL"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Skannelinjer for radaren"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Radarmodus (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Radarstille"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Radio"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "RADIO"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Våpenvalhatt"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Våpenvising"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Alternativ for våpenvising"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

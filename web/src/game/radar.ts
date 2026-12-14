@@ -449,9 +449,10 @@ export class Radar {
   direction = 1
   bricks: Brick[] = []
   tracks: Track[] = []
+  latent: Track[] = [] // RWS's latent TWS (#325): trackfiles built from its paints in the background, aged as TWS's are, for the format to show under the cursor; no L&S, lock, shot or picture reads them
   ls: number | string | null = null // launch & steering trackfile (TWS)
   stt: number | string | null = null // the hard lock
-  acm: 'bst' | 'vacq' | 'hacq' | 'lacq' | 'wacq' = 'bst' // armed ACM condition, used by the acquire flow; HACQ in VACQ's place while the helmet slaves the radar, and HACQ or LACQ from BST (helmet.ts)
+  acm: 'bst' | 'vacq' | 'hacq' | 'lacq' | 'wacq' | 'gacq' = 'bst' // armed ACM condition, used by the acquire flow; HACQ in VACQ's place while the helmet slaves the radar, and HACQ or LACQ from BST (helmet.ts); GACQ commanded by selecting the gun (#334)
   auto = false // the ACM condition is commanded: the radar runs the cone itself and locks the first target in it, until deselected
   memory = 0 // seconds the STT has coasted without real data (0 = tracking); MEM shows past zero
   strobes: number[] = [] // azimuths of jamming emitters this step (#31): bearing-only spokes, range unknown
@@ -491,6 +492,15 @@ export class Radar {
   // either side of the centre.
   coverage(): number {
     return (this.count() * BEAM) / 2
+  }
+
+  // beam: the elevation the antenna points at in search, rad: the bar it is
+  // scanning, stacked a beam apart about the scan's centre, the top bar first
+  // (#327).
+  beam(): number {
+    const count = this.count()
+    const bar = this.bar < count ? this.bar : 0 // a bar past a narrowed count is the top one, as step() takes it
+    return this.centre.elevation + ((count - 1) / 2 - bar) * BEAM
   }
 
   // aim points the scan: TWS centres it on the L&S trackfile, carried on from
@@ -544,6 +554,7 @@ export class Radar {
     this.tracks = this.tracks.filter(
       (t) => this.time - t.at < TRACK_AGE || t.id === this.stt
     )
+    this.latent = this.latent.filter((t) => this.time - t.at < TRACK_AGE)
     if (
       this.ls != null &&
       this.stt == null &&
@@ -567,6 +578,7 @@ export class Radar {
       this.stt = null
       this.ls = null
       this.tracks = []
+      this.latent = []
       this.bricks = []
       this.memory = 0
       this.auto = false
@@ -623,7 +635,7 @@ export class Radar {
     if (this.bar >= count) this.bar = 0
     // Each sweep scans one bar, top to bottom, and the antenna steps a bar at
     // every turn: one frame sweeps every bar once.
-    const level = this.centre.elevation + ((count - 1) / 2 - this.bar) * BEAM
+    const level = this.beam()
     let az = this.sweep + this.direction * SWEEP * dt
     let turned = false
     if (az > this.centre.azimuth + half) {
@@ -652,7 +664,7 @@ export class Radar {
       const detection = detect_range(own, target)
       if (g.range >= detection) continue
       if (random() > paint_probability(g.range, detection)) continue
-      if (this.mode === 'rws')
+      if (this.mode === 'rws') {
         this.paint({
           id: target.id,
           azimuth: g.azimuth,
@@ -661,7 +673,8 @@ export class Radar {
           x: target.x,
           z: target.z,
         })
-      else this.fix(target)
+        this.fix(target, this.latent) // the same paint opens or freshens its latent trackfile (#325)
+      } else this.fix(target)
     }
     this.sweep = az
     if (turned) this.bar = (this.bar + 1) % count
@@ -680,8 +693,10 @@ export class Radar {
     this.bricks.push(brick)
   }
 
-  private fix(target: RadarTarget): void {
-    const existing = this.tracks.find((t) => t.id === target.id)
+  // fix opens or freshens target's trackfile in files: the trackfiles, or RWS's
+  // latent ones.
+  private fix(target: RadarTarget, files: Track[] = this.tracks): void {
+    const existing = files.find((t) => t.id === target.id)
     if (existing) {
       existing.x = target.x
       existing.y = target.y
@@ -692,7 +707,7 @@ export class Radar {
       existing.at = this.time
       existing.hits++
     } else
-      this.tracks.push({
+      files.push({
         id: target.id,
         x: target.x,
         y: target.y,

@@ -13,6 +13,115 @@ export interface StickBindings {
   buttons: Record<string, string>
 }
 
+// A button binding names a button by its raw index, "15", or its HOLD, "15:hold"
+// (#322); a value may list several, comma-separated. A plain index is the
+// button's press while no hold is bound to it, and its click once one is: the
+// button then waits, working its click on a release inside HOLD and its hold
+// the moment HOLD passes (engine.ts pad_press). A level (LEVELS) reads its
+// button as it stands, so it takes no hold, and a button a hold is bound to
+// carries none.
+export const HOLD = 450 // ms
+export const LEVELS = new Set([
+  'fire',
+  'release',
+  'brake.wheel',
+  'pitch.up',
+  'pitch.down',
+  'roll.left',
+  'roll.right',
+  'yaw.left',
+  'yaw.right',
+  'throttle.up',
+  'throttle.down',
+  'trim.up',
+  'trim.down',
+  'trim.left',
+  'trim.right',
+  'override',
+  'tdc.up',
+  'tdc.down',
+  'tdc.left',
+  'tdc.right',
+  'heading.left',
+  'heading.right',
+  'course.left',
+  'course.right',
+  'lights.test',
+  'jettison.emergency',
+  'look.up',
+  'look.down',
+  'look.left',
+  'look.right',
+  'zoom.in', // a notch on the press, scanned apart from the loop (engine.ts scan_zoom)
+  'zoom.out',
+])
+
+// slot reads one part of a button binding: its index, NaN for none, and
+// whether it names the hold.
+export function slot(part: string): { index: number; hold: boolean } {
+  const text = String(part ?? '').trim()
+  const hold = text.endsWith(':hold')
+  const index = hold ? text.slice(0, -5) : text
+  return { index: index === '' ? NaN : Number(index), hold }
+}
+
+// caught is the binding Detect gives an action for a press of a button held
+// for so many ms: its hold once held past HOLD, where the action can take
+// one, else its click.
+export function caught(action: string, index: number, held: number): string {
+  return held >= HOLD && !LEVELS.has(action) ? `${index}:hold` : String(index)
+}
+
+// PARTNERS pairs the controls a default puts on one stick button on purpose:
+// the trigger brakes the wheels on the ground, and the thumbwheel works the
+// antenna under an air-to-air master and pitch trim otherwise (engine.ts
+// pad_press). A binding leaves its partner on the button they share.
+export const PARTNERS: readonly (readonly [string, string])[] = [
+  ['fire', 'brake.wheel'],
+  ['trim.up', 'antenna.up'],
+  ['trim.up', 'antenna.down'],
+  ['trim.down', 'antenna.up'],
+  ['trim.down', 'antenna.down'],
+]
+
+// assign binds a button to an action in a stick's button map, taking that
+// button from every other action holding it but the action's partner. A
+// button's click and its hold are two bindings. A hold takes its button from
+// the levels on it, and a level takes a button from the holds on it; a level
+// given a hold takes the button's press.
+export function assign(
+  buttons: Record<string, string>,
+  action: string,
+  value: string
+): Record<string, string> {
+  const level = LEVELS.has(action)
+  const parts = value
+    .split(',')
+    .map((part) => part.trim())
+    .filter((part) => part !== '')
+    .map((part) => (level ? String(slot(part).index) : part))
+  const next = { ...buttons, [action]: parts.join(',') }
+  const held = new Set(parts.filter((part) => slot(part).hold).map((part) => slot(part).index))
+  const read = new Set(level ? parts.map((part) => slot(part).index) : [])
+  for (const other of Object.keys(next)) {
+    if (other === action || !next[other]) continue
+    const partner = PARTNERS.some(
+      ([one, two]) =>
+        (one === action && two === other) || (two === action && one === other)
+    )
+    next[other] = next[other]
+      .split(',')
+      .filter((part) => {
+        const { index, hold } = slot(part)
+        if (!partner && parts.includes(part.trim())) return false
+        if (LEVELS.has(other) && held.has(index)) return false
+        return !(hold && read.has(index))
+      })
+      .join(',')
+  }
+  return next
+}
+
 // One station's loadout: the fixture choice and one store id per fixture
 // point. The full shape lives in game/stores.ts (normalize, presets, firing
 // order); the config only persists it.
@@ -48,11 +157,11 @@ export const PROFILES: StickProfile[] = [
     // Measured on the hardware. Buttons 8-11 are the END-OF-TRAVEL detents on
     // the throttle and speedbrake levers and carry nothing deliberately: they
     // duplicate what the axes already say, and an action bound to one fires on
-    // every pull to idle. Button 14 and everything past the base diamond are
-    // empty slots the device reports, not bindings waiting to be found. The
-    // thumbwheel reaches the Gamepad API only in its DIGITAL mode (12 forward,
-    // 13 back, set on the stick's OLED); in its default mouse mode it arrives
-    // as DOM wheel events and pitch trim is unavailable on the stick.
+    // every pull to idle. Everything past the base diamond is empty slots the
+    // device reports, not bindings waiting to be found. The thumbwheel reaches
+    // the Gamepad API only in its DIGITAL mode (12 forward, 13 back, 14 its
+    // click, set on the stick's OLED); in its default mouse mode it arrives as
+    // DOM wheel events and pitch trim is unavailable on the stick.
     name: 'Turtle Beach VelocityOne Flightstick',
     match: (id) => /velocityone|10f5/i.test(id),
     raw: true,
@@ -72,26 +181,38 @@ export const PROFILES: StickProfile[] = [
       tdc: '',
       antenna: '',
     }, // look = the smooth-hat ministick (axes 3/4, spring-centred); weapon = the castle POV pair (8/9). zoom: the thumbwheel is a SCROLL WHEEL on the stick's mouse interface — DOM wheel events, not a gamepad axis
-    // Buttons 2 and 3 as the user flies them (2026-09-10): 2 is the G-limit
-    // override and 3 looks at the target - the padlock is a reflex in a merge,
-    // the view cycle is not, so the cycle keeps no stick binding and stays on
-    // the keyboard.
+    // Named by the stick's labels, each the raw index + 1 (#328): 1 the
+    // G-limit override, 2 approach power, 3 chaff and 4 the countermeasures
+    // programme. 16 looks at the target on a click - the padlock is a reflex
+    // in a merge - and acquires on a hold; 17 steps RWS/TWS on a click and
+    // undesignates on a hold; the thumbwheel's click, 15, steps the bars
+    // (#318) and its hold opens the radio menu, where the wheel's roll moves
+    // the selection and a click sends (#323). The wheel's roll trims in NAV
+    // and steps the antenna under an air-to-air master, forward down for both
+    // (PARTNERS). The view cycle keeps no stick binding and stays on the
+    // keyboard.
     buttons: {
       fire: '17',
       'brake.wheel': '17',
-      acquire: '15',
-      'radar.undesignate': '16',
-      flares: '0',
+      override: '0',
+      atc: '1',
+      chaff: '2',
+      flares: '3',
+      'look.target': '15',
+      acquire: '15:hold',
+      'radar.mode': '16',
+      'radar.undesignate': '16:hold',
+      'radar.bars': '14',
+      radio: '14:hold',
       gear: '7',
       hook: '6',
-      atc: '1',
-      override: '2',
-      'look.target': '3',
       'flaps.extend': '4',
       'flaps.retract': '5',
       'view.reset': '18',
       'trim.down': '12',
       'trim.up': '13',
+      'antenna.down': '12',
+      'antenna.up': '13',
       // The base's front-centre diamond: displayed 20-23 in the Joystick tab,
       // stored 0-based as 19-22. Base buttons cannot be reached in a turn, so
       // they carry the deliberate actions.
@@ -137,14 +258,18 @@ export const PROFILES: StickProfile[] = [
       'flaps.extend': '15',
       'flaps.retract': '14',
       view: '10',
-      'look.target': '11',
+      'look.target': '11', // the right stick pressed; held, it acquires (#333)
+      acquire: '11:hold',
+      'radar.undesignate': '8', // back
       'view.reset': '9',
     },
   },
   {
     // Everything else: the HID convention every stick follows — X roll, Y pitch,
     // twist yaw, and the trigger on button 0. Enough to fly and shoot on an
-    // unknown stick; the rest is hand-bound in the Joystick tab.
+    // unknown stick, with the radar's acquire and undesignate on the next two
+    // buttons, the thumb's under the convention (#333); the rest is hand-bound
+    // in the Joystick tab.
     name: 'Generic joystick',
     match: () => true,
     axes: {
@@ -160,7 +285,7 @@ export const PROFILES: StickProfile[] = [
       tdc: '',
       antenna: '',
     },
-    buttons: { fire: '0' },
+    buttons: { fire: '0', acquire: '1', 'radar.undesignate': '2' },
   },
 ]
 
@@ -224,7 +349,7 @@ export function reaches(value: string, count: number, pair = false): boolean {
   const text = String(value ?? '').trim()
   if (text === '') return true
   return text.split(',').every((part) => {
-    const one = part.trim()
+    const one = part.trim().replace(/:hold$/, '') // a button's hold is on the button
     const wheel = one.endsWith('+')
     const index = Math.abs(wheel ? parseInt(one, 10) : Number(one))
     if (!Number.isFinite(index)) return true
@@ -245,16 +370,18 @@ export const record = (value: unknown): value is Record<string, unknown> =>
 
 // BINDING is the form the engine reads a stick binding in: comma-separated
 // indices, each with an optional "-" (the reversed axis sense) and an optional
-// trailing "+" (the half-axis pair wheel). '' is unbound.
+// trailing "+" (the half-axis pair wheel). '' is unbound. A button's binding
+// is BUTTON's: indices, each with an optional ":hold" (#322).
 const BINDING = /^-?\d+\+?(,-?\d+\+?)*$/
+const BUTTON = /^\d+(:hold)?(,\d+(:hold)?)*$/
 
 // bindings keeps the entries of a binding map the Joystick tab and the engine
 // can read, each as text: a whole number becomes its string, the way a
 // hand-written profile says "pitch": 1, and anything else is dropped. The tab
 // works on every value as a string, so one number or null among them threw on
 // every render of it - on any device signed in to the account, with the tab's
-// own Reset out of reach behind the throw.
-export function bindings(map: unknown): Record<string, string> {
+// own Reset out of reach behind the throw. A button map passes buttons.
+export function bindings(map: unknown, buttons = false): Record<string, string> {
   const kept: Record<string, string> = {}
   if (!record(map)) return kept
   for (const [action, value] of Object.entries(map)) {
@@ -264,7 +391,7 @@ export function bindings(map: unknown): Record<string, string> {
         : typeof value === 'string'
           ? value.replace(/\s+/g, '')
           : null
-    if (text !== null && (text === '' || BINDING.test(text)))
+    if (text !== null && (text === '' || (buttons ? BUTTON : BINDING).test(text)))
       kept[action] = text
   }
   return kept
@@ -283,7 +410,7 @@ export function profileBindings(
   if (!record(parsed) || parsed.air !== 'joystick') return null
   if (!record(parsed.axes) || !record(parsed.buttons)) return null
   const axes = bindings(parsed.axes)
-  const buttons = carried(bindings(parsed.buttons)) // a profile exported before a control retired
+  const buttons = carried(bindings(parsed.buttons, true)) // a profile exported before a control retired
   const declared =
     Object.keys(parsed.axes).length + Object.keys(parsed.buttons).length
   const kept = Object.keys(axes).length + Object.keys(buttons).length
@@ -340,12 +467,17 @@ const SUCCEEDED: Record<string, string> = {
   repeater: 'view.hud',
 }
 
+// WITHDRAWN names the controls retired with no successor: the weapon view's
+// camera place, the view having one camera (#315).
+const WITHDRAWN = ['option.weapon']
+
 // settle brings saved keyboard overrides up to the present controls: a retired
 // control's chord goes to its successor where the successor has none of its
-// own (the repeater's is dropped: the HUD view keeps its own key), and a
-// default a later release put on a chord the player already holds for another
-// control is left unbound, as rebind would have left it. Without it a layout
-// saved before the change fired two controls on one key.
+// own (the repeater's is dropped: the HUD view keeps its own key, and a
+// withdrawn control's goes with it), and a default a later release put on a
+// chord the player already holds for another control is left unbound, as
+// rebind would have left it. Without it a layout saved before the change fired
+// two controls on one key.
 export function settle(keys: Record<string, string>): Record<string, string> {
   const next = { ...keys }
   const padlock = next['view.padlock']
@@ -355,6 +487,11 @@ export function settle(keys: Record<string, string>): Record<string, string> {
   for (const retired of Object.keys(SUCCEEDED)) {
     const chord = next[retired]
     if (chord !== undefined && chord !== 'None' && next[SUCCEEDED[retired]] !== chord) dropped.add(chord)
+    delete next[retired]
+  }
+  for (const retired of WITHDRAWN) {
+    const chord = next[retired]
+    if (chord !== undefined && chord !== 'None') dropped.add(chord)
     delete next[retired]
   }
   const held = new Map<string, string[]>()
@@ -383,7 +520,8 @@ export function settle(keys: Record<string, string>): Record<string, string> {
 }
 
 // carried moves a button bound to a retired control onto its successor, unless
-// the successor has buttons of its own.
+// the successor has buttons of its own, and drops one bound to a withdrawn
+// control.
 function carried(buttons: Record<string, string>): Record<string, string> {
   const next = { ...buttons }
   for (const [retired, successor] of Object.entries(SUCCEEDED)) {
@@ -391,6 +529,7 @@ function carried(buttons: Record<string, string>): Record<string, string> {
     if (next[successor] === undefined) next[successor] = next[retired]
     delete next[retired]
   }
+  for (const retired of WITHDRAWN) delete next[retired]
   return next
 }
 

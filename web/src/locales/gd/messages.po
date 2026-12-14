@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Reat teàrnaidh air bòrd"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "IONAD AN NÀMHAID"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "Brathan brabhsair"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Putan {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Putan {i} air a chumail"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "SUIDHEACHADH NA DEICE AIR A SHÀBHALADH"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Diùlt"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Lùghdaich raon an radair"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "Anns a' groove"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "A' gabhail a-steach cleachdaichean gun ainm"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Meudaich raon an radair"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "ROTH DEAS"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Loidhnichean sganaidh an radair"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Modh an radair (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Radar sàmhach"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Rèidio"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "RÈIDIO"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Ad taghadh airm"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Sealladh armachd"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Roghainnean sealladh armachd"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

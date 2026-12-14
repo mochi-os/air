@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Alukselle laskeutumisten osuus"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "VIHOLLISEN SIJAINTI"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "Selaimen ilmoitukset"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Painike {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Painike {i} pohjassa"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "KANSIPAIKKA TALLENNETTU"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Hylkää"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Pienennä tutkan kantamaa"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "Groovessa"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Mukaan lukien anonyymit käyttäjät"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Kasvata tutkan kantamaa"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "O TELINE"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Tutkan pyyhkäisyrivit"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Tutkan tila (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Tutkahiljaisuus"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Radio"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "RADIO"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Aseenvalintahattu"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Asenäkymä"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Asenäkymän asetukset"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

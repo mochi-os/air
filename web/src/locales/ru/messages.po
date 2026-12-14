@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Доля посадок на палубу"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "ГДЕ ПРОТИВНИК"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "БОЛТЕР"
@@ -784,6 +788,11 @@ msgstr "Уведомления браузера"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Кнопка {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Кнопка {i}, удержание"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "ПОЗИЦИЯ НА ПАЛУБЕ СОХРАНЕНА"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Отклонить"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Уменьшить дальность радара"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "В створе"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Включая анонимных пользователей"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Увеличить дальность радара"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "ПРАВ ШАССИ"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Строки обзора радара"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Режим радара (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Молчание радара"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Радио"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "РАДИО"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Шляпка выбора оружия"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Вид с оружия"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Параметры вида с оружия"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

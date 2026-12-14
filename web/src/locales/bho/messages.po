@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "जहाज पर उतरे के दर"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "दुश्मन कहाँ बा"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "बोल्टर"
@@ -784,6 +788,11 @@ msgstr "ब्राउज़र सूचना"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "बटन {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "बटन {i} दबवले रहीं"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "डेक पोजीशन सेव भइल"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "अस्वीकार करीं"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "रडार के दायरा घटाईं"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "ग्रूव में"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "गुमनाम प्रयोगकर्ता समेत"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "रडार के दायरा बढ़ाईं"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "दहिना गियर"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "रडार स्कैन पट्टी"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "रडार मोड (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "रडार चुप"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "रेडियो"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "रेडियो"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "हथियार चुनाव हैट"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "हथियार दृश्य"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "हथियार दृश्य विकल्प"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

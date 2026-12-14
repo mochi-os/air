@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Ποσοστό προσνηώσεων"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "ΘΕΣΗ ΕΧΘΡΟΥ"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "ΜΠΟΛΤΕΡ"
@@ -784,6 +788,11 @@ msgstr "Ειδοποιήσεις προγράμματος περιήγησης"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Κουμπί {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Κουμπί {i} (κράτημα)"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "ΘΕΣΗ ΚΑΤΑΣΤΡΩΜΑΤΟΣ ΑΠΟΘΗΚΕΥΤΗΚΕ"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Απόρριψη"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Μείωση εμβέλειας ραντάρ"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "Στον τελικό διάδρομο προσνήωσης"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Συμπεριλαμβανομένων ανώνυμων χρηστών"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Αύξηση εμβέλειας ραντάρ"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "ΔΕΞ ΤΡΟΧΟΣ"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Γραμμές σάρωσης ραντάρ"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Λειτουργία ραντάρ (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Σίγαση ραντάρ"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Ασύρματος"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "ΑΣΥΡΜΑΤΟΣ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Καπέλο επιλογής όπλου"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Θέα όπλου"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Επιλογές θέας όπλου"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
