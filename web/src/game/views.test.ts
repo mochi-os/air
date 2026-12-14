@@ -21,12 +21,13 @@ import {
   spent,
   framing,
   follow,
+  foremost,
   newer,
-  oldest,
   overlay_kept,
   overlay_load,
   overlay_next,
   overlay_shows,
+  retake,
   ring,
   vantage_load,
   vantage_next,
@@ -112,15 +113,41 @@ describe("the weapon view's camera", () => {
 
 describe('which weapon the view rides', () => {
   const list = [round('m2', 1.5), round('m0', 6), round('d7', 3)]
-  it('enters on the one flying longest', () => {
-    expect(oldest(list)?.key).toBe('m0')
-    expect(oldest([])).toBeUndefined()
+  it('enters on the one flying longest when the cockpit knows nothing against any', () => {
+    expect(foremost(list)?.key).toBe('m0')
+    expect(foremost([])).toBeUndefined()
   })
   it('steps to the next newer, the newest going round to the oldest, and to the oldest from one not flying', () => {
     expect(newer(list, 'm0')?.key).toBe('d7')
     expect(newer(list, 'd7')?.key).toBe('m2')
     expect(newer(list, 'm2')?.key).toBe('m0')
     expect(newer(list, 'gone')?.key).toBe('m0')
+  })
+  // #312: the oldest outright may be a round that missed and flies on to the
+  // end of its battery; the view enters on the oldest the cockpit still
+  // expects to arrive, by the fire control's forecast and the time of flight.
+  const amraam = (key: string, age: number, impact: number | null): Flying => ({ ...round(key, age), name: 'AIM-120C', forecast: impact === null ? null : { active: 0, impact } })
+  const heater = (key: string, age: number): Flying => ({ ...round(key, age), name: 'AIM-9M' })
+  it('enters on the oldest still expected to arrive, past an AIM-120 forecast to miss or past its forecast arrival (#312)', () => {
+    expect(foremost([amraam('m0', 40, -1), amraam('m1', 30, 0), amraam('m2', 12, 18), amraam('m3', 6, 25)])?.key).toBe('m2')
+    expect(foremost([amraam('m0', 40, -1), heater('m1', 3)])?.key).toBe('m1') // a 9M tells the cockpit nothing against it
+    expect(foremost([amraam('m0', 40, 0), amraam('m1', 8, null)])?.key).toBe('m1') // nor does a round fired with no trackfile
+  })
+  it('falls back on the oldest forecast to miss, and on the oldest spent only when nothing else flies (#312)', () => {
+    expect(foremost([heater('m0', 21), amraam('m1', 15, 0), amraam('m2', 18, -1)])?.key).toBe('m2') // below even an older spent 9M
+    expect(foremost([heater('m0', 21), heater('m1', 25)])?.key).toBe('m1')
+    expect(foremost([heater('m0', 21), heater('m1', 4)])?.key).toBe('m1') // the spent one falls on harmless
+  })
+  it('steps in launch order still, and from one not flying to the foremost (#312)', () => {
+    const fired = [amraam('m0', 40, -1), amraam('m1', 10, 20)]
+    expect(newer(fired, 'gone')?.key).toBe('m1')
+    expect(newer(fired, 'm1')?.key).toBe('m0') // the forecast miss is a step away, not out of reach
+  })
+  it('takes up the foremost once the hold is over, and after a seek (#312)', () => {
+    const fired = [amraam('m1', 40, -1), amraam('m2', 10, 20)]
+    const gone = follow(watch_on(round('m0', 50), 'hud'), fired, 10)!
+    expect(follow(gone, fired, 10 + HOLD)?.key).toBe('m2')
+    expect(retake(watch_on(round('m0', 50), 'hud'), fired)?.key).toBe('m2')
   })
 })
 

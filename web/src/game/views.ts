@@ -169,17 +169,34 @@ function launches(list: readonly Flying[]): Flying[] {
   return [...list].sort((a, b) => b.age - a.age)
 }
 
-// oldest is the weapon flying longest, the one nearest its end.
-export function oldest(list: readonly Flying[]): Flying | undefined {
-  return launches(list)[0]
+// standing ranks a weapon for the view to take up (#312), from what the
+// cockpit knows of it: 0 one still expected to arrive, an AIM-120 whose
+// forecast arrival is yet to come or a round with no forecast and its
+// endurance left; 1 an AIM-120 the fire control forecasts a miss for (-1), or
+// whose forecast arrival has passed (0); 2 one past its endurance, falling
+// harmless. Never the seeker's state, as with the caption (#309).
+function standing(weapon: Flying): number {
+  if (spent(weapon)) return 2
+  if (weapon.forecast && !(weapon.forecast.impact > 0)) return 1
+  return 0
+}
+
+// foremost is the weapon the view takes up (#312): the oldest of those still
+// expected to arrive, the one nearest its end; failing any, the oldest
+// forecast to miss; then the oldest spent. The oldest outright would be a
+// round that missed and flies on to the end of its battery.
+export function foremost(list: readonly Flying[]): Flying | undefined {
+  let best: Flying | undefined
+  for (const weapon of launches(list)) if (!best || standing(weapon) < standing(best)) best = weapon
+  return best
 }
 
 // newer is the weapon launched after the one named key, the newest going
-// round to the oldest, and the oldest when key is not flying.
+// round to the oldest, and the foremost when key is not flying.
 export function newer(list: readonly Flying[], key: string): Flying | undefined {
   const order = launches(list)
   const at = order.findIndex((f) => f.key === key)
-  return at < 0 ? order[0] : order[(at + 1) % order.length]
+  return at < 0 ? foremost(list) : order[(at + 1) % order.length]
 }
 
 export function watch_on(flying: Flying, back: string): Watch {
@@ -225,7 +242,7 @@ export function framing(vantage: Vantage, watch: Watch): Vantage {
 
 // follow carries the watch one frame on at world time now: the weapon's new
 // state while it flies; held where it went for HOLD seconds once it has gone;
-// then the oldest weapon still flying, or null for the view to go back to.
+// then the foremost weapon still flying, or null for the view to go back to.
 // A key flying again younger than the watch is a new weapon in the old one's
 // place (a pool slot reused), not the one watched.
 export function follow(
@@ -242,17 +259,17 @@ export function follow(
   }
   if (watch.ended === null) return { ...watch, ended: now }
   if (now - watch.ended < HOLD) return watch
-  const next = oldest(list)
+  const next = foremost(list)
   return next ? watch_on(next, watch.back) : null
 }
 
 // retake is the watch after a replay's seek: the weapon watched, at its state
-// at the new time, while it flies then; else the oldest flying then; else null.
+// at the new time, while it flies then; else the foremost flying then; else null.
 // follow cannot tell a seek back, which makes the weapon younger, from a pool
 // slot reused, and the world time its hold counts in stands still while a
 // replay is paused.
 export function retake(watch: Watch, list: readonly Flying[]): Watch | null {
-  const same = list.find((f) => f.key === watch.key) ?? oldest(list)
+  const same = list.find((f) => f.key === watch.key) ?? foremost(list)
   return same ? watch_on(same, watch.back) : null
 }
 
