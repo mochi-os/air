@@ -44,6 +44,24 @@ def build(*options):
 	return document, binary, json.loads(points.read_text())
 
 
+def stick_frame():
+	# the trial stick's grip frame (its foot on the neck, its up along the neck's line to the crown, its ahead
+	# level): a point in it (up, ahead, starboard inches) in the engine's frame, and a section's normal and
+	# front for a lean (degrees forward of square to its up)
+	g = [1 / math.sqrt(37), 6 / math.sqrt(37), 0]
+	ahead = [6 / math.sqrt(37), -1 / math.sqrt(37), 0]
+	foot = seat(258, 112, 20)
+	def point(u, a, s):
+		return [f + (gu * u + ga * a) * INCH + (s * INCH if k == 2 else 0) for k, (f, gu, ga) in enumerate(zip(foot, g, ahead))]
+	def normal(lean):
+		l = math.radians(lean)
+		return [gu * math.cos(l) + ga * math.sin(l) for gu, ga in zip(g, ahead)]
+	def front(lean):
+		l = math.radians(lean)
+		return [ga * math.cos(l) - gu * math.sin(l) for gu, ga in zip(g, ahead)]
+	return point, (normal, front)
+
+
 class BonesTest(unittest.TestCase):
 	@classmethod
 	def setUpClass(cls):
@@ -208,17 +226,26 @@ LAYOUT = {"modules": {"trial": {"corners": [[208, 140, -3], [208, 140, 3], [212,
 	# where controls rest when the cockpit opens, and the positions they spring back from
 	"rests": {"joints": {"bezel_toggle": {"rest": 1, "springs": [0, 2]}, "trial_dimmer": {"rest": 0.5}, "detent_knob": {"rest": 2}}},
 	# a stick well clear of the rest: its shaft from the floor fitting up to
-	# the collar, its grip curving forward to the crown, a red button on it
+	# the collar, its grip standing on the neck leaning forward along the
+	# neck's line to the crown (atan 1/6): a column of three sections, the
+	# middle one off its line, the top one leaning 30 deg forward, and a head
+	# of two sections parallel to its face, leaning 50 deg back, with a rim
+	# round the face; a red button on the face
 	"stick": {"base": [260, 100, 20], "neck": [258, 112, 20], "top": [257, 118, 20], "shaft": 0.6,
-		"collar": {"radius": 0.9, "height": 0.5}, "grip": [[0, 0.8, 1.0, 0], [0.5, 0.9, 1.3, 0.4, 0.5], [1, 0.7, 1.0, 0]],
-		"hoop": {"radius": 0.1, "path": [[257.2, 118.4, 18.8], [256.8, 119.4, 20], [257.2, 118.4, 21.2]]},
-		"release": {"at": [257, 118.1, 19.5], "radius": 0.2, "name": "trial_release"}, "pivot": {"depth": 10, "travel": [3, 2]}, "boot": {"height": 2, "radius": 1.5, "top": 0.7},
-		# a trigger on the grip's front half way up, rocked through three positions, and a hat on its crown
-		"switches": [{"name": "trial_trigger", "side": "ahead", "at": 0.5, "size": [0.4, 0.8], "proud": 0.2, "motion": "rock", "positions": 3, "throw": 6},
-			{"name": "trial_hat", "side": "crown", "at": 1.0, "radius": 0.15, "proud": 0.1},
+		"collar": {"radius": 0.9, "height": 0.5},
+		"grip": {"foot": [258, 112, 20], "lean": [9.462322, 0],
+			"column": [[0, 0, 0, 0, 0.8, 0.8, 0.9, 0.9], [2, 0.4, 0.5, 0, 1.3, 0.7, 0.9, 1.1], [4, 0, 0, 30, 0.8, 0.8, 0.9, 0.9]],
+			"head": [[4.4858, 1.6128, 0, -50, 0.6, 0.6, 1.0, 1.0], [5, 1, 0, -50, 1.2, 1.2, 1.6, 1.6]],
+			"rim": {"offset": [0, 0], "radii": [1.2, 1.2, 1.6, 1.6], "height": [0.3, 0.05], "wall": 0.1, "recess": 0.02}},
+		"pivot": {"depth": 10, "travel": [3, 2]}, "boot": {"height": 2, "radius": 1.5, "top": 0.7},
+		# a trigger on the column's front at its middle section, rocked through three positions, a hat and the red
+		# release on the face (from points 0.3 in under its top section: 0.3 ahead and 0.5 to starboard, 0.2 aft and 0.6 to port)
+		"switches": [{"name": "trial_trigger", "facing": "ahead", "at": [2, 0.4, 0.5], "size": [0.4, 0.8], "proud": 0.2, "motion": "rock", "positions": 3, "throw": 6},
+			{"name": "trial_hat", "facing": "face", "at": [5.037, 1.4226, 0.5], "radius": 0.15, "proud": 0.1},
+			{"name": "trial_release", "facing": "face", "at": [4.654, 1.1013, -0.6], "radius": 0.2, "proud": 0.1, "finish": "red", "motion": "press"},
 			# a four-way hat on its left side and a paddle squeezed into its front low down
-			{"side": "left", "at": 0.8, "radius": 0.15, "proud": 0.1, "motion": "hat", "axes": [["trial_hat_along", "up"], ["trial_hat_across", "-right"]], "throw": 12},
-			{"name": "trial_paddle", "side": "ahead", "at": 0.25, "size": [0.5, 0.8], "proud": 0.15, "motion": "squeeze", "positions": 2, "throw": 10}]},
+			{"facing": "port", "at": [3, 0, 0], "radius": 0.15, "proud": 0.1, "motion": "hat", "axes": [["trial_hat_along", "up"], ["trial_hat_across", "-right"]], "throw": 12},
+			{"name": "trial_paddle", "facing": "ahead", "at": [1, 0, 0], "size": [0.5, 0.8], "proud": 0.15, "motion": "squeeze", "positions": 2, "throw": 10}]},
 	# a seat well clear of the rest, its pads' front edge at FS 400, WL 60,
 	# their backs at FS 411, WL 58; and pedals ahead of it
 	"seat": {"cushion": {"front": [400, 60], "back": [411, 58], "half": 9.5, "notch": [2.6, 4], "thickness": 3},
@@ -744,16 +771,15 @@ class PanelTest(unittest.TestCase):
 		self.assertEqual((trigger["motion"], trigger["positions"]), ("rotate", 3))
 		self.assertEqual([round(math.degrees(v), 3) for _, v in trigger["keys"]], [-6, 0, 6])
 		self.assertTrue(hat.get("momentary") and release.get("momentary"))
-		# the trigger on the grip's front half way up: the middle section's centre (0.4 in ahead,
-		# 0.5 to starboard) out by its half depth (1.3 in), ahead square to the grip's line
-		g = [1 / math.sqrt(37), 6 / math.sqrt(37), 0]
-		ahead = [1 - g[0] * g[0], -g[0] * g[1], 0]
-		n = math.hypot(*ahead); ahead = [a / n for a in ahead]
-		middle = seat(257.5, 115, 20.5)
+		# the trigger on the column's front at its middle section: the section's middle (2 in up, 0.4 ahead,
+		# 0.5 to starboard) out by its ahead radius (1.3 in); the hat where a line from 0.3 in under the
+		# face's top section leaves it out of the face, at the face recessed 0.02 in below that section
+		point, (normal, front) = stick_frame()
 		n = math.hypot(2, 12)
 		pivot = seat(260 + 10 * 2 / n, 100 - 10 * 12 / n, 20)   # each node's place is its parent's, the stick's pivot, plus its own
-		self.close(self.nodes["trial_trigger"]["translation"], [m + a * 1.7 * INCH - q for m, a, q in zip(middle, ahead, pivot)], 4, "trigger")
-		self.close(self.nodes["trial_hat"]["translation"], [t - q for t, q in zip(seat(257, 118, 20), pivot)], 4, "hat on the crown")
+		self.close(self.nodes["trial_trigger"]["translation"], [m - q for m, q in zip(point(2, 1.7, 0.5), pivot)], 4, "trigger")
+		hat = [t + (n_ * -0.02 + f * 0.3) * INCH + s * 0.5 * INCH for t, n_, f, s in zip(point(5, 1, 0), normal(-50), front(-50), (0, 0, 1))]
+		self.close(self.nodes["trial_hat"]["translation"], [h - q for h, q in zip(hat, pivot)], 4, "hat on the face")
 		button, wheel = joints["trial_press"], joints["trial_wheel"]
 		self.assertEqual((button["parent"], wheel["parent"]), ("throttle_trial", "throttle_trial"))
 		self.assertEqual(button["motion"], "slide")
@@ -1163,35 +1189,36 @@ class PanelTest(unittest.TestCase):
 	def test_the_stick_runs_from_its_floor_fitting_through_its_collar_to_its_crown(self):
 		positions, triangles, uvs, normals = self.mesh("panels")
 		# each ring at its distance off its middle: the shaft's foot a circle, the
-		# collar's two rims half its height above and below the neck, the
-		# crown an ellipse 0.7 by 1.0 in
-		for point, near, far, name in (((260, 100, 20), 0.6, 0.6, "the shaft's foot"), ((258, 112, 20), math.hypot(0.9, 0.25), math.hypot(0.9, 0.25), "the collar"),
-				((257, 118, 20), 0.7, 1.0, "the crown")):
-			middle = seat(*point)
+		# collar's two rims half its height above and below the neck
+		for point_, near, far, name in (((260, 100, 20), 0.6, 0.6, "the shaft's foot"), ((258, 112, 20), math.hypot(0.9, 0.25), math.hypot(0.9, 0.25), "the collar")):
+			middle = seat(*point_)
 			ring = [i for i, p in enumerate(positions) if near * INCH - 2e-5 < math.dist(p, middle) < far * INCH + 2e-5]
 			self.assertGreaterEqual(len(ring), 16, name)
-		# the crown's ring lies square to the grip, through the crown's middle
-		top, neck = seat(257, 118, 20), seat(258, 112, 20)
-		axis = [top[j] - neck[j] for j in range(3)]
-		size = math.hypot(*axis)
-		crown = [p for p in positions if 0.7 * INCH - 2e-5 < math.dist(p, top) < 1.0 * INCH + 2e-5 and abs(sum((p[j] - top[j]) * axis[j] for j in range(3)) / size) < 1e-5]
-		self.assertGreaterEqual(len(crown), 16, "the crown's ring square to the grip")
-		# the middle section moved 0.4 in forward and 0.5 in to starboard of the line
-		middle = [neck[j] + 0.5 * axis[j] for j in range(3)]
-		unit = [a / size for a in axis]
-		section = [p for p in positions if abs(sum((p[j] - middle[j]) * unit[j] for j in range(3))) < 1e-6 and math.dist(p, middle) < 2 * INCH]
-		self.assertGreaterEqual(len(section), 16, "the middle section")
-		centre = [sum(p[j] for p in section) / len(section) for j in range(3)]
-		port, aft = seat(257, 118, 19), seat(258, 118, 20)
-		for toward, base, offset, name in ((port, top, -0.5, "to starboard"), (aft, top, -0.4, "forward")):
-			d = [toward[j] - base[j] for j in range(3)]
-			d = [d[j] - unit[j] * sum(d[k] * unit[k] for k in range(3)) for j in range(3)]
-			n = math.hypot(*d)
-			self.assertAlmostEqual(sum((centre[j] - middle[j]) * d[j] / n for j in range(3)) / INCH, offset, delta=0.02, msg=name)
-		# the guard hoop a round bar along its path: a ring of its radius round each point
-		for point in ((257.2, 118.4, 18.8), (256.8, 119.4, 20), (257.2, 118.4, 21.2)):
-			ring = [p for p in positions if abs(math.dist(p, seat(*point)) - 0.1 * INCH) < 2e-5]
-			self.assertGreaterEqual(len(ring), 8, f"the hoop at {point}")
+		point, (normal, front) = stick_frame()
+		starboard = (0, 0, 1)
+		def vertex(base, *steps):
+			# a vertex at base moved by each (direction, inches)
+			target = list(base)
+			for d, inches in steps:
+				target = [t + v * inches * INCH for t, v in zip(target, d)]
+			return any(math.dist(p, target) < 2e-5 for p in positions)
+		# the column's middle section: four quarter-ellipses about its middle, off the grip's line, square to it
+		middle = point(2, 0.4, 0.5)
+		for steps, name in ((((front(0), 1.3),), "ahead"), (((front(0), -0.7),), "aft"), (((starboard, -0.9),), "port"), (((starboard, 1.1),), "starboard"),
+				(((starboard, 1.1 * math.cos(math.pi / 4)), (front(0), 1.3 * math.sin(math.pi / 4))), "a quarter-ellipse between ahead and starboard")):
+			self.assertTrue(vertex(middle, *steps), f"the middle section's {name} point")
+		# the column's top section leaning 30 deg forward of square to the grip, and the head's top section 50 deg back
+		for steps, name in ((((front(30), 0.8),), "ahead"), (((starboard, -0.9),), "port")):
+			self.assertTrue(vertex(point(4, 0, 0), *steps), f"the column's top section's {name} point")
+		top = point(5, 1, 0)
+		self.assertTrue(vertex(top, (front(-50), 1.2)), "the head's top section")
+		# the rim standing 0.3 in off it round the front and sides, 0.05 at the back, its inner edge 0.1 in in,
+		# and the face recessed 0.02 in below the section inside it
+		for steps, name in ((((front(-50), 1.2), (normal(-50), 0.3)), "the rim's front"), (((starboard, 1.6), (normal(-50), 0.3)), "the rim's side"),
+				(((front(-50), -1.2), (normal(-50), 0.05)), "the rim's back"), (((front(-50), 1.1), (normal(-50), 0.3)), "the rim's inner edge"),
+				(((front(-50), 1.1), (normal(-50), -0.02)), "the recessed face")):
+			self.assertTrue(vertex(top, *steps), name)
+		self.assertFalse(vertex(top, (front(-50), -1.2), (normal(-50), 0.3)), "no rim at full height at the back")
 		# the boot round the shaft's foot, square to the shaft: its radius 2 in below the floor fitting, its top's at
 		# it (a switch's foot once took the name the boot stands on, so it was built round the crown's last switch)
 		along = [(258 - 260) / math.hypot(2, 12), (112 - 100) / math.hypot(2, 12)]
@@ -1208,7 +1235,7 @@ class PanelTest(unittest.TestCase):
 				self.assertGreater(sum(out[j] * normals[i][j] for j in range(3)), -1e-6, "the shaft wound outward")
 		# the red release button takes the red swatch
 		image = self.atlas()
-		button = seat(257, 118.1, 19.5)
+		button = [t + (n_ * -0.02 + f * -0.2 + s * -0.6) * INCH for t, n_, f, s in zip(top, normal(-50), front(-50), starboard)]
 		near = [i for i, p in enumerate(positions) if math.dist(p, button) < 0.25 * INCH]
 		self.assertTrue(near, "the release button")
 		self.assertTrue(any(image.getpixel((int(uvs[i][0] * image.width), int(uvs[i][1] * image.height))) == (200, 30, 30) for i in near), "red")
@@ -2211,6 +2238,19 @@ class SightTest(unittest.TestCase):
 
 	def test_from_somewhere_in_the_seats_travel_the_eye_sees_every_control_but_those_named(self):
 		self.assertEqual(sorted(self.hidden()), sorted(self.KNOWN))
+
+	def test_the_shipped_rings_hold_no_grip_at_a_bound_and_the_displays_buttons_close(self):
+		# no grip near a bound, where a small change to it would move it to the next size, and a display's buttons,
+		# the controls most often worked, ringed close round
+		grips, sizes = self.points["cockpit"]["grips"], self.points["cockpit"]["sizes"]
+		bounds = [s["bound"] for s in sizes.values() if s["bound"] is not None]
+		for name, grip in grips.items():
+			for bound in bounds:
+				self.assertGreater(abs(math.log(grip["radius"] / bound)), math.log(1.02), (name, grip["radius"], bound))
+		buttons = [g for n, g in grips.items() if n.startswith(("display_left_button_", "display_right_button_", "display_centre_button_"))]
+		self.assertEqual(len(buttons), 60)
+		for grip in buttons:
+			self.assertLess(sizes[grip["size"]]["radius"] / grip["radius"], 1.5, grip)
 
 	def test_the_parts_a_hand_reaches_round_are_the_stick_the_throttles_and_the_seat_with_what_they_carry(self):
 		around = set(self.points["cockpit"]["around"])

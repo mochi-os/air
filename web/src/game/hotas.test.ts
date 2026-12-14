@@ -154,7 +154,7 @@ describe('the grips\' switches', () => {
     const f = grips({ paddle: true }), grip = new THREE.Vector3().fromArray(points.cockpit.grips.stick_paddle.centre)
     expect(at(f, 'stick_paddle')).toBe(1)
     expect(turned(f, 'stick_paddle')).toBeCloseTo(10 * Math.PI / 180, 6)
-    expect(grip.clone().applyQuaternion(f.nodes.get('stick_paddle')!.quaternion).sub(grip).x).toBeCloseTo(-0.0026, 4) // its lever 2.6 mm aft
+    expect(grip.clone().applyQuaternion(f.nodes.get('stick_paddle')!.quaternion).sub(grip).x).toBeCloseTo(-0.0024, 4) // its lever 2.4 mm aft
   })
 
   it('rock the TDC with the slew and sink it in when pressed', () => {

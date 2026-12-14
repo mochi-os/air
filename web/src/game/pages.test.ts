@@ -2323,7 +2323,9 @@ describe("the HUD view's SA panel", () => {
   })
   it('redraws the pit\'s displays in the cockpit view only: the panel draws its picture itself', () => {
     const run = new Function(`let ddi_dirty=false, screens_last=0, now=1000; const cfg={ view:"hud" }, drawn=[];
-      const performance={ now:()=>now }, devicePixelRatio=1, DDI_STEPS=[256,512,1024,2048], face_extent=()=>[400,400];
+      const performance={ now:()=>now }, devicePixelRatio=1, innerWidth=1000, renderer={ domElement:{ width:1000 } }, face_extent=()=>[400,400];
+      ${source.slice(source.indexOf('const DDI_GRAIN='), source.indexOf('\n', source.indexOf('const DDI_GRAIN=')))}
+      ${lift('ddi_size')}
       const ddi_state={ left:{ page:"sms", menu:"" }, right:{ page:"fuel", menu:"" } }, DDI_PAGES={ sms:{}, fuel:{} };
       const screen=(display)=>({ display, canvas:{ width:256 }, tex:{ dispose(){} }, mesh:{} });
       const ownship={ group:{ userData:{ screens:[screen("left"), screen("right")] } } };
