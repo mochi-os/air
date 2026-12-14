@@ -282,6 +282,18 @@ interface Flight {
   stroke?: number // metres the shot has run, -1 before it fires
   wire?: number // the wire caught, 0 none
   waving?: boolean // the LSO waving the pass off
+  // The landing. approach: the path flown while on an approach, "surface|along|
+  // deviation|right" - carrier (the hook on the lens's 3.5° to its touchdown
+  // point between the target wire and the one before it, what the ball shows
+  // and the LSO grades) or runway (the jet on the PAPI's 3° from its lights),
+  // metres the jet stands short of that aim point, degrees
+  // above (+) or below the path, metres right of the centreline; written every
+  // sample on the approach and cleared once with an empty field off it.
+  // touchdown: each first contact, "sim time|surface|sink|bank|position|right",
+  // event-encoded like Input. autothrottle: the ATC engaged, on change.
+  approach?: { surface: string; along: number; deviation: number; right: number }
+  touchdown?: string
+  autothrottle?: boolean
   lights?: boolean // position, strobe and formation lights
   bar?: boolean // the LAUNCH BAR switch at EXTEND (#127): a replay lowers the bar before the shot from it
   canopy?: number // 0 closed .. 1 open
@@ -646,6 +658,7 @@ export function writer(): (sample: Sample, out: string[]) => void {
   const compressed = new Map<number, number>() // last written time compression, per object
   const overridden = new Map<number, boolean>() // last written g-limit override state, per object (#33)
   const grazed = new Map<number, number>() // last written burst miss, per object
+  const approached = new Set<number>() // objects whose last sample was on an approach
   const journalled = new Map<string, string>() // last written decision-journal value, per object and channel
   const countered = new Map<number, number>() // last written flares, per object
   const bloomed = new Map<number, number>() // last written chaff, per object
@@ -773,6 +786,7 @@ export function writer(): (sample: Sample, out: string[]) => void {
           ['Stroke', d.stroke === undefined ? undefined : round(d.stroke, 1)],
           ['Wire', d.wire],
           ['Waving', flag(d.waving)],
+          ['Autothrottle', flag(d.autothrottle)],
           ['Lights', flag(d.lights)],
           ['Canopy', d.canopy === undefined ? undefined : round(d.canopy, 2)],
           ['Fold', d.fold === undefined ? undefined : round(d.fold, 2)],
@@ -846,6 +860,13 @@ export function writer(): (sample: Sample, out: string[]) => void {
           grazed.delete(o.id)
           line += `,Graze=` // the burst is over: an empty field, as the cue channel does it
         }
+        // The approach changes every sample while it lasts, and is cleared
+        // once on leaving it, so a reader never carries the last point on.
+        if (d.approach) {
+          approached.add(o.id)
+          const a = d.approach
+          line += `,Approach=${field(a.surface)}|${Math.round(a.along)}|${round(a.deviation, 2)}|${round(a.right, 1)}`
+        } else if (approached.delete(o.id)) line += `,Approach=`
         for (const [channel, value] of [
           ['Decision', d.decision],
           ['Forecast', d.forecast],
@@ -855,6 +876,7 @@ export function writer(): (sample: Sample, out: string[]) => void {
           ['Break', d.break],
           ['Merge', d.merge],
           ['View', d.view],
+          ['Touchdown', d.touchdown],
         ] as const) {
           if (value === undefined) continue
           const key = `${o.id}:${channel}`

@@ -21,6 +21,7 @@ import {
   type Heard,
 } from './acmi'
 import { EARTH, HOME, between, point } from './earth'
+import { glide, HOOK } from './ship'
 
 // engine.ts cannot be imported (WebGL at module scope): the recorder's engine
 // half is read from its source, and lift cuts one top-level function out of it.
@@ -2122,5 +2123,92 @@ describe('the recorded ids', () => {
     for (const value of [pool, missile, wreck, splash, dart]) expect(Number.isInteger(value)).toBe(true)
     const ranges = [[1, 3], [10, 10 + 127], [missile, missile + (pool - 1) * 64 + 63], [wreck, wreck + 4095], [splash, dart - 1], [dart, dart + 65535]] // a match's splashes stay far short of a million
     for (let k = 1; k < ranges.length; k++) expect(ranges[k][0], `range ${k}`).toBeGreaterThan(ranges[k - 1][1])
+  })
+})
+
+// The landing channels: the path flown against the ball or the PAPI, each
+// touchdown, and whether the ATC held the throttle.
+describe('landing', () => {
+  const jet = (data: Sample['objects'][number]['data']): Sample['objects'][number] => ({
+    id: 1,
+    x: 0,
+    y: 100,
+    z: 0,
+    roll: 0,
+    pitch: 0,
+    yaw: 0,
+    name: 'FA-18C',
+    label: 'P',
+    colour: 'Blue',
+    kind: 'Air+FixedWing',
+    data,
+  })
+
+  it('writes the approach every sample, clears it once on leaving, and writes a touchdown and the ATC on change', () => {
+    const on = { surface: 'carrier', along: 1398.4, deviation: 0.083, right: -0.44 }
+    const text = acmi(
+      [
+        { time: 0, objects: [jet({ approach: on, autothrottle: false })] },
+        { time: 0.1, objects: [jet({ approach: { ...on, along: 1350.6 }, autothrottle: true })] },
+        { time: 0.2, objects: [jet({ autothrottle: true, touchdown: '0.15|carrier|3.21|1.4|-11.8|0.6' })] },
+        { time: 0.3, objects: [jet({ autothrottle: false })] },
+      ],
+      new Date(0),
+      't'
+    )
+    const mine = text.split('\n').filter((l) => l.startsWith('1,T='))
+    expect(mine[0]).toContain('Approach=carrier|1398|0.08|-0.4') // every sample on the approach
+    expect(mine[1]).toContain('Approach=carrier|1351|0.08|-0.4')
+    expect(mine[2]).toMatch(/Approach=(,|$)/) // off it: cleared once with an empty field
+    expect(mine[3]).not.toContain('Approach=') // and not again
+    expect(mine[2]).toContain('Touchdown=0.15|carrier|3.21|1.4|-11.8|0.6')
+    expect(mine[3]).not.toContain('Touchdown=')
+    expect(mine[0]).toContain('Autothrottle=0')
+    expect(mine[1]).toContain('Autothrottle=1')
+    expect(mine[2]).not.toContain('Autothrottle=') // unchanged: suppressed
+    expect(mine[3]).toContain('Autothrottle=0')
+  })
+
+  // The two frames' signs, against a jet placed by hand: the debrief reads
+  // these numbers as truth, and a flipped sign reads as a coherent wrong pass.
+  const frames = (carrier: object | null, airport: object | null, p: { x: number; y: number; z: number }) =>
+    new Function(
+      'carrier_ols', 'airports', 'ship_glide', 'PAPI_AT', 'TAKEOFF_AT', 'PAPI_LIFT', 'FINAL', 'D2R', 'p',
+      `${lift('ols_dev')}}\n${lift('landing_frames')}\nreturn landing_frames(p);` // ols_dev closes on a line of its own, which lift leaves out
+    )(carrier, airport ? [airport] : [], glide, 320, 55, 0.75, { slope: 3 }, Math.PI / 180, p) as {
+      surface: string; along: number; deviation: number; right: number; dx: number; dz: number
+    }[]
+
+  it("reads the carrier's frame as the LSO does: along short of the lens's touchdown, deviation + high, right + right", () => {
+    // the ship heading north (-z): the approach axis points aft, +z; the jet a kilometre astern, 10 m east of the line
+    const o = { tdx: 0, tdz: 0, apx: 0, apz: 1, dy: 20 }
+    const [a] = frames(o, null, { x: 10, y: 20 + HOOK.below + Math.tan((3.5 * Math.PI) / 180) * (1000 + HOOK.aft), z: 1000 })
+    expect(a.surface).toBe('carrier')
+    expect(a.along).toBeCloseTo(1000, 6)
+    expect(a.deviation).toBeCloseTo(0, 6) // the hook on the lens's slope
+    expect(a.right).toBeCloseTo(10, 6) // flying north, east is right
+    expect(a.dx).toBeCloseTo(0, 6)
+    expect(a.dz).toBe(-1) // flown up the approach, against the axis
+    const [high] = frames(o, null, { x: 10, y: 120, z: 1000 }) // 100 m over the deck a kilometre out: 5.5 degrees
+    expect(high.deviation).toBeGreaterThan(0)
+  })
+
+  it("reads the runway's frame on the PAPI's 3 degrees from its lights at the touchdown", () => {
+    // landing north (-z) from a takeoff spot at the origin: the PAPI's touchdown 265 m up the runway; the jet 1 km short, 5 m west
+    const ap = { dir: { x: 0, z: -1 }, start: { x: 0, z: 0 }, sy: 2.2 }
+    const [a] = frames(null, ap, { x: -5, y: 0.75 + Math.tan((3 * Math.PI) / 180) * 1000, z: -265 + 1000 })
+    expect(a.surface).toBe('runway')
+    expect(a.along).toBeCloseTo(1000, 6)
+    expect(a.deviation).toBeCloseTo(0, 6)
+    expect(a.right).toBeCloseTo(-5, 6) // west of the line, landing north: left
+    const [low] = frames(null, ap, { x: 0, y: 20, z: 735 })
+    expect(low.deviation).toBeLessThan(0)
+  })
+
+  it('is fed by the engine, the touchdown recorded before the verdict can end the flight', () => {
+    expect(lift('recording_sample')).toContain('approach:approach_now(), autothrottle:atc_on, ...(due&&touch_events.length?{touchdown:touch_events.splice(0).join(";")}:{})')
+    const verdict = lift('verdict')
+    expect(verdict.indexOf('touch_record(')).toBeGreaterThan(0)
+    expect(verdict.indexOf('touch_record(')).toBeLessThan(verdict.indexOf('return die()'))
   })
 })

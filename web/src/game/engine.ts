@@ -7988,6 +7988,31 @@ function approach_deviation(){   // shared by the HUD ICLS needles and the ADI p
 	if(!handle_down(ownship)) return null;   // the ICLS boxes with the landing checklist (gear down) — the auto-display stands in for the pilot selecting ILS, and a clean pass up the wake is not an approach
 	const toward=(o.tdx-p.x)*ownship.fwd.x+(o.tdz-p.z)*ownship.fwd.z;   // >0 = nose pointing at the touchdown
 	if(!(s.along>60 && s.dist<15000 && toward>0 && p.y>o.dy)) return null;   // on the approach: aft, within ~8 nm, heading at the boat
+// landing_frames (the recorder's Approach and Touchdown channels): where a point stands against each surface it can land on.
+// The carrier's is the LSO's own (ols_dev): the hook on the lens's 3.5° to its touchdown point, halfway between the target
+// wire and the one before it (the Ford's 1 and 2), so the hook drags into the target. The field's is its
+// runway in use, the point on the PAPI's 3° from its lights at its touchdown, the same point update_papi judges. along:
+// metres the jet (the eye, 9 m ahead of the hook) stands short of that aim point, negative past it; deviation: degrees above (+) or below the path; right: metres right of
+// the centreline; dx, dz: the way the approach is flown.
+function landing_frames(p){ const frames=[];
+	if(carrier_ols){ const o=carrier_ols, s=ols_dev(p,o); frames.push({ surface:"carrier", along:s.along, deviation:s.dev, right:-s.lat, dx:-o.apx, dz:-o.apz }); }   // apx, apz point aft from the touchdown; the jet flies their reverse, and lat is + to its left
+	if(airports.length){ const ap=airports[0], d=ap.dir, x=ap.start.x+d.x*(PAPI_AT-TAKEOFF_AT), z=ap.start.z+d.z*(PAPI_AT-TAKEOFF_AT);
+		const along=(x-p.x)*d.x+(z-p.z)*d.z, right=(p.x-x)*-d.z+(p.z-z)*d.x;   // right of a heading (dx, dz) is (-dz, dx): flying north (-z), east (+x)
+		frames.push({ surface:"runway", along, deviation:Math.atan2(p.y-(ap.sy-2.2+PAPI_LIFT),Math.max(along,1))/D2R-FINAL.slope, right, dx:d.x, dz:d.z }); }
+	return frames; }
+// approach_now: the frame the jet is on an approach in, or undefined. Airborne with the gear handle down, from 10 km out
+// to 100 m past the aim point, inside 10° of the centreline (and 30 m of it in close), and pointed up the approach.
+function approach_now(){ if(on_ground()||ownship.trapped||!handle_down(ownship)) return undefined;
+	const f=ownship.fwd;
+	return landing_frames(ownship.pos).find(a=>a.along>-100&&a.along<10000&&Math.abs(a.right)<30+Math.max(a.along,0)*0.176&&f.x*a.dx+f.z*a.dz>0.5); }
+// touch_events (the recorder's Touchdown channel): each first contact the core reports, "sim time|surface|sink|bank|
+// position|right" - sink m/s, bank degrees (+ right wing down), and on the carrier or the runway where the jet came down,
+// metres past the aim point (negative short of it) and right of the centreline, in the frame Approach is written in.
+// Island ground has no aim point and leaves those two empty.
+const touch_events=[];
+function touch_record(sink,bank,kind){ const surface=kind===3?"carrier":kind===1?"runway":"ground";
+	const a=surface==="ground"?null:landing_frames(ownship.pos).find(f=>f.surface===surface);
+	touch_events.push(`${sim_time.toFixed(2)}|${surface}|${sink.toFixed(2)}|${(bank/D2R).toFixed(1)}|${a?(-a.along).toFixed(1):""}|${a?a.right.toFixed(1):""}`); }   // i18n-format-ok: ACMI event fields, not display text
 	const az=Math.atan2(s.lat,Math.max(s.along,1))*180/Math.PI;                        // ° off the extended centreline
 	if(Math.abs(az)>5) return null;   // needles alive only near the localizer: the Case I upwind runs ~9° off the angled centreline, and pegged bars there were clutter, not guidance
 	return { az:THREE.MathUtils.clamp(az/3,-1,1), gs:THREE.MathUtils.clamp(s.dev/0.8,-1,1) }; }
@@ -9680,6 +9705,7 @@ function recording_sample(){
 		yawrate:-(out[STATE.omega+1]||0)*57.29578,   // (#33 debrief): real-world sign (nose right positive) - the same raw rate departure_drive proxies its tone from; not a departure flag, see acmi.ts's own caveat on this field
 		missiles:(ownship.msl|0)+Math.max(0,ownship.amraam|0), cue:hud_cue,   // stores and the HUD's advice (#33 debrief)
 		...(MULTIPLAYER?{}:{compression}),   // single player's time compression, on each change
+		approach:approach_now(), autothrottle:atc_on, ...(due&&touch_events.length?{touchdown:touch_events.splice(0).join(";")}:{}),   // the landing: the path flown against the ball or the PAPI, whether the ATC held the throttle, and each touchdown, drained like Input
 		...(graze?{graze:graze.gap, miss:{ahead:graze.ahead, above:graze.above, right:graze.right}}:{}),   // this burst's closest MISS and which way it went past, in the bandit's body frame: the gun's Least and Off, and the only channel that says why a burst that landed nothing landed nothing
 		flares:ownship.flares|0, chaff:ownship.chaff|0, throttle:ownship.throttle??0, burner:ownship.burner??0,   // countermeasure inventory and the hand on the throttle
 		gear:ownship.gear??1, flaps:flap_select|0, trim:input.trim||0, hook:ownship.hook??0, speedbrake:ownship.speedbrake??0,   // configuration (#86): which pitch law the FCS was flying, and the hook a replay draws
@@ -11556,6 +11582,7 @@ function flight_push(){   // deliver the ownship pose to the core: trimmed level
 }
 function verdict(out){   // judge the core's touchdown record: crash conditions end the pass; survivable touches just record the numbers for the LSO
 	const sink=Math.max(0,out[STATE.touch+1]), bank=Math.abs(out[STATE.touch+2]), kind=out[STATE.touch+3];
+	touch_record(sink,out[STATE.touch+2],kind);   // recorded before the verdict's gates: a ramp strike's touch is the one a debrief most needs
 	const deck=kind===3, soft=kind===2;
 	const pitch=Math.asin(THREE.MathUtils.clamp(ownship.fwd.y,-1,1));
 	ownship.touch={ sink, bank, t:sim_time, deck, fa:deck?carrier_fore_aft(ownship.pos.x,ownship.pos.z):0 };
