@@ -822,8 +822,8 @@ describe('air-to-ground stores', () => {
     expect(jettison(STRIKE, 8, 'rack')['8']).toEqual({ fixture: '', stores: [] })
   })
 
-  it('names the BLU-111 82LD on the stores page, a low-drag bomb with no retarding tail', () => {
-    expect(ORDNANCE.blu111).toEqual({ mnemonic: '82LD', retard: false })
+  it('names the BLU-111 82LD on the stores page, a low-drag bomb with no retarding tail and 89 kg of explosive', () => {
+    expect(ORDNANCE.blu111).toEqual({ mnemonic: '82LD', retard: false, charge: 89 })
   })
 })
 

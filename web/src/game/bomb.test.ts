@@ -21,7 +21,7 @@ function lift(name: string): string {
   const end = /\n(?=\S)/.exec(rest.slice(1))
   return end ? rest.slice(0, end.index + 1) : rest
 }
-const NAMES = ['bomb_release', 'release_start', 'release_hold', 'release_tone', 'aim_mode', 'aim_released', 'bomb_piece', 'bomb_add', 'bombs_update', 'bomb_end', 'bomb_copied', 'bomb_burst', 'bomb_wet', 'bombs_clear', 'bombs_record', 'playback_bomb']
+const NAMES = ['bomb_release', 'release_start', 'release_hold', 'release_tone', 'aim_mode', 'aim_released', 'bomb_piece', 'bomb_add', 'bombs_update', 'bomb_end', 'bomb_copied', 'bomb_burst', 'bomb_wet', 'bomb_kind', 'bombs_clear', 'bombs_record', 'playback_bomb']
 
 interface Point {
   x: number
@@ -43,7 +43,7 @@ interface Recorded {
   colour: string
   x: number
   y: number
-  round: { shooter: number; fate?: string }
+  round: { shooter: number; fate?: string; aloft?: boolean }
 }
 interface World {
   bomb_release(stations: number[]): number[]
@@ -70,7 +70,7 @@ interface World {
   owed(): { stations: number[]; mechanical: string; electronic: string } | null
   fallen(): { at: number; word: string } | null
   set(name: string, value: unknown): void
-  tell(list: { number: number; position: Point; velocity: Point; fate: number }[]): void
+  tell(list: { number: number; position: Point; velocity: Point; fate: number; aloft?: boolean }[]): void
 }
 interface Setting {
   multiplayer?: boolean
@@ -119,7 +119,7 @@ function world(setting: Setting = {}): World {
      const uhf={ one:{ on:true, volume:0.6 }, two:{ on:true, volume:0.8 } }, buses={ essential:true }, fed=()=>buses.essential;
      const sms_delivery=delivery.fresh(); sms_delivery.selected=setting.selected??'blu111';
      { const program=delivery.current(sms_delivery); if(program) Object.assign(program,{ mechanical:'off', electronic:'delay1' },setting.program||{}); }
-     const stores_ordnance={ blu111:{ mnemonic:'82LD' } }, stores_normalize=(lo)=>JSON.parse(JSON.stringify(lo)), loadout=()=>({});
+     const stores_ordnance={ blu111:{ mnemonic:'82LD', charge:89 } }, stores_normalize=(lo)=>JSON.parse(JSON.stringify(lo)), loadout=()=>({});
      const drops=[], copies=[], explosions=[], pieces=[];
      const flight_bomb_drop=(...a)=>{ drops.push(a); return !setting.refuse; }, flight_bomb_copy=(...a)=>{ copies.push(a); return a[5]==='blu111'; };
      let told=[]; const flight_bomb_fall=()=>told;
@@ -370,13 +370,39 @@ describe('a bomb in its fall', () => {
     ])
     w.bombs_update(1 / 60)
     expect(w.bombs.get(1)!.position.toArray()).toEqual([500, 1500, 20])
-    expect(w.explosions).toEqual([[5000, 0.2, 20, 'water']])
+    expect(w.explosions).toEqual([[5000, 0.2, 20, 'water', 89]]) // sized by the BLU-111's charge (#44)
     expect([...w.bombs.keys()]).toEqual([1])
-    expect(w.bomb_ends).toMatchObject([{ number: 2, fate: 'burst' }])
+    expect(w.bomb_ends).toMatchObject([{ number: 2, fate: 'burst', aloft: false }])
     w.tell([{ number: 1, position: at(6000, 40, 20), velocity: at(200, -200, 0), fate: 1 }])
     w.bombs_update(1 / 60)
-    expect(w.explosions[1]).toEqual([6000, 40, 20, undefined]) // on the land, fire
+    expect(w.explosions[1]).toEqual([6000, 40, 20, 'ground', 89]) // on the land, fire and dust
     expect(w.pieces).toEqual([]) // both copies of the stores put away
+  })
+
+  it('bursts on the ground wherever the land lies under the frame, and in the air on a jet it struck', () => {
+    // Land far from the frame's anchor lies under the 2 m explosion_at reads a
+    // burst of no kind as the sea by, so the ground is told outright.
+    const w = world()
+    w.bomb_release([2, 3])
+    w.tell([
+      { number: 1, position: at(7000, 1.5, 0), velocity: at(200, -200, 0), fate: 1 },
+      { number: 2, position: at(900, 0.3, 0), velocity: at(200, -200, 0), fate: 1, aloft: true },
+    ])
+    w.bombs_update(1 / 60)
+    expect(w.explosions).toEqual([
+      [7000, 1.5, 0, 'ground', 89],
+      [900, 0.3, 0, 'air', 89], // struck low over the sea, it bursts on the jet
+    ])
+    expect(w.bomb_ends).toMatchObject([{ number: 1, aloft: false }, { number: 2, aloft: true }])
+  })
+
+  it("reads each bomb's record in the words the core writes it", () => {
+    const flight = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
+    const core = readFileSync(fileURLToPath(new URL('../../../../../world/wasm/bomb.go', import.meta.url)), 'utf8')
+    const words = Number(/\n\tbomb_record = (\d+)/.exec(core)?.[1])
+    expect(Number(/\nconst BOMB_RECORD = (\d+)/.exec(flight)?.[1])).toBe(words)
+    expect(flight).toContain(`aloft: bomb_out[at + ${words - 1}] > 0.5,`) // its last word, which says it met a jet in the air
+    expect(core).toContain(`out[at+${words - 1}] = flag(b.Aloft)`)
   })
 
   it('falls dead with no burst when its fuze does not function', () => {
@@ -425,7 +451,7 @@ describe("a match's bomb", () => {
     w.bombs_update(1 / 60)
     expect(w.bombs.has(7)).toBe(true)
     w.bomb_burst({ number: 7, position: [900, 30, 0], dud: false }, 3)
-    expect(w.explosions).toEqual([[1900, 30, 0, undefined]])
+    expect(w.explosions).toEqual([[1900, 30, 0, 'ground', 89]])
     expect(w.bomb_ends).toMatchObject([{ number: 7, fate: 'burst' }])
     expect(w.bombs.size).toBe(0)
     w.bomb_copied({ number: 8, station: 2, store: 'blu111', position: [0, 3000, 0], velocity: [250, 0, 0], clock: 1 }, 3)
@@ -438,12 +464,24 @@ describe("a match's bomb", () => {
     expect(w.bombs.has(8)).toBe(false)
   })
 
-  it('draws no burst for a dud the server reports, and draws one it never saw fall', () => {
+  it('draws no burst for a dud the server reports, and draws one it never saw fall, sized by the store it names', () => {
     const w = world({ multiplayer: true })
     w.bomb_burst({ number: 9, position: [0, 0.5, 0], dud: true }, 5)
-    w.bomb_burst({ number: 10, position: [0, 0.5, 0], dud: false }, 5)
-    expect(w.explosions).toEqual([[1000, 0.5, 0, 'water']])
-    expect(w.bomb_ends).toMatchObject([{ number: 9, fate: 'dud' }, { number: 10, fate: 'burst' }])
+    w.bomb_burst({ number: 10, store: 'blu111', position: [0, 0.5, 0], dud: false }, 5)
+    w.bomb_burst({ number: 11, position: [0, 0.5, 0], dud: false }, 5)
+    expect(w.explosions).toEqual([
+      [1000, 0.5, 0, 'water', 89],
+      [1000, 0.5, 0, 'water', undefined], // no store named: a warhead's size
+    ])
+    expect(w.bomb_ends).toMatchObject([{ number: 9, fate: 'dud' }, { number: 10, fate: 'burst', store: 'blu111' }, { number: 11 }])
+  })
+
+  it('bursts in the air where the server says it struck a jet', () => {
+    const w = world({ multiplayer: true })
+    w.bomb_copied({ number: 12, station: 2, store: 'blu111', position: [0, 3000, 0], velocity: [250, 0, 0], clock: 1 }, 3)
+    w.bomb_burst({ number: 12, position: [400, 0.4, 0], dud: false, aloft: true }, 3)
+    expect(w.explosions).toEqual([[1400, 0.4, 0, 'air', 89]])
+    expect(w.bomb_ends).toMatchObject([{ number: 12, aloft: true }])
   })
 })
 
@@ -463,9 +501,15 @@ describe('the recording', () => {
       { id: 2097154, kind: 'Weapon+Bomb', x: 5000, y: 0, round: { shooter: 1, fate: 'burst' } },
     ])
     expect(list[1].round.fate).toBeUndefined()
+    expect(list[2].round.aloft).toBeUndefined() // it met the sea
     const next: Recorded[] = []
     w.bombs_record(next, (st) => (st === w.ownship ? 1 : undefined))
     expect(next.map((o) => o.id)).toEqual([2097153]) // the end is written once
+    w.tell([{ number: 1, position: at(600, 900, 20), velocity: at(0, -100, 0), fate: 1, aloft: true }])
+    w.bombs_update(1 / 60)
+    const struck: Recorded[] = []
+    w.bombs_record(struck, (st) => (st === w.ownship ? 1 : undefined))
+    expect(struck).toMatchObject([{ id: 2097153, round: { fate: 'burst', aloft: true } }]) // a replay draws it in the air
   })
 })
 
@@ -478,7 +522,20 @@ describe('a replay', () => {
     w.playback_bomb(pose(1, true, 'burst', 0.3))
     w.playback_bomb(pose(2, true, 'dud', 30))
     w.playback_bomb(pose(3, true, 'burst', 30))
-    expect(w.explosions).toEqual([[1, 0.3, 2, 'water'], [1, 30, 2, undefined]])
+    expect(w.explosions).toEqual([[1, 0.3, 2, 'water', undefined], [1, 30, 2, 'ground', undefined]]) // a bomb named nothing it knows: a warhead's size
+  })
+
+  it("draws it the kind it was, sized by the store its name says (#44)", () => {
+    const w = world()
+    const pose = (id: number, y: number, properties: Record<string, string>) => ({ id, final: true, x: 1, y, z: 2, properties: { Fate: 'burst', Name: 'BLU-111', ...properties } })
+    w.playback_bomb(pose(1, 1.5, {}))
+    w.playback_bomb(pose(2, 300, { Aloft: '1' }))
+    w.playback_bomb(pose(3, 0.2, {}))
+    expect(w.explosions).toEqual([
+      [1, 1.5, 2, 'ground', 89],
+      [1, 300, 2, 'air', 89],
+      [1, 0.2, 2, 'water', 89],
+    ])
   })
 })
 

@@ -140,13 +140,14 @@ describe.skipIf(!built)('a store fire in the battle core', () => {
     core.level(0, 300, 0, 0, -1, 200, 3000)
     step(1, true) // nothing left falling or spreading from the cases above
     expect(core.bomb_drop('blu111', 2, 1, 'off', 'instant')).toBe(true)
-    const fell = new Float64Array(1 + 64 * 8), told = new Uint8Array(fell.buffer)
+    const fell = new Float64Array(1 + 64 * 9), told = new Uint8Array(fell.buffer)
     let burst: { x: number; y: number; z: number } | null = null
     for (let frame = 0; frame < 60 * 20 && !burst; frame++) {
       core.bomb_fall(1 / 60, told)
       if (fell[0] === 1 && fell[8] === 1) burst = { x: fell[2], y: fell[3], z: fell[4] }
     }
     expect(burst).not.toBeNull()
+    expect(fell[9]).toBe(0) // it met the sea, not a jet in the air (#44)
     core.hulk(0, 'fa18c', 0)
     const harm = () => {
       input.fill(0)

@@ -64,13 +64,15 @@ export function points(fixture: string): number {
 }
 
 // ORDNANCE is the air-to-ground stores, by loadout id: the stores page's
-// mnemonic for each (#20), and whether its tail can retard it. 82LD is the
+// mnemonic for each (#20), whether its tail can retard it, and its explosive
+// charge in kilograms, which sizes its burst on screen and in the ear (#44) as
+// it sizes its blast in world/games/air/battle/bomb.go Bombs. 82LD is the
 // page's name for a low-drag Mk 82 (the jet's own code for the BLU-111A/B is
 // not public; the DCS F/A-18C names a low-drag Mk 82 so). Only a match open to
 // air-to-ground grants them (granted). Mirrors world/games/air/stores.go
 // stores_ground.
-export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean }> = {
-  blu111: { mnemonic: '82LD', retard: false },
+export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charge: number }> = {
+  blu111: { mnemonic: '82LD', retard: false, charge: 89 },
 }
 
 // options lists the store ids one point accepts, always including empty. The
