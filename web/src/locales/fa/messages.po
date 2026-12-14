@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "نرخ فرود روی ناو"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "موقعیت دشمن"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "بولتر"
@@ -784,6 +788,11 @@ msgstr "اعلان‌های مرورگر"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "دکمهٔ {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "دکمهٔ {i} (نگه‌داشتن)"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "موقعیت روی عرشه ذخیره شد"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "رد"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "کاهش برد رادار"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "در گروو"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "شامل کاربران ناشناس"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "افزایش برد رادار"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "ارابه راست"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "خطوط پویش رادار"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "حالت رادار (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "سکوت رادار"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "بی‌سیم"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "بی‌سیم"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "کلاهک انتخاب سلاح"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "نمای سلاح"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "گزینه‌های نمای سلاح"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

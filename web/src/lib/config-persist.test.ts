@@ -142,7 +142,8 @@ describe('stripRetired', () => {
   })
 
   it('names every retired key in one place', () => {
-    expect([...RETIRED]).toEqual(['missiles', 'sens', 'ddi'])
+    expect([...RETIRED]).toEqual(['missiles', 'sens', 'ddi', 'vantage'])
+    expect(stripRetired({ fuel: 6000, vantage: 'target' })).toEqual({ fuel: 6000 }) // the weapon view's camera choice, one place since #315
   })
 })
 

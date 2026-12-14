@@ -8,6 +8,7 @@ import * as THREE from 'three'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 import { fit, fly, type Points } from './cockpit'
+import { Radar } from './radar'
 
 // Configuration is a state, so it lives on the bottom-right status stack where
 // it can be read back; the centre banner keeps the events. Wing fold and the
@@ -55,21 +56,24 @@ function frame(scope: Record<string, unknown>) {
 const stackCode = /\n\t\{ const rows=\[\]; {3}\/\/ bottom of the stack first\n[\s\S]*?\n\t\thud_stack\.right=stack_draw\(rows,HW-40,HH-52-raise\); \}\n/.exec(source)?.[0] ?? ''
 const cautionCode = /\n\tif\(fold_handle!=="lock"\) push\("WING UNLK"\);[\s\S]*?push\("PROBE UNLK"\);/.exec(source)?.[0] ?? ''
 
+const statusCode = /\nfunction radar_status\(\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''
+
 interface Jet { hook?: number; gear?: number; speedbrake?: number; fold?: number; foldTarget?: number; canopy?: number; canopyTarget?: number; probe?: number; probeTarget?: number; gauges?: { rpmL: number; rpmR: number } }
-interface World { jet?: Jet; handle?: string; parking?: boolean; gone?: boolean; dump?: boolean; secured?: [boolean, boolean]; sil?: boolean; acm?: string | null; jammer?: 'off' | 'armed' | 'loud'; declutter?: number; authentic?: boolean; ai?: 0 | 1 | 2; lit?: boolean; overlay?: 'full' | 'edge' | 'clean' | 'bare' }
+interface World { jet?: Jet; handle?: string; parking?: boolean; gone?: boolean; dump?: boolean; secured?: [boolean, boolean]; sil?: boolean; acm?: string | null; jammer?: 'off' | 'armed' | 'loud'; declutter?: number; authentic?: boolean; ai?: 0 | 1 | 2; lit?: boolean; overlay?: 'full' | 'edge' | 'clean' | 'bare'; master?: string; radar?: (radar: Radar) => void }
 
 // The rows the stack draws for a world, as [colour, text] with GR/AM as names.
 function stack(world: World): string[] {
   if (!stackCode) throw new Error('status stack not found in engine.ts')
-  const run = new Function('w', `const ownship={gear:1,hook:0,...w.jet}, authentic=!!w.authentic, furnished=!w.authentic&&!["clean","bare"].includes(w.overlay), GR="GR", AM="AM", STATE={datum:0,bank:1}, last_out=null, trim_manual=false, stab_cycle=0, flap_select=0;
-    const parking=!!w.parking, fuel_dump=!!w.dump, secured=w.secured||[false,false], declutter=w.declutter||0, fold_handle=w.handle||"lock";
-    const RADAR={sil:!!w.sil, auto:!!w.acm, acm:w.acm||"bst"}, jammer_armed=()=>(w.jammer||"off")!=="off", jammer_loud=()=>w.jammer==="loud";
+  const run = new Function('w', 'Radar', `const ownship={gear:1,hook:0,...w.jet}, authentic=!!w.authentic, furnished=!w.authentic&&!["clean","bare"].includes(w.overlay), GR="GR", AM="AM", STATE={datum:0,bank:1}, last_out=null, trim_manual=false, stab_cycle=0, flap_select=0;
+    const parking=!!w.parking, fuel_dump=!!w.dump, secured=w.secured||[false,false], declutter=w.declutter||0, fold_handle=w.handle||"lock", master=w.master||"nav", D2R=Math.PI/180;
+    const RADAR=Object.assign(new Radar(),{sil:!!w.sil, auto:!!w.acm, acm:w.acm||"bst"}), jammer_armed=()=>(w.jammer||"off")!=="off", jammer_loud=()=>w.jammer==="loud"; if(w.radar) w.radar(RADAR);
     const translate=t=>t, hud_stack={}, hctx={}, HW=0, HH=0, raise=0, rwr_ai=()=>w.ai||0, rwr_flash=()=>w.lit!==false; let drawn=[];
     const stack_draw=(rows)=>{ drawn=rows.map(([c,t])=>c+":"+t); return drawn; };
     ${/\nfunction trim_text\(pitch,roll\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''}
+    ${statusCode}
     ${stackCode}
-    return drawn;`) as (w: World) => string[]
-  return run(world)
+    return drawn;`) as (w: World, radar: typeof Radar) => string[]
+  return run(world, Radar)
 }
 // The configuration cautions raised for a jet.
 function cautions(world: World): string[] {
@@ -173,6 +177,44 @@ describe('switch states sit on the status stack', () => {
   it('drops the retired announcements from the HUD catalogue', () => {
     for (const retired of ['PROBE IN', 'PROBE OUT', 'CANOPY OPEN', 'CANOPY CLOSED', 'CANOPY CLOSING', 'WINGS FOLDING', 'WINGS SPREADING']) {
       expect(catalogue, retired).not.toContain(`'${retired}': msg`)
+    }
+  })
+})
+
+// The radar's search on the HUD view's stack (#318): the mode, the bars scanned
+// and a tilted scan's elevation, as the attack format prints them, under an
+// air-to-air master, SIL or not. In ACM the condition's row stands alone.
+describe("the radar's row in the HUD view", () => {
+  const tilted = (degrees: number) => (r: Radar) => { r.centre = { azimuth: 0, elevation: (degrees * Math.PI) / 180 } }
+  it('reads RWS and the bars scanned under each air-to-air master, SIL or not', () => {
+    for (const master of ['gun', '9m', '120c']) expect(stack({ master }), master).toEqual(['GR:RWS 4B'])
+    expect(stack({ master: '120c', sil: true })).toEqual(['GR:SIL', 'GR:RWS 4B'])
+  })
+  it('reads TWS with the bars it scans, and the bars stepped', () => {
+    expect(stack({ master: '120c', radar: (r) => { r.mode = 'tws' } })).toEqual(['GR:TWS 2B']) // four asked, two scanned as TWS caps the frame
+    expect(stack({ master: 'gun', radar: (r) => { r.bars = 0 } })).toEqual(['GR:RWS 1B'])
+    expect(stack({ master: 'gun', radar: (r) => { r.bars = 3 } })).toEqual(['GR:RWS 6B'])
+  })
+  it('adds where a tilted scan points, in signed whole degrees, and nothing pointed level', () => {
+    expect(stack({ master: 'gun', radar: tilted(-10) })).toEqual(['GR:RWS 4B EL -10°'])
+    expect(stack({ master: 'gun', radar: tilted(6.4) })).toEqual(['GR:RWS 4B EL +6°'])
+    expect(stack({ master: 'gun', radar: tilted(-0.4) })).toEqual(['GR:RWS 4B'])
+  })
+  it('gives way to the ACM row while a condition is armed', () => {
+    expect(stack({ master: 'gun', acm: 'bst' })).toEqual(['GR:ACM BST'])
+    expect(stack({ master: '9m', acm: 'wacq', sil: true })).toEqual(['GR:SIL', 'GR:ACM WACQ'])
+  })
+  it('is not shown in NAV or air-to-ground, nor where the stack is not drawn', () => {
+    expect(stack({ master: 'nav' })).toEqual([])
+    expect(stack({ master: 'ag' })).toEqual([])
+    expect(stack({ master: 'gun', authentic: true })).toEqual([])
+    expect(stack({ master: 'gun', overlay: 'bare' })).toEqual([])
+  })
+  it('reads the mode, the bars and the tilt as the attack format does', () => {
+    const page = /\nfunction ddi_rdr\(x\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''
+    for (const piece of ['RADAR.mode==="rws"?"RWS":"TWS"', 'RADAR.count()+"B"', 'Math.round(RADAR.centre.elevation/D2R)', 'EL "+(tilt>0?"+":"-")+Math.abs(tilt)+"°"']) {
+      expect(page, piece).toContain(piece)
+      expect(statusCode, piece).toContain(piece)
     }
   })
 })

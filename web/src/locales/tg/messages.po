@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Ҳиссаи фурудҳо ба киштӣ"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "МАВҚЕИ ДУШМАН"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "БОЛТЕР"
@@ -784,6 +788,11 @@ msgstr "Огоҳиномаҳои браузер"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Тугмаи {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Тугмаи {i}, нигоҳ доштан"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "МАВҚЕИ ПАЛУБА ЗАХИРА ШУД"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Рад кардан"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Кам кардани масофаи радар"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "Дар грув"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Аз ҷумла корбарони номаълум"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Зиёд кардани масофаи радар"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "ШАССИ РОСТ"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Сатрҳои радар"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Реҷаи радар (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Хомӯшии радар"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Радио"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "РАДИО"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Кулоҳи интихоби силоҳ"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Намои силоҳ"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Имконоти намои силоҳ"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

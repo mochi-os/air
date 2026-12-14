@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "អត្រាចុះចតលើនាវា"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "ទីតាំងសត្រូវ"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "ការជូនដំណឹងពីកម្មវិធីរុក
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "ប៊ូតុង {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "ប៊ូតុង {i} ចុចឱ្យជាប់"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "បានរក្សាទុកទីតាំងផ្ទៃនាវ
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "បដិសេធ"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "បន្ថយចម្ងាយរ៉ាដា"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "នៅលើផ្លូវចុះចតចុងក្រោយ"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "រួមទាំងអ្នកប្រើអនាមិក"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "បង្កើនចម្ងាយរ៉ាដា"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "កង់ស្ដាំ"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "បន្ទាត់ស្កេនរ៉ាដា"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "របៀបរ៉ាដា (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "រ៉ាដាស្ងាត់"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "វិទ្យុ"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "វិទ្យុ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "មួកជ្រើសរើសអាវុធ"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "ទិដ្ឋភាពអាវុធ"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "ជម្រើសទិដ្ឋភាពអាវុធ"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

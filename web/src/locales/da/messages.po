@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Andel landinger om bord"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "BANDITTENS POSITION"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "Browsernotifikationer"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Knap {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Knap {i} holdt nede"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "DÆKPOSITION GEMT"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Afvis"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Mindsk radarens rækkevidde"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "I indflyvningssporet"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Inklusive anonyme brugere"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Øg radarens rækkevidde"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "H HJUL"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Radarscanlinjer"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Radartilstand (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Radartavshed"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Radio"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "RADIO"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Våbenvalgshat"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Våbenvisning"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Indstillinger for våbenvisning"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

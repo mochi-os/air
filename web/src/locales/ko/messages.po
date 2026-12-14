@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "착함률"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "적기 위치"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "볼터"
@@ -784,6 +788,11 @@ msgstr "브라우저 알림"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "버튼 {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "버튼 {i} 길게 누름"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "갑판 위치 저장됨"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "거절"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "레이더 범위 줄이기"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "그루브"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "익명 사용자 포함"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "레이더 범위 늘리기"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "우 기어"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "레이더 스캔 바"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "레이더 모드 (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "레이더 침묵"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "무전"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "무전"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "무기 선택 햇"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "무기 시점"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "무기 시점 옵션"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

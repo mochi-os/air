@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Odsetek lądowań na pokładzie"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "POZYCJA WROGA"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "Powiadomienia przeglądarki"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Przycisk {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Przycisk {i} (przytrzymaj)"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "ZAPISANO POZYCJĘ NA POKŁADZIE"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Odrzuć"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Zmniejsz zasięg radaru"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "W groove"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Łącznie z anonimowymi użytkownikami"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Zwiększ zasięg radaru"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "PRAWE PODWOZIE"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Linie skanowania radaru"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Tryb radaru (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Cisza radarowa"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Radio"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "RADIO"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Hatka wyboru broni"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Widok z broni"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Opcje widoku z broni"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

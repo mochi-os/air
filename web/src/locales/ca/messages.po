@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Taxa d'apontatge"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "POSICIÓ DEL BANDIT"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "Notificacions del navegador"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Botó {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Botó {i} mantingut"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "POSICIÓ A COBERTA DESADA"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Rebutja"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Redueix l'abast del radar"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "Al corredor final"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Incloent-hi usuaris anònims"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Augmenta l'abast del radar"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "TREN DRET"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Barres del radar"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Mode del radar (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Silenci de radar"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Ràdio"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "RÀDIO"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Barret de selecció d'arma"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Vista d'arma"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Opcions de la vista d'arma"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

@@ -6,13 +6,14 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { Radar, Picture, SCALES, BARS, GIMBAL, FRAME, boresight, geometry, pick, notched, fixes, type Track } from './radar'
+import { Radar, Picture, SCALES, BARS, GIMBAL, FRAME, TILT, boresight, geometry, pick, notched, fixes, type Track } from './radar'
 import * as identification from './identification'
 import * as mids from './mids'
 import * as countermeasures from './countermeasures'
 import { Rwr, live, arrived, band } from './rwr'
 import { rwr_read } from './acmi'
 import * as helmet from './helmet'
+import { KEY_DEFAULTS } from './keys'
 import { shown } from './navigation'
 import { amraams as stores_amraams, eject as stores_eject, sequence, departed } from './stores'
 
@@ -52,9 +53,11 @@ type Rig = {
   slew(x: number, y: number, dt: number): void
   tdc(): void
   acm(): void
+  mode(): void
   cursor: { azimuth: number; range: number }
   state(): { designator: string; master: string }
   set(designator: string, master: string): void
+  select(master: string): void
   show(display: string, page: string): void
   levers: Record<string, { armed: boolean; rest?: number }>
   helmet(on: boolean): void
@@ -108,7 +111,12 @@ function rig(contacts: { id: string; x: number; y: number; z: number; vx?: numbe
     lift('sensor'),
     lift('aacq'),
     lift('acm_press'),
+    lift('acm_search'),
+    lift('mode_press'),
+    lift('set_master'),
+    lift('gun_acquisition'),
     'const surfaced=()=>false;',   // A/A: the ground modes are ground.test.ts's
+    "let air_weapon='120c'; const ddi_family=()=>(master==='nav'?'nav':master==='ag'?'ag':'aa'), ddi_recall=()=>{};",   // the displays a master mode recalls are armament-cockpit.test.ts's
   ].join('\n')
   const run = new Function(
     'Radar',
@@ -141,8 +149,8 @@ function rig(contacts: { id: string; x: number; y: number; z: number; vx?: numbe
        rdrX:(azimuth)=>rdr_x(azimuth,RADAR.half()),
        rdrPress:(pb)=>rdr_press(pb),
        events:()=>radar_events, clock:(t)=>{ sim_time=t; glance=t; },
-       sensor, slew:tdc_slew, tdc:tdc_press, acm:acm_press, cursor:radar_cursor, grid:(up)=>{ grid_up=up; return grid_calls; },
-       levers:pad_levers, state:()=>({ designator, master }), set:(d,m)=>{ designator=d; master=m; }, show:(d,p)=>{ ddi_state[d].page=p; },
+       sensor, slew:tdc_slew, tdc:tdc_press, acm:acm_press, mode:mode_press, cursor:radar_cursor, grid:(up)=>{ grid_up=up; return grid_calls; },
+       levers:pad_levers, state:()=>({ designator, master }), set:(d,m)=>{ designator=d; master=m; }, select:set_master, show:(d,p)=>{ ddi_state[d].page=p; },
        helmet:(on)=>{ Object.assign(hmd,helmet.fresh(on,{ azimuth:0, elevation:0, roll:0 },0)); }, look:(v)=>{ line=v; }, priority:()=>hmd.priority, castle:()=>castle };`
   )
   return run(Radar, geometry, pick, notched, contacts, BARS, helmet) as Rig
@@ -186,10 +194,32 @@ describe('a new mission sets the radar up afresh', () => {
       expect([radar.scale, radar.auto], welcome.spawn.mode).toEqual([10, true]) // the visual arena: boresight, as a merge joust
     }
   })
+  // Selecting the gun commands GACQ (#334), and a start on the gun has it selected.
+  it('starts in GACQ on the gun, a merge joust included, and in BST or search on a missile', () => {
+    for (const [task, duel] of [['joust', 'merge'], ['furball', ''], ['joust', 'bvr']]) {
+      const radar = spawn(task, duel, 'gun')
+      expect([radar.auto, radar.acm, radar.mode], `${task} ${duel}`).toEqual([true, 'gacq', 'rws'])
+    }
+    expect([spawn('joust', 'merge', '9m').auto, spawn('joust', 'merge', '9m').acm]).toEqual([true, 'bst'])
+    expect(spawn('joust', 'bvr', '120c').auto).toBe(false)
+    expect(spawn('free', 'merge', 'nav').auto).toBe(false)
+  })
   it('scans four bars level, whatever the last mission left', () => {
-    const radar = spawn('joust', 'bvr', '120c')
-    expect(radar.bars).toBe(2)
-    expect(radar.elevation).toBe(0)
+    for (const radar of [spawn('joust', 'merge', '9m'), spawn('furball', '', '120c'), spawn('free', 'bvr', '120c'), spawn('joust', 'bvr', '120c', match('teams', {}))]) {
+      expect(BARS[radar.bars]).toBe(4)
+      expect(radar.elevation).toBe(0)
+    }
+  })
+  // Two bars (±3.3°) held the bandit's starting elevation in every recorded
+  // BVR opening, and frame in half the time four take (#321).
+  it('scans two bars at any start that opens the BVR separation apart, single player or a match, keeping the full ±70°', () => {
+    for (const [radar, start] of [
+      [spawn('joust', 'bvr', '120c'), 'single player'],
+      [spawn('joust', 'merge', '120c', match('joust', { start: 'bvr' })), 'a BVR joust match'],
+      [spawn('joust', 'merge', '9m', match('teams', { spaced: true })), 'spaced teams'],
+    ] as const) {
+      expect([BARS[radar.bars], radar.count(), radar.width, radar.mode, radar.scale, radar.elevation], start).toEqual([2, 2, 0, 'rws', 80, 0])
+    }
   })
   it('searches a BVR joust in RWS, whose scan takes in the bandit its opening puts up to 45 degrees off the nose', () => {
     const radar = spawn('joust', 'bvr', '120c')
@@ -305,34 +335,248 @@ describe('the picture at a BVR start', () => {
   })
 })
 
+// The radio menu (#323): the radio key opens it over whatever view is up, the
+// look keys up and down pick a call, the acquire key sends it, and Escape or
+// the radio key close it. BOGEY DOPE asks AWACS where the bandit is, and AWACS
+// answers a second later with the picture as it is then.
+describe('the radio menu', () => {
+  type Menu = {
+    down(code: string, shift?: boolean): void
+    up(code: string): void
+    press(code: string): void
+    blur(): void
+    held(action: string): boolean
+    tick(seconds: number): void
+    shown(): boolean
+    selected(): number
+    calls(): string[]
+    heard(): string[]
+    recorded(): string[]
+    acquired(): number
+    menus(): number
+    dispatched(): string[]
+    set(state: Record<string, unknown>): void
+  }
+  // menu: the radio's functions with the key handler's three lines that reach
+  // them (keydown, keyup and blur, pinned to the source below), a single-player
+  // joust with the bandit up, and the UHF working unless a test says not.
+  const menu = () =>
+    new Function(
+      'bind',
+      `let sim_time=0, now=0, running=true, playback=false, has_enemy=true, crashed=false, heard=true, picture='SINGLE GROUP BRAA 360/40, 20 THOUSAND, HOT';
+       const MULTIPLAYER=false, cfg={ callsign:'', record:true }, bandit={ group:{ visible:true }, fate:'' }, lost=()=>crashed;
+       const keys=new Set(), key_of=(a)=>bind[a], translate=(t)=>t, picture_call=()=>picture;
+       const record_radio=[], said=[];
+       const radio=(text)=>{ if(!heard) return null; said.push(text); if(cfg.record&&!playback) record_radio.push(text); return { text }; };
+       ${lift('RADIO_DELAY')}
+       ${lift('radio_open')}
+       ${lift('radio_held')}
+       ${['radio_calls', 'radio_shown', 'radio_move', 'radio_send', 'radio_press', 'radio_key', 'radio_watch', 'held'].map(lift).join('\n')}
+       let acquired=0, menus=0; const dispatched=[];
+       const down=(k,shift)=>{ if(!keys.has(k)){ const ch=(shift?"Shift+":"")+k; if(!radio_key(ch)&&!playback){ dispatched.push(ch); if(ch===key_of("acquire")) acquired++; if(ch===key_of("menu")&&running) menus++; } } keys.add(k); if(shift) keys.add("Shift+"+k); };
+       const up=(k)=>{ keys.delete(k); keys.delete("Shift+"+k); radio_held.delete(k); radio_held.delete("Shift+"+k); };
+       return {
+         down, up, press(k){ down(k); up(k); },
+         blur(){ keys.clear(); radio_held.clear(); },
+         held, tick(s){ sim_time+=s; radio_watch(); }, shown:radio_shown, selected:()=>radio_selected, calls:radio_calls,
+         heard:()=>said, recorded:()=>record_radio, acquired:()=>acquired, menus:()=>menus, dispatched:()=>dispatched,
+         set(state){ for(const [k,v] of Object.entries(state)){ if(k==='bandit') Object.assign(bandit,v); else if(k==='multiplayer') throw new Error('MULTIPLAYER is a const'); else eval(k+'=v'); } } };`
+    )(KEY_DEFAULTS) as Menu
+  it('opens on the radio key and closes on it, on Escape, and on a call sent', () => {
+    const m = menu()
+    m.press('Backslash')
+    expect(m.shown()).toBe(true)
+    m.press('Backslash')
+    expect(m.shown()).toBe(false)
+    m.press('Backslash')
+    m.press('Escape')
+    expect([m.shown(), m.menus()]).toEqual([false, 0]) // Escape closed the radio menu, and opened no game menu
+    m.press('Escape')
+    expect(m.menus()).toBe(1) // and once it is closed Escape is the game menu's again
+    m.press('Backslash')
+    m.press('Enter')
+    expect([m.shown(), m.acquired()]).toEqual([false, 0]) // Enter sent the call rather than acquiring
+    m.press('Enter')
+    expect(m.acquired()).toBe(1) // and acquires again once the menu has closed
+    expect(m.dispatched()).toEqual(['Escape', 'Enter']) // the menu's keys reached nothing else while it was open
+  })
+  it('moves its selection with the look keys up and down, wrapping, and the head looks nowhere meanwhile', () => {
+    const m = menu()
+    m.press('Backslash')
+    expect(m.selected()).toBe(0)
+    m.down('ArrowDown')
+    expect([m.selected(), m.held('look.down')]).toEqual([0, false]) // one call: down wraps round to it
+    m.up('ArrowDown')
+    m.down('ArrowUp')
+    expect([m.selected(), m.held('look.up')]).toEqual([0, false])
+    m.up('ArrowUp')
+    m.press('Backslash')
+    m.down('ArrowUp')
+    expect(m.held('look.up')).toBe(true) // closed, the look keys look again
+    expect(m.dispatched()).toEqual(['ArrowUp'])
+  })
+  it('steps its selection down and up through several calls, wrapping', () => {
+    const steps = new Function(`const radio_calls=()=>['A','B','C']; let radio_selected=0; ${lift('radio_move')}
+      const seen=[]; for(const step of [1,1,1,-1,-1]){ radio_move(step); seen.push(radio_selected); } return seen;`)() as number[]
+    expect(steps).toEqual([1, 2, 0, 2, 1])
+  })
+  it('leaves no look key latched: one held over the close looks again only once let go and pressed again', () => {
+    const m = menu()
+    m.press('Backslash')
+    m.down('ArrowUp') // held as the call goes
+    m.press('Enter')
+    expect(m.shown()).toBe(false)
+    expect(m.held('look.up')).toBe(false) // the arrow it took does not start the head turning as the menu closes
+    m.up('ArrowUp')
+    m.down('ArrowUp')
+    expect(m.held('look.up')).toBe(true)
+    m.up('ArrowUp')
+    m.down('ArrowDown') // a look key already held as the menu opens stops looking too
+    expect(m.held('look.down')).toBe(true)
+    m.press('Backslash')
+    expect(m.held('look.down')).toBe(false)
+    m.up('ArrowDown')
+    expect(m.held('look.down')).toBe(false)
+    m.down('ArrowDown') // taken again, and the focus lost while it is held
+    m.blur() // which lets every key go
+    m.press('Escape')
+    m.down('ArrowDown')
+    expect(m.held('look.down')).toBe(true)
+  })
+  it('takes only the bare look keys and its own: a shifted arrow and every other key work as ever', () => {
+    const m = menu()
+    m.press('Backslash')
+    m.press('ArrowUp')
+    m.down('ArrowUp', true)
+    m.press('KeyF')
+    expect(m.shown()).toBe(true)
+    expect(m.dispatched()).toEqual(['Shift+ArrowUp', 'KeyF'])
+  })
+  it('offers BOGEY DOPE in single player while the bandit is up, and with no call the key does nothing', () => {
+    expect(menu().calls()).toEqual(['BOGEY DOPE'])
+    for (const state of [{ has_enemy: false }, { bandit: { group: { visible: false } } }, { bandit: { fate: 'fire' } }, { playback: true }, { running: false }, { crashed: true }]) {
+      const m = menu()
+      m.set(state)
+      expect(m.calls(), JSON.stringify(state)).toEqual([])
+      m.press('Backslash')
+      expect(m.shown(), JSON.stringify(state)).toBe(false)
+    }
+    const m = menu()
+    m.press('Backslash')
+    m.set({ bandit: { fate: 'fire' } }) // the bandit goes while it is open
+    expect(m.shown()).toBe(false)
+    m.press('Enter')
+    expect(m.acquired()).toBe(1)
+  })
+  it('offers no call in a match', () => {
+    const multiplayer = lift('radio_calls').replace('function radio_calls', 'return function')
+    const calls = new Function('MULTIPLAYER', `const playback=false, running=true, lost=()=>false, has_enemy=true, bandit={ group:{ visible:true }, fate:'' }, translate=(t)=>t; ${multiplayer}`)
+    expect(calls(true)()).toEqual([])
+    expect(calls(false)()).toEqual(['BOGEY DOPE'])
+  })
+  it('sends the call on the radio and has AWACS answer a second later, with the picture as it is then, both recorded', () => {
+    const m = menu()
+    m.press('Backslash')
+    m.press('Enter')
+    expect(m.heard()).toEqual(['701: BOGEY DOPE'])
+    m.tick(0.5)
+    m.set({ picture: 'SINGLE GROUP BRAA 010/30, 20 THOUSAND, FLANK' }) // the picture moves on before the answer
+    m.tick(0.45)
+    expect(m.heard().length).toBe(1)
+    m.tick(0.1)
+    expect(m.heard()).toEqual(['701: BOGEY DOPE', 'AWACS: SINGLE GROUP BRAA 010/30, 20 THOUSAND, FLANK'])
+    m.tick(5)
+    expect(m.heard().length).toBe(2) // once
+    expect(m.recorded()).toEqual(m.heard())
+  })
+  it('gets no answer to a call unheard, or for a bandit gone before it comes', () => {
+    const deaf = menu()
+    deaf.set({ heard: false })
+    deaf.press('Backslash')
+    deaf.press('Enter')
+    deaf.set({ heard: true }) // the radio back before the answer would come: AWACS never had the call
+    deaf.tick(2)
+    expect([deaf.heard(), deaf.shown()]).toEqual([[], false])
+    const gone = menu()
+    gone.press('Backslash')
+    gone.press('Enter')
+    gone.tick(0.5)
+    gone.set({ bandit: { fate: 'fire' } })
+    gone.tick(1)
+    expect(gone.heard()).toEqual(['701: BOGEY DOPE'])
+  })
+  it('is wired into the key handler, the held keys, the world step, a respawn and every view', () => {
+    expect(source).toContain('\t\tif(!radio_key(ch)&&(!playback||watching(ch))){')
+    expect(source).toMatch(/addEventListener\("keyup",e=>\{ chord_up\(e\.code\); radio_held\.delete\(e\.code\); radio_held\.delete\("Shift\+"\+e\.code\);/)
+    expect(source).toMatch(/addEventListener\("blur",\(\)=>\{ keys\.clear\(\); radio_held\.clear\(\);[^\n]*\},\{ signal \}\);/)
+    expect(source).toMatch(/function step_world\(dt\)\{[^\n]*\n\t[^\n]*picture_watch\(\); timer_update\(\); radio_watch\(\);/)
+    expect(lift('reset_ownship')).toMatch(/\n\tradio_open=false; radio_due=-1;/)
+    expect(lift('draw_hud')).toMatch(/\n\tradio_draw\(\);[^\n]*\n\tif\(cfg\.view==="weapon"\) weapon_overlay\(\);\n\tif\(cfg\.view!=="hud" && cfg\.view!=="cockpit"\)\{ return; \}/) // before the HUD's own views part from the rest
+    const crash = lift('draw_hud').indexOf('if(crash_t>0){'), draw = lift('draw_hud').indexOf('\tradio_draw();')
+    expect(crash).toBeGreaterThan(0)
+    expect(draw).toBeGreaterThan(crash) // after the crash's early return: a menu has no call to offer then
+  })
+  it('draws its title and calls top-left in every view, the selected call lit', () => {
+    const drawn: [string, number, number, string][] = []
+    const lit: number[][] = []
+    new Function(
+      'drawn',
+      'lit',
+      `const translate=(t)=>'«'+t+'»', radio_shown=()=>true, radio_calls=()=>[translate('BOGEY DOPE')], radio_selected=0;
+       let style='';
+       const hctx=new Proxy({}, { get:(t,k)=>k==='fillText'?(s,x,y)=>drawn.push([s,x,y,style]):k==='fillRect'?(...a)=>lit.push(a):k==='measureText'?(s)=>({ width:10*s.length }):()=>{}, set:(t,k,v)=>{ if(k==='fillStyle') style=v; return true; } });
+       ${lift('radio_draw')}
+       radio_draw();`
+    )(drawn, lit)
+    const words = drawn.filter(([, , , style]) => !style.startsWith('#000')) // each line's text, not its shadow
+    expect(words.map(([s]) => s)).toEqual(['«RADIO»', '«BOGEY DOPE»']) // through translate(), once
+    for (const [, x, y] of words) {
+      expect(x).toBeLessThan(60)
+      expect(y).toBeLessThan(128) // above the radio log, which starts at 128
+    }
+    expect(words[1][2]).toBeGreaterThan(words[0][2])
+    expect(lit.length).toBe(1)
+    expect(lit[0][1]).toBeLessThan(words[1][2])
+    expect(lit[0][1] + lit[0][3]).toBeGreaterThan(words[1][2]) // the selected call's band
+  })
+})
+
 describe('the RDR page draws the scan volume', () => {
-  function draw(set: (radar: Radar) => void, cue = { shoot: false, brk: false }) {
+  // set may move the cursor too; texts and boxes record where each was drawn,
+  // lines each moveTo and lineTo.
+  function draw(set: (radar: Radar, cursor: { azimuth: number; range: number }) => void, cue = { shoot: false, brk: false }) {
     const text: string[] = []
     const at: [string, number][] = [] // each text with where it was drawn across
+    const placed: [string, number, number][] = [] // each text with where it was drawn
     const boxes: number[] = [] // each strokeRect's left edge
+    const squares: [number, number][] = [] // each strokeRect's left and top edges
+    const lines: [string, number, number][] = []
     const run = new Function(
       'Radar',
       'radar_geometry',
       'set',
       'text',
       'at',
+      'placed',
       'boxes',
+      'squares',
+      'lines',
       'cue',
       `const THREE={MathUtils:{clamp:(v,a,b)=>Math.min(Math.max(v,a),b)}};
-       const NM=1852, D2R=Math.PI/180, wrap_axis=(v)=>v, sim_time=0;
+       const NM=1852, D2R=Math.PI/180, wrap_axis=(v)=>v, sim_time=0, RADAR_TILT=${TILT};
        const RADAR=new Radar();
        const radar_cursor={ azimuth:0, range:20*NM };
        const ownship={ pos:{x:0,y:6096,z:0}, gauges:{heading:0}, speed:250, fwd:{x:0,y:0,z:-1} };
        const attack_cue=()=>cue, breakaway=()=>{}, surfaced=()=>false;
        const theatre={ frame:{ altitude:(p)=>p.y } };   // the frame's level the sea's here: a flat test world
-       ${[lift('radar_own'), lift('ddi_legend'), lift('rdr_x'), lift('rdr_y'), lift('rdr_stick'), lift('rdr_star'), lift('_rdr_at'), lift('rdr_height'), lift('rdr_block'), lift('ddi_rdr')].join('\n')}
-       set(RADAR);
-       const x=new Proxy({}, { get:(t,k)=>k==='fillText'?(s,px)=>{ text.push(String(s)); at.push([String(s),px]); }:k==='strokeRect'?(bx)=>boxes.push(bx):k==='measureText'?(s)=>({ width:10*String(s).length }):()=>{}, set:()=>true });
+       ${[lift('radar_own'), lift('ddi_legend'), lift('rdr_x'), lift('rdr_y'), lift('rdr_stick'), lift('HOVER'), lift('rdr_hover'), lift('rdr_tilt'), lift('rdr_star'), lift('_rdr_at'), lift('rdr_height'), lift('rdr_aspect'), lift('rdr_block'), lift('ddi_rdr')].join('\n')}
+       set(RADAR,radar_cursor);
+       const x=new Proxy({}, { get:(t,k)=>k==='fillText'?(s,px,py)=>{ text.push(String(s)); at.push([String(s),px]); placed.push([String(s),px,py]); }:k==='strokeRect'?(bx,by)=>{ boxes.push(bx); squares.push([bx,by]); }:k==='moveTo'||k==='lineTo'?(lx,ly)=>lines.push([k,lx,ly]):k==='measureText'?(s)=>({ width:10*String(s).length }):()=>{}, set:()=>true });
        ddi_rdr(x);
        return RADAR;`
     )
-    const radar = run(Radar, geometry, set, text, at, boxes, cue) as Radar
-    return { text, at, boxes, radar }
+    const radar = run(Radar, geometry, set, text, at, placed, boxes, squares, lines, cue) as Radar
+    return { text, at, placed, boxes, squares, lines, radar }
   }
   it('labels the bars scanned, TWS dropping bars as it caps the width', () => {
     expect(draw(() => {}).text).toContain('4B')
@@ -383,6 +627,125 @@ describe('the RDR page draws the scan volume', () => {
     expect(text).toContain(`${hi}-${lo}`)
     expect(hi - lo).toBeLessThan(30) // four bars at 20 nm: about ±14,000 ft, not the old ±10° band's ±21,000
   })
+
+  // Latent TWS (#325): RWS shows its paints bare, and the trackfile behind the
+  // one under the cursor as TWS draws a trackfile: its box, heading line and
+  // altitude, and its speed beside it.
+  describe('the latent trackfile under the cursor in RWS', () => {
+    const NM = 1852
+    const D = Math.PI / 180
+    // Two contacts at the ownship's height: a, 20 nm dead ahead flying at us;
+    // b, 30 nm and 20° right, crossing. Each with its newest paint and an older
+    // one, and its latent trackfile.
+    const scene = (r: Radar) => {
+      const b = { x: 30 * NM * Math.sin(20 * D), z: -30 * NM * Math.cos(20 * D) }
+      r.bricks = [
+        { id: 'a', azimuth: 0, range: 22 * NM, at: 1, x: 0, z: -22 * NM },
+        { id: 'a', azimuth: 0, range: 20 * NM, at: 3, x: 0, z: -20 * NM },
+        { id: 'b', azimuth: 20 * D, range: 30 * NM, at: 2, x: b.x, z: b.z },
+      ]
+      r.latent = [
+        { id: 'a', x: 0, y: 6096, z: -20 * NM, vx: 0, vy: 0, vz: 250, at: 3, hits: 2 },
+        { id: 'b', x: b.x, y: 6096, z: b.z, vx: 250, vy: 0, vz: 0, at: 2, hits: 1 },
+      ]
+      r.time = 4
+    }
+    const perPixel = (40 * NM) / 360 // range per pixel on the 40 nm scale
+    // symbols: the boxes drawn on the face, past the face's own outline
+    const symbols = (set: Parameters<typeof draw>[0]) => draw(set).squares.filter(([bx, by]) => bx !== 76 || by !== 70)
+    it('draws the trackfile under the cursor, its heading, altitude and speed, and leaves every other paint bare', () => {
+      const { squares, placed } = draw((r, cursor) => { scene(r); cursor.azimuth = 0; cursor.range = 20 * NM + 6 * perPixel })
+      expect(squares.filter(([bx, by]) => bx !== 76 || by !== 70)).toEqual([[250, 244]]) // a's box, at its trackfile, 20 nm up a 40 nm scale
+      expect(placed).toContainEqual(['20', 256, 276]) // 6,096 m: 20 thousand feet, under it
+      expect(placed).toContainEqual(['486', 240, 255]) // 250 m/s: 486 kt, to its left
+      expect(placed.filter(([s]) => s === '20' || s === '486').length).toBe(2) // nothing for b
+    })
+    it('takes the paint within ten pixels of the cursor, and its newest paint alone', () => {
+      const near = (pixels: number) => symbols((r, cursor) => { scene(r); cursor.range = 20 * NM + pixels * perPixel })
+      expect(near(9.5)).toEqual([[250, 244]])
+      expect(near(10.5)).toEqual([])
+      expect(near((2 * NM) / perPixel)).toEqual([]) // over a's older paint at 22 nm, 18 px from its newest: no
+      const b = symbols((r, cursor) => { scene(r); cursor.azimuth = 20 * D; cursor.range = 30 * NM })
+      expect(b.length).toBe(1)
+      expect(b[0][0]).toBeCloseTo(256 + (20 * D / 1.222) * 180 - 6, 0) // b's, and only b's
+    })
+    it('draws nothing for a paint whose trackfile has aged out, in TWS, or with a lock held', () => {
+      const on = (r: Radar, cursor: { azimuth: number; range: number }) => { scene(r); cursor.range = 20 * NM }
+      expect(symbols((r, cursor) => { on(r, cursor); r.latent = r.latent.filter((t) => t.id !== 'a') })).toEqual([])
+      expect(symbols((r, cursor) => { on(r, cursor); r.mode = 'tws' })).toEqual([]) // TWS draws its own trackfiles, and holds no latent ones
+      expect(symbols((r, cursor) => { on(r, cursor); r.stt = 'b'; r.tracks = [{ ...r.latent[1] }] })).toEqual([])
+    })
+  })
+
+  // The antenna elevation caret (#327): outside the face's left edge, ±60° its
+  // full height, on the bar the scan is on, or on the target an STT holds.
+  describe('the antenna elevation caret', () => {
+    const D = Math.PI / 180
+    const tip = (lines: [string, number, number][]) => lines.filter(([k, lx]) => k === 'lineTo' && lx === 74).map(([, , ly]) => ly)
+    it('rides the left edge, the gimbal\'s ±60° the face\'s height and level halfway up', () => {
+      const at = (degrees: number) => tip(draw((r) => { r.bars = 0; r.centre = { azimuth: 0, elevation: degrees * D } }).lines)
+      expect(TILT).toBeCloseTo(60 * D, 3)
+      expect(at(0)).toEqual([250])
+      expect(at(60)).toEqual([70]) // the gimbal's top, the face's
+      expect(at(-60)).toEqual([430])
+      expect(at(30)[0]).toBeCloseTo(250 - (30 * D / TILT) * 180, 9) // about 160, halfway up
+      expect(at(-15)[0]).toBeCloseTo(250 + (15 * D / TILT) * 180, 9)
+    })
+    it('follows the bar being scanned, the top one first', () => {
+      for (const [bars, tilt] of [[2, 0], [1, 10], [3, -20]] as const) {
+        const count = BARS[bars]
+        for (let bar = 0; bar < count; bar++) {
+          const { lines, radar } = draw((r) => { r.bars = bars; r.bar = bar; r.centre = { azimuth: 0, elevation: tilt * D } })
+          const elevation = tilt * D + ((count - 1) / 2 - bar) * 0.0576
+          expect(radar.beam()).toBeCloseTo(elevation, 9)
+          expect(tip(lines)[0], `${count} bars at ${tilt}°, bar ${bar}`).toBeCloseTo(250 - (elevation / TILT) * 180, 6)
+        }
+      }
+    })
+    it('points at the target an STT holds', () => {
+      const up = 10 * D, range = 20000
+      const { lines } = draw((r) => { r.bars = 2; r.stt = 'b'; r.tracks = [{ id: 'b', x: 0, y: 6096 + range * Math.tan(up), z: -range, vx: 0, vy: 0, vz: 250, at: 0, hits: 1 }] })
+      expect(tip(lines)[0]).toBeCloseTo(250 - (Math.atan2(range * Math.tan(up), range) / TILT) * 180, 6)
+    })
+    it('ticks every ten degrees to ±30°, the horizon longest', () => {
+      const { lines } = draw(() => {})
+      const ticks = lines.filter(([k, lx, ly], i) => k === 'moveTo' && lines[i + 1]?.[0] === 'lineTo' && lines[i + 1][1] === 72 && lines[i + 1][2] === ly && (lx === 62 || lx === 66))
+      expect(ticks.map(([, lx, ly]) => [lx, Math.round(ly * 1e6) / 1e6])).toEqual([-30, -20, -10, 0, 10, 20, 30].map((d) => [d === 0 ? 62 : 66, Math.round((250 - (d * D / TILT) * 180) * 1e6) / 1e6]))
+    })
+  })
+
+  // The target aspect in the STT block (#327): the US Navy's, off the target's
+  // nose, the side of him we are on as he sees it.
+  describe('the target aspect an STT shows', () => {
+    const NM = 1852
+    const D = Math.PI / 180
+    // aspect: the block's TA for a target 10 nm north of the ownship, flying
+    // the heading given (degrees true), locked.
+    const aspect = (heading: number, lock = true) => {
+      const { text } = draw((r) => {
+        const t = { id: 'b', x: 0, y: 6096, z: -10 * NM, vx: 250 * Math.sin(heading * D), vy: 0, vz: -250 * Math.cos(heading * D), at: 0, hits: 1 }
+        r.tracks = [t]
+        if (lock) r.stt = 'b'
+        else { r.mode = 'tws'; r.ls = 'b' }
+      })
+      return text.filter((s) => s.startsWith('TA ')).map((s) => s.slice(3))
+    }
+    it('reads 0 nose-on, 90 on either beam and 180 tail-on', () => {
+      expect(aspect(180)).toEqual(['0']) // flying straight at us
+      expect(aspect(0)).toEqual(['180']) // straight away
+      expect(aspect(90)).toEqual(['90R']) // flying east, we to his south: his right
+      expect(aspect(270)).toEqual(['90L'])
+    })
+    it('gives the side of him we are on, as he sees it from his own nose', () => {
+      expect(aspect(155)).toEqual(['25R']) // his nose 25° left of us: we lie 25° to his right
+      expect(aspect(205)).toEqual(['25L'])
+      expect(aspect(135)).toEqual(['45R'])
+      expect(aspect(300)).toEqual(['120L'])
+    })
+    it('shows none for an L&S without a lock', () => {
+      expect(aspect(155, false)).toEqual([])
+    })
+  })
 })
 
 describe('acquire (Enter / the stick\'s acquire button)', () => {
@@ -407,6 +770,76 @@ describe('acquire (Enter / the stick\'s acquire button)', () => {
     r.press()
     expect(r.RADAR.stt).toBe('bandit')
     expect(r.events()).toEqual(['160.8|acquire|ls', '161.8|acquire|stt'])
+  })
+
+  // In TWS the press works the trackfile under the cursor (#331): it becomes
+  // the L&S, or with the L&S under the cursor, or nothing, the L&S locks.
+  describe('in TWS, the trackfile under the cursor', () => {
+    const NM = 1852
+    const D = Math.PI / 180
+    // file: a trackfile nm out, degrees right of the nose
+    const file = (id: string, nm: number, degrees = 0): Track => ({ ...track(id, 0), x: nm * NM * Math.sin(degrees * D), z: -nm * NM * Math.cos(degrees * D) })
+    const tws = (cursor: { azimuth: number; range: number }, ls: string | null = null) => {
+      const r = rig()
+      r.RADAR.mode = 'tws'
+      r.RADAR.tracks = [file('near', 10), file('far', 30), file('wide', 20, 30)]
+      r.RADAR.ls = ls
+      Object.assign(r.cursor, cursor)
+      r.clock(12)
+      return r
+    }
+    it('makes the one under the cursor the L&S on the first press, the farther as readily as the nearer', () => {
+      const r = tws({ azimuth: 0, range: 30 * NM })
+      r.press()
+      expect([r.RADAR.ls, r.RADAR.stt]).toEqual(['far', null])
+      expect(r.events()).toEqual(['12.0|acquire|ls'])
+      const wide = tws({ azimuth: 30 * D, range: 21 * NM })
+      wide.press()
+      expect(wide.RADAR.ls).toBe('wide')
+    })
+    it('takes the nearest with nothing under the cursor', () => {
+      const r = tws({ azimuth: -40 * D, range: 35 * NM })
+      r.press()
+      expect([r.RADAR.ls, r.RADAR.stt]).toEqual(['near', null])
+      expect(r.events()).toEqual(['12.0|acquire|ls'])
+    })
+    it('takes none the format does not show: past the scale, or outside the sector', () => {
+      const r = tws({ azimuth: 0, range: 30 * NM })
+      r.RADAR.scale = 20 // far's 30 nm is off the top
+      r.press()
+      expect(r.RADAR.ls).toBe('near')
+      const out = tws({ azimuth: 30 * D, range: 20 * NM })
+      out.RADAR.width = 2 // ±20°: wide's 30° is outside it
+      out.press()
+      expect(out.RADAR.ls).toBe('near')
+    })
+    it('moves the L&S to another trackfile under the cursor, every trackfile living on', () => {
+      const r = tws({ azimuth: 0, range: 30 * NM }, 'near')
+      r.press()
+      expect([r.RADAR.ls, r.RADAR.stt]).toEqual(['far', null])
+      expect(r.events()).toEqual(['12.0|acquire|ls'])
+      expect(r.RADAR.tracks.map((t) => t.id)).toEqual(['near', 'far', 'wide']) // a round in flight on near keeps its support
+    })
+    it('locks the L&S under the cursor, or with nothing under it', () => {
+      for (const cursor of [{ azimuth: 0, range: 30 * NM }, { azimuth: -40 * D, range: 35 * NM }]) {
+        const r = tws(cursor, cursor.range === 30 * NM ? 'far' : 'wide')
+        r.press()
+        expect(r.RADAR.stt).toBe(r.RADAR.ls)
+        expect(r.RADAR.ls).toBe(cursor.range === 30 * NM ? 'far' : 'wide')
+        expect(r.events()).toEqual(['12.0|acquire|stt'])
+        expect(r.RADAR.tracks.length).toBe(3)
+      }
+    })
+    it('leaves Backspace stepping the L&S by range, wherever the cursor is', () => {
+      const r = tws({ azimuth: 30 * D, range: 20 * NM }, 'near')
+      r.undesignate()
+      expect(r.RADAR.ls).toBe('wide') // the next out, 20 nm
+      r.undesignate()
+      expect(r.RADAR.ls).toBe('far')
+      r.undesignate()
+      expect(r.RADAR.ls).toBe('near')
+      expect(r.events()).toEqual(['12.0|undesignate|step', '12.0|undesignate|step', '12.0|undesignate|step'])
+    })
   })
 
   it('a contact inside the boresight cone locks straight to STT (visual/uncage path)', () => {
@@ -434,33 +867,68 @@ describe('acquire (Enter / the stick\'s acquire button)', () => {
     expect(above.RADAR.stt).toBe('bandit')
   })
 
-  it('locks a return the RWS scan holds at any range with the AIM-120 up, where the cone reaches 10 nm', () => {
+  // The real jet's TDC designation of an RWS contact goes to STT whatever the
+  // missile up; the gun commands GACQ, an ACM mode, so with the gun the radar
+  // stays in ACM or STT (#326).
+  it('locks a return the RWS scan holds at any range with either missile up, where the cone reaches 10 nm', () => {
     const far = { id: 'bandit', x: 0, y: 0, z: -40 * 1852 }
-    const r = rig([far])
-    r.RADAR.mode = 'rws'
-    r.RADAR.bricks = [{ id: 'bandit', azimuth: 0, range: 40 * 1852, at: 0, x: 0, z: -40 * 1852 }]
-    r.clock(7)
-    r.press()
-    expect(r.RADAR.stt).toBe('bandit')
-    expect(r.events()).toEqual(['7.0|acquire|aacq'])
-  })
-  it('leaves Enter the boresight cone in RWS with the AIM-9 or the gun up, or the ACM conditions on', () => {
-    const far = { id: 'bandit', x: 0, y: 0, z: -40 * 1852 }
-    const brick = { id: 'bandit', azimuth: 0, range: 40 * 1852, at: 0, x: 0, z: -40 * 1852 }
-    for (const master of ['9m', 'gun']) {
+    for (const master of ['120c', '9m']) {
       const r = rig([far])
       r.RADAR.mode = 'rws'
-      r.RADAR.bricks = [brick]
+      r.RADAR.bricks = [{ id: 'bandit', azimuth: 0, range: 40 * 1852, at: 0, x: 0, z: -40 * 1852 }]
       r.set('right', master)
+      r.clock(7)
       r.press()
-      expect(r.RADAR.stt, master).toBeNull() // 40 nm is outside the cone
+      expect(r.RADAR.stt, master).toBe('bandit')
+      expect(r.events(), master).toEqual(['7.0|acquire|aacq'])
     }
-    const acm = rig([far])
-    acm.RADAR.mode = 'rws'
-    acm.RADAR.bricks = [brick]
-    acm.RADAR.auto = true
-    acm.press()
-    expect(acm.RADAR.stt).toBeNull()
+  })
+  it('takes the return under the cursor with the AIM-9 up, else the nearest', () => {
+    const near = { id: 'near', x: 0, y: 0, z: -15 * 1852 }, far = { id: 'far', x: 0, y: 0, z: -30 * 1852 }
+    const bricks = [
+      { id: 'near', azimuth: 0, range: 15 * 1852, at: 0, x: 0, z: -15 * 1852 },
+      { id: 'far', azimuth: 0, range: 30 * 1852, at: 0, x: 0, z: -30 * 1852 },
+    ]
+    const on = rig([near, far])
+    on.RADAR.mode = 'rws'
+    on.RADAR.bricks = bricks
+    on.set('right', '9m')
+    on.cursor.range = 30 * 1852
+    on.press()
+    expect(on.RADAR.stt).toBe('far')
+    const off = rig([near, far])
+    off.RADAR.mode = 'rws'
+    off.RADAR.bricks = bricks
+    off.set('right', '9m')
+    off.press()
+    expect(off.RADAR.stt).toBe('near')
+  })
+  it('leaves Enter the boresight cone in RWS with the gun up, or the ACM conditions on', () => {
+    const far = { id: 'bandit', x: 0, y: 0, z: -40 * 1852 }
+    const brick = { id: 'bandit', azimuth: 0, range: 40 * 1852, at: 0, x: 0, z: -40 * 1852 }
+    const gun = rig([far])
+    gun.RADAR.mode = 'rws'
+    gun.RADAR.bricks = [brick]
+    gun.set('right', 'gun')
+    gun.press()
+    expect(gun.RADAR.stt).toBeNull() // 40 nm is outside the cone
+    const close = rig([{ id: 'bandit', x: 0, y: 0, z: -5000 }]) // and the cone takes one inside it
+    close.RADAR.mode = 'rws'
+    close.RADAR.bricks = [{ ...brick, range: 5000, z: -5000 }]
+    close.set('right', 'gun')
+    close.clock(4)
+    close.press()
+    expect(close.RADAR.stt).toBe('bandit')
+    expect(close.events()).toEqual(['4.0|acquire|cone'])
+    for (const master of ['120c', '9m']) {
+      const acm = rig([far])
+      acm.RADAR.mode = 'rws'
+      acm.RADAR.bricks = [brick]
+      acm.RADAR.auto = true
+      acm.set('right', master)
+      acm.press()
+      expect(acm.RADAR.stt, master).toBeNull()
+    }
   })
 
   it('a press that finds nothing to acquire, and holds nothing, lands on nothing: no event', () => {
@@ -477,16 +945,19 @@ describe('acquire (Enter / the stick\'s acquire button)', () => {
   // cone reaches 10 nm, so running its flow on a press there would find it
   // empty and drop the lock.
   it('pressing acquire again with a lock held outside the ACM conditions keeps the lock, whatever the cone holds', () => {
-    for (const mode of ['tws', 'rws'] as const) {
-      const r = rig() // empty cone: nothing in contacts()
-      r.RADAR.mode = mode
-      r.RADAR.stt = 'bandit'
-      r.RADAR.ls = 'bandit'
-      r.clock(20)
-      r.press()
-      expect(r.RADAR.stt, mode).toBe('bandit')
-      expect(r.events(), mode).toEqual([])
-    }
+    for (const mode of ['tws', 'rws'] as const)
+      for (const master of ['120c', '9m']) {
+        const r = rig() // empty cone: nothing in contacts()
+        r.RADAR.mode = mode
+        r.RADAR.stt = 'bandit'
+        r.RADAR.ls = 'bandit'
+        r.RADAR.bricks = [{ id: 'other', azimuth: 0, range: 20 * 1852, at: 0, x: 0, z: -20 * 1852 }] // another return in the scan, which aacq would take
+        r.set('right', master)
+        r.clock(20)
+        r.press()
+        expect(r.RADAR.stt, `${mode} ${master}`).toBe('bandit')
+        expect(r.events(), `${mode} ${master}`).toEqual([])
+      }
   })
 
   it('inside the ACM conditions a press on an empty cone still drops the lock: the change-of-target flow', () => {
@@ -1979,5 +2450,141 @@ describe('the HUD box in a replay: the recorded lock and target', () => {
   it('is put back once every jet of the step is placed', () => {
     const step = lift('playback_step')
     expect(step).toMatch(/seen\.add\(pose\.id\); playback_jet\(pose,dt\); \}[\s\S]*\n\tplayback_sensor\(own\);/)
+  })
+})
+
+// The RWS/TWS key and its stick button (mode_press, #318, #330): pushbutton 6's
+// step, but out of ACM back to search in the mode the pushbutton shows.
+describe('the RWS/TWS key', () => {
+  it('returns the radar to search from every ACM condition, in the mode it was in, and records the press', () => {
+    for (const condition of ['bst', 'vacq', 'hacq', 'lacq', 'wacq'] as const)
+      for (const mode of ['rws', 'tws'] as const) {
+        const r = rig()
+        r.RADAR.mode = mode
+        r.RADAR.auto = true
+        r.RADAR.acm = condition
+        r.clock(61.25)
+        r.mode()
+        expect([r.RADAR.auto, r.RADAR.acm, r.RADAR.mode], `${condition} ${mode}`).toEqual([false, 'bst', mode])
+        expect(r.events(), `${condition} ${mode}`).toEqual(['61.3|acm|search'])
+        expect(r.state().designator).toBe('right') // the TDC where it was
+      }
+  })
+
+  it('steps RWS and TWS outside ACM, recording nothing', () => {
+    const r = rig()
+    r.mode()
+    expect(r.RADAR.mode).toBe('tws')
+    r.mode()
+    expect([r.RADAR.mode, r.RADAR.auto, r.events()]).toEqual(['rws', false, []])
+  })
+
+  it('keeps the lock ACM took', () => {
+    const r = rig([{ id: 'bandit', x: 0, y: 0, z: -3000 }])
+    r.RADAR.auto = true
+    r.RADAR.acm = 'bst'
+    r.press()
+    expect(r.RADAR.stt).toBe('bandit')
+    r.mode()
+    expect([r.RADAR.stt, r.RADAR.auto, r.RADAR.mode]).toEqual(['bandit', false, 'rws'])
+  })
+
+  it('leaves NAV as pushbutton 6 does, and pushbutton 6 steps the mode in ACM as it always has', () => {
+    const nav = rig()
+    nav.set('right', 'nav')
+    nav.RADAR.auto = true
+    nav.mode()
+    expect([nav.RADAR.mode, nav.RADAR.auto]).toEqual(['tws', true])
+    const page = rig()
+    page.RADAR.auto = true
+    page.rdrPress(6)
+    expect([page.RADAR.mode, page.RADAR.auto, page.events()]).toEqual(['tws', true, []])
+  })
+})
+
+// Gun acquisition (#334): selecting the gun commands GACQ, and the radar holds
+// ACM or STT while the gun stays selected (the DCS guide; Chuck's guide 2.1.7.5).
+describe('gun acquisition', () => {
+  const at = (bearing: number, elevation: number, range: number) => {
+    const b = bearing * Math.PI / 180, e = elevation * Math.PI / 180
+    return { id: 'bandit', x: Math.sin(b) * Math.cos(e) * range, y: Math.sin(e) * range, z: -Math.cos(b) * Math.cos(e) * range }
+  }
+
+  it('is commanded by selecting the gun, from search or from any other ACM condition', () => {
+    const search = rig()
+    search.select('gun')
+    expect([search.RADAR.auto, search.RADAR.acm]).toEqual([true, 'gacq'])
+    const wide = rig()
+    wide.RADAR.auto = true
+    wide.RADAR.acm = 'wacq'
+    wide.select('gun')
+    expect([wide.RADAR.auto, wide.RADAR.acm]).toEqual([true, 'gacq'])
+  })
+
+  it('returns to search when the gun is deselected, for a missile or NAV, but keeps a condition chosen from it', () => {
+    for (const next of ['9m', '120c', 'nav']) {
+      const r = rig()
+      r.select('gun')
+      r.select(next)
+      expect([r.RADAR.auto, r.RADAR.acm], next).toEqual([false, 'bst'])
+    }
+    const chosen = rig()
+    chosen.select('gun')
+    chosen.sensor('forward')
+    chosen.select('9m')
+    expect([chosen.RADAR.auto, chosen.RADAR.acm]).toEqual([true, 'bst'])
+    const missile = rig()
+    missile.select('9m')
+    expect(missile.RADAR.auto).toBe(false) // a missile commands nothing
+  })
+
+  it('keeps the lock GACQ took when the gun is deselected', () => {
+    const r = rig([at(0, -4, 3000)])
+    r.select('gun')
+    r.press()
+    expect(r.RADAR.stt).toBe('bandit')
+    r.select('9m')
+    expect([r.RADAR.stt, r.RADAR.auto]).toEqual(['bandit', false])
+  })
+
+  it('acquires 10° either side of the nose, 6° above it to 14° below, to 5 nm', () => {
+    const locks = (bearing: number, elevation: number, range = 9000) => {
+      const r = rig([at(bearing, elevation, range)])
+      r.select('gun')
+      r.press()
+      return r.RADAR.stt
+    }
+    expect(locks(0, 0)).toBe('bandit')
+    expect(locks(8, 0)).toBe('bandit')
+    expect(locks(-8, 0)).toBe('bandit')
+    expect(locks(12, 0)).toBeNull()
+    expect(locks(0, 5)).toBe('bandit')
+    expect(locks(0, 8)).toBeNull()
+    expect(locks(0, -12)).toBe('bandit')
+    expect(locks(0, -16)).toBeNull()
+    expect(locks(0, 0, 9500)).toBeNull()
+    expect(locks(180, 0, 3000)).toBeNull()
+  })
+
+  it('holds ACM with the gun: the sensor switch right, the RWS/TWS key and the ACM legend go to GACQ, not search', () => {
+    const right = rig()
+    right.select('gun')
+    right.sensor('aft')
+    expect(right.RADAR.acm).toBe('vacq')
+    right.sensor('right')
+    expect([right.RADAR.auto, right.RADAR.acm]).toEqual([true, 'gacq'])
+    const key = rig()
+    key.select('gun')
+    key.sensor('left')
+    key.clock(42.04)
+    key.mode()
+    expect([key.RADAR.auto, key.RADAR.acm, key.events()]).toEqual([true, 'gacq', ['42.0|acm|gacq']])
+    key.mode()
+    expect([key.RADAR.auto, key.RADAR.acm, key.events()]).toEqual([true, 'gacq', ['42.0|acm|gacq']]) // in GACQ already: nothing changes, nothing recorded
+    const legend = rig()
+    legend.select('gun')
+    const seen: string[] = []
+    for (let i = 0; i < 4; i++) { legend.acm(); seen.push(legend.RADAR.auto ? legend.RADAR.acm : 'off') }
+    expect(seen).toEqual(['bst', 'vacq', 'wacq', 'gacq'])
   })
 })

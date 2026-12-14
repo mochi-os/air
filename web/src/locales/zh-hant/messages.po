@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "著艦率"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "請求敵情"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "逃逸復飛"
@@ -784,6 +788,11 @@ msgstr "瀏覽器通知"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "按鈕 {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "按鈕 {i}（按住）"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "甲板位置已儲存"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "拒絕"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "減小雷達量程"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "在著艦航道上"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "包括匿名使用者"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "增大雷達量程"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "右起落架"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "雷達掃描行數"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "雷達模式（RWS/TWS）"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "雷達靜默"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "無線電"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "無線電"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "武器選擇帽"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "武器視角"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "武器視角選項"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

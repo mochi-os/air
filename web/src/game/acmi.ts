@@ -227,7 +227,9 @@ interface Flight {
   target?: number // recorded id of the boxed target the HUD was flying against, if any
   // Acquire/undesignate presses that actually changed the lock state (#33
   // debrief): "sim time|acquire or undesignate|effect", effect one of ls / stt
-  // / cone / lost (acquire) or step / break / clear (undesignate). Several
+  // / cone / lost (acquire) or step / break / clear (undesignate), and the
+  // RWS/TWS key leaving ACM, "acm|search" (#330), or with the gun selected
+  // returning to GACQ, "acm|gacq" (#334). Several
   // landing between two samples join with ';', like the bandit's own journal
   // below - the timestamp is what keeps two landings from ever reading alike,
   // so the delta encoding never mistakes a repeat for no change. A press with
@@ -257,7 +259,7 @@ interface Flight {
   // source", kind one of view (cockpit, hud, ddi, chase, flypast, weapon; padlock
   // before #262), display (the DDI view's display), overlay (the HUD view's:
   // full, edge, clean or bare), weapon (the weapon view's weapon), vantage (its
-  // camera: weapon, behind or target), zoom (the view's optical zoom target),
+  // camera before #315: weapon, behind or target), zoom (the view's optical zoom target),
   // reset, padlock (on / off) or map (open / closed); source one of start, key,
   // stick, wheel, axis, mouse, look, view (the zoom a view switch recalls),
   // reset, dev or auto. The first entry of a match is its starting view and

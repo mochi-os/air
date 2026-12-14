@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Podiel pristátí na palube"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "POLOHA NEPRIATEĽA"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "Notifikácie prehliadača"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Tlačidlo {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Tlačidlo {i}, podržanie"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "POZÍCIA NA PALUBE ULOŽENÁ"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Odmietnuť"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Znížiť dosah radaru"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "V groove"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Vrátane anonymných používateľov"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Zvýšiť dosah radaru"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "P PODVOZ"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Riadky skenovania radaru"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Režim radaru (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Radarové ticho"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Rádio"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "RÁDIO"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Klobúčik výberu zbrane"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Pohľad zo zbrane"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Možnosti pohľadu zo zbrane"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

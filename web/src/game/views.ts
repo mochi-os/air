@@ -4,9 +4,10 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
 // The views' options (#260, #263). A view's key pressed again steps its major
-// option, and the same key with Shift its minor one: the HUD view's overlay is
-// the first, the weapon view's weapon and the camera's place about it the
-// second. The engine keys, draws and saves them; this is what they are.
+// option, and the same key with Shift its minor one: the HUD view's overlay
+// and the weapon view's weapon are majors; the weapon view has no minor, its
+// camera one place (#315). The engine keys, draws and saves them; this is what
+// they are.
 
 export interface Point {
   x: number
@@ -81,24 +82,6 @@ export function ring<T>(order: readonly T[], current: T): T | undefined {
 // world's time: a hit's fireball, its debris and its soot last five to six.
 export const HOLD = 5
 
-// Where the camera stands: behind the weapon with it in the foreground, on it
-// looking where it goes, or beyond what it goes for, looking back at it. The
-// view opens behind it (#298): from on it the weapon itself is never in
-// frame, and a target ten miles off is too small to see.
-export const VANTAGES = ['behind', 'weapon', 'target'] as const
-export type Vantage = (typeof VANTAGES)[number]
-
-export function vantage_next(vantage: Vantage): Vantage {
-  return ring(VANTAGES, vantage) ?? 'behind'
-}
-
-export function vantage_load(config: Record<string, unknown>): Vantage {
-  const saved = config.vantage
-  return typeof saved === 'string' && (VANTAGES as readonly string[]).includes(saved)
-    ? (saved as Vantage)
-    : 'behind'
-}
-
 // A fire control's forecast for one of its rounds in flight (#309): seconds
 // left until its seeker goes active and until it arrives, -1 for either it
 // never comes to (world round.Predict).
@@ -138,30 +121,26 @@ export function spent(weapon: { name?: string; age: number }): boolean {
 
 // A weapon of the pilot's in flight. key names it while it flies; age is how
 // long it has flown, which orders the launches; aim is what it guides on (its
-// target, or a decoy that has drawn it), null for nothing, and motion that
-// point's velocity where it is known: what the camera frames. track is where
-// the radar's trackfile has the jet it was fired at while the radar still holds
-// it, and forecast the fire control's countdown for it (#309): what the
-// caption and its box show. name is its designation.
+// target, or a decoy that has drawn it), null for nothing: what the camera
+// frames. track is where the radar's trackfile has the jet it was fired at
+// while the radar still holds it, and forecast the fire control's countdown
+// for it (#309): what the caption and its box show. name is its designation.
 export interface Flying {
   key: string
   age: number
   position: Point
   velocity: Point
   aim: Point | null
-  motion?: Point | null
   track?: Point | null
   forecast?: Countdown | null
   name?: string
 }
 
 // The weapon watched: its last state, the world time it went (null while it
-// flies), the view to return to, and whether the camera has closed in on its
-// nose for the endgame (closing).
+// flies), and the view to return to.
 export interface Watch extends Flying {
   ended: number | null
   back: string
-  close?: boolean
 }
 
 // launches orders the weapons by launch, the oldest first.
@@ -200,44 +179,7 @@ export function newer(list: readonly Flying[], key: string): Flying | undefined 
 }
 
 export function watch_on(flying: Flying, back: string): Watch {
-  return { ...flying, ended: null, back, close: false }
-}
-
-// CLOSE is how many seconds before it arrives the view from behind a weapon
-// moves onto its nose for the endgame (#298); it goes back only once the
-// arrival is LEAVE seconds off, so a closure that wavers about CLOSE does not
-// swap the camera to and fro.
-export const CLOSE = 3
-export const LEAVE = 4
-
-// arrival is the seconds until the weapon reaches what it guides on at the rate
-// it closes now: Infinity with nothing to guide on or the range opening.
-export function arrival(flying: Flying): number {
-  const aim = flying.aim
-  if (!aim) return Infinity
-  const x = aim.x - flying.position.x,
-    y = aim.y - flying.position.y,
-    z = aim.z - flying.position.z,
-    d = Math.hypot(x, y, z)
-  if (d < 1e-6) return 0
-  const m = flying.motion ?? { x: 0, y: 0, z: 0 }
-  const rate = ((flying.velocity.x - m.x) * x + (flying.velocity.y - m.y) * y + (flying.velocity.z - m.z) * z) / d
-  return rate > 0 ? d / rate : Infinity
-}
-
-// closing is whether a weapon in flight frames the endgame on its nose: inside
-// CLOSE seconds of arrival, held to LEAVE once there. One that has gone keeps
-// the framing it had (follow), so the burst is seen from where the endgame
-// stood.
-export function closing(watch: Watch): boolean {
-  return arrival(watch) < (watch.close ? LEAVE : CLOSE)
-}
-
-// framing is the vantage the camera stands at this frame: on the weapon's nose
-// in the endgame when the pilot watches from behind it; a pilot who chose the
-// view from on it or from its target keeps it.
-export function framing(vantage: Vantage, watch: Watch): Vantage {
-  return vantage === 'behind' && watch.close ? 'weapon' : vantage
+  return { ...flying, ended: null, back }
 }
 
 // follow carries the watch one frame on at world time now: the weapon's new
@@ -253,10 +195,7 @@ export function follow(
   const same = watch.ended === null
     ? list.find((f) => f.key === watch.key && f.age + 0.5 >= watch.age)
     : undefined
-  if (same) {
-    const next: Watch = { ...same, ended: null, back: watch.back, close: watch.close }
-    return { ...next, close: closing(next) }
-  }
+  if (same) return { ...same, ended: null, back: watch.back }
   if (watch.ended === null) return { ...watch, ended: now }
   if (now - watch.ended < HOLD) return watch
   const next = foremost(list)
@@ -273,12 +212,13 @@ export function retake(watch: Watch, list: readonly Flying[]): Watch | null {
   return same ? watch_on(same, watch.back) : null
 }
 
-// The camera's distances, in metres: behind the weapon and above the line, and
-// beyond its target; and how far it stands back from where a weapon went, so
-// the burst is in front of it rather than around it.
-export const BEHIND = 15
-export const RISE = 3
-export const BEYOND = 30
+// The camera's distances, in metres: behind the weapon and above the line it
+// flies (#315), which sets the weapon some 6 degrees below a look on what it
+// goes for and keeps its flame (a 3.2 m glow at the nozzle) off that look's
+// centre; and how far it stands back from where a weapon went, so the burst
+// is in front of it rather than around it.
+export const BEHIND = 25
+export const RISE = 2.5
 export const BACK = 60
 
 function along(a: Point, b: Point): Point | null {
@@ -301,35 +241,22 @@ function heading(watch: Flying): Point {
   return along({ x: 0, y: 0, z: 0 }, watch.velocity) ?? { x: 1, y: 0, z: 0 }
 }
 
-// vantage_place is the camera's eye and the point it looks at, the horizon
-// kept level by the caller, and the point a zoom holds still on the screen
-// (#308): the weapon, or where it went, in the view from behind it, which
-// frames it in the foreground below what it goes for; null where the look
-// already falls on it (from its target) or the view is its own (on it). With
-// no aim, the view from the target is the view from behind.
-export function vantage_place(
-  vantage: Vantage,
-  watch: Watch
-): { eye: Point; look: Point; anchor: Point | null } {
+// vantage is the camera's eye and the point it looks at, the horizon kept
+// level by the caller, and the point a zoom holds still on the screen (#308):
+// behind the weapon and above its line, looking at what it goes for, or along
+// its path with nothing, the weapon in the foreground below the centre and in
+// frame through the endgame and the burst (#315), the zoom held on it or on
+// where it went. The eye cannot stand on the line from the weapon to its aim,
+// where the weapon and its flame would cover what it goes for.
+export function vantage(watch: Watch): { eye: Point; look: Point; anchor: Point } {
   const d = heading(watch),
     look = watch.aim ?? step(watch.position, d, 1000)
-  let eye: Point
-  let toward = look
-  let anchor: Point | null = null
-  if (vantage === 'target' && watch.aim) {
-    eye = step(step(watch.aim, d, BEYOND), { x: 0, y: 1, z: 0 }, RISE * 2)
-    toward = watch.position
-  } else if (vantage === 'weapon') {
-    eye = step(watch.position, d, 2) // just ahead of its own nose
-  } else {
-    eye = step(step(watch.position, d, -BEHIND), { x: 0, y: 1, z: 0 }, RISE)
-    anchor = watch.position
-  }
+  let eye = step(step(watch.position, d, -BEHIND), { x: 0, y: 1, z: 0 }, RISE)
   if (watch.ended !== null) {
-    const back = along(eye, toward)
+    const back = along(eye, look)
     if (back) eye = step(eye, back, -BACK)
   }
-  return { eye, look: toward, anchor }
+  return { eye, look, anchor: watch.position }
 }
 
 // anchored is the point to look at from eye so that a zoom of magnification

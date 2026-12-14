@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Бортқа қону үлесі"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "ЖАУДЫҢ ОРНЫ"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "БОЛТЕР"
@@ -784,6 +788,11 @@ msgstr "Браузер хабарландырулары"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Түйме {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Түйме {i} (ұстап тұру)"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "ПАЛУБА ОРНЫ САҚТАЛДЫ"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Қабылдамау"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Радар қашықтығын азайту"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "Соңғы қону сызығында"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Анонимді пайдаланушыларды қоса"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Радар қашықтығын арттыру"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "ОҢ ШАССИ"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Радардың шолу жолақтары"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Радар режимі (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Радар үнсіздігі"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Радио"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "РАДИО"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Қару таңдау қалпағы"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Қару көрінісі"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Қару көрінісінің параметрлері"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

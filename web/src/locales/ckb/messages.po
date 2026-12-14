@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "ڕێژەی نیشتنەوە لەسەر کەشتی"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "شوێنی دوژمن"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "بۆڵتەر"
@@ -784,6 +788,11 @@ msgstr "ئاگادارکردنەوەی وێبگەڕ"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "دوگمەی {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "دوگمەی {i} (ڕاگرتن)"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "شوێنی سەکۆ پاشەکەوتکرا"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "ڕەتکردنەوە"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "کەمکردنەوەی مەودای ڕادار"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "لە ڕێڕەوی کۆتاییدا"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "لەگەڵ بەکارهێنەرە نەناسراوەکان"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "زیادکردنی مەودای ڕادار"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "چەرخی ڕاست"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "هێڵەکانی پشکنینی ڕادار"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "دۆخی ڕادار (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "بێدەنگی ڕادار"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "ڕادیۆ"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "ڕادیۆ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "کڵاوی هەڵبژاردنی چەک"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "دیمەنی چەک"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "هەڵبژاردەکانی دیمەنی چەک"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

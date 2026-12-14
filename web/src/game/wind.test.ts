@@ -451,7 +451,12 @@ describe('the weapons fly through the air', () => {
   })
 
   it('are drawn pointing into the air they fly through', () => {
-    for (const name of ['step_missiles', 'step_amraam']) expect(lift(name), name).toMatch(/setFromUnitVectors\(new THREE\.Vector3\(1,0,0\),new THREE\.Vector3\(m\.vx-w\.x,m\.vy-w\.y,m\.vz-w\.z\)\.normalize\(\)\)/)
+    expect(lift('step_missiles')).toContain('m.mesh.position.set(m.px,m.py,m.pz); round_steer(m,w);')
+    expect(lift('step_amraam')).toContain('round_steer(m,flight_wind(m.px,m.py,m.pz));')
+    const steer = new Function('THREE', `${lift('_round_axis')}${lift('round_turn')}${lift('round_steer')}\nreturn round_steer;`)(THREE)
+    const m = { shot: 1, vx: 300 + gale.x, vy: gale.y, vz: 400 + gale.z, mesh: { quaternion: new THREE.Quaternion() } }
+    steer(m, gale)
+    expect(new THREE.Vector3(1, 0, 0).applyQuaternion(m.mesh.quaternion).distanceTo(new THREE.Vector3(0.6, 0, 0.8))).toBeLessThan(1e-9)
     expect(lift('draw_darts').match(/_v\.set\(d\.velocity\[0\]-w\.x,d\.velocity\[1\]-w\.y,d\.velocity\[2\]-w\.z\)/g)).toHaveLength(2)
   })
 })
@@ -464,7 +469,7 @@ describe("the heater's step through the air", () => {
      const flight_wind=()=>blowing, flight_debt=()=>0, missiles=[], ownship={ pos:{ x:0, y:0, z:0 } }, bandit={ group:{ visible:true } };
      const MULTIPLAYER=false, DEV_MODE=false, has_enemy=false, wrap_axis=(v)=>v, wrap_distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
      const step_amraam=()=>{}, splash=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0;   // a flat test world: the frame's level is the sea
-     const burn=()=>{}, round_stage=()=>{}, MOTOR_EXIT={ "9m":0, "120c":0 }, camera={ position:{ distanceTo:()=>0 } };   // the motor's flame is weapons.test.ts's, the round's stage stages.test.ts's
+     const round_steer=()=>{};   // the round's turn is "are drawn pointing into the air they fly through"
      ${lift('ahead')}
      ${lift('stood')}
      ${lift('MISSILE_COAST')}
@@ -597,7 +602,7 @@ describe('the rounds read the jets at their own time', () => {
      const bandit={ group:{ visible:true }, fwd:{ x:0, y:0, z:-1 }, speed:250, velx:0, vely:0, velz:-250, pos:{ x:0, y:0, z:0 } };
      const MULTIPLAYER=false, DEV_MODE=false, has_enemy=false, WARHEAD={ heater:1, radar:1.4 };
      const step_amraam=()=>{}, splash=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0;   // a flat test world: the frame's level is the sea
-     const burn=()=>{}, round_stage=()=>{}, MOTOR_EXIT={ "9m":0, "120c":0 }, camera={ position:{ distanceTo:()=>0 } };   // the motor's flame is weapons.test.ts's, the round's stage stages.test.ts's
+     const round_steer=()=>{};   // the round's turn is "are drawn pointing into the air they fly through"
      ${lift('ahead')}
      ${lift('stood')}
      ${lift('MISSILE_COAST')}
@@ -644,7 +649,7 @@ describe('the rounds read the jets at their own time', () => {
      const ownship={ pos:{ x:0, y:3000, z:0 }, velx:250, vely:0, velz:0, fwd:{ x:1, y:0, z:0 }, up:{ x:0, y:1, z:0 }, right:{ x:0, y:0, z:1 } };
      const bandit={ pos:{ x:5000, y:3000, z:0 }, velx:-250, vely:0, velz:0, fwd:{ x:-1, y:0, z:0 }, up:{ x:0, y:1, z:0 }, right:{ x:0, y:0, z:-1 }, speed:250, group:{ visible:true } };
      const flight_debt=()=>debt, flight_wind=()=>({ x:0, y:0, z:0 }), cheat=()=>false, jammer_loud=()=>false, trail_puff=()=>true;
-     const burn=()=>{}, round_stage=()=>{}, MOTOR_EXIT={ "9m":0, "120c":0 }, camera={ position:{ distanceTo:()=>0 } };   // the motor's flame is weapons.test.ts's, the round's stage stages.test.ts's
+     const round_steer=()=>{};   // the round's turn is "are drawn pointing into the air they fly through"
      const handed=[], blasts=[], booms=[];
      let distracted=0;
      const round_step=(_slot,_dt,support,truth,beacon)=>{ handed.push({ support, truth, beacon }); return next; };
@@ -887,7 +892,7 @@ describe('a 9M out of time', () => {
      const bandit={ group:{ visible:true }, fwd:{ x:-1, y:0, z:0 }, speed:250, velx:-250, vely:0, velz:0, pos:{ x:600, y:3000, z:0 } };
      const MULTIPLAYER=false, DEV_MODE=false, has_enemy=false, WARHEAD={ heater:1, radar:1.4 };
      const step_amraam=()=>{}, splash=()=>{}, trail_puff=()=>true, decoy_lure=(p)=>({ x:p.x, y:p.y-30, z:p.z }), sunk=(x,y,z)=>y<=0, explosion_at=(x,y,z)=>booms.push({ x, y, z });
-     const burn=()=>{}, round_stage=()=>{}, MOTOR_EXIT={ "9m":0, "120c":0 }, camera={ position:{ distanceTo:()=>0 } };
+     const round_steer=()=>{};
      ${lift('ahead')}
      ${lift('stood')}
      ${lift('MISSILE_COAST')}

@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Fedélzeti leszállási arány"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "ELLENSÉG HELYZETE"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "Böngészőértesítések"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "{i}. gomb"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "{i}. gomb nyomva tartása"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "FEDÉLZETI POZÍCIÓ MENTVE"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Elutasítás"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Radar-hatótávolság csökkentése"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "A groove-ban"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Beleértve a névtelen felhasználókat"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Radar-hatótávolság növelése"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "JOBB FUTÓ"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Radar pásztázási sávok"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Radarüzemmód (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Radarcsend"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Rádió"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "RÁDIÓ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Fegyverválasztó kalap"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Fegyvernézet"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Fegyvernézet beállításai"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

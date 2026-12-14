@@ -197,6 +197,10 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   FLANK: msg({ message: 'FLANK', context: 'aspect' }),
   BEAM: msg({ message: 'BEAM', context: 'aspect' }),
   DRAG: msg({ message: 'DRAG', context: 'aspect' }),
+  // The radio menu (#323): its title and its one call, which the pilot's own
+  // line to AWACS says too.
+  RADIO: msg`RADIO`,
+  'BOGEY DOPE': msg`BOGEY DOPE`,
   // The Case III recovery script (#205) — controller callsigns (MARSHAL,
   // APPROACH, PADDLES) stay verbatim like player callsigns; the call words
   // localise, same rule as the wingman brevity calls above.

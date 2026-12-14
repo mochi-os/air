@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Shkalla e uljes në bord"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "POZICIONI I ARMIKUT"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "Njoftime të shfletuesit"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Butoni {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Butoni {i} i mbajtur"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "POZICIONI I KUVERTËS U RUAJT"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Refuzo"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Zvogëlo rrezen e radarit"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "Në groove"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Përfshirë përdoruesit anonimë"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Rrit rrezen e radarit"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "TREN DJATHTË"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Vijat e skanimit të radarit"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Modaliteti i radarit (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Heshtje radari"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Radio"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "RADIO"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Kapelë e zgjedhjes së armës"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Pamja e armës"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Opsionet e pamjes së armës"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

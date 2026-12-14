@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Rata tal-inżul abbord"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "POŻIZZJONI TAL-GĦADU"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "Notifiki tal-browser"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Buttuna {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Buttuna {i} (żomm)"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "POŻIZZJONI TAL-GVERTA MAĦŻUNA"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Irrifjuta"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Naqqas il-firxa tar-radar"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "Fil-groove"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Inklużi utenti anonimi"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Żid il-firxa tar-radar"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "ROTA LEMIN"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Linji tal-iskennjar tar-radar"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Modalità tar-radar (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Radar sieket"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Radju"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "RADJU"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Kappell tal-għażla tal-arma"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Veduta tal-arma"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Għażliet tal-veduta tal-arma"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

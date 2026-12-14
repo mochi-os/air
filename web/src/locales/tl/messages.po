@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Antas ng paglapag sa barko"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "POSISYON NG KAAWAY"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "Mga notification ng browser"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Button {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Button {i} (pindutin nang matagal)"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "NA-SAVE ANG POSISYON SA DECK"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Tanggihan"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Bawasan ang abot ng radar"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "Nasa groove"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Kasama ang mga anonymous na user"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Dagdagan ang abot ng radar"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "KANANG GEAR"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Mga bar ng radar"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Mode ng radar (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Tahimik na radar"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Radyo"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "RADYO"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "Sombrero ng pagpili ng armas"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Tanaw ng sandata"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Mga opsyon ng tanaw ng sandata"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

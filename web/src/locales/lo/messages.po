@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "ອັດຕາການລົງຈອດເທິງເຮືອ"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "ຕຳແໜ່ງສັດຕູ"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "BOLTER"
@@ -784,6 +788,11 @@ msgstr "ການແຈ້ງເຕືອນຕົວທ່ອງເວັບ"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "ປຸ່ມ {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "ປຸ່ມ {i} ກົດຄ້າງ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "ບັນທຶກຕຳແໜ່ງດາດຟ້າແລ້ວ"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "ປະຕິເສດ"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "ຫຼຸດໄລຍະເຣດາ"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "ຢູ່ແນວລົງຈອດສຸດທ້າຍ"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "ລວມທັງຜູ້ໃຊ້ນິລະນາມ"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "ເພີ່ມໄລຍະເຣດາ"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "ລໍ້ຂວາ"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "ເສັ້ນສະແກນເຣດາ"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "ໂໝດເຣດາ (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "ເຣດາມິດງຽບ"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "ວິທະຍຸ"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "ວິທະຍຸ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "ໝວກເລືອກອາວຸດ"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "ມຸມມອງອາວຸດ"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "ຕົວເລືອກມຸມມອງອາວຸດ"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

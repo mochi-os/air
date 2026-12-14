@@ -65,14 +65,14 @@ import { blast_plan, Blasts } from './blast'
 import { surface as impact_surface } from './impact'
 import { impact as pipper_impact } from './pipper'
 import { Hysteresis, Pacing } from './pacing'
-import { overlay_next, overlay_kept, overlay_load, overlay_shows, declutter_load, ring, vantage_next, vantage_load, foremost, newer, watch_on, follow, retake, vantage_place, framing, anchored, countdown, spent } from './views'
+import { overlay_next, overlay_kept, overlay_load, overlay_shows, declutter_load, ring, foremost, newer, watch_on, follow, retake, vantage, anchored, countdown, spent } from './views'
 import { PATTERN_VERTEX as FOAM_VERTEX, PATTERN_FRAGMENT as FOAM_FRAGMENT } from './foam'
 import { Waves } from './waves'
 import { Wake, WAKE, POINTS as WAKE_POINTS, GROUPS as WAKE_GROUPS, HULL as WAKE_HULL, TRAIL as WAKE_TRAIL, hull as wake_hull, before as wake_before, point as wake_point } from './wake'
 import { slopes as spectrum_slopes, CASCADES } from './spectrum'
 import { tables as atmosphere_tables, radiance as sky_radiance, haze as aerosol_haze, baking as atmosphere_baking, ATMOSPHERE, FOG as AIR_FOG, SKY as SKY_SIZE, TRANSMITTANCE, SCATTERING, SKY_VIEW_VERTEX, SKY_VIEW_FRAGMENT } from './atmosphere'
 import { shellStorage } from '@mochi/web'
-import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_succeed } from '../lib/config'
+import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_succeed, slot as pad_slot, HOLD as PAD_HOLD, LEVELS as PAD_LEVELS } from '../lib/config'
 import { CREDIT, credit, demise, opponent, report } from './fate'
 import { available } from './ground'
 import * as delivery from './delivery'
@@ -236,6 +236,7 @@ function sanitize_cfg(){   // runs after every config merge (the server-backed s
 	delete cfg.sens;   // the retired Sensitivity slider. Removing the SETTING did not remove the saved VALUE: the config is server-backed, so an account that moved it before the removal still carries it, and the two surviving reads (the multiplayer control sample, the nosewheel pedal) went on scaling by it with no UI left to correct it
 	delete cfg.lod;   // the retired Distance LOD switch: nothing ever read it, and the distance stages and spotting dots are the same for every player, never a setting (#3)
 	delete cfg.invert;   // the retired Invert pitch switch — the per-axis "-" reverse flag replaced it (a flyer who used it re-reverses pitch with the axis row's swap button; keyboard users swap their key bindings)
+	delete cfg.vantage;   // the weapon view's retired camera choice: its camera has one place (#315)
 	if(cfg.clouds!=="none"&&!["cumulus","high_stratus","mid_stratus","low_stratus"].includes(cfg.clouds)) cfg.clouds="cumulus";   // a saved cloud type that no longer exists falls back to the default. EVERY new preset must be listed here: an omission silently rewrites the mission to cumulus, which would have turned every Case II approach into a clear-sky one
 	cfg.stores=stores_normalize(cfg.stores&&Object.keys(cfg.stores).length?cfg.stores:stores_migrate(cfg.missiles!==false));   // #17: legacy configs carry the retired missiles boolean — map it to its preset; any stores map is normalized so a stale shape cannot reach the loadout paths
 	delete cfg.missiles;
@@ -2464,7 +2465,13 @@ const ddi_sets={ aa:{left:"sms",right:"rdr",center:"sa"}, nav:{left:"chklst",rig
 function ddi_family(){ return master==="nav"||master==="ag"?master:"aa"; }
 function ddi_recall(){ const set=ddi_sets[ddi_family()]; for(const d of ["left","right","center"]) ddi_state[d]={ page:set[d], menu:"" }; ddi_dirty=true; }
 function ddi_show(display,page){ ddi_state[display]={ page, menu:"" }; ddi_sets[ddi_family()][display]=page; ddi_dirty=true; }
-function set_master(m){ const before=ddi_family(); master=m; if(m!=="nav"&&m!=="ag") air_weapon=m; if(ddi_family()!==before) ddi_recall(); }
+function set_master(m){ const before=ddi_family(), was=master; master=m; if(m!=="nav"&&m!=="ag") air_weapon=m; if(ddi_family()!==before) ddi_recall(); gun_acquisition(was); }
+// gun_acquisition: selecting the gun commands GACQ (#334, the DCS guide; Chuck's guide 2.1.7.5), and the radar holds
+// ACM or STT while the gun stays selected (acm_search). Leaving the gun returns GACQ to search; a lock GACQ took
+// survives, as an ACM condition chosen from it does.
+function gun_acquisition(was){
+	if(master==="gun"&&was!=="gun"){ RADAR.auto=true; RADAR.acm="gacq"; }
+	else if(was==="gun"&&master!=="gun"&&RADAR.auto&&RADAR.acm==="gacq"){ RADAR.auto=false; RADAR.acm="bst"; } }
 // air_press is the A/A master mode button (2.13.2, FO-5 item 12): from NAV or A/G it enters A/A on the weapon last
 // selected there, or the first aboard; pressed in A/A it deselects the mode, which is NAV.
 let air_weapon="gun";
@@ -3329,6 +3336,21 @@ function tdc_designate(){
 function rdr_stick(x,px,py,t,own){   // velocity stick: the track's direction relative to own heading, screen-up = same way we point
 	const angle=Math.atan2(t.vx,-t.vz)-own.heading;
 	x.beginPath(); x.moveTo(px,py); x.lineTo(px+Math.sin(angle)*16,py-Math.cos(angle)*16); x.stroke(); }
+// rdr_hover: RWS's latent trackfile under the TDC (#325), the one whose newest paint lies within HOVER px of where
+// the cursor is drawn, the nearest first; null in TWS or STT, or with no paint under the cursor
+const HOVER=10;
+function rdr_hover(half,scaleM){ if(RADAR.mode!=="rws"||RADAR.stt!=null) return null;
+	const cx=rdr_x(THREE.MathUtils.clamp(radar_cursor.azimuth,RADAR.centre.azimuth-half,RADAR.centre.azimuth+half),half), cy=rdr_y(THREE.MathUtils.clamp(radar_cursor.range,0,scaleM),scaleM);
+	let best=null, nearest=HOVER;
+	for(const t of RADAR.latent){ let paint=null;
+		for(const b of RADAR.bricks) if(b.id===t.id&&(!paint||b.at>paint.at)) paint=b;
+		if(!paint||Math.abs(paint.azimuth-RADAR.centre.azimuth)>half||paint.range>scaleM) continue;
+		const d=Math.hypot(rdr_x(paint.azimuth,half)-cx,rdr_y(paint.range,scaleM)-cy);
+		if(d<=nearest){ nearest=d; best=t; } }
+	return best; }
+// rdr_tilt: the height on the attack format's left edge of an antenna elevation, for its caret (#327): the
+// antenna's ±60° gimbal the face's full height, level halfway up
+function rdr_tilt(elevation){ return 250-THREE.MathUtils.clamp(elevation/RADAR_TILT,-1,1)*180; }
 function rdr_star(x,px,py){   // the L&S star
 	x.lineWidth=2; x.beginPath();
 	for(let k=0;k<4;k++){ const a=k*Math.PI/4; x.moveTo(px-Math.cos(a)*6,py-Math.sin(a)*6); x.lineTo(px+Math.cos(a)*6,py+Math.sin(a)*6); }
@@ -3340,11 +3362,20 @@ const _rdr_at={ x:0, y:0, z:0 };
 function rdr_height(own,azimuth,range,elevation){ const b=own.heading+azimuth;
 	_rdr_at.x=own.x+Math.sin(b)*range; _rdr_at.y=own.y+range*Math.tan(elevation); _rdr_at.z=own.z-Math.cos(b)*range;
 	return theatre.frame.altitude(_rdr_at)*3.281; }
-function rdr_block(x,t,own,g){   // the L&S/STT data block: closure, altitude, target speed — the stick already shows aspect
+// rdr_aspect: the target aspect an STT shows (#327), as US Navy and Marine Corps systems give it: the angle off
+// the target's nose to the line from him to us, 0 nose-on, 90 on the beam and 180 tail-on, and the side of him we
+// are on as he sees it from his own nose, R his right, none at 0 or 180. The Air Force's aspect angle is 180 less,
+// measured to his tail (the Navy's intercept textbook, P-825).
+function rdr_aspect(t,own){ let a=Math.atan2(own.x-t.x,-(own.z-t.z))-Math.atan2(t.vx,-t.vz);   // the line to us off his heading, rdr_stick's heading
+	while(a>Math.PI) a-=2*Math.PI; while(a<=-Math.PI) a+=2*Math.PI;
+	const degrees=Math.round(Math.abs(a)/D2R);
+	return degrees===0||degrees===180?String(degrees):degrees+(a>0?"R":"L"); }
+function rdr_block(x,t,own,g){   // the L&S/STT data block: closure, altitude, target speed, and with an STT the target aspect (#327)
 	const mvx=ownship.velx??ownship.fwd.x*ownship.speed, mvy=ownship.vely??ownship.fwd.y*ownship.speed, mvz=ownship.velz??ownship.fwd.z*ownship.speed;
 	const lx=(t.x-own.x)/(g.range||1), ly=(t.y-own.y)/(g.range||1), lz=(t.z-own.z)/(g.range||1);
 	const vc=((mvx-t.vx)*lx+(mvy-t.vy)*ly+(mvz-t.vz)*lz)*1.944;   // + = closing, knots
 	x.font="18px monospace"; x.textAlign="left"; x.fillStyle="#39e07a";
+	if(t.id===RADAR.stt) x.fillText("TA "+rdr_aspect(t,own),84,372);
 	x.fillText("VC "+(vc>=0?"+":"")+Math.round(vc),84,392);
 	x.fillText(Math.round(theatre.frame.altitude(t)*3.281/1000)+" KFT",84,412);
 	x.fillText(Math.round(Math.hypot(t.vx,t.vy,t.vz)*1.944)+" KTS",84,432); }
@@ -3403,7 +3434,7 @@ function ddi_rdr(x){
 	ddi_legend(x,6,RADAR.mode==="rws"?"RWS":"TWS",true,false);
 	ddi_legend(x,7,Math.round(half/D2R)+"°",true,false);   // the EFFECTIVE width — TWS caps the ask
 	ddi_legend(x,8,"SIL",true,RADAR.sil);
-	ddi_legend(x,9,RADAR.acm.toUpperCase(),true,RADAR.auto);   // BST, VACQ or WACQ, boxed while the condition is commanded
+	ddi_legend(x,9,RADAR.acm.toUpperCase(),true,RADAR.auto);   // BST, VACQ, WACQ or GACQ, boxed while the condition is commanded
 	ddi_legend(x,10,"UNDES",RADAR.stt!=null||RADAR.ls!=null,false);
 	ddi_legend(x,4,"↑",true,false); ddi_legend(x,3,"↓",true,false);
 	ddi_legend(x,11,"EL↑",true,false); ddi_legend(x,12,"EL↓",true,false);
@@ -3412,6 +3443,9 @@ function ddi_rdr(x){
 	{ const tilt=Math.round(RADAR.centre.elevation/D2R);   // where the scan points, slewed or following the L&S: say so — a silent tilt is a mystery blind scan
 		if(tilt!==0){ x.textAlign="right"; x.fillText("EL "+(tilt>0?"+":"-")+Math.abs(tilt)+"°",430,92); } }
 	x.strokeStyle="rgba(57,224,122,0.5)"; x.lineWidth=1.5; x.strokeRect(76,70,360,360);
+	{ const lock=RADAR.stt!=null?RADAR.tracks.find(k=>k.id===RADAR.stt):null, py=rdr_tilt(lock?radar_geometry(own,lock).elevation:RADAR.beam());   // the antenna elevation caret (#327) outside the face's left edge: on the bar being scanned, or the target an STT holds; ticks every 10° to ±30°, the horizon's longer
+		x.beginPath(); for(let d=-30;d<=30;d+=10){ const ty=rdr_tilt(d*D2R); x.moveTo(d===0?62:66,ty); x.lineTo(72,ty); } x.stroke();
+		x.strokeStyle="#39e07a"; x.lineWidth=2; x.beginPath(); x.moveTo(62,py-6); x.lineTo(74,py); x.lineTo(62,py+6); x.stroke(); x.lineWidth=1.5; }
 	for(const az of [0,half/2,-half/2]){ const px=rdr_x(RADAR.centre.azimuth+az,half);   // azimuth grid
 		x.strokeStyle=az===0?"rgba(57,224,122,0.25)":"rgba(57,224,122,0.12)";
 		x.beginPath(); x.moveTo(px,70); x.lineTo(px,430); x.stroke(); }
@@ -3442,6 +3476,12 @@ function ddi_rdr(x){
 		x.globalAlpha=Math.max(0.15,1-(RADAR.time-b.at)/12); x.fillStyle="#39e07a";
 		x.fillRect(rdr_x(b.azimuth,half)-6,rdr_y(b.range,scaleM)-2,12,5); }
 	x.globalAlpha=1;
+	{ const t=rdr_hover(half,scaleM);   // RWS's latent TWS (#325): the trackfile under the TDC as TWS draws one, its speed to the left; every other paint bare
+		if(t){ const g=radar_geometry(own,t), px=rdr_x(g.azimuth,half), py=rdr_y(g.range,scaleM);
+			x.strokeStyle="#39e07a"; x.fillStyle="#39e07a"; x.lineWidth=2; x.strokeRect(px-6,py-6,12,12);
+			rdr_stick(x,px,py,t,own);
+			x.font="14px monospace"; x.textAlign="center"; x.fillText(String(Math.round(theatre.frame.altitude(t)*3.281/1000)),px,py+26);
+			x.textAlign="right"; x.fillText(String(Math.round(Math.hypot(t.vx,t.vy,t.vz)*1.944)),px-16,py+5); } }
 	if(RADAR.mode==="tws"&&RADAR.stt==null){ for(const t of RADAR.tracks){ const g=radar_geometry(own,t);
 		if(Math.abs(g.azimuth-RADAR.centre.azimuth)>half||g.range>scaleM) continue;
 		const px=rdr_x(g.azimuth,half), py=rdr_y(g.range,scaleM);
@@ -6440,6 +6480,15 @@ function stood(t,behind){ const lead=ahead(t,behind);
 // chasing a jet lower than that was put out as fallen into it.
 const _sunk={ x:0, y:0, z:0 };
 function sunk(x,y,z){ _sunk.x=x; _sunk.y=y; _sunk.z=z; return theatre.frame.altitude(_sunk)<=0; }
+// round_turn turns a round's model, which lies along its x axis, to the unit direction v by the shortest arc from where
+// it pointed, as a bomb is turned, so its roll is carried (#314); fresh, it is laid on v from x. Laid afresh from x every
+// frame, a round flying away from x spun about its path as the path wobbled. round_steer is a flown round's (missiles):
+// its pool slot's turn carries over only within one shot.
+const _round_axis=new THREE.Vector3(1,0,0), _round_was=new THREE.Vector3(), _round_way=new THREE.Vector3(), _round_arc=new THREE.Quaternion();
+function round_turn(q,v,fresh){ if(fresh) return q.setFromUnitVectors(_round_axis,v);
+	_round_was.copy(_round_axis).applyQuaternion(q); return q.premultiply(_round_arc.setFromUnitVectors(_round_was,v)).normalize(); }
+function round_steer(m,w){ const fresh=m.turned!==m.shot; m.turned=m.shot;
+	round_turn(m.mesh.quaternion,_round_way.set(m.vx-w.x,m.vy-w.y,m.vz-w.z).normalize(),fresh); }   // it points into the air it flies through
 // step_amraam (#27): the AIM-120 flies the Go `round` core - the same
 // integrator the server and the DLZ ladder use. While our track on the target
 // lives the round gets fresh estimates; lose it and it coasts on the last
@@ -6467,8 +6516,8 @@ function step_amraam(m,dt,behind=0){
 	m.px=state.x; m.py=state.y; m.pz=state.z; m.vx=state.vx; m.vy=state.vy; m.vz=state.vz;
 	m.phase=state.phase; m.stale=state.stale; m.flew=state.time; m.mach=state.mach; m.rangeToGo=state.range; m.least=state.least>0?state.least:undefined; m.life=state.life;   // the core's least is 0 until its seeker first sees him (round.go): no distance, so neither the recording nor the log writes one (#305)
 	m.mesh.position.set(m.px,m.py,m.pz);
-	m.motor=state.burning; { const range=camera.position.distanceTo(m.mesh.position); burn(m.mesh,MOTOR_EXIT["120c"],m.motor,range); round_stage(m.mesh,range); }   // its flame while the motor burns (#205), and its stage at this range
-	{ const w=flight_wind(m.px,m.py,m.pz); m.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),new THREE.Vector3(m.vx-w.x,m.vy-w.y,m.vz-w.z).normalize()); }   // it points into the air it flies through
+	m.motor=state.burning;   // its flame while the motor burns (#205), lit with its stage once the camera has moved (rounds_frame)
+	round_steer(m,flight_wind(m.px,m.py,m.pz));
 	if(state.fused&&truth){   // the warhead speaks through battle, exactly like the 9M's
 		m.active=false; m.mesh.visible=false; round_drop(m.slot);
 		const prey=m.enemy?ownship:t;
@@ -6619,8 +6668,8 @@ function step_missiles(dt,behind=0){ for(const m of missiles){ if(!m.active){ co
 		m.vx+=(m.vx-w.x)/spd*thrust*dt; m.vy+=(m.vy-w.y)/spd*thrust*dt; m.vz+=(m.vz-w.z)/spd*thrust*dt; }
 	else if(m.loose||!guided){ spd=Math.hypot(m.vx-w.x,m.vy-w.y,m.vz-w.z)||1; const next=Math.max(spd-5e-5*spd*spd*dt,60)/spd; m.vx=w.x+(m.vx-w.x)*next; m.vy=w.y+(m.vy-w.y)*next; m.vz=w.z+(m.vz-w.z)*next;
 		if(m.life<=0) m.vy-=9.80665*dt; }   // spent, it falls (#302)
-	m.px+=m.vx*dt;m.py+=m.vy*dt;m.pz+=m.vz*dt; m.mesh.position.set(m.px,m.py,m.pz); m.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),new THREE.Vector3(m.vx-w.x,m.vy-w.y,m.vz-w.z).normalize());   // it points into the air it flies through
-	m.motor=m.burn>0; { const range=camera.position.distanceTo(m.mesh.position); burn(m.mesh,MOTOR_EXIT["9m"],m.motor,range); round_stage(m.mesh,range); }   // its flame while the motor burns (#205), and its stage at this range
+	m.px+=m.vx*dt;m.py+=m.vy*dt;m.pz+=m.vz*dt; m.mesh.position.set(m.px,m.py,m.pz); round_steer(m,w);
+	m.motor=m.burn>0;   // its flame while the motor burns (#205), lit with its stage once the camera has moved (rounds_frame)
 	if(m.enemy && !m.heard && m.flew>1){   // the near pass (#80): an enemy round crossing its distance minimum to the ownship close aboard is HEARD — the only cue a passive heater gives that it just missed
 		const fx=(m.px-ownship.pos.x), fy=m.py-ownship.pos.y, fz=(m.pz-ownship.pos.z);
 		const span=Math.hypot(fx,fy,fz);
@@ -7181,6 +7230,7 @@ function theatre_carry(was,r){
 	for(const b of [...bombs.values(),...bomb_ends]){ moved(b.position); turned(b.velocity); }   // their pieces are the scene's, carried above
 	for(const q of soot_queue) moved(q);
 	for(const t of RADAR.tracks){ moved(t); turned_fields(t,"vx","vy","vz"); }
+	for(const t of RADAR.latent){ moved(t); turned_fields(t,"vx","vy","vz"); }   // RWS's latent trackfiles (#325)
 	for(const b of RADAR.bricks){ _carried.x=b.x; _carried.y=0; _carried.z=b.z; moved(_carried); b.x=_carried.x; b.z=_carried.z; }   // a paint's plan position: the frames lean apart too little for its height to matter
 	if(heat_prev) turned_fields(heat_prev,"vx","vy","vz");
 	if(placed&&placed.turn){ moved(placed); placed.turn.premultiply(moving.turn); }   // a start still to be carried with the ship
@@ -8526,13 +8576,13 @@ function on_ground(){ return ownship.launching||!!ownship.grounded; }   // the r
 // Space's default (the page must not scroll), so a focused control bar button
 // never answers Space itself.
 function watching(ch){ if(ch===key_of("pause")){ playback_hold(!playback_held); return false; }
-	return ["view.cockpit","view.hud","view.displays","view.chase","view.flypast","view.weapon","option.cockpit","option.hud","option.displays","option.weapon","view","view.reset","look.target","zoom.in","zoom.out","map","menu"].some(action=>ch===key_of(action)); }
+	return ["view.cockpit","view.hud","view.displays","view.chase","view.flypast","view.weapon","option.cockpit","option.hud","option.displays","view","view.reset","look.target","zoom.in","zoom.out","range.up","range.down","map","menu"].some(action=>ch===key_of(action)); }   // the range keys for their zoom outside the cockpit and HUD views: the radar's step stays the recording's (#329)
 addEventListener("keydown",e=>{ if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement) return;   // the chat box owns the keyboard while focused (#84) — no flares while typing f
 	if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","PageUp","PageDown","Home","End","/"].includes(e.key)) e.preventDefault();
 	audio_gesture();   // the first gesture unlocks the audio context (browser policy)
 	const k=e.code; if(!keys.has(k)){ // edge-triggered actions
 		const ch=(e.shiftKey?"Shift+":"")+k, source=e.isTrusted?"key":"stick";   // the source a view change records: a stick button arrives here as a synthetic key — remappable actions match this, so a shift-chord never fires the bare-key action and vice versa
-		if(!playback||watching(ch)){   // a replay answers only the keys that choose what to see
+		if(!radio_key(ch)&&(!playback||watching(ch))){   // a replay answers only the keys that choose what to see; the radio menu's keys answer it alone (#323)
 		if(ch===key_of("launch") && launch_status()===2){ if((ownship.fold??0)>0.02) notice(translate("SPREAD WINGS")); else start_launch(); }   // only when spotted on the cat, lined up, at full power — and never with the wings folded
 		if(ch===key_of("acquire") && !on_ground()) acquire_press();   // radar-aware acquisition (#30): TWS steps the L&S, otherwise the ACM cone (in flight, Enter is free — the catapult owns it only on deck)
 		if(ch===key_of("radar.undesignate")) undesignate_press();   // #30/#27: STT back to search, the L&S gone — or, in TWS, the L&S steps to the next trackfile
@@ -8546,6 +8596,8 @@ addEventListener("keydown",e=>{ if(e.target instanceof HTMLInputElement||e.targe
 		if(ch===key_of("tdc.designate")) tdc_press();   // the throttle's TDC pressed (#32)
 		if(ch===key_of("antenna.up")) antenna_step(1);   // the throttle's antenna elevation wheel: point the bars where the target is
 		if(ch===key_of("antenna.down")) antenna_step(-1);
+		if(ch===key_of("radar.mode")) mode_press();   // the attack format's RWS/TWS (#318), and out of ACM to search (#330)
+		if(ch===key_of("radar.bars")&&rdr_press(13)) ddi_dirty=true;   // the attack format's bars (#318)
 		if(ch===key_of("select")) set_master(next_master());   // weapon select (#133, #27): GUN -> 9M -> 120C -> NAV -> GUN, skipping any weapon with nothing left to fire. Crossing the A/A-NAV boundary recalls that mode's displays (#15)
 		if(ch===key_of("select.ground")) ground_select();   // the air-to-ground weapon (#22): A/G entered, then its next weapon
 		if(ch===key_of("altitude")) pit_press("altitude",0);   // HUD altitude switch: BARO <-> RDR
@@ -8576,12 +8628,11 @@ addEventListener("keydown",e=>{ if(e.target instanceof HTMLInputElement||e.targe
 		if(ch===key_of("option.cockpit")){ if(cfg.view==="cockpit"){ if(!playback) pit_press("reject",0); } else set_view("cockpit",source); }   // Shift+1: the HUD's reject switch, NORM -> REJ 1 -> REJ 2, which the cockpit's HUD obeys too
 		if(ch===key_of("view.hud")){ if(cfg.view==="hud") overlay_press(source); else set_view("hud",source); }   // 2 HUD; again, the overlay: SA panel and edge display, edge display, the HUD alone, nothing (the step lives HERE, not in set_view — mission start resets the view through set_view("hud") and must never step it)
 		if(ch===key_of("option.hud")){ if(cfg.view==="hud"){ if(!playback) pit_press("reject",0); } else set_view("hud",source); }   // Shift+2: the HUD's reject switch
-		if(ch===key_of("view.displays")) set_view("ddi",source);   // 3 DDI — one display full screen; again, the next display: left/right/AMPCD
+		if(ch===key_of("view.displays")) peek_press(k,source);   // 3 DDI — one display full screen; again, the next display: left/right/AMPCD. Held and let go, back to the view it came from (#332)
 		if(ch===key_of("option.displays")){ if(cfg.view==="ddi") page_press(); else set_view("ddi",source); }   // Shift+3: the next page on that display
 		if(ch===key_of("view.chase")) set_view("chase",source);   // 4 Chase
 		if(ch===key_of("view.flypast")) set_view("flypast",source);   // 5 Flypast
-		if(ch===key_of("view.weapon")) weapon_press(source);   // 6 Weapon (#263): the foremost of the pilot's weapons in flight (#312); again, the next newer
-		if(ch===key_of("option.weapon")){ if(cfg.view==="weapon") vantage_press(source); else weapon_press(source); }   // Shift+6: the camera on it, behind it, or from its target
+		if(ch===key_of("view.weapon")) weapon_press(source);   // 6 Weapon (#263): the foremost of the pilot's weapons in flight (#312); again, the next newer. Its camera has one place, and Shift+6 does nothing (#315)
 		}
 		if(ch===key_of("view")) set_view(cfg.view==="cockpit"?"hud":"cockpit",source);   // Cockpit↔HUD fast-swap (any other view → Cockpit); unbound by default since the number row selects views
 		if(ch===key_of("view.reset")){ view_reset(source); if(!playback) compression=1; }   // 0: put THIS view back to its defaults — zoom, head, and the chase orbit — and the world back to real time
@@ -8589,6 +8640,8 @@ addEventListener("keydown",e=>{ if(e.target instanceof HTMLInputElement||e.targe
 		if(ch===key_of("look.target")) look_press(source);   // Y: latch the padlock on the target, or release it
 		if(ch===key_of("zoom.in")&&(map_on||cfg.view!=="chase")) zoom_step(1,source);     // =/− zoom every view optically; chase keeps them for the orbit distance, its wheel already zooms. Edge-triggered here, and HELD keys sweep continuously from read_input below
 		if(ch===key_of("zoom.out")&&(map_on||cfg.view!=="chase")) zoom_step(-1,source);
+		if(ch===key_of("range.up")||ch===key_of("range.down")){ const direction=ch===key_of("range.down")?1:-1;   // − the radar's longer range, = its shorter, once a press (#329); elsewhere what the zoom keys do
+			if(radar_ranging()){ if(!playback) range_step(direction); } else if(map_on||cfg.view!=="chase") zoom_step(direction,source); }
 		if(ch===key_of("map")){ map_on=!map_on; map_el.style.display=map_on?"block":"none"; globe_show(map_on); view_note("map",map_on?"open":"closed",source); if(map_on){ map_px=0; map_pz=0; map_resize(); } }   // reopening always returns centred on own aircraft
 		if(ch===key_of("chat") && MULTIPLAYER && running && onChat){ e.preventDefault(); onChat(chat_scope()); }   // `: the fast path to match chat (#84); MP only — bots do not read
 		if(ch===key_of("shout") && MULTIPLAYER && running && onChat){ e.preventDefault(); onChat("server"); }   // Shift+`: everyone on the server, through the lobby ring
@@ -8621,10 +8674,10 @@ addEventListener("keydown",e=>{ if(e.target instanceof HTMLInputElement||e.targe
 			else if(!jettison_stations([3,5,7],"stores")) notice(translate("NO TANKS")); }
 		if(ch===key_of("atc")){ hotas.atc=glance; pit_press("atc",0); }   // P: ATC (#202) — approach mode with the flaps down, cruise mode with them at AUTO (atc_engage); toggling off is always allowed. Engaging takes the throttle back from an armed physical lever (same as the keyboard keys at the throttling take-back) — a lever is armed from mission start, so without this ATC disengaged the same frame it engaged; the next DELIBERATE lever sweep re-arms and disengages, the real jet's throttle-grip force-override
 		if(ch===key_of("menu") && running){ if(onMenu) onMenu(); else exit_match(); } } }   // Esc: the in-game menu popup (#84); the popup exits via exit_match, and a host without a popup falls back to the old immediate exit
-	keys.add(k); if(e.shiftKey) keys.add("Shift+"+k); }, { signal });   // chords live in the held set too: trim's Shift pairs are HELD actions, not edges
-addEventListener("keyup",e=>{ keys.delete(e.code); keys.delete("Shift+"+e.code);
-	if(e.code==="ShiftLeft"||e.code==="ShiftRight") for(const held of [...keys]) if(held.startsWith("Shift+")) keys.delete(held); },{ signal });
-addEventListener("blur",()=>keys.clear(),{ signal });
+	chord_down(k,e.shiftKey); }, { signal });   // chords live in the held set too: trim's Shift pairs are HELD actions, not edges
+addEventListener("keyup",e=>{ chord_up(e.code); radio_held.delete(e.code); radio_held.delete("Shift+"+e.code);
+	peek_release(e.code,e.isTrusted?"key":"stick"); },{ signal });   // a glance at the displays let go (#332)
+addEventListener("blur",()=>{ keys.clear(); radio_held.clear(); peek=null; },{ signal });   // a key let go out of focus is never heard: a glance stays head-down
 addEventListener("pagehide",()=>{ exit_match(); },{ signal });   // closing/navigating the tab: MP sends the clean leave (a ghost player otherwise — the browser ACKs snapshots with the page dead), SP salvages the match row over keepalive; the recording upload cannot outlive the page and is accepted as lost
 
 // ---- mouse look / orbit (keys.md §5): left-drag orbits the chase camera, sharing
@@ -9051,6 +9104,15 @@ function zoom_step(direction,source){
 	if(map_on){ map_range=THREE.MathUtils.clamp(map_range*Math.pow(1.2,-direction),MAP_RANGE_MIN,MAP_RANGE_MAX); return; }
 	if(cfg.view==="ddi"){ ddi_range(direction); return; }   // no optical zoom on a flat panel — the notch goes to the focused page's range scale
 	if(running){ const f=Math.pow(1.18,direction); if(cfg.view==="chase") chase_zoom(f,source); else zoom_to(zoom_target*f,source); } }   // fine per-tap steps (~12 taps floor to ceiling) — a HELD key sweeps continuously for big moves, so taps can afford precision
+// The range keys (#329): in the cockpit and HUD views with the map closed they step the radar's range scale as its
+// arrows do, the air-to-ground picture's in A/G, the SA page's following the air-to-air scale as sa_reset sets it;
+// everywhere else they do the zoom keys' work, held as well as pressed.
+function radar_ranging(){ return !map_on&&(cfg.view==="cockpit"||cfg.view==="hud"); }
+function range_step(direction){ rdr_press(direction>0?3:4); if(!surfaced()) sa_state.scale=RADAR.scale; ddi_dirty=true; }
+// zooming: a zoom key held in a direction (in positive), or a range key where it zooms. held honours the chord, so
+// holding = for the radar never sweeps a zoom on Shift+=.
+function zooming(direction){ const zooms=!radar_ranging();
+	return direction>0?held("zoom.in")||zooms&&held("range.down"):held("zoom.out")||zooms&&held("range.up"); }
 // chase_zoom is a zoom in the chase view (factor over 1 zooms in), along one axis: the lens out to 1x where
 // the camera is, then the camera backed off at 1x as far as shows a whole ship and her wake, then the lens
 // out to its widest there. Zooming in retraces it, bringing the camera back to where it began backing off.
@@ -9087,11 +9149,11 @@ function ddi_range(direction){ if(!running) return;
 // in flight AND from frame() while the map is up: read_input does not run in a
 // replay or after a crash, and the wheel went dead over the map without this.
 // Edge-detected, a second look in the same frame steps nothing.
-function scan_zoom(pad,bind){
+function scan_zoom(pad,bind){ const now=performance.now();
 	for(const [action,list] of Object.entries(bind.buttons)){ if(action!=="zoom.in"&&action!=="zoom.out") continue;
-		for(const index of String(list).split(",")){ const b=+index;
+		for(const part of String(list).split(",")){ const b=pad_slot(part).index;
 			if(!(b>=0)||b>=pad.buttons.length) continue;
-			const down=pad.buttons[b].pressed, was=pad_buttons[action+"/"+b]||false;
+			const down=pad_switch(pad,b,now).down, was=pad_buttons[action+"/"+b]||false;   // debounced as every button is (#318)
 			if(down!==was){ pad_buttons[action+"/"+b]=down; if(down) zoom_step(action==="zoom.in"?1:-1,"stick"); } } } }
 stage.addEventListener("wheel",e=>{ e.preventDefault();   // scroll = zoom (any mouse wheel; the VelocityOne trim wheel in DIGITAL mode arrives as button pulses instead — see zoom.in/zoom.out)
 	if(!running||game_paused) return;
@@ -9116,8 +9178,15 @@ const KEYS=KEY_DEFAULTS;
 function key_of(action){ return (cfg.keys&&cfg.keys[action])||KEYS[action]; }
 // held: an action's key is down. A live shift-chord owns its bare key: Shift+, is roll trim, not nose-down-with-Shift.
 function held(action){ const b=key_of(action); if(!b||b==="None") return false;
-	if(!keys.has(b)) return false;
+	if(!keys.has(b)||radio_held.has(b)) return false;   // a key the radio menu took is its own until let go (#323)
 	return b.startsWith("Shift+")||!keys.has("Shift+"+b); }
+// chord_down and chord_up keep the held set. Shift going down makes every key held its Shift chord, and its release
+// unmakes them, so a plain binding is held only with Shift up and a Shift binding only with it down, whichever went
+// down first (#324, #329): Shift+↑ slews the radar cursor and never turns the head.
+function chord_down(k,shift){ keys.add(k); if(shift) keys.add("Shift+"+k);
+	if(k==="ShiftLeft"||k==="ShiftRight") for(const code of [...keys]) if(!code.startsWith("Shift")) keys.add("Shift+"+code); }
+function chord_up(k){ keys.delete(k); keys.delete("Shift+"+k);
+	if(k==="ShiftLeft"||k==="ShiftRight") for(const code of [...keys]) if(code.startsWith("Shift+")) keys.delete(code); }
 let gamepad_seen=false;
 const key_axes={ pitch:0, roll:0, yaw:0 };
 const pad_buttons={};   // edge state per ACTION+BUTTON, not per button: the default binds share button 17 between fire and the wheel brake, and a per-button edge let whichever action processed first consume the press and starve the other (the joystick trigger fired a missile only when guns happened to win)
@@ -9194,6 +9263,60 @@ function pad_axis(pad,i){ const v=pad.axes[i]??0;   // raw ±1, no calibration: 
 	const dz=Math.abs(v)<0.05?0:(v-Math.sign(v)*0.05)/0.95;   // small centre deadzone against electrical jitter
 	return Math.sign(dz)*Math.pow(Math.abs(dz),1.25);   // gentle expo: fine control near centre, full authority at the stops
 }
+// pad_switch is a stick button as the game reads it (#318): a change within PAD_BOUNCE of the button's last is its
+// contacts bouncing, and is not read. The VelocityOne's thumbwheel click sent a phantom press of 4-22 ms 2 ms after
+// letting go, and chattered 2 ms on the press. Every button, read at the frame's time, as often as a frame asks.
+const PAD_BOUNCE=50;   // ms
+const pad_switches={};   // per button index: the state read, and when it last changed
+function pad_switch(pad,b,now){ const s=pad_switches[b]||(pad_switches[b]={ down:false, changed:-Infinity });
+	const raw=!!(pad.buttons[b]&&pad.buttons[b].pressed);
+	if(raw!==s.down&&now-s.changed>=PAD_BOUNCE){ s.down=raw; s.changed=now; }
+	return s; }
+// pad_press works the stick's buttons once a frame (#322). A binding names a button's press, or with ":hold" its
+// hold (lib/config slot). A button no hold is bound to acts on its press, as it always has. A button with one
+// waits: let go inside PAD_HOLD, it works its click, down and up together; held past it, its hold works at that
+// moment and lets go with the button, and the click is not worked. A level (PAD_LEVELS) reads its button as it
+// stands, whatever else the button carries. A button carrying pitch trim and the antenna works the antenna under
+// an air-to-air master and the trim otherwise (#318): the thumbwheel trims in NAV and steps the antenna in a
+// fight, each still bound on its own. While the radio menu is open (#323) that wheel works neither and moves the
+// menu's selection instead, forward down, and a click of the button whose hold opens the menu sends its call.
+const pad_holding={};   // per button a hold is bound to: down the frame before, and whether its hold has worked
+function pad_press(pad,bind,now){ const clicks={}, holds={}, air=master!=="nav"&&master!=="ag", menu=radio_shown();
+	for(const [action,list] of Object.entries(bind.buttons)) for(const part of String(list).split(",")){ const { index:b, hold }=pad_slot(part);   // a binding may list several buttons; '' is none, never button 0
+		if(!(b>=0)||b>=pad.buttons.length) continue;
+		if(hold&&!PAD_LEVELS.has(action)) (holds[b]||(holds[b]=[])).push(action); else (clicks[b]||(clicks[b]=[])).push(action); }
+	for(const b in clicks){ const list=clicks[b], trims=(a)=>a==="trim.up"||a==="trim.down", antennas=(a)=>a==="antenna.up"||a==="antenna.down", wheel=list.some(trims)&&list.some(antennas);
+		if(wheel){ const notch=pad_switch(pad,+b,now).down, was=pad_buttons["radio/"+b]||false; pad_buttons["radio/"+b]=notch;   // tracked shut too, so a wheel held as the menu opens moves nothing
+			if(menu&&notch&&!was) radio_move(list.includes("trim.down")||list.includes("antenna.down")?1:-1); }
+		for(const action of list){ if(holds[b]&&!PAD_LEVELS.has(action)) continue;   // its click waits on the hold, below
+			const down=pad_switch(pad,+b,now).down&&!(wheel&&(menu||(air?trims(action):antennas(action))));   // the wheel's other half reads let go, so a held trim's key comes up as the master changes, and both halves while the menu is open
+			if(action.startsWith("look.")&&action!=="look.target"){ if(down) pad_looks[action.slice(5)]=true; continue; }   // look DIRECTIONS are level state for the camera, not key events. look.target is NOT one of them: it is a bound hold read from the keys set, and the bare prefix swallowed it into pad_looks.target, which nothing reads — so the stick's "Look at target" button did nothing at all. It falls through to the key replay below instead
+			if(action==="release"){ if(down) pad_release=true; continue; }   // the weapon release button (#22): a level, as fire is, its press edge release_hold's
+			if(action==="fire"){   // held fire stays a LEVEL read (any bound button, immune to another button's release); the PRESS edge calls the 9M launch DIRECTLY — no synthetic key event, which wedged Space into the held-keys set and froze the edge for keyboard and trigger alike
+				if(down){ pad_fire=true;
+					if(!pad_buttons["fire/"+b]){ pad_buttons["fire/"+b]=true; trigger_missile(); } }
+				else pad_buttons["fire/"+b]=false;
+				continue; }
+			if(action==="zoom.in"||action==="zoom.out") continue;   // notch zoom is scanned by scan_zoom (also polled from frame() while the map is up)
+			const was=pad_buttons[action+"/"+b]||false;
+			if(down!==was){ pad_buttons[action+"/"+b]=down; pad_act(action,down); } } }
+	for(const b in holds){ const s=pad_switch(pad,+b,now), h=pad_holding[b]||(pad_holding[b]={ down:false, held:false });
+		if(s.down&&!h.down) h.held=false;
+		if(s.down&&!h.held&&now-s.changed>=PAD_HOLD){ h.held=true; for(const action of holds[b]) pad_act(action,true); }   // held past the threshold: the hold works now, not at the release
+		if(!s.down&&h.down){ if(h.held) for(const action of holds[b]) pad_act(action,false);   // let go after its hold: the hold's keys up, and nothing more
+			else if(menu&&holds[b].includes("radio")) radio_send();   // the menu open: the click of the button that opens it sends the call selected
+			else for(const action of clicks[b]||[]) if(!PAD_LEVELS.has(action)){ pad_act(action,true); pad_act(action,false); } }   // let go inside it: the click, down and up together
+		h.down=s.down; } }
+// pad_act works an action a stick button carries, pressed or let go. The keyless actions a stick may reasonably carry
+// act on the press directly: "None" is truthy, and replaying it dispatched an event every unbound action matched at
+// once (a button on Cycle view also toggled the HUD reject switch and zeroed the trim); that also hands trim reset to
+// the stick without inventing a chord for an action left unbound. The rest replay their CURRENT key as a synthetic
+// event, keydown pressed and keyup let go, so held actions (brakes) work and stick bindings follow key remaps.
+function pad_act(action,down){
+	if(action==="view"||action==="trim.reset"||action==="gear.emergency"){ if(down){ if(action==="view") set_view(cfg.view==="cockpit"?"hud":"cockpit","stick"); else if(action==="gear.emergency") pit_press("gear.emergency",0); else trim_reset(); } return; }
+	const bindText=key_of(action);
+	if(bindText&&bindText!=="None"){ const shift=bindText.startsWith("Shift+"), code=bindText.replace("Shift+","");
+		for(const target of [window, document, stage]) target.dispatchEvent(new KeyboardEvent(down?"keydown":"keyup",{ code, shiftKey:shift, bubbles:true })); } }
 let flap_select=0;   // the flap switch: 0 AUTO (the FCS virtual schedule), 1 HALF, 2 FULL — notched by the flaps keys, sent with every control sample
 let parking=false;   // the parking brake: forces the wheel-brake input while set, so the idle-thrust creep needs no held key
 // The ANTI SKID switch (NATOPS 2.10.3.2). ON, touchdown protection holds the pedals off from
@@ -9365,25 +9488,7 @@ function read_input(dt){
 			if(pad.axes.length>hi+1){ const hx=pad.axes[hi], hy=pad.axes[hi+1];
 				if(hx<-0.5) pad_looks.left=true; if(hx>0.5) pad_looks.right=true;
 				if(hy<-0.5) pad_looks.up=true; if(hy>0.5) pad_looks.down=true; } } }
-		for(const [action,list] of Object.entries(bind.buttons)) for(const index of String(list).split(",")){ const b=+index;   // a binding may list several buttons
-			if(!(b>=0)||b>=pad.buttons.length) continue;
-			const down=pad.buttons[b].pressed;
-			if(action.startsWith("look.")&&action!=="look.target"){ if(down) pad_looks[action.slice(5)]=true; continue; }   // look DIRECTIONS are level state for the camera, not key events. look.target is NOT one of them: it is a bound hold read from the keys set, and the bare prefix swallowed it into pad_looks.target, which nothing reads — so the stick's "Look at target" button did nothing at all. It falls through to the key replay below instead
-			if(action==="release"){ if(down) pad_release=true; continue; }   // the weapon release button (#22): a level, as fire is, its press edge release_hold's
-			if(action==="fire"){   // held fire stays a LEVEL read (any bound button, immune to another button's release); the PRESS edge calls the 9M launch DIRECTLY — no synthetic key event, which wedged Space into the held-keys set and froze the edge for keyboard and trigger alike
-				if(down){ pad_fire=true;
-					if(!pad_buttons["fire/"+b]){ pad_buttons["fire/"+b]=true; trigger_missile(); } }
-				else pad_buttons["fire/"+b]=false;
-				continue; }
-			if(action==="zoom.in"||action==="zoom.out") continue;   // notch zoom is scanned by scan_zoom (also polled from frame() while the map is up)
-			// A KEYLESS action cannot be replayed. "None" is truthy, so the generic path below dispatched a synthetic event carrying the code "None", and EVERY unbound action matched it at once — a stick button bound to Cycle view also toggled the HUD reject switch and zeroed the trim. These two are the keyless actions a stick may reasonably carry, so they fire directly on the press edge, the same shape as guns and the zoom notches above; that also hands trim reset to the stick without inventing a keyboard chord for an action deliberately left unbound.
-			if(action==="view"||action==="trim.reset"||action==="gear.emergency"){ const edge=pad_buttons[action+"/"+b]||false;
-				if(down&&!edge){ if(action==="view") set_view(cfg.view==="cockpit"?"hud":"cockpit","stick"); else if(action==="gear.emergency") pit_press("gear.emergency",0); else trim_reset(); }
-				pad_buttons[action+"/"+b]=down; continue; }
-			const was=pad_buttons[action+"/"+b]||false;   // other actions replay their CURRENT key: synthetic keydown on press, keyup on release, so held actions (brakes) work and pad binds follow key remaps
-			if(down!==was){ pad_buttons[action+"/"+b]=down; const bindText=key_of(action);
-				if(bindText&&bindText!=="None"){ const shift=bindText.startsWith("Shift+"), code=bindText.replace("Shift+","");
-					for(const target of [window, document, stage]) target.dispatchEvent(new KeyboardEvent(down?"keydown":"keyup",{ code, shiftKey:shift, bubbles:true })); } } }
+		pad_press(pad,bind,performance.now());   // the buttons: presses, clicks and holds, debounced (#322, #318)
 	}
 	else { pad_looks.up=pad_looks.down=pad_looks.left=pad_looks.right=false; pad_fire=false; pad_release=false; pad_weapon=""; pad_tdc.x=pad_tdc.y=0; pad_forget_levers(); }   // no pad this frame: a returning stick must re-arm its levers before commanding anything
 	input.pitch=Math.abs(pp)>Math.abs(key_axes.pitch)?pp:key_axes.pitch;
@@ -10674,7 +10779,7 @@ if(DEV_MODE) (dev_global as any).dev_probe=()=>({ cue:hud_cue, bingo:bingo_low()
 		adi:adi_source,   // the EADI's attitude source option (#24): stby on a weight-on-wheels power-up
 		tone:{ handle:handle_lit>=0?+(sim_time-handle_lit).toFixed(1):null, due:wheels_warning()||(handle_lit>=0&&sim_time-handle_lit>=15), silenced:tone_silenced, presses:tone_presses },   // i18n-format-ok: dev readout — the gear handle light's time on, whether the aural is due and the silence latch (#22)
 		lit:pit_new.fitted?[...pit_new.fitted.lamps,...pit_new.fitted.lit].filter(([,m])=>m.visible).map(([k])=>k):[],   // the cockpit's lamps and lit legends on right now, by name
-		view:cfg.view, focus:ddi_focus(), hsi:hsi_state.scale, sa:sa_state.scale, overlay, declutter, vantage, watch:watch?{ key:watch.key, ended:watch.ended }:null,
+		view:cfg.view, focus:ddi_focus(), hsi:hsi_state.scale, sa:sa_state.scale, overlay, declutter, watch:watch?{ key:watch.key, ended:watch.ended }:null,
 		radar:(()=>{ const r=u.radalt; if(!r) return null; const v=new THREE.Vector3(); r.mesh.getWorldPosition(v); v.project(cockpit_cam);   // the disc's projection — aims verification crops
 			return [Math.round((v.x*0.5+0.5)*HW),Math.round((-v.y*0.5+0.5)*HH)]; })(),
 		mount:(()=>{ const b=pit_new.fitted&&pit_new.fitted.lamps.get("indexer_centre"); if(!b) return null; const v=new THREE.Vector3(); b.getWorldPosition(v); v.project(cockpit_cam);   // the approach indexer's middle lamp on screen
@@ -11100,7 +11205,7 @@ function playback_step(frame){ const dt=playback_held?0:frame;
 		if(pose.id===playback.own){ own=pose; playback_own(pose,dt); continue; }
 		const type=pose.properties.Type||"";
 		if(type.includes("Missile")){
-			darts.push({ position:[pose.x,pose.y,pose.z], velocity:[pose.vx,pose.vy,pose.vz], radar:pose.properties.Name==="AIM-120C",
+			darts.push({ position:[pose.x,pose.y,pose.z], velocity:[pose.vx,pose.vy,pose.vz], radar:pose.properties.Name==="AIM-120C", number:pose.id,   // number: its object, which carries its turn (dart_pose)
 				...(pose.properties.Motor!==undefined?{burning:pose.properties.Motor==="1"}:{}) });   // its motor as recorded (#205); a recording from before the channel says nothing
 			if(playback.own>=0&&parseInt(pose.properties.Parent||"",16)===playback.own) mine.push(pose);   // the pilot's own, for the weapon view
 			if(pose.final&&(pose.properties.Fate==="fuse"||pose.properties.Fate==="destruct")&&!playback_gone.has(pose.id)){ playback_gone.add(pose.id); explosion_at(pose.x,pose.y,pose.z); }   // its warhead, where it went off: on a target, or a spent 9M's timed fuze (#302)
@@ -11119,7 +11224,7 @@ function playback_step(frame){ const dt=playback_held?0:frame;
 		const radar=pose.properties.Name==="AIM-120C", on=track?playback_aimed(track):null, filed=on==null?null:playback_jets.get(on);
 		const holds=!lost()&&!!filed&&filed.group.visible&&(radar?pose.properties.Support==="1":held===on);   // the radar's file on the jet it was fired at, as the live round's datalink had it (#309): an AIM-120 by its recorded support, a 9M while the radar holds him
 		const file=holds?{ position:{ x:filed.pos.x, y:filed.pos.y, z:filed.pos.z }, velocity:{ x:filed.velx||0, y:filed.vely||0, z:filed.velz||0 } }:null;
-		return { key, age, position, velocity, aim:shown?{ x:jet.pos.x, y:jet.pos.y, z:jet.pos.z }:null, motion:shown?{ x:jet.velx||0, y:jet.vely||0, z:jet.velz||0 }:null,
+		return { key, age, position, velocity, aim:shown?{ x:jet.pos.x, y:jet.pos.y, z:jet.pos.z }:null,
 			name:pose.properties.Name||"", track:file&&file.position, forecast:radar?forecast(key,age,position,velocity,file):null }; });
 	for(let k=wrecks.length-1;k>=0;k--) if(!seen.has(wrecks[k].number)) wreck_drop(k);
 	for(const [id,st] of playback_jets) if(!seen.has(id)&&st.group.visible){ st.group.visible=false; audio_remote_drop("p"+id); }
@@ -11825,7 +11930,7 @@ function visuals(dt){
 function debris_struck(){ const met=flight_debris_meet(); if(!met||!met.strikes) return;
 	ownship.struck=(ownship.struck||0)+met.strikes; hit_flash=Math.min(1,hit_flash+0.25*met.strikes); audio_hit(Math.min(met.strikes,4)); }
 function step_world(dt){ sim_time+=dt;
-	marshal_watch(); pattern_watch(); hints_watch(); picture_watch(); timer_update();
+	marshal_watch(); pattern_watch(); hints_watch(); picture_watch(); timer_update(); radio_watch();
 	fly_player(dt); if(!MULTIPLAYER&&!playback&&!lost()&&!cheat("invulnerable")) debris_struck(); if(has_enemy) fly_bandit(dt); if(MULTIPLAYER&&net) net_frame(dt);
 	nav_frame(dt);
 	avionics_frame(dt);
@@ -11875,6 +11980,7 @@ function reset_ownship(){
 	battle_rig(); ejected=false; hit_flash=0; own_burn=[0,0]; own_burning=false; own_leak=0; own_aloft=0; bandit_aloft=0; peak_g=1;   // a fresh jet, a fresh fight (#78)
 	bandit_acc=0; missile_acc=0; battle_acc=0;   // no stale fixed-step debt across spawns
 	compression=1;   // a respawn, and a new mission, fly in real time
+	radio_open=false; radio_due=-1;   // and close the radio menu, with no call left to answer (#323)
 	designated=-1; latch(false,"auto");   // a respawn drops the acquisition and the padlock
 	bandit.spent=0; bandit.rounds=MAGAZINE; assign_loadout(bandit, bandit_fit()); bandit.msl=bandit_remaining(); bandit.amraam=stores_amraams(bandit.loadout).length;   // a fresh fight rearms the bandit: full belt, full rails, clean expenditure. The counts carried the last fight's launches into the next until 2026-10-12
 	bandit.struck=0; bandit.fate=undefined; bandit.fated=undefined; bandit.killer=undefined; bandit.wrecked=undefined; ownship.struck=0; ownship.fate=undefined;   // and starts clean battle channels (#238)
@@ -12076,16 +12182,15 @@ function update_camera(dt){
 		head_az-=THREE.MathUtils.clamp(head_az*k,-R,R); head_el-=THREE.MathUtils.clamp(head_el*k,-R,R);
 		if(Math.abs(head_az)<0.01&&Math.abs(head_el)<0.01){ head_az=0; head_el=0; look_home=false; } }
 	if(cfg.view!=="chase" || map_on){   // HELD zoom keys sweep the optical zoom (the keydown edge gives the first notch; this carries the hold). Chase in flight is excluded: there −/= dolly the orbit below
-		const zk=(k)=>keys.has(key_of(k).replace(/^Shift\+/,""));
-		const sweep=((zk("zoom.in")?1:0)-(zk("zoom.out")?1:0))*dt*2.6;   // held sweep quickened to match the coarser notch
+		const sweep=((zooming(1)?1:0)-(zooming(-1)?1:0))*dt*2.6;   // held sweep quickened to match the coarser notch; a chord's, never its bare key's (#329)
 		if(sweep&&running&&!game_paused){ if(map_on) map_range=THREE.MathUtils.clamp(map_range*Math.pow(1.2,-sweep),MAP_RANGE_MIN,MAP_RANGE_MAX);
 			else if(cfg.view!=="ddi") zoom_to(zoom_target*Math.pow(2.4,sweep),"key"); } }
 	if(cfg.view==="chase" && !map_on){   // keyboard orbit (shares cam_az/el with the mouse drag): the look keys (the arrows) turn and tilt it, the zoom keys (−/=) dolly it — keys.md §5; with the map up, the zoom keys zoom the map instead
 		const ar=dt*0.9, zr=Math.exp(dt*1.6);   // the dolly goes as far again in the same time wherever it is: 38 m/s at the shoulder, and from there out to a whole ship and her wake in under 4 s
 		cam_az+=(((held("look.right")||pad_looks.right)?1:0)-((held("look.left")||pad_looks.left)?1:0))*ar;           // orbit (keyboard or castle)
 		cam_el=THREE.MathUtils.clamp(cam_el+(((held("look.up")||pad_looks.up)?1:0)-((held("look.down")||pad_looks.down)?1:0))*ar,-1.2,1.45);   // tilt
-		if(held("zoom.out")) cam_dist=Math.min(CHASE_FAR,cam_dist*zr);           // back
-		if(held("zoom.in")) cam_dist=Math.max(CHASE_NEAR,cam_dist/zr);            // in — floor clears the airframe: ~10 m bounding radius about the orbit centre + the 3 m near plane + margin, so the camera can never cut inside the jet (#116)
+		if(zooming(-1)) cam_dist=Math.min(CHASE_FAR,cam_dist*zr);           // back
+		if(zooming(1)) cam_dist=Math.max(CHASE_NEAR,cam_dist/zr);            // in — floor clears the airframe: ~10 m bounding radius about the orbit centre + the 3 m near plane + margin, so the camera can never cut inside the jet (#116)
 	}
 	// Buffet, the seat cue: the core's STATE.buffet low-passed (~0.4 s - the raw
 	// channel arrives as a step on a brisk pull) then cubed, so onset is a tremble
@@ -12381,6 +12486,10 @@ function dir_at(headFwd, rightH, yawRad, pitchRad, out){ const d=(out?out.copy(h
 // map and the HUD view's stack both write it.
 function score_text(team){ const score=figure((team==="red"?net.score.red:net.score.blue)||0,0);
 	return team==="red"?translate("RED {score}",{score}):translate("BLUE {score}",{score}); }
+// radar_status: the HUD view's radar row (#318), "RWS 4B" or "TWS 2B EL -10°": the search mode, the bars scanned and,
+// tilted, where the scan points, read and rounded as the attack format prints them (ddi_rdr), its legends untranslated.
+function radar_status(){ const tilt=Math.round(RADAR.centre.elevation/D2R);
+	return (RADAR.mode==="rws"?"RWS":"TWS")+" "+RADAR.count()+"B"+(tilt?" EL "+(tilt>0?"+":"-")+Math.abs(tilt)+"°":""); }
 // trim_text: the HUD view's trim row, the pitch datum in degrees (+ nose up) and the roll trim (+ right wing
 // down), each left out at zero, and "" with neither. HUD-view furniture, which the pilot sets, so it is in
 // the pilot's language and number format (GameCanvas.tsx's catalogue note).
@@ -12468,6 +12577,44 @@ function picture_call(){ const dx=bandit.pos.x-ownship.pos.x, dz=bandit.pos.z-ow
 	const aspect=Math.atan2(Math.abs(vz*dx-vx*dz),-(vx*dx+vz*dz))*180/Math.PI;   // his track against the line from him to the pilot: 0 pointing at him
 	const word=aspect<=30?"HOT":aspect<=70?"FLANK":aspect<=110?"BEAM":"DRAG";
 	return translate("SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}",{ bearing:compass(dx,dz), range, altitude:height, aspect:translate(word) }); }
+// The radio menu (#323): the calls the pilot can make now, the radio key opening and closing it. While it is
+// open the look keys up and down move its selection, the acquire key sends the call and the menu key closes it,
+// each key working nothing else until it is let go; every other key works as ever. BOGEY DOPE asks AWACS where
+// the bandit is, in single player while there is one, and AWACS answers with the picture's words a second later;
+// a match offers no call yet, and with none the radio key does nothing.
+const RADIO_DELAY=1;   // s of the world's time before AWACS answers
+let radio_open=false, radio_selected=0, radio_due=-1;   // the menu is up, the call it has selected, and when AWACS answers, or -1
+const radio_held=new Set();   // keys the menu has taken, which look nowhere until they are let go
+function radio_calls(){ return !MULTIPLAYER&&!playback&&running&&!lost()&&has_enemy&&bandit.group.visible&&!bandit.fate?[translate("BOGEY DOPE")]:[]; }   // each call as it is shown and said
+function radio_shown(){ if(radio_open&&!radio_calls().length) radio_open=false; return radio_open; }   // a menu whose calls have all gone closes
+function radio_move(step){ const n=radio_calls().length; if(n) radio_selected=((radio_selected+step)%n+n)%n; }   // +1 down, wrapping
+function radio_send(){ const call=radio_calls()[radio_selected]; radio_open=false; if(!call) return;
+	if(radio((cfg.callsign||"701")+": "+call)) radio_due=sim_time+RADIO_DELAY; }   // the pilot's call, heard and recorded as any radio line; unheard, nobody answers
+function radio_press(){ if(radio_shown()){ radio_open=false; return; }
+	if(!radio_calls().length) return;
+	radio_open=true; radio_selected=0;
+	for(const action of ["look.up","look.down"]){ const b=key_of(action); if(keys.has(b)) radio_held.add(b); } }   // a look key held as it opens looks no further until it is let go
+// radio_key: the radio key, and the menu's keys while it is open; true when the key was the menu's alone
+function radio_key(ch){
+	if(ch===key_of("radio")){ const was=radio_shown(); radio_press(); return was||radio_open; }
+	if(!radio_shown()) return false;
+	if(ch===key_of("look.up")) radio_move(-1);
+	else if(ch===key_of("look.down")) radio_move(1);
+	else if(ch===key_of("acquire")) radio_send();
+	else if(ch===key_of("menu")) radio_open=false;
+	else return false;
+	radio_held.add(ch); return true; }
+function radio_watch(){ if(radio_due<0||sim_time<radio_due) return; radio_due=-1;
+	if(has_enemy&&bandit.group.visible&&!bandit.fate) radio("AWACS: "+picture_call()); }   // worked out as it is said
+// radio_draw: the menu while it is open, in every view: top-left over the radio log, its title and calls, the selected one lit
+function radio_draw(){ if(!radio_shown()) return; const calls=radio_calls();
+	hctx.save(); hctx.textAlign="left"; hctx.textBaseline="middle"; hctx.font="15px ui-monospace, SFMono-Regular, Menlo, monospace"; hctx.globalAlpha=1;
+	let y=72;
+	hctx.fillStyle="#00000090"; hctx.fillText(translate("RADIO"),41,y+1); hctx.fillStyle="#bfe0ff"; hctx.fillText(translate("RADIO"),40,y);
+	for(let k=0;k<calls.length;k++){ const text=calls[k], lit=k===radio_selected; y+=20;
+		if(lit){ hctx.fillStyle="rgba(159,208,255,0.25)"; hctx.fillRect(40,y-10,hctx.measureText(text).width+16,20); }
+		hctx.fillStyle="#00000090"; hctx.fillText(text,49,y+1); hctx.fillStyle=lit?"#ffffff":"#bfe0ff"; hctx.fillText(text,48,y); }
+	hctx.restore(); }
 // filed is what the radar's trackfile holds of jet track, carried on by its own
 // velocity to the frame's clock: its last paint is its age old on the radar's
 // clock, and the world has stepped since the radar last did (radar_stamp). What
@@ -12899,6 +13046,7 @@ function draw_hud(){
 	// that fallback, hints=off leaves a jet sitting on the cat with nothing on
 	// screen saying which key fires the shot.
 	if(net_notice_t<=0&&cfg.hints===false&&messages_shown()){ const ls=launch_status(); if(ls>0) hud_message(ls===2?translate("PRESS {key} TO LAUNCH",{key:pretty(key_of("launch")).toUpperCase()}):translate("RUN UP ENGINE")); }   // transient notices own the centre banner — never draw two messages on top of each other
+	radio_draw();   // the radio menu (#323), in every view and every overlay
 	if(cfg.view==="weapon") weapon_overlay();
 	if(cfg.view!=="hud" && cfg.view!=="cockpit"){ return; }
 	hctx.lineWidth=1.5; hctx.strokeStyle=GR; hctx.fillStyle=GR; hctx.font="13px 'Hornet Display', monospace";
@@ -13140,6 +13288,7 @@ function draw_hud(){
 			if(RADAR.sil) rows.push([GR,"SIL"]);
 			if(jammer_armed()) rows.push(jammer_loud()?[AM,"XMIT"]:[GR,"JAM ARM"]);
 			if(RADAR.auto) rows.push([GR,"ACM "+RADAR.acm.toUpperCase()]);
+			else if(master!=="nav"&&master!=="ag") rows.push([GR,radar_status()]);   // the radar's search under an air-to-air master, SIL or not (#318); in ACM the condition's row says what it scans
 			if(declutter>0) rows.push([GR,"REJ "+declutter]); }
 		hud_stack.right=stack_draw(rows,HW-40,HH-52-raise); }
 	if(furnished){   // the beacons keep their own group below the configuration, at their own tighter pitch
@@ -13325,6 +13474,7 @@ if(BENCH_PARAMS&&BENCH_PARAMS.get("bench")){
 
 // ============================================================================ UI / menu
 function set_view(v,source){
+	peek=null;   // a view chosen, by the pilot or the engine, ends a glance at the displays: its release returns nowhere (#332)
 	if(v==="ddi" && cfg.view==="ddi"){ const d=ddi_next(ddi_focus());   // re-press steps through the displays in the master mode family's order (#236), kept for the flight only
 		cfg.ddi=d; ddi_view_last=0; view_note("display",d,source); return; }
 	if(v==="ddi"){ ddi_open(); ddi_view_last=0; }   // entering: draw the display's face this frame
@@ -13334,6 +13484,7 @@ function set_view(v,source){
 	if(v!=="weapon") watch=null;   // leaving the weapon view lets its weapon go
 	if(v!==cfg.view) hist_valid=false;   // a view switch is a camera CUT: reprojecting cloud history across it smears the old view over the new one for a beat
 	if(v!==cfg.view) view_note("view",v,source);
+	if(v!==cfg.view&&zoom_save){ clearTimeout(zoom_save); zoom_pending?.(); }   // the zoom the view leaves is kept under it now, not past the debounce, which would keep the one before: a return to it (a glance's, #332) recalls the zoom it had
 	{ const was=zoom_target; zoom_target=zoom_recall(v); view_zoom=zoom_target;   // each view wakes at its remembered zoom (#209) — no ease across the cut
 		if(zoom_target!==was) view_note("zoom",zoom_target.toFixed(2),"view"); }   // i18n-format-ok: ACMI event value, not display text
 	if(v!==cfg.view){ const out=looks[cfg.view], into=looks[v];
@@ -13341,12 +13492,26 @@ function set_view(v,source){
 		if(into){ head_az=into.az; head_el=into.el; look_home=false; } }
 	cfg.view=v;
 }
-// ---- the weapon view (#263, views.ts): the camera rides one of the pilot's own weapons in flight - missiles today -
-// looking at what it guides on, or along its path with nothing, the horizon level. 6 enters on the foremost in flight
-// (the oldest still expected to arrive, #312), and again steps to the next newer; Shift+6 moves the camera behind it or beyond its target (the vantage, saved).
+// A glance at the displays (#332): the displays key switches head-down at once, as it always has; held PEEK seconds or
+// more and let go, it returns to the view it was pressed in, with that view's look, zoom and overlay as they were, the
+// padlock taken up again, the weapon view on its weapon and the flypast on its point. A shorter press stays head-down;
+// pressed head-down, it steps the display and holds nothing. Both ways are view changes (view_note), which a replay shows.
+const PEEK=0.4;   // s
+let peek=null;   // the glance under way: the view it left, the key held (its code: a stick button's arrives as its key), when (ms), the padlock and the weapon watched there
+function peek_press(code,source){ const from=cfg.view, locked=padlocked, rode=watch; set_view("ddi",source);
+	if(from!=="ddi") peek={ view:from, code, at:performance.now(), padlocked:locked, watch:rode }; }
+function peek_release(code,source){ const p=peek; if(!p||p.code!==code) return; peek=null;
+	if(performance.now()-p.at<PEEK*1000) return;
+	const point=flyby_pos; set_view(p.view,source);
+	if(p.view==="flypast") flyby_pos=point;   // set_view seeds a fresh flyby; the glance keeps the one it left
+	if(p.view==="weapon"){ watch=p.watch; rewatch=!!watch; }   // taken up as after a seek (retake): the weapon if it still flies, else the foremost, else the view it came from
+	if(p.padlocked&&crash_t<=0&&look_target()) latch(true,source); }   // head-down let the padlock go (the frame releases it outside the first-person views)
+// ---- the weapon view (#263, views.ts): the camera rides behind one of the pilot's own weapons in flight - missiles
+// today - looking at what it guides on, or along its path with nothing, the horizon level and the weapon in frame
+// (#315). 6 enters on the foremost in flight (the oldest still expected to arrive, #312), and again steps to the next newer.
 // A weapon that goes is held in view HOLD seconds of the world's time, then the foremost still flying is taken up, or
 // the view goes back to the one it came from. With none in flight the key says so and the view stays.
-let watch=null, rewatch=false, vantage=vantage_load(cfg);   // rewatch: a replay's seek moved the time under the watch (retake)
+let watch=null, rewatch=false;   // rewatch: a replay's seek moved the time under the watch (retake)
 const dart_fired=new Map();   // a match's own AMRAAM (its dart number) -> { track, at }: the trackfile our fox3 says it was fired on, and when (#309)
 const dart_seen=new Map();   // a match's own AMRAAM (its dart number) -> { first, last }: the world times it was first and last in the darts; its age, which the dart does not carry, is from the first
 // dart_note keeps those sightings on every frame of a match (update_darts), so a weapon view entered late reads a round's real
@@ -13373,9 +13538,6 @@ function weapon_aim(m){ const t=m.target, shown=t&&(!t.group||t.group.visible);
 	return shown?{ x:t.pos.x, y:t.pos.y, z:t.pos.z }:null; }
 // on_chaff: our AMRAAM m flies on the chaff cloud it took, for the hold weapon_aim has started.
 function on_chaff(m){ const t=m.target, held=decoyed.get(m); return m.kind!=="9m"&&(m.phase??0)<3&&!!t&&!!t.bloom&&!!held&&sim_time<held.until; }   // a round its core has let go (Loose) is on nothing, the cloud included
-// weapon_motion is the velocity of what round m guides on, aim as weapon_aim gave it: its target's, and nothing known
-// for a flare or a chaff cloud (views.ts arrival then reads the closure from the round's own speed).
-function weapon_motion(m,aim){ const t=m.target; return aim&&t&&!(m.kind==="9m"&&m.blind>0)&&!on_chaff(m)?{ x:t.velx||0, y:t.vely||0, z:t.velz||0 }:null; }
 // seeker_word is what round m's seeker is doing, as the recording's Seeker channel names it: the 9M holding, on a
 // flare or lost, and lost too with nothing to hold (fired with no target, or the target gone, which read "track");
 // the AIM-120 on the datalink, hunting, holding, or lost (phase 3, which read "pitbull" before #298).
@@ -13411,7 +13573,7 @@ function weapons_flying(){ const list=[];
 	else {
 		for(let i=0;i<missiles.length;i++){ const m=missiles[i]; if(!m.active||m.enemy) continue;
 			const aim=weapon_aim(m), key="m"+i, track=tracked(m.track), position={ x:m.px, y:m.py, z:m.pz }, velocity={ x:m.vx, y:m.vy, z:m.vz };
-			list.push({ key, age:m.flew||0, position, velocity, aim, motion:weapon_motion(m,aim), name:m.kind==="9m"?"AIM-9M":"AIM-120C",
+			list.push({ key, age:m.flew||0, position, velocity, aim, name:m.kind==="9m"?"AIM-9M":"AIM-120C",
 				track:track&&track.position, forecast:m.kind==="9m"?null:forecast(key,m.flew||0,position,velocity,track) }); }
 		const age=MULTIPLAYER&&net?(performance.now()-(net.dartsAt||0))/1000:Infinity;
 		if(age<1){ const r=theatre.inward;   // a dart set a second old is stale, as draw_darts hides it: the server stops sending a jet's darts while he is down
@@ -13421,7 +13583,7 @@ function weapons_flying(){ const list=[];
 				const jet=d.target>=0&&!d.chaff&&d.seeker<3?remotes.get(d.target):null, seen=!!(jet&&jet.group&&jet.group.visible);   // what the server's round goes for (#298); on a chaff cloud, somewhere the client does not know
 				const flown=sim_time-dart_seen.get(key).first, position={ x:p.x+v.x*age, y:p.y+v.y*age, z:p.z+v.z*age }, velocity={ x:v.x, y:v.y, z:v.z };
 				const track=tracked(dart_fired.get(key)?.track);
-				list.push({ key, age:flown, position, velocity, aim:seen?{ x:jet.pos.x, y:jet.pos.y, z:jet.pos.z }:null, motion:seen?{ x:jet.velx||0, y:jet.vely||0, z:jet.velz||0 }:null,
+				list.push({ key, age:flown, position, velocity, aim:seen?{ x:jet.pos.x, y:jet.pos.y, z:jet.pos.z }:null,
 					name:"AIM-120C", track:track&&track.position, forecast:forecast(key,flown,position,velocity,track) }); } }
 	}
 	for(const [key,f] of forecasts) if(sim_time-f.seen>5) forecasts.delete(key);   // a round gone
@@ -13429,40 +13591,36 @@ function weapons_flying(){ const list=[];
 // forecast_frame keeps the fire control's forecasts current every frame the world moves, whatever the view, so a
 // round whose target the radar has since lost still counts down when the weapon view is first opened on it.
 function forecast_frame(){ forecast_turn++; if(cfg.view!=="weapon") weapons_flying(); }
-// weapon_press: 6 (or Shift+6 from another view). In the view it steps to the next newer weapon; from another, it
-// enters on the foremost (#312), or says there is none and stays.
+// weapon_press: 6. In the view it steps to the next newer weapon; from another, it enters on the foremost (#312), or
+// says there is none and stays.
 function weapon_press(source){ const list=weapons_flying();
 	if(cfg.view==="weapon"&&watch){ const next=newer(list,watch.key); if(next&&next.key!==watch.key){ watch=watch_on(next,watch.back); hist_valid=false; view_note("weapon",next.key,source); } return; }
 	const first=foremost(list); if(!first){ notice(translate("NO WEAPON IN FLIGHT")); return; }
 	const back=cfg.view; set_view("weapon",source); watch=watch_on(first,back); view_note("weapon",first.key,source); }
-// vantage_press: Shift+6 in the view moves the camera on, saved for the next flight.
-function vantage_press(source){ vantage=vantage_next(vantage); hist_valid=false; view_note("vantage",vantage,source);
-	if(cfg.vantage!==vantage){ cfg.vantage=vantage; if(on_config) on_config({ vantage }); } }
 // weapon_camera places the camera for the frame (update_camera), carrying the watch on (follow): held where a
 // weapon went, then on to the foremost still flying, or back to the view it came from.
 function weapon_camera(){ if(!watch){ set_view("hud","auto"); return; }
 	const was=watch.key, back=watch.back; watch=rewatch?retake(watch,weapons_flying()):follow(watch,weapons_flying(),sim_time); rewatch=false;
 	if(!watch){ set_view(back,"auto"); return; }
 	if(watch.key!==was){ hist_valid=false; view_note("weapon",watch.key,"auto"); }
-	weapon_sight=vantage_place(framing(vantage,watch),watch);
+	weapon_sight=vantage(watch);
 	camera_floor(camera.position.set(weapon_sight.eye.x,weapon_sight.eye.y,weapon_sight.eye.z)); camera.up.set(0,1,0); weapon_look(); }
-// weapon_look turns the weapon view's camera on its look, zoomed about the weapon in the view from behind it (#308):
-// the anchor held where it sits at 1x, by the field the camera has now against the view's own at 1x. It runs once the
-// eye is placed and again once the frame's field is set.
-let weapon_sight=null;   // the weapon view's place this frame: its eye, look and anchor (vantage_place)
+// weapon_look turns the weapon view's camera on its look, zoomed about the weapon (#308): the anchor held where it
+// sits at 1x, by the field the camera has now against the view's own at 1x. It runs once the eye is placed and again
+// once the frame's field is set.
+let weapon_sight=null;   // the weapon view's place this frame: its eye, look and anchor (vantage)
 function weapon_look(){ if(!weapon_sight) return;
-	const s=weapon_sight, look=s.anchor?anchored(camera.position,s.look,s.anchor,Math.tan(view_field()*D2R/2)/Math.tan(camera.fov*D2R/2)):s.look;
+	const s=weapon_sight, look=anchored(camera.position,s.look,s.anchor,Math.tan(view_field()*D2R/2)/Math.tan(camera.fov*D2R/2));
 	camera.lookAt(look.x,look.y,look.z); }
 // weapon_overlay boxes the radar's trackfile of the jet the watched weapon was fired at, with its range from the
 // weapon, the jet a dot or nothing at the ranges a missile flies, and captions the weapon while it flies: its name,
 // time of flight and the fire control's countdown (#309), or SPENT once it has flown its whole endurance (#310). It
 // shows only what the cockpit knows: the box rides the trackfile, never a decoy the round has taken, and both go with
-// the radar or the jet; SPENT is the time of flight against the round's known battery. From the target's own vantage
-// the jet is 30 m off and needs no box.
+// the radar or the jet; SPENT is the time of flight against the round's known battery.
 const _weapon_aim=new THREE.Vector3(), _weapon_box=[0,0];
 function weapon_overlay(){ if(!watch||watch.ended!==null) return;
 	hctx.save(); hctx.strokeStyle=GR; hctx.fillStyle=GR; hctx.setLineDash([]); hctx.lineWidth=1.5; hctx.textAlign="center";
-	const track=watch.track, at=track&&framing(vantage,watch)!=="target"?proj_point(_weapon_aim.set(track.x,track.y,track.z),_weapon_box):null;
+	const track=watch.track, at=track?proj_point(_weapon_aim.set(track.x,track.y,track.z),_weapon_box):null;
 	if(at){ hctx.strokeRect(at[0]-14,at[1]-14,28,28);
 		const nm=Math.hypot(track.x-watch.position.x,track.y-watch.position.y,track.z-watch.position.z)/1852;
 		hctx.font="14px 'Hornet Display', monospace"; hctx.fillText(nm.toFixed(1)+" NM",at[0],at[1]+30); }   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
@@ -13970,7 +14128,8 @@ function contacts(){ contact_list.length=0;
 	return contact_list; }
 function radar_own(){ const gz=ownship.gauges||{}; return { x:ownship.pos.x, y:ownship.pos.y, z:ownship.pos.z, heading:gz.heading||0 }; }
 // radar_events (#33 debrief): every acquire/undesignate PRESS that actually
-// changed the lock state, timestamped, drained into the Input channel on the
+// changed the lock state, and the RWS/TWS key taking the radar out of ACM
+// (#330), timestamped, drained into the Input channel on the
 // next kept sample - the bandit's own journal drains the same way, for the
 // same reason (a press between two samples must not be lost with the frame).
 // A press that lands on an empty picture writes nothing: there is no state
@@ -14171,24 +14330,33 @@ let rwr_fresh=0;
 // guidance() judges a multiplayer jet's. Every bandit round is aimed at the pilot.
 function bandit_guiding(){ return missiles.some(m=>m.active&&m.enemy&&m.kind==="120c"&&(m.phase??0)<=1); }
 function rwr_level(){ return suite.receiver.power&&buses.ac&&fed(3,"a")&&fed(4,"a")?uhf.panel.volume.receiver:0; }   // the set's tones, at the RWR volume control's level (23.1.1); none with it off or unpowered (#116)
-// acquire_press: Enter is monotonic - it only ever commits harder (#27/#30). In
-// TWS it takes the nearest trackfile as the L&S or escalates the L&S to STT; in
-// RWS with the AIM-120 up and the ACM conditions off, it locks the return under
-// the cursor or the nearest the scan holds, at any range (aacq), since the cone
-// reaches only 10 nm; a lock held with the radar transmitting and no ACM
-// condition commanded is already the hardest commitment, and the press leaves
-// it; every other state runs the ACM flow, the visual cone designation when
-// the radar is silent. Stepping between trackfiles is Backspace's, so Enter
-// can never cost a supported round its datalink.
+// acquire_press: Enter (#27/#30). In TWS it makes the trackfile under the
+// cursor the L&S, or with none under it the nearest; with an L&S held, another
+// trackfile under the cursor becomes the L&S, and otherwise the L&S hardens
+// into STT (#331). Every trackfile lives on, so a round in flight keeps its
+// support, as Backspace's step leaves it. In RWS with the AIM-120 or the AIM-9
+// up and the ACM conditions off, it locks the return under the cursor or the
+// nearest the scan holds, at any range (aacq), since the cone reaches only
+// 10 nm (#326): the real jet's TDC designation of an RWS contact goes to STT
+// whatever the weapon (the DCS guide, Single Target Track; Chuck's guide
+// 2.1.8.1), and selecting the AIM-9 commands a four-bar 80° 40 nm search, not
+// an ACM mode. Selecting the gun commands GACQ, an ACM mode, and the radar
+// stays in ACM or STT while the gun is up (the DCS guide, the weapon select
+// switch; Chuck's guide 2.1.7.5), so with the gun Enter runs the ACM flow:
+// Air has no GACQ, and the armed condition's cone stands in for it. A lock
+// held with the radar transmitting and no ACM condition commanded is already
+// the hardest commitment, and the press leaves it; every other state runs the
+// ACM flow, the visual cone designation when the radar is silent.
 function acquire_press(){
 	if(RADAR.mode==="tws"&&RADAR.stt==null&&!RADAR.silent()&&RADAR.tracks.length){
-		if(RADAR.ls!=null){ if(radar_designate(RADAR.ls)) radar_events.push(`${sim_time.toFixed(1)}|acquire|stt`); return; }   // the L&S hardens into the lock — i18n-format-ok: ACMI event timestamp, not display text
-		const own=radar_own();
-		const order=[...RADAR.tracks].sort((a,b)=>radar_geometry(own,a).range-radar_geometry(own,b).range);
-		RADAR.ls=order[0].id; radar_events.push(`${sim_time.toFixed(1)}|acquire|ls`);   // i18n-format-ok: ACMI event timestamp, not display text
+		const own=radar_own(), half=RADAR.half(), scaleM=RADAR.scale*NM;
+		const seen=RADAR.tracks.map(t=>{ const g=radar_geometry(own,t); return { id:t.id, azimuth:g.azimuth, range:g.range }; });
+		const under=radar_pick(seen.filter(c=>c.range<=scaleM&&Math.abs(c.azimuth-RADAR.centre.azimuth)<=half),radar_cursor.azimuth,radar_cursor.range,half,scaleM);   // the trackfile under the cursor, among those the format shows
+		if(RADAR.ls!=null&&(under==null||under===RADAR.ls)){ if(radar_designate(RADAR.ls)) radar_events.push(`${sim_time.toFixed(1)}|acquire|stt`); return; }   // the L&S hardens into the lock — i18n-format-ok: ACMI event timestamp, not display text
+		RADAR.ls=under??seen.reduce((a,b)=>b.range<a.range?b:a).id; radar_events.push(`${sim_time.toFixed(1)}|acquire|ls`);   // i18n-format-ok: ACMI event timestamp, not display text
 		designated=RADAR.ls;
 		return; }
-	if(RADAR.mode==="rws"&&master==="120c"&&!RADAR.auto&&RADAR.stt==null&&!RADAR.silent()&&aacq()) return;
+	if(RADAR.mode==="rws"&&(master==="120c"||master==="9m")&&!RADAR.auto&&RADAR.stt==null&&!RADAR.silent()&&aacq()) return;
 	if(RADAR.stt!=null&&!RADAR.auto&&!RADAR.silent()) return;   // the cone's empty-cone undesignate is the ACM change-of-target flow: at range it drops the lock a round in flight rides on
 	acquire_acm(); }
 // BACKSPACE: undesignate, contextual like the real button — in TWS with no
@@ -14213,7 +14381,9 @@ function undesignate_press(){
 // manual gives no figure for its volume, so this is the game's; HACQ and LACQ: the
 // helmet's line of sight as it reports it, inside the acquisition reticle about it
 // and the antenna's 70° gimbal, 10 nm and 40 nm - NATOPS has the radar slaved to it
-// (2.21.15) and the DCS guide gives the reticle and the ranges. Nearest the axis
+// (2.21.15) and the DCS guide gives the reticle and the ranges; GACQ (#334): ±10°
+// azimuth and +6°..-14° in elevation off the nose, the HUD's field, to 5 nm, as the DCS
+// guide gives it (selecting the gun commands it: gun_acquisition). Nearest the axis
 // first; repeat presses step the cone, an empty cone undesignates. Radar active
 // -> STT, silent -> visual designation. `auto` (radar_step's pass) takes the
 // first target and never steps or undesignates.
@@ -14229,6 +14399,9 @@ function acquire_acm(auto){
 		else if(RADAR.acm==="wacq"){ const level=Math.hypot(ownship.fwd.x,ownship.fwd.z)||1;   // the volume hangs off the horizon below the nose's heading, whatever the jet's attitude
 			const off=Math.atan2((ownship.fwd.x*fz-ownship.fwd.z*fx)/level,(ownship.fwd.x*fx+ownship.fwd.z*fz)/level);
 			if(d>18520||Math.abs(off)>0.524||Math.abs(Math.asin(THREE.MathUtils.clamp(fy,-1,1)))>0.175) continue; }
+		else if(RADAR.acm==="gacq"){ const lift=ownship.up.x*fx+ownship.up.y*fy+ownship.up.z*fz, side=ownship.right.x*fx+ownship.right.y*fy+ownship.right.z*fz;
+			if(d>9260||nose<=0||Math.abs(Math.atan2(side,nose))>0.1745) continue;
+			const elevation=Math.atan2(lift,Math.hypot(nose,side)); if(elevation<-0.2443||elevation>0.1047) continue; }
 		else { const lift=ownship.up.x*fx+ownship.up.y*fy+ownship.up.z*fz;
 			const side=ownship.right.x*fx+ownship.right.y*fy+ownship.right.z*fz;
 			const elevation=Math.atan2(lift,nose);
@@ -14246,27 +14419,30 @@ function acquire_acm(auto){
 	designated=id;
 	if(radar_lock(id)&&!auto) radar_events.push(`${sim_time.toFixed(1)}|acquire|cone`); }   // i18n-format-ok: ACMI event timestamp, not display text
 // acm_press: the attack format's ACM legend — BST commanded, then VACQ, then
-// WACQ, then back to the search radar. The commanded condition acquires by
-// itself (radar_step); Enter still steps the cone and Backspace still
-// undesignates while it holds.
+// WACQ, then back to the search radar, or with the gun selected to GACQ, which
+// steps on to BST. The commanded condition acquires by itself (radar_step);
+// Enter still steps the cone and Backspace still undesignates while it holds.
 function acm_press(){
-	if(!RADAR.auto){ RADAR.auto=true; RADAR.acm="bst"; }
+	if(!RADAR.auto||RADAR.acm==="gacq"){ RADAR.auto=true; RADAR.acm="bst"; }
 	else if(RADAR.acm==="bst") RADAR.acm=helmet.slaving(hmd,mc())?"hacq":"vacq";   // HACQ in VACQ's place while the helmet can slave the radar (2.21.17)
 	else if(RADAR.acm==="vacq"||RADAR.acm==="hacq"||RADAR.acm==="lacq") RADAR.acm="wacq";
-	else { RADAR.auto=false; RADAR.acm="bst"; } }
+	else acm_search(); }
+// acm_search: an ACM condition left for the search radar, except with the gun selected, where the radar holds ACM or
+// STT (#334) and goes to GACQ instead.
+function acm_search(){ if(master==="gun"){ RADAR.auto=true; RADAR.acm="gacq"; } else { RADAR.auto=false; RADAR.acm="bst"; } }
 // sensor works the stick's sensor control switch (#27, NATOPS 2.8.2.2.2). In an air-to-air master
 // mode with the radar searching, forward commands ACM in boresight; aft gives the TDC to the AMPCD,
 // left to the left DDI and right to the right DDI, and toward the display that already has it
 // while that display shows the attack format, auto acquisition. In ACM, forward is BST - and from BST, with
 // the helmet able to slave the radar, HACQ, turning to LACQ if held 800 ms (the DCS guide) - aft VACQ, HACQ
-// while the helmet can slave the radar (2.21.17), left WACQ and right returns to search. NAV
+// while the helmet can slave the radar (2.21.17), left WACQ and right returns to search, or GACQ with the gun. NAV
 // keeps only the TDC's assignment: forward gives it to the HMD with the helmet working, which shows
 // it by the dot in its aiming cross (2.21.14.1) and designates nothing in this jet. A display given
 // the TDC takes it from the HMD, and ends a helmet alignment (2.21.12.3).
 function sensor(way){
 	const aa=master!=="nav"&&!surfaced();
 	if(aa&&RADAR.auto){ const slaved=helmet.slaving(hmd,mc());
-		if(way==="right"){ RADAR.auto=false; RADAR.acm="bst"; }
+		if(way==="right") acm_search();
 		else if(way==="forward"){ if(RADAR.acm==="bst"&&slaved){ RADAR.acm="hacq"; castle=glance; } else RADAR.acm="bst"; }
 		else RADAR.acm=way==="aft"?(slaved?"hacq":"vacq"):"wacq";
 		return; }
@@ -14274,6 +14450,14 @@ function sensor(way){
 	const display=way==="aft"?"center":way;
 	if(aa&&display===designator&&ddi_state[display].page==="rdr"&&!ddi_state[display].menu){ aacq(); return; }
 	designator=display; hmd.priority=false; hud_priority=false; helmet.exit(hmd); ddi_dirty=true; }
+// mode_press: the RWS/TWS key (#318), pushbutton 6's step, but with an ACM condition armed it returns the radar to
+// search in the mode the pushbutton shows, as the sensor switch right does (#330): a lock ACM took survives it. With
+// the gun selected it goes to GACQ instead (#334), and from GACQ changes nothing.
+function mode_press(){
+	if(master!=="nav"&&!surfaced()&&RADAR.auto){ const was=RADAR.acm; sensor("right");
+		if(!RADAR.auto||RADAR.acm!==was) radar_events.push(`${sim_time.toFixed(1)}|acm|${RADAR.auto?RADAR.acm:"search"}`); }   // i18n-format-ok: ACMI event timestamp, not display text
+	else rdr_press(6);
+	ddi_dirty=true; }
 // aacq: auto acquisition (#27): the target under the TDC if there is one, else the nearest the scan
 // holds, straight to STT. True when it locked one.
 // antenna_step: the antenna elevation a step up or down, which takes it back from an antenna wheel
@@ -14306,6 +14490,8 @@ function aacq(){ const own=radar_own(), half=RADAR.half(), scaleM=RADAR.scale*NM
 // other, and the bearing opens as they close, past TWS's 45 degrees and inside
 // RWS's 70, where the bandit's own radar sees 60; and it puts him 50-65 nm off,
 // beyond the 40 nm scale, past which the format draws nothing the radar paints.
+// It scans two bars, not four (#321): two bars (±3.3°) held the bandit's
+// starting elevation in every recorded BVR opening, and frame in half the time.
 //
 // joust_duel is how the mission's jets start. A match's comes from its rules,
 // never from the menu's own single-player choice, which says nothing about it:
@@ -14318,10 +14504,11 @@ function bvr_start(){ return cfg.task==="joust"&&joust_duel()==="bvr"; }
 function merge_joust(){ return boresight(cfg.task,joust_duel()); }   // the rule lives in radar.ts, where a test can reach it
 function radar_scale(){ return merge_joust()?10:bvr_start()?80:40; }
 function default_radar(){
-	RADAR.sil=false; RADAR.width=0; RADAR.bars=2; RADAR.stt=null; RADAR.ls=null; RADAR.memory=0; RADAR.auto=false; RADAR.acm="bst";
+	RADAR.sil=false; RADAR.width=0; RADAR.bars=bvr_start()?1:2; RADAR.stt=null; RADAR.ls=null; RADAR.memory=0; RADAR.auto=false; RADAR.acm="bst";
 	RADAR.picture=new RadarPicture(); map_cursor.across=0; map_cursor.along=RADAR.picture.scale*NM/2;   // the A/G modes at MAP, their widest sector and 20 nm
 	if(merge_joust()){ RADAR.mode="rws"; RADAR.auto=true; }
 	else RADAR.mode=master==="120c"&&!bvr_start()?"tws":"rws";
+	if(master==="gun"){ RADAR.auto=true; RADAR.acm="gacq"; }   // a start on the gun is in GACQ, as selecting it commands (#334)
 	rdr_reset(); }
 function notice(text,secs){ net_notice=text; net_notice_t=secs||3;
 	if(cfg.record&&!playback&&record_notices.length<20&&(text!==notice_last||sim_time-notice_at>1)){ record_notices.push(String(text)); notice_last=text; notice_at=sim_time; } }   // a banner raised afresh every frame is recorded once, not sixty times a second   // the single centre-banner slot; each call REPLACES the last (the LSO grade, BOLTER and REARMED all route through here so they can never overprint each other)
@@ -14631,7 +14818,7 @@ function net_frame(dt){
 // the player's own AMRAAMs (#264) - his 9Ms already fly a local visual, but an
 // AMRAAM in a match is the server's alone - dead-reckoned between the 20 Hz
 // snapshots, with the same reduced-smoke trail as the local missiles.
-const darts_pool=[]; const fox3_pool=[]; const _dart_axis=new THREE.Vector3(1,0,0); const _dart_q=new THREE.Quaternion();
+const darts_pool=[]; const fox3_pool=[]; const _dart_q=new THREE.Quaternion();
 function update_darts(dt){
 	if(!net) return;
 	dart_note();
@@ -14654,8 +14841,8 @@ function draw_darts(darts,age,dt){
 				const x=d.position[0]+d.velocity[0]*age, y=d.position[1]+d.velocity[1]*age, z=d.position[2]+d.velocity[2]*age;
 				p.mesh.position.set(x,y,z);
 				{ const w=flight_wind(x,y,z); _v.set(d.velocity[0]-w.x,d.velocity[1]-w.y,d.velocity[2]-w.z); }   // it points into the air it flies through
-				if(_v.lengthSq()>1){ p.mesh.quaternion.setFromUnitVectors(_dart_axis,_v.normalize()); }   // the model lies along its x axis
-				{ const range=camera.position.distanceTo(p.mesh.position); burn(p.mesh,MOTOR_EXIT["120c"],d.burning===true,range); round_stage(p.mesh,range); }   // its flame while the motor burns (#205), and its stage at this range
+				if(_v.lengthSq()>1){ p.mesh.quaternion.copy(dart_pose(d,_v.normalize())); }   // the model lies along its x axis
+				p.motor=d.burning===true;   // its flame while the motor burns (#205), lit with its stage once the camera has moved (rounds_frame)
 				if(p.mesh.visible&&d.burning!==false){ p.acc+=dt; while(p.acc>0.02){ p.acc-=0.02; if(!trail_puff(x,y,z)) break; } }   // while the motor burns; a dart that does not say (a recording from before its Motor channel) trails throughout
 				continue; } }
 		if(used>=darts_pool.length) break;
@@ -14663,13 +14850,32 @@ function draw_darts(darts,age,dt){
 		const x=d.position[0]+d.velocity[0]*age, y=d.position[1]+d.velocity[1]*age, z=d.position[2]+d.velocity[2]*age;
 		p.mesh.position.set(x,y,z);
 		{ const w=flight_wind(x,y,z); _v.set(d.velocity[0]-w.x,d.velocity[1]-w.y,d.velocity[2]-w.z); }   // it points into the air it flies through
-		if(_v.lengthSq()>1){ _dart_q.setFromUnitVectors(_dart_axis,_v.normalize()); p.mesh.quaternion.copy(_dart_q); }
-		{ const range=camera.position.distanceTo(p.mesh.position); burn(p.mesh,MOTOR_EXIT["9m"],d.burning===true,range); round_stage(p.mesh,range); }   // its flame while the motor burns (#205), and its stage at this range
+		if(_v.lengthSq()>1){ p.mesh.quaternion.copy(dart_pose(d,_v.normalize())); }
+		p.motor=d.burning===true;   // its flame while the motor burns (#205), lit with its stage once the camera has moved (rounds_frame)
 		if(!p.mesh.visible||d.burning===false) continue;
 		p.acc+=dt; while(p.acc>0.02){ p.acc-=0.02; if(!trail_puff(x,y,z)) break; } }   // while the motor burns; a dart that does not say (a recording from before its Motor channel) trails throughout
 	for(let i=used;i<darts_pool.length;i++) darts_pool[i].mesh.visible=false;
 	for(let i=fox3;i<fox3_pool.length;i++) fox3_pool[i].mesh.visible=false;
+	for(const key of dart_poses.keys()) if(!dart_drawn.has(key)) dart_poses.delete(key);   // a round gone takes its turn with it
+	dart_drawn.clear();
 }
+// dart_pose is dart d's model turned to the unit direction v, its turn carried from the last draw by the round's own
+// number (round_turn, #314): the pool's slots go to the nearest six in turn, so a slot's last turn may be another
+// round's. A dart without a number (a test's) is laid afresh.
+const dart_poses=new Map(), dart_drawn=new Set();   // a round's kind and number -> its turn; those drawn this time
+function dart_pose(d,v){ if(d.number===undefined) return round_turn(_dart_q,v,true);
+	const key=(d.radar?"c":"m")+d.number, held=dart_poses.get(key); dart_drawn.add(key);
+	if(held) return round_turn(held,v,false);
+	const q=round_turn(new THREE.Quaternion(),v,true); dart_poses.set(key,q); return q; }
+// rounds_frame lights every round's flame and picks its model's stage by the camera this frame draws from (#314): run
+// once the camera has moved and its field is set, so the weapon view's round is judged at the range it is drawn at,
+// not where the eye stood the frame before, a missile's whole frame of flight away; and every frame, where the rounds'
+// own steps run only on their clock's ticks.
+function rounds_frame(){
+	for(const m of missiles) if(m.active) round_judge(m.mesh,MOTOR_EXIT[m.kind],m.motor);
+	for(const p of darts_pool) if(p.mesh.visible) round_judge(p.mesh,MOTOR_EXIT["9m"],p.motor);
+	for(const p of fox3_pool) if(p.mesh.visible) round_judge(p.mesh,MOTOR_EXIT["120c"],p.motor); }
+function round_judge(group,exit,burning){ const range=camera.position.distanceTo(group.position); burn(group,exit,burning,range); round_stage(group,range); }
 // Wrecks (#185): a jet whose pilot is killed or ejects flies on pilotless for up to half a minute, and the server
 // collides the living with it, so each one is drawn - one airframe per wreck number, built when the number first
 // appears as the jet it was (the lost pilot's aircraft, side and stores, his gear and hook as he left them), posed from
@@ -14926,6 +15132,7 @@ function frame(){ const wall=clock.getDelta(); let dt=Math.min(wall,0.05);   // 
 	view_zoom+=(zoom_target-view_zoom)*Math.min(1,dt*10);   // ease toward the notch target — direct FOV steps read as jerky
 	{ const fov=view_field()/view_zoom; if(Math.abs(camera.fov-fov)>0.01){ camera.fov=fov; camera.updateProjectionMatrix(); cockpit_cam.fov=fov; cockpit_cam.updateProjectionMatrix(); } }
 	if(running&&cfg.view==="weapon") weapon_look();   // aimed again at the field just set, so the weapon holds still through the zoom's ease as well (#308)
+	if(running) rounds_frame();   // the rounds' flames and stages, by the camera as it now stands (#314)
 	if(ocean){ ocean.position.x=camera.position.x; ocean.position.z=camera.position.z; }
 	wake_frame();   // after the camera: the wake is laid about the ship's image nearest the eye
 	sky.position.copy(camera.position); stars.position.copy(camera.position);
@@ -14939,8 +15146,8 @@ function frame(){ const wall=clock.getDelta(); let dt=Math.min(wall,0.05);   // 
 	if(running){ draw_hud(); pointer_draw();
 		if(net_notice_t>0){ net_notice_t-=dt; if(messages_shown()) hud_message(net_notice); } } else hctx.clearRect(0,0,HW,HH);
 	if(map_on){ const zf=Math.pow(2.2,dt), pr=map_range*dt*0.9;   // the held zoom keys zoom (smooth; wheel does notches); the look keys pan, scaled to the zoom
-		if(held("zoom.out")) map_range=Math.min(MAP_RANGE_MAX,map_range*zf);
-		if(held("zoom.in")) map_range=Math.max(MAP_RANGE_MIN,map_range/zf);
+		if(zooming(-1)) map_range=Math.min(MAP_RANGE_MAX,map_range*zf);
+		if(zooming(1)) map_range=Math.max(MAP_RANGE_MIN,map_range/zf);
 		if(zoom_wheel) map_range=THREE.MathUtils.clamp(map_range*Math.pow(2.2,-zoom_wheel*4*dt),MAP_RANGE_MIN,MAP_RANGE_MAX);   // the thumbwheel zooms the MAP while it's up (same notch gain as the view zoom)
 		if(held("look.left")) map_px-=pr; if(held("look.right")) map_px+=pr;
 		if(held("look.up")) map_pz-=pr; if(held("look.down")) map_pz+=pr;

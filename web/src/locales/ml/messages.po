@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "കപ്പലിൽ ഇറങ്ങുന്ന നിരക്ക്"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "ശത്രു സ്ഥാനം"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "ബോൾട്ടർ"
@@ -784,6 +788,11 @@ msgstr "ബ്രൗസർ അറിയിപ്പുകൾ"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "ബട്ടൺ {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "ബട്ടൺ {i} (അമർത്തിപ്പിടിക്കുക)"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "ഡെക്ക് സ്ഥാനം സംരക്ഷിച്ചു"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "നിരസിക്കുക"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "റഡാർ പരിധി കുറയ്ക്കുക"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "ഗ്രൂവിൽ"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "അജ്ഞാത ഉപയോക്താക്കൾ ഉൾപ്പെടെ"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "റഡാർ പരിധി കൂട്ടുക"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "വലത് ചക്രം"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "റഡാർ സ്കാൻ നിരകൾ"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "റഡാർ മോഡ് (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "റഡാർ നിശ്ശബ്ദം"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "റേഡിയോ"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "റേഡിയോ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "ആയുധ തിരഞ്ഞെടുപ്പ് ഹാറ്റ്"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "ആയുധ കാഴ്ച"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "ആയുധ കാഴ്ചയുടെ ഓപ്ഷനുകൾ"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx

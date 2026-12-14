@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "জাহাজে অবতরণের হার"
 
 #: src/components/GameCanvas.tsx
+msgid "BOGEY DOPE"
+msgstr "শত্রুর অবস্থান"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "BOLTER"
 msgstr "বোল্টার"
@@ -784,6 +788,11 @@ msgstr "ব্রাউজার নোটিফিকেশন"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "বোতাম {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "বোতাম {i} ধরে রাখা"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -1423,6 +1432,10 @@ msgstr "ডেক অবস্থান সংরক্ষিত"
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "প্রত্যাখ্যান করুন"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "রাডারের পরিসীমা কমান"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -2444,6 +2457,10 @@ msgstr "গ্রুভে"
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "বেনামী ব্যবহারকারী সহ"
+
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "রাডারের পরিসীমা বাড়ান"
 
 #: src/components/GameCanvas.tsx
 msgid "Initial: over runway, {heading}, 800', 350 knots"
@@ -3659,8 +3676,24 @@ msgid "R GEAR"
 msgstr "ডান গিয়ার"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "রাডার স্ক্যান বার"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "রাডার মোড (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "রাডার নীরব"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "রেডিও"
+
+#: src/components/GameCanvas.tsx
+msgid "RADIO"
+msgstr "রেডিও"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -5015,10 +5048,6 @@ msgstr "অস্ত্র নির্বাচন হ্যাট"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "অস্ত্র দৃশ্য"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "অস্ত্র দৃশ্যের বিকল্প"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
