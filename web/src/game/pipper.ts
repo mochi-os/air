@@ -13,7 +13,7 @@
 export const MUZZLE = 1050 // m/s at the barrel
 const LENGTH = 2600 // m, the round's drag length at sea level
 export const GRAVITY = 9.8
-const LIFE = 4.0 // s a round stays dangerous, matching battle.Life
+export const LIFE = 4.0 // s a round stays dangerous, matching battle.Life
 
 export interface Vector {
   x: number

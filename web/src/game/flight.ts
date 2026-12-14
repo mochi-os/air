@@ -148,6 +148,7 @@ interface Core {
   bomb_drop?(store: string, station: number, number: number, mechanical: string, electronic: string): boolean | string
   bomb_copy?(words: Uint8Array, store: string): boolean | string
   bomb_fall?(dt: number, output: Uint8Array): number | string
+  bomb_predict?(store: string, station: number, mechanical: string, electronic: string, level: number, output: Uint8Array): boolean | string
   wind?(input: Uint8Array, output: Uint8Array): string | null
   footing?(input: Uint8Array, output: Uint8Array): string | null
   approach(
@@ -1355,6 +1356,31 @@ export function flight_bomb_fall(dt: number): Bomb[] | null {
     })
   }
   return out
+}
+
+// flight_bomb_predict is the fall a bomb released now from the pilot's station
+// would fly onto the level the aiming takes the ground for (its altitude, m),
+// as the release then flies it (battle.Predict): where it meets the level, its
+// time of fall, s, whether its fuze has armed there, how far the jet
+// recovering from the release clears its fragments as it bursts, m (negative
+// within them), and whether that recovery meets the level first
+// (battle.Escape). Null when the station does not hold the store, the fall
+// meets nothing, or the core has no bombs.
+export interface Fall {
+  impact: { x: number; y: number; z: number }
+  time: number
+  armed: boolean
+  clear: number
+  low: boolean
+}
+const predict_out = new Float64Array(7)
+export function flight_bomb_predict(store: string, station: number, mechanical: string, electronic: string, level: number): Fall | null {
+  if (!core?.bomb_predict) return null
+  const done = core.bomb_predict(store, station, mechanical, electronic, level, new Uint8Array(predict_out.buffer))
+  if (typeof done === 'string') console.error('flight bomb:', done)
+  if (done !== true) return null
+  const o = predict_out
+  return { impact: { x: o[0], y: o[1], z: o[2] }, time: o[3], armed: o[4] === 1, clear: o[5], low: o[6] === 1 }
 }
 
 // flight_wake reports what the pilot's core was handed on its last frame - how

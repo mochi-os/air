@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
+import * as armament from './armament'
 import * as cockpit from './cockpit'
 
 // The AOA indexer's flash rule (NATOPS 2.12.10): the symbols flash with the
@@ -929,7 +930,7 @@ const FLIPPED: [string, () => Record<string, unknown>, (s: Record<string, unknow
   ['launch_bar_switch', () => ({ bar_switch: 'retract' }), (s) => s.bar_switch],
   ['recorder_source', () => ({ taping_source: 'hud' }), (s) => s.taping_source],
   ['spin_recovery', () => ({ spin_switch: 'norm' }), (s) => s.spin_switch],
-  ['master_arm', () => ({ arms: { arm: false } }), (s) => (s.arms as { arm: boolean }).arm],
+  ['master_arm', () => ({ arms: { arm: false, sim: false }, armament }), (s) => (s.arms as { arm: boolean }).arm],
   ['landing_source', () => ({ uhf: { panel: { landing: 'ufc' } } }), (s) => (s.uhf as { panel: { landing: string } }).panel.landing],
   ['identification_master', () => ({ squawk: { master: 'normal' } }), (s) => (s.squawk as { master: string }).master],
   ['altitude_source', () => ({ alt_radar: false }), (s) => s.alt_radar],

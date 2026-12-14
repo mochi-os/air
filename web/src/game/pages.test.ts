@@ -247,7 +247,7 @@ describe('the attitude pages in a right bank', () => {
 // The HUD format on a DDI (#62): the HUD's own furniture, ladder and symbols,
 // drawn through a fixed field about the nose. The recording canvas applies the
 // transforms, so everything is read in display pixels.
-interface Repeat { pitch?: number; bank?: number; gear?: number; master?: string; declutter?: number; reading?: string; climb?: number; reference?: string; nav?: string }
+interface Repeat { pitch?: number; bank?: number; gear?: number; master?: string; declutter?: number; reading?: string; climb?: number; reference?: string; nav?: string; surface?: boolean; gun?: boolean; aiming?: string; bombing?: string; atc?: boolean }
 interface Shown { text: [string, number, number][]; rects: [number, number, number, number][]; lines: [number, number, number, number][]; arcs: [number, number, number][]; rotations: number[] }
 function repeat(o: Repeat = {}): Shown {
   const r = (o.pitch ?? 0) * Math.PI / 180, b = (o.bank ?? 0) * Math.PI / 180
@@ -263,10 +263,10 @@ function repeat(o: Repeat = {}): Shown {
   // the scratch and the fixed field ddi_hud and hud_pitch keep beside them
   const scratch = ['DDI_PPD', 'DDI_BORE', '_ddi_path', '_ddi_fpm', '_pitch_dir'].map((n) => new RegExp(`\\n(?:const|let) ${n}=[^\\n]*\\n`).exec(source)![0]).join('')
   return new Function('THREE', 'ownship', 'navigate', `const mc=()=>({ one:true, two:true }), fed=()=>true, fpas={ climb:false }; const hold={ engaged:false, modes:{ attitude:false, select:false, barometric:false, radar:false, coupled:false }, source:"track", caution:-Infinity, flash:-Infinity }, link={ selected:false, five:null, six:null }, autopilot={ cue:()=>false, cautions:()=>[], advisories:()=>[] }, hud_link=()=>"", hud_coupled=()=>""; let coupled=""; const D2R=Math.PI/180, HH=900, reference=${JSON.stringify(o.reference ?? 'auto')}, world_up=new THREE.Vector3(0,1,0), master=${JSON.stringify(o.master ?? 'nav')}, caged=false, declutter=${o.declutter ?? 0};
-    const law_active=false, hud_cue="", sim_time=0, glance=0, carrier_ols=false, CARRIER={ x:0, z:0 }, SHIP={ ident:"NIM" }, atc_on=false, atc_flash=-99, steering=-1, amraam_visual=false, peak_g=1, last_out=null, STATE={ mach:0 };
+    const law_active=false, hud_cue="", sim_time=0, glance=0, carrier_ols=false, CARRIER={ x:0, z:0 }, SHIP={ ident:"NIM" }, atc_on=${!!o.atc}, atc_flash=-99, steering=-1, amraam_visual=false, peak_g=1, last_out=null, STATE={ mach:0 };
     let baro_armed=false, baro_shown=-99, baro_flash=false, baro_set=2992, baro_last=2992;
     const baro_error=()=>0, altitude_reading=()=>(${o.reading ?? '{ feet:9843, radar:false, fallback:false }'}), approach_deviation=()=>null, hud_target=()=>null, wrap_distance=()=>0, wrap_axis=(v)=>v;
-    const cheat=()=>false, translate=(s)=>s, timer_text=()=>"", tacan=()=>({ slant:0 }), hud_launch_zone=()=>{}, surfaced=()=>false, agr=null;
+    const cheat=()=>false, translate=(s)=>s, timer_text=()=>"", tacan=()=>({ slant:0 }), hud_launch_zone=()=>{}, surfaced=()=>${!!o.surface}, agr=null, hud_priority=false, aiming=${o.aiming ?? (o.gun ? '{ gun:true }' : 'null')}, hud_bombing=()=>(${o.bombing ?? 'null'}), aim_breakaway=()=>false;
     ${navdefs} ${o.nav ?? ''}
     ${scratch} ${names.map((n) => lift(n)).join(' ')}
     const text=[], rects=[], lines=[], arcs=[], rotations=[]; let m=[1,0,0,1,0,0], stack=[], at=[0,0];
@@ -288,6 +288,34 @@ function repeat(o: Repeat = {}): Shown {
 describe('the HUD format on a DDI', () => {
   const ppd = 512 / 26, k = ppd / 20, wly = 256 - 4 * ppd
   const labels = (d: Shown) => d.text.map((s) => s[0])
+
+  it('counts the gun\'s rounds under GUN in GUN, and in A/G with the gun the A/G weapon (#21, figure 189)', () => {
+    expect(labels(repeat({ master: 'gun' }))).toEqual(expect.arrayContaining(['GUN', '578']))
+    expect(labels(repeat({ master: 'ag', surface: true, gun: true }))).toEqual(expect.arrayContaining(['GUN', '578']))
+    expect(labels(repeat({ master: 'ag', surface: true }))).not.toContain('GUN')
+    expect(labels(repeat({ master: 'ag', gun: true }))).not.toContain('GUN') // not without the developer gate
+  })
+
+  it('writes A/G\'s delivery block over the range, DUD left of the line it is on, and raises ATC above it (#21, figures 162 and 168)', () => {
+    const find = (d: Shown, s: string) => d.text.find((t) => t[0] === s)!
+    const auto = repeat({ master: 'ag', surface: true, bombing: '{ first:"AUTO", second:"10 REL", dud:1 }', atc: true })
+    const [first, second, dud] = ['AUTO', '10 REL', 'DUD'].map((s) => find(auto, s))
+    expect(second[1]).toBeCloseTo(first[1], 9)
+    expect(second[2]).toBeGreaterThan(first[2])
+    expect(dud[2]).toBeCloseTo(first[2], 9)
+    expect(dud[1]).toBeLessThan(first[1])
+    const ccip = repeat({ master: 'ag', surface: true, bombing: '{ first:"", second:"CCIP", dud:2 }' })
+    expect(find(ccip, 'DUD')[2]).toBeCloseTo(find(ccip, 'CCIP')[2], 9)
+    expect(labels(repeat({ master: 'ag', surface: true, bombing: '{ first:"MAN 148", second:"", dud:0 }' }))).toEqual(expect.arrayContaining(['MAN 148']))
+    const atc = find(repeat({ master: 'ag', surface: true, atc: true }), 'ATC')
+    expect(find(auto, 'ATC')[2]).toBeCloseTo(atc[2] - 2 * (second[2] - first[2]), 6) // two of the block's lines higher
+    expect(find(auto, 'ATC')[2]).toBeLessThan(first[2])
+  })
+
+  it('writes MAN\'s true airspeed under the airspeed box (the DCS guide, figure 169)', () => {
+    expect(labels(repeat({ master: 'ag', surface: true, aiming: '{ mode:"manual" }' }))).toContain('T ' + Math.round(150 * 1.94384))
+    expect(labels(repeat({ master: 'ag', surface: true, aiming: '{ mode:"ccip" }' })).some((s) => s.startsWith('T '))).toBe(false)
+  })
 
   it('boxes airspeed and altitude with their tops on the waterline, as the HUD does', () => {
     const d = repeat()
@@ -1634,7 +1662,7 @@ function ufcpress(buttons: string[], start: Partial<Ufc> = {}, index = 200, soun
     const ufc_update=()=>{}; const performance={ now:()=>1000 };
     const ufc={ func:"", entry:"", error:false, blink:0, option:-1, letter:"", half:null, after:null, kind:"", ...start };
     ${radiodefs} ${lift('ufc_enter')} ${lift('comm_knob')} ${lift('ufc_press')} ${lift('ufc_face')}
-    ${lift('ufc_live')} const sim_time=0, ufc_test={ at:-Infinity };
+    ${lift('ufc_live')} ${lift('ufc_bomb')} const sim_time=0, ufc_test={ at:-Infinity };
     for(const b of buttons){ const knob=/^(one|two)([+-]?)$/.exec(b); if(knob) comm_knob(knob[1],knob[2]==="+"?1:knob[2]==="-"?-1:0); else ufc_press(b); }   // one, two: a comm channel selector pulled; one+, one-: turned
     return { ufc, index:law_index, disabled:law_disabled, pressed, emcon, radar:RADAR.emcon, radios, face:ufc_face(ufc, ufc_live(), 2000), hold, coupled, uhf, squawk, terminal };`)
   return run(buttons, start, index, sounding, autopilot, flying, couple, communication, identification, mids, delivery, sms) as Pressed
@@ -1654,6 +1682,16 @@ describe('the UFC\'s bomb program page', () => {
     expect(ufcface(fresh({ func: 'bomb' })).options).toEqual([' QTY', ' MULT', ' INT', '', ''])
     expect(ufcpress(['opt1'], { func: 'bomb' }, 200, false, {}, null, chosen()).face.options).toEqual([' QTY', ':MULT', ' INT', '', ''])
   })
+  it('offers RTCL in MAN alone, selected and entered there (#21)', () => {
+    const ccip = chosen()
+    expect((ufcpress(['opt3'], { func: 'bomb' }, 200, false, {}, null, ccip).ufc as Ufc & { option: number }).option).toBe(-1)
+    const manual = chosen()
+    delivery.current(manual)!.mode = 'manual'
+    const done = ufcpress(['opt3', '1', '4', '8', 'ent'], { func: 'bomb' }, 200, false, {}, null, manual)
+    expect(done.face.options).toEqual([' QTY', ' MULT', ' INT', ':RTCL', '']) // RTCL offered, and cued as the option entered
+    expect(done.ufc.error).toBe(false)
+    expect(delivery.current(manual)!.reticle).toBe(148)
+  })
   it('enters each into the selected weapon\'s program in use', () => {
     const sms = chosen()
     const done = ufcpress(['opt0', '1', '2', 'ent', 'opt1', '2', 'ent', 'opt2', '2', '5', '0', 'ent'], { func: 'bomb' }, 200, false, {}, null, sms)
@@ -1661,6 +1699,25 @@ describe('the UFC\'s bomb program page', () => {
     expect(delivery.current(sms)).toMatchObject({ quantity: 12, multiple: 2, interval: 250 })
     delivery.cycle(sms)
     expect(delivery.current(sms)).toMatchObject({ quantity: 1, multiple: 1, interval: 100 }) // the next program untouched
+  })
+  it('offers the gun\'s RTCL alone with the gun the A/G weapon in MAN, and enters it into the gun (#21)', () => {
+    const gun = (mode: string) => {
+      const sms = delivery.fresh()
+      delivery.gun(sms)
+      delivery.aim(sms, mode)
+      return sms
+    }
+    expect(ufcpress([], { func: 'bomb' }, 200, false, {}, null, gun('ccip')).face.options).toEqual(['', '', '', '', ''])
+    expect(ufcpress([], { func: 'bomb' }, 200, false, {}, null, gun('manual')).face.options).toEqual(['', '', '', ' RTCL', ''])
+    const manual = gun('manual')
+    expect(ufcpress(['opt3', '4', '5', 'ent'], { func: 'bomb' }, 200, false, {}, null, manual).ufc.error).toBe(false)
+    expect(manual.gun.reticle).toBe(45)
+    const refused = gun('manual')
+    expect(ufcpress(['opt0', '2', 'ent'], { func: 'bomb' }, 200, false, {}, null, refused).ufc.error).toBe(true) // QTY is the weapons'
+    const ccip = gun('ccip')
+    expect((ufcpress(['opt3'], { func: 'bomb' }, 200, false, {}, null, gun('ccip')).ufc as Ufc & { option: number }).option).toBe(-1) // RTCL cannot be selected
+    expect(ufcpress(['opt3', '4', '5', 'ent'], { func: 'bomb' }, 200, false, {}, null, ccip).ufc.error).toBe(true)
+    expect([refused.gun.reticle, ccip.gun.reticle]).toEqual([0, 0])
   })
   it('flashes ERROR for a value out of range, no option, no entry or no weapon selected, and keeps the program', () => {
     for (const [buttons, sms] of [[['opt0', '3', '1', 'ent'], chosen()], [['3', 'ent'], chosen()], [['opt0', 'ent'], chosen()], [['opt2', 'ent'], chosen()], [['opt0', '3', 'ent'], delivery.fresh()]] as const) {
@@ -2060,7 +2117,7 @@ describe('the radar silence the game reads', () => {
       'if(RADAR.sil) rows.push([GR,"SIL"]);',
       'RADAR.sil=false; RADAR.width=0; RADAR.bars=2; RADAR.stt=null; RADAR.ls=null; RADAR.memory=0; RADAR.auto=false; RADAR.acm="bst";',
     ])
-    expect(source.match(/RADAR\.silent\(\)/g)?.length).toBe(22) // the twenty-first and twenty-second: whether a round of ours was fired on a trackfile, and whether that file still feeds the weapon view's box and countdown (fired_on, tracked, #309); the eighteenth to twentieth: whether the ground picture sweeps, can be designated on, and draws its sweep (map_step, map_designate, ddi_surface); the seventeenth: whether air-to-ground ranging measures anything (radar_agr); the sixteenth: whether a lock formed since the radar last stepped hands a round its first fix (#221); the tenth: whether the radar can give an inflight alignment its velocities; the eleventh: whether the ACM cone skips a jet in the clutter notch; the twelfth: whether RWS acquires for an AMRAAM by itself; the thirteenth: whether acquire leaves a lock held outside the ACM conditions; the fourteenth: the radar picture a replay draws, for the replay probe; the fifteenth: whether our STT on the single-player bandit reaches its brain as a spike (#246)
+    expect(source.match(/RADAR\.silent\(\)/g)?.length).toBe(23) // the twenty-third: whether the HUD's designation can range along its line (hud_ground, #21); the twenty-first and twenty-second: whether a round of ours was fired on a trackfile, and whether that file still feeds the weapon view's box and countdown (fired_on, tracked, #309); the eighteenth to twentieth: whether the ground picture sweeps, can be designated on, and draws its sweep (map_step, map_designate, ddi_surface); the seventeenth: whether air-to-ground ranging measures anything (radar_agr); the sixteenth: whether a lock formed since the radar last stepped hands a round its first fix (#221); the tenth: whether the radar can give an inflight alignment its velocities; the eleventh: whether the ACM cone skips a jet in the clutter notch; the twelfth: whether RWS acquires for an AMRAAM by itself; the thirteenth: whether acquire leaves a lock held outside the ACM conditions; the fourteenth: the radar picture a replay draws, for the replay probe; the fifteenth: whether our STT on the single-player bandit reaches its brain as a spike (#246)
   })
 })
 
@@ -2285,9 +2342,9 @@ describe("the HUD view's SA panel", () => {
 describe('the TAC and SUPT menus', () => {
   const menus = new Function(`${/\nconst DDI_MENUS=\{[\s\S]*?\};/.exec(source)?.[0] ?? ''}; return DDI_MENUS`)() as Record<string, [number, string, string][]>
   const built = [...(/\nconst DDI_PAGES=\{([\s\S]*?)\};/.exec(source)?.[1] ?? '').matchAll(/(\w+):\{draw:/g)].map((m) => m[1])
-  function run(menu: string, press = 0, designator = 'center', shows = 'hud', computers = { one: true, two: true }, time = 0, priority = false) {
+  function run(menu: string, press = 0, designator = 'center', shows = 'hud', computers = { one: true, two: true }, time = 0, priority = false, hud = false) {
     return new Function('avionics', `let ddi_draws=0, ddi_dirty=false, shown='', spin_up=false, last_out=[], designator=${JSON.stringify(designator)};
-      const sim_time=${time}, glance=${time}, mc=()=>(${JSON.stringify(computers)}), display_test={ on:false }, hmd={ priority:${priority} }, helmet={ exit:()=>{} };
+      const sim_time=${time}, glance=${time}, mc=()=>(${JSON.stringify(computers)}), display_test={ on:false }, hmd={ priority:${priority} }, helmet={ exit:()=>{} }, hud_priority=${hud};
       const ddi_state={ left:{ page:${JSON.stringify(shows)}, menu:${JSON.stringify(menu)} } }, DDI_PAGES={}, DDI_MENUS=${JSON.stringify(menus)};
       function cautions_draw(){} function ddi_show(d,p){ shown=p; } const caution_page=()=>null, caution_host=()=>null;
       ${lift('ddi_legend')} ${lift('ddi_render')} ${lift('ddi_press')} ${lift('diamond')}
@@ -2320,6 +2377,7 @@ describe('the TAC and SUPT menus', () => {
     expect(run('tac', 0, 'left').moves).toEqual([[476, 30], [488, 42], [476, 54], [464, 42]])
     expect(run('tac', 0, 'right').moves).toEqual([])
     expect(run('tac', 0, 'left', 'hud', { one: true, two: true }, 0, true).moves).toEqual([]) // with the TDC at the helmet no display has it
+    expect(run('tac', 0, 'left', 'hud', { one: true, two: true }, 0, false, true).moves).toEqual([]) // nor at the HUD in A/G (#21)
   })
   it('puts each TAC option at its pushbutton', () => {
     const d = run('tac')

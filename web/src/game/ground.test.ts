@@ -226,7 +226,7 @@ describe("single player's warheads", () => {
 // runway, a building and a mast on it, the ship to the north-west, the jet 3,000 m up heading north, and the INS 300 m
 // off to the east.
 const MAP_WORLD = `const D2R=Math.PI/180, THREE={ MathUtils:{ clamp:(v,a,b)=>Math.min(Math.max(v,a),b) } };
-  let master="ag", ddi_dirty=false, agr=null; const SURFACE=true;
+  let master="ag", ddi_dirty=false, agr=null; const SURFACE=true, aim_ranging=()=>false;
   const RADAR=new Radar(), ownship={ pos:{ x:0, y:3000, z:0 }, fwd:{ x:0, y:0, z:-1 } }, error={ x:300, z:0 };
   const nav={ designation:null, auto:true };
   const navigate={ place:(n,t)=>({ x:t.x+error.x, z:t.z+error.z }), undesignate:(n)=>{ if(!n.designation) return false; n.designation=null; return true; } };
@@ -272,21 +272,29 @@ return surfaced();`)() as boolean
 
   interface Agr { range: number | null; error: number }
   const thirty = { x: 0, y: -0.5, z: -Math.sqrt(3) / 2 } // ahead, 30° below the horizon
-  const commanded = (o: { surface?: boolean; silent?: boolean; designation?: object | null; hill?: number; drift?: object }) =>
+  const commanded = (o: { surface?: boolean; silent?: boolean; designation?: object | null; hill?: number; drift?: object; impact?: object }) =>
     new Function(
-      'o', 'radar_range',
+      'o', 'radar_range', 'Three',
       `const RADAR={ surface:o.surface??true, silent:()=>!!o.silent };
        const nav={ designation:o.designation===undefined?{ x:0, z:-5196, elevation:0, stage:"tgt" }:o.designation, ins:{ drift:o.drift??{ x:0, z:0 } } };
-       const ownship={ fwd:{ x:0, y:0, z:-1 } }, designation_line=()=>(${JSON.stringify(thirty)});
+       const ownship={ fwd:{ x:0, y:0, z:-1 }, pos:{ x:0, y:3000, z:0 } }, designation_line=()=>(${JSON.stringify(thirty)});
        const radar_own=()=>({ x:0, y:3000, z:0, heading:0 }), sunk=(x,y,z)=>y<=0, ground_height=()=>o.hill??-Infinity;
+       const aim_ranging=()=>!!o.impact, aiming=o.impact?{ fall:{ impact:o.impact } }:null, THREE=Three;
+       ${/\nconst _agr_line=[^\n]*\n/.exec(source)![0]}
+       ${lift('agr_line')}
        ${lift('radar_agr')}
 return radar_agr();`
-    )(o, ranging) as Agr | null
+    )(o, ranging, THREE) as Agr | null
 
   it('ranges to a designated target along the line the suite computes to it', () => {
     expect(commanded({})!.range).toBeCloseTo(6000, 0) // 3,000 m up, 30° down to the sea
     expect(commanded({ hill: 1000 })!.range, 'the ground under the line, not the sea').toBeCloseTo(4000, 0)
     expect(commanded({ drift: { x: 0, z: 2 } })!.error, 'VEL: the INS drifting 2 m/s south, the line ahead to the north').toBeCloseTo(2 * Math.sqrt(3) / 2 * 1.944, 2)
+  })
+
+  it('ranges for CCIP along the line to the bomb\'s impact, ahead of any designation (#21)', () => {
+    expect(commanded({ impact: { x: 0, y: 0, z: -4000 } })!.range, '3,000 m up, the impact 4,000 m ahead: 5,000 m down its line').toBeCloseTo(5000, 0)
+    expect(commanded({ impact: { x: 0, y: 0, z: -4000 }, designation: null })!.range, 'with no target designated').toBeCloseTo(5000, 0)
   })
 
   it('is commanded only in the ground modes with a target designated, and measures nothing silent', () => {
@@ -298,23 +306,24 @@ return radar_agr();`
 
   it('leaves the sensor control switch to the ground: forward is no ACM condition', () => {
     const forward = (gate: boolean) =>
-      new Function(`let master="ag", castle=null, glance=0, ddi_dirty=false, designator="left";
+      new Function(`let master="ag", castle=null, glance=0, ddi_dirty=false, designator="left", hud_priority=false;
         const SURFACE=${gate}, RADAR={ auto:false, acm:"wacq" }, hmd={ priority:false };
         const helmet={ slaving:()=>false, ready:()=>true, exit:()=>{} }, mc=()=>({}), aacq=()=>{}, ddi_state={};
         ${lift('surfaced')}
 ${lift('sensor')}
-sensor("forward"); return [RADAR.auto, hmd.priority];`)() as [boolean, boolean]
-    expect(forward(true)).toEqual([false, true]) // as in NAV
-    expect(forward(false), 'without the gate A/G keeps today\'s boresight').toEqual([true, false])
+sensor("forward"); const forward=[RADAR.auto, hmd.priority, hud_priority]; sensor("left"); return [...forward, hud_priority, designator];`)() as [boolean, boolean, boolean, boolean, string]
+    expect(forward(true), 'the TDC to the HUD (#21, the DCS guide), and back to a display toward it').toEqual([false, false, true, false, 'left'])
+    expect(forward(false), 'without the gate A/G keeps today\'s boresight').toEqual([true, false, false, false, 'left'])
   })
 
   it('commands AGR for a target designated in A/G by anything but the radar, which goes on mapping with its own', () => {
-    const commanded = (designation: string, gate = true, master = 'ag') =>
-      new Function(`const SURFACE=${gate}; let master="${master}"; const nav={ designation:${designation} };
+    const commanded = (designation: string, gate = true, master = 'ag', ccip = false) =>
+      new Function(`const SURFACE=${gate}; let master="${master}"; const nav={ designation:${designation} }, aim_ranging=()=>${ccip};
         ${lift('surfaced')}
 ${lift('agr_commanded')}
 return agr_commanded();`)() as boolean
     expect(commanded('{ stage:"tgt" }')).toBe(true)
+    expect([commanded('null', true, 'ag', true), commanded('null', false, 'ag', true)], 'for CCIP with the TDC at the HUD (#21): the radar slaved to the impact').toEqual([true, false])
     expect([commanded('{ stage:"tgt", sensor:"radar" }'), commanded('{ stage:"oap" }'), commanded('null')]).toEqual([false, false, false])
     expect([commanded('{ stage:"tgt" }', false), commanded('{ stage:"tgt" }', true, 'nav')]).toEqual([false, false])
   })

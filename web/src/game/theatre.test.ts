@@ -58,7 +58,7 @@ function harness(): Harness {
     const ownship=stand(), bandit=stand(), remotes=new Map(), sync_core=()=>{}, flight_get=()=>null;
     const pool=()=>({ activeList:[], px:new Float32Array(4), py:new Float32Array(4), pz:new Float32Array(4), vx:new Float32Array(4), vy:new Float32Array(4), vz:new Float32Array(4) });
     const tracers=pool(), flares=pool(), smoke=pool(), strikes=pool(), debris=pool(), vapour_pool=pool();
-    const missiles=[], contrails=[], falling=[], soot_queue=[], RADAR={ tracks:[], bricks:[] }, navigate={ carry(){} }, nav={};
+    const missiles=[], contrails=[], falling=[], soot_queue=[], RADAR={ tracks:[], bricks:[] }, navigate={ carry(){} }, nav={}, bombs=new Map(), bomb_ends=[];
     ${line(/^const moving=[^\n]*/m)}
     ${line(/^const _carried=[^\n]*/m)}
     ${lift('moved')}${lift('turned')}${lift('moved_at')}${lift('turned_at')}${lift('moved_fields')}${lift('turned_fields')}${lift('carry_state')}const jets_all=()=>[...new Set([ownship,bandit,...remotes.values()])];${lift('theatre_carry')}

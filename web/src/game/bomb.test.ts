@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
+import * as aiming from './aiming'
+import * as delivery from './delivery'
 
 // The bombs a jet releases (#36): the release, a bomb's flight and its end as
 // the engine draws and records them. engine.ts cannot be imported (WebGL at
@@ -19,7 +21,7 @@ function lift(name: string): string {
   const end = /\n(?=\S)/.exec(rest.slice(1))
   return end ? rest.slice(0, end.index + 1) : rest
 }
-const NAMES = ['bomb_release', 'bomb_piece', 'bomb_add', 'bombs_update', 'bomb_end', 'bomb_copied', 'bomb_burst', 'bomb_wet', 'bombs_clear', 'bombs_record', 'playback_bomb']
+const NAMES = ['bomb_release', 'release_start', 'release_hold', 'release_tone', 'aim_mode', 'aim_released', 'bomb_piece', 'bomb_add', 'bombs_update', 'bomb_end', 'bomb_copied', 'bomb_burst', 'bomb_wet', 'bombs_clear', 'bombs_record', 'playback_bomb']
 
 interface Point {
   x: number
@@ -45,6 +47,14 @@ interface Recorded {
 }
 interface World {
   bomb_release(stations: number[]): number[]
+  release_hold(down: boolean): void
+  release_tone(): number
+  bombs_clear(): void
+  hotas: { release: boolean }
+  arms: { arm: boolean }
+  uhf: Record<string, { on: boolean; volume: number }>
+  power: { essential: boolean }
+  sms_delivery: delivery.Delivery
   bombs_update(dt: number): void
   bomb_copied(e: Record<string, unknown>, slot: number): void
   bomb_burst(e: Record<string, unknown>, slot: number): void
@@ -52,12 +62,13 @@ interface World {
   playback_bomb(pose: { id: number; final: boolean; x: number; y: number; z: number; properties: Record<string, string> }): void
   bombs: Map<number, Falling>
   bomb_ends: { number: number; fate: string }[]
-  ownship: { loadout: Record<string, { fixture: string; stores: string[] }>; pos: Point }
+  ownship: { loadout: Record<string, { fixture: string; stores: string[] }>; pos: Point; velx: number; velz?: number }
   drops: unknown[][]
   copies: unknown[][]
   explosions: unknown[][]
   pieces: unknown[]
   owed(): { stations: number[]; mechanical: string; electronic: string } | null
+  fallen(): { at: number; word: string } | null
   set(name: string, value: unknown): void
   tell(list: { number: number; position: Point; velocity: Point; fate: number }[]): void
 }
@@ -73,6 +84,11 @@ interface Setting {
   crashed?: boolean
   flying?: boolean
   hold?: boolean
+  computer?: boolean
+  program?: Partial<delivery.Program>
+  sim?: boolean
+  aiming?: { mode: string; fall: { time: number } | null; auto?: aiming.Solution | null }
+  designation?: { stage: string; sensor?: string }
 }
 const strike = () => ({
   '1': { fixture: 'rail', stores: ['9m'] },
@@ -87,7 +103,9 @@ function world(setting: Setting = {}): World {
     'THREE',
     'setting',
     'loadout_given',
-    `let running=true, flight_active=setting.flying??true, crash_t=setting.crashed?1:0, weapons_hold=!!setting.hold, sim_time=0, bomb_numbers=0, bomb_owed=null;
+    'delivery',
+    'aiming_lib',
+    `let running=true, flight_active=setting.flying??true, crash_t=setting.crashed?1:0, weapons_hold=!!setting.hold, sim_time=0, bomb_numbers=0, bomb_owed=null, release_train=null;
      const playback_gone=new Set();
      let MULTIPLAYER=!!setting.multiplayer, ground_rule=setting.rule??true, master=setting.master??'ag';
      const bombs=new Map(), bomb_ends=[], BOMB_LANDED=10, ENDS=16, BOMB_FALLING=0, BOMB_BURST=1, BOMB_OBJECT=2097152, BOMB_NAMES={ blu111:'BLU-111' }, BOMB_KIND='Weapon+Bomb';
@@ -96,8 +114,11 @@ function world(setting: Setting = {}): World {
      const ownship={ pos:{ x:10, y:3000, z:20 }, velx:250, vely:0, velz:0, grounded:!!setting.grounded, loadout:loadout_given };
      const node={ parent:{ matrixWorld:new THREE.Matrix4(), updateWorldMatrix(){} }, clone(){ return { applyMatrix4(){}, traverse(){}, layers:{ enable(){} }, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() }; } };
      if(setting.model) ownship.racks={ nodes:{ blu1112:node, blu1113:node } };
-     const arms={}, armament={ armed:()=>setting.armed??true }, arm_sense=()=>0;
-     const sms_delivery={ selected:setting.selected??'blu111' }, delivery={ current:(s)=>s.selected?{ mechanical:'off', electronic:'delay1' }:null };
+     let aiming=setting.aiming??null, aiming_at=0, aiming_fallen=null, release_consent=false; const nav={ designation:setting.designation??null };
+     const arms={ arm:!setting.sim }, armament={ armed:()=>!setting.sim&&(setting.armed??true), simulated:()=>!!setting.sim }, arm_sense=()=>0, mc=()=>({ two:setting.computer??true }), hotas={ release:false };
+     const uhf={ one:{ on:true, volume:0.6 }, two:{ on:true, volume:0.8 } }, buses={ essential:true }, fed=()=>buses.essential;
+     const sms_delivery=delivery.fresh(); sms_delivery.selected=setting.selected??'blu111';
+     { const program=delivery.current(sms_delivery); if(program) Object.assign(program,{ mechanical:'off', electronic:'delay1' },setting.program||{}); }
      const stores_ordnance={ blu111:{ mnemonic:'82LD' } }, stores_normalize=(lo)=>JSON.parse(JSON.stringify(lo)), loadout=()=>({});
      const drops=[], copies=[], explosions=[], pieces=[];
      const flight_bomb_drop=(...a)=>{ drops.push(a); return !setting.refuse; }, flight_bomb_copy=(...a)=>{ copies.push(a); return a[5]==='blu111'; };
@@ -108,9 +129,9 @@ function world(setting: Setting = {}): World {
      const theatre_point=(p)=>({ x:p.x+1000, y:p.y, z:p.z }), earth_vector=(r,v)=>({ x:v.x, y:v.y, z:-v.z });
      const explosion_at=(...a)=>explosions.push(a);
      ${NAMES.map(lift).join('\n')}
-     return { bomb_release, bombs_update, bomb_copied, bomb_burst, bombs_record, playback_bomb, bombs, bomb_ends, ownship, drops, copies, explosions, pieces,
-       owed:()=>bomb_owed, set:(name,value)=>{ if(name==='sim_time') sim_time=value; }, tell:(list)=>{ told=list; } };`
-  )(THREE, setting, strike()) as World
+     return { bomb_release, release_hold, release_tone, bombs_clear, hotas, arms, uhf, power:buses, sms_delivery, bombs_update, bomb_copied, bomb_burst, bombs_record, playback_bomb, bombs, bomb_ends, ownship, drops, copies, explosions, pieces,
+       owed:()=>bomb_owed, fallen:()=>aiming_fallen, set:(name,value)=>{ if(name==='sim_time') sim_time=value; if(name==='aiming') aiming=value; if(name==='aiming_at') aiming_at=value; if(name==='master') master=value; if(name==='crash_t') crash_t=value; }, tell:(list)=>{ told=list; } };`
+  )(THREE, setting, strike(), delivery, aiming) as World
 }
 const at = (x: number, y: number, z: number) => ({ x, y, z })
 
@@ -141,8 +162,8 @@ describe('a bomb release', () => {
     expect(w.drops.map((d) => d[1])).toEqual([3])
   })
 
-  it('releases nothing outside a mission open to air-to-ground, outside A/G, unarmed, on the ground, before a joust\'s merge or with no bomb selected', () => {
-    for (const setting of [{ rule: false }, { master: 'nav' }, { armed: false }, { grounded: true }, { crashed: true }, { flying: false }, { hold: true }, { selected: '' }, { selected: '9m' }]) {
+  it('releases nothing outside a mission open to air-to-ground, outside A/G, unarmed, on the ground, before a joust\'s merge, with no bomb selected, without MC 2 or under a program that cannot release', () => {
+    for (const setting of [{ rule: false }, { master: 'nav' }, { armed: false }, { grounded: true }, { crashed: true }, { flying: false }, { hold: true }, { selected: '' }, { selected: '9m' }, { computer: false }, { program: { electronic: 'off' } }]) {
       const w = world(setting)
       expect(w.bomb_release([1, 2, 3]), JSON.stringify(setting)).toEqual([]) // station 1 holds a 9M, which a 9M selected must not let go
       expect(w.ownship.loadout['1'].stores).toEqual(['9m'])
@@ -159,6 +180,183 @@ describe('a bomb release', () => {
     expect(w.drops).toEqual([])
     expect(w.bombs.size).toBe(0) // the server's word brings its copy
     expect(w.ownship.loadout['8'].stores).toEqual([''])
+  })
+})
+
+// The weapon release button (#22): held, the program's train, QTY bombs, MULT at a time, INT apart.
+describe('the weapon release button', () => {
+  const hold = (w: World, t: number, down = true) => { w.set('sim_time', t); w.release_hold(down) }
+  const dropped = (w: World) => w.drops.map((d) => d[1])
+  it('in CCIP lets the first go on the press and the rest INT feet of ground apart, QTY in all', () => {
+    const w = world({ program: { mode: 'ccip', quantity: 3, multiple: 1, interval: 100 } }) // 100 ft at 250 m/s: 0.122 s
+    hold(w, 0)
+    expect(dropped(w)).toEqual([2])
+    expect(w.hotas.release).toBe(true)
+    hold(w, 0.12)
+    expect(dropped(w)).toEqual([2])
+    hold(w, 0.13)
+    expect(dropped(w)).toEqual([2, 8])
+    hold(w, 0.24)
+    expect(dropped(w)).toEqual([2, 8])
+    hold(w, 0.25)
+    expect(dropped(w)).toEqual([2, 8, 3])
+    hold(w, 1)
+    expect(dropped(w)).toEqual([2, 8, 3]) // QTY away, the fourth stays
+    expect(w.ownship.loadout['7'].stores).toEqual(['blu111'])
+  })
+  it('turns the feet into time by the ground speed', () => {
+    const w = world({ program: { quantity: 2, interval: 100 } })
+    w.ownship.velx = 0
+    w.ownship.velz = -125 // 0.244 s, whichever way the jet goes
+    hold(w, 0)
+    hold(w, 0.24)
+    expect(dropped(w)).toEqual([2])
+    hold(w, 0.25)
+    expect(dropped(w)).toEqual([2, 8])
+  })
+  it('in MAN spaces them INT milliseconds apart', () => {
+    const w = world({ program: { mode: 'manual', quantity: 2, interval: 500 } })
+    hold(w, 0)
+    hold(w, 0.49)
+    expect(dropped(w)).toEqual([2])
+    hold(w, 0.5)
+    expect(dropped(w)).toEqual([2, 8])
+  })
+  it('lets MULT go at once from the stations next in the order, and the whole train at once at INT 0', () => {
+    const w = world({ program: { quantity: 4, multiple: 2, interval: 0 } })
+    hold(w, 0)
+    expect(dropped(w)).toEqual([2, 8, 3, 7])
+    const pairs = world({ program: { quantity: 3, multiple: 2, interval: 100 } })
+    hold(pairs, 0)
+    expect(dropped(pairs)).toEqual([2, 8])
+    hold(pairs, 0.13)
+    expect(dropped(pairs)).toEqual([2, 8, 3]) // the last of QTY alone
+  })
+  it('stops the train when let go, and starts a new one on the next press', () => {
+    const w = world({ program: { quantity: 3, interval: 100 } })
+    hold(w, 0)
+    hold(w, 0.05, false)
+    expect(w.hotas.release).toBe(false)
+    hold(w, 0.3, false)
+    expect(dropped(w)).toEqual([2])
+    hold(w, 0.5)
+    expect(dropped(w)).toEqual([2, 8])
+    hold(w, 0.6)
+    expect(dropped(w)).toEqual([2, 8])
+    hold(w, 0.63)
+    expect(dropped(w)).toEqual([2, 8, 3])
+  })
+  it('lets nothing more go held past its train, until pressed again', () => {
+    const w = world()
+    hold(w, 0)
+    hold(w, 2)
+    expect(dropped(w)).toEqual([2])
+    hold(w, 2.1, false)
+    hold(w, 2.2)
+    expect(dropped(w)).toEqual([2, 8])
+  })
+  it('ends the train at a refused release, and starts none held into a release condition', () => {
+    const w = world({ program: { quantity: 3, interval: 100 } })
+    hold(w, 0)
+    w.set('master', 'nav')
+    hold(w, 0.13)
+    w.set('master', 'ag')
+    hold(w, 0.26)
+    expect(dropped(w)).toEqual([2])
+    const late = world({ master: 'nav' })
+    hold(late, 0)
+    late.set('master', 'ag')
+    hold(late, 0.5)
+    expect(dropped(late)).toEqual([])
+  })
+  it('ends a train under way with the mission it flew in', () => {
+    const w = world({ program: { quantity: 3, interval: 100 } })
+    hold(w, 0)
+    w.bombs_clear() // a new mission's reset
+    hold(w, 0.13)
+    expect(dropped(w)).toEqual([2])
+  })
+  // AUTO (#21): the press is consent; the train starts at the release point the solution gives, worked out at aiming_at
+  const solved = (go: number, command = 0) => ({ mode: 'auto', fall: { time: 20 }, auto: { go, steer: 0, command, range: 5000 } })
+  it('in AUTO lets the train go at the solution\'s release point while held, once a press', () => {
+    const w = world({ program: { mode: 'auto', quantity: 2, interval: 100 }, aiming: solved(1) })
+    hold(w, 0)
+    hold(w, 0.99)
+    expect(dropped(w)).toEqual([]) // the press alone lets nothing go
+    hold(w, 1)
+    expect(dropped(w)).toEqual([2])
+    hold(w, 1.13)
+    expect(dropped(w)).toEqual([2, 8]) // the rest INT feet apart, as in CCIP
+    expect(w.fallen()).toEqual({ at: 21.13, word: 'TTI' })
+    w.set('aiming_at', 2)
+    hold(w, 3.5)
+    expect(dropped(w)).toEqual([2, 8]) // still held past a train: no second
+  })
+  it('in AUTO releases nothing on a press made after the point, nor without a solution to steer by', () => {
+    const late = world({ program: { mode: 'auto', quantity: 4, interval: 0 }, aiming: solved(1) })
+    hold(late, 1 + aiming.LATE + 0.01)
+    hold(late, 1.5)
+    expect(dropped(late)).toEqual([]) // its bombs would fall long
+    hold(late, 1.6, false)
+    late.set('aiming_at', 2)
+    hold(late, 2.5)
+    hold(late, 3)
+    expect(dropped(late)).toEqual([2, 8, 3, 7]) // the next press, made before its point, takes the next
+    for (const setting of [{ aiming: { mode: 'auto', fall: { time: 20 }, auto: null } }, { aiming: solved(1, 2) }]) {
+      const w = world({ program: { mode: 'auto', quantity: 4, interval: 0 }, ...setting })
+      hold(w, 0)
+      hold(w, 1)
+      hold(w, 5)
+      expect(dropped(w), JSON.stringify(setting)).toEqual([]) // no target, or one more than 90° off the flight path
+    }
+    const early = world({ program: { mode: 'auto', quantity: 4, interval: 0 }, aiming: solved(1) })
+    hold(early, 0)
+    hold(early, 0.5, false)
+    hold(early, 1, false)
+    expect(dropped(early), 'let go before the point: the consent goes with it').toEqual([])
+    hold(early, 1 + aiming.LATE / 2)
+    expect(dropped(early), 'a fresh press just past the point still makes it').toEqual([2, 8, 3, 7])
+  })
+  it('in CCIP with a target designated off its cross works as AUTO, and with one designated otherwise as CCIP', () => {
+    const designated = world({ program: { mode: 'ccip', quantity: 1 }, aiming: solved(1), designation: { stage: 'tgt', sensor: 'ccip' } })
+    hold(designated, 0)
+    expect(dropped(designated)).toEqual([])
+    hold(designated, 1)
+    expect(dropped(designated)).toEqual([2])
+    const waypoint = world({ program: { mode: 'ccip', quantity: 1 }, aiming: { mode: 'ccip', fall: { time: 9 } }, designation: { stage: 'tgt' } })
+    hold(waypoint, 0)
+    expect(dropped(waypoint)).toEqual([2])
+    expect(waypoint.fallen()).toEqual({ at: 9, word: 'TOF' })
+  })
+  it('in SIM goes through the release for the HUD and lets nothing leave the jet', () => {
+    const w = world({ sim: true, program: { mode: 'ccip', quantity: 2, interval: 0 }, aiming: { mode: 'ccip', fall: { time: 12 } } })
+    hold(w, 0)
+    expect(w.drops).toEqual([])
+    expect(w.ownship.loadout['2'].stores).toEqual(['blu111'])
+    expect(w.fallen()).toEqual({ at: 12, word: 'TOF' }) // the HUD counts down to an impact that never comes
+    expect(world({ sim: true }).bomb_release([2, 2, 3, 5])).toEqual([2, 3]) // each station once, and none without the bomb
+    expect(world({ sim: true, selected: '' }).bomb_release([2])).toEqual([])
+    expect(world({ sim: true, master: 'nav' }).bomb_release([2])).toEqual([])
+  })
+  it('plays the release tone over the radio TONE names, at its volume, while held at ARM', () => {
+    const w = world()
+    hold(w, 0)
+    expect(w.release_tone()).toBe(0) // TONE unboxed
+    delivery.tone(w.sms_delivery)
+    expect(w.release_tone()).toBe(0.6) // TONE1, COMM 1
+    delivery.tone(w.sms_delivery)
+    expect(w.release_tone()).toBe(0.8) // TONE2, COMM 2
+    w.arms.arm = false
+    expect(w.release_tone()).toBe(0)
+    w.arms.arm = true
+    w.uhf.two.on = false
+    expect(w.release_tone()).toBe(0)
+    w.uhf.two.on = true
+    w.power.essential = false
+    expect(w.release_tone()).toBe(0)
+    w.power.essential = true
+    hold(w, 1, false)
+    expect(w.release_tone()).toBe(0)
   })
 })
 

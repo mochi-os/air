@@ -68,6 +68,27 @@ describe('the release order', () => {
     delivery.step(state, STRIKE)
     expect(delivery.priority(state, jettison(STRIKE, 8, 'stores'))).toBe(2)
   })
+
+  // A release takes MULT stations at once (#22), from the one releasing next
+  it('lets the next stations in the order go together, from the one releasing next and round', () => {
+    const state = selected()
+    expect(delivery.salvo(state, STRIKE, 1)).toEqual([2])
+    expect(delivery.salvo(state, STRIKE, 2)).toEqual([2, 8]) // a pair, port and starboard
+    delivery.step(state, STRIKE)
+    delivery.step(state, STRIKE)
+    expect(delivery.salvo(state, STRIKE, 3)).toEqual([3, 7, 2]) // from the station a STEP chose, round the order
+    expect(delivery.salvo(state, STRIKE, 6)).toEqual([3, 7, 2, 8]) // each station once
+    expect(delivery.salvo(state, jettison(jettison(STRIKE, 2, 'stores'), 3, 'stores'), 2)).toEqual([8, 7]) // the stepped-to station gone, from the order's first left
+    expect(delivery.salvo(delivery.fresh(), STRIKE, 2)).toEqual([]) // nothing selected
+  })
+})
+
+describe('the release tone option', () => {
+  it('starts unboxed and cycles TONE1, TONE2 and unboxed', () => {
+    const state = delivery.fresh()
+    expect(state.tone).toBe('')
+    expect([1, 2, 3, 4].map(() => (delivery.tone(state), state.tone))).toEqual(['one', 'two', '', 'one'])
+  })
 })
 
 describe('the weapon selected', () => {
@@ -107,7 +128,7 @@ describe('the weapon selected', () => {
 
 describe('the delivery programs', () => {
   it('come fresh as CCIP, nose and instant fuzing, free fall, one bomb at 100 ft', () => {
-    expect(delivery.current(selected())).toEqual({ mode: 'ccip', mechanical: 'nose', electronic: 'instant', drag: 'free', quantity: 1, multiple: 1, interval: 100 })
+    expect(delivery.current(selected())).toEqual({ mode: 'ccip', mechanical: 'nose', electronic: 'instant', drag: 'free', quantity: 1, multiple: 1, interval: 100, reticle: 0 })
     expect(delivery.current(delivery.fresh())).toBeNull()
   })
 
@@ -154,6 +175,62 @@ describe('the delivery programs', () => {
       expect(delivery.enter(state, field, value), `${field} ${value}`).toBe(false)
     expect(delivery.current(state)).toMatchObject({ quantity: 30, multiple: 2, interval: 9999 })
     expect(delivery.enter(delivery.fresh(), 'QTY', 2)).toBe(false)
+  })
+
+  it('take the manual reticle\'s depression in MAN alone, 0 to 270 mils (#21)', () => {
+    const state = selected()
+    expect(delivery.enter(state, 'RTCL', 148)).toBe(false) // CCIP: RTCL is not offered
+    delivery.current(state)!.mode = 'manual'
+    expect(delivery.enter(state, 'RTCL', 148)).toBe(true)
+    expect(delivery.enter(state, 'RTCL', 270)).toBe(true)
+    for (const value of [271, -1, 12.5]) expect(delivery.enter(state, 'RTCL', value), String(value)).toBe(false)
+    expect(delivery.current(state)!.reticle).toBe(270)
+    expect(delivery.enter(state, 'RTCL', 0)).toBe(true)
+    expect(delivery.current(state)!.reticle).toBe(0)
+  })
+
+  // The gun on the A/G format (#21, the DCS guide): GUN boxed makes it the A/G weapon with nothing else selected,
+  // and HOT GUN beside a weapon; its own CCIP and MAN, and its MAN reticle entered on the UFC.
+  it('make the gun the A/G weapon with GUN boxed and nothing selected, and HOT GUN beside a weapon selected', () => {
+    const state = delivery.fresh()
+    expect(state.gun).toEqual({ boxed: false, mode: 'ccip', reticle: 0 })
+    expect(delivery.gunnery(state)).toBe('')
+    state.option = 'mode'
+    expect(delivery.gun(state)).toBe(true)
+    expect([delivery.gunnery(state), state.option]).toEqual(['priority', ''])
+    delivery.select(state, STRIKE, 'blu111')
+    expect(delivery.gunnery(state)).toBe('hot')
+    delivery.select(state, STRIKE, 'blu111')
+    expect(delivery.gunnery(state)).toBe('priority')
+    delivery.gun(state)
+    expect(delivery.gunnery(state)).toBe('')
+  })
+
+  it('set the gun\'s CCIP or MAN only while it is the A/G weapon', () => {
+    const state = delivery.fresh()
+    expect(delivery.aim(state, 'manual')).toBe(false)
+    delivery.gun(state)
+    expect(delivery.aim(state, 'manual')).toBe(true)
+    expect(delivery.aim(state, 'auto')).toBe(false) // the gun has no AUTO
+    expect(state.gun.mode).toBe('manual')
+    expect(delivery.aim(state, 'ccip')).toBe(true)
+    delivery.select(state, STRIKE, 'blu111')
+    expect(delivery.aim(state, 'manual')).toBe(false) // HOT GUN: the weapon's options
+    expect(state.gun.mode).toBe('ccip')
+  })
+
+  it('take the gun\'s RTCL in MAN alone, as the A/G weapon, leaving the weapon\'s program', () => {
+    const state = delivery.fresh()
+    delivery.gun(state)
+    expect(delivery.enter(state, 'RTCL', 30)).toBe(false) // CCIP
+    delivery.aim(state, 'manual')
+    expect(delivery.enter(state, 'RTCL', 30)).toBe(true)
+    for (const [field, value] of [['RTCL', 271], ['RTCL', -1], ['RTCL', 2.5], ['QTY', 2]] as const) expect(delivery.enter(state, field, value), `${field} ${value}`).toBe(false)
+    expect(state.gun.reticle).toBe(30)
+    delivery.select(state, STRIKE, 'blu111')
+    delivery.current(state)!.mode = 'manual'
+    expect(delivery.enter(state, 'RTCL', 148)).toBe(true) // HOT GUN: into the weapon's program
+    expect([state.gun.reticle, delivery.current(state)!.reticle]).toEqual([30, 148])
   })
 
   it('cannot release with no fuzing, more multiples than bombs, or a retarded drag the tail cannot give', () => {

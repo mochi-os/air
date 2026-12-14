@@ -47,6 +47,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react'
+import { available } from '../game/ground'
 import { KEY_DEFAULTS, pretty } from '../game/keys'
 import {
   DEFAULT_CONFIG,
@@ -138,7 +139,10 @@ const GROUP_TITLES: Record<Group, ReactNode> = {
   view: <Trans>View</Trans>,
   game: <Trans>Game</Trans>,
 }
-type Row = { id: string; label: MessageDescriptor; group: Group }
+// ground: an air-to-ground control, offered only where air-to-ground is
+// (game/ground.ts).
+type Row = { id: string; label: MessageDescriptor; group: Group; ground?: boolean }
+const offered = (row: Row) => !row.ground || available()
 
 const AXIS_ROWS: { id: string; label: MessageDescriptor }[] = [
   { id: 'pitch', label: msg`Pitch` },
@@ -226,7 +230,14 @@ const KEY_ROWS: Row[] = [
   { id: 'canopy', label: msg`Canopy`, group: 'landing' },
   { id: 'arm', label: msg`Master arm`, group: 'weapons' },
   { id: 'select', label: msg`Select weapon`, group: 'weapons' },
+  {
+    id: 'select.ground',
+    label: msg`Select air-to-ground weapon`,
+    group: 'weapons',
+    ground: true,
+  },
   { id: 'fire', label: msg`Fire weapon`, group: 'weapons' },
+  { id: 'release', label: msg`Release weapon`, group: 'weapons', ground: true },
   { id: 'uncage', label: msg`Cage / uncage`, group: 'weapons' },
   { id: 'flares', label: msg`Countermeasures`, group: 'weapons' },
   { id: 'chaff', label: msg`Chaff`, group: 'weapons' },
@@ -343,7 +354,9 @@ const BUTTONS = new Set([
   'fold',
   'arm',
   'select',
+  'select.ground',
   'fire',
+  'release',
   'uncage',
   'flares',
   'chaff',
@@ -546,8 +559,8 @@ function JoystickPanel({
   const axisHits = AXIS_ROWS.filter((row) =>
     shows(row.label, axes[row.id] ?? '', 'axis')
   )
-  const buttonHits = BUTTON_ROWS.filter((row) =>
-    shows(row.label, buttons[row.id] ?? '', 'button')
+  const buttonHits = BUTTON_ROWS.filter(
+    (row) => offered(row) && shows(row.label, buttons[row.id] ?? '', 'button')
   )
 
   return (
@@ -1062,7 +1075,11 @@ function KeysPanel({
       const chord = (e.shiftKey ? 'Shift+' : '') + e.code
       const next = rebind(overrides, arming, chord)
       set('keys', next.keys)
-      setTaken(next.taken.length ? { from: next.taken, chord } : null)
+      // a control this page does not offer is not named as having lost its key
+      const told = next.taken.filter(
+        (id) => !KEY_ROWS.some((row) => row.id === id && !offered(row))
+      )
+      setTaken(told.length ? { from: told, chord } : null)
       setArming(null)
     }
     window.addEventListener('keydown', capture, { capture: true })
@@ -1075,7 +1092,7 @@ function KeysPanel({
     !hunt ||
     i18n._(row.label).toLowerCase().includes(hunt) ||
     pretty(current(row.id)).toLowerCase().includes(hunt) // a player looking for what sits on a key searches the CAP, not the action's name
-  const hits = KEY_ROWS.filter(found)
+  const hits = KEY_ROWS.filter((row) => offered(row) && found(row))
   // BUTTON_ROWS too, and a fallback below for the handful of actions the engine
   // knows that neither tab lists: naming nothing is how this went silent in the
   // first place.

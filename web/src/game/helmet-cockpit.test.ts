@@ -653,7 +653,7 @@ describe('the wiring', () => {
   it('gives the cage/uncage switch to an alignment, and the TDC to a fine one', () => {
     expect(source).toContain('if(ch===key_of("uncage")){ if(hmd.mode){ helmet.toggle(hmd); ddi_dirty=true; }')
     expect(source).toContain('if(hmd.mode==="fine") helmet.nudge(hmd,x,y,dt); else tdc_slew(x,y,dt);')
-    expect(source).toContain('else if(master==="9m") seeker_uncage(); }')
+    expect(source).toContain('else if(master==="9m") seeker_uncage(); else if(surfaced()') // then the A/G gun's (aiming.test.ts)
   })
   it('runs each avionics frame, reads OFF and BIT-start NOT RDY, and has its IBIT and STOP on the BIT display', () => {
     expect(lift('avionics_frame')).toContain('\n\thelmet_frame(dt);\n')
