@@ -1328,6 +1328,8 @@ class KeyTest(unittest.TestCase):
 		"margin": (None, ("STENCIL_MARGIN = 1.5    #", "STENCIL_MARGIN = 2.0    #")),
 		"nozzles": (None, ("			NOZZLE_PARTS.append(petal)\n", "			NOZZLE_PARTS.append(petal) if k else None\n")),
 		"baking": (None, ("		mesh.transform(o.matrix_world)\n", "		mesh.transform(o.matrix_world)   # changed\n")),
+		"headrest": (lambda l: l["panel"]["seat"]["headbox"]["headrest"].update(finish="cushion"), None),   # its faces the same, their finish another
+		"visor": (None, ("		finishes += [finish] * len(fs)\n", '		finishes += [("cushion" if finish == "visor" else finish)] * len(fs)\n')),   # a finish none of its neighbours wears, so its seams and faces stay as they were
 	}
 
 	@classmethod
@@ -1367,9 +1369,9 @@ class KeyTest(unittest.TestCase):
 			raise RuntimeError(run.stdout[-3000:] + run.stderr[-3000:])
 		return json.loads((where / "keys.json").read_text())
 
-	def moved(self, name):
+	def moved(self, name, groups=("paint", "stores")):
 		# which keys the case changes from the base's
-		return {group: self.keys[name][group] != self.keys["base"][group] for group in ("paint", "stores")}
+		return {group: self.keys[name][group] != self.keys["base"][group] for group in groups}
 
 	def test_the_paints_colours_bake_nowhere(self):
 		self.assertEqual(self.moved("colour"), {"paint": False, "stores": False})
@@ -1436,6 +1438,14 @@ class KeyTest(unittest.TestCase):
 
 	def test_the_joined_copy_both_bake_on_counts_in_both_keys(self):
 		self.assertEqual(self.moved("baking"), {"paint": True, "stores": True})
+
+	def test_a_seat_parts_finish_bakes_the_simple_cockpit_alone(self):
+		# the simple cockpit's bakes hold each texel's finish: a part given
+		# another, its faces the same, bakes again
+		self.assertEqual(self.moved("headrest", ("paint", "stores", "pilot", "simple")), {"paint": False, "stores": False, "pilot": False, "simple": True})
+
+	def test_the_pilots_finishes_bake_the_pilot_alone(self):
+		self.assertEqual(self.moved("visor", ("paint", "stores", "pilot", "simple")), {"paint": False, "stores": False, "pilot": True, "simple": False})
 
 
 class CacheTest(unittest.TestCase):

@@ -294,11 +294,73 @@ function senses(root: THREE.Object3D, posed: Posed[], points: Points): Record<st
 // depth buffer keeps it in front.
 export const LAMP_LIFT = 0.0002
 
+// local makes the skinned meshes under root skin in their own frame, not the
+// world's. three skins in the world: each bone's matrix (its world matrix by
+// its inverse bind matrix) carries the jet's height to the graphics card in
+// single precision, and a vertex comes back to its mesh only after that
+// matrix has placed it, so kilometres up every vertex is rounded to a
+// millimetre or so, each part its own way, frame to frame, and the cockpit
+// shimmers (#1). Here each bone's matrix is taken relative to its mesh first,
+// in double precision (the bind matrix, the mesh's inverse world matrix, the
+// bone's world matrix, its inverse bind matrix), and the meshes are detached,
+// so the card sees only the cockpit's own sizes and the model-view matrix
+// carries the height. Three's own reading of a skinned vertex (picking,
+// bounds) keeps taking the bones' world matrices back by the mesh's inverse
+// world matrix, as for an attached mesh. The meshes sharing a skeleton must
+// hang alike, with one bind matrix; a skeleton whose meshes do not is left
+// skinning in the world, and local answers false.
+export function local(root: THREE.Object3D): boolean {
+  root.updateMatrixWorld(true)
+  const shared = new Map<THREE.Skeleton, THREE.SkinnedMesh[]>()
+  root.traverse((o) => {
+    const mesh = o as THREE.SkinnedMesh
+    if (!mesh.isSkinnedMesh) return
+    shared.set(mesh.skeleton, [...(shared.get(mesh.skeleton) ?? []), mesh])
+  })
+  let alike = true
+  for (const [skeleton, meshes] of shared) {
+    const first = meshes[0]
+    if (meshes.some((m) => !m.matrixWorld.equals(first.matrixWorld) || !m.bindMatrix.equals(first.bindMatrix))) {
+      alike = false
+      continue
+    }
+    const relative = new THREE.Matrix4(),
+      offset = new THREE.Matrix4(),
+      none = new THREE.Matrix4()
+    skeleton.update = function (this: THREE.Skeleton) {
+      relative.copy(first.matrixWorld).invert().premultiply(first.bindMatrix)
+      for (let i = 0; i < this.bones.length; i++)
+        offset
+          .multiplyMatrices(relative, this.bones[i] ? this.bones[i].matrixWorld : none)
+          .multiply(this.boneInverses[i])
+          .toArray(this.boneMatrices!, i * 16)
+      if (this.boneTexture) this.boneTexture.needsUpdate = true
+    }
+    for (const mesh of meshes) {
+      mesh.bindMode = THREE.DetachedBindMode
+      mesh.bindMatrixInverse.copy(mesh.bindMatrix).invert()
+      const seen = new THREE.Matrix4().set(NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN),
+        back = new THREE.Matrix4()
+      mesh.applyBoneTransform = function (this: THREE.SkinnedMesh, index: number, vector: THREE.Vector3) {
+        if (!seen.equals(this.matrixWorld)) back.copy(seen.copy(this.matrixWorld)).invert()
+        const own = this.bindMatrixInverse
+        this.bindMatrixInverse = back
+        try {
+          return THREE.SkinnedMesh.prototype.applyBoneTransform.call(this, index, vector)
+        } finally {
+          this.bindMatrixInverse = own
+        }
+      }
+    }
+  }
+  return alike
+}
+
 // fit rigs a loaded cockpit's joints, lays its legends beside its skinned
 // panels in ink(group) and its lamps' glows on their lenses in glow(colour),
 // and a push light's legends again in glow(colour), drawn over its ink copy
 // (the glow's material is drawn in front by a polygon offset), unlit, every
-// drive at its rest.
+// drive at its rest, its meshes skinning in their own frame (local).
 export function fit(root: THREE.Object3D, points: Points, ink: (group: string) => THREE.Material, glow?: (colour: string, lamp: string) => THREE.Material): Fitted {
   root.updateMatrixWorld(true)
   const posed = rig(root, points.joints)
@@ -322,6 +384,7 @@ export function fit(root: THREE.Object3D, points: Points, ink: (group: string) =
       f.lit.set(lamp, mesh)
     }
   }
+  local(root)
   settle(f)
   f.sense = senses(root, posed, points)
   return f

@@ -102,7 +102,7 @@ describe('the stick and the pedals', () => {
     const held = hands(); held.trigger = true
     expect(turned(cockpit({ hotas: held }).frame(), 'stick_trigger')).toBeCloseTo(4 * Math.PI / 180, 6) // to its first detent
     expect(turned(cockpit({}).frame(), 'stick_trigger')).toBeCloseTo(0, 9)
-    expect(source).toMatch(/\n\tif\(g\.userData\.player\)\{ layer_own_group\(g\); mirror_jet_attach\(g,kind\); void pit_new_attach\(g\); \}/) // the detailed cockpit is the player's jet's alone
+    expect(source).toMatch(/\n\tif\(g\.userData\.player\)\{ layer_own_group\(g\); void pit_new_attach\(g\); \}/) // the detailed cockpit is the player's jet's alone
   })
 
   // The pedals slide fore and aft on their adjuster, 3 in either way at full
@@ -186,7 +186,7 @@ describe('the grips\' switches', () => {
     expect(under(['throttle_speedbrake', 'throttle_dispense', 'throttle_designator_longitudinal'])).toEqual(['throttle_right', 'throttle_right', 'throttle_right'])
     expect(under(['throttle_designator_lateral', 'throttle_designator_press'])).toEqual(['throttle_designator_longitudinal', 'throttle_designator_lateral'])
     expect(under(['throttle_automatic', 'stick_paddle', 'stick_trigger'])).toEqual(['throttle_left', 'stick_roll', 'stick_roll'])
-    expect(source).toMatch(/\n\tif\(g\.userData\.player\)\{ layer_own_group\(g\); mirror_jet_attach\(g,kind\); void pit_new_attach\(g\); \}/)
+    expect(source).toMatch(/\n\tif\(g\.userData\.player\)\{ layer_own_group\(g\); void pit_new_attach\(g\); \}/)
   })
 
   it('press the ATC button with the ATC key, and the TDC with its own', () => {

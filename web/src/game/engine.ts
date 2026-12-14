@@ -123,7 +123,7 @@ import { humidity, vapour as vapour_show } from './vapour'
 import { decode as sky_decode, direction as sky_direction, light as sky_light, moon as sky_moon, planet as sky_planet, seen as sky_seen, sidereal as sky_sidereal, tint as sky_tint } from './sky'
 import { STAR_COUNT, STAR_DATA } from './stars'
 import { bank as proximity_bank, escape as proximity_escape, PROXIMITY, warns as proximity_warns } from './proximity'
-import { MIRROR_CLEAR, MIRROR_HEIGHT, MIRROR_MARGIN, MIRROR_PIECE, MIRROR_PIECES, MIRROR_STALE, MIRROR_WIDTH, MirrorClock, mirror_aim, mirror_carried, mirror_clear, mirror_live, mirror_material, mirror_normal, mirror_pieces, mirror_setting, mirror_view, mirror_virtual } from './mirror'
+import { MIRROR_CLEAR, MIRROR_HEIGHT, MIRROR_MARGIN, MIRROR_PIECE, MIRROR_PIECES, MIRROR_STALE, MIRROR_WIDTH, MirrorClock, mirror_aim, mirror_carried, mirror_live, mirror_material, mirror_normal, mirror_pieces, mirror_plane_from, mirror_setting, mirror_view, mirror_virtual } from './mirror'
 
 export type GameConfig = Record<string, unknown>
 
@@ -352,10 +352,14 @@ const camera = new THREE.PerspectiveCamera(45,1,3.0,130000);   // 45° ≈ HUD-l
 const LAYER_OWN=1;
 const cockpit_cam = new THREE.PerspectiveCamera(45,1,0.05,60);
 cockpit_cam.layers.set(LAYER_OWN);
-// The mirrors' rear view draws the jet's own airframe from LAYER_MIRROR alone: a copy of the distant stage hung on
-// the ownship (mirror_jet_attach), which neither the world pass nor the cockpit pass draws.
+// The mirrors' rear view draws the jet's own airframe and cockpit from LAYER_MIRROR: the player's meshes the cockpit
+// pass draws, but the see-through ones (the glass, the vapour) and the mirrors' own faces (mirror_drawn).
 const LAYER_MIRROR=2;
-function layer_own_group(g){ g.traverse(o=>{ if(!o.userData.mirror) o.layers.set(LAYER_OWN); }); }   // layers are per-object, not hierarchical: run over the whole subtree, and re-run whenever children are added; the mirrors' copy keeps its own
+function layer_own_group(g){ g.traverse(o=>{ o.layers.set(LAYER_OWN); if(g.userData.player&&mirror_drawn(o)) o.layers.enable(LAYER_MIRROR); }); }   // layers are per-object, not hierarchical: run over the whole subtree, and re-run whenever children are added
+// mirror_drawn: whether the mirrors' airframe pass draws an object of the player's: a mesh all of whose materials are
+// opaque, not a mirror's own face. A see-through one would lay its colour over the target the faces read as the
+// airframe's coverage, and the canopy's panes, which first person hides, would show seen from the virtual eye.
+function mirror_drawn(o){ return !!o.isMesh&&!o.name.startsWith("mirror_")&&[o.material].flat().every(m=>m&&!m.transparent); }
 
 const sun = new THREE.DirectionalLight(0xfff4e0,2.4); sun.position.copy(sun_dir).multiplyScalar(4000); sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024); sun.shadow.camera.near=100; sun.shadow.camera.far=8000;
@@ -1571,8 +1575,8 @@ function fog_toward(view){
 // ============================================================================ mirrors
 // The canopy bow's rear-view mirrors (mirror.ts). In the cockpit view, above the lowest effects setting, each face
 // shows the scene behind the jet. The world is drawn from the mirrors' virtual eyes' mean into mirror.world, with the
-// clouds marched over it into mirror.out; the jet's own airframe, the distant stage on LAYER_MIRROR, is drawn for
-// each mirror from its own virtual eye into mirror.jets. Elsewhere, and while no face is on screen, nothing is drawn
+// clouds marched over it into mirror.out; the jet's own airframe and cockpit, the player's meshes on LAYER_MIRROR
+// (mirror_drawn), are drawn for each mirror from its own virtual eye into mirror.jets. Elsewhere, and while no face is on screen, nothing is drawn
 // and the faces keep the sky alone (mirror_bake).
 const MIRRORS_OFF=DEV_MODE&&new URLSearchParams(location.search).get("mirrors")==="0";   // &mirrors=0 (dev): the sky alone, a probe's comparison
 const mirror={ clock:new MirrorClock(), camera:new THREE.PerspectiveCamera(30,MIRROR_WIDTH/MIRROR_HEIGHT,camera.near,camera.far), piece:new THREE.PerspectiveCamera(30,1,0.05,60),
@@ -1617,6 +1621,7 @@ function mirror_set(g){ const eye=g.userData.eye; if(!eye||!mirror.pieces.length
 		const centre=piece.centre.clone().applyMatrix4(piece.mesh.matrixWorld), across=g.worldToLocal(centre.clone()).z;   // metres right of the eye, which sits on the centreline
 		const toward=mirror_setting(across).applyQuaternion(turn), wanted=mirror_normal(at,centre,toward,new THREE.Vector3());
 		const local=piece.mesh.getWorldQuaternion(new THREE.Quaternion()), swing=local.clone().invert().multiply(new THREE.Quaternion().setFromUnitVectors(plane.normal,wanted)).multiply(local);
+		piece.swing=plane.normal.angleTo(wanted)/D2R;   // how far the glass turns from the model's own (dev_mirror): nothing where the model builds its mirrors as set
 		const unpack=name=>{ const a=geo.attributes[name]; if(a.array instanceof Float32Array&&!a.normalized&&!a.isInterleavedBufferAttribute) return a;
 			const f=new THREE.BufferAttribute(new Float32Array(a.count*3),3); for(let i=0;i<a.count;i++) f.setXYZ(i,a.getX(i),a.getY(i),a.getZ(i)); geo.setAttribute(name,f); return f; };
 		const pos=unpack("position"), nor=unpack("normal"), p=new THREE.Vector3();
@@ -1624,22 +1629,6 @@ function mirror_set(g){ const eye=g.userData.eye; if(!eye||!mirror.pieces.length
 			p.copy(piece.normals[i]).applyQuaternion(swing); nor.setXYZ(v,p.x,p.y,p.z); piece.normals[i].copy(p); });
 		piece.normal.applyQuaternion(swing);
 		pos.needsUpdate=nor.needsUpdate=true; geo.computeBoundingSphere(); geo.computeBoundingBox(); } }
-// mirror_jet_attach hangs a copy of the distant stage on the player's jet, where stages_attach hangs another jet's,
-// for the mirrors alone: on LAYER_MIRROR, which only their rear view draws, casting no shadow, and without its
-// canopy glass (mirror_clear), which the stage paints as an opaque tint.
-const mirror_glassless=new WeakMap();   // a stage geometry -> its copy without the glass, made once
-function mirror_jet_attach(g,kind){ const far=fleet_far[kind];
-	if(!g.userData.player||g.userData.mirror_jet||!far||far==="loading"||!g.userData.exterior) return;
-	const holder=new THREE.Group(); holder.userData.mirror=true; holder.layers.set(LAYER_MIRROR); g.add(holder);
-	const root=far.clone(true); root.traverse(o=>{ o.userData.mirror=true; o.layers.set(LAYER_MIRROR); if(!o.isMesh) return; o.castShadow=false;
-		const geo=o.geometry, colour=geo.attributes.color; if(!colour) return;
-		if(!mirror_glassless.has(geo)){ const triangles=geo.index?Array.from({ length:geo.index.count },(_,i)=>geo.index.getX(i)):Array.from({ length:geo.attributes.position.count },(_,i)=>i);
-			const clear=geo.clone(); clear.setIndex(mirror_clear(triangles,v=>[colour.getX(v),colour.getY(v),colour.getZ(v)])); clear.userData.glass=(triangles.length-clear.index.count)/3; mirror_glassless.set(geo,clear); }
-		o.geometry=mirror_glassless.get(geo); });
-	holder.add(root);
-	const silhouette=root.getObjectByName("far"); if(silhouette) silhouette.visible=false;   // the stage drawn only far off
-	const stores=stages_stores(root,g.userData.exterior); stores.loadout.layers.set(LAYER_MIRROR); stores.loadout.userData.mirror=true;
-	g.userData.mirror_jet={ holder, root, up:root.getObjectByName("up"), down:root.getObjectByName("down"), ...stores }; }
 function mirror_targets(){ if(mirror.world) return; const W=MIRROR_WIDTH, H=MIRROR_HEIGHT;
 	// Drawn as the canvas is: three tone-maps and encodes its lit materials only for the screen or a target it takes
 	// for an XR one, and the sky, sea and cloud shaders write display values into any target. The values are held as
@@ -1675,7 +1664,7 @@ function mirror_frame(){ const now=performance.now();
 		for(let k=0;k<MIRROR_PIECES;k++){ const piece=mirror.pieces[k];
 			u["tJet"+k].value=mirror.jets[k].texture;
 			if(!piece){ u["uPlane"+k].value.set(0,1,0,1e9); continue; }
-			mirror_plane(piece,camera.position,_mirror_plane,_mirror_mean); u["uPlane"+k].value.set(_mirror_plane.normal.x,_mirror_plane.normal.y,_mirror_plane.normal.z,_mirror_plane.constant);
+			mirror_plane(piece,camera.position,_mirror_plane,_mirror_mean); mirror_plane_from(_mirror_plane,camera.position,u["uPlane"+k].value);   // from the eye, where the cockpit pass stands its camera
 			mirror_carried(mirror.carried.views[k],mirror.carried.turn,_mirror_turn,u["uJet"+k].value); } }
 	mirror_face_material(live); }
 // mirror_scene is an update's first half. It aims the world's rear view over the rays the mirrors reflect, from their
@@ -1697,12 +1686,11 @@ function mirror_scene(now){ const eye=camera.position, g=ownship.group, rays=[],
 	_mirror_fog.copy(scene.fog.color); fog_toward(cam);
 	cam.layers.set(0); renderer.setRenderTarget(mirror.world); renderer.render(scene,cam); mirror.draws.world=renderer.info.render.calls;
 	mirror_view(cam,mirror.view); mirror.inverse.copy(mirror.view).invert(); mirror.eye.copy(centre);
-	const jet=g.userData.mirror_jet, alpha=renderer.getClearAlpha(); renderer.getClearColor(_mirror_clear); renderer.setClearColor(0x000000,0);
-	if(jet){ const down=(ownship.gear??1)<0.5; if(jet.up) jet.up.visible=!down; if(jet.down) jet.down.visible=down; }
+	const jet=!!g.userData.exterior, alpha=renderer.getClearAlpha(); renderer.getClearColor(_mirror_clear); renderer.setClearColor(0x000000,0);
 	const piece_cam=mirror.piece; piece_cam.layers.set(LAYER_MIRROR); mirror.draws.jet=0;
 	for(let k=0;k<MIRROR_PIECES;k++){ renderer.setRenderTarget(mirror.jets[k]);
 		const piece=mirror.pieces[k], at=virtual[k];
-		if(!jet||!piece||!mirror_aim(piece_cam,at,mirror.pieces[k].points.map(p=>p.clone().applyMatrix4(piece.mesh.matrixWorld).sub(at).normalize()),up,MIRROR_MARGIN)){ renderer.clear(true,false,false); continue; }   // the distant stage still loading: the world alone
+		if(!jet||!piece||!mirror_aim(piece_cam,at,mirror.pieces[k].points.map(p=>p.clone().applyMatrix4(piece.mesh.matrixWorld).sub(at).normalize()),up,MIRROR_MARGIN)){ renderer.clear(true,false,false); continue; }   // no airframe yet: the world alone
 		renderer.clippingPlanes=[planes[k]]; renderer.render(scene,piece_cam); renderer.clippingPlanes=[]; mirror.draws.jet+=renderer.info.render.calls;
 		mirror_view(piece_cam,mirror.carried.views[k]); mirror.aims[k]=piece_cam.getWorldDirection(new THREE.Vector3()).applyQuaternion(_mirror_turn.clone().invert()).toArray(); mirror.fovs[k]=piece_cam.fov; }   // where each mirror looks, in the jet's frame (dev_mirror)
 	renderer.setClearColor(_mirror_clear,alpha); scene.fog.color.copy(_mirror_fog); scene.matrixWorldAutoUpdate=placed;
@@ -1725,15 +1713,19 @@ function mirror_clouds(now){
 	mirror.previous.copy(mirror.view); mirror.valid=true; mirror.write=hr;
 	mirror.shown.texture=mirror.out.texture; mirror.shown.view.copy(mirror.view); mirror.shown.at=now; }
 if(DEV_MODE) (dev_global as any).dev_mirror=()=>({ faces:mirror.faces.length, pieces:mirror.pieces.length, live:mirror.faces.some(f=>(Array.isArray(f.mesh.material)?f.mesh.material[f.index]:f.mesh.material)===mirror.material),
-	updates:mirror.updates, draws:mirror.draws, fov:mirror.camera.fov, glass:(j=>{ let n=0; j?.root.traverse(o=>{ if(o.isMesh) n+=o.geometry.userData.glass||0; }); return n; })(ownship.group.userData.mirror_jet), margin:mirror.margin/D2R, jet:!!ownship.group.userData.mirror_jet, clouds:mirror.valid,
+	updates:mirror.updates, draws:mirror.draws, fov:mirror.camera.fov, margin:mirror.margin/D2R, clouds:mirror.valid,
+	glass:(()=>{ let n=0; ownship.group.traverse(o=>{ if(!o.isMesh||o.layers.isEnabled(LAYER_MIRROR)) return; const ms=[o.material].flat(), geo=o.geometry, all=geo.index?geo.index.count:geo.attributes.position.count;   // the glass the mirrors' airframe pass leaves out: triangles
+		if(Array.isArray(o.material)&&geo.groups.length){ for(const part of geo.groups) if(ms[part.materialIndex]?.userData.glass) n+=Math.min(part.count,all-part.start)/3; } else if(ms[0]?.userData.glass) n+=all/3; }); return n; })(),
+	jet:(()=>{ let n=0; ownship.group.traverse(o=>{ if(o.isMesh&&o.layers.isEnabled(LAYER_MIRROR)) n++; }); return n>0; })(),   // whether the pass has the jet's own airframe to draw
 	wanted:mirror_live(cfg.view,map_on,cfg.effects_quality??2), seen:mirror.faces.length>0&&mirror_seen(),
-	aim:new THREE.Vector3(0,0,-1).applyQuaternion(mirror.camera.quaternion).applyQuaternion(ownship.group.getWorldQuaternion(new THREE.Quaternion()).invert()).toArray(), aims:mirror.aims, fovs:mirror.fovs,
+	aim:new THREE.Vector3(0,0,-1).applyQuaternion(mirror.camera.quaternion).applyQuaternion(ownship.group.getWorldQuaternion(new THREE.Quaternion()).invert()).toArray(), aims:mirror.aims, fovs:mirror.fovs, swing:mirror.pieces.map(piece=>piece.swing??null),
 	at:mirror.pieces.map(piece=>piece.centre.clone().applyMatrix4(piece.mesh.matrixWorld).sub(camera.position).normalize().applyQuaternion(ownship.group.getWorldQuaternion(new THREE.Quaternion()).invert()).toArray()),
-	blocked:mirror.pieces.map((piece,k)=>{ const j=ownship.group.userData.mirror_jet, aim=mirror.aims[k]; if(!j||!aim) return null;   // the first airframe surface along each mirror's aim from its virtual eye: metres, and where it lies from the eye in the jet's frame
+	blocked:mirror.pieces.map((piece,k)=>{ const aim=mirror.aims[k]; if(!aim) return null;   // the first airframe surface along each mirror's aim from its virtual eye: metres, and where it lies from the eye in the jet's frame
 		const g=ownship.group, turn=g.getWorldQuaternion(new THREE.Quaternion()), from=mirror_plane(piece,camera.position,new THREE.Plane(),new THREE.Vector3());
 		const cut=new THREE.Plane(); mirror_plane(piece,camera.position,cut,new THREE.Vector3()); cut.translate(cut.normal.clone().multiplyScalar(MIRROR_CLEAR));   // as the pass cuts it
 		const ray=new THREE.Raycaster(from,new THREE.Vector3(...aim).applyQuaternion(turn)); ray.layers.set(LAYER_MIRROR);
-		const hit=ray.intersectObject(j.root,true).find(h=>h.object.visible&&cut.distanceToPoint(h.point)>=0); if(!hit) return null;
+		const shown=o=>{ for(let p=o;p;p=p.parent) if(!p.visible) return false; return true; };   // drawn: it and every one above it
+		const hit=ray.intersectObject(g,true).find(h=>shown(h.object)&&cut.distanceToPoint(h.point)>=0); if(!hit) return null;
 		return { distance:hit.distance, at:hit.point.clone().sub(camera.position).applyQuaternion(turn.clone().invert()).toArray() }; }) });   // aims and fovs: where each mirror looks and its field (degrees high), at: where each lies from the eye   // dev: whether the mirrors are live, wanted and on screen, how many updates and draws they make, the world view's field and margin (degrees) and where it looks in the jet's frame (forward, up, right)
 if(DEV_MODE) (dev_global as any).dev_mirror_image=(layer)=>{   // dev: a layer's last drawing as base64 RGBA rows, bottom row first: "jet0" to "jet2", or the world the faces show
 	const k=/^jet(\d)$/.exec(layer||""), t=k?mirror.jets[+k[1]]:mirror.shown.texture===mirror.out?.texture?mirror.out:mirror.world; if(!t) return null;
@@ -1878,8 +1870,7 @@ function apply_model_to(g, kind){ kind=kind||g.userData.aircraft||"fa18c";
 	const previous=g.children.find(c=>c.userData&&c.userData.exterior);
 	if(previous){ for(const mm of jet_owned(g)) mm.dispose(); g.userData.gearLamps=null; g.userData.lenses=null; g.remove(previous); }   // aircraft swap: release what the old airframe made for itself, as remote_drop does
 	if(g.userData.stages) g.userData.stages.holder.removeFromParent();
-	if(g.userData.mirror_jet) g.userData.mirror_jet.holder.removeFromParent();
-	g.userData.exterior=null; g.userData.stages=null; g.userData.stage=undefined; g.userData.mirror_jet=null;   // its distant stages went with it, and the mirrors' copy
+	g.userData.exterior=null; g.userData.stages=null; g.userData.stage=undefined;   // its distant stages went with it
 	// No team tint on the airframe (#210): identification is the HUD box, locator
 	// line and map colours, not paint.
 	const spec=AIRCRAFT_MODELS[kind]||{};
@@ -1906,7 +1897,7 @@ function apply_model_to(g, kind){ kind=kind||g.userData.aircraft||"fa18c";
 		g.userData.glow=[...glow.values()]; g.userData.burner=[...burner.values()]; }
 	stages_attach(g,kind);
 	airframe_show(g,true);
-	if(g.userData.player){ layer_own_group(g); mirror_jet_attach(g,kind); void pit_new_attach(g); } }   // the ownship renders in the cockpit pass; re-layer on every model (re)apply
+	if(g.userData.player){ layer_own_group(g); void pit_new_attach(g); } }   // the ownship renders in the cockpit pass and its mirrors; re-layer on every model (re)apply
 // airframe_show draws our model on every jet and in every view (claude/plans/air-fa18c.md, step 6): on the player's
 // own jet in first person less its simple cockpit and pilot, which the detailed cockpit stands in for, and less the
 // canopy's and windscreen's panes, which the pilot looks out through as though through no glass. Another jet's model
@@ -2085,8 +2076,7 @@ async function init_far_model(kind){ const spec=AIRCRAFT_MODELS[kind]; if(!spec|
 			part.traverse(o=>{ if(o.isMesh){ o.material=body; o.castShadow=cfg.shadows; o.userData.modelmesh=true; } });
 			const held=new THREE.Group(); held.name=name; held.add(part); rounds_far[name]=held; }
 		fleet_far[kind]=gltf.scene;
-		for(const st of jets_other()) if(st.group&&st.group.userData.hasModel===kind){ stages_attach(st.group,kind); stages_loadout(st); }
-		if(ownship.group.userData.hasModel===kind){ mirror_jet_attach(ownship.group,kind); stages_loadout(ownship); } }   // the player's jet carries a copy for its mirrors
+		for(const st of jets_other()) if(st.group&&st.group.userData.hasModel===kind){ stages_attach(st.group,kind); stages_loadout(st); } }
 	catch(e){ fleet_far[kind]=null; console.warn("aircraft model: no distant stages for "+kind+" ("+((e&&e.message)||e)+")"); } }   // without them the jet is drawn in full at every range
 // stages_attach hangs a jet's distant stages where its model hangs (exterior_load's frame): they are cut from our model
 // in its own frame (tools/fa18c stages.py), so they need no placing of their own. The store parts go in a group of
@@ -2104,17 +2094,15 @@ function stages_stores(root,x){ const loadout=new THREE.Group(), pieces={}; load
 	return { loadout, pieces, rounds:{} }; }
 // stages_loadout shows a jet's distant stages carrying its loadout as the full model carries it (apply_stores): the
 // store parts it shows, and each round its own distant stage laid where the full model lays the round, shown as
-// update_rails shows that round. The mirrors' copy (mirror_jet) carries it too, on the mirrors' layer.
-function stages_loadout(st){ const g=st.group, x=g&&g.userData.exterior; if(!x) return;
-	for(const [s,layer] of [[g.userData.stages,null],[g.userData.mirror_jet,LAYER_MIRROR]]){ if(!s||!s.loadout) continue;
-		for(const [name,o] of Object.entries(s.pieces)) o.visible=!!(x.shown&&x.shown.has(name));
-		for(const o of Object.values(s.rounds)) o.removeFromParent();
-		s.rounds={};
-		for(const r of x.rounds||[]){ const proto=rounds_far[r.kind]; if(!proto) continue;
-			const o=proto.clone(true); o.position.copy(r.position); o.quaternion.copy(r.quaternion); o.name=`round_${r.name}`;
-			o.traverse(c=>{ if(layer!==null){ c.layers.set(layer); c.userData.mirror=true; if(c.isMesh) c.castShadow=false; } });
-			const full=st.racks&&st.racks.nodes&&st.racks.nodes[r.name]; o.visible=!full||full.visible;
-			s.loadout.add(o); s.rounds[r.name]=o; } } }
+// update_rails shows that round.
+function stages_loadout(st){ const g=st.group, x=g&&g.userData.exterior, s=g&&g.userData.stages; if(!x||!s||!s.loadout) return;
+	for(const [name,o] of Object.entries(s.pieces)) o.visible=!!(x.shown&&x.shown.has(name));
+	for(const o of Object.values(s.rounds)) o.removeFromParent();
+	s.rounds={};
+	for(const r of x.rounds||[]){ const proto=rounds_far[r.kind]; if(!proto) continue;
+		const o=proto.clone(true); o.position.copy(r.position); o.quaternion.copy(r.quaternion); o.name=`round_${r.name}`;
+		const full=st.racks&&st.racks.nodes&&st.racks.nodes[r.name]; o.visible=!full||full.visible;
+		s.loadout.add(o); s.rounds[r.name]=o; } }
 function stage_show(g,i,gear){ const s=g.userData.stages, down=gear<0.5;   // gear: 1 = up
 	if(g.userData.stage!==i){ for(const p of s.parts) p.visible=i===0; s.root.visible=i===1||i===2; g.userData.stage=i; }
 	s.airframe.visible=s.burner.visible=s.loadout.visible=i===1; s.up.visible=i===1&&!down; s.down.visible=i===1&&down; s.far.visible=i===2; }
@@ -4844,7 +4832,7 @@ function update_rails(st,count){ if(!st.group) return; const nodes=(st.racks&&st
 		order.amraams.forEach((name,i)=>{ const node=nodes[name]; if(node) node.visible=i>=spent; }); }
 	rails_stages(st.group,nodes); }
 // rails_stages shows each round on the distant stages (stages_loadout) as its full model is shown
-function rails_stages(g,nodes){ for(const s of [g.userData.stages,g.userData.mirror_jet]) if(s&&s.rounds) for(const [name,o] of Object.entries(s.rounds)){ const full=nodes[name]; if(full) o.visible=full.visible; } }
+function rails_stages(g,nodes){ const s=g.userData.stages; if(s&&s.rounds) for(const [name,o] of Object.entries(s.rounds)){ const full=nodes[name]; if(full) o.visible=full.visible; } }
 function apply_model_all(){ apply_model_to(ownship.group, own_aircraft()); apply_model_to(bandit.group); position_aircraft_lights();
 	airframe_show(ownship.group,true);
 	assign_loadout(ownship, loadout()); assign_loadout(bandit, bandit_fit());
@@ -5240,8 +5228,7 @@ async function pit_new_attach(g){ const x=g.userData.exterior; if(!PIT_NEW||!PIT
 const PIT_NEW_DISPLAYS=[["display_left","left"],["display_right","right"],["display_centre","center"]];
 const PIT_NEW_WINDOW_SCALE=3600;   // canvas pixels per metre of an IFEI or UFC window
 function pit_faces(){ const u=ownship.group.userData, P=(PIT_NEW_POINTS as any).cockpit, glass=P.screens||{}, dials=P.dials||{}, root=pit_new.root; if(!root) return;
-	const layers=(()=>{ let m=null; root.traverse(o=>{ if(!m&&o.isMesh) m=o; }); return m?m.layers.mask:null; })();
-	const lay=(mesh,name)=>{ mesh.name=name; if(layers!==null) mesh.layers.mask=layers; root.add(mesh); return mesh; };
+	const lay=(mesh,name)=>{ mesh.name=name; mesh.layers.set(LAYER_OWN); if(mirror_drawn(mesh)) mesh.layers.enable(LAYER_MIRROR); root.add(mesh); return mesh; };   // as layer_own_group lays the cockpit round it: the cockpit pass's, and the mirrors'
 	const screens=[];
 	for(const [name,display] of PIT_NEW_DISPLAYS){ const q=glass[name]; if(!q) continue;
 		const canvas=document.createElement("canvas"); canvas.width=canvas.height=512;
@@ -5286,7 +5273,8 @@ function pit_mirrors(){ const list=(PIT_NEW_POINTS as any).cockpit?.mirrors||[],
 	for(const [k,m] of list.entries()){ const node=f.nodes.get(m.joint)??f.root.getObjectByName(m.joint); if(!node) continue;
 		const right=new THREE.Vector3().fromArray(m.right).normalize(), up=new THREE.Vector3().fromArray(m.up).normalize(), normal=new THREE.Vector3().crossVectors(right,up).normalize();
 		if(normal.dot(new THREE.Vector3().fromArray(m.normal))<0) normal.negate();
-		const mesh=new THREE.Mesh(new THREE.PlaneGeometry(m.size[0],m.size[1]),silvered); mesh.name="mirror_"+k;
+		const shape=m.outline?new THREE.ShapeGeometry(new THREE.Shape(m.outline.map(([x,y])=>new THREE.Vector2(x,y)))):new THREE.PlaneGeometry(m.size[0],m.size[1]);   // the glass's own outline (its rounded corners), across and up it
+		const mesh=new THREE.Mesh(shape,silvered); mesh.name="mirror_"+k;
 		mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right,new THREE.Vector3().crossVectors(normal,right),normal));
 		mesh.position.fromArray(m.at).addScaledVector(normal,0.0002);   // a hair off the glass, as a lamp's glow
 		mesh.layers.set(LAYER_OWN); node.add(mesh); }

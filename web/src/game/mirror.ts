@@ -11,10 +11,10 @@
 //   0.2 m from it, nothing to the world's distances) and looked up by world
 //   direction, so the sky, the sea and every other jet stand still in the
 //   mirror however far the jet turns between updates;
-// - the jet's own airframe, the distant stage's few draws rather than the
-//   cockpit model's hundreds, drawn for each mirror from its own virtual eye,
-//   which is exact at the seat's half metre as at the fins' eight, and looked
-//   up in the jet's frame, so the fins stay put in the glass.
+// - the jet's own airframe and cockpit, the models the pilot sees round him
+//   less their glass, drawn for each mirror from its own virtual eye, which is
+//   exact at the seat's half metre as at the fins' eight, and looked up in the
+//   jet's frame, so the fins stay put in the glass.
 // Both refresh MIRROR_RATE times a second. With clouds the march follows on the
 // next frame, so no one frame carries a whole update.
 
@@ -58,33 +58,15 @@ export function mirror_normal(eye: THREE.Vector3, centre: THREE.Vector3, toward:
   return out.subVectors(centre, eye).normalize().negate().add(toward).normalize()
 }
 
-// The distant stages paint the canopy glass one dark tint, linear (TINT in
-// tools/fa18c/stages.py), the glass as it reads from outside at range. From the
-// mirrors it would be a black shell round the eye, hiding everything the glass
-// lets through, so their copy leaves it out.
-export const MIRROR_GLASS: [number, number, number] = [0.02, 0.026, 0.034]
-const GLASS_NEAR = 0.008
-
-// mirror_clear: a triangle list (three vertex indices a triangle) without the
-// triangles any vertex of which is painted the glass tint, from per-vertex
-// colours read by `colour(vertex)`.
-export function mirror_clear(triangles: ArrayLike<number>, colour: (vertex: number) => [number, number, number]): number[] {
-  const glass = (v: number) => colour(v).every((c, i) => Math.abs(c - MIRROR_GLASS[i]) <= GLASS_NEAR)
-  const kept: number[] = []
-  for (let i = 0; i + 2 < triangles.length; i += 3)
-    if (!glass(triangles[i]) && !glass(triangles[i + 1]) && !glass(triangles[i + 2])) kept.push(triangles[i], triangles[i + 1], triangles[i + 2])
-  return kept
-}
-
 // The mirrors a face may hold (the cockpit model's bow carries three), and the
 // square each one's airframe is drawn into: a mirror spans about 22 degrees
 // along its length, held at 17 pixels a degree.
 export const MIRROR_PIECES = 3
 export const MIRROR_PIECE = 384
-// How far toward the eye each mirror's airframe pass is cut, metres: the
-// mirrors are the cockpit model's and the airframe the distant stage's, whose
-// canopy bow stands a few centimetres proud of the glass and would fill the
-// view point-blank. Nothing a mirror shows lies this close to it.
+// How far toward the eye each mirror's airframe pass is cut, metres: the bow
+// the mirror hangs from, its frame and its stalk lie within a few centimetres
+// of the glass and would fill the view point-blank. Nothing a mirror shows
+// lies this close to it.
 export const MIRROR_CLEAR = 0.2
 // An update older than this (the mirrors were off screen) is not shown: the
 // faces show the sky alone until a fresh one is drawn.
@@ -269,14 +251,28 @@ export class MirrorClock {
   }
 }
 
+// mirror_plane_from: a plane in the world (n.x + w = 0) as the face reads it,
+// from the eye at `eye`: the same normal, its offset moved so that n.p + w is
+// the distance from it of the point p from the eye, written to `out`. Taken
+// here in double precision, so the face never sees the world's kilometres.
+export function mirror_plane_from(plane: THREE.Plane, eye: THREE.Vector3, out: THREE.Vector4): THREE.Vector4 {
+  return out.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant + plane.normal.dot(eye))
+}
+
 // mirror_material: the live face. It looks the eye's sight line, reflected off
 // the face toward the eye, up in the world and in the airframe drawn for the
 // mirror the fragment lies on (the plane it is nearest, a plane each: normal
-// and offset, so that n.x + w is the distance from it), and lays the airframe
+// and offset from the eye, so that n.x + w is the distance from it of the
+// point x from the eye, mirror_plane_from), and lays the airframe
 // (premultiplied: cleared transparent, its edges resolved to their coverage)
 // over the world. The targets hold display values, so the face writes them
-// out unconverted at the glass's share. The model's scale is uniform, so the
-// model matrix turns the normal as well as it turns the face.
+// out unconverted at the glass's share.
+// It works from the eye, never in the world's own co-ordinates: the jet flies
+// kilometres up, where single precision steps a millimetre, five times the
+// face's lift off the model's glass, and the face tore through the glass and
+// its reflection shimmered (#1). The model-view matrix, made in double
+// precision, takes the face to the eye's frame; the sight line reflects there
+// and turns back to the world's axes by the view's rotation alone.
 export function mirror_material(side: THREE.Side): THREE.ShaderMaterial {
   const uniforms: Record<string, THREE.IUniform> = { tWorld: { value: null }, uWorld: { value: new THREE.Matrix4() }, uGain: { value: MIRROR_GAIN } }
   for (let k = 0; k < MIRROR_PIECES; k++) {
@@ -287,17 +283,18 @@ export function mirror_material(side: THREE.Side): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     side,
     uniforms,
-    vertexShader: `varying vec3 vWorld, vNormal;
-      void main(){ vec4 w=modelMatrix*vec4(position,1.0); vWorld=w.xyz; vNormal=mat3(modelMatrix)*normal; gl_Position=projectionMatrix*viewMatrix*w; }`,
+    vertexShader: `varying vec3 vView, vNormal;
+      void main(){ vec4 at=modelViewMatrix*vec4(position,1.0); vView=at.xyz; vNormal=normalMatrix*normal; gl_Position=projectionMatrix*at; }`,
     fragmentShader: `uniform sampler2D tWorld, tJet0, tJet1, tJet2; uniform mat4 uWorld, uJet0, uJet1, uJet2; uniform vec4 uPlane0, uPlane1, uPlane2; uniform float uGain;
-      varying vec3 vWorld, vNormal;
+      varying vec3 vView, vNormal;
       vec2 at(mat4 view, vec3 r){ vec4 c=view*vec4(r,0.0); return c.w>0.0?clamp(c.xy/c.w*0.5+0.5,0.0,1.0):vec2(0.5); }
-      float off(vec4 plane){ return abs(dot(plane.xyz,vWorld)+plane.w); }
+      vec3 world(vec3 d){ return (vec4(d,0.0)*viewMatrix).xyz; }   // a direction in the eye's frame, in the world's axes: the view's rotation transposed
+      float off(vec4 plane, vec3 p){ return abs(dot(plane.xyz,p)+plane.w); }
       void main(){
-        vec3 v=normalize(vWorld-cameraPosition), n=normalize(vNormal);
+        vec3 v=normalize(vView), n=normalize(vNormal);
         if(dot(n,v)>0.0) n=-n;   // the side toward the eye, whichever way the model wound the face
-        vec3 r=reflect(v,n);
-        float d0=off(uPlane0), d1=off(uPlane1), d2=off(uPlane2);
+        vec3 r=world(reflect(v,n)), p=world(vView);
+        float d0=off(uPlane0,p), d1=off(uPlane1,p), d2=off(uPlane2,p);
         vec4 jet=d0<=d1&&d0<=d2?texture2D(tJet0,at(uJet0,r)):d1<=d2?texture2D(tJet1,at(uJet1,r)):texture2D(tJet2,at(uJet2,r));
         gl_FragColor=vec4((jet.rgb+texture2D(tWorld,at(uWorld,r)).rgb*(1.0-jet.a))*uGain,1.0); }`,
   })

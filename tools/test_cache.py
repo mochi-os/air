@@ -8,8 +8,8 @@
 # key, a face of another part within reach) and with nothing else (the order
 # faces were made in, the corner a face starts at, a part out of reach); an
 # entry gives back the UVs it was baked on, face by face, and its arrays as
-# they were; a build's faces differing from an entry's take nothing from it.
-# Runs inside Blender:
+# they were; a build's faces differing from an entry's take nothing from it;
+# Blender's temporary folder moves where it is told. Runs inside Blender:
 #
 #   systemd-run --user --scope --slice=probe.slice -p MemoryMax=6G -p MemorySwapMax=0 \
 #     blender -b --factory-startup --python-exit-code 1 -P test_cache.py
@@ -375,6 +375,19 @@ class FetchTest(unittest.TestCase):
 		cache.fetch(folder, "test", keys[-1], [o], lambda: {"x": np.zeros(1)})
 		self.assertTrue(used.exists())
 		self.assertFalse(cache.entry(folder, "test", keys[1].hex()).exists())   # the oldest unused went
+
+
+class TemporaryTest(unittest.TestCase):
+	# Blender's temporary folder, where Cycles writes a large bake's tile
+	# buffers, moved into a new folder in the one given
+	def tearDown(self):
+		bpy.context.preferences.filepaths.temporary_directory = ""
+
+	def test_blenders_temporary_folder_lies_in_a_new_folder_in_the_one_given(self):
+		with tempfile.TemporaryDirectory() as directory:
+			folder = cache.temporary(directory)
+			self.assertEqual(folder.parent, Path(directory))
+			self.assertTrue(Path(bpy.app.tempdir).resolve().is_relative_to(folder.resolve()), bpy.app.tempdir)
 
 
 if __name__ == "__main__":
