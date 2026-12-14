@@ -313,7 +313,7 @@ describe('every jet, every frame', () => {
     const contrails = new Set<Rig>()
     const made = { rigs: 0 }
     const body = `let sim_time=0, crash_t=0, presenting=true; const _shape={}; const jets_all=()=>[...new Set([ownship,bandit,...remotes.values()])];
-      ${lift('contrail_air')}\n${lift('contrail_band')}\n${lift('contrail_shape')}\n${lift('contrail_lay')}\n${lift('contrail_vertices')}\n${lift('_engines')}\n${lift('contrail_engines')}\n${lift('contrail_effects')}
+      let frame_rt=null; ${lift('frame_height')}\n${lift('contrail_air')}\n${lift('contrail_band')}\n${lift('contrail_shape')}\n${lift('contrail_lay')}\n${lift('contrail_vertices')}\n${lift('_engines')}\n${lift('contrail_engines')}\n${lift('contrail_effects')}
       return { run:contrail_effects, clock:(t)=>{ sim_time=t }, crash:(t)=>{ crash_t=t } };`
     const w = new Function('ownship', 'bandit', 'remotes', 'scene', 'camera', 'renderer', 'contrails', 'presented', 'body_offset', 'nozzle', 'wrap_axis', 'contrail_rig', body)(
       own, bandit, remotes, scene, { position: { x: 0, y: 0, z: 0 }, fov: 45 }, { domElement: { height: HEIGHT } }, contrails, (st: Jet) => st.pos, offset, nozzle, (v: number) => v,
@@ -442,7 +442,7 @@ describe('the wiring', () => {
     expect(source).toMatch(/const mesh=new THREE\.Mesh\(geo,contrail_mat\); mesh\.frustumCulled=false; mesh\.userData\.framed=true; scene\.add\(mesh\);/)
     expect(source).toMatch(/const contrail_mat=new THREE\.MeshBasicMaterial\(\{ color:0xffffff, transparent:true, vertexColors:true, depthWrite:false, side:THREE\.DoubleSide \}\);/)
     expect(source).not.toMatch(/contrail_map|contrail_beads|CN_WAVE|CN_ROWS/) // the puffs and their map are gone, not switched off
-    expect(source).toMatch(/pixel=2\*Math\.tan\(camera\.fov\*Math\.PI\/360\)\/renderer\.domElement\.height;/)
+    expect(source).toMatch(/pixel=2\*Math\.tan\(camera\.fov\*Math\.PI\/360\)\/frame_height\(\);/) // the frame's pixels, which the world is drawn at
     expect(source).toMatch(/contrail_vertices\(rig,sim_time,camera\.position,pixel\)/)
   })
 

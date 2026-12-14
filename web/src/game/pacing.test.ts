@@ -155,7 +155,7 @@ describe('the wiring', () => {
       /if\(assets_ready\(\)\)\{ loading=false; pacing\.reset\(\);/
     )
     expect(engine).toMatch(
-      /function apply_size\(\)\{[^\n]*\n\trenderer\.setSize\([^\n]*\); pacing\.reset\(\);/
+      /function apply_size\(\)\{[^\n]*\n\tconst sharpen=[^\n]*\n\trenderer\.setSize\([^\n]*\); pacing\.reset\(\);/
     )
   })
 

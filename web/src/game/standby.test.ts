@@ -34,10 +34,10 @@ function faces(): { u: Record<string, Face & Record<string, unknown>>; root: THR
   expect(start, 'pit_faces in engine.ts').toBeGreaterThan(0)
   const rest = source.slice(start + 1), text = rest.slice(0, (/\n(?=\S)/.exec(rest)?.index ?? rest.length) + 1)
   const line = (name: string) => { const m = new RegExp(`\\nconst ${name}=[^\\n]*\\n`).exec(source); expect(m, name).not.toBeNull(); return m![0] }
-  const canvas = /\nfunction face_canvas\(width,height\)\{[^\n]*\n[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
-  expect(canvas, 'face_canvas in engine.ts').not.toBe('')
+  const canvas = ['face_canvas', 'face_texture'].map((name) => lift(name)).join('')
+  expect(canvas, 'face_canvas in engine.ts').toMatch(/function face_canvas\(width,height\)/)
   const drawn: Record<string, unknown[][]> = {}
-  return new Function('THREE', 'cockpit', 'points', 'drawn', `const document={ createElement:()=>({ width:0, height:0, getContext:()=>({}) }) };
+  return new Function('THREE', 'cockpit', 'points', 'drawn', `const document={ createElement:()=>({ width:0, height:0, getContext:()=>({}) }) }, renderer={ capabilities:{ getMaxAnisotropy:()=>16 } };
     const u={}, ownship={ group:{ userData:u } }, PIT_NEW_POINTS=points, root=new THREE.Group(), pit_new={ root, windows:[], faces:false };
     const part=new THREE.Mesh(new THREE.BoxGeometry()); part.layers.set(1); root.add(part);   // the cockpit's own meshes, on the ownship's layer
     const pit_glass=cockpit.glass, pit_pane=cockpit.pane, pit_disc=cockpit.disc, PIT_WINDOWS=cockpit.WINDOWS, screen_contrast=(m)=>m, ddi_blit=()=>{};

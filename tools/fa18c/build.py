@@ -10462,6 +10462,29 @@ def points():
 		"root": e(min((v for v in root if v.y >= inner - INCH), key=lambda v: v.x)),
 		"flap": e(min((v for v in flap if v.y <= outer + INCH), key=lambda v: v.x)),
 		"tip": e(LANDMARKS["wingtip_trailing_right"])}
+	# and what the vapour lies on and keeps out of: the canopy at ten stations
+	# from its tail to the windscreen's foot, each [x, the glass's top, its
+	# half width, its lowest edge]; the fuselage's middle height at the wing
+	# root's trailing edge, the axis the transonic cloud wraps; and the
+	# starboard wing's upper surface at six spans from the leading-edge flap's
+	# root to a rib inside the tip, each [z, the leading edge's x, the
+	# trailing edge's, the highest point's height]
+	glass = meshed(["canopy", "windscreen"])[0]
+	front, back = max(v.x for v in glass), min(v.x for v in glass)
+	step = (front - back) / 9
+	def station(x):
+		near = [v for v in glass if abs(v.x - x) <= step / 2]
+		return [round(x, 5), round(max(v.z for v in near), 5), round(max(abs(v.y) for v in near), 5), round(min(v.z for v in near), 5)]
+	out["vapour"]["canopy"] = [station(back + step * k) for k in range(10)]
+	body = [v for v in meshed(["fuselage"])[0] if abs(v.x - out["vapour"]["root"][0]) <= 12 * INCH]
+	out["vapour"]["axis"] = round((max(v.z for v in body) + min(v.z for v in body)) / 2, 5)
+	surface, reach = SURFACES["wing_right"], LAYOUT["surfaces"]
+	inner, outer = reach["lef"]["inner"][0], reach["aileron"][1] - 2
+	def span(u):
+		lead, trail = e(surface.point(u, 0)), e(surface.point(u, 1))
+		top = max(e(surface.point(u, k / 40, 1))[1] for k in range(41))
+		return [round(lead[2], 5), lead[0], trail[0], round(top, 5)]
+	out["vapour"]["wing"] = [span(inner + (outer - inner) * k / 5) for k in range(6)]
 	out["wingtips"] = {n: e(LANDMARKS[f"wingtip_leading_{n}"].lerp(LANDMARKS[f"wingtip_trailing_{n}"], 0.5)) for n in ("left", "right")}
 	sb = LAYOUT["speedbrake"]
 	out["speedbrake"] = {"hinge": e(HINGES["speedbrake"]), "area": round((sb["back"] - sb["front"]) * 2 * sb["half"] * INCH * INCH, 3)}

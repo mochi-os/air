@@ -848,12 +848,26 @@ class Cockpit:
 
 	def sizes(self):
 		# The ring sizes (decision 6, The ring): the grips' radii grouped in
-		# three at the two widest gaps between them, each bound in the middle of
-		# its gap, each ring's radius holding the largest grip of its group
+		# three, each ring's radius holding the largest grip of its group. A ring
+		# reads by how much bigger it is than its grip, so the groups are cut
+		# where the rings sit closest round their grips (the least mean of the
+		# log of ring over grip, across every grip), and only in a gap between
+		# radii of RATIO or more, each bound in the middle of its gap by ratio,
+		# so no grip lies near one. Cut at the widest gaps in millimetres, the
+		# few largest grips took two sizes and every other grip the smallest
+		# ring, four times a display button's radius.
+		RATIO = 1.05
 		radii = sorted({g["radius"] for g in self.grips.values()})
-		gaps = sorted(range(1, len(radii)), key=lambda i: radii[i] - radii[i - 1])[-2:]
-		cuts = sorted(gaps)
-		bounds = [(radii[i - 1] + radii[i]) / 2 for i in cuts] + [math.inf]
+		every = sorted(g["radius"] for g in self.grips.values())
+		cuts = [i for i in range(1, len(radii)) if radii[i] >= radii[i - 1] * RATIO]
+
+		def spread(first, second):
+			edges = [0, first, second, len(radii)]
+			rings = [radii[edges[k + 1] - 1] for k in range(3)]
+			return sum(math.log(next(r for r, e in zip(rings, edges[1:]) if g <= radii[e - 1]) / g) for g in every)
+
+		first, second = min(((a, b) for a in cuts for b in cuts if a < b), key=lambda pair: spread(*pair))
+		bounds = [math.sqrt(radii[i - 1] * radii[i]) for i in (first, second)] + [math.inf]
 		names = ("small", "medium", "large")[-len(bounds):]
 		rings = {}
 		for name, grip in self.grips.items():
@@ -1565,13 +1579,38 @@ def compass(c, spec):
 	c.piece("cockpit", slab(window - normal * (inset / 2 * INCH), right, up, normal, lubber[0] * INCH, lubber[1] * INCH, 0.01 * INCH), finish="screw")
 
 
+def grip_ring(frame, section, sides=24):
+	# a grip's section (stick() "grip"): its middle [up, ahead, starboard] in
+	# the grip's frame, its plane leaning (degrees) from square to the frame's
+	# up toward its ahead, and four radii about the middle (ahead, aft, port,
+	# starboard), each quarter of the ring a quarter-ellipse between two of
+	# them, inches; wound counter-clockwise seen from where its normal points.
+	# Returns the ring, its normal and its front (ahead, in its plane)
+	foot, up, ahead, starboard = frame
+	u, a, s, lean, forth, back, port, right = section
+	l = math.radians(lean)
+	normal, front = up * math.cos(l) + ahead * math.sin(l), ahead * math.cos(l) - up * math.sin(l)
+	centre = foot + (up * u + ahead * a + starboard * s) * INCH
+	ring = []
+	for k in range(sides):
+		t = 2 * math.pi * k / sides
+		x, y = math.cos(t), math.sin(t)
+		ring.append(centre + starboard * (x * (right if x >= 0 else port) * INCH) + front * (y * (forth if y >= 0 else back) * INCH))
+	return ring, normal, front
+
+
 def stick(c, spec):
 	# The control stick at rest: the shaft from its floor fitting (base) up to
-	# the collar (neck), the collar ring, and the grip lofted through its
-	# sections from the collar to the crown (top), each section (share of
-	# the way, half its width across, half its depth fore and aft, its
-	# middle's offset forward of the line, and optionally to starboard of
-	# it), inches; the red weapon release button on the crown
+	# the collar (neck), the collar ring, and the grip standing on the
+	# collar's top (spec "grip"): its frame's up leaning forward and to
+	# starboard of the jet's vertical by "lean" (degrees) from its "foot", its
+	# ahead level, and two solids lofted through sections (grip_ring()): the
+	# column, square to its spine, and the head, parallel to its face, the
+	# top section the face's level, with a rim standing round the face,
+	# highest round its front and sides and falling to its rear height at
+	# the back, the face recessed inside it; its switches each where a line
+	# from a point inside the grip ("at", the grip's frame) leaves it, facing
+	# ahead, aft, port, starboard or out of the face
 	base, neck, top = at(*spec["base"]), at(*spec["neck"]), at(*spec["top"])
 	shaft = neck - base
 	# where it moves (spec "pivot": its depth below the floor fitting along the
@@ -1596,48 +1635,76 @@ def stick(c, spec):
 	collar = spec["collar"]
 	c.piece("cockpit", loft([ellipse(neck - shaft.normalized() * (collar["height"] * INCH / 2), shaft, collar["radius"], collar["radius"]),
 		ellipse(neck + shaft.normalized() * (collar["height"] * INCH / 2), shaft, collar["radius"], collar["radius"])]), bone, collar.get("finish", "grey"))
-	grip = top - neck
-	g = grip.normalized()
-	ahead = (FORWARD - g * FORWARD.dot(g)).normalized()
-	starboard = (-PORT + g * PORT.dot(g)).normalized()   # Blender's y is port
-	rings = [ellipse(neck.lerp(top, t) + ahead * (offset * INCH) + starboard * ((side[0] if side else 0) * INCH), grip, across, fore)
-		for t, across, fore, offset, *side in spec["grip"]]
-	c.piece("cockpit", loft(rings), bone, spec.get("finish", "black"))
-	hoop = spec.get("hoop")
-	if hoop:
-		c.piece("cockpit", swept([at(*p) for p in hoop["path"]], hoop["radius"] * INCH), bone, hoop.get("finish", spec.get("finish", "black")))
-	button = spec.get("release")
-	if button:
-		where = at(*button["at"])
-		release = dict(button, motion="press")
-		if button.get("name"):
-			switch(c, button["name"], where, *frame(grip)[:2], grip.normalized(), release, bone or "fixed")
-		c.piece("cockpit", disc(where, *frame(grip)[:2], grip.normalized(), button["radius"] * INCH, button.get("proud", 0.1) * INCH), button.get("name") or bone, button.get("finish", "red"))
-	# its other switches, each at a share of the way up the grip (between the
-	# sections either side) on one of its sides, on the grip's surface there:
-	# ahead (the trigger's and paddle's face), left, right (the pilot's), or the crown
-	sections = spec["grip"]
+	g = spec["grip"]
+	forth, side = (math.radians(x) for x in g["lean"])
+	up = (UP * (math.cos(forth) * math.cos(side)) + FORWARD * (math.sin(forth) * math.cos(side)) - PORT * math.sin(side)).normalized()
+	ahead = (FORWARD - up * FORWARD.dot(up)).normalized()
+	starboard = ahead.cross(up)   # Blender's y is port
+	axes = (at(*g["foot"]), up, ahead, starboard)
+	column = loft([grip_ring(axes, row)[0] for row in g["column"]])
+	rings = [grip_ring(axes, row) for row in g["head"]]
+	head = [ring for ring, _, _ in rings]
+	face, normal, front = rings[-1]
+	rim = g.get("rim")
+	if rim:
+		# the rim's top: its outline (its middle offset along the face toward
+		# the hood and to starboard of the top section's, its four radii)
+		# raised off the face, the full height round the front and sides,
+		# falling to the rear height across the back quarter; its inner edge a
+		# wall's thickness in, and the face recessed below the top section
+		low, high = rim["height"][1], rim["height"][0]
+		top_row = g["head"][-1]
+		offset = front * (rim["offset"][0] * INCH) + starboard * (rim["offset"][1] * INCH)
+		def lifted(radii, lift):
+			row = [*top_row[:4], *radii]
+			ring, _, _ = grip_ring(axes, row)
+			out = []
+			for k, p in enumerate(ring):
+				y = math.sin(2 * math.pi * k / len(ring))
+				h = low + (high - low) * min(1.0, max(0.0, (y + 1) / 0.8)) if lift is None else lift
+				out.append(p + offset + normal * (h * INCH))
+			return out
+		inner = [max(r - rim["wall"], 0.05) for r in rim["radii"]]
+		head += [lifted(rim["radii"], None), lifted(inner, None), lifted(inner, -rim.get("recess", 0.0))]
+	head = loft(head)
+	finish = spec.get("finish", "black")
+	c.piece("cockpit", column, bone, finish)
+	c.piece("cockpit", head, bone, finish)
+	# where a line from a point inside the grip leaves it: through every solid
+	# the point lies in, to the last of their surfaces it crosses
+	solids = []
+	for vertices, faces in (column, head):
+		solids.append(BVHTree.FromPolygons(vertices, faces))
+	probe = Vector((0.2113, 0.4363, 0.8746))
+	def inside(tree, p):
+		crossings, q = 0, p
+		while True:
+			hit = tree.ray_cast(q, probe)
+			if hit[0] is None:
+				return crossings % 2 == 1
+			crossings += 1
+			q = hit[0] + probe * 1e-6
+	def leaving(p, d):
+		for _ in range(8):
+			exits = [hit[0] for tree in solids if inside(tree, p) for hit in [tree.ray_cast(p, d)] if hit[0] is not None]
+			if not exits:
+				return p
+			p = max(exits, key=lambda q: (q - p).dot(d)) + d * 1e-6
+		return p
 	for sw in spec.get("switches", []):
-		t = sw["at"]
-		lo = max((row for row in sections if row[0] <= t), key=lambda row: row[0])
-		hi = min((row for row in sections if row[0] >= t), key=lambda row: row[0])
-		f = 0 if hi[0] == lo[0] else (t - lo[0]) / (hi[0] - lo[0])
-		across, fore, offset = (lo[i] + (hi[i] - lo[i]) * f for i in (1, 2, 3))
-		side_offset = ((lo[4] if len(lo) > 4 else 0) + ((hi[4] if len(hi) > 4 else 0) - (lo[4] if len(lo) > 4 else 0)) * f)
-		middle = neck.lerp(top, t) + ahead * (offset * INCH) + starboard * (side_offset * INCH)
-		normal, reach = {"ahead": (ahead, fore), "left": (-starboard, across), "right": (starboard, across), "crown": (g, 0.0)}[sw["side"]]
-		if sw["side"] == "crown":
-			middle = top
-		hinge = middle + normal * (reach * INCH) + g * (sw.get("lift", 0.0) * INCH)
-		up = g if sw["side"] != "crown" else ahead
-		right = up.cross(normal).normalized()
+		facing = sw["facing"]
+		d = {"ahead": ahead, "aft": -ahead, "port": -starboard, "starboard": starboard, "face": normal}[facing]
+		start = axes[0] + (up * sw["at"][0] + ahead * sw["at"][1] + starboard * sw["at"][2]) * INCH
+		hinge = leaving(start, d)
+		toward = front if facing == "face" else up
+		right = toward.cross(d).normalized()
 		depth = (sw.get("proud", 0.1) + 0.05) * INCH
-		foot = hinge - normal * (0.05 * INCH)   # the cap's foot, sunk a little into the grip (its own name: the boot below stands on the shaft's base)
+		foot = hinge - d * (0.05 * INCH)   # the cap's foot, sunk a little into the grip (its own name: the boot below stands on the shaft's base)
 		if "radius" in sw:
-			shape = disc(foot, right, up, normal, sw["radius"] * INCH, depth)
+			shape = disc(foot, right, toward, d, sw["radius"] * INCH, depth)
 		else:
-			shape = slab(foot, right, up, normal, sw["size"][0] * INCH, sw["size"][1] * INCH, depth)
-		switch(c, sw.get("name"), hinge, right, up, normal, sw, bone or "fixed")
+			shape = slab(foot, right, toward, d, sw["size"][0] * INCH, sw["size"][1] * INCH, depth)
+		switch(c, sw.get("name"), hinge, right, toward, d, sw, bone or "fixed")
 		c.piece("cockpit", shape, (motion_names(sw) or [bone])[-1], sw.get("finish", "black"))
 	if "boot" in spec:
 		# the rubber boot round the shaft's foot, fixed to the floor fitting
