@@ -260,7 +260,7 @@ describe('the port', () => {
 
 describe('the trigger the core sees', () => {
   const trigger = (input: object, hold: boolean, ownship: object) =>
-    new Function('input', 'weapons_hold', 'ownship', `${lift('trigger_own')}\nreturn trigger_own();`)(input, hold, ownship) as boolean
+    new Function('input', 'weapons_hold', 'ownship', `const crash_t = 0, mission_done = false;\n${lift('lost')}\n${lift('trigger_own')}\nreturn trigger_own();`)(input, hold, ownship) as boolean
   const armed = { launching: false, gear: 1, rounds: 578 }
 
   it('is the button, with the weapons free, the gear up and rounds in the drum', () => {
