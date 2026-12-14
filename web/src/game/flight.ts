@@ -149,6 +149,7 @@ interface Core {
   bomb_copy?(words: Uint8Array, store: string): boolean | string
   bomb_fall?(dt: number, output: Uint8Array): number | string
   bomb_predict?(store: string, station: number, mechanical: string, electronic: string, level: number, output: Uint8Array): boolean | string
+  bomb_harm?(input: Uint8Array, output: Uint8Array): number | string
   wind?(input: Uint8Array, output: Uint8Array): string | null
   footing?(input: Uint8Array, output: Uint8Array): string | null
   approach(
@@ -1356,6 +1357,49 @@ export function flight_bomb_fall(dt: number): Bomb[] | null {
     })
   }
   return out
+}
+
+// flight_bomb_harm judges single player's bombs against the pilot's jet and the
+// bandit for a step of dt (world wasm bomb.go bomb_harm, #33): each falling
+// bomb's step against them, and each burst's blast and fragments, as the world
+// server judges a match's. For each jet: whether the blast killed it, the
+// strikes it took, the event mask (battle_progress's bits) and who harmed it
+// (0 the pilot, 1 the bandit, -1 nobody); where the bandit was struck, in its
+// body frame; and how many bursts are still spreading. The pilot's damage
+// flows through the model. Null from a core without bombs.
+const IMPACT_POINTS = 8 // world battle.ImpactPoints
+const HARMED = 10 + 3 * IMPACT_POINTS // world wasm bomb.go harmed
+const harm_input = new Float64Array(13)
+const harm_output = new Float64Array(HARMED)
+export interface Harm {
+  kill: boolean
+  hits: number
+  mask: number
+  by: number
+}
+export function flight_bomb_harm(
+  dt: number,
+  invulnerable: boolean,
+  bandit: Aim | null
+): { own: Harm; bandit: Harm; impacts: { x: number; y: number; z: number }[]; clouds: number } | null {
+  if (!core?.bomb_harm) return null
+  harm_input.fill(0)
+  harm_input[0] = dt
+  harm_input[1] = invulnerable ? 1 : 0
+  if (bandit) {
+    harm_input.set([1, bandit.position.x, bandit.position.y, bandit.position.z, bandit.quaternion.w, bandit.quaternion.x, bandit.quaternion.y, bandit.quaternion.z,
+      bandit.velocity?.x ?? 0, bandit.velocity?.y ?? 0, bandit.velocity?.z ?? 0], 2)
+  }
+  const done = core.bomb_harm(new Uint8Array(harm_input.buffer), new Uint8Array(harm_output.buffer))
+  if (typeof done === 'string') {
+    console.error('flight bomb:', done)
+    return null
+  }
+  const o = harm_output
+  const harm = (at: number): Harm => ({ kill: o[at] > 0, hits: o[at + 1], mask: o[at + 2], by: o[at + 3] })
+  const impacts = []
+  for (let k = 0; k < Math.min(o[8], IMPACT_POINTS); k++) impacts.push({ x: o[9 + 3 * k], y: o[10 + 3 * k], z: o[11 + 3 * k] })
+  return { own: harm(0), bandit: harm(4), impacts, clouds: o[HARMED - 1] }
 }
 
 // flight_bomb_predict is the fall a bomb released now from the pilot's station

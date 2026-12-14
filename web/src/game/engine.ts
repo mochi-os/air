@@ -37,7 +37,7 @@ import {
   world_say,
   type Join as NetJoin,
 } from './net'
-import { flight_cruise, flight_climb, flight_power, flight_load, flight_ready, flight_failure, flight_init, flight_set, flight_get, flight_frame, flight_interval, flight_debt, flight_debris_lay, flight_debris_meet, flight_bomb_drop, flight_bomb_copy, flight_bomb_fall, flight_bomb_predict, BOMB_FALLING, BOMB_BURST, flight_mark, flight_ack, flight_level, flight_approach, flight_stores, flight_clear, flight_plan, flight_speed, flight_steer, flight_voyage, flight_carrier, flight_deck, flight_reframe, flight_wind, flight_footing, flight_version, flight_wake_shed, flight_wake, steps as flight_steps, STATE, battle_hulk, battle_racks, battle_volley, battle_fly, battle_blast, battle_progress, BATTLE, bandit_init, bandit_spawn, bandit_mirror, bandit_menace, bandit_step, bandit_mode, WARHEAD, round_launch, round_step, round_ladder, round_predict, round_distract, round_drop, flight_catalog, bandit_coast, heater_ladder, bandit_journal, joust_opening } from './flight'
+import { flight_cruise, flight_climb, flight_power, flight_load, flight_ready, flight_failure, flight_init, flight_set, flight_get, flight_frame, flight_interval, flight_debt, flight_debris_lay, flight_debris_meet, flight_bomb_drop, flight_bomb_copy, flight_bomb_fall, flight_bomb_predict, flight_bomb_harm, BOMB_FALLING, BOMB_BURST, flight_mark, flight_ack, flight_level, flight_approach, flight_stores, flight_clear, flight_plan, flight_speed, flight_steer, flight_voyage, flight_carrier, flight_deck, flight_reframe, flight_wind, flight_footing, flight_version, flight_wake_shed, flight_wake, steps as flight_steps, STATE, battle_hulk, battle_racks, battle_volley, battle_fly, battle_blast, battle_progress, BATTLE, bandit_init, bandit_spawn, bandit_mirror, bandit_menace, bandit_step, bandit_mode, WARHEAD, round_launch, round_step, round_ladder, round_predict, round_distract, round_drop, flight_catalog, bandit_coast, heater_ladder, bandit_journal, joust_opening } from './flight'
 import { journal_notes } from './journal'
 import { due as checkpoint_due, save as checkpoint_save, FLYING as CHECKPOINT_FLYING, SORTIE as CHECKPOINT_SORTIE } from './checkpoint'
 import { SEEKERS, seeker_sight, seeker_break, seeker_steer } from './seeker'
@@ -6804,6 +6804,16 @@ function splash(burst,klass,m,identity,prey){ if(!STRIKE) return;
 		for(const p of hulk.impacts){ const w=_v.set(p.x,p.y,p.z).applyQuaternion(bandit.group.quaternion).add(bandit.group.position);
 			hit_sparks(w.x,w.y,w.z,bandit.velx??bandit.fwd.x*bandit.speed,bandit.vely??bandit.fwd.y*bandit.speed,bandit.velz??bandit.fwd.z*bandit.speed,bandit,p); }
 		if(hulk.kill){ if(identity===0){ own_kills++; bandit_destroy("verdict"); } else bandit_destroy("self"); } } }
+// bombs_harm shows what single player's bombs did to the jets on a step (#33, flight_bomb_harm): strikes on the pilot's
+// jet flash and thud as rounds arriving do, and the bandit's spark where they landed; a jet the blast killed goes down.
+// Only the pilot drops bombs in single player, so one that downs his own jet is his own weapon, and the bandit his kill.
+function bombs_harm(h){
+	if(h.own.hits>0){ hit_flash=Math.min(1,hit_flash+0.25*h.own.hits); audio_hit(Math.min(h.own.hits,4)); }
+	if(h.own.kill&&crash_t<=0) crash_ownship("self","");
+	if(!has_enemy) return;
+	for(const p of h.impacts){ const w=_v.set(p.x,p.y,p.z).applyQuaternion(bandit.group.quaternion).add(bandit.group.position);
+		hit_sparks(w.x,w.y,w.z,bandit.velx??bandit.fwd.x*bandit.speed,bandit.vely??bandit.fwd.y*bandit.speed,bandit.velz??bandit.fwd.z*bandit.speed,bandit,p); }
+	if(h.bandit.kill){ own_kills++; bandit_destroy("verdict"); } }
 // bandit_destroy ends the duel: the bandit does not respawn; the pilot ends the
 // mission from the menu. `why` names the cause, as crash_ownship(why) does; the
 // fallback is for a caller that cannot say.
@@ -11449,6 +11459,7 @@ function fly_player(dt){
 			if(flown.own>0){ hit_flash=Math.min(1,hit_flash+0.25*flown.own); audio_hit(Math.min(flown.own,4)); }
 			ownship.struck=(ownship.struck||0)+flown.own;   // cumulative rounds taken, for the recording (#238): the total survives 10 Hz sampling losslessly
 			if(flown.graze&&(!graze||flown.graze.gap<graze.gap)) graze={...flown.graze}; }   // the burst's closest MISS: kept as a running minimum, because a burst is many ticks and only its best moment says anything
+		if(STRIKE){ const harmed=flight_bomb_harm(dt, !!cheat("invulnerable"), (has_enemy&&bandit.group.visible)?battle_aim(bandit):null); if(harmed) bombs_harm(harmed); }   // the bombs' strikes and bursts on both jets (#33), over the step bombs_update flew them
 		// The cascade advances 1/60 s a call (battle.Advance's rate), so it runs on
 		// the sim's clock through an accumulator, as the bandit's brain and the
 		// missiles do. Called once a frame it ran at the display's rate: fires,

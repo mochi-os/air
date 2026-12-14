@@ -26,6 +26,9 @@ interface Core {
   volley(input: Uint8Array, output: Uint8Array): number
   fly(input: Uint8Array, output: Uint8Array): number
   progress(input: Uint8Array, output: Uint8Array): unknown
+  bomb_drop(store: string, station: number, number: number, mechanical: string, electronic: string): boolean | string
+  bomb_fall(dt: number, output: Uint8Array): number | string
+  bomb_harm(input: Uint8Array, output: Uint8Array): number | string
 }
 let core: Core
 const input = new Float64Array(32), out = new Float64Array(65)
@@ -125,6 +128,38 @@ describe.skipIf(!built)('a store fire in the battle core', () => {
   // step, the ownship's (word 31) and the bandit's (word 32): a joust the pilot
   // has lost waits on his, and gun rounds are the one thing he left flying that
   // the engine cannot see.
+  // bomb_harm (#33) judges the burst bomb_fall leaves as the server judges a
+  // match's: the bandit in its blast dies, the pilot's kill (words 4 and 7), the
+  // pilot's jet far off is untouched (word 3 -1), and the burst spreads until it
+  // is spent, its count the last word, where flight_bomb_harm reads it.
+  it("kills the bandit in a bomb's blast and spreads the burst until it is spent", () => {
+    core.init(JSON.stringify({ aircraft: 'fa18c', environment: { seed: 1 }, world: { sea: 3 } }))
+    const book = resolve(JSON.parse(core.catalog('fa18c')) as { stores: Fitment[]; points: number; default: string[]; internal: number; empty: number })
+    const strike = normalize({ '2': { fixture: 'pylon', stores: ['blu111'] } })
+    core.stores(mask(strike, 0, book), fitting(strike, book).join(','))
+    core.level(0, 300, 0, 0, -1, 200, 3000)
+    step(1, true) // nothing left falling or spreading from the cases above
+    expect(core.bomb_drop('blu111', 2, 1, 'off', 'instant')).toBe(true)
+    const fell = new Float64Array(1 + 64 * 8), told = new Uint8Array(fell.buffer)
+    let burst: { x: number; y: number; z: number } | null = null
+    for (let frame = 0; frame < 60 * 20 && !burst; frame++) {
+      core.bomb_fall(1 / 60, told)
+      if (fell[0] === 1 && fell[8] === 1) burst = { x: fell[2], y: fell[3], z: fell[4] }
+    }
+    expect(burst).not.toBeNull()
+    core.hulk(0, 'fa18c', 0)
+    const harm = () => {
+      input.fill(0)
+      input.set([1 / 60, 0, 1, burst!.x, burst!.y + 12, burst!.z, 1, 0, 0, 0, 0, 0, 0])
+      core.bomb_harm(sent, read)
+    }
+    harm()
+    expect([out[0], out[3], out[4], out[7], out[33]]).toEqual([0, -1, 1, 0, 1])
+    expect(out[8]).toBeGreaterThan(0) // where the blast met the bandit, in its body frame
+    for (let frame = 0; frame < 60 * 12 && out[33] > 0; frame++) harm()
+    expect(out[33]).toBe(0)
+  }, 60000)
+
   it("counts each side's rounds still in the air", () => {
     const fly = () => {
       input.fill(0)

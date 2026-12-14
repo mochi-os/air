@@ -481,3 +481,67 @@ describe('a replay', () => {
     expect(w.explosions).toEqual([[1, 0.3, 2, 'water'], [1, 30, 2, undefined]])
   })
 })
+
+// bombs_harm (#33) shows what flight_bomb_harm says single player's bombs did
+// on a step.
+describe("single player's bomb harm", () => {
+  interface Harm {
+    kill: boolean
+    hits: number
+    mask: number
+    by: number
+  }
+  interface Harmed {
+    bombs_harm(h: { own: Harm; bandit: Harm; impacts: Point[]; clouds: number }): void
+    state(): { hit_flash: number; own_kills: number; audio: number[]; crashes: unknown[][]; sparks: number[][]; destroyed: string[] }
+  }
+  function harmed(setting: { enemy?: boolean; crashed?: boolean } = {}): Harmed {
+    return new Function(
+      'THREE',
+      'setting',
+      `let hit_flash=0, crash_t=setting.crashed?1:0, own_kills=0, has_enemy=setting.enemy??true;
+       const audio=[], crashes=[], sparks=[], destroyed=[];
+       const audio_hit=(n)=>audio.push(n), crash_ownship=(...a)=>crashes.push(a), hit_sparks=(...a)=>sparks.push(a.slice(0,6)), bandit_destroy=(why)=>destroyed.push(why);
+       const _v=new THREE.Vector3();
+       const bandit={ group:{ position:new THREE.Vector3(100,2000,0), quaternion:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2) }, velx:200, vely:0, velz:-5 };
+       ${lift('bombs_harm')}
+       return { bombs_harm, state:()=>({ hit_flash, own_kills, audio, crashes, sparks, destroyed }) };`
+    )(THREE, setting) as Harmed
+  }
+  const none: Harm = { kill: false, hits: 0, mask: 0, by: -1 }
+
+  it("flashes and thuds for strikes on the pilot's jet, and brings it down by his own weapon when the blast kills it", () => {
+    const w = harmed()
+    w.bombs_harm({ own: { kill: false, hits: 6, mask: 0, by: 0 }, bandit: none, impacts: [], clouds: 1 })
+    expect(w.state()).toMatchObject({ hit_flash: 1, audio: [4], crashes: [] })
+    w.bombs_harm({ own: { kill: true, hits: 0, mask: 4, by: 0 }, bandit: none, impacts: [], clouds: 1 })
+    expect(w.state().crashes).toEqual([['self', '']])
+    const down = harmed({ crashed: true })
+    down.bombs_harm({ own: { kill: true, hits: 0, mask: 4, by: 0 }, bandit: none, impacts: [], clouds: 1 })
+    expect(down.state().crashes).toEqual([]) // already going down
+  })
+
+  it('sparks where the bandit was struck, on its airframe as it flies, and counts the kill when the blast downs it', () => {
+    const w = harmed()
+    w.bombs_harm({ own: none, bandit: { kill: false, hits: 2, mask: 0, by: 0 }, impacts: [{ x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }], clouds: 1 })
+    const s = w.state()
+    expect(s.sparks).toHaveLength(2)
+    expect(s.sparks[0][0]).toBeCloseTo(100) // the body's nose turned a quarter about up: +x goes to -z
+    expect(s.sparks[0][2]).toBeCloseTo(-1)
+    expect(s.sparks[1].slice(1, 6)).toEqual([2001, 0, 200, 0, -5])
+    expect([s.own_kills, s.destroyed]).toEqual([0, []])
+    w.bombs_harm({ own: none, bandit: { kill: true, hits: 0, mask: 4, by: 0 }, impacts: [], clouds: 1 })
+    expect([w.state().own_kills, w.state().destroyed]).toEqual([1, ['verdict']])
+  })
+
+  it('leaves the bandit alone when there is none', () => {
+    const w = harmed({ enemy: false })
+    w.bombs_harm({ own: none, bandit: { kill: true, hits: 1, mask: 4, by: 0 }, impacts: [{ x: 1, y: 0, z: 0 }], clouds: 1 })
+    expect([w.state().sparks, w.state().own_kills, w.state().destroyed]).toEqual([[], 0, []])
+  })
+
+  it('runs every single-player frame after the rounds fly, behind the strike gate, with the bandit only while it is shown', () => {
+    expect(source).toMatch(/battle_fly\([^\n]*\n(?:[^\n]*\n){0,6}\t\tif\(STRIKE\)\{ const harmed=flight_bomb_harm\(dt, !!cheat\("invulnerable"\), \(has_enemy&&bandit\.group\.visible\)\?battle_aim\(bandit\):null\); if\(harmed\) bombs_harm\(harmed\); \}/)
+    expect(source.indexOf('bombs_update(dt);')).toBeLessThan(source.indexOf('const harmed=flight_bomb_harm(')) // the fall flies the step the harm judges
+  })
+})
