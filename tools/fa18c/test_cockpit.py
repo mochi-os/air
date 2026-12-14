@@ -225,7 +225,7 @@ LAYOUT = {"modules": {"trial": {"corners": [[208, 140, -3], [208, 140, 3], [212,
 		"bucket": {"front": 401, "back": 413, "bottom": 50, "half": 10},
 		"plates": {"front": 402, "back": 415, "bottom": 51, "top": [64, 67], "half": 10.05, "thickness": 0.25},
 		"back": {"foot": [411, 58.5], "head": [416, 80], "half": 7.5, "thickness": 3, "frame": 1.5},
-		"headbox": {"front": [413, 416], "back": 425, "bottom": 78, "top": 97, "half": 6.5, "headrest": {"thickness": 1.2, "bottom": 80, "top": 93, "half": 5}},
+		"headbox": {"front": [413, 416], "back": 425, "bottom": 78, "top": 97, "half": 6.5, "headrest": {"thickness": 1.2, "bottom": 80, "top": 93, "half": 5, "round": 0.8}, "breakers": {"rise": 0.5, "length": 3.0, "thickness": 0.25, "inset": 0.03}},
 		"handle": {"top": [403, 68, 0], "width": 3.4, "height": 7.5, "tube": 0.3, "band": 0.45, "corner": 0.6, "travel": 1},
 		"oxygen": {"at": [402, 61, -9.6], "radius": 0.9, "tube": 0.15, "travel": 1, "reset": {"radius": 0.15, "travel": 0.1}},
 		"safe": {"pivot": [404, 63, 10.3], "tip": [406.5, 63.7, 10.3], "throw": 60, "tube": 0.15, "knob": 0.5,
@@ -238,9 +238,19 @@ LAYOUT = {"modules": {"trial": {"corners": [[208, 140, -3], [208, 140, 3], [212,
 		"harness": {"pivot": [410, 61, -10.3], "tip": [407, 61.5, -10.3], "throw": 40, "tube": 0.15, "knob": 0.6, "pull": 0.3},
 		"switch": {"at": [405, 59, -10.4]}, "snubber": {"at": [401, 55, 6.5], "size": [0.8, 0.5], "travel": 0.3}},
 	# the canopy's mirrors and chart light, on joints copying the canopy's motion in facts.json
-	"canopy": {"gone": 50, "mirrors": {"centres": [[237.2, 156.6, 0], [237.6, 152.4, -9]], "size": [5.6, 2.2], "frame": 0.25, "depth": 0.5, "stalk": [1.2, 0.8, 0.15]},
+	"canopy": {"gone": 50, "mirrors": {"centres": [[237.2, 156.6, 0], [237.6, 152.4, -9]], "sizes": [[5.6, 1.4], [1.0, 6.0]], "corners": [0.3, 0.5], "rolls": [0, 18], "mounts": [[236.0, 158.0, 0], [236.4, 152.0, -11.0]],
+		"links": [[[-2.0, [236.0, 157.7, -2.1]], [2.0, [236.0, 157.7, 2.1]]], [[-2.4, [236.7, 149.7, -11.7]], [0.0, [236.4, 152.0, -11.0]], [2.4, [236.1, 154.3, -10.1]]]], "blocks": [[0.8, 0.4], None],
+		"frame": 0.25, "depth": 0.5, "stalk": 0.15, "set": {"above": 13, "out": 20, "middle": 5.9}},
+		"handholds": {"ends": [[237.0, 157.6, -4.0], [237.4, 155.6, -6.6]], "reach": 1.3, "radius": 0.22},
 		"chart": {"at": [237.8, 154, 10.5], "mount": [237.8, 155.6, 12.0], "radius": 0.45, "length": 1.8, "turn": 120, "tilt": 40},
 		"lights": {"at": [237.6, 151.2, 9.8], "mount": [237.6, 151.6, 11.5], "size": [0.7, 1.0], "cells": [["trial_lock", "LOCK", "green"], [None, "", None]]}},
+	# a windscreen arch well clear of the rest: its bow in the plane of FS 350
+	# from its feet (WL 200, BL -10 and 10) over its top (WL 210), the glass
+	# line 2 in forward of it, its legs run down to WL 196
+	"arch": {"bow": [[350, 200, -10], [350, 205, -9], [350, 208.5, -6], [350, 210, 0], [350, 208.5, 6], [350, 205, 9], [350, 200, 10]],
+		"glass": [[348, 200, -10], [348, 205, -9], [348, 208.5, -6], [348, 210, 0], [348, 208.5, 6], [348, 205, 9], [348, 200, 10]],
+		"depth": 0.7, "foot": 196, "inset": 0.03, "finish": "grey", "flange": "black",
+		"bolts": {"pitch": 1.8, "along": 0.75, "diameter": 0.28, "height": 0.08, "finish": "cap"}, "cover": {"gap": 0.04, "thickness": 0.15, "overlap": 0.1}},
 	"pedals": {"plate": [380, 50, 5.5], "size": [4.5, 6.5], "thickness": 0.6, "lean": 25, "travel": 3, "pivot": [370, 59], "arm": 0.4, "ribs": 5, "reach": 4, "brake": 7},
 	# a glareshield, a face of the panel and a HUD, each well clear of the rest:
 	# the glareshield's lips from their inboard ends out and down to their
@@ -752,7 +762,89 @@ class PanelTest(unittest.TestCase):
 		self.assertTrue(wheel.get("smooth"))
 		self.assertAlmostEqual(wheel["keys"][1][1], math.radians(60), 5)
 
+	def test_the_windscreens_arch_hangs_its_face_inside_the_bow_bolts_its_inner_face_and_the_canopy_covers_it(self):
+		primitive = self.document["meshes"][self.nodes["panels"]["mesh"]]["primitives"][0]
+		positions, triangles, uvs, _ = self.mesh("panels")
+		owners = accessor(self.document, self.binary, primitive["attributes"]["JOINTS_0"])
+		weights = accessor(self.document, self.binary, primitive["attributes"]["WEIGHTS_0"])
+		scale = {5121: 255, 5123: 65535}[self.document["accessors"][primitive["attributes"]["JOINTS_0"]]["componentType"]]
+		skin = self.document["skins"][0]["joints"]
+		def bone(k):
+			return self.document["nodes"][skin[round(owners[k][max(range(4), key=lambda j: weights[k][j])] * scale)]]["name"]
+		image = self.atlas()
+		def colours(found):
+			return {image.getpixel((int(uvs[k][0] * image.width), int(uvs[k][1] * image.height))) for k in found}
+		grey, black, cap = (130, 135, 140), (40, 41, 42), (200, 201, 202)
+		# the face from just inside the bow 0.7 in inward, its aft side on the
+		# bow's plane, 0.06 in thick; the inner face from 0.01 in forward of it
+		# straight forward, 0.7 in inside, to the glass line, closing to 0.06
+		# in inside the glass there; both carried down to WL 196, fixed
+		for point, finish in (((350, 209.97, 0), grey), ((350, 209.3, 0), grey), ((349.94, 209.3, 0), grey), ((349.93, 209.3, 0), black), ((348, 209.3, 0), black),
+				((348, 209.94, 0), black), ((349.93, 209.91, 0), black),
+				((350, 196, -9.97), grey), ((350, 196, 9.97), grey), ((348, 196, -9.94), black), ((348, 196, 9.94), black)):
+			found = self.near(positions, seat(*point))
+			self.assertTrue(found, f"the arch at {point}")
+			self.assertIn(finish, colours(found), f"the arch's finish at {point}")
+			self.assertEqual({bone(k) for k in found}, {"fixed"}, f"the arch at {point} fixed")
+		inside = lambda p: 347.5 < 456 - p[0] / INCH < 350.5 and 195 < p[1] / INCH + 105 < 211 and abs(p[2] / INCH) < 11
+		region = [t for t in triangles if all(inside(positions[i]) for i in t)]
+		# each piece a closed solid
+		edges = collections.Counter()
+		for t in region:
+			for k in range(3):
+				a, b = tuple(round(v, 6) for v in positions[t[k]]), tuple(round(v, 6) for v in positions[t[(k + 1) % 3]])
+				edges[(a, b)] += 1
+		self.assertTrue(region and all(edges[(b, a)] == n for (a, b), n in edges.items()), "closed solids")
+		# the canopy bow's forward face lies 0.04 in aft of the arch's face,
+		# 0.15 in thick, reaching 0.1 in past its inner edge, riding the canopy
+		# and ending at the bow's feet
+		for point in ((350.04, 209.2, 0), (350.19, 209.97, 0)):
+			found = self.near(positions, seat(*point))
+			self.assertTrue(found, f"the cover at {point}")
+			self.assertEqual({bone(k) for k in found}, {"canopy_gone"}, f"the cover at {point} rides the canopy")
+		riding = [p for t in region for p in (positions[i] for i in t) if bone(t[0]) == "canopy_gone"]
+		self.assertTrue(riding)
+		self.assertGreater(min(p[1] / INCH + 105 for p in riding), 199.5, "the cover ends at the bow's feet")
+		# the bolts: closed domes 0.28 in across, each its own solid, on the
+		# inner face three quarters of its run forward from the face (FS
+		# 349.93 to 348: FS 348.4825), facing into the cockpit, so their
+		# heads lie across the jet's length, in the bolts' finish, 1.8 in
+		# apart along it and centred between the feet (joined by position:
+		# the exporter splits a vertex where its faces' normals differ)
+		key = lambda k: tuple(round(v, 6) for v in positions[k])
+		parent = {}
+		def root(k):
+			while parent.setdefault(k, k) != k:
+				k = parent[k]
+			return k
+		for t in region:
+			for i in t[1:]:
+				parent[root(key(i))] = root(key(t[0]))
+		groups = collections.defaultdict(set)
+		for t in region:
+			groups[root(key(t[0]))].update(t)
+		bolts = []
+		for found in groups.values():
+			points = list({key(k): positions[k] for k in found}.values())
+			span = max(math.dist(a, b) for a in points for b in points) / INCH
+			if span < 0.5:
+				self.assertAlmostEqual(span, 0.28, 3, "a bolt's head across")
+				self.assertEqual(colours(found), {cap}, "a bolt's finish")
+				stations = [456 - p[0] / INCH for p in points]
+				self.assertGreater(max(stations) - min(stations), 0.25, "a bolt's head across the jet's length, facing into the cockpit")
+				bolts.append([sum(p[j] for p in points) / len(points) for j in range(3)])
+		self.assertGreater(len(bolts), 10, "the bolts")
+		bolts.sort(key=lambda p: p[2])
+		for p in bolts:
+			self.assertAlmostEqual(456 - p[0] / INCH, 348.4825, 2, "a bolt three quarters along the inner face")
+		for a, b in zip(bolts, bolts[1:]):
+			self.assertAlmostEqual(math.dist(a, b) / INCH, 1.8, delta=0.02, msg="the bolts' pitch")
+		for a, b in zip(bolts, reversed(bolts)):
+			self.close(a, [b[0], b[1], -b[2]], 4, "the bolts centred between the feet")
+		self.assertTrue(199.8 < bolts[0][1] / INCH + 105 < 200.9, "the row starting within half a pitch of the foot")
+
 	def test_the_canopys_fittings_move_as_the_canopy_does_and_leave_with_it(self):
+		import numpy
 		facts = json.loads((HERE / "facts.json").read_text())["layout"]["motion"]["canopy"]["value"]
 		joints = self.points["joints"]
 		slide, frame, gone = joints["canopy_slide"], joints["canopy_frame"], joints["canopy_gone"]
@@ -765,9 +857,60 @@ class PanelTest(unittest.TestCase):
 		front = turned([1, 0, 0], frame["axis"], dict(frame["keys"])[1])
 		self.assertGreater(front[1], 0, "the canopy's front rises as it opens")
 		self.assertAlmostEqual(dict(gone["keys"])[1], 50, 5)
-		# the mirrors face the design eye
 		positions = self.mesh("panels")[0]
 		self.assertTrue(self.near(positions, seat(237.2, 156.6, 0), 3 * INCH), "the top mirror")
+		# each mirror set as a pilot sets his, as the engine sets its live glass
+		# (mirror_setting): it sends the design eye's sight line to its middle
+		# on dead aft 13 deg up (the centre one) or level 20 deg out to its own
+		# side, so the engine turns that glass by nothing and it lies on this one
+		eye = numpy.array(self.points["cockpit"]["eye"], float)
+		up, out = math.radians(13), math.radians(20)
+		for centre, mirror in zip([[237.2, 156.6, 0], [237.6, 152.4, -9]], self.points["cockpit"]["mirrors"]):
+			toward = numpy.array([-math.cos(up), math.sin(up), 0] if abs(centre[2]) < 5.9 else [-math.cos(out), 0, math.copysign(math.sin(out), centre[2])])
+			sight = eye - numpy.array(seat(*centre))
+			wanted = sight / numpy.linalg.norm(sight) + toward
+			self.close(mirror["normal"], list(wanted / numpy.linalg.norm(wanted)), 4, f"the mirror at {centre}")
+		# each its own size, the side one turned 18 deg in its own plane, its
+		# top toward the centreline (+z on the left), which leaves its setting
+		self.close([v for m in self.points["cockpit"]["mirrors"] for v in m["size"]], [5.6 * INCH, 1.4 * INCH, 1.0 * INCH, 6.0 * INCH], 5, "the mirrors' sizes")
+		# each glass's outline, which the engine lays its live glass on: the
+		# top one's corners rounded 0.3 in, the side one's ends half round
+		for mirror, corner in zip(self.points["cockpit"]["mirrors"], (0.3, 0.5)):
+			outline, (w, h) = numpy.array(mirror["outline"]), mirror["size"]
+			self.close(list(outline.max(0)), [w / 2, h / 2], 5, "the outline's reach")
+			self.close(list(outline.min(0)), [-w / 2, -h / 2], 5, "the outline's reach")
+			self.assertGreater(min(numpy.linalg.norm(outline - numpy.roll(outline, 1, 0), axis=1)), 1e-5, "no point repeated round the outline")
+			r, corners = corner * INCH, numpy.array([[w / 2 - corner * INCH, h / 2 - corner * INCH]])
+			rounded = outline[(numpy.abs(outline[:, 0]) > corners[0, 0] + 1e-6) & (numpy.abs(outline[:, 1]) > corners[0, 1] + 1e-6)]
+			self.assertGreater(len(rounded), 4, "points on the rounded corners")
+			for x, y in rounded:
+				self.assertAlmostEqual(math.hypot(abs(x) - corners[0, 0], abs(y) - corners[0, 1]), r, delta=1e-5)   # each written to 10 um
+		side = self.points["cockpit"]["mirrors"][1]
+		face = numpy.array(side["normal"])
+		level = numpy.cross([0, 1, 0], face)
+		square = numpy.cross(face, level / numpy.linalg.norm(level))
+		self.assertAlmostEqual(math.degrees(math.acos(min(1.0, float(numpy.dot(square, side["up"]))))), 18, 2)
+		self.assertGreater(side["up"][2], 0, "the side mirror's top turned inboard")
+		self.close(list(numpy.cross(side["right"], side["up"])), list(face), 4, "the side mirror's axes right-handed about its face")
+		# each on its links to the bow, the top one on its arms and a block
+		# from the middle of its back to its mount
+		for end in ([236.0, 157.7, -2.1], [236.0, 157.7, 2.1], [236.7, 149.7, -11.7], [236.4, 152.0, -11.0], [236.1, 154.3, -10.1]):
+			self.assertTrue(self.near(positions, seat(*end), 0.2 * INCH), f"a link to {end}")
+		block = [math.dist(p, seat(236.0, 158.0, 0)) for p in positions]
+		self.assertAlmostEqual(min(block), math.hypot(0.4, 0.2) * INCH, 5)   # the block's end square on its mount, 0.8 in across and 0.4 thick
+		# a D-shaped hand-hold either side, from foot to foot on the bow, its
+		# grip 1.3 in in from the line between them toward the arch's middle
+		for side in (-1, 1):
+			a, b = numpy.array([237.0, 157.6, side * 4.0]), numpy.array([237.4, 155.6, side * 6.6])
+			for foot in (a, b):
+				self.assertTrue(self.near(positions, seat(*foot), 0.25 * INCH), f"the hand-hold's foot at {foot}")
+			chord = (b - a) / numpy.linalg.norm(b - a)
+			inward = numpy.array([0.0, 145.0, 0.0]) - (a + b) / 2
+			inward[0] = 0.0
+			inward -= chord * numpy.dot(inward, chord)
+			grip = (a + b) / 2 + inward / numpy.linalg.norm(inward) * 1.3
+			self.assertTrue(self.near(positions, seat(*grip), 0.25 * INCH), f"the hand-hold's grip on side {side}")
+			self.assertFalse(self.near(positions, seat(*((a + b) / 2)), 0.6 * INCH), f"nothing on the line between the hand-hold's feet on side {side}")
 		self.assertIn("chart_light_pan", self.points["cockpit"]["grips"])
 		self.assertIn("chart_light_tilt", self.points["cockpit"]["grips"])
 		self.assertAlmostEqual(dict(joints["chart_light_tilt"]["keys"])[1], math.radians(40), 5)   # tilting 40 deg either way
@@ -981,8 +1124,22 @@ class PanelTest(unittest.TestCase):
 		for point in ([400, 60, 9.5], [400, 60, -9.5], [411, 58, 9.5], [416, 97, 6.5], [413, 78, 6.5], [425, 78, -6.5]):
 			self.assertTrue(self.near(positions, seat(*point), 2e-4), point)   # the pads' front and back corners, the headbox's, its front raked back to its top
 		self.assertFalse(self.near(positions, seat(413, 97, 6.5), 0.5 * INCH))   # no square front at its top
-		# the headrest pad lies on the raked face: its front at its top 1.2 in ahead of the face there
-		self.assertTrue(self.near(positions, seat(413 + 3 * 15 / 19 - 1.2, 93, 5), 2e-4))
+		# the headrest pad lies on the raked face, a cushion: where its top's rounding (0.8 in) begins, its front
+		# 1.2 in ahead of the face there and its sides 5 in out, the corners between them rounded, and nothing
+		# at the square corner its top would have
+		top = 93 - 0.8
+		face = 413 + 3 * (top - 78) / 19
+		for point in ([face - 1.2, top, 4.2], [face - 0.4, top, 5], [face - 1.2, top, -4.2], [face - 0.4, top, -5]):
+			self.assertTrue(self.near(positions, seat(*point), 2e-4), point)
+		self.assertFalse(self.near(positions, seat(413 + 3 * 15 / 19 - 1.2, 93, 5), 0.3 * INCH))
+		# the canopy breakers: at each top corner a plate 0.25 in thick just inside the side, its tip 0.5 in above
+		# the top on the raked face (0.03 in behind it), its top edge falling to the top 3 in aft
+		def front(wl):
+			return 413 + 3 * (wl - 78) / 19 + 0.03
+		for side in (-1, 1):
+			for across in (6.47, 6.22):
+				for point in ([front(97.5), 97.5, side * across], [front(97) + 3, 97, side * across]):
+					self.assertTrue(self.near(positions, seat(*point), 2e-4), point)
 		joints, grips = self.points["joints"], self.points["cockpit"]["grips"]
 		ejection = joints["seat_ejection"]
 		bucket = seat(401, 50, 0)   # the bucket's slide: each handle's node lies relative to it

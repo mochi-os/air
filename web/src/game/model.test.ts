@@ -4,7 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { finish, glass, glaze, glazed, GLASS, once, pane, SHEEN, textures, through, type Source } from './model'
+import { finish, glass, glaze, glazed, GLASS, lined, once, pane, SHEEN, textures, through, type Source } from './model'
 
 function material(name: string): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ metalness: 0.5, roughness: 0.4 })
@@ -31,6 +31,80 @@ describe('finish', () => {
     const m = material('glass')
     finish(m)
     expect([m.metalness, m.roughness]).toEqual([0.5, 0.4])
+  })
+})
+
+describe('lined', () => {
+  function paint(lining: unknown, side: THREE.Side = THREE.DoubleSide): THREE.MeshStandardMaterial {
+    const m = material('paint')
+    m.side = side
+    if (lining !== undefined) m.userData.lining = lining
+    return m
+  }
+
+  function compile(m: THREE.MeshStandardMaterial): THREE.WebGLProgramParametersWithUniforms {
+    // the standard material's own source and uniforms, as the renderer hands
+    // them to onBeforeCompile
+    const shader = {
+      uniforms: THREE.UniformsUtils.clone(THREE.ShaderLib.standard.uniforms),
+      vertexShader: THREE.ShaderLib.standard.vertexShader,
+      fragmentShader: THREE.ShaderLib.standard.fragmentShader,
+    } as THREE.WebGLProgramParametersWithUniforms
+    m.onBeforeCompile(shader, undefined as unknown as THREE.WebGLRenderer)
+    return shader
+  }
+
+  it("draws the back faces in the lining's colour with their plain normal", () => {
+    const m = paint([0.03, 0.033, 0.036])
+    expect(lined(m)).toBe(true)
+    const shader = compile(m)
+    expect((shader.uniforms.lining.value as THREE.Vector3).toArray()).toEqual([0.03, 0.033, 0.036])
+    const source = shader.fragmentShader
+    const at = (text: string) => {
+      expect(source.split(text), text).toHaveLength(2)
+      return source.indexOf(text)
+    }
+    // declared once the common chunk is in; the colour set after the map and
+    // vertex colour have made diffuseColor; the normal after the maps have
+    // bent it, and from the unbent normal the begin chunk turns to the eye
+    expect(at('uniform vec3 lining;')).toBeGreaterThan(at('#include <common>'))
+    expect(at('if ( ! gl_FrontFacing ) diffuseColor.rgb = lining;')).toBeGreaterThan(at('#include <color_fragment>'))
+    expect(at('#include <color_fragment>')).toBeGreaterThan(at('#include <map_fragment>'))
+    expect(at('if ( ! gl_FrontFacing ) normal = nonPerturbedNormal;')).toBeGreaterThan(
+      at('#include <normal_fragment_maps>')
+    )
+    expect(at('#include <normal_fragment_maps>')).toBeGreaterThan(at('#include <normal_fragment_begin>'))
+    expect(at('#include <lights_fragment_begin>')).toBeGreaterThan(at('#include <normal_fragment_maps>'))
+    expect(THREE.ShaderChunk.normal_fragment_begin).toMatch(/nonPerturbedNormal = normal;/)
+    expect(THREE.ShaderChunk.normal_fragment_begin.indexOf('normal *= faceDirection')).toBeLessThan(
+      THREE.ShaderChunk.normal_fragment_begin.indexOf('nonPerturbedNormal = normal;')
+    )
+  })
+
+  it('takes each material its own lining', () => {
+    const a = paint([0.1, 0.2, 0.3])
+    const b = paint([0.4, 0.5, 0.6])
+    lined(a)
+    lined(b)
+    expect((compile(a).uniforms.lining.value as THREE.Vector3).toArray()).toEqual([0.1, 0.2, 0.3])
+    expect((compile(b).uniforms.lining.value as THREE.Vector3).toArray()).toEqual([0.4, 0.5, 0.6])
+  })
+
+  it('leaves alone a material drawn one side only or without a sound lining', () => {
+    const cases: [string, THREE.MeshStandardMaterial][] = [
+      ['front side', paint([0.03, 0.033, 0.036], THREE.FrontSide)],
+      ['no lining', paint(undefined)],
+      ['two channels', paint([0.03, 0.033])],
+      ['four channels', paint([0.03, 0.033, 0.036, 1])],
+      ['a string', paint(['0.03', 0.033, 0.036])],
+      ['not finite', paint([0.03, Number.NaN, 0.036])],
+      ['not a list', paint({ r: 0.03, g: 0.033, b: 0.036 })],
+    ]
+    for (const [name, m] of cases) {
+      const before = m.onBeforeCompile
+      expect(lined(m), name).toBe(false)
+      expect(m.onBeforeCompile, name).toBe(before)
+    }
   })
 })
 

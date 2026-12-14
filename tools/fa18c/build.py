@@ -381,6 +381,13 @@ COLOURS = {"paint": (0.42, 0.45, 0.48, 1), "team": (0.42, 0.45, 0.48, 1),
 FINISHES = dict(LAYOUT["paint"]["gear"], red=LAYOUT["scoop"]["red"])
 COLOURS.update({name: linear(c) for name, c in FINISHES.items()})
 ATLASED = ("paint", "team") + tuple(FINISHES)   # the materials the atlas paints
+# The skin's inside: its back faces, seen from the seat round the canopy's
+# rim, its bow and the sills, and through any opening, in the cockpit's
+# lusterless black (layout.panel finishes black; MIL-C-8779E lays the canopy
+# and windshield framing FS 37038), not the outside's paint lit from behind.
+# Written, linear, into the material's extras as `lining`, which the engine
+# draws on every back face (game/model.ts lined)
+LINING = {"paint": LAYOUT["panel"]["finishes"]["colours"]["black"]}
 
 
 def material(name):
@@ -391,6 +398,8 @@ def material(name):
 		m.use_nodes = True
 		m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = COLOURS[name]
 		m.diffuse_color = COLOURS[name]
+		if name in LINING:
+			m["lining"] = [round(c, 5) for c in linear(LINING[name])[:3]]
 		if name in GLASS:
 			# the exporter writes alpha from the shader's Alpha input, never
 			# from the colour's fourth value: set there, it marks the
@@ -1914,6 +1923,58 @@ def glass_edge(vertices, entries):
 	return out
 
 
+FINER = 8   # the canopy's and windscreen's loft faces split this many ways across each column (finer())
+
+
+def centripetal(p0, p1, p2, p3, t):
+	# The point t of the way from p1 to p2 on the centripetal Catmull-Rom
+	# curve through the four points (Barry and Goldman's pyramid)
+	knots = [0.0]
+	for a, b in ((p0, p1), (p1, p2), (p2, p3)):
+		knots.append(knots[-1] + max((b - a).length, 1e-9) ** 0.5)
+	t0, t1, t2, t3 = knots
+	u = t1 + (t2 - t1) * t
+	mix = lambda a, b, ta, tb: a * ((tb - u) / (tb - ta)) + b * ((u - ta) / (tb - ta))
+	a1, a2, a3 = mix(p0, p1, t0, t1), mix(p1, p2, t1, t2), mix(p2, p3, t2, t3)
+	return mix(mix(a1, a2, t0, t2), mix(a2, a3, t1, t3), t1, t2)
+
+
+def finer(vertices, n, glazed):
+	# The canopy's and windscreen's loft quads (each `glazed` as its ring and
+	# column) split FINER ways across their columns, the new points on the
+	# centripetal curve through each ring's own points: at the half-ring's 48
+	# columns the bow's arch and its frame's edge drew as a polygon from the
+	# seat, a foot away. A ring's edge is split only where glazed faces lie on
+	# both its sides, so the body's faces beside them keep their edges whole and
+	# no crack opens between the meshes; where one side is the body, the face
+	# fans from the edge kept whole. Adds to vertices; returns a function from
+	# a loft quad to its pieces, wound as it is
+	made = {}
+
+	def run(r, i):
+		# the ring's points from column i to the next: its own two and those between
+		if (r, i) not in made:
+			p = [vertices[r * n + (i + j) % n] for j in (-1, 0, 1, 2)]
+			made[(r, i)] = list(range(len(vertices), len(vertices) + FINER - 1))
+			vertices.extend(centripetal(*p, k / FINER) for k in range(1, FINER))
+		return [r * n + i] + made[(r, i)] + [r * n + (i + 1) % n]
+
+	def pieces(face):
+		r, i = divmod(face[0], n)
+		low = run(r, i) if (r - 1, i) in glazed else [face[0], face[1]]
+		high = run(r + 1, i) if (r + 1, i) in glazed else [face[3], face[2]]
+		if len(low) == len(high) == 2:
+			return [face]
+		if len(low) == len(high):
+			return [(low[k], low[k + 1], high[k + 1], high[k]) for k in range(FINER)]
+		half = FINER // 2
+		if len(high) == 2:
+			return [(low[k], low[k + 1], high[0] if k < half else high[1]) for k in range(FINER)] + [(low[half], high[1], high[0])]
+		return [(low[0] if k < half else low[1], high[k + 1], high[k]) for k in range(FINER)] + [(low[0], low[1], high[half])]
+
+	return pieces
+
+
 def canopy(stations, rings):
 	# Splits the fuselage loft into the body, the fixed windscreen and the
 	# canopy (facts.json layout.canopy, located on the reference photo). Each
@@ -1922,7 +1983,9 @@ def canopy(stations, rings):
 	# centreline at its front base. The canopy carries its bow (its first
 	# BOW_FRAME inches) and its sill rail (the lowest column of the glass) in
 	# paint. The rings at the bow and the aft end lean as the photos show
-	# (leaned()), so both edges run from their top to the sill's ends.
+	# (leaned()), so both edges run from their top to the sill's ends. The
+	# glazing's faces are split finer across the columns than the body's
+	# (finer()).
 	layout = LAYOUT["canopy"]
 	front, bow, back = layout["windscreen"]["station"], layout["bow"]["station"], layout["aft"]["station"]
 	half = len(ANGLES)
@@ -1971,6 +2034,13 @@ def canopy(stations, rings):
 		else:
 			frame = station < bow + BOW_FRAME or max(columns) == limit
 			groups["canopy"].append((face, "paint" if frame else "glass"))
+	# the glazing's faces split across their columns (finer()), each piece
+	# keeping its face's finish: a loft quad's first corner is its ring and
+	# column
+	glazed = {divmod(face[0], n) for name in ("windscreen", "canopy") for face, _ in groups[name]}
+	pieces = finer(vertices, n, glazed)
+	for name in ("windscreen", "canopy"):
+		groups[name] = [(piece, kind) for face, kind in groups[name] for piece in pieces(face)]
 	groups["body"] += tunnels
 	groups["canopy"] = glass_edge(vertices, groups["canopy"])
 	# the skin under the canopy's rim (its sill, its aft end, its bow at the
@@ -8583,6 +8653,17 @@ def pilot_seated():
 	return [NODES[n] for n in ("cockpit_panels",) if n in NODES]
 
 
+def swatched(o):
+	# Each face's finish, read off the swatch its UVs stand on
+	# (detailed.swatch()): its swatch's place in the grid, from 1, which is the
+	# finish's index in the finishes' order. paint_simple() and paint_pilot()
+	# lay it on the faces as the attribute `finish` the bakes read, so their
+	# keys take it too: a part given another finish bakes again
+	grid = detailed.GRID
+	layer = o.data.uv_layers.active
+	return [float(int(layer.data[f.loop_indices[0]].uv[1] * grid) * grid + int(layer.data[f.loop_indices[0]].uv[0] * grid) + 1) for f in o.data.polygons]
+
+
 def pilot_key():
 	# The pilot's bakes' key: his faces, the simple cockpit's within the
 	# occlusion's reach of him, the reach, the atlas's size, the samples and
@@ -8592,7 +8673,8 @@ def pilot_key():
 	key.meshes([NODES["pilot"]])
 	key.surroundings([NODES["pilot"]], pilot_seated(), spec["reach"] * INCH, INCH)
 	key.add(spec["atlas"], spec["reach"], spec["samples"])
-	key.code(pilot_bakes, baking, texels)
+	key.add(swatched(NODES["pilot"]), sorted(detailed.FINISHES))
+	key.code(pilot_bakes, baking, texels, swatched)
 	return key
 
 
@@ -8680,7 +8762,8 @@ def simple_key():
 	key.meshes(parts)
 	key.surroundings(parts, [NODES["pilot"]] if "pilot" in NODES else [], spec["reach"] * INCH, INCH)
 	key.add({k: spec[k] for k in ("atlas", "margin", "reach", "cavity", "bevel", "samples")})
-	key.code(simple_bakes, detailed.maps, detailed.banded, baking, texels)
+	key.add([[o.name, swatched(o)] for o in sorted(parts, key=lambda o: o.name)], sorted(detailed.FINISHES))
+	key.code(simple_bakes, detailed.maps, detailed.banded, baking, texels, swatched)
 	return key
 
 
@@ -8724,10 +8807,8 @@ def paint_simple(key, folder=None):
 	if not parts:
 		return
 	names = sorted(detailed.FINISHES)
-	grid = detailed.GRID
 	for o in parts:
-		layer = o.data.uv_layers.active
-		faces = [float(int(layer.data[f.loop_indices[0]].uv[1] * grid) * grid + int(layer.data[f.loop_indices[0]].uv[0] * grid) + 1) for f in o.data.polygons]
+		faces = swatched(o)
 		for old in list(o.data.uv_layers):
 			o.data.uv_layers.remove(old)
 		o.data.uv_layers.new(name="UVMap")
@@ -8797,10 +8878,7 @@ def paint_pilot(key, folder=None):
 	size = spec["atlas"]
 	o = NODES["pilot"]
 	names = sorted(detailed.FINISHES)
-	# each face's finish, read off the swatch its UVs stand on (detailed.swatch())
-	layer = o.data.uv_layers.active
-	grid = detailed.GRID
-	faces = [float(int(layer.data[f.loop_indices[0]].uv[1] * grid) * grid + int(layer.data[f.loop_indices[0]].uv[0] * grid) + 1) for f in o.data.polygons]
+	faces = swatched(o)
 	attribute = o.data.attributes.get("finish") or o.data.attributes.new("finish", "FLOAT", "FACE")
 	attribute.data.foreach_set("value", faces)
 	for old in list(o.data.uv_layers):
@@ -10680,9 +10758,10 @@ def main():
 		Path(keys).write_text(json.dumps({"paint": jet_key(parts, stencil_frames()).hex(), "stores": store_key(stored, parts).hex(), "pilot": pilot_key().hex(), "simple": simple_key().hex()}))
 		return
 	if "--draft" not in args:
+		cache.temporary(Path(out[0]).resolve().parent)
 		paint(Path(out[0]).parent, folder)
 	bpy.ops.export_scene.gltf(filepath=out[0], export_format="GLB", export_yup=True, use_selection=False,
-		export_apply=False, export_animations=False, export_extras=False)
+		export_apply=False, export_animations=False, export_extras=True)   # extras: the paint's lining (LINING)
 	# the mechanisms' stroke times (the hook's swing from centre to either
 	# stop), the rudders' toe-in and the hook's sideways travel each way, for
 	# the engine (layout.motion)

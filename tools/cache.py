@@ -16,7 +16,7 @@
 # face, found by those cycles.
 #
 # Runs inside Blender (bpy).
-import hashlib, inspect, itertools, json, math, os, shutil
+import atexit, hashlib, inspect, itertools, json, math, os, shutil, tempfile
 from pathlib import Path
 
 import bpy
@@ -221,6 +221,19 @@ def uvs(o, uv=None):
 		loops = starts[p] + (np.arange(len(face)) + k) % len(face)
 		out.append((face, loops, None if uv is None else uv[loops]))
 	return out
+
+
+def temporary(directory):
+	# Blender's temporary folder moved to a new folder in `directory`, removed
+	# when Blender exits; call it after read_factory_settings, which puts it
+	# back. A bake larger than one Cycles tile (2048 by 2048 texels: an atlas's
+	# band with its margin) writes each tile's buffers there before joining
+	# them, and /tmp may be held in memory, where they count against a build's
+	# memory as data that cannot be dropped
+	folder = Path(tempfile.mkdtemp(prefix="blender-", dir=directory))
+	bpy.context.preferences.filepaths.temporary_directory = str(folder)
+	atexit.register(shutil.rmtree, folder, True)
+	return folder
 
 
 def entry(folder, group, key):

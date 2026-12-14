@@ -121,6 +121,21 @@ def slab(centre, right, up, normal, width, height, depth):
 	return prism(corners, centre, normal.normalized(), depth)
 
 
+def oval(right, up, width, height, corner, normal, steps=5):
+	# a rectangle's outline width either side along right and height either
+	# side along up, its corners rounded to corner, counter-clockwise seen
+	# from where normal points (prism())
+	outline = []
+	for sx, sy, start in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+		centre = right * (sx * (width - corner)) + up * (sy * (height - corner))
+		for k in range(steps + 1):
+			angle = math.radians(start + 90 * k / steps)
+			outline.append(centre + right * (corner * math.cos(angle)) + up * (corner * math.sin(angle)))
+	if right.cross(up).dot(normal) < 0:
+		outline.reverse()
+	return outline
+
+
 def disc(centre, right, up, normal, radius, depth, sides=20):
 	# a cylinder standing depth along normal, its seam on right
 	ring = [right * (radius * math.cos(2 * math.pi * k / sides)) + up * (radius * math.sin(2 * math.pi * k / sides)) for k in range(sides)]
@@ -1176,6 +1191,8 @@ def panel(c, layout):
 		pedals(c, layout["pedals"])
 	if "canopy" in layout:
 		canopy(c, layout["canopy"])
+	if "arch" in layout:
+		arch(c, layout["arch"])   # its cover rides the canopy's joints
 	if "throttles" in layout:
 		throttles(c, layout["throttles"], layout["modules"])
 	governed(c, layout.get("rests", {}).get("joints", {}))
@@ -1280,18 +1297,6 @@ def hood(c, spec, meets):
 		# through the sliver into the nose
 		skirt = spec.get("skirt", 0) * INCH
 		top = ([base[i] - UP * skirt] if skirt else []) + [base[i], base[i].lerp(roll[0], 0.5)]
-		if "hidden" in spec:
-			# past the lip the top falls below the sight line over it from the
-			# highest viewpoint that sees nothing of it, down to the base's
-			# height, then runs forward to the base
-			view = at(*spec["hidden"])
-			drop = roll[0] - view
-			if drop.z < 0:
-				knee = roll[0] + drop * ((base[i].z - roll[0].z) / drop.z)
-				# only where the fold falls between the lip and the base: inboard
-				# of the base and aft of it, never out through the cockpit's side
-				if abs(knee.y) <= abs(base[i].y) and knee.x <= max(base[i].x, roll[0].x) and knee.x >= min(base[i].x, roll[0].x):
-					top[-1] = knee
 		face = meets["left" if aft[i].y >= 0 else "right"]   # Blender's y is port
 		foot = roll[-1] - face.normal * (roll[-1] - face.centre).dot(face.normal)
 		columns.append(top + roll + [foot])
@@ -1735,13 +1740,13 @@ def seat(c, spec):
 	if sum(a.cross(b).dot(-PORT) for a, b in zip(points, points[1:] + points[:1])) < 0:
 		points.reverse()
 	c.piece("cockpit", prism(points, at(low, h["bottom"], -h["half"]), -PORT, 2 * h["half"] * INCH), finish=h.get("finish", "black"))
+	breakers = h.get("breakers")
+	if breakers:
+		for plate in breaker(breakers, h, face):
+			c.piece("cockpit", plate, finish=breakers.get("finish", "black"))
 	rest = h.get("headrest")
 	if rest:
-		pad = [(face(rest["bottom"]) - rest["thickness"], rest["bottom"]), (face(rest["bottom"]), rest["bottom"]), (face(rest["top"]), rest["top"]), (face(rest["top"]) - rest["thickness"], rest["top"])]
-		points = [at(f, w, 0) - at(*pad[0], 0) for f, w in pad]
-		if sum(a.cross(b).dot(-PORT) for a, b in zip(points, points[1:] + points[:1])) < 0:
-			points.reverse()
-		c.piece("cockpit", prism(points, at(*pad[0], -rest["half"]), -PORT, 2 * rest["half"] * INCH), finish=rest.get("finish", "cushion"))
+		c.piece("cockpit", headrest(rest, face), finish=rest.get("finish", "cushion"))
 	handle = spec["handle"]
 	top, width, height, tube = at(*handle["top"]), handle["width"], handle["height"], handle["tube"]
 	c.joint("seat_ejection", top - UP * ((height - tube) * INCH), "slide", UP, "cockpit.seat_ejection", [[0, 0], [1, handle["travel"] * INCH]], parent=bucket_bone, positions=2)   # hinged between its legs' feet
@@ -1840,15 +1845,77 @@ def seat(c, spec):
 		c.grip(name, where, max(tab["size"]) / 2 * INCH)
 
 
+def breaker(spec, h, face):
+	# The canopy breakers at the headbox's top corners: on each side a plate
+	# `thickness` thick, its outer face `inset` inside the side's plane, its
+	# front edge on the headbox's raked face (as far behind it as the inset)
+	# rising `rise` above the top, its top edge falling aft to the top over
+	# `length`. Sunk a tenth of an inch into the top, so the plate and the
+	# headbox share no face
+	top, sink, inset = h["top"], 0.1, spec.get("inset", 0.03)
+
+	def front(wl):
+		return face(wl) + inset
+
+	outline = [(front(top - sink), top - sink), (front(top) + spec["length"], top - sink), (front(top) + spec["length"], top), (front(top + spec["rise"]), top + spec["rise"])]
+	points = [at(f, w, 0) - at(*outline[0], 0) for f, w in outline]
+	if sum(a.cross(b).dot(-PORT) for a, b in zip(points, points[1:] + points[:1])) < 0:
+		points.reverse()
+	plates = []
+	for side in (-1, 1):
+		outer = side * (h["half"] - inset)
+		inner = outer - side * spec["thickness"]
+		plates.append(prism(points, at(*outline[0], min(outer, inner)), -PORT, spec["thickness"] * INCH))
+	return plates
+
+
+def headrest(rest, face):
+	# The headrest pad on the headbox's raked face (face(wl), the face's
+	# station at a waterline): thickness inches proud of it, half either side,
+	# from bottom to top. A cushion: its front edges, its top's and its
+	# bottom's, rounded round inches, so a section level across it near the
+	# top or bottom is the pad's drawn in by the rounding. Its back stands a
+	# tenth of an inch inside the headbox, so the two never share a face
+	r, depth, half = rest.get("round", 0.0), rest["thickness"], rest["half"]
+	bottom, top = rest["bottom"], rest["top"]
+	if r <= 0:
+		pad = [(face(bottom) - depth, bottom), (face(bottom), bottom), (face(top), top), (face(top) - depth, top)]
+		points = [at(f, w, 0) - at(*pad[0], 0) for f, w in pad]
+		if sum(a.cross(b).dot(-PORT) for a, b in zip(points, points[1:] + points[:1])) < 0:
+			points.reverse()
+		return prism(points, at(*pad[0], -half), -PORT, 2 * half * INCH)
+	if r > min(depth, half, (top - bottom) / 2):
+		raise ValueError(f"headrest: its rounding ({r} in) is more than its thickness, half width or half height allow")
+	steps = [math.radians(a) for a in (80, 60, 40, 20, 0)]   # down from the cap's flat to the full section; the cap keeps a sixth of the radius, so no face collapses
+	levels = [(bottom + r - r * math.sin(a), r * math.cos(a)) for a in steps] + [(top - r + r * math.sin(a), r * math.cos(a)) for a in reversed(steps)]
+	rings = []
+	for wl, bend in levels:
+		d, w = depth - r + bend, half - r + bend   # the section's depth and half width, its front corners rounded bend inches
+		section = [(-0.1, -w)]
+		section += [(d - bend + bend * math.sin(a), -w + bend - bend * math.cos(a)) for a in (math.pi / 2 * j / 4 for j in range(5))]
+		section += [(d - bend + bend * math.cos(a), w - bend + bend * math.sin(a)) for a in (math.pi / 2 * j / 4 for j in range(5))]
+		section.append((-0.1, w))
+		rings.append([at(face(wl) - fore, wl, across) for fore, across in section])
+	ring = rings[0]
+	if sum(a.cross(b).dot(UP) for a, b in zip(ring, ring[1:] + ring[:1])) < 0:   # counter-clockwise seen from above, as loft caps it
+		rings = [list(reversed(r_)) for r_ in rings]
+	return loft(rings)
+
+
 def canopy(c, spec):
 	# What the canopy carries inside its bow (layout.panel canopy): the three
-	# rear-view mirrors and the chart light, on joints that move as the
+	# rear-view mirrors, the chart light, the LOCK and SHOOT lights' box and
+	# the two hand-holds, on joints that move as the
 	# exterior's canopy does (layout.motion canopy: slid aft and up to unlatch,
 	# then swung up about its hinge at its aft top), from the canopy's own drive
 	# (cockpit.canopy, 0 shut to 1 open), and lifted out of sight once it is
 	# jettisoned (cockpit.canopy_gone 1: a bone cannot hide the skinned mesh's
-	# vertices, so it carries them away). Each mirror faces the design eye, its
-	# glass in a black frame on a stalk to the bow
+	# vertices, so it carries them away). Each mirror is set as a pilot sets
+	# his (mirrors set): turned to send the design eye's sight line to its
+	# middle on along its setting, the centre one dead aft over the headrest,
+	# each side one level and out to its own side, as the engine sets its live
+	# glass (mirror_setting), so that glass lies on this one; its glass in a
+	# black frame on a stalk to the bow's frame
 	motion = FACTS["layout"]["motion"]["canopy"]["value"]
 	hinge = at(motion["hinge"][0], motion["hinge"][1], 0)
 	slide = AFT * (motion["slide"] * INCH) + UP * (motion["rise"] * INCH)
@@ -1857,18 +1924,70 @@ def canopy(c, spec):
 	c.joint("canopy_gone", hinge, "slide", UP, "cockpit.canopy_gone", [[0, 0], [1, spec["gone"]]], parent="canopy_frame", flown=True)
 	eye = at(FACTS["layout"]["eye"]["station"], FACTS["layout"]["eye"]["waterline"], 0)
 	m = spec["mirrors"]
-	w, h = m["size"]
-	for centre in m["centres"]:
+	setting = m["set"]
+	for k, centre in enumerate(m["centres"]):
+		w, h = m["sizes"][k]
 		middle = at(*centre)
-		face = (eye - middle).normalized()
+		if abs(centre[2]) < setting["middle"]:
+			toward = AFT * math.cos(math.radians(setting["above"])) + UP * math.sin(math.radians(setting["above"]))
+		else:
+			toward = AFT * math.cos(math.radians(setting["out"])) - PORT * math.copysign(math.sin(math.radians(setting["out"])), centre[2])
+		face = ((eye - middle).normalized() + toward).normalized()
 		right = UP.cross(face).normalized()
 		up = face.cross(right)
-		c.piece("cockpit", slab(middle - face * (m["depth"] * INCH), right, up, face, (w + 2 * m["frame"]) * INCH, (h + 2 * m["frame"]) * INCH, m["depth"] * INCH), "canopy_gone", "black")
-		c.piece("cockpit", slab(middle, right, up, face, w * INCH, h * INCH, 0.02 * INCH), "canopy_gone", m.get("glass", "screw"))
+		if m["rolls"][k] and centre[2]:
+			# a side mirror lies along the arch: turned in its own plane, its
+			# top toward the centreline, which leaves its setting as it was
+			inboard = PORT * math.copysign(1.0, centre[2])
+			turns = [Matrix.Rotation(s * math.radians(m["rolls"][k]), 3, face) @ up for s in (1, -1)]
+			up = max(turns, key=lambda u: u.dot(inboard))
+			right = up.cross(face)
+		# its glass rounded at the corners (`corners`; a side one's ends
+		# half round), in a black frame `frame` wider all round and as round;
+		# the engine lays its live glass on the same outline
+		def rounded(width, height, corner):
+			outline = oval(right, up, width * INCH, height * INCH, min(corner, width, height) * INCH, face)
+			return [p for i, p in enumerate(outline) if (p - outline[i - 1]).length > 1e-9]   # a half round end leaves no straight between its corners
+		corner = m["corners"][k]
+		glass = rounded(w / 2, h / 2, corner)
+		c.piece("cockpit", prism(rounded(w / 2 + m["frame"], h / 2 + m["frame"], corner + m["frame"]), middle - face * (m["depth"] * INCH), face, m["depth"] * INCH), "canopy_gone", "black")
+		c.piece("cockpit", prism(glass, middle, face, 0.02 * INCH), "canopy_gone", m.get("glass", "screw"))
 		c.mirrors.append({"at": exported(middle + face * (0.02 * INCH) - c.hinges["canopy_gone"]), "normal": exported(face), "right": exported(right), "up": exported(up),
-			"size": [round(w * INCH, 5), round(h * INCH, 5)], "joint": "canopy_gone"})
-		mount = middle - face * (m["depth"] * INCH) + (FORWARD * m["stalk"][0] + UP * m["stalk"][1]) * INCH
-		c.piece("cockpit", swept([middle - face * (m["depth"] * INCH * 0.5), mount], m["stalk"][2] * INCH, 8), "canopy_gone", "black")
+			"size": [round(w * INCH, 5), round(h * INCH, 5)], "outline": [[round(p.dot(right), 5), round(p.dot(up), 5)] for p in glass], "joint": "canopy_gone"})
+		# its links (`links`: how far along its length from its middle, and
+		# the link's own mount on the bow frame) from its back, and a block
+		# (`blocks`: across and thick) from the middle of its back to its mount
+		mount = m["mounts"][k]
+		length, across = (right, up) if w > h else (up, right)
+		toward = across * (math.copysign(min(w, h) / 4, (at(*mount) - middle).dot(across)) * INCH)   # its back, half way to the edge nearer the bow
+		back = middle - face * (m["depth"] * INCH * 0.5) + toward
+		for offset, end in m["links"][k]:
+			c.piece("cockpit", swept([back + length * (offset * INCH), at(*end)], m["stalk"] * INCH, 8), "canopy_gone", "black")
+		block = m["blocks"][k]
+		if block:
+			start, end = back, at(*mount)
+			axis = (end - start).normalized()
+			side = (length - axis * length.dot(axis)).normalized()
+			normal = side.cross(axis)
+			c.piece("cockpit", slab((start + end) / 2 - normal * (block[1] / 2 * INCH), side, axis, normal, block[0] * INCH, (end - start).length, block[1] * INCH), "canopy_gone", "black")
+	holds = spec.get("handholds")
+	if holds:
+		# a hand-hold either side, a D-shaped loop of bar standing off the bow
+		# frame between its two feet, its grip `reach` in from the line
+		# between them toward the arch's middle (WL 145 on the centreline)
+		for side in (1, -1):
+			a, b = (at(e[0], e[1], side * e[2]) for e in holds["ends"])
+			chord = (b - a).normalized()
+			middle = (a + b) / 2
+			inward = at(0, 145, 0) - middle
+			inward.x = 0.0
+			inward = (inward - chord * inward.dot(chord)).normalized()
+			path = []
+			for s in range(25):
+				t = (1 - math.cos(math.pi * s / 24)) / 2   # closer together at the feet, where the bar turns
+				lift = (1 - abs(2 * t - 1) ** 4) ** 0.25
+				path.append(a + (b - a) * t + inward * (holds["reach"] * lift * INCH))
+			c.piece("cockpit", swept(path, holds["radius"] * INCH, 10), "canopy_gone", "black")
 	box = spec.get("lights")
 	if box:
 		# the LOCK and SHOOT lights' box: its cells stacked down its face, each a
@@ -1906,6 +2025,99 @@ def canopy(c, spec):
 	c.piece("cockpit", disc(base + aim * (light["length"] * INCH), *frame(aim)[:2], aim, light["radius"] * 0.8 * INCH, 0.02 * INCH, 14), "chart_light_tilt", "screw")
 	c.grip("chart_light_pan", base, light["radius"] * 1.2 * INCH)
 	c.grip("chart_light_tilt", base + aim * (light["length"] * INCH / 2), light["radius"] * 1.5 * INCH)
+
+
+def through(points, steps):
+	# a smooth line through points (Catmull-Rom), each span cut into steps
+	ends = [points[0] * 2 - points[1]] + list(points) + [points[-1] * 2 - points[-2]]
+	out = []
+	for i in range(1, len(ends) - 2):
+		p0, p1, p2, p3 = ends[i - 1:i + 3]
+		for k in range(steps if i < len(ends) - 3 else steps + 1):
+			t = k / steps
+			out.append(0.5 * (p1 * 2 + (p2 - p0) * t + (p0 * 2 - p1 * 5 + p2 * 4 - p3) * t * t + (p1 * 3 - p0 - p2 * 3 + p3) * t ** 3))
+	return out
+
+
+def arch(c, spec):
+	# The windscreen's arch inside the bow (layout.panel arch): its aft face
+	# (`finish`) hanging `depth` in inward from the bow, square to the bow's
+	# line in the plane the bow leans in, its inner face (`flange`) running
+	# straight forward from the face's inner edge, as deep under the glass,
+	# to the glass line (`glass`) and closing up to just inside the glass
+	# there, each leg carried straight down to WL `foot` in the rail; a row
+	# of domed bolt heads on the inner face `along` its run from the face,
+	# from foot to foot; and the canopy bow's forward face (`cover`), riding
+	# the canopy, lying on the arch's face while it is shut
+	foot = spec["foot"]
+	lines = []
+	for name in ("bow", "glass"):
+		line = [at(*p) for p in spec[name]]
+		lines.append([at(spec[name][0][0], foot, spec[name][0][2])] + line + [at(spec[name][-1][0], foot, spec[name][-1][2])])
+	steps = 4
+	bow, glass = (through(line, steps) for line in lines)
+	ends = (steps, len(bow) - 1 - steps)   # the bow's own feet, above the legs' runs into the rail
+	left, right, top = lines[0][1], lines[0][-2], lines[0][len(lines[0]) // 2]
+	middle = (left + right) / 2
+	lean = (right - left).cross(top - middle).normalized()   # the bow's plane's normal
+	if lean.dot(AFT) < 0:
+		lean = -lean
+	depth, inset, sunk = spec["depth"] * INCH, spec["inset"] * INCH, 0.06 * INCH
+	cover = spec["cover"]
+	faces, flanges, covers, row, inwards = [], [], [], [], []
+	for i, p in enumerate(bow):
+		along = (bow[min(i + 1, len(bow) - 1)] - bow[max(i - 1, 0)]).normalized()
+		inward = lean.cross(along).normalized()
+		if inward.dot(middle - p) < 0:
+			inward = -inward
+		inwards.append(inward)
+		outer, inner = p + inward * inset, p + inward * depth
+		faces.append([outer, inner, inner - lean * sunk, outer - lean * sunk])
+		# the inner face's solid starts just forward of the face's slab, so the
+		# two never share a face the exporter would take for a duplicate; seen
+		# from the seat its inner side, running straight forward, shows past
+		# the face's inner edge
+		back = lean * (sunk + 0.01 * INCH)
+		ahead = glass[i] + inward * depth
+		flanges.append([outer + inward * (2 * inset) - back, inner - back, ahead, glass[i] + inward * (2 * inset)])
+		row.append((inner - back).lerp(ahead, spec["bolts"]["along"]))
+		if ends[0] <= i <= ends[1]:
+			reach = p + inward * (depth + cover["overlap"] * INCH)
+			gap, thick = lean * (cover["gap"] * INCH), lean * ((cover["gap"] + cover["thickness"]) * INCH)
+			covers.append([outer + gap, reach + gap, reach + thick, outer + thick])
+
+	def wound(rings, path):
+		# each ring counter-clockwise seen along the path, as loft() wants
+		out = []
+		for k, ring in enumerate(rings):
+			along = path[min(k + 1, len(path) - 1)] - path[max(k - 1, 0)]
+			centre = sum(ring, Vector()) / len(ring)
+			out.append(ring if (ring[0] - centre).cross(ring[1] - centre).dot(along) > 0 else list(reversed(ring)))
+		return out
+	c.piece("cockpit", loft(wound(faces, bow)), finish=spec["finish"])
+	c.piece("cockpit", loft(wound(flanges, bow)), finish=spec["flange"])
+	c.piece("cockpit", loft(wound(covers, bow[ends[0]:ends[1] + 1])), "canopy_gone", "black")
+	# the bolts: domes on the inner face at even steps along it, facing into
+	# the cockpit, the row centred between the bow's feet
+	bolts = spec["bolts"]
+	run = row[ends[0]:ends[1] + 1]
+	lengths = [0.0]
+	for a, b in zip(run, run[1:]):
+		lengths.append(lengths[-1] + (b - a).length)
+	pitch = bolts["pitch"] * INCH
+	count = int(lengths[-1] / pitch) + 1
+	start = (lengths[-1] - (count - 1) * pitch) / 2
+	j = 0
+	for k in range(count):
+		s = start + k * pitch
+		while j < len(run) - 2 and lengths[j + 1] < s:
+			j += 1
+		t = (s - lengths[j]) / (lengths[j + 1] - lengths[j])
+		centre = run[j].lerp(run[j + 1], t)
+		i = ends[0] + j
+		run_forward = (flanges[i][2] - flanges[i][1]).normalized()
+		normal = (inwards[i] - run_forward * inwards[i].dot(run_forward)).normalized()   # square to the inner face, into the cockpit
+		c.piece("cockpit", spheroid(centre, normal, bolts["diameter"] / 2 * INCH, 2 * bolts["height"] * INCH, 10, 4), finish=bolts["finish"])
 
 
 def box_between(a, b):
@@ -3171,11 +3383,18 @@ def normalled(baked, names, spec):
 
 
 def paint_key(o, spec):
-	# The bakes' key: the panels' faces, every number the unwrap and bakes
-	# read, the eye's places and the code that unwraps and bakes
+	# The bakes' key: the panels' faces and their finishes, every number the
+	# unwrap and bakes read, the eye's places and the code that unwraps and
+	# bakes
 	import cache
 	key = cache.Key("cockpit")
 	key.meshes([o])
+	# each face's finish (the face attribute `finish` the bakes read, its index
+	# in the finishes' order, from 1), and that order: a part given another
+	# finish bakes again
+	finishes = [0.0] * len(o.data.polygons)
+	o.data.attributes["finish"].data.foreach_get("value", finishes)
+	key.add(finishes, sorted(FINISHES))
 	key.add({k: spec[k] for k in ("atlas", "margin", "hidden", "head", "reach", "cavity", "bevel", "samples")}, [list(e) for e in eyes()])
 	key.code(bakes, maps, banded, unwrapped, islands, seen, eyes, texels)
 	return key
@@ -3268,6 +3487,8 @@ def main():
 	c.build()
 	painting = "--prototype" not in ARGS and "--parts" not in ARGS and "--draft" not in ARGS
 	if painting:
+		import cache
+		cache.temporary(Path(out[0]).resolve().parent)
 		paint(c, folder)
 	bpy.ops.export_scene.gltf(filepath=out[0], export_format="GLB", export_yup=True, use_selection=False,
 		export_apply=False, export_animations=False, export_extras=False, export_skins=True, export_tangents=painting)

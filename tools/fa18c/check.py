@@ -99,8 +99,9 @@ GUESSES = {
 	"layout.panel.glareshield.note": (1, "user, 2026-12-04: as recommended: the glareshield's top drawn straight from the lip to the windscreen's base, hidden by the lip from the seat and covered by the exterior from outside"),
 	"layout.panel.surfaces.note": (3, "user, 2026-12-06: dark floor, no pedals, as recommended: the knee well's floor and front and the walls below the consoles plain dark surfaces below everything the photos see, every photo looking there showing black shadow; the pedals left out until a photo shows them; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the corner walls closing the space outboard of the knee well and the panel's outboard modules under the glareshield's feet, plain dark surfaces where no photo looks (#346)"),
 	"layout.panel.stick.note": (5, "user, 2026-12-06: as recommended: the grip's fore-aft depth, which no photo sees from the side, kept as built (the handle 0.8 of its measured width, the switch head two thirds), to revisit if a side photo turns up; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the stick's pivot 12 in below its floor fitting, its fore and aft travel and its boot, no photo or source showing them (NATOPS 11.1.7 gives only the lateral travel); and the grip's switches' places but the release button's; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the sensor switch's left and right as up and down its face (2026-12-07)"),
-	"layout.panel.seat.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the seat's cushion behind its measured front corner, the notch, bucket, side plates, back pad, the headbox's depth, width and bottom, the headrest, the ejection handle loop's size and bands, and the emergency oxygen, SAFE/ARMED and manual override handles' places, the photos fixing only the cushion's corner and the headbox's front and top, and the handle's top bar read off c1715390 against that corner (0.4 in under it); standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the bucket's travel about its built height, the backpad handle's place and every new handle's, switch's and tab's place and size (2026-12-07)"),
-	"layout.panel.canopy.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the canopy's three mirrors' places, size, frames and stalks and the chart light's place and size, NATOPS naming the light's mount only as the canopy arch"),
+	"layout.panel.seat.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the seat's cushion behind its measured front corner, the notch, bucket, side plates, back pad, the headbox's depth, width and bottom, the headrest and its edges' radius (2026-12-13), the canopy breakers' size (2026-12-13), the ejection handle loop's size and bands, and the emergency oxygen, SAFE/ARMED and manual override handles' places, the photos fixing only the cushion's corner and the headbox's front and top, and the handle's top bar read off c1715390 against that corner (0.4 in under it); standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the bucket's travel about its built height, the backpad handle's place and every new handle's, switch's and tab's place and size (2026-12-07)"),
+	"layout.panel.arch.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the windscreen arch's depth inward from the bow (0.7 in, between c11609711's fits of 0.5 in bare and 0.9 in behind a dark seal no photo resolves), the bolts' size, the foot's casting left out, and the canopy bow's forward plate covering the arch's face with the canopy shut (2026-12-13)"),
+	"layout.panel.canopy.note": (1,"standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the bow fittings' places read along the arch from three photos of the raised canopy (2026-12-12), but the mirrors' heights and the side ones' length, their frames, depths and stalks, the hand-holds' reach and bar, the lights' box's size and the chart light's size, no photo measuring them; the mirrors' corners, the side ones' three links and the centre one's arms and block placed along the mirror and the arch (2026-12-13, #1), the photos showing their number but not their sizes"),
 	"layout.panel.pedals.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the rudder pedals' places, plates, arms and travel, no photo seeing them in the knee well; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the pedal reach adjustment's 4 in range"),
 	"layout.panel.modules.console_left_front.note": (3, "user, 2026-12-07: as recommended: the throttle quadrant's legend strips ending 0.3 in ahead of their first screws, as the FRICTION strip ends past its last; the MAX/MIL/IDLE strip's and the outboard slot's aft ends, under the grips in every photo, level with the FRICTION strip's and the inboard slot's; and the friction lever's arm (0.15 in wide) and knob (0.15 by 0.3 in, 0.5 in proud) on its root and tip; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the POSITION knob, STROBE and INTR WING switches, the PROBE and GAIN guards and the friction lever's swing (2026-12-07); standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): FIRE TEST's knob and legends 0.6 in aft, clear of the left vertical panel's refitted foot (#319)"),
 	"layout.panel.paint.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the cockpit panels' mottle, dust and wear, the occlusion's floor, the cushions' weave groove and depth and the head's lean for what the seat sees, the photos showing dust, worn edges and the weave but no measure of them (2026-12-11, #347)"),
@@ -981,6 +982,40 @@ def turns(h, noise=0.05):
 	return out
 
 
+def arch(points, spread=75.0, spacing=0.05, step=0.25, reach=2):
+	# The most a single skin's section (source points, FS WL BL) turns at one
+	# place beyond its own curve, in degrees, over the part within `spread`
+	# degrees of its top seen from the section's middle: the points taken
+	# round that middle in order, those within `spacing` inches of the last
+	# kept merged (a face's diagonal cuts it a second time), resampled every
+	# `step` inches along it, and each turn between the chords taken against
+	# the median of those within `reach` either side. A polygon's corner
+	# shows; the section's own curve does not, nor the fold between a thin
+	# face's two triangles, a few thousandths of an inch off it, which turned
+	# the cut 2-5 deg from one edge to the next all over a smooth arch
+	if len(points) < 3:
+		return math.inf
+	p = np.asarray(points, float)[:, 1:]
+	middle = p.mean(axis=0)
+	angle = np.degrees(np.arctan2(p[:, 1] - middle[1], p[:, 0] - middle[0]))
+	p = p[np.argsort(angle)][np.abs(np.sort(angle)) <= spread]
+	kept = [p[0]] if len(p) else []
+	for q in p[1:]:
+		if np.hypot(*(q - kept[-1])) >= spacing:
+			kept.append(q)
+	if len(kept) < 3:
+		return math.inf
+	kept = np.array(kept)
+	length = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(kept, axis=0).T))])
+	along = np.arange(0.0, length[-1], step)
+	if len(along) < 3:
+		return math.inf
+	q = np.stack([np.interp(along, length, kept[:, 0]), np.interp(along, length, kept[:, 1])], axis=1)
+	runs = np.diff(q, axis=0)
+	turns = np.degrees(np.diff(np.unwrap(np.arctan2(runs[:, 1], runs[:, 0]))))
+	return float(max(abs(t - np.median(turns[max(0, i - reach):i + reach + 1])) for i, t in enumerate(turns)))
+
+
 def interp(keys, x):
 	# a joint's schedule read at x: piecewise linear, held at the ends
 	return float(np.interp(x, [k[0] for k in keys], [k[1] for k in keys]))
@@ -1775,6 +1810,30 @@ def glass(jet):
 	for part, worn in (("windscreen", ["windscreen"]), ("canopy", ["glass", "paint"])):
 		got = wears(jet, part)
 		yield result("layout.glass", f"{part} wearing {', '.join(worn)}" + ("" if got == worn else f" (it wears {', '.join(got)})"), 1, int(got == worn), 0, "")
+
+
+def lining(jet):
+	# The skin's inside (build.py LINING): the paint, double-sided, carries
+	# the cockpit's black (layout.panel finishes black), linear, as its extras'
+	# `lining`, which the engine draws on its back faces; and nothing else in
+	# the file carries extras but the exporter's names for a mesh's shape keys
+	# (`targetNames`, the flex morph's, which three.js reads), so it writes no
+	# stray custom property
+	data = Path(jet.path).read_bytes()
+	length = int.from_bytes(data[12:16], "little")
+	gltf = json.loads(data[20:20 + length])
+	materials = {m.get("name"): m for m in gltf.get("materials", [])}
+	paint = materials.get("paint", {})
+	c = np.asarray(FACTS["layout"]["panel"]["finishes"]["colours"]["black"], float) / 255
+	want = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+	got = np.asarray(paint.get("extras", {}).get("lining", (math.inf,) * 3), float)
+	yield result("layout.glass", "paint's lining off the cockpit's black, linear", 0.0, float(np.abs(got - want).max()) if got.shape == want.shape else math.inf, 0.002, "")
+	yield result("layout.glass", "paint double-sided, so its lining draws", 1, int(bool(paint.get("doubleSided"))), 0, "")
+	stray = [f"{kind} {item.get('name', index)}" for kind in ("scenes", "nodes", "meshes", "materials", "skins", "textures", "images")
+		for index, item in enumerate(gltf.get(kind, [])) if item.get("extras") and not (kind == "materials" and item.get("name") == "paint" and set(item["extras"]) == {"lining"})
+		and not (kind == "meshes" and set(item["extras"]) == {"targetNames"})]
+	stray += ["asset"] * bool(gltf.get("asset", {}).get("extras")) + ["file"] * bool(gltf.get("extras"))
+	yield result("layout.glass", f"extras on anything but the paint's lining{': ' + ', '.join(stray[:6]) if stray else ''}", 0, len(stray), 0, "items")
 
 
 def wears(jet, name):
@@ -4706,7 +4765,9 @@ def checks(jet, only=(), seen=None):
 		panels = jet.points(["cockpit_panels"])
 		box = ck["headbox"]
 		near = panels[(panels[:, 0] > min(p[0] for p in box) - 6) & (panels[:, 0] < max(p[0] for p in box) + 1) & (np.abs(panels[:, 2]) < ck["widths"]["headbox"] + 2) & (panels[:, 1] > box[0][1])]
-		yield result("layout.cockpit", "seat's headbox top", max(p[1] for p in box), near[:, 1].max(), 0.6, "WL in")
+		breakers = F["layout"]["panel"]["seat"]["headbox"].get("breakers")
+		inboard = near if not breakers else near[np.abs(near[:, 2]) < ck["widths"]["headbox"] - breakers.get("inset", 0.03) - breakers["thickness"] - 0.1]   # the top itself, inboard of the canopy breakers rising at its corners
+		yield result("layout.cockpit", "seat's headbox top", max(p[1] for p in box), inboard[:, 1].max(), 0.6, "WL in")
 		head = near[near[:, 1] > max(p[1] for p in box) - 0.5]   # its top face, above the headrest pad's top (0.7 in under it)
 		yield result("layout.cockpit", "seat's headbox top's front", box[1][0], head[:, 0].min(), 0.8, "FS in")
 		yield result("layout.cockpit", "seat's headbox top's aft end", box[2][0], head[:, 0].max(), 0.8, "FS in")
@@ -5630,6 +5691,15 @@ def checks(jet, only=(), seen=None):
 		yield result("layout.canopy", "windscreen's front base", c["windscreen"]["station"], screen[:, 0].min(), 0.6, "FS in")
 		bow = jet.cut(["canopy", "windscreen"], [c["bow"]["station"], 100, 0], [1, 0, 0])
 		yield result("layout.canopy", "bow's top", c["bow"]["waterline"], bow[:, 1].max(), 0.4, "WL in")
+		# the glazing's arch drawn smooth from the seat, a foot from the bow:
+		# no section every half inch through the windscreen's last 6 in, nor
+		# through the bow's frame and the glass to a foot aft of it, turning
+		# at one place beyond its own curve (built at the loft's columns, the
+		# frame's edge turned 11-12 deg at each)
+		bow = c["bow"]["station"]
+		for name, first, last in (("windscreen", bow - 6, bow - 0.5), ("canopy", bow + 0.5, bow + 12)):
+			turn = max(arch(jet.cut([name], [station, 100, 0], [1, 0, 0])) for station in np.arange(first, last + 0.01, 0.5))
+			yield result("layout.canopy", f"{name}'s sections over FS {first:g}-{last:g} turning at one place beyond their curve, the most", 0.0, turn, 2.5, "deg")
 		yield result("layout.surfaces", "inboard leading-edge flap's outer end", L["surfaces"]["lef"]["inner"][1],
 			jet.points(["flap_leading_inner_right"])[:, 2].max(), 0.5, "BL in")
 		yield result("layout.surfaces", "aileron's outer end", L["surfaces"]["aileron"][1], jet.points(["aileron_right"])[:, 2].max(), 0.5, "BL in")
@@ -7748,6 +7818,7 @@ def checks(jet, only=(), seen=None):
 	yield from guard("layout.wells", "wells", wells)
 	yield from guard("layout.lights", "lenses", lambda: lenses(jet))
 	yield from guard("layout.glass", "glass", lambda: glass(jet))
+	yield from guard("layout.glass", "lining", lambda: lining(jet))
 
 	for drive, steps in SWEPT.items():
 		for variant in HELD.get(drive, [("", {})]):

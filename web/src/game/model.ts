@@ -232,6 +232,39 @@ export function finish(m: THREE.MeshStandardMaterial): void {
   m.roughness = 0.88
 }
 
+// lined draws a double-sided material's back faces in the colour its build
+// wrote into the material's extras as `lining` (linear RGB): the inside of a
+// skin, seen from the seat round the canopy's rim, its bow and the sills, is
+// the cockpit's black, not the outside's paint lit from behind. A back face
+// takes the plain normal, since the normal map is the outside's. Answers
+// whether the material is lined.
+export function lined(m: THREE.MeshStandardMaterial): boolean {
+  const lining = m.userData.lining
+  if (
+    m.side !== THREE.DoubleSide ||
+    !Array.isArray(lining) ||
+    lining.length !== 3 ||
+    !lining.every((c) => typeof c === 'number' && Number.isFinite(c))
+  )
+    return false
+  m.onBeforeCompile = function (this: THREE.Material, shader) {
+    shader.uniforms.lining = {
+      value: new THREE.Vector3().fromArray(this.userData.lining),
+    }
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 lining;')
+      .replace(
+        '#include <color_fragment>',
+        '#include <color_fragment>\n\tif ( ! gl_FrontFacing ) diffuseColor.rgb = lining;'
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        '#include <normal_fragment_maps>\n\tif ( ! gl_FrontFacing ) normal = nonPerturbedNormal;'
+      )
+  }
+  return true
+}
+
 // The glass finishes (claude/plans/air-fa18c.md, decision 8 Glass): the
 // canopy's clear acrylic (glass) and the windscreen's gold (windscreen).
 export const GLASS = new Set(['glass', 'windscreen'])
@@ -546,6 +579,7 @@ export async function load(
         m.emissive.setRGB(0, 0, 0) // emissive texture stripped and unrestorable: black it out rather than glow flat white — the untextured-white-fuselage failure
       }
       finish(m)
+      lined(m)
       m.needsUpdate = true
     }
   })

@@ -41,7 +41,8 @@ function faces(): { u: Record<string, Face & Record<string, unknown>>; root: THR
     const u={}, ownship={ group:{ userData:u } }, PIT_NEW_POINTS=points, root=new THREE.Group(), pit_new={ root, windows:[], faces:false };
     const part=new THREE.Mesh(new THREE.BoxGeometry()); part.layers.set(1); root.add(part);   // the cockpit's own meshes, on the ownship's layer
     const pit_glass=cockpit.glass, pit_pane=cockpit.pane, pit_disc=cockpit.disc, PIT_WINDOWS=cockpit.WINDOWS, screen_contrast=(m)=>m, ddi_blit=()=>{};
-    let ifei_dirty=false, ufc_dirty=false; const law_index=200, radalt_inhibited=()=>true, brake_accumulator=2900, LAYER_OWN=1;
+    let ifei_dirty=false, ufc_dirty=false; const law_index=200, radalt_inhibited=()=>true, brake_accumulator=2900, LAYER_OWN=1, LAYER_MIRROR=2;
+    ${lift('mirror_drawn')}
     const gauge_material=(tex)=>new THREE.MeshStandardMaterial({ map:tex, name:"gauge" }), record=(name)=>(...a)=>{ (drawn[name]??=[]).push(a); };
     const standby_draw=record("standby"), rwr_draw=record("rwr"), radalt_draw=record("radalt"), brake_draw=record("brake"), cabin_draw=record("cabin"), clock_draw=record("clock"), pit_mirrors=()=>{}, pit_hud=()=>{};
     ${line('PIT_NEW_DISPLAYS')} ${line('PIT_NEW_WINDOW_SCALE')} ${canvas} ${strip(text)} pit_faces(); return { u, root, drawn };`)(THREE, cockpit, points, drawn)
@@ -89,7 +90,7 @@ function seated(face: Face, dial: string, root: THREE.Group): void {
   face.mesh.position.toArray().forEach((v, k) => expect(v, dial).toBeCloseTo(at.position.getComponent(k), 9))
   expect(face.mesh.quaternion.angleTo(at.quaternion), dial).toBeLessThan(1e-6)
   expect((face.mesh.geometry as THREE.CircleGeometry).parameters.radius, dial).toBe(points.cockpit.dials[dial].radius)
-  expect(face.mesh.layers.mask, dial).toBe(1 << 1)
+  expect(face.mesh.layers.mask, dial).toBe((1 << 1) | (1 << 2)) // the cockpit pass's, and the mirrors' (an opaque face)
 }
 
 describe('the standby attitude indicator', () => {

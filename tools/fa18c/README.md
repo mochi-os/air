@@ -144,7 +144,10 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   steps run evenly along the outline, not round its centre, and the fuselage is split into triangles before
   any panel is cut from it, so panel and skin share them. The canopy's sill, top line and
   leaning bow and aft edge are where the photos put them (`layout.canopy`), the glass's section a
-  superellipse fitted to the photos' outlines; its shell stands a seal's step proud of the loft over a strip
+  superellipse fitted to the photos' outlines, its faces split eight ways across the loft's columns on a
+  curve through the loft's own points (`finer()`), since a foot from the seat the bow's frame showed the
+  columns as a polygon; sweeps of each section's turn beyond its own curve hold the windscreen's last 6 in
+  and the canopy's first foot (`layout.canopy`). Its shell stands a seal's step proud of the loft over a strip
   of skin left under its rim, so it slides aft up the sill and swings about its aft top clear of the skin
   (`layout.motion canopy`, `proud()`). The nose carries the probes, fairings, light strips and blade
   the photos place (`layout.aoa`, `pitot`, `blisters`, `formation`, `blade`; each angle-of-attack probe's plate
@@ -424,7 +427,9 @@ change a mesh.
 The build also unwraps every part into one atlas and bakes its ambient occlusion in Cycles (`paint.png`
 beside OUT.glb), a band of 1,024 rows at a time (`cockpit.py` `banded()`, so the bake holds a quarter of the atlas),
 each island's margin extended `BAKE_MARGIN` texels from its edge (Blender's default margin copies the faces across
-the seam, which may lie in another band), the shading the paint is laid over, its texel-to-texel noise smoothed within each island
+the seam, which may lie in another band; a band with its margin is more than one Cycles tile, whose buffers Cycles
+writes to Blender's temporary folder, so both builds move that folder off /tmp, held in memory here, to a folder
+beside OUT.glb removed when Blender exits: `cache.temporary()`), the shading the paint is laid over, its texel-to-texel noise smoothed within each island
 (`soften()`). An island too narrow to hold a texel centre of its own is lent the texels beside it, each the occlusion
 cast across the strip there (`lend()`, `finish.lent()`), which the smoothing keeps among their own kind and never takes
 for a buried sample. The skin round the thin fittings standing off it (the LEX fences, the blade antennas, the
@@ -683,15 +688,23 @@ It builds the cockpit from `layout.panel` (#305):
 - `surfaces`: the shell (sills, walls, the knee well, the floor), each ruled between two lines;
 - `compass`: the standby compass, a flange and bowl turned and tilted as its facts say, its card a flown drum
   (`compass_card`) turning about the jet's vertical to the heading the engine reads off it (`gauges.compass`);
-- `seat`: the ejection seat's thigh pads round their notch, bucket, side plates, back pad and headbox, and its
-  handles on joints: the ejection handle's banded loop pulled up, the emergency oxygen ring and its reset, SAFE/ARMED
+- `seat`: the ejection seat's thigh pads round their notch, bucket, side plates, back pad and headbox (its
+  headrest a cushion, its front edges rounded all round, and a canopy breaker rising at each top front corner), and its handles on joints: the ejection handle's banded loop pulled up, the emergency oxygen ring and its reset, SAFE/ARMED
   and its locking lever, the manual override and its thumb button, the harness handle lifted then moved, the bucket
   switch and the snubber tabs; all but the headbox ride the bucket's flown slide (`seat_bucket`), the back pad its
   handle's three detents;
 - `pedals`: the rudder pedals sliding fore and aft with the flown rudder (`cockpit.rudder`) on the reach
   adjustment's slide, each plate tipping forward for its toe brake;
-- `canopy`: the mirrors, the chart light (swivelling and tilting) and the LOCK and SHOOT lights' box on joints copying the canopy's own slide and swing (layout.motion canopy,
-  `cockpit.canopy`), carried out of sight when it is jettisoned (`cockpit.canopy_gone`);
+- `canopy`: the mirrors (each its own size, its glass's corners rounded to `corners` and its outline written to the
+  points file for the engine's live glass, a side one turned in its own plane to lie along the arch, on `links` to the
+  bow frame, each with its own mount, and a `blocks` block from its back to its mount), the chart light (swivelling and tilting), the LOCK and SHOOT lights' box and the two
+  hand-holds (`handholds`: D-shaped loops between two feet) on joints copying the canopy's own slide and swing
+  (layout.motion canopy, `cockpit.canopy`), carried out of sight when it is jettisoned (`cockpit.canopy_gone`);
+- `arch`: the windscreen's arch inside its aft edge (`bow`, foot to foot): a face hanging `depth` in from the bow
+  square to it in the plane the bow leans in, an inner face running straight forward from the face's inner edge to
+  the glass line (`glass`, the windscreen a little forward of the bow) and closing up to the glass there, with a
+  row of domed bolt heads `along` its run facing into the cockpit, both legs carried down to WL `foot`, and the
+  canopy bow's forward face lying on the arch's face between the bow's feet, riding the canopy;
 - `glareshield`, `hud`, `stick` (pitch and roll joints about a pivot below its fitting, flown from the hands, and
   its grip's `switches`, each placed by its share up the grip and its side), and `throttles`, each grip a cast body lofted from its side, end and plan
   outlines on its stem (`hull`). A grip's `lever` makes it the joint `throttle_<name>`, swung through its
