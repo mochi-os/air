@@ -801,7 +801,7 @@ describe('the trim reset in a match', () => {
   })
   it('sends the latch, and pays it with the datagram that carries it', () => {
     expect(source).toMatch(/lean:input\.lean\|\|0, reset:reset_owed, onspeed:onspeed_owed,/)
-    expect(source).toMatch(/if\(sequence>0\)\{ [^}]*reset_owed=false; \}/)
+    expect(source).toMatch(/if\(sequence>0\)\{ [^}]*reset_owed=false; bomb_owed=null; \}/)
     expect(source).toMatch(/if\(flight_steps\.value>0\)\{ launch_flag=false; reset_flag=false;/) // the core's own edge, cleared once it has stepped
   })
 })

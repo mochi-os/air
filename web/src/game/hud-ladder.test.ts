@@ -233,12 +233,20 @@ describe('the HUD symbols as figure 2-26 draws them', () => {
 
   it('draws the ghost as the wings and tail without the circle, solid', () => {
     const c = record()
-    new Function('hctx', 'fpm', 'ghost', 'fpm_limited', 'ghost_limited', 'cage', 'bore', 'hs', 'GR', 'glance', 'hud_ladder',
-      `${section('\t// ---- the velocity vector, placed above', '\t// ---- the course line')}`)(c.hctx, [100, 100], [140, 100], false, false, true, [100, 80], 1, 'g', 0, {})
+    new Function('hctx', 'fpm', 'ghost', 'fpm_limited', 'ghost_limited', 'cage', 'bore', 'hs', 'GR', 'glance', 'hud_ladder', 'hud_priority',
+      `${section('\t// ---- the velocity vector, placed above', '\t// ---- the course line')}`)(c.hctx, [100, 100], [140, 100], false, false, true, [100, 80], 1, 'g', 0, {}, false)
     expect(c.arcs.map(([x, y]) => [x, y])).toEqual([[100, 100]])
     const ghost = c.paths.find(path => path.points.some(([, x]) => x > 125))
     expect(ghost?.points.map(([, x, y]) => [x, y])).toEqual([[134, 100], [126, 100], [146, 100], [154, 100], [140, 94], [140, 88]])
     expect(ghost?.dash).toBe(0)
+  })
+
+  it('dots the velocity vector\'s centre while the TDC is at the HUD (#21, the DCS guide)', () => {
+    const c = record()
+    new Function('hctx', 'fpm', 'ghost', 'fpm_limited', 'ghost_limited', 'cage', 'bore', 'hs', 'GR', 'glance', 'hud_ladder', 'hud_priority',
+      `${section('\t// ---- the velocity vector, placed above', '\t// ---- the course line')}`)(c.hctx, [100, 100], null, false, false, true, [100, 80], 1, 'g', 0, {}, true)
+    expect(c.arcs).toEqual([[100, 100, 6], [100, 100, 1.5]])
+    expect(c.paths[c.paths.length - 1]?.end).toBe('fill')
   })
 
   it('ends the horizon bar in short downward ticks, extended or not, and the pitch lines toward the horizon', () => {

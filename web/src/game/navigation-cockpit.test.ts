@@ -61,6 +61,7 @@ const functions = ['magnetic_place', 'magnetic_variation', 'magnetic_frame', 'bu
 function cockpit<T>(body: string, raw = false): T {
   return new Function('navigate', 'THREE', 'communication', 'identification', 'mids', 'helmet', 'earth', 'magnetic', `${world} ${defs} ${functions}
     const hmd=helmet.fresh(false,{ azimuth:0, elevation:0, roll:0 },0);   // the helmet off: the TDC is the displays' (helmet-cockpit.test.ts gives it to the HMD)
+    let hud_priority=false;   // nor the HUD's, which only A/G gives it (#21)
     map_name="MIDWAY ATOLL"; const point=(x,z,more)=>({ x, z, elevation:0, name:"", offset:null, ...more }), keys=(...b)=>{ for(const k of b) ufc_press(k); };
     ${raw ? '' : 'nav_reset(); nav_frame(0.1);'}
     ${body}`)(navigate, THREE, communication, identification, mids, helmet, earth, magnetic) as T
@@ -646,7 +647,7 @@ describe('the steering the HUD shows', () => {
 })
 
 describe('the designated target on the HUD', () => {
-  const block = (/\n\tif\([^\n]*\)\{ const sight=designation_line\(\)[^\n]*\n\t\tif\(at\)\{[^\n]*\} \}\n/.exec(source)?.[0] ?? '') + (/\nfunction designation_line\(\)[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? '')
+  const block = (/\n\t(?:else )?if\([^\n]*\)\{ const sight=designation_line\(\)[^\n]*\n\t\tif\(at\)\{[^\n]*\} \}\n/.exec(source)?.[0] ?? '').replace(/^\n\telse /, '\n\t') + (/\nfunction designation_line\(\)[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? '')
   const run = (designation: string, master = 'nav', error = '{ x:0, z:0 }', surface = false) => new Function('navigate', 'THREE', `const master=${JSON.stringify(master)}, GR='g', hs=1, wrap_axis=(v)=>v, ownship={ pos:{ x:0, y:1000, z:0 } }, surfaced=()=>${surface};
     const nav=navigate.fresh(1); navigate.ready(nav,{ x:0, z:0 }); nav.ins.error=${error}; nav.designation=${designation};
     const nav_sense=()=>({ dt:0, x:0, z:0, east:0, south:0, tas:0, heading:0, pitch:0, bank:0, airborne:true, brake:false, power:true, radar:false, deck:false, tacan:null });
@@ -655,7 +656,7 @@ describe('the designated target on the HUD', () => {
     ${block} return { sights, points };`)(navigate, THREE) as { sights: number[][]; points: number[][] }
   it('draws the target diamond on the designated point\'s line of sight, at its elevation', () => {
     expect(block).toContain('function designation_line()')
-    expect(block).toContain('if(master==="nav"||surfaced()){ const sight=designation_line()')
+    expect(block).toContain('if(master==="nav"){ const sight=designation_line()')
     const d = run('{ x:0, z:-3000, elevation:0, stage:"tgt" }')
     const length = Math.hypot(3000, 1000)
     expect(d.sights[0][0]).toBeCloseTo(0, 9); expect(d.sights[0][1]).toBeCloseTo(-1000 / length, 9); expect(d.sights[0][2]).toBeCloseTo(-3000 / length, 9)
@@ -670,8 +671,9 @@ describe('the designated target on the HUD', () => {
     expect(run('null').points).toEqual([])
     expect(run('{ x:0, z:-3000, elevation:0, stage:"tgt" }', '9m').points).toEqual([])
   })
-  it('draws it in A/G too while the air-to-ground sensors are open, on the radar\'s designation as on any (the DCS guide)', () => {
-    expect(run('{ x:0, z:-3000, elevation:0, stage:"tgt", sensor:"radar" }', 'ag', '{ x:0, z:0 }', true).points).toEqual([[400, 292], [408, 300], [400, 308], [392, 300]])
+  it('leaves A/G\'s target to the bombing symbology, which draws its TD while the air-to-ground sensors are open (#21, aiming.test.ts)', () => {
+    expect(source).toContain('\n\tif(surfaced()) hud_aiming(hctx,GR,bore,fpm,field,ppd,hs);   // A/G\'s TD and the bombing symbology (#21)\n\telse if(master==="nav"){ const sight=designation_line()')
+    expect(run('{ x:0, z:-3000, elevation:0, stage:"tgt", sensor:"radar" }', 'ag', '{ x:0, z:0 }', true).points).toEqual([])
     expect(run('{ x:0, z:-3000, elevation:0, stage:"tgt" }', 'ag').points).toEqual([]) // without the developer gate A/G draws none, as before
   })
 })

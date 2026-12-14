@@ -614,3 +614,28 @@ describe('the prompts that name a key', () => {
     expect(run(map, { map: 'Shift+KeyN' })).toEqual(['Shift+N to close'])
   })
 })
+
+// The air-to-ground controls (#22): the weapon release button on a chord of
+// the trigger and the air-to-ground weapon on one of weapon select, offered in
+// the Keys and Buttons tabs only where air-to-ground is (game/ground.ts).
+describe('the air-to-ground controls', () => {
+  const settings = read('../components/SettingsDialog.tsx')
+  it('sit on Shift+Space and Shift+Tab', () => {
+    expect([KEY_DEFAULTS.release, KEY_DEFAULTS['select.ground']]).toEqual(['Shift+Space', 'Shift+Tab'])
+  })
+  it('are the rows marked air-to-ground, in both tabs', () => {
+    const block = /const KEY_ROWS: Row\[\] = \[([\s\S]*?)\n\]/.exec(settings)?.[1] ?? ''
+    const marked = Array.from(block.matchAll(/\{\s*id:\s*'([\w.]+)',[^}]*?ground: true[^}]*\}/g), (m) => m[1])
+    expect(marked).toEqual(['select.ground', 'release'])
+    for (const id of marked) expect(buttonIds(settings), id).toContain(id)
+  })
+  it('are offered only where air-to-ground is, in each tab and in the warning a rebind gives', () => {
+    const line = /\nconst offered = \(row: Row\) => ([^\n]*)\n/.exec(settings)?.[1] ?? ''
+    expect(line).not.toBe('')
+    const offered = (row: { ground?: boolean }, open: boolean) => new Function('row', 'available', `return ${line}`)(row, () => open) as boolean
+    expect([offered({ ground: true }, false), offered({ ground: true }, true), offered({}, false)]).toEqual([false, true, true])
+    expect(settings).toContain('const hits = KEY_ROWS.filter((row) => offered(row) && found(row))')
+    expect(settings).toMatch(/const buttonHits = BUTTON_ROWS\.filter\(\n\s*\(row\) => offered\(row\) && shows\(/)
+    expect(settings).toMatch(/const told = next\.taken\.filter\(\n\s*\(id\) => !KEY_ROWS\.some\(\(row\) => row\.id === id && !offered\(row\)\)\n\s*\)\n\s*setTaken\(told\.length \? \{ from: told, chord \} : null\)/)
+  })
+})

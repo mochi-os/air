@@ -37,7 +37,7 @@ import {
   world_say,
   type Join as NetJoin,
 } from './net'
-import { flight_cruise, flight_climb, flight_power, flight_load, flight_ready, flight_failure, flight_init, flight_set, flight_get, flight_frame, flight_interval, flight_debt, flight_debris_lay, flight_debris_meet, flight_bomb_drop, flight_bomb_copy, flight_bomb_fall, BOMB_FALLING, BOMB_BURST, flight_mark, flight_ack, flight_level, flight_approach, flight_stores, flight_clear, flight_plan, flight_speed, flight_steer, flight_voyage, flight_carrier, flight_deck, flight_reframe, flight_wind, flight_footing, flight_version, flight_wake_shed, flight_wake, steps as flight_steps, STATE, battle_hulk, battle_racks, battle_volley, battle_fly, battle_blast, battle_progress, BATTLE, bandit_init, bandit_spawn, bandit_mirror, bandit_menace, bandit_step, bandit_mode, WARHEAD, round_launch, round_step, round_ladder, round_predict, round_distract, round_drop, flight_catalog, bandit_coast, heater_ladder, bandit_journal, joust_opening } from './flight'
+import { flight_cruise, flight_climb, flight_power, flight_load, flight_ready, flight_failure, flight_init, flight_set, flight_get, flight_frame, flight_interval, flight_debt, flight_debris_lay, flight_debris_meet, flight_bomb_drop, flight_bomb_copy, flight_bomb_fall, flight_bomb_predict, BOMB_FALLING, BOMB_BURST, flight_mark, flight_ack, flight_level, flight_approach, flight_stores, flight_clear, flight_plan, flight_speed, flight_steer, flight_voyage, flight_carrier, flight_deck, flight_reframe, flight_wind, flight_footing, flight_version, flight_wake_shed, flight_wake, steps as flight_steps, STATE, battle_hulk, battle_racks, battle_volley, battle_fly, battle_blast, battle_progress, BATTLE, bandit_init, bandit_spawn, bandit_mirror, bandit_menace, bandit_step, bandit_mode, WARHEAD, round_launch, round_step, round_ladder, round_predict, round_distract, round_drop, flight_catalog, bandit_coast, heater_ladder, bandit_journal, joust_opening } from './flight'
 import { journal_notes } from './journal'
 import { due as checkpoint_due, save as checkpoint_save, FLYING as CHECKPOINT_FLYING, SORTIE as CHECKPOINT_SORTIE } from './checkpoint'
 import { SEEKERS, seeker_sight, seeker_break, seeker_steer } from './seeker'
@@ -76,8 +76,9 @@ import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_s
 import { CREDIT, credit, demise, opponent, report } from './fate'
 import { available } from './ground'
 import * as delivery from './delivery'
+import * as aiming_lib from './aiming'
 import { geometry_canonical, geometry_hash } from './geometry'
-import { audio_pace, audio_pass, audio_gesture, audio_enable, audio_state, audio_volumes, audio_frame, audio_view, audio_gun, audio_hit, audio_explosion, audio_launch, audio_flare, audio_catapult, audio_trap, audio_touchdown, audio_servo, audio_gear, audio_gearlock, audio_geardoor, audio_eject, audio_caution, audio_voice, audio_voiced, audio_horn, audio_seeker, audio_tacan, audio_departure, audio_law, audio_remote, audio_remote_drop, audio_reset, audio_listener, audio_rwr, audio_rwr_paint, audio_flyby } from './audio'
+import { audio_pace, audio_pass, audio_gesture, audio_enable, audio_state, audio_volumes, audio_frame, audio_view, audio_gun, audio_hit, audio_explosion, audio_launch, audio_flare, audio_catapult, audio_trap, audio_touchdown, audio_servo, audio_gear, audio_gearlock, audio_geardoor, audio_eject, audio_caution, audio_voice, audio_voiced, audio_horn, audio_seeker, audio_tacan, audio_pickle, audio_departure, audio_law, audio_remote, audio_remote_drop, audio_reset, audio_listener, audio_rwr, audio_rwr_paint, audio_flyby } from './audio'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
@@ -1787,9 +1788,9 @@ const TRAVEL_REST={ crank:1, extpwr:1, groundone:1, groundtwo:1, groundthree:1, 
 // it comes 4° aft of IDLE (2.1.1.7.2, #34). The lifts themselves are merged into the grip meshes
 const THROTTLE_OFF=-0.1;
 // hotas: the hands and feet on the controls, as the pit draws them - the pedals' own deflection
-// before the rudder trim, which biases the flight computers and not the pedals (#19); the trigger
-// and paddle held; and when the dispense switch, the ATC button, the RAID/FLIR FOV button and the TDC were last worked
-const hotas={ pedals:0, trigger:false, paddle:false, dispense:{ way:0, at:-Infinity }, atc:-Infinity, raid:-Infinity, tdc:{ x:0, y:0, at:-Infinity, slewed:-Infinity } };
+// before the rudder trim, which biases the flight computers and not the pedals (#19); the trigger,
+// paddle and weapon release button held; and when the dispense switch, the ATC button, the RAID/FLIR FOV button and the TDC were last worked
+const hotas={ pedals:0, trigger:false, paddle:false, release:false, dispense:{ way:0, at:-Infinity }, atc:-Infinity, raid:-Infinity, tdc:{ x:0, y:0, at:-Infinity, slewed:-Infinity } };
 // speedbrake_switch: where the speedbrake switch sits (2.8.4.8.1) - aft (-1) while the brake
 // extends, its spring returning it to the centre (0), which holds the brake where it stands, and
 // forward (+1) once the brake is commanded in, its detent keeping it there
@@ -2492,7 +2493,13 @@ function ground_press(){ set_master(master==="ag"?"nav":"ag"); }
 function surfaced(){ return SURFACE&&master==="ag"; }
 // agr_commanded: the mission computer commands AGR (#23, the DCS guide): a target designated in A/G by anything but
 // the radar itself, which goes on mapping with its own designation stabilised on its picture (#24)
-function agr_commanded(){ const d=nav.designation; return surfaced()&&!!d&&d.stage==="tgt"&&d.sensor!=="radar"; }
+function agr_commanded(){ const d=nav.designation; return surfaced()&&(aim_ranging()||!!d&&d.stage==="tgt"&&d.sensor!=="radar"); }
+// agr_line: the line AGR ranges along: to the CCIP impact while it ranges for CCIP (aim_ranging), else to the target
+const _agr_line=new THREE.Vector3();
+function agr_line(){ if(!RADAR.surface) return null;
+	if(aim_ranging()){ const at=aiming&&(aiming.fall?aiming.fall.impact:aiming.shot&&!aiming.shot.beyond?aiming.shot.point:null); if(!at) return null;
+		_agr_line.set(at.x-ownship.pos.x,at.y-ownship.pos.y,at.z-ownship.pos.z); return _agr_line.lengthSq()>1?_agr_line.normalize():null; }
+	const d=nav.designation; return d&&d.stage==="tgt"?designation_line():null; }
 // next_master cycles GUN -> 9M -> 120C -> NAV, skipping any station with
 // nothing left to fire; NAV always stays. select_master is the positional pick,
 // ignored for an empty station. default_master is the match's weapon at spawn:
@@ -2574,7 +2581,7 @@ function ddi_render(x,size,display){   // size-agnostic: draws the display's cur
 	else if(display===caution_page()) caution_display(x,display);   // the dedicated caution display in the HSI's place
 	else{ const p=DDI_PAGES[st.page]; if(p) p.draw(x,display); }
 	if(display===(caution_page()||caution_host())) cautions_draw(x);
-	if(display===designator&&!hmd.priority) diamond(x);   // with the TDC at the HMD no display has it (2.21.14.1)
+	if(display===designator&&!hmd.priority&&!hud_priority) diamond(x);   // with the TDC at the HMD (2.21.14.1) or the HUD (#21) no display has it
 	if(st.menu||st.page!=="grid") ddi_legend(x,18,"MENU",true,!!st.menu); }
 // diamond: the TDC assignment diamond in the upper right corner of the display that has the TDC,
 // a dot at its centre
@@ -3104,7 +3111,7 @@ function grid_shifts(){ const at=grid_reference(), s=grid_state.shift; if(s.east
 	return Object.keys(GRID_SHIFTS).map(Number).filter(pb=>navigate.sig(at.latitude,at.longitude,{ east:GRID_SHIFTS[pb][1], north:GRID_SHIFTS[pb][2] }).length>0); }
 function grid_press(pb){ if(!grid_shifts().includes(pb)) return false;
 	grid_state.shift={ east:GRID_SHIFTS[pb][1], north:GRID_SHIFTS[pb][2] }; grid_state.chosen=null; return true; }
-function tdc_grid(){ const st=ddi_state[designator]; return !hmd.priority&&!st.menu&&st.page==="grid"; }
+function tdc_grid(){ const st=ddi_state[designator]; return !hmd.priority&&!hud_priority&&!st.menu&&st.page==="grid"; }
 // grid_designate: the TDC pressed with the cursor where it stands - the grid shift whose legend it
 // is over, else the square under it
 function grid_designate(){ const c=grid_state.cursor, b=GRID_BOX, at=grid_reference(), pb=button_of(c.x,c.y);
@@ -3135,7 +3142,7 @@ function ddi_grid(x){ const b=GRID_BOX, at=grid_reference(), rows=navigate.sig(a
 // tdc_hsi: the TDC is on a display showing the HSI. hsi_designate: the TDC pressed there - an AUTO
 // update over the waypoint (24.2.7.4), an offset aimpoint's offset added (24.2.10.1), or an overfly
 // designation (24.2.10.2), which with DSG boxed gives a designation update its position (24.2.7.1).
-function tdc_hsi(){ const st=ddi_state[designator]; return !hmd.priority&&!st.menu&&st.page==="hsi"; }
+function tdc_hsi(){ const st=ddi_state[designator]; return !hmd.priority&&!hud_priority&&!st.menu&&st.page==="hsi"; }
 function hsi_designate(){ const truth=nav_sense(0), point=navigate.spot(nav,nav.current);
 	if(nav.updating==="auto"){ if(navigate.overhead(nav,truth)) hsi_state.level=""; }
 	else if(nav.updating==="map") return;
@@ -4184,7 +4191,7 @@ function ifei_hold_step(){ const hold=ifei_hold; if(!hold) return;
 function ifei_hold_end(){ const hold=ifei_hold; ifei_hold=null; return !!hold&&hold.steps>0; }   // true when the hold has already stepped, so the release adds none
 const UFC_PAGES={ ap:["ATTH","HSEL","BALT","RALT","CPL"], iff:["","","","",""], tcn:["T/R","RCV","A/A","X","Y"], ils:["CHNL","","","",""], dl:["","","","",""], link:["","","","",""], bcn:["","","","",""], comm:["","","","",""], time:["","ET","CD","ZTOD",""],   // IFF and COMM write their own windows (ufc_face), and D/L, its Link 16 display and BCN have none NATOPS draws - time: the HSI's TIMEUFC loads it (24.1.3.15), with the MC OFP 10A windows (figure 24-9)
 	wypt:["POSN","HDTH","ELEV","GRID","O/S"], offset:["RNG","BRG","ELEV","GRID",""], elevation:["FEET","MTRS","","",""], range:["FEET","MTRS","NM","YARD",""], bearing:["TRUE","","","",""], seq:["GSPD","TGT","TOT","INS","DEL"], ac:["POSN","","WSPD","WDIR","MVAR"], alt:["ALT","","","",""],   // the HSI's DATA sublevels load these (figure 24-9): a waypoint and its offset, a sequence, the aircraft's data, a low altitude warning
-	bomb:["QTY","MULT","INT","",""],   // the selected A/G weapon's program (#20), brought up from the stores page's UFC option: the quantity, the multiples and the interval (the DCS F/A-18C guide, figure 161)
+	bomb:["QTY","MULT","INT","RTCL",""],   // the selected A/G weapon's program (#20), brought up from the stores page's UFC option: the quantity, the multiples and the interval (the DCS F/A-18C guide, figure 161), and in MAN the reticle's depression in mils (#21, ufc_offered)
 	station:["X","Y","POSN","ELEV","MVAR"], cv:["POSN","","CHDG","CVEL",""] };   // a TACAN station's data (figure 24-18), and a manual carrier alignment's (figure 24-3)
 // UFC_ENTRY: the pages whose options take a keypad entry, the option selected first
 const UFC_ENTRY=new Set(["wypt","offset","elevation","range","bearing","seq","ac","alt","station","cv","bomb"]);
@@ -4246,7 +4253,7 @@ function ufc_face(state,live,now){ if(live.test) return { scratch:(live.test===1
 	const cues={ ap:autopilot.MODES.map(m=>live.autopilot.modes[m]), tcn:[t.mode==="tr",t.mode==="rcv",t.air,t.band==="X",t.band==="Y"], ils:[true], time:UFC_PAGES.time.map(o=>!!o&&o.toLowerCase()===live.timer),
 		elevation:UFC_PAGES.elevation.map(o=>!!o&&o.toLowerCase()===live.unit), range:UFC_PAGES.range.map(o=>!!o&&o.toLowerCase()===live.unit), bearing:[true] }[state.func]
 		||(UFC_PAGES[state.func]||[]).map((_,i)=>i===state.option);   // a units page cues the unit in use, a data page the option being entered
-	const names=state.func==="bearing"?[live.meridian==="magnetic"?"MAG":"TRUE","","","",""]:state.func==="ap"?UFC_PAGES.ap.map((o,i)=>live.autopilot.offered[autopilot.MODES[i]]?o:""):UFC_PAGES[state.func]||["","","","",""];   // BRG's one option reads the meridian in use; an autopilot option that is not available is not displayed (2.9)
+	const names=state.func==="bearing"?[live.meridian==="magnetic"?"MAG":"TRUE","","","",""]:state.func==="ap"?UFC_PAGES.ap.map((o,i)=>live.autopilot.offered[autopilot.MODES[i]]?o:""):state.func==="bomb"?UFC_PAGES.bomb.map(o=>o==="RTCL"?(live.manual?o:""):live.gun?"":o):UFC_PAGES[state.func]||["","","","",""];   // RTCL only in MAN (#21)   // BRG's one option reads the meridian in use; an autopilot option that is not available is not displayed (2.9)
 	const options=live.emcon?["E","M","C","O","N"]:own?communication.options(own):coded?identification.options(live.squawk):names.map((o,i)=>o&&(o!=="HDTH"||live.precise)?(cues[i]?":":" ")+o:"");   // HDTH is there only with PRECISE boxed (24.2.5.1)
 	let scratch;
 	if(state.error) scratch=Math.floor(now*2)%2===0?"ERROR    ":"         ";
@@ -4258,7 +4265,7 @@ function ufc_face(state,live,now){ if(live.test) return { scratch:(live.test===1
 	else scratch=(radio&&radio.on?"ON":"  ")+(state.entry!==""?state.entry:radio&&radio.channel!=null?String(radio.channel):"").padStart(7);
 	return { scratch, options, windows:[communication.window(live.comm.one),communication.window(live.comm.two)] }; }
 function ufc_live(){ const tested=sim_time-ufc_test.at;
-	return { emcon, radios, comm:uhf, squawk, terminal, timer:timer.shown, precise:nav.precise, unit:nav.units[ufc.unit], meridian:nav.meridian, test:tested<5?1:tested<10?2:0, autopilot:{ modes:hold.modes, offered:autopilot.offered(hold,autopilot_sense(couple_now())) } }; }
+	return { emcon, radios, comm:uhf, squawk, terminal, timer:timer.shown, precise:nav.precise, manual:delivery.gunnery(sms_delivery)==="priority"?sms_delivery.gun.mode==="manual":delivery.current(sms_delivery)?.mode==="manual", gun:delivery.gunnery(sms_delivery)==="priority", unit:nav.units[ufc.unit], meridian:nav.meridian, test:tested<5?1:tested<10?2:0, autopilot:{ modes:hold.modes, offered:autopilot.offered(hold,autopilot_sense(couple_now())) } }; }
 // ufc_enter works ENT: a keyed channel tunes the TACAN (1-126) or the ILS (1-20)
 // (24.4.2, 24.5.4), and on the TIMEUFC page ENT works the timers (timer_enter).
 // false: nothing the page can take.
@@ -4377,7 +4384,7 @@ function ufc_press(name){ const now=performance.now()/1000;
 		else if(ufc.func==="comm"){ communication.option(uhf[uhf.pulled],i); ufc.entry=""; ufc.error=false; }
 		else if(ufc.func==="iff"){ identification.option(squawk,i); ufc.entry=""; ufc.error=false; }
 		else if(ufc.func==="time"&&UFC_PAGES.time[i]){ const kind=UFC_PAGES.time[i].toLowerCase(); timer.shown=timer.shown===kind?"":kind; ufc.entry=""; ufc.error=false; }
-		else if(UFC_ENTRY.has(ufc.func)&&UFC_PAGES[ufc.func][i]&&(UFC_PAGES[ufc.func][i]!=="HDTH"||nav.precise)){ const page=ufc.func, label=UFC_PAGES[page][i], units=UFC_UNITS[page+" "+label];   // a data page (figure 24-9); HDTH is there only with PRECISE
+		else if(UFC_ENTRY.has(ufc.func)&&UFC_PAGES[ufc.func][i]&&(UFC_PAGES[ufc.func][i]!=="HDTH"||nav.precise)&&(ufc.func!=="bomb"||ufc_bomb(UFC_PAGES.bomb[i]))){ const page=ufc.func, label=UFC_PAGES[page][i], units=UFC_UNITS[page+" "+label];   // a data page (figure 24-9); HDTH is there only with PRECISE
 			if(page==="elevation"||page==="range") nav.units[ufc.unit]=label.toLowerCase();   // a units page: the unit the entry is in
 			else if(page==="bearing") nav.meridian=nav.meridian==="true"?"magnetic":"true";
 			else if(page==="wypt"&&label==="O/S"){ ufc.func="offset"; ufc.option=-1; }   // O/S to the offset's options
@@ -4516,17 +4523,24 @@ function sms_label(station,slot,live,alive){
 // The stores page's A/G format (#20, developers): the air-to-ground weapons aboard on the top row, one option each,
 // the selected one boxed with RDY below it in a release condition and an X through it otherwise; its delivery program
 // options down the left, which an option pressed turns into its choices; the program data, crossed out while it
-// cannot release; PROG, UFC and STEP on the right; and the wingform, each A/G station's mnemonic, boxed where the
-// selected weapon hangs, with its count and its status, SEL at the station releasing next, then RDY or STBY (the DCS
-// F/A-18C guide, the A/G stores page). sms_delivery is what the page sets.
+// cannot release; STEP, UFC and SIM on the right and TONE and PROG at the bottom, where the guide's figure 160 puts them;
+// and the wingform, each A/G station's mnemonic, boxed where the selected weapon hangs, with its count and its status,
+// SEL at the station releasing next, then RDY or STBY, and the master arm status under it (the DCS F/A-18C guide, the
+// A/G stores page). sms_delivery is what the page sets.
 const sms_delivery=delivery.fresh();
 // sms_ground: whether the stores page shows its A/G format: in A/G master mode, and in NAV with an air-to-ground weapon
 // aboard, where its programs are set before the run (the guide: A/G stores programming from either A/G or NAV).
+// ufc_bomb: whether the UFC's A/G page offers an option: with the gun the A/G weapon, RTCL in MAN alone (#21); else the
+// program's, RTCL in MAN only
+function ufc_bomb(label){ if(delivery.gunnery(sms_delivery)==="priority") return label==="RTCL"&&sms_delivery.gun.mode==="manual";
+	return label!=="RTCL"||delivery.current(sms_delivery)?.mode==="manual"; }
 function sms_ground(lo){ return SURFACE&&(master==="ag"||(master==="nav"&&delivery.weapons(lo).length>0)); }
-// sms_ready: the selected weapon in a release condition: A/G master mode, the ARM conditions met, one left, and a
-// program that can release.
+// sms_ready: the selected weapon in a release condition: A/G master mode, the ARM conditions met, or SIM's as it plays
+// them (#22), one left, and a program that can release.
 function sms_ready(lo){ const program=delivery.current(sms_delivery);
-	return !!program&&master==="ag"&&armament.armed(arms,arm_sense())&&delivery.count(lo,sms_delivery.selected)>0&&delivery.valid(program,sms_delivery.selected); }
+	return !!program&&master==="ag"&&(armament.armed(arms,arm_sense())||armament.simulated(arms,arm_sense()))&&delivery.count(lo,sms_delivery.selected)>0&&delivery.valid(program,sms_delivery.selected); }
+// arm_status is the stores page's master arm status: SIM with SIM boxed (#22), ARM with the ARM conditions met, else SAFE.
+function arm_status(){ return arms.sim?"SIM":armament.armed(arms,arm_sense())?"ARM":"SAFE"; }
 function ddi_sms_ground(x,lo,live,alive,spots){
 	const state=sms_delivery; delivery.sync(state,lo);
 	const kinds=delivery.weapons(lo), program=delivery.current(state), ready=sms_ready(lo), priority=delivery.priority(state,lo);
@@ -4549,9 +4563,18 @@ function ddi_sms_ground(x,lo,live,alive,spots){
 		if(!delivery.valid(program,state.selected)){ const w=x.measureText(rows[0]).width; x.strokeStyle="#39e07a"; x.lineWidth=2;
 			x.beginPath(); x.moveTo(94,105); x.lineTo(98+w,119); x.moveTo(98+w,105); x.lineTo(94,119); x.stroke(); }   // the invalid program's PROG crossed out
 		x.restore();
-		ddi_legend(x,11,"PROG",true,false);
-		ddi_legend(x,12,"UFC",true,ufc.func==="bomb");
-		if(delivery.stations(lo,state.selected).length>1) ddi_legend(x,14,"STEP",true,false); }
+		ddi_legend(x,20,"PROG",true,false);
+		ddi_legend(x,14,"UFC",true,ufc.func==="bomb");
+		if(delivery.stations(lo,state.selected).length>1) ddi_legend(x,13,"STEP",true,false); }
+	ddi_legend(x,11,"GUN",true,state.gun.boxed);   // the gun (#21): the A/G weapon with nothing else selected, HOT GUN beside one
+	if(delivery.gunnery(state)==="priority"){ const gun=state.gun;
+		ddi_legend(x,5,"CCIP",true,gun.mode==="ccip"); ddi_legend(x,4,"MAN",true,gun.mode==="manual"); ddi_legend(x,14,"UFC",true,ufc.func==="bomb");
+		x.save(); x.font="14px monospace"; x.textAlign="left"; x.textBaseline="middle";
+		["GUN","MODE "+(gun.mode==="manual"?"MAN":"CCIP"),...(gun.mode==="manual"?["RTCL "+gun.reticle]:[])].forEach((row,i)=>x.fillText(row,96,112+14*i));
+		x.restore(); }
+	else if(delivery.gunnery(state)==="hot"){ x.save(); x.font="14px monospace"; x.textAlign="left"; x.textBaseline="middle"; x.fillText("HOT GUN",96,238); x.restore(); }
+	if(!arms.arm) ddi_legend(x,15,"SIM",true,arms.sim);   // offered at SAFE (#22)
+	ddi_legend(x,19,state.tone?"TONE"+(state.tone==="one"?1:2):"TONE",true,!!state.tone);
 	x.save(); x.font="18px monospace"; x.textAlign="center"; x.textBaseline="alphabetic";
 	x.fillText((ownship.rounds??0)>0?String(ownship.rounds):"XXX",256,88);   // the gun's rounds at the top of the wingform
 	for(let station=1;station<=9;station++){
@@ -4565,25 +4588,34 @@ function ddi_sms_ground(x,lo,live,alive,spots){
 		x.font="13px monospace";
 		x.fillText(String(names.filter(n=>n.startsWith(kind)).length),sx,sy+52);
 		x.fillText(chosen&&station===priority?"SEL":chosen&&ready?"RDY":"STBY",sx,sy+68); }
-	x.font="26px monospace"; x.fillText(armament.armed(arms,arm_sense())?"ARM":"SAFE",256,446);   // the master arm status, under the wingform
+	x.font="26px monospace"; x.fillText(arm_status(),256,446);   // the master arm status, under the wingform
 	x.restore(); }
 // sms_press works the A/G format's pushbuttons (#20): a weapon option selects or unselects its weapon, taking the UFC's
 // program page off with it; a program option shows its choices and a choice sets it; PROG steps the program; UFC brings
-// the program's entries up on the UFC and takes them off again; and STEP moves the release to the weapon's next station.
-// The A/A format has none.
+// the program's entries up on the UFC and takes them off again; STEP moves the release to the weapon's next station; SIM,
+// offered at SAFE, boxes or unboxes SIM; and TONE steps the release tone through TONE1, TONE2 and off (#22). The A/A
+// format has none.
 function sms_press(pb){ const lo=ownship.loadout||{}, state=sms_delivery;
 	if(!sms_ground(lo)) return false;
 	delivery.sync(state,lo);
 	if(pb>=6&&pb<=10){ const kind=delivery.weapons(lo)[pb-6]; if(!kind||!delivery.select(state,lo,kind)) return false;
-		if(!state.selected&&ufc.func==="bomb"){ ufc.func=""; ufc.option=-1; ufc.entry=""; ufc.error=false; ufc_dirty=true; ufc_update(true); }   // no weapon, no program to enter
+		if(ufc.func==="bomb"&&!ufc_bomb_page()) ufc_bomb_close();   // no weapon, no program to enter
 		return true; }
+	if(pb===11){ delivery.gun(state); if(ufc.func==="bomb"&&!ufc_bomb_page()) ufc_bomb_close(); return true; }
+	if(pb>=1&&pb<=5&&delivery.gunnery(state)==="priority") return pb===5?delivery.aim(state,"ccip"):pb===4?delivery.aim(state,"manual"):false;
 	if(pb>=1&&pb<=5){
 		if(state.option){ const choice=delivery.OPTIONS[state.option].choices[5-pb]; return !!choice&&delivery.choose(state,choice[0]); }
 		const option=delivery.offered(state)[5-pb]; return !!option&&delivery.open(state,option); }
-	if(pb===11) return delivery.cycle(state);
-	if(pb===12&&delivery.current(state)){ ufc.func=ufc.func==="bomb"?"":"bomb"; ufc.option=-1; ufc.entry=""; ufc.letter=""; ufc.error=false; ufc.back=""; ufc.half=null; ufc.after=null; uhf.pulled=""; ufc_dirty=true; ufc_update(true); return true; }
-	if(pb===14) return delivery.step(state,lo);
+	if(pb===20) return delivery.cycle(state);
+	if(pb===14&&ufc_bomb_page()){ ufc.func=ufc.func==="bomb"?"":"bomb"; ufc.option=-1; ufc.entry=""; ufc.letter=""; ufc.error=false; ufc.back=""; ufc.half=null; ufc.after=null; uhf.pulled=""; ufc_dirty=true; ufc_update(true); return true; }
+	if(pb===13) return delivery.step(state,lo);
+	if(pb===15) return armament.simulate(arms);
+	if(pb===19){ delivery.tone(state); return true; }
 	return false; }
+// ufc_bomb_page: whether the UFC's A/G page has anything to enter: a weapon's program, or the gun as the A/G weapon;
+// ufc_bomb_close takes it off the UFC
+function ufc_bomb_page(){ return !!delivery.current(sms_delivery)||delivery.gunnery(sms_delivery)==="priority"; }
+function ufc_bomb_close(){ ufc.func=""; ufc.option=-1; ufc.entry=""; ufc.error=false; ufc_dirty=true; ufc_update(true); }
 function ddi_sms(x,display){   // SMS (#5): the stores format over the real loadout model (#17) — planform with per-station contents, remaining rounds, and the SMS priority station boxed when the missile is selected; in A/G and in NAV with A/G weapons aboard, the A/G format (#20). Configuration lives in the menus.
 	const colour=display==="center";
 	const lo=ownship.loadout||{};
@@ -4621,7 +4653,7 @@ function ddi_sms(x,display){   // SMS (#5): the stores format over the real load
 	x.fillText("120C "+Math.max(0,ownship.amraam|0),120,430);
 	x.fillText("GUN "+(ownship.rounds??0),24,458);
 	x.textAlign="right"; x.fillText(master==="ag"?"A/G":master.toUpperCase(),488,458);
-	x.textAlign="center"; x.font="26px monospace"; x.fillText(armament.armed(arms,arm_sense())?"ARM":"SAFE",256,66); }   // the ARM status (2.17.1.2, #109): ARM with the ARM conditions met, else SAFE. The NTRP's format is not held: its place here, under the title and clear of the caution and advisory lines, is ours
+	x.textAlign="center"; x.font="26px monospace"; x.fillText(arm_status(),256,66); }   // the ARM status (2.17.1.2, #109): ARM with the ARM conditions met, else SAFE, or SIM with SIM boxed. The NTRP's format is not held: its place here, under the title and clear of the caution and advisory lines, is ours
 function ddi_ew(x){ x.fillText("EW",256,36); ew_draw(x,256,266,190,18); }
 // ew_draw: the ALR-67 picture the EW page and the azimuth indicator share, at a
 // centre, a ring radius and a symbol size. EW (#11, symbols #28): the ALR-67 format. Bearing-only symbols on the nose-up ring — the radial position is the LETHALITY band, not range: an STT holding us sits on the inner ring, circled; search paints sit outer and fade between his sweep crossings. The one airframe means one symbol, "18". (An MWS-style inbound-dart cue was built and removed here — the C carries no missile warner; launch warnings arrive with the radar missiles, #27.)
@@ -4875,15 +4907,19 @@ function falling_update(dt){
 const bombs=new Map(), bomb_ends=[], BOMB_LANDED=10;   // a landed copy waits this long, s, for the server's burst
 let bomb_numbers=0, bomb_owed=null;
 // bomb_release lets the bombs on the stations given go (#36), with the fuzing of the selected weapon's program in use: in
-// a mission open to air-to-ground, in A/G master mode with the ARM conditions met, the jet flying and a joust past its
-// merge, from each station holding the selected weapon. Single player releases each in the core; a match asks the
-// server on the next sample, which releases them at its tick by the same rules. Either way they come off the loadout
-// here at once. Returns the stations released. #22's release button calls it with the stations its program's QTY, MULT
-// and INT choose; until then a developer's probe does (dev_release).
+// a mission open to air-to-ground, in A/G master mode with the ARM conditions met and the weapon delivery computer
+// working, the jet flying and a joust past its merge, from each station holding the selected weapon, under a program
+// that can release. Single player releases each in the core; a match asks the server on the next sample, which
+// releases them at its tick by the same rules. Either way they come off the loadout here at once. Returns the stations
+// released. The weapon release button calls it with the stations its program's QTY, MULT and INT choose (release_hold),
+// and a developer's probe with any (dev_release).
 function bomb_release(stations){
-	if(!running||!flight_active||!ground_rule||crash_t>0||ownship.grounded||weapons_hold||master!=="ag"||!armament.armed(arms,arm_sense())) return [];
-	const program=delivery.current(sms_delivery), kind=sms_delivery.selected; if(!program||!stores_ordnance[kind]) return [];
+	const simulated=armament.simulated(arms,arm_sense());   // SIM (#22, #21): the HUD goes through the release, and nothing leaves the jet
+	if(!running||!flight_active||!ground_rule||crash_t>0||ownship.grounded||weapons_hold||master!=="ag"||!(armament.armed(arms,arm_sense())||simulated)||!mc().two) return [];   // without MC 2 nothing leaves the jet, as no missile does (figure 12-1)
+	const program=delivery.current(sms_delivery), kind=sms_delivery.selected; if(!program||!stores_ordnance[kind]||!delivery.valid(program,kind)) return [];
 	const lo=ownship.loadout||loadout(), next=stores_normalize(lo), gone=[];
+	if(simulated){ const held=[...new Set(stations)].filter(station=>{ const slot=next[String(station)]; return slot&&slot.stores[0]===kind; });   // each station once, as the release below finds a station named again empty
+		if(held.length) aim_released(); return held; }
 	for(const station of stations){ const key=String(station), slot=next[key];
 		if(!slot||slot.stores[0]!==kind) continue;   // a station named again holds none by then
 		if(!MULTIPLAYER){ const number=++bomb_numbers;
@@ -4892,9 +4928,135 @@ function bomb_release(stations){
 		slot.stores=slot.stores.map(()=>"");
 		gone.push(station); }
 	if(!gone.length) return [];
+	aim_released();
 	if(MULTIPLAYER) bomb_owed={ stations:[...new Set([...(bomb_owed?bomb_owed.stations:[]),...gone])], mechanical:program.mechanical, electronic:program.electronic };   // two releases before a sample goes ride it together
 	assign_loadout(ownship,next);
 	return gone; }
+// The weapon release button (#22, the DCS F/A-18C guide's A/G bombing): held, it lets the selected weapon's program go as
+// a train, QTY bombs, MULT at a time from the stations next in the release order (delivery.salvo), INT apart -
+// milliseconds in MAN, and in CCIP and AUTO feet between the impacts, which the ground speed makes a time. The button is
+// held until the last is away: let go, the train stops where it is, and a refused release ends it too. MAN and CCIP
+// release on the press; in AUTO the press is consent to a release the HUD's solution times (#21): the train starts at
+// the release point while the button is still held, once a press, and a press made more than aiming_lib.LATE past
+// the point lets nothing go. release_train is the train under way: the bombs left, MULT, INT and its unit, and the
+// clock's time of its next release; null between trains. release_consent: AUTO's press, held, its train not begun.
+let release_train=null, release_consent=false;
+function release_start(program,due){ return { left:program.quantity, multiple:program.multiple, interval:program.interval, manual:program.mode==="manual", due }; }
+function release_hold(down){ const pressed=down&&!hotas.release;
+	hotas.release=down;
+	if(!down){ release_consent=false; return; }   // let go: nothing more goes, and the next press starts a train of its own
+	if(pressed){ const program=delivery.current(sms_delivery); release_consent=!!program&&aim_mode(program)==="auto"; release_train=program&&!release_consent?release_start(program,sim_time):null; }
+	if(release_consent){ const due=aiming_lib.due(aiming&&aiming.auto,aiming_at), program=delivery.current(sms_delivery);
+		if(due!=null&&sim_time>=due){ release_consent=false; if(sim_time-due<=aiming_lib.LATE&&program) release_train=release_start(program,due); } }
+	while(release_train&&sim_time>=release_train.due){ const train=release_train;
+		const gone=bomb_release(delivery.salvo(sms_delivery,ownship.loadout||loadout(),Math.min(train.multiple,train.left)));
+		train.left-=gone.length;
+		if(!gone.length||train.left<=0){ release_train=null; break; }
+		train.due+=train.manual?train.interval/1000:train.interval*0.3048/Math.max(1,Math.hypot(ownship.velx||0,ownship.velz||0)); } }   // feet of ground between impacts over the ground speed: bombs released that far apart in time fall the same path that far apart
+// release_tone is the level of the release tone (#22): the stores page's TONE option boxed, a tone over its radio, COMM 1
+// or COMM 2, at that radio's volume, while MASTER ARM is at ARM and the weapon release button is held (the DCS F/A-18C
+// guide, the A/G stores page). The radio is on and powered, as one hearing a call is (radio). Only the pilot hears it:
+// no radio carries sound between the jets.
+function release_tone(){ const radio=sms_delivery.tone==="one"?uhf.one:sms_delivery.tone==="two"?uhf.two:null;
+	return radio&&hotas.release&&arms.arm&&radio.on&&buses.essential&&fed(2,"b")?radio.volume:0; }
+// The aiming (#21, the DCS F/A-18C guide's CCIP, AUTO and MAN bombing; aiming.ts): in A/G with a bomb selected, the
+// fall a bomb released now from the priority station would fly (flight_bomb_predict), worked out every AIM_EVERY of
+// the clock. The core flies it onto the level the mission computer takes the ground for, which has no map of it:
+// AUTO's the designated target's elevation; CCIP's where AGR ranges along the line to the last impact, else the
+// barometric altitude's, the ground taken at the sea and the altimeter's setting error carried into it. aiming:
+// { mode, program, kind, fall, level:{ altitude, source }, target:{ point, elevation }, auto } (auto: AUTO's
+// solution, aiming_lib.solve), null outside A/G or with no bomb selected; aiming_at: the clock when it was worked;
+// aiming_fallen: after a release, the clock when its bomb meets the ground and the word the HUD counts it down with.
+const AIM_EVERY=0.05;
+let aiming=null, aiming_at=-1e9, aiming_fallen=null;
+// hud_priority: the TDC at the HUD (the DCS guide: the sensor control switch forward in A/G), where it designates
+// the AUTO reticle's point or the CCIP impact, and slews a target designated there. Leaving A/G, or the switch
+// toward a display, takes it back.
+let hud_priority=false;
+function aim_mode(program){ const d=nav.designation; return aiming_lib.mode(program,d&&d.stage==="tgt"?d.sensor:undefined); }
+function aim_update(){
+	if(!surfaced()){ aiming=null; aiming_fallen=null; hud_priority=false; aim_caged=false; return; }
+	if(aiming_fallen&&aiming_lib.remaining(aiming_fallen.at,sim_time)==null) aiming_fallen=null;
+	if(sim_time>=aiming_at&&sim_time-aiming_at<AIM_EVERY) return;
+	aiming_at=sim_time; aiming=aim_solve(); }
+function aim_solve(){
+	if(ownship.grounded) return null;   // on the ground nothing can leave the jet (bomb_release)
+	if(delivery.gunnery(sms_delivery)==="priority"){ const gun=sms_delivery.gun, solution={ mode:gun.mode, gun:true, reticle:gun.reticle, level:null, shot:null };   // the gun the A/G weapon (#21): its reticle on the rounds' impact in CCIP
+		if(gun.mode==="ccip"){ solution.level=aim_level(); solution.shot=aim_shot(solution.level.altitude,aim_caged?aiming_lib.SLANT.caged:undefined); }
+		return solution; }
+	const program=delivery.current(sms_delivery), kind=sms_delivery.selected; if(!program||!stores_ordnance[kind]) return null;
+	const mode=aim_mode(program), solution={ mode, program, kind, fall:null, level:null, target:null, auto:null };
+	if(mode==="manual") return solution;
+	const station=delivery.priority(sms_delivery,ownship.loadout||loadout()), target=mode==="auto"?aim_target():null;
+	solution.target=target; solution.level=target?{ altitude:target.elevation, source:"" }:aim_level();
+	solution.fall=station?flight_bomb_predict(kind,station,program.mechanical,program.electronic,solution.level.altitude):null;
+	if(target&&solution.fall) solution.auto=aiming_lib.solve(program,ownship.pos,{ x:ownship.velx||0, y:ownship.vely||0, z:ownship.velz||0 },solution.fall.impact,target.point);
+	return solution; }
+// aim_target: the designated target as the suite places it, its offset from the position the INS keeps laid from the
+// jet's true place (as designation_line), at its elevation; null with none
+function aim_target(){ const d=nav.designation; if(!d||d.stage!=="tgt") return null;
+	const here=navigate.place(nav,nav_sense(0));
+	return { point:{ x:ownship.pos.x+d.x-here.x, y:d.elevation, z:ownship.pos.z+d.z-here.z }, elevation:d.elevation }; }
+// aim_level: the level CCIP takes the ground for: AGR's ranged point, ranging along the line to the impact (RDR), or
+// the sea as the barometric altitude places it (BARO)
+function aim_level(){ const line=aim_ranging()?agr_line():null;
+	if(line&&agr&&agr.range!=null) return { altitude:theatre.frame.altitude({ x:ownship.pos.x+line.x*agr.range, y:ownship.pos.y+line.y*agr.range, z:ownship.pos.z+line.z*agr.range }), source:"RDR" };
+	return { altitude:-baro_error()*0.3048, source:"BARO" }; }
+// aim_ranging: the mission computer commands AGR for CCIP (the DCS guide's AGR): A/G, the TDC at the HUD, a bomb or the
+// gun in CCIP
+function aim_ranging(){ if(!surfaced()||!hud_priority) return false;
+	if(delivery.gunnery(sms_delivery)==="priority") return sms_delivery.gun.mode==="ccip";
+	const program=delivery.current(sms_delivery); return !!program&&!!stores_ordnance[sms_delivery.selected]&&aim_mode(program)==="ccip"; }
+// aim_shot: the A/G gun's solution (aiming_lib.shot) from the M61's port along the boresight, over the level the aiming
+// takes the ground for, or at a fixed slant range; aim_caged: the cage switch fixing the CCIP reticle at 5,000 ft
+let aim_caged=false;
+const _aim_muzzle=new THREE.Vector3();
+function aim_shot(level,slant){ const muzzle=body_offset(ownship,MUZZLE.x,MUZZLE.y,MUZZLE.z,_aim_muzzle), altitude=theatre.frame.altitude(muzzle);
+	return aiming_lib.shot(muzzle,ownship.fwd,{ x:ownship.velx||0, y:ownship.vely||0, z:ownship.velz||0 },altitude-level,altitude,slant); }
+// aim_released: a release, real or SIM's: the HUD counts down to its bomb's impact, TTI in AUTO and TOF in CCIP
+function aim_released(){ const f=aiming&&aiming.fall; if(f) aiming_fallen={ at:sim_time+f.time, word:aiming.mode==="auto"?"TTI":"TOF" }; }
+// aim_reticle_line: the AUTO reticle's line, the world direction of its pipper: on the velocity vector's azimuth, on
+// it or aiming_lib.DEPRESSION below the horizon, whichever is lower (the DCS guide); null in a jet with no ground speed
+const _aim_reticle=new THREE.Vector3();
+function aim_reticle_line(){ const vx=ownship.velx||0, vz=ownship.velz||0, ground=Math.hypot(vx,vz); if(ground<1) return null;
+	const pitch=aiming_lib.reticle(Math.atan2(ownship.vely||0,ground));
+	return _aim_reticle.set(vx/ground*Math.cos(pitch),Math.sin(pitch),vz/ground*Math.cos(pitch)); }
+// hud_ground: where a line from the jet meets the ground as the suite finds it: AGR's range along it where the radar
+// can range, else the level the barometric altitude gives (aim_level's BARO); null when it never comes down to it
+function hud_ground(line){ let range=RADAR.silent()?null:radar_range(radar_own(),ownship.fwd,line,(x,y,z)=>sunk(x,y,z)||y<=ground_height(x,z));
+	if(range==null){ const height=theatre.frame.altitude(ownship.pos)+baro_error()*0.3048; if(line.y>=-1e-3||height<=0) return null; range=height/-line.y; }
+	const point={ x:ownship.pos.x+line.x*range, y:ownship.pos.y+line.y*range, z:ownship.pos.z+line.z*range };
+	return { point, elevation:theatre.frame.altitude(point) }; }
+// hud_designate: the TDC pressed at the HUD (the DCS guide): in CCIP with the cross inside the HUD's field the impact
+// becomes the target, entering AUTO on it; in AUTO the reticle's point does. The designation is laid on the position
+// the INS keeps, as the radar's is (map_fix).
+let aim_framed=false;   // the CCIP cross inside the HUD's field this frame, as draw_hud found it
+function hud_designate(){ if(!surfaced()) return;
+	const program=delivery.current(sms_delivery); if(!program||!stores_ordnance[sms_delivery.selected]) return;
+	const mode=aim_mode(program); let fix=null, sensor="hud";
+	if(mode==="ccip"){ const f=aiming&&aiming.fall; if(!f||!aim_framed) return; fix={ point:f.impact, elevation:aiming.level.altitude }; sensor="ccip"; }
+	else if(mode==="auto"){ const line=aim_reticle_line(); fix=line&&hud_ground(line); }
+	if(!fix) return;
+	const here=navigate.place(nav,nav_sense(0));
+	nav.designation={ x:here.x+fix.point.x-ownship.pos.x, z:here.z+fix.point.z-ownship.pos.z, elevation:fix.elevation, stage:"tgt", sensor }; nav.auto=false; aiming_at=-1e9; ddi_dirty=true; }
+// hud_slew: the TDC at the HUD moves a target designated there (the DCS guide's dashed TD), its line turned
+// aiming_lib.SLEW degrees a second at full deflection and laid on the ground again
+function hud_slew(x,y,dt){ const d=nav.designation; if(!d||d.stage!=="tgt"||(d.sensor!=="hud"&&d.sensor!=="ccip")) return;
+	const line=designation_line(); if(!line) return;
+	const turn=aiming_lib.SLEW*D2R*dt, ground=Math.hypot(line.x,line.z); if(ground<1e-3) return;
+	const bearing=Math.atan2(line.x,line.z)+x*turn, pitch=THREE.MathUtils.clamp(Math.atan2(line.y,ground)+y*turn,-Math.PI/2+0.01,-0.001);
+	const fix=hud_ground(_aim_reticle.set(Math.sin(bearing)*Math.cos(pitch),Math.sin(pitch),Math.cos(bearing)*Math.cos(pitch))); if(!fix) return;
+	const here=navigate.place(nav,nav_sense(0));
+	d.x=here.x+fix.point.x-ownship.pos.x; d.z=here.z+fix.point.z-ownship.pos.z; d.elevation=fix.elevation; aiming_at=-1e9; ddi_dirty=true; }
+// ground_select is the air-to-ground weapon key (#22), for developers: from another master mode it enters A/G, keeping
+// the weapon selected there or else selecting the first aboard; in A/G it selects the next aboard, round the stores
+// page's top row, as that weapon's option would.
+function ground_select(){ if(!SURFACE) return;
+	if(master!=="ag"){ set_master("ag"); if(sms_delivery.selected) return; }
+	const lo=ownship.loadout||loadout(), kinds=delivery.weapons(lo); if(!kinds.length) return;
+	const next=kinds[(kinds.indexOf(sms_delivery.selected)+1)%kinds.length];
+	if(next!==sms_delivery.selected) delivery.select(sms_delivery,lo,next);
+	ddi_dirty=true; }
 // bomb_piece copies a bomb's store node off the jet that carried it, as it hung there, into the world; null when the
 // jet's model has none (a store not modelled yet, or a jet not drawn).
 function bomb_piece(st,name){ const node=st&&st.racks&&st.racks.nodes&&st.racks.nodes[name]; if(!node||!node.parent) return null;
@@ -4945,8 +5107,8 @@ function bomb_burst(e,slot){ if(!net||!Array.isArray(e.position)) return;
 	bomb_end(Number(e.number),e.dud?"dud":"burst",p,slot===net.slot?ownship:remotes.get(slot)||null); }
 // bomb_wet: whether a bomb ended at the sea, which spray rather than fire marks: within a metre of it.
 function bomb_wet(at){ _sunk.x=at.x; _sunk.y=at.y; _sunk.z=at.z; return theatre.frame.altitude(_sunk)<1; }
-if(DEV_MODE) (dev_global as any).dev_release=(stations:number[])=>({ released:bomb_release(stations), falling:[...bombs].map(([number,b])=>({ number, store:b.store, position:b.position.toArray(), velocity:b.velocity.toArray() })) });   // dev: the release #22's button will make, and the bombs falling
-function bombs_clear(){ for(const b of bombs.values()) if(b.piece) scene.remove(b.piece); bombs.clear(); bomb_ends.length=0; bomb_owed=null; }
+if(DEV_MODE) (dev_global as any).dev_release=(stations:number[])=>({ released:bomb_release(stations), falling:[...bombs].map(([number,b])=>({ number, store:b.store, position:b.position.toArray(), velocity:b.velocity.toArray() })) });   // dev: a release of any stations, and the bombs falling
+function bombs_clear(){ for(const b of bombs.values()) if(b.piece) scene.remove(b.piece); bombs.clear(); bomb_ends.length=0; bomb_owed=null; release_train=null; }
 // departure_names lists the catalog entries a jettison removes from a slot —
 // the debris to spawn. 'stores' keeps the fixture hardware on the jet.
 function departure_names(station, slot, what){
@@ -8376,7 +8538,7 @@ addEventListener("keydown",e=>{ if(e.target instanceof HTMLInputElement||e.targe
 		if(ch===key_of("launch") && launch_status()===2){ if((ownship.fold??0)>0.02) notice(translate("SPREAD WINGS")); else start_launch(); }   // only when spotted on the cat, lined up, at full power — and never with the wings folded
 		if(ch===key_of("acquire") && !on_ground()) acquire_press();   // radar-aware acquisition (#30): TWS steps the L&S, otherwise the ACM cone (in flight, Enter is free — the catapult owns it only on deck)
 		if(ch===key_of("radar.undesignate")) undesignate_press();   // #30/#27: STT back to search, the L&S gone — or, in TWS, the L&S steps to the next trackfile
-		if(ch===key_of("uncage")){ if(hmd.mode){ helmet.toggle(hmd); ddi_dirty=true; } else if(master==="120c"){ amraam_visual=!amraam_visual; } else if(master==="nav") caged=!caged; else if(master==="9m") seeker_uncage(); }   // #27 phase 2: the AIM-120's boresight/MADDOG mode; the 9M's seeker uncaged to track what it has, or caged back to the helmet (9.6.3); in an alignment the switch is the helmet's - held in coarse (helmet_frame), pressed in fine to change axis (2.21.12)
+		if(ch===key_of("uncage")){ if(hmd.mode){ helmet.toggle(hmd); ddi_dirty=true; } else if(master==="120c"){ amraam_visual=!amraam_visual; } else if(master==="nav") caged=!caged; else if(master==="9m") seeker_uncage(); else if(surfaced()&&delivery.gunnery(sms_delivery)==="priority"&&sms_delivery.gun.mode==="ccip"){ aim_caged=!aim_caged; aiming_at=-1e9; } }   // #27 phase 2: the AIM-120's boresight/MADDOG mode; the 9M's seeker uncaged to track what it has, or caged back to the helmet (9.6.3); in an alignment the switch is the helmet's - held in coarse (helmet_frame), pressed in fine to change axis (2.21.12)
 		if(ch===key_of("jammer")) countermeasures.toggle(suite);   // #31: the ASPJ collapsed to its one real decision — annunciator vocabulary stays English like SIL's
 		if(ch===key_of("radar.silent")) pit_press("radar",0);   // #30: emission discipline is a reflex action — annunciator vocabulary stays English
 		if(ch===key_of("sensor.forward")) sensor("forward");   // the stick's sensor control switch (#27)
@@ -8387,6 +8549,7 @@ addEventListener("keydown",e=>{ if(e.target instanceof HTMLInputElement||e.targe
 		if(ch===key_of("antenna.up")) antenna_step(1);   // the throttle's antenna elevation wheel: point the bars where the target is
 		if(ch===key_of("antenna.down")) antenna_step(-1);
 		if(ch===key_of("select")) set_master(next_master());   // weapon select (#133, #27): GUN -> 9M -> 120C -> NAV -> GUN, skipping any weapon with nothing left to fire. Crossing the A/A-NAV boundary recalls that mode's displays (#15)
+		if(ch===key_of("select.ground")) ground_select();   // the air-to-ground weapon (#22): A/G entered, then its next weapon
 		if(ch===key_of("altitude")) pit_press("altitude",0);   // HUD altitude switch: BARO <-> RDR
 		if(ch===key_of("reject")) pit_press("reject",0);     // the three-position symbology reject switch (NATOPS 2.13.4.8.1) — unbound by default: re-pressing 2 cycles it; the action stays for players who want a dedicated key or button
 		if(ch===key_of("fire")) trigger_missile();   // one trigger, weapon-selected: in 9M the trigger launches (the real Hornet's trigger fires the selected A/A weapon) chases the acquisition when one exists (the server's seeker judges the real damage)
@@ -8595,7 +8758,7 @@ function pit_press(action,direction){ const d=direction||0;
 	case "canopy.jettison": if(d===0) canopy_gone=true; break;   // pulled, by a middle click or its key: a left or right click only touches it (#113)
 	case "canopy.crank": canopy_crank(d||1); break;
 	// the master arm panel and the selective jettison controls (#7, FO-5 items 12, 17, 20, 32)
-	case "arm": arms.arm=d>0?true:d<0?false:!arms.arm; break;   // MASTER ARM: up to ARM, down to SAFE
+	case "arm": armament.master(arms,d>0?true:d<0?false:!arms.arm); break;   // MASTER ARM: up to ARM, down to SAFE; ARM unboxes SIM
 	case "mode.air": air_press(); break;
 	case "mode.ground": ground_press(); break;
 	case "extinguisher": if(armament.discharge(arms,secured)) extinguish_flag=true; break;   // FIRE EXTGH with READY on (2.14.2)
@@ -8667,7 +8830,7 @@ function pit_wiring(){ if(pit_wires) return pit_wires;
 	w.fire_left_pole={ read:()=>secured[0]?1:0 }; w.fire_right_pole={ read:()=>secured[1]?1:0 };   // and each shows its barber pole while it is (NATOPS 2.14.4)
 	w.master_caution=push(caution_press);
 	w.canopy_jettison={ read:()=>canopy_gone?1:0, pull:()=>pit_press("canopy.jettison",0) };   // FORWARD, AFT: pulled by the middle button; a left or right click only touches it (#113)
-	w.master_arm={ read:()=>arms.arm?0:1, set:v=>{ arms.arm=v===0; } };   // ARM, SAFE
+	w.master_arm={ read:()=>arms.arm?0:1, set:v=>{ armament.master(arms,v===0); } };   // ARM, SAFE
 	w.mode_air=action("mode.air"); w.mode_ground=action("mode.ground"); w.extinguisher=action("extinguisher");
 	for(const side of ["left","right"]){ const s=displays[side];
 		w[`display_${side}_selector`]={ read:()=>({ off:0, night:1, auto:2, day:2 })[s.mode]??2, set:v=>{ s.mode=["off","night","day"][v]; } };   // OFF, NIGHT, DAY (FO-5); the game's AUTO reads as DAY
@@ -8801,11 +8964,11 @@ function pit_wiring(){ if(pit_wires) return pit_wires;
 	w.throttle_raid={ read:()=>glance-hotas.raid<0.25?1:0, press:()=>{ hotas.raid=glance; } };   // RAID/FLIR FOV, drawn in for a moment: no raid mode in the radar, and no FLIR without the pod
 	w.throttle_speedbrake={ read:()=>1-speedbrake_switch() };   // RETRACT, OFF, EXTEND: worked by the speedbrake keys
 	w.throttle_dispense={ read:()=>glance-hotas.dispense.at<0.25?1-hotas.dispense.way:1 };   // FWD, OFF, AFT: worked by the dispense keys
-	w.stick_trigger={ read:()=>hotas.trigger?1:0 }; w.stick_paddle={ read:()=>hotas.paddle?1:0 };
+	w.stick_trigger={ read:()=>hotas.trigger?1:0 }; w.stick_paddle={ read:()=>hotas.paddle?1:0 }; w.stick_release={ read:()=>hotas.release?1:0 };   // the weapon release button pressed while held (#22)
 	w.stick_trim_longitudinal={ read:()=>held("trim.down")?-1:held("trim.up")?1:0 }; w.stick_trim_lateral={ read:()=>held("trim.left")?-1:held("trim.right")?1:0 };   // the trim hat on the crown as its keys hold it: forward nose down, aft nose up (#341)
 	w.stick_sensor_longitudinal={ read:()=>held("sensor.forward")?-1:held("sensor.aft")?1:0 }; w.stick_sensor_lateral={ read:()=>held("sensor.left")?-1:held("sensor.right")?1:0 };   // the sensor control switch under the thumb, forward and aft along the grip's side, left and right up and down it
 	w.stick_weapon={ read:()=>held("select")?0:1 };   // the weapon select switch, pushed while its key steps the weapon, sprung back to the middle
-	w.stick_undesignate={ read:()=>held("radar.undesignate")?1:0 }; w.throttle_cage={ read:()=>held("uncage")?1:0 };   // pressed while their keys are; the event mark, weapon release, comm switch and RAID have no system and stay still
+	w.stick_undesignate={ read:()=>held("radar.undesignate")?1:0 }; w.throttle_cage={ read:()=>held("uncage")?1:0 };   // pressed while their keys are; the event mark, comm switch and RAID have no system and stay still
 	w.throttle_elevation={ read:()=>(RADAR.elevation/RADAR_TILT+1)/2 };   // the antenna elevation wheel where the gimbal stands, as its keys or an axis set it
 	w.throttle_designator_lateral={ read:()=>glance-hotas.tdc.slewed<0.25?hotas.tdc.x:0 }; w.throttle_designator_longitudinal={ read:()=>glance-hotas.tdc.slewed<0.25?hotas.tdc.y:0 };   // the TDC under the thumb as its keys slew it
 	w.throttle_designator_press={ read:()=>glance-hotas.tdc.at<0.25?1:0 };
@@ -9028,6 +9191,7 @@ const pad_trim={ x:0, y:0 };
 const pad_tdc={ x:0, y:0 };   // the TDC pair's level state (#32): x + right, y + forward   // the trim hat pair's level state (x + = right wing down, y + = hat aft = nose up after the sign flip at the read)
 let pad_weapon="";   // the weapon-select hat's level state: "" centred, else the master it points at — positional select acts on the PRESS edge, so a held castle selects once   // castle/hat state, level-read per frame — deliberately NOT synthetic Arrow events (shared codes let a castle release kill a held physical arrow)
 let pad_fire=false;   // fire level state, same reasoning: a HELD action with possibly several bound buttons must never be synthetic key events
+let pad_release=false;   // the weapon release button's level state (#22), read as fire is: a synthetic Shift+Space would put Space in the held-keys set and pull the trigger
 function pad_axis(pad,i){ const v=pad.axes[i]??0;   // raw ±1, no calibration: the worn-pot centring/throw machinery is gone by decree — modern sticks read clean, and every margin only made dead travel
 	const dz=Math.abs(v)<0.05?0:(v-Math.sign(v)*0.05)/0.95;   // small centre deadzone against electrical jitter
 	return Math.sign(dz)*Math.pow(Math.abs(dz),1.25);   // gentle expo: fine control near centre, full authority at the stops
@@ -9179,7 +9343,7 @@ function read_input(dt){
 				ownship.throttle=Math.min(1,lever/0.75); ownship.burner=locked_out()&&lever<0.99?0:THREE.MathUtils.clamp((lever-0.75)/0.25,0,1); } }   // lever: 0..75% = idle..MIL, the top quarter sweeps the five AB zones
 		{ const p=pad_lever(pad,bind.axes.speedbrake,"speedbrake",ownship.speedbrakeTarget??0);   // speed brake: full forward retracted, aft deployed (deployed at the HIGH raw end; "-" prefix flips)
 			if(p!==null) ownship.speedbrakeTarget=p; }
-		pad_looks.up=pad_looks.down=pad_looks.left=pad_looks.right=false; pad_fire=false; pad_trim.x=pad_trim.y=0; pad_tdc.x=pad_tdc.y=0;   // level states, re-read below every frame — pad_weapon is NOT among them: it is the castle's last position, kept across frames so a held castle selects on the press edge only
+		pad_looks.up=pad_looks.down=pad_looks.left=pad_looks.right=false; pad_fire=false; pad_release=false; pad_trim.x=pad_trim.y=0; pad_tdc.x=pad_tdc.y=0;   // level states, re-read below every frame — pad_weapon is NOT among them: it is the castle's last position, kept across frames so a held castle selects on the press edge only
 		{ const z=String(bind.axes.zoom??""); zoom_wheel=0;
 			if(z.endsWith("+")){ const zi=Math.abs(parseInt(z,10));   // "N+": half-axis PAIR wheel — each roll direction sweeps its own axis 0..-1 (thumbwheel style)
 				if(pad.axes.length>zi+1){ const back=Math.max(0,-pad.axes[zi]), fore=Math.max(0,-pad.axes[zi+1]);
@@ -9207,6 +9371,7 @@ function read_input(dt){
 			if(!(b>=0)||b>=pad.buttons.length) continue;
 			const down=pad.buttons[b].pressed;
 			if(action.startsWith("look.")&&action!=="look.target"){ if(down) pad_looks[action.slice(5)]=true; continue; }   // look DIRECTIONS are level state for the camera, not key events. look.target is NOT one of them: it is a bound hold read from the keys set, and the bare prefix swallowed it into pad_looks.target, which nothing reads — so the stick's "Look at target" button did nothing at all. It falls through to the key replay below instead
+			if(action==="release"){ if(down) pad_release=true; continue; }   // the weapon release button (#22): a level, as fire is, its press edge release_hold's
 			if(action==="fire"){   // held fire stays a LEVEL read (any bound button, immune to another button's release); the PRESS edge calls the 9M launch DIRECTLY — no synthetic key event, which wedged Space into the held-keys set and froze the edge for keyboard and trigger alike
 				if(down){ pad_fire=true;
 					if(!pad_buttons["fire/"+b]){ pad_buttons["fire/"+b]=true; trigger_missile(); } }
@@ -9222,17 +9387,18 @@ function read_input(dt){
 				if(bindText&&bindText!=="None"){ const shift=bindText.startsWith("Shift+"), code=bindText.replace("Shift+","");
 					for(const target of [window, document, stage]) target.dispatchEvent(new KeyboardEvent(down?"keydown":"keyup",{ code, shiftKey:shift, bubbles:true })); } } }
 	}
-	else { pad_looks.up=pad_looks.down=pad_looks.left=pad_looks.right=false; pad_fire=false; pad_weapon=""; pad_tdc.x=pad_tdc.y=0; pad_forget_levers(); }   // no pad this frame: a returning stick must re-arm its levers before commanding anything
+	else { pad_looks.up=pad_looks.down=pad_looks.left=pad_looks.right=false; pad_fire=false; pad_release=false; pad_weapon=""; pad_tdc.x=pad_tdc.y=0; pad_forget_levers(); }   // no pad this frame: a returning stick must re-arm its levers before commanding anything
 	input.pitch=Math.abs(pp)>Math.abs(key_axes.pitch)?pp:key_axes.pitch;
 	input.roll=Math.abs(pr)>Math.abs(key_axes.roll)?pr:key_axes.roll;
 	hotas.pedals=Math.abs(py)>Math.abs(key_axes.yaw)?py:key_axes.yaw;
 	input.yaw=THREE.MathUtils.clamp(hotas.pedals+rudder_trim*RUDDER_TRIM,-1,1);   // the RUD TRIM knob's bias on the pedals (#19)
 	if(pad) scan_zoom(pad,pad_bindings(pad));
-	hotas.trigger=keys.has(key_of("fire"))||pad_fire; hotas.paddle=keys.has(key_of("override"));
+	hotas.trigger=held("fire")||pad_fire; hotas.paddle=keys.has(key_of("override"));   // the trigger's key held, but not as a chord's: Shift+Space is the weapon release button, and must not fire the gun
+	aim_update(); release_hold(SURFACE&&(held("release")||pad_release));   // the aiming and the weapon release button, for developers (#21, #22)
 	nws_step();
 	{ const x=(held("tdc.right")?1:0)-(held("tdc.left")?1:0)||pad_tdc.x, y=(held("tdc.up")?1:0)-(held("tdc.down")?1:0)||pad_tdc.y;
 		if(hmd.mode==="fine") helmet.nudge(hmd,x,y,dt); else tdc_slew(x,y,dt); }   // in fine alignment the TDC moves the helmet's crosses (2.21.12.2)
-	input.guns=hotas.trigger&&master==="gun"&&arms.arm&&fed(3,"b");   // the trigger serves the SELECTED weapon (#133): guns only in GUN, and nothing with MASTER ARM at SAFE (2.17.1.2)
+	input.guns=hotas.trigger&&(master==="gun"||surfaced()&&delivery.gunnery(sms_delivery)!=="")&&arms.arm&&fed(3,"b");   // the trigger serves the SELECTED weapon (#133): guns only in GUN, and nothing with MASTER ARM at SAFE (2.17.1.2)
 	input.trim=(held("trim.up")?1:0)-(held("trim.down")?1:0);   // . / , held: the pitch trim switch (UA attitude datum, PA alpha datum)
 	input.lean=(held("trim.right")?1:0)-(held("trim.left")?1:0);   // Shift+. / Shift+, held: the hat's roll half — a standing differential-flaperon bias
 	if(pad_trim.x||pad_trim.y){ input.trim=input.trim||-pad_trim.y; input.lean=input.lean||pad_trim.x; }   // the trim HAT (an axis pair, e.g. the VelocityOne castle at 8/9): forward = nose DOWN, the aviation convention
@@ -12193,6 +12359,7 @@ function tones_update(){ const pa=hud_landing(), dead=crash_t>0;
 	hud_boxed=hud_target();   // recorded as the Target channel (#33 debrief)
 	if(growl_force&&sim_time<growl_force.until&&!dead) audio_seeker(growl_force.state,growl_force.strength);
 	else audio_seeker(dead||!fed(4,"a")||!arms.arm||!seeker_now.line?0:(seeker_now.lockon?2:1),seeker_now.drinking,uhf.panel.volume.weapon);   // the WPN volume control sets the tone's level (23.1.1); silent at MASTER ARM SAFE (#268), where the seeker still looks and its circles still draw
+	audio_pickle(dead?0:release_tone());   // the stores page's TONE over its radio while the weapon release button is held (#22)
 	audio_tacan(!dead&&buses.ac&&fed(4,"a")&&!!tacan()&&communication.sounding(SHIP.ident,glance),uhf.panel.volume.tacan);   // the ship's TACAN identity in Morse, at the TCN volume control's level (23.1.1): heard while the set receives her, keyed on the wall clock, since on the world's a time compression's frame steps over most of each letter and leaves blips
 	// Departure / AoA warning tone (NATOPS 2.8.2.5, #53): yaw-rate intensity
 	// from the 40°/s onset to the 60°/s ceiling, steady above 35° AoA. Ground
@@ -12585,6 +12752,92 @@ function gpws_arrow(x,cx,cy,dpp,bank){ const tip=4.5*dpp, neck=1.0*dpp, head=2.6
 	x.beginPath(); x.moveTo(0,-tip); x.lineTo(head,-neck); x.lineTo(shaft,-neck); x.lineTo(shaft,tail); x.lineTo(-shaft,tail); x.lineTo(-shaft,-neck); x.lineTo(-head,-neck); x.closePath(); x.stroke();
 	x.restore(); }
 const _seek_look=new THREE.Vector3();   // where the HUD's seeker circle looks without tone
+// hud_aiming: A/G's symbology on the HUD (#21, the DCS F/A-18C guide's figures 162 to 169), from the aiming's
+// solution (aim_solve):
+// - the TD, a diamond on the designated target's line of sight: clamped to the field's edge and flashing outside it,
+//   dashed while the TDC at the HUD can slew it, with a pipper while the TDC is at the HUD, and gone when AUTO's
+//   command steering passes 90 degrees;
+// - CCIP: the bomb cross on the impact and the DIL to it from the velocity vector; the cross below the field, the DIL
+//   runs to the field's edge and the reflected cue crosses it as far back from the edge as the cross lies past it;
+// - AUTO: with a target, the ASL, perpendicular to the horizon, on the azimuth the flight path must turn to for the
+//   impact to line up with the target, and the release cue riding it down to the velocity vector over the last
+//   ANTICIPATION seconds; with none and the TDC at the HUD, the reticle on the line hud_designate designates, and a
+//   flashing dashed DIL to it from the velocity vector while it is held below;
+// - MAN: the reticle fixed to the airframe, depressed the program's RTCL mils;
+// - the pull-up cue under the velocity vector, at the clearance of the bomb's fragments for a release now, and the
+//   breakaway X when the velocity vector falls below it or the DUD cue shows (the recorder's cue too).
+// The reticle is 50 mils across, its ring tick marks round a pipper. Conformal symbols are sized in degrees, the cues
+// on the velocity vector in the HUD's own pixels.
+const _aim_edge={ at:[0,0], limited:false }, _aim_point=new THREE.Vector3(), _aim_dir=new THREE.Vector3(), _aim_at=[0,0], _aim_to=[0,0], _aim_end=[0,0];
+function hud_aiming(hctx,GR,bore,fpm,field,ppd,hs){
+	aim_framed=false;
+	const a=aiming, d=nav.designation, flash=(glance*4)%2<1;
+	hctx.strokeStyle=GR; hctx.fillStyle=GR; hctx.lineWidth=1.5; hctx.setLineDash([]);
+	const steered=!a||!a.auto||aiming_lib.steered(a.auto);
+	if(d&&d.stage==="tgt"&&steered){ const t=aim_target(), e=t&&hud_edge(_aim_point.set(t.point.x,t.point.y,t.point.z),bore,field,8*hs,_aim_edge);
+		if(e&&(!e.limited||flash)){ const x=e.at[0], y=e.at[1], r=8*hs;
+			if(hud_priority&&(d.sensor==="hud"||d.sensor==="ccip")) hctx.setLineDash([3*hs,2*hs]);
+			hctx.beginPath(); hctx.moveTo(x,y-r); hctx.lineTo(x+r,y); hctx.lineTo(x,y+r); hctx.lineTo(x-r,y); hctx.closePath(); hctx.stroke(); hctx.setLineDash([]);
+			if(hud_priority) hud_pipper(hctx,x,y,hs); } }
+	if(delivery.gunnery(sms_delivery)==="hot"){ const hot=aim_shot(0,aiming_lib.SLANT.hot), at=proj_point(_aim_point.set(hot.point.x,hot.point.y,hot.point.z),_aim_at);   // HOT GUN's cross, fixed at 2,000 ft (the DCS guide)
+		if(at){ const r=6*hs; hctx.beginPath(); hctx.moveTo(at[0]-r,at[1]); hctx.lineTo(at[0]+r,at[1]); hctx.moveTo(at[0],at[1]-r); hctx.lineTo(at[0],at[1]+r); hctx.stroke(); } }
+	if(!a) return;
+	if(a.gun&&a.mode==="ccip"){ const p=a.shot&&a.shot.point, at=p&&proj_point(_aim_point.set(p.x,p.y,p.z),_aim_at);
+		if(at){ hud_reticle(hctx,at[0],at[1],ppd,hs);   // the range bar inside it, clockwise from the top, a turn for 24,000 ft
+			const r=25*0.0573*ppd*0.75, turn=Math.min(a.shot.slant/0.3048,23000)/24000*Math.PI*2;
+			hctx.lineWidth=2.5; hctx.beginPath(); hctx.arc(at[0],at[1],r,-Math.PI/2,-Math.PI/2+turn); hctx.stroke(); hctx.lineWidth=1.5; }
+		return; }
+	if(a.mode==="manual"){ const m=((a.gun?a.reticle:a.program.reticle)||0)/1000;
+		const at=proj_dir(_aim_dir.copy(ownship.fwd).multiplyScalar(Math.cos(m)).addScaledVector(ownship.up,-Math.sin(m)),_aim_at);
+		if(at) hud_reticle(hctx,at[0],at[1],ppd,hs);
+		return; }
+	const f=a.fall;
+	if(a.mode==="ccip"&&f){ const cross=proj_point(_aim_point.set(f.impact.x,f.impact.y,f.impact.z),_aim_at);
+		if(cross){ aim_framed=hud_room(cross,field)>=0;
+			if(aim_framed){ if(fpm){ hctx.beginPath(); hctx.moveTo(fpm[0],fpm[1]); hctx.lineTo(cross[0],cross[1]); hctx.stroke(); }
+				const r=12*hs; hctx.beginPath(); hctx.moveTo(cross[0]-r,cross[1]); hctx.lineTo(cross[0]+r,cross[1]); hctx.moveTo(cross[0],cross[1]-r); hctx.lineTo(cross[0],cross[1]+r); hctx.stroke(); }
+			else if(fpm&&hud_room(fpm,field)>=0){ let lo=0, hi=1;   // where the DIL leaves the field, halved down to a fraction of a pixel
+				for(let k=0;k<20;k++){ const mid=(lo+hi)/2; _aim_to[0]=fpm[0]+(cross[0]-fpm[0])*mid; _aim_to[1]=fpm[1]+(cross[1]-fpm[1])*mid; if(hud_room(_aim_to,field)>=0) lo=mid; else hi=mid; }
+				const ex=fpm[0]+(cross[0]-fpm[0])*lo, ey=fpm[1]+(cross[1]-fpm[1])*lo, length=Math.hypot(cross[0]-fpm[0],cross[1]-fpm[1])||1, ux=(cross[0]-fpm[0])/length, uy=(cross[1]-fpm[1])/length;
+				const back=Math.min(length*(1-lo),length*lo), rx=ex-ux*back, ry=ey-uy*back, r=8*hs;
+				hctx.beginPath(); hctx.moveTo(fpm[0],fpm[1]); hctx.lineTo(ex,ey); hctx.moveTo(rx-uy*r,ry+ux*r); hctx.lineTo(rx+uy*r,ry-ux*r); hctx.stroke(); } } }
+	if(a.mode==="auto"){ const vx=ownship.velx||0, vz=ownship.velz||0, ground=Math.hypot(vx,vz), path=Math.atan2(ownship.vely||0,ground||1);
+		if(a.auto&&steered&&ground>=1){ const heading=Math.atan2(vx,vz)+a.auto.steer, sx=Math.sin(heading), sz=Math.cos(heading);
+			hctx.beginPath(); let drawn=false;
+			for(let pitch=-80;pitch<=40;pitch+=10){ const q=pitch*D2R, at=proj_dir(_aim_dir.set(sx*Math.cos(q),Math.sin(q),sz*Math.cos(q)),_aim_at);
+				if(!at){ drawn=false; continue; } if(drawn) hctx.lineTo(at[0],at[1]); else hctx.moveTo(at[0],at[1]); drawn=true; }
+			hctx.stroke();
+			const lift=aiming_lib.cue(a.auto);
+			if(lift!=null){ const q=path+lift*D2R, at=proj_dir(_aim_dir.set(sx*Math.cos(q),Math.sin(q),sz*Math.cos(q)),_aim_at), below=proj_dir(_aim_dir.set(sx*Math.cos(q-0.02),Math.sin(q-0.02),sz*Math.cos(q-0.02)),_aim_end);
+				if(at&&below){ const length=Math.hypot(below[0]-at[0],below[1]-at[1])||1, ux=(below[0]-at[0])/length, uy=(below[1]-at[1])/length, r=10*hs;
+					hctx.beginPath(); hctx.moveTo(at[0]-uy*r,at[1]+ux*r); hctx.lineTo(at[0]+uy*r,at[1]-ux*r); hctx.stroke(); } } }
+		else if(!a.target&&hud_priority){ const line=aim_reticle_line(), at=line&&proj_dir(line,_aim_at);
+			if(at){ hud_reticle(hctx,at[0],at[1],ppd,hs);
+				if(fpm&&Math.hypot(at[0]-fpm[0],at[1]-fpm[1])>2&&flash){ hctx.setLineDash([4*hs,4*hs]); hctx.beginPath(); hctx.moveTo(fpm[0],fpm[1]); hctx.lineTo(at[0],at[1]); hctx.stroke(); hctx.setLineDash([]); } } } }
+	if(f&&fpm){ const cue=aiming_lib.pullup(f.clear,f.low), y=fpm[1]+cue.below*ppd, g=4*hs, w=18*hs, e=24*hs, h=8*hs;
+		hctx.beginPath(); hctx.moveTo(fpm[0]-e,y-h); hctx.lineTo(fpm[0]-w,y); hctx.lineTo(fpm[0]-g,y); hctx.moveTo(fpm[0]+g,y); hctx.lineTo(fpm[0]+w,y); hctx.lineTo(fpm[0]+e,y-h); hctx.stroke(); } }
+// hud_bombing: A/G's delivery block on the HUD, two lines over the range (the DCS guide's figures 162, 168 and 169):
+// CCIP's time of fall after a release over CCIP, AUTO over its time to the release (REL) and then to the impact (TTI),
+// each countdown named for the mode its release was made in, MAN with its reticle's mils; DUD left of the mode while the bomb would not function (dud: the line it is on).
+// null outside A/G or with no bomb selected.
+function hud_bombing(){ const a=aiming; if(!a) return null;
+	if(a.gun) return { first:a.shot&&a.shot.range?"IN RNG":"", second:a.mode==="manual"?"MAN "+(a.reticle||0):"CCIP", dud:0 };   // the gun (figure 189): IN RNG over its mode
+	const left=aiming_fallen?aiming_lib.remaining(aiming_fallen.at,sim_time):null, f=a.mode!=="manual"?a.fall:null;
+	const dud=f&&aiming_lib.dud(f.armed,delivery.valid(a.program,a.kind));
+	if(a.mode==="manual") return { first:"MAN "+(a.program.reticle||0), second:"", dud:0 };
+	if(a.mode==="ccip") return { first:left!=null?left+" "+aiming_fallen.word:"", second:"CCIP", dud:dud?2:0 };
+	const go=a.auto&&aiming_lib.steered(a.auto)?Math.max(0,Math.round(a.auto.go)):null;
+	return { first:"AUTO", second:left!=null?left+" "+aiming_fallen.word:go!=null?go+" REL":"", dud:dud?1:0 }; }
+// aim_breakaway: the breakaway X in A/G (the DCS guide): the velocity vector below the pull-up cue, or the DUD cue showing
+function aim_breakaway(){ const a=aiming, f=a&&a.mode!=="manual"?a.fall:null;
+	return !!f&&(aiming_lib.pullup(f.clear,f.low).breakaway||aiming_lib.dud(f.armed,delivery.valid(a.program,a.kind))); }
+// hud_reticle: the A/G reticle at x, y (the DCS guide): tick marks round a 50-mil ring, and its pipper. The gun's in
+// CCIP carries the analog range bar inside the ring: the guide's 0 to 23,000 ft, each tick 1,000 ft, would turn the bar
+// twice round twelve ticks, so it turns once for 24,000 ft (ours).
+function hud_reticle(hctx,x,y,ppd,hs){ const r=25*0.0573*ppd;
+	for(let k=0;k<12;k++){ const a=k*Math.PI/6; hctx.beginPath(); hctx.arc(x,y,r,a-0.12,a+0.12); hctx.stroke(); }
+	hud_pipper(hctx,x,y,hs); }
+function hud_pipper(hctx,x,y,hs){ hctx.beginPath(); hctx.arc(x,y,1.5*hs,0,Math.PI*2); hctx.fill(); }
 function draw_hud(){
 	hud_cue=""; hud_shoot=false;   // re-decided every frame by the cue draws below; a cue that stops being drawn stops being recorded
 	{ const dpr=Math.min(devicePixelRatio||1,2); hctx.setTransform(dpr,0,0,dpr,0,0); }   // re-assert the base each frame: the buffet shake below leaves a translated transform behind, and early returns must not accumulate it
@@ -12701,7 +12954,8 @@ function draw_hud(){
 
 	if(fpm){ hud_ladder.marker=fpm; hud_ladder.limited=fpm_limited; hud_ladder.bore=bore; hud_ladder.caged=cage; hud_ladder.ghost=ghost; }   // dev: where the marker was drawn, for the probes
 	hud_symbols(hctx,GR,bore,fpm,fpm_limited,ghost,ghost_limited,pa,ppd,hs);
-	if(master==="nav"||surfaced()){ const sight=designation_line(), at=sight?proj_dir(sight,_hud_diamond):null;   // the target diamond on the designated point's line of sight (24.2.10), and in A/G on the radar's designation too (the DCS guide)
+	if(surfaced()) hud_aiming(hctx,GR,bore,fpm,field,ppd,hs);   // A/G's TD and the bombing symbology (#21)
+	else if(master==="nav"){ const sight=designation_line(), at=sight?proj_dir(sight,_hud_diamond):null;   // the target diamond on the designated point's line of sight (24.2.10)
 		if(at){ hctx.strokeStyle=GR; hctx.setLineDash([]); hctx.beginPath(); hctx.moveTo(at[0],at[1]-8*hs); hctx.lineTo(at[0]+8*hs,at[1]); hctx.lineTo(at[0],at[1]+8*hs); hctx.lineTo(at[0]-8*hs,at[1]); hctx.closePath(); hctx.stroke(); } }
 	if(law_active){ hctx.strokeStyle=GR; gpws_arrow(hctx,centre[0],centre[1],HH/45*hs,-Math.atan2(ownship.right.y,ownship.up.y)); }   // the GPWS recovery arrow (NATOPS 2.17.5.3)
 	hctx.globalAlpha=1; }
@@ -12813,6 +13067,7 @@ function draw_hud(){
 			hctx.fillText("SHOOT",word[0],word[1]); hud_shoot=true; }
 	}
 	if(brk) hud_cue="break";   // the 9M can't arm, a gun pass this close eats debris: break off (the X is drawn with the cluster)
+	if(surfaced()&&aim_breakaway()) hud_cue="break";   // a bomb released now would catch the jet, or never arm (#21)
 	hctx.globalAlpha=1; if(glass) hctx.restore(); }
 
 	// ---- instrument furniture (#133): NATOPS boxes and scales, laid out about
@@ -13364,6 +13619,7 @@ function hud_cluster(hctx,GR,cx,cy,ppdv,glass,screen,pa,boxed,vc,rng,worn=null){
 	{ const gz=ownship.gauges||{}, need=master==="nav"&&!rej&&!limited?navigate.required(nav,navigate.place(nav,nav_sense(0)),gz.zulu||0):null;   // groundspeed cuing (24.2.9.6): a tick under the airspeed box and an arrowhead left of it when too slow for the time on target, right when too fast, 30 knots at full displacement
 		if(need!==null){ const tx=ax-42, ty=wly+34, at=tx+THREE.MathUtils.clamp(((gz.ground||0)-need)/30,-1,1)*16;
 			hctx.beginPath(); hctx.moveTo(tx,ty); hctx.lineTo(tx,ty+7); hctx.moveTo(at-5,ty+16); hctx.lineTo(at,ty+9); hctx.lineTo(at+5,ty+16); hctx.stroke(); } }
+	if(aiming&&aiming.mode==="manual"&&keep("AIRSPEED",3)&&!limited){ hctx.font="13px 'Hornet Display', monospace"; hctx.textAlign="left"; hctx.fillText("T "+Math.round(nav_sense(0).tas*1.94384),ax-84,wly+44); }   // MAN's true airspeed under the box (the DCS guide, figure 169)
 	if(fpas.climb&&master==="nav"&&keep("CLIMB_ASPD",1)&&!limited){ const climb=fpas_climb();   // the climb airspeed over the box, with the FPAS's CLIMB boxed and the reject switch at NORM (2.3.1.1.8, figure 2-7)
 		hctx.font="20px 'Hornet Display', monospace"; hctx.textAlign="right"; hctx.fillText(climb?String(Math.round(climb.calibrated*1.94384)):"XXXX",ax-8,wly-14); }
 
@@ -13428,11 +13684,15 @@ function hud_cluster(hctx,GR,cx,cy,ppdv,glass,screen,pa,boxed,vc,rng,worn=null){
 
 	// ---- data blocks: TCN slant range to the carrier (lower right), selected weapon (lower left) ----
 	hctx.font="13px 'Hornet Display', monospace"; hctx.textAlign="left"; hctx.fillStyle=GR;
-	if(!limited&&(atc_on||(glance-atc_flash<10&&(glance*4)%2<1))) hctx.fillText("ATC",lx,cy+7.2*ppdv-17);
-	else if(!limited&&steering>=0&&ownship.grounded&&(mc().one||(glance*4)%2<1)) hctx.fillText(steering>0?"NWS HI":"NWS",lx,cy+7.2*ppdv-17);   // the NWS advisory in the same place while nosewheel steering is engaged (2.10.2, 2.13.4.8.15, #36)   // the ATC advisory above the distance display (NATOPS 2.13.4.8.15, figure 2-26), flashing twice a second for 10 s when ATC drops out other than by its switch or refuses to engage
+	const bombing=!limited&&rej<2?hud_bombing():null, raised=bombing?34:0;   // A/G's delivery block over the range (#21), the advisories above it
+	if(bombing){ const top=cy+7.2*ppdv-34;
+		hctx.fillText(bombing.first,lx,top); if(bombing.second) hctx.fillText(bombing.second,lx,top+17);
+		if(bombing.dud){ hctx.textAlign="right"; hctx.fillText("DUD",lx-8,top+(bombing.dud===2?17:0)); hctx.textAlign="left"; } }
+	if(!limited&&(atc_on||(glance-atc_flash<10&&(glance*4)%2<1))) hctx.fillText("ATC",lx,cy+7.2*ppdv-17-raised);
+	else if(!limited&&steering>=0&&ownship.grounded&&(mc().one||(glance*4)%2<1)) hctx.fillText(steering>0?"NWS HI":"NWS",lx,cy+7.2*ppdv-17-raised);   // the NWS advisory in the same place while nosewheel steering is engaged (2.10.2, 2.13.4.8.15, #36)   // the ATC advisory above the distance display (NATOPS 2.13.4.8.15, figure 2-26), flashing twice a second for 10 s when ATC drops out other than by its switch or refuses to engage
 	if(!limited){ const top=hud_link(), cue=hud_coupled();   // the data link's cue over the coupled cue, over ATC and the range (figure 24-24 b and c; 2.13.4.8 item 15)
-		if(top) hctx.fillText(top,lx,cy+7.2*ppdv-51);
-		if(cue) hctx.fillText(cue,lx,cy+7.2*ppdv-34); }
+		if(top) hctx.fillText(top,lx,cy+7.2*ppdv-51-raised);
+		if(cue) hctx.fillText(cue,lx,cy+7.2*ppdv-34-raised); }
 	if((master==="nav"||surfaced())&&rej<2&&!limited){ const steer=hud_steer();   // in A/G the target's range alone, which AGR measures
 		if(steer&&steer.range!=null&&(master==="nav"||steer.target)) hctx.fillText((steer.range/1852).toFixed(1)+(steer.label?" "+steer.label:""),lx,cy+7.2*ppdv); }   // slant range and the station's ident, as the real data block reads (NATOPS item 14, figure 2-26: "21.1 STL") (REJ 2 removes it; NAV only, with the command heading marker — #224)   // i18n-format-ok: canvas HUD glyph: TACAN slant range, fixed-format like the real instrument
 	{ // The selected weapon and its count, centred at the bottom of the field as the
@@ -13441,7 +13701,7 @@ function hud_cluster(hctx,GR,cx,cy,ppdv,glass,screen,pa,boxed,vc,rng,worn=null){
 		// drawn there.
 		const ly=aa?cy+7.2*ppdv:cy+8.6*ppdv, count=cheat("ammunition")?"\u221e":null;
 		hctx.textAlign="center";
-		if(master==="gun"){ hctx.fillText(translate("GUN"),cx,ly-0.75*ppdv); hctx.fillText(count??String(ownship.rounds),cx,ly); }   // green like the rest of the HUD, firing or not; the HUD view's counter at the screen edge carries the firing cue
+		if(master==="gun"||(surfaced()&&aiming&&aiming.gun)){ hctx.fillText(translate("GUN"),cx,ly-0.75*ppdv); hctx.fillText(count??String(ownship.rounds),cx,ly); }   // and the A/G gun's (#21, figure 189); green like the rest of the HUD, firing or not; the HUD view's counter at the screen edge carries the firing cue
 		else if(master==="9m") hctx.fillText("9M "+(count??ownship.msl),cx,ly);
 		else if(master==="120c"){ hctx.fillText("120C "+(count??Math.max(0,ownship.amraam|0))+(amraam_visual?" VIS":""),cx,ly); }
 		hctx.textAlign="left"; }
@@ -13640,7 +13900,8 @@ function hud_symbols(hctx,GR,bore,fpm,fpm_limited,ghost,ghost_limited,pa,ppd,hs)
 	// ---- the velocity vector, placed above with the ladder that hangs on it ----
 	if(fpm){ const marker=(m,ring=true)=>{ hctx.beginPath(); if(ring) hctx.arc(m[0],m[1],6*hs,0,Math.PI*2);
 			hctx.moveTo(m[0]-6*hs,m[1]); hctx.lineTo(m[0]-14*hs,m[1]); hctx.moveTo(m[0]+6*hs,m[1]); hctx.lineTo(m[0]+14*hs,m[1]); hctx.moveTo(m[0],m[1]-6*hs); hctx.lineTo(m[0],m[1]-12*hs); hctx.stroke(); };
-		if(!fpm_limited||(glance*6)%2<1){ hctx.strokeStyle=GR; hctx.setLineDash([]); marker(fpm); }
+		if(!fpm_limited||(glance*6)%2<1){ hctx.strokeStyle=GR; hctx.setLineDash([]); marker(fpm);
+			if(hud_priority){ hctx.fillStyle=GR; hctx.beginPath(); hctx.arc(fpm[0],fpm[1],1.5*hs,0,Math.PI*2); hctx.fill(); } }   // with the TDC at the HUD, a dot in its centre (the DCS guide)
 		// The ghost: the wings and tail without the circle (figure 2-26), so it cannot be taken for the caged marker it stands beside.
 		if(ghost&&(!ghost_limited||(glance*6)%2<1)){ hctx.strokeStyle=GR; hctx.setLineDash([]); marker(ghost,false); } }
 
@@ -13787,12 +14048,13 @@ function seeker_look(boxed,pa){ const o=seeker_seen;
 function seeker_uncage(){ if(seeker_track){ seeker_track=null; return; } if(seeker_now.quarry) seeker_track=seeker_now.quarry; }
 let acm_clock=0;
 // agr is air-to-ground ranging (the DCS guide's AGR): the mission computer commands it in A/G with a target
-// designated (NATOPS 24.2.3.4.2: "for instance, via HUD designation"), the radar pointed along the line the suite
-// computes to the target and measuring the slant range to where it meets the ground. range: m, null while the
+// designated (NATOPS 24.2.3.4.2: "for instance, via HUD designation"), or for a bomb in CCIP with the TDC at the HUD
+// (#21), the radar pointed along the line the suite computes to the target or the impact (agr_line) and measuring
+// the slant range to where it meets the ground. range: m, null while the
 // radar cannot range (silent, the line off its gimbal, nothing within reach); error: VEL, the closing speed it
 // measures along its line less the INS's, knots. null while AGR is not commanded.
 let agr=null;
-function radar_agr(){ const d=nav.designation, line=d&&d.stage==="tgt"&&RADAR.surface?designation_line():null;
+function radar_agr(){ const line=agr_line();
 	if(!line) return null;
 	const range=RADAR.silent()?null:radar_range(radar_own(),ownship.fwd,line,(x,y,z)=>sunk(x,y,z)||y<=ground_height(x,z));
 	return { range, error:-(nav.ins.drift.x*line.x+nav.ins.drift.z*line.z)*1.944 }; }   // the INS's velocity is the truth plus its drift
@@ -14009,21 +14271,22 @@ function sensor(way){
 		else if(way==="forward"){ if(RADAR.acm==="bst"&&slaved){ RADAR.acm="hacq"; castle=glance; } else RADAR.acm="bst"; }
 		else RADAR.acm=way==="aft"?(slaved?"hacq":"vacq"):"wacq";
 		return; }
-	if(way==="forward"){ if(aa){ RADAR.auto=true; RADAR.acm="bst"; } else if(helmet.ready(hmd)){ hmd.priority=true; ddi_dirty=true; } return; }
+	if(way==="forward"){ if(aa){ RADAR.auto=true; RADAR.acm="bst"; } else if(surfaced()){ hud_priority=true; ddi_dirty=true; } else if(helmet.ready(hmd)){ hmd.priority=true; ddi_dirty=true; } return; }   // in A/G the TDC to the HUD (#21)
 	const display=way==="aft"?"center":way;
 	if(aa&&display===designator&&ddi_state[display].page==="rdr"&&!ddi_state[display].menu){ aacq(); return; }
-	designator=display; hmd.priority=false; helmet.exit(hmd); ddi_dirty=true; }
+	designator=display; hmd.priority=false; hud_priority=false; helmet.exit(hmd); ddi_dirty=true; }
 // aacq: auto acquisition (#27): the target under the TDC if there is one, else the nearest the scan
 // holds, straight to STT. True when it locked one.
 // antenna_step: the antenna elevation a step up or down, which takes it back from an antenna wheel
 // bound on the stick until that wheel is moved again, as the keys take the throttle from its lever
 function antenna_step(d){ RADAR.slew(d); const wheel=pad_levers.antenna; if(wheel){ wheel.armed=false; wheel.rest=undefined; } }
 // tdc_radar: the TDC is on a display showing the attack format, where it moves the cursor
-function tdc_radar(){ const st=ddi_state[designator]; return !hmd.priority&&!st.menu&&st.page==="rdr"; }
-function tdc_press(){ hotas.tdc.at=glance; if(tdc_radar()) tdc_designate(); else if(tdc_hsi()) hsi_designate(); else if(tdc_grid()) grid_designate(); }
+function tdc_radar(){ const st=ddi_state[designator]; return !hmd.priority&&!hud_priority&&!st.menu&&st.page==="rdr"; }
+function tdc_press(){ hotas.tdc.at=glance; if(hud_priority) hud_designate(); else if(tdc_radar()) tdc_designate(); else if(tdc_hsi()) hsi_designate(); else if(tdc_grid()) grid_designate(); }
 // tdc_slew moves the cursor on the attack format with the TDC held (#32): full deflection crosses
 // the scan's width, or its range scale, in two seconds
 function tdc_slew(x,y,dt){ hotas.tdc.x=x; hotas.tdc.y=y; if(x||y) hotas.tdc.slewed=glance;
+	if(hud_priority){ if(x||y) hud_slew(x,y,dt); return; }
 	if(x||y){ hsi_slew(x,y,dt); if(tdc_grid()) grid_slew(x,y,dt); }
 	if(!(x||y)||!tdc_radar()) return;
 	if(surfaced()){ map_slew(x,y,dt); return; }

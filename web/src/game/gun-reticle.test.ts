@@ -142,7 +142,7 @@ describe('the gun ranging data under the altitude box', () => {
 function weapon(master: string, guns = false): { align: string; text: [string, number, number, string][]; styles: string[] } {
   if (!legend) throw new Error('selected weapon block not found in engine.ts')
   const run = new Function('master', 'guns', `const text=[], styles=[]; let align='left'; const hctx={ fillStyle:'g', get textAlign(){ return align; }, set textAlign(v){ align=v; }, fillText(t,x,y){ text.push([t,x,y,align]); styles.push(this.fillStyle); } };
-    const aa=master!=='nav', cx=500, cy=400, ppdv=20, AM='a', GR='g', amraam_visual=false, input={guns}, cheat=()=>false, translate=(t)=>t;
+    const aa=master!=='nav', cx=500, cy=400, ppdv=20, AM='a', GR='g', amraam_visual=false, input={guns}, cheat=()=>false, translate=(t)=>t, surfaced=()=>false, aiming=null;
     const ownship={ rounds:572, msl:2, amraam:6 };
     ${legend}
     return { align, text, styles };`) as (master: string, guns: boolean) => { align: string; text: [string, number, number, string][]; styles: string[] }

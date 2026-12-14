@@ -529,7 +529,8 @@ describe('rebind', () => {
       'utf8'
     )
     expect(settings).toMatch(/= rebind\(overrides, arming, chord\)/)
-    expect(settings).toMatch(/\{ from: next\.taken, chord \}/)
+    expect(settings).toMatch(/const told = next\.taken\.filter\(/) // all it took that the tab offers (keys.test.ts)
+    expect(settings).toMatch(/\{ from: told, chord \}/)
     expect(settings).toMatch(/formatList\(named\.map\(/)
   })
 

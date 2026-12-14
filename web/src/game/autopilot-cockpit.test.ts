@@ -179,7 +179,7 @@ describe('the frame', () => {
     expect(source).toMatch(/reset:reset_flag, onspeed:onspeed_flag, reverted:!MULTIPLAYER&&!mc\(\)\.one, held:wing_kept\(\), flap:flap_select, unlocked:fold_handle!=="lock",\n\t\tlaunch:launch_flag,/)
     expect(source).toMatch(/if\(flight_steps\.value>0\)\{ launch_flag=false; reset_flag=false; onspeed_flag=false; \}/)
     expect(source).toMatch(/reset:reset_owed, onspeed:onspeed_owed, reverted:c\?c\.reverted:false, held:c\?c\.held:wing_kept\(\), flap:flap_select,/)
-    expect(source).toMatch(/if\(sequence>0\)\{ flare_flag=false; [^}]*extinguish_flag=false; onspeed_owed=false; reset_owed=false; \}/)
+    expect(source).toMatch(/if\(sequence>0\)\{ flare_flag=false; [^}]*extinguish_flag=false; onspeed_owed=false; reset_owed=false; bomb_owed=null; \}/)
   })
   it('packs the reset, the reversion and the held fuel as the core reads them: flags 32768 and 16384, and word 15', () => {
     const bridge = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
@@ -263,7 +263,7 @@ describe('the HUD\'s cues', () => {
     expect(cockpit('picture.groove.along=4*1852; boxed(); master="gun"; return hud_coupled();')).toBe('')
   })
   it('stacks them over ATC and the range, the data link\'s on top (figure 24-24)', () => {
-    expect(source).toMatch(/if\(top\) hctx\.fillText\(top,lx,cy\+7\.2\*ppdv-51\);\n\t\tif\(cue\) hctx\.fillText\(cue,lx,cy\+7\.2\*ppdv-34\); \}/)
+    expect(source).toMatch(/if\(top\) hctx\.fillText\(top,lx,cy\+7\.2\*ppdv-51-raised\);\n\t\tif\(cue\) hctx\.fillText\(cue,lx,cy\+7\.2\*ppdv-34-raised\); \}/) // raised over A/G's delivery block (pages.test.ts)
   })
   const heading = /\n\tif\(link\.five&&master==="nav"&&!\(hold\.modes\.coupled&&hold\.source==="bank"\)\)\{[^\n]*\n[\s\S]*?\n\t\thctx\.stroke\(\); \}/.exec(source)?.[0] ?? ''
   it('points at the controller\'s command heading below the heading scale with a double chevron (24.6.1.1.2 a)', () => {

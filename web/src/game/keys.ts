@@ -20,6 +20,8 @@ export const KEY_DEFAULTS: Record<string, string> = {
   'throttle.down': 'BracketLeft',
   fire: 'Space', // renamed from 'guns': the trigger serves the SELECTED weapon, not only the cannon.
   select: 'Tab', // the biggest left-edge key, and clear of X's Shift-chord neighbour (Shift+X secures an engine)
+  'select.ground': 'Shift+Tab', // the air-to-ground weapon, stepped as the stores page's weapon options select it (#22): a chord on weapon select
+  release: 'Shift+Space', // the stick's weapon release button (#22): a chord on the trigger, as the trigger never reads a held chord
   uncage: 'Delete', // one switch on the real jet: CIA <-> VISUAL for the AIM-120 (#27), the velocity vector cage in NAV, the 9M's seeker uncaged off the helmet's line of sight, and held or pressed in a helmet alignment (#103)
   acquire: 'Enter',
   launch: 'Enter',

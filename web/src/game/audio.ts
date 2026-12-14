@@ -114,6 +114,7 @@ let seeker: {
 } | null = null
 let alr: { osc: OscillatorNode; gain: GainNode } | null = null
 let ident: { osc: OscillatorNode; gain: GainNode } | null = null
+let pickle: { osc: OscillatorNode; gain: GainNode } | null = null
 let departure: { osc: OscillatorNode; gain: GainNode } | null = null
 let wind: {
   source: AudioBufferSourceNode
@@ -486,6 +487,19 @@ function build(): void {
     osc.connect(gain).connect(bus('alerts'))
     osc.start()
     ident = { osc, gain }
+  }
+
+  // The release tone (#22): the stores page's TONE option, a steady tone over a radio while the weapon release button
+  // is held. The pitch is ours: the guide gives none.
+  {
+    const osc = c.createOscillator()
+    osc.type = 'sine'
+    osc.frequency.value = 1000
+    const gain = c.createGain()
+    gain.gain.value = 0
+    osc.connect(gain).connect(bus('alerts'))
+    osc.start()
+    pickle = { osc, gain }
   }
 
   // Airflow: white noise through a speed-tracking lowpass.
@@ -1366,6 +1380,12 @@ export function audio_rwr(alarm: number, level: number): void {
 export function audio_tacan(keyed: boolean, level: number): void {
   if (!ident || !context || context.state !== 'running') return
   ident.gain.gain.setTargetAtTime(keyed ? 0.05 * level : 0, now(), 0.004)
+}
+
+// The release tone in the headset (#22): call every frame with the level of the radio it plays on, 0 for silence.
+export function audio_pickle(level: number): void {
+  if (!pickle || !context || context.state !== 'running') return
+  pickle.gain.gain.setTargetAtTime(0.05 * level, now(), 0.004)
 }
 
 // New-threat tone (#28, #241): the ALR-67's single short tone, for a symbol

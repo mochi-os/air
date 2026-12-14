@@ -34,11 +34,12 @@ export interface Armament {
   select: Select
   stations: number[] // the stations whose select buttons are lit
   discharged: boolean // the extinguisher bottle is spent: there is one
+  sim: boolean // the stores page's SIM option boxed
 }
 // fresh: how a spawn finds the panel - armed in the air, where the jet is
 // already fenced in, and safe on the deck.
 export function fresh(airborne: boolean): Armament {
-  return { arm: airborne, select: 'safe', stations: [], discharged: false }
+  return { arm: airborne, select: 'safe', stations: [], discharged: false, sim: false }
 }
 
 export interface Sense {
@@ -46,10 +47,33 @@ export interface Sense {
   handle: boolean // the landing gear handle is UP
   locked: boolean // every landing gear is up and locked
 }
-// armed: the ARM conditions (2.17.1.2) - weight off wheels, the gear handle up
-// and MASTER ARM at ARM. Their fourth, SIM unboxed, has no option here.
+// armed: the ARM conditions (2.17.1.2) - weight off wheels, the gear handle up,
+// MASTER ARM at ARM and SIM unboxed.
 export function armed(a: Armament, s: Sense): boolean {
-  return a.arm && s.airborne && s.handle
+  return a.arm && !a.sim && s.airborne && s.handle
+}
+
+// master throws the MASTER ARM switch, to ARM or to SAFE. ARM unboxes SIM,
+// which is offered only at SAFE.
+export function master(a: Armament, on: boolean): void {
+  a.arm = on
+  if (on) a.sim = false
+}
+
+// simulate is the stores page's SIM option pressed (the DCS F/A-18C guide, the
+// A/G stores page): offered with MASTER ARM at SAFE, it boxes or unboxes SIM.
+// false: not offered.
+export function simulate(a: Armament): boolean {
+  if (a.arm) return false
+  a.sim = !a.sim
+  return true
+}
+
+// simulated: the release conditions as SIM plays them, the page and the HUD
+// working as if armed while every release stays inhibited - SIM boxed, weight
+// off wheels and the gear handle up.
+export function simulated(a: Armament, s: Sense): boolean {
+  return a.sim && s.airborne && s.handle
 }
 // turn steps the SELECT JETT knob a position, clockwise for a positive
 // direction, stopping at its ends.

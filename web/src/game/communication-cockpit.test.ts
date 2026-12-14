@@ -274,8 +274,8 @@ describe('the video record mode selector', () => {
 // played on through a crash.
 describe('the headset\'s tones, stepped with the jet', () => {
   interface Step { crash?: number; master?: string; lockon?: boolean; tacan?: boolean; yaw?: number; alpha?: number; grounded?: boolean; view?: string; gear?: number; looking?: boolean; arm?: boolean }
-  interface Heard { seeker: unknown[]; tacan: unknown[]; departure: unknown[]; boxed: boolean; keyed: number }
-  const step = (o: Step = {}) => new Function('o', `const heard={}; const audio_seeker=(...a)=>{ heard.seeker=a; }, audio_tacan=(...a)=>{ heard.tacan=a; }, audio_departure=(...a)=>{ heard.departure=a; };
+  interface Heard { seeker: unknown[]; tacan: unknown[]; departure: unknown[]; pickle: unknown[]; boxed: boolean; keyed: number }
+  const step = (o: Step = {}) => new Function('o', `const heard={}; const audio_seeker=(...a)=>{ heard.seeker=a; }, audio_tacan=(...a)=>{ heard.tacan=a; }, audio_departure=(...a)=>{ heard.departure=a; }, audio_pickle=(...a)=>{ heard.pickle=a; }, release_tone=()=>0.7;
     let crash_t=o.crash??0, master=o.master??"9m", seeker_now=null, hud_boxed=null, departure_drive=[0,0], growl_force=null, sim_time=10, glance=3;
     const cfg={ view:o.view??"chase" }, STATE={ omega:0, alpha:3 }, last_out=[0,(o.yaw??0)/57.2958,0,(o.alpha??0)/57.2958], ownship={ gear:o.gear??1, grounded:!!o.grounded };
     const target={ name:"bandit" }, hud_target=()=>target, hud_landing=()=>(ownship.gear??1)<0.02, seeker_look=()=>o.looking===false?{ line:null, quarry:null, lockon:false, drinking:0 }:{ line:{ x:0, y:0, z:-1 }, quarry:o.lockon?target:null, lockon:!!o.lockon, drinking:o.lockon?0.5:0 };
@@ -284,9 +284,9 @@ describe('the headset\'s tones, stepped with the jet', () => {
   const toned = (o: Step = {}) => { const { keyed: _, ...rest } = step(o); return rest }
   const loud = { lockon: true, tacan: true, yaw: 50, alpha: 40 }
 
-  it('sound the lock tone, the TACAN ident and the departure tone whatever the view, and box the target for the recorder', () => {
+  it('sound the lock tone, the TACAN ident, the departure tone and the release tone whatever the view, and box the target for the recorder', () => {
     for (const view of ['chase', 'ddi', 'flypast', 'weapon', 'hud']) {
-      expect(toned({ ...loud, view })).toEqual({ seeker: [2, 0.5, 0.8], tacan: [true, 0.6], departure: [0.5, true], boxed: true })
+      expect(toned({ ...loud, view })).toEqual({ seeker: [2, 0.5, 0.8], tacan: [true, 0.6], departure: [0.5, true], pickle: [0.7], boxed: true })
     }
     expect(step({ ...loud, lockon: false }).seeker).toEqual([1, 0, 0.8]) // the search growl
   })
@@ -295,11 +295,12 @@ describe('the headset\'s tones, stepped with the jet', () => {
     expect(step(loud).keyed).toBe(3) // glance, where the world's clock reads 10
   })
 
-  it('silence all three at a crash', () => {
+  it('silence all four at a crash', () => {
     const heard = step({ ...loud, crash: 1 })
     expect(heard.seeker[0]).toBe(0)
     expect(heard.tacan[0]).toBe(false)
     expect(heard.departure).toEqual([0, false])
+    expect(heard.pickle).toEqual([0])
   })
 
   it('give the growl to a seeker that looks, and none to one that returns nothing: out of 9M, under the landing symbology, or with no round aboard', () => {
@@ -319,7 +320,7 @@ describe('the headset\'s tones, stepped with the jet', () => {
     expect(fly).toMatch(/\n\t\tcautions_update\(dt\);[^\n]*\n\t\ttones_update\(\); baro_update\(\);/)
     expect(fly).toMatch(/if\(crash_t>0\|\|mission_done\)\{\n\t\ttones_update\(\);/)
     const hud = lift('draw_hud')
-    for (const call of ['audio_seeker(', 'audio_tacan(', 'audio_departure(', 'hud_boxed=', 'seeker_look(', 'departure_drive=']) expect(hud).not.toContain(call)
+    for (const call of ['audio_seeker(', 'audio_tacan(', 'audio_departure(', 'audio_pickle(', 'hud_boxed=', 'seeker_look(', 'departure_drive=']) expect(hud).not.toContain(call)
   })
 })
 

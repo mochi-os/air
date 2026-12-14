@@ -34,7 +34,7 @@ const constant = (name: string) => new RegExp(`\\nconst ${name}=[^\\n]*\\n`).exe
 const points = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c-cockpit.json', import.meta.url)), 'utf8')) as Points & { cockpit: Points['cockpit'] & { mirrors?: { joint: string }[] } }
 const loose: unknown = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPrimitive ? () => 0 : loose), apply: () => loose })
 const flown = /\n\t\{ const g=ownship\.gauges, v=pit_values; if\(g\)\{[\s\S]*?\n\t\tif\(pit_fly\(pit_new\.fitted,pit_new_wire\(pit_new\.fitted,v\)\)\) pit_new\.pose\+\+; \} \}/.exec(source)?.[0] ?? ''
-const hands = () => new Function(`${constant('hotas')} return hotas;`)() as { pedals: number; trigger: boolean; paddle: boolean; dispense: { way: number; at: number }; atc: number; tdc: { x: number; y: number; at: number; slewed: number } }
+const hands = () => new Function(`${constant('hotas')} return hotas;`)() as { pedals: number; trigger: boolean; paddle: boolean; release: boolean; dispense: { way: number; at: number }; atc: number; tdc: { x: number; y: number; at: number; slewed: number } }
 let stripped: string | undefined
 function cockpit(scope: Record<string, unknown>) {
   const root = new THREE.Group(), nodes = new Map<string, THREE.Object3D>()
@@ -89,6 +89,15 @@ describe('the stick and the pedals', () => {
     expect(pose()).toBe(2)
   })
 
+  it('presses the weapon release button in while it is held (#22)', () => {
+    const held = hands()
+    expect(slid(cockpit({ hotas: held }).frame(), 'stick_release')).toBeCloseTo(0, 9)
+    held.release = true
+    const f = cockpit({ hotas: held }).frame()
+    expect(f.values['cockpit.stick_release']).toBe(1)
+    expect(slid(f, 'stick_release')).toBeCloseTo(-0.001524, 9) // 0.06 in (1.5 mm) into the grip
+  })
+
   it('squeezes the ownship\'s trigger while it is held, and no other jet\'s', () => {
     const held = hands(); held.trigger = true
     expect(turned(cockpit({ hotas: held }).frame(), 'stick_trigger')).toBeCloseTo(4 * Math.PI / 180, 6) // to its first detent
@@ -107,10 +116,15 @@ describe('the stick and the pedals', () => {
     expect(travel(0.5)).toEqual([-1.5, 1.5])
   })
 
-  it('reads the pedals before the rudder trim, the trigger and the paddle from their keys, every frame', () => {
+  it('reads the pedals before the rudder trim, the trigger, the paddle and the weapon release button from their keys, every frame', () => {
     expect(source).toMatch(/\n\thotas\.pedals=Math\.abs\(py\)>Math\.abs\(key_axes\.yaw\)\?py:key_axes\.yaw;\n\tinput\.yaw=THREE\.MathUtils\.clamp\(hotas\.pedals\+rudder_trim\*RUDDER_TRIM,-1,1\);/)
-    expect(source).toMatch(/\n\thotas\.trigger=keys\.has\(key_of\("fire"\)\)\|\|pad_fire; hotas\.paddle=keys\.has\(key_of\("override"\)\);\n\tnws_step\(\);/)
+    expect(source).toMatch(/\n\thotas\.trigger=held\("fire"\)\|\|pad_fire; hotas\.paddle=keys\.has\(key_of\("override"\)\);[^\n]*\n\taim_update\(\); release_hold\(SURFACE&&\(held\("release"\)\|\|pad_release\)\);[^\n]*\n\tnws_step\(\);/) // the trigger never as a chord's bare key: Shift+Space is the release button (#22), for developers, after the aiming that times AUTO's release (#21)
     expect(source).toMatch(/input\.yaw=last_controls\.yaw; hotas\.pedals=input\.yaw; hotas\.paddle=last_controls\.override;/) // a replay's, from the recording
+  })
+
+  it('reads a stick button on the weapon release as a level, never replaying Shift+Space, which would hold Space and pull the trigger (#22)', () => {
+    expect(source).toMatch(/\n\t\t\tif\(action==="release"\)\{ if\(down\) pad_release=true; continue; \}[^\n]*\n\t\t\tif\(action==="fire"\)\{/)
+    expect(source.match(/ pad_fire=false; pad_release=false; /g)?.length).toBe(2) // cleared each frame with the other levels, and with no stick
   })
 })
 
@@ -151,7 +165,7 @@ describe('the grips\' switches', () => {
     }
     const left = grips({ tdc: [1, -1], slewed: 9.5 }) // the slew let go half a second ago: tdc_slew is not called again to zero it
     expect([at(left, 'throttle_designator_lateral'), at(left, 'throttle_designator_longitudinal')]).toEqual([0, 0])
-    const slew = new Function('hotas', `let glance=10; const hsi_slew=()=>{}, tdc_grid=()=>false, grid_slew=()=>{}, tdc_radar=()=>false; ${/\nfunction tdc_slew\(x,y,dt\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''} tdc_slew(0.5,0,0.02); const a=hotas.tdc.slewed; glance=11; tdc_slew(0,0,0.02); return [a, hotas.tdc.slewed];`)
+    const slew = new Function('hotas', `let glance=10; const hsi_slew=()=>{}, tdc_grid=()=>false, grid_slew=()=>{}, tdc_radar=()=>false, hud_priority=false; ${/\nfunction tdc_slew\(x,y,dt\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''} tdc_slew(0.5,0,0.02); const a=hotas.tdc.slewed; glance=11; tdc_slew(0,0,0.02); return [a, hotas.tdc.slewed];`)
     expect(slew(hands())).toEqual([10, 10]) // marked while it moves, not when it stops
   })
 
