@@ -868,20 +868,21 @@ describe('the cockpit pointer', () => {
 
   it('drags the cockpit with the pointer on both axes, what it grabbed staying under it at any zoom', () => {
     const handler = /stage\.addEventListener\("pointermove",e=>\{ if\(!dragging\) return;[\s\S]*?\}, \{ signal \}\);/.exec(source)?.[0] ?? ''
-    const compose = /camera\.quaternion\.copy\(ownship\.q\)\.multiply\(_headq\.setFromAxisAngle\(_yaxis,head_az\)\)\.multiply\(_pitq\.setFromAxisAngle\(_zaxis,head_el\+PIT_REST\)\)\.multiply\(CAMFIX\);/.exec(source)?.[0] ?? ''
+    const compose = /camera\.quaternion\.copy\(ownship\.q\)\.multiply\(_headq\.setFromAxisAngle\(_yaxis,head_az\)\)\.multiply\(_pitq\.setFromAxisAngle\(_zaxis,head_el\+PIT_REST\+pit_glance\(\)\)\)\.multiply\(CAMFIX\);/.exec(source)?.[0] ?? ''
     expect(handler, 'the drag handler').not.toBe('')
     expect(compose, 'the cockpit camera').not.toBe('')
     // the point at the middle of the view, seen through the cockpit camera as update_camera turns it, before and
-    // after a drag: how many pixels it moves, on a 1280 by 761 view, at the cockpit's 72 degrees over the zoom
-    const drag = (zoom: number) => new Function('THREE', 'zoom', `const D2R=Math.PI/180, HW=1280, HH=761; ${decl('const PIT_REST=')}${decl('const _headq=')}${decl('const CAMFIX=')}
-      let dragging=true, head_drag=true, drag_x=640, drag_y=380, press_moved=0, head_az=0, head_el=0, cam_az=0, cam_el=0, move=null;
+    // after a drag: how many pixels it moves, on a 1280 by 761 view, at the cockpit's 58 degrees over the zoom, the eyes' glance below the head
+    const drag = (zoom: number, el = 0) => new Function('THREE', 'zoom', 'el', `const D2R=Math.PI/180, HW=1280, HH=761; ${decl('const PIT_REST=')}${decl('const _headq=')}${decl('const CAMFIX=')}${decl('const PIT_GLANCE=')}${decl('function pit_glance(')}
+      let dragging=true, head_drag=true, drag_x=640, drag_y=380, press_moved=0, head_az=0, head_el=el*D2R, cam_az=0, cam_el=0, move=null, gaze=1, view_zoom=zoom;
       const latch=()=>{}, ownship={ q:new THREE.Quaternion() }, stage={ addEventListener:(type, f)=>{ move=f; } }, signal=null;
-      const camera=new THREE.PerspectiveCamera(72/zoom, HW/HH, 0.01, 10), cockpit_cam=camera;
+      const camera=new THREE.PerspectiveCamera(58/zoom, HW/HH, 0.01, 10), cockpit_cam=camera;
       ${handler}
       ${compose} camera.updateMatrixWorld(true);
       const grabbed=camera.getWorldDirection(new THREE.Vector3());
       const seen=()=>{ ${compose} camera.updateMatrixWorld(true); const p=grabbed.clone().project(camera); return [p.x*HW/2, -p.y*HH/2]; };
-      return (dx, dy)=>{ const before=seen(); move({ clientX:drag_x+dx, clientY:drag_y+dy }); const after=seen(); return [after[0]-before[0], after[1]-before[1]]; };`)(THREE, zoom) as (dx: number, dy: number) => [number, number]
+      return (dx, dy)=>{ const before=seen(); move({ clientX:drag_x+dx, clientY:drag_y+dy }); const after=seen(); return [after[0]-before[0], after[1]-before[1]]; };`)(THREE, zoom, el) as (dx: number, dy: number) => [number, number]
+    expect(drag(1, 50)(20, 0)[0], 'looking up 33°, the eyes still glancing down').toBeCloseTo(20, 0)
     for (const zoom of [1, 4]) {
       const right = drag(zoom)(20, 0) // the pointer 20 px right: the point it grabbed goes with it
       expect(right[0], `${zoom}x right`).toBeCloseTo(20, 0)

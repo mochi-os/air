@@ -293,6 +293,26 @@ msgstr "30,000 AMSL"
 msgid "7 miles: climb on course"
 msgstr "7 millas: rumbo katusa mistuma"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "Mä juk'a jank'aki"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "Mä juk'a alaya"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "Mä juk'a aynacha"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "Mä juk'a k'achat"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "Mä grabación niyaw sarantaski."
@@ -551,6 +571,16 @@ msgstr "asimetría"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Lamarana"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "Wamp'u qhipa thiyanxa"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "Qalltawinxa"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -2051,6 +2081,11 @@ msgstr "Janiw adjunto apkatañ atkiti"
 msgid "FAIR"
 msgstr "REGULAR"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "Jank'aki"
+
 #: src/components/GameCanvas.tsx
 msgid "FCS"
 msgstr "FCS"
@@ -2369,6 +2404,11 @@ msgstr "Hex código"
 msgid "High"
 msgstr "Patxa"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "Alaya"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2454,9 +2494,24 @@ msgstr "Apantaña"
 msgid "In air"
 msgstr "Alaxpachana"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "Wamp'u jak'anxa"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "Groove-na"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "Taypinxa"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "Wiskanakanxa"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
@@ -2711,6 +2766,36 @@ msgstr "QHANANAKA"
 msgid "Lights test"
 msgstr "Qhananaka yant'a"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "Mä juk'a ch'iqa tuqiru"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "Mä juk'a kupi tuqiru"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "Ch'iqa tuqiru"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "Kupi tuqiru"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "Ancha ch'iqa tuqiru"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "Ancha kupi tuqiru"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2809,6 +2894,11 @@ msgid "Look up"
 msgstr "Alaxaru uñtaña"
 
 #: src/components/SettingsDialog.tsx
+msgid "Low"
+msgstr "Aynacha"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
 msgid "Low"
 msgstr "Aynacha"
 
@@ -3421,6 +3511,11 @@ msgstr "Yaqha"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "G chimpu sarxaruyaña"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "Saraqaña jupa pachpa jaytata"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -4276,6 +4371,21 @@ msgstr "Mistuñ chiqa ukat destino uchaña"
 msgid "Settings"
 msgstr "Wakichawinaka"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "Aynachar jalaqata"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "Mä juk'a aynachar jalaqata"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "Ancha aynachar jalaqata"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "Ch'iwinaka"
@@ -4344,6 +4454,11 @@ msgstr "Mä motorampi suma makhatawi (Vyse, afterburner)"
 msgctxt "colour"
 msgid "Slate"
 msgstr "Ch'ixi"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "K'achat"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4968,6 +5083,26 @@ msgid "Vertical"
 msgstr "Sayt'u"
 
 #: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "Ancha jank'aki"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "Ancha alaya"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "Ancha aynacha"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "Ancha k'achat"
+
+#: src/components/MatchLog.tsx
 msgid "Victory"
 msgstr "Atipäwi"
 
@@ -5043,6 +5178,11 @@ msgstr "Wave-off: taqpacha ch'ama, frenonaka apantma, chhiqanaka pampa, 1200'-ru
 #: src/components/GameCanvas.tsx
 msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
 msgstr "Wave-off: taqpacha ch'ama, frenonaka apantma, chhiqanaka pampa, mistuma, {heading}"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "Wamp'u pata jan ch'usatap layku jaytayata"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

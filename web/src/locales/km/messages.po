@@ -293,6 +293,26 @@ msgstr "30,000 AMSL"
 msgid "7 miles: climb on course"
 msgstr "7 ម៉ាយល៍: ឡើងតាមទិស"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "លឿនបន្តិច"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "ខ្ពស់បន្តិច"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "ទាបបន្តិច"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "យឺតបន្តិច"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "ការថតកំពុងដំណើរការរួចហើយ។"
@@ -551,6 +571,16 @@ msgstr "អសមមាត្រ"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "នៅសមុទ្រ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "នៅលើកន្ទុយនាវា"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "នៅពេលចាប់ផ្តើម"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -2051,6 +2081,11 @@ msgstr "បរាជ័យក្នុងការផ្ទុកឡើងឯក
 msgid "FAIR"
 msgstr "មធ្យម"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "លឿន"
+
 #: src/components/GameCanvas.tsx
 msgid "FCS"
 msgstr "FCS"
@@ -2369,6 +2404,11 @@ msgstr "កូដគោលដប់ប្រាំមួយ"
 msgid "High"
 msgstr "ខ្ពស់"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "ខ្ពស់"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2454,9 +2494,24 @@ msgstr "នាំចូល"
 msgid "In air"
 msgstr "នៅលើអាកាស"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "នៅជិត"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "នៅលើផ្លូវចុះចតចុងក្រោយ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "នៅកណ្តាល"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "នៅលើខ្សែចាប់"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
@@ -2711,6 +2766,36 @@ msgstr "ភ្លើង"
 msgid "Lights test"
 msgstr "ការសាកល្បងភ្លើង"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "តម្រង់ទៅឆ្វេងបន្តិច"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "តម្រង់ទៅស្តាំបន្តិច"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "តម្រង់ទៅឆ្វេង"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "តម្រង់ទៅស្តាំ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "តម្រង់ទៅឆ្វេងខ្លាំង"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "តម្រង់ទៅស្តាំខ្លាំង"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2809,6 +2894,11 @@ msgid "Look up"
 msgstr "មើលទៅលើ"
 
 #: src/components/SettingsDialog.tsx
+msgid "Low"
+msgstr "ទាប"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
 msgid "Low"
 msgstr "ទាប"
 
@@ -3421,6 +3511,11 @@ msgstr "ផ្សេងទៀត"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "រំលងដែនកំណត់ G"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "បោះបង់ការចុះចតដោយខ្លួនឯង"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -4276,6 +4371,21 @@ msgstr "កំណត់ចំណុចចេញដំណើរ និងគោ�
 msgid "Settings"
 msgstr "ការកំណត់"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "ធ្លាក់ចុះ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "ធ្លាក់ចុះបន្តិច"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "ធ្លាក់ចុះខ្លាំង"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "ស្រមោល"
@@ -4344,6 +4454,11 @@ msgstr "ការឡើងល្អបំផុតដោយម៉ាស៊ីន
 msgctxt "colour"
 msgid "Slate"
 msgstr "ប្រផេះថ្មរអិល"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "យឺត"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4968,6 +5083,26 @@ msgid "Vertical"
 msgstr "បញ្ឈរ"
 
 #: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "លឿនខ្លាំង"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "ខ្ពស់ខ្លាំង"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "ទាបខ្លាំង"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "យឺតខ្លាំង"
+
+#: src/components/MatchLog.tsx
 msgid "Victory"
 msgstr "ជ័យជម្នះ"
 
@@ -5043,6 +5178,11 @@ msgstr "បោះបង់ការចុះចត: កម្លាំងពេ�
 #: src/components/GameCanvas.tsx
 msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
 msgstr "បោះបង់ការចុះចត: កម្លាំងពេញ, ហ្វ្រាំងខ្យល់បញ្ចូល, ស្លាបស្មើ, ឡើង, {heading}"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "ត្រូវបញ្ជាឱ្យបោះបង់ការចុះចត ព្រោះផ្ទៃនាវាមិនទំនេរ"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

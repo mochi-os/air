@@ -6,7 +6,10 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
+  DEVIATIONS,
   ONSPEED,
+  SEGMENTS,
+  WAVEOFFS,
   pass_grade,
   pass_ramp,
   pass_sample,
@@ -16,6 +19,7 @@ import {
   remarks,
   segment_of,
   tally,
+  terms,
   type Pass,
 } from './lso'
 import ford from '../assets/ford.json'
@@ -124,6 +128,58 @@ describe('the write-up', () => {
     expect(remarks(pass)).toBe('(LO) AR')
     pass_ramp(pass, 1.6)
     expect(remarks(pass)).toBe('_H_ AR')
+  })
+
+  // The log explains each abbreviation on hover, so it reads a write-up back
+  // into them: every code the LSO writes, at the size he wrote it, and
+  // nothing between them but spaces and the segments' separators.
+  it('reads back every abbreviation it writes, at the size it was written', () => {
+    const shown = (text: string) =>
+      terms(text)
+        .map((part) =>
+          typeof part === 'string'
+            ? part
+            : part.size === 'little'
+              ? '(' + part.code + ')'
+              : part.size === 'lot'
+                ? '_' + part.code + '_'
+                : part.code
+        )
+        .join('')
+    // a little, plain and a lot of each kind: glideslope degrees, lineup far
+    // out in degrees and in close in metres, alpha off on-speed, settle m/s,
+    // and the hook's height at the round-down in metres
+    const sizes = [
+      { g: 0.5, deg: 1.3, m: 2.5, a: 0.9, s: 1.3, r: 0.5 },
+      { g: 0.8, deg: 2, m: 4, a: 1.3, s: 2, r: 1 },
+      { g: 1.2, deg: 3, m: 6, a: 2, s: 3, r: 2 },
+    ]
+    const seen = new Set<string>()
+    for (const sign of [1, -1])
+      for (const { g, deg, m, a, s, r } of sizes) {
+        const far = (along: number) => sign * Math.tan((deg * Math.PI) / 180) * along
+        const alpha = ONSPEED + sign * a
+        const pass = flown({
+          X: [sign * g, far(1500), alpha],
+          IM: [sign * g, far(900), alpha],
+          IC: [sign * g, sign * m, alpha, s],
+          AR: [0, sign * m, alpha, s],
+        })
+        pass_ramp(pass, sign * r)
+        pass_wire(pass, sign * m)
+        for (const text of [remarks(pass), pass_grade(pass, soft, false, 'own').remarks]) {
+          expect(shown(text)).toBe(text)
+          for (const part of terms(text))
+            if (typeof part === 'string') expect(part, text).toMatch(/^(\s+|·)$/)
+            else seen.add(part.code + ' ' + part.size)
+        }
+      }
+    for (const code of DEVIATIONS)
+      for (const size of ['little', 'plain', 'lot']) expect(seen, `${code} ${size}`).toContain(code + ' ' + size)
+    for (const code of [...SEGMENTS, 'OWO']) expect(seen, code).toContain(code + ' plain')
+    expect(terms(pass_grade(flown({}), soft, false, 'foul').remarks)).toEqual([{ code: 'WOFD', size: 'plain' }])
+    expect(WAVEOFFS).toEqual(['OWO', 'WOFD'])
+    expect(terms('(LO) XYZ IC')).toEqual([{ code: 'LO', size: 'little' }, ' ', 'XYZ', ' ', { code: 'IC', size: 'plain' }]) // a word not the LSO's stays as it is
   })
 })
 
@@ -406,6 +462,26 @@ describe("the engine's book", () => {
     expect(lands(ship.landing.ramp + 0.3).crashes).toEqual([]) // just forward of the ramp
     expect(lands(ship.landing.ramp - 0.3).crashes).toEqual(['verdict']) // on it, the centre of gravity still forward of the line
     expect(lands(-165).crashes).toEqual(['verdict']) // the stern met from below, at the deck's edge
+  })
+
+  // The write-up is the log's, which explains its shorthand: on the screen
+  // the trap's notice gives the grade and the wire, and PADDLES says nothing
+  // of it over the radio.
+  it('keeps the write-up for the log and the recording, off the radio', () => {
+    const end = line(/\nfunction pass_end\(ending\)\{[\s\S]*?\n\treturn g\.grade; \}\n/)
+    expect(end).not.toBe('')
+    const pass = flown({ IC: [-0.8, 4, ONSPEED + 1.3, 0] })
+    const run = new Function(
+      'pass',
+      'pass_grade',
+      `const radios=[], passes=[], radio=(t)=>radios.push(t), comm=radio, pass_start=()=>pass, pass_wire=()=>{};
+      const ownship={ pass, touch:null, waved:false, wire:2 }, carrier_ols=null, cfg={ tod:"day" }, SHIP={ landing:{ wires:[-107] } };
+      ${end} const grade=pass_end("bolter"); return { grade, radios, passes, remarks:ownship.remarks };`
+    )(pass, pass_grade) as { grade: string; radios: string[]; passes: { remarks: string }[]; remarks: string }
+    expect(run.grade).toBe('BOLTER')
+    expect(run.remarks).toBe('LO LUL SLO IC')
+    expect(run.passes.map((p) => p.remarks)).toEqual(['LO LUL SLO IC'])
+    expect(run.radios).toEqual([])
   })
 })
 

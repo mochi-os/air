@@ -2794,28 +2794,33 @@ function helmet_frame(dt){ const before=hmd.mode+hmd.axis+hmd.coarse+hmd.on+helm
 	Object.assign(hmd_was,{ master, acm:RADAR.auto, designator, testing });
 	if(before!==hmd.mode+hmd.axis+hmd.coarse+hmd.on+helmet.ready(hmd)+hmd.failed) ddi_dirty=true; }
 // hmd_cross: where the HUD's alignment cross, on the jet's boresight, lies from the helmet's own, which crosses
-// helmet.RAISED above the pilot's true line of sight - the camera's in the first-person views - in radians,
-// azimuth + right and elevation + up (figure 2-56).
+// helmet.RAISED above the pilot's true line of sight - the head's in the first-person views (head_q) - in
+// radians, azimuth + right and elevation + up (figure 2-56).
 const _hmd_q=new THREE.Quaternion(), _hmd_v=new THREE.Vector3();
-function hmd_cross(){ const c=_hmd_v.copy(ownship.fwd).applyQuaternion(_hmd_q.copy(camera.quaternion).invert());
+function hmd_cross(){ const c=_hmd_v.copy(ownship.fwd).applyQuaternion(_hmd_q.copy(head_q()).invert());
 	return { azimuth:Math.atan2(c.x,-c.z), elevation:Math.atan2(c.y,Math.hypot(c.x,c.z))-helmet.RAISED }; }
-// hmd_line: the line of sight the helmet reports, a world unit vector: the pilot's true one, the camera's in
+// hmd_line: the line of sight the helmet reports, a world unit vector: the pilot's true one, the head's in
 // the first-person views, turned by the error its alignment left (helmet.offset).
 function hmd_line(){ const e=helmet.offset(hmd), ce=Math.cos(e.elevation);
-	return new THREE.Vector3(Math.sin(e.azimuth)*ce,Math.sin(e.elevation),-Math.cos(e.azimuth)*ce).applyQuaternion(camera.quaternion); }
+	return new THREE.Vector3(Math.sin(e.azimuth)*ce,Math.sin(e.elevation),-Math.cos(e.azimuth)*ce).applyQuaternion(head_q()); }
 // hmd_at: where the helmet draws a world direction, on the screen: it draws for where it believes it looks,
 // so the direction is turned back by the error it reports its line of sight with - azimuth, elevation and
 // roll about the eye - before the eye's projection places it. Null behind the eye.
 const _hmd_e=new THREE.Euler(0,0,0,"YXZ"), _hmd_r=new THREE.Quaternion();
 function hmd_at(d,out){ const e=helmet.offset(hmd);
 	_hmd_r.setFromEuler(_hmd_e.set(e.elevation,-e.azimuth,-e.roll,"YXZ")).invert();
-	return proj_dir(_hmd_v.copy(d).applyQuaternion(_hmd_q.copy(camera.quaternion).invert()).applyQuaternion(_hmd_r).applyQuaternion(camera.quaternion),out); }
+	return proj_dir(_hmd_v.copy(d).applyQuaternion(_hmd_q.copy(head_q()).invert()).applyQuaternion(_hmd_r).applyQuaternion(head_q()),out); }
 // hmd_blanked: BLNK boxed, and the helmet looking through the HUD's field - the glass in cockpit view, the HUD
 // view's own 25° - so the HUD's symbology is not drawn twice. Never while aligning, when its crosses must show
 // over the HUD's.
 function hmd_blanked(glass){ if(!hmd.blank||hmd.mode) return false;
-	if(cfg.view==="cockpit") return !!glass&&pip(HW/2,HH/2,glass.corners);
+	if(cfg.view==="cockpit"){ const c=hmd_centre(); return !!glass&&pip(c[0],c[1],glass.corners); }   // where the head looks, above the eyes' glance
 	return Math.hypot(head_az,head_el)<0.44; }
+// hmd_centre: where the helmet's centre - the head's line of sight, before its alignment error - lands on the
+// screen: the middle, but in the cockpit view, where the eyes glance below the head, that much higher.
+const _hmd_centre=[0,0], _hmd_ahead=new THREE.Vector3();
+function hmd_centre(){ _hmd_centre[0]=HW/2; _hmd_centre[1]=HH/2;
+	return cfg.view==="cockpit"?proj_dir(_hmd_ahead.set(0,0,-1).applyQuaternion(head_q()),_hmd_centre)||_hmd_centre:_hmd_centre; }
 // hmd_seeker: the helmet carries the AIM-9's field-of-view symbol, as it does while it works and its
 // mission computer gives it the AIM-9's line of sight (2.21.15), blanked through the HUD or not - the HUD then
 // draws none (2.21.16, 2.21.17).
@@ -8234,7 +8239,21 @@ const keys=new Set();
 let cam_az=0, cam_el=0.22, cam_dist=24, cam_psi=0;
 const CHASE_NEAR=14, CHASE_FAR=5000;   // the chase camera's distance: no nearer than clears the airframe (#116), and as far as shows a whole ship and her wake
 let buffet_env=0;   // low-passed buffet intensity (#234): the seat cue's shared envelope — the camera writes it each frame, draw_hud reads it
-const PIT_REST=-8*D2R;   // the cockpit view's resting head pitch: from the design eye the waterline runs through the upper HUD, and a level gaze leaves the displays half under the frame; a pilot's rest is a few degrees down, with the HUD high and the DDIs whole. head_el is the look relative to it
+const PIT_REST=-8*D2R;   // the cockpit view's resting head pitch: from the design eye the waterline runs through the upper HUD; a pilot's head rests a few degrees down, looking through the HUD's glass, so the helmet blanks there. head_el is the look relative to it
+// The eyes glance PIT_GLANCE below the head at 1x, so the cockpit view's 58° frames the HUD whole above and both
+// DDIs whole, their bottom pushbuttons too, below (from the design eye the glass runs +9° to -13° and the DDIs'
+// bezels to -45°), while the head and the helmet stay on the HUD. Zooming in looks where the head looks: the
+// glance has gone by PIT_FOCUS, so the HUD is never zoomed off the top. gaze eases the glance away while the
+// padlock holds, so the eyes and the helmet are both on its point.
+const PIT_GLANCE=-9*D2R, PIT_FOCUS=1.5;
+let gaze=1;
+// pit_glance: how far below the head the cockpit view's eyes look now, radians (negative, down).
+function pit_glance(){ return PIT_GLANCE*THREE.MathUtils.clamp((PIT_FOCUS-view_zoom)/(PIT_FOCUS-1),0,1)*gaze; }
+// head_q: the pilot's head in the world, which the helmet rides: the camera's own frame in every view but the
+// cockpit's, where the camera is the eyes, glancing below it about the camera's own x axis (the compose's pitch
+// about the body's z, carried through CAMFIX). A scratch, taken apart by each caller at once.
+const _head_q=new THREE.Quaternion(), _eyeq=new THREE.Quaternion(), _xaxis=new THREE.Vector3(1,0,0);
+function head_q(){ return cfg.view==="cockpit"?_head_q.copy(camera.quaternion).multiply(_eyeq.setFromAxisAngle(_xaxis,-pit_glance())):camera.quaternion; }
 // hud_landing: the HUD's landing symbology gate, the gear down and locked (NATOPS 2.13.4.8.11 item 13).
 // (A one-liner without a trailing comment: the tests lift it by text.)
 function hud_landing(){ return (ownship.gear??1)<0.02; }
@@ -8314,8 +8333,8 @@ function view_note(kind,value,source){ const entry=`${sim_time.toFixed(1)}|${kin
 const HUD_FIELD=60;
 // view_field is a view's vertical field at 1x, in degrees, which its zoom divides: wide in the pit, where at 45° the
 // glareshield swallowed the canopy; the HUD view's 60° reaching 30° above the boresight (HUD_FIELD); 45° elsewhere.
-function view_field(view=cfg.view){ return view==="cockpit"?72:view==="hud"?HUD_FIELD:45; }
-function zoom_floor(view=cfg.view){ return view==="chase"?0.5:view==="hud"?HUD_FIELD/75:0.6; }   // chase zooms out to 90° wide; first person to ~75°, which is nearer what a pilot actually takes in than the 45° a 1x floor pinned it to - the HUD view's floor follows its wider base to the same 75°
+function view_field(view=cfg.view){ return view==="cockpit"?58:view==="hud"?HUD_FIELD:45; }   // the cockpit's frames the HUD and both DDIs with the eyes' glance (PIT_GLANCE)
+function zoom_floor(view=cfg.view){ return view==="chase"?0.5:view_field(view)/75; }   // chase zooms out to 90° wide; every first-person view to 75°, which is nearer what a pilot actually takes in than the 45° a 1x floor pinned it to - each floor follows its view's base to the same 75°
 // The zoom each view keeps (#209, #138): the HUD view's, the chase's and the flypast's carry from match to match in
 // the config; the cockpit's lasts the match, as its head does, and every match starts it at 1x (views_fresh).
 const zoom_held={ cockpit:1 };
@@ -8933,7 +8952,7 @@ stage.addEventListener("pointermove",e=>{ if(!dragging) return;
 	const dx=e.clientX-drag_x, dy=e.clientY-drag_y; drag_x=e.clientX; drag_y=e.clientY; press_moved+=Math.abs(dx)+Math.abs(dy);
 	const f=head_drag?2*Math.tan(cockpit_cam.fov*D2R/2)/HH:0.005;   // radians per pixel: in the cockpit the angle one pixel spans at the middle of the view, so what the pointer grabbed stays under it at any zoom (#116); the chase orbit's 0.005 (the sensitivity slider is gone: one constant fits, and the setting only ever scaled THIS — players kept reading it as a flight-control gain)
 	if(head_drag){ if(press_moved>=6) latch(false,"mouse");   // a drag, not a click on a switch, takes the head back from the padlock
-		head_az=THREE.MathUtils.clamp(head_az+dx*f,-2.618,2.618); head_el=THREE.MathUtils.clamp(head_el+dy*f,-1.047,1.396); return; }   // cockpit head look (#99): ±150° az, −60/+80° el. The drag carries the cockpit with the pointer, as the chase orbit's does: drag right and the head turns left, drag down and it looks up
+		head_az=THREE.MathUtils.clamp(head_az+dx*f/Math.max(Math.cos(head_el+PIT_REST+pit_glance()),0.25),-2.618,2.618); head_el=THREE.MathUtils.clamp(head_el+dy*f,-1.047,1.396); return; }   // the head turns about the jet's vertical, which carries the middle of a view looking up or down across by the elevation's cosine: the turn is that much larger, so the grabbed point keeps up   // cockpit head look (#99): ±150° az, −60/+80° el. The drag carries the cockpit with the pointer, as the chase orbit's does: drag right and the head turns left, drag down and it looks up
 	cam_az-=dx*f; cam_el=THREE.MathUtils.clamp(cam_el+dy*f,-1.2,1.45); }, { signal });   // both axes reversed (grab-the-world feel): drag right = orbit left, drag up = camera lowers
 function end_drag(e){ if(!dragging) return; dragging=false; head_drag=false; try{ stage.releasePointerCapture(e.pointerId); }catch(_){ /* release optional */ } }
 stage.addEventListener("pointerup",e=>{ if(e.button===2||e.button===1){ const r=right_press; right_press=null; if(r&&Math.abs(e.clientX-r.x)+Math.abs(e.clientY-r.y)<6) pit_click(e); return; }   // a stationary right press: the switch under it, the other way
@@ -10935,11 +10954,11 @@ function check_collisions(dt){   // ownship vs the sea and the single-player ban
 	if(has_enemy && swept(ownship,bandit,dt)<14){ bandit_destroy("midair"); return crash_ownship("midair",BANDIT); }
 }
 // pass_end closes a pass the way the LSO does (lso.ts): the grade and the
-// write-up from the segment book, the touchdown and the wire; the write-up
-// over the radio as paddles gives it, in the shorthand every language reads
-// the same; and the pass on the sortie's list for the log row and the
-// recording. A wave-off leaves the book open - the pass may still end in a
-// wire, and that is a CUT.
+// write-up from the segment book, the touchdown and the wire; and the pass on
+// the sortie's list for the log row, which explains the write-up's shorthand,
+// and the recording. The write-up stays off the screen: the trap's notice
+// shows the grade and the wire. A wave-off leaves the book open - the pass
+// may still end in a wire, and that is a CUT.
 let passes=[];   // this sortie's passes: {grade, remarks, wire}
 function pass_end(ending){ const p=ownship.pass||(ownship.pass=pass_start());
 	if(ending==="trap"&&carrier_ols) pass_wire(p, ols_dev(ownship.pos,carrier_ols).lat);
@@ -10947,7 +10966,6 @@ function pass_end(ending){ const p=ownship.pass||(ownship.pass=pass_start());
 	const g=pass_grade(p, touch, !!ownship.waved, ending, cfg.tod==="night");
 	ownship.grade=g.grade; ownship.remarks=g.remarks; ownship.ended=true;
 	passes.push({ grade:g.grade, remarks:g.remarks, wire:ending==="trap"?(ownship.wire||0):0 });
-	if(g.remarks) radio("PADDLES: "+g.remarks);   // the LSO's shorthand is phraseology: verbatim in every locale, like the ball call
 	return g.grade; }
 // grade_text is a grade as the HUD shows it: the perfect pass is OK underlined, as the LSO writes it
 function grade_text(grade){ return grade==="PERFECT"?[...translate("OK")].map(c=>c+"\u0332").join(""):translate(grade); }
@@ -12515,6 +12533,7 @@ function update_camera(dt){
 	if(look_home){ const k=1-Math.exp(-dt*9), R=dt*7;   // the same ease carries the head home
 		head_az-=THREE.MathUtils.clamp(head_az*k,-R,R); head_el-=THREE.MathUtils.clamp(head_el*k,-R,R);
 		if(Math.abs(head_az)<0.01&&Math.abs(head_el)<0.01){ head_az=0; head_el=0; look_home=false; } }
+	gaze+=((padlocked?0:1)-gaze)*(1-Math.exp(-dt*9));   // the padlock holds the eyes on its point with the head: the cockpit's glance goes as the head turns to it, and comes back as the head eases home
 	if(cfg.view!=="chase" || map_on){   // HELD zoom keys sweep the optical zoom (the keydown edge gives the first notch; this carries the hold). Chase in flight is excluded: there −/= dolly the orbit below
 		const sweep=((zooming(1)?1:0)-(zooming(-1)?1:0))*dt*2.6;   // held sweep quickened to match the coarser notch; a chord's, never its bare key's (#329)
 		if(sweep&&running&&!game_paused){ if(map_on) map_range=THREE.MathUtils.clamp(map_range*Math.pow(1.2,-sweep),MAP_RANGE_MIN,MAP_RANGE_MAX);
@@ -12545,7 +12564,7 @@ function update_camera(dt){
 		}
 	else if(cfg.view==="cockpit"){ const at=ownship.group.userData.eye||DESIGN_EYE;   // calibrated from the modeled pilot head once the GLB resolves
 		const eye=buffet_jitter(body_offset(ownship,at.x,at.y,0,_cam_eye)); camera.position.copy(eye);
-		camera.quaternion.copy(ownship.q).multiply(_headq.setFromAxisAngle(_yaxis,head_az)).multiply(_pitq.setFromAxisAngle(_zaxis,head_el+PIT_REST)).multiply(CAMFIX);   // quaternion compose: lookAt fumbles roll coupling near +80° pitch; the held look keeps head roll in the airframe frame
+		camera.quaternion.copy(ownship.q).multiply(_headq.setFromAxisAngle(_yaxis,head_az)).multiply(_pitq.setFromAxisAngle(_zaxis,head_el+PIT_REST+pit_glance())).multiply(CAMFIX);   // the eyes, the glance below the head (head_q); quaternion compose: lookAt fumbles roll coupling near +80° pitch; the held look keeps head roll in the airframe frame
 		}
 	else if(cfg.view==="weapon"){ weapon_camera(); }   // the weapon view (#263): on, behind or beyond one of the pilot's weapons in flight
 	else if(cfg.view==="chase"){   // earth-referenced orbit: world-up + smoothed heading-follow, ignores roll/pitch (keys.md §5)
@@ -14190,17 +14209,18 @@ function hud_cluster(hctx,GR,cx,cy,ppdv,glass,screen,pa,boxed,vc,rng,worn=null){
 	// ---- data blocks: TCN slant range to the carrier (lower right), selected weapon (lower left) ----
 	hctx.font="13px 'Hornet Display', monospace"; hctx.textAlign="left"; hctx.fillStyle=GR;
 	const bombing=!limited&&rej<2?hud_bombing():null, raised=bombing?34:0;   // A/G's delivery block over the range (#21), the advisories above it
+	const column=lx+24;   // the range and everything stacked over it, a quarter of the altitude box right of its left edge: at the box's own edge the ladder's figures ran into them whenever the velocity vector drifted right
 	if(bombing){ const top=cy+7.2*ppdv-34;
-		hctx.fillText(bombing.first,lx,top); if(bombing.second) hctx.fillText(bombing.second,lx,top+17);
-		if(bombing.dud){ hctx.textAlign="right"; hctx.fillText("DUD",lx-8,top+(bombing.dud===2?17:0)); hctx.textAlign="left"; } }
-	if(!limited&&(atc_on||(glance-atc_flash<10&&(glance*4)%2<1))) hctx.fillText("ATC",lx,cy+7.2*ppdv-17-raised);
-	else if(!limited&&steering>=0&&ownship.grounded&&(mc().one||(glance*4)%2<1)) hctx.fillText(steering>0?"NWS HI":"NWS",lx,cy+7.2*ppdv-17-raised);   // the NWS advisory in the same place while nosewheel steering is engaged (2.10.2, 2.13.4.8.15, #36)   // the ATC advisory above the distance display (NATOPS 2.13.4.8.15, figure 2-26), flashing twice a second for 10 s when ATC drops out other than by its switch or refuses to engage
-	else if(!limited&&lever_wait&&!test_active&&pad_levers.throttle?.rest!==undefined) hud_lever(lx,cy+7.2*ppdv-17-raised);   // an approach start's lever not yet holding the throttle (approach_start), where ATC reads
+		hctx.fillText(bombing.first,column,top); if(bombing.second) hctx.fillText(bombing.second,column,top+17);
+		if(bombing.dud){ hctx.textAlign="right"; hctx.fillText("DUD",column-8,top+(bombing.dud===2?17:0)); hctx.textAlign="left"; } }
+	if(!limited&&(atc_on||(glance-atc_flash<10&&(glance*4)%2<1))) hctx.fillText("ATC",column,cy+7.2*ppdv-17-raised);
+	else if(!limited&&steering>=0&&ownship.grounded&&(mc().one||(glance*4)%2<1)) hctx.fillText(steering>0?"NWS HI":"NWS",column,cy+7.2*ppdv-17-raised);   // the NWS advisory in the same place while nosewheel steering is engaged (2.10.2, 2.13.4.8.15, #36)   // the ATC advisory above the distance display (NATOPS 2.13.4.8.15, figure 2-26), flashing twice a second for 10 s when ATC drops out other than by its switch or refuses to engage
+	else if(!limited&&lever_wait&&!test_active&&pad_levers.throttle?.rest!==undefined) hud_lever(column,cy+7.2*ppdv-17-raised);   // an approach start's lever not yet holding the throttle (approach_start), where ATC reads
 	if(!limited){ const top=hud_link(), cue=hud_coupled();   // the data link's cue over the coupled cue, over ATC and the range (figure 24-24 b and c; 2.13.4.8 item 15)
-		if(top) hctx.fillText(top,lx,cy+7.2*ppdv-51-raised);
-		if(cue) hctx.fillText(cue,lx,cy+7.2*ppdv-34-raised); }
+		if(top) hctx.fillText(top,column,cy+7.2*ppdv-51-raised);
+		if(cue) hctx.fillText(cue,column,cy+7.2*ppdv-34-raised); }
 	if((master==="nav"||surfaced())&&rej<2&&!limited){ const steer=hud_steer();   // in A/G the target's range alone, which AGR measures
-		if(steer&&steer.range!=null&&(master==="nav"||steer.target)) hctx.fillText((steer.range/1852).toFixed(1)+(steer.label?" "+steer.label:""),lx,cy+7.2*ppdv); }   // slant range and the station's ident, as the real data block reads (NATOPS item 14, figure 2-26: "21.1 STL") (REJ 2 removes it; NAV only, with the command heading marker — #224)   // i18n-format-ok: canvas HUD glyph: TACAN slant range, fixed-format like the real instrument
+		if(steer&&steer.range!=null&&(master==="nav"||steer.target)) hctx.fillText((steer.range/1852).toFixed(1)+(steer.label?" "+steer.label:""),column,cy+7.2*ppdv); }   // slant range and the station's ident, as the real data block reads (NATOPS item 14, figure 2-26: "21.1 STL") (REJ 2 removes it; NAV only, with the command heading marker — #224)   // i18n-format-ok: canvas HUD glyph: TACAN slant range, fixed-format like the real instrument
 	{ // The selected weapon and its count, centred at the bottom of the field as the
 		// jet's data block is: the gun's rounds on a line under the name, a missile's
 		// count beside it. NAV has no weapon block on the real HUD, so nothing is
@@ -14246,7 +14266,7 @@ function draw_hmd(glass,pa,boxed,vc,rng,heat,framed=false){
 	if(!helmet.ready(hmd)) return;
 	const set=helmet.backup(mc()), brightness=helmet.level(hmd,knob_level("hmd"),cfg.tod==="night");
 	if(set==="none"||brightness<=0) return;
-	const cx=HW/2, cy=HH/2, ppd=HH/camera.fov, ppdv=HH/45, R=helmet.FIELD/D2R*ppd;
+	const [cx,cy]=hmd_centre(), ppd=HH/camera.fov, ppdv=HH/45, R=helmet.FIELD/D2R*ppd;   // centred on the head's line of sight, above the cockpit view's middle by the eyes' glance
 	hctx.save(); { const dpr=Math.min(devicePixelRatio||1,2); hctx.setTransform(dpr,0,0,dpr,0,0); }   // the helmet rides the head, not the shaking glass
 	hctx.globalAlpha=brightness; hctx.strokeStyle=GR; hctx.fillStyle=GR; hctx.lineWidth=1.5; hctx.setLineDash([]);
 	hctx.beginPath(); hctx.arc(cx,cy,R,0,Math.PI*2); hctx.clip();
@@ -14297,7 +14317,7 @@ function hmd_shift(sight,cy,tape,unit){ const e=Math.asin(THREE.MathUtils.clamp(
 // in the frame the helmet believes it has - for a direction outside the field or behind the eye.
 // The helmet's scratch, one per point drawn in a frame; hmd_toward's answer is a scratch every caller takes apart at once.
 const _hmd_toward=[0,0], _hmd_box_at=[0,0], _hmd_point_at=[0,0], _hmd_seeker_at=[0,0], _hmd_amraam_at=[0,0], _hmd_high_at=[0,0], _hmd_low_at=[0,0], _hmd_low_line=new THREE.Vector3();
-function hmd_toward(to){ const c=_hmd_v.copy(to).applyQuaternion(_hmd_q.copy(camera.quaternion).invert()), e=helmet.offset(hmd);
+function hmd_toward(to){ const c=_hmd_v.copy(to).applyQuaternion(_hmd_q.copy(head_q()).invert()), e=helmet.offset(hmd);
 	const az=Math.atan2(c.x,-c.z)-e.azimuth, el=Math.atan2(c.y,Math.hypot(c.x,c.z))-e.elevation, cr=Math.cos(-e.roll), sr=Math.sin(-e.roll);
 	const x=az*cr+el*sr, y=az*sr-el*cr, l=Math.hypot(x,y)||1;
 	_hmd_toward[0]=x/l; _hmd_toward[1]=y/l; return _hmd_toward; }

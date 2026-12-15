@@ -174,14 +174,48 @@ function size(kind: Kind, value: number, segment: Segment): 0 | 1 | 2 | 3 {
         : 0
 }
 
-function word(kind: Kind, value: number): string {
+// The write-up's abbreviations: the deviations word writes, the segments, and
+// the wave-offs written in place of a pass's deviations or before them.
+export type Deviation = 'H' | 'LO' | 'LUL' | 'LUR' | 'S' | 'SLO' | 'F'
+export const DEVIATIONS: Deviation[] = ['H', 'LO', 'LUL', 'LUR', 'S', 'SLO', 'F']
+export type Waveoff = 'OWO' | 'WOFD'
+export const WAVEOFFS: Waveoff[] = ['OWO', 'WOFD']
+
+function word(kind: Kind, value: number): Deviation {
   if (kind === 'glideslope') return value > 0 ? 'H' : 'LO'
   if (kind === 'lineup') return value > 0 ? 'LUL' : 'LUR'
   if (kind === 'settle') return 'S'
   return value > 0 ? 'SLO' : 'F'
 }
 
-function written(text: string, sized: 0 | 1 | 2 | 3): string {
+// Term is one abbreviation of a write-up as the LSO wrote it: its code and
+// how big, a little in parentheses, plain, or a lot underlined.
+export interface Term {
+  code: Deviation | Segment | Waveoff
+  size: 'little' | 'plain' | 'lot'
+}
+
+const CODES = new Set<string>([...DEVIATIONS, ...SEGMENTS, ...WAVEOFFS])
+
+// terms reads a write-up back into its abbreviations, in order, with the text
+// between them (the spaces and the segments' separators) as plain strings; a
+// word that is none of the LSO's stays a plain string too.
+export function terms(text: string): (Term | string)[] {
+  const out: (Term | string)[] = []
+  for (const part of text.split(/(\s+)/)) {
+    const found = /^\((\w+)\)$|^_(\w+)_$|^(\w+)$/.exec(part)
+    const code = found ? (found[1] ?? found[2] ?? found[3]) : undefined
+    if (found && code && CODES.has(code))
+      out.push({
+        code: code as Term['code'],
+        size: found[1] ? 'little' : found[2] ? 'lot' : 'plain',
+      })
+    else if (part) out.push(part)
+  }
+  return out
+}
+
+function written(text: Deviation, sized: 0 | 1 | 2 | 3): string {
   return sized === 3 ? '_' + text + '_' : sized === 2 ? text : '(' + text + ')'
 }
 

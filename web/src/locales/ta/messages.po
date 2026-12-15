@@ -293,6 +293,26 @@ msgstr "30,000 AMSL"
 msgid "7 miles: climb on course"
 msgstr "7 மைல்: திசையில் ஏறு"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "சற்று வேகமாக"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "சற்று உயரமாக"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "சற்று தாழ்வாக"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "சற்று மெதுவாக"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "ஒரு பதிவு ஏற்கனவே நடைபெறுகிறது."
@@ -551,6 +571,16 @@ msgstr "சமச்சீரின்மை"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "கடலில்"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "கப்பலின் பின்முனையில்"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "தொடக்கத்தில்"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -2051,6 +2081,11 @@ msgstr "இணைப்பைப் பதிவேற்ற முடியவ�
 msgid "FAIR"
 msgstr "சராசரி"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "வேகமாக"
+
 #: src/components/GameCanvas.tsx
 msgid "FCS"
 msgstr "FCS"
@@ -2369,6 +2404,11 @@ msgstr "ஹெக்ஸ் குறியீடு"
 msgid "High"
 msgstr "உயர்ந்த"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "உயரமாக"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2454,9 +2494,24 @@ msgstr "இறக்குமதி"
 msgid "In air"
 msgstr "காற்றில்"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "கப்பலுக்கு அருகில்"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "க்ரூவ்வில்"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "நடுவில்"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "நிறுத்தும் கம்பிகளில்"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
@@ -2711,6 +2766,36 @@ msgstr "விளக்குகள்"
 msgid "Lights test"
 msgstr "விளக்கு சோதனை"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "மையக்கோட்டுக்குச் சற்று இடதுபுறம்"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "மையக்கோட்டுக்குச் சற்று வலதுபுறம்"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "மையக்கோட்டுக்கு இடதுபுறம்"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "மையக்கோட்டுக்கு வலதுபுறம்"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "மையக்கோட்டுக்கு மிக இடதுபுறம்"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "மையக்கோட்டுக்கு மிக வலதுபுறம்"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2811,6 +2896,11 @@ msgstr "மேலே பார்க்க"
 #: src/components/SettingsDialog.tsx
 msgid "Low"
 msgstr "குறைந்த"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "தாழ்வாக"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -3421,6 +3511,11 @@ msgstr "பிற"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "G வரம்பு மீறல்"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "தானாகவே தரையிறக்கம் கைவிடப்பட்டது"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -4276,6 +4371,21 @@ msgstr "துவக்கம் மற்றும் சேருமிடத�
 msgid "Settings"
 msgstr "அமைப்புகள்"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "சரிவு"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "சற்று சரிவு"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "அதிக சரிவு"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "நிழல்கள்"
@@ -4344,6 +4454,11 @@ msgstr "ஒற்றை எஞ்சின் சிறந்த ஏற்றம
 msgctxt "colour"
 msgid "Slate"
 msgstr "ஸ்லேட்"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "மெதுவாக"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4968,6 +5083,26 @@ msgid "Vertical"
 msgstr "செங்குத்து"
 
 #: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "மிக வேகமாக"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "மிக உயரமாக"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "மிகத் தாழ்வாக"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "மிக மெதுவாக"
+
+#: src/components/MatchLog.tsx
 msgid "Victory"
 msgstr "வெற்றி"
 
@@ -5043,6 +5178,11 @@ msgstr "வேவ்-ஆஃப்: முழு சக்தி, காற்ற
 #: src/components/GameCanvas.tsx
 msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
 msgstr "வேவ்-ஆஃப்: முழு சக்தி, காற்றுத் தடுப்புகள் உள்ளே, இறக்கைகள் நிலையாக, ஏறு, {heading}"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "தளம் காலியில்லாததால் தரையிறக்கம் கைவிடப்பட்டது"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

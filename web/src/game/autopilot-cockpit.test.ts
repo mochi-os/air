@@ -261,7 +261,7 @@ describe('the HUD\'s cues', () => {
     expect(cockpit('picture.groove.along=4*1852; boxed(); master="gun"; return hud_coupled();')).toBe('')
   })
   it('stacks them over ATC and the range, the data link\'s on top (figure 24-24)', () => {
-    expect(source).toMatch(/if\(top\) hctx\.fillText\(top,lx,cy\+7\.2\*ppdv-51-raised\);\n\t\tif\(cue\) hctx\.fillText\(cue,lx,cy\+7\.2\*ppdv-34-raised\); \}/) // raised over A/G's delivery block (pages.test.ts)
+    expect(source).toMatch(/if\(top\) hctx\.fillText\(top,column,cy\+7\.2\*ppdv-51-raised\);\n\t\tif\(cue\) hctx\.fillText\(cue,column,cy\+7\.2\*ppdv-34-raised\); \}/) // raised over A/G's delivery block (pages.test.ts)
   })
   const heading = /\n\tif\(link\.five&&master==="nav"&&!\(hold\.modes\.coupled&&hold\.source==="bank"\)\)\{[^\n]*\n[\s\S]*?\n\t\thctx\.stroke\(\); \}/.exec(source)?.[0] ?? ''
   it('points at the controller\'s command heading below the heading scale with a double chevron (24.6.1.1.2 a)', () => {

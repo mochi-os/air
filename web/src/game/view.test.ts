@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
 import { declutter_load, overlay_load, overlay_shows, ring } from './views'
+import cockpit from '../assets/fa18c-cockpit.json'
 
 // The recording's View channel (#70): "the view zoomed in with no input" could
 // not be checked against anything, because nothing recorded the view, its zoom
@@ -49,7 +50,7 @@ function rig(body: string): Rig {
     ${line('let chase_from=')}
     ${line('const PEEK=')}
     ${line('let peek=null;')}
-    ${['view_note', 'zoom_floor', 'zoom_recall', 'zoom_persist', 'zoom_to', 'zoom_step', 'chase_zoom', 'latch', 'set_view', 'view_reset', 'views_fresh', 'peek_press', 'peek_release', 'look_acquire'].map(lift).join('\n')}
+    ${['view_note', 'view_field', 'zoom_floor', 'zoom_recall', 'zoom_persist', 'zoom_to', 'zoom_step', 'chase_zoom', 'latch', 'set_view', 'view_reset', 'views_fresh', 'peek_press', 'peek_release', 'look_acquire'].map(lift).join('\n')}
     ${body}
     return { events:view_events, zoom:zoom_target, view:cfg.view, padlocked, head:[head_az, head_el], dist:cam_dist, overlay, declutter, watch, flyby:flyby_pos, rewatch };`)(THREE, overlay_load, declutter_load) as Rig
 }
@@ -374,5 +375,39 @@ describe("the views' options", () => {
     expect(keep(1, 1)).toEqual([])
     expect(keep(2, 0, true)).toEqual([])
     expect(source).toContain('own_park(); declutter_keep();') // every frame
+  })
+})
+
+// The cockpit view's field: 58° with the eyes PIT_GLANCE below a head resting PIT_REST down. From the design
+// eye (the cockpit's points file) that frames the HUD's glass whole above and both DDIs whole below, their
+// bottom pushbutton rows some 3.5° under the glass too, across a window from 16:10 to 21:9, while the head
+// looks through the glass, where the helmet blanks. Every first-person view zooms out to the same 75°.
+describe("the cockpit view's field", () => {
+  const pit = cockpit.cockpit as { eye: number[]; screens: Record<string, number[][]>; combiner: number[][][] }
+  const angles = ([x, y, z]: number[]) => {
+    const [dx, dy, dz] = [x - pit.eye[0], y - pit.eye[1], z - pit.eye[2]]
+    return [Math.atan2(dz, dx) / D, Math.atan2(dy, Math.hypot(dx, dz)) / D] // azimuth + right, elevation + up
+  }
+  const D = Math.PI / 180
+  const constant = (name: string) => Number(new RegExp(`const ${name}=(-?[\\d.]+)\\*D2R`).exec(source)?.[1])
+  const field = Number(/function view_field\(view=cfg\.view\)\{ return view==="cockpit"\?(\d+):/.exec(source)?.[1])
+
+  it('frames the HUD and both DDIs whole, the head resting on the HUD', () => {
+    const rest = constant('PIT_REST'), glance = constant('PIT_GLANCE')
+    expect([rest, glance, field]).toEqual([-8, -9, 58])
+    const centre = rest + glance, top = centre + field / 2, bottom = centre - field / 2
+    const glass = pit.combiner.flat().map(angles), displays = ['display_left', 'display_right'].flatMap((d) => pit.screens[d].map(angles))
+    const glassTop = Math.max(...glass.map(([, e]) => e)), glassBottom = Math.min(...glass.map(([, e]) => e))
+    expect(top).toBeGreaterThan(glassTop + 2) // the HUD's glass whole, with sky over it
+    expect(bottom).toBeLessThan(Math.min(...displays.map(([, e]) => e)) - 3.5) // the DDIs' bottom pushbuttons
+    const across = Math.atan(Math.tan((field / 2) * D) * 1.6) / D // half the width of a 16:10 window
+    expect(across).toBeGreaterThan(Math.max(...displays.map(([a]) => Math.abs(a))) + 3.5) // their outer pushbuttons
+    expect(rest).toBeGreaterThan(glassBottom + 3) // the head's line well inside the glass: the helmet blanks at rest
+    expect(rest).toBeLessThan(glassTop - 3)
+  })
+
+  it('zooms out to 75° in every first-person view', () => {
+    const r = rig(`return ['cockpit', 'hud', 'flypast', 'padlock'].map((v)=>Math.round(view_field(v)/zoom_floor(v)*100)/100).concat(zoom_floor('chase'));`) as unknown as number[]
+    expect(r).toEqual([75, 75, 75, 75, 0.5])
   })
 })

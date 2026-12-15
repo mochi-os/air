@@ -29,7 +29,7 @@ const block = source.slice(from, to)
 function pit<T>(body: string): T {
   return new Function('THREE', `const cfg={ view:"hud" }, PIT_REST=0, _look_d=new THREE.Vector3(), notices=[];
     const ownship={ pos:new THREE.Vector3(), fwd:new THREE.Vector3(1,0,0), up:new THREE.Vector3(0,1,0), right:new THREE.Vector3(0,0,1) };
-    let padlocked=false, look_home=false, head_az=0, head_el=0, crash_t=0, target={ pos:new THREE.Vector3(1000,0,-1000) }, landing=null, sim_time=5, view_events=[];
+    let padlocked=false, look_home=false, head_az=0, head_el=0, gaze=1, crash_t=0, target={ pos:new THREE.Vector3(1000,0,-1000) }, landing=null, sim_time=5, view_events=[];
     const look_target=()=>target, look_landing=()=>landing, notice=(m)=>notices.push(m), translate=(m)=>m;
     ${lift('view_note')}
     ${lift('latch')}
@@ -47,7 +47,7 @@ function fireball<T>(body: string): T {
   return new Function('THREE', `const cfg={ view:"hud", callsign:"" }, PIT_REST=0, _look_d=new THREE.Vector3(), notices=[];
     const ownship={ pos:new THREE.Vector3(), fwd:new THREE.Vector3(1,0,0), up:new THREE.Vector3(0,1,0), right:new THREE.Vector3(0,0,1), group:{ visible:true }, speed:200, fate:undefined };
     const bandit={ pos:new THREE.Vector3(1000,0,-1000), group:{ visible:true } }, remotes=new Map(), net=null;
-    let padlocked=false, look_home=false, head_az=0, head_el=0, crash_t=0, own_written=true, own_killer="", own_deaths=0, has_enemy=true, MULTIPLAYER=false, sim_time=5, view_events=[];
+    let padlocked=false, look_home=false, head_az=0, head_el=0, gaze=1, crash_t=0, own_written=true, own_killer="", own_deaths=0, has_enemy=true, MULTIPLAYER=false, sim_time=5, view_events=[];
     const notice=(m)=>notices.push(m), translate=(m)=>m, feed=()=>{}, explosion_at=()=>{}, look_landing=()=>null;
     const missiles=[], own_aloft=0, burning_stores=()=>[], audio_remote_drop=()=>{}, DEV_MODE=false; let mission_done=false;   // nothing of the pilot's left flying: the bandit stands down at the crash (joust_pending)
     ${lift('lethal')}
@@ -78,6 +78,12 @@ describe('the look-at-target key', () => {
   })
   it('releases on the next press, and the head eases home', () => {
     expect(pit<unknown[]>('look_press(); frames(120); look_press(); const released=!padlocked; frames(120); return [released, head_az, head_el, look_home];')).toEqual([true, 0, 0, false])
+  })
+  // The cockpit view's eyes glance below the head (pit_glance); the padlock holds them on its point with the
+  // head, so the glance eases away while it is latched and back as the head eases home.
+  it('takes the eyes onto its point with the head while latched, and gives the glance back on release', () => {
+    expect(pit<number[]>('const r=[gaze]; look_press(); frames(5); r.push(gaze); frames(60); r.push(gaze); look_press(); frames(60); r.push(gaze); return r.map((g)=>Math.round(g*1000)/1000);'))
+      .toEqual([1, 0.472, 0, 1]) // 0.11 s to ease: half gone in 5 frames, all of it in a second, and back
   })
   it('latches nothing without a target, and says so', () => {
     expect(pit('target=null; look_press(); frames(10); return { padlocked, notices, az:head_az };')).toEqual({ padlocked: false, notices: ['NO TARGET'], az: 0 })
