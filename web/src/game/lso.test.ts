@@ -18,6 +18,8 @@ import {
   tally,
   type Pass,
 } from './lso'
+import ford from '../assets/ford.json'
+import { type Contract, layout } from './ship'
 
 // A pass flown from the start to the wire with the given deviations per
 // segment: [glideslope °, lateral m (+ left), alpha °, settle m/s]. A segment
@@ -364,6 +366,46 @@ describe("the engine's book", () => {
     )
     expect(shown('PERFECT')).toBe('O\u0332K\u0332')
     expect(shown('FAIR')).toBe('FAIR')
+  })
+
+  // A ramp strike is the main wheels coming down on the ramp, aft of its
+  // stripe's forward edge, where the Ford's deck rounds down to the stern. A
+  // touchdown on the landing area short of the wires is the LSO's to grade:
+  // the verdict that once ended the pass 27 m into it, at a line laid for an
+  // older ship, destroyed a jet that met the deck 21 m forward of the ramp.
+  it("judges a ramp strike where the main wheels met the Ford's ramp, and lets a touchdown short of the wires live", () => {
+    const mains = line(/\nfunction mains_fore_aft\(\)\{[\s\S]*?\}\)\); \}\n/)
+    const verdict = line(/\nfunction verdict\(out\)\{[\s\S]*?\n\}\n/)
+    const left = /left:\{ attach:\[([^\]]+)\]/.exec(source)?.[1]
+    const right = /right:\{ attach:\[([^\]]+)\]/.exec(source)?.[1]
+    for (const [name, text] of [['mains_fore_aft', mains], ['verdict', verdict], ['the left main', left], ['the right main', right]])
+      expect(text, name).toBeTruthy()
+    const ship = layout(ford as unknown as Contract)
+    const pitch = (5 * Math.PI) / 180 // on speed down the slope
+    const [x, y] = (left as string).split(',').map(Number)
+    const aft = x * Math.cos(pitch) - y * Math.sin(pitch) // the mains' fore-aft from the centre of gravity
+    // lands runs the verdict over a deck touchdown at 860 fpm, wings level,
+    // heading up the ship with the mains at fore-aft `at`; it answers the
+    // crashes it called and the main wheels' fore-aft the LSO is handed
+    const lands = (at: number) =>
+      new Function(
+        'SHIP',
+        'at',
+        `const crashes=[], THREE={ MathUtils:{ clamp:(v,a,b)=>Math.min(b,Math.max(a,v)) } }, STATE={ touch:1, extension:5 };
+        const out=[0, 1, 4.4, 0, 3, 1], c=Math.cos(${pitch}), s=Math.sin(${pitch});
+        const AIRCRAFT_MODELS={ fa18c:{ contacts:{ left:{ attach:[${left}] }, right:{ attach:[${right}] } } } }, own_aircraft=()=>"fa18c";
+        const ownship={ pos:{ x:at-(${aft}), y:20, z:0 }, fwd:{ x:c, y:s, z:0 }, up:{ x:-s, y:c, z:0 }, right:{ x:0, y:0, z:1 }, speed:64, group:{ position:{ copy:()=>{} } } };
+        const carrier_fore_aft=(x,z)=>x, sim_time=0, datum=()=>({}), touch_record=()=>{}, abandoned=()=>false, crash_ownship=(why)=>crashes.push(why);
+        ${mains}${verdict}
+        verdict(out); return { crashes, fa:ownship.touch.fa };`
+      )(ship, at) as { crashes: string[]; fa: number }
+    expect(ship.landing.ramp).toBeCloseTo(-160.709, 3)
+    const flown = lands(-140.3) // the recorded landing: 32 m short of the 1 wire, 21 m forward of the ramp
+    expect(flown.crashes).toEqual([])
+    expect(flown.fa).toBeCloseTo(-140.3, 6) // the LSO's short is the main wheels', as it says
+    expect(lands(ship.landing.ramp + 0.3).crashes).toEqual([]) // just forward of the ramp
+    expect(lands(ship.landing.ramp - 0.3).crashes).toEqual(['verdict']) // on it, the centre of gravity still forward of the line
+    expect(lands(-165).crashes).toEqual(['verdict']) // the stern met from below, at the deck's edge
   })
 })
 

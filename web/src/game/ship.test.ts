@@ -47,6 +47,7 @@ const contract: Contract = {
       },
     ],
     target: 1,
+    ramp: -87,
   },
   lens: {
     position: [-20, 18.9, -28],
@@ -114,6 +115,7 @@ describe('layout', () => {
     expect(read.landing.ends).toEqual([contract.landing.wires[0].ends])
     expect(read.landing.span).toBeCloseTo(Math.hypot(3.6, 33.9), 6)
     expect(read.landing.target).toBe(1)
+    expect(read.landing.ramp).toBe(-87) // the ramp stripe's forward edge, where the touchdown verdict's ramp begins
   })
 
   it('passes the lights, the lens and the parking spot through', () => {
@@ -145,11 +147,13 @@ describe('layout', () => {
   // The engine draws a ship from its model and this file alone, with no
   // procedural stand-in for a part the file lacks: a file without them is
   // refused where it is read, naming each.
-  it('refuses a ship file without its housed lens, a wire\'s ends, or a catapult\'s shuttle or deflector joint', () => {
+  it('refuses a ship file without its housed lens, its ramp, a wire\'s ends, or a catapult\'s shuttle or deflector joint', () => {
     expect(missing(contract)).toEqual([])
     const { lens: _lens, ...lensless } = contract
     expect(missing(lensless as unknown as Contract)).toEqual(['lens'])
     expect(missing({ ...contract, lens: { ...contract.lens, housed: false } })).toEqual(['lens.housed'])
+    const { ramp: _ramp, ...rampless } = contract.landing
+    expect(missing({ ...contract, landing: rampless } as unknown as Contract)).toEqual(['landing.ramp'])
     const open = { ...contract, landing: { ...contract.landing, wires: [{ number: 1, x: 30 }] } }
     expect(missing(open as unknown as Contract)).toEqual(['landing.wires[0].ends'])
     expect(missing({ ...contract, joints: {} })).toEqual(['joints.catapult_1_shuttle', 'joints.catapult_1_deflector'])

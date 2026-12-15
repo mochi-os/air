@@ -39,6 +39,7 @@ export interface Contract {
     line: [Plan, Plan]
     wires: { number: number; x: number; ends: [Point, Point] }[]
     target: number
+    ramp: number
   }
   lens: Lens
   lights?: Record<string, Lights>
@@ -119,13 +120,16 @@ export interface Layout {
     }
   }[]
   // wires: where each pendant crosses the landing line, in x; ends: where it
-  // leaves its sheaves; span: the mean distance between them
+  // leaves its sheaves; span: the mean distance between them; ramp: the ramp
+  // stripe's forward edge on the centreline, in x, aft of which the deck
+  // rounds down to the stern
   landing: {
     line: [Plan, Plan]
     wires: number[]
     ends: [Point, Point][]
     span: number
     target: number
+    ramp: number
   }
   ols: { x: number; z: number }
   lens: Lens
@@ -345,12 +349,13 @@ function half(stations: Plan[], x: number): number {
 }
 
 // missing names what a ship file lacks of what the engine draws the ship
-// from: the housed lens, each wire's two ends, and each catapult's shuttle
-// and blast deflector joints
+// from: the housed lens, the ramp, each wire's two ends, and each catapult's
+// shuttle and blast deflector joints
 export function missing(c: Contract): string[] {
   const out: string[] = []
   if (!c.lens || !c.lens.lights) out.push('lens')
   else if (c.lens.housed !== true) out.push('lens.housed')
+  if (typeof c.landing.ramp !== 'number') out.push('landing.ramp')
   c.landing.wires.forEach((w, i) => {
     if (!Array.isArray(w.ends) || w.ends.length !== 2) out.push(`landing.wires[${i}].ends`)
   })
@@ -391,6 +396,7 @@ export function layout(c: Contract): Layout {
           0
         ) / Math.max(ends.length, 1),
       target: c.landing.target,
+      ramp: c.landing.ramp,
     },
     ols: { x: c.lens.position[0], z: c.lens.position[2] },
     elevators: c.elevators.map((e) => {

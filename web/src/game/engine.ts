@@ -10869,7 +10869,7 @@ function carry_start(){ const p=placed; placed=null; if(!p) return;
 		ownship.q.premultiply(turn); ownship.fwd.applyQuaternion(turn); ownship.vel_dir.applyQuaternion(turn); return; }
 	const r=new THREE.Vector3().crossVectors(ownship.fwd,world_up).normalize(), u=new THREE.Vector3().crossVectors(r,ownship.fwd).normalize();
 	ownship.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ownship.fwd,u,r)); ownship.vel_dir.copy(ownship.fwd); }
-function carrier_fore_aft(x,z){ return (x-CARRIER.x)*CARRIER_C-(z-CARRIER.z)*CARRIER_S; }   // carrier-local fore/aft: + toward the bow (catapult ≈ +48), the arrestor wires are aft (≈ −50)
+function carrier_fore_aft(x,z){ return (x-CARRIER.x)*CARRIER_C-(z-CARRIER.z)*CARRIER_S; }   // carrier-local fore/aft: + toward the bow (the Ford's bow catapults ≈ +58), the arrestor wires aft (≈ −107 to −82)
 function carrier_world(lx,lz){ return { x:CARRIER.x+lx*CARRIER_C+lz*CARRIER_S, z:CARRIER.z-lx*CARRIER_S+lz*CARRIER_C }; }   // carrier-local (fore-aft, lateral: −=port) → world x/z (same frame as place_on_cat)
 function carrier_lateral(x,z){ return (x-CARRIER.x)*CARRIER_S+(z-CARRIER.z)*CARRIER_C; }   // inverse of the lateral axis: how far port(−)/starboard(+) of the ship centreline
 // deck_spot: where a point lies in the deck's frame as the ship stands now (fore-aft, lateral), or null when it is not
@@ -11784,13 +11784,17 @@ function flight_push(){   // deliver the ownship pose to the core: trimmed level
 	flight_set(b); sync_core(flight_get());
 }
 function verdict(out){   // judge the core's touchdown record: crash conditions end the pass; survivable touches just record the numbers for the LSO
+// mains_fore_aft: where the main wheels stand on the carrier, fore and aft: the aftmost of the two legs' contacts
+function mains_fore_aft(){ const legs=(AIRCRAFT_MODELS[own_aircraft()]||{}).contacts||AIRCRAFT_MODELS.fa18c.contacts, o=ownship;
+	return Math.min(...["left","right"].map(leg=>{ const [x,y,z]=legs[leg].attach;
+		return carrier_fore_aft(o.pos.x+o.fwd.x*x+o.up.x*y+o.right.x*z, o.pos.z+o.fwd.z*x+o.up.z*y+o.right.z*z); })); }
 	const sink=Math.max(0,out[STATE.touch+1]), bank=Math.abs(out[STATE.touch+2]), kind=out[STATE.touch+3];
 	const deck=kind===3, soft=kind===2;
 	const pitch=Math.asin(THREE.MathUtils.clamp(ownship.fwd.y,-1,1));
-	ownship.touch={ sink, bank, t:sim_time, deck, fa:deck?carrier_fore_aft(ownship.pos.x,ownship.pos.z):0 };
+	ownship.touch={ sink, bank, t:sim_time, deck, fa:deck?mains_fore_aft():0 };
 	touch_record(sink,out[STATE.touch+2],kind);   // recorded before the verdict's gates: a ramp strike's touch is the one a debrief most needs
 	const die=()=>{ if(abandoned()) return false; ownship.group.position.copy(datum(ownship)); crash_ownship("verdict"); return true; };   // a jet its pilot has left in a match is the server's to judge
-	if(deck && ownship.touch.fa<-134) return die();                   // ramp strike: caught the round-down at the stern
+	if(deck && ownship.touch.fa<SHIP.landing.ramp) return die();      // ramp strike: the main wheels came down on the ramp, aft of its stripe's forward edge, where the deck rounds down to the stern; the core's deck is flat to its outline, so wheels meeting the stern from below read there as a touch
 	if(out[STATE.extension]<0.5){                                     // belly arrival: survivable only feather-soft and level — but judged at FLYING speed: the core now lets a slide settle its nose and rest a wingtip below 20 m/s (ground handling, not a crash)
 		if(ownship.speed>20 && (sink>2 || bank>0.09 || pitch>0.21 || pitch<-0.04)) return die();
 	} else {
