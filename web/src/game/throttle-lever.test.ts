@@ -250,8 +250,8 @@ describe('the HUD lever cue', () => {
   })
 
   it('shows only while an approach start waits on a lever the stick reports, ATC and NWS first', () => {
-    const atc = source.indexOf('hctx.fillText(steering>0?"NWS HI":"NWS",lx,cy+7.2*ppdv-17-raised);')
-    const cue = source.indexOf('else if(!limited&&lever_wait&&!test_active&&pad_levers.throttle?.rest!==undefined) hud_lever(lx,cy+7.2*ppdv-17-raised);')
+    const atc = source.indexOf('hctx.fillText(steering>0?"NWS HI":"NWS",column,cy+7.2*ppdv-17-raised);')
+    const cue = source.indexOf('else if(!limited&&lever_wait&&!test_active&&pad_levers.throttle?.rest!==undefined) hud_lever(column,cy+7.2*ppdv-17-raised);')
     expect(atc).toBeGreaterThan(0)
     expect(cue).toBeGreaterThan(atc)
   })

@@ -293,6 +293,26 @@ msgstr "30,000 AMSL"
 msgid "7 miles: climb on course"
 msgstr "7 ميله: په مسیر پورته شه"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "لږ چټک"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "لږ لوړ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "لږ ټیټ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "لږ ورو"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "ثبت لا دمخه روان دی."
@@ -551,6 +571,16 @@ msgstr "ناانډولتیا"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "په سمندر کې"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "د بېړۍ د شا پر سر"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "په پیل کې"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -2051,6 +2081,11 @@ msgstr "د ضمیمې اپلوډ پاتې راغلل"
 msgid "FAIR"
 msgstr "منځنی"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "چټک"
+
 #: src/components/GameCanvas.tsx
 msgid "FCS"
 msgstr "FCS"
@@ -2369,6 +2404,11 @@ msgstr "هیکس کوډ"
 msgid "High"
 msgstr "لوړ"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "لوړ"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2454,9 +2494,24 @@ msgstr "واردول"
 msgid "In air"
 msgstr "په هوا کې"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "بېړۍ ته نږدې"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "په ګروف کې"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "په منځ کې"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "د درولو په مزو کې"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
@@ -2711,6 +2766,36 @@ msgstr "ډيوې"
 msgid "Lights test"
 msgstr "د څراغونو ازموینه"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "د منځنۍ کرښې لږ کیڼ اړخ ته"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "د منځنۍ کرښې لږ ښي اړخ ته"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "د منځنۍ کرښې کیڼ اړخ ته"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "د منځنۍ کرښې ښي اړخ ته"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "د منځنۍ کرښې ډېر کیڼ اړخ ته"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "د منځنۍ کرښې ډېر ښي اړخ ته"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2809,6 +2894,11 @@ msgid "Look up"
 msgstr "پورته وګورئ"
 
 #: src/components/SettingsDialog.tsx
+msgid "Low"
+msgstr "ټیټ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
 msgid "Low"
 msgstr "ټیټ"
 
@@ -3421,6 +3511,11 @@ msgstr "نور"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "د G حد تېرېدل"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "په خپله خوښه د کښته کېدو لغوه"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -4276,6 +4371,21 @@ msgstr "سرچینه او منزل وټاکئ"
 msgid "Settings"
 msgstr "تنظیمات"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "لوېدنه"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "لږ لوېدنه"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "ډېره لوېدنه"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "سیوري"
@@ -4344,6 +4454,11 @@ msgstr "د یو انجن غوره پورته کېدنه (Vyse, افټربرنر)
 msgctxt "colour"
 msgid "Slate"
 msgstr "سلیټي خړ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "ورو"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4968,6 +5083,26 @@ msgid "Vertical"
 msgstr "عمودي"
 
 #: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "ډېر چټک"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "ډېر لوړ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "ډېر ټیټ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "ډېر ورو"
+
+#: src/components/MatchLog.tsx
 msgid "Victory"
 msgstr "بریا"
 
@@ -5043,6 +5178,11 @@ msgstr "ویو-آف: بشپړ ځواک، بریکونه دننه، وزرونه 
 #: src/components/GameCanvas.tsx
 msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
 msgstr "ویو-آف: بشپړ ځواک، بریکونه دننه، وزرونه هوار، پورته شه، {heading}"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "د نه خالي عرشې له امله لغوه"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

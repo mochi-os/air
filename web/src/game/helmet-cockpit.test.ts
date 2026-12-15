@@ -34,7 +34,7 @@ const D = Math.PI / 180
 // The eye at the origin looking down -z, the jet's nose there too; look turns the eye, azimuth + right.
 const world = `const D2R=Math.PI/180, HW=1000, HH=800, GR='g', AM='a';
   const devicePixelRatio=1;
-  let surfaced=()=>false, sim_time=0, glance=0, beat=0.1, presenting=true, ddi_dirty=false, master='nav', designator='right', canopy_gone=false, law_active=false, head_az=0, head_el=0;
+  let surfaced=()=>false, sim_time=0, glance=0, beat=0.1, presenting=true, ddi_dirty=false, master='nav', designator='right', canopy_gone=false, law_active=false, head_az=0, head_el=0, view_zoom=1, gaze=0;   // no glance unless a test asks for one
   const cfg={ view:'cockpit', tod:'day' }, keys=new Set(), key_of=(a)=>a==='uncage'?'KeyU':a==='sensor.forward'?'Forward':'None';
   let buses={ ac:true }, computers={ one:true, two:true }; const mc=()=>computers;
   const knobs={ hmd:1 }, knob_level=(k)=>knobs[k]??1;
@@ -48,8 +48,8 @@ const world = `const D2R=Math.PI/180, HW=1000, HH=800, GR='g', AM='a';
   let MULTIPLAYER=false, has_enemy=true, ir_cool="norm"; const remotes=new Map();
   const bandit={ group:{ visible:true }, pos:new THREE.Vector3(0,0,-2000), fwd:new THREE.Vector3(0,0,-1), reheat:0 };
   const at=(az,el,d)=>new THREE.Vector3(Math.sin(az*D2R)*Math.cos(el*D2R),Math.sin(el*D2R),-Math.cos(az*D2R)*Math.cos(el*D2R)).multiplyScalar(d);`
-const defs = [line('hmd'), line('hmd_was'), line('castle'), line('_hmd_q'), line('_hmd_e'), line('_p'), line('seeker_track'), line('amraam_visual'), line('VISUAL'), line('_seek_to'), line('jets_every'), line('_hmd_box'), line('_hmd_toward')].join('')
-const functions = ['helmet_frame', 'hmd_cross', 'hmd_line', 'hmd_at', 'hmd_blanked', 'hmd_seeker', 'hmd_fit', 'hmd_shift', 'hmd_toward', 'hud_fit', 'hud_scale', 'hmd_mark', 'hmd_locator', 'alignment_cross', 'hmd_alignment', 'hmd_pattern', 'draw_hmd', 'ddi_hmd', 'hmd_press', 'ddi_legend', 'proj_dir', 'pip',
+const defs = [line('hmd'), line('hmd_was'), line('castle'), line('_hmd_q'), line('_hmd_e'), line('_p'), line('seeker_track'), line('amraam_visual'), line('VISUAL'), line('_seek_to'), line('jets_every'), line('_hmd_box'), line('_hmd_toward'), line('PIT_GLANCE'), line('_head_q'), line('_hmd_centre')].join('')
+const functions = ['pit_glance', 'head_q', 'hmd_centre', 'helmet_frame', 'hmd_cross', 'hmd_line', 'hmd_at', 'hmd_blanked', 'hmd_seeker', 'hmd_fit', 'hmd_shift', 'hmd_toward', 'hud_fit', 'hud_scale', 'hmd_mark', 'hmd_locator', 'alignment_cross', 'hmd_alignment', 'hmd_pattern', 'draw_hmd', 'ddi_hmd', 'hmd_press', 'ddi_legend', 'proj_dir', 'pip',
   'uncooled', 'seeker_reach', 'seeker_toward', 'jets_refresh', 'jets_all', 'jets_other', 'seeker_sees', 'seeker_aboard', 'seeker_look', 'seeker_uncage', 'amraam_field', 'hud_tape', 'designation_line'].map(lift).join('\n')
 function pit<T>(body: string): T {
   return new Function('THREE', 'helmet', 'avionics', 'navigate', `${world} ${defs} ${functions}
@@ -116,6 +116,27 @@ describe('where the helmet believes it looks and draws', () => {
     expect(pit(`const g=${glass}, r=[hmd_blanked(g)]; hmd.blank=false; r.push(hmd_blanked(g)); hmd.blank=true; hmd.mode='coarse'; r.push(hmd_blanked(g)); hmd.mode='';
       r.push(hmd_blanked({ corners:[[0,0],[100,0],[100,100],[0,100]] })); cfg.view='hud'; head_az=0.2; r.push(hmd_blanked(null)); head_az=0.5; r.push(hmd_blanked(null)); return r;`))
       .toEqual([true, false, false, false, true, false])
+  })
+  // In the cockpit view the eyes glance PIT_GLANCE below the head, and the helmet rides the head: its line of
+  // sight, the boresight it aligns against, where it draws and what it blanks through the glass are the head's,
+  // 9° above the middle at 1x; at PIT_FOCUS and under the padlock (gaze) the eyes are back on the head's line.
+  it("rides the head above the cockpit view's glance, the eyes back on its line zoomed in or padlocked", () => {
+    const s = pit(`gaze=1; look(0,-17); const r=[];
+      const el=()=>Math.round(Math.asin(hmd_line().y)/D2R*100)/100, centre=()=>hmd_centre().map((v)=>Math.round(v));
+      r.push(el(), centre(), deg(hmd_cross().elevation+helmet.RAISED));
+      r.push(hmd_blanked({ corners:[[400,200],[600,200],[600,330],[400,330]] }), hmd_blanked({ corners:[[400,350],[600,350],[600,450],[400,450]] }));
+      view_zoom=1.25; r.push(el()); view_zoom=1.5; r.push(el(), centre()); view_zoom=1; gaze=0; r.push(el()); gaze=1; cfg.view='hud'; r.push(el(), centre()); return r;`)
+    expect(s).toEqual([
+      -8, [500, 290], 8, // the head 8° down over eyes at 17°: its centre 9° above the middle of a 60°, 800-pixel field, the nose 8° over it
+      true, false, // blanked by the glass around the head's point, not by glass around the eyes' alone
+      -12.5, -17, [500, 400], -17, // half the glance at 1.25x, none at 1.5x; none while padlocked
+      -17, [500, 400], // the HUD view's camera is the head
+    ])
+    // its alignment error turns about the head, not the eyes: rolled 90°, the head's own line stays put
+    const turned = pit<number[][]>(`gaze=1; look(0,-17); hmd.error={ azimuth:0, elevation:0, roll:90*D2R };
+      const sight=hmd_at(at(0,-8,1)).map((v)=>Math.round(v)); hmd.error={ azimuth:0, elevation:0, roll:0 };
+      return [sight, hmd_toward(at(20,-17,1)).map((v)=>Math.round(v*10)/10)];`)
+    expect(turned).toEqual([[500, 290], [0.9, 0.4]]) // and a point 20° right, level with the eyes, lies right and below the head's centre
   })
   it('carries the AIM-9\'s symbol while it works and its mission computer gives it the line of sight (2.21.15), blanked through the HUD or not', () => {
     expect(pit(`const r=[hmd_seeker()]; computers={ one:false, two:true }; r.push(hmd_seeker()); computers={ one:true, two:false }; r.push(hmd_seeker());
@@ -220,6 +241,9 @@ describe('the helmet display', () => {
     for (const arm of arms) expect(arm).toBeCloseTo(0.65, 1) // 0.95° out with a 0.3° gap at the centre (figure 2-58)
     expect(d.arcs.filter(([, , r]) => r < 2)).toEqual([])
     expect(show(`hmd.priority=true;`).arcs.some(([x, y, r]) => x === 500 && y === 400 && r < 2)).toBe(true) // the dot, not the field's edge
+  })
+  it("draws on the head's line of sight, above the cockpit view's glance", () => {
+    expect(show(`gaze=1; look(0,-17); hmd.priority=true;`).arcs.filter(([, , r]) => r < 2).map(([x, y]) => [Math.round(x), Math.round(y)])).toEqual([[500, 290]])
   })
   it('shows a mission computer\'s backup set: MC2\'s keeps the L&S, MC1\'s does not', () => {
     const boxed = 'const boxed={ pos:at(3,0,2000) };'

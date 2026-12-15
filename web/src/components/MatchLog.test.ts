@@ -60,3 +60,29 @@ describe('the flight log labels', () => {
     )
   })
 })
+
+// The log shows the LSO's write-up verbatim and explains each of its
+// abbreviations on hover, in the reader's language, at the size the LSO
+// wrote it (lso.ts terms reads it back).
+describe("the LSO's write-up", () => {
+  const label = /const termLabel = \(term: Term\): string => \{[\s\S]*?\n  \}\n/.exec(source)?.[0] ?? ''
+  const phrase = (context: string) => `t\\(\\{ message: '[^']+', context: '${context}' \\}\\)`
+
+  it('explains every abbreviation the LSO writes', () => {
+    expect(label, 'termLabel in MatchLog.tsx').not.toBe('')
+    for (const code of ['H', 'LO', 'LUL', 'LUR', 'S', 'SLO', 'F'])
+      expect(label, `${code}, a little, plain and a lot`).toMatch(
+        new RegExp(`\\n\\s*${code}: \\[\\s*${phrase('landing deviation')},\\s*${phrase('landing deviation')},\\s*${phrase('landing deviation')},\\s*\\]`)
+      )
+    for (const code of ['X', 'IM', 'IC', 'AR', 'IW'])
+      expect(label, code).toMatch(new RegExp(`\\n\\s*${code}: ${phrase('landing segment')},`))
+    for (const code of ['OWO', 'WOFD'])
+      expect(label, code).toMatch(new RegExp(`\\n\\s*${code}: ${phrase('landing')},`))
+  })
+
+  it('shows each abbreviation with its explanation as hover text', () => {
+    expect(source).toMatch(/terms\(text\)\.map\(/)
+    expect(source).toMatch(/<abbr\s+key=\{i\}\s+title=\{termLabel\(part\)\}/)
+    expect(source).toContain('{shorthand(m.remarks)}')
+  })
+})

@@ -293,6 +293,26 @@ msgstr "30,000 AMSL"
 msgid "7 miles: climb on course"
 msgstr "7 miili: tõus kursil"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "Veidi kiire"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "Veidi kõrge"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "Veidi madal"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "Veidi aeglane"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "Salvestamine on juba pooleli."
@@ -551,6 +571,16 @@ msgstr "asümmeetria"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Merel"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "Ahtri kohal"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "Alguses"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -2051,6 +2081,11 @@ msgstr "Manuse üleslaadimine ebaõnnestus"
 msgid "FAIR"
 msgstr "RAHULDAV"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "Kiire"
+
 #: src/components/GameCanvas.tsx
 msgid "FCS"
 msgstr "FCS"
@@ -2369,6 +2404,11 @@ msgstr "Kuueteistkümnendkood"
 msgid "High"
 msgstr "Kõrge"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "Kõrge"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2454,9 +2494,24 @@ msgstr "Impordi"
 msgid "In air"
 msgstr "Õhus"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "Lähedal"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "Groove'is"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "Keskel"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "Trossidel"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
@@ -2711,6 +2766,36 @@ msgstr "TULED"
 msgid "Lights test"
 msgstr "Tulede test"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "Joondus veidi vasakul"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "Joondus veidi paremal"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "Joondus vasakul"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "Joondus paremal"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "Joondus tugevalt vasakul"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "Joondus tugevalt paremal"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2809,6 +2894,11 @@ msgid "Look up"
 msgstr "Vaata üles"
 
 #: src/components/SettingsDialog.tsx
+msgid "Low"
+msgstr "Madal"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
 msgid "Low"
 msgstr "Madal"
 
@@ -3421,6 +3511,11 @@ msgstr "Muu"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "G-piiri ületamine"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "Omal algatusel katkestatud maandumine"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -4276,6 +4371,21 @@ msgstr "Määra lähtekoht ja sihtkoht"
 msgid "Settings"
 msgstr "Seaded"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "Vajus"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "Vajus veidi"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "Vajus palju"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "Varjud"
@@ -4344,6 +4454,11 @@ msgstr "Parim tõus ühe mootoriga (Vyse, järelpõleti)"
 msgctxt "colour"
 msgid "Slate"
 msgstr "Kiltkivihall"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "Aeglane"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4968,6 +5083,26 @@ msgid "Vertical"
 msgstr "Vertikaalne"
 
 #: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "Väga kiire"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "Väga kõrge"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "Väga madal"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "Väga aeglane"
+
+#: src/components/MatchLog.tsx
 msgid "Victory"
 msgstr "Võit"
 
@@ -5043,6 +5178,11 @@ msgstr "Wave-off: täisvõimsus, õhupidurid sisse, tiivad tasa, tõuse 1200', {
 #: src/components/GameCanvas.tsx
 msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
 msgstr "Wave-off: täisvõimsus, õhupidurid sisse, tiivad tasa, tõuse, {heading}"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "Maandumine katkestati käsu peale: tekk polnud vaba"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

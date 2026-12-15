@@ -293,6 +293,26 @@ msgstr "30,000 AMSL"
 msgid "7 miles: climb on course"
 msgstr "7 mìle: dìrich air a' chùrsa"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "Rud beag luath"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "Rud beag àrd"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "Rud beag ìosal"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "Rud beag slaodach"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "Tha clàradh a' dol air adhart mu thràth."
@@ -551,6 +571,16 @@ msgstr "neo-cho-chothromachd"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Aig muir"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "Os cionn deireadh na luinge"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "Aig an toiseach"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -2051,6 +2081,11 @@ msgstr "Cha b' urrainn an ceangaltas a luchdadh suas"
 msgid "FAIR"
 msgstr "MEADHANACH"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "Luath"
+
 #: src/components/GameCanvas.tsx
 msgid "FCS"
 msgstr "FCS"
@@ -2369,6 +2404,11 @@ msgstr "Còd heicsa"
 msgid "High"
 msgstr "Àrd"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "Àrd"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2454,9 +2494,24 @@ msgstr "Ion-phortaich"
 msgid "In air"
 msgstr "San adhar"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "Faisg air làimh"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "Anns a' groove"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "Sa mheadhan"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "Sna uèirichean"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
@@ -2711,6 +2766,36 @@ msgstr "SOLAIS"
 msgid "Lights test"
 msgstr "Deuchainn sholais"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "Rud beag gu clì dhen loidhne"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "Rud beag gu deas dhen loidhne"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "Gu clì dhen loidhne"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "Gu deas dhen loidhne"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "Fada gu clì dhen loidhne"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "Fada gu deas dhen loidhne"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2809,6 +2894,11 @@ msgid "Look up"
 msgstr "Seall suas"
 
 #: src/components/SettingsDialog.tsx
+msgid "Low"
+msgstr "Ìosal"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
 msgid "Low"
 msgstr "Ìosal"
 
@@ -3421,6 +3511,11 @@ msgstr "Eile"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "Thar crìoch G"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "Leigeil seachad le roghainn fhèin"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -4276,6 +4371,21 @@ msgstr "Suidhich tùs is ceann-uidhe"
 msgid "Settings"
 msgstr "Roghainnean"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "Air tuiteam sìos"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "Air tuiteam sìos rud beag"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "Air tuiteam sìos gu mòr"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "Sgàilean"
@@ -4344,6 +4454,11 @@ msgstr "An dìreadh as fheàrr le aon einnsean (Vyse, iar-losgadh)"
 msgctxt "colour"
 msgid "Slate"
 msgstr "Liath-sglèata"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "Slaodach"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4968,6 +5083,26 @@ msgid "Vertical"
 msgstr "Dìreach"
 
 #: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "Glè luath"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "Glè àrd"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "Glè ìosal"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "Glè shlaodach"
+
+#: src/components/MatchLog.tsx
 msgid "Victory"
 msgstr "Buaidh"
 
@@ -5043,6 +5178,11 @@ msgstr "Wave-off: làn chumhachd, casgan-adhair a-steach, sgiathan còmhnard, d�
 #: src/components/GameCanvas.tsx
 msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
 msgstr "Wave-off: làn chumhachd, casgan-adhair a-steach, sgiathan còmhnard, dìrich, {heading}"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "Air òrdachadh air falbh: cha robh an deic glan"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

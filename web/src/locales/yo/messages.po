@@ -293,6 +293,26 @@ msgstr "30,000 AMSL"
 msgid "7 miles: climb on course"
 msgstr "7 máìlì: gòkè lórí ọ̀nà rẹ"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "Yára díẹ̀"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "Ga díẹ̀"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "Rẹlẹ̀ díẹ̀"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "Lọ́ra díẹ̀"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "Gbigbasilẹ ti n lọ lọwọ tẹlẹ."
@@ -551,6 +571,16 @@ msgstr "àìdọ́gba"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Lórí òkun"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "Lórí ẹ̀yìn ọkọ̀ ojú omi"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "Ní ìbẹ̀rẹ̀"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -2051,6 +2081,11 @@ msgstr "Kò lè gbé àfikún sókè"
 msgid "FAIR"
 msgstr "ÀROPIN"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "Yára"
+
 #: src/components/GameCanvas.tsx
 msgid "FCS"
 msgstr "FCS"
@@ -2369,6 +2404,11 @@ msgstr "Kóòdù hex"
 msgid "High"
 msgstr "Gíga"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "Ga"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2454,9 +2494,24 @@ msgstr "Kó wọlé"
 msgid "In air"
 msgstr "Nínú afẹ́fẹ́"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "Ní tòsí"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "Nínú groove"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "Ní àárín"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "Lórí àwọn okùn"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
@@ -2711,6 +2766,36 @@ msgstr "FÌTÍLÀ"
 msgid "Lights test"
 msgstr "Àyẹ̀wò àwọn ìmọ́lẹ̀"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "Yà sí òsì díẹ̀"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "Yà sí ọ̀tún díẹ̀"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "Yà sí òsì"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "Yà sí ọ̀tún"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "Yà sí òsì gan-an"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "Yà sí ọ̀tún gan-an"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2811,6 +2896,11 @@ msgstr "Wo òkè"
 #: src/components/SettingsDialog.tsx
 msgid "Low"
 msgstr "Kéré"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "Rẹlẹ̀"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -3421,6 +3511,11 @@ msgstr "Òmíràn"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "Ré kọjá ààlà G"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "Ó fagi lé ìbalẹ̀ fúnra rẹ̀"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -4276,6 +4371,21 @@ msgstr "Ṣètò ibi tí o ti wá àti ibi tí o ń lọ"
 msgid "Settings"
 msgstr "Àwọn ìṣètò"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "Rì sílẹ̀"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "Rì sílẹ̀ díẹ̀"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "Rì sílẹ̀ gan-an"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "Àwọn òjìji"
@@ -4344,6 +4454,11 @@ msgstr "Gígòkè tó dára jù pẹ̀lú ẹ́ńjìnnì kan (Vyse, afterburner)
 msgctxt "colour"
 msgid "Slate"
 msgstr "Eérú sílétì"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "Lọ́ra"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4968,6 +5083,26 @@ msgid "Vertical"
 msgstr "Òòró"
 
 #: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "Yára gan-an"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "Ga gan-an"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "Rẹlẹ̀ gan-an"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "Lọ́ra gan-an"
+
+#: src/components/MatchLog.tsx
 msgid "Victory"
 msgstr "Ìṣẹ́gun"
 
@@ -5043,6 +5178,11 @@ msgstr "Wave-off: agbára kíkún, bíréèkì afẹ́fẹ́ wọlé, ìyẹ́ d
 #: src/components/GameCanvas.tsx
 msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
 msgstr "Wave-off: agbára kíkún, bíréèkì afẹ́fẹ́ wọlé, ìyẹ́ dọ́gba, gòkè, {heading}"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "Wọ́n ní kó fagi lé ìbalẹ̀: ìpakà ọkọ̀ kò ṣófo"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

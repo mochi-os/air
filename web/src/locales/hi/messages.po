@@ -293,6 +293,26 @@ msgstr "30,000 AMSL"
 msgid "7 miles: climb on course"
 msgstr "7 मील: कोर्स पर चढ़ें"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "थोड़ा तेज़"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "थोड़ा ऊँचा"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "थोड़ा नीचा"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "थोड़ा धीमा"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "एक रिकॉर्डिंग पहले से चल रही है।"
@@ -551,6 +571,16 @@ msgstr "विषमता"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "समुद्र में"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "डेक के पिछले छोर पर"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "शुरुआत में"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -2051,6 +2081,11 @@ msgstr "अनुलग्नक अपलोड करने में वि�
 msgid "FAIR"
 msgstr "औसत"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "तेज़"
+
 #: src/components/GameCanvas.tsx
 msgid "FCS"
 msgstr "FCS"
@@ -2369,6 +2404,11 @@ msgstr "हेक्स कोड"
 msgid "High"
 msgstr "उच्च"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "ऊँचा"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2454,9 +2494,24 @@ msgstr "आयात"
 msgid "In air"
 msgstr "हवा में"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "पास में"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "ग्रूव में"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "बीच में"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "तारों पर"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
@@ -2711,6 +2766,36 @@ msgstr "लाइट्स"
 msgid "Lights test"
 msgstr "बत्ती परीक्षण"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "रेखा से थोड़ा बाईं ओर"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "रेखा से थोड़ा दाईं ओर"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "रेखा से बाईं ओर"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "रेखा से दाईं ओर"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "रेखा से काफ़ी बाईं ओर"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "रेखा से काफ़ी दाईं ओर"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2811,6 +2896,11 @@ msgstr "ऊपर देखें"
 #: src/components/SettingsDialog.tsx
 msgid "Low"
 msgstr "निम्न"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "नीचा"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -3421,6 +3511,11 @@ msgstr "अन्य"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "G सीमा अधिलंघन"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "अपने निर्णय से लैंडिंग रद्द"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -4276,6 +4371,21 @@ msgstr "स्रोत और गंतव्य सेट करें"
 msgid "Settings"
 msgstr "सेटिंग्स"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "नीचे धँसा"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "थोड़ा नीचे धँसा"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "बहुत नीचे धँसा"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "छायाएँ"
@@ -4344,6 +4454,11 @@ msgstr "एकल-इंजन सर्वोत्तम आरोहण (Vyse
 msgctxt "colour"
 msgid "Slate"
 msgstr "स्लेटी"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "धीमा"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4968,6 +5083,26 @@ msgid "Vertical"
 msgstr "ऊर्ध्वाधर"
 
 #: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "बहुत तेज़"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "बहुत ऊँचा"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "बहुत नीचा"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "बहुत धीमा"
+
+#: src/components/MatchLog.tsx
 msgid "Victory"
 msgstr "जीत"
 
@@ -5043,6 +5178,11 @@ msgstr "वेव-ऑफ: पूरी पावर, एयर ब्रेक �
 #: src/components/GameCanvas.tsx
 msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
 msgstr "वेव-ऑफ: पूरी पावर, एयर ब्रेक अंदर, पंख लेवल, चढ़ें, {heading}"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "डेक खाली न होने से लैंडिंग रद्द करवाई गई"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

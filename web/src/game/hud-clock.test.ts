@@ -132,6 +132,16 @@ describe('the lower-right data block', () => {
     expect(data).toMatch(/const steer=hud_steer\(\);[^\n]*\n\t\tif\(steer&&steer\.range!=null&&/) // the steering the HSI has selected: here the TACAN's fix
   })
 
+  // At the altitude box's left edge the pitch ladder's figures ran into the
+  // range whenever the velocity vector drifted right: the range and the cues
+  // stacked over it stand a quarter of the box further right, still in line.
+  it('stands right of the altitude box, clear of the ladder, with the cues over it in line', () => {
+    expect(data).toMatch(/\n\tconst column=lx\+24;/)
+    expect(data).toMatch(/\(steer\.label\?" "\+steer\.label:""\),column,cy\+7\.2\*ppdv\)/)
+    expect(data.match(/,column,cy\+7\.2\*ppdv-(17|34|51)-raised\)/g)).toHaveLength(4) // ATC, NWS, the link's cue and the coupled cue
+    expect(data).not.toMatch(/[,(]lx[,+-]/)
+  })
+
   // NWS and NWS HI share ATC's place above the distance display while nosewheel
   // steering is engaged (NATOPS 2.10.2, 2.13.4.8.15, #36).
   it('shows NWS or NWS HI above the distance display while steering is engaged, ATC taking the place first', () => {

@@ -293,6 +293,26 @@ msgstr "30,000 AMSL"
 msgid "7 miles: climb on course"
 msgstr "7 ಮೈಲಿ: ದಿಕ್ಕಿನಲ್ಲೇ ಏರು"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "ಸ್ವಲ್ಪ ವೇಗ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "ಸ್ವಲ್ಪ ಎತ್ತರ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "ಸ್ವಲ್ಪ ತಗ್ಗು"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "ಸ್ವಲ್ಪ ನಿಧಾನ"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "ರೆಕಾರ್ಡಿಂಗ್ ಈಗಾಗಲೇ ನಡೆಯುತ್ತಿದೆ."
@@ -551,6 +571,16 @@ msgstr "ಅಸಮಮಿತಿ"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "ಸಮುದ್ರದಲ್ಲಿ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "ಹಡಗಿನ ಹಿಂತುದಿಯ ಮೇಲೆ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "ಆರಂಭದಲ್ಲಿ"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -2051,6 +2081,11 @@ msgstr "ಲಗತ್ತು ಅಪ್‌ಲೋಡ್ ಮಾಡಲು ವಿಫಲ
 msgid "FAIR"
 msgstr "ಸಾಧಾರಣ"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "ವೇಗ"
+
 #: src/components/GameCanvas.tsx
 msgid "FCS"
 msgstr "FCS"
@@ -2369,6 +2404,11 @@ msgstr "ಹೆಕ್ಸ್ ಕೋಡ್"
 msgid "High"
 msgstr "ಹೆಚ್ಚು"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "ಎತ್ತರ"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2454,9 +2494,24 @@ msgstr "ಆಮದು"
 msgid "In air"
 msgstr "ಗಾಳಿಯಲ್ಲಿ"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "ಹಡಗಿನ ಬಳಿ"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "ಗ್ರೂವ್‌ನಲ್ಲಿ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "ಮಧ್ಯದಲ್ಲಿ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "ತಡೆ ತಂತಿಗಳಲ್ಲಿ"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
@@ -2711,6 +2766,36 @@ msgstr "ದೀಪಗಳು"
 msgid "Lights test"
 msgstr "ದೀಪ ಪರೀಕ್ಷೆ"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "ಮಧ್ಯರೇಖೆಯಿಂದ ಸ್ವಲ್ಪ ಎಡಕ್ಕೆ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "ಮಧ್ಯರೇಖೆಯಿಂದ ಸ್ವಲ್ಪ ಬಲಕ್ಕೆ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "ಮಧ್ಯರೇಖೆಯಿಂದ ಎಡಕ್ಕೆ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "ಮಧ್ಯರೇಖೆಯಿಂದ ಬಲಕ್ಕೆ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "ಮಧ್ಯರೇಖೆಯಿಂದ ತುಂಬಾ ಎಡಕ್ಕೆ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "ಮಧ್ಯರೇಖೆಯಿಂದ ತುಂಬಾ ಬಲಕ್ಕೆ"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2811,6 +2896,11 @@ msgstr "ಮೇಲೆ ನೋಡಿ"
 #: src/components/SettingsDialog.tsx
 msgid "Low"
 msgstr "ಕಡಿಮೆ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "ತಗ್ಗು"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -3421,6 +3511,11 @@ msgstr "ಇತರ"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "G ಮಿತಿ ಮೀರುವಿಕೆ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "ಸ್ವಂತ ನಿರ್ಧಾರದಿಂದ ಇಳಿಯುವಿಕೆ ರದ್ದು"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -4276,6 +4371,21 @@ msgstr "ಮೂಲ ಮತ್ತು ಗಮ್ಯಸ್ಥಾನವನ್ನು ಹ
 msgid "Settings"
 msgstr "ಸೆಟ್ಟಿಂಗ್‌ಗಳು"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "ಕೆಳಗೆ ಕುಸಿಯಿತು"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "ಸ್ವಲ್ಪ ಕೆಳಗೆ ಕುಸಿಯಿತು"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "ತುಂಬಾ ಕೆಳಗೆ ಕುಸಿಯಿತು"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "ನೆರಳುಗಳು"
@@ -4344,6 +4454,11 @@ msgstr "ಏಕ-ಎಂಜಿನ್ ಅತ್ಯುತ್ತಮ ಏರಿಕೆ (V
 msgctxt "colour"
 msgid "Slate"
 msgstr "ಸ್ಲೇಟ್"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "ನಿಧಾನ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4968,6 +5083,26 @@ msgid "Vertical"
 msgstr "ಲಂಬ"
 
 #: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "ತುಂಬಾ ವೇಗ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "ತುಂಬಾ ಎತ್ತರ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "ತುಂಬಾ ತಗ್ಗು"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "ತುಂಬಾ ನಿಧಾನ"
+
+#: src/components/MatchLog.tsx
 msgid "Victory"
 msgstr "ವಿಜಯ"
 
@@ -5043,6 +5178,11 @@ msgstr "ವೇವ್-ಆಫ್: ಪೂರ್ಣ ಶಕ್ತಿ, ಏರ್‌ಬ
 #: src/components/GameCanvas.tsx
 msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
 msgstr "ವೇವ್-ಆಫ್: ಪೂರ್ಣ ಶಕ್ತಿ, ಏರ್‌ಬ್ರೇಕ್ ಒಳಗೆ, ರೆಕ್ಕೆ ಸಮತಟ್ಟು, ಏರು, {heading}"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "ಡೆಕ್ ಖಾಲಿ ಇಲ್ಲದ ಕಾರಣ ಇಳಿಯುವಿಕೆ ರದ್ದತಿಗೆ ಆದೇಶ"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx

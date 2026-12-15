@@ -46,7 +46,7 @@ import {
 } from 'lucide-react'
 import { conceal } from '../game/acmi'
 import { filename } from '../game/replay'
-import { points } from '../game/lso'
+import { points, terms, type Term } from '../game/lso'
 import {
   log,
   recording_load,
@@ -241,14 +241,78 @@ export function MatchLog({
     ) : (
       gradeLabel(grade)
     )
+  // What each of the write-up's abbreviations says, at the size the LSO wrote
+  // it: a little in parentheses, plain, or a lot underlined.
+  const termLabel = (term: Term): string => {
+    const deviations: Record<string, [string, string, string]> = {
+      H: [
+        t({ message: 'A little high', context: 'landing deviation' }),
+        t({ message: 'High', context: 'landing deviation' }),
+        t({ message: 'Very high', context: 'landing deviation' }),
+      ],
+      LO: [
+        t({ message: 'A little low', context: 'landing deviation' }),
+        t({ message: 'Low', context: 'landing deviation' }),
+        t({ message: 'Very low', context: 'landing deviation' }),
+      ],
+      LUL: [
+        t({ message: 'Lined up a little left', context: 'landing deviation' }),
+        t({ message: 'Lined up left', context: 'landing deviation' }),
+        t({ message: 'Lined up well left', context: 'landing deviation' }),
+      ],
+      LUR: [
+        t({ message: 'Lined up a little right', context: 'landing deviation' }),
+        t({ message: 'Lined up right', context: 'landing deviation' }),
+        t({ message: 'Lined up well right', context: 'landing deviation' }),
+      ],
+      S: [
+        t({ message: 'Settled a little', context: 'landing deviation' }),
+        t({ message: 'Settled', context: 'landing deviation' }),
+        t({ message: 'Settled a lot', context: 'landing deviation' }),
+      ],
+      SLO: [
+        t({ message: 'A little slow', context: 'landing deviation' }),
+        t({ message: 'Slow', context: 'landing deviation' }),
+        t({ message: 'Very slow', context: 'landing deviation' }),
+      ],
+      F: [
+        t({ message: 'A little fast', context: 'landing deviation' }),
+        t({ message: 'Fast', context: 'landing deviation' }),
+        t({ message: 'Very fast', context: 'landing deviation' }),
+      ],
+    }
+    const others: Record<string, string> = {
+      X: t({ message: 'At the start', context: 'landing segment' }),
+      IM: t({ message: 'In the middle', context: 'landing segment' }),
+      IC: t({ message: 'In close', context: 'landing segment' }),
+      AR: t({ message: 'At the ramp', context: 'landing segment' }),
+      IW: t({ message: 'In the wires', context: 'landing segment' }),
+      OWO: t({ message: 'Own wave-off', context: 'landing' }),
+      WOFD: t({ message: 'Waved off for a foul deck', context: 'landing' }),
+    }
+    const sized = deviations[term.code]
+    if (sized)
+      return sized[term.size === 'little' ? 0 : term.size === 'plain' ? 1 : 2]
+    return others[term.code] ?? term.code
+  }
+  // The write-up verbatim, each abbreviation explained on hover, and the
+  // deviations written a lot underlined as the LSO underlines them.
   const shorthand = (text: string): ReactNode =>
-    text.split(/_([^_]+)_/).map((part, i) =>
-      i % 2 ? (
-        <span key={i} className='underline underline-offset-2'>
-          {part}
-        </span>
-      ) : (
+    terms(text).map((part, i) =>
+      typeof part === 'string' ? (
         part
+      ) : (
+        <abbr
+          key={i}
+          title={termLabel(part)}
+          className={
+            part.size === 'lot'
+              ? 'cursor-help underline underline-offset-2'
+              : 'cursor-help no-underline'
+          }
+        >
+          {part.size === 'little' ? '(' + part.code + ')' : part.code}
+        </abbr>
       )
     )
   const worth = (value: number): string =>
@@ -553,7 +617,8 @@ export function MatchLog({
               {/* The cheat and developer marks first, where they always sit,
                   then the last pass as the LSO wrote it up: the grade, its points and the wire
                   translated, the shorthand verbatim - it is the same in every
-                  language, like the radio calls. The grade and wire hold
+                  language, like the radio calls - with each abbreviation
+                  explained on hover, in the reader's language. The grade and wire hold
                   together; the write-up wraps (the table's cells otherwise
                   never do), so a long one does not push the row's buttons off
                   the side. */}

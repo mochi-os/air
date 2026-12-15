@@ -122,7 +122,7 @@ describe('the ATC advisory', () => {
   const press = /\n\tcase "atc":[^\n]*\n[^\n]*break;[^\n]*\n/.exec(source)?.[0] ?? ''
   const drop = /\n\tif\(atc_on\)\{[^\n]*\n[\s\S]*?\n\t\}\n/.exec(source)?.[0] ?? ''
   const engage = /\nconst TEF_DOWN=[^\n]*\n(?:[^\n]*\n)*?function atc_engage\(\)\{[^\n]*\n[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
-  const draw = /\n\thctx\.font="13px 'Hornet Display', monospace"; hctx\.textAlign="left"; hctx\.fillStyle=GR;\n\tconst bombing=[^\n]*\n\tif\(bombing\)\{[^\n]*\n[^\n]*\n[^\n]*\n\tif\(!limited&&\(atc_on[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? '' // past A/G's delivery block (pages.test.ts) // limited: a mission computer's backup set on the helmet, which has no ATC
+  const draw = /\n\thctx\.font="13px 'Hornet Display', monospace"; hctx\.textAlign="left"; hctx\.fillStyle=GR;\n\tconst bombing=[^\n]*\n\tconst column=[^\n]*\n\tif\(bombing\)\{[^\n]*\n[^\n]*\n[^\n]*\n\tif\(!limited&&\(atc_on[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? '' // past A/G's delivery block (pages.test.ts) // limited: a mission computer's backup set on the helmet, which has no ATC
 
   // The engage: the FLAP switch (flap_select: 0 AUTO, 1 HALF, 2 FULL) and the trailing-edge flaps' travel, degrees:
   // 45 at FULL and 30 at HALF.
@@ -233,7 +233,7 @@ describe('the ATC advisory', () => {
 
   it('is green, one line above the distance display', () => {
     expect(draw).not.toBe('')
-    expect(shown(true, -Infinity, 3)).toEqual([{ text: 'ATC', x: 700, y: 400 + 7.2 * 16 - 17, style: 'green' }])
+    expect(shown(true, -Infinity, 3)).toEqual([{ text: 'ATC', x: 700 + 24, y: 400 + 7.2 * 16 - 17, style: 'green' }]) // the column a quarter of the altitude box right of its edge, clear of the ladder's figures
     expect(source).not.toMatch(/hctx\.fillStyle=AM; hctx\.fillText\("ATC"/)
   })
 
