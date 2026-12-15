@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Kadar pendaratan di atas kapal"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "Brek udara masuk, throttle untuk 250 knot"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "KEDUDUKAN MUSUH"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "IKUT ANGIN 600 KAKI"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Downwind: rata pada 600', kapal 1NM dari sayap"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "Downwind: rata pada 600', kapal 1.2NM dari sayap"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "Roll ke kiri"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Rata di downwind: {heading}, 1NM bersebelahan kapal"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "Rata di downwind: {heading}, 1.2NM bersebelahan kapal"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "Kongsi"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Kapal bersebelahan: condong 27-30°, mula turun pada 200-300 FPM"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Ditembak jatuh"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "Renti, konfigurasi pendaratan (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Sebelah kanan kapal: kekalkan 800'; break selepas melepasi haluan kapal"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "Sebelah kanan kapal: kekalkan 800'; break 1NM selepas melepasi haluan kapal"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "Pendakian paling curam (Vx, 100% tujahan)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Pendakian paling curam (Vx, afterburner)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "Buritan kapal bersebelahan: condong 27-30°, mula turun pada 250 FPM"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Terlalu besar untuk dimuat naik. Alih keluar atau kecilkan fail dan cuba lagi."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "Titik 135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "Titik 45: 325-375', pusing masuk groove, {heading}, terbangkan ball dengan kuasa"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "Titik 90: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "Titik 90: 450', 500 FPM; lihat kapal sekilas"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "Pendikit"
 msgid "Throttle down"
 msgstr "Kurangkan pendikit"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "Throttle ke minimum; cangkuk naik, lampu padam, lipat sayap, teksi keluar"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "Tambah pendikit"
@@ -4735,6 +4747,10 @@ msgstr "Teratas"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Aras atas"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "Mendarat: kuasa MIL, bukan afterburner"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "MENUNGGU LAWAN"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Perhati"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Tonton bot menerbangkannya"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

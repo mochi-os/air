@@ -220,9 +220,16 @@ export function meatball(
   }
 }
 
-// HOOK is where the tailhook rides from the pilot's eye, metres: the meatball
-// flies the hook onto the wire, so the eye rides well above the glideslope.
-export const HOOK = { below: 4, aft: 9 }
+// HOOK is where the tailhook's point rides from the jet's position, its
+// centre of gravity, metres, on-speed in the groove: the meatball flies the
+// hook onto the wire, and every reader of the lens (the drawn ball, the
+// needles, the LSO) measures from that position. It
+// is the flight core's hook, the one the wires catch: the points file's
+// pivot (fa18c.json hook) and its length hung 60° below the fuselage
+// (carrier.go hook), at the 5° of pitch on-speed AOA flies down the slope.
+// Taken at 4 m under and 9 m aft, the hook rode 1.5 m over the slope on a
+// centred ball and met the deck past the 3-wire.
+export const HOOK = { below: 2.7, aft: 5.5 }
 // SLOPE is the lens's glideslope to the touchdown, degrees.
 export const SLOPE = 3.5
 

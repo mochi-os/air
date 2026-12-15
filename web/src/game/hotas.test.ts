@@ -107,6 +107,36 @@ describe('the stick and the pedals', () => {
     expect(source).toMatch(/\n\tif\(g\.userData\.player\)\{ layer_own_group\(g\); void pit_new_attach\(g\); \}/) // the detailed cockpit is the player's jet's alone
   })
 
+  // The cockpit's stick stands where the hand holds the stick (#23): the command it gives the flight is shaped by a
+  // deadzone and an expo, and drawn so the stick trailed the hand out of the middle, a tenth of the travel showing a
+  // fortieth. Where the keys or the autopilot fly an axis, it stands at what flies it.
+  it('draws the stick where the hand holds it, and where the keys or the autopilot fly it, at their command', () => {
+    const reader = /\nfunction read_input\(dt\)\{[\s\S]*?\n\}\n/.exec(source)?.[0] ?? ''
+    const axes = /\n\t\tconst ax=name=>\{[^\n]*\n[^\n]*\n\t\tpp=ax\("pitch"\);[^\n]*\n\t\tpr=ax\("roll"\);\n\t\tpy=ax\("yaw"\);\n\t\tconst hand=name=>\{[^\n]*\n\t\thp=hand\("pitch"\); hr=hand\("roll"\);\n/.exec(reader)?.[0] ?? ''
+    const chosen = /\n\tinput\.pitch=Math\.abs\(pp\)[^\n]*\n\tinput\.roll=[^\n]*\n\t\{ const s=hotas\.stick;[^\n]*\n[^\n]*\n[^\n]*\}\n/.exec(reader)?.[0] ?? ''
+    expect(axes, 'the pad axes').not.toBe('')
+    expect(chosen, 'the command and the stick chosen').not.toBe('')
+    expect(source).toMatch(/\n\tlast_controls=controls; stick_show\(controls\);/) // stood each frame from what was flown
+    expect(source).toMatch(/stickPitch:hotas\.stick\.shown\.pitch, stickRoll:hotas\.stick\.shown\.roll,/) // the cockpit's stick drawn from it
+    expect(source).toMatch(/hotas\.paddle=last_controls\.override; hotas\.stick\.shown\.pitch=last_controls\.pitch; hotas\.stick\.shown\.roll=last_controls\.roll;/) // a replay's, from the recording
+    const shape = /\nfunction pad_axis\(pad,i\)\{[\s\S]*?\n\}\n/.exec(source)?.[0] ?? ''
+    expect(shape, 'pad_axis').not.toBe('')
+    const run = new Function('THREE', 'o', `${constant('hotas')} ${shape} ${lift('stick_show')}
+      const input={ pitch:0, roll:0 }, key_axes={ pitch:o.keys[0], roll:o.keys[1] }, pad={ axes:o.axes }, bind={ axes:{ pitch:"1", roll:"-0", yaw:"" } };
+      let pp=0, pr=0, py=0, hp=0, hr=0;
+      ${axes} ${chosen}
+      const controls={ pitch:o.flown?.[0]??THREE.MathUtils.clamp(input.pitch,-1,1), roll:o.flown?.[1]??THREE.MathUtils.clamp(input.roll,-1,1) };
+      stick_show(controls); return { flown:[controls.pitch, controls.roll], shown:[hotas.stick.shown.pitch, hotas.stick.shown.roll] };`)
+    const fly = (o: { axes: number[]; keys?: number[]; flown?: number[] }) => run(THREE, { keys: [0, 0], ...o }) as { flown: number[]; shown: number[] }
+    const tenth = fly({ axes: [0.3, 0.1] }) // a tenth back, three tenths right (the roll axis reversed: "-0")
+    expect(tenth.flown[0]).toBeCloseTo(Math.pow(0.05 / 0.95, 1.25), 6) // the flight's: shaped, a fortieth
+    expect(tenth.shown).toEqual([0.1, -0.3]) // the cockpit's: where the hand holds it
+    expect(fly({ axes: [0, 0.03] }).shown).toEqual([0.03, -0]) // inside the deadzone too, the command nothing
+    expect(fly({ axes: [0, 1.2] }).shown[0]).toBe(1) // a pad reading past its stops: at the stop the flight is held to
+    expect(fly({ axes: [0, 0.1], keys: [0.4, 0] }).shown).toEqual([0.4, -0]) // the keys over the stick: theirs
+    expect(fly({ axes: [0.3, 0.1], flown: [0.2, -0.5] }).shown).toEqual([0.2, -0.5]) // the autopilot's or a scripted pilot's command, flown in place of the hand's
+  })
+
   // The pedals slide fore and aft on their adjuster, 3 in either way at full
   // rudder, the right one forward for right rudder.
   it('levels the pedals with the feet off them, and takes them 3 in at full rudder, right rudder taking the right pedal forward', () => {
@@ -242,7 +272,7 @@ describe('the dispense switch', () => {
     expect(source).toMatch(/if\(sequence>0\)\{ flare_flag=false; solo_flag=false; chaff_flag=false;/)
   })
   it('puts out the rest of a programme as it falls due, every frame', () => {
-    expect(source).toMatch(/\n\tif\(demonstration\) demonstration_drive\(dt\);[^\n]*\n\trelease\(countermeasures\.due\(suite,sim_time,\(ownship\.squish\?\?0\)>=0\.1\)\);/)
+    expect(source).toMatch(/\n\tautopilot_frame\(dt\);[^\n]*\n\trelease\(countermeasures\.due\(suite,sim_time,\(ownship\.squish\?\?0\)>=0\.1\)\);/)
   })
   it('runs the match\'s programme: by its weapons rule and start in a match, by the bandit\'s weapons alone', () => {
     const chosen = (body: string) => new Function('countermeasures', `const calls=[]; const C={ programme:(rule,apart)=>{ calls.push([rule,apart]); return null; } };

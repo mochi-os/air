@@ -70,9 +70,12 @@ export function points(fixture: string): number {
 // page's name for a low-drag Mk 82 (the jet's own code for the BLU-111A/B is
 // not public; the DCS F/A-18C names a low-drag Mk 82 so). Only a match open to
 // air-to-ground grants them (granted). Mirrors world/games/air/stores.go
-// stores_ground.
-export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charge: number }> = {
-  blu111: { mnemonic: '82LD', retard: false, charge: 89 },
+// stores_ground. Its diameter in metres closes the BRU-32's sway braces onto
+// it (hang.ts braced): the flight catalogue's (world/games/air/aircraft/fa18c
+// fa18c.go), a Mk 82's 10.75 in, which NAVEDTRA 14313 fig 1-14 gives to the
+// inch as 11.
+export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charge: number; diameter: number }> = {
+  blu111: { mnemonic: '82LD', retard: false, charge: 89, diameter: 0.273 },
 }
 
 // options lists the store ids one point accepts, always including empty. The

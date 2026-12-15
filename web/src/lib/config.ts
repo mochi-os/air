@@ -559,7 +559,6 @@ export interface MissionConfig {
   sticks: Record<string, StickBindings> // per-device axis/button maps, keyed by pad id
   keys: Record<string, string> // keyboard remaps: action -> key code (defaults live in the engine's KEYS table)
   start: 'air' | 'runway' | 'apron' | 'final' | 'carrier' | 'deck' | 'groove' | 'case1' | 'case2' | 'case3' | 'landing' // landing = legacy saved value, read as case2 (#205); apron and deck the parked starts, final and groove the approaches (#133)
-  demonstration: boolean // a Case I start flown by the scripted pilot while the player watches (engine demonstration.ts); inert for every other start
   cold: boolean // a parked start cold and dark rather than ready (#133); inert for every other start
   end: '06' | '24' // the runway end a runway start or final uses (#133), 06 into the trades
   servers: string // recently joined world servers, newline-separated, most recent first (#77) — the config's index signature is scalar-or-record, and a bare array does not fit it
@@ -703,7 +702,6 @@ export const DEFAULT_CONFIG: MissionConfig = {
   sticks: {},
   keys: {},
   start: 'air',
-  demonstration: false,
   cold: false,
   end: '06',
   servers: '',

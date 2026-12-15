@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Barcopi aterrizaje tupu"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "Frenos yaykuchisqa, acelerador 250 nudospaq"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "AWQA MAYPI"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "WAYRA QHIPAN 600 CHAKI"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Wayra qhipa: 600'-pi pampa, barco raphramanta 1NM"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "Wayra qhipa: 600'-pi pampa, barco raphramanta 1.2NM"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "Roll lluq'iman"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Wayra qhipapi pampachay: {heading}, barcoq chimpanpi 1NM"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "Wayra qhipapi pampachay: {heading}, barcoq chimpanpi 1.2NM"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "Rakiy"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Barco chimpanpi: 27-30° inclinay, 200-300 FPM uraykuyta qallariy"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Urmachisqa"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "Pérdida, aterrizaje wakichay (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Paña ladu: 800' hap'iy; proata pasaspa break ruway"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "Paña ladu: 800' hap'iy; proata 1NM pasaspa break ruway"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "Aswan sayaq wichay (Vx, 100% kallpa)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Aswan sayaq wichay (Vx, afterburner)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "Popa chimpanpi: 27-30° inclinay, 250 FPM uraykuyta qallariy"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Wichachinapaq nishu hatun karqan. Archivokunata qichuy utaq huch'uyyachiy, hinaspa kutimanta ruway."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "45: 325-375', grooveman muyuy, {heading}, kallpawan pelotata qatiy"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "90: 450', 500 FPM; barcota utqaylla qhaway"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "Acelerador"
 msgid "Throttle down"
 msgstr "Acelerador pisiyachiy"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "Acelerador pisipi; gancho hanaqpi, k'anchaykuna wañuchisqa, raprakunata pataray, pistamanta lluqsiy"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "Acelerador yapay"
@@ -4735,6 +4747,10 @@ msgstr "Aswan allin"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Hanaq nivel"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "Ruedakuna chayasqa: MIL kallpa, ama postcombustión"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "AWQATA SUYACHKAN"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Qatipay"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Bot phawachisqanta qhaway"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

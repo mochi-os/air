@@ -321,16 +321,6 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
           ]}
         />
       )}
-
-      {config.start === 'case1' && (
-        <SwitchRow
-          id='demonstration'
-          tight
-          label={<Trans>Watch a bot fly it</Trans>}
-          checked={!!config.demonstration}
-          onChange={(v) => onChange({ ...config, demonstration: v })}
-        />
-      )}
     </div>
   )
 }

@@ -8625,7 +8625,7 @@ def store_bakes(stored, size, target):
 		o.data.attributes.remove(o.data.attributes["part"])
 	where = bake("where", stored, stored, emit=lambda n: n.new("ShaderNodeNewGeometry").outputs["Position"])[..., :3]
 	# the layers, each baked with the parts it is always shown with
-	first = [o for o in stored if store_kind(o) in ("pylon", "ejector", "tip")]
+	first = [o for o in stored if store_kind(o) in ("pylon", "ejector", "brace", "tip")]
 	racks = [o for o in stored if store_kind(o) == "rack"]
 	layers = [(first, first), (racks, first), ([o for o in stored if store_kind(o) == "tank"], first),
 		([o for o in stored if store_kind(o) == "rail"], first + racks), ([o for o in stored if store_kind(o) == "launcher"], first + racks)]
@@ -9681,7 +9681,7 @@ def marking_frames():
 	p = LAYOUT.get("markings", {})
 	if not p:
 		return []
-	tree = built([n for n, o in NODES.items() if o.type == "MESH" and n not in STORE_PARTS])
+	tree = built([n for n, o in NODES.items() if o.type == "MESH" and n not in STORE_PARTS + PADS])
 	out = []
 	for key, spec in p.items():
 		if not isinstance(spec, dict) or "places" not in spec:
@@ -9770,7 +9770,7 @@ def fastener_centres(skin):
 	for k, point in enumerate(p.get("points", [])):
 		out += on_parts(skin, [at(*point)], f"fastener {k}")
 	moved = 0
-	painted = built([n for n, o in NODES.items() if o.type == "MESH" and n not in STORE_PARTS and any(m.name in ("paint", "team") for m in o.data.materials)])
+	painted = built([n for n, o in NODES.items() if o.type == "MESH" and n not in STORE_PARTS + PADS and any(m.name in ("paint", "team") for m in o.data.materials)])
 	for i, v in enumerate(out):
 		seen = outermost(painted, v)
 		moved += (seen - v).length > 0.05 * INCH
@@ -9805,7 +9805,7 @@ def fasteners(points, texel, on=None):
 	p = LAYOUT.get("fasteners", {})
 	if not p:
 		return np.ones(len(points))
-	skin = built([n for n, o in NODES.items() if o.type == "MESH" and n not in STORE_PARTS])
+	skin = built([n for n, o in NODES.items() if o.type == "MESH" and n not in STORE_PARTS + PADS])
 	heads = fastener_centres(skin)
 	if on is not None:
 		own = built(on)
@@ -9835,8 +9835,10 @@ def fasteners(points, texel, on=None):
 # with it. Where each part carries its missile goes in the points file's
 # hardpoints (ROUNDS).
 STORE_PARTS = []   # every hidden store part's node
+PADS = []   # the BRU-32s' sway brace pads, hidden with their racks
 FRAMES = {}   # each store part's axis frame for its paint (finish.py)
 ROUNDS = {}   # station number to {part: the round it carries: mount, forward, up}
+RACKS = {}   # a wing pylon's number to where its BRU-32 hangs a store: its top at the rack's middle, forward, up
 MISSILES = json.loads((HERE.parent / "missiles" / "facts.json").read_text())
 SHOW = [[0, 0], [1, 1]]
 
@@ -10115,6 +10117,90 @@ def hooks(nose, f, u):
 	return merge([outward(piece) for piece in pieces])
 
 
+def pressed(bottom, radius, top):
+	# How far a sway brace pad slides down its screw onto a round store hung
+	# under the rack: the pad's bottom edge from corner to corner [(across,
+	# down)], inches across from the store's axis and down from the rack's
+	# top; the store's radius and its top's depth there. The least distance,
+	# along the bottom edge, from the pad straight down to the store's
+	# surface, so the pad touches it without entering it; 0 where no part of
+	# the pad stands over the store
+	slides = []
+	for (x0, d0), (x1, d1) in zip(bottom, bottom[1:]):
+		for k in range(41):
+			x, d = x0 + (x1 - x0) * k / 40, d0 + (d1 - d0) * k / 40
+			if abs(x) < radius:
+				slides.append(top + radius - math.sqrt(radius * radius - x * x) - d)
+	return max(0.0, min(slides)) if slides else 0.0
+
+
+def ejector(station, side, middle, top, f, u, bottom):
+	# A wing pylon's BRU-32 (layout.stores.ejector) below the pylon: its
+	# body's lower part, its hooks, its two pairs of sway brace arms, an
+	# ejector foot under each, and the four pads, each its own node sliding
+	# down its screw onto the store the drive braces.<station> names by its
+	# diameter (metres). middle: the rack's middle's station; top: its top
+	# there (a point on the pylon's line); f, u: the rack's forward and up;
+	# bottom(station): how deep the pylon's bottom lies under the rack's top
+	# there, inches. Returns the fixed parts' mesh and the pads, each
+	# (name, mesh, hinge, frame, keys)
+	spec, bru = STORES["ejector"], FACTS["stores"]["bru32"]
+	s = f.cross(u)
+	point = lambda along, across, down: top + f * (along * INCH) + s * (across * INCH) - u * (down * INCH)
+	pieces = []
+	# the body's lower part, from 0.3 in inside the pylon's bottom to its
+	# own, its lower edges rounding up into its ends
+	half, ends, body = value(bru["length"]) / 2, spec["body"]["ends"], spec["body"]
+	rings = []
+	for along in [-half + ends * (1 - math.cos(math.pi / 2 * k / 4)) for k in range(5)] + [-half + ends + (2 * half - 2 * ends) * k / 12 for k in range(1, 12)] + [half - ends * (1 - math.cos(math.pi / 2 * k / 4)) for k in range(4, -1, -1)]:
+		high = bottom(middle - along) - 0.3
+		rise = ends * (1 - math.sqrt(max(0.0, 1 - ((abs(along) - (half - ends)) / ends) ** 2))) if abs(along) > half - ends else 0.0
+		low = max(high + 0.05, body["bottom"] - rise)
+		rings.append(rounded_ring(point(along, 0.0, (high + low) / 2), f, u, body["width"], low - high, rounding=0.3))
+	pieces.append(outward(loft(rings)))
+	# the hooks' jaws under it, the 14 in pair inside the 30 in
+	hooks = spec["hooks"]
+	for spacing, length in zip(value(bru["hooks"]), (hooks["short"], hooks["long"])):
+		for end in (-1, 1):
+			along = end * spacing / 2
+			high = body["bottom"] - 0.2
+			pieces.append(outward(loft([rounded_ring(point(along + a, 0.0, (high + hooks["bottom"]) / 2), f, u, hooks["width"], hooks["bottom"] - high, rounding=0.3) for a in (-length / 2, length / 2)])))
+	arms, pads, feet = spec["arms"], spec["pads"], spec["feet"]
+	parts = []
+	for end, letters in ((1, "ab"), (-1, "cd")):
+		along = end * value(bru["braces"]) / 2
+		# the arms across the rack, their top up to the pylon's bottom over
+		# their length where that stands higher than the drawing's
+		high = min([arms["top"]] + [bottom(middle - along - a) - 0.02 for a in (-arms["length"] / 2, 0.0, arms["length"] / 2)])
+		reach_ = value(bru["width"]) / 2
+		pieces.append(outward(loft([rounded_ring(point(along + a, 0.0, (high + arms["bottom"]) / 2), f, u, 2 * reach_, arms["bottom"] - high, rounding=0.15) for a in (-arms["length"] / 2, arms["length"] / 2)])))
+		# the ejector foot under them
+		pieces.append(outward(cylinder(point(along, 0.0, arms["bottom"] - 0.1), point(along, 0.0, feet["bottom"]), feet["diameter"] / 2, sides=16)))
+		# a pad under each arm's end, outboard (a, c) and inboard (b, d): a
+		# round cup, its face sloping down outboard from its inner corner to
+		# its outer, a vertex on each, a neck up from its back to its screw,
+		# and the screw up through the arm
+		for letter, outboard in zip(letters, (True, False)):
+			sign = side if outboard else -side
+			inner, outer = point(along, sign * pads["inner"][0], pads["inner"][1]), point(along, sign * pads["outer"][0], pads["outer"][1])
+			across, face = (outer - inner).normalized(), (inner + outer) / 2
+			back = across.cross(f).normalized()
+			back = back if back.dot(u) > 0 else -back
+			radius = (outer - inner).length / INCH / 2
+			ring = lambda centre, r: [centre + (across * math.cos(math.pi * i / 12) + f * math.sin(math.pi * i / 12)) * (r * INCH) for i in range(24)]
+			lip = face + back * (pads["lip"] * INCH)
+			middle_ = (pads["inner"][0] + pads["outer"][0]) / 2
+			stem = point(along, sign * middle_, pads["top"])
+			cup = outward(loft([ring(face, radius), ring(lip, radius)]))
+			neck = outward(cylinder(lip, stem, pads["neck"][0] / 2, pads["neck"][1] / 2, sides=16))
+			screw = outward(cylinder(stem, point(along, sign * middle_, pads["top"] - pads["screw"][1]), pads["screw"][0] / 2, sides=12))
+			keys = [[0, 0]] + [[round(d * INCH, 4), round(pressed([tuple(pads["inner"]), tuple(pads["outer"])], d / 2, feet["bottom"]) * INCH, 5)]
+				for d in range(spec["diameters"][0], spec["diameters"][1] + 1)]
+			parts.append((f"brace_{station}{letter}", merge([cup, neck, screw]), stem, (point(along + radius, 0.0, pads["top"]), point(along - radius, 0.0, pads["top"]), u), keys))
+	RACKS[station] = {"top": point(0.0, 0.0, feet["bottom"]), "forward": f, "up": u}
+	return merge(pieces), parts
+
+
 def stores():
 	global STORES
 	STORES = LAYOUT["stores"]
@@ -10364,6 +10450,23 @@ def stores():
 				store(f"tank_{station}", tank_mesh(n, t), parent=flex, frame=(n, t, UP))
 				MARKS[f"tank_inboard_nose_{name}"] = (n, f"tank_{station}")
 				MARKS[f"tank_inboard_tail_{name}"] = (t, f"tank_{station}")
+			# the BRU-32 in the pylon (layout.stores.ejector), shown below it
+			# under a bomb: its middle under the wing tank's middle, moved with
+			# the pylon, its arms' tops on the pylon's bottom there
+			tank = STORES["tank"]
+			middle_ = (tank["nose"][0] + tank["tail"][0]) / 2 - shift.x + delta.x
+			f_, u_ = square(axis_f, UP)
+			top = at(middle_, interp(bottom_, middle_), bl(middle_) * side) + u_ * (STORES["ejector"]["arms"]["top"] * INCH)
+			def depth(s, top=top, f_=f_, u_=u_, bottom_=bottom_, middle_=middle_):
+				# how deep the pylon's bottom lies under the rack's top at a station, inches
+				line = top + f_ * ((middle_ - s) * INCH)
+				return (line.z / INCH + ORIGIN["waterline"] - interp(bottom_, s)) / u_.z
+			mesh, braces = ejector(station, side, middle_, top, f_, u_, depth)
+			store(f"ejector_{station}", mesh, parent=flex, hinge=top, frame=(top + f_ * (18 * INCH), top - f_ * (18 * INCH), u_))
+			for brace, piece, hinge, frame, keys in braces:
+				store(brace, piece, parent=f"ejector_{station}", hinge=hinge, shown=True, frame=frame)
+				joint(brace, -u_, -u_, -u_, f"braces.{station}", keys, motion="slide")
+				PADS.append(brace)
 		# The cheek station's LAU-116 and its AIM-120, canted 45 deg toward the
 		# fuselage on it (dvids9380790), the round on the line from its tail to
 		# its nose as the photos measure them
@@ -10509,6 +10612,11 @@ def points():
 		# (stores(), the contract's Stores)
 		hard[str(number)] = {"mount": e(mount), "forward": e(FORWARD), "parts": sorted(n for n in STORE_PARTS + ["rail_1", "rail_9"] if n.rsplit("_", 1)[1].rstrip("ab") == str(number)),
 			"rounds": ROUNDS.get(number, {})}
+		if number in RACKS:
+			# where its BRU-32 hangs a store: the store's top at the rack's
+			# middle, on its feet's ends, and the rack's forward and up
+			rack = RACKS[number]
+			hard[str(number)]["store"] = {"top": e(rack["top"]), "forward": e(rack["forward"]), "up": e(rack["up"])}
 	out["hardpoints"] = hard
 	out["stores"] = sorted(STORE_PARTS)
 	lights = {}

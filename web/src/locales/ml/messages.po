@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "കപ്പലിൽ ഇറങ്ങുന്ന നിരക്ക്"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "ബോർഡ് അകത്ത്, 250 നോട്ടിന് ത്രോട്ടിൽ"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "ശത്രു സ്ഥാനം"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "ഡൗൺവിൻഡ് 600 അടി"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "ഡൗൺവിൻഡ്: 600' ൽ ലെവൽ, കപ്പൽ ചിറകിൽ നിന്ന് 1NM"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "ഡൗൺവിൻഡ്: 600' ൽ ലെവൽ, കപ്പൽ ചിറകിൽ നിന്ന് 1.2NM"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "റോൾ ഇടത്തേക്ക്"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "ഡൗൺവിൻഡിൽ റോൾ ഔട്ട്: {heading}, കപ്പലിന് അബീം 1NM"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "ഡൗൺവിൻഡിൽ റോൾ ഔട്ട്: {heading}, കപ്പലിന് അബീം 1.2NM"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "പങ്കിടുക"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "കപ്പൽ അബീം: 27-30° ബാങ്ക്, 200-300 FPM വേഗത്തിൽ താഴാൻ തുടങ്ങുക"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "വെടിവെച്ചിട്ടു"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "സ്റ്റാൾ, ലാൻഡിംഗ് കോൺഫിഗ് (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "സ്റ്റാർബോർഡ് വശം: 800' നിലനിർത്തുക; ബോ കടന്നിട്ട് ബ്രേക്ക്"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "സ്റ്റാർബോർഡ് വശം: 800' നിലനിർത്തുക; ബോ കടന്ന് 1NM കഴിഞ്ഞ് ബ്രേക്ക്"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "ഏറ്റവും കുത്തനെയുള്ള കയറ്�
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "ഏറ്റവും കുത്തനെയുള്ള കയറ്റം (Vx, ആഫ്റ്റർബർണർ)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "സ്റ്റേൺ അബീം: 27-30° ബാങ്ക്, 250 FPM വേഗത്തിൽ താഴാൻ തുടങ്ങുക"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "അപ്‌ലോഡ് ചെയ്യാൻ വളരെ വലുതായിരുന്നു. ഫയലുകൾ നീക്കം ചെയ്യുകയോ ചെറുതാക്കുകയോ ചെയ്ത് വീണ്ടും ശ്രമിക്കുക."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "ദ 135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "ദ 45: 325-375', ഗ്രൂവിലേക്ക് റോൾ ചെയ്യുക, {heading}, പവർ കൊണ്ട് ബോൾ പറത്തുക"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "ദ 90: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "ദ 90: 450', 500 FPM; കപ്പലിലേക്ക് ഒന്ന് നോക്കുക"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "ത്രോട്ടിൽ"
 msgid "Throttle down"
 msgstr "ത്രോട്ടിൽ കുറയ്ക്കുക"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "ത്രോട്ടിൽ ഐഡിൽ; ഹുക്ക് മുകളിൽ, ലൈറ്റുകൾ ഓഫ്, ചിറകുകൾ മടക്കുക, ടാക്സി ചെയ്ത് മാറുക"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "ത്രോട്ടിൽ കൂട്ടുക"
@@ -4735,6 +4747,10 @@ msgstr "മികച്ചവ"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "ഏറ്റവും മുകളിലുള്ള ലെവൽ"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "ടച്ച്ഡൗൺ: MIL പവർ, ആഫ്റ്റർബർണർ അല്ല"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "എതിരാളിക്കായി കാത്തിരിക്�
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "നിരീക്ഷിക്കുക"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "ബോട്ട് പറത്തുന്നത് കാണുക"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

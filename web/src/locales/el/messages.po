@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Ποσοστό προσνηώσεων"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "Αερόφρενα μέσα, μανέτα για 250 κόμβους"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "ΘΕΣΗ ΕΧΘΡΟΥ"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "ΥΠΗΝΕΜΟ 600 ΠΟΔΙΑ"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Ούριο σκέλος: οριζόντια στα 600', πλοίο 1NM από το φτερό"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "Ούριο σκέλος: οριζόντια στα 600', πλοίο 1.2NM από το φτερό"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "Κλίση αριστερά"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Ίσιωσε στο ούριο σκέλος: {heading}, 1NM στο τραβέρσο του πλοίου"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "Ίσιωσε στο ούριο σκέλος: {heading}, 1.2NM στο τραβέρσο του πλοίου"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "Κοινοποίηση"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Πλοίο στο τραβέρσο: κλίση 27-30°, ξεκίνα κάθοδο με 200-300 FPM"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Καταρρίφθηκε"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "Απώλεια στήριξης, διαμόρφωση προσγείωσης (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Δεξιά πλευρά: κράτα 800'; στροφή μετά την πλώρη"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "Δεξιά πλευρά: κράτα 800'; στροφή 1NM μετά την πλώρη"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "Πιο απότομη άνοδος (Vx, 100% ώση)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Πιο απότομη άνοδος (Vx, μετάκαυση)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "Πρύμνη στο τραβέρσο: κλίση 27-30°, ξεκίνα κάθοδο με 250 FPM"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Ήταν πολύ μεγάλο για μεταφόρτωση. Αφαιρέστε ή μικρύνετε αρχεία και δοκιμάστε ξανά."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "Το 135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "Το 45: 325-375', μπες στον τελικό διάδρομο, {heading}, πέτα την μπάλα με την ισχύ"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "Το 90: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "Το 90: 450', 500 FPM; γρήγορη ματιά στο πλοίο"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "Γκάζι"
 msgid "Throttle down"
 msgstr "Μείωση γκαζιού"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "Μανέτα στο ρελαντί; άγκιστρο πάνω, φώτα σβηστά, δίπλωσε τις πτέρυγες, τροχοδρόμησε εκτός"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "Αύξηση γκαζιού"
@@ -4735,6 +4747,10 @@ msgstr "Κορυφαία"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Ανώτατο επίπεδο"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "Επαφή: ισχύς MIL, όχι μετάκαυση"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "ΑΝΑΜΟΝΗ ΑΝΤΙΠΑΛΟΥ"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Παρακολούθηση"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Δείτε ένα μποτ να το πετά"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

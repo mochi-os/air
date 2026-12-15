@@ -340,16 +340,37 @@ export function local(root: THREE.Object3D): boolean {
       mesh.bindMode = THREE.DetachedBindMode
       mesh.bindMatrixInverse.copy(mesh.bindMatrix).invert()
       const seen = new THREE.Matrix4().set(NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN),
-        back = new THREE.Matrix4()
-      mesh.applyBoneTransform = function (this: THREE.SkinnedMesh, index: number, vector: THREE.Vector3) {
-        if (!seen.equals(this.matrixWorld)) back.copy(seen.copy(this.matrixWorld)).invert()
-        const own = this.bindMatrixInverse
-        this.bindMatrixInverse = back
+        back = new THREE.Matrix4(),
+        skinned = THREE.SkinnedMesh.prototype
+      // the inverse world matrix stands in for the inverse bind matrix once a
+      // reading (a cast, its bounds), not once a vertex: checked and swapped
+      // for each vertex, the swap cost a cast at the cockpit as much as its
+      // triangles (#22)
+      let held = false
+      const hold = <T>(self: THREE.SkinnedMesh, read: () => T): T => {
+        if (held) return read()
+        if (!seen.equals(self.matrixWorld)) back.copy(seen.copy(self.matrixWorld)).invert()
+        const own = self.bindMatrixInverse
+        self.bindMatrixInverse = back
+        held = true
         try {
-          return THREE.SkinnedMesh.prototype.applyBoneTransform.call(this, index, vector)
+          return read()
         } finally {
-          this.bindMatrixInverse = own
+          self.bindMatrixInverse = own
+          held = false
         }
+      }
+      mesh.applyBoneTransform = function (this: THREE.SkinnedMesh, index: number, vector: THREE.Vector3) {
+        return held ? skinned.applyBoneTransform.call(this, index, vector) : hold(this, () => skinned.applyBoneTransform.call(this, index, vector))
+      }
+      mesh.raycast = function (this: THREE.SkinnedMesh, raycaster: THREE.Raycaster, intersects: THREE.Intersection[]) {
+        hold(this, () => skinned.raycast.call(this, raycaster, intersects))
+      }
+      mesh.computeBoundingBox = function (this: THREE.SkinnedMesh) {
+        hold(this, () => skinned.computeBoundingBox.call(this))
+      }
+      mesh.computeBoundingSphere = function (this: THREE.SkinnedMesh) {
+        hold(this, () => skinned.computeBoundingSphere.call(this))
       }
     }
   }
@@ -442,6 +463,16 @@ export function shine(f: Fitted, on: (name: string, lamp?: Lamp) => boolean): bo
 export function point(f: Fitted, camera: THREE.PerspectiveCamera, width: number, height: number, x: number, y: number): Ring | null {
   const eye = camera.getWorldPosition(new THREE.Vector3())
   return pick(rings(f.nodes, f.points, camera, width, height), x, y, (r) => sight(r, eye, f.meshes, undefined, f.around))
+}
+
+// follow is a grip's ring found again where the cockpit's pose has carried it,
+// under a pointer that has not moved: the ring alone, without the sight line
+// point casts at the skinned cockpit, which cast on every pose the flight moves
+// took the frame (#23). Null when the grip has gone behind the camera.
+export function follow(f: Fitted, camera: THREE.PerspectiveCamera, width: number, height: number, grip: string): Ring | null {
+  const one = f.points.cockpit.grips[grip]
+  if (!one) return null
+  return rings(f.nodes, { ...f.points, cockpit: { ...f.points.cockpit, grips: { [grip]: one } } }, camera, width, height)[0] ?? null
 }
 
 function settle(f: Fitted): void {

@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Rêjeya danîna li ser keştiyê"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "Frên hundir, gaz ji bo 250 girê"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "CIHÊ DIJMIN"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "BI BAYÊ RE 600 PÊ"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Rêça vegerê: li 600' asoyî, keştî 1NM ji baskê"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "Rêça vegerê: li 600' asoyî, keştî 1.2NM ji baskê"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "Meyla çepê"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Li rêça vegerê rast bibe: {heading}, 1NM li kêleka keştiyê"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "Li rêça vegerê rast bibe: {heading}, 1.2NM li kêleka keştiyê"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "Parve bike"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Keştî li kêlekê: xwarbûn 27-30°, bi 200-300 FPM dest bi daketinê bike"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Hate xistin"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "Stall, sazkirina daketinê (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Aliyê rastê yê keştiyê: 800' bihêle; piştî derbasbûna pêşiya keştiyê break"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "Aliyê rastê yê keştiyê: 800' bihêle; piştî derbasbûna pêşiya keştiyê 1NM break"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "Hilkişîna herî asê (Vx, 100% hêz)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Hilkişîna herî asê (Vx, afterburner)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "Paşiya keştiyê li kêlekê: xwarbûn 27-30°, bi 250 FPM dest bi daketinê bike"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Ji bo barkirinê pir mezin bû. Pelan rake an biçûk bike û dîsa biceribîne."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "45: 325-375', bikeve groove, {heading}, ball bi hêzê bifirîne"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "90: 450', 500 FPM; bi lez li keştiyê binêre"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "Gaz"
 msgid "Throttle down"
 msgstr "Gazê kêm bike"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "Gaz li kêmtirîn; çengel jor, çira vemirîne, baskan biqatîne, ji qadê derkeve"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "Gazê zêde bike"
@@ -4735,6 +4747,10 @@ msgstr "Çêtirîn"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Asta jor"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "Danîn: hêza MIL, ne paşsotîner"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "LI BENDA HEVRIK"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Temaşe bike"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Temaşe bike ku bot difire"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

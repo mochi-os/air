@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Tingkat pendaratan ing kapal"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "Rem udhara mlebu, throttle kanggo 250 knot"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "POSISI MUNGSUH"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "SEARAH ANGIN 600 KAKI"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Downwind: rata ing 600', kapal 1NM saka swiwi"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "Downwind: rata ing 600', kapal 1.2NM saka swiwi"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "Roll ngiwa"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Rata ing downwind: {heading}, 1NM sejajar kapal"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "Rata ing downwind: {heading}, 1.2NM sejajar kapal"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "Bagekake"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Kapal sejajar: miring 27-30°, wiwiti mudhun 200-300 FPM"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Ditembak tiba"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "Stall, tata ndharat (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Sisih tengen kapal: jaga 800'; break sawise ngliwati irunge kapal"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "Sisih tengen kapal: jaga 800'; break 1NM sawise ngliwati irunge kapal"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "Munggah paling curam (Vx, 100% dhorongan)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Munggah paling curam (Vx, afterburner)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "Buritan kapal sejajar: miring 27-30°, wiwiti mudhun 250 FPM"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Kegedhen kanggo diunggah. Busak utawa cilikake berkas banjur coba maneh."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "Posisi 135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "Posisi 45: 325-375', mlebu groove, {heading}, terbangake ball nganggo tenaga"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "Posisi 90: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "Posisi 90: 450', 500 FPM; delok kapal sakedhap"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "Gas"
 msgid "Throttle down"
 msgstr "Throttle mudhun"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "Throttle idle; hook munggah, lampu mati, lempitake swiwi, taxi metu"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "Throttle munggah"
@@ -4735,6 +4747,10 @@ msgstr "Paling apik"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Tingkat ndhuwur"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "Tumapak: tenaga MIL, dudu afterburner"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "NGENTENI LAWAN"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Tonton"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Tonton bot mabur"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

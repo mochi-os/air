@@ -537,10 +537,13 @@ straight on to the line; ahead of the front edge the ramp's sections are the fro
 and drawn in to the skin, a crease along the front edge; behind the box's top drop its aft face sweeps from the skin
 back out to the aft edge, concave, the face rounding into it; the rest of the launcher lies inside the nacelle and is
 not built; the slot sinks into the face square to it (`recessed()`)), the
-330-gallon tanks and the wingtip
-LAU-7s, each a node named for its station (`pylon_2`, `rail_8a`, `launcher_8b`, `tank_7`). Each but the wingtip rails
-is a `show` joint on the drive `stores`, hidden at rest; a photo's pose shows the ones it carries (`"joints":
-{"tank_7": 1}`), and the engine those its loadout carries (`web/src/game/hang.ts`). The points file's `stores` lists
+330-gallon tanks, the wing pylons' BRU-32s (`ejector()`, `layout.stores.ejector`: what shows below the pylon, its body's
+lower part, hooks, sway brace arms and ejector feet, the rack's middle under the wing tank's middle, the arms' tops on
+the pylon's bottom; its four pads, `brace_8a` to `brace_8d`, each slide down their screws on the drive `braces.8` to
+meet a store of the diameter it names, keyed at each inch by `pressed()`) and the wingtip
+LAU-7s, each a node named for its station (`pylon_2`, `rail_8a`, `launcher_8b`, `tank_7`, `ejector_3`). Each but the
+wingtip rails and the pads is a `show` joint on the drive `stores`, hidden at rest; a photo's pose shows the ones it
+carries (`"joints": {"tank_7": 1}`), and the engine those its loadout carries (`web/src/game/hang.ts`). The points file's `stores` lists
 them and each hardpoint's `rounds` where its missiles hang. Their places are the photos' (`facts.json`
 `layout.stores`), their sizes the sources' (`stores`). The missiles are built apart (`../missiles`). The wingtip
 rails carry the launcher adapter's two housings, one above the rail and one below, each with a formation strip

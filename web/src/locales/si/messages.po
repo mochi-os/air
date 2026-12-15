@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "නැව මත ගොඩබෑමේ අනුපාතය"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "වේග තිරිංග ඇතුළට, නොට් 250 සඳහා ත්‍රොට්ල්"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "සතුරු පිහිටීම"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "සුළඟ දිශාවට අඩි 600"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "ඩවුන්වින්ඩ්: 600' හි සමතලාව, නෞකාව තටුවෙන් 1NM"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "ඩවුන්වින්ඩ්: 600' හි සමතලාව, නෞකාව තටුවෙන් 1.2NM"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "රෝල් වමට"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "ඩවුන්වින්ඩ් හි සමතලා වන්න: {heading}, නෞකාවෙන් 1NM අසලින්"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "ඩවුන්වින්ඩ් හි සමතලා වන්න: {heading}, නෞකාවෙන් 1.2NM අසලින්"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "බෙදාගන්න"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "නෞකාව අසලින්: 27-30° ඇල කරන්න, 200-300 FPM බැසීම අරඹන්න"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "වෙඩි තබා බිම හෙළන ලදී"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "ස්ටෝල්, ගොඩබෑම් වින්‍යාසය (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "දකුණු පැත්ත: 800' තබන්න; නෞකාවේ පෙරමුණ පසු කර බ්‍රේක් කරන්න"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "දකුණු පැත්ත: 800' තබන්න; නෞකාවේ පෙරමුණ 1NM පසු කර බ්‍රේක් කරන්න"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "වඩාත් තියුණු නැගීම (Vx, 100% තෙර�
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "වඩාත් තියුණු නැගීම (Vx, ආෆ්ටර්බර්නර්)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "නෞකාවේ පසුපස අසලින්: 27-30° ඇල කරන්න, 250 FPM බැසීම අරඹන්න"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "උඩුගත කිරීමට ඉතා විශාල විය. ගොනු ඉවත් කරන්න හෝ කුඩා කර නැවත උත්සාහ කරන්න."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "45: 325-375', ග්‍රූව් එකට හැරෙන්න, {heading}, බලයෙන් බෝලය පදවන්න"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "90: 450', 500 FPM; නෞකාව දෙස ඉක්මන් බැල්මක්"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "ත්‍රොට්ල්"
 msgid "Throttle down"
 msgstr "ත්‍රොට්ල් අඩු කරන්න"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "ත්‍රොට්ල් නිෂ්ක්‍රීයව; හුක් ඉහළට, ලයිට් නිවන්න, පියාපත් නමන්න, ධාවන පථයෙන් ඉවත් වන්න"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "ත්‍රොට්ල් වැඩි කරන්න"
@@ -4735,6 +4747,10 @@ msgstr "හොඳම"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "ඉහළ මට්ටම"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "ස්පර්ශය: MIL බලය, පශ්චාත් දාහකය නොවේ"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "ප්‍රතිවාදියා එනතුරු බලා සි
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "නරඹන්න"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "බොට් පියාසර කරන ආකාරය බලන්න"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

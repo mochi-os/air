@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Fedélzeti leszállási arány"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "Féklapok be, gáz 250 csomóra"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "ELLENSÉG HELYZETE"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "SZÉLIRÁNYBAN 600 LÁB"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Ellenirány: vízszintesen 600'-on, hajó 1NM-re a szárny mellett"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "Ellenirány: vízszintesen 600'-on, hajó 1.2NM-re a szárny mellett"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "Orsózás balra"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Ellenirányon kiegyenlítve: {heading}, 1NM-re a hajó mellett"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "Ellenirányon kiegyenlítve: {heading}, 1.2NM-re a hajó mellett"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "Megosztás"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Hajó traverzben: bedöntés 27-30°, süllyedés indul 200-300 FPM"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Lelőtték"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "Átesés, leszálló konfiguráció (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Jobb oldal: tartsd a 800'-at; break a hajóorr után"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "Jobb oldal: tartsd a 800'-at; break 1NM-rel a hajóorr után"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "Legmeredekebb emelkedés (Vx, 100% tolóerő)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Legmeredekebb emelkedés (Vx, utánégető)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "Hajótat traverzben: bedöntés 27-30°, süllyedés indul 250 FPM"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Túl nagy volt a feltöltéshez. Távolítson el vagy kicsinyítsen fájlokat, és próbálja újra."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "A 135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "A 45: 325-375', fordulj a groove-ba, {heading}, vezesd a ballt gázzal"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "A 90: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "A 90: 450', 500 FPM; gyors pillantás a hajóra"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "Gázkar"
 msgid "Throttle down"
 msgstr "Gázelvétel"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "Gáz alapjáratba; horog fel, fények ki, hajtsd be a szárnyakat, gurulj félre"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "Gázadás"
@@ -4735,6 +4747,10 @@ msgstr "Legjobbak"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Legfelső szint"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "Földetérés: MIL teljesítmény, utánégető nélkül"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "VÁRAKOZÁS AZ ELLENFÉLRE"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Figyelés"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Nézd, ahogy egy bot repüli"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

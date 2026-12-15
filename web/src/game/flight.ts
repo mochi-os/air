@@ -537,7 +537,7 @@ const bandit_out = new Float64Array(SIZE + EXTRA) // state plus the core's whole
 const bandit_bytes = new Uint8Array(bandit_out.buffer)
 const bandit_handed = new Float64Array(6) // what the bandit's AMRAAM was handed of the player as it left the rail (#266): position, velocity
 const handed_bytes = new Uint8Array(bandit_handed.buffer)
-const menace = new Float64Array(64)
+const menace = new Float64Array(MENACE_MOST)
 const menace_bytes = new Uint8Array(menace.buffer)
 
 export function bandit_init(config: {
@@ -584,9 +584,10 @@ export function bandit_mirror(
   core.bandit_mirror(mirror_bytes)
 }
 
-// bandit_menace declares every missile in the air: a flat array of eight words
-// each - position, velocity, shooter (0 the player, 1 the bandit), and phase
-// (-1 a heater, otherwise the radar round's guidance phase).
+// bandit_menace declares every missile in the air: a flat array of
+// MENACE_STRIDE words each - position, velocity, shooter (0 the player, 1 the
+// bandit), phase (-1 a heater, -2 a beaten one, otherwise the radar round's
+// guidance phase), the round's number and its age in seconds (#313).
 export function bandit_menace(shots: number[]): void {
   if (!core?.bandit_menace) return
   const count = Math.floor(Math.min(MENACE_MOST, shots.length) / MENACE_STRIDE) // the wire's own stride and cap, which words() keeps to

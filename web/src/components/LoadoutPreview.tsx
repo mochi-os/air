@@ -17,6 +17,7 @@ import aim120c_points from '../assets/aim120c.json'
 import aim120c_model_url from '../assets/aim120c.glb?url'
 import aim9m_points from '../assets/aim9m.json'
 import aim9m_model_url from '../assets/aim9m.glb?url'
+import { available } from '../game/ground'
 import { outfit, type Fittings, type Kind, type Seat } from '../game/hang'
 import { model } from '../game/library'
 import { normalize } from '../game/stores'
@@ -224,7 +225,7 @@ export function LoadoutPreview({
         state.current = { renderer, scene, camera, jet, wrap }
         outfit(jet, FULLEST, missiles, FITTINGS)
         frame(camera, wrap, width / height)
-        outfit(jet, wanted.current, missiles, FITTINGS)
+        outfit(jet, wanted.current, missiles, FITTINGS, available())
         renderer.render(scene, camera)
       })
     return () => {
@@ -243,7 +244,7 @@ export function LoadoutPreview({
   useEffect(() => {
     const s = state.current
     if (!s) return
-    outfit(s.jet, wanted.current, missiles, FITTINGS)
+    outfit(s.jet, wanted.current, missiles, FITTINGS, available())
     s.renderer.render(s.scene, s.camera) // the camera stays where FULLEST framed it — the jet never moves
   }, [shape])
 

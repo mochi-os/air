@@ -29,10 +29,13 @@ const block = source.slice(from, to)
 function pit<T>(body: string): T {
   return new Function('THREE', `const cfg={ view:"hud" }, PIT_REST=0, _look_d=new THREE.Vector3(), notices=[];
     const ownship={ pos:new THREE.Vector3(), fwd:new THREE.Vector3(1,0,0), up:new THREE.Vector3(0,1,0), right:new THREE.Vector3(0,0,1) };
-    let padlocked=false, look_home=false, head_az=0, head_el=0, crash_t=0, target={ pos:new THREE.Vector3(1000,0,-1000) }, sim_time=5, view_events=[];
-    const look_target=()=>target, notice=(m)=>notices.push(m), translate=(m)=>m;
+    let padlocked=false, look_home=false, head_az=0, head_el=0, crash_t=0, target={ pos:new THREE.Vector3(1000,0,-1000) }, landing=null, sim_time=5, view_events=[];
+    const look_target=()=>target, look_landing=()=>landing, notice=(m)=>notices.push(m), translate=(m)=>m;
     ${lift('view_note')}
     ${lift('latch')}
+    ${lift('look_deck')}
+    ${lift('look_acquire')}
+    ${lift('look_watched')}
     ${lift('look_press')}
     const frame=(dt)=>{ ${block} };
     const frames=(n)=>{ for(let i=0;i<n;i++) frame(1/60); };
@@ -45,7 +48,7 @@ function fireball<T>(body: string): T {
     const ownship={ pos:new THREE.Vector3(), fwd:new THREE.Vector3(1,0,0), up:new THREE.Vector3(0,1,0), right:new THREE.Vector3(0,0,1), group:{ visible:true }, speed:200, fate:undefined };
     const bandit={ pos:new THREE.Vector3(1000,0,-1000), group:{ visible:true } }, remotes=new Map(), net=null;
     let padlocked=false, look_home=false, head_az=0, head_el=0, crash_t=0, own_written=true, own_killer="", own_deaths=0, has_enemy=true, MULTIPLAYER=false, sim_time=5, view_events=[];
-    const notice=(m)=>notices.push(m), translate=(m)=>m, feed=()=>{}, explosion_at=()=>{};
+    const notice=(m)=>notices.push(m), translate=(m)=>m, feed=()=>{}, explosion_at=()=>{}, look_landing=()=>null;
     const missiles=[], own_aloft=0, burning_stores=()=>[], audio_remote_drop=()=>{}, DEV_MODE=false; let mission_done=false;   // nothing of the pilot's left flying: the bandit stands down at the crash (joust_pending)
     ${lift('lethal')}
     ${lift('joust_pending')}
@@ -53,6 +56,9 @@ function fireball<T>(body: string): T {
     ${lift('bandit_pending')}
     ${lift('view_note')}
     ${lift('latch')}
+    ${lift('look_deck')}
+    ${lift('look_acquire')}
+    ${lift('look_watched')}
     ${lift('look_press')}
     ${lift('look_target')}
     ${lift('lost')}
@@ -102,6 +108,25 @@ describe('the look-at-target key', () => {
     expect(pit('look_press("stick"); look_press("key"); return view_events;')).toEqual(['5.0|padlock|on|stick', '5.0|padlock|off|key'])
     expect(fireball('look_press("key"); frames(60); crash_ownship("missile","Bandit"); return view_events;')).toEqual(['5.0|padlock|on|key', '5.0|padlock|off|auto'])
   })
+  it('landing, latches on where the jet will land in place of the target, and follows it', () => {
+    const s = pit<{ deck: boolean; az: number; notices: string[] }>('landing={ pos:new THREE.Vector3(1000,0,1000) }; look_press(); frames(120); return { deck:look_deck, az:head_az, notices };')
+    expect(s.deck).toBe(true)
+    expect(s.az).toBeCloseTo(-Math.PI / 4, 3) // the landing point 45° right, not the target 45° left
+    expect(s.notices).toEqual([])
+    expect(pit('target=null; landing={ pos:new THREE.Vector3(1000,0,1000) }; look_press(); return { padlocked, notices };')).toEqual({ padlocked: true, notices: [] })
+  })
+  it('lets go of the landing point quietly once the jet is no longer landing, and does not move on to the target', () => {
+    const s = pit<{ padlocked: boolean; notices: string[]; az: number }>('landing={ pos:new THREE.Vector3(1000,0,1000) }; look_press(); frames(60); landing=null; frames(180); return { padlocked, notices, az:head_az };')
+    expect(s).toEqual({ padlocked: false, notices: [], az: 0 })
+  })
+  it('keeps a target latched before the jet was landing', () => {
+    const s = pit<{ deck: boolean; az: number }>('look_press(); frames(60); landing={ pos:new THREE.Vector3(1000,0,1000) }; frames(120); return { deck:look_deck, az:head_az };')
+    expect(s.deck).toBe(false)
+    expect(s.az).toBeCloseTo(Math.PI / 4, 3)
+  })
+  it('takes the landing point up again after a glance head-down', () => {
+    expect(lift('peek_release')).toContain('if(p.padlocked&&crash_t<=0&&look_acquire()) latch(true,source);')
+  })
   it('is worked by the key press, which a stick button replays and a replay still answers', () => {
     expect(source).toContain('if(ch===key_of("look.target")) look_press(source);')
     expect(lift('watching')).toContain('"look.target"')
@@ -113,5 +138,44 @@ describe('the look-at-target key', () => {
     expect(lift('view_reset')).toContain('latch(false,source);')
     expect(lift('reset_ownship')).toContain('designated=-1; latch(false,"auto");')
     expect(source).toContain('net_waiting=false; latch(false,"auto");') // a match's respawn
+  })
+})
+
+// look_landing, the real one, against a carrier and a field: the carrier's touchdown 1 km east, landed westward,
+// the field's aim point (PAPI_AT past its takeoff spot, the way its runway in use rolls) 3 km north, landed northward;
+// the chart moved by shift from the frame flown (runway_aim carries the field into it).
+describe('where the look-at-target key looks landing', () => {
+  function look(body: string): unknown {
+    return new Function('THREE', `const PAPI_AT=320, TAKEOFF_AT=55, theatre={ charted:null }; let shift=0;
+      const earth_point=(r,p)=>({ x:p.x+shift, y:p.y, z:p.z }), earth_vector=(r,v)=>({ x:v.x, y:v.y, z:v.z });
+      const ownship={ pos:new THREE.Vector3(0,300,0), fwd:new THREE.Vector3(1,0,0), gearTarget:0, grounded:false, launching:false, trapped:false };
+      let carrier_ols={ tdx:1000, tdz:0, dy:20, apx:1, apz:0 };
+      const airports=[{ start:{ x:0, z:-3000+265 }, dir:{ x:0, z:-1 }, sy:12.2 }];
+      ${lift('on_ground')}
+      ${lift('handle_down')}
+      ${lift('landing_configured')}
+      ${lift('runway_aim')}
+      ${lift('_look_landing')}
+      ${lift('look_weigh')}
+      ${lift('look_landing')}
+      const at=()=>{ const t=look_landing(); return t?[t.pos.x, t.pos.y, t.pos.z]:null; };
+      ${body}`)(THREE)
+  }
+  it('watches the one the jet is lined up on, however far, on its surface', () => {
+    expect(look('ownship.fwd.set(0,0,-1); return at();')).toEqual([0, 10, -3000]) // on the field's final, the ship nearer
+    expect(look('ownship.pos.set(3000,300,0); ownship.fwd.set(-1,0,0); return at();')).toEqual([1000, 20, 0]) // in the ship's groove
+  })
+  it('watches the nearer when lined up on neither', () => {
+    expect(look('return at();')).toEqual([1000, 20, 0])
+    expect(look('ownship.pos.set(0,300,-2500); return at();')).toEqual([0, 10, -3000])
+    expect(look('carrier_ols=null; return at();')).toEqual([0, 10, -3000])
+  })
+  it('finds the field in the frame flown, wherever the frame has moved off the chart', () => {
+    expect(look('carrier_ols=null; shift=500; return at();')).toEqual([500, 10, -3000])
+  })
+  it('is nothing with the gear handle up, on the wheels or trapped', () => {
+    expect(look('ownship.gearTarget=1; return at();')).toBeNull()
+    expect(look('ownship.grounded=true; return at();')).toBeNull()
+    expect(look('ownship.trapped=true; return at();')).toBeNull()
   })
 })

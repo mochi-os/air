@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Cyfradd glanio ar fwrdd"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "Brêcs awyr i mewn, sbardun am 250 not"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "SAFLE'R GELYN"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "GYDA'R GWYNT 600 TROEDFEDD"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Gyda'r gwynt: gwastad ar 600', y llong 1NM oddi wrth yr adain"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "Gyda'r gwynt: gwastad ar 600', y llong 1.2NM oddi wrth yr adain"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "Rholio i'r chwith"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Unioni gyda'r gwynt: {heading}, 1NM wrth ochr y llong"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "Unioni gyda'r gwynt: {heading}, 1.2NM wrth ochr y llong"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "Rhannu"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Y llong wrth yr ochr: gogwydd 27-30°, dechrau disgyn ar 200-300 FPM"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Saethwyd i lawr"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "Stôl, cyfluniad glanio (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Ochr y starbord: cadwa 800'; break ar ôl pen blaen y llong"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "Ochr y starbord: cadwa 800'; break 1NM ar ôl pen blaen y llong"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "Dringo serthaf (Vx, 100% gwthiad)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Dringo serthaf (Vx, ôl-losgydd)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "Pen ôl y llong wrth yr ochr: gogwydd 27-30°, dechrau disgyn ar 250 FPM"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Roedd yn rhy fawr i'w lwytho i fyny. Tynnwch neu lleihewch ffeiliau a cheisiwch eto."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "Y 135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "Y 45: 325-375', tro i mewn i'r rhigol, {heading}, hedfan y bêl gyda'r pŵer"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "Y 90: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "Y 90: 450', 500 FPM; cip sydyn ar y llong"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "Sbardun"
 msgid "Throttle down"
 msgstr "Llai o sbardun"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "Sbardun yn segur; bachyn i fyny, goleuadau i ffwrdd, plyga'r adenydd, tacsia'n glir"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "Mwy o sbardun"
@@ -4735,6 +4747,10 @@ msgstr "Gorau"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Lefel uchaf"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "Glaniad: pŵer MIL, nid ôl-losgydd"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "YN AROS AM WRTHWYNEBYDD"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Gwylio"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Gwylio bot yn ei hedfan"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

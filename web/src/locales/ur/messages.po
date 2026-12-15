@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "جہاز پر اترنے کی شرح"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "ایئر بریک اندر، 250 ناٹ کے لیے تھروٹل"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "دشمن کا مقام"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "ہوا کے ساتھ 600 فٹ"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "ڈاؤن ونڈ: 600' پر ہموار، جہاز بازو سے 1NM"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "ڈاؤن ونڈ: 600' پر ہموار، جہاز بازو سے 1.2NM"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "رول بائیں"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "ڈاؤن ونڈ پر ہموار ہوں: {heading}، جہاز کے برابر 1NM"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "ڈاؤن ونڈ پر ہموار ہوں: {heading}، جہاز کے برابر 1.2NM"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "شیئر کریں"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "جہاز برابر: جھکاؤ 27-30°، 200-300 FPM پر اترنا شروع کریں"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "مار گرایا گیا"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "اسٹال، لینڈنگ ترتیب (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "اسٹاربورڈ طرف: 800' برقرار رکھیں; جہاز کے اگلے سرے سے آگے نکل کر مڑیں"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "اسٹاربورڈ طرف: 800' برقرار رکھیں; جہاز کے اگلے سرے سے 1NM آگے نکل کر مڑیں"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "سب سے کھڑی چڑھائی (Vx، 100% دھکیل)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "سب سے کھڑی چڑھائی (Vx، آفٹربرنر)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "جہاز کا پچھلا سرا برابر: جھکاؤ 27-30°، 250 FPM پر اترنا شروع کریں"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "اپ لوڈ کے لیے بہت بڑا تھا۔ فائلیں ہٹائیں یا چھوٹی کریں اور دوبارہ کوشش کریں۔"
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "45: 325-375'، آخری لینڈنگ راستے میں مڑیں، {heading}، زور سے بال پر اڑائیں"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90: 450'، 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "90: 450'، 500 FPM; جہاز پر فوری نظر ڈالیں"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "تھروٹل"
 msgid "Throttle down"
 msgstr "تھروٹل کم کریں"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "تھروٹل بند; ہک اوپر، لائٹس بند، پر تہ کریں، رن وے سے ہٹ جائیں"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "تھروٹل بڑھائیں"
@@ -4735,6 +4747,10 @@ msgstr "بہترین"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "اوپر کی سطح"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "پہیے لگے: MIL پاور، آفٹر برنر نہیں"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "حریف کا انتظار ہے"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "دیکھیں"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "بوٹ کو اڑاتے دیکھیں"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

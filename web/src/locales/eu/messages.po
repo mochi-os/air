@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Ontzi gaineko lurreratze-tasa"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "Aerofrenoak barrura, gasa 250 korapilorako"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "ETSAIAREN KOKAPENA"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "HAIZE-ALDEA 600 OIN"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Haize-aldea: lau 600'-an, ontzia 1NM hegaletik"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "Haize-aldea: lau 600'-an, ontzia 1.2NM hegaletik"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "Ezkerrera okertu"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Lautu haize-aldean: {heading}, 1NM ontziaren parean"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "Lautu haize-aldean: {heading}, 1.2NM ontziaren parean"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "Partekatu"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Ontzia parean: inklinazioa 27-30°, hasi jaisten 200-300 FPM"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Eraitsia"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "Galera, lurreratze-konfigurazioa (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Istriborreko aldea: mantendu 800'; hasi break-a brankatik aurrera"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "Istriborreko aldea: mantendu 800'; hasi break-a brankatik 1NM aurrera"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "Igoera aldapatsuena (Vx, 100% bultzada)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Igoera aldapatsuena (Vx, posterrekuntza)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "Txopa parean: inklinazioa 27-30°, hasi jaisten 250 FPM"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Handiegia zen igotzeko. Kendu edo txikitu fitxategiak eta saiatu berriro."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "45: 325-375', sartu groove-an, {heading}, jarraitu ball-i potentziarekin"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "90: 450', 500 FPM; begiratu azkar ontziari"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "Azelerazioa"
 msgid "Throttle down"
 msgstr "Azelerazioa jaitsi"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "Gasa ralentira; kakoa gora, argiak itzali, hegoak tolestu, errodatu kanpora"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "Azelerazioa igo"
@@ -4735,6 +4747,10 @@ msgstr "Onenak"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Goi-maila"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "Lur hartzea: MIL potentzia, ez postkonbustorea"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "AURKARIAREN ZAIN"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Ikusi"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Ikusi bot batek nola hegan egiten duen"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

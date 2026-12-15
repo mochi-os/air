@@ -201,6 +201,7 @@ describe('the airframe each view draws', () => {
   }
   const run = new Function(`const cfg={ view:"chase" };
     ${lift('airframe_show')}
+    ${lift('airframe_seen')}
     return (g,view,force)=>{ cfg.view=view; airframe_show(g,force); const u=g.userData; return { ours:u.exterior.object.visible, frame:u.exterior.airframe.map((o)=>o.visible), pit:u.pitnew[0].visible }; };`)() as (
     g: ReturnType<typeof jet>, view: string, force?: boolean) => { ours: boolean; frame: boolean[]; pit: boolean }
   it('draws our whole model outside, and in first person on the pilot\'s jet the detailed cockpit in place of the simple one and the pilot, through no glass', () => {

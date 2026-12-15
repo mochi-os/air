@@ -255,10 +255,10 @@ describe('meatball', () => {
     height,
     z + a[1] * along + a[0] * across,
   ]
-  // the eye's height that puts the hook (4 m under it, 9 m aft) a number of
+  // the jet's height that puts the hook (HOOK under it and aft) a number of
   // degrees off the 3.5° glideslope
   const on = (along: number, off = 0) =>
-    ship.deck + 4 + Math.tan(((3.5 + off) * Math.PI) / 180) * (along + 9)
+    ship.deck + HOOK.below + Math.tan(((3.5 + off) * Math.PI) / 180) * (along + HOOK.aft)
   const travel = (12 * 0.165) / 2
 
   it('centres the ball on the datum for a hook on the glideslope, the datum lit', () => {
@@ -332,6 +332,24 @@ describe("the pilot's lens", () => {
   it('takes the ball away from a jet climbing off the approach', () => {
     expect(shown(800, 0, on(800), 5).ball).toBeNull()
     expect(shown(800, 0, on(800), 5).lit).toBe(true)
+  })
+})
+
+describe('HOOK', () => {
+  // The hook the wires catch is the flight core's: the points file's pivot
+  // and length, hung at a fixed angle below the fuselage, carried by the
+  // jet's position at its on-speed pitch of 5° down the slope.
+  it("is the flight core's hook point, from the jet's position, on-speed", () => {
+    const { pivot, point } = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c.json', import.meta.url)), 'utf8')).points.hook
+    const core = readFileSync(fileURLToPath(new URL('../../../../../world/games/air/flight/carrier.go', import.meta.url)), 'utf8')
+    const hung = core.match(/tip := m\.Airframe\.Hook\.Position\.Add\(Vec3\{X: (-?[\d.]+) \* m\.Airframe\.Hook\.Length, Y: (-?[\d.]+) \* m\.Airframe\.Hook\.Length\}\)/)
+    expect(hung, "carrier.go's hook tip").not.toBeNull()
+    const length = Math.hypot(point[0] - pivot[0], point[1] - pivot[1], point[2] - pivot[2])
+    const x = pivot[0] + Number(hung![1]) * length,
+      y = pivot[1] + Number(hung![2]) * length,
+      pitch = (5 * Math.PI) / 180
+    expect(HOOK.below).toBeCloseTo(-(x * Math.sin(pitch) + y * Math.cos(pitch)), 1)
+    expect(HOOK.aft).toBeCloseTo(-(x * Math.cos(pitch) - y * Math.sin(pitch)), 1)
   })
 })
 

@@ -8,8 +8,8 @@ import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 
 import points from '../assets/fa18c.json'
-import { outfit, parts, place, rounds, type Fittings } from './hang'
-import { departed, entries, fitting, hardware, mask, masked, normalize, order, PRESETS, resolve, sequence, SHOWCASE, type Fitment } from './stores'
+import { braced, outfit, parts, place, rounds, type Fittings } from './hang'
+import { departed, entries, fitting, hardware, mask, masked, normalize, ORDNANCE, order, PRESETS, resolve, sequence, SHOWCASE, type Fitment } from './stores'
 
 const close = (a: number, b: number) => expect(a).toBeCloseTo(b, 6)
 
@@ -45,6 +45,57 @@ describe('parts', () => {
     expect(parts(5, { fixture: 'pylon', stores: ['tank'] }).sort()).toEqual(['pylon_5', 'tank_5'])
     expect(parts(4, { fixture: 'rail', stores: ['120c'] })).toEqual(['ejector_4'])
   })
+  // A wing pylon's BRU-32 shows under a bomb, and bare only where air-to-ground
+  // is open; a LAU-115 or a tank covers it, and the centreline's is not built.
+  it('shows a wing pylon BRU-32 under a bomb, and bare where air-to-ground is open', () => {
+    for (const station of [2, 3, 7, 8]) {
+      expect(parts(station, { fixture: 'pylon', stores: ['blu111'] }).sort()).toEqual([`ejector_${station}`, `pylon_${station}`])
+      expect(parts(station, { fixture: 'pylon', stores: [''] })).toEqual([`pylon_${station}`])
+      expect(parts(station, { fixture: 'pylon', stores: [''] }, true).sort()).toEqual([`ejector_${station}`, `pylon_${station}`])
+    }
+    expect(parts(5, { fixture: 'pylon', stores: [''] }, true)).toEqual(['pylon_5'])
+    expect(parts(7, { fixture: 'pylon', stores: ['tank'] }, true).sort()).toEqual(['pylon_7', 'tank_7'])
+    expect(parts(3, { fixture: 'pylon', stores: ['9m'] }, true).sort()).toEqual(['pylon_3', 'rack_3', 'rail_3a', 'rail_3b'])
+    expect(parts(8, { fixture: 'rail', stores: [''] }, true).sort()).toEqual(['pylon_8', 'rack_8'])
+    expect(parts(2, { fixture: 'twin', stores: ['', ''] }, true)).not.toContain('ejector_2')
+  })
+  it('closes the braces on a bomb, by its diameter', () => {
+    expect(braced(8, { fixture: 'pylon', stores: ['blu111'] })).toBe(ORDNANCE.blu111.diameter)
+    expect(braced(3, { fixture: 'pylon', stores: ['blu111'] })).toBe(ORDNANCE.blu111.diameter)
+    expect(braced(8, { fixture: 'pylon', stores: [''] })).toBe(0)
+    expect(braced(7, { fixture: 'pylon', stores: ['tank'] })).toBe(0)
+    expect(braced(5, { fixture: 'pylon', stores: ['blu111'] })).toBe(0) // the centreline's rack is not built
+    expect(braced(8, { fixture: 'rail', stores: ['9m'] })).toBe(0)
+    expect(braced(2, { fixture: 'twin', stores: ['blu111', ''] })).toBe(0) // a loadout not normalized: only a pylon's BRU-32 hangs a bomb
+  })
+  // The points file's braces: each wing pylon's four pads slide on its own
+  // drive, keyed over every diameter a bomb it may carry has, and each such
+  // pylon says where its rack hangs a store.
+  it('keys each BRU-32 pad over the diameters of the bombs it hangs', () => {
+    const doc = points as unknown as {
+      points: { stores: string[]; hardpoints: Record<string, { store?: { top: number[]; forward: number[]; up: number[] } }> }
+      joints: Record<string, { drive: string; motion?: string; keys: number[][] }>
+    }
+    const diameters = Object.values(ORDNANCE).map((o) => o.diameter)
+    for (const station of [2, 3, 7, 8]) {
+      expect(doc.points.stores).toContain(`ejector_${station}`)
+      expect(doc.points.hardpoints[String(station)].store?.top).toHaveLength(3)
+      for (const pad of 'abcd') {
+        const joint = doc.joints[`brace_${station}${pad}`]
+        expect(joint?.drive, `brace_${station}${pad}`).toBe(`braces.${station}`)
+        expect(joint.motion).toBe('slide')
+        expect(joint.keys[0]).toEqual([0, 0])
+        const inputs = joint.keys.slice(1).map((k) => k[0])
+        for (const d of diameters) {
+          expect(Math.min(...inputs)).toBeLessThanOrEqual(d)
+          expect(Math.max(...inputs)).toBeGreaterThanOrEqual(d)
+        }
+        // a wider store closes the pads less far
+        for (let k = 2; k < joint.keys.length; k++) expect(joint.keys[k][1]).toBeLessThanOrEqual(joint.keys[k - 1][1])
+      }
+    }
+    expect(doc.points.stores).not.toContain('ejector_5')
+  })
   // Every part and round a loadout can name is one the model builds and the
   // points file seats: a preset or a hand-built loadout never asks for a part
   // fa18c.glb lacks.
@@ -54,10 +105,13 @@ describe('parts', () => {
     const loadouts = [...Object.values(PRESETS), normalize({
       2: { fixture: 'twin', stores: ['9m', '120c'] }, 3: { fixture: 'twin', stores: ['120c', '9m'] }, 4: { fixture: 'rail', stores: ['120c'] },
       5: { fixture: 'pylon', stores: ['tank'] }, 6: { fixture: 'rail', stores: ['120c'] }, 7: { fixture: 'pylon', stores: ['9m'] }, 8: { fixture: 'rail', stores: ['120c'] },
+    }), normalize({
+      2: { fixture: 'pylon', stores: ['blu111'] }, 3: { fixture: 'pylon', stores: [''] }, 5: { fixture: 'pylon', stores: [''] },
+      7: { fixture: 'pylon', stores: ['blu111'] }, 8: { fixture: 'pylon', stores: [''] },
     })]
     for (const loadout of loadouts) {
       for (const [station, slot] of Object.entries(normalize(loadout))) {
-        for (const part of parts(Number(station), slot)) expect(built.has(part), part).toBe(true)
+        for (const part of parts(Number(station), slot, true)) expect(built.has(part), part).toBe(true)
         for (const r of rounds(Number(station), slot)) {
           const seat = doc.points.hardpoints[station].rounds[r.part]
           expect(seat, `${station} ${r.part}`).toBeTruthy()
@@ -101,6 +155,16 @@ describe('outfit', () => {
   const visible = (root: THREE.Object3D) => fittings.stores.filter((name) => root.getObjectByName(name)!.visible).sort()
   const loadout = { 5: { fixture: 'pylon', stores: ['tank'] }, 8: { fixture: 'rail', stores: ['9m'] }, 9: { fixture: 'rail', stores: ['9m'] } }
 
+  it('shows a bare wing pylon BRU-32 only where air-to-ground is open', () => {
+    const root = new THREE.Group()
+    for (const name of ['pylon_8', 'ejector_8']) root.add(Object.assign(new THREE.Mesh(), { name }))
+    const bare = { ...fittings, stores: ['pylon_8', 'ejector_8'] }
+    const shown = () => bare.stores.filter((name) => root.getObjectByName(name)!.visible)
+    outfit(root, { 8: { fixture: 'pylon', stores: [''] } }, missiles, bare)
+    expect(shown()).toEqual(['pylon_8'])
+    outfit(root, { 8: { fixture: 'pylon', stores: [''] } }, missiles, bare, true)
+    expect(shown()).toEqual(['pylon_8', 'ejector_8'])
+  })
   it('shows the parts the loadout needs and lays each round on its seat beside its part', () => {
     const root = jet()
     outfit(root, loadout, missiles, fittings)
@@ -209,8 +273,9 @@ describe('the engine hangs the loadout on our model', () => {
     group.userData = { exterior: x, player: false }
     return { group, x, msl: 1, amraam: 1, loadout: null as unknown, order: undefined as unknown }
   }
-  const run = new Function('THREE', 'hang_parts', 'hang_rounds', 'hang_place', 'stores_entries', 'stores_normalize', 'sequence', 'departed', 'stores_hardware', `
+  const run = new Function('THREE', 'hang_parts', 'hang_braced', 'hang_rounds', 'hang_place', 'stores_entries', 'stores_normalize', 'sequence', 'departed', 'stores_hardware', `
     const cfg={ shadows:false }, layer_own_group=()=>{}, init_missile_model=()=>{}, _v=new THREE.Vector3();
+    let SURFACE=false, ground_rule=false, _pose={};
     const TIP_PAIR=["9m9","9m1"], TIPS_ONLY=stores_normalize({ 1:{fixture:"rail",stores:["9m"]}, 9:{fixture:"rail",stores:["9m"]} });
     const missile_protos={ aim9m:new THREE.Group(), aim120c:new THREE.Group() };
     const MISSILE_POINTS={ aim9m:{ points:{ mount:[-0.2,0.0635,0] } }, aim120c:{ points:{ mount:[-0.8,0.0889,0] } } };
@@ -223,7 +288,11 @@ describe('the engine hangs the loadout on our model', () => {
     ${lift('rails_stages')}
     ${lift('update_rails')}
     ${lift('apply_stores')}
-    return { apply_stores, store_position, stages_stores, update_rails, rounds_far };`)(THREE, parts, rounds, place, entries, normalize, sequence, departed, hardware) as {
+    ${lift('exterior_value')}
+    const ground=(on)=>{ ground_rule=on; }, value=(x,drive,name)=>{ _pose={ x }; return exterior_value(drive,name); };
+    return { apply_stores, store_position, stages_stores, update_rails, rounds_far, ground, value };`)(THREE, parts, braced, rounds, place, entries, normalize, sequence, departed, hardware) as {
+    ground: (on: boolean) => void
+    value: (x: unknown, drive: string, name: string) => number | undefined
     apply_stores: (st: ReturnType<typeof jet>) => void
     store_position: (st: ReturnType<typeof jet>, name: string) => { x: number; y: number; z: number } | null
     stages_stores: (root: THREE.Object3D, x: unknown) => { loadout: THREE.Group; pieces: Record<string, THREE.Object3D>; rounds: Record<string, THREE.Object3D> }
@@ -250,6 +319,27 @@ describe('the engine hangs the loadout on our model', () => {
     // face inboard, so the axis lies outboard of the mount by its radius
     const at = run.store_position(st, '9m9')!
     close(at.z, 5.4 + 0.0635)
+  })
+  it('hangs a wing pylon BRU-32, closes its braces on its bomb, and shows it bare in a match open to air-to-ground', () => {
+    const st = jet()
+    for (const name of ['pylon_3', 'ejector_3', 'ejector_8']) st.x.object.add(Object.assign(new THREE.Mesh(), { name }))
+    st.loadout = normalize({ 8: { fixture: 'pylon', stores: ['blu111'] }, 3: { fixture: 'pylon', stores: [''] } })
+    run.apply_stores(st)
+    const x = st.x as unknown as { shown: Set<string>; braces: Record<string, number> }
+    expect([...x.shown].sort()).toEqual(['ejector_8', 'pylon_3', 'pylon_8'])
+    expect(run.value(x, 'braces.8', 'brace_8a')).toBe(ORDNANCE.blu111.diameter)
+    expect(run.value(x, 'braces.3', 'brace_3a')).toBe(0)
+    expect(run.value(x, 'nothing', 'pylon_3')).toBeUndefined()
+    // the rack falls with its pylon in a jettison
+    const racks = (st as unknown as { racks: { parts: Record<string, THREE.Object3D[]> } }).racks
+    expect(racks.parts.pylon8?.map((o) => o.name).sort()).toEqual(['ejector_8', 'pylon_8'])
+    run.ground(true)
+    try {
+      run.apply_stores(st)
+      expect([...x.shown].sort()).toEqual(['ejector_3', 'ejector_8', 'pylon_3', 'pylon_8'])
+    } finally {
+      run.ground(false)
+    }
   })
   it('keeps the centreline pylon and the cheek ejector as hardware a jettison drops', () => {
     const st = jet()

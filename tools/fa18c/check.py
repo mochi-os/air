@@ -57,6 +57,7 @@ GUESSES = {
 	"layout.nacelle.cheek.note": (1, "user, 2026-11-17: the cheek box's front below its photographed top corner, which the LAU-116's fitting and the round hide in both photos that show it, unseen; 2026-11-18: the block's face runs on into the box's there, one loft"),
 	"layout.stores.lau116.hooks.note": (1, "user, 2026-11-17: the LAU-116's hooks built as each hanger's footprint running up into the airframe; the round hides them closed in every photo of a loaded station, and dvids9393257's shadow hints the forward one stands about 1.5 in lower"),
 	"layout.speedbrake.note": (2, "user, 2026-11-16: as recommended: the speedbrake's actuator built as the narrow member the photos show under the panel, its foot's pin, its lug under the panel and the hose's ends placed to stand as the photos show them, their tops hidden in every view, and two stages to reach (29.8 to 64.0 in pin to pin); the panel turned about the point its photographed corners solve, nothing drawn there, what holds its forward edge shown by no photo"),
+	"layout.stores.ejector.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the BRU-32's body's lower edges rounding into its ends over 1.5 in and its hooks 1.0 in across, the figure's side view hiding its ends behind its lug fittings and its end view the hooks behind the foot"),
 	"layout.stores.centreline.note": (2, "user, 2026-11-11: the SUU-62's width 9.5 in with its 7 in taper, consistent with dvids8025511, 9393257 and 9393262 but fixed by none; its aft end at FS 445, shaped as dvids_4642578 shows"),
 	"layout.stores.rack.note": (1, "user, 2026-11-11: keep the 3 in block joining each side rail to its LAU-115 until a solvable photo shows the shoulder fittings (dvids7378817 shows them, but no landmark lets its camera be solved)"),
 	"layout.stores.rails.tip.note": (1, "user, 2026-11-11: keep the LAU-7 channel 1.0 in deep; no public-domain end view of an empty LAU-7 was found"),
@@ -100,7 +101,8 @@ GUESSES = {
 	"layout.panel.surfaces.note": (3, "user, 2026-12-06: dark floor, no pedals, as recommended: the knee well's floor and front and the walls below the consoles plain dark surfaces below everything the photos see, every photo looking there showing black shadow; the pedals left out until a photo shows them; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the corner walls closing the space outboard of the knee well and the panel's outboard modules under the glareshield's feet, plain dark surfaces where no photo looks (#346)"),
 	"layout.panel.stick.note": (3, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the stick's pivot 12 in below its floor fitting, its fore and aft travel and its boot, no photo or source showing them (NATOPS 11.1.7 gives only the lateral travel) (2026-12-07); and of the grip measured off the replica's scan (2026-12-13), the paddle's place low on the column's front, no photo seeing the jet's own"),
 	"layout.panel.seat.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the seat's cushion behind its measured front corner, the notch, bucket, side plates, back pad, the headbox's depth, width and bottom, the headrest and its edges' radius (2026-12-13), the canopy breakers' size (2026-12-13), the ejection handle loop's size and bands, and the emergency oxygen, SAFE/ARMED and manual override handles' places, the photos fixing only the cushion's corner and the headbox's front and top, and the handle's top bar read off c1715390 against that corner (0.4 in under it); standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the bucket's travel about its built height, the backpad handle's place and every new handle's, switch's and tab's place and size (2026-12-07)"),
-	"layout.panel.arch.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the windscreen arch's depth inward from the bow (0.7 in, between c11609711's fits of 0.5 in bare and 0.9 in behind a dark seal no photo resolves), the bolts' size, the foot's casting left out, and the canopy bow's forward plate covering the arch's face with the canopy shut (2026-12-13)"),
+	"layout.panel.arch.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the windscreen arch's depth inward from the bow (0.7 in, between c11609711's fits of 0.5 in bare and 0.9 in behind a dark seal no photo resolves), the bolts' size and the foot's casting left out"),
+	"layout.panel.canopy.frame.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the canopy bow frame's wall and seal thickness, its lip's depth, the bars of the webs at its feet, the cable bundle's height off the skin and its clamps' size and pitch, and the left foot's web taken as the right's, the photos of the raised canopy giving the seal's and wall's depth, the webs' holes and the cable's run (2026-12-14)"),
 	"layout.panel.canopy.note": (1,"standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the bow fittings' places read along the arch from three photos of the raised canopy (2026-12-12), but the mirrors' heights and the side ones' length, their frames, depths and stalks, the hand-holds' reach and bar, the lights' box's size and the chart light's size, no photo measuring them; the mirrors' corners, the side ones' three links and the centre one's arms and block placed along the mirror and the arch (2026-12-13, #1), the photos showing their number but not their sizes"),
 	"layout.panel.pedals.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the rudder pedals' places, plates, arms and travel, no photo seeing them in the knee well; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the pedal reach adjustment's 4 in range"),
 	"layout.panel.modules.console_left_front.note": (3, "user, 2026-12-07: as recommended: the throttle quadrant's legend strips ending 0.3 in ahead of their first screws, as the FRICTION strip ends past its last; the MAX/MIL/IDLE strip's and the outboard slot's aft ends, under the grips in every photo, level with the FRICTION strip's and the inboard slot's; and the friction lever's arm (0.15 in wide) and knob (0.15 by 0.3 in, 0.5 in proud) on its root and tip; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the POSITION knob, STROBE and INTR WING switches, the PROBE and GAIN guards and the friction lever's swing (2026-12-07); standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): FIRE TEST's knob and legends 0.6 in aft, clear of the left vertical panel's refitted foot (#319)"),
@@ -187,11 +189,9 @@ EXEMPT = {
 	"layout.eye": "the design eye is a point the build writes as given",
 	"layout.hardpoints": "store mounts the build writes as given, the fuselage ones draped onto the skin (shape.mount); step 5 checks them against the stores",
 	"layout.paint": "colours the paint bake writes into the atlas, not a shape (looked at on the comparison sheets)",
-	"stores.bru32.length": "the rack inside the pylon: not built",
 	"stores.lau116.length": "the LAU-116's body inside the nacelle behind its shut bay: not built; its exposed block and hooks are layout.stores.lau116's, checked there",
 	"stores.lau116.width": "the LAU-116's body inside the nacelle behind its shut bay: not built; its exposed block and hooks are layout.stores.lau116's, checked there",
 	"stores.lau116.height": "the LAU-116's body inside the nacelle behind its shut bay: not built; its exposed block and hooks are layout.stores.lau116's, checked there",
-	"stores.bru32.hooks": "where the rack hangs the LAU-115: the build places it on them (step 5c)",
 	"stores.lau115.rails": "which rail carries which missile, not a shape",
 	"stores.tank.capacity": "a fuel capacity, not a shape: the tank's size is the photos' (layout.stores.tank)",
 }
@@ -524,7 +524,7 @@ FLUSH = [("speedbrake", False), ("gear_nose_door_left", True), ("gear_nose_door_
 # chart light on its left, the LOCK and SHOOT lights' box on its right); every
 # other one is symmetric about the centreline
 # a store part's name, its station and its side of a twin (the contract's Stores)
-STATION = re.compile(r"^((?:pylon|rack|rail|launcher|ejector|tank))_([1-9])([ab]?)$")
+STATION = re.compile(r"^((?:pylon|rack|rail|launcher|ejector|tank|brace))_([1-9])([a-d]?)$")
 ONE_SIDED = {"antenna_dome", "antenna_ventral", "temperature", "gear_nose_door_long", "gear_nose_lamps", "gear_nose_block", "lamp_gear_nose", "lamp_approach_green", "lamp_approach_amber", "lamp_approach_red", "lamp_position_tail", "pilot", "cockpit_canopy", "probe", "probe_door", "probe_door_forward", "scoop", "scoop_cabin", "speedbrake_hose", "well_probe"}
 # Each well (layout.wells): the doors that close its opening and the parts it
 # holds at rest
@@ -1397,15 +1397,18 @@ def vertical(tris, x, z):
 
 def carrier(part):
 	# What a store part hangs from: a pylon from the wing (the centreline's
-	# from the fuselage), a rack or a tank from its pylon, a side rail from its
-	# rack, a LAU-116 from the fuselage, a wingtip rail from the outer wing
+	# from the fuselage), a rack, a tank or a BRU-32 from its pylon, a side
+	# rail from its rack, a sway brace pad from its BRU-32, a LAU-116 from the
+	# fuselage, a wingtip rail from the outer wing
 	kind, station, point = STATION.match(part).groups()
 	station = int(station)
 	side = "left" if station < 5 else "right"
 	if kind == "rail" and station in (1, 9):
 		return f"wing_outer_{side}"
-	if kind in ("rack", "tank"):
+	if kind in ("rack", "tank") or (kind == "ejector" and station not in (4, 6)):
 		return f"pylon_{station}"
+	if kind == "brace":
+		return f"ejector_{station}"
 	if kind in ("rail", "launcher"):
 		return f"rack_{station}"
 	if kind == "pylon":
@@ -6821,7 +6824,72 @@ def checks(jet, only=(), seen=None):
 				flat, _ = section([f"pylon_{station}"], np.array([middle, p[:, 1].min() + 2.0, np.median(p[:, 2])]), [1.0, 0.0, 0.0])
 				yield result("layout.stores", f"station {station}'s pylon's width, across its middle", S["pylon"]["width"], np.ptp(flat[:, 0]), 0.1)
 
-		return [("the wingtip LAU-7", tip), ("station 8's outer side rail", side), ("station 8's LAU-115", rack), ("station 8's outer LAU-127", launcher), ("station 6's LAU-116", ejector), ("the pylons", pylon)]
+		def bru32(station):
+			# A wing pylon's BRU-32 below it (layout.stores.ejector,
+			# stores.bru32): each point read along the pylon's line from where
+			# the rack's middle should stand (aft, inches), across it (to
+			# starboard) and down square to it from the pylon's bottom there,
+			# which the arms' tops stand on
+			E, B, py = S["ejector"], F["stores"]["bru32"], S["pylon"]
+			inboard = station in (3, 7)
+			shift = np.subtract(py["inboard"], py["nose"]) if inboard else np.zeros(3)
+			sign = -1.0 if station < 5 else 1.0
+			nose, tail = np.array(py["nose"], float) + shift, np.array(py["tail"], float) + shift
+			nose[2], tail[2] = nose[2] * sign, tail[2] * sign
+			aft = (tail - nose) / np.linalg.norm(tail - nose)
+			up = np.array([0.0, 1.0, 0.0]) - aft * aft[1]
+			up /= np.linalg.norm(up)
+			across = np.cross(aft, up)
+			across *= np.sign(across[2])
+			tank = S["tank"]
+			middle = (tank["nose"][0] + tank["tail"][0]) / 2 + (0.0 if inboard else np.subtract(py["nose"], py["inboard"])[0])
+			k = (middle - nose[0]) / (tail[0] - nose[0])
+			line = nose + (tail - nose) * k
+			# the pylon's bottom under its line there
+			cut = jet.cut([f"pylon_{station}"], line, [1.0, 0.0, 0.0], drives).reshape(-1, 3)
+			cut = cut[np.abs(cut[:, 2] - line[2]) < 1.0]
+			origin = np.array([middle, cut[:, 1].min(), line[2]])
+			frame = lambda p: np.stack([(p - origin) @ aft, (p - origin) @ across, (origin - p) @ up], -1)
+			rack = frame(jet.points([f"ejector_{station}"], drives))
+			top = E["arms"]["top"]
+			yield result("stores.bru32.length", f"station {station}'s BRU-32, end to end", value(B["length"]), np.ptp(rack[:, 0]), 0.1)
+			# its hooks' jaws (under the body, inside the feet's width) and its
+			# ejector feet's ends
+			feet = rack[rack[:, 2] > E["feet"]["bottom"] - top - 0.05]
+			ends = [feet[np.sign(feet[:, 0]) == s] for s in (-1, 1)]
+			centres = [(e[:, 0].min() + e[:, 0].max()) / 2 if len(e) else math.nan for e in ends]
+			yield result("stores.bru32.braces", f"station {station}'s BRU-32's ejector feet, apart", value(B["braces"]), centres[1] - centres[0], 0.05)
+			yield result("layout.stores", f"station {station}'s BRU-32's middle, where the wing tank's middle puts it", 0.0, (centres[0] + centres[1]) / 2, 0.1)
+			yield result("layout.stores", f"station {station}'s BRU-32's feet's ends under the pylon's bottom", E["feet"]["bottom"] - top, feet[:, 2].max() if len(feet) else math.nan, 0.03)
+			yield result("layout.stores", f"station {station}'s BRU-32's feet across", E["feet"]["diameter"], np.ptp(ends[1][:, 1]) if len(ends[1]) else math.nan, 0.05)
+			jaws = rack[(rack[:, 2] > E["body"]["bottom"] - top + 0.05) & (np.abs(rack[:, 1]) < E["hooks"]["width"] / 2 + 0.01) & (np.abs(np.abs(rack[:, 0]) - value(B["braces"]) / 2) > E["feet"]["diameter"] / 2 + 0.3)]
+			# each jaw's points go to the hook they lie nearest, so a hook moved
+			# along is read whole wherever it went
+			marks = np.array([s * h / 2 for h in value(B["hooks"]) for s in (-1, 1)])
+			nearest = np.abs(jaws[:, :1] - marks).argmin(1)
+			for i, spacing in enumerate(value(B["hooks"])):
+				pair = [jaws[nearest == 2 * i + j] for j in (0, 1)]
+				got = [(p[:, 0].min() + p[:, 0].max()) / 2 if len(p) else math.nan for p in pair]
+				yield result("stores.bru32.hooks", f"station {station}'s BRU-32's {spacing:g} in hooks, apart", spacing, got[1] - got[0], 0.05)
+			# its arms across, at their pair's station
+			arms = rack[(np.abs(np.abs(rack[:, 0]) - value(B["braces"]) / 2) < E["arms"]["length"] / 2 + 0.01) & (rack[:, 2] > 0.05) & (rack[:, 2] < E["arms"]["bottom"] - top + 0.01)]
+			yield result("stores.bru32.width", f"station {station}'s BRU-32's sway brace arms, end to end across", value(B["width"]), np.ptp(arms[:, 1]) if len(arms) else math.nan, 0.05)
+			yield result("layout.stores", f"station {station}'s BRU-32's body across", E["body"]["width"], np.ptp(rack[(rack[:, 2] > 0.2) & (np.abs(rack[:, 0]) < 4.0), 1]), 0.05)
+			# its pads at rest, as the figure draws them: their bottoms the
+			# rack's height under its top
+			pads = [f"brace_{station}{p}" for p in "abcd"]
+			rest = frame(jet.points(pads, drives))
+			yield result("stores.bru32.height", f"station {station}'s BRU-32's pads' bottoms under its top, at rest", value(B["height"]), rest[:, 2].max() + top, 0.05)
+			# and on a BLU-111 hung on its feet: each pad's nearest corner on the
+			# bomb's skin, none inside it
+			radius = value(F["stores"]["blu111"]["diameter"]) / 2
+			for pad in pads:
+				on = frame(jet.points([pad], {**drives, f"braces.{station}": round(2 * radius * 0.0254, 4)}))
+				gap = np.hypot(on[:, 1], E["feet"]["bottom"] - top + radius - on[:, 2]) - radius
+				yield result("stores.blu111.diameter", f"{pad} on a BLU-111 under station {station}'s BRU-32, its nearest corner off the bomb's skin", 0.0, gap.min(), 0.02)
+
+		return [("the wingtip LAU-7", tip), ("station 8's outer side rail", side), ("station 8's LAU-115", rack), ("station 8's outer LAU-127", launcher), ("station 6's LAU-116", ejector), ("the pylons", pylon)] + [
+			(f"station {n}'s BRU-32", lambda n=n: bru32(n)) for n in (2, 3, 7, 8)]
 
 	for what, fn in stores():
 		yield from guard("layout.stores", f"{what}'s shape", fn)
