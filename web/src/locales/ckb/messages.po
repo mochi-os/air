@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "ڕێژەی نیشتنەوە لەسەر کەشتی"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "بڕێکەکان بگەڕێنەوە، گاز بۆ 250 گرێ"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "شوێنی دوژمن"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "لەگەڵ با 600 پێ"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "دواوەی با: لە 600' تەخت، کەشتی 1NM لە باڵەوە"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "دواوەی با: لە 600' تەخت، کەشتی 1.2NM لە باڵەوە"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "لاردان بۆ چەپ"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "لە دواوەی با تەخت بەرەوە: {heading}، 1NM بەرامبەر کەشتی"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "لە دواوەی با تەخت بەرەوە: {heading}، 1.2NM بەرامبەر کەشتی"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "هاوبەش بکە"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "کەشتی بەرامبەر: لاربوونەوەی 27-30°، بە 200-300 FPM دەست بە دابەزین بکە"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "خرایە خوارەوە"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "ستۆڵ، دۆخی نیشتنەوە (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "لای ڕاستی کەشتی: 800' ڕابگرە; دوای تێپەڕبوون بە لووتی کەشتیدا بڕەیک بکە"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "لای ڕاستی کەشتی: 800' ڕابگرە; 1NM دوای تێپەڕبوون بە لووتی کەشتیدا بڕەیک بکە"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "توندترین بەرزبوونەوە (Vx, 100% پاڵنان)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "توندترین بەرزبوونەوە (Vx, ئەفتەربەرنەر)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "دواوەی کەشتی بەرامبەر: لاربوونەوەی 27-30°، بە 250 FPM دەست بە دابەزین بکە"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "زۆر گەورە بوو بۆ بارکردن. فایلەکان لاببە یان بچووکیان بکەرەوە و دووبارە هەوڵبدەرەوە."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "45: 325-375'، بچۆ ناو ڕێڕەوی کۆتایی، {heading}، بە هێز تۆپ بگرە"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90: 450'، 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "90: 450'، 500 FPM; خێرا سەیری کەشتی بکە"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "گاز"
 msgid "Throttle down"
 msgstr "کەمکردنەوەی گاز"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "گازی کەم; قولاپ سەرەوە، چراکان بکوژێنەوە، باڵەکان بنوشتێنەوە، تاکسی بکە و ڕێگا چۆڵ بکە"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "زیادکردنی گاز"
@@ -4735,6 +4747,10 @@ msgstr "باشترین"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "ئاستی سەرەوە"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "نیشتنەوە: هێزی MIL، نەک ئەفتەربەرنەر"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "چاوەڕوانی ڕکابەر"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "چاودێری"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "سەیری بۆت بکە کە دەفڕێت"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

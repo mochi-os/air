@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Òṣùwọ̀n ìbalẹ̀ sórí ọkọ̀ ojú omi"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "Bíréèkì afẹ́fẹ́ wọlé, tírọ́tù fún 250 knots"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "IPÒ Ọ̀TÁ"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "PẸ̀LÚ AFẸ́FẸ́ ẸSẸ̀ 600"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Downwind: dọ́gba ní 600', ọkọ̀ 1NM sí ìyẹ́"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "Downwind: dọ́gba ní 600', ọkọ̀ 1.2NM sí ìyẹ́"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "Roll sí òsì"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Dọ́gba sí downwind: {heading}, 1NM ní ẹ̀gbẹ́ ọkọ̀"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "Dọ́gba sí downwind: {heading}, 1.2NM ní ẹ̀gbẹ́ ọkọ̀"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "Pín"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Ọkọ̀ wà ní ẹ̀gbẹ́: tẹ̀ sí ẹ̀gbẹ́ 27-30°, bẹ̀rẹ̀ ìsọ̀kalẹ̀ ní 200-300 FPM"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Wọ́n yìnbọn lù ú bọ́"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "Ìṣubú afẹ́fẹ́, ìṣètò ìbalẹ̀ (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Ẹ̀gbẹ́ ọ̀tún: mú 800'; ṣe Break lẹ́yìn orí ọkọ̀"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "Ẹ̀gbẹ́ ọ̀tún: mú 800'; ṣe Break 1NM lẹ́yìn orí ọkọ̀"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "Gígòkè tó gẹ̀gẹ̀ jù (Vx, 100% ìtì)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Gígòkè tó gẹ̀gẹ̀ jù (Vx, afterburner)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "Ẹ̀yìn ọkọ̀ wà ní ẹ̀gbẹ́: tẹ̀ sí ẹ̀gbẹ́ 27-30°, bẹ̀rẹ̀ ìsọ̀kalẹ̀ ní 250 FPM"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Ó tóbi jù láti gbé sókè. Yọ àwọn fáìlì kúrò tàbí dín wọn kù kí o sì tún gbìyànjú."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "45: 325-375', yíjú sínú groove, {heading}, tẹ̀lé ball pẹ̀lú agbára"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "90: 450', 500 FPM; wo ọkọ̀ kíákíá"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "Agbára"
 msgid "Throttle down"
 msgstr "Dín throttle kù"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "Tírọ́tù sílẹ̀; ìkọ̀ sókè, pa fìtílà, ká ìyẹ́ pọ̀, kúrò ní ojú ọ̀nà"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "Mú throttle pọ̀ sí i"
@@ -4735,6 +4747,10 @@ msgstr "Tó dára jùlọ"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Ipele òkè"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "Ìbalẹ̀: agbára MIL, kì í ṣe áfítábọ̀nà"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "Ń DÚRÓ DE ALÁTAKO"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Wo"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Wo bot tí ó ń fò ó"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

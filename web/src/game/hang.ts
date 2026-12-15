@@ -8,7 +8,7 @@
 // model hangs on its part. The engine and the setup preview both hang the
 // loadout through here, so the two cannot disagree.
 import * as THREE from 'three'
-import { entries, normalize, type Slot } from './stores'
+import { entries, normalize, ORDNANCE, type Slot } from './stores'
 
 export type Kind = 'aim9m' | 'aim120c'
 
@@ -60,11 +60,16 @@ export function rounds(station: number, slot: Slot): Round[] {
 // they are never listed. A twin's empty side keeps the rail its other side's
 // round needs, a LAU-7 when both are empty. A single AIM-9 is a twin with its
 // inboard side empty: the LAU-115C/A carries its side launchers in pairs
-// (NAVEDTRA 14313 fig 15-20), so the inboard LAU-7 stays.
-export function parts(station: number, slot: Slot): string[] {
+// (NAVEDTRA 14313 fig 15-20), so the inboard LAU-7 stays. A wing pylon's own
+// BRU-32 bomb rack (its ejector) shows below it under an air-to-ground store,
+// and on a bare wing pylon where `ground` opens air-to-ground to this page; a
+// LAU-115 or a tank covers it. The centreline's is not built.
+export function parts(station: number, slot: Slot, ground = false): string[] {
   if (station === 1 || station === 9 || !slot.fixture) return []
   if (station === 4 || station === 6) return [`ejector_${station}`]
   const shown = new Set<string>([`pylon_${station}`])
+  if (braced(station, slot) > 0 || (ground && slot.fixture === 'pylon' && station !== 5 && !slot.stores[0]))
+    return [`pylon_${station}`, `ejector_${station}`]
   if (slot.fixture === 'twin') {
     shown.add(`rack_${station}`)
     ;(['a', 'b'] as const).forEach((point, i) => {
@@ -80,6 +85,14 @@ export function parts(station: number, slot: Slot): string[] {
       shown.add(`rack_${station}`)
   }
   return [...shown]
+}
+
+// braced is the diameter in metres of the store a wing pylon's BRU-32 hangs,
+// which its sway brace pads close down onto (the points file's braces.<station>
+// drive), or 0 where the station's rack holds no air-to-ground store.
+export function braced(station: number, slot: Slot): number {
+  if (slot.fixture !== 'pylon' || ![2, 3, 7, 8].includes(station)) return 0
+  return ORDNANCE[slot.stores[0]]?.diameter ?? 0
 }
 
 const _f = new THREE.Vector3()
@@ -128,11 +141,13 @@ function origin(node: THREE.Object3D, root: THREE.Object3D): THREE.Vector3 {
 // stations show, the rest hidden, and each round's missile, a clone of its
 // kind's model, laid on its seat beside its part. The rounds of the loadout it
 // wore before are taken away first. With no missiles yet it shows the parts.
+// `ground` is parts' own: whether air-to-ground is open to the page.
 export function outfit(
   jet: THREE.Object3D,
   stores: Record<string, Slot>,
   missiles: Record<Kind, THREE.Object3D> | null,
-  fittings: Fittings
+  fittings: Fittings,
+  ground = false
 ): void {
   for (const old of (jet.userData.rounds as THREE.Object3D[] | undefined) ?? [])
     old.parent?.remove(old)
@@ -141,7 +156,7 @@ export function outfit(
   const shown = new Set<string>()
   for (let station = 1; station <= 9; station++) {
     const slot = loadout[String(station)]
-    for (const part of parts(station, slot)) shown.add(part)
+    for (const part of parts(station, slot, ground)) shown.add(part)
     const seats = fittings.hardpoints[String(station)]?.rounds ?? {}
     for (const r of rounds(station, slot)) {
       const part = jet.getObjectByName(r.part)

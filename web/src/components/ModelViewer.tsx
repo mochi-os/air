@@ -39,8 +39,9 @@ import { outfit, type Fittings, type Kind, type Seat } from '../game/hang'
 import { pose, rig, type Joint } from '../game/joints'
 import { model } from '../game/library'
 import { dome, glazed } from '../game/model'
+import { available } from '../game/ground'
 import { deflectors, layout, meatball, raising, stations } from '../game/ship'
-import { PRESETS, SHOWCASE, type Loadout } from '../game/stores'
+import { normalize, PRESETS, SHOWCASE, type Loadout } from '../game/stores'
 
 interface Entry {
   name: string // the asset's file name: the bundle serves it under a content-hashed one
@@ -63,6 +64,10 @@ const LOADOUTS: { name: string; stores: Loadout }[] = [
   { name: 'Fox 2', stores: PRESETS.fox2 },
   { name: 'Fox 3', stores: PRESETS.fox3 },
   { name: 'showcase', stores: SHOWCASE },
+  // the wing pylons bare, their BRU-32s below them, where air-to-ground is open
+  ...(available()
+    ? [{ name: 'bare pylons', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: [''] }]))) }]
+    : []),
 ]
 
 // The detailed cockpit (tools/fa18c/cockpit.py), the pilot's in first person,
@@ -698,7 +703,7 @@ export function ModelViewer({
       (loads) => {
         if (!wanted || current.shown !== jet) return
         const missiles: Record<Kind, THREE.Object3D> = loads.length === 1 ? held(loads[0]) : { aim9m: loads[0].scene, aim120c: loads[1].scene }
-        outfit(jet, LOADOUTS[worn].stores, missiles, FITTINGS)
+        outfit(jet, LOADOUTS[worn].stores, missiles, FITTINGS, available())
         current.draw()
         setCount(polygons(jet))
       },

@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Andel landningar ombord"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "Luftbromsar in, gas för 250 knop"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "FIENDENS POSITION"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "MEDVIND 600 FOT"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Medvind: plan på 600', fartyget 1NM från vingen"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "Medvind: plan på 600', fartyget 1.2NM från vingen"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "Rollning åt vänster"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Räta upp på medvind: {heading}, 1NM tvärs fartyget"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "Räta upp på medvind: {heading}, 1.2NM tvärs fartyget"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "Dela"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Fartyget tvärs: bankning 27-30°, börja sjunka 200-300 FPM"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Nedskjuten"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "Överstegring, landningskonfiguration (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Styrbords sida: håll 800'; break efter fören"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "Styrbords sida: håll 800'; break 1NM efter fören"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "Brantaste stigning (Vx, 100% dragkraft)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Brantaste stigning (Vx, efterbrännkammare)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "Aktern tvärs: bankning 27-30°, börja sjunka 250 FPM"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Det var för stort att ladda upp. Ta bort eller förminska filer och försök igen."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "135:an: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "45:an: 325-375', rulla in i groove, {heading}, flyg ball med effekt"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90:an: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "90:an: 450', 500 FPM; snabb blick på fartyget"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "Gasreglage"
 msgid "Throttle down"
 msgstr "Minska gasen"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "Gasen i tomgång; krok uppe, ljus av, fäll vingarna, taxa av banan"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "Öka gasen"
@@ -4735,6 +4747,10 @@ msgstr "Topp"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Toppnivå"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "Sättning: MIL-effekt, inte efterbrännkammare"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "VÄNTAR PÅ MOTSTÅNDARE"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Bevaka"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Se en bot flyga den"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

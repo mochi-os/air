@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Gämä gonmak paýy"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "Tormozlar içeri, gaz 250 uzel üçin"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "DUŞMANYŇ ÝERI"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "ÝEL BILEN 600 FUT"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Ýel astynda: 600'-de gorizontal, gämi ganatdan 1NM"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "Ýel astynda: 600'-de gorizontal, gämi ganatdan 1.2NM"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "Kren çepe"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Ýel astyna çyk: {heading}, gäminiň deňinde 1NM"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "Ýel astyna çyk: {heading}, gäminiň deňinde 1.2NM"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "Paýlaşmak"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Gämi deňinde: 27-30° gyşar, 200-300 FPM bilen aşak düş"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Atylyp düşürildi"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "Stall, gonuş konfigurasiýasy (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Sag bort: 800' sakla; burundan geçip break et"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "Sag bort: 800' sakla; burundan 1NM geçip break et"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "Iň dik galyş (Vx, 100% itergi)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Iň dik galyş (Vx, forsaž)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "Gäminiň yzy deňinde: 27-30° gyşar, 250 FPM bilen aşak düş"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Ýüklemek üçin gaty uludy. Faýllary aýryň ýa-da kiçeldiň-de, gaýtadan synanyşyň."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "135-njy nokat: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "45-nji nokat: 325-375', gonuş ýoluna öwrül, {heading}, gaz bilen ball boýunça uç"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90-njy nokat: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "90-njy nokat: 450', 500 FPM; gämä çalt seret"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "Gaz"
 msgid "Throttle down"
 msgstr "Gazy azalt"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "Gaz boşa; çeňňek ýokary, çyralary öçür, ganatlary eple, zolakdan çyk"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "Gazy artdyr"
@@ -4735,6 +4747,10 @@ msgstr "Iň gowy"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Iň ýokarky derejesi"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "Gonuş: MIL kuwwat, forsažsyz"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "GARŞYDAŞA GARAŞYLÝAR"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Synla"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Botuň uçuşyna tomaşa et"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

@@ -7,6 +7,7 @@ import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { PRESETS, amraams, normalize, rounds } from './stores'
+import { MENACE_STRIDE } from './menace'
 
 // engine.ts cannot be imported (WebGL at module scope): bandit_seed is cut out
 // of its source and run on its own, as blast.test.ts's lift() does.
@@ -20,7 +21,7 @@ function lift(name: string): string {
 }
 
 function seeded(replay: number): () => number {
-  return new Function('demonstration_seed', `${lift('bandit_seed')}\nreturn bandit_seed`)(replay)
+  return new Function('replay_seed', `${lift('bandit_seed')}\nreturn bandit_seed`)(replay)
 }
 
 describe('the single-player bandit is seeded per mission', () => {
@@ -165,7 +166,7 @@ describe.skipIf(!built)("the bandit's state", () => {
       let flags = 0
       for (let k = 0; k < 10; k++) {
         core.bandit_mirror(new Uint8Array(mirror.buffer))
-        core.bandit_menace(new Uint8Array(shots.buffer), shots.length / 8)
+        core.bandit_menace(new Uint8Array(shots.buffer), shots.length / MENACE_STRIDE)
         flags = core.bandit_step(new Uint8Array(state.buffer), 0)
       }
       return { loud: (flags & 1024) !== 0, armed: (flags & 2048) !== 0 }
@@ -175,7 +176,7 @@ describe.skipIf(!built)("the bandit's state", () => {
     expect(fly('fox2', true)).toEqual({ loud: false, armed: false })
     // A round of the player's in the air at it, its seeker up: the
     // intermediate forgets the jammer and keeps radiating for it to home on.
-    const round = [8000, 6000, 0, 900, 0, 0, 0, 2]
+    const round = [8000, 6000, 0, 900, 0, 0, 0, 2, 1, 5]
     expect(fly('open', true, round)).toEqual({ loud: true, armed: true })
     // The other tiers never jam (#256): a radiating jet draws home-on-jam.
     for (const level of ['novice', 'expert', 'superhuman']) {

@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Nolaišanās uz klāja īpatsvars"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "Bremzes iekšā, dzinējs uz 250 mezgliem"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "PRETINIEKA POZĪCIJA"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "PA VĒJAM 600 PĒDAS"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Pretkurss: horizontāli 600', kuģis 1NM no spārna"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "Pretkurss: horizontāli 600', kuģis 1.2NM no spārna"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "Sānsvere pa kreisi"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Izlīdzinies pretkursā: {heading}, 1NM kuģa traversā"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "Izlīdzinies pretkursā: {heading}, 1.2NM kuģa traversā"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "Kopīgot"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Kuģis traversā: sānsvere 27-30°, sāc samazināt augstumu ar 200-300 FPM"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Notriekts"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "Noraušanās, nosēšanās konfigurācija (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Labais borts: turi 800'; break pēc kuģa priekšgala"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "Labais borts: turi 800'; break 1NM pēc kuģa priekšgala"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "Stāvākais kāpums (Vx, 100% vilce)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Stāvākais kāpums (Vx, pēcdedzinātājs)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "Kuģa pakaļgals traversā: sānsvere 27-30°, sāc samazināt augstumu ar 250 FPM"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Pārāk liels, lai augšupielādētu. Noņemiet vai samaziniet failus un mēģiniet vēlreiz."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "135.: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "45.: 325-375', ieej groove, {heading}, vadi ball ar jaudu"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90.: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "90.: 450', 500 FPM; ātri paskaties uz kuģi"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "Drosele"
 msgid "Throttle down"
 msgstr "Samazināt droseli"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "Dzinējs tukšgaitā; āķis augšā, izslēdz gaismas, saloki spārnus, ripo prom"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "Palielināt droseli"
@@ -4735,6 +4747,10 @@ msgstr "Labākie"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Augšējais līmenis"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "Pieskāriens: MIL jauda, ne pēcdedzinātājs"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "GAIDA PRETINIEKU"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Skatīties"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Skatīties, kā bots to lido"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "שיעור נחיתות על הסיפון"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "מעצורים פנימה, מצערת ל־250 קשרים"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "מיקום האויב"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "עם הרוח 600 רגל"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "עם הרוח: מאוזן ב-600', הספינה 1NM מהכנף"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "עם הרוח: מאוזן ב-600', הספינה 1.2NM מהכנף"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "גלגול שמאלה"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "התייצב עם הרוח: {heading}, 1NM מול הספינה"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "התייצב עם הרוח: {heading}, 1.2NM מול הספינה"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "שתף"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "הספינה מול: הטיה 27-30°, התחל ירידה ב-200-300 FPM"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "הופל"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "הזדקרות, תצורת נחיתה (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "צד ימין של הספינה: שמור 800'; בצע ברייק אחרי החרטום"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "צד ימין של הספינה: שמור 800'; בצע ברייק 1NM אחרי החרטום"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "טיפוס תלול ביותר (Vx, 100% דחף)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "טיפוס תלול ביותר (Vx, מבער אחורי)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "ירכתי הספינה מול: הטיה 27-30°, התחל ירידה ב-250 FPM"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "זה היה גדול מדי להעלאה. הסירו או הקטינו קבצים ונסו שוב."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "ה-135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "ה-45: 325-375', היכנס לגרוב, {heading}, טוס עם הכדור בעזרת ההספק"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "ה-90: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "ה-90: 450', 500 FPM; מבט מהיר לספינה"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "מצערת"
 msgid "Throttle down"
 msgstr "הפחתת מצערת"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "מצערת לסרק; וו למעלה, אורות כבויים, קפל כנפיים, פנה בהסעה"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "הגברת מצערת"
@@ -4735,6 +4747,10 @@ msgstr "מובילים"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "רמה עליונה"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "מגע: הספק MIL, לא מבער אחורי"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "ממתין ליריב"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "עקוב"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "צפייה בבוט מטיס אותו"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

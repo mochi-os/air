@@ -41,7 +41,7 @@ function rig(body: string): Rig {
     const cfg={ view:"hud", zoom_hud:1.38, zoom_chase:1, ddi:"left" }, HUD_FIELD=60, on_config=null, window={ setTimeout:()=>1 }, clearTimeout=()=>{};
     let ddi_view_last=0, cam_psi=0, cam_az=0, cam_el=0, cam_dist=0, flyby_pos=null, hist_valid=true;
     let clock=0, crash_t=0, target={}, rewatch=false;
-    const performance={ now:()=>clock }, look_target=()=>target;
+    let look_deck=false; const performance={ now:()=>clock }, look_target=()=>target, look_landing=()=>null;
     const ownship={ fwd:{x:0,z:1} }, cockpit_hidden=()=>{}, ddi_open=()=>{}, ddi_range=()=>{}, DDI_ORDER=["left","right","center"], ddi_focus=()=>cfg.ddi, ddi_next=(d)=>({ left:"right", right:"center", center:"left" })[d], ddi_state={}, DDI_PAGES={};
     ${line('const looks=')}
     ${line('const zoom_held=')}
@@ -49,7 +49,7 @@ function rig(body: string): Rig {
     ${line('let chase_from=')}
     ${line('const PEEK=')}
     ${line('let peek=null;')}
-    ${['view_note', 'zoom_floor', 'zoom_recall', 'zoom_persist', 'zoom_to', 'zoom_step', 'chase_zoom', 'latch', 'set_view', 'view_reset', 'views_fresh', 'peek_press', 'peek_release'].map(lift).join('\n')}
+    ${['view_note', 'zoom_floor', 'zoom_recall', 'zoom_persist', 'zoom_to', 'zoom_step', 'chase_zoom', 'latch', 'set_view', 'view_reset', 'views_fresh', 'peek_press', 'peek_release', 'look_acquire'].map(lift).join('\n')}
     ${body}
     return { events:view_events, zoom:zoom_target, view:cfg.view, padlocked, head:[head_az, head_el], dist:cam_dist, overlay, declutter, watch, flyby:flyby_pos, rewatch };`)(THREE, overlay_load, declutter_load) as Rig
 }

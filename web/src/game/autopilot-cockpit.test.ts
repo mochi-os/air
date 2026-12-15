@@ -28,11 +28,11 @@ const D = Math.PI / 180, FOOT = 0.3048
 // The jet: 13 km astern on the final bearing of 060 at 1,200 ft over the deck, on speed with full flaps and the
 // ATC, everything on; the suite aligned with the steering on the TACAN.
 const world = `const D2R=Math.PI/180, HOOK_AFT=9, HOOK_DROP=4; let MULTIPLAYER=false;
-  let sim_time=100, glance=100, master="nav", emcon=false, flap_select=2, atc_on=true, atc_speed=null, demonstration=null, ddi_dirty=false, ufc_dirty=false, law=true, inhibited=false, surface=-1e9, station={ bearing:1, range:20000 }, computers={ one:true, two:true };
+  let sim_time=100, glance=100, master="nav", emcon=false, flap_select=2, atc_on=true, atc_speed=null, ddi_dirty=false, ufc_dirty=false, law=true, inhibited=false, surface=-1e9, station={ bearing:1, range:20000 }, computers={ one:true, two:true };
   let carrier_ols={ dy:20 }; const world_rate=()=>1, shown=[], mc=()=>computers, buses={ ac:true }, fed=()=>true, radios={ tacan:{ on:true }, ils:{ on:false, channel:11 }, link:{ on:false }, beacon:{ on:false } }, hotas={ paddle:false }, input={ pitch:0, roll:0, trim:0, lean:0 };
   const ownship={ pos:{ x:0, y:20+4+1200*0.3048, z:0 }, grounded:false, waving:false, speed:70, aoa:8.1, gauges:{ track:61*D2R } };
   let picture={ pitch:2, bank:0, heading:60, track:61, altitude:ownship.pos.y, vertical:0, cas:70, roll:0.01, rate:0.02, groove:{ along:13000-9, right:0, heading:60 } };
-  let pictured=0; const demonstration_picture=()=>{ pictured++; return picture; }, trim_law=()=>law, on_ground=()=>!!ownship.grounded, radalt_inhibited=()=>inhibited, ground_height=()=>surface, ddi_show=(d,p)=>shown.push([d,p]), tacan=()=>station;
+  let pictured=0; const approach_picture=()=>{ pictured++; return picture; }, trim_law=()=>law, on_ground=()=>!!ownship.grounded, radalt_inhibited=()=>inhibited, ground_height=()=>surface, ddi_show=(d,p)=>shown.push([d,p]), tacan=()=>station;
   const nav=navigate.fresh(1); navigate.ready(nav,{ x:0, z:0 }); nav.gps.error={ x:0, z:0 }; nav.ins.error={ x:0, z:0 }; nav.steer="tcn";
   const nav_sense=()=>({ dt:0, x:ownship.pos.x, z:ownship.pos.z, east:0, south:-70, tas:70, heading:60*D2R, pitch:0, bank:0, airborne:true, brake:false, power:true, radar:false, deck:false, tacan:null });`
 const state = /\nconst hold=autopilot\.fresh\(\), link=datalink\.fresh\(\); let coupled="";\nlet hold_was=false, onspeed_flag=false, onspeed_owed=false;[^\n]*\n/.exec(source)?.[0] ?? ''
@@ -148,11 +148,9 @@ describe('the frame', () => {
     const s = cockpit<Record<string, number>>('autopilot.engage(hold,autopilot_sense(null)); input.roll=0.4; input.lean=1; input.trim=1; autopilot_frame(1/60); return input;')
     expect([s.roll, s.lean, s.trim]).toEqual([0.4, 1, 0]); expect(s.pitch).not.toBe(0)
   })
-  it('takes every mode off with the paddle switch, and while the scripted pilot flies', () => {
-    for (const how of ['hotas.paddle=true;', 'demonstration={};']) {
-      const s = cockpit<unknown[]>(`autopilot.select(hold,"barometric",autopilot_sense(null)); hold.caution=200; ${how} input.pitch=0.1; autopilot_frame(1/60); return [hold.engaged, hold.modes.barometric, hold.caution, input.pitch];`)
-      expect(s, how).toEqual([false, false, -Infinity, 0.1])
-    }
+  it('takes every mode off with the paddle switch', () => {
+    const s = cockpit<unknown[]>('autopilot.select(hold,"barometric",autopilot_sense(null)); hold.caution=200; hotas.paddle=true; input.pitch=0.1; autopilot_frame(1/60); return [hold.engaged, hold.modes.barometric, hold.caution, input.pitch];')
+    expect(s).toEqual([false, false, -Infinity, 0.1])
   })
   // 2.9.2.1 note: the pitch trim is reset to on-speed anytime the autopilot is disengaged in the landing
   // configuration above 6 degrees. The core is asked once, and in a match the server's is owed the same.
@@ -239,8 +237,8 @@ describe('the frame', () => {
     expect(cockpit('pictured=0; autopilot_frame(1/60); return pictured;')).toBe(1)
     expect(cockpit('acl_select(); link.test=0; autopilot.engage(hold,autopilot_sense(null)); pictured=0; autopilot_frame(1/60); return pictured;')).toBe(1)
   })
-  it('runs in the step once the pilot\'s controls are read, ahead of the scripted pilot', () => {
-    expect(source).toMatch(/\n\tautopilot_frame\(dt\);[^\n]*\n\tif\(demonstration\) demonstration_drive\(dt\);/)
+  it('runs in the step once the pilot\'s controls are read', () => {
+    expect(source).toMatch(/\n\tif\(test_active\) test_drive\(\);[^\n]*\n\tautopilot_frame\(dt\);/)
   })
 })
 

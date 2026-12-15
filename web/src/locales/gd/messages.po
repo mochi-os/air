@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Reat teàrnaidh air bòrd"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "Casgan-adhair a-steach, sgòrnan airson 250 snaidhm"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "IONAD AN NÀMHAID"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "LEIS A' GHAOITH 600 TROIGH"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Cas na gaoithe: còmhnard aig 600', long 1NM bhon sgèith"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "Cas na gaoithe: còmhnard aig 600', long 1.2NM bhon sgèith"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "Rolladh gu clì"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Dèan còmhnard air cas na gaoithe: {heading}, 1NM ri taobh na luinge"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "Dèan còmhnard air cas na gaoithe: {heading}, 1.2NM ri taobh na luinge"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "Co-roinn"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Long ri taobh: claonadh 27-30°, tòisich sìos aig 200-300 FPM"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Air a losgadh sìos"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "Stalladh, rèiteachadh laighe (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Taobh an deis-bhùird: cùm 800'; break seachad air toiseach na luinge"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "Taobh an deis-bhùird: cùm 800'; break 1NM seachad air toiseach na luinge"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "An dìreadh as caise (Vx, putadh 100%)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "An dìreadh as caise (Vx, iar-losgadh)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "Deireadh na luinge ri taobh: claonadh 27-30°, tòisich sìos aig 250 FPM"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Bha e ro mhòr airson luchdadh suas. Thoir air falbh no lùghdaich faidhlichean is feuch ris a-rithist."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "An 135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "An 45: 325-375', tionndaidh a-steach don groove, {heading}, itealaich am ball le cumhachd"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "An 90: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "An 90: 450', 500 FPM; sùil luath air an long"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "Sgòrnan"
 msgid "Throttle down"
 msgstr "Sgòrnan sìos"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "Sgòrnan na thàmh; dubhan suas, solais dheth, paisg na sgiathan, tacsaich às an rathad"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "Sgòrnan suas"
@@ -4735,6 +4747,10 @@ msgstr "As fheàrr"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Ìre àrd"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "Beantainn: cumhachd MIL, chan e iar-losgadh"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "A' FEITHEAMH RI NÀMHAID"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Cum sùil"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Coimhead air bot ga itealaich"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

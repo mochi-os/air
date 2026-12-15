@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "着艦率"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "スピードブレーキ収納、250ノットに合わせてスロットル"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "敵機情報"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "ダウンウインド 600フィート"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "ダウンウインド: 600'で水平、艦は翼から1NM"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "ダウンウインド: 600'で水平、艦は翼から1.2NM"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "左ロール"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "ダウンウインドで水平: {heading}、艦から1NMアビーム"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "ダウンウインドで水平: {heading}、艦から1.2NMアビーム"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "共有"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "艦アビーム: バンク27-30°、200-300 FPMで降下開始"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "撃墜"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "失速、着陸形態 (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "右舷: 800'を維持; 艦首を過ぎたらブレイク"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "右舷: 800'を維持; 艦首を1NM過ぎたらブレイク"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "最急上昇 (Vx, 100%推力)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "最急上昇 (Vx, アフターバーナー)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "艦尾アビーム: バンク27-30°、250 FPMで降下開始"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "サイズが大きすぎてアップロードできませんでした。ファイルを削除するか縮小して、もう一度お試しください。"
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "45: 325-375'、グルーブへ旋回、{heading}、パワーでボールを飛ばす"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90: 450'、500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "90: 450'、500 FPM; 艦を素早く確認"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "スロットル"
 msgid "Throttle down"
 msgstr "スロットルダウン"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "スロットルアイドル; フック上げ、ライト消灯、主翼折りたたみ、タキシーで離脱"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "スロットルアップ"
@@ -4735,6 +4747,10 @@ msgstr "トップ"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "最上位"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "接地: MILパワー、アフターバーナーなし"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "対戦相手を待っています"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "ウォッチ"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "ボットの飛行を見る"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

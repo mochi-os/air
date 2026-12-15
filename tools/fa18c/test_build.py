@@ -90,6 +90,48 @@ class FairedTest(unittest.TestCase):
 		self.assertEqual(self.faired(knots, [0.0, 0.0, 0.0]), knots)
 
 
+class PressedTest(unittest.TestCase):
+	# A BRU-32's sway brace pad slid down its screw onto a round store (build.py
+	# pressed()): it meets the store's skin and goes no further, without
+	# Blender: python3 -I test_build.py PressedTest
+	@classmethod
+	def setUpClass(cls):
+		tree = ast.parse((HERE / "build.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "pressed"]
+		space = {"math": math}
+		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), space)
+		cls.pressed = staticmethod(space["pressed"])
+
+	def test_a_level_pad_meets_the_skin_at_its_inner_corner(self):
+		# the store's skin is highest under the pad's corner nearest its axis
+		r, top = 5.5, 8.33
+		slide = self.pressed([(1.7, 7.0), (3.51, 7.0)], r, top)
+		self.assertAlmostEqual(slide, top + r - math.sqrt(r * r - 1.7 * 1.7) - 7.0, places=9)
+
+	def test_a_slanted_pad_touches_without_entering(self):
+		# every point of the pad's edge, slid, is on or above the skin, and one
+		# is on it
+		r, top, edge = 5.5, 8.33, [(1.7, 7.08), (3.51, 7.51)]
+		slide = self.pressed(edge, r, top)
+		gaps = []
+		for k in range(201):
+			x = 1.7 + (3.51 - 1.7) * k / 200
+			d = 7.08 + (7.51 - 7.08) * k / 200 + slide
+			gaps.append(top + r - math.sqrt(r * r - x * x) - d)
+		self.assertGreaterEqual(min(gaps), -1e-9)
+		self.assertAlmostEqual(min(gaps), 0.0, places=6)
+
+	def test_a_wider_store_closes_the_pad_less(self):
+		edge = [(1.7, 7.08), (3.51, 7.51)]
+		slides = [self.pressed(edge, d / 2, 8.33) for d in range(9, 31)]
+		self.assertTrue(all(b <= a for a, b in zip(slides, slides[1:])))
+		self.assertGreater(slides[0], slides[-1])
+
+	def test_a_pad_beyond_the_store_or_already_on_it_stays(self):
+		self.assertEqual(self.pressed([(6.0, 7.0), (7.0, 7.0)], 5.5, 8.33), 0.0)
+		self.assertEqual(self.pressed([(1.0, 9.0), (2.0, 9.0)], 5.5, 8.33), 0.0)
+
+
 class ThinnedTest(unittest.TestCase):
 	# A gear joint's keys (build.py thinned(), sequenced()): read piecewise
 	# linearly, every point of the motion they stand for within the

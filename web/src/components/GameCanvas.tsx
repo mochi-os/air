@@ -222,16 +222,18 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   "Case I: fly up wake, {heading}, 800', 350 knots": msg({
     message: "Case I: fly up wake, {heading}, 800', 350 knots",
   }),
-  "Starboard side: hold 800'; break past bow": msg`Starboard side: hold 800'; break past bow`,
+  "Starboard side: hold 800'; break 1NM past bow": msg`Starboard side: hold 800'; break 1NM past bow`,
   'Break: level turn, throttle idle, boards out, pull 1 g per 100 knots': msg`Break: level turn, throttle idle, boards out, pull 1 g per 100 knots`,
-  'Roll out downwind: {heading}, 1NM abeam ship': msg({
-    message: 'Roll out downwind: {heading}, 1NM abeam ship',
+  'Boards in, throttle for 250 knots': msg`Boards in, throttle for 250 knots`,
+  'Roll out downwind: {heading}, 1.2NM abeam ship': msg({
+    message: 'Roll out downwind: {heading}, 1.2NM abeam ship',
   }),
   "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed": msg`Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed`,
   'Trim for amber light beside HUD (8.1° AOA), power for height': msg`Trim for amber light beside HUD (8.1° AOA), power for height`,
-  "Downwind: level at 600', ship 1NM off wing": msg`Downwind: level at 600', ship 1NM off wing`,
-  'Ship abeam: bank 27-30°, start down at 200-300 FPM': msg`Ship abeam: bank 27-30°, start down at 200-300 FPM`,
-  "The 90: 450', 500 FPM": msg`The 90: 450', 500 FPM`,
+  "Downwind: level at 600', ship 1.2NM off wing": msg`Downwind: level at 600', ship 1.2NM off wing`,
+  'Stern abeam: bank 27-30°, start down at 250 FPM': msg`Stern abeam: bank 27-30°, start down at 250 FPM`,
+  'The 135: 350 FPM': msg`The 135: 350 FPM`,
+  "The 90: 450', 500 FPM; quick look at ship": msg`The 90: 450', 500 FPM; quick look at ship`,
   "The 45: 325-375', roll into groove, {heading}, fly ball with power": msg({
     message:
       "The 45: 325-375', roll into groove, {heading}, fly ball with power",
@@ -262,6 +264,8 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
     }),
   "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM": msg`Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM`,
   'Ball call: answer, fly ball to touchdown': msg`Ball call: answer, fly ball to touchdown`,
+  'Touchdown: MIL power, not afterburner': msg`Touchdown: MIL power, not afterburner`,
+  'Throttle idle; hook up, lights off, fold wings, taxi clear': msg`Throttle idle; hook up, lights off, fold wings, taxi clear`,
   'Wave-off: full power, boards in, wings level, climb, {heading}': msg({
     message: 'Wave-off: full power, boards in, wings level, climb, {heading}',
   }),

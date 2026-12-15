@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Antas ng paglapag sa barko"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "Boards pasok, throttle para sa 250 knots"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "POSISYON NG KAAWAY"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "KASUNOD NG HANGIN 600 TALAMPAKAN"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Downwind: patag sa 600', barko 1NM mula sa pakpak"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "Downwind: patag sa 600', barko 1.2NM mula sa pakpak"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "Roll sa kaliwa"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Pumatag sa downwind: {heading}, 1NM kaabay ng barko"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "Pumatag sa downwind: {heading}, 1.2NM kaabay ng barko"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "Ibahagi"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Kaabay na ang barko: tumagilid 27-30°, simulan ang pagbaba sa 200-300 FPM"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Pinabagsak"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "Stall, ayos sa pag-landing (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Gawing starboard: panatilihin ang 800'; mag-break paglampas sa unahan ng barko"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "Gawing starboard: panatilihin ang 800'; mag-break 1NM paglampas sa unahan ng barko"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "Pinakamatarik na pag-akyat (Vx, 100% lakas)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Pinakamatarik na pag-akyat (Vx, afterburner)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "Kaabay na ang hulihan ng barko: tumagilid 27-30°, simulan ang pagbaba sa 250 FPM"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Masyadong malaki para i-upload. Alisin o paliitin ang mga file at subukang muli."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "Ang 135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "Ang 45: 325-375', pumasok sa groove, {heading}, sundan ang ball gamit ang lakas"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "Ang 90: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "Ang 90: 450', 500 FPM; mabilis na tingnan ang barko"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "Throttle"
 msgid "Throttle down"
 msgstr "Bawasan ang throttle"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "Throttle idle; hook pataas, patayin ang mga ilaw, itiklop ang mga pakpak, mag-taxi palabas ng runway"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "Dagdagan ang throttle"
@@ -4735,6 +4747,10 @@ msgstr "Pinakamahusay"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Pinakamataas na antas"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "Pagdapo: lakas MIL, hindi afterburner"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "NAGHIHINTAY NG KALABAN"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Manood"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Panoorin ang bot na lumipad"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

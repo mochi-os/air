@@ -112,8 +112,20 @@ describe('the Case I pattern does not coach a departure', () => {
     // of their own: the climb-out was told to hold 800' and break.
     expect(carrier).toMatch(/const low=feet<1150;/)
     expect(carrier).toMatch(/if\(low&&along>-1400&&along<\d+&&fdot>0\.3&&!hinted\[HINT\.brk\]\) hint\(HINT\.side\)/)
-    expect(carrier).toMatch(/if\(low&&range<950\) hint\(HINT\.brk\)/)
+    expect(carrier).toMatch(/if\(low&&fdot>0\.3&&along>SHIP\.length\/2\+1852&&lateral<1852\) hint\(HINT\.brk\)/)
     expect(carrier).toMatch(/if\(low&&down\) hint\(HINT\.donut\)/)
+  })
+
+  it('calls the break a mile past the bow, and still coaches the roll-out of a break flown short of it', () => {
+    expect(carrier).toMatch(/along>SHIP\.length\/2\+1852/) // the bow stands half her length ahead of her middle, where along is measured from
+    expect(carrier).toMatch(/if\(\(hinted\[HINT\.brk\]\|\|hinted\[HINT\.side\]\)&&fdot<-0\.7\) hint\(HINT\.roll,/)
+  })
+
+  it('calls the boards in and the power on as the break nears 250 knots, before the roll-out', () => {
+    expect(carrier).toMatch(/if\(\(hinted\[HINT\.brk\]\|\|hinted\[HINT\.side\]\)&&kt<265&&fdot<0\.9&&!hinted\[HINT\.roll\]\) hint\(HINT\.steady\);/)
+    expect(source).toMatch(/steady:"Boards in, throttle for 250 knots",/)
+    expect(source).toMatch(/const CIRCUIT=\[HINT\.brk,HINT\.steady,/) // re-armed with the circuit by a bolter or a wave-off
+    expect(source).toMatch(/HINT\.brk,HINT\.steady,HINT\.dirty/) // waits on the glass for the roll-out, as the break does
   })
 
   it('stops coaching the side once the jet is past the bow', () => {
@@ -131,8 +143,11 @@ describe('the break stands on the glass until the roll-out', () => {
     // in the frame it fired, and a break flown below 285 knots lost its line
     // to the dirty-up call the same way, on both surfaces.
     expect(runway).toMatch(/if\(\(hinted\[HINT\.brk\]&&fdot<-0\.7\)\|\|circuit\) hint\(HINT\.downwind,/)
-    expect(runway).toMatch(/if\(hinted\[HINT\.downwind\]&&kt<285&&!down\) hint\(HINT\.dirty\);/)
-    expect(carrier).toMatch(/if\(hinted\[HINT\.roll\]&&kt<285&&!down\) hint\(HINT\.form\);/)
+    // The roll-out line, carrying the downwind heading, is read for its five
+    // seconds first: below 285 knots the dirty-up call took the slot in the
+    // next frame, and the heading was never seen.
+    expect(runway).toMatch(/if\(hinted\[HINT\.downwind\]&&kt<285&&!down&&\(hint_key!==HINT\.downwind\|\|glance-hint_since>=HINT_DWELL\)\) hint\(HINT\.dirty\);/)
+    expect(carrier).toMatch(/if\(hinted\[HINT\.roll\]&&kt<285&&!down&&\(hint_key!==HINT\.roll\|\|glance-hint_since>=HINT_DWELL\)\) hint\(HINT\.form\);/)
   })
 
   it('retires only the lines a surface raised itself', () => {
@@ -290,7 +305,7 @@ describe('the catapult launch is coached, and owns the centre banner it replaced
     // The lines whose end the sets track from the pilot doing what they say.
     const waiting = source.match(/const WAITING=new Set\(\[([^\]]*)\]\)/)?.[1] ?? ''
     expect(waiting.split(',').map((key) => key.replace('HINT.', '')).sort()).toEqual(
-      ['align', 'bar', 'battery', 'brk', 'cleanup', 'crank', 'depart', 'dirty', 'flyaway', 'form', 'left', 'lineup', 'positive', 'rollout', 'rotate', 'salute', 'tension'], // the cold start's steps wait on the pilot too (#133)
+      ['align', 'bar', 'battery', 'brk', 'cleanup', 'crank', 'depart', 'dirty', 'flyaway', 'form', 'left', 'lineup', 'positive', 'rollout', 'rotate', 'salute', 'steady', 'stop', 'tension'], // the cold start's steps wait on the pilot too (#133)
     )
   })
 
@@ -469,5 +484,121 @@ describe('coaching is free flight\'s, and every departure start is coached', () 
     // A jet over the same ground that did not take off here is an arrival.
     expect(field('air', takeoff.slice(2)).flat()).toContain('initial')
     expect(field('apron', takeoff).flat()).not.toContain('initial')
+  })
+})
+
+// hints_carrier flown: the jet stood where the line belongs and the lines it
+// raised read back. The ship heads east (090), her centre at the origin, the
+// angled deck's landing line running 9° to port of her hull: final course 081.
+describe('the Case I final turn and the deck, flown', () => {
+  const D2R = Math.PI / 180
+  function rig() {
+    const env: Record<string, any> = {
+      hinting: '', hinted: {}, raised: [] as string[], hint_key: null, hint_since: 0, glance: 0, sim_time: 0, HINT_DWELL: 5,
+      HINT: Object.fromEntries(['touch', 'stop', 'side', 'brk', 'steady', 'roll', 'form', 'donut', 'wing', 'abeam', 'arc', 'ninety', 'forty', 'needle', 'slope', 'push', 'floor', 'level', 'gate', 'check'].map((k) => [k, k])),
+      CARRIER: { x: 0, z: 0 }, SHIP: { length: 332.6, landing: { line: [[-150, 18], [100, -22]] } },
+      carrier_world: (lx: number, lz: number) => ({ x: lx, z: lz }),   // her bow at +x (east), starboard at +z (south)
+      ownship: { pos: { x: 0, y: 0, z: 0 }, fwd: { x: 1, y: 0, z: 0 }, cas: 72, touch: null, trapped: false, speed: 0 },
+      grounded: false, gear: true, marshal: null,
+      ship_downwind: () => 270, ship_groove: () => 81,
+    }
+    env.on_ground = () => env.grounded
+    env.handle_down = () => env.gear
+    env.hint = (key: string) => { if (env.hinted[key]) return; env.hinted[key] = 1; env.hint_key = key; env.hint_since = env.glance; env.raised.push(key) }
+    env.hint_retire = (...keys: string[]) => { if (keys.includes(env.hint_key)) env.hint_key = null }
+    const carrier = new Function('env', `with(env){ ${body('hints_carrier').replace(/^unction/, 'function')}; return hints_carrier; }`)(env)
+    // Port of her centre `lateral` m, `along` m ahead of it, on compass
+    // heading `heading`, at `feet`.
+    const fly = (along: number, lateral: number, heading: number, feet: number) => {
+      env.ownship.pos = { x: along, y: feet / 3.28084, z: -lateral }
+      env.ownship.fwd = { x: Math.sin(heading * D2R), y: 0, z: -Math.cos(heading * D2R) }
+      carrier('case1')
+      return env.raised.at(-1)
+    }
+    return { env, fly }
+  }
+
+  it('starts the turn abeam her stern, not her middle', () => {
+    const { env, fly } = rig()
+    fly(0, 2200, 270, 600)
+    expect(env.hinted.abeam).toBeUndefined() // abeam her middle: the old line's place
+    fly(-120, 2200, 270, 600)
+    expect(env.hinted.abeam).toBeUndefined() // still short of the stern, 166 m aft of her middle
+    expect(fly(-200, 2200, 270, 600)).toBe('abeam')
+  })
+
+  it('calls the 135 and the 90 against the final approach course, not her hull', () => {
+    const { env, fly } = rig()
+    fly(-200, 2200, 270, 600)
+    fly(-400, 2100, 230, 560)
+    expect(env.hinted.arc).toBeUndefined() // 149° off the final course
+    expect(fly(-500, 2000, 212, 540)).toBe('arc') // 131° off it
+    // 200° is 110° off her hull, where the hull's 90 window had already
+    // opened, but 119° off the final course: no 90 yet.
+    fly(-700, 1700, 200, 500)
+    expect(env.hinted.ninety).toBeUndefined()
+    expect(fly(-900, 1300, 171, 450)).toBe('ninety') // 90° off the final course
+  })
+
+  it('calls MIL on the deck at the touchdown, and idle and the deck drill once the wire has held three seconds', () => {
+    const { env } = rig()
+    const carrier = () => {
+      env.raised.length = 0
+      new Function('env', `with(env){ ${body('hints_carrier').replace(/^unction/, 'function')}; return hints_carrier; }`)(env)('case1')
+      return env.raised.at(-1)
+    }
+    env.grounded = true
+    env.ownship.touch = { deck: true, t: 10 }
+    env.sim_time = 10.2
+    expect(carrier()).toBe('touch')
+    env.ownship.trapped = true
+    env.sim_time = 12.5
+    expect(carrier()).toBeUndefined() // MIL held through the three seconds
+    env.sim_time = 13.1
+    expect(carrier()).toBe('stop')
+    env.ownship.speed = 1 // rolled back on the wire, hook still down
+    carrier()
+    expect(env.hint_key).toBe('stop')
+    env.ownship.trapped = false
+    env.ownship.speed = 5 // hook up and taxiing clear
+    carrier()
+    expect(env.hint_key).toBeNull()
+  })
+
+  it('leaves a bolter airborne to its own line: no MIL call off the deck, no idle without the wire', () => {
+    const { env, fly } = rig()
+    env.ownship.touch = { deck: true, t: 10 }
+    env.sim_time = 10.5
+    fly(300, 0, 81, 100) // off the angled deck again inside the three seconds
+    expect(env.hinted.touch).toBeUndefined()
+    env.sim_time = 14
+    fly(900, -100, 81, 300)
+    expect(env.hinted.stop).toBeUndefined()
+  })
+
+  it('keeps the after-trap line until the jet taxis, and re-arms the turn and the deck lines with the circuit', () => {
+    expect(source).toMatch(/HINT\.form,HINT\.stop\]\)/) // WAITING
+    expect(source).toMatch(/const CIRCUIT=\[[^\]]*HINT\.abeam,HINT\.arc,HINT\.ninety,[^\]]*\]/)
+    expect(source).toMatch(/const CIRCUIT=\[[^\]]*HINT\.touch,HINT\.stop[^\]]*\]/)
+  })
+})
+
+describe('the recovery starts as the pre-flight leaves them', () => {
+  it('sets the radar altitude index to 370 ft for a carrier recovery', () => {
+    expect(source).toMatch(/law_index=st==="carrier"\?40:recovery_start\(\)\?370:200;/)
+    expect(source).toMatch(/function recovery_start\(\)\{ const st=mission_start\(\); return st==="case1"\|\|st==="case2"\|\|st==="case3"\|\|st==="groove"; \}/)
+  })
+
+  it('opens the Case I and groove starts on the HSI\'s 10 NM scale', () => {
+    expect(source).toMatch(/if\(st==="case1"\|\|st==="groove"\) hsi_state\.scale=10;/)
+    expect(source).toMatch(/const HSI_SCALES=\[5,10,20,40,80,160\];/)
+  })
+
+  it('starts Case I 300 m to starboard of her wake, parallel to it', () => {
+    const at = source.indexOf('else if(st==="case1"){')
+    const block = source.slice(at, source.indexOf('else if(st==="case2"){', at))
+    expect(block).toMatch(/const right=300;/)
+    expect(block).toMatch(/ownship\.pos\.set\(O\.x-hx\*dist-hz\*right, 245, O\.z-hz\*dist\+hx\*right\);/) // starboard of a hull heading (hx,hz) is (-hz,hx)
+    expect(block).toMatch(/ownship\.fwd\.set\(hx,0,hz\)/)
   })
 })

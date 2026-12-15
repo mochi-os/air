@@ -20,6 +20,8 @@ class StoresTest(unittest.TestCase):
 	def test_a_station_names_its_twin(self):
 		self.assertEqual(check.STATION.match("rail_2a").groups(), ("rail", "2", "a"))
 		self.assertEqual(check.STATION.match("tank_7").groups(), ("tank", "7", ""))
+		self.assertEqual(check.STATION.match("brace_8d").groups(), ("brace", "8", "d"))
+		self.assertEqual(check.STATION.match("ejector_3").groups(), ("ejector", "3", ""))
 		for name in ("flex_rail_left", "rail_tip", "wing_left", "gear_nose_door_left", "flex_pylon_2"):
 			self.assertIsNone(check.STATION.match(name), name)
 
@@ -1584,6 +1586,10 @@ class ShapeTest(unittest.TestCase):
 		self.assertEqual(check.carrier("pylon_5"), "fuselage")
 		self.assertEqual(check.carrier("pylon_3"), "wing_inner_left")
 		self.assertEqual(check.carrier("ejector_6"), "fuselage")
+		# a wing pylon's BRU-32 hangs in its pylon, its sway brace pads from it
+		self.assertEqual(check.carrier("ejector_8"), "pylon_8")
+		self.assertEqual(check.carrier("ejector_3"), "pylon_3")
+		self.assertEqual(check.carrier("brace_2c"), "ejector_2")
 
 	def test_seated_over_a_hole_in_the_skin(self):
 		# the skin a fin's root encloses is not built (hidden.py): a foot over

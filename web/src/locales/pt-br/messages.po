@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Taxa de pouso a bordo"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "Freios aerodinâmicos recolhidos, manete para 250 nós"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "POSIÇÃO DO INIMIGO"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "SOTAVENTO 600 PÉS"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Perna do vento: nivelado a 600', navio a 1NM da asa"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "Perna do vento: nivelado a 600', navio a 1.2NM da asa"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "Rolagem para a esquerda"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Nivelar na perna do vento: {heading}, 1NM do través do navio"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "Nivelar na perna do vento: {heading}, 1.2NM do través do navio"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "Compartilhar"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Navio no través: inclinar 27-30°, iniciar a descida a 200-300 FPM"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Abatido"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "Estol, configuração de pouso (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Bordo de boreste: manter 800'; break após a proa"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "Bordo de boreste: manter 800'; break 1NM após a proa"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "Subida mais íngreme (Vx, 100% empuxo)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Subida mais íngreme (Vx, pós-combustor)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "Popa no través: inclinar 27-30°, iniciar a descida a 250 FPM"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Era grande demais para enviar. Remova ou reduza arquivos e tente novamente."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "A 135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "A 45: 325-375', entrar no groove, {heading}, voar o ball com potência"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "A 90: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "A 90: 450', 500 FPM; olhada rápida no navio"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "Acelerador"
 msgid "Throttle down"
 msgstr "Reduzir acelerador"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "Manete em marcha lenta; gancho em cima, luzes apagadas, dobrar as asas, taxiar para fora da pista"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "Aumentar acelerador"
@@ -4735,6 +4747,10 @@ msgstr "Melhores"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Nível superior"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "Toque: potência MIL, sem pós-combustão"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "AGUARDANDO OPONENTE"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Observar"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Ver um bot pilotando"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

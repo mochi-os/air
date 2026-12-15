@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "கப்பலில் தரையிறங்கும் விகிதம்"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "காற்றுத் தடுப்புகள் உள்ளே, 250 நாட்டுக்கு த்ரொட்டில்"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "எதிரி இருப்பிடம்"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "டவுன்விண்ட் 600 அடி"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "டவுன்விண்ட்: 600' இல் நிலை, கப்பல் இறக்கையிலிருந்து 1NM"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "டவுன்விண்ட்: 600' இல் நிலை, கப்பல் இறக்கையிலிருந்து 1.2NM"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "ரோல் இடப்புறம்"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "டவுன்விண்டில் நேராக்கு: {heading}, கப்பலுக்கு நேராக 1NM"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "டவுன்விண்டில் நேராக்கு: {heading}, கப்பலுக்கு நேராக 1.2NM"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "பகிர்"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "கப்பல் நேராக: 27-30° சாய், 200-300 FPM இல் இறங்கத் தொடங்கு"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "சுட்டு வீழ்த்தப்பட்டது"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "ஸ்டால், தரையிறங்கும் அமைப்பு (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "கப்பலின் வலது பக்கம்: 800' வை; முன்பகுதியைக் கடந்ததும் பிரேக்"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "கப்பலின் வலது பக்கம்: 800' வை; முன்பகுதியை 1NM கடந்ததும் பிரேக்"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "மிகச் செங்குத்தான ஏற்றம் (Vx
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "மிகச் செங்குத்தான ஏற்றம் (Vx, ஆஃப்டர்பர்னர்)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "கப்பலின் பின்பகுதி நேராக: 27-30° சாய், 250 FPM இல் இறங்கத் தொடங்கு"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "பதிவேற்ற முடியாத அளவு பெரியது. கோப்புகளை நீக்கவும் அல்லது சிறிதாக்கி மீண்டும் முயற்சிக்கவும்."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "45: 325-375', க்ரூவ்வில் நுழை, {heading}, சக்தியுடன் பந்தைப் பின்தொடர்"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "90: 450', 500 FPM; கப்பலை விரைவாகப் பார்"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "த்ரொட்டில்"
 msgid "Throttle down"
 msgstr "த்ரொட்டில் குறைக்க"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "த்ரொட்டில் குறைந்தபட்சம்; கொக்கி மேலே, விளக்குகளை அணை, இறக்கைகளை மடி, ஓடுபாதையை விட்டு விலகு"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "த்ரொட்டில் அதிகரிக்க"
@@ -4735,6 +4747,10 @@ msgstr "சிறந்தவை"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "உச்ச நிலை"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "தரையிறக்கம்: MIL சக்தி, ஆஃப்டர்பர்னர் வேண்டாம்"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "எதிராளிக்காகக் காத்திருக�
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "பார்"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "பாட் பறப்பதைப் பாருங்கள்"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

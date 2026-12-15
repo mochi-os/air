@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "פּראָצענט לאַנדונגען אויפֿן שיף"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "לופֿטברעמזן אַרײַן, גאַז פֿאַר 250 קנאָטן"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "פּאָזיציע פֿונעם שונא"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "מיטן װינט 600 פֿוס"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "מיטווינט: גלײַך אויף 600', שיף 1NM פֿונעם פֿליגל"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "מיטווינט: גלײַך אויף 600', שיף 1.2NM פֿונעם פֿליגל"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "ראָל לינקס"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "גלײַך זיך אויס אויף מיטווינט: {heading}, 1NM אַקעגן דער שיף"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "גלײַך זיך אויס אויף מיטווינט: {heading}, 1.2NM אַקעגן דער שיף"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "טיילן"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "שיף אַקעגן: נייג 27-30°, הייב אָן נידערן מיט 200-300 FPM"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "אַראָפּגעשאָסן"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "הייב־פֿאַרלוסט, לאַנדונג־סטעלונג (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "רעכטער באָרט: האַלט 800'; מאַך אַ שאַרפֿן דריי נאָכן פֿאָדערשפּיץ"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "רעכטער באָרט: האַלט 800'; מאַך אַ שאַרפֿן דריי 1NM נאָכן פֿאָדערשפּיץ"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "שטײַלסטע שטײַגונג (Vx, 100% שטופּקראַפֿט)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "שטײַלסטע שטײַגונג (Vx, נאָכברענער)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "הינטערשפּיץ אַקעגן: נייג 27-30°, הייב אָן נידערן מיט 250 FPM"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "עס איז געווען צו גרויס אַרויפֿצולאָדן. נעמט אַראָפּ אָדער פֿאַרקלענערט טעקעס און פּרוּווט נאָך אַ מאָל."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "45: 325-375', דריי אַרײַן אין דער לאַנדונג־ליניע, {heading}, פֿלי דעם באַלל מיט גאַז"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "90: 450', 500 FPM; אַ גיכער קוק אויף דער שיף"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "גאַז"
 msgid "Throttle down"
 msgstr "גאַז אַראָפּ"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "גאַז אויף מינימום; האָק אַרויף, ליכטער אויס, פֿאַלט די פֿליגל, פֿאָר אַוועק פֿון דער לאַנדבאַן"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "גאַז אַרויף"
@@ -4735,6 +4747,10 @@ msgstr "בעסטע"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "אויבער־ניוואָ"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "אָנריר: MIL קראַפֿט, ניט קיין נאָכברענער"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "וואַרטן אויפֿן קעגנער"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "נאָכקוק"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "זען ווי אַ באָט פֿליט"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

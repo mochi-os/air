@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Kemaga qo‘nish ulushi"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "Tormozlar ichkariga, gaz 250 tugun uchun"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "DUSHMAN JOYLASHUVI"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "SHAMOL BO'YLAB 600 FUT"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Shamol ostida: 600' da gorizontal, kema qanotdan 1NM"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "Shamol ostida: 600' da gorizontal, kema qanotdan 1.2NM"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "Kren chapga"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Shamol ostiga chiq: {heading}, kema roʻparasida 1NM"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "Shamol ostiga chiq: {heading}, kema roʻparasida 1.2NM"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "Ulashish"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Kema roʻparada: qiyalik 27-30°, 200-300 FPM bilan pasayishni boshla"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Urib tushirildi"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "Uzilish, qo'nish konfiguratsiyasi (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Oʻng bort: 800' ushla; kema burnidan oʻtib break qil"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "Oʻng bort: 800' ushla; kema burnidan 1NM oʻtib break qil"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "Eng tik ko'tarilish (Vx, 100% tortish kuchi)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Eng tik ko'tarilish (Vx, forsaj)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "Kema orqasi roʻparada: qiyalik 27-30°, 250 FPM bilan pasayishni boshla"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Yuklash uchun juda katta edi. Fayllarni olib tashlang yoki kichraytiring va qayta urinib ko‘ring."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "45: 325-375', qoʻnish toʻgʻri chizigʻiga burul, {heading}, gaz bilan ball boʻyicha uch"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "90: 450', 500 FPM; kemaga tez qarab ol"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "Gaz"
 msgid "Throttle down"
 msgstr "Gazni kamaytirish"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "Gaz boʻsh; ilgak yuqoriga, chiroqlarni oʻchir, qanotlarni bukla, yoʻlakdan chiq"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "Gazni oshirish"
@@ -4735,6 +4747,10 @@ msgstr "Eng yaxshi"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Yuqori daraja"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "Gʻildirak tegdi: MIL quvvat, forsajsiz"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "RAQIB KUTILMOQDA"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Kuzatish"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Bot uchishini tomosha qilish"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

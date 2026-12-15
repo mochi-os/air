@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Rata tal-inżul abbord"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "Brejkijiet tal-arja ġewwa, throttle għal 250 nott"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "POŻIZZJONI TAL-GĦADU"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "MAR-RIĦ 600 PIED"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Downwind: livellat f'600', il-vapur 1NM mill-ġewnaħ"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "Downwind: livellat f'600', il-vapur 1.2NM mill-ġewnaħ"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "Roll lejn ix-xellug"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Illivella downwind: {heading}, 1NM ħdejn il-vapur"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "Illivella downwind: {heading}, 1.2NM ħdejn il-vapur"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "Aqsam"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Vapur ħdejk: mejjel 27-30°, ibda nieżel b'200-300 FPM"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Imwaqqa'"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "Stall, konfigurazzjoni tal-inżul (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Naħa tal-lemin tal-vapur: żomm 800'; break wara l-pruwa"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "Naħa tal-lemin tal-vapur: żomm 800'; break 1NM wara l-pruwa"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "L-aktar tlugħ wieqaf (Vx, 100% spinta)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "L-aktar tlugħ wieqaf (Vx, postkombustjoni)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "Poppa ħdejk: mejjel 27-30°, ibda nieżel b'250 FPM"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Kien kbir wisq biex jittella'. Neħħi jew ċekken fajls u erġa' pprova."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "Id-135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "Il-45: 325-375', dur fil-groove, {heading}, tir il-ball bil-qawwa"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "Id-90: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "Id-90: 450', 500 FPM; ħarsa malajr lejn il-vapur"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "Aċċeleratur"
 msgid "Throttle down"
 msgstr "Naqqas it-throttle"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "Throttle għall-minimu; ganċ 'il fuq, itfi d-dawlijiet, itwi l-ġwienaħ, taxi 'l barra"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "Żid it-throttle"
@@ -4735,6 +4747,10 @@ msgstr "L-aqwa"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Livell ta' fuq"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "Inżul: qawwa MIL, mhux afterburner"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "STENNIJA GĦALL-AVVERSARJU"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Segwi"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Ara bot itajjarha"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

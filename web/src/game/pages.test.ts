@@ -263,7 +263,7 @@ function repeat(o: Repeat = {}): Shown {
   // the scratch and the fixed field ddi_hud and hud_pitch keep beside them
   const scratch = ['DDI_PPD', 'DDI_BORE', '_ddi_path', '_ddi_fpm', '_pitch_dir'].map((n) => new RegExp(`\\n(?:const|let) ${n}=[^\\n]*\\n`).exec(source)![0]).join('')
   return new Function('THREE', 'ownship', 'navigate', `const mc=()=>({ one:true, two:true }), fed=()=>true, fpas={ climb:false }; const hold={ engaged:false, modes:{ attitude:false, select:false, barometric:false, radar:false, coupled:false }, source:"track", caution:-Infinity, flash:-Infinity }, link={ selected:false, five:null, six:null }, autopilot={ cue:()=>false, cautions:()=>[], advisories:()=>[] }, hud_link=()=>"", hud_coupled=()=>""; let coupled=""; const D2R=Math.PI/180, HH=900, reference=${JSON.stringify(o.reference ?? 'auto')}, world_up=new THREE.Vector3(0,1,0), master=${JSON.stringify(o.master ?? 'nav')}, caged=false, declutter=${o.declutter ?? 0};
-    const law_active=false, hud_cue="", sim_time=0, glance=0, carrier_ols=false, CARRIER={ x:0, z:0 }, SHIP={ ident:"NIM" }, atc_on=${!!o.atc}, atc_flash=-99, steering=-1, amraam_visual=false, peak_g=1, last_out=null, STATE={ mach:0 };
+    const law_active=false, hud_cue="", sim_time=0, glance=0, carrier_ols=false, CARRIER={ x:0, z:0 }, SHIP={ ident:"NIM" }, atc_on=${!!o.atc}, atc_flash=-99, steering=-1, lever_wait=false, amraam_visual=false, peak_g=1, last_out=null, STATE={ mach:0 };
     let baro_armed=false, baro_shown=-99, baro_flash=false, baro_set=2992, baro_last=2992;
     const baro_error=()=>0, altitude_reading=()=>(${o.reading ?? '{ feet:9843, radar:false, fallback:false }'}), approach_deviation=()=>null, hud_target=()=>null, wrap_distance=()=>0, wrap_axis=(v)=>v;
     const cheat=()=>false, translate=(s)=>s, timer_text=()=>"", tacan=()=>({ slant:0 }), hud_launch_zone=()=>{}, surfaced=()=>${!!o.surface}, agr=null, hud_priority=false, aiming=${o.aiming ?? (o.gun ? '{ gun:true }' : 'null')}, hud_bombing=()=>(${o.bombing ?? 'null'}), aim_breakaway=()=>false;
@@ -2074,7 +2074,7 @@ describe('the UFC pushbuttons', () => {
     expect([pressed.length, actions]).toEqual([23, ['atc']]) // the throttle's ATC button, not the UFC's A/P
     expect(source).toMatch(/if\(ch===key_of\("atc"\)\)\{ hotas\.atc=glance; pit_press\("atc",0\); \}/)
     expect(source).toMatch(/case "atc": if\(atc_on\)\{ atc_on=false; atc_flash=-Infinity; \} else \{ const mode=atc_engage\(\); if\(mode\)\{ atc_on=true;/)
-    expect(source).toMatch(/law_primary=false; law_disabled=false; law_index=st==="carrier"\?40:200;/)
+    expect(source).toMatch(/law_primary=false; law_disabled=false; law_index=st==="carrier"\?40:recovery_start\(\)\?370:200;/)
     expect(source).toMatch(/ufc\.func=""; ufc\.entry=""; ufc\.error=false; ufc\.blink=0; ufc_dirty=true; Object\.assign\(radios,radios_tuned\(\)\); emcon_set\(false\);/)
   })
 })
@@ -2106,8 +2106,9 @@ describe('the radar silence the game reads', () => {
     const reads = source.split('\n').filter((l) => /RADAR\.sil\b/.test(l)).map((l) => l.replace(/\s*\/\/.*$/, '').trim())
     expect(reads).toEqual([
       'if(pb===8){ RADAR.sil=!RADAR.sil; return true; }',
-      'if(pb===8){ RADAR.sil=!RADAR.sil; return true; }',   // the A/G format's (map_press, ddi_surface)
-      'ddi_legend(x,8,"SIL",true,RADAR.sil);',
+      'if(pb===8){ if(p.mode==="ta") return false; RADAR.sil=!RADAR.sil; return true; }',   // the A/G format's (map_press, ddi_surface): SIL is inert in TA, which transmits (#49)
+      'if(pb===6){ p.cycle(); if(p.mode==="ta") RADAR.sil=false; done=true; }',
+      'if(p.mode!=="ta") ddi_legend(x,8,"SIL",true,RADAR.sil);',
       'if(RADAR.sil){ x.font="22px monospace"; x.textAlign="center"; x.fillStyle="#39e07a"; x.fillText("SIL",256,108); } }',
       'ddi_legend(x,8,"SIL",true,RADAR.sil);',
       'if(RADAR.sil){ x.font="22px monospace"; x.textAlign="center"; x.fillText("SIL",256,108); }',
@@ -2117,7 +2118,7 @@ describe('the radar silence the game reads', () => {
       'if(RADAR.sil) rows.push([GR,"SIL"]);',
       'RADAR.sil=false; RADAR.width=0; RADAR.bars=bvr_start()?1:2; RADAR.stt=null; RADAR.ls=null; RADAR.memory=0; RADAR.auto=false; RADAR.acm="bst";',
     ])
-    expect(source.match(/RADAR\.silent\(\)/g)?.length).toBe(23) // the twenty-third: whether the HUD's designation can range along its line (hud_ground, #21); the twenty-first and twenty-second: whether a round of ours was fired on a trackfile, and whether that file still feeds the weapon view's box and countdown (fired_on, tracked, #309); the eighteenth to twentieth: whether the ground picture sweeps, can be designated on, and draws its sweep (map_step, map_designate, ddi_surface); the seventeenth: whether air-to-ground ranging measures anything (radar_agr); the sixteenth: whether a lock formed since the radar last stepped hands a round its first fix (#221); the tenth: whether the radar can give an inflight alignment its velocities; the eleventh: whether the ACM cone skips a jet in the clutter notch; the twelfth: whether RWS acquires for a missile by itself (#326); the thirteenth: whether acquire leaves a lock held outside the ACM conditions; the fourteenth: the radar picture a replay draws, for the replay probe; the fifteenth: whether our STT on the single-player bandit reaches its brain as a spike (#246)
+    expect(source.match(/RADAR\.silent\(\)/g)?.length).toBe(24) // the twenty-fourth: whether the sensor switch tracks on the A/G format (map_acquire, #49); the twenty-third: whether the HUD's designation can range along its line (hud_ground, #21); the twenty-first and twenty-second: whether a round of ours was fired on a trackfile, and whether that file still feeds the weapon view's box and countdown (fired_on, tracked, #309); the eighteenth to twentieth: whether the ground picture sweeps, can be designated on, and draws its sweep (map_step, map_designate, ddi_surface); the seventeenth: whether air-to-ground ranging measures anything (radar_agr); the sixteenth: whether a lock formed since the radar last stepped hands a round its first fix (#221); the tenth: whether the radar can give an inflight alignment its velocities; the eleventh: whether the ACM cone skips a jet in the clutter notch; the twelfth: whether RWS acquires for a missile by itself (#326); the thirteenth: whether acquire leaves a lock held outside the ACM conditions; the fourteenth: the radar picture a replay draws, for the replay probe; the fifteenth: whether our STT on the single-player bandit reaches its brain as a spike (#246)
   })
 })
 

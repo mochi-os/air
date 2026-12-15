@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { CLICK, GLASS_LIFT, LAMP_LIFT, NOTCH, REACH, WINDOWS, disc, fit, fly, glass, local, pane, pick, press, release, rings, shade, shine, sight, step, turn, wheel, wired, type Control, type Lamp, type Points, type Ring } from './cockpit'
+import { CLICK, GLASS_LIFT, LAMP_LIFT, NOTCH, REACH, WINDOWS, disc, fit, fly, follow, glass, local, pane, pick, press, release, rings, shade, shine, sight, step, turn, wheel, wired, type Control, type Lamp, type Points, type Ring } from './cockpit'
 
 // A pilot's eye at the origin looking forward (+x), a 1000 x 500 screen.
 function camera(fov = 45): THREE.PerspectiveCamera {
@@ -109,6 +109,25 @@ describe('rings', () => {
     c.lookAt(-1, 0, 0)
     c.updateMatrixWorld(true)
     expect(rings(nodes, points, c, 1000, 500)).toEqual([])
+  })
+})
+
+// follow: one grip's ring found again where its joint has carried it, as
+// rings finds it, with no sight line (#23)
+describe('follow', () => {
+  it("finds one grip's ring where its joint has carried it, and none for a grip unknown or behind the eye", () => {
+    const { nodes, points } = panel(), f = { nodes, points } as never, c = camera()
+    const knob = nodes.get('knob')!
+    knob.position.set(1, 0.05, -0.02)
+    knob.parent!.updateMatrixWorld(true)
+    const ring = follow(f, c, 1000, 500, 'knob')
+    expect(ring).toEqual(rings(nodes, points, c, 1000, 500).find((r) => r.name === 'knob'))
+    expect(ring!.y).toBeLessThan(250) // carried up with its joint
+    expect(follow(f, c, 1000, 500, 'toggle')!.name).toBe('toggle')
+    expect(follow(f, c, 1000, 500, 'nothing')).toBeNull()
+    knob.position.set(-1, 0, 0)
+    knob.parent!.updateMatrixWorld(true)
+    expect(follow(f, c, 1000, 500, 'knob')).toBeNull()
   })
 })
 
@@ -630,6 +649,27 @@ describe('local', () => {
     expect(seen).toBeDefined()
     expect(hit?.point.distanceTo(seen.point)).toBeLessThan(1e-6)
     expect(world.panels.bindMode).toBe(THREE.DetachedBindMode)
+  })
+
+  it('reads a cast and its bounds through one swap of the matrix it skins back by, not one a vertex', () => {
+    const world = cockpit(13000)
+    expect(local(world.root)).toBe(true)
+    const own = world.panels.bindMatrixInverse, equals = THREE.Matrix4.prototype.equals
+    let checks = 0
+    THREE.Matrix4.prototype.equals = function (this: THREE.Matrix4, m: THREE.Matrix4) { checks++; return equals.call(this, m) }
+    try {
+      const count = (read: () => void) => { checks = 0; read(); return checks }
+      const from = world.eye.getWorldPosition(new THREE.Vector3()), to = world.panels.getVertexPosition(0, new THREE.Vector3()).applyMatrix4(world.panels.matrixWorld)
+      const ray = new THREE.Raycaster(from, to.sub(from).normalize())
+      expect(count(() => ray.intersectObject(world.panels))).toBe(1) // its bounds found and its triangles cast, six vertices read
+      expect(count(() => ray.intersectObject(world.panels))).toBe(1)
+      expect(count(() => world.panels.computeBoundingBox())).toBe(1)
+      expect(count(() => world.panels.computeBoundingSphere())).toBe(1)
+      expect(count(() => world.panels.getVertexPosition(2, new THREE.Vector3()))).toBe(1) // a vertex read alone, as the legends' are
+    } finally {
+      THREE.Matrix4.prototype.equals = equals
+    }
+    expect(world.panels.bindMatrixInverse).toBe(own) // the mesh's own, put back
   })
 
   it('leaves a skeleton skinning in the world when its meshes hang apart, and says so', () => {

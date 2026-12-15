@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Pardale maandumise määr"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "Õhupidurid sisse, gaas 250 sõlme jaoks"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "BANDIIDI ASUKOHT"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "ALLATUULT 600 JALGA"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Allatuule sirge: tasandu 600', laev 1NM tiivast"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "Allatuule sirge: tasandu 600', laev 1.2NM tiivast"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "Kalle vasakule"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Tasandu allatuule sirgel: {heading}, 1NM laeva traaversil"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "Tasandu allatuule sirgel: {heading}, 1.2NM laeva traaversil"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "Jaga"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Laev traaversil: kalle 27-30°, alusta laskumist 200-300 FPM"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Alla tulistatud"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "Stall, maandumiskonfiguratsioon (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Tüürpoordi pool: hoia 800'; alusta break'i pärast vööri"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "Tüürpoordi pool: hoia 800'; alusta break'i 1NM pärast vööri"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "Järsim tõus (Vx, 100% tõukejõud)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Järsim tõus (Vx, järelpõleti)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "Ahter traaversil: kalle 27-30°, alusta laskumist 250 FPM"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "See oli üleslaadimiseks liiga suur. Eemaldage või vähendage faile ja proovige uuesti."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "45: 325-375', pööra groove'i, {heading}, lenda balli võimsusega"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "90: 450', 500 FPM; kiire pilk laevale"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "Gaas"
 msgid "Throttle down"
 msgstr "Gaasi maha"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "Gaas tühikäigule; konks üles, tuled kustu, tiivad kokku, ruleeri eemale"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "Gaasi juurde"
@@ -4735,6 +4747,10 @@ msgstr "Parimad"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Tipptase"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "Maandumine: MIL-võimsus, mitte järelpõleti"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "VASTASE OOTEL"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Jälgi"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Vaata, kuidas bot seda lendab"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

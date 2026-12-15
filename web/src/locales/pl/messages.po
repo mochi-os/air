@@ -731,6 +731,10 @@ msgid "Boarding rate"
 msgstr "Odsetek lądowań na pokładzie"
 
 #: src/components/GameCanvas.tsx
+msgid "Boards in, throttle for 250 knots"
+msgstr "Hamulce schowane, gaz na 250 węzłów"
+
+#: src/components/GameCanvas.tsx
 msgid "BOGEY DOPE"
 msgstr "POZYCJA WROGA"
 
@@ -1687,8 +1691,8 @@ msgid "DOWNWIND 600 FEET"
 msgstr "Z WIATREM 600 STÓP"
 
 #: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Z wiatrem: poziomo na 600', okręt 1NM od skrzydła"
+msgid "Downwind: level at 600', ship 1.2NM off wing"
+msgstr "Z wiatrem: poziomo na 600', okręt 1.2NM od skrzydła"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -4006,8 +4010,8 @@ msgid "Roll left"
 msgstr "Przechylenie w lewo"
 
 #: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Wyjdź na prostą z wiatrem: {heading}, 1NM na trawersie okrętu"
+msgid "Roll out downwind: {heading}, 1.2NM abeam ship"
+msgstr "Wyjdź na prostą z wiatrem: {heading}, 1.2NM na trawersie okrętu"
 
 #: src/components/GameCanvas.tsx
 msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
@@ -4283,10 +4287,6 @@ msgid "Share"
 msgstr "Udostępnij"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Okręt na trawersie: przechylenie 27-30°, zacznij zniżanie 200-300 FPM"
-
-#: src/components/GameCanvas.tsx
 msgid "Shot down"
 msgstr "Zestrzelony"
 
@@ -4421,8 +4421,8 @@ msgid "Stall, landing config (Vs0)"
 msgstr "Przeciągnięcie, konfiguracja do lądowania (Vs0)"
 
 #: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Prawa burta: utrzymuj 800'; break po minięciu dziobu"
+msgid "Starboard side: hold 800'; break 1NM past bow"
+msgstr "Prawa burta: utrzymuj 800'; break 1NM po minięciu dziobu"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4439,6 +4439,10 @@ msgstr "Najbardziej strome wznoszenie (Vx, 100% ciągu)"
 #: src/components/MissionSetup.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Najbardziej strome wznoszenie (Vx, dopalacz)"
+
+#: src/components/GameCanvas.tsx
+msgid "Stern abeam: bank 27-30°, start down at 250 FPM"
+msgstr "Rufa na trawersie: przechylenie 27-30°, zacznij zniżanie 250 FPM"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -4577,12 +4581,16 @@ msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "To było za duże do przesłania. Usuń lub zmniejsz pliki i spróbuj ponownie."
 
 #: src/components/GameCanvas.tsx
+msgid "The 135: 350 FPM"
+msgstr "Pozycja 135: 350 FPM"
+
+#: src/components/GameCanvas.tsx
 msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
 msgstr "Pozycja 45: 325-375', wejdź w groove, {heading}, leć na ball mocą"
 
 #: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "Pozycja 90: 450', 500 FPM"
+msgid "The 90: 450', 500 FPM; quick look at ship"
+msgstr "Pozycja 90: 450', 500 FPM; szybki rzut oka na okręt"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
@@ -4665,6 +4673,10 @@ msgstr "Przepustnica"
 msgid "Throttle down"
 msgstr "Zmniejsz przepustnicę"
 
+#: src/components/GameCanvas.tsx
+msgid "Throttle idle; hook up, lights off, fold wings, taxi clear"
+msgstr "Gaz na jałowy; hak schowany, zgaś światła, złóż skrzydła, odkołuj"
+
 #: src/components/SettingsDialog.tsx
 msgid "Throttle up"
 msgstr "Zwiększ przepustnicę"
@@ -4735,6 +4747,10 @@ msgstr "Najlepsze"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Najwyższy poziom"
+
+#: src/components/GameCanvas.tsx
+msgid "Touchdown: MIL power, not afterburner"
+msgstr "Przyziemienie: moc MIL, nie dopalacz"
 
 #: src/components/GameCanvas.tsx
 msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
@@ -5006,10 +5022,6 @@ msgstr "OCZEKIWANIE NA PRZECIWNIKA"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Obserwuj"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Zobacz, jak leci bot"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"

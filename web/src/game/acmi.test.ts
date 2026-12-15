@@ -2171,11 +2171,11 @@ describe('landing', () => {
 
   // The two frames' signs, against a jet placed by hand: the debrief reads
   // these numbers as truth, and a flipped sign reads as a coherent wrong pass.
-  const frames = (carrier: object | null, airport: object | null, p: { x: number; y: number; z: number }) =>
+  const frames = (carrier: object | null, airport: object | null, p: { x: number; y: number; z: number }, shift = 0) =>
     new Function(
-      'carrier_ols', 'airports', 'ship_glide', 'PAPI_AT', 'TAKEOFF_AT', 'PAPI_LIFT', 'FINAL', 'D2R', 'p',
-      `${lift('ols_dev')}}\n${lift('landing_frames')}\nreturn landing_frames(p);` // ols_dev closes on a line of its own, which lift leaves out
-    )(carrier, airport ? [airport] : [], glide, 320, 55, 0.75, { slope: 3 }, Math.PI / 180, p) as {
+      'carrier_ols', 'airports', 'ship_glide', 'PAPI_AT', 'TAKEOFF_AT', 'PAPI_LIFT', 'FINAL', 'D2R', 'p', 'earth_point', 'earth_vector', 'theatre',
+      `${lift('ols_dev')}}\n${lift('runway_aim')}\n${lift('landing_frames')}\nreturn landing_frames(p);` // ols_dev closes on a line of its own, which lift leaves out
+    )(carrier, airport ? [airport] : [], glide, 320, 55, 0.75, { slope: 3 }, Math.PI / 180, p, (_: unknown, v: { x: number }) => ({ ...v, x: v.x + shift }), (_: unknown, v: object) => ({ ...v }), {}) as {
       surface: string; along: number; deviation: number; right: number; dx: number; dz: number
     }[]
 
@@ -2203,6 +2203,10 @@ describe('landing', () => {
     expect(a.right).toBeCloseTo(-5, 6) // west of the line, landing north: left
     const [low] = frames(null, ap, { x: 0, y: 20, z: 735 })
     expect(low.deviation).toBeLessThan(0)
+    // the frame flown settled 500 m west of the chart the field is laid in: the field stands 500 m east in it
+    const [moved] = frames(null, ap, { x: 495, y: 0.75 + Math.tan((3 * Math.PI) / 180) * 1000, z: -265 + 1000 }, 500)
+    expect(moved.along).toBeCloseTo(1000, 6)
+    expect(moved.right).toBeCloseTo(-5, 6)
   })
 
   it('is fed by the engine, the touchdown recorded before the verdict can end the flight', () => {

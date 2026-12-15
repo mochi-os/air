@@ -7,8 +7,8 @@
 // bandit's brain once a frame. The client flies the rounds, so it is the only
 // source of truth the brain has for them.
 
-export const MENACE_STRIDE = 8 // words per round
-export const MENACE_MOST = 56 // seven rounds; the brain needs the picture, not the census
+export const MENACE_STRIDE = 10 // words per round, as the core's air.Stride
+export const MENACE_MOST = 70 // seven rounds; the brain needs the picture, not the census
 
 // Phase sentinels for the eighth word. A radar round carries its real guidance
 // phase (0 and up); a heater has none, so the slot carries its fate instead.
@@ -24,6 +24,8 @@ export interface Round {
   loose?: boolean
   blind?: number
   life?: number // its time left; at or below zero it is spent (#302)
+  shot?: number // the launches its pool slot has flown, this one included
+  flew?: number // seconds since its launch
   px: number
   py: number
   pz: number
@@ -42,7 +44,10 @@ export function phase(round: Round): number {
 }
 
 // words builds the declaration: position, velocity, shooter (0 the player, 1
-// the bandit), phase. Only rounds that concern the bandit are declared — its
+// the bandit), phase, number and age. The number names the round for as long
+// as it flies, from its pool slot and the launches that slot has flown, so the
+// brain keys its picture of each round, and its notice of each heater, to that
+// round alone; the age dates its launch (#313). Only rounds that concern the bandit are declared — its
 // own, and the player's aimed at it — and none that is spent: its time run
 // out, it falls with its fuse safe (#302). Declared, a spent heater read as
 // merely beaten, which only the top tiers let go, and a spent AMRAAM as a
@@ -53,10 +58,11 @@ export function words(
   most: number = MENACE_MOST
 ): number[] {
   const out: number[] = []
-  for (const round of rounds) {
+  for (let slot = 0; slot < rounds.length; slot++) {
+    const round = rounds[slot]
     if (!round.active || (round.life ?? Infinity) <= 0) continue
     if (round.target !== bandit && !round.enemy) continue
-    if (out.length >= most) break
+    if (out.length + MENACE_STRIDE > most) break
     out.push(
       round.px,
       round.py,
@@ -65,7 +71,9 @@ export function words(
       round.vy,
       round.vz,
       round.enemy ? 1 : 0,
-      phase(round)
+      phase(round),
+      (round.shot ?? 0) * rounds.length + slot,
+      round.flew ?? 0
     )
   }
   return out

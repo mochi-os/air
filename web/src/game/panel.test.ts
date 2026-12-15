@@ -1095,6 +1095,7 @@ describe('the pilot and the stick in the cockpit view', () => {
     ${/\n\tfor\(const n of \["cockpit","cockpit_canopy","pilot"\]\) x\.object\.getObjectByName\(n\)\?\.traverse\(c=>\{ c\.userData\.simple=true; \}\);/.exec(source)?.[0] ?? 'throw new Error("the simple parts\' marks not found in engine.ts");'}
     x.airframe=[]; object.traverse(o=>{ if(o.isMesh) x.airframe.push(o); });
     ${lift('airframe_show')}
+    ${lift('airframe_seen')}
     return (shown,force)=>{ cfg.view=shown; airframe_show(g,force); return [...x.airframe.map(o=>o.name+":"+o.visible),"detailed:"+root.visible]; };`)(THREE) as (view: string, force?: boolean) => string[]
   it('hides the figure, the simple cockpit and the panes in the cockpit view, and only those', () => {
     expect(view()('cockpit', true)).toEqual(['cockpit_mesh:false', 'cockpit_canopy_mesh:false', 'pilot_mesh:false', 'fuselage_mesh:true', 'windscreen:false', 'detailed:true'])
