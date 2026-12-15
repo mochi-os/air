@@ -204,7 +204,7 @@ describe('an ejection in a match', () => {
       const THREE={ MathUtils:{ clamp:(v,a,b)=>Math.min(b,Math.max(a,v)) } }, STATE={ contact:0, touch:1, extension:5 };
       const out=[o.contact?0:-1, 1, 0, 0, 3, 1];   // the probe's contact; a touchdown, its sink, bank and kind (3, the deck); the gear down
       const ownship={ fwd:{ y:0 }, pos:{ x:0, z:0 }, speed:70, group:{ position:{ copy:()=>{} } } }, sim_time=0, datum=()=>({});
-      const flight_clear=()=>{}, carrier_fore_aft=()=>o.ramp?-140:0, crash_ownship=(why)=>crashes.push(why), touch_record=()=>{};
+      const flight_clear=()=>{}, mains_fore_aft=()=>o.ramp?-163:0, SHIP={ landing:{ ramp:-160.7 } }, crash_ownship=(why)=>crashes.push(why), touch_record=()=>{};
       ${abandoned}${verdict}
       const frame=()=>{ ${probe}
         if(out[STATE.touch]>0.5) verdict(out); };
