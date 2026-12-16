@@ -734,7 +734,7 @@ describe('the cockpit pointer', () => {
     return end ? rest.slice(0, end.index + 1) : rest
   }
 
-  it('shows in the cockpit view for two seconds after the mouse moves, and nowhere else', () => {
+  it('shows in the cockpit and instrument views for two seconds after the mouse moves, and nowhere else', () => {
     const shown = (view: string, ago: number, map = false) => new Function('view', 'ago', 'map', `
       const POINTER_IDLE=2, cfg={ view }, map_on=map, performance={ now:()=>100000 }, pointer={ moved:100-ago };
       ${top('pointer_shown')} return pointer_shown();`)(view, ago, map) as boolean
@@ -742,11 +742,42 @@ describe('the cockpit pointer', () => {
     expect(shown('cockpit', 1.9)).toBe(true)
     expect(shown('cockpit', 2.1)).toBe(false) // still: it hides again
     expect(shown('cockpit', 0.5, true)).toBe(false) // the map is up
+    expect(shown('ddi', 0.5)).toBe(true) // the instrument view's bezels are clicked too
+    expect(shown('ddi', 2.1)).toBe(false) // and it hides there when still, as on entering the flight
     for (const view of ['hud', 'chase', 'flypast', 'weapon']) expect(shown(view, 0.5), view).toBe(false)
   })
 
-  it('lets the pointer through the flying cursor rule while it is shown, and rings the target after the HUD', () => {
-    expect(source).toMatch(/stage\.style\.cursor=\(running && !game_paused && !playback && cfg\.view!=="ddi" && !pointer_shown\(\) && !PANEL_POINT/)
+  // The pointer over the stage: hidden from the loading screen on, shown where the mouse does something.
+  it('hides the pointer on the loading screen and in flight, and shows it where the mouse works', () => {
+    const hidden = (o: { running?: boolean; paused?: boolean; loading?: boolean; playback?: boolean; shown?: boolean; typing?: boolean }) =>
+      new Function('o', `
+        class HTMLInputElement {}
+        const running=o.running??true, game_paused=!!o.paused, loading=!!o.loading, playback=!!o.playback, PANEL_POINT=false;
+        const pointer_shown=()=>!!o.shown, document={ activeElement:o.typing?new HTMLInputElement():null };
+        ${top('pointer_hidden')} return pointer_hidden();`)(o) as boolean
+    expect(hidden({})).toBe(true) // in flight, the mouse still
+    expect(hidden({ loading: true })).toBe(true) // the loading screen
+    expect(hidden({ loading: true, shown: true })).toBe(true) // even with the mouse moving over it
+    expect(hidden({ loading: true, playback: true })).toBe(true) // a replay's loading screen too
+    expect(hidden({ shown: true })).toBe(false) // the cockpit or instrument view while the mouse moves
+    expect(hidden({ playback: true })).toBe(false) // a replay's timeline is clicked
+    expect(hidden({ paused: true })).toBe(false) // the Esc menu
+    expect(hidden({ typing: true })).toBe(false) // the chat's input
+    expect(hidden({ running: false })).toBe(false) // the menu
+  })
+
+  it('applies the rule every frame before the loading screen returns, and opens the flight with the pointer still', () => {
+    const rule = source.indexOf('\tstage.style.cursor=pointer_hidden()?"none":"";')
+    expect(rule).toBeGreaterThan(0)
+    expect(source.indexOf('\tif(running && loading){')).toBeGreaterThan(rule) // the loading screen's frames return early, after the rule
+    expect(source.match(/stage\.style\.cursor=/g)).toHaveLength(1)
+    expect(source).toMatch(/if\(assets_ready\(\)\)\{ loading=false; pacing\.reset\(\); pointer\.moved=-Infinity;/)
+    expect(source).toMatch(/loading=!assets_ready\(\); loading_t0=performance\.now\(\); pointer\.moved=-Infinity;/)
+    const route = readFileSync(fileURLToPath(new URL('../routes/index.tsx', import.meta.url)), 'utf8')
+    expect(route).toMatch(/fallback=\{<div className='[^']*\bcursor-none\b[^']*' \/>\}/) // the screen while the game's code loads
+  })
+
+  it('hears the pointer on the stage, and rings its target after the HUD', () => {
     expect(source).toMatch(/if\(running\)\{ draw_hud\(\); pointer_draw\(\);/)
     expect(source).toMatch(/stage\.addEventListener\("pointermove",pointer_seen,\{ signal \}\);/)
     expect(source).toMatch(/stage\.addEventListener\("pointerdown",pointer_seen,\{ signal \}\);/)
