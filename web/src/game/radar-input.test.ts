@@ -358,7 +358,8 @@ describe("the radio's bearings against the displays' north", () => {
 // The radio menu (#323): the radio key opens it over whatever view is up, the
 // look keys up and down pick a call, the acquire key sends it, and Escape or
 // the radio key close it. BOGEY DOPE asks AWACS where the bandit is, and AWACS
-// answers a second later with the picture as it is then.
+// answers a second later with the picture as it is then. Marshal's calls follow
+// it (recovery_calls, tested with the recovery in communication-cockpit).
 describe('the radio menu', () => {
   type Menu = {
     down(code: string, shift?: boolean): void
@@ -371,6 +372,7 @@ describe('the radio menu', () => {
     selected(): number
     calls(): string[]
     heard(): string[]
+    answered(): string[]
     recorded(): string[]
     acquired(): number
     menus(): number
@@ -383,7 +385,8 @@ describe('the radio menu', () => {
   const menu = () =>
     new Function(
       'bind',
-      `let sim_time=0, now=0, running=true, playback=false, has_enemy=true, crashed=false, heard=true, picture='SINGLE GROUP BRAA 360/40, 20 THOUSAND, HOT';
+      `let sim_time=0, now=0, running=true, playback=false, has_enemy=true, crashed=false, heard=true, picture='SINGLE GROUP BRAA 360/40, 20 THOUSAND, HOT', recovery=[], answered=[];
+       const recovery_calls=()=>recovery.map(said=>({ said, heard:()=>answered.push(said) }));
        const MULTIPLAYER=false, cfg={ callsign:'', record:true }, bandit={ group:{ visible:true }, fate:'' }, lost=()=>crashed;
        const keys=new Set(), key_of=(a)=>bind[a], translate=(t)=>t, picture_call=()=>picture;
        const record_radio=[], said=[];
@@ -398,8 +401,8 @@ describe('the radio menu', () => {
        return {
          down, up, press(k){ down(k); up(k); },
          blur(){ keys.clear(); radio_held.clear(); },
-         held, tick(s){ sim_time+=s; radio_watch(); }, shown:radio_shown, selected:()=>radio_selected, calls:radio_calls,
-         heard:()=>said, recorded:()=>record_radio, acquired:()=>acquired, menus:()=>menus, dispatched:()=>dispatched,
+         held, tick(s){ sim_time+=s; radio_watch(); }, shown:radio_shown, selected:()=>radio_selected, calls:()=>radio_calls().map(c=>c.said),
+         heard:()=>said, answered:()=>answered, recorded:()=>record_radio, acquired:()=>acquired, menus:()=>menus, dispatched:()=>dispatched,
          set(state){ for(const [k,v] of Object.entries(state)){ if(k==='bandit') Object.assign(bandit,v); else if(k==='multiplayer') throw new Error('MULTIPLAYER is a const'); else eval(k+'=v'); } } };`
     )(KEY_DEFAULTS) as Menu
   it('opens on the radio key and closes on it, on Escape, and on a call sent', () => {
@@ -489,10 +492,33 @@ describe('the radio menu', () => {
     expect(m.acquired()).toBe(1)
   })
   it('offers no call in a match', () => {
-    const multiplayer = lift('radio_calls').replace('function radio_calls', 'return function')
-    const calls = new Function('MULTIPLAYER', `const playback=false, running=true, lost=()=>false, has_enemy=true, bandit={ group:{ visible:true }, fate:'' }, translate=(t)=>t; ${multiplayer}`)
+    const multiplayer = lift('radio_calls').replace('function radio_calls', 'const calls=function')
+    const calls = new Function('MULTIPLAYER', `const playback=false, running=true, lost=()=>false, has_enemy=true, bandit={ group:{ visible:true }, fate:'' }, translate=(t)=>t, recovery_calls=()=>[{ said:'MARSHAL' }]; ${multiplayer}; return ()=>calls().map(c=>c.said);`)
     expect(calls(true)()).toEqual([])
-    expect(calls(false)()).toEqual(['BOGEY DOPE'])
+    expect(calls(false)()).toEqual(['BOGEY DOPE', 'MARSHAL'])
+  })
+  it("offers Marshal's calls after BOGEY DOPE, alone with no bandit, and sets going only the call sent and heard", () => {
+    const m = menu()
+    m.set({ recovery: ['MARSHAL, 176 FOR 30, ANGELS 12, STATE 9.0'] })
+    expect(m.calls()).toEqual(['BOGEY DOPE', 'MARSHAL, 176 FOR 30, ANGELS 12, STATE 9.0'])
+    m.press('Backslash')
+    m.press('ArrowDown')
+    m.press('Enter')
+    expect([m.heard(), m.answered()]).toEqual([['701: MARSHAL, 176 FOR 30, ANGELS 12, STATE 9.0'], ['MARSHAL, 176 FOR 30, ANGELS 12, STATE 9.0']])
+    m.tick(2)
+    expect(m.heard().length).toBe(1) // AWACS was not asked
+    const alone = menu()
+    alone.set({ has_enemy: false, recovery: ['COMMENCING'] })
+    expect(alone.calls()).toEqual(['COMMENCING'])
+    alone.set({ heard: false })
+    alone.press('Backslash')
+    alone.press('Enter')
+    expect([alone.heard(), alone.answered(), alone.shown()]).toEqual([[], [], false]) // unheard, Marshal never had it
+    for (const state of [{ playback: true }, { running: false }, { crashed: true }]) {
+      const m = menu()
+      m.set({ ...state, recovery: ['COMMENCING'] })
+      expect(m.calls(), JSON.stringify(state)).toEqual([])
+    }
   })
   it('sends the call on the radio and has AWACS answer a second later, with the picture as it is then, both recorded', () => {
     const m = menu()
@@ -542,7 +568,7 @@ describe('the radio menu', () => {
     new Function(
       'drawn',
       'lit',
-      `const translate=(t)=>'«'+t+'»', radio_shown=()=>true, radio_calls=()=>[translate('BOGEY DOPE')], radio_selected=0;
+      `const translate=(t)=>'«'+t+'»', radio_shown=()=>true, radio_calls=()=>[{ said:translate('BOGEY DOPE') }], radio_selected=0;
        let style='';
        const hctx=new Proxy({}, { get:(t,k)=>k==='fillText'?(s,x,y)=>drawn.push([s,x,y,style]):k==='fillRect'?(...a)=>lit.push(a):k==='measureText'?(s)=>({ width:10*s.length }):()=>{}, set:(t,k,v)=>{ if(k==='fillStyle') style=v; return true; } });
        ${lift('radio_draw')}

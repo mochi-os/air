@@ -266,7 +266,7 @@ describe('an ejection in a match', () => {
       const ownship={ trapped:false, hook:1, gear:0, speed:70, aoa:8, vely:-3, pos:{}, waving:false, groove:false, ended:false, grounded:false, pass:null, closing:null };
       const ols_dev=()=>({ along:step.along, dist:Math.abs(step.along), lat:0, dev:step.dev });
       const pass_start=()=>({}), pass_sample=()=>{}, pass_ramp=()=>{}, pass_end=(why)=>{ ended.push(why); ownship.ended=true; };
-      const radio=(r)=>radios.push(r), translate=(t)=>t, mission_start=()=>"case1";
+      const radio=(r)=>radios.push(r), translate=(t)=>t, mission_start=()=>"case1", ball_time=()=>{};
       ${abandoned}
       steps.forEach((s,k)=>{ step=s; sim_time=k; if(k===2&&o.pull) ejected=true;
         ${watch}

@@ -8362,70 +8362,88 @@ const _look_d=new THREE.Vector3();   // look-at-target scratch (#243)
 const CAMFIX=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-Math.PI/2);   // maps the camera's -Z view axis onto body +X with +Y up   // chase view: orbit around the aircraft; cam_psi = smoothed heading the orbit is referenced to
 let flyby_pos=null, flyby_side=1;          // flypast view: fixed world point the jet flies past, re-seeded ahead as it recedes
 // True while the aircraft is sitting/rolling on the deck or runway (not yet airborne) — gear can't retract then.
-let marshal=null, pattern=null;   // the carrier recovery's radio (#205, #50): marshal, Case III from the stack to the ball; pattern, the visual finish of Cases I and II and the groove start. Each null outside its recovery
+let marshal=null;   // the carrier recovery under Marshal's control (#205, #50), from a recovery start or the pilot's check-in (marshal_fresh), or null
 const MARSHAL_PUSH=DEV_MODE&&+(new URLSearchParams(location.search).get("push")||0)>0?+(new URLSearchParams(location.search).get("push")||0):360;   // the least lead to the expected approach time, one six-minute racetrack; &push=N (dev) shortens it for testing
-const MARSHAL_FIX={ range:21, angels:6 };   // the Case III spawn's holding fix: 21 DME on the final bearing's reciprocal at angels 6 (range = angels + 15)
+const MARSHAL_FIX={ range:21, angels:6 };   // the holding fix: 21 DME on the final bearing's reciprocal at angels 6 (range = angels + 15)
 const PRESETS={ tower:1, approach:2, marshal:3, paddles:4 };   // the comm presets SHIP.channels loads, in its order
 const ALTIMETER="29.92";   // the ship's altimeter setting: the sea-level pressure of the game's standard day, inches of mercury
+const CHECKIN=50;   // NM from the ship inside which the pilot checks in with Marshal: the carrier control area
 // The recovery's calls are the CV NATOPS and CNATRA P-816 exchanges (NAVAIR 00-80T-105 5.1.2, 5.2.5, 5.4.2; P-816 204).
-// Marshal's answer to the check-in carries the case, the BRC (Case III: the final bearing) and the altimeter, and in
-// Case III the holding fix, the expected approach time and Approach's button. Every spawn comes after the check-in, so
-// the answer is given as the recovery starts: on its first frame with the nav suite ready (nav_ready, in the core's
-// step after the watches), whose variation turns its bearings to the displays' north. Controller callsigns verbatim,
-// call words localised (the #139 radio rule); ROGER, BALL, CLARA and HORNET are spoken verbatim.
+// The pilot checks in with Marshal from the radio menu, giving his radial and DME from the ship, his altitude and his
+// state. Marshal's answer carries the case, the BRC (Case III: the final bearing) and the altimeter, and in Cases II
+// and III the holding fix and the expected approach time, with Approach's button in Case III. The pilot calls
+// COMMENCING from the menu as he leaves the fix. A recovery start comes after the check-in, so Marshal answers as it
+// starts: on its first frame with the nav suite ready (nav_ready, in the core's step after the watches), whose
+// variation turns the bearings to the displays' north. Controller callsigns verbatim, call words localised (the #139
+// radio rule); ROGER, BALL, CLARA and HORNET are spoken verbatim.
 function own_call(){ return cfg.callsign||"701"; }
+function own_height(){ return ownship.altitude??ownship.pos.y; }   // the height over the sea: the frame's y is not, away from its anchor
 function fuel_call(){ return (Math.round(((ownship.fuel??0)+(ownship.external??0))*2.2046/100)/10).toFixed(1); }   // the state: thousands of pounds to the nearest hundred // i18n-format-ok: radio phraseology, spoken the same way in every locale
 function said_bearing(dx,dz){ return compass(dx,dz).slice(0,3); }   // a bearing as the radio says it: three digits, no degree sign
 function landing_line(){ const a=carrier_world(...SHIP.landing.line[0]), b=carrier_world(...SHIP.landing.line[1]); return { x:b.x-a.x, z:b.z-a.z }; }   // the angled deck's direction, aft to forward
 function final_bearing(){ const l=landing_line(); return said_bearing(l.x,l.z); }
 function marshal_radial(){ const l=landing_line(); return said_bearing(-l.x,-l.z); }   // the final bearing's reciprocal, from the ship
-// marshal_watch: Case III by range and altitude, from Marshal's answer to the ball. Commencing within ±10 s of the
-// expected approach time is on time.
+// recovery_case: the case the ship sets from the conditions (CV NATOPS 5.1.2): Case III at night or under a ceiling
+// below 1,000 ft, Case II by day under one below 3,000 ft, and Case I otherwise. The stratus decks are ceilings; the
+// fair-weather cumulus, with the ship in sight between its cells, is none.
+function recovery_case(){ if(cfg.tod==="night") return 3; const c=CLOUDS[cfg.clouds];
+	if(!c||c.flat<0.5) return 1; const feet=c.base*3.28084; return feet<1000?3:feet<3000?2:1; }
+// marshal_fresh: a recovery of the given case, Marshal answering at sim time at. It holds at the fix in Cases II and
+// III, but for the Case II start, which is past it on final.
+function marshal_fresh(kind,at,holding=kind>1){ return { case:kind, holding, at, briefed:false, push:null, commenced:false, roger:-1, switched:false, platform:false, needles:false }; }
+// recovery_calls: the radio menu's calls to Marshal, each as it is shown and said, and what hearing it sets going:
+// the check-in, inside the carrier control area with no recovery under way, and COMMENCING once Marshal has given a
+// holding fix, with how far off the push it is.
+function recovery_calls(){ const calls=[];
+	if(!marshal&&!on_ground()&&!ownship.trapped&&Math.hypot(CARRIER.x-ownship.pos.x,CARRIER.z-ownship.pos.z)<CHECKIN*1852){ const dx=ownship.pos.x-CARRIER.x, dz=ownship.pos.z-CARRIER.z;
+		calls.push({ said:translate("MARSHAL, {radial} FOR {range}, ANGELS {angels}, STATE {state}",{ radial:said_bearing(dx,dz), range:Math.round(Math.hypot(dx,dz)/1852), angels:Math.round(own_height()*3.28084/1000), state:fuel_call() }),
+			heard:()=>{ marshal=marshal_fresh(recovery_case(),sim_time+RADIO_DELAY); } }); }
+	if(marshal&&marshal.holding&&marshal.briefed&&!marshal.commenced){ const delta=sim_time-marshal.push;
+		let said=translate("COMMENCING, {altimeter}, STATE {state}",{ altimeter:ALTIMETER, state:fuel_call() });
+		if(Math.abs(delta)>10) said+=" — "+(delta<0?translate("EARLY"):translate("LATE"))+" "+Math.round(Math.abs(delta))+"s";   // within ±10 s of the expected approach time is on time
+		calls.push({ said, heard:()=>{ marshal.commenced=true; marshal.roger=sim_time+RADIO_DELAY; } }); }
+	return calls; }
+// marshal_answer: Marshal's answer to the check-in, for the recovery's case.
+function marshal_answer(cs){ const values={ brc:ship_course().slice(0,3), altimeter:ALTIMETER };   // the BRC: the hull's course for the recovery
+	if(marshal.case===1){ radio("MARSHAL: "+cs+", "+translate("CASE I, BRC {brc}, ALTIMETER {altimeter}",values)); return; }
+	if(marshal.case===2) radio("MARSHAL: "+cs+", "+translate("CASE II, BRC {brc}, ALTIMETER {altimeter}",values));
+	if(!marshal.holding) return;
+	const now=mission_clock(), lead=MARSHAL_PUSH+(60-now.getUTCSeconds()-now.getUTCMilliseconds()/1000)%60;   // the push on a whole minute of Zulu time (the IFEI's ZTOD), at least MARSHAL_PUSH away
+	marshal.push=sim_time+lead;
+	timer.cd.seconds=Math.round(lead); timer_run("cd",true); timer.shown="cd";   // the push on the CD timer, running on the HUD, as a pilot sets it at marshal
+	const time=String(new Date(now.getTime()+lead*1000).getUTCMinutes()).padStart(2,"0");   // spoken as the minutes past the Zulu hour
+	if(marshal.case===3) radio("MARSHAL: "+cs+", "+translate("CASE III RECOVERY, CV-1 APPROACH"));
+	radio("MARSHAL: "+translate("MARSHAL ON THE {radial}, {range}, ANGELS {angels}",{ radial:marshal_radial(), range:MARSHAL_FIX.range, angels:MARSHAL_FIX.angels }));
+	if(marshal.case===2){ radio("MARSHAL: "+translate("EXPECTED APPROACH TIME {time}",{ time })); return; }
+	radio("MARSHAL: "+translate("EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}",{ bearing:final_bearing(), time }));
+	radio("MARSHAL: "+translate("APPROACH BUTTON {button}, ALTIMETER {altimeter}",{ button:PRESETS.approach, altimeter:ALTIMETER })); }
+// marshal_watch: the recovery from Marshal's answer: his roger to the push, then Case III's penetration by altitude
+// and range. A trap ends it, as does leaving the control area, and the jet checks in afresh.
 function marshal_watch(){ if(!marshal||!running) return;
 	const range=Math.hypot((CARRIER.x-ownship.pos.x),(CARRIER.z-ownship.pos.z)), cs=own_call();
-	if(!marshal.briefed){ if(nav_cold) return; marshal.briefed=true;
-		const now=mission_clock(), lead=MARSHAL_PUSH+(60-now.getUTCSeconds()-now.getUTCMilliseconds()/1000)%60;   // the push on a whole minute of Zulu time (the IFEI's ZTOD), at least MARSHAL_PUSH away
-		marshal.push=sim_time+lead;
-		timer.cd.seconds=Math.round(lead); timer_run("cd",true); timer.shown="cd";   // the push on the CD timer, running on the HUD, as a pilot sets it at marshal
-		const time=String(new Date(now.getTime()+lead*1000).getUTCMinutes()).padStart(2,"0");   // spoken as the minutes past the Zulu hour
-		radio("MARSHAL: "+cs+", "+translate("CASE III RECOVERY, CV-1 APPROACH"));
-		radio("MARSHAL: "+translate("MARSHAL ON THE {radial}, {range}, ANGELS {angels}",{ radial:marshal_radial(), range:MARSHAL_FIX.range, angels:MARSHAL_FIX.angels }));
-		radio("MARSHAL: "+translate("EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}",{ bearing:final_bearing(), time }));
-		radio("MARSHAL: "+translate("APPROACH BUTTON {button}, ALTIMETER {altimeter}",{ button:PRESETS.approach, altimeter:ALTIMETER }));
-		return; }
-	if(!marshal.commenced){ if(range<20.5*1852){ marshal.commenced=true;
-		const delta=sim_time-marshal.push;
-		let call=translate("COMMENCING, {altimeter}, STATE {state}",{ altimeter:ALTIMETER, state:fuel_call() });
-		if(Math.abs(delta)>10) call+=" — "+(delta<0?translate("EARLY"):translate("LATE"))+" "+Math.round(Math.abs(delta))+"s";
-		radio(cs+": "+call); radio("MARSHAL: "+cs+", ROGER"); }
-		return; }
-	if(!marshal.switched && ownship.pos.y<1676){ marshal.switched=true;   // the handoff to the final controller in the penetration, before platform
+	if(ownship.trapped||range>CHECKIN*1852){ marshal=null; return; }
+	if(!marshal.briefed){ if(nav_cold||sim_time<marshal.at) return; marshal.briefed=true; marshal_answer(cs); return; }
+	if(marshal.roger>=0&&sim_time>=marshal.roger){ marshal.roger=-1; radio("MARSHAL: "+cs+", ROGER"); }
+	if(marshal.case<3||!marshal.commenced||marshal.roger>=0) return;   // the penetration's calls are Case III's, after the roger
+	if(!marshal.switched && own_height()<1676){ marshal.switched=true;   // the handoff to the final controller in the penetration, before platform
 		radio("MARSHAL: "+cs+", "+translate("SWITCH APPROACH, BUTTON {button}",{ button:PRESETS.approach }));
 		radio(cs+": "+translate("CHECKING IN, STATE {state}",{ state:fuel_call() }));
 		radio("APPROACH: "+cs+", "+translate("FINAL BEARING {bearing}",{ bearing:final_bearing() })); }
-	if(!marshal.platform && ownship.pos.y<1524){ marshal.platform=true; radio(cs+": "+translate("PLATFORM")); }
+	if(!marshal.platform && own_height()<1524){ marshal.platform=true; radio(cs+": "+translate("PLATFORM")); }
 	if(!marshal.needles && range<8*1852 && range>4*1852){ const n=approach_deviation(); if(n){ marshal.needles=true;   // the ACLS locks on between 8 and 4 DME, and the pilot reads his needles back
 		radio("APPROACH: "+cs+", "+translate("SAY NEEDLES"));
 		radio(cs+": "+needles_read(n));
-		radio("APPROACH: "+cs+", "+translate("FLY YOUR NEEDLES")); } }
-	if(!marshal.ball && range<0.75*1852){ marshal.ball=true; radio("APPROACH: "+cs+", "+translate("¾ MILE, CALL THE BALL")); ball_call(); } }
+		radio("APPROACH: "+cs+", "+translate("FLY YOUR NEEDLES")); } } }
 // needles_read: the needles as the pilot reads them back: the glideslope's first, then the localiser's, each a
 // command to fly toward the bar, or ON within a fifth of full scale (approach_deviation: gs + high, az + bar right).
 function needles_read(n){
 	const vertical=n.gs>0.2?translate("FLY DOWN"):n.gs<-0.2?translate("FLY UP"):translate("ON"), lateral=n.az>0.2?translate("FLY RIGHT"):n.az<-0.2?translate("FLY LEFT"):translate("ON");
 	return vertical+", "+lateral; }
-// pattern_watch (#50): the visual finish of Cases I and II, and the groove start. Marshal's answer comes first (none in
-// the groove, which starts past it); the tower is then silent, the recovery flown zip lip (CV NATOPS 5.2.5), and the
-// pilot calls the ball rolling into the groove, gear down on the carrier's approach.
-function pattern_watch(){ if(!pattern||!running) return;
-	if(!pattern.briefed&&!nav_cold){ pattern.briefed=true;
-		const values={ brc:ship_course().slice(0,3), altimeter:ALTIMETER };   // the BRC: the hull's course for the recovery
-		if(pattern.case===1) radio("MARSHAL: "+own_call()+", "+translate("CASE I, BRC {brc}, ALTIMETER {altimeter}",values));
-		if(pattern.case===2) radio("MARSHAL: "+own_call()+", "+translate("CASE II, BRC {brc}, ALTIMETER {altimeter}",values)); }
-	const range=Math.hypot((CARRIER.x-ownship.pos.x),(CARRIER.z-ownship.pos.z));
-	if(!pattern.ball && range<0.75*1852 && approach_now()?.surface==="carrier"){ pattern.ball=true; ball_call(); } }
-// ball_call: the pilot's call rolling into the groove (NATOPS 8.2.10: "call sign, Hornet, Ball or CLARA, fuel state,
-// auto"), and paddles' answer to a ball in sight.
+// ball_time: the ball call of a pass, rolling into the groove at three quarters of a mile (the LSO's watch): Approach's
+// prompt first in Case III, once he has the jet.
+function ball_time(){ if(marshal&&marshal.switched) radio("APPROACH: "+own_call()+", "+translate("¾ MILE, CALL THE BALL")); ball_call(); }
+// ball_call: the pilot's call (NATOPS 8.2.10: "call sign, Hornet, Ball or CLARA, fuel state, auto"), and paddles'
+// answer to a ball in sight.
 function ball_call(){
 	// BALL or CLARA: CLARA ("clear as mud") is the call when the lens is not
 	// yet in sight — off the centreline, or below the glideslope's lower
@@ -10767,7 +10785,7 @@ if(DEV_MODE) (dev_global as any).dev_probe=()=>({ cue:hud_cue, bingo:bingo_low()
 			return { p:[+p.x.toFixed(1),+p.y.toFixed(1),+p.z.toFixed(1)], layer:o.layers.mask, vis, inScene }; };   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
 		const sweep=[...(pit_new.fitted?pit_new.fitted.lamps:[]), ...(u.screens||[]).map((sc,i)=>["screen"+i,sc.mesh]), ...pit_new.windows.map(w=>["window_"+w.name,w.mesh]), ["radalt",u.radalt&&u.radalt.mesh], ["rwr",u.rwr&&u.rwr.mesh], ...["asi","alt","vsi","adi"].map(k=>[k+"face",u.standby&&u.standby[k]&&u.standby[k].mesh])]
 			.filter(([,o])=>o).map(([name,o])=>({ name, ...probe(o) }));   // every face and lamp the pit builds (#25): the probe wants each on the ownship layer, visible and in the scene
-		return { sweep, radalt:probe(u.radalt&&u.radalt.mesh), rwr:probe(u.rwr&&u.rwr.mesh), screen0:probe(u.screens&&u.screens[0]&&u.screens[0].mesh), indexer:probe(pit_new.fitted&&pit_new.fitted.lamps.get("indexer_centre")), eyecam:[+cockpit_cam.position.x.toFixed(1),+cockpit_cam.position.y.toFixed(1),+cockpit_cam.position.z.toFixed(1)], cam_layer:cockpit_cam.layers.mask }; })(), geart:+(ownship.gearTarget??0), gearx:+((ownship.gear??0).toFixed(2)), marshal:marshal?{left:marshal.push==null?null:+(marshal.push-sim_time).toFixed(1),commenced:marshal.commenced,switched:marshal.switched,platform:marshal.platform,needles:marshal.needles,ball:marshal.ball}:null, comms:comms.map(c=>c.text), groove:!!ownship.groove, waving:!!ownship.waving, icls:!!approach_deviation(),   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
+		return { sweep, radalt:probe(u.radalt&&u.radalt.mesh), rwr:probe(u.rwr&&u.rwr.mesh), screen0:probe(u.screens&&u.screens[0]&&u.screens[0].mesh), indexer:probe(pit_new.fitted&&pit_new.fitted.lamps.get("indexer_centre")), eyecam:[+cockpit_cam.position.x.toFixed(1),+cockpit_cam.position.y.toFixed(1),+cockpit_cam.position.z.toFixed(1)], cam_layer:cockpit_cam.layers.mask }; })(), geart:+(ownship.gearTarget??0), gearx:+((ownship.gear??0).toFixed(2)), marshal:marshal?{case:marshal.case,holding:marshal.holding,briefed:marshal.briefed,left:marshal.push==null?null:+(marshal.push-sim_time).toFixed(1),commenced:marshal.commenced,switched:marshal.switched,platform:marshal.platform,needles:marshal.needles}:null, comms:comms.map(c=>c.text), groove:!!ownship.groove, waving:!!ownship.waving, icls:!!approach_deviation(),   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
 	boff:has_enemy?+(Math.acos(THREE.MathUtils.clamp(ownship.fwd.dot(_v.set(bandit.pos.x-ownship.pos.x,bandit.pos.y-ownship.pos.y,bandit.pos.z-ownship.pos.z).normalize()),-1,1))*57.3).toFixed(0):-1,   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
 	bburn:has_enemy&&bandit.harm?(bandit.harm.burning?1:0):-1, bkill:has_enemy&&bandit.harm?(bandit.harm.killed?1:0):-1, bwing:has_enemy&&bandit.harm?+(bandit.harm.wing??0).toFixed(2):-1,   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
 	brng:has_enemy?+ownship.pos.distanceTo(bandit.pos).toFixed(0):-1, peak:+dev_peakbank.toFixed(1), phi:+dev_pitchhi.toFixed(1), plo:+dev_pitchlo.toFixed(1), grade:ownship.grade||"", remarks:ownship.remarks||"", book:ownship.pass?ownship.pass.segments:null, why:(dev_global as any).dev_crash||"", x:+ownship.pos.x.toFixed(0), z:+ownship.pos.z.toFixed(0), pitch:+((Math.asin(THREE.MathUtils.clamp(ownship.fwd.y,-1,1))*57.3).toFixed(1)), bank:+((Math.atan2(ownship.right.y,ownship.up.y)*57.3).toFixed(1)), wire:ownship.wire||0,   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
@@ -11896,7 +11914,7 @@ function visuals(dt){
 function debris_struck(){ const met=flight_debris_meet(); if(!met||!met.strikes) return;
 	ownship.struck=(ownship.struck||0)+met.strikes; hit_flash=Math.min(1,hit_flash+0.25*met.strikes); audio_hit(Math.min(met.strikes,4)); }
 function step_world(dt){ sim_time+=dt;
-	marshal_watch(); pattern_watch(); picture_watch(); timer_update(); radio_watch();
+	marshal_watch(); picture_watch(); timer_update(); radio_watch();
 	fly_player(dt); if(!MULTIPLAYER&&!playback&&!lost()&&!cheat("invulnerable")) debris_struck(); if(has_enemy) fly_bandit(dt); if(MULTIPLAYER&&net) net_frame(dt);
 	nav_frame(dt);
 	avionics_frame(dt);
@@ -11914,13 +11932,14 @@ function step_world(dt){ sim_time+=dt;
 		const s=ols_dev(ownship.pos,carrier_ols), calling=ownship.waving;   // calling: the call standing at the last step, which the onset is judged against
 		ownship.waving=false;   // current waveoff call (drives the flashing banner); waved is sticky for the pass grade
 		if(s.along>2500 || s.along<-70){ if(s.along<-70&&ownship.groove&&!ownship.ended&&!ownship.grounded) pass_end("own");   // flown past the touchdown, never down and never waved off: the pilot's own wave-off
-			ownship.pass=pass_start(); ownship.waved=false; ownship.groove=false; ownship.ended=false; ownship.closing=null; }   // outside the pass → fresh slate. The forward bound is -70 m, NOT 0: touchdown and the wire catch happen 0..-30 m past the reference, so resetting at 0 wiped the in-close data the frame before lso_grade() read it — every trap scored NO-GRADE for want of data (#72). A bolter/go-around rolls or flies well past -70 and still resets for the next pass.
+			ownship.pass=pass_start(); ownship.waved=false; ownship.groove=false; ownship.balled=false; ownship.ended=false; ownship.closing=null; }   // outside the pass → fresh slate. The forward bound is -70 m, NOT 0: touchdown and the wire catch happen 0..-30 m past the reference, so resetting at 0 wiped the in-close data the frame before lso_grade() read it — every trap scored NO-GRADE for want of data (#72). A bolter/go-around rolls or flies well past -70 and still resets for the next pass.
 		else if(!ownship.grounded && s.dist<1852 && s.along>40){
 			const lineup=Math.abs(Math.atan2(s.lat,Math.max(s.along,1)))*180/Math.PI;
 			// Established gate: the LSO grades a jet in the groove (aligned, at approach
 			// speed), not the Case I upwind running up the wake ~9° off and fast. Sticky
 			// once armed so a drift past 6° still waves.
 			if(!ownship.groove && lineup<5 && ownship.speed<105) ownship.groove=true;
+			if(ownship.groove && !ownship.balled && s.along<0.75*1852){ ownship.balled=true; ball_time(); }   // every pass's ball call, in the groove at three quarters of a mile
 			if(ownship.groove){
 			if((ownship.hook??0)>0.5){ const book=ownship.pass||(ownship.pass=pass_start()), was=ownship.closing;
 				const closure=was?(was.along-s.along)/Math.max(sim_time-was.t,1e-3):0, settle=closure>0?-(ownship.vely??0)-closure*Math.tan(GROOVE.slope*D2R):0;   // sinking faster than the slope's own rate at this closure: a settle
@@ -11954,14 +11973,14 @@ function reset_ownship(){
 	regrant(); ownship.rounds=MAGAZINE; ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||loadout()).length; rearm_order(ownship); dispenser_fill(ownship); ownship.aoa=0; ownship.gload=1; ownship.launching=false; ownship.trapped=false; ownship.pull=0; ownship.swing=0; ownship.wire=0; atc_on=false; atc_flash=-Infinity; atc_speed=null; ownship.lights=(cfg.tod!=="day");
 	master=default_master(); default_radar(); sa_reset();   // the match's own weapon is already selected at spawn, and the radar set for it: a dead trigger at the merge is a trap, and so is arriving with the gun up in a heater fight; the SA scale the match's too, the HUD view's panel having no key to change it (#236)   // lights default on at night, off by day; the magazine is the flown loadout's round count (#17)
 	update_rails(ownship, ownship.msl); update_rails(bandit, bandit_remaining());
-	ownship.grounded=false; ownship.touch=null; ownship.pass=pass_start(); ownship.grade=""; ownship.remarks=""; ownship.waved=false; ownship.groove=false; ownship.ended=false; ownship.closing=null; ownship.turned=false; ownship.taxied=false;   // landing / LSO pass state
+	ownship.grounded=false; ownship.touch=null; ownship.pass=pass_start(); ownship.grade=""; ownship.remarks=""; ownship.waved=false; ownship.groove=false; ownship.balled=false; ownship.ended=false; ownship.closing=null; ownship.turned=false; ownship.taxied=false;   // landing / LSO pass state
 	test_active=null;   // a test scenario must not keep driving across a crash respawn (it would fly the fresh spawn straight into the deck, forever)
 	const st=mission_start(), wheels=on_wheels(st), parked=st==="deck"||st==="apron";
 	cold_start=parked&&!!cfg.cold;   // a parked start's choice of Ready or Cold and dark (#133); every other start runs
 	if(st==="case1"||st==="case2"||st==="case3"||st==="groove"||st==="final") ddi_sets.nav.right="adi";   // spawned on approach: the pilot set up for instrument work before we hand over (#15)
 	ddi_recall();   // a fresh pit shows the spawn master mode's display set
 	ddi_fresh=true; if(cfg.view==="ddi") ddi_open();   // and its first 3 opens the radar
-	marshal=null;   // a fresh spawn restarts any Case III procedure (the case3 branch re-arms it)
+	marshal=null;   // a fresh spawn ends any recovery (a recovery start's branch begins its own)
 	law_halfleg=false; law_wheels=-Infinity; law_fast=false; trim_manual=false;   // a fresh core starts with no takeoff-leg latch, no wheel timer and below the AUTO handover
 	handle_lit=-1; tone_silenced=false;   // a fresh spawn has no handle light history and no silenced tone (#22)
 	landing.nz=null; landing.grounded=true;   // a fresh jet has made no landing
@@ -11975,7 +11994,6 @@ function reset_ownship(){
 	law_primary=false; law_disabled=false; law_index=st==="carrier"?40:recovery_start()?370:200; radalt_on=true; radalt_test=-Infinity; radalt_greet=false;   // the index as the pre-flight left it: 40 ft for a cat shot, 370 for a carrier recovery, 200 otherwise; the set already on from that pre-flight, so a spawn on the deck or the runway is no power-up and does not whoop
 	if(st==="case1"||st==="groove") hsi_state.scale=10;   // the pattern and the groove on the HSI's 10 NM scale; any other start keeps the pilot's
 	altitude_set.radar=0; altitude_set.baro=["carrier","runway","deck","apron","case1","case2","case3","groove","final"].includes(st)?5000:0; altitude_armed.radar=altitude_armed.baro=false; altitude_called=-Infinity;   // power-up with weight on wheels (NATOPS 2.12.5.2, 2.12.5.3), kept by the recoveries, where Case III's call comes at its 5,000 ft platform; off for the free flight air start, which begins at 5,000 ft and would call on every dip, and for the joust, where the sea is the only floor and the call would hold back the damage voices
-	pattern=null;   // ...and any visual-pattern procedure (#50)
 	ufc.func=""; ufc.entry=""; ufc.error=false; ufc.blink=0; ufc_dirty=true; Object.assign(radios,radios_tuned()); emcon_set(false);   // the UFC powers up clear (#15), its radios on and tuned to the ship
 	timer_reset();   // ET at 00:00, CD at 06:00, none on the HUD (24.2.5.7.5, 24.2.5.7.6)
 	Object.assign(sms_delivery,delivery.fresh());   // no A/G weapon selected, its programs as they come (#20)
@@ -12025,7 +12043,7 @@ function reset_ownship(){
 		ownship.speed=72; ownship.throttle=0.35; ownship.fwd.set(ldx,0,ldz).normalize();   // pre-core fallback: flight_push trims the descent on-speed
 		const r=new THREE.Vector3().crossVectors(ownship.fwd,world_up).normalize(), u=new THREE.Vector3().crossVectors(r,ownship.fwd).normalize();
 		ownship.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ownship.fwd,u,r)); ownship.vel_dir.copy(ownship.fwd);
-		pattern={ ball:false }; }   // configured and in the groove: only the ball remains
+		}   // configured and in the groove, past Marshal
 	else if(st==="case1"){   // Case I (#205): initial — up the WAKE (hull axis, not the angled centreline) at 800 ft, 350 kt, clean. The break, the dirty-up, and the pattern are the mission
 		const O=carrier_world(0,0), F=carrier_world(100,0);
 		let hx=F.x-O.x, hz=F.z-O.z; const hl=Math.hypot(hx,hz)||1; hx/=hl; hz/=hl;   // unit hull-forward
@@ -12036,7 +12054,7 @@ function reset_ownship(){
 		ownship.fwd.set(hx,0,hz).normalize();
 		const r=new THREE.Vector3().crossVectors(ownship.fwd,world_up).normalize(); const u=new THREE.Vector3().crossVectors(r,ownship.fwd).normalize();
 		ownship.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ownship.fwd,u,r)); ownship.vel_dir.copy(ownship.fwd);
-		pattern={ case:1, ball:false }; }
+		marshal=marshal_fresh(1,-Infinity); }
 	else if(st==="case2"){   // Case II (#205): established on the FINAL BEARING at 1,200 ft, on-speed, configured — needles to the break-out, visual finish. Level at 1,200 intercepts the 3.5° glideslope ~3 nm out (CV-1)
 		const A=carrier_world(...SHIP.landing.line[0]), B=carrier_world(...SHIP.landing.line[1]);   // landing centreline, A (aft) → B (forward, toward the rollout)
 		let ldx=B.x-A.x, ldz=B.z-A.z; const ll=Math.hypot(ldx,ldz)||1; ldx/=ll; ldz/=ll;           // unit landing direction (the way the aircraft rolls out)
@@ -12047,7 +12065,7 @@ function reset_ownship(){
 		const r=new THREE.Vector3().crossVectors(ownship.fwd,world_up).normalize(); const u=new THREE.Vector3().crossVectors(r,ownship.fwd).normalize();
 		ownship.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ownship.fwd,u,r)); ownship.vel_dir.copy(ownship.fwd);
 		ownship.q.premultiply(new THREE.Quaternion().setFromAxisAngle(r,8.1*D2R));   // attitude = on-speed alpha over the level path (pre-core fallback)
-		pattern={ case:2, ball:false }; }   // Case II starts configured on the final bearing
+		marshal=marshal_fresh(2,-Infinity,false); }   // Case II starts configured on the final bearing, past the holding
 	else if(st==="case3"){   // Case III (#205): marshal — 21 NM on the final bearing at angels 6, clean, 250 kt, inbound at the fix. The push clock is running: fly the racetrack, commence on time
 		const A=carrier_world(...SHIP.landing.line[0]), B=carrier_world(...SHIP.landing.line[1]);
 		let ldx=B.x-A.x, ldz=B.z-A.z; const ll=Math.hypot(ldx,ldz)||1; ldx/=ll; ldz/=ll;
@@ -12057,7 +12075,7 @@ function reset_ownship(){
 		ownship.fwd.set(ldx,0,ldz).normalize();
 		const r=new THREE.Vector3().crossVectors(ownship.fwd,world_up).normalize(); const u=new THREE.Vector3().crossVectors(r,ownship.fwd).normalize();
 		ownship.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ownship.fwd,u,r)); ownship.vel_dir.copy(ownship.fwd);
-		marshal={ push:null, commenced:false, switched:false, platform:false, needles:false, ball:false }; }   // Marshal's answer, the push and its timer come on the recovery's first frame (marshal_watch)
+		marshal=marshal_fresh(3,-Infinity); }   // Marshal's answer, the push and its timer come on the recovery's first frame (marshal_watch)
 	else if(st==="joust"){   // 1v1 merge: head-on east-west directly over the atoll at 15,000 ft, 1 NM either side, equal AIRSPEED — symmetric in every respect (island below both at all fight orientations, sun/moon abeam both noses); the side is a coin flip so the sun-left/sun-right mirror can't systematically favour one player - except a single-player BVR joust, whose pilot takes the carrier's end (joust_end, #250)
 		const bvr=joust_duel()==="bvr";   // in a match the welcome's start, not the single player's setting. #32: the BVR start — the same head-on symmetry across the DERIVED separation, at the block, weapons free (the distance is the hold)
 		weapons_hold=!bvr;   // #87: fight's on at the merge, not before — except the BVR start, which is free from spawn
@@ -12558,15 +12576,17 @@ function picture_call(){ const dx=bandit.pos.x-ownship.pos.x, dz=bandit.pos.z-ow
 // open the look keys up and down move its selection, the acquire key sends the call and the menu key closes it,
 // each key working nothing else until it is let go; every other key works as ever. BOGEY DOPE asks AWACS where
 // the bandit is, in single player while there is one, and AWACS answers with the picture's words a second later;
-// a match offers no call yet, and with none the radio key does nothing.
+// the check-in and COMMENCING go to Marshal (recovery_calls). A match offers no call yet, and with none the radio
+// key does nothing.
 const RADIO_DELAY=1;   // s of the world's time before AWACS answers
 let radio_open=false, radio_selected=0, radio_due=-1;   // the menu is up, the call it has selected, and when AWACS answers, or -1
 const radio_held=new Set();   // keys the menu has taken, which look nowhere until they are let go
-function radio_calls(){ return !MULTIPLAYER&&!playback&&running&&!lost()&&has_enemy&&bandit.group.visible&&!bandit.fate?[translate("BOGEY DOPE")]:[]; }   // each call as it is shown and said
+function radio_calls(){ if(MULTIPLAYER||playback||!running||lost()) return [];   // each call as it is shown and said, and what hearing it sets going
+	return [...(has_enemy&&bandit.group.visible&&!bandit.fate?[{ said:translate("BOGEY DOPE"), heard:()=>{ radio_due=sim_time+RADIO_DELAY; } }]:[]), ...recovery_calls()]; }
 function radio_shown(){ if(radio_open&&!radio_calls().length) radio_open=false; return radio_open; }   // a menu whose calls have all gone closes
 function radio_move(step){ const n=radio_calls().length; if(n) radio_selected=((radio_selected+step)%n+n)%n; }   // +1 down, wrapping
 function radio_send(){ const call=radio_calls()[radio_selected]; radio_open=false; if(!call) return;
-	if(radio((cfg.callsign||"701")+": "+call)) radio_due=sim_time+RADIO_DELAY; }   // the pilot's call, heard and recorded as any radio line; unheard, nobody answers
+	if(radio((cfg.callsign||"701")+": "+call.said)) call.heard(); }   // the pilot's call, heard and recorded as any radio line; unheard, nobody answers
 function radio_press(){ if(radio_shown()){ radio_open=false; return; }
 	if(!radio_calls().length) return;
 	radio_open=true; radio_selected=0;
@@ -12588,7 +12608,7 @@ function radio_draw(){ if(!radio_shown()) return; const calls=radio_calls();
 	hctx.save(); hctx.textAlign="left"; hctx.textBaseline="middle"; hctx.font="15px ui-monospace, SFMono-Regular, Menlo, monospace"; hctx.globalAlpha=1;
 	let y=72;
 	hctx.fillStyle="#00000090"; hctx.fillText(translate("RADIO"),41,y+1); hctx.fillStyle="#bfe0ff"; hctx.fillText(translate("RADIO"),40,y);
-	for(let k=0;k<calls.length;k++){ const text=calls[k], lit=k===radio_selected; y+=20;
+	for(let k=0;k<calls.length;k++){ const text=calls[k].said, lit=k===radio_selected; y+=20;
 		if(lit){ hctx.fillStyle="rgba(159,208,255,0.25)"; hctx.fillRect(40,y-10,hctx.measureText(text).width+16,20); }
 		hctx.fillStyle="#00000090"; hctx.fillText(text,49,y+1); hctx.fillStyle=lit?"#ffffff":"#bfe0ff"; hctx.fillText(text,48,y); }
 	hctx.restore(); }

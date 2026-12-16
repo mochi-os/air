@@ -204,8 +204,11 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   // The carrier recovery's calls (#205, CV NATOPS and CNATRA P-816): Marshal's
   // answer to the check-in, then Case III's exchange to the ball. Controller
   // callsigns (MARSHAL, APPROACH, PADDLES) stay verbatim like player callsigns,
-  // as do BRC and CV-1; the call words localise, same rule as the wingman
-  // brevity calls above.
+  // as do BRC and CV-1, and MARSHAL as the pilot's check-in addresses him; the
+  // call words localise, same rule as the wingman brevity calls above.
+  'MARSHAL, {radial} FOR {range}, ANGELS {angels}, STATE {state}': msg({
+    message: 'MARSHAL, {radial} FOR {range}, ANGELS {angels}, STATE {state}',
+  }),
   'CASE I, BRC {brc}, ALTIMETER {altimeter}': msg({
     message: 'CASE I, BRC {brc}, ALTIMETER {altimeter}',
   }),
@@ -215,6 +218,9 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   'CASE III RECOVERY, CV-1 APPROACH': msg`CASE III RECOVERY, CV-1 APPROACH`,
   'MARSHAL ON THE {radial}, {range}, ANGELS {angels}': msg({
     message: 'MARSHAL ON THE {radial}, {range}, ANGELS {angels}',
+  }),
+  'EXPECTED APPROACH TIME {time}': msg({
+    message: 'EXPECTED APPROACH TIME {time}',
   }),
   'EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}': msg({
     message: 'EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}',

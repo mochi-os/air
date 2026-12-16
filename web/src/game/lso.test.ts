@@ -510,6 +510,7 @@ describe("the LSO's wave-off call", () => {
        const ols_dev = () => ({ along: 900, lat: 0, dist: 900, dev: 0 })
        const pass_start = () => ({}), pass_end = () => {}, pass_sample = () => {}, pass_ramp = () => {}
        const radio = (line) => calls.push(line), translate = (s) => s, mission_start = () => 'case1'
+       const ball_time = () => {} // the pilot's ball call (communication-cockpit.test.ts)
        return (dt) => { sim_time += dt; ${watch} }`
     )(ownship, calls) as (dt: number) => void
     for (let k = 0; k < 120; k++) world(1 / 60) // two seconds of a wave-off that holds
