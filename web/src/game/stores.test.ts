@@ -13,6 +13,7 @@ import {
   air,
   amraams,
   asymmetry,
+  developer,
   eject,
   entries,
   fitting,
@@ -255,7 +256,7 @@ describe('presets', () => {
     expect(setup).toMatch(/fight\.mode === 'joust' && rules\.start === 'bvr'/) // a start counts in a joust alone, as the server's
     expect(lobby).toMatch(/parameters: target\?\.parameters,\s*mode: target\?\.mode,/)
     expect(lobby).toMatch(/parameters: \{ weapons, \.\.\.\(mode === 'joust' \? \{ start \} : \{\}\), \.\.\.\(mode === 'teams' \? \{ spaced \} : \{\}\) \},\s*mode,/)
-    expect(lobby).toMatch(/const request = \{ \.\.\.params, stores, fuel, chaff \}/)
+    expect(lobby).toMatch(/const request = \{ \.\.\.params, stores: developer\(\) \?\? stores, fuel, chaff \}/)
     // The thumb divides the whole: the track left of it is the left load, so the
     // slider's value is that load and the right one is the remainder.
     expect(parts).toMatch(/value=\{\[value\]\}\s+min=\{0\}\s+max=\{total\}/)
@@ -865,8 +866,31 @@ describe('the flown loadout is wired to the class', () => {
   )
 
   it('clamps the flown loadout through granted(), not a local rule', () => {
-    expect(engine).toContain('stores_granted(cfg.stores, weapons_rule, ground_rule)')
+    expect(engine).toContain('stores_granted(requested||cfg.stores, weapons_rule, ground_rule)')
     expect(engine).not.toContain('missiles_rule')
+  })
+
+  // A match's server grants every spawn from the join's request, so the
+  // engine flies that request, a developer's &stores fit included, and not
+  // the menu's loadout, which a developer's fit or a change made in the
+  // match's own menu leaves behind (#599).
+  it("flies a match's join request, and single player's own loadout", () => {
+    const line = /\nconst requested=[^\n]*/.exec(engine)![0]
+    const fly = (join: object | null, stores: object) =>
+      new Function(
+        'join',
+        'stores_normalize',
+        'stores_granted',
+        `const MULTIPLAYER=!!join, cfg={ stores:${JSON.stringify(stores)} }, weapons_rule='open', ground_rule=true;
+         ${line}
+         ${/\nfunction loadout\(\)\{[^\n]*/.exec(engine)![0]}
+         return loadout();`
+      )(join, normalize, granted)
+    const strike = developer('?developer=1&stores=strike')!
+    expect(fly({ stores: strike }, PRESETS.fox2)).toEqual(strike)
+    expect(fly({ stores: {} }, PRESETS.fox2)).toEqual(PRESETS.fox2) // nothing asked: the menu's, as the join sent it
+    expect(fly(null, strike)).toEqual(strike)
+    expect(engine).toMatch(/\{ const pick=MULTIPLAYER\?null:stores_developer\(\);/) // the engine's own hook is single player's alone
   })
 
   it('opens the flown loadout to air-to-ground in a developer\'s single player or a match whose welcome opens it (#20)', () => {
@@ -875,11 +899,17 @@ describe('the flown loadout is wired to the class', () => {
   })
 
   it('hangs four BLU-111s on the wing pylons for a developer\'s &stores=strike, every one legal', () => {
-    const text = /\n\t\tstrike:(\{[^\n]*\}) \};/.exec(engine)
-    expect(text).not.toBeNull()
-    const strike = normalize(new Function(`return ${text![1]}`)())
+    const strike = developer('?developer=1&stores=strike')!
     for (const station of ['2', '3', '7', '8']) expect(strike[station]).toEqual({ fixture: 'pylon', stores: ['blu111'] })
     expect(strike['1'].stores).toEqual(['9m'])
+  })
+
+  it("names a developer's fit only in developer mode, a preset or one of the fits, and nothing else", () => {
+    expect(developer('?developer=1&stores=fox3')).toEqual(PRESETS.fox3)
+    expect(developer('?developer=%221%22&stores=right')!['7'].stores).toEqual(['tank'])
+    expect(developer('?stores=strike')).toBeNull()
+    expect(developer('?developer=1&stores=constructor')).toBeNull()
+    expect(developer('?developer=1')).toBeNull()
   })
 
   it('reads the class from the welcome, with the old boolean as a fallback', () => {

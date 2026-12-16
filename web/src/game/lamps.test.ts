@@ -846,7 +846,15 @@ describe('the hydraulic pressure indicator', () => {
     expect(d.text).toEqual(expect.arrayContaining(['HYD', 'PSI X 1000', '1', '2', '0', '5']))
     expect(d.updated).toBe(true)
     expect(source).toMatch(/\{ const f=dial\("hydraulic_pressure",256,gauge_material\); if\(f\) u\.hydraulic=\{ \.\.\.f, one:null, two:null \}; \}/)
-    expect(source).toMatch(/if\(h&&\(h\.one!==\(g\.hyd1\?\?0\)\|\|h\.two!==\(g\.hyd2\?\?0\)\)\)\{ h\.one=g\.hyd1\?\?0; h\.two=g\.hyd2\?\?0; hyd_face\(h,h\.one,h\.two\); \}/)
+    const block = /\n\t\{ const h=ownship\.group\.userData\.hydraulic,[^\n]*\n/.exec(source)?.[0] ?? ''
+    expect(block, "pit_new_light's hydraulic gauge").not.toBe('')
+    const drawn: number[][] = []
+    const frame = new Function('ownship', 'hyd_face', block) as (o: unknown, d: (f: unknown, one: number, two: number) => void) => void
+    const h = { one: null, two: null }
+    for (let i = 0; i < 100; i++) frame({ group: { userData: { hydraulic: h } }, gauges: { hyd1: 2.83 - i * 1e-5, hyd2: 2.83 } }, (_, one, two) => drawn.push([one, two]))
+    expect(drawn).toEqual([[2.83, 2.83]]) // drawn once: a needle's change under a pixel draws nothing
+    frame({ group: { userData: { hydraulic: h } }, gauges: { hyd1: 0, hyd2: 2.83 } }, (_, one, two) => drawn.push([one, two]))
+    expect(drawn).toEqual([[2.83, 2.83], [0, 2.83]])
   })
 })
 
@@ -867,7 +875,20 @@ describe('the E/U BATT voltmeter', () => {
     expect(d.updated).toBe(true)
     expect(face(24, 24).rotate.map(deg)).toEqual([-(35 + 3 / 9 * 110), 35 + 3 / 9 * 110].map((a) => +a.toFixed(6))) // mirror images at one voltage
     expect(source).toMatch(/\{ const f=dial\("battery",256,gauge_material\); if\(f\) u\.battery=\{ \.\.\.f, e:null, u:null \}; \}/)
-    expect(source).toMatch(/if\(b&&\(b\.e!==\(g\.voltsE\?\?16\)\|\|b\.u!==\(g\.voltsU\?\?16\)\)\)\{ b\.e=g\.voltsE\?\?16; b\.u=g\.voltsU\?\?16; volt_face\(b,b\.e,b\.u\); \}/)
     expect(points.cockpit.dials.battery, 'the voltmeter\'s dial in the points file').toBeDefined()
+  })
+
+  it('redraws as a needle moves something seen, not every frame a draining battery takes a hundred-thousandth of a volt off', () => {
+    const block = /\n\t\{ const b=ownship\.group\.userData\.battery,[^\n]*\n/.exec(source)?.[0] ?? ''
+    expect(block, "pit_new_light's voltmeter").not.toBe('')
+    const drawn: number[][] = []
+    const frame = new Function('ownship', 'volt_face', block) as (o: unknown, d: (f: unknown, e: number, u: number) => void) => void
+    const b = { e: null, u: null }
+    const at = (e: number, u?: number) => frame({ group: { userData: { battery: b } }, gauges: { voltsE: e, voltsU: u } }, (_, de, du) => drawn.push([de, du]))
+    for (let i = 0; i < 300; i++) at(24 - i * 1e-5, 28) // E carrying the bus, 1/600 of its 3.5 V a second at 60 frames a second
+    expect(drawn).toEqual([[24, 28]])
+    at(23.9, 28)
+    at(23.9)
+    expect(drawn).toEqual([[24, 28], [23.9, 28], [23.9, 16]]) // U off (no reading): its stop
   })
 })

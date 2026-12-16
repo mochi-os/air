@@ -326,6 +326,18 @@ function text(value: unknown, most = LOBBY_TEXT): string {
   return typeof value === 'string' ? value.slice(0, most) : ''
 }
 
+// The match's strings are read at this boundary as the lobby's are, and as
+// the honest server's own clean() writes them (world server/lobby.go): a
+// string only, with no control or format character (a bidi override or a
+// zero-width joiner would reorder or hide what follows), cut to the server's
+// limit in characters. A hostile server's name is otherwise kept whole, up to
+// a frame's 64 KiB, and recorded with every banner that names it.
+export const SPOKEN = { name: 32, team: 16, chat: 200, reason: 32 }
+export function spoken(value: unknown, most: number): string {
+  if (typeof value !== 'string') return ''
+  return Array.from(value.replace(/[\p{Cc}\p{Cf}]/gu, '').trim()).slice(0, most).join('')
+}
+
 function maybe(value: unknown): string | undefined {
   return typeof value === 'string' ? value.slice(0, LOBBY_TEXT) : undefined
 }
@@ -1138,8 +1150,9 @@ export class Net {
   roster(entry: Record<string, unknown>) {
     if (!validSlot(entry.slot)) return
     const slot = entry.slot as number
-    this.names.set(slot, String(entry.name ?? '')) // names arrive out of the hot path (#81)
-    if (entry.team) this.teams.set(slot, String(entry.team))
+    this.names.set(slot, spoken(entry.name, SPOKEN.name)) // names arrive out of the hot path (#81)
+    const team = spoken(entry.team, SPOKEN.team)
+    if (team) this.teams.set(slot, team)
     if (entry.stores && typeof entry.stores === 'object') {
       this.racks.set(
         slot,
@@ -1147,6 +1160,22 @@ export class Net {
       )
       this.racksRevision++
     }
+  }
+
+  // forget drops every record of a slot whose pilot has left: his last pose,
+  // alive or lost, would otherwise be drawn until it aged out, his last Link 16
+  // status would go on donating his tracks to his side, and his tally would
+  // pass to the next pilot seated in the slot. Every per-slot map is cleared
+  // here, so one added later is cleared with the rest.
+  private forget(slot: number) {
+    this.rings.delete(slot)
+    this.glide.delete(slot)
+    this.emitters.delete(slot)
+    this.statuses.delete(slot)
+    this.teams.delete(slot)
+    this.names.delete(slot)
+    this.racks.delete(slot)
+    this.tallies.delete(slot)
   }
 
   // jettison reports a stores departure (#18): station numbers with 'stores'
@@ -1346,14 +1375,7 @@ export class Net {
         const ev = event as Record<string, unknown>
         if (ev.kind === 'roster') this.roster(ev)
         if (ev.kind === 'status' && validSlot(ev.slot)) this.statuses.set(ev.slot as number, status_read(ev, MAX_SLOT))
-        if (ev.kind === 'leave' && validSlot(ev.slot)) {
-          // Nothing of a pilot who has gone: his last pose, alive or lost, would
-          // otherwise be drawn until it aged out.
-          const slot = ev.slot as number
-          this.rings.delete(slot)
-          this.glide.delete(slot)
-          this.emitters.delete(slot)
-        }
+        if (ev.kind === 'leave' && validSlot(ev.slot)) this.forget(ev.slot as number)
         if (ev.kind === 'shatter') {
           // A ram broke a wreck up (#185): it goes now, not at the next snapshot.
           // Bounded, as the server is untrusted: a wreck's number is one byte,
@@ -1379,13 +1401,17 @@ export class Net {
             this.tallies.set(killer, up)
           }
         }
+        if (ev.kind === 'join' || ev.kind === 'leave' || ev.kind === 'chat' || ev.kind === 'roster') ev.name = spoken(ev.name, SPOKEN.name) // the banners and the log name him from the event itself
+        if (ev.kind === 'chat') ev.text = spoken(ev.text, SPOKEN.chat)
         this.handlers.event?.(ev)
         break
       }
-      case 'end':
+      case 'end': {
         this.closed = true
-        this.handlers.end?.(String(message.reason ?? ''), message.results)
+        const results = fields(message.results)
+        this.handlers.end?.(spoken(message.reason, SPOKEN.reason), results && { ...results, name: spoken(results.name, SPOKEN.name) })
         break
+      }
     }
   }
 
@@ -1595,7 +1621,7 @@ export async function connect(join: Join, handlers: Handlers, signal?: AbortSign
     if (opening.done) throw new Error('closed')
     const first = cbor_decode(opening.value) as Record<string, unknown>
     if (first.kind === 'refuse')
-      throw new Error(String(first.reason ?? 'refused'))
+      throw new Error(spoken(first.reason, SPOKEN.reason) || 'refused')
     if (first.kind !== 'welcome') throw new Error('protocol')
     // Validate the welcome before it becomes our identity: an out-of-range or
     // non-integer slot corrupts every slot-keyed map, and players must be a
@@ -1610,11 +1636,12 @@ export async function connect(join: Join, handlers: Handlers, signal?: AbortSign
       if (typeof p !== 'object' || p === null) continue
       const record = p as { slot?: unknown; name?: unknown }
       if (validSlot(record.slot))
-        net.names.set(record.slot as number, String(record.name ?? '')) // players present before us; later joiners arrive via roster events
+        net.names.set(record.slot as number, spoken(record.name, SPOKEN.name)) // players present before us; later joiners arrive via roster events
     }
     const spawn = first.spawn as
       { team?: unknown; score?: unknown; roster?: unknown } | undefined
-    if (spawn?.team) net.teams.set(slot, String(spawn.team))
+    const team = spoken(spawn?.team, SPOKEN.team)
+    if (team) net.teams.set(slot, team)
     if (spawn?.score) net.score = finiteScore(spawn.score)
     // Every aircraft flying as we joined, ourselves and the bots included:
     // the server tells the joiner alone, and everyone else only of us.

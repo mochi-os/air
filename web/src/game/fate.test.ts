@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { credit, demise, opponent, report } from './fate'
+import { credit, demise, opponent, recent, report, told } from './fate'
 
 // Reported from live testing: shot down twice by the bandit's missiles, nowhere
 // near the ground, and the banner read CRASHED both times. The engine knew - it
@@ -213,8 +213,9 @@ describe('credit', () => {
 
   it('is what the bandit recording carries, set wherever its fate is', () => {
     const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
-    expect(engine).toMatch(/function bandit_destroy\(why\)\{ bandit\.fate=[^\n]*bandit\.killer=credit\(bandit\.fate,bandit\.harm\?\.damaged,/)
-    expect(engine).toMatch(/bandit\.fate=mine\?"self":"pilot"; bandit\.killer=credit\(bandit\.fate,h\.damaged,/)
+    expect(engine).toMatch(/function bandit_decide\(why\)\{[^\n]*\n\tconst self=[^\n]*\n\tbandit\.fate=[^\n]*\n\tbandit\.killer=credit\(bandit\.fate,bandit\.harm\?\.damaged,/)
+    expect(engine).toMatch(/function bandit_destroy\(why\)\{ bandit_decide\(why\);/)
+    expect(engine).toMatch(/\n\tif\(h\.killed\) bandit_decide\("pilot"\);/)
     expect(engine).toMatch(/bandit\.fate=undefined;[^\n]*bandit\.killer=undefined;/)
     expect(engine).toMatch(/fate:bandit\.fate,intact:!bandit\.fated,\.\.\.\(bandit\.killer\?\{killer:bandit\.killer\}:\{\}\)/)
   })
@@ -265,5 +266,42 @@ describe('death by your own weapon', () => {
   it('reads as its own end on the game-over panel, as a missile does', () => {
     expect(canvas).toMatch(/over\.fate === 'self' \? \(\s*<Trans>Destroyed by your own weapon<\/Trans>/)
     expect(canvas).toMatch(/over\.fate === 'missile' \? \(\s*<Trans>Shot down<\/Trans>/)
+  })
+})
+
+// #576: a pilot the bandit shot up who then met the sea was recorded and
+// announced with no killer, though a match credits the last player to damage a
+// jet inside the minute whatever ended it. The engine names the bandit from the
+// battle model's clock, and the banner and comms log read the fall through
+// told(), as a match's death event says "battle".
+describe('a fall the bandit is credited with', () => {
+  it('reads as shot down when someone is named, and as a crash when nobody is', () => {
+    for (const fate of ['sea', 'building', 'post', 'island', 'probe', 'verdict']) {
+      expect(demise(told(fate, 'BANDIT'), 'BANDIT', false), fate).toEqual({
+        text: 'DESTROYED BY {callsign}',
+        callsign: 'BANDIT',
+      })
+      expect(report(told(fate, 'BANDIT'), 'BANDIT', 'CHRIS')?.text, fate).toBe('{killer} destroyed {victim}')
+      expect(told(fate, ''), `${fate}: nobody credited`).toBe(fate)
+      expect(demise(told(fate, ''), '', false), fate).toEqual({ text: 'CRASHED' })
+    }
+  })
+
+  it('leaves a weapon, a collision and its own weapon naming themselves', () => {
+    for (const fate of ['missile', 'fire', 'pilot', 'battle', 'midair', 'wreck', 'self'])
+      expect(told(fate, 'BANDIT'), fate).toBe(fate)
+    expect(told(undefined, 'BANDIT')).toBe(undefined)
+  })
+
+  it('keeps an ejection an ejection on the banner', () => {
+    expect(demise(told('eject', 'BANDIT'), 'BANDIT', true)).toEqual({ text: 'EJECTED' })
+  })
+
+  it('lasts the minute a match gives', () => {
+    expect(recent(0)).toBe(true)
+    expect(recent(59.9)).toBe(true)
+    expect(recent(60)).toBe(false)
+    expect(recent(-1)).toBe(false)
+    expect(recent(undefined)).toBe(false)
   })
 })

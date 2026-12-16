@@ -104,6 +104,21 @@ describe('a pilot who leaves', () => {
     leave(s, 'x')
     expect(s.slots()).toEqual([8])
   })
+
+  it('takes his side, his Link 16 status, his name, his rails and his tally with him, and nobody else\'s', () => {
+    const s = session(3)
+    const handle = (event: Record<string, unknown>) => (s as unknown as { handle(m: Record<string, unknown>): void }).handle({ kind: 'event', tick: 61, event })
+    for (const slot of [7, 8]) {
+      handle({ kind: 'roster', slot, name: 'p' + slot, team: 'blue', stores: { '1': { fixture: 'rail', stores: ['9m'] } } })
+      handle({ kind: 'status', slot, link: true, tracks: [9] })
+    }
+    handle({ kind: 'kill', slot: 9, by: 7 })
+    handle({ kind: 'kill', slot: 9, by: 8 })
+    const tallies = (s as unknown as { tallies: Map<number, unknown> }).tallies
+    leave(s, 7)
+    expect([s.teams.has(7), s.statuses.has(7), s.names.has(7), s.racks.has(7), tallies.has(7)]).toEqual([false, false, false, false, false])
+    expect([s.teams.has(8), s.statuses.has(8), s.names.has(8), s.racks.has(8), tallies.has(8)]).toEqual([true, true, true, true, true])
+  })
 })
 
 describe('self pose', () => {

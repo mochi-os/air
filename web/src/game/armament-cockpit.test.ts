@@ -283,7 +283,7 @@ describe('the FIRE EXTGH pushbutton', () => {
 describe('the STORES page', () => {
   const page = (o: Jet & { failures?: number[]; arm?: boolean; sim?: boolean } = {}) => cockpit<[string, number, number][]>(`arms.arm=o.arm??true; ownship.failures=o.failures||[]; const hud_sms=0;
     const stores_rounds=stores.rounds, stores_amraams=stores.amraams, stores_entries=stores.entries, sequence=stores.sequence, departed=stores.departed, text=[];
-    const SURFACE=false, stores_hardware=stores.hardware, stores_ordnance=stores.ORDNANCE;
+    const SURFACE=false, stores_hardware=stores.hardware, stores_ordnance=stores.ORDNANCE, stores_carried=stores.carried;
     const x=new Proxy({}, { get:(t,k)=>k==="fillText"?(s,px,py)=>text.push([String(s),px,py]):()=>{}, set:()=>true });
     ${lift('sms_label')} ${lift('sms_ground')} ${lift('arm_status')} ${lift('ddi_sms')}
     ${o.sim ? 'arms.sim=true;' : ''} ddi_sms(x,"left"); return text;`, o)
@@ -316,17 +316,17 @@ describe('the STORES page', () => {
 describe('the STORES page in A/G', () => {
   const STRIKE = { 1: { fixture: 'rail', stores: ['9m'] }, 2: { fixture: 'pylon', stores: ['blu111'] }, 3: { fixture: 'pylon', stores: ['blu111'] },
     7: { fixture: 'pylon', stores: ['blu111'] }, 8: { fixture: 'pylon', stores: ['blu111'] }, 9: { fixture: 'rail', stores: ['9m'] } }
-  interface Drawn { text: [string, number, number][]; boxes: number[][]; lines: number[][]; state: delivery.Delivery; ufc: string; pressed: boolean[] }
+  interface Drawn { text: [string, number, number][]; inks: [string, string][]; boxes: number[][]; lines: number[][]; state: delivery.Delivery; ufc: string; pressed: boolean[] }
   type Page = Jet & { surface?: boolean; loadout?: unknown; presses?: number[]; arm?: boolean; setup?: string }
   const page = (o: Page = {}) => cockpit<Drawn>(`arms.arm=o.arm??true; ownship.failures=[]; ownship.loadout=stores.normalize(o.loadout); const hud_sms=0;
-    const SURFACE=o.surface??true, stores_rounds=stores.rounds, stores_amraams=stores.amraams, stores_entries=stores.entries, stores_hardware=stores.hardware, stores_ordnance=stores.ORDNANCE, sequence=stores.sequence, departed=stores.departed;
-    const text=[], boxes=[], lines=[], ufc={ func:"", entry:"", error:false, option:-1, letter:"", back:"", half:null, after:null }, ufc_update=()=>{}, sms_delivery=delivery.fresh();
-    const x={ fillText:(s,px,py)=>text.push([String(s),px,py]), strokeRect:(...r)=>boxes.push(r), moveTo:(...p)=>lines.push(p), lineTo:(...p)=>lines.push(p), measureText:(s)=>({ width:String(s).length*10 }),
+    const SURFACE=o.surface??true, stores_rounds=stores.rounds, stores_amraams=stores.amraams, stores_entries=stores.entries, stores_hardware=stores.hardware, stores_ordnance=stores.ORDNANCE, stores_carried=stores.carried, sequence=stores.sequence, departed=stores.departed;
+    const text=[], inks=[], boxes=[], lines=[], ufc={ func:"", entry:"", error:false, option:-1, letter:"", back:"", half:null, after:null }, ufc_update=()=>{}, sms_delivery=delivery.fresh();
+    const x={ fillText:(s,px,py)=>{ text.push([String(s),px,py]); inks.push([String(s),x.fillStyle]); }, strokeRect:(...r)=>boxes.push(r), moveTo:(...p)=>lines.push(p), lineTo:(...p)=>lines.push(p), measureText:(s)=>({ width:String(s).length*10 }),
       save(){}, restore(){}, beginPath(){}, closePath(){}, stroke(){}, fill(){} };
-    ${lift('sms_label')} ${lift('sms_ground')} ${lift('sms_ready')} ${lift('arm_status')} ${lift('ddi_sms_ground')} ${lift('sms_press')} ${lift('ufc_bomb_page')} ${lift('ufc_bomb_close')} ${lift('ddi_legend')} ${lift('ddi_sms')}
+    ${lift('sms_label')} ${lift('sms_ground')} ${lift('sms_ready')} ${lift('arm_status')} ${lift('ddi_sms_ground')} ${lift('sms_press')} ${lift('ufc_bomb_page')} ${lift('ufc_bomb_close')} ${lift('ground_sync')} ${lift('ddi_legend')} ${lift('ddi_sms')}
     ${o.setup ?? ''}
     const pressed=(o.presses||[]).map(pb=>sms_press(pb));
-    ddi_sms(x,"left"); return { text, boxes, lines, state:sms_delivery, ufc:ufc.func, pressed };`, { master: 'ag', loadout: STRIKE, ...o })
+    ddi_sms(x,"left"); return { text, inks, boxes, lines, state:sms_delivery, ufc:ufc.func, pressed };`, { master: 'ag', loadout: STRIKE, ...o })
   const at = (d: Drawn, px: number, py: number) => d.text.filter((t) => t[1] === px && t[2] === py).map((t) => t[0])
   const has = (d: Drawn, s: string) => d.text.some((t) => t[0] === s)
   it('shows the A/G format in A/G master mode: the weapon on the top row, each bomb at its station, ARM under the wingform', () => {
@@ -341,6 +341,12 @@ describe('the STORES page in A/G', () => {
     expect(at(d, 64, 342)).toEqual(['9M'])
     expect(at(d, 256, 446)).toEqual(['ARM'])
     expect(at(d, 256, 88)).toEqual(['578'])
+  })
+  it('draws the master arm status in the page\'s own green, whatever fill the last station left: the starboard tip spent', () => {
+    const d = page({ missiles: 1 })
+    expect(at(d, 448, 342)).toEqual(['—']) // station 9, the last the wingform draws, its round gone
+    expect(d.inks[d.text.findIndex((t) => t[1] === 448 && t[2] === 342)]).toEqual(['—', 'rgba(57,224,122,0.4)']) // dimmed
+    expect(d.inks.filter((t) => t[0] === 'ARM')).toEqual([['ARM', '#39e07a']])
   })
   it('shows it in NAV with an A/G weapon aboard, where the programs are set before the run', () => {
     expect(at(page({ master: 'nav' }), 96, 30)).toEqual(['82LD'])

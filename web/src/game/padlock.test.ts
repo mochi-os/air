@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
+import { recent, told } from './fate'
 
 // The look-at-target key (#243): a press latches the padlock and the head
 // follows the target; the next press, a manual look, a view reset, losing the
@@ -44,10 +45,10 @@ function pit<T>(body: string): T {
 // fireball runs a body against the padlock with the real look_target and crash_ownship: a single-player
 // joust in the HUD view, the bandit 45° left, and the jet about to be destroyed.
 function fireball<T>(body: string): T {
-  return new Function('THREE', `const cfg={ view:"hud", callsign:"" }, PIT_REST=0, _look_d=new THREE.Vector3(), notices=[];
+  return new Function('THREE', 'told', 'recent', `const cfg={ view:"hud", callsign:"" }, own_damaged=-1, BANDIT="Bandit", PIT_REST=0, _look_d=new THREE.Vector3(), notices=[];
     const ownship={ pos:new THREE.Vector3(), fwd:new THREE.Vector3(1,0,0), up:new THREE.Vector3(0,1,0), right:new THREE.Vector3(0,0,1), group:{ visible:true }, speed:200, fate:undefined };
     const bandit={ pos:new THREE.Vector3(1000,0,-1000), group:{ visible:true } }, remotes=new Map(), net=null;
-    let padlocked=false, look_home=false, head_az=0, head_el=0, gaze=1, crash_t=0, own_written=true, own_killer="", own_deaths=0, has_enemy=true, MULTIPLAYER=false, sim_time=5, view_events=[];
+    let padlocked=false, look_home=false, head_az=0, head_el=0, gaze=1, crash_t=0, own_written=true, own_killer="", own_deaths=0, own_wreck=0, has_enemy=true, MULTIPLAYER=false, sim_time=5, view_events=[];
     const notice=(m)=>notices.push(m), translate=(m)=>m, feed=()=>{}, explosion_at=()=>{}, look_landing=()=>null;
     const missiles=[], own_aloft=0, burning_stores=()=>[], audio_remote_drop=()=>{}, DEV_MODE=false; let mission_done=false;   // nothing of the pilot's left flying: the bandit stands down at the crash (joust_pending)
     ${lift('lethal')}
@@ -65,7 +66,7 @@ function fireball<T>(body: string): T {
     ${lift('crash_ownship').replace(/ as any/g, '')}
     const frame=(dt)=>{ ${block} };
     const frames=(n)=>{ for(let i=0;i<n;i++) frame(1/60); };
-    ${body}`)(THREE) as T
+    ${body}`)(THREE, told, recent) as T
 }
 
 describe('the look-at-target key', () => {

@@ -1317,7 +1317,18 @@ function ServerFlow({
       live = false
     }
   }, [secret, lobby, key])
-  const pilot = secret && token?.key === key ? token.value : undefined
+  // A match is entered only once it is known (#568): undefined while the load,
+  // the secret entering mints or the digest is still out, null where none can
+  // be had (no SubtleCrypto, or no secret to work it from), else the token.
+  const pilot = !settled
+    ? undefined
+    : !secret
+      ? held
+        ? undefined
+        : null
+      : token?.key === key
+        ? (token.value ?? null)
+        : undefined
   const recents = String(config.servers ?? '')
     .split('\n')
     .filter(Boolean)

@@ -106,30 +106,39 @@ export function options(station: number, fixture: string): string[] {
 // world/games/air/stores.go stores_entries.
 export function entries(station: number, slot: Slot): string[] {
   const out: string[] = []
-  if (station === 1 || station === 9) {
-    if (slot.stores[0] === '9m') out.push('9m' + station)
-    return out
-  }
+  if (station === 1 || station === 9) return carried(station, slot).map((e) => e.name)
   if (!slot.fixture) return out
   if (slot.fixture === 'rail' && (station === 4 || station === 6))
     out.push('ejector' + station)
   else if (slot.fixture === 'pylon' && station === 5)
     out.push('centreline' + station)
   else out.push(slot.fixture + station)
-  if (slot.fixture === 'twin') {
-    if (slot.stores[0]) out.push(slot.stores[0] + station + 'a')
-    if (slot.stores[1]) out.push(slot.stores[1] + station + 'b')
-  } else if (
-    slot.stores[0] === '9m' &&
-    station !== 4 &&
-    station !== 5 &&
-    station !== 6
-  ) {
-    out.push('9m' + station + 'a', 'shoulder' + station + 'b')
-  } else if (slot.stores[0]) {
-    out.push(slot.stores[0] + station) // any other occupied single point: 120c2, 120c4, tank3...
-  }
+  for (const e of carried(station, slot)) out.push(e.name)
+  if (slot.fixture !== 'twin' && single(station, slot)) out.push('shoulder' + station + 'b')
   return out
+}
+
+// single: a lone AIM-9 on a wing station, which rides the outboard LAU-7
+// with the inboard shoulder left empty
+function single(station: number, slot: Slot): boolean {
+  return slot.stores[0] === '9m' && station !== 4 && station !== 5 && station !== 6
+}
+
+// carried lists the stores a station's slot carries, each with the entry
+// entries() names for it: the store's own id, not a prefix of the entry's
+// name, is what tells one weapon's entries from another's (a store whose id
+// begins another's, or the empty id, would otherwise take both).
+export function carried(station: number, slot: Slot): { name: string; store: string }[] {
+  if (station === 1 || station === 9) return slot.stores[0] === '9m' ? [{ name: '9m' + station, store: '9m' }] : []
+  if (!slot.fixture) return []
+  if (slot.fixture === 'twin') {
+    const out: { name: string; store: string }[] = []
+    if (slot.stores[0]) out.push({ name: slot.stores[0] + station + 'a', store: slot.stores[0] })
+    if (slot.stores[1]) out.push({ name: slot.stores[1] + station + 'b', store: slot.stores[1] })
+    return out
+  }
+  if (single(station, slot)) return [{ name: '9m' + station + 'a', store: '9m' }]
+  return slot.stores[0] ? [{ name: slot.stores[0] + station, store: slot.stores[0] }] : [] // any other occupied single point: 120c2, 120c4, tank3...
 }
 
 // hardware reports whether an entry is a station's fixture: its rail,
@@ -209,6 +218,63 @@ export const SHOWCASE: Loadout = normalize({
   8: { fixture: 'rail', stores: ['9m'] },
   9: { fixture: 'rail', stores: ['9m'] },
 })
+
+// FITS are a developer's loadouts beyond the presets (#17): three tanks, a
+// starboard-only tank (the port/starboard sign check), the ten-round AMRAAM
+// twin fit, the ten-heater fit (#27), and four BLU-111s on the wing pylons,
+// flown only where air-to-ground is open (#20).
+const FITS: Record<string, Loadout> = {
+  tanks: normalize({
+    1: { fixture: 'rail', stores: ['9m'] },
+    3: { fixture: 'pylon', stores: ['tank'] },
+    5: { fixture: 'pylon', stores: ['tank'] },
+    7: { fixture: 'pylon', stores: ['tank'] },
+    9: { fixture: 'rail', stores: ['9m'] },
+  }),
+  right: normalize({ 7: { fixture: 'pylon', stores: ['tank'] } }),
+  spam: normalize({
+    1: { fixture: 'rail', stores: ['9m'] },
+    2: { fixture: 'twin', stores: ['120c', '120c'] },
+    3: { fixture: 'twin', stores: ['120c', '120c'] },
+    4: { fixture: 'rail', stores: ['120c'] },
+    6: { fixture: 'rail', stores: ['120c'] },
+    7: { fixture: 'twin', stores: ['120c', '120c'] },
+    8: { fixture: 'twin', stores: ['120c', '120c'] },
+    9: { fixture: 'rail', stores: ['9m'] },
+  }),
+  heat: normalize({
+    1: { fixture: 'rail', stores: ['9m'] },
+    2: { fixture: 'twin', stores: ['9m', '9m'] },
+    3: { fixture: 'twin', stores: ['9m', '9m'] },
+    7: { fixture: 'twin', stores: ['9m', '9m'] },
+    8: { fixture: 'twin', stores: ['9m', '9m'] },
+    9: { fixture: 'rail', stores: ['9m'] },
+  }),
+  strike: normalize({
+    1: { fixture: 'rail', stores: ['9m'] },
+    2: { fixture: 'pylon', stores: ['blu111'] },
+    3: { fixture: 'pylon', stores: ['blu111'] },
+    7: { fixture: 'pylon', stores: ['blu111'] },
+    8: { fixture: 'pylon', stores: ['blu111'] },
+    9: { fixture: 'rail', stores: ['9m'] },
+  }),
+}
+
+// developer is the loadout a developer names with &stores=<name>, a preset or
+// one of FITS, or null outside developer mode and for any other name. Single
+// player flies it as its own; a match's join asks for it, and the engine flies
+// the join's request, so the jet flown is the one the server grants (#599).
+export function developer(
+  search: string = window.location.search
+): Loadout | null {
+  const query = new URLSearchParams(search)
+  if ((query.get('developer') ?? '').replace(/"/g, '') !== '1') return null
+  const name = query.get('stores') ?? ''
+  const own = (table: Record<string, Loadout>) =>
+    Object.prototype.hasOwnProperty.call(table, name) ? table[name] : null
+  const fit = own(PRESETS) ?? own(FITS)
+  return fit ? normalize(fit) : null
+}
 
 // The internal fuel each preset loads, in pounds (decided 2026-10-12): a
 // round figure just above the most that leaves the fit at the weight the
@@ -692,6 +758,16 @@ export function ignite(st: Rails, name: string): void {
 export function adopt(st: Rails, names: string[]): void {
   for (const name of names) if (!st.cooking?.has(name)) ignite(st, name)
   st.cooking = new Set(names)
+}
+
+// renamed reads a round's entry name from a recording made before the
+// catalogue split, which named a wingtip's round tipN and a single AIM-9 on a
+// wing station 9mN, as today's (9mN, and 9mNa on its outboard LAU-7); any
+// other name is today's already. A replay reads the Cooking channel through it.
+export function renamed(name: string): string {
+  const tip = /^tip([19])$/.exec(name)
+  if (tip) return '9m' + tip[1]
+  return /^9m[2378]$/.test(name) ? name + 'a' : name
 }
 
 // burning lists the rounds burning on a jet's rails that it still carries,

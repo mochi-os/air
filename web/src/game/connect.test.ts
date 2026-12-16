@@ -259,4 +259,28 @@ describe('the roster a match tells', () => {
     expect(net.racksRevision).toBe(3)
     net.leave()
   })
+
+  it("reads a hostile server's names, sides, banners and end as the honest server writes them: no control or format character, cut to its limits", async () => {
+    const [override, space, isolate] = [0x202e, 0x200b, 0x2066].map((c) => String.fromCodePoint(c)) // a bidi override, a zero-width space, a bidi isolate
+    const long = 'V' + override + 'iper' + space + 'x'.repeat(30000), side = isolate + 'blue' + 'e'.repeat(40)
+    const welcome = frame(cbor_encode({ kind: 'welcome', slot: 1, players: [{ slot: 3, name: long }], spawn: { team: side, roster: [{ slot: 4, name: long, team: side }] } }))
+    const events = [
+      { kind: 'roster', slot: 5, name: long, team: side },
+      { kind: 'join', slot: 6, name: long },
+      { kind: 'chat', slot: 6, name: long, text: override + 'y'.repeat(500), scope: 'all' },
+      { kind: 'leave', slot: 6, name: long },
+    ].map((event) => frame(cbor_encode({ kind: 'event', tick: 2, event })))
+    const end = frame(cbor_encode({ kind: 'end', reason: 'r'.repeat(5000), results: { winner: 3, loser: 1, name: long } }))
+    Live.frames = new Uint8Array([...welcome, ...events.flatMap((e) => [...e]), ...end])
+    vi.stubGlobal('WebTransport', Live)
+    const heard: Record<string, unknown>[] = [], ended: unknown[][] = []
+    const net = await connect(join, { event: (e: Record<string, unknown>) => heard.push({ ...e }), end: (reason: string, results: unknown) => ended.push([reason, results]), close: () => {} } as unknown as Parameters<typeof connect>[1])
+    await vi.waitFor(() => expect(ended).toHaveLength(1))
+    const name = 'Viper' + 'x'.repeat(27)
+    expect([net.names.get(3), net.names.get(4), net.names.get(5)]).toEqual([name, name, name])
+    expect([net.teams.get(1), net.teams.get(4), net.teams.get(5)]).toEqual(Array(3).fill('blue' + 'e'.repeat(12)))
+    expect(heard.map((e) => e.name)).toEqual([name, name, name, name])
+    expect(heard[2].text).toBe('y'.repeat(200))
+    expect(ended[0]).toEqual(['r'.repeat(32), { winner: 3, loser: 1, name }])
+  })
 })

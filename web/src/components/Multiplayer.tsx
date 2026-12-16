@@ -40,6 +40,7 @@ import {
   crossHost,
 } from '../game/net'
 import { available } from '../game/ground'
+import { developer } from '../game/stores'
 import { useIdentityName } from '../lib/config-store'
 import {
   CLOUD_ICONS,
@@ -184,7 +185,7 @@ export function Multiplayer({
   onCallsign: (value: string) => void
   onJoin: (join: Join) => void
   onLeave?: () => void // the server page's way out, on the panel's bottom row with the list's other actions
-  pilot?: string // this player's stable offer token (#77)
+  pilot?: string | null // this player's stable offer token (#77): undefined until it is known, null where none can be had (#568)
   hideServer?: boolean // the server page owns the address and the callsign (Settings does): show only the match list and its controls
   rules?: Record<string, unknown> // the creator's persisted match rules (#17/#32): the weapons class (missiles derived for old servers), spacing
   onRules?: (rules: Record<string, unknown>) => void
@@ -211,6 +212,9 @@ export function Multiplayer({
   const [fault, setFault] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
   const [making, setMaking] = useState(false)
+  // Nothing creates or joins until the token is known (#568), so every offer
+  // has its owner and every join is armed with the loadout as loaded.
+  const waiting = pilot === undefined
   // Refresh's own pending flag, not the poll's: the poll's tick must never
   // spin the button under a reader who did not press it.
   const [refreshing, setRefreshing] = useState(false)
@@ -280,7 +284,7 @@ export function Multiplayer({
   // address change aborts what is in flight, so a stale failure never lands.
   const watch = useRef<LobbyWatch | null>(null)
   useEffect(() => {
-    const handle = lobby_watch(address, 'air', pilot, (view) => {
+    const handle = lobby_watch(address, 'air', pilot ?? undefined, (view) => {
       setStatus(view.status)
       // A match with air-to-ground open is listed to developers alone.
       setSessions(
@@ -311,8 +315,10 @@ export function Multiplayer({
       // passes Stores through verbatim and its normalizer walks stations 1..9
       // only, so the extra key needs no protocol change to carry. Both are read
       // HERE rather than captured when the dialog opened, so the jet that flies
-      // is the one the pilot just finished arming.
-      const request = { ...params, stores, fuel, chaff }
+      // is the one the pilot just finished arming. A developer's &stores fit
+      // takes the loadout's place, so the server grants the jet the engine
+      // flies, which is the join's request (#599).
+      const request = { ...params, stores: developer() ?? stores, fuel, chaff }
       const other = crossHost(params.address, address)
       if (other) setRedirect({ host: other, proceed: () => onJoin(request) })
       else onJoin(request)
@@ -322,7 +328,7 @@ export function Multiplayer({
 
   const join = useCallback(
     (session: string, team?: string) => {
-      if (!status) return
+      if (!status || waiting) return
       // Flying somebody else's match retires your own offer. Joining your OWN
       // offer must not withdraw it: the withdraw wins the race against the game
       // dial and kills a just-made match before its creator arrives. It is
@@ -354,7 +360,7 @@ export function Multiplayer({
       if (withdraw) void world_withdraw(address, withdraw)
       dispatch(params)
     },
-    [address, name, status, dispatch, sessions, pilot, loadout]
+    [address, name, status, waiting, dispatch, sessions, pilot, loadout]
   )
 
   const create = async () => {
@@ -362,7 +368,7 @@ export function Multiplayer({
     setBusy(true)
     try {
       const made = await world_create(address, {
-        pilot,
+        pilot: pilot ?? undefined,
         game: 'air',
         mode,
         label: t`${name}'s match`,
@@ -501,7 +507,7 @@ export function Multiplayer({
               <Button variant='outline' onClick={() => setPending(null)}>
                 <Trans>Cancel</Trans>
               </Button>
-              <Button onClick={fly} disabled={busy}>
+              <Button onClick={fly} disabled={busy || waiting}>
                 {shown?.kind === 'create' ? (
                   <>
                     <Plus className='size-4' />
@@ -555,6 +561,12 @@ export function Multiplayer({
               other='# players'
             />{' '}
             · <Plural value={status.players} one='# flying' other='# flying' />
+            {waiting && (
+              <>
+                {' '}
+                · <Trans>Loading your account…</Trans>
+              </>
+            )}
           </span>
         ) : (
           <span>
@@ -584,9 +596,12 @@ export function Multiplayer({
           .sort((a, b) => Number(!!b.mine) - Number(!!a.mine)) // your own offer pins to the top
           .map((s) => {
             // The one gate, shared by the row and every button in it: a full or
-            // finished match must not be joinable by any of them.
+            // finished match must not be joinable by any of them, nor any
+            // match before this player's token is known (#568).
             const closed =
-              (s.players ?? []).length >= s.capacity || s.state === 'finished'
+              waiting ||
+              (s.players ?? []).length >= s.capacity ||
+              s.state === 'finished'
             // The whole row joins, not just the button on the end - a match is
             // the thing being picked, and the button is a small target for it.
             // A click that landed on one of the row's own controls (withdraw,
@@ -1021,23 +1036,12 @@ export function Multiplayer({
           </div>
 
           <div className='flex items-center justify-end gap-2 border-t pt-3'>
-            {fault !== null && (
-              <span role='alert' className='text-destructive me-auto text-sm'>
-                <LobbyFailure
-                  error={fault}
-                  fallback={<Trans>Could not create the match</Trans>}
-                />
-              </span>
-            )}
             <Button
               type='button'
               variant='outline'
               size='sm'
               disabled={busy}
-              onClick={() => {
-                setMaking(false)
-                setFault(null)
-              }}
+              onClick={() => setMaking(false)}
             >
               <X className='size-4' />
               <Trans>Cancel</Trans>
@@ -1045,7 +1049,7 @@ export function Multiplayer({
             <Button
               type='button'
               size='sm'
-              disabled={!status}
+              disabled={!status || waiting}
               loading={busy}
               icon={<Plus className='size-4' />}
               /* The creator arms the same way everyone else does (#221), and
@@ -1084,14 +1088,21 @@ export function Multiplayer({
         >
           <Trans>Refresh</Trans>
         </Button>
+        {/* The last create's failure, here and not in the form, which may
+            have closed while it was out (#569); the next attempt clears it. */}
+        {fault !== null && (
+          <span role='alert' className='text-destructive self-center text-sm'>
+            <LobbyFailure
+              error={fault}
+              fallback={<Trans>Could not create the match</Trans>}
+            />
+          </span>
+        )}
         <Button
           type='button'
           variant='outline'
-          disabled={!status}
-          onClick={() => {
-            setMaking((v) => !v)
-            setFault(null)
-          }}
+          disabled={!status || busy || waiting}
+          onClick={() => setMaking((v) => !v)}
         >
           <Plus className='size-4' />
           <Trans>Create match</Trans>

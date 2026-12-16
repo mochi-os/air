@@ -68,6 +68,15 @@ describe('a jet that leaves the match', () => {
   })
 })
 
+describe('a banner in the recording', () => {
+  it('records at most the 80 characters the log keeps of a line, whatever raised it', () => {
+    const recorded = new Function(`const cfg = { record: true }, playback = null, sim_time = 0, record_notices = []; let net_notice = '', net_notice_t = 0, notice_last = '', notice_at = 0
+      ${lift('notice')}
+      notice('x'.repeat(65536) + ': ENGAGED'); notice('LEFT'); return record_notices`)() as string[]
+    expect(recorded).toEqual(['x'.repeat(80), 'LEFT'])
+  })
+})
+
 describe("a remote jet's rails", () => {
   // world runs body with remote_for and remote_magazine over a match whose
   // roster grants slot 5 a two-heater loadout, the player's own magazine six
@@ -120,6 +129,7 @@ describe("a remote jet's rails", () => {
 // flight, the foremost first (#312), looking at what it guides on; a weapon that goes is
 // held in view, then the next is taken up or the view goes back.
 describe('the weapon view', () => {
+  const FOX3 = /\n\tcase "fox3":[\s\S]*?\n\t\tbreak;/.exec(engine)?.[0] ?? '' // net_event's case for a radar round's launch
   const line = (fragment: string) => {
     const found = engine.split('\n').filter((l) => l.includes(fragment))
     expect(found, fragment).toHaveLength(1)
@@ -139,6 +149,7 @@ describe('the weapon view', () => {
     stale: () => void
     turn: () => void
     fired: (key: string, track: unknown) => void
+    fox3: (e: Record<string, unknown>, track: unknown) => void
     designated: () => string[]
     crash: (t: number) => void
     time: (t: number) => void
@@ -185,11 +196,11 @@ describe('the weapon view', () => {
        ${line('const forecasts=new Map(), FORECAST=')}
        ${line('let weapon_sight=null;')}
        ${line('let forecast_turn=0, forecast_made=')}
-       ${['dart_note', 'watched_dart', 'weapon_aim', 'on_chaff', 'tracked', 'forecast', 'weapons_flying', 'weapon_press', 'weapon_camera', 'weapon_look'].map(lift).join('\n')}
+       ${['dart_key', 'dart_note', 'watched_dart', 'weapon_aim', 'on_chaff', 'tracked', 'forecast', 'weapons_flying', 'weapon_press', 'weapon_camera', 'weapon_look'].map(lift).join('\n')}
        return { press:()=>weapon_press("key"), frame:(t)=>{ sim_time=t; weapon_camera(); }, note:(t)=>{ sim_time=t; dart_note(); },
          flying:()=>weapons_flying(),
          darts:()=>net.darts, watched:()=>watched_dart(), replay:(list)=>{ playback={}; playback_weapons=list; }, seek:()=>{ rewatch=!!watch; }, stale:()=>{ net.dartsAt=performance.now()-1500; },
-         zoom:(fov)=>{ camera.fov=fov; weapon_look(); }, turn:()=>{ forecast_turn++; }, fired:(key,track)=>dart_fired.set(key,{ track, at:sim_time }), crash:(t)=>{ crash_t=t; }, time:(t)=>{ sim_time=t; }, forecasts:()=>forecasts.size, predicted:()=>predicted, designated:()=>[...dart_fired.keys()],
+         zoom:(fov)=>{ camera.fov=fov; weapon_look(); }, turn:()=>{ forecast_turn++; }, fired:(key,track)=>dart_fired.set(key,{ track, at:sim_time }), fox3:(e,track)=>{ const slot=net.slot, cheat=()=>false, audio_launch=()=>{}, update_rails=()=>{}, fired_on=()=>track, ownship={ amraam:1 }; switch(e.kind){ ${FOX3} } }, crash:(t)=>{ crash_t=t; }, time:(t)=>{ sim_time=t; }, forecasts:()=>forecasts.size, predicted:()=>predicted, designated:()=>[...dart_fired.keys()],
          state:()=>({ view:cfg.view, watch:watch&&watch.key, ended:watch&&watch.ended, notices, saved, looked, eyes }) }`
     )(views, missiles, darts, view, cfg, jets, fire) as Rig
   const bandit = { pos: { x: 5000, y: 3000, z: 0 }, velx: -200, vely: 0, velz: 0, group: { visible: true } }
@@ -456,6 +467,17 @@ describe('the weapon view', () => {
     visual.fired('d7', null)
     expect(visual.flying()[0]).toMatchObject({ track: null, forecast: null })
   })
+  it("files our fox3's trackfile under the round's dart, whose number is the launch count's low 16 bits, past 65,535 launches", () => {
+    expect(FOX3).not.toBe('')
+    const dart = { position: [0, 3000, 0], velocity: [300, 0, 0], shooter: 3, radar: true, number: 7, target: 5, seeker: 2, chaff: true }
+    const jet = { pos: { x: 9000, y: 3100, z: 50 }, velx: -250, vely: 0, velz: 5, group: { visible: true } }
+    const r = rig([], 'hud', [dart], {}, { 5: jet }, { files: { 5: file }, predict: forecasting.predict })
+    r.fox3({ kind: 'fox3', slot: 3, target: 5, number: 65536 * 3 + 7 }, 5)
+    r.fox3({ kind: 'fox3', slot: 3, target: 5, number: 'x' }, 5) // no number: filed under none
+    expect(r.designated()).toEqual(['d7'])
+    r.turn()
+    expect(r.flying()[0]).toMatchObject({ track: file.position, forecast: { active: 12.3, impact: 40 } })
+  })
   it('forgets the file a round was fired on five seconds after the server last flew it, or never did', () => {
     const dart = { position: [0, 3000, 0], velocity: [300, 0, 0], shooter: 3, radar: true, number: 7, target: 5, seeker: 0 }
     const r = rig([], 'hud', [dart])
@@ -594,6 +616,7 @@ describe("the pilot's own darts", () => {
       `const net={ slot:3, dartsAt:0, darts:[{ shooter:3, radar:true, number:1, position:[0,0,0], velocity:[0,0,0] }, { shooter:3, radar:false, number:2, position:[0,0,0], velocity:[0,0,0] }, { shooter:4, radar:false, number:3, position:[0,0,0], velocity:[0,0,0] }] }
        const theatre={ inward:null }, earth_point=(r,p)=>p, earth_vector=(r,v)=>v, performance={ now:()=>0 }
        const draw_darts=(list)=>{ for(const d of list) drawn.push(d.number); }, dart_seen=new Map(), dart_fired=new Map(), sim_time=12
+       ${lift('dart_key')}
        ${lift('dart_note')}
        ${lift('update_darts')} update_darts(1/60); return [...dart_seen.keys()]`
     )(drawn)
@@ -1007,6 +1030,7 @@ describe('our own radar round', () => {
        const MULTIPLAYER=true, bandit=null, sim_time=4, RADAR={ stt:radar.stt??null, ls:radar.ls??null, silent:()=>!!radar.silent };
        ${line('const dart_fired=new Map();')}
        ${lift('fired_on')}
+       ${lift('dart_key')}
        ${lift('net_event')}
        for(const e of events) net_event(e);
        seen.fired=[...dart_fired];`)(events, seen, radar)
