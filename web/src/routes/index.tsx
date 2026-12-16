@@ -151,7 +151,7 @@ function Index() {
           }}
         >
           <Suspense
-            fallback={<div className='fixed inset-0 z-20 bg-[#0a1412]' />}
+            fallback={<div className='fixed inset-0 z-20 cursor-none bg-[#0a1412]' />}
           >
             <GameCanvas
               key={gameKey}

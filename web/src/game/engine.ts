@@ -8584,16 +8584,22 @@ function pit_click(e){
 	if((st.page==="rdr"&&rdr_face(px,py))||(st.page==="grid"&&grid_face(px,py))){ ddi_dirty=true; screens_update(); } }
 if(DEV_MODE) (dev_global as any).dev_press=(action,direction)=>{ pit_press(action,direction); return true; };   // dev: work a cockpit control as a click on it would, by its action (#141)
 // ---- the cockpit pointer (#105) ----
-// In the cockpit the mouse is the pilot's hand on the panel, so the pointer
-// shows while it moves and for a couple of seconds after; every other flying
-// view keeps it hidden. A ring marks the control a left click there would work,
-// found in pit_click's order and kept in the jet's frame so it rides the panel.
+// In the cockpit and instrument views the mouse is the pilot's hand on the panel,
+// so the pointer shows while it moves and for a couple of seconds after; every
+// other flying view keeps it hidden, and so does the loading screen. In the
+// cockpit a ring marks the control a left click there would work, found in
+// pit_click's order and kept in the jet's frame so it rides the panel.
 const POINTER_IDLE=2;   // wall seconds of stillness before the pointer hides again
 const pointer={ x:0, y:0, moved:-Infinity, seen:[NaN,NaN,NaN,NaN,NaN,NaN], mark:null, screen:null };   // seen: the pointer's x and y, the head's azimuth and elevation, the zoom and the cockpit's pose (pit_new.pose) the mark was found for (NaN: none); mark: the ring of the control under it (pit_pick); screen: where the ring was drawn [x, y, radius]
 function pointer_seen(e){ pointer.x=e.clientX; pointer.y=e.clientY; pointer.moved=performance.now()/1000; }
 stage.addEventListener("pointermove",pointer_seen,{ signal });
 stage.addEventListener("pointerdown",pointer_seen,{ signal });
-function pointer_shown(){ return cfg.view==="cockpit"&&!map_on&&performance.now()/1000-pointer.moved<POINTER_IDLE; }
+function pointer_shown(){ return (cfg.view==="cockpit"||cfg.view==="ddi")&&!map_on&&performance.now()/1000-pointer.moved<POINTER_IDLE; }
+// pointer_hidden: the stage hides the mouse pointer from the moment a flight starts loading, as nothing on the
+// loading screen takes a click, and in flight, where the mouse steers nothing. It shows in the menu, paused, in a
+// replay (its timeline), while the chat's input has focus, when panel-measuring, and in the cockpit and instrument
+// views while the mouse moves (pointer_shown).
+function pointer_hidden(){ return running&&!game_paused&&(loading||(!playback&&!pointer_shown()&&!PANEL_POINT&&!(document.activeElement instanceof HTMLInputElement))); }
 let tie_flicked=-Infinity;   // when GEN TIE CONTROL was last cycled to RESET, on the pilot's clock
 const TIE_HOLD=0.4;   // seconds the GEN TIE lever shows at RESET before its spring returns it to NORM
 const _seen_ray=new THREE.Raycaster(); _seen_ray.layers.enable(LAYER_OWN);   // cast at the model alone (model_of), as the pit's sightlines are: the canvas faces over it are see-through where they draw nothing
@@ -15059,7 +15065,7 @@ function start_mission(){
 	{ const dq=devq.get("ddi"); if(dq) for(const part of dq.split(",")){ const [d,p]=part.split(":"); const st=ddi_state[d]; if(!st) continue;
 		if(DDI_PAGES[p]){ ddi_show(d,p); } else if(p==="tac"||p==="supt") st.menu=p; } }   // &ddi=left:eng,center:supt — headless page/menu selection for captures; records into the mode set like a real pick (#15)
 	menu_hold=false; map_on=false; map_el.style.display="none"; globe_show(false);
-	loading=!assets_ready(); loading_t0=performance.now();   // hold the LOADING screen until every async asset is in — no piecemeal pop-in of carrier/airfield/airframe
+	loading=!assets_ready(); loading_t0=performance.now(); pointer.moved=-Infinity;   // the pointer hidden from the start (pointer_hidden); hold the LOADING screen until every async asset is in — no piecemeal pop-in of carrier/airfield/airframe
 	cloud_mat.uniforms.uDebug.value=0;   // clear the Shift+C cloud A/B latch — a stale debug toggle must not survive into a fresh mission
 	running=true; mission_began=Date.now(); own_kills=0; own_deaths=0; traded=false; RWR.reset(); audio_reset(); /* #57 parked: head_begin(); */   // fresh history identity and score per mission — module state survives remounts, and a reused session key would dedup the next joust away
 	mission_done=false; mission_zero=sim_time; fuel_read=false; checkpoint_at=-Infinity; mission_epoch=Date.now();   // a fresh mission may follow an ended one without a page reload (#240)
@@ -15131,13 +15137,14 @@ function frame(){ const wall=clock.getDelta(); let dt=Math.min(wall,0.05);   // 
 		if(rate<200) turn_probe.rate+=(rate-turn_probe.rate)*Math.min(1,dt*8);   // EMA; ignore teleports/respawns
 		turn_probe.x=vx; turn_probe.y=vy; turn_probe.z=vz; }
 	game_paused = running && !MULTIPLAYER && menu_hold;   // the Esc popup alone: the map no longer pauses single player, so the world flies on under it, compressed or not, as it always has in a match
+	stage.style.cursor=pointer_hidden()?"none":"";   // before the loading screen's early return, so it hides the pointer too
 	audio_enable(cfg.sound!==false && running && !game_paused && !(playback&&playback_held));   // FIRST thing every frame — silence must not depend on anything below surviving (silent in the menu and paused)
 	audio_volumes(cfg.volume);
 	if(running && loading){   // hold on a black LOADING screen, then jump straight to the fully rendered scene (no piecemeal pop-in)
 		{ const parts={ carrier:!!carrier_model, aircraft:model_active, map:airports.length>0, core:flight_ready(), face:face_ready };   // load profiling: stamp each gate the first time it opens, report the breakdown once done
 			for(const k of Object.keys(parts)) if(parts[k]&&load_marks[k]===undefined) load_marks[k]=performance.now()-loading_t0;
 			load_pending=Object.keys(parts).filter(k=>!parts[k]); }
-		if(assets_ready()){ loading=false; pacing.reset();
+		if(assets_ready()){ loading=false; pacing.reset(); pointer.moved=-Infinity;   // the flight opens with the pointer hidden, however the mouse moved on the loading screen
 			console.warn("[load] "+Object.entries(load_marks).map(([k,v])=>k+" "+(v/1000).toFixed(2)+"s").join(" · ")+" · total "+((performance.now()-loading_t0)/1000).toFixed(2)+"s");   // i18n-format-ok: developer console timing, never shown to a user
 			if(MULTIPLAYER && !net) net_connect(); }   // dial only NOW: connecting before the assets exist left the link idle for the whole download (slow connections were dropped mid-load and bounced back to the menu)
 		else { const lp=load_progress();
@@ -15173,7 +15180,6 @@ function frame(){ const wall=clock.getDelta(); let dt=Math.min(wall,0.05);   // 
 	// resized buffer is repainted below before the compositor ever sees it.
 	refresh_perf(wall); dynamic_res(wall);   // the governor's timers run on wall time too: a clamped step slowed them fivefold through a run of stalls
 	render_frame();
-	stage.style.cursor=(running && !game_paused && !playback && cfg.view!=="ddi" && !pointer_shown() && !PANEL_POINT && !(document.activeElement instanceof HTMLInputElement))?"none":"";   // hide the mouse pointer while in flight; restore it in the menu / when paused — and head-down, in the cockpit while the mouse moves (#105), or panel-measuring, where the mouse IS the hand on the panel, and while the keyboard is in a text field (the chat prompt), whose X the mouse must be able to find
 	if(running){ draw_hud(); pointer_draw();
 		if(net_notice_t>0){ net_notice_t-=dt; if(messages_shown()) hud_message(net_notice); } } else hctx.clearRect(0,0,HW,HH);
 	if(map_on){ const zf=Math.pow(2.2,dt), pr=map_range*dt*0.9;   // the held zoom keys zoom (smooth; wheel does notches); the look keys pan, scaled to the zoom
