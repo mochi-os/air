@@ -277,6 +277,10 @@ msgstr "၂၄ နာရီ"
 msgid "3 WIRE"
 msgstr "ကြိုး 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ မိုင်၊ ဘောလုံးကိုကြေညာပါ"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "ဝင်ရောက်ထားသူ မည်သူမဆို"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "ဤဖိဒ်ကို စာရင်းသွင်းထားသည့် အရာအားလုံး လက်ခံရရှိမှု ရပ်တန့်ပါမည်။ ထို့နောက် URL အသစ်ကို ကူးယူနိုင်ပါသည်။"
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "ချဉ်းကပ်ရေး ချန်နယ် {button}၊ အမြင့်တိုင်းကိရိယာ {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "ချဉ်းကပ်မှုစွမ်းအား (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "ဘေးတိုက်"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "၂၅၀ အောက် — ဂီယာနှင့် ဖလက်"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "အကောင်းဆုံးတက်နှုန်း (Vy, 100% တွန်းအား)"
@@ -758,10 +762,6 @@ msgstr "ဘယ်ဘက် အမြန်ကွေ့"
 msgid "BREAK RIGHT"
 msgstr "ညာဘက် အမြန်ကွေ့"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "အဆင်သင့်ဖြစ်လျှင် ကွေ့ပါ"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "ဘရောက်ဇာ အကြောင်းကြားချက်များ"
@@ -791,10 +791,6 @@ msgstr "သော့ခတ်ရန် / လွှတ်ရန်"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "ပြက္ခဒိန် ဆာဗာ"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ဘောလုံးကိုကြေညာပါ"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "စာတန်း"
 msgid "Case I (day)"
 msgstr "ဖြစ်ရပ် I (နေ့)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ဖြစ်ရပ် I၊ BRC {brc}၊ အမြင့်တိုင်းကိရိယာ {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "ဖြစ်ရပ် II (မိုးလေဝသ)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ဖြစ်ရပ် II၊ BRC {brc}၊ အမြင့်တိုင်းကိရိယာ {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "ဖြစ်ရပ် III (ည)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "ဖြစ်ရပ် III ဆင်းသက်ခြင်း၊ CV-1 ချဉ်းကပ်ခြင်း"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "ချိတ်ကုဒ်များ"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "အမှန်ခြစ်ကွက်"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "ဆက်သွယ်နေသည်၊ လောင်စာ {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "အမိန့်ပလိတ်"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "စတင်နေသည်"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "စတင်နေသည်၊ {altimeter}၊ လောင်စာ {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "မတူညီသော ဂိမ်းဆာဗာ"
 msgid "Directory"
 msgstr "လမ်းညွှန်"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "ဂီယာချပါ"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "ဒေါင်းလုဒ်"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "ဒေါင်းလုဒ် မအောင်မြင်ပါ"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "လေအောက် ၆၀၀ ပေ"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "အားလုံး ချဲ့ရန်"
 msgid "Expand sidebar"
 msgstr "ဘေးဘားကို ချဲ့ပါ"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "မျှော်မှန်း နောက်ဆုံးလားရာ {bearing}၊ မျှော်မှန်း ချဉ်းကပ်ချိန် {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "တိုက်ပွဲ စတင်ပြီ"
 msgid "Files"
 msgstr "ဖိုင်များ"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "နောက်ဆုံးလားရာ {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "နောက်ဆုံးအဆင့်, ပြေးလမ်း {end}"
@@ -2102,6 +2114,26 @@ msgstr "ပျံသန်း"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "ထပ်ပျံသန်းမည်"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "အောက်သို့ပျံ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "ဘယ်သို့ပျံ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "ညာသို့ပျံ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "အပေါ်သို့ပျံ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "လက်တံများအတိုင်း ပျံပါ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "စာလုံး၊ ဂဏန်း၊ တုံးတို နှင
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "စာလုံး၊ ဂဏန်း၊ နေရာလွတ်၊ တံစက်ခြစ် နှင့် မျဉ်းစောင်းများသာ"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200 တွင်ညီအောင်၊ ဘီးချပါ"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "အလင်း"
@@ -2816,6 +2844,10 @@ msgstr "မြေပုံ"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "အားလုံးကို ဖတ်ပြီးအဖြစ် မှတ်"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "စောင့်ပါ ရေဒီယယ် {radial}၊ {range}၊ {angels} ထောင်"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "အလယ်တွင်"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "အိုး! စာမျက်နှာ မတွေ့ပါ!"
@@ -3593,10 +3630,6 @@ msgstr "အများသုံး ဆာဗာများ"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "တွန်းပို့ အကြောင်းကြားချက်"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ချဉ်းကပ်ချိန်"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "စနေနေ့"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "သိမ်းမည်"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "လက်တံများကို ပြောပါ"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "တနင်္ဂနွေ"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "လူသားထက်သာ"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "ချဉ်းကပ်ရေးသို့ ပြောင်းပါ၊ ချန်နယ် {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

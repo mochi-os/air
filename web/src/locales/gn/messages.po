@@ -277,6 +277,10 @@ msgstr "24 aravo"
 msgid "3 WIRE"
 msgstr "CABLE 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MILLA, EMOMBE'U PELOTA"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Oimeraẽva oikéva"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Opa mba'e osuscribíva ko feed-pe ndohupytyvéima. Upéi ikatu embokopia peteĩ URL pyahu."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "ÑEMOAGUĨ KANAL {button}, ALTÍMETRO {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Mbarete ñembojarã (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "YKÉGUI"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "250 GUÝPE — TREN HA FLAPS"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Jupi iporãvéva (Vy, 100% mbarete)"
@@ -758,10 +762,6 @@ msgstr "EJERE ASU GOTYO"
 msgid "BREAK RIGHT"
 msgstr "EJERE AKATÚA GOTYO"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "EJERE REÍMEVO"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Kundahára momarandukuéra"
@@ -791,10 +791,6 @@ msgstr "Mboty / emosãso"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Arapapaha mohendaha"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "EMOMBE'U PELOTA"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Ñemyesakã"
 msgid "Case I (day)"
 msgstr "Kaso I (ára)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "KASO I, BRC {brc}, ALTÍMETRO {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Kaso II (arapytu)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "KASO II, BRC {brc}, ALTÍMETRO {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Kaso III (pyhare)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "KASO III ÑEMOGUEJY, CV-1 ÑEMOAGUĨ"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Trucos"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Casilla"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "AIME KO'ÁPE, KOMBUSTIBLE {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Tembiapoukapy paleta"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "AÑEPYRŨ"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "AÑEPYRŨ, {altimeter}, KOMBUSTIBLE {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Ñembosarái host ambue"
 msgid "Directory"
 msgstr "Directorio"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "TREN GUEJY"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Emboguejy"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Ndaikatúi oñemboguejy"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "YVYTU RAPYKUERI 600 PY"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Mbotuichamba"
 msgid "Expand sidebar"
 msgstr "Embotuicha yke panel"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "TAPE PAHAGUA OÑEHA'ARÕVA {bearing}, ÑEMOAGUĨ ARAVO OÑEHA'ARÕVA {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "OÑEPYRŨ ÑORAIRÕ"
 msgid "Files"
 msgstr "Archivokuéra"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "TAPE PAHAGUA {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Final, pista {end}"
@@ -2102,6 +2114,26 @@ msgstr "Oveve"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Eveve jey"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "EVEVE YVY GOTYO"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "EVEVE ASU GOTYO"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "EVEVE AKATÚA GOTYO"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "EVEVE YVATE GOTYO"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "EHO NE AGUJA RAPYKUÉRE"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Tai, papapy, guion ha guion baixo añoite"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Achegety, papapy, pa'ũ, guión ha barra añoite"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200-PE TESÃI, RUEDA YVÝPE"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Hesakã"
@@ -2816,6 +2844,10 @@ msgstr "Mapa"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Emarka opavave oñemoñe'ẽmahaicha"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "EHA'ARÕ RADIAL {radial}-PE, {range} MILLA, {angels} SU"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "MBYTÉPE"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "¡Ay! ¡Kuatiarogue ndojejuhúi!"
@@ -3593,10 +3630,6 @@ msgstr "Mohendaha público"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Push momarandu"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "PUSH ARAVO"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Arapoteĩ"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Eñongatu"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "EMOMBE'U AGUJA"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Arapokõi"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Yvypóra rasa"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "EHASA ÑEMOAGUĨME, KANAL {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

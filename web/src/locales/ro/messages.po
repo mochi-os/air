@@ -277,6 +277,10 @@ msgstr "24 de ore"
 msgid "3 WIRE"
 msgstr "CABLU 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ DE MILĂ, ANUNȚĂ MINGEA"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Oricine este autentificat"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Tot ce este abonat la acest flux va înceta să îl primească. Puteți copia un URL nou după aceea."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "APROPIERE PE CANALUL {button}, ALTIMETRU {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Putere de apropiere (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "DIN TRAVERS"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "SUB 250 — TREN ȘI FLAPSURI"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Cea mai bună urcare (Vy, 100% tracțiune)"
@@ -758,10 +762,6 @@ msgstr "BREAK STÂNGA"
 msgid "BREAK RIGHT"
 msgstr "BREAK DREAPTA"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "VIRAJ CÂND EȘTI GATA"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Notificări de browser"
@@ -791,10 +791,6 @@ msgstr "Blochează / eliberează"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Server de calendar"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ANUNȚĂ MINGEA"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Legendă"
 msgid "Case I (day)"
 msgstr "Caz I (zi)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "CAZ I, BRC {brc}, ALTIMETRU {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Caz II (meteo)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "CAZ II, BRC {brc}, ALTIMETRU {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Caz III (noapte)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "RECUPERARE CAZ III, APROPIERE CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Cheat-uri"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Casetă de selectare"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "ÎN LEGĂTURĂ, COMBUSTIBIL {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Paleta de comenzi"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "ÎNCEP"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "ÎNCEP, {altimeter}, COMBUSTIBIL {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Gazdă de joc diferită"
 msgid "Directory"
 msgstr "Director"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "TREN JOS"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Descarcă"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Descărcarea a eșuat"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "SUB VÂNT 600 PICIOARE"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Extinde tot"
 msgid "Expand sidebar"
 msgstr "Extinde bara laterală"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "CURS FINAL ESTIMAT {bearing}, ORA DE APROPIERE ESTIMATĂ {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "LUPTA A ÎNCEPUT"
 msgid "Files"
 msgstr "Fișiere"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "CURS FINAL {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Final, pista {end}"
@@ -2102,6 +2114,26 @@ msgstr "Zboară"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Zboară din nou"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "COBOARĂ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "LA STÂNGA"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "LA DREAPTA"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "URCĂ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "URMEAZĂ ACELE"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Doar litere, cifre, cratime și liniuțe de subliniere"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Doar litere, cifre, spații, cratime și bare oblice"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "NIVEL LA 1200, TREN JOS"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Luminos"
@@ -2816,6 +2844,10 @@ msgstr "Hartă"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Marchează totul ca citit"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "AȘTEAPTĂ PE RADIALUL {radial}, {range}, {angels} MII"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "CENTRAT"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Hopa! Pagina nu a fost găsită!"
@@ -3593,10 +3630,6 @@ msgstr "Servere publice"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Notificare push"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ORA DE APROPIERE"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Sâmbătă"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Salvează"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "RAPORTEAZĂ ACELE"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Duminică"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Supraomenesc"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "TRECI PE APROPIERE, CANAL {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

@@ -201,23 +201,50 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   // line to AWACS says too.
   RADIO: msg`RADIO`,
   'BOGEY DOPE': msg`BOGEY DOPE`,
-  // The Case III recovery script (#205) — controller callsigns (MARSHAL,
-  // APPROACH, PADDLES) stay verbatim like player callsigns; the call words
-  // localise, same rule as the wingman brevity calls above.
-  'PUSH TIME': msg`PUSH TIME`,
-  COMMENCING: msg`COMMENCING`,
+  // The carrier recovery's calls (#205, CV NATOPS and CNATRA P-816): Marshal's
+  // answer to the check-in, then Case III's exchange to the ball. Controller
+  // callsigns (MARSHAL, APPROACH, PADDLES) stay verbatim like player callsigns,
+  // as do BRC and CV-1; the call words localise, same rule as the wingman
+  // brevity calls above.
+  'CASE I, BRC {brc}, ALTIMETER {altimeter}': msg({
+    message: 'CASE I, BRC {brc}, ALTIMETER {altimeter}',
+  }),
+  'CASE II, BRC {brc}, ALTIMETER {altimeter}': msg({
+    message: 'CASE II, BRC {brc}, ALTIMETER {altimeter}',
+  }),
+  'CASE III RECOVERY, CV-1 APPROACH': msg`CASE III RECOVERY, CV-1 APPROACH`,
+  'MARSHAL ON THE {radial}, {range}, ANGELS {angels}': msg({
+    message: 'MARSHAL ON THE {radial}, {range}, ANGELS {angels}',
+  }),
+  'EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}': msg({
+    message: 'EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}',
+  }),
+  'APPROACH BUTTON {button}, ALTIMETER {altimeter}': msg({
+    message: 'APPROACH BUTTON {button}, ALTIMETER {altimeter}',
+  }),
+  'COMMENCING, {altimeter}, STATE {state}': msg({
+    message: 'COMMENCING, {altimeter}, STATE {state}',
+  }),
   EARLY: msg`EARLY`,
   LATE: msg`LATE`,
+  'SWITCH APPROACH, BUTTON {button}': msg({
+    message: 'SWITCH APPROACH, BUTTON {button}',
+  }),
+  'CHECKING IN, STATE {state}': msg({ message: 'CHECKING IN, STATE {state}' }),
+  'FINAL BEARING {bearing}': msg({ message: 'FINAL BEARING {bearing}' }),
   PLATFORM: msg`PLATFORM`,
-  'LEVEL AT 1200, DIRTY UP': msg`LEVEL AT 1200, DIRTY UP`,
-  'CALL THE BALL': msg`CALL THE BALL`,
-  'BREAK WHEN READY': msg`BREAK WHEN READY`,
-  'BELOW 250 — GEAR AND FLAPS': msg`BELOW 250 — GEAR AND FLAPS`,
-  'DIRTY UP': msg`DIRTY UP`,
-  'DOWNWIND 600 FEET': msg`DOWNWIND 600 FEET`,
+  'SAY NEEDLES': msg`SAY NEEDLES`,
+  'FLY UP': msg`FLY UP`,
+  'FLY DOWN': msg`FLY DOWN`,
+  'FLY LEFT': msg`FLY LEFT`,
+  'FLY RIGHT': msg`FLY RIGHT`,
+  ON: msg({ message: 'ON', context: 'needle' }),
+  'FLY YOUR NEEDLES': msg`FLY YOUR NEEDLES`,
+  '¾ MILE, CALL THE BALL': msg`¾ MILE, CALL THE BALL`,
   // HORNET / BALL / CLARA / AUTO are deliberately absent, and are the ONLY
   // deliberate absences: the type name and the ball-call code words are spoken
   // verbatim on every deck, and it is the surrounding call that localises.
+  // ROGER is never passed to translate(): it is spoken verbatim too.
   // Everything else the HUD passes to translate() belongs in this catalog --
   // cautions and configuration included (#109/#110). A comment here used to
   // claim the annunciators were deliberately absent while all four sat eleven

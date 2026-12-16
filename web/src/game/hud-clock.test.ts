@@ -107,7 +107,7 @@ describe('the HUD timer', () => {
   })
 
   it('puts the Case III push time on the CD timer, running, where the push clock was', () => {
-    expect(source).toMatch(/marshal=\{ push:sim_time\+MARSHAL_PUSH,[^\n]*\n\t\ttimer\.cd\.seconds=MARSHAL_PUSH; timer_run\("cd",true\); timer\.shown="cd";/)
+    expect(source).toMatch(/\n\t\tmarshal\.push=sim_time\+lead;\n\t\ttimer\.cd\.seconds=Math\.round\(lead\); timer_run\("cd",true\); timer\.shown="cd";/)
     expect(source).toMatch(/\n\tufc\.func="";[^\n]*\n\ttimer_reset\(\);/)
     expect(source).toMatch(/pattern_watch\(\); picture_watch\(\); timer_update\(\);/)
   })
@@ -123,7 +123,7 @@ describe('the lower-right data block', () => {
       const CARRIER={ x:0, z:-18520 }, ownship={ pos:{ x:0, y:0, z:0 }, grounded:${wheels.grounded} }, SHIP={ ident:'NIM', tacan:{ channel:74, band:'X' } }, wrap_axis=(v)=>v;
       const radios={ tacan:{ on:true, channel:74, band:'X', mode:'tr', air:false, ...${tacan} } }, emcon=${emcon};
       ${/\nfunction tacan\(\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''} ${/\nfunction hud_steer\(\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''}
-      const marshal={ push:400, commenced:false }, clock_text=(s)=>String(s);
+      const marshal={ push:400, commenced:false };
       ${data}
       return text;`)(navigate) as string[]
   it('reads the TACAN block as slant range and ident, and draws no push clock', () => {

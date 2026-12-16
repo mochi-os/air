@@ -277,6 +277,10 @@ msgstr "24 ساعته"
 msgid "3 WIRE"
 msgstr "تار 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ میل، توپ اعلان کړه"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "هر څوک چې ننوتی وي"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "هر څه چې دې فیډ ته ګډون کړی، ترلاسه کول به ودروي. وروسته تاسو کولی شئ نوی URL کاپي کړئ."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "د نږدې کېدنې تڼۍ {button}، ارتفاع سنج {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "د نږدې کېدنې ځواک (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "اړخيز"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "له 250 ښکته — ټایر او فلاپ"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "غوره پورته کېدنه (Vy, 100% زور)"
@@ -758,10 +762,6 @@ msgstr "کیڼ ته وګرځه"
 msgid "BREAK RIGHT"
 msgstr "ښي ته وګرځه"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "چمتو شئ نو وګرځئ"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "د براوزر خبرتیاوې"
@@ -791,10 +791,6 @@ msgstr "قلف کړئ / خوشې کړئ"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "د کليز سرور"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "توپ اعلان کړه"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "تشریح"
 msgid "Case I (day)"
 msgstr "حالت I (ورځ)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "حالت I، BRC {brc}، ارتفاع سنج {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "حالت II (هوا)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "حالت II، BRC {brc}، ارتفاع سنج {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "حالت III (شپه)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "حالت III راستنېدنه، د CV-1 نږدې کېدنه"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "چیټونه"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "چک بکس"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "په اړیکه کې یم، سونګ {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "د کمانډ پالټ"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "پیلوم"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "پیلوم، {altimeter}، سونګ {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "د لوبې بل کوربه"
 msgid "Directory"
 msgstr "لارښود"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "ټایر ښکته کړه"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "ډاونلوډ"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "ډاونلوډ ناکام شو"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "د باد سره 600 فوټه"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "ټول وغځوئ"
 msgid "Expand sidebar"
 msgstr "څنګلوري لیست خلاص کړئ"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "متوقع وروستی سمت {bearing}، د نږدې کېدو متوقع وخت {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "جګړه پیل شوه"
 msgid "Files"
 msgstr "فایلونه"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "وروستی سمت {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "فاینل، د الوتنې پټۍ {end}"
@@ -2102,6 +2114,26 @@ msgstr "الوتنه"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "بیا والوزه"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "ښکته"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "کیڼ ته"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "ښي ته"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "پورته"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "ستنې تعقیب کړه"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "یوازې توري، شمېرې، د نښلولو کرښې او لان�
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "یوازې توري، شمېرې، تشې، منډکې کرښې او کږې کرښې"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "په 1200 برابر، څرخونه ښکته"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "روښانه"
@@ -2816,6 +2844,10 @@ msgstr "نقشه"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "ټول د لوستل شویو په توګه نښه کړئ"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "په {radial} راډیال انتظار وکړه، {range}، {angels} زره"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "په مرکز کې"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "اوه! پاڼه ونه موندل شوه!"
@@ -3593,10 +3630,6 @@ msgstr "عامه سرورونه"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "د پوش خبرتیا"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "د نږدې کېدو وخت"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "شنبه"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "خوندي کول"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "ستنې ووایه"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "یکشنبه"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "له انسانه لوړ"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "نږدې کېدنې ته واوړه، تڼۍ {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

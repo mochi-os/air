@@ -277,6 +277,10 @@ msgstr "24 saat"
 msgid "3 WIRE"
 msgstr "HALAT 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MİL, TOPU BİLDİR"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Giriş yapmış herkes"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Bu akışa abone olan her şey almayı durduracak. Sonrasında yeni bir URL kopyalayabilirsiniz."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "YAKLAŞMA KANALI {button}, ALTİMETRE {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Yaklaşma gücü (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "YANDAN"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "250 ALTINDA — İNİŞ TAKIMI VE FLAP"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "En iyi tırmanış (Vy, 100% itki)"
@@ -758,10 +762,6 @@ msgstr "SOLA KIR"
 msgid "BREAK RIGHT"
 msgstr "SAĞA KIR"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "HAZIR OLUNCA DÖN"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Tarayıcı bildirimleri"
@@ -791,10 +791,6 @@ msgstr "Kilitle / serbest bırak"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Takvim sunucusu"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "TOPU BILDIR"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Resim yazısı"
 msgid "Case I (day)"
 msgstr "Durum I (gündüz)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "DURUM I, BRC {brc}, ALTİMETRE {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Durum II (hava)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "DURUM II, BRC {brc}, ALTİMETRE {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Durum III (gece)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "DURUM III İNİŞİ, CV-1 YAKLAŞMASI"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Hileler"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Onay kutusu"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "TEMASTAYIM, YAKIT {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Komut paleti"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "BAŞLIYORUM"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "BAŞLIYORUM, {altimeter}, YAKIT {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Farklı oyun ana makinesi"
 msgid "Directory"
 msgstr "Dizin"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "İNİŞ TAKIMINI İNDİR"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "İndir"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "İndirme başarısız oldu"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "RÜZGAR ALTI 600 FİT"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Tümünü genişlet"
 msgid "Expand sidebar"
 msgstr "Kenar çubuğunu genişlet"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "BEKLENEN SON ROTA {bearing}, BEKLENEN YAKLAŞMA SAATİ {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "DÖVÜŞ BAŞLADI"
 msgid "Files"
 msgstr "Dosyalar"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "SON ROTA {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Final, pist {end}"
@@ -2102,6 +2114,26 @@ msgstr "Uç"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Tekrar uç"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "AŞAĞI"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "SOLA"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "SAĞA"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "YUKARI"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "İBRELERİ İZLE"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Yalnızca harf, rakam, kısa çizgi ve alt çizgi"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Yalnızca harfler, rakamlar, boşluklar, tireler ve eğik çizgiler"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200’DE DÜZ, INIŞ TAKIMI AÇ"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Açık"
@@ -2816,6 +2844,10 @@ msgstr "Harita"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Tümünü okundu olarak işaretle"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "{radial} RADYALİNDE BEKLE, {range}, {angels} BİN"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "ORTADA"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Hata! Sayfa bulunamadı!"
@@ -3593,10 +3630,6 @@ msgstr "Herkese açık sunucular"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Anlık bildirim"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "YAKLAŞMA SAATI"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Cumartesi"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Kaydet"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "İBRELERİ BİLDİR"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Pazar"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "İnsanüstü"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "YAKLAŞMAYA GEÇ, KANAL {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

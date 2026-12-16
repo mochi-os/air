@@ -277,6 +277,10 @@ msgstr "24 ժամ"
 msgid "3 WIRE"
 msgstr "ՃՈՊԱՆ 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ ՄՂՈՆ, ՀԱՅՏՆԻՐ ԳՆԴԱԿԸ"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Ցանկացած մուտք գործած անձ"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Այս հոսքին բաժանորդագրված ամեն ինչ կդադարի ստանալ այն։ Դրանից հետո կարող եք պատճենել նոր URL։"
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "ՄՈՏԵՑՄԱՆ ԱԼԻՔ {button}, ԲԱՐՁՐԱՉԱՓ {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Մոտեցման հզորություն (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "ԿՈՂՔԻՑ"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "250-ԻՑ ՑԱԾՐ — ՇԱՍԻ ԵՎ ԶԱԿՐԻԼՈՎ"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Լավագույն վերելք (Vy, 100% մղում)"
@@ -758,10 +762,6 @@ msgstr "ԿՏՐՈՒԿ ՁԱԽ"
 msgid "BREAK RIGHT"
 msgstr "ԿՏՐՈՒԿ ԱՋ"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "ՇՐՋԱԴԱՐՁ ԵՐԲ ՊԱՏՐԱՍՏ ԵՍ"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Բրաուզերի ծանուցումներ"
@@ -791,10 +791,6 @@ msgstr "Կողպել / ազատել"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Օրացույցի սերվեր"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ՀԱՅՏՆԻՐ ԳՆԴԱԿԸ"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Մակագրություն"
 msgid "Case I (day)"
 msgstr "Դեպք I (ցերեկ)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ԴԵՊՔ I, BRC {brc}, ԲԱՐՁՐԱՉԱՓ {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Դեպք II (եղանակ)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ԴԵՊՔ II, BRC {brc}, ԲԱՐՁՐԱՉԱՓ {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Դեպք III (գիշեր)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "ԴԵՊՔ III ՎԱՅՐԷՋՔ, CV-1 ՄՈՏԵՑՈՒՄ"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Չիթեր"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Նշավանդակ"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "ԿԱՊԻ ՄԵՋ ԵՄ, ՎԱՌԵԼԻՔ {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Հրամանների վահանակ"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "ՍԿՍՈՒՄ ԵՄ"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "ՍԿՍՈՒՄ ԵՄ, {altimeter}, ՎԱՌԵԼԻՔ {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Այլ խաղային սերվեր"
 msgid "Directory"
 msgstr "Տեղեկագիրք"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "ՇԱՍԻՆ ԻՋԵՑՐՈՒ"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Ներբեռնել"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Ներբեռնումը ձախողվեց"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "ՔԱՄՈՒ ՈՒՂՂՈՒԹՅԱՄԲ 600 ՖՈՒՏ"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Ծավալել բոլորը"
 msgid "Expand sidebar"
 msgstr "Ընդարձակել կողագոտին"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "ՍՊԱՍՎՈՂ ՎԵՐՋԻՆ ԿՈՒՐՍ {bearing}, ՍՊԱՍՎՈՂ ՄՈՏԵՑՄԱՆ ԺԱՄ {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "ՄԱՐՏԸ ՍԿՍՎԵՑ"
 msgid "Files"
 msgstr "Ֆայլեր"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "ՎԵՐՋԻՆ ԿՈՒՐՍ {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Վերջնական ուղղագիծ, թռիչքուղի {end}"
@@ -2102,6 +2114,26 @@ msgstr "Թռչել"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Կրկին թռչել"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "ԹՌԻՐ ՎԱՐ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "ԹՌԻՐ ՁԱԽ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "ԹՌԻՐ ԱՋ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "ԹՌԻՐ ՎԵՐ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "ՀԵՏԵՒԻՐ ՍԼԱՔՆԵՐԻՆ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Միայն տառեր, թվեր, գծիկներ և ընդգծումնե�
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Միայն տառեր, թվեր, բացատներ, գծիկներ և շեղագծեր"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "ՀԱՎԱՍԱՐ 1200-ՈՒՄ, ԱՆԻՎՆԵՐԸ ՆԵՐՔԵՒ"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Լուսավոր"
@@ -2816,6 +2844,10 @@ msgstr "Քարտեզ"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Նշել բոլորը կարդացված"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "ՍՊԱՍԻՐ {radial} ՌԱԴԻԱԼԻ ՎՐԱ, {range}, {angels} ՀԱԶԱՐ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "ԿԵՆՏՐՈՆՈՒՄ"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Ուփ։ Էջը չի գտնվել։"
@@ -3593,10 +3630,6 @@ msgstr "Հանրային սերվերներ"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Պուշ-ծանուցում"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ՄՈՏԵՑՄԱՆ ԺԱՄ"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Շաբաթ"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Պահպանել"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "ՀԱՅՏՆԻՐ ՍԼԱՔՆԵՐԸ"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Կիրակի"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Գերմարդկային"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "ԱՆՑԻՐ ՄՈՏԵՑՄԱՆԸ, ԱԼԻՔ {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

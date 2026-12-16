@@ -277,6 +277,10 @@ msgstr "٢٤ کاتژمێر"
 msgid "3 WIRE"
 msgstr "تێل 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ میل، تۆپەکە ڕابگەیەنە"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "هەر کەسێک کە چووبێتە ژوورەوە"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "هەر شتێک بەم لێدوانە بەشداری کردبێت وەرگرتنی ڕادەگرێت. دواتر دەتوانیت URLی نوێ لەبەربگریت."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "نزیکبوونەوە لە کەناڵی {button}، بەرزیپێو {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "هێزی نزیکبوونەوە (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "لاتەنیشت"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "خوارتر لە 250 — چەرخ و فلاپ"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "باشترین بەرزبوونەوە (Vy, 100% پاڵنان)"
@@ -758,10 +762,6 @@ msgstr "بۆ چەپ بسووڕێ"
 msgid "BREAK RIGHT"
 msgstr "بۆ ڕاست بسووڕێ"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "کاتێک ئامادەیت بسووڕێوە"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "ئاگادارکردنەوەی وێبگەڕ"
@@ -791,10 +791,6 @@ msgstr "قفڵکردن / ئازادکردن"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "ڕاژەکاری ڕۆژژمێر"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "تۆپەکە ڕابگەیەنە"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "ژێرنووس"
 msgid "Case I (day)"
 msgstr "حاڵەت I (ڕۆژ)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "حاڵەت I، BRC {brc}، بەرزیپێو {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "حاڵەت II (کەشوهەوا)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "حاڵەت II، BRC {brc}، بەرزیپێو {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "حاڵەت III (شەو)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "حاڵەت III نیشتنەوە، نزیکبوونەوەی CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "چیتەکان"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "بۆکسی پشکنین"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "لە پەیوەندیدام، سووتەمەنی {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "پەلەتی فەرمان"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "دەستپێدەکەم"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "دەستپێدەکەم، {altimeter}، سووتەمەنی {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "ھۆستی یاری جیاواز"
 msgid "Directory"
 msgstr "پێڕست"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "چەرخ دابەزێنە"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "داگرتن"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "داگرتن سەرکەوتوو نەبوو"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "لەگەڵ با 600 پێ"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "فراوانکردنی هەموو"
 msgid "Expand sidebar"
 msgstr "فراوانکردنی لاتەنیشت"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "ئاراستەی کۆتایی چاوەڕوانکراو {bearing}، کاتی نزیکبوونەوەی چاوەڕوانکراو {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "شەڕ دەستی پێکرد"
 msgid "Files"
 msgstr "فایلەکان"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "ئاراستەی کۆتایی {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "نزیکبوونەوەی کۆتایی، باندی فڕین {end}"
@@ -2102,6 +2114,26 @@ msgstr "فڕین"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "دووبارە بفڕە"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "بەرەو خوارەوە بفڕە"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "بەرەو چەپ بفڕە"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "بەرەو ڕاست بفڕە"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "بەرەو سەرەوە بفڕە"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "شوێن دەرزییەکان بکەوە"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "تەنها پیت، ژمارە، هێڵی ناوەڕاست و هێڵی �
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "تەنها پیت، ژمارە، بۆشایی، هێڵی بچووک و سلاش"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "لە 1200 ڕاست بە، چەرخەکان دابەزێنە"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "ڕووناک"
@@ -2816,6 +2844,10 @@ msgstr "نەخشە"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "نیشانەکردنی هەمووان وەک خوێندراوە"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "لە ڕادیاڵی {radial} چاوەڕێ بکە، {range} میل، {angels} هەزار"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "لە ناوەڕاست"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "ئۆه! پەڕە نەدۆزرایەوە!"
@@ -3593,10 +3630,6 @@ msgstr "ڕاژەکارە گشتییەکان"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "ئاگادارکردنەوەی پاڵنان"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "کاتی نزیکبوونەوە"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "شەممە"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "پاشەکەوتکردن"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "دەرزییەکان ڕابگەیەنە"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "یەکشەممە"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "سەرووی مرۆڤ"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "بگۆڕە بۆ نزیکبوونەوە، کەناڵی {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

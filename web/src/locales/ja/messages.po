@@ -277,6 +277,10 @@ msgstr "24時間"
 msgid "3 WIRE"
 msgstr "3番ワイヤー"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ マイル、ボールをコール"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "ログインしている全員"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "このフィードを購読しているものはすべて受信しなくなります。あとで新しい URL をコピーできます。"
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "進入管制 チャンネル{button}、高度計{altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "進入出力 (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "横向き"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "250以下 — ギアとフラップ"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "最良上昇 (Vy, 100%推力)"
@@ -758,10 +762,6 @@ msgstr "左ブレイク"
 msgid "BREAK RIGHT"
 msgstr "右ブレイク"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "準備でき次第ブレーク"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "ブラウザ通知"
@@ -791,10 +791,6 @@ msgstr "固定 / 解放"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "カレンダーサーバー"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ボールをコール"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "キャプション"
 msgid "Case I (day)"
 msgstr "ケース I (昼)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ケース I、BRC {brc}、高度計{altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "ケース II (気象)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ケース II、BRC {brc}、高度計{altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "ケース III (夜)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "ケース III 着艦、CV-1 進入"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "チート"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "チェックボックス"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "チェックイン、燃料{state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "コマンドパレット"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "進入開始"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "進入開始、{altimeter}、燃料{state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "別のゲームホスト"
 msgid "Directory"
 msgstr "ディレクトリ"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "ギアダウン"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "ダウンロード"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "ダウンロードに失敗しました"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "ダウンウインド 600フィート"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "すべて展開"
 msgid "Expand sidebar"
 msgstr "サイドバーを展開"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "予定最終進入方位{bearing}、予定進入時刻{time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "戦闘開始"
 msgid "Files"
 msgstr "ファイル"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "最終進入方位{bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "ファイナル、滑走路 {end}"
@@ -2102,6 +2114,26 @@ msgstr "飛行"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "もう一度飛ぶ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "下へ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "左へ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "右へ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "上へ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "指針に従え"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "文字、数字、ハイフン、アンダースコアのみ"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "使用できるのは文字、数字、スペース、ハイフン、スラッシュのみです"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200で水平、脚下げ"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "ライト"
@@ -2816,6 +2844,10 @@ msgstr "マップ"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "すべて既読にする"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "ラジアル{radial}、{range}、高度{angels}千で待機"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "中心"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "ページが見つかりません!"
@@ -3593,10 +3630,6 @@ msgstr "公開サーバー"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "プッシュ通知"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "進入時刻"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "土曜日"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "保存"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "指針を報告せよ"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "日曜日"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "超人"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "進入管制へ切替、チャンネル{button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

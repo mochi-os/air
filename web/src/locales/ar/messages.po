@@ -277,6 +277,10 @@ msgstr "24 ساعة"
 msgid "3 WIRE"
 msgstr "سلك 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ ميل، أعلن الكرة"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "أي شخص مسجّل الدخول"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "سيتوقف أي شيء مشترك في هذه التغذية عن تلقيها. يمكنك نسخ عنوان URL جديد بعد ذلك."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "الاقتراب على القناة {button}، مقياس الارتفاع {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "قدرة الاقتراب (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "جانبي"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "أقل من 250 — العجلات والقلابات"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "أفضل صعود (Vy، دفع 100%)"
@@ -758,10 +762,6 @@ msgstr "انعطف يسارًا"
 msgid "BREAK RIGHT"
 msgstr "انعطف يمينًا"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "انعطف عند الاستعداد"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "إشعارات المتصفح"
@@ -791,10 +791,6 @@ msgstr "تثبيت / تحرير"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "خادم تقويم"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "أعلن الكرة"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "التسمية التوضيحية"
 msgid "Case I (day)"
 msgstr "حالة I (نهار)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "حالة I، BRC {brc}، مقياس الارتفاع {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "حالة II (طقس)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "حالة II، BRC {brc}، مقياس الارتفاع {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "حالة III (ليل)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "حالة III هبوط، اقتراب CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "الغش"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "مربع اختيار"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "على التردد، الوقود {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "لوحة الأوامر"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "بدء الاقتراب"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "بدء الاقتراب، {altimeter}، الوقود {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "مضيف لعبة مختلف"
 msgid "Directory"
 msgstr "الدليل"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "أنزل العجلات"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "تنزيل"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "فشل التنزيل"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "مع الريح 600 قدم"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "توسيع الكل"
 msgid "Expand sidebar"
 msgstr "توسيع الشريط الجانبي"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "اتجاه نهائي متوقع {bearing}، وقت اقتراب متوقع {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "بدأ القتال"
 msgid "Files"
 msgstr "الملفات"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "الاتجاه النهائي {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "الاقتراب النهائي، المدرج {end}"
@@ -2102,6 +2114,26 @@ msgstr "طيران"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "حلّق مجددًا"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "طر للأسفل"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "طر لليسار"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "طر لليمين"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "طر للأعلى"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "اتبع الإبر"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "الأحرف والأرقام والشرطات والشرطات السف
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "الحروف والأرقام والمسافات والشرطات والشرطات المائلة فقط"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "حافظ على 1200، أنزل العجلات"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "فاتح"
@@ -2816,6 +2844,10 @@ msgstr "الخريطة"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "وضع علامة مقروء على الكل"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "انتظر على الشعاع {radial}، {range} ميل، {angels} ألف"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "في المنتصف"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "عذراً! الصفحة غير موجودة!"
@@ -3593,10 +3630,6 @@ msgstr "خوادم عامة"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "إشعار فوري"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "وقت الاقتراب"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "السبت"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "حفظ"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "أبلغ عن الإبر"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "الأحد"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "خارق"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "انتقل إلى الاقتراب، القناة {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

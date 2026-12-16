@@ -277,6 +277,10 @@ msgstr "24 uair"
 msgid "3 WIRE"
 msgstr "CÀBLA 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MÌLE-MARA, GAIRM AM BALL"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Neach sam bith a tha air clàradh a-steach"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Sguiridh rud sam bith a tha air fo-sgrìobhadh ris an inbhir seo ga fhaighinn. 'S urrainn dhut URL ùr a chopaigeadh às a dhèidh."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "DLÙTHACHADH AIR SIANAL {button}, TOMHAS-ÀIRDE {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Cumhachd dlùthachaidh (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "TARSAINN"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "FO 250 — UIDHEAM AGUS SGIATHAN"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "An dìreadh as fheàrr (Vy, putadh 100%)"
@@ -758,10 +762,6 @@ msgstr "TIONNDAIDH GU CLÌ"
 msgid "BREAK RIGHT"
 msgstr "TIONNDAIDH GU DEAS"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "TIONNDAIDH NUAIR A BHIOS TU DEISEIL"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Brathan brabhsair"
@@ -791,10 +791,6 @@ msgstr "Glais / fuasgail"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Frithealaiche mhìosachan"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "GAIRM AM BALL"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Caipsean"
 msgid "Case I (day)"
 msgstr "Cùis I (latha)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "CÙIS I, BRC {brc}, TOMHAS-ÀIRDE {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Cùis II (aimsir)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "CÙIS II, BRC {brc}, TOMHAS-ÀIRDE {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Cùis III (oidhche)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "CÙIS III LAIGHE, DLÙTHACHADH CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Cleasan"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Bogsa-cromaige"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "A’ CLÀRADH A-STEACH, CONNADH {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Pailead nan àithnean"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "A’ TÒISEACHADH"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "A’ TÒISEACHADH, {altimeter}, CONNADH {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Òstair geama eadar-dhealaichte"
 msgid "Directory"
 msgstr "Eòlaire"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "UIDHEAM SÌOS"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Luchdaich a-nuas"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Dh’fhàillig an luchdadh a-nuas"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "LEIS A' GHAOITH 600 TROIGH"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Leudaich na h-uile"
 msgid "Expand sidebar"
 msgstr "Leudaich am bàr-taobh"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "DÙIL: CÙRSA DEIREANNACH {bearing}, ÀM DLÙTHACHAIDH {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "THA AN T-SABAID A' DOL"
 msgid "Files"
 msgstr "Faidhlichean"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "CÙRSA DEIREANNACH {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Ruighe dheireannach, raon-laighe {end}"
@@ -2102,6 +2114,26 @@ msgstr "Itealaich"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Sgèith a-rithist"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "ITEALAICH SÌOS"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "ITEALAICH GU CLÌ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "ITEALAICH GU DEAS"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "ITEALAICH SUAS"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "LEAN NA SNÀTHADAN"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Litrichean, àireamhan, tàthanan is fo-loidhnichean a-mhàin"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Litrichean, àireamhan, beàrnan, tàthanan is slaisichean a-mhàin"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "CÒMHNARD AIG 1200, UIDHEAM SÌOS"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Soilleir"
@@ -2816,6 +2844,10 @@ msgstr "Mapa"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Comharraich gach nì mar leughte"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "FUIRICH AIR GATH {radial}, {range} MÌLE-MARA, {angels} MÌLE"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "SA MHEADHAN"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Och! Cha deach an duilleag a lorg!"
@@ -3593,10 +3630,6 @@ msgstr "Frithealaichean poblach"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Brath push"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ÀM DLÙTHACHAIDH"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Disathairne"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Sàbhail"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "GAIRM NA SNÀTHADAN"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Didòmhnaich"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Os-daonna"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "ATHRAICH GU DLÙTHACHADH, SIANAL {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

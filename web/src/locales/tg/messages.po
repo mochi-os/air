@@ -277,6 +277,10 @@ msgstr "24 соат"
 msgid "3 WIRE"
 msgstr "ТРОС 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ МИЛ, ТӮБРО ЭЪЛОН КУН"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Ҳар касе ки ворид шудааст"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Ҳама чизе, ки ба ин ҷараён обуна шудааст, гирифтани онро қатъ мекунад. Пас аз он шумо метавонед URL-и навро нусха бардоред."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "ТУГМАИ НАЗДИКШАВӢ {button}, БАЛАНДИСАНҶ {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Қувваи наздикшавӣ (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "АЗ ПАҲЛӮ"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "ПОЁНТАР АЗ 250 — ШАССИ ВА БОЛҲО"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Беҳтарин авҷгирӣ (Vy, 100% рониш)"
@@ -758,10 +762,6 @@ msgstr "ТЕЗ БА ЧАП"
 msgid "BREAK RIGHT"
 msgstr "ТЕЗ БА РОСТ"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "ҲАНГОМИ ОМОДА ГАРДИШ"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Огоҳиномаҳои браузер"
@@ -791,10 +791,6 @@ msgstr "Қулф кардан / озод кардан"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Сервери тақвим"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ТӮБРО ЭЪЛОН КУН"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Зернавис"
 msgid "Case I (day)"
 msgstr "Ҳолат I (рӯз)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ҲОЛАТ I, BRC {brc}, БАЛАНДИСАНҶ {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Ҳолат II (обу ҳаво)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ҲОЛАТ II, BRC {brc}, БАЛАНДИСАНҶ {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Ҳолат III (шаб)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "ФУРУД ДАР ҲОЛАТИ III, НАЗДИКШАВИИ CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Читҳо"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Парчаминтихоб"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "ДАР АЛОҚА, СӮЗИШВОРӢ {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Палитраи фармонҳо"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "САР МЕКУНАМ"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "САР МЕКУНАМ, {altimeter}, СӮЗИШВОРӢ {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Мизбони дигари бозӣ"
 msgid "Directory"
 msgstr "Феҳрист"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "ШАССИРО ФАРОРАД"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Боргирӣ"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Боргирӣ ноком шуд"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "БО БОД 600 ФУТ"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Ҳамаро васеъ кардан"
 msgid "Expand sidebar"
 msgstr "Васеъ кардани панели канорӣ"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "САМТИ НИҲОИИ ИНТИЗОРӢ {bearing}, ВАҚТИ НАЗДИКШАВИИ ИНТИЗОРӢ {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "ҶАНГ ОҒОЗ ШУД"
 msgid "Files"
 msgstr "Файлҳо"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "САМТИ НИҲОӢ {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Ниҳоӣ, хати парвоз {end}"
@@ -2102,6 +2114,26 @@ msgstr "Парвоз"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Боз парвоз кунед"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "ПОЁН"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "ЧАП"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "РОСТ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "БОЛО"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "АЗ РӮИ АҚРАБАКҲО ПАРВОЗ КУН"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Танҳо ҳарфҳо, рақамҳо, дефисҳо ва зерха�
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Танҳо ҳарфҳо, рақамҳо, фосилаҳо, дефисҳо ва хатҳои каҷ"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "ДАР 1200 ҲАМВОР, ЧАРХҲО ПОЁН"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Равшан"
@@ -2816,6 +2844,10 @@ msgstr "Харита"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Аломатгузорӣ ҳамчун хондашуда"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "ДАР РАДИАЛИ {radial} ИНТИЗОР ШАВ, {range}, {angels} ҲАЗОР"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "ДАР МАРКАЗ"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Эҳ! Саҳифа ёфт нашуд!"
@@ -3593,10 +3630,6 @@ msgstr "Серверҳои ҷамъиятӣ"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Огоҳиномаи пуш"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ВАҚТИ НАЗДИКШАВӢ"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Шанбе"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Захира"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "АҚРАБАКҲОРО ЭЪЛОН КУН"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Якшанбе"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Фавқулбашар"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "БА НАЗДИКШАВӢ ГУЗАР, ТУГМА {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

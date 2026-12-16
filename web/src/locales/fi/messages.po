@@ -277,6 +277,10 @@ msgstr "24 tuntia"
 msgid "3 WIRE"
 msgstr "VAIJERI 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MAILIA, ILMOITA PALLO"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Kuka tahansa kirjautunut"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Kaikki tätä syötettä tilaavat lakkaavat vastaanottamasta sitä. Voit kopioida uuden URL-osoitteen jälkeenpäin."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "LÄHESTYMINEN KANAVALLA {button}, KORKEUSMITTARI {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Lähestymisteho (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "SIVUTTAIN"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "ALLE 250 — TELINE JA LASKUSIIVEKKEET"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Paras nousu (Vy, 100% työntövoima)"
@@ -758,10 +762,6 @@ msgstr "VEDÄ VASEMMALLE"
 msgid "BREAK RIGHT"
 msgstr "VEDÄ OIKEALLE"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "KÄÄNNÖS KUN VALMIS"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Selaimen ilmoitukset"
@@ -791,10 +791,6 @@ msgstr "Lukitse / vapauta"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Kalenteripalvelin"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ILMOITA PALLO"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Kuvateksti"
 msgid "Case I (day)"
 msgstr "Tapaus I (päivä)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "TAPAUS I, BRC {brc}, KORKEUSMITTARI {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Tapaus II (sää)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "TAPAUS II, BRC {brc}, KORKEUSMITTARI {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Tapaus III (yö)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "TAPAUS III LASKEUTUMINEN, CV-1-LÄHESTYMINEN"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Huijaukset"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Valintaruutu"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "ILMOITTAUDUN, POLTTOAINE {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Komentopaletti"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "ALOITAN"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "ALOITAN, {altimeter}, POLTTOAINE {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Eri pelin isäntä"
 msgid "Directory"
 msgstr "Hakemisto"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "TELINE ALAS"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Lataa"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Lataus epäonnistui"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "MYÖTÄTUULI 600 JALKAA"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Laajenna kaikki"
 msgid "Expand sidebar"
 msgstr "Laajenna sivupalkki"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "ODOTETTU LOPPUSUUNTA {bearing}, ODOTETTU LÄHESTYMISAIKA {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "TAISTELU ALKAA"
 msgid "Files"
 msgstr "Tiedostot"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "LOPPUSUUNTA {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Loppuosuus, kiitotie {end}"
@@ -2102,6 +2114,26 @@ msgstr "Lennä"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Lennä uudelleen"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "LENNÄ ALAS"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "LENNÄ VASEMMALLE"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "LENNÄ OIKEALLE"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "LENNÄ YLÖS"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "SEURAA NEULOJA"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Vain kirjaimia, numeroita, yhdysviivoja ja alaviivoja"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Vain kirjaimet, numerot, välilyönnit, yhdysmerkit ja kauttaviivat"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "VAAKALENTO 1200, TELINE ALAS"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Vaalea"
@@ -2816,6 +2844,10 @@ msgstr "Kartta"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Merkitse kaikki luetuiksi"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "ODOTA RADIAALILLA {radial}, {range} MAILIA, {angels} TUHATTA"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "KESKELLÄ"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Hups! Sivua ei löytynyt!"
@@ -3593,10 +3630,6 @@ msgstr "Julkiset palvelimet"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Push-ilmoitus"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "LÄHESTYMISAIKA"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Lauantai"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Tallenna"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "ILMOITA NEULAT"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Sunnuntai"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Yli-inhimillinen"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "VAIHDA LÄHESTYMISEEN, KANAVA {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

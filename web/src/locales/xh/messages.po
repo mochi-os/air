@@ -277,6 +277,10 @@ msgstr "iiyure ezingama-24"
 msgid "3 WIRE"
 msgstr "UCINGO 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ YEMAYILE, YAZISA IBHOLA"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Nabani na ongenileyo"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Nantoni na ebhalisele olu suselo iya kuyeka ukulufumana. Ungakhuphela i-URL entsha emva koko."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "IQHOSHA LOKUSONDELA {button}, ISILINGANISO SOBUPHAKAMO {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Amandla okusondela (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "NGASECALENI"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "NGAPHANTSI KWE-250 — IGIYA NEEMPIKO"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Ukunyuka okugqwesileyo (Vy, 100% umfutho)"
@@ -758,10 +762,6 @@ msgstr "JIKA EKHOHLO"
 msgid "BREAK RIGHT"
 msgstr "JIKA EKUNENE"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "JIKA XA ULUNGILE"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Izaziso zebhrawuza"
@@ -791,10 +791,6 @@ msgstr "Tshixa / khulula"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Iseva yekhalenda"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "YAZISA IBHOLA"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Umbhalo"
 msgid "Case I (day)"
 msgstr "Imeko I (imini)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "IMEKO I, BRC {brc}, ISILINGANISO SOBUPHAKAMO {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Imeko II (imozulu)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "IMEKO II, BRC {brc}, ISILINGANISO SOBUPHAKAMO {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Imeko III (ubusuku)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "UKUHLA KWIMEKO III, UKUSONDELA KWE-CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Ukuqhatha"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Ibhokisi yokuhlola"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "NDIYAZAZISA, AMAFUTHA {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Ipalethi yemiyalelo"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "NDIYAQALA"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "NDIYAQALA, {altimeter}, AMAFUTHA {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Iseva yomdlalo eyahlukileyo"
 msgid "Directory"
 msgstr "Uluhlu"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "THOBA IGIYA"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Khuphela"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Ukukhuphela akuphumelelanga"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "NGOKOMOYA IINYAWO EZINGU-600"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Yandisa zonke"
 msgid "Expand sidebar"
 msgstr "Yandisa ibara lecala"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "LINDELA ULWALATHISO LOKUGQIBELA {bearing}, IXESHA LOKUSONDELA {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "UMLO UQALILE"
 msgid "Files"
 msgstr "Iifayile"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "ULWALATHISO LOKUGQIBELA {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "I-final, ibala lokundiza {end}"
@@ -2102,6 +2114,26 @@ msgstr "Bhabha"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Bhabha kwakhona"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "EZANTSI"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "EKHOHLO"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "EKUNENE"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "PHEZULU"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "LANDELA IINALITHI ZAKHO"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Oonobumba, amanani, amakhonkco kunye nemigca engezantsi kuphela"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Onobumba, amanani, izithuba, oohayifeni kunye neeslashi kuphela"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "LUNGELELANISA KU-1200, YEHLISA AMAVILI"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Khaphukhaphu"
@@ -2816,6 +2844,10 @@ msgstr "Imephu"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Phawula konke njengokufundiwe"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "LINDA KWIRADIYALI {radial}, {range}, {angels} AMAWAKA"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "EMBINDINI"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Yhu! Iphepha Alifumanekanga!"
@@ -3593,10 +3630,6 @@ msgstr "Iiseva zoluntu"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Isaziso se-push"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "IXESHA LOKUSONDELA"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Umgqibelo"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Gcina"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "YAZISA IINALITHI"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Icawa"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Ongaphezu komntu"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "TSHINTSHELA KUKUSONDELA, IQHOSHA {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

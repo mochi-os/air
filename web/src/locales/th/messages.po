@@ -277,6 +277,10 @@ msgstr "24 ชั่วโมง"
 msgid "3 WIRE"
 msgstr "สาย 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ ไมล์, แจ้งบอล"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "ใครก็ตามที่เข้าสู่ระบบ"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "ทุกอย่างที่สมัครรับฟีดนี้จะหยุดรับ คุณสามารถคัดลอก URL ใหม่ได้ภายหลัง"
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "ปุ่มเข้าใกล้ {button}, มาตรวัดความสูง {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "กำลังช่วงร่อนลงจอด (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "ขวาง"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "ต่ำกว่า 250 — ฐานล้อและแฟลป"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "ไต่ระดับดีที่สุด (Vy, แรงขับ 100%)"
@@ -758,10 +762,6 @@ msgstr "หักซ้าย"
 msgid "BREAK RIGHT"
 msgstr "หักขวา"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "เลี้ยวเมื่อพร้อม"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "การแจ้งเตือนของเบราว์เซอร์"
@@ -791,10 +791,6 @@ msgstr "ล็อก / ปลด"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "เซิร์ฟเวอร์ปฏิทิน"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "แจ้งบอล"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "คำบรรยายภาพ"
 msgid "Case I (day)"
 msgstr "กรณี I (กลางวัน)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "กรณี I, BRC {brc}, มาตรวัดความสูง {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "กรณี II (สภาพอากาศ)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "กรณี II, BRC {brc}, มาตรวัดความสูง {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "กรณี III (กลางคืน)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "ลงจอดกรณี III, เข้าใกล้แบบ CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "สูตรโกง"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "ช่องทำเครื่องหมาย"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "รายงานตัว, เชื้อเพลิง {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "แผงคำสั่ง"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "เริ่มเข้าใกล้"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "เริ่มเข้าใกล้, {altimeter}, เชื้อเพลิง {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "โฮสต์เกมอื่น"
 msgid "Directory"
 msgstr "ไดเรกทอรี"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "ลดฐานล้อ"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "ดาวน์โหลด"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "ดาวน์โหลดไม่สำเร็จ"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "ตามลม 600 ฟุต"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "ขยายทั้งหมด"
 msgid "Expand sidebar"
 msgstr "ขยายแถบด้านข้าง"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "ทิศสุดท้ายที่คาด {bearing}, เวลาเข้าใกล้ที่คาด {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "การต่อสู้เริ่มแล้ว"
 msgid "Files"
 msgstr "ไฟล์"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "ทิศสุดท้าย {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "ช่วงสุดท้าย รันเวย์ {end}"
@@ -2102,6 +2114,26 @@ msgstr "บิน"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "บินอีกครั้ง"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "บินลง"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "บินไปซ้าย"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "บินไปขวา"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "บินขึ้น"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "บินตามเข็ม"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "ตัวอักษร ตัวเลข ขีดกลาง แล
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "ใช้ได้เฉพาะตัวอักษร ตัวเลข ช่องว่าง ยัติภังค์ และเครื่องหมายทับ"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "ระดับที่ 1200 ลดล้อ"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "สว่าง"
@@ -2816,6 +2844,10 @@ msgstr "แผนที่"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "ทำเครื่องหมายว่าอ่านแล้วทั้งหมด"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "รอที่เรเดียล {radial}, {range}, {angels} พัน"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "ตรงกลาง"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "ขออภัย! ไม่พบหน้านี้!"
@@ -3593,10 +3630,6 @@ msgstr "เซิร์ฟเวอร์สาธารณะ"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "การแจ้งเตือนแบบพุช"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "เวลาเข้าใกล้"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "วันเสาร์"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "บันทึก"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "แจ้งเข็ม"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "วันอาทิตย์"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "เหนือมนุษย์"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "เปลี่ยนไปเข้าใกล้, ปุ่ม {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

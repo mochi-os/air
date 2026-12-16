@@ -277,6 +277,10 @@ msgstr "24 saet"
 msgid "3 WIRE"
 msgstr "TÊL 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MÎL, TOPÊ RAGIHÎNE"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Her kesê ku têketiye"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Her tiştê ku li vê feedê abone ye dê wergirtinê rawestîne. Piştre tu dikarî URLyeke nû jiber bigirî."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "NÊZÎKBÛN, KANAL {button}, BILINDAHÎPÎV {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Hêza nêzîkbûnê (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "JI ALÎ"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "JI 250 KÊMTIR — TEKER Û BASK"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Hilkişîna herî baş (Vy, 100% hêz)"
@@ -758,10 +762,6 @@ msgstr "BIZIVIRE ÇEPÊ"
 msgid "BREAK RIGHT"
 msgstr "BIZIVIRE RASTÊ"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "BADANIN DEMA AMADE YÎ"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Agahdariyên geroka"
@@ -791,10 +791,6 @@ msgstr "Qefil bike / azad bike"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Servera salnameyê"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "TOPÊ RAGIHÎNE"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Binnivîs"
 msgid "Case I (day)"
 msgstr "Rewş I (roj)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "REWŞ I, BRC {brc}, BILINDAHÎPÎV {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Rewş II (hewa)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "REWŞ II, BRC {brc}, BILINDAHÎPÎV {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Rewş III (şev)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "DAKETINA REWŞ III, NÊZÎKBÛNA CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Hîle"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Qutiya kontrol"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "XWE RADIGIHÎNIM, SOTEMENÎ {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Paleta fermanan"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "DEST PÊ DIKIM"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "DEST PÊ DIKIM, {altimeter}, SOTEMENÎ {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Hosteke lîstikê ya cuda"
 msgid "Directory"
 msgstr "Rêber"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "TEKERAN DAXE"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Daxe"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Daxistin têk çû"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "BI BAYÊ RE 600 PÊ"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Hemûyan fireh bike"
 msgid "Expand sidebar"
 msgstr "Bargeyê fireh bike"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "ARASTEYA DAWÎ YA TEXMÎNÎ {bearing}, DEMA NÊZÎKBÛNÊ YA TEXMÎNÎ {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "ŞER DEST PÊ KIR"
 msgid "Files"
 msgstr "Pelan"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "ARASTEYA DAWÎ {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Nêzîkbûna dawî, pîst {end}"
@@ -2102,6 +2114,26 @@ msgstr "Bifire"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Dîsa bifire"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "BIFIRE JÊR"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "BIFIRE ÇEP"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "BIFIRE RAST"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "BIFIRE JOR"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "LI DÛ DERZIYAN BIFIRE"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Tenê tîp, hejmar, xêzik û binxêz"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Tenê tîp, hejmar, valahî, kêşan û xêzikên paldayî"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "LI 1200 RAST, ÇERX DAXÎNE"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Ronî"
@@ -2816,6 +2844,10 @@ msgstr "Nexşe"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Hemû wek xwendî nîşan bike"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "LI RADYALA {radial} BISEKINE, {range}, {angels} HEZAR"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "LI NAVENDÊ"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Wey! Rûpel nehat dîtin!"
@@ -3593,10 +3630,6 @@ msgstr "Rajekarên giştî"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Agahdariya push"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "DEMA NÊZÎKBÛNÊ"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Şemî"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Tomar bike"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "DERZIYAN RAGIHÎNE"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Yekşem"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Sermirovî"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "DERBASÎ NÊZÎKBÛNÊ BE, KANAL {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

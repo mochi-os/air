@@ -277,6 +277,10 @@ msgstr "Masaa 24"
 msgid "3 WIRE"
 msgstr "WAYA 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MAILI, TANGAZA MPIRA"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Yeyote aliyeingia"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Chochote kilichojiandikisha kwenye mlisho huu kitaacha kuupokea. Unaweza kunakili URL mpya baadaye."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "KITUFE CHA UKARIBIAJI {button}, ALTIMITA {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Nguvu ya kukaribia (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "KWA UBAVU"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "CHINI YA 250 — GURUDUMU NA MABAWA"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Kupanda bora (Vy, 100% msukumo)"
@@ -758,10 +762,6 @@ msgstr "KATA KUSHOTO"
 msgid "BREAK RIGHT"
 msgstr "KATA KULIA"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "PINDA UKIWA TAYARI"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Arifa za kivinjari"
@@ -791,10 +791,6 @@ msgstr "Funga / achilia"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Seva ya kalenda"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "TANGAZA MPIRA"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Maelezo mafupi"
 msgid "Case I (day)"
 msgstr "Hali I (mchana)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "HALI I, BRC {brc}, ALTIMITA {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Hali II (hali ya hewa)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "HALI II, BRC {brc}, ALTIMITA {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Hali III (usiku)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "KUTUA HALI III, UKARIBIAJI CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Udanganyifu"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Kisanduku cha kuteua"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "NAJIRIPOTI, MAFUTA {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Kipenyo cha amri"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "NAANZA"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "NAANZA, {altimeter}, MAFUTA {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Seva tofauti ya mchezo"
 msgid "Directory"
 msgstr "Saraka"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "SHUSHA GURUDUMU"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Pakua"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Upakuaji umeshindwa"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "KUFUATA UPEPO FUTI 600"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Panua zote"
 msgid "Expand sidebar"
 msgstr "Panua utepe"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "TARAJIA MWELEKEO WA MWISHO {bearing}, MUDA WA KUKARIBIA {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "PAMBANO LIMEANZA"
 msgid "Files"
 msgstr "Faili"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "MWELEKEO WA MWISHO {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Final, njia ya kurukia {end}"
@@ -2102,6 +2114,26 @@ msgstr "Ruka"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Ruka tena"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "CHINI"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "KUSHOTO"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "KULIA"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "JUU"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "FUATA SINDANO ZAKO"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Herufi, nambari, vistari na mistari ya chini pekee"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Herufi, nambari, nafasi, vistari na mikwaju pekee"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "SAWAZISHA 1200, SHUSHA MAGURUDUMU"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Mwepesi"
@@ -2816,6 +2844,10 @@ msgstr "Ramani"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Weka zote kama zilizosomwa"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "SUBIRI KWENYE RADIALI {radial}, {range}, {angels} ELFU"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "KATIKATI"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Lo! Ukurasa Haukupatikana!"
@@ -3593,10 +3630,6 @@ msgstr "Seva za umma"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Arifa ya push"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "MUDA WA KUKARIBIA"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Jumamosi"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Hifadhi"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "TAJA SINDANO"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Jumapili"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Zaidi ya binadamu"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "BADILI KWENDA UKARIBIAJI, KITUFE {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

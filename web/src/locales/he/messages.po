@@ -277,6 +277,10 @@ msgstr "24 שעות"
 msgid "3 WIRE"
 msgstr "כבל 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ מייל, הכרז על הכדור"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "כל מי שמחובר"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "כל מה שרשום להזנה הזו יפסיק לקבל אותה. אפשר להעתיק כתובת חדשה לאחר מכן."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "גישה בערוץ {button}, מד גובה {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "כוח גישה (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "בניצב"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "מתחת ל-250 — כן נחיתה ומדפים"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "טיפוס מיטבי (Vy, 100% דחף)"
@@ -758,10 +762,6 @@ msgstr "שבור שמאלה"
 msgid "BREAK RIGHT"
 msgstr "שבור ימינה"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "פנה כשמוכן"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "התראות דפדפן"
@@ -791,10 +791,6 @@ msgstr "נעילה / שחרור"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "שרת יומנים"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "הכרז על הכדור"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "כיתוב"
 msgid "Case I (day)"
 msgstr "מקרה I (יום)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "מקרה I, BRC {brc}, מד גובה {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "מקרה II (מזג אוויר)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "מקרה II, BRC {brc}, מד גובה {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "מקרה III (לילה)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "מקרה III נחיתה, גישת CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "צ'יטים"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "תיבת סימון"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "מתייצב בקשר, דלק {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "לוח פקודות"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "מתחיל גישה"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "מתחיל גישה, {altimeter}, דלק {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "מארח משחק אחר"
 msgid "Directory"
 msgstr "מדריך"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "הורד כן נחיתה"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "הורדה"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "ההורדה נכשלה"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "עם הרוח 600 רגל"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "הרחבת הכול"
 msgid "Expand sidebar"
 msgstr "הרחב סרגל צד"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "כיוון סופי צפוי {bearing}, זמן גישה צפוי {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "הקרב החל"
 msgid "Files"
 msgstr "קבצים"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "כיוון סופי {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "סופית, מסלול {end}"
@@ -2102,6 +2114,26 @@ msgstr "טוס"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "טוס שוב"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "טוס למטה"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "טוס שמאלה"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "טוס ימינה"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "טוס למעלה"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "טוס לפי המחוגים"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "אותיות, ספרות, מקפים וקווים תחתונים בלב�
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "אותיות, ספרות, רווחים, מקפים ולוכסנים בלבד"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "ישר ב־1200, גלגלים למטה"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "בהיר"
@@ -2816,6 +2844,10 @@ msgstr "מפה"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "סמן הכול כנקרא"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "המתן ברדיאל {radial}, {range} מייל, {angels} אלף"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "במרכז"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "אופס! הדף לא נמצא!"
@@ -3593,10 +3630,6 @@ msgstr "שרתים ציבוריים"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "התראת פוש"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "זמן גישה"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "שבת"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "שמור"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "דווח מחוגים"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "יום ראשון"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "על-אנושי"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "עבור לגישה, ערוץ {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

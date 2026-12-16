@@ -277,6 +277,10 @@ msgstr "২৪ ঘণ্টা"
 msgid "3 WIRE"
 msgstr "তার 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ মাইল, বল ঘোষণা করো"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "যে কেউ লগ ইন করেছেন"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "এই ফিডে সাবস্ক্রাইব করা সবকিছু এটি পাওয়া বন্ধ করবে। পরে আপনি একটি নতুন URL কপি করতে পারেন।"
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "অ্যাপ্রোচ চ্যানেল {button}, অল্টিমিটার {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "অ্যাপ্রোচ পাওয়ার (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "আড়াআড়ি"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "২৫০-এর নিচে — গিয়ার ও ফ্ল্যাপ"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "সেরা আরোহণ (Vy, 100% থ্রাস্ট)"
@@ -758,10 +762,6 @@ msgstr "বাঁয়ে কাটো"
 msgid "BREAK RIGHT"
 msgstr "ডানে কাটো"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "প্রস্তুত হলে ব্রেক"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "ব্রাউজার নোটিফিকেশন"
@@ -791,10 +791,6 @@ msgstr "লক করুন / মুক্ত করুন"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "ক্যালেন্ডার সার্ভার"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "বল ঘোষণা করো"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "ক্যাপশন"
 msgid "Case I (day)"
 msgstr "কেস I (দিন)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "কেস I, BRC {brc}, অল্টিমিটার {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "কেস II (আবহাওয়া)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "কেস II, BRC {brc}, অল্টিমিটার {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "কেস III (রাত)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "কেস III অবতরণ, CV-1 অ্যাপ্রোচ"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "চিট"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "চেকবক্স"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "যোগাযোগে আছি, জ্বালানি {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "কমান্ড প্যালেট"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "শুরু করছি"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "শুরু করছি, {altimeter}, জ্বালানি {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "ভিন্ন গেম হোস্ট"
 msgid "Directory"
 msgstr "ডিরেক্টরি"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "গিয়ার নামান"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "ডাউনলোড করুন"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "ডাউনলোড ব্যর্থ হয়েছে"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "ডাউনউইন্ড ৬০০ ফুট"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "সব প্রসারিত করুন"
 msgid "Expand sidebar"
 msgstr "সাইডবার প্রসারিত করুন"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "প্রত্যাশিত চূড়ান্ত দিক {bearing}, প্রত্যাশিত অ্যাপ্রোচ সময় {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "লড়াই শুরু"
 msgid "Files"
 msgstr "ফাইলসমূহ"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "চূড়ান্ত দিক {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "ফাইনাল, রানওয়ে {end}"
@@ -2102,6 +2114,26 @@ msgstr "উড়ান"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "আবার উড়ুন"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "নিচে ওড়ো"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "বাঁয়ে ওড়ো"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "ডানে ওড়ো"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "উপরে ওড়ো"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "কাঁটা অনুসরণ করো"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "শুধু অক্ষর, সংখ্যা, হাইফেন ও
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "শুধু অক্ষর, সংখ্যা, ফাঁকা জায়গা, হাইফেন এবং স্ল্যাশ"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200-এ সমতল, চাকা নামাও"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "হালকা"
@@ -2816,6 +2844,10 @@ msgstr "মানচিত্র"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "সবগুলি পঠিত হিসেবে চিহ্নিত করুন"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "রেডিয়াল {radial}-এ অপেক্ষা করো, {range} মাইল, {angels} হাজার"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "মাঝখানে"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "ওহ! পৃষ্ঠাটি পাওয়া যায়নি!"
@@ -3593,10 +3630,6 @@ msgstr "সর্বজনীন সার্ভার"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "পুশ বিজ্ঞপ্তি"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "অ্যাপ্রোচ সময়"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "শনিবার"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "সংরক্ষণ করুন"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "কাঁটা জানাও"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "রবিবার"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "অতিমানব"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "অ্যাপ্রোচে যাও, চ্যানেল {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

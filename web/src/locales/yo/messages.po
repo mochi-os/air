@@ -277,6 +277,10 @@ msgstr "Wákàtí 24"
 msgid "3 WIRE"
 msgstr "WAYA 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MAÌLÌ, KÉDE BỌ́Ọ̀LÙ"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Ẹnikẹ́ni tó ti wọlé"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Gbogbo ohun tí ó forúkọsílẹ̀ sí ìjẹun yìí yóò dáwọ́ gbígbà rẹ̀ dúró. O lè ṣe àdàkọ URL tuntun lẹ́yìn náà."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "BỌ́TÌNÌ ÌSÚNMỌ́ {button}, ÌWỌ̀N GÍGA {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Agbára ìsúnmọ́ (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "NÍ Ẹ̀GBẸ́"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "LÁBẸ́ 250 — KẸ̀KẸ́ ÀTI ÌYẸ́"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Gígòkè tó dára jù (Vy, 100% ìtì)"
@@ -758,10 +762,6 @@ msgstr "YÀ SÓSÌ"
 msgid "BREAK RIGHT"
 msgstr "YÀ SỌ́TÚN"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "YÍPADÀ NÍGBÀ TÍ O BÁ ṢETÁN"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Àwọn ìfitónilétí browser"
@@ -791,10 +791,6 @@ msgstr "Tìpa / tú sílẹ̀"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Sáfà kàlẹ́ńdà"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "KÉDE BỌ́Ọ̀LÙ"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Àlàyé"
 msgid "Case I (day)"
 msgstr "Ìṣẹ̀lẹ̀ I (ọ̀sán)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ÌṢẸ̀LẸ̀ I, BRC {brc}, ÌWỌ̀N GÍGA {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Ìṣẹ̀lẹ̀ II (ojú ọjọ́)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ÌṢẸ̀LẸ̀ II, BRC {brc}, ÌWỌ̀N GÍGA {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Ìṣẹ̀lẹ̀ III (òru)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "ÌBALẸ̀ ÌṢẸ̀LẸ̀ III, ÌSÚNMỌ́ CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Àwọn ẹ̀tàn"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Àpótí àyẹ̀wò"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "MO TI DÉ, EPO {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Àpótí àṣẹ"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "BẸ̀RẸ̀"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "BẸ̀RẸ̀, {altimeter}, EPO {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Àgbàlejò eré tó yàtọ̀"
 msgid "Directory"
 msgstr "Àtòjọ"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "SỌ KẸ̀KẸ́ SÍLẸ̀"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Gbà sílẹ̀"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Ìgbàsílẹ̀ kùnà"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "PẸ̀LÚ AFẸ́FẸ́ ẸSẸ̀ 600"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Gbòòrò gbogbo rẹ̀"
 msgid "Expand sidebar"
 msgstr "Fẹ̀ ọ̀pá ẹ̀gbẹ́"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "RETÍ ÌDARÍ ÌKẸYÌN {bearing}, ÀKÓKÒ ÌSÚNMỌ́ {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "ÌJÀ TI BẸ̀RẸ̀"
 msgid "Files"
 msgstr "Àwọn fáìlì"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "ÌDARÍ ÌKẸYÌN {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Ìlà ìkẹyìn, ojú-pápá ìfò {end}"
@@ -2102,6 +2114,26 @@ msgstr "Fò"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Tún fò"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "SÍSÀLẸ̀"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "SÓSÌ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "SỌ́TÚN"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "SÓKÈ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "TẸ̀LÉ ÀWỌN ABẸ́RẸ́ RẸ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Àwọn lẹ́tà, nọ́mbà, àmì-ìsopọ̀ àti ìlà-ìsàlẹ̀ n
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Àwọn lẹ́tà, nọ́mbà, àyè, ìlà-àsopọ̀, àti ìlà-ìtẹ̀gùn nìkan"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "DỌ́GBA NÍ 1200, SỌ ÀGBÁ KALẸ̀"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Ìmọ́lẹ̀"
@@ -2816,6 +2844,10 @@ msgstr "Máàpù"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Sàmì sí gbogbo gẹ́gẹ́ bí kíkà"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "DÚRÓ LÓRÍ ÌLÀ {radial}, {range}, {angels} ẸGBẸ̀RÚN"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "NÍ ÀÁRÍN"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Aàá! A Kò Rí Ojú-ìwé!"
@@ -3593,10 +3630,6 @@ msgstr "Awọn olupin gbangba"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Ìfitónilétí push"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ÀKÓKÒ ÌSÚNMỌ́"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Ọjọ́ Àbámẹ́ta"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Fi pamọ́"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "KÉDE ÀWỌN ABẸ́RẸ́"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Ọjọ́ Àìkú"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Ju ènìyàn lọ"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "YÍPADÀ SÍ ÌSÚNMỌ́, BỌ́TÌNÌ {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

@@ -277,6 +277,10 @@ msgstr "24 siegħa"
 msgid "3 WIRE"
 msgstr "KEJBIL 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MILJA, ĦABBAR IL-BALLUN"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Kull min hu llogjat"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Kull ma huwa abbonat għal din il-feed se jieqaf jirċeviha. Wara tista' tikkopja URL ġdid."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "AVVIĊINAMENT, KANAL {button}, ALTIMETRU {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Qawwa tal-avviċinament (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "MILL-ĠENB"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "TAHT 250 — RKIEB U FLAPS"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "L-aħjar tlugħ (Vy, 100% spinta)"
@@ -758,10 +762,6 @@ msgstr "DUR XELLUG"
 msgid "BREAK RIGHT"
 msgstr "DUR LEMIN"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "DAWWAR META LEST"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Notifiki tal-browser"
@@ -791,10 +791,6 @@ msgstr "Illokkja / illibera"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Server tal-kalendarju"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ĦABBAR IL-BALLUN"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Didaskalija"
 msgid "Case I (day)"
 msgstr "Każ I (jum)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "KAŻ I, BRC {brc}, ALTIMETRU {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Każ II (temp)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "KAŻ II, BRC {brc}, ALTIMETRU {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Każ III (lejl)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "INŻUL KAŻ III, AVVIĊINAMENT CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Imbrogli"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Kaxxa tal-għażla"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "QED NIRRAPPORTA, FJUWIL {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Palett tal-kmandi"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "QED NIBDA"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "QED NIBDA, {altimeter}, FJUWIL {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Server tal-logħba differenti"
 msgid "Directory"
 msgstr "Direttorju"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "NIŻŻEL IR-RKIEB"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Niżżel"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "It-tniżżil falla"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "MAR-RIĦ 600 PIED"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Espandi kollox"
 msgid "Expand sidebar"
 msgstr "Espandi s-sidebar"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "ROTTA FINALI MISTENNIJA {bearing}, ĦIN TAL-AVVIĊINAMENT MISTENNI {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "IL-ĠLIEDA BDIET"
 msgid "Files"
 msgstr "Fajls"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "ROTTA FINALI {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Final, pista {end}"
@@ -2102,6 +2114,26 @@ msgstr "Ittajjar"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Erġa' tir"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "INŻEL"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "LEJN IX-XELLUG"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "LEJN IL-LEMIN"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "ITLA'"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "SEGWI L-LABAR"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Ittri, numri, lineetti u sottolinji biss"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Ittri, numri, spazji, sing u sing obliku biss"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "LIVELL F’1200, ROTI ’L ISFEL"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Ċar"
@@ -2816,6 +2844,10 @@ msgstr "Mappa"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Immarka kollox bħala maqru"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "STENNA FUQ IR-RADJALI {radial}, {range}, {angels} ELF"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "FIĊ-ĊENTRU"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Oops! Paġna Mhux Misjuba!"
@@ -3593,10 +3630,6 @@ msgstr "Servers pubbliċi"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Notifika push"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ĦIN TAL-AVVIĊINAMENT"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Is-Sibt"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Issejvja"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "IRRAPPORTA L-LABAR"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Il-Ħadd"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Sopruman"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "AQLEB GĦAL AVVIĊINAMENT, KANAL {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

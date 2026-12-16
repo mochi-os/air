@@ -277,6 +277,10 @@ msgstr "24 jam"
 msgid "3 WIRE"
 msgstr "KABEL 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MIL, LAPORAKE BAL"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Sapa wae sing wis mlebu"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Kabeh sing langganan feed iki bakal mandheg nampa. Sampeyan bisa nyalin URL anyar sawise iku."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "PENDEKATAN, KANAL {button}, ALTIMETER {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Daya pendhekatan (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "NYAMPING"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "NGISOR 250 — RODA LAN FLAP"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Munggah paling apik (Vy, 100% dhorongan)"
@@ -758,10 +762,6 @@ msgstr "MENGGOK NGIWA"
 msgid "BREAK RIGHT"
 msgstr "MENGGOK NENGEN"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "BELOK YEN WIS SIAP"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Pemberitahuan browser"
@@ -791,10 +791,6 @@ msgstr "Kunci / uculake"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Server kalender"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "LAPORAKE BAL"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Katrangan"
 msgid "Case I (day)"
 msgstr "Kasus I (awan)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "KASUS I, BRC {brc}, ALTIMETER {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Kasus II (cuaca)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "KASUS II, BRC {brc}, ALTIMETER {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Kasus III (bengi)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "PENDARATAN KASUS III, PENDEKATAN CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Cheat"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Kothak centhang"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "LAPOR MLEBU, BAHAN BAKAR {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Palet printah"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "MIWITI"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "MIWITI, {altimeter}, BAHAN BAKAR {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Host game liya"
 msgid "Directory"
 msgstr "Direktori"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "RODA MUDHUN"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Undhuh"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Gagal ngundhuh"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "SEARAH ANGIN 600 KAKI"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Jèrèngaké kabèh"
 msgid "Expand sidebar"
 msgstr "Bukak sidebar"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "PERKIRAAN ARAH PUNGKASAN {bearing}, PERKIRAAN WEKTU PENDEKATAN {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "TARUNG DIWIWITI"
 msgid "Files"
 msgstr "File"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "ARAH PUNGKASAN {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Final, landhasan {end}"
@@ -2102,6 +2114,26 @@ msgstr "Mabur"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Mabur maneh"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "MABUR MUDHUN"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "MABUR NGIWA"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "MABUR NGENGEN"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "MABUR MUNGGAH"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "MABUR MANUT JARUM"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Mung aksara, angka, tandha pisah, lan garis ngisor"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Mung aksara, angka, spasi, tandha pisah, lan garis miring"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "RATA ING 1200, RODHA MUDHUN"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Padhang"
@@ -2816,6 +2844,10 @@ msgstr "Peta"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Tandhani kabèh wis diwaca"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "NENGGA ING RADIAL {radial}, {range}, {angels} EWU"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "ING TENGAH"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Adhuh! Kaca Ora Ditemokaké!"
@@ -3593,10 +3630,6 @@ msgstr "Server umum"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Notifikasi push"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "WEKTU PENDEKATAN"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Setu"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Simpen"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "LAPORAKE JARUM"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Minggu"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Ngluwihi manungsa"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "PINDHAH MENYANG PENDEKATAN, KANAL {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

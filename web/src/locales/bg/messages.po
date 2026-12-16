@@ -277,6 +277,10 @@ msgstr "24 часа"
 msgid "3 WIRE"
 msgstr "ТРОС 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ МИЛЯ, ОБЯВИ ТОПКАТА"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Всеки, който е влязъл"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Всичко, абонирано за този канал, ще спре да го получава. След това можете да копирате нов URL адрес."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "ПОДХОД НА КАНАЛ {button}, ВИСОТОМЕР {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Мощност при подход (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "НАПРЕЧНО"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "ПОД 250 — КОЛЕСНИК И ЗАКРИЛКИ"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Най-добро изкачване (Vy, 100% тяга)"
@@ -758,10 +762,6 @@ msgstr "РЯЗКО НАЛЯВО"
 msgid "BREAK RIGHT"
 msgstr "РЯЗКО НАДЯСНО"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "ЗАВОЙ ПРИ ГОТОВНОСТ"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Известия в браузъра"
@@ -791,10 +791,6 @@ msgstr "Фиксиране / освобождаване"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Сървър за календари"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ОБЯВИ ТОПКАТА"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Надпис"
 msgid "Case I (day)"
 msgstr "Случай I (ден)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "СЛУЧАЙ I, BRC {brc}, ВИСОТОМЕР {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Случай II (време)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "СЛУЧАЙ II, BRC {brc}, ВИСОТОМЕР {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Случай III (нощ)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "СЛУЧАЙ III КАЦАНЕ, ПОДХОД CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Читове"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Чекбокс"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "НА ВРЪЗКА, ГОРИВО {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Палитра с команди"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "ЗАПОЧВАМ"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "ЗАПОЧВАМ, {altimeter}, ГОРИВО {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Различен хост на играта"
 msgid "Directory"
 msgstr "Указател"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "СПУСНИ КОЛЕСНИК"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Изтегляне"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Изтеглянето е неуспешно"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "ПО ВЯТЪРА 600 ФУТА"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Разгъване на всички"
 msgid "Expand sidebar"
 msgstr "Разгъване на страничната лента"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "ОЧАКВАН ФИНАЛЕН КУРС {bearing}, ОЧАКВАН ЧАС ЗА ПОДХОД {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "БОЯТ ЗАПОЧНА"
 msgid "Files"
 msgstr "Файлове"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "ФИНАЛЕН КУРС {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Права за кацане, писта {end}"
@@ -2102,6 +2114,26 @@ msgstr "Полет"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Лети отново"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "ПО-НИСКО"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "ПО-НАЛЯВО"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "ПО-НАДЯСНО"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "ПО-ВИСОКО"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "СЛЕДВАЙ СТРЕЛКИТЕ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Само букви, цифри, тирета и долни черти"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Само букви, цифри, интервали, тирета и наклонени черти"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "НИВО 1200, КОЛЕСНИК ДОЛУ"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Светъл"
@@ -2816,6 +2844,10 @@ msgstr "Карта"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Маркирай всички като прочетени"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "ИЗЧАКВАЙ НА РАДИАЛ {radial}, {range} МИЛИ, {angels} ХИЛЯДИ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "В ЦЕНТЪРА"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Опа! Страницата не е намерена!"
@@ -3593,10 +3630,6 @@ msgstr "Публични сървъри"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Пуш известие"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ЧАС ЗА ПОДХОД"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Събота"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Запази"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "ДОКЛАДВАЙ СТРЕЛКИТЕ"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Неделя"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Свръхчовек"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "ПРЕМИНИ НА ПОДХОД, КАНАЛ {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

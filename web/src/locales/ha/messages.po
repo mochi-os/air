@@ -277,6 +277,10 @@ msgstr "Awa 24"
 msgid "3 WIRE"
 msgstr "WAYA 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MIL, SANAR DA BALL"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Duk wanda ya shiga"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Duk abin da ya biyan kuɗin wannan ciyarwar zai daina karɓarta. Za ka iya kwafi sabon URL bayan haka."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "KUSANTOWA A TASHA {button}, MA'AUNIN TSAYI {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Ƙarfin kusantowa (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "A GEFE"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "KASA DA 250 — KAFA DA FIKAFIKAI"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Hawa mafi kyau (Vy, 100% turawa)"
@@ -758,10 +762,6 @@ msgstr "JUYA HAGU"
 msgid "BREAK RIGHT"
 msgstr "JUYA DAMA"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "JUYA IDAN A SHIRYE"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Sanarwar browser"
@@ -791,10 +791,6 @@ msgstr "Kulle / saki"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Sabar kalanda"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "SANAR DA BALL"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Bayanin hoto"
 msgid "Case I (day)"
 msgstr "Yanayi I (rana)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "YANAYI I, BRC {brc}, MA'AUNIN TSAYI {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Yanayi II (yanayi)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "YANAYI II, BRC {brc}, MA'AUNIN TSAYI {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Yanayi III (dare)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "YANAYI III SAUKA, KUSANTOWA CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Magudi"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Akwatin zaɓi"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "INA NAN, MAI {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Faifan umarni"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "FARA SAUKA"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "FARA SAUKA, {altimeter}, MAI {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Mai masaukin wasa dabam"
 msgid "Directory"
 msgstr "Jerin suna"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "SAUKAR DA KAFA"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Sauke"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Saukarwa ta gaza"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "GABAN ISKA 600 FIT"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Faɗaɗa duka"
 msgid "Expand sidebar"
 msgstr "Faɗaɗa sidebar"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "TSAMMANI: HANYA TA ƘARSHE {bearing}, LOKACIN SAUKA {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "FADA YA FARA"
 msgid "Files"
 msgstr "Fayiloli"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "HANYA TA ƘARSHE {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Ƙarshe, titin jirgi {end}"
@@ -2102,6 +2114,26 @@ msgstr "Tashi"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Sake tashi"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "YI ƘASA"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "JUYA HAGU"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "JUYA DAMA"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "HAU SAMA"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "BI ALLURANKA"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Haruffa, lambobi, karan rubutu da karan ƙasa kawai"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Haruffa, lambobi, gurare, gajerun layuka da layukan karkata kawai"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "DAIDAITA A 1200, SAUKAR DA ƘAFAFU"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Haske"
@@ -2816,6 +2844,10 @@ msgstr "Taswira"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Yi alama duka a matsayin karanta"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "JIRA A LAYI {radial}, {range} MIL, {angels} DUBU"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "A TSAKIYA"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Kai! Ba a Sami Shafi Ba!"
@@ -3593,10 +3630,6 @@ msgstr "Sabar na jama'a"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Sanarwar push"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "LOKACIN SAUKA"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Asabar"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Adana"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "SANAR DA ALLURAI"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Lahadi"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Fiye da mutum"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "KOMA KUSANTOWA, TASHA {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

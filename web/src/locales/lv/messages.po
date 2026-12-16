@@ -277,6 +277,10 @@ msgstr "24 stundas"
 msgid "3 WIRE"
 msgstr "TROSE 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ JŪDZES, PIESAKI BUMBU"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Jebkurš, kas ir pieteicies"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Viss, kas ir abonējis šo plūsmu, pārstās to saņemt. Pēc tam varēsiet kopēt jaunu URL."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "PIEEJAS KANĀLS {button}, AUGSTUMMĒRS {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Pieejas jauda (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "SĀNIS"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "ZEM 250 — ŠASIJA UN AIZPLĀKSNES"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Labākais kāpums (Vy, 100% vilce)"
@@ -758,10 +762,6 @@ msgstr "STRAUJI PA KREISI"
 msgid "BREAK RIGHT"
 msgstr "STRAUJI PA LABI"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "PAGRIEZIENS KAD GATAVS"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Pārlūka paziņojumi"
@@ -791,10 +791,6 @@ msgstr "Fiksēt / atbrīvot"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Kalendāra serveris"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "PIESAKI BUMBU"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Paraksts"
 msgid "Case I (day)"
 msgstr "Gadījums I (diena)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "GADĪJUMS I, BRC {brc}, AUGSTUMMĒRS {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Gadījums II (laikapstākļi)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "GADĪJUMS II, BRC {brc}, AUGSTUMMĒRS {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Gadījums III (nakts)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "GADĪJUMA III NOSĒŠANĀS, PIEEJA CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Blēdības"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Izvēles rūtiņa"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "PIESAKOS, DEGVIELA {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Komandu palete"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "SĀKU"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "SĀKU, {altimeter}, DEGVIELA {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Cits spēles serveris"
 msgid "Directory"
 msgstr "Katalogs"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "IZLAID ŠASIJU"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Lejupielādēt"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Lejupielāde neizdevās"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "PA VĒJAM 600 PĒDAS"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Izvērst visu"
 msgid "Expand sidebar"
 msgstr "Izvērst sānjoslu"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "PAREDZAMAIS GALA KURSS {bearing}, PAREDZAMAIS PIEEJAS LAIKS {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "CĪŅA SĀKAS"
 msgid "Files"
 msgstr "Faili"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "GALA KURSS {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Fināls, skrejceļš {end}"
@@ -2102,6 +2114,26 @@ msgstr "Lidot"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Lidot vēlreiz"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "LEJUP"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "PA KREISI"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "PA LABI"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "AUGŠUP"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "SEKO RĀDĪTĀJIEM"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Tikai burti, cipari, defises un pasvītras"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Tikai burti, cipari, atstarpes, defises un slīpsvītras"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "LĪDZENI 1200, ŠASIJA LEJĀ"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Gaišs"
@@ -2816,6 +2844,10 @@ msgstr "Karte"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Atzīmēt visus kā lasītus"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "GAIDI RADIĀLĀ {radial}, {range}, {angels} TŪKSTOŠI"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "CENTRĀ"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Hops! Lapa nav atrasta!"
@@ -3593,10 +3630,6 @@ msgstr "Publiskie serveri"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Push paziņojums"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "PIEEJAS LAIKS"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Sestdiena"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Saglabāt"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "ZIŅO RĀDĪTĀJUS"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Svētdiena"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Pārcilvēcisks"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "PĀRSLĒDZIES UZ PIEEJU, KANĀLS {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

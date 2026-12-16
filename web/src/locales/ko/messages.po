@@ -277,6 +277,10 @@ msgstr "24시간"
 msgid "3 WIRE"
 msgstr "3번 와이어"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ 마일, 볼 콜"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "로그인한 모든 사람"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "이 피드를 구독 중인 모든 것이 수신을 중단합니다. 이후에 새 URL을 복사할 수 있습니다."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "접근관제 채널 {button}, 고도계 {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "접근 출력 (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "측면"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "250 이하 — 기어와 플랩"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "최대 상승률 (Vy, 100% 추력)"
@@ -758,10 +762,6 @@ msgstr "좌측 급선회"
 msgid "BREAK RIGHT"
 msgstr "우측 급선회"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "준비되면 브레이크"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "브라우저 알림"
@@ -791,10 +791,6 @@ msgstr "고정 / 해제"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "캘린더 서버"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "볼 콜"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "캡션"
 msgid "Case I (day)"
 msgstr "케이스 I (주간)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "케이스 I, BRC {brc}, 고도계 {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "케이스 II (기상)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "케이스 II, BRC {brc}, 고도계 {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "케이스 III (야간)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "케이스 III 착함, CV-1 접근"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "치트"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "체크박스"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "체크인, 연료 {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "명령 팔레트"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "접근 개시"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "접근 개시, {altimeter}, 연료 {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "다른 게임 호스트"
 msgid "Directory"
 msgstr "디렉터리"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "기어 다운"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "다운로드"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "다운로드 실패"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "다운윈드 600피트"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "모두 펼치기"
 msgid "Expand sidebar"
 msgstr "사이드바 펼치기"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "예상 최종 방위 {bearing}, 예상 접근 시각 {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "전투 개시"
 msgid "Files"
 msgstr "파일"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "최종 방위 {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "파이널, 활주로 {end}"
@@ -2102,6 +2114,26 @@ msgstr "비행"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "다시 비행하기"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "아래로"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "왼쪽으로"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "오른쪽으로"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "위로"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "지시침 따라 비행"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "문자, 숫자, 하이픈, 밑줄만 쓸 수 있어요"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "문자, 숫자, 공백, 하이픈, 슬래시만 사용할 수 있습니다"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200 수평, 기어 다운"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "라이트"
@@ -2816,6 +2844,10 @@ msgstr "지도"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "모두 읽음으로 표시"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "레이디얼 {radial}, {range}, {angels}천에서 대기"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "중앙"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "이런! 페이지를 찾을 수 없어요!"
@@ -3593,10 +3630,6 @@ msgstr "공개 서버"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "푸시 알림"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "접근 시각"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "토요일"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "저장"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "지시침 보고"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "일요일"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "초인"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "접근관제로 전환, 채널 {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

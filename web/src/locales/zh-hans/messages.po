@@ -277,6 +277,10 @@ msgstr "24 小时"
 msgid "3 WIRE"
 msgstr "3号阻拦索"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ 海里，报告灯球"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "任何已登录的人"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "订阅此源的一切都将停止接收。之后你可以复制新的网址。"
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "进近频道 {button}，高度表 {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "进近功率（ATC）"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "侧向"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "低于250 — 起落架和襟翼"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "最佳爬升（Vy，100% 推力）"
@@ -758,10 +762,6 @@ msgstr "向左急转"
 msgid "BREAK RIGHT"
 msgstr "向右急转"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "准备好即可转弯"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "浏览器通知"
@@ -791,10 +791,6 @@ msgstr "锁定 / 解锁"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "日历服务器"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "报告灯球"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "说明文字"
 msgid "Case I (day)"
 msgstr "情况 I（昼间）"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "情况 I，BRC {brc}，高度表 {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "情况 II（气象）"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "情况 II，BRC {brc}，高度表 {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "情况 III（夜间）"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "情况 III 回收，CV-1 进近"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "作弊"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "复选框"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "报到，油量 {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "命令面板"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "开始进近"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "开始进近，{altimeter}，油量 {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "不同的游戏主机"
 msgid "Directory"
 msgstr "目录"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "放起落架"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "下载"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "下载失败"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "顺风边 600英尺"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "全部展开"
 msgid "Expand sidebar"
 msgstr "展开侧边栏"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "预计最后进近航向 {bearing}，预计进近时刻 {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "战斗开始"
 msgid "Files"
 msgstr "文件"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "最后进近航向 {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "五边，跑道 {end}"
@@ -2102,6 +2114,26 @@ msgstr "起飞"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "再飞一次"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "向下"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "向左"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "向右"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "向上"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "按指针飞行"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "仅限字母、数字、连字符和下划线"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "仅限字母、数字、空格、连字符和斜杠"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200保持平飞，放起落架"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "浅色"
@@ -2816,6 +2844,10 @@ msgstr "地图"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "全部标为已读"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "在{radial}径向线等待，{range}，高度{angels}千"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "居中"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "抱歉！页面未找到！"
@@ -3593,10 +3630,6 @@ msgstr "公开服务器"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "推送通知"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "进近时刻"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "星期六"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "保存"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "报告指针"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "星期日"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "超人"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "转进近，频道 {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
