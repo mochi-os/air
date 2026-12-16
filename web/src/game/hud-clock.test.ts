@@ -106,10 +106,10 @@ describe('the HUD timer', () => {
     expect(p.timer).toEqual({ shown: '', et: { seconds: 0, since: null }, cd: { seconds: 360, since: null } })
   })
 
-  it('puts the Case III push time on the CD timer, running, where the push clock was', () => {
-    expect(source).toMatch(/\n\t\tmarshal\.push=sim_time\+lead;\n\t\ttimer\.cd\.seconds=Math\.round\(lead\); timer_run\("cd",true\); timer\.shown="cd";/)
+  it('puts the push time Marshal gives on the CD timer, running, where the push clock was', () => {
+    expect(source).toMatch(/\n\tmarshal\.push=sim_time\+lead;\n\ttimer\.cd\.seconds=Math\.round\(lead\); timer_run\("cd",true\); timer\.shown="cd";/)
     expect(source).toMatch(/\n\tufc\.func="";[^\n]*\n\ttimer_reset\(\);/)
-    expect(source).toMatch(/pattern_watch\(\); picture_watch\(\); timer_update\(\);/)
+    expect(source).toMatch(/marshal_watch\(\); picture_watch\(\); timer_update\(\);/)
   })
 })
 
