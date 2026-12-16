@@ -54,6 +54,15 @@ describe('the release order', () => {
     const state = selected()
     const seen = [1, 2, 3, 4].map(() => (delivery.step(state, STRIKE), delivery.priority(state, STRIKE)))
     expect(seen).toEqual([8, 3, 7, 2])
+    const none = delivery.fresh()
+    expect(delivery.step(none, STRIKE)).toBe(false) // nothing selected: no station to step to, and the press is not taken
+    expect(none.station).toBe(0)
+  })
+
+  it('tells a weapon\'s entries by the store each carries, not by a prefix of their names', () => {
+    expect(delivery.order(STRIKE, '')).toEqual([])
+    expect(delivery.order(STRIKE, 'blu')).toEqual([]) // a store id that begins another's takes none of its entries
+    expect(delivery.count(STRIKE, 'blu1112')).toBe(0)
   })
 
   it('offers no step with the weapon on one station', () => {
@@ -119,10 +128,11 @@ describe('the weapon selected', () => {
     const state = selected()
     let lo = STRIKE
     for (const station of [2, 3, 7]) lo = jettison(lo, station, 'stores')
-    delivery.sync(state, lo)
+    expect(delivery.sync(state, lo)).toBe(false)
     expect(state.selected).toBe('blu111')
-    delivery.sync(state, jettison(lo, 8, 'stores'))
+    expect(delivery.sync(state, jettison(lo, 8, 'stores'))).toBe(true) // it says so, for the UFC's program page to go too (#591)
     expect(state.selected).toBe('')
+    expect(delivery.sync(state, jettison(lo, 8, 'stores'))).toBe(false)
   })
 })
 

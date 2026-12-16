@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { aim, GRAVITY, length, MUZZLE } from './pipper'
 import { SEEKERS, seeker_break, seeker_sight, seeker_steer } from './seeker'
 import { FRAME } from './radar'
@@ -357,16 +357,16 @@ describe('the weapons fly through the air', () => {
 
   type Estimate = { position: W; velocity: W }
   const handed = { position: { x: 30250, y: 3000, z: 0 }, velocity: { x: -250, y: 0, z: 0 } } // what the brain's radar handed its round: not where we are
-  const rail = (aim: Estimate | null) => {
+  const rail = (aim: Estimate | null, hunting = false) => {
     const missiles = [{ active: false, mesh: { visible: false }, life: -3 } as Record<string, unknown>] // a pool slot a spent 9M left
-    let launched: W | null = null, estimate: Estimate | null = null, seeker: boolean | null = null
+    let launched: W | null = null, estimate: Estimate | null = null, seeker: boolean | null = null, boresight: boolean | null = null
     const dressed: unknown[][] = []
     const bandit = { ...jet(gale), amraam: 2, msl: 2 }
-    new Function('missiles', 'has_enemy', 'MULTIPLAYER', 'local_offset', 'launch_puff', 'airflow', 'round_launch', 'update_rails', 'bandit_remaining', 'bandit', 'ownship', 'WORLD_WRAP', 'dress_round', 'aim',
-      `${lift('launch_bandit_round')}\nlaunch_bandit_round(aim);`)(
-      missiles, true, false, () => ({ x: 0, y: 3000, z: 0 }), () => {}, airflow(gale), (_slot: number, _at: W, velocity: W, given: Estimate, estimated: boolean) => { launched = velocity; estimate = given; seeker = !estimated }, () => {}, () => 2, bandit,
-      { pos: { x: 30000, y: 3000, z: 0 }, velx: -250, vely: 0, velz: 0 }, 0, (...a: unknown[]) => dressed.push(a), aim)
-    return { missiles, launched: launched as W | null, estimate: estimate as Estimate | null, seeker, dressed, bandit }
+    new Function('missiles', 'has_enemy', 'MULTIPLAYER', 'local_offset', 'launch_puff', 'airflow', 'round_launch', 'update_rails', 'bandit_remaining', 'bandit', 'ownship', 'WORLD_WRAP', 'dress_round', 'aim', 'hunting',
+      `${lift('launch_bandit_round')}\nlaunch_bandit_round(aim,hunting);`)(
+      missiles, true, false, () => ({ x: 0, y: 3000, z: 0 }), () => {}, airflow(gale), (_slot: number, _at: W, velocity: W, given: Estimate, estimated: boolean, hunted?: boolean) => { launched = velocity; estimate = given; seeker = !estimated; boresight = hunted ?? false }, () => {}, () => 2, bandit,
+      { pos: { x: 30000, y: 3000, z: 0 }, velx: -250, vely: 0, velz: 0 }, 0, (...a: unknown[]) => dressed.push(a), aim, hunting)
+    return { missiles, launched: launched as W | null, estimate: estimate as Estimate | null, seeker, boresight: boresight as boolean | null, dressed, bandit }
   }
   it('count each launch on the bandit, which the RWR hears rise under its lock (#257)', () => {
     expect((rail(handed).bandit as { launched?: number }).launched).toBe(1)
@@ -388,11 +388,54 @@ describe('the weapons fly through the air', () => {
     expect(maddog.estimate).toBe(null)
     expect(maddog.seeker).toBe(true)
   })
+  // #558: a VISUAL shot the bandit fires after nothing hunts only the circle
+  // about its boresight on the server; launched with its seeker merely live,
+  // the client's copy searched its whole cone for the pilot.
+  it("hunt only its boresight when the bandit's round left after nothing, as the server's does", () => {
+    const hunted = rail(null, true)
+    expect(hunted.estimate).toBe(null)
+    expect(hunted.boresight).toBe(true)
+    expect(rail(null).boresight).toBe(false) // a round its brain sent with its seeker live searches as it always has
+    expect(rail(handed, true).boresight).toBe(false) // one handed an estimate flies to it: the circle is for a shot after nothing
+  })
+  it("read from the core's bandit_aim whether the round hunts its boresight, and its estimate only when it has one", async () => {
+    const g = globalThis as unknown as { Go?: unknown; air_flight?: unknown }
+    let answer = 2
+    g.Go = class { importObject = {}; run() { return new Promise<void>(() => {}) } }
+    g.air_flight = {
+      bandit_step: () => 4, // a round left the rail this step
+      bandit_aim: (given: Uint8Array) => {
+        if (answer === 1) new Float64Array(given.buffer).set([1, 2, 3, 4, 5, 6])
+        return answer
+      },
+    }
+    // flight.ts read through a stand-in core: nothing of its assets or the page is fetched
+    vi.doMock('../assets/flight.wasm?url', () => ({ default: 'flight.wasm' }))
+    vi.doMock('../assets/wasm_exec.js?url', () => ({ default: 'wasm_exec.js' }))
+    vi.doMock('./preload', () => ({ asset: async () => new Uint8Array() }))
+    vi.doMock('@mochi/web', () => ({ getErrorMessage: (_error: unknown, fallback: string) => fallback }))
+    const instantiate = vi.spyOn(WebAssembly, 'instantiate').mockResolvedValue({ instance: {} } as never)
+    try {
+      const { flight_load, bandit_step } = await import('./flight')
+      await flight_load()
+      expect(bandit_step(0)).toMatchObject({ launch: true, aim: null, hunting: true })
+      answer = 0
+      expect(bandit_step(0)).toMatchObject({ launch: true, aim: null, hunting: false })
+      answer = 1
+      expect(bandit_step(0)).toMatchObject({ launch: true, aim: { position: { x: 1, y: 2, z: 3 }, velocity: { x: 4, y: 5, z: 6 } }, hunting: false })
+    } finally {
+      instantiate.mockRestore()
+      vi.doUnmock('../assets/flight.wasm?url')
+      vi.doUnmock('../assets/wasm_exec.js?url')
+      vi.doUnmock('./preload')
+      vi.doUnmock('@mochi/web')
+      delete g.Go
+      delete g.air_flight
+    }
+  })
   it("read the aim of the step that launched, from the core's bandit_aim", () => {
-    const bridge = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
-    expect(bridge).toMatch(/if \(\(flags & 4\) !== 0 && core\.bandit_aim\?\.\(handed_bytes\) === 1\) \{/)
-    expect(source).toMatch(/if\(one\.launch\) aimed=one\.aim; \}/)
-    expect(source).toMatch(/if\(loosed\) launch_bandit_round\(aimed\);/)
+    expect(source).toMatch(/if\(one\.launch\)\{ aimed=one\.aim; hunted=one\.hunting; \} \}/)
+    expect(source).toMatch(/if\(loosed\) launch_bandit_round\(aimed,hunted\);/)
     const world = fileURLToPath(new URL('../../../../../world/wasm/bandit.go', import.meta.url))
     if (existsSync(world)) expect(readFileSync(world, 'utf8')).toMatch(/"bandit_aim": +guard\(bandit_aim\),/)
   })
@@ -774,6 +817,13 @@ describe('the rounds read the jets at their own time', () => {
     expect(m.target).toBe(world.bandit)
     expect(world.blasts).toHaveLength(1)
     expect(world.blasts[0].target).toBe(0)
+  })
+  it('judges a hunting round the core fuses while still searching against the jet it was shown, and makes it his', () => {
+    const world = radar(THREE, FRAME)
+    const m = world.hunt(null, { ...flying, searching: true, fused: true, x: 4990, y: 3005, z: 0, struck: { x: 4995.8, y: 3000, z: 0 } }) // fused on its truth before its seeker took him
+    expect([m.target, m.hunting]).toEqual([world.bandit, false])
+    expect(world.blasts).toHaveLength(1)
+    expect(world.blasts[0]).toEqual({ target: 0, burst: { x: 4990 - 4995.8 + 5000, y: 3005, z: 0 } })
   })
   it("never makes the bandit's own round his, whatever a pooled slot left (#307)", () => {
     const world = radar(THREE, FRAME)

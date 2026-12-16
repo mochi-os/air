@@ -9,7 +9,7 @@
 // guide, the A/G stores page and A/G stores programming). Pure: the engine
 // keeps one Delivery and draws the page from it.
 
-import { entries, ORDNANCE, type Loadout } from './stores'
+import { carried, ORDNANCE, type Loadout } from './stores'
 
 // A delivery program: the release mode, the mechanical and electronic fuzing,
 // the drag the tail gives, and the quantity, multiples, interval and manual
@@ -127,12 +127,14 @@ const RINGS = [2, 8, 3, 7, 4, 6, 5]
 
 // order lists the entries carrying a weapon, in the order the stations release
 // them: each station's entries as entries() names them, a twin's outer first.
+// Each is told by the store it carries (carried), so no weapon, and no empty
+// kind, takes another's entries by a prefix of their names.
 export function order(loadout: Loadout, kind: string): { station: number; name: string }[] {
   const out: { station: number; name: string }[] = []
   for (const station of RINGS) {
     const slot = loadout[String(station)]
     if (!slot) continue
-    for (const name of entries(station, slot)) if (name.startsWith(kind)) out.push({ station, name })
+    for (const e of carried(station, slot)) if (e.store === kind) out.push({ station, name: e.name })
   }
   return out
 }
@@ -187,12 +189,13 @@ export function select(state: Delivery, loadout: Loadout, kind: string): boolean
 }
 
 // sync unselects a weapon no longer aboard, the last of it released or
-// jettisoned, and closes its option's choices.
-export function sync(state: Delivery, loadout: Loadout): void {
-  if (!state.selected || weapons(loadout).includes(state.selected)) return
+// jettisoned, and closes its option's choices; true when it unselected one.
+export function sync(state: Delivery, loadout: Loadout): boolean {
+  if (!state.selected || weapons(loadout).includes(state.selected)) return false
   state.selected = ''
   state.option = ''
   state.station = 0
+  return true
 }
 
 // current is the selected weapon's program in use, made fresh the first time

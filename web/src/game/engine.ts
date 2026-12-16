@@ -36,12 +36,12 @@ import {
   world_say,
   type Join as NetJoin,
 } from './net'
-import { flight_cruise, flight_climb, flight_power, flight_load, flight_ready, flight_failure, flight_init, flight_set, flight_get, flight_frame, flight_interval, flight_debt, flight_debris_lay, flight_debris_meet, flight_bomb_drop, flight_bomb_copy, flight_bomb_fall, flight_bomb_predict, flight_bomb_harm, BOMB_FALLING, BOMB_BURST, flight_mark, flight_ack, flight_level, flight_approach, flight_stores, flight_clear, flight_plan, flight_speed, flight_steer, flight_voyage, flight_carrier, flight_deck, flight_reframe, flight_wind, flight_footing, flight_version, flight_wake_shed, flight_wake, steps as flight_steps, STATE, battle_hulk, battle_racks, battle_volley, battle_fly, battle_blast, battle_progress, BATTLE, bandit_init, bandit_spawn, bandit_mirror, bandit_menace, bandit_step, bandit_mode, WARHEAD, round_launch, round_step, round_ladder, round_predict, round_distract, round_drop, flight_catalog, bandit_coast, heater_ladder, bandit_journal, joust_opening } from './flight'
+import { flight_cruise, flight_climb, flight_power, flight_load, flight_ready, flight_failure, flight_init, flight_set, flight_get, flight_frame, flight_interval, flight_debt, flight_debris_lay, flight_debris_meet, flight_bomb_drop, flight_bomb_copy, flight_bomb_fall, flight_bomb_predict, flight_bomb_harm, BOMB_FALLING, BOMB_BURST, BOMBS_TOLD, flight_mark, flight_ack, flight_level, flight_approach, flight_stores, flight_clear, flight_plan, flight_speed, flight_steer, flight_voyage, flight_carrier, flight_deck, flight_reframe, flight_wind, flight_footing, flight_version, flight_wake_shed, flight_wake, steps as flight_steps, STATE, battle_hulk, battle_racks, battle_volley, battle_fly, battle_blast, battle_progress, BATTLE, bandit_init, bandit_spawn, bandit_mirror, bandit_menace, bandit_step, bandit_mode, WARHEAD, round_launch, round_step, round_ladder, round_predict, round_distract, round_drop, flight_catalog, bandit_coast, heater_ladder, bandit_journal, joust_opening } from './flight'
 import { journal_notes } from './journal'
 import { due as checkpoint_due, save as checkpoint_save, FLYING as CHECKPOINT_FLYING, SORTIE as CHECKPOINT_SORTIE } from './checkpoint'
 import { SEEKERS, seeker_sight, seeker_break, seeker_steer } from './seeker'
 import { decoy_aspect, decoy_chance, decoy_lure } from './decoy'
-import { normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, PRESETS as stores_presets, jettison as stores_jettison, LIMITS as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, masked as stores_masked, revised as stores_revised, fitting as stores_fitting, hardware as stores_hardware, ORDNANCE as stores_ordnance } from './stores'
+import { normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, PRESETS as stores_presets, jettison as stores_jettison, LIMITS as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, masked as stores_masked, revised as stores_revised, fitting as stores_fitting, hardware as stores_hardware, ORDNANCE as stores_ordnance, carried as stores_carried, renamed as stores_renamed, developer as stores_developer } from './stores'
 import { burn, dress, holder, motor } from './weapons'
 import { split as model_split, repack as model_repack, glazed as model_glazed } from './model'
 import { WINDOWS as PIT_WINDOWS, disc as pit_disc, glass as pit_glass, pane as pit_pane, fit as pit_fit, point as pit_point, follow as pit_follow, press as pit_work, release as pit_let, wheel as pit_roll, shade as pit_shade, rings as pit_rings, fly as pit_fly, shine as pit_shine, wired as pit_wired, step as pit_step, turn as pit_turn } from './cockpit'
@@ -72,7 +72,7 @@ import { slopes as spectrum_slopes, CASCADES } from './spectrum'
 import { tables as atmosphere_tables, radiance as sky_radiance, haze as aerosol_haze, baking as atmosphere_baking, ATMOSPHERE, FOG as AIR_FOG, SKY as SKY_SIZE, TRANSMITTANCE, SCATTERING, SKY_VIEW_VERTEX, SKY_VIEW_FRAGMENT } from './atmosphere'
 import { shellStorage } from '@mochi/web'
 import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_succeed, slot as pad_slot, HOLD as PAD_HOLD, LEVELS as PAD_LEVELS } from '../lib/config'
-import { CREDIT, credit, demise, opponent, report } from './fate'
+import { CREDIT, credit, demise, opponent, recent, report, told } from './fate'
 import { available } from './ground'
 import * as delivery from './delivery'
 import * as aiming_lib from './aiming'
@@ -277,6 +277,7 @@ cfg.view="hud";   // start in HUD (view 2); 1-5 select views, V swaps cockpit/HU
 let running=false, has_enemy=true;
 const MULTIPLAYER=!!join;            // in a live match the map/P must never freeze the world
 let weapons_rule=MULTIPLAYER?"guns":"open";      // the match's weapons CLASS (#32): single-player has no rule (the loadout decides); multiplayer starts at the strictest until the welcome's parameters arrive. The rule clamps the FLOWN loadout via loadout() — cfg.stores is never written back, so one guns-only match cannot disarm the persisted choice. The class, not the old missiles boolean, because that boolean is true for BOTH fox2 and open and so left a Fox 2 match flying AMRAAMs the server had stripped (#221)
+const requested=MULTIPLAYER&&join.stores&&Object.keys(join.stores).length?stores_normalize(join.stores):null;   // the loadout a match's join asked for, a developer's &stores fit included (stores.ts developer): the server grants every spawn from it, so loadout() flies it, never the menu's own (#599)
 if(MULTIPLAYER){ cfg.task="joust"; cfg.cheats={}; }   // multiplayer: air start, no local AI; the match rules from the welcome set the missiles rule and the match cheats (the menu's own cheats never leak into a match)
 const cheat=(name)=>!!(cfg.cheats&&cfg.cheats[name]);   // mission cheats: invulnerable (humans only — the server enforces it in multiplayer), ammunition, fuel
 const DEV_MODE=(new URLSearchParams(location.search).get("developer")||"").replace(/"/g,"")==="1";   // tolerant of BOTH ?developer=1 and the ?developer="1" the router writes when it round-trips the flag through a navigation (search values are JSON-encoded)   // &developer=1: landing/trap test autopilot (Shift+1..0), deck align (0), stab cycle (Shift+E), cloud A/B (Shift+X), position copy (Shift+P), and ALL query hooks (?fly/clouds/tod/harm/view/start/sweep/shot/cat/glassdebug) — outside developer mode none of the scaffolding parses (#105)
@@ -1957,7 +1958,7 @@ function apply_model_to(g, kind){ kind=kind||g.userData.aircraft||"fa18c";
 		g.userData.glow=[...glow.values()]; g.userData.burner=[...burner.values()]; }
 	stages_attach(g,kind);
 	airframe_show(g,true);
-	if(g.userData.player){ layer_own_group(g); void pit_new_attach(g); } }   // the ownship renders in the cockpit pass and its mirrors; re-layer on every model (re)apply
+	if(g.userData.player){ layer_own_group(g); pit_new_attach(g); } }   // the ownship renders in the cockpit pass and its mirrors; re-layer on every model (re)apply
 // airframe_show draws our model on every jet and in every view (claude/plans/air-fa18c.md, step 6): on the player's
 // own jet in first person less its simple cockpit and pilot, which the detailed cockpit stands in for, and less the
 // canopy's and windscreen's panes, which the pilot looks out through as though through no glass. Another jet's model
@@ -4663,11 +4664,11 @@ function sms_label(station,slot,live,alive){
 	const names=stores_entries(station,slot).filter(n=>!stores_hardware(n));
 	const missiles_here=names.filter(n=>n.startsWith("9m")&&live.has(n)).length;
 	const amraam_here=names.filter(n=>n.startsWith("120c")&&alive.has(n)).length;
-	const kind=Object.keys(stores_ordnance).find(k=>names.some(n=>n.startsWith(k)));
+	const held=stores_carried(station,slot), kind=Object.keys(stores_ordnance).find(k=>held.some(e=>e.store===k));   // an air-to-ground store told by its own id, not a prefix of its entry's name
 	if(names.some(n=>n.startsWith("tank"))) return "TK";
 	if(missiles_here>0) return "9M"+(missiles_here>1?"×"+missiles_here:"");
 	if(amraam_here>0) return "120C"+(amraam_here>1?"×"+amraam_here:"");
-	if(kind){ const here=names.filter(n=>n.startsWith(kind)).length; return stores_ordnance[kind].mnemonic+(here>1?"×"+here:""); }
+	if(kind){ const here=held.filter(e=>e.store===kind).length; return stores_ordnance[kind].mnemonic+(here>1?"×"+here:""); }
 	if(slot.fixture&&names.length===0) return "PYL";   // hardware aboard, nothing on it
 	return "—"; }
 // The stores page's A/G format (#20, developers): the air-to-ground weapons aboard on the top row, one option each,
@@ -4692,7 +4693,7 @@ function sms_ready(lo){ const program=delivery.current(sms_delivery);
 // arm_status is the stores page's master arm status: SIM with SIM boxed (#22), ARM with the ARM conditions met, else SAFE.
 function arm_status(){ return arms.sim?"SIM":armament.armed(arms,arm_sense())?"ARM":"SAFE"; }
 function ddi_sms_ground(x,lo,live,alive,spots){
-	const state=sms_delivery; delivery.sync(state,lo);
+	const state=sms_delivery; ground_sync(lo);
 	const kinds=delivery.weapons(lo), program=delivery.current(state), ready=sms_ready(lo), priority=delivery.priority(state,lo);
 	kinds.forEach((kind,i)=>{ const pb=6+i, tx=96+80*i, selected=kind===state.selected;
 		ddi_legend(x,pb,stores_ordnance[kind].mnemonic,true,selected);
@@ -4729,16 +4730,16 @@ function ddi_sms_ground(x,lo,live,alive,spots){
 	x.fillText((ownship.rounds??0)>0?String(ownship.rounds):"XXX",256,88);   // the gun's rounds at the top of the wingform
 	for(let station=1;station<=9;station++){
 		const slot=lo[String(station)]||{fixture:"",stores:[]}, [sx,sy]=spots[station];
-		const names=stores_entries(station,slot).filter(n=>!stores_hardware(n)), kind=kinds.find(k=>names.some(n=>n.startsWith(k)));
+		const held=stores_carried(station,slot), kind=kinds.find(k=>held.some(e=>e.store===k));
 		x.font="15px monospace"; x.fillStyle="#39e07a";
 		if(!kind||(ownship.failures||[]).includes(station)){ const label=sms_label(station,slot,live,alive); if(label==="—") x.fillStyle="rgba(57,224,122,0.4)"; x.fillText(label,sx,sy+34); continue; }
 		const mnemonic=stores_ordnance[kind].mnemonic, chosen=kind===state.selected;
 		x.fillText(mnemonic,sx,sy+34);
 		if(chosen){ const w=x.measureText(mnemonic).width+8; x.strokeStyle="#39e07a"; x.lineWidth=2; x.strokeRect(sx-w/2,sy+20,w,19); }
 		x.font="13px monospace";
-		x.fillText(String(names.filter(n=>n.startsWith(kind)).length),sx,sy+52);
+		x.fillText(String(held.filter(e=>e.store===kind).length),sx,sy+52);
 		x.fillText(chosen&&station===priority?"SEL":chosen&&ready?"RDY":"STBY",sx,sy+68); }
-	x.font="26px monospace"; x.fillText(arm_status(),256,446);   // the master arm status, under the wingform
+	x.font="26px monospace"; x.fillStyle="#39e07a"; x.fillText(arm_status(),256,446);   // the master arm status, under the wingform, in the page's own green whatever the last station left (a spent tip's dimmed dash)
 	x.restore(); }
 // sms_press works the A/G format's pushbuttons (#20): a weapon option selects or unselects its weapon, taking the UFC's
 // program page off with it; a program option shows its choices and a choice sets it; PROG steps the program; UFC brings
@@ -4747,7 +4748,7 @@ function ddi_sms_ground(x,lo,live,alive,spots){
 // format has none.
 function sms_press(pb){ const lo=ownship.loadout||{}, state=sms_delivery;
 	if(!sms_ground(lo)) return false;
-	delivery.sync(state,lo);
+	ground_sync(lo);
 	if(pb>=6&&pb<=10){ const kind=delivery.weapons(lo)[pb-6]; if(!kind||!delivery.select(state,lo,kind)) return false;
 		if(ufc.func==="bomb"&&!ufc_bomb_page()) ufc_bomb_close();   // no weapon, no program to enter
 		return true; }
@@ -4766,6 +4767,10 @@ function sms_press(pb){ const lo=ownship.loadout||{}, state=sms_delivery;
 // ufc_bomb_close takes it off the UFC
 function ufc_bomb_page(){ return !!delivery.current(sms_delivery)||delivery.gunnery(sms_delivery)==="priority"; }
 function ufc_bomb_close(){ ufc.func=""; ufc.option=-1; ufc.entry=""; ufc.error=false; ufc_dirty=true; ufc_update(true); }
+// ground_sync unselects a weapon no longer aboard, the last of it released or jettisoned, and takes its program off the
+// UFC with it as the pushbutton's unselect does (#591): run wherever the jet's stores change, not only when the page is
+// drawn, so no entry is made into a gone weapon's program.
+function ground_sync(lo){ if(delivery.sync(sms_delivery,lo)&&ufc.func==="bomb"&&!ufc_bomb_page()) ufc_bomb_close(); }
 function ddi_sms(x,display){   // SMS (#5): the stores format over the real loadout model (#17) — planform with per-station contents, remaining rounds, and the SMS priority station boxed when the missile is selected; in A/G and in NAV with A/G weapons aboard, the A/G format (#20). Configuration lives in the menus.
 	const colour=display==="center";
 	const lo=ownship.loadout||{};
@@ -4933,10 +4938,29 @@ function bandit_fit(){ const c=bandit_class(); return c==="open"?BOT_OPEN:c==="f
 let loadout_rev=0;   // bumped whenever a jet's loadout is (re)assigned — keys the per-frame mask memo
 let stores_book=null;   // the resolved fitment catalog, read from the core once it boots
 function stores_catalog(){ if(!stores_book){ const raw=flight_catalog(own_aircraft()); if(raw) stores_book=stores_resolve(raw); } return stores_book; }
-function loadout(){ return stores_granted(cfg.stores, weapons_rule, ground_rule); }   // the FLOWN loadout: the match rule clamps the spawn, never the persisted choice — the same clamp the server applies at Join (stores_grant)
+function loadout(){ return stores_granted(requested||cfg.stores, weapons_rule, ground_rule); }   // the FLOWN loadout: the match rule clamps the spawn, never the persisted choice — the same clamp the server applies at Join (stores_grant)
 function missiles_on(){ return missiles_loaded(loadout()); }   // the derived flag that replaced cfg.missiles: joust rule (bandit arms when the player does), SHOOT cue, dev probe. Read off the FLOWN loadout, so a class that strips every round reads cold without a second rule
 function bandit_remaining(){ return stores_rounds(bandit_fit()).length; }   // the heaters the SP bandit spawns with; launch_bandit_heater counts them down from here, and server bots decrement their own masks
 function assign_loadout(st,lo){ st.loadout=lo; loadout_rev++; rearm_order(st); if(stores_amraams(lo).length) st.amraam=stores_amraams(lo).length; apply_stores(st); }   // #27: a fresh loadout's AMRAAM count seeds full; apply_stores fetches the missiles it hangs
+// stores_shed hangs a jet's loadout when stores leave it in mid-life (#593): a jettison, a bomb released, a later
+// roster's. The launch order keeps its sequence, a burning round's promotion and fire included, less the rounds that
+// went with their stations (stores.go Jettison), and each magazine loses only the rounds still aboard that went, not
+// ones already fired from a station now gone. A loadout carrying a round the life never held is a new grant, hung fresh
+// (assign_loadout, the fresh life's path). The pilot's own stores page lets a weapon no longer aboard go (ground_sync).
+function stores_shed(st,next){
+	const before=sequence(st), after=stores_order(next), held=new Set([...before.heaters,...before.amraams]);
+	if([...after.heaters,...after.amraams].some(name=>!held.has(name))) assign_loadout(st,next);
+	else {
+		const live=new Set(after.heaters), carried=new Set(after.amraams);
+		const gone=before.heaters.slice(departed(before.heaters,st.msl)).filter(name=>!live.has(name)).length;   // live rounds that left on their racks
+		const lost=before.amraams.slice(departed(before.amraams,st.amraam)).filter(name=>!carried.has(name)).length;   // #27: and the AMRAAMs: only rounds still aboard come off the count
+		const msl=st.msl, amraam=st.amraam, burning=st.cooking;
+		assign_loadout(st,next);
+		stores_retain(st,before,burning);
+		if(amraam!==undefined) st.amraam=Math.max(0,(amraam|0)-lost);
+		if(msl!==undefined) st.msl=Math.max(0,(msl|0)-gone);
+		update_rails(st,st.msl); }
+	if(st===ownship) ground_sync(next); }
 // regrant hangs the granted loadout on a fresh life (#288): a jettison sheds stores for the life it was made in, as the
 // server's regrant gives a match's jet its join request back on respawn.
 function regrant(){ const lo=loadout(); if(JSON.stringify(stores_normalize(ownship.loadout||{}))!==JSON.stringify(stores_normalize(lo))) assign_loadout(ownship,lo); }
@@ -5053,14 +5077,17 @@ function falling_update(dt){
 // server's word. bomb_ends keeps those done since the recorder's last sample; bomb_owed is a match's release the next
 // sample carries; bomb_numbers counts single player's.
 const bombs=new Map(), bomb_ends=[], BOMB_LANDED=10;   // a landed copy waits this long, s, for the server's burst
+const bomb_asked=new Map(), BOMB_ASKED=2;   // a match's stations asked to release and not yet answered, each with the clock it was asked at (#592); an ask unanswered this long, s, is taken as lost
 let bomb_numbers=0, bomb_owed=null;
 // bomb_release lets the bombs on the stations given go (#36), with the fuzing of the selected weapon's program in use: in
 // a mission open to air-to-ground, in A/G master mode with the ARM conditions met and the weapon delivery computer
 // working, the jet flying and a joust past its merge, from each station holding the selected weapon, under a program
-// that can release. Single player releases each in the core; a match asks the server on the next sample, which
-// releases them at its tick by the same rules. Either way they come off the loadout here at once. Returns the stations
-// released. The weapon release button calls it with the stations its program's QTY, MULT and INT choose (release_hold),
-// and a developer's probe with any (dev_release).
+// that can release. Single player releases each in the core, and they come off the loadout here at once. A match asks
+// the server on the next sample, which releases them at its tick by the same rules: as for every other weapon, the
+// server's word is the release, so a bomb comes off the loadout when its bomb event says it went (bomb_away), and a
+// release the server never took leaves it aboard. A station asked is not asked again while its answer is awaited
+// (bomb_asking). Returns the stations released, or asked. The weapon release button calls it with the stations its
+// program's QTY, MULT and INT choose (release_hold), and a developer's probe with any (dev_release).
 function bomb_release(stations){
 	const simulated=armament.simulated(arms,arm_sense());   // SIM (#22, #21): the HUD goes through the release, and nothing leaves the jet
 	if(!running||!flight_active||!ground_rule||crash_t>0||ownship.grounded||weapons_hold||master!=="ag"||!(armament.armed(arms,arm_sense())||simulated)||!mc().two) return [];   // without MC 2 nothing leaves the jet, as no missile does (figure 12-1)
@@ -5069,7 +5096,7 @@ function bomb_release(stations){
 	if(simulated){ const held=[...new Set(stations)].filter(station=>{ const slot=next[String(station)]; return slot&&slot.stores[0]===kind; });   // each station once, as the release below finds a station named again empty
 		if(held.length) aim_released(); return held; }
 	for(const station of stations){ const key=String(station), slot=next[key];
-		if(!slot||slot.stores[0]!==kind) continue;   // a station named again holds none by then
+		if(!slot||slot.stores[0]!==kind||bomb_asking(station)) continue;   // a station named again holds none by then
 		if(!MULTIPLAYER){ const number=++bomb_numbers;
 			if(!flight_bomb_drop(kind,station,number,program.mechanical,program.electronic)) continue;
 			bomb_add(number,kind,ownship,bomb_piece(ownship,kind+key),ownship.pos,{ x:ownship.velx||0, y:ownship.vely||0, z:ownship.velz||0 }); }
@@ -5077,9 +5104,21 @@ function bomb_release(stations){
 		gone.push(station); }
 	if(!gone.length) return [];
 	aim_released();
-	if(MULTIPLAYER) bomb_owed={ stations:[...new Set([...(bomb_owed?bomb_owed.stations:[]),...gone])], mechanical:program.mechanical, electronic:program.electronic };   // two releases before a sample goes ride it together
-	assign_loadout(ownship,next);
+	if(MULTIPLAYER){ bomb_owed={ stations:[...new Set([...(bomb_owed?bomb_owed.stations:[]),...gone])], mechanical:program.mechanical, electronic:program.electronic };   // two releases before a sample goes ride it together
+		for(const station of gone) bomb_asked.set(station,sim_time);
+		return gone; }
+	stores_shed(ownship,next);
 	return gone; }
+// bomb_asking: whether a match's station is asked to release and its answer still awaited. bomb_aboard is the loadout
+// the release order picks from: the jet's, less those stations, so a train's next release takes the next one.
+function bomb_asking(station){ const at=bomb_asked.get(station); return at!==undefined&&sim_time-at<BOMB_ASKED; }
+function bomb_aboard(){ const lo=ownship.loadout||loadout(); if(!bomb_asked.size) return lo;
+	const next=stores_normalize(lo); for(const station of bomb_asked.keys()){ const slot=next[String(station)]; if(slot&&bomb_asking(station)) slot.stores=slot.stores.map(()=>""); }
+	return next; }
+// bomb_away takes our own bomb off its station when the server's bomb event says it went (#592).
+function bomb_away(station,store){ bomb_asked.delete(station);
+	const lo=ownship.loadout, slot=lo&&lo[String(station)]; if(!slot||slot.stores[0]!==store) return;
+	const next=stores_normalize(lo); next[String(station)].stores=next[String(station)].stores.map(()=>""); stores_shed(ownship,next); }
 // The weapon release button (#22, the DCS F/A-18C guide's A/G bombing): held, it lets the selected weapon's program go as
 // a train, QTY bombs, MULT at a time from the stations next in the release order (delivery.salvo), INT apart -
 // milliseconds in MAN, and in CCIP and AUTO feet between the impacts, which the ground speed makes a time. The button is
@@ -5097,7 +5136,7 @@ function release_hold(down){ const pressed=down&&!hotas.release;
 	if(release_consent){ const due=aiming_lib.due(aiming&&aiming.auto,aiming_at), program=delivery.current(sms_delivery);
 		if(due!=null&&sim_time>=due){ release_consent=false; if(sim_time-due<=aiming_lib.LATE&&program) release_train=release_start(program,due); } }
 	while(release_train&&sim_time>=release_train.due){ const train=release_train;
-		const gone=bomb_release(delivery.salvo(sms_delivery,ownship.loadout||loadout(),Math.min(train.multiple,train.left)));
+		const gone=bomb_release(delivery.salvo(sms_delivery,bomb_aboard(),Math.min(train.multiple,train.left)));
 		train.left-=gone.length;
 		if(!gone.length||train.left<=0){ release_train=null; break; }
 		train.due+=train.manual?train.interval/1000:train.interval*0.3048/Math.max(1,Math.hypot(ownship.velx||0,ownship.velz||0)); } }   // feet of ground between impacts over the ground speed: bombs released that far apart in time fall the same path that far apart
@@ -5247,22 +5286,31 @@ function bomb_end(number,fate,at,owner,aloft=false,store=""){ const b=bombs.get(
 // and land far from the frame's anchor lies under its 2 m, where the sea falls away below the frame's level.
 function bomb_kind(at,aloft){ return aloft?"air":bomb_wet(at)?"water":"ground"; }
 // bomb_copied copies a bomb the server says a jet let go (#36), from the state it left at, in the server's frame.
+// The server is untrusted: one that sends bomb events with fresh numbers would have the core fly every one for up to
+// three minutes, so a copy past BOMBS_TOLD falling is refused, as the core refuses it, and a refused one is not asked
+// for again by every event (#594).
 function bomb_copied(e,slot){ if(!net||!flight_active||!Array.isArray(e.position)||!Array.isArray(e.velocity)) return;
-	const number=Number(e.number), station=Number(e.station), store=String(e.store||"");
-	if(!Number.isSafeInteger(number)||number<0||bombs.has(number)) return;
+	const number=bomb_number(e), station=Number(e.station), store=bomb_store(e);
+	if(number<0||!store||bombs.has(number)) return;
+	let falling=0; for(const b of bombs.values()) if(b.landed===null) falling++;
 	const p=theatre_point({ x:+e.position[0], y:+e.position[1], z:+e.position[2] }), v=earth_vector(theatre.inward,{ x:+e.velocity[0], y:+e.velocity[1], z:+e.velocity[2] });
-	if(![p.x,p.y,p.z,v.x,v.y,v.z].every(Number.isFinite)) return;
-	if(!flight_bomb_copy(number,p,v,Number.isFinite(+e.clock)?+e.clock:0,slot,store)) return;
 	const owner=slot===net.slot?ownship:remotes.get(slot)||null;
-	bomb_add(number,store,owner,Number.isInteger(station)?bomb_piece(owner,store+station):null,p,v); }
+	if(falling<BOMBS_TOLD&&[p.x,p.y,p.z,v.x,v.y,v.z].every(Number.isFinite)&&flight_bomb_copy(number,p,v,Number.isFinite(+e.clock)?+e.clock:0,slot,store))
+		bomb_add(number,store,owner,Number.isInteger(station)?bomb_piece(owner,store+station):null,p,v);
+	if(owner===ownship) bomb_away(station,store); }   // our own release, the server's word (#592): off our racks, after its copy has taken its piece from them
 // bomb_burst is the server's word that a bomb's fuze went off (#36), or that it fell dead.
-function bomb_burst(e,slot){ if(!net||!Array.isArray(e.position)) return;
+function bomb_burst(e,slot){ const number=bomb_number(e); if(!net||number<0||!Array.isArray(e.position)) return;
 	const p=theatre_point({ x:+e.position[0], y:+e.position[1], z:+e.position[2] }); if(![p.x,p.y,p.z].every(Number.isFinite)) return;
-	bomb_end(Number(e.number),e.dud?"dud":"burst",p,slot===net.slot?ownship:remotes.get(slot)||null,e.aloft===true,String(e.store||"")); }
+	bomb_end(number,e.dud?"dud":"burst",p,slot===net.slot?ownship:remotes.get(slot)||null,e.aloft===true,bomb_store(e)); }
+// bomb_number reads the number a bomb event names, a safe whole number from 0, or -1 for an event to drop, so no path
+// hands the map, bomb_end or the recorder anything else (an id of NaN or with a point in its hex); bomb_store reads the
+// store it names, one of the catalogue's ordnance, or "" (#595).
+function bomb_number(e){ return Number.isSafeInteger(e.number)&&e.number>=0?e.number:-1; }
+function bomb_store(e){ return typeof e.store==="string"&&Object.prototype.hasOwnProperty.call(stores_ordnance,e.store)?e.store:""; }
 // bomb_wet: whether a bomb ended at the sea, which spray rather than fire marks: within a metre of it.
 function bomb_wet(at){ _sunk.x=at.x; _sunk.y=at.y; _sunk.z=at.z; return theatre.frame.altitude(_sunk)<1; }
 if(DEV_MODE) (dev_global as any).dev_release=(stations:number[])=>({ released:bomb_release(stations), falling:[...bombs].map(([number,b])=>({ number, store:b.store, position:b.position.toArray(), velocity:b.velocity.toArray() })) });   // dev: a release of any stations, and the bombs falling
-function bombs_clear(){ for(const b of bombs.values()) if(b.piece) scene.remove(b.piece); bombs.clear(); bomb_ends.length=0; bomb_owed=null; release_train=null; }
+function bombs_clear(){ for(const b of bombs.values()) if(b.piece) scene.remove(b.piece); bombs.clear(); bomb_ends.length=0; bomb_owed=null; bomb_asked.clear(); release_train=null; }
 // departure_names lists the catalog entries a jettison removes from a slot —
 // the debris to spawn. 'stores' keeps the fixture hardware on the jet.
 function departure_names(station, slot, what){
@@ -5285,17 +5333,7 @@ function jettison_stations(stations, what){
 		next=stores_jettison(next,station,what); }
 	if(!dropped.length) return false;
 	separate_debris(ownship, debris);
-	const before=sequence(ownship), after=stores_order(next);   // the launch order keeps its sequence, a burning round's promotion included, less the rounds that went with their stations (stores.go Jettison)
-	const live=new Set(after.heaters), carried=new Set(after.amraams);
-	const gone=before.heaters.slice(departed(before.heaters,ownship.msl|0)).filter(name=>!live.has(name)).length;   // live rounds that left on their racks
-	const lost=before.amraams.slice(departed(before.amraams,ownship.amraam|0)).filter(name=>!carried.has(name)).length;   // #27: and the AMRAAMs: only rounds still aboard come off the count, not ones already fired from a station now dropped
-	const amraam=Math.max(0,(ownship.amraam|0)-lost);
-	const burning=ownship.cooking;
-	assign_loadout(ownship,next);
-	stores_retain(ownship,before,burning);
-	ownship.amraam=amraam;
-	ownship.msl=Math.max(0,(ownship.msl|0)-gone);
-	update_rails(ownship,ownship.msl);
+	stores_shed(ownship,next);   // the launch order keeps its sequence, less the rounds that went with their stations, and the magazines the rounds still aboard
 	// Release envelope (#43, NATOPS fig 4-4: 575 KCAS / Mach 0.95, +1 to +2 g):
 	// outside it the departing store dents and overstresses the airframe per
 	// offending station. SP only - the server applies the same strike in
@@ -5363,11 +5401,12 @@ const glb_split=model_split, glb_repack=model_repack;
 const PIT_NEW=true;
 const PIT_NEW_URL=fa18c_cockpit_url;
 const PIT_NEW_POINTS=fa18c_cockpit_points;
+let pit_new_stock=null;   // the cockpit's model, loaded with the player's aircraft before the loading gate opens (init_external_model)
 const pit_new={ fitted:null, root:null, inks:new Map(), glows:new Map(), info:null, faces:false, windows:[], pose:0, warm:false, linking:[] };   // warm: the jet to be readied for the cockpit view, linking: the programs that readied it, still to be used once (pit_ready)
 const pit_values={};   // the drives pit_new_light flies the cockpit to, refilled each frame
 const PIT_LAMPS={ red:0xff2a18, amber:0xffa21a, green:0x42ff5a, white:0xfff4dc };   // the colours the cockpit's warning, caution and advisory lights light in (cockpit.py LAMPS)
-async function pit_new_attach(g){ const x=g.userData.exterior; if(!PIT_NEW||!PIT_NEW_URL||!PIT_NEW_POINTS||!x) return;
-	const stock=await model_stock(PIT_NEW_URL, renderer), root=skinned_clone(stock.scene);
+function pit_new_attach(g){ const x=g.userData.exterior, stock=pit_new_stock; if(!PIT_NEW||!PIT_NEW_URL||!PIT_NEW_POINTS||!x||!stock) return;
+	const root=skinned_clone(stock.scene);
 	if(pit_new.root) pit_new.root.removeFromParent();
 	pit_new.faces=false; pit_new.windows=[];
 	const armature=root.getObjectByName("cockpit"); if(armature) armature.name="cockpit_bones";   // the exterior's simple cockpit is "cockpit"
@@ -5563,8 +5602,8 @@ function hyd_face(f,one,two){ const x=face_start(f), R=STANDBY_R;
 	f.tex.needsUpdate=true; }
 function pit_new_light(){ if(!pit_new.fitted||!ownship.group.userData.pitnew) return false;
 	if(!pit_new.faces) pit_faces();
-	{ const h=ownship.group.userData.hydraulic, g=ownship.gauges||{}; if(h&&(h.one!==(g.hyd1??0)||h.two!==(g.hyd2??0))){ h.one=g.hyd1??0; h.two=g.hyd2??0; hyd_face(h,h.one,h.two); } }
-	{ const b=ownship.group.userData.battery, g=ownship.gauges||{}; if(b&&(b.e!==(g.voltsE??16)||b.u!==(g.voltsU??16))){ b.e=g.voltsE??16; b.u=g.voltsU??16; volt_face(b,b.e,b.u); } }   // and the voltmeter as either battery's volts move   // redrawn as either system's pressure moves
+	{ const h=ownship.group.userData.hydraulic, g=ownship.gauges||{}, one=Math.round((g.hyd1??0)*100)/100, two=Math.round((g.hyd2??0)*100)/100; if(h&&(h.one!==one||h.two!==two)){ h.one=one; h.two=two; hyd_face(h,one,two); } }   // redrawn as either system's pressure moves a hundredth of a radian, under a pixel of needle
+	{ const b=ownship.group.userData.battery, g=ownship.gauges||{}, e=Math.round((g.voltsE??16)*20)/20, u=Math.round((g.voltsU??16)*20)/20; if(b&&(b.e!==e||b.u!==u)){ b.e=e; b.u=u; volt_face(b,e,u); } }   // and the voltmeter as either battery's volts move a twentieth of a volt (under a pixel of needle: a draining battery's change every frame)
 	{ const g=ownship.gauges, v=pit_values; if(g){   // one record, refilled each frame
 		v["cockpit.throttle_left"]=g.throttleL; v["cockpit.throttle_right"]=g.throttleR;   // the throttle levers follow the flight's own, OFF to MAX (the gauges' lever travel)
 		v["cockpit.pitch"]=g.stickPitch||0; v["cockpit.roll"]=g.stickRoll||0; v["cockpit.rudder"]=hotas.pedals||0;   // the stick follows the hands (back and right positive) and the pedals the feet (right rudder positive), -1 to 1
@@ -5601,14 +5640,15 @@ function exterior_profile(x){ const box=new THREE.Box3().setFromObject(x.proto),
 async function init_external_model(kind){
 	kind=kind||"fa18c"; const spec=AIRCRAFT_MODELS[kind]||AIRCRAFT_MODELS.fa18c;
 	if(fleet[kind]||fleet_loading[kind]) return fleet_loading[kind]; // one load per aircraft
-	let finish; fleet_loading[kind]=new Promise(r=>{ finish=r; });
+	let finish, url=spec.exterior.url; fleet_loading[kind]=new Promise(r=>{ finish=r; });
 	try{
 		fleet_exterior[kind]=await exterior_load(spec);   // before the loading gate opens
+		if(kind===(cfg.aircraft||"fa18c")&&PIT_NEW&&PIT_NEW_URL&&!pit_new_stock){ url=PIT_NEW_URL; pit_new_stock=await model_stock(url, renderer); }   // and the player's cockpit with it, the gate's own load as the aircraft it replaced part of was (#572): a failed download stops at LOADING FAILED, never a mission with a dead cockpit
 		fleet[kind]={ profile:exterior_profile(fleet_exterior[kind]) };
 		void init_far_model(kind);   // the distant stages follow; until they arrive every jet is drawn in full
 		if(kind===(cfg.aircraft||"fa18c")) model_active=true;   // the loading gate waits on the ownship's aircraft
 		apply_model_all(); finish();
-	}catch(e){ finish(); throw new Error("aircraft model: not loaded "+spec.exterior.url+" ("+((e&&e.message)||e)+")"); }
+	}catch(e){ finish(); throw new Error("aircraft model: not loaded "+url+" ("+((e&&e.message)||e)+")"); }
 }
 
 // ============================================================================
@@ -6642,14 +6682,14 @@ function launch_bandit_heater(){ if(!has_enemy||MULTIPLAYER) return;
 // the brain only decides the shot. It chases the ownship, its datalink is the
 // bandit's real STT state, and the player's dispense faces the same doppler
 // gate.
-function launch_bandit_round(aim){ const m=missiles.find(x=>!x.active); if(!m||!has_enemy||MULTIPLAYER) return;
+function launch_bandit_round(aim,hunting=false){ const m=missiles.find(x=>!x.active); if(!m||!has_enemy||MULTIPLAYER) return;
 	const sp=local_offset(bandit,1,-0.9,0);
 	m.active=true; m.mesh.visible=true; m.px=sp.x;m.py=sp.y;m.pz=sp.z;
 	launch_puff(sp.x,sp.y,sp.z);
 	{ const a=airflow(bandit); m.vx=a.wind.x+bandit.fwd.x*(a.speed+30); m.vy=a.wind.y+bandit.fwd.y*(a.speed+30); m.vz=a.wind.z+bandit.fwd.z*(a.speed+30); }   // its rail, at its airspeed in the air it flies
 	m.kind="120c"; dress_round(m.mesh,m.kind); m.target=null; m.track=null; m.enemy=true; m.smoke_acc=0; m.flew=0; m.mask=-1; m.killed=false; m.phase=0; m.stale=0; m.mach=0; m.took=0; m.fate=undefined; m.fated=0; m.burst=undefined; m.closure=undefined; m.off=undefined; m.judged=undefined; m.spot=undefined; m.neared=undefined; m.heard=false; m.shot=(m.shot||0)+1; m.launcher=bandit; m.supported=undefined; m.motor=true; m.life=Infinity;
 	m.slot=missiles.indexOf(m);
-	round_launch(m.slot,{x:m.px,y:m.py,z:m.pz},{x:m.vx,y:m.vy,z:m.vz},aim??null,!!aim);   // handed what the brain's radar handed the round (bandit_step's aim): its STT's look at us, a lock on memory's last echo carried on, or its search track when our jammer denies the lock (#266); with none, its seeker is live off the rail
+	round_launch(m.slot,{x:m.px,y:m.py,z:m.pz},{x:m.vx,y:m.vy,z:m.vz},aim??null,!!aim,!aim&&hunting);   // handed what the brain's radar handed the round (bandit_step's aim): its STT's look at us, a lock on memory's last echo carried on, or its search track when our jammer denies the lock (#266); with none, its seeker is live off the rail, and a VISUAL shot after nothing hunts only the circle about its boresight, as the server's round does (#307)
 	bandit.amraam=Math.max(0,(bandit.amraam??0)-1); bandit.launched=(bandit.launched??0)+1; update_rails(bandit,bandit.msl??bandit_remaining());   // its cheek round leaves the drawn jet and the hulk's rack, port first as the player's do
 	}   // no launch sound (#66): enemy launches are seen, never heard
 // drifted: where a jet's last chaff cloud hangs at a round's time, behind seconds behind the frame's
@@ -6711,6 +6751,7 @@ function step_amraam(m,dt,behind=0){
 	round_steer(m,flight_wind(m.px,m.py,m.pz));
 	if(state.fused&&truth){   // the warhead speaks through battle, exactly like the 9M's
 		m.active=false; m.mesh.visible=false; round_drop(m.slot);
+		if(!m.enemy&&!t){ m.hunting=false; m.target=t=bandit; }   // a hunting round the core fused on the jet it was shown (the truth: the bandit) before its seeker took him: he is the jet its burst is judged against
 		const prey=m.enemy?ownship:t;
 		const burst={ x:m.px-state.struck.x+prey.pos.x, y:m.py-state.struck.y+prey.pos.y, z:m.pz-state.struck.z+prey.pos.z };   // the warhead reads the burst against the jet where he is now (battle_aim), so it keeps its place from him as he stood as it burst, as the server's does (air.go fly_radar)
 		{ // the burst record (#58): the core's own continuous least, the closing speed, and the miss vector in the target's body frame, from where he stood as it burst
@@ -6723,7 +6764,7 @@ function step_amraam(m,dt,behind=0){
 			explosion_at(burst.x,burst.y,burst.z); }
 		else if(!MULTIPLAYER&&has_enemy&&t===bandit){ const verdict=battle_blast(0,burst,battle_aim(bandit),0,battle_tick,WARHEAD.radar,m.closure??0); m.judged=verdict.judged;   // the 22 kg charge reaches ~1.33x the 9M's radii
 			m.mask=verdict.mask; m.killed=verdict.kill;
-			explosion_at(burst.x,burst.y,burst.z); if(verdict.kill){ own_kills++; bandit_destroy("verdict"); } }
+			explosion_at(burst.x,burst.y,burst.z); if(verdict.kill) bandit_destroy("verdict"); }
 		else explosion_at(burst.x,burst.y,burst.z);
 		splash(burst,WARHEAD.radar,m,m.enemy?1:0,prey);
 		post_round(m,"fuse"); return; }
@@ -6813,7 +6854,7 @@ function step_missiles(dt,behind=0){ for(const m of missiles){ if(!m.active){ co
 				// through unmarked looks exactly like the miss that it is.
 				for(const p of verdict.impacts){ const w=_v.set(p.x,p.y,p.z).applyQuaternion(bandit.group.quaternion).add(bandit.group.position);
 					hit_sparks(w.x,w.y,w.z,bandit.velx??bandit.fwd.x*bandit.speed,bandit.vely??bandit.fwd.y*bandit.speed,bandit.velz??bandit.fwd.z*bandit.speed,bandit,p); }
-				if(verdict.kill){ own_kills++; bandit_destroy("verdict"); } }
+				if(verdict.kill) bandit_destroy("verdict"); }
 			splash({x:bx,y:by,z:bz},WARHEAD.heater,m,m.enemy?1:0,m.enemy?ownship:t);   // the jet the branch above judged: the bandit's round always the pilot's
 			post("fuse");
 			continue; } }
@@ -7002,6 +7043,7 @@ function apply_harm(kind){ const words=flight_get(); if(!words) return;
 		for(let volley=0;volley<6;volley++) battle_volley(1,{...pose,velocity:{x:ownship.velx,y:ownship.vely,z:ownship.velz}},40,battle_tick+volley,STRIKE); } }   // real rounds now: they arrive over the next frames
 let own_burn=[0,0], own_burning=false, own_leak=0;   // ownship condition mirrored from progress()
 let own_self=-1;   // seconds since the pilot's jet last damaged itself (a mission open to air-to-ground), -1 never or another since: inside the credit minute its death is its own weapon's
+let own_damaged=-1;   // seconds since the bandit last damaged the pilot's jet, -1 never or another since: inside the credit minute his fall is its kill, the sea's or a mast's included (#576), as a match's credit names it
 let own_aloft=0, bandit_aloft=0;   // each side's gun rounds still in the air after the last battle step: a joust waits on the fallen jet's (joust_pending, bandit_pending)
 let traded=false;   // the single-player joust ended as a mutual kill: each jet downed, the second by what the first left flying
 const WRECKAGE=5;   // seconds a kill's wreckage can strike (world battle/debris.go debris_life)
@@ -7043,7 +7085,7 @@ function splash(burst,klass,m,identity,prey){ if(!STRIKE) return;
 	if(prey!==bandit&&has_enemy&&bandit.group.visible){ const hulk=battle_blast(0,burst,battle_aim(bandit),identity,battle_tick,klass,closing(bandit));
 		for(const p of hulk.impacts){ const w=_v.set(p.x,p.y,p.z).applyQuaternion(bandit.group.quaternion).add(bandit.group.position);
 			hit_sparks(w.x,w.y,w.z,bandit.velx??bandit.fwd.x*bandit.speed,bandit.vely??bandit.fwd.y*bandit.speed,bandit.velz??bandit.fwd.z*bandit.speed,bandit,p); }
-		if(hulk.kill){ if(identity===0){ own_kills++; bandit_destroy("verdict"); } else bandit_destroy("self"); } } }
+		if(hulk.kill) bandit_destroy(identity===0?"verdict":"self"); } }
 // bombs_harm shows what single player's bombs did to the jets on a step (#33, flight_bomb_harm): strikes on the pilot's
 // jet flash and thud as rounds arriving do, and the bandit's spark where they landed; a jet the blast killed goes down.
 // Only the pilot drops bombs in single player, so one that downs his own jet is his own weapon, and the bandit his kill.
@@ -7053,16 +7095,26 @@ function bombs_harm(h){
 	if(!has_enemy) return;
 	for(const p of h.impacts){ const w=_v.set(p.x,p.y,p.z).applyQuaternion(bandit.group.quaternion).add(bandit.group.position);
 		hit_sparks(w.x,w.y,w.z,bandit.velx??bandit.fwd.x*bandit.speed,bandit.vely??bandit.fwd.y*bandit.speed,bandit.velz??bandit.fwd.z*bandit.speed,bandit,p); }
-	if(h.bandit.kill){ own_kills++; bandit_destroy("verdict"); } }
+	if(h.bandit.kill) bandit_destroy("verdict"); }
 // bandit_destroy ends the duel: the bandit does not respawn; the pilot ends the
 // mission from the menu. `why` names the cause, as crash_ownship(why) does; the
-// fallback is for a caller that cannot say.
-function bandit_destroy(why){ bandit.fate=bandit.fate||why||"fire"; bandit.fated=sim_time; bandit.written=false; bandit.killer=credit(bandit.fate,bandit.harm?.damaged,cfg.callsign||"701"); explosion_at(bandit.pos.x,bandit.pos.y,bandit.pos.z);
-	if(crash_t>0) traded=true;   // the pilot fell first, and what he left flying downed it (joust_pending): a mutual kill
+// fallback is for a caller that cannot say. The joust is decided against it
+// here unless its pilot's death decided it already (bandit_decide).
+function bandit_destroy(why){ bandit_decide(why); bandit.fated=sim_time; bandit.written=false; explosion_at(bandit.pos.x,bandit.pos.y,bandit.pos.z);
 	if(why==="verdict"||why==="fire"||why==="midair"){ flight_debris_lay(bandit.pos,{ x:bandit.velx??0, y:bandit.vely??0, z:bandit.velz??0 }); bandit.wrecked=sim_time; }   // killed in the air, its wreckage hangs there a few seconds: fly through it and the pieces strike (debris_struck). A jet that met the ground or the sea left none in the air
-	has_enemy=false; bandit.group.visible=false; audio_remote_drop("bandit");   // its roar goes with it: left, it played on from the point of the kill for the rest of the mission
+	has_enemy=false; bandit.group.visible=false; audio_remote_drop("bandit"); }   // its roar goes with it: left, it played on from the point of the kill for the rest of the mission
+// bandit_decide decides the joust against the bandit, once: at its pilot's death, as the server's judge downs a jet
+// whose pilot is dead (#575), or at its airframe's end if that comes first. The kill is one rule here, as the server's
+// die() and credit() have it (#577): a bandit its own weapon hurt last, inside the minute, is its own doing whatever
+// ended it (not a verdict on the pilot's weapon, nor a midair); the comms log names whom the credit names, and that
+// is the pilot's kill exactly when it names him. The pilot down first, its falling to what he left is a mutual kill.
+function bandit_decide(why){ if(bandit.decided!=null) return; bandit.decided=sim_time;
+	const self=bandit.harm?.self??-1;
+	bandit.fate=why!=="verdict"&&why!=="midair"&&self>=0&&self<CREDIT?"self":bandit.fate||why||"fire";
+	bandit.killer=credit(bandit.fate,bandit.harm?.damaged,cfg.callsign||"701");
+	if(crash_t>0) traded=true;   // the pilot fell first, and what he left flying downed it (joust_pending): a mutual kill
 	if(bandit.fate!=="midair") feed(opponent(bandit.fate,bandit.harm?.damaged), cfg.callsign||"701", BANDIT);   // a midair kills both, and the ownship's own crash reports that one, naming both jets
-	notice(translate("KILL")); }
+	if(bandit.killer){ own_kills++; notice(translate("KILL")); } }
 // bandit_struck draws where the pilot's gun rounds landed on the bandit in a
 // battle step and counts them, and keeps how many of each side's are still
 // flying.
@@ -7077,34 +7129,39 @@ function bandit_harm(battle){ const h=bandit.harm; h.thrust=battle[11]; h.wing=b
 	h.fire=[battle[6]||0,battle[7]||0]; h.leak=battle[14]||0;   // per-engine fire intensity (always exported, never read until #244) and the hulk leak (new wasm row)
 	h.wreck=battle[13]; h.damaged=battle[60]; h.self=battle[64];   // damaged: seconds since the pilot last hurt it, -1 never; self: since it last hurt itself
 	const mine=h.self>=0&&h.self<CREDIT;   // its own rounds or missile hurt it last: its own weapon's doing, not the pilot's kill
-	if(h.killed&&!bandit.fate){ bandit.fate=mine?"self":"pilot"; bandit.killer=credit(bandit.fate,h.damaged,cfg.callsign||"701"); }
-	if(battle[10]&BATTLE.explode){ if(mine) bandit_destroy("self"); else { own_kills++; bandit_destroy("fire"); } } }   // the tank-vapour detonation: the one place "fire" is the honest word
+	if(h.killed) bandit_decide("pilot");   // its pilot killed: the joust is decided now, and the airframe coasts on, drawn and solid, until it meets the surface or is destroyed (#575)
+	if(battle[10]&BATTLE.explode) bandit_destroy(mine?"self":"fire"); }   // the tank-vapour detonation: the one place "fire" is the honest word
 // joust_pending: a joust's first kill decides it only once nothing the fallen
 // jet left behind can still down the other, as the server's reckon has it.
 // The pilot shot down, the bandit flies on as his target while his missiles
 // or gun rounds are in the air or a fire burns in it; its falling before then
 // is the trade. (The bandit falling first needs no wait: the pilot flies on,
-// and its rounds and wreckage keep their chance at him.)
-function joust_pending(){ if(!has_enemy||!bandit.group.visible) return false;
+// and its rounds and wreckage keep their chance at him. Nor does a bandit whose
+// pilot is dead: the joust was decided at his death, bandit_decide.)
+function joust_pending(){ if(!has_enemy||!bandit.group.visible||bandit.decided!=null) return false;
 	if(own_aloft>0||missiles.some(m=>lethal(m)&&!m.enemy)) return true;   // a spent round coasts on, harmless (lethal)
 	const h=bandit.harm; return !!h&&(h.burning||h.fire[0]>0||h.fire[1]>0||burning_stores(bandit).length>0); }
 // stand_down: the duel is decided the other way, and the winner stands down
 // rather than circle a respawning target - once nothing the pilot left can
-// still reach it.
-function stand_down(){ if(has_enemy&&!joust_pending()){ has_enemy=false; bandit.group.visible=false; audio_remote_drop("bandit"); } }
+// still reach it. A bandit already down coasts on as a wreck until it meets
+// the surface (bandit_destroy).
+function stand_down(){ if(has_enemy&&bandit.decided==null&&!joust_pending()){ has_enemy=false; bandit.group.visible=false; audio_remote_drop("bandit"); } }
 // bandit_pending is the other way round: the bandit down first, and what it
 // left can still down the pilot - its missiles and gun rounds in the air, its
 // wreckage while the cloud lasts, a fire burning in his jet. Nothing waits on
-// it, since he flies on; his falling while it holds is the mutual kill.
-function bandit_pending(){ if(MULTIPLAYER||cfg.task!=="joust"||has_enemy||!bandit.fate) return false;
+// it, since he flies on; his falling while it holds is the mutual kill. Down
+// is decided: its pilot dead, its airframe may still coast on (bandit_decide).
+function bandit_pending(){ if(MULTIPLAYER||cfg.task!=="joust"||(has_enemy&&bandit.decided==null)||!bandit.fate) return false;
 	if(bandit_aloft>0||missiles.some(m=>lethal(m)&&m.enemy)) return true;
 	if(sim_time-(bandit.wrecked??-Infinity)<WRECKAGE) return true;
 	return own_burning||own_burn[0]>0||own_burn[1]>0||burning_stores(ownship).length>0; }
 // battle_after keeps the fight's clock running through the pilot's death while
-// the joust waits on him: his rounds fly on against the bandit, and its wounds
-// burn on. His own jet is gone, so nothing lands on it.
+// the joust waits on him: his rounds fly on against the bandit, the bombs he
+// let go strike and burst on it as a match's do (#597), and its wounds burn on.
+// His own jet is gone, so nothing lands on it.
 function battle_after(dt){
 	bandit_struck(battle_fly(Math.min(dt,0.1), true, battle_aim(bandit), burst_tick, STRIKE));
+	if(STRIKE){ const harmed=flight_bomb_harm(dt, true, battle_aim(bandit)); if(harmed) bombs_harm(harmed); }   // over the step fly_player's bombs_update flew them
 	battle_acc+=dt; let due=Math.floor(battle_acc*60+1e-9); battle_acc-=due/60;
 	for(;due>0&&has_enemy;due--){ const battle=battle_progress(ownship.throttle,battle_tick++,false,0); cooked(bandit,battle[63]); bandit_harm(battle); }
 	if(has_enemy) bandit_racks(); }
@@ -8977,8 +9034,9 @@ function pit_new_wire(f,values){ let list=pit_wire_lists.get(f);
 	for(let i=0;i<list.holds.length;i++){ const { c, read }=list.holds[i];   // a guard is held open while its switch stands off the position it closes over
 		if(values[c.holds.drive]!==undefined&&Math.round(values[c.holds.drive])!==c.holds.value) values[c.drive]=1; else if(!read) values[c.drive]=undefined; }
 	return values; }
-// pit_new_spring lets a pressed control go after a click's length of press
-function pit_new_spring(f){ if(f.held) setTimeout(()=>{ pit_let(f); },150); }
+// pit_new_spring lets a pressed control go after a click's length of press: the one it was armed for, never another
+// pressed since (whose own spring lets it go)
+function pit_new_spring(f){ const held=f.held; if(held) setTimeout(()=>{ if(f.held===held) pit_let(f); },150); }
 // pit_new_click works the control under a click (+1 the right button, -1 the left, 0 the middle) through its wire:
 // whether the click was the cockpit's.
 function pit_new_click(f,r,d){ const a=pit_answering(f).get(r.name);
@@ -10443,11 +10501,11 @@ function crash_ownship(why,killer,intact=false,wreck=0){ if(lost()) return; cras
 	if(bandit_pending()) traded=true;   // the bandit fell first, and what it left downed him: a mutual kill
 	compression=1;   // the fireball plays in real time, as a respawn and a new mission fly: compressed, the world runs on minutes through it, the swell sweeping the eye at the waterline
 	ownship.fate=ownship.fate||why||"pilot";   // how this life ended, for the recording (#238): every path names its own reason, the ejection "eject"
-	own_killer=killer||"";   // and WHO, which is what the banner says: the weapon is in the recording, the name is what the pilot wants
+	own_killer=killer||(!MULTIPLAYER&&recent(own_damaged)&&told(ownship.fate,BANDIT)!==ownship.fate?BANDIT:"");   // and WHO, which is what the banner says: the weapon is in the recording, the name is what the pilot wants. A fall the bandit hurt him into inside the minute is its kill (#576), as the server credits a match's
 	if(!MULTIPLAYER) own_deaths++;   // local deaths count too — the history records the joust honestly (multiplayer's arrive via the net death event)
 	latch(false,"auto"); look_home=false;   // the padlock lets go without a word: the jet is lost, not the target, and the release below would otherwise find the bandit gone and announce NO TARGET over the fireball
 	stand_down();   // the duel is decided the other way, unless what the pilot left flying downs the bandit too (has_enemy is never true in multiplayer, where the airframe belongs to a remote player)
-	if(!MULTIPLAYER) feed(ownship.fate, own_killer, cfg.callsign||"701");   // multiplayer reports from the kill event instead, which names every death in the match rather than only this one
+	if(!MULTIPLAYER) feed(told(ownship.fate,own_killer), own_killer, cfg.callsign||"701");   // multiplayer reports from the kill event instead, which names every death in the match rather than only this one
 	if(DEV_MODE) (dev_global as any).dev_crash=why||"?"; if(!intact) explosion_at(ownship.pos.x,ownship.pos.y,ownship.pos.z,"own"); ownship.group.visible=false; ownship.speed=0; }
 function over_runway(p){ const r=obstacles.runway; if(!r) return false; const dx=p.x-r.x, dz=p.z-r.z;   // p in the chart, where the field is laid
 	return Math.abs(dx*r.fx+dz*r.fz)<r.hl && Math.abs(dx*r.fz-dz*r.fx)<r.hw; }
@@ -10968,7 +11026,7 @@ function playback_damage(p,words){ const v=(p.Damage||"").split("|").map(Number)
 function playback_effects(st,pose,own,dt){ if(dt<=0) return;
 	const n=(key,fallback)=>playback_number(pose.properties,key,fallback);
 	if(n("Burning",0)>0) burn_trail(st.pos,0.8,st.velx,st.vely,st.velz,dt);
-	{ const cooking=String(pose.properties.Cooking??""); if(cooking||(st.cooking&&st.cooking.size)) adopt(st,cooking?cooking.split("+"):[]); store_fires(st,dt); }   // a round burning on its rail: first in its launch order, its fire at the station
+	{ const cooking=String(pose.properties.Cooking??""); if(cooking||(st.cooking&&st.cooking.size)) adopt(st,cooking?cooking.split("+").map(stores_renamed):[]); store_fires(st,dt); }   // a round burning on its rail: first in its launch order, its fire at the station; a recording made before the catalogue split names it as it was then (stores.ts renamed)
 	const leak=n("Leak",0); if(leak>0.05) leak_trail(st.pos,leak,st.velx,st.vely,st.velz,dt);
 	const thrust=n("Thrust",0); if(thrust>0.06) engine_smoke(st.pos,thrust,st.velx,st.vely,st.velz,dt);
 	// The pilot's jet counts its magazines down; the bandit counts its dispenses up.
@@ -11484,13 +11542,14 @@ const FIREBALL=3.0;   // s of wall time, as crash_ownship starts the crash
 function fireball(dt){ if(presenting) crash_t-=beat;
 	if(joust_pending()) battle_after(dt);
 	stand_down();
-	if(has_enemy) crash_t=FIREBALL;   // the bandit still a target: the joust is not decided yet, and the beat runs from its decision
+	if(has_enemy&&bandit.decided==null) crash_t=FIREBALL;   // the bandit still a target: the joust is not decided yet, and the beat runs from its decision
 	if(crash_t<=0){ crash_t=0; mission_done=true;
 		if(on_over) on_over({ fate:ownship.fate||"crash", struck:ownship.struck||0, seconds:Math.max(0,sim_time-mission_zero) }); } }
 function fly_player(dt){
 	if(net_waiting){ hud_message(translate("WAITING FOR OPPONENT")); return; }   // joust waiting room: frozen at the ring, no sim, until the server's match-start respawn
 	if(crash_t>0||mission_done){
 		tones_update();   // silences the headset's tones at a crash, in every view
+		falling_update(dt); bombs_update(dt);   // the stores and bombs in the air fall on with the world, not with the pilot (#597): one let go before he died bursts, and its end is drawn and recorded (its harm on the bandit is judged by battle_after while the joust waits on him; none reaches the dead jet)
 		if(crash_t>0) recording_sample();   // the core is not stepped through the crash, so this is the only sampling left: without it the ownship's Fate, its killer and the fatal hits were never written - not one recording of the player's own death carried them
 		if(MULTIPLAYER) return;   // multiplayer: hold in the fireball until the server's respawn event places us (simulate still reads the pilot's hands)
 		// Single player: the crash ends the mission (#240), every task included; the
@@ -11556,7 +11615,7 @@ function fly_player(dt){
 		// leaks and a rail round's cook-off went twice as fast at 120 fps.
 		battle_acc+=dt; let due=Math.floor(battle_acc*60+1e-9), exploded=false, downed=false; battle_acc-=due/60;
 		for(;due>0;due--){ const battle=battle_progress(ownship.throttle,battle_tick++,battle_reset,(secured[0]?1:0)|(secured[1]?2:0)|(extinguish_flag?4:0)); battle_reset=false; extinguish_flag=false;   // bit 4: the fire extinguisher discharged this step (2.14.2)
-			own_burn[0]=battle[0]; own_burn[1]=battle[1]; own_burning=battle[2]>0; own_leak=battle[5]; own_self=battle[61];
+			own_burn[0]=battle[0]; own_burn[1]=battle[1]; own_burning=battle[2]>0; own_leak=battle[5]; own_self=battle[61]; own_damaged=battle[65];
 			cooked(ownship,battle[62]); if(has_enemy) cooked(bandit,battle[63]);   // a round's motor alight on a rail: it jumps the launch order, and its fire is drawn at the station
 			if(has_enemy) bandit_harm(battle);
 			if(battle[4]&BATTLE.explode) exploded=true;   // the fuel fire's fuse ran out
@@ -11572,8 +11631,8 @@ function fly_player(dt){
 		store_fires(ownship,dt);
 		if(own_leak>0.05) leak_trail(ownship.pos,own_leak,ownship.velx,ownship.vely,ownship.velz,dt);
 		const mine=own_self>=0&&own_self<CREDIT;   // its own rounds or missile hurt it last: its own weapon's doing, nobody's kill
-		if(exploded){ ownship.grade=""; return mine?crash_ownship("self",""):crash_ownship("fire",has_enemy?BANDIT:""); }   // the fuel fire's fuse ran out
-		if(downed&&crash_t<=0){ notice(translate("PILOT DOWN")); return mine?crash_ownship("self",""):crash_ownship("pilot",has_enemy?BANDIT:""); }
+		if(exploded){ ownship.grade=""; return mine?crash_ownship("self",""):crash_ownship("fire",has_enemy||bandit_pending()?BANDIT:""); }   // the fuel fire's fuse ran out. The bandit is his killer while it flies, and down, while what it left can still reach him (#576): the death crash_ownship scores a mutual kill names it too
+		if(downed&&crash_t<=0){ notice(translate("PILOT DOWN")); return mine?crash_ownship("self",""):crash_ownship("pilot",has_enemy||bandit_pending()?BANDIT:""); }
 	}
 	if(weapons_hold&&!MULTIPLAYER&&has_enemy){   // SP merge check (#87): either jet crossing the other's 3/9 line frees the weapons (mirrors the server's rule)
 		const rx=bandit.pos.x-ownship.pos.x, ry=bandit.pos.y-ownship.pos.y, rz=bandit.pos.z-ownship.pos.z;
@@ -11684,9 +11743,9 @@ function bandit_wrecked(){
 }
 function fly_bandit(dt){
 	// The sea finishes a bandit whichever brain flies it - the flight core has no
-	// ground, so an unchecked bandit descends forever. Counted as the player's
-	// kill, as the stricken path counts it.
-	{ const hit=bandit_wrecked(); if(hit){ own_kills++; bandit_destroy(hit); return; } }
+	// ground, so an unchecked bandit descends forever. The player's kill when
+	// bandit_destroy's rule credits him (#577): he damaged it inside the minute.
+	{ const hit=bandit_wrecked(); if(hit){ bandit_destroy(hit); return; } }
 	bandit_wounds(dt);   // the wound trails draw on EVERY branch below: a bandit still flying under its brain with a dead engine streams smoke, exactly like a stricken one
 	if(bandit.harm&&(bandit.harm.killed||bandit.harm.wing>0.5)){
 		// Dead, and the brain is flying it: coast on the REAL model rather than
@@ -11730,15 +11789,15 @@ function fly_bandit(dt){
 		bandit_acc+=Math.max(0,dt); let count=Math.floor(bandit_acc*60);
 		if(count>8){ count=8; bandit_acc=0; }   // a long stall: drop the debt rather than fast-forward (the flight core's rule)
 		else bandit_acc-=count/60;
-		let step=null, pulled=false, popped=false, loosed=false, heated=false, bloomed=false, freed=false, aimed=null;
-		for(let s=0;s<count;s++){ const one=bandit_step(bandit.rounds|0); if(!one) break; step=one; pulled=pulled||one.fire; popped=popped||one.flare; loosed=loosed||one.launch; heated=heated||one.heater; bloomed=bloomed||one.chaff; freed=freed||one.free; if(one.launch) aimed=one.aim; }
+		let step=null, pulled=false, popped=false, loosed=false, heated=false, bloomed=false, freed=false, aimed=null, hunted=false;
+		for(let s=0;s<count;s++){ const one=bandit_step(bandit.rounds|0); if(!one) break; step=one; pulled=pulled||one.fire; popped=popped||one.flare; loosed=loosed||one.launch; heated=heated||one.heater; bloomed=bloomed||one.chaff; freed=freed||one.free; if(one.launch){ aimed=one.aim; hunted=one.hunting; } }
 		if(step){
 			if(freed) merge();   // the brain saw the crossing: open the client's hold BEFORE its rounds are flown, so none is ever refused
 			const w=step.state; step.fire=pulled; step.flare=popped; step.chaff=bloomed;
 			bandit_radar=step.emitter; bandit_locked=step.locked; bandit_fed=step.fed;   // the brain's real radar state (#33): the RWR reads the lock, the round's datalink only a fed one
 			bandit.jamming=step.loud; bandit.armed=step.armed;   // its jammer (#246), as a remote's pose flag: our radar strobes it, our lock starves on it outside burnthrough, our AMRAAM homes on it
 			bandit_words=w;   // the brain bandit's full model tail, for the recorder's telemetry channels (#33 debrief)
-			if(loosed) launch_bandit_round(aimed);   // an AMRAAM left the bandit's rail in ANY substep: the client owns the round from here, same core the player's shots fly, handed what the brain's radar handed it
+			if(loosed) launch_bandit_round(aimed,hunted);   // an AMRAAM left the bandit's rail in ANY substep: the client owns the round from here, same core the player's shots fly, handed what the brain's radar handed it
 			if(heated) launch_bandit_heater();   // and the same for a 9M: the brain fired it, the client flies it at us
 
 			bandit.pos.set(w[0],w[1],w[2]); (bandit.center??=new THREE.Vector3()).set(w[STATE.center]||0,w[STATE.center+1]||0,w[STATE.center+2]||0);   // the centre of mass from the datum (#188)
@@ -11969,7 +12028,7 @@ function reset_ownship(){
 	radio_open=false; radio_due=-1;   // and close the radio menu, with no call left to answer (#323)
 	designated=-1; latch(false,"auto");   // a respawn drops the acquisition and the padlock
 	bandit.spent=0; bandit.rounds=MAGAZINE; assign_loadout(bandit, bandit_fit()); bandit.msl=bandit_remaining(); bandit.amraam=stores_amraams(bandit.loadout).length;   // a fresh fight rearms the bandit: full belt, full rails, clean expenditure. The counts carried the last fight's launches into the next until 2026-10-12
-	bandit.struck=0; bandit.fate=undefined; bandit.fated=undefined; bandit.killer=undefined; bandit.wrecked=undefined; ownship.struck=0; ownship.fate=undefined;   // and starts clean battle channels (#238)
+	bandit.struck=0; bandit.fate=undefined; bandit.fated=undefined; bandit.decided=undefined; bandit.killer=undefined; bandit.wrecked=undefined; ownship.struck=0; ownship.fate=undefined; own_self=own_damaged=-1;   // and starts clean battle channels (#238)
 	ownship.q.set(0,0,0,1); ownship.fwd.set(1,0,0); ownship.up.set(0,1,0); ownship.right.set(0,0,1); ownship.vel_dir.set(1,0,0);
 	regrant(); ownship.rounds=MAGAZINE; ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||loadout()).length; rearm_order(ownship); dispenser_fill(ownship); ownship.aoa=0; ownship.gload=1; ownship.launching=false; ownship.trapped=false; ownship.pull=0; ownship.swing=0; ownship.wire=0; atc_on=false; atc_flash=-Infinity; atc_speed=null; ownship.lights=(cfg.tod!=="day");
 	master=default_master(); default_radar(); sa_reset();   // the match's own weapon is already selected at spawn, and the radar set for it: a dead trigger at the merge is a trap, and so is arriving with the gun up in a heater fight; the SA scale the match's too, the HUD view's panel having no key to change it (#236)   // lights default on at night, off by day; the magazine is the flown loadout's round count (#17)
@@ -13028,7 +13087,7 @@ function draw_hud(){
 	const boresight=Math.hypot(head_az,head_el);
 	const sym=symbology();   // SYM BRT (#11): the symbology's brightness, none at OFF or without ac power (#116)
 	const flight_symbols=sym>0&&((cfg.view==="cockpit")?!!glass:(cfg.view!=="hud"||(boresight<0.44&&overlay_shows(overlay,"symbology"))));   // the HUD view's bare overlay (#260) draws none
-	if(crash_t>0){ const end=demise(ownship.fate,own_killer,ejected);   // the cause the engine already recorded, not a guess: CRASHED was shown for every death including being shot down
+	if(crash_t>0){ const end=demise(told(ownship.fate,own_killer),own_killer,ejected);   // the cause the engine already recorded, not a guess: CRASHED was shown for every death including being shot down
 		hctx.textAlign="center"; hctx.fillStyle="#ff5040"; hctx.font="bold 36px monospace";
 		hctx.fillText(translate(end.text,end.callsign?{callsign:end.callsign}:undefined),cx,cy-60); return; }
 	if(crash_t<=0 && ownship.waving && cfg.view!=="cockpit" && net_notice_t<=0 && messages_shown() && ((sim_time-(ownship.wavet||0))*1000%400)<200){ hud_message(translate("WAVE OFF")); }   // flashing waveoff call, HUD-view furniture: the cockpit has the lens's waveoff lights and the LSO's call; the LSO grade / BOLTER / REARMED all go through the notice slot now (#72), so this is the only direct centre-banner draw left
@@ -13536,9 +13595,12 @@ const dart_seen=new Map();   // a match's own AMRAAM (its dart number) -> { firs
 // watched_dart names the AIM-120 the weapon view rides in a match, by its dart number, or -1: the server keeps that
 // one among the six darts it sends, which seven of his own aloft would otherwise crowd out, oldest first (#285).
 function watched_dart(){ return cfg.view==="weapon"&&watch&&/^d\d+$/.test(watch.key)?Number(watch.key.slice(1)):-1; }
+// dart_key names a match's AMRAAM by its launch number's low 16 bits, as its dart carries it (darts.ts): the fox3 event
+// sends the server's whole count, which a long-lived match takes past 65,535. "" for a number that is none.
+function dart_key(number){ return Number.isSafeInteger(number)&&number>=0?"d"+(number&65535):""; }
 function dart_note(){ const age=(performance.now()-(net.dartsAt||0))/1000;
 	if(age<1) for(const d of (net.darts||[])){ if(d.shooter!==net.slot||!d.radar) continue;
-		const key="d"+d.number, seen=dart_seen.get(key); if(seen) seen.last=sim_time; else dart_seen.set(key,{ first:sim_time, last:sim_time }); }
+		const key=dart_key(d.number), seen=dart_seen.get(key); if(seen) seen.last=sim_time; else dart_seen.set(key,{ first:sim_time, last:sim_time }); }
 	for(const [key,seen] of dart_seen) if(sim_time-seen.last>5) dart_seen.delete(key);
 	for(const [key,fired] of dart_fired) if(!dart_seen.has(key)&&sim_time-fired.at>5) dart_fired.delete(key); }   // a round gone, or one the server never flew
 const decoyed=new WeakMap();   // one of our AMRAAMs -> the chaff it took last as the view saw it: { took, until }
@@ -13595,7 +13657,7 @@ function weapons_flying(){ const list=[];
 		const age=MULTIPLAYER&&net?(performance.now()-(net.dartsAt||0))/1000:Infinity;
 		if(age<1){ const r=theatre.inward;   // a dart set a second old is stale, as draw_darts hides it: the server stops sending a jet's darts while he is down
 			for(const d of [...(net.darts||[])].sort((a,b)=>((a.number-b.number+32768)&65535)-32768)){ if(d.shooter!==net.slot||!d.radar) continue;   // in launch order, so rounds first seen together keep it: their ages tie
-				const key="d"+d.number; if(!dart_seen.has(key)) dart_seen.set(key,{ first:sim_time, last:sim_time });   // dart_note sees it first, but for a frame
+				const key=dart_key(d.number); if(!dart_seen.has(key)) dart_seen.set(key,{ first:sim_time, last:sim_time });   // dart_note sees it first, but for a frame
 				const p=earth_point(r,{ x:d.position[0], y:d.position[1], z:d.position[2] }), v=earth_vector(r,{ x:d.velocity[0], y:d.velocity[1], z:d.velocity[2] });
 				const jet=d.target>=0&&!d.chaff&&d.seeker<3?remotes.get(d.target):null, seen=!!(jet&&jet.group&&jet.group.visible);   // what the server's round goes for (#298); on a chaff cloud, somewhere the client does not know
 				const flown=sim_time-dart_seen.get(key).first, position={ x:p.x+v.x*age, y:p.y+v.y*age, z:p.z+v.z*age }, velocity={ x:v.x, y:v.y, z:v.z };
@@ -14608,7 +14670,7 @@ function default_radar(){
 	if(master==="gun"){ RADAR.auto=true; RADAR.acm="gacq"; }   // a start on the gun is in GACQ, as selecting it commands (#334)
 	rdr_reset(); }
 function notice(text,secs){ net_notice=text; net_notice_t=secs||3;
-	if(cfg.record&&!playback&&record_notices.length<20&&(text!==notice_last||sim_time-notice_at>1)){ record_notices.push(String(text)); notice_last=text; notice_at=sim_time; } }   // a banner raised afresh every frame is recorded once, not sixty times a second   // the single centre-banner slot; each call REPLACES the last (the LSO grade, BOLTER and REARMED all route through here so they can never overprint each other)
+	if(cfg.record&&!playback&&record_notices.length<20&&(text!==notice_last||sim_time-notice_at>1)){ record_notices.push(String(text).slice(0,80)); notice_last=text; notice_at=sim_time; } }   // a banner raised afresh every frame is recorded once, not sixty times a second   // the single centre-banner slot; each call REPLACES the last (the LSO grade, BOLTER and REARMED all route through here so they can never overprint each other)
 // Team liveries (#130): the separately-named rig subtrees double as paint
 // masks — the rudder nodes ride the tail fins and the folding outer panels
 // are the wingtips, so tinting them flies team colours without touching the
@@ -14661,9 +14723,8 @@ function remote_racks(st,slot){ if(!net) return;
 			const keep=new Set(stores_entries(station,next[String(station)]||{fixture:"",stores:[]}));
 			for(const name of stores_entries(station,before)) if(!keep.has(name)) gone.push(name); }
 		separate_debris(st, gone); }
-	const previous=st.loadout?sequence(st):undefined, burning=st.cooking;
-	assign_loadout(st, next);
-	if(previous) stores_retain(st,previous,burning);   // a jettison keeps his launch order, a burning round's promotion included
+	if(st.loadout) stores_shed(st,next);   // a jettison or a bomb released keeps his launch order, a burning round's promotion included, and his magazines
+	else assign_loadout(st, next);
 	if(st.msl===undefined) st.msl=stores_rounds(st.loadout).length;
 	else st.msl=Math.min(st.msl, stores_rounds(st.loadout).length);
 	update_rails(st, st.msl); }
@@ -14739,7 +14800,7 @@ function net_event(e){ const slot=Number(e.slot);
 		break;
 	case "fox3": if(!net) break;
 		if(slot===net.slot){ if(!cheat("ammunition")) ownship.amraam=Math.max(0,(ownship.amraam|0)-1); audio_launch(); update_rails(ownship,ownship.msl);   // our own round flew: the server took the shot the trigger asked for
-			const jet=remotes.get(Number(e.target)); dart_fired.set("d"+Number(e.number),{ track:jet?fired_on(jet):null, at:sim_time }); }   // the trackfile it was fired on, for the fire control's forecast (#309): a VISUAL shot after nothing, or one that took a jet the radar does not hold, is fired on none
+			const jet=remotes.get(Number(e.target)), key=dart_key(e.number); if(key) dart_fired.set(key,{ track:jet?fired_on(jet):null, at:sim_time }); }   // the trackfile it was fired on, for the fire control's forecast (#309): a VISUAL shot after nothing, or one that took a jet the radar does not hold, is fired on none
 		else if(Number(e.target)===net.slot){ const st=remotes.get(slot); if(st) st.launched=(st.launched??0)+1; }   // a radar round fired at us: the RWR hears the launch if his lock is on us (#257)
 		break;
 	case "fighton": fight_on(); break;   // the server saw the merge (#87), or started a BVR match
@@ -15106,15 +15167,8 @@ function start_mission(){
 	livery_pending=devq.get("livery");   // ?livery=red|blue — paint ownship that side and the bandit the other (headless livery verification)
 	const viewq=devq.get("view"); if(viewq) set_view(viewq,"start");   // ?view=cockpit|hud|chase — headless capture hook (#105)
 	{ const pounds=parseFloat(devq.get("fuel")||""); if(pounds>0) cfg.fuel=pounds; }   // &fuel=<lb> — headless fuel pin: ?fly=1 mounts with the saved config or the defaults, whichever arrives first, and the catapult shot flown at 2,100 lb and at 10,800 lb are different shots
-	const storesq=devq.get("stores");   // &stores=gun|fox2|fox3|tanks|right|spam|heat|strike — headless loadout hook (#17): the presets plus a three-tank fit, a starboard-only tank (the port/starboard sign check), the ten-round AMRAAM twin fit, the ten-heater fit (#27), and four BLU-111s on the wing pylons, flown only where air-to-ground is open (#20)
-	if(storesq){ const extra={
-		tanks:{ 1:{fixture:"rail",stores:["9m"]}, 3:{fixture:"pylon",stores:["tank"]}, 5:{fixture:"pylon",stores:["tank"]}, 7:{fixture:"pylon",stores:["tank"]}, 9:{fixture:"rail",stores:["9m"]} },
-		right:{ 7:{fixture:"pylon",stores:["tank"]} },
-		spam:{ 1:{fixture:"rail",stores:["9m"]}, 2:{fixture:"twin",stores:["120c","120c"]}, 3:{fixture:"twin",stores:["120c","120c"]}, 4:{fixture:"rail",stores:["120c"]}, 6:{fixture:"rail",stores:["120c"]}, 7:{fixture:"twin",stores:["120c","120c"]}, 8:{fixture:"twin",stores:["120c","120c"]}, 9:{fixture:"rail",stores:["9m"]} },
-		heat:{ 1:{fixture:"rail",stores:["9m"]}, 2:{fixture:"twin",stores:["9m","9m"]}, 3:{fixture:"twin",stores:["9m","9m"]}, 7:{fixture:"twin",stores:["9m","9m"]}, 8:{fixture:"twin",stores:["9m","9m"]}, 9:{fixture:"rail",stores:["9m"]} },
-		strike:{ 1:{fixture:"rail",stores:["9m"]}, 2:{fixture:"pylon",stores:["blu111"]}, 3:{fixture:"pylon",stores:["blu111"]}, 7:{fixture:"pylon",stores:["blu111"]}, 8:{fixture:"pylon",stores:["blu111"]}, 9:{fixture:"rail",stores:["9m"]} } };
-		const pick=stores_presets[storesq]||extra[storesq];
-		if(pick){ cfg.stores=stores_normalize(pick); assign_loadout(ownship, loadout()); ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||{}).length; update_rails(ownship, ownship.msl); } }
+	{ const pick=MULTIPLAYER?null:stores_developer();   // &stores=gun|fox2|fox3|tanks|right|spam|heat|strike — headless loadout hook (#17): the presets and stores.ts FITS. Single player's alone: a match's join carries the fit, the page resolving it there, and the engine flies the join's request (#599)
+		if(pick){ cfg.stores=pick; assign_loadout(ownship, loadout()); ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||{}).length; update_rails(ownship, ownship.msl); } }
 	dev_fps=parseFloat(devq.get("fps")||"0")||0; dev_jitter=devq.get("jitter")==="1";   // ?fps=N + ?jitter=1: forced frame dt with optional stutter spikes
 	const scq=devq.get("scenario"); if(scq!==null&&scaffolding()){ const n=parseInt(scq)||0; const arm=setInterval(()=>{ if(TESTS[n]&&TESTS[n].carrier?carrier_ols:airports.length){ clearInterval(arm); start_test(n); } }, 500); on_stop(()=>clearInterval(arm)); }   // &scenario=N: fire a landing test once ITS surface data exists (carrier scenarios need the OLS survey, not just the airfield list) — a fixed 3 s timer lost the race to the map load and the hook silently never ran
 	const startq=devq.get("start"); if(startq){ cfg.start=startq; cfg.task="free"; }

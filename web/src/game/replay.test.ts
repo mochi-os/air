@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { filename, identity, publish, recording, settle } from './replay'
+import * as stores from './stores'
 
 // The recording has to carry the key of the history row it belongs to, and the
 // two kinds of row are keyed differently (#118). Getting this wrong is silent:
@@ -84,5 +85,25 @@ describe('the downloaded recording is named in the player\'s time zone', () => {
     expect(filename(started, 'Asia/Tokyo')).toBe('20261206_005503.acmi')
     expect(filename(started, 'America/Chicago')).toBe('20261205_095503.acmi')
     expect(filename(started, 'UTC')).toBe('20261205_155503.acmi')
+  })
+})
+
+// A replay reads the rounds burning on a jet's rails from its Cooking channel
+// (#596), by the names the recording wrote: one made before the catalogue
+// split names a wingtip's round tip9 and a single wing AIM-9 9m2, which the
+// launch order today calls 9m9 and 9m2a.
+describe('a recording made before the catalogue split', () => {
+  const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+  const block = /\n\t\{ const cooking=String\(pose\.properties\.Cooking\?\?""\);[^\n]*\n/.exec(engine)?.[0] ?? ''
+  const replayed = (channel: string) => {
+    expect(block).not.toBe('')
+    const st: stores.Rails = { loadout: stores.PRESETS.fox2, msl: 6 }
+    new Function('st', 'pose', 'adopt', 'stores_renamed', 'store_fires', 'dt', block)(st, { properties: { Cooking: channel } }, stores.adopt, stores.renamed, () => {}, 1 / 60)
+    return { first: stores.sequence(st).heaters[0], burning: stores.burning(st) }
+  }
+  it('burns its round first in the launch order, by today\'s name', () => {
+    expect(replayed('tip9')).toEqual({ first: '9m9', burning: ['9m9'] })
+    expect(replayed('tip1+9m2')).toEqual({ first: '9m2a', burning: ['9m1', '9m2a'] })
+    expect(replayed('9m3a')).toEqual({ first: '9m3a', burning: ['9m3a'] }) // today's names as they are
   })
 })

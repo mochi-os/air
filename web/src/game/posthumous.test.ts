@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { credit, opponent, report } from './fate'
+import { credit, opponent, recent, report, told } from './fate'
 import { FRAME } from './radar'
 
 // A single-player joust the pilot has lost is decided only once nothing he
@@ -44,6 +44,9 @@ interface World {
   destroyed: string[]
   flown?: object
   progress?: number[]
+  credit?: typeof credit
+  strike?: boolean
+  harmed?: object | null
 }
 
 // world runs body against a fresh stand-in world with the named functions
@@ -76,7 +79,7 @@ function world(
     `let { has_enemy, own_aloft, own_kills, crash_t, mission_done } = w;
      const { bandit, missiles, over } = w;
      const burning_stores = () => w.stores;
-     const presenting = true, beat = 0.5, sim_time = 20, mission_zero = 5, STRIKE = false;
+     const presenting = true, beat = 0.5, sim_time = 20, mission_zero = 5, STRIKE = !!w.strike;
      const ownship = { fate: 'missile', struck: 2, throttle: 0.4 };
      const on_over = (r) => over.push(r);
      const audio_remote_drop = () => {};
@@ -230,18 +233,21 @@ describe('a joust the pilot has lost', () => {
 
 describe('the fight without him', () => {
   // after steps battle_after once, the core answering with what the test sets.
-  const after = (flown: object, progress: number[]) =>
+  const after = (flown: object, progress: number[], set: Partial<World> = {}) =>
     world(
-      ['bandit_struck', 'bandit_harm', 'battle_after'],
+      ['bandit_struck', 'bandit_decide', 'bandit_harm', 'bombs_harm', 'battle_after'],
       'battle_after(1 / 60); w.calls = calls;',
-      { own_aloft: 9, flown, progress },
-      `const calls = [], flown = w.flown, progress = w.progress;
-       let battle_acc = 0, battle_tick = 0, burst_tick = 4;
-       const BATTLE = { explode: 4 };
+      { own_aloft: 9, flown, progress, credit, ...set },
+      `const calls = [], flown = w.flown, progress = w.progress, credit = w.credit;
+       let hit_flash = 0;
+       const flight_bomb_harm = (dt, invulnerable, aim) => { calls.push(['bombs', invulnerable, aim === bandit]); return w.harmed ?? null; };
+       const audio_hit = () => {}, crash_ownship = (why) => calls.push(['crash', why]);
+       let battle_acc = 0, battle_tick = 0, burst_tick = 4, traded = false;
+       const BATTLE = { explode: 4 }, CREDIT = 60, cfg = { callsign: 'CHRIS' }, BANDIT = 'BANDIT', feed = () => {}, opponent = (f) => f, notice = () => {}, translate = (t) => t;
        const battle_fly = (dt, invulnerable, aim, since) => { calls.push(['fly', invulnerable, since]); return flown; };
        const battle_progress = (throttle, tick) => { calls.push(['progress', throttle, tick]); return progress; };
        const battle_aim = (st) => st, bandit_racks = () => calls.push(['racks']), cooked = () => {}, hit_sparks = () => {};
-       const bandit_destroy = (why) => { w.destroyed.push(why); has_enemy = false; };
+       const bandit_destroy = (why) => { w.destroyed.push(why); bandit_decide(why); has_enemy = false; };
        const _v = { set: () => _v, applyQuaternion: () => _v, add: () => _v };`
     ) as World & { calls: unknown[][] }
 
@@ -271,6 +277,25 @@ describe('the fight without him', () => {
       w.calls.some((c) => c[0] === 'racks'),
       'no rails to keep on a jet gone'
     ).toBe(false)
+  })
+
+  it('lets a bomb he let go strike the bandit, scored as his kill and a trade, and nothing land on his own jet', () => {
+    const quiet = { impacts: [], bandit: 0, own: 0, aloft: { own: 0, bandit: 0 } }
+    const harmed = {
+      own: { kill: false, hits: 0, mask: 0, by: -1 },
+      bandit: { kill: true, hits: 3, mask: 0, by: 0 },
+      impacts: [{ x: 1, y: 2, z: 3 }],
+      clouds: 1,
+    }
+    const bandit = () => ({ group: { visible: true }, harm: { burning: false, fire: [0, 0] }, velx: 0, vely: 0, velz: 0 })
+    const w = after(quiet, new Array(66).fill(0), { strike: true, harmed, bandit: bandit() })
+    expect(w.calls, 'judged with the jet he left out of it, the bandit present').toContainEqual(['bombs', true, true])
+    expect(w.destroyed).toEqual(['verdict'])
+    expect(w.own_kills).toBe(1)
+    expect(w.calls.some((c) => c[0] === 'crash'), 'no second death').toBe(false)
+    const plain = after(quiet, new Array(66).fill(0), { harmed, bandit: bandit() })
+    expect(plain.calls.some((c) => c[0] === 'bombs'), 'no bombs judged in a mission closed to air-to-ground').toBe(false)
+    expect(plain.destroyed).toEqual([])
   })
 
   it('reads every step of the cascade into the bandit while he still flies', () => {
@@ -438,7 +463,10 @@ describe('a mutual kill', () => {
   // and says whether the flight is a mutual kill.
   const crashed = (fate: string, wrecked: number | undefined) =>
     new Function(
-      `let crash_t = 0, own_written = true, compression = 1, own_killer = '', own_deaths = 0, look_home = false, has_enemy = false, traded = false;
+      'told',
+      'recent',
+      `let crash_t = 0, own_written = true, compression = 1, own_killer = '', own_deaths = 0, look_home = false, has_enemy = false, traded = false, own_wreck = 0;
+       const own_damaged = -1, BANDIT = 'Bandit';
        let bandit_aloft = 0, own_aloft = 0, own_burning = false, own_burn = [0, 0];
        const MULTIPLAYER = false, sim_time = 20, WRECKAGE = 5, cfg = { task: 'joust' }, missiles = [];
        const ownship = { pos: { x: 0, y: 0, z: 0 }, group: { visible: true }, speed: 200 };
@@ -450,7 +478,7 @@ describe('a mutual kill', () => {
        ${lift('bandit_pending')}
        ${lift('lost')}${lift('crash_ownship').replace(/ as any/g, '')}
        crash_ownship('missile', 'Bandit'); return traded;`
-    )() as boolean
+    )(told, recent) as boolean
 
   it("is the pilot downed in the bandit's window, a midair included", () => {
     expect(
@@ -464,15 +492,54 @@ describe('a mutual kill', () => {
     ).toBe(false)
   })
 
+  // shot runs a joust in which the pilot's rounds kill the bandit's pilot, the
+  // airframe coasting on, and then the pilot is downed with what the bandit
+  // left set going: the joust was decided at its pilot's death, as the
+  // server's judge decides it (#575).
+  const shot = (left: string) =>
+    new Function(
+      'credit',
+      'told',
+      'recent',
+      `let own_wreck = 0, own_damaged = -1, crash_t = 0, own_written = true, compression = 1, own_killer = '', own_deaths = 0, own_kills = 0, look_home = false, has_enemy = true, traded = false;
+       let bandit_aloft = 0, own_aloft = 0, own_burning = false, own_burn = [0, 0], mission_done = false;
+       const MULTIPLAYER = false, sim_time = 20, WRECKAGE = 5, CREDIT = 60, cfg = { task: 'joust', callsign: 'CHRIS' }, missiles = [], BATTLE = { explode: 1 }, BANDIT = 'BANDIT';
+       const ownship = { pos: { x: 0, y: 0, z: 0 }, group: { visible: true }, speed: 200 };
+       const bandit = { group: { visible: true }, harm: { fire: [0, 0] } };
+       const latch = () => {}, feed = () => {}, opponent = (f) => f, notice = () => {}, translate = (t) => t, explosion_at = () => {}, burning_stores = () => [], audio_remote_drop = () => {}, DEV_MODE = false;
+       const bandit_destroy = () => { throw new Error('the airframe is not destroyed by its pilot dying'); };
+       ${lift('lethal')}
+       ${lift('bandit_decide')}
+       ${lift('bandit_harm')}
+       ${lift('joust_pending')}
+       ${lift('stand_down')}
+       ${lift('bandit_pending')}
+       ${lift('sortie_reason')}
+       ${lift('lost')}${lift('crash_ownship').replace(/ as any/g, '')}
+       const row = new Array(65).fill(0); row[9] = 1; row[60] = 2; row[64] = -1;
+       bandit_harm(row);
+       const killed = own_kills;
+       ${left}
+       crash_ownship('pilot', 'BANDIT');
+       return { killed, traded, own_kills, own_deaths, reason: sortie_reason(), coasting: has_enemy && bandit.group.visible, decided: bandit.decided };`
+    )(credit, told, recent) as { killed: number; traded: boolean; own_kills: number; own_deaths: number; reason: string; coasting: boolean; decided?: number }
+
+  it("decides the joust at the bandit's pilot's death: what it left downing the pilot after is a mutual kill", () => {
+    expect(shot('bandit_aloft = 3;')).toEqual({ killed: 1, traded: true, own_kills: 1, own_deaths: 1, reason: 'traded', coasting: true, decided: 20 })
+    expect(shot('own_burning = true;')).toMatchObject({ traded: true, reason: 'traded' })
+    expect(shot(''), 'nothing it left can reach him: his own loss later').toMatchObject({ traded: false, own_kills: 1, own_deaths: 1, reason: 'victory', coasting: true })
+  })
+
   // destroyed runs bandit_destroy with the pilot's crash still burning or
   // not, and says whether the flight is a mutual kill and when the bandit's
   // wreckage was laid in the air.
   const destroyed = (crash_t: number, why = 'verdict') =>
     new Function(
       'credit',
-      `let crash_t = ${crash_t}, traded = false, has_enemy = true;
-       const bandit = { pos: { x: 0, y: 0, z: 0 }, group: { visible: true } }, sim_time = 5, cfg = {}, BANDIT = 'Bandit';
+      `let crash_t = ${crash_t}, traded = false, has_enemy = true, own_kills = 0;
+       const bandit = { pos: { x: 0, y: 0, z: 0 }, group: { visible: true } }, sim_time = 5, cfg = {}, BANDIT = 'Bandit', CREDIT = 60;
        const explosion_at = () => {}, flight_debris_lay = () => {}, feed = () => {}, opponent = () => '', notice = () => {}, translate = (t) => t, audio_remote_drop = () => {};
+       ${lift('bandit_decide')}
        ${lift('bandit_destroy')}
        bandit_destroy(${JSON.stringify(why)}); return { traded, wrecked: bandit.wrecked };`
     )(credit) as { traded: boolean; wrecked?: number }
@@ -557,10 +624,11 @@ describe("the bandit's fall in the log", () => {
       'fate',
       'credit',
       `let own_kills = 0, has_enemy = true, traded = false;
-       const crash_t = 0, sim_time = 110, BATTLE = { explode: 1 }, BANDIT = 'BANDIT', cfg = { callsign: 'CHRIS' };
+       const crash_t = 0, sim_time = 110, BATTLE = { explode: 1 }, BANDIT = 'BANDIT', cfg = { callsign: 'CHRIS' }, CREDIT = 60;
        const bandit = { harm: {}, pos: { x: 0, y: 0, z: 0 }, group: { visible: true } };
        const explosion_at = () => {}, flight_debris_lay = () => {}, audio_remote_drop = () => {}, notice = () => {}, translate = (m) => m;
        const feed = (f, killer, victim) => lines.push(report(f, killer, victim)?.text);
+       ${lift('bandit_decide')}
        ${lift('bandit_harm')}
        ${lift('bandit_destroy')}
        const row = new Array(64).fill(0); row[60] = damaged;

@@ -507,7 +507,7 @@ export function flight_reframe(latitude: number, longitude: number): void {
 
 const battle_input = new Float64Array(26)
 const battle_input_bytes = new Uint8Array(battle_input.buffer)
-const battle_output = new Float64Array(65) // progress_words in world/wasm/battle.go
+const battle_output = new Float64Array(66) // progress_words in world/wasm/battle.go
 const battle_output_bytes = new Uint8Array(battle_output.buffer)
 
 // Event mask bits (world/wasm/battle.go).
@@ -612,6 +612,7 @@ export function bandit_step(rounds: number): {
   loud: boolean
   armed: boolean
   aim: { position: { x: number; y: number; z: number }; velocity: { x: number; y: number; z: number } } | null
+  hunting: boolean
 } | null {
   if (!core?.bandit_step) return null
   const flags = core.bandit_step(bandit_bytes, rounds)
@@ -619,11 +620,17 @@ export function bandit_step(rounds: number): {
   // An AMRAAM this step: what the brain's radar handed it of the player - the
   // STT's look, a lock on memory's last echo, or the search track when his
   // jammer denies the lock (#266) - or nothing, a round sent with its seeker
-  // live.
+  // live; and whether that round is a VISUAL shot after nothing, which hunts
+  // only the circle about its boresight as the server's does (#307).
   let aim = null
-  if ((flags & 4) !== 0 && core.bandit_aim?.(handed_bytes) === 1) {
-    const w = bandit_handed
-    aim = { position: { x: w[0], y: w[1], z: w[2] }, velocity: { x: w[3], y: w[4], z: w[5] } }
+  let hunting = false
+  if ((flags & 4) !== 0) {
+    const handed = core.bandit_aim?.(handed_bytes)
+    if (handed === 1) {
+      const w = bandit_handed
+      aim = { position: { x: w[0], y: w[1], z: w[2] }, velocity: { x: w[3], y: w[4], z: w[5] } }
+    }
+    hunting = handed === 2
   }
   return {
     state: bandit_out,
@@ -639,6 +646,7 @@ export function bandit_step(rounds: number): {
     loud: (flags & 1024) !== 0, // its jammer radiates (#246): the player's radar strobes and starves on it, and his AMRAAM homes on it
     armed: (flags & 2048) !== 0, // its ECM knob at XMIT, for the recording
     aim,
+    hunting,
   }
 }
 
@@ -904,7 +912,8 @@ export function battle_blast(
 // until the next call. Layout: 0-5 ownship (fire L, fire R, burning, killed,
 // mask, leak); 6+i*9.. per hulk (adds thrust loss, wing loss, element total
 // before leak); 62 and 63 the rounds whose motors burn on the ownship's and
-// hulk 0's rails, as point masks (bit i the airframe's point i).
+// hulk 0's rails, as point masks (bit i the airframe's point i); 65 the
+// seconds since the bandit last damaged the ownship, or -1 when it did not.
 export function battle_progress(
   throttle: number,
   tick: number,
@@ -1310,10 +1319,10 @@ export function flight_debris_meet(): {
 export const BOMB_FALLING = 0
 export const BOMB_BURST = 1
 export const BOMB_DUD = 2
-const BOMBS_TOLD = 64 // world wasm bomb.go bombs_told and bomb_record
-const BOMB_RECORD = 9
+export const BOMBS_TOLD = 64 // the most bombs the core flies as copies, world wasm bomb.go bomb_copies; bomb_out holds as many at first
+const BOMB_RECORD = 9 // world wasm bomb.go bomb_record
 const bomb_words = new Float64Array(9)
-const bomb_out = new Float64Array(1 + BOMBS_TOLD * BOMB_RECORD)
+let bomb_out = new Float64Array(1 + BOMBS_TOLD * BOMB_RECORD)
 export interface Bomb {
   number: number
   position: { x: number; y: number; z: number }
@@ -1341,25 +1350,35 @@ export function flight_bomb_copy(
   if (typeof done === 'string') console.error('flight bomb:', done)
   return done === true
 }
+// The core tells as many bombs as bomb_out holds and answers how many it had
+// no room for (#561): those are asked for at once, with a step of nothing and
+// room for them, so none falling goes undrawn and no burst goes untold. The
+// second answer has room for everything, and tells again where the falling
+// bombs the first told are, so a bomb's last word stands.
 export function flight_bomb_fall(dt: number): Bomb[] | null {
   if (!core?.bomb_fall) return null
-  const told = core.bomb_fall(dt, new Uint8Array(bomb_out.buffer))
-  if (typeof told === 'string') {
-    console.error('flight bomb:', told)
-    return null
+  const out = new Map<number, Bomb>()
+  for (let step = dt, ask = 0; ask < 2; step = 0, ask++) {
+    const left = core.bomb_fall(step, new Uint8Array(bomb_out.buffer))
+    if (typeof left === 'string') {
+      console.error('flight bomb:', left)
+      return null
+    }
+    const count = bomb_out[0]
+    for (let k = 0; k < count; k++) {
+      const at = 1 + k * BOMB_RECORD
+      out.set(bomb_out[at], {
+        number: bomb_out[at],
+        position: { x: bomb_out[at + 1], y: bomb_out[at + 2], z: bomb_out[at + 3] },
+        velocity: { x: bomb_out[at + 4], y: bomb_out[at + 5], z: bomb_out[at + 6] },
+        fate: bomb_out[at + 7],
+        aloft: bomb_out[at + 8] > 0.5,
+      })
+    }
+    if (!(left > 0)) break
+    bomb_out = new Float64Array(1 + (count + left) * BOMB_RECORD)
   }
-  const out: Bomb[] = []
-  for (let k = 0; k < bomb_out[0]; k++) {
-    const at = 1 + k * BOMB_RECORD
-    out.push({
-      number: bomb_out[at],
-      position: { x: bomb_out[at + 1], y: bomb_out[at + 2], z: bomb_out[at + 3] },
-      velocity: { x: bomb_out[at + 4], y: bomb_out[at + 5], z: bomb_out[at + 6] },
-      fate: bomb_out[at + 7],
-      aloft: bomb_out[at + 8] > 0.5,
-    })
-  }
-  return out
+  return [...out.values()]
 }
 
 // flight_bomb_harm judges single player's bombs against the pilot's jet and the

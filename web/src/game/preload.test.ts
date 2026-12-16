@@ -261,4 +261,29 @@ describe("the engine's loading gate", () => {
     )
     expect(engine).not.toMatch(/lp\.failed/)
   })
+
+  // The detailed cockpit is its own download (#572): fired after the gate
+  // with nothing to hear it fail, a failed one left the mission flying with
+  // a cockpit of dead glass and nothing to click. It is the gate's own load,
+  // as the aircraft it replaced part of was.
+  it("waits on the player's cockpit and fails on it, naming it", async () => {
+    const start = engine.indexOf('async function init_external_model(kind){')
+    const body = engine.slice(start, engine.indexOf('\n}\n', start) + 2)
+    const load = (cockpit: () => Promise<unknown>) =>
+      new Function(
+        'cockpit',
+        `const cfg = {}, fleet = {}, fleet_loading = {}, fleet_exterior = {}, renderer = {}, PIT_NEW = true, PIT_NEW_URL = 'fa18c-cockpit.glb';
+         const AIRCRAFT_MODELS = { fa18c: { exterior: { url: 'fa18c.glb' } } }, said = [];
+         let model_active = false, pit_new_stock = null;
+         const exterior_load = async () => ({}), exterior_profile = () => ({}), init_far_model = async () => {};
+         const model_stock = (url) => url === PIT_NEW_URL ? cockpit() : Promise.resolve({});
+         const apply_model_all = () => said.push(['applied', model_active, !!pit_new_stock]);
+         ${body}
+         return init_external_model('fa18c').then(() => said, (e) => [...said, ['failed', model_active, e.message]]);`
+      )(cockpit) as Promise<unknown[][]>
+    expect(await load(async () => ({ scene: {} }))).toEqual([['applied', true, true]])
+    expect(await load(async () => { throw new Error('503') })).toEqual([
+      ['failed', false, 'aircraft model: not loaded fa18c-cockpit.glb (503)'],
+    ])
+  })
 })

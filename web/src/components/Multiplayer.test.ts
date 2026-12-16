@@ -24,13 +24,21 @@ describe('the lobby row', () => {
 // player who pressed it is looking, and kept after the loadout dialog that
 // made the create has closed.
 describe('creating a match', () => {
-  it('shows a failure beside Create and fly, until the next attempt', () => {
+  // The form may be closed while its create is out, so the failure is shown
+  // beside the bottom row's Create match, which a create in flight keeps
+  // from closing the form (#569); only the next attempt clears it.
+  it('shows a failure beside Create match, until the next attempt', () => {
     expect(source).toMatch(/const create = async \(\) => \{\s*setFault\(null\)/)
     expect(source).toMatch(/\} catch \(e\) \{\s*setFault\(e\)\s*\}/)
+    expect(source.match(/setFault\(/g)).toHaveLength(2)
+    expect(source.match(/\{fault !== null && \(/g)).toHaveLength(1)
+    const bottom = source.indexOf("<div className='flex justify-end gap-2'>") // the page's own row, below the form
+    expect(bottom).toBeGreaterThan(0)
     const start = source.indexOf('{fault !== null && (')
-    expect(start).toBeGreaterThan(0)
-    const row = source.slice(start, source.indexOf('<Trans>Create and fly</Trans>', start))
+    expect(start).toBeGreaterThan(bottom)
+    const row = source.slice(start, source.indexOf('<Trans>Create match</Trans>', start))
     expect(row).toMatch(/<LobbyFailure\s+error=\{fault\}\s+fallback=\{<Trans>Could not create the match<\/Trans>\}/)
+    expect(row).toMatch(/disabled=\{!status \|\| busy \|\| waiting\}\s+onClick=\{\(\) => setMaking\(\(v\) => !v\)\}/)
   })
 })
 
@@ -97,10 +105,33 @@ describe('entering a server', () => {
   it("hands the server its own token, worked out from the account's loaded secret (#102)", () => {
     expect(flow).toMatch(/const secret = settled \? String\(config\.pilot \?\? ''\) : ''/)
     expect(flow).toMatch(/void pilot_token\(secret, lobby\)\.then/)
-    expect(flow).toMatch(/const pilot = secret && token\?\.key === key \? token\.value : undefined/)
     expect(flow).toMatch(/\n\s*pilot=\{pilot\}\n/)
     expect(flow).toMatch(/if \(pilot\) void world_withdraw\(lobby, pilot\)/)
     expect(flow).not.toMatch(/config\.pilot\s*\|\|/)
+  })
+
+  // A match entered before the token is known had no owner (#568): the page
+  // hands the panel undefined until it is, null where none can be had, and
+  // the panel creates and joins nothing while it waits.
+  it('enters no match until the token is known, and says so', () => {
+    const expression = /const pilot = (!settled[^]*?: undefined)\n/.exec(flow)![1]
+    const pilot = (settled: boolean, secret: string, held: string, token: { key: string; value?: string } | null, key = 'k') =>
+      new Function('settled', 'secret', 'held', 'token', 'key', `return ${expression}`)(settled, secret, held, token, key)
+    expect(pilot(false, '', '', null)).toBeUndefined() // config/load has not answered
+    expect(pilot(true, '', 'server', null)).toBeUndefined() // the secret entering mints is on its way
+    expect(pilot(true, 's', '', null)).toBeUndefined() // the digest is out
+    expect(pilot(true, 's', '', { key: 'old', value: 'x' })).toBeUndefined() // another server's
+    expect(pilot(true, 's', '', { key: 'k', value: 'token' })).toBe('token')
+    expect(pilot(true, 's', '', { key: 'k' })).toBeNull() // no SubtleCrypto
+    expect(pilot(true, '', '', null)).toBeNull()
+    expect(source).toMatch(/const waiting = pilot === undefined/)
+    expect(source).toMatch(/if \(!status \|\| waiting\) return/) // join()
+    expect(source).toMatch(/const closed =\s*waiting \|\|/) // every row and its buttons
+    expect(source).toMatch(/<Button onClick=\{fly\} disabled=\{busy \|\| waiting\}>/) // the loadout dialog's confirm
+    expect(source).toMatch(/disabled=\{!status \|\| waiting\}\s+loading=\{busy\}/) // Create and fly
+    expect(source).toMatch(/\{waiting && \(\s*<>\s*\{' '\}\s*· <Trans>Loading your account…<\/Trans>/)
+    expect(source).toMatch(/lobby_watch\(address, 'air', pilot \?\? undefined,/)
+    expect(source).toMatch(/pilot: pilot \?\? undefined,\n\s*game: 'air',/)
   })
 
   it('asks the recordings question in the loadout dialog, and records the answer on flying (#106)', () => {
@@ -151,5 +182,12 @@ describe('the loadout', () => {
     expect(menu).toMatch(/useEffect\(\(\) => \{\s*if \(settled && config\.armed !== start\) onChange\(arm\(config, start\)\)\s*\}, \[config, settled, onChange, start\]\)/)
     expect(menu).not.toMatch(/onPreset|preset_cell|DropdownMenu|t`Presets`/)
     expect(menu).toContain("<div className='flex flex-col justify-end'>{[5].map(cell)}</div>") // the centreline alone at the middle column's foot
+  })
+
+  // A developer's &stores fit is asked for in the join, which the engine
+  // flies in a match, so the server grants the jet the pilot flies (#599).
+  it("asks the server for a developer's fit in the join", () => {
+    expect(source).toMatch(/import \{ developer \} from '\.\.\/game\/stores'/)
+    expect(source).toMatch(/const request = \{ \.\.\.params, stores: developer\(\) \?\? stores, fuel, chaff \}/)
   })
 })

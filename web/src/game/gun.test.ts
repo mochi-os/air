@@ -523,7 +523,7 @@ describe('the joust hold in single player', () => {
     expect(loop).toMatch(/freed=freed\|\|one\.free;/)
     const opened = loop.indexOf('if(freed) merge();')
     expect(opened).toBeGreaterThan(0)
-    expect(opened).toBeLessThan(loop.indexOf('launch_bandit_round(aimed);'))
+    expect(opened).toBeLessThan(loop.indexOf('launch_bandit_round(aimed,hunted);'))
     expect(opened).toBeLessThan(loop.indexOf('launch_bandit_heater();'))
     // The client's own crossing check opens it through the same door.
     expect(source).toMatch(/if\(ownBehind\|\|banditBehind\) merge\(\); \}/)

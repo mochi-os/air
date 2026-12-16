@@ -175,6 +175,11 @@ describe('step and turn', () => {
     expect(step(button, 0, -1)).toBe(1)
   })
 
+  it("presses a hat's axis either way, as its keys run both sides of its rest", () => {
+    const hat: Control = { motion: 'rotate', keys: [[-1, 0.2], [0, 0], [1, -0.2]], momentary: true }
+    expect([step(hat, 0, 1), step(hat, 0, -1)]).toEqual([1, -1])
+  })
+
   it('turns a knob with the wheel, a detent or a little a notch, and nothing else', () => {
     expect(turn(knob, 1, 1)).toBe(2)
     expect(turn(knob, 1, -2)).toBe(0) // held at its stop
@@ -411,6 +416,34 @@ describe('a fitted cockpit', () => {
     expect(release(f)).toBe(true)
     expect(button.position.x).toBeCloseTo(1.2, 6)
     expect(release(f)).toBe(false)
+  })
+
+  it('lets a held control go when another is pressed before its spring, so one release leaves both at rest', () => {
+    const { root, points } = built()
+    const f = fit(root, points, () => new THREE.MeshBasicMaterial())
+    press(f, ring('button'), 1)
+    press(f, ring('rocker'), 1) // into its sprung position 2
+    expect([f.values['cockpit.button'], f.values['cockpit.rocker']]).toEqual([0, 2])
+    expect(release(f)).toBe(true)
+    expect([f.values['cockpit.button'], f.values['cockpit.rocker']]).toEqual([0, 1])
+    expect(f.nodes.get('button')!.position.x).toBeCloseTo(1.2, 6)
+  })
+
+  it("springs back only the control its click pressed, never one pressed since (the engine's pit_new_spring)", () => {
+    const engine = readFileSync(new URL('./engine.ts', import.meta.url), 'utf8')
+    const start = engine.indexOf('function pit_new_spring(')
+    const text = engine.slice(start, engine.indexOf('\n', start))
+    const timers: (() => void)[] = []
+    const let_go: string[] = []
+    const spring = new Function('setTimeout', 'pit_let', `${text}\nreturn pit_new_spring`)((fn: () => void) => timers.push(fn), (f: { held: string | null }) => { let_go.push(f.held!); f.held = null }) as (f: { held: string | null }) => void
+    const f: { held: string | null } = { held: 'first' }
+    spring(f)
+    f.held = 'second' // pressed inside the first's spring
+    spring(f)
+    timers[0]()
+    expect(f.held).toBe('second') // the first timer leaves the second alone
+    timers[1]()
+    expect(let_go).toEqual(['second'])
   })
 
   it('turns a detented knob with the wheel, and leaves the wheel to the view elsewhere', () => {

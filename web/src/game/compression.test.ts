@@ -17,6 +17,7 @@ import {
   shortfall,
   attained,
 } from './compression'
+import { recent, told } from './fate'
 import { Hysteresis, Pacing } from './pacing'
 
 // engine.ts cannot be imported (WebGL at module scope): lift cuts one top-level
@@ -108,8 +109,8 @@ describe('the frame budget', () => {
 describe('the crash', () => {
   // crashed runs crash_ownship into the sea, in developer mode or not
   const crashed = (developer: boolean) =>
-    new Function('developer', `
-      let crash_t=0, own_written=true, compression=64, own_killer='', own_deaths=0, look_home=true, has_enemy=false; const MULTIPLAYER=false;
+    new Function('developer', 'told', 'recent', `
+      let crash_t=0, own_written=true, compression=64, own_killer='', own_deaths=0, look_home=true, has_enemy=false, own_wreck=0; const MULTIPLAYER=false, own_damaged=-1, BANDIT='Bandit';
       const ownship={ pos:{ x:0, y:0, z:0 }, group:{ visible:true }, speed:200 }, bandit={ group:{} }, cfg={}, latch=()=>{}, feed=()=>{}, explosion_at=()=>{};
       const missiles=[], own_aloft=0, burning_stores=()=>[], audio_remote_drop=()=>{}, DEV_MODE=developer, dev_global=globalThis; let mission_done=false;
       ${lift('lethal')}
@@ -119,7 +120,7 @@ describe('the crash', () => {
       ${lift('lost')}
       ${lift('crash_ownship').replace(/ as any/g, '')}
       delete globalThis.dev_crash; crash_ownship('sea'); const probe=globalThis.dev_crash; delete globalThis.dev_crash;
-      return { rate:compression, probe };`)(developer) as { rate: number; probe: unknown }
+      return { rate:compression, probe };`)(developer, told, recent) as { rate: number; probe: unknown }
   it('returns the world to 1×', () => {
     expect(crashed(false).rate).toBe(1)
   })

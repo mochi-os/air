@@ -179,9 +179,10 @@ export const NOTCH = 0.025
 // clockwise into these by the control's sense). A control of two positions
 // flips on either; one of more steps a detent, held at its ends; a smooth knob
 // turns a fifth of its travel. A momentary control is pressed (1) and its
-// caller lets it go.
+// caller lets it go; one whose keys run below 0 (a hat's axis, sprung to 0
+// between its two ways) is pressed to -1 by direction -1.
 export function step(control: Control, value: number, direction: number): number {
-  if (control.momentary) return 1
+  if (control.momentary) return direction < 0 && (control.keys?.[0]?.[0] ?? 0) < 0 ? -1 : 1
   if (control.smooth) return Math.min(1, Math.max(0, value + direction * CLICK))
   const n = control.positions || 2
   if (n === 2) return value >= 0.5 ? 0 : 1
@@ -484,11 +485,13 @@ function settle(f: Fitted): void {
 // button: up, forward, right or clockwise) or -1 (left: the other way), turned
 // by the control's sense into a step to its next position or the one before;
 // a momentary control, or one moved into a position it
-// springs back from, is held until release. A guard closed puts the switch it
-// holds at its position. Whether anything moved.
+// springs back from, is held until release; another still held is let go
+// first, so no control is left without the release its press owes it. A guard
+// closed puts the switch it holds at its position. Whether anything moved.
 export function press(f: Fitted, ring: Ring | null, direction: number): boolean {
   const c = ring ? f.points.joints[ring.name] : undefined
   if (!c?.drive || c.flown || !direction) return false
+  if (f.held && f.held !== c.drive) release(f)
   const value = step(c, f.values[c.drive] ?? 0, direction * (f.sense[ring!.name] ?? 1))
   f.values[c.drive] = value
   if (c.momentary || c.springs?.includes(value)) f.held = c.drive

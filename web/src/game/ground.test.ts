@@ -110,8 +110,7 @@ describe('a missile burst in a mission open to air-to-ground', () => {
   it('reaches both jets when it fused on neither, crediting each wound to its shooter', () => {
     const own = splashing(true, { [-1]: spared, 0: killed })('neither', 0)
     expect(own.blasts.map((b) => [b.target, b.identity])).toEqual([[-1, 0], [0, 0]])
-    expect(own.destroyed).toEqual(['verdict'])
-    expect(own.own_kills).toBe(1)
+    expect(own.destroyed).toEqual(['verdict']) // the pilot's kill, as bandit_destroy's rule decides it
     const theirs = splashing(true, { [-1]: killed, 0: spared })('neither', 1)
     expect(theirs.crashes).toEqual([['missile', 'BANDIT']])
   })
@@ -121,34 +120,80 @@ describe("the bandit's own weapon", () => {
   const harm = new Function(
     'CREDIT',
     'credit',
-    `let own_kills=0;
-     const BATTLE={ explode:1 }, cfg={ callsign:'CHRIS' }, destroyed=[];
+    `let own_kills=0, crash_t=0, traded=false;
+     const BATTLE={ explode:1 }, cfg={ callsign:'CHRIS' }, destroyed=[], BANDIT='BANDIT', sim_time=30, feed=()=>{}, opponent=()=>'', notice=()=>{}, translate=(t)=>t;
      const bandit={ harm:{} };
      const bandit_destroy=(why)=>destroyed.push(why);
+     ${lift('bandit_decide')}
      ${lift('bandit_harm')}
      return (set) => { const battle=new Array(65).fill(0); battle[60]=-1; battle[64]=-1; for(const [k,v] of Object.entries(set)) battle[k]=v;
-       bandit.fate=undefined; destroyed.length=0; own_kills=0; bandit_harm(battle); return { fate:bandit.fate, killer:bandit.killer, destroyed:[...destroyed], own_kills }; };`
+       bandit.fate=undefined; bandit.decided=undefined; destroyed.length=0; own_kills=0; bandit_harm(battle); return { fate:bandit.fate, killer:bandit.killer, destroyed:[...destroyed], own_kills }; };`
   )(CREDIT, credit) as (set: Record<number, number>) => { fate?: string; killer?: string; destroyed: string[]; own_kills: number }
 
   it('is no kill of the pilot when its fire ends it', () => {
-    expect(harm({ 10: 1, 64: 3 })).toMatchObject({ destroyed: ['self'], own_kills: 0 })
-    expect(harm({ 10: 1, 60: 3 })).toMatchObject({ destroyed: ['fire'], own_kills: 1 })
-    expect(harm({ 10: 1, 64: CREDIT })).toMatchObject({ destroyed: ['fire'], own_kills: 1 }) // the minute is up, as the server's credit reads it
+    expect(harm({ 10: 1, 64: 3 })).toMatchObject({ destroyed: ['self'] })
+    expect(harm({ 10: 1, 60: 3 })).toMatchObject({ destroyed: ['fire'] })
+    expect(harm({ 10: 1, 64: CREDIT })).toMatchObject({ destroyed: ['fire'] }) // the minute is up, as the server's credit reads it
   })
 
-  it('names nobody when it kills its own pilot', () => {
-    expect(harm({ 9: 1, 64: 3 })).toMatchObject({ fate: 'self', killer: '' })
-    expect(harm({ 9: 1, 60: 3 })).toMatchObject({ fate: 'pilot', killer: 'CHRIS' })
+  it('names nobody when it kills its own pilot, and the pilot when his weapon did, his kill counted at once (#575)', () => {
+    expect(harm({ 9: 1, 64: 3 })).toMatchObject({ fate: 'self', killer: '', own_kills: 0 })
+    expect(harm({ 9: 1, 60: 3 })).toMatchObject({ fate: 'pilot', killer: 'CHRIS', own_kills: 1, destroyed: [] }) // the airframe coasts on
+  })
+})
+
+// The bandit's end is the pilot's kill by one rule (#577), the server's die()
+// and credit(): its own weapon's doing when that hurt it last inside the
+// minute, whatever ended it; his when he hurt it inside the minute; nobody's
+// when nobody did, the surface included.
+describe("the bandit's end", () => {
+  const end = (why: string, harm: { damaged?: number; self?: number }, fate?: string) =>
+    new Function(
+      'CREDIT',
+      'credit',
+      `let own_kills=0, crash_t=0, traded=false, has_enemy=true;
+       const cfg={ callsign:'CHRIS' }, BANDIT='BANDIT', sim_time=30, lines=[], notices=[];
+       const feed=(f,killer,victim)=>lines.push([f,killer,victim]), opponent=(f)=>f, notice=(n)=>notices.push(n), translate=(t)=>t;
+       const explosion_at=()=>{}, flight_debris_lay=()=>{}, audio_remote_drop=()=>{};
+       const bandit={ harm:${JSON.stringify({ damaged: -1, self: -1, ...harm })}, pos:{ x:0, y:0, z:0 }, group:{ visible:true }, fate:${JSON.stringify(fate)} };
+       ${lift('bandit_decide')}
+       ${lift('bandit_destroy')}
+       bandit_destroy(${JSON.stringify(why)});
+       return { fate:bandit.fate, killer:bandit.killer, own_kills, notices };`
+    )(CREDIT, credit) as { fate: string; killer: string; own_kills: number; notices: string[] }
+
+  it('is his kill when he hurt it inside the minute, the surface included', () => {
+    expect(end('sea', { damaged: 12 })).toEqual({ fate: 'sea', killer: 'CHRIS', own_kills: 1, notices: ['KILL'] })
+    expect(end('verdict', {})).toMatchObject({ fate: 'verdict', own_kills: 1 })
+  })
+
+  it('is nobody\'s when he never hurt it, or not for a minute: an undamaged bandit meeting the sea', () => {
+    expect(end('sea', {})).toEqual({ fate: 'sea', killer: '', own_kills: 0, notices: [] })
+    expect(end('ground', { damaged: CREDIT })).toMatchObject({ own_kills: 0 })
+  })
+
+  it('is its own weapon\'s when that hurt it last, its pilot killed or the surface meeting it', () => {
+    expect(end('sea', { self: 5 })).toEqual({ fate: 'self', killer: '', own_kills: 0, notices: [] })
+    expect(end('sea', { self: 5 }, 'self')).toMatchObject({ fate: 'self', own_kills: 0 })
+    expect(end('verdict', { self: 5 })).toMatchObject({ fate: 'verdict', own_kills: 1 }) // the pilot's weapon judged killing it
+    expect(end('midair', { self: 5 })).toMatchObject({ fate: 'midair', own_kills: 0 })
   })
 })
 
 describe("the pilot's own weapon", () => {
   const dies = new Function(
     'CREDIT',
-    `const crashes=[], ownship={}, has_enemy=true, BANDIT='BANDIT', crash_t=0, notice=()=>{}, translate=(t)=>t;
+    `const crashes=[], ownship={}, BANDIT='BANDIT', crash_t=0, notice=()=>{}, translate=(t)=>t;
+     let has_enemy=true, pending=false; const bandit_pending=()=>pending;
      const crash_ownship=(why,killer)=>{ crashes.push([why,killer]); };
-     return (own_self, exploded, downed) => { crashes.length=0; (()=>{ ${lines('const mine=own_self', 'if(downed&&crash_t<=0)')} })(); return crashes[0]; };`
-  )(CREDIT) as (own_self: number, exploded: boolean, downed: boolean) => string[]
+     return (own_self, exploded, downed, flying=true, left=false) => { crashes.length=0; has_enemy=flying; pending=left; (()=>{ ${lines('const mine=own_self', 'if(downed&&crash_t<=0)')} })(); return crashes[0]; };`
+  )(CREDIT) as (own_self: number, exploded: boolean, downed: boolean, flying?: boolean, left?: boolean) => string[]
+
+  it("names the bandit his killer when it fell first and what it left downed him, the mutual kill's death (#576)", () => {
+    expect(dies(-1, true, false, false, true)).toEqual(['fire', 'BANDIT'])
+    expect(dies(-1, false, true, false, true)).toEqual(['pilot', 'BANDIT'])
+    expect(dies(-1, false, true, false, false)).toEqual(['pilot', '']) // nothing of the bandit's left to reach him
+  })
 
   it('ends his life as his own doing when it hurt him last, inside the minute', () => {
     expect(dies(3, true, false)).toEqual(['self', ''])
