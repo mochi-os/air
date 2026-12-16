@@ -752,7 +752,7 @@ describe('the cockpit pointer', () => {
   it('shows in the cockpit and instrument views for two seconds after the mouse moves, and nowhere else', () => {
     const shown = (view: string, ago: number, map = false) => new Function('view', 'ago', 'map', `
       const POINTER_IDLE=2, cfg={ view }, map_on=map, performance={ now:()=>100000 }, pointer={ moved:100-ago };
-      ${top('pointer_shown')} return pointer_shown();`)(view, ago, map) as boolean
+      ${top('pointer_moving')} ${top('pointer_shown')} return pointer_shown();`)(view, ago, map) as boolean
     expect(shown('cockpit', 0.5)).toBe(true)
     expect(shown('cockpit', 1.9)).toBe(true)
     expect(shown('cockpit', 2.1)).toBe(false) // still: it hides again
@@ -762,18 +762,22 @@ describe('the cockpit pointer', () => {
     for (const view of ['hud', 'chase', 'flypast', 'weapon']) expect(shown(view, 0.5), view).toBe(false)
   })
 
-  // The pointer over the stage: hidden from the loading screen on, shown where the mouse does something.
-  it('hides the pointer on the loading screen and in flight, and shows it where the mouse works', () => {
-    const hidden = (o: { running?: boolean; paused?: boolean; loading?: boolean; playback?: boolean; shown?: boolean; typing?: boolean }) =>
+  // The pointer over the stage: hidden on the loading screen unless the mouse moves, and in flight unless it moves
+  // where the mouse does something.
+  it('hides the pointer on the loading screen unless the mouse moves, and in flight, and shows it where the mouse works', () => {
+    const hidden = (o: { running?: boolean; paused?: boolean; loading?: boolean; playback?: boolean; moving?: boolean; shown?: boolean; typing?: boolean }) =>
       new Function('o', `
         class HTMLInputElement {}
         const running=o.running??true, game_paused=!!o.paused, loading=!!o.loading, playback=!!o.playback, PANEL_POINT=false;
-        const pointer_shown=()=>!!o.shown, document={ activeElement:o.typing?new HTMLInputElement():null };
+        const pointer_moving=()=>!!o.moving, pointer_shown=()=>!!o.shown, document={ activeElement:o.typing?new HTMLInputElement():null };
         ${top('pointer_hidden')} return pointer_hidden();`)(o) as boolean
     expect(hidden({})).toBe(true) // in flight, the mouse still
-    expect(hidden({ loading: true })).toBe(true) // the loading screen
-    expect(hidden({ loading: true, shown: true })).toBe(true) // even with the mouse moving over it
+    expect(hidden({ moving: true })).toBe(true) // and moving in a view where the mouse steers nothing
+    expect(hidden({ loading: true })).toBe(true) // the loading screen, the mouse still
+    expect(hidden({ loading: true, moving: true })).toBe(false) // shown while the mouse moves over it
     expect(hidden({ loading: true, playback: true })).toBe(true) // a replay's loading screen too
+    expect(hidden({ loading: true, playback: true, moving: true })).toBe(false)
+    expect(hidden({ loading: true, typing: true })).toBe(true) // a focused input left behind holds nothing up there
     expect(hidden({ shown: true })).toBe(false) // the cockpit or instrument view while the mouse moves
     expect(hidden({ playback: true })).toBe(false) // a replay's timeline is clicked
     expect(hidden({ paused: true })).toBe(false) // the Esc menu
@@ -788,8 +792,11 @@ describe('the cockpit pointer', () => {
     expect(source.match(/stage\.style\.cursor=/g)).toHaveLength(1)
     expect(source).toMatch(/if\(assets_ready\(\)\)\{ loading=false; pacing\.reset\(\); pointer\.moved=-Infinity;/)
     expect(source).toMatch(/loading=!assets_ready\(\); loading_t0=performance\.now\(\); pointer\.moved=-Infinity;/)
-    const route = readFileSync(fileURLToPath(new URL('../routes/index.tsx', import.meta.url)), 'utf8')
-    expect(route).toMatch(/fallback=\{<div className='[^']*\bcursor-none\b[^']*' \/>\}/) // the screen while the game's code loads
+    const route = readFileSync(process.env.AIR_ROUTE_SOURCE ?? fileURLToPath(new URL('../routes/index.tsx', import.meta.url)), 'utf8') // AIR_ROUTE_SOURCE: a negative control's scratch copy
+    expect(route).toContain('<Suspense fallback={<Holding />}>') // the screen while the game's code loads
+    expect(route).toMatch(/className=\{cn\('fixed inset-0 z-20 bg-\[#0a1412\]', !moving && 'cursor-none'\)\}\s+onPointerMove=\{moved\}/) // hides the pointer unless it moves
+    expect(route).toContain('timer.current = window.setTimeout(() => setMoving(false), IDLE)') // and again once it has been still for IDLE
+    expect(route).toContain('const IDLE = 2000') // POINTER_IDLE's two seconds
   })
 
   it('hears the pointer on the stage, and rings its target after the HUD', () => {
