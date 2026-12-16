@@ -586,6 +586,29 @@ describe('a symbol limited to the HUD\'s field', () => {
       /\n\t\t\tconst word=hud_inside\(at\[0\],room\?above:at\[1\]\+seeker\+16\*hs,hctx\.measureText\("SHOOT"\)\.width,16\*hs,field\);[^\n]*\n\t\t\thctx\.fillText\("SHOOT",word\[0\],word\[1\]\);/])
       expect(source).toMatch(word) // the AMRAAM's SHOOT and the 9M's both go through it
   })
+  // The HUD video camera stands between the eye and the glass's lower middle (#26): the symbology behind it is hidden
+  // and beside it is not, so the clip is the glass's outline less the camera's outline as the eye sees it, the hull of
+  // its points (the points file's cockpit.camera) on the screen.
+  it('cuts the HUD camera\'s outline on the screen out of the glass\'s clip', () => {
+    const rect = `${line('screen_order')} ${lift('screen_turn')} ${lift('screen_hull')} ${line('_glass')} ${lift('proj_point')} ${lift('body_offset')} ${lift('glass_rect')}
+      const presented=(st)=>st.pos, world_up=new THREE.Vector3(0,1,0);
+      ownship.group.userData.eye=new THREE.Vector3(); ownship.group.userData.outline=[[-0.2,-0.2,1],[0.2,-0.2,1],[0.2,0.2,1],[-0.2,0.2,1]];
+      const box=(near,far)=>{ const out=[]; for(const x of [near,far]) for(const y of [-0.08,-0.05]) for(const z of [-0.03,0.03]) out.push(new THREE.Vector3(x,y,z)); return out; };
+      const seen=(x,corners)=>corners.map(([z,y])=>[...proj_point(body_offset(ownship,x,y,z))]);
+      const sorted=(list)=>list.map(p=>[...p]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);`
+    const [hole, outline] = pit<number[][][]>(`${rect} ownship.group.userData.camera=box(0.4,0.5);
+      return [sorted(glass_rect().hole),sorted([...seen(0.4,[[-0.03,-0.08],[0.03,-0.08],[0.03,-0.05],[-0.03,-0.05]]),...seen(0.5,[[-0.03,-0.05],[0.03,-0.05]])])];`)
+    expect(hole.length).toBe(6) // below the eye: the near face's corners and the far face's top two, its lower two inside them
+    hole.forEach((p, k) => { expect(p[0]).toBeCloseTo(outline[k][0], 6); expect(p[1]).toBeCloseTo(outline[k][1], 6) })
+    expect(pit(`${rect} ownship.group.userData.camera=box(-0.1,0.5); const a=glass_rect().hole.length; ownship.group.userData.camera=[]; return [a,glass_rect().hole.length];`)).toEqual([0, 0]) // behind the eye in part, or none
+    expect(pit(`${line('screen_order')} ${lift('screen_turn')} ${lift('screen_hull')}
+      return [screen_hull([[0,0],[1,1],[2,0],[1,-1],[1,0],[2,2],[0,2]].sort(screen_order),[]),screen_hull([[0,0],[1,1],[2,2]],[]),screen_hull([[0,0],[1,1]],[])];`))
+      .toEqual([[[0, 0], [1, -1], [2, 0], [2, 2], [0, 2]], [], []]) // inner and edge points left out; a line or two points no hull
+    const clip = pit<string[]>(`const log=[], hctx=new Proxy({},{ get:(o,k)=>(...a)=>{ log.push(String(k)+'('+a.join(',')+')'); } }), GLASS_DEBUG=false; ${lift('glass_clip')}
+      glass_clip({ corners:[[0,0],[10,0],[10,10]], hole:[[2,2],[4,2],[3,4]] }); log.push('|'); glass_clip({ corners:[[0,0],[10,0],[10,10]], hole:[] }); return log;`)
+    expect(clip.join(' ')).toBe('beginPath() moveTo(0,0) lineTo(10,0) lineTo(10,10) closePath() clip() beginPath() rect(0,0,1000,800) moveTo(2,2) lineTo(4,2) lineTo(3,4) closePath() clip(evenodd) | beginPath() moveTo(0,0) lineTo(10,0) lineTo(10,10) closePath() clip()')
+    expect(lift('pit_hud')).toContain('g.userData.camera=(P.camera||[]).map(p=>new THREE.Vector3(p[0],p[1],p[2]));') // the points file's camera, read with the glass
+  })
   it('is where the HUD draws the 9M\'s circle and box, flashing while limited, SHOOT kept on the glass, and the locator line then', () => {
     const hud = lift('draw_hud')
     expect(hud).toContain('const spot=look?hud_edge(look,bore,field,seeker,_hud_seeker_edge):(_hud_resting.at=bore,_hud_resting), at=spot.at;')

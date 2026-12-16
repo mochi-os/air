@@ -682,6 +682,7 @@ class Cockpit:
 		self.lamps = {}   # each named warning light's lens: where it lies, its size and colour, for the engine to light
 		self.mirrors = []   # each rear-view mirror's glass: its middle in its joint's frame, its face, across and up, and size, for the engine's live reflection
 		self.combiner = []   # the HUD's combiner glass: each plate's four corners in the engine's frame, for the engine to fit the HUD's symbology to
+		self.camera = []   # the HUD video camera's corners and rims in the engine's frame, standing between the eye and the glass: the engine hides the symbology behind it, and the window looks past it
 		self.meshes = {}   # each material's skinned mesh once built (armature()), and its faces' finishes in order
 
 	def joint(self, name, hinge, motion, axis, drive, keys, parent="fixed", **kind):
@@ -894,10 +895,12 @@ class Cockpit:
 		# half width it sees clear both ways across the glass, where the frame cuts it, at the eye's own height held
 		# between the floor and the glass's top (from the top of the travel the eye stands above the glass, and a line
 		# at its height meets the canopy's bow). A sight line is clear when no face of the cockpit but the combiner's
-		# own lies on it within SLACK short of its point. The cockpit stands at rest, as it does in the line of sight
-		# to the glass whatever the controls do. Worked out here, where the faces stand in one tree, the engine reads
-		# it in place of casting these lines itself, a few hundred of them against the skinned cockpit on its first
-		# frame in the cockpit view (#22).
+		# own and the HUD camera's lies on it within SLACK short of its point: the camera stands in the glass's lower
+		# middle, hiding the symbology behind it and not beside it, and the engine cuts its outline out of the glass
+		# (cockpit.camera) where the floor would cut the whole width. The cockpit stands at rest, as it does in the
+		# line of sight to the glass whatever the controls do. Worked out here, where the faces stand in one tree, the
+		# engine reads it in place of casting these lines itself, a few hundred of them against the skinned cockpit on
+		# its first frame in the cockpit view (#22).
 		if not self.combiner:
 			return []
 		STEP, SLACK, LIFTS = 0.00025, 0.002, 9
@@ -918,9 +921,24 @@ class Cockpit:
 		seat = self.joints.get("seat_bucket")
 		travel = seat["keys"][-1][1] if seat else 0   # the eye's rise at the top of the seat's travel
 
+		near = 0.0005   # the camera's points' rounding, and some
+		low = Vector([min(p[k] for p in self.camera) - near for k in range(3)]) if self.camera else None
+		high = Vector([max(p[k] for p in self.camera) + near for k in range(3)]) if self.camera else None
+
 		def clear(eye, point):
+			# past a face inside the camera's box, the line goes on from there
 			d = point - eye
-			return tree.ray_cast(eye, d.normalized(), d.length - SLACK)[0] is None
+			direction, start, reach = d.normalized(), eye, d.length - SLACK
+			while True:
+				hit = tree.ray_cast(start, direction, reach)[0]
+				if hit is None:
+					return True
+				if low is None or not all(low[k] <= hit[k] <= high[k] for k in range(3)):
+					return False
+				reach -= (hit - start).length + 1e-6
+				start = hit + direction * 1e-6
+				if reach <= 0:
+					return True
 
 		rows = []
 		for k in range(LIFTS):
@@ -948,7 +966,7 @@ class Cockpit:
 			"joints": {n: {k: v for k, v in j.items()} for n, j in sorted(self.joints.items())},
 			"cockpit": {"eye": exported(at(FACTS["layout"]["eye"]["station"], FACTS["layout"]["eye"]["waterline"], 0)), "around": self.around(),
 				"grips": dict(sorted(self.grips.items())), "sizes": sizes, "legends": self.legends, "screens": dict(sorted(self.screens.items())),
-				"dials": dict(sorted(self.dials.items())), "lamps": dict(sorted(self.lamps.items())), "mirrors": self.mirrors, "combiner": self.combiner, "window": self.window()}}
+				"dials": dict(sorted(self.dials.items())), "lamps": dict(sorted(self.lamps.items())), "mirrors": self.mirrors, "combiner": self.combiner, "camera": [list(p) for p in self.camera], "window": self.window()}}
 
 
 # ---- the prototype's controls (#302): stand-ins on a plate ----
@@ -1092,17 +1110,31 @@ def panel(c, layout):
 		elif "panels" in spec:
 			plates(c, face, spec["panels"], spec.get("depth", 0.25), spec.get("finish", "black"))
 		elif "wells" in spec:
-			# a plate with round wells sunk into it, each a part may stand in
-			# (its sunk inches below the face): the plate open over each, the
-			# well's wall running on down past the plate to its floor
+			# a plate with wells sunk into it, each a part may stand in (its
+			# sunk inches below the face): round (radius), or oblong (size
+			# across and down, its ends rounded) no deeper than the plate; the
+			# plate open over each, a round well's wall running on down past
+			# the plate to its floor, and the screw heads standing on the floor
 			depth = spec.get("depth", 0.25)
 			corners = [face.at(0, 0), face.at(face.width, 0), face.at(face.width, face.height), face.at(0, face.height)]
-			holes = [[face.at(w["at"][0] + w["radius"] * math.cos(2 * math.pi * k / 24), w["at"][1] - w["radius"] * math.sin(2 * math.pi * k / 24)) for k in range(24)] for w in spec["wells"]]
+			def oblong(w):
+				return oval(face.across, -face.down, w["size"][0] / 2 * INCH, w["size"][1] / 2 * INCH, min(w["size"]) / 2 * INCH, face.normal)
+			holes = [[face.at(*w["at"]) + p for p in oblong(w)] if "size" in w else
+				[face.at(w["at"][0] + w["radius"] * math.cos(2 * math.pi * k / 24), w["at"][1] - w["radius"] * math.sin(2 * math.pi * k / 24)) for k in range(24)] for w in spec["wells"]]
 			c.piece("cockpit", holed_plate(corners, holes, depth * INCH, face.normal), finish=spec.get("finish", "black"))
 			for w in spec["wells"]:
-				if w["depth"] > depth:
-					c.piece("cockpit", tube(face.at(*w["at"], -w["depth"]), face.across, -face.down, face.normal, w["radius"] * INCH, (w["depth"] - depth) * INCH), finish=w.get("finish", "black"))
-				c.piece("cockpit", disc(face.at(*w["at"], -w["depth"] - 0.02), face.across, -face.down, face.normal, w["radius"] * INCH, 0.02 * INCH, 24), finish=w.get("finish", "black"))
+				if "size" in w:
+					if w["depth"] > depth:
+						raise ValueError(f"layout.panel {name}: an oblong well deeper than its plate")
+					c.piece("cockpit", prism(oblong(w), face.at(*w["at"], -w["depth"] - 0.02), face.normal, 0.02 * INCH), finish=w.get("finish", "black"))
+				else:
+					if w["depth"] > depth:
+						c.piece("cockpit", tube(face.at(*w["at"], -w["depth"]), face.across, -face.down, face.normal, w["radius"] * INCH, (w["depth"] - depth) * INCH), finish=w.get("finish", "black"))
+					c.piece("cockpit", disc(face.at(*w["at"], -w["depth"] - 0.02), face.across, -face.down, face.normal, w["radius"] * INCH, 0.02 * INCH, 24), finish=w.get("finish", "black"))
+				head = w.get("head", {})
+				for u, v in w.get("screws", []):
+					c.piece("cockpit", disc(face.at(u, v, -w["depth"]), face.across, -face.down, face.normal, head["radius"] * INCH, head.get("proud", 0.02) * INCH, 10),
+						finish=head.get("finish", w.get("finish", "black")))
 		else:
 			plate(c, face, spec.get("depth", 0.25), spec.get("finish", "black"), spec.get("outline"))
 		prefix = name + "_" if "unit" in module else ""
@@ -1347,10 +1379,24 @@ def hood(c, spec, meets):
 	# line's length; the lip rolls under by its thickness, the traced edge its
 	# middle, and its underside runs from the roll's foot square back to the
 	# face of the module under that side's lip (meets: a Face for each side,
-	# left and right), so the hood closes on the panel's face
+	# left and right), so the hood closes on the panel's face. Where `end`
+	# is given (FS), the top stops on the base there each side: the columns
+	# whose share of the base lies aft of it, on the base's runs back to the
+	# arch's feet, gather at that point, so the hood's outboard edge runs from
+	# the lip's tip to it and leaves the corner by the arch's foot open
 	n = spec.get("samples", 64)
 	aft = resample([at(*p) for p in reversed(spec["lips"]["left"])] + [at(*p) for p in spec["lips"]["right"]], n)
 	base = resample([at(*p) for p in spec["base"]], n)
+	end = spec.get("end")
+	if end is not None:
+		line = [at(*p) for p in spec["base"]]
+		limit = at(end, 0, 0).x   # aft of the end lies at a smaller x
+		for run, indices in ((line, range(n // 2)), (line[::-1], range(n - 1, n // 2 - 1, -1))):
+			j = next(k for k in range(len(run) - 1) if run[k + 1].x >= limit)
+			stop = run[j].lerp(run[j + 1], (limit - run[j].x) / (run[j + 1].x - run[j].x))
+			for i in indices:
+				if base[i].x < limit:
+					base[i] = stop.copy()
 	r = spec["thickness"] / 2 * INCH
 	columns, axes = [], []
 	for i in range(n):
@@ -1540,6 +1586,23 @@ def hud(c, spec):
 	for name, plate in sorted(spec["glass"].items()):
 		c.piece("glass", flat_plate([at(*p) for p in plate["corners"]], plate["thickness"] * INCH, -FORWARD))
 		c.combiner.append([exported(at(*p)) for p in plate["corners"]])
+	if "camera" in spec:
+		# the HUD video camera on the box above the UFC: its barrel lying
+		# across the jet from one end's middle to the other's, the clamp
+		# round its middle (its two corners, FS, WL and BL), and the
+		# thumbscrew standing on the clamp's aft face
+		camera = spec["camera"]
+		a, b = (at(*p) for p in camera["barrel"])
+		finish = camera.get("finish", "black")
+		low, high = camera["clamp"]
+		aft = at(high[0], (low[1] + high[1]) / 2, (low[2] + high[2]) / 2)
+		screw = camera["screw"]
+		for shape, ink in ((cylinder(a, (b - a).normalized(), camera["radius"] * INCH, (b - a).length, 20), finish),
+				(slab(aft, -PORT, UP, FORWARD, (high[2] - low[2]) * INCH, (high[1] - low[1]) * INCH, (high[0] - low[0]) * INCH), finish),
+				(disc(at(high[0], *screw["at"]), -PORT, UP, -FORWARD, screw["radius"] * INCH, screw["proud"] * INCH, 16), screw.get("finish", "screw"))):
+			c.piece("cockpit", shape, finish=ink)
+			c.camera += [exported(v) for v in shape[0]]
+		c.camera = sorted(set(map(tuple, c.camera)))
 
 
 # ---- the stick (layout.panel stick) ----
@@ -1606,9 +1669,12 @@ def compass(c, spec):
 	c.piece("cockpit", holed_plate(circle(opening + bezel["width"], bezel["proud"]), [circle(opening, bezel["proud"])], bezel["proud"] * INCH, normal), finish=bezel.get("finish", "grey"))
 	bowl = spec["bowl"]
 	c.piece("cockpit", cylinder(window - normal * ((flange + bowl["length"]) * INCH), normal, bowl["radius"] * INCH, bowl["length"] * INCH, 32), finish=finish)
-	# the plate over the top, from the bowl's back to `reach` aft of the face and on outboard to the arch, and the web under it
+	if bowl.get("dome"):   # its back rounded over, `dome` deep on its axis behind the bowl's end
+		c.piece("cockpit", spheroid(window - normal * ((flange + bowl["length"]) * INCH), normal, bowl["radius"] * INCH, 2 * bowl["dome"] * INCH, 32, 12), finish=finish)
+	# the plate over the top, from `reach` aft of the face to `length` forward of it (the bowl's back where not
+	# given) and on outboard to the arch, and the web under it
 	top, bracket = spec["top"], spec["bracket"]
-	back = flange + bowl["length"]
+	back = top.get("length", flange + bowl["length"])
 	c.piece("cockpit", slab(window + up * (height / 2 * INCH) + normal * ((top["reach"] - back) / 2 * INCH) + right * (bracket["reach"] / 2 * INCH), right, normal, up,
 		(width + bracket["reach"]) * INCH, (back + top["reach"]) * INCH, top["thickness"] * INCH), finish=finish)
 	c.piece("cockpit", slab(window + right * ((width + bracket["reach"]) / 2 * INCH) + up * ((height - bracket["height"]) / 2 * INCH) - normal * (back / 2 * INCH), right, up, normal,
@@ -2145,8 +2211,8 @@ def canopy(c, spec):
 	tilt = UP.cross(aim).normalized()
 	c.joint("chart_light_tilt", base, "rotate", tilt, "cockpit.chart_light_tilt", [[0, -math.radians(light.get("tilt", 40))], [1, math.radians(light.get("tilt", 40))]], parent="chart_light_pan", smooth=True)
 	c.piece("cockpit", spheroid(base, UP, light["radius"] * 0.7 * INCH, light["radius"] * 1.4 * INCH, 12, 6), "chart_light_pan", "black")
-	c.piece("cockpit", cylinder(base, aim, light["radius"] * INCH, light["length"] * INCH, 14), "chart_light_tilt", "black")
-	c.piece("cockpit", disc(base + aim * (light["length"] * INCH), *frame(aim)[:2], aim, light["radius"] * 0.8 * INCH, 0.02 * INCH, 14), "chart_light_tilt", "screw")
+	c.piece("cockpit", cylinder(base, aim, light["radius"] * INCH, light["length"] * INCH, 24), "chart_light_tilt", "black")
+	c.piece("cockpit", disc(base + aim * (light["length"] * INCH), *frame(aim)[:2], aim, light["radius"] * 0.8 * INCH, 0.02 * INCH, 24), "chart_light_tilt", "screw")
 	c.grip("chart_light_pan", base, light["radius"] * 1.2 * INCH)
 	c.grip("chart_light_tilt", base + aim * (light["length"] * INCH / 2), light["radius"] * 1.5 * INCH)
 
@@ -2272,8 +2338,18 @@ def bow(c, spec, arch):
 	# a cable bundle (`cable`) from the foot on the side `from` points to,
 	# `along` the band's width aft of the bow and standing `stand` in off the
 	# skin, over the crown to BL `to`, held to the skin by P-clamps
-	# (`clamps`) at `pitch` along it, a lead from it to each of `leads`
+	# (`clamps`) at `pitch` along it, a lead from it to each of `leads`. Its
+	# feet stand on the sill: each foot's section moved up the bow to WL
+	# `foot`, the edge's ends where the frame meets the sill aft
 	line, _, (first, last), lean, inwards = bowline(arch)
+	line, inwards = list(line), list(inwards)
+	if "foot" in spec:
+		for i, j in ((first, first + 1), (last, last - 1)):
+			a, b = line[i], line[j]
+			u = (spec["foot"] - (a.z / INCH + 105)) / ((b.z - a.z) / INCH)
+			if not 0 <= u < 1:
+				raise ValueError(f"the bow frame's foot WL {spec['foot']} is not between the bow's foot and the point above it")
+			line[i], inwards[i] = a.lerp(b, u), inwards[i].lerp(inwards[j], u).normalized()
 	edges = through([at(*p) for p in spec["edge"]], STEPS)
 	if len(edges) != last - first + 1:
 		raise ValueError(f"the bow frame's edge has {len(spec['edge'])} points, the arch's bow {len(arch['bow'])}")

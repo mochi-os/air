@@ -5514,6 +5514,7 @@ function pit_hud(){ const g=ownship.group, P=(PIT_NEW_POINTS as any).cockpit, pl
 	const lo=new THREE.Vector3(Infinity,Infinity,Infinity), hi=new THREE.Vector3(-Infinity,-Infinity,-Infinity); for(const p of points){ lo.min(p); hi.max(p); }
 	const glass={ x:(lo.x+hi.x)/2, y:(lo.y+hi.y)/2, hw:(hi.z-lo.z)/2, hh:(hi.y-lo.y)/2 };
 	g.userData.glass=glass;
+	g.userData.camera=(P.camera||[]).map(p=>new THREE.Vector3(p[0],p[1],p[2]));   // the HUD video camera's points (the points file's cockpit.camera), standing between the eye and the glass: glass_rect cuts its outline out of the clip
 	const angle=(dy,dx)=>Math.atan2(dy,dx)/D2R;
 	const x=glass.x;
 	const reach=(rise)=>{ if(rise<=rows[0].rise) return rows[0];
@@ -12281,17 +12282,41 @@ function glass_rect(){ const at=ownship.group.userData.eye||DESIGN_EYE;
 	const corners=_glass.corners, n=outline?outline.length:4; corners.length=n;
 	for(let i=0;i<n;i++){ const o=outline&&outline[i], x=o?o[2]:gx, y=o?o[1]:(i<2?gy+hh:gy-hh*0.42), z=o?o[0]:(i===0||i===3?-hw:hw);
 		if(!proj_point(body_offset(ownship,x,y,z,_glass_point),corners[i]||(corners[i]=[0,0]))) return null; }
+	// The HUD video camera stands between the eye and the glass's lower middle: the symbology behind it is hidden,
+	// and beside it is not, so its outline as the eye sees it (the hull of its points on the screen) is cut out
+	// of the clip, where the window's floor would have cut the glass's whole width
+	const video=ownship.group.userData.camera, spots=_glass.spots; spots.length=0;
+	if(video) for(let i=0;i<video.length;i++){ const s=_glass.spot[i]||(_glass.spot[i]=[0,0]), p=video[i];
+		if(!proj_point(body_offset(ownship,p.x,p.y,p.z,_glass_point),s)){ spots.length=0; break; }
+		spots.push(s); }
+	screen_hull(spots.sort(screen_order),_glass.hole);
 	let rcx=0, rcy=0, xlo=Infinity, xhi=-Infinity;
 	for(const c of corners){ rcx+=c[0]; rcy+=c[1]; if(c[0]<xlo)xlo=c[0]; if(c[0]>xhi)xhi=c[0]; }
 	rcx/=corners.length; rcy/=corners.length;
 	const width=xhi-xlo;
 	if(width<40) return null;   // glancing/edge-on: nothing sensible to draw
 	_glass.rcx=rcx; _glass.rcy=rcy; _glass.scale=width/620; return _glass; }
-const _glass={ corners:[], rcx:0, rcy:0, scale:1 }, _glass_point=new THREE.Vector3();
+const _glass={ corners:[], rcx:0, rcy:0, scale:1, hole:[], spots:[], spot:[] }, _glass_point=new THREE.Vector3();
+// screen_hull: the convex hull of points on the screen (each [x, y], sorted by screen_order), into out round the
+// hull, each the point itself (Andrew's monotone chain); empty for fewer than three or all in a line
+const screen_order=(a,b)=>a[0]-b[0]||a[1]-b[1];
+function screen_turn(o,a,b){ return (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]); }
+function screen_hull(points,out){ out.length=0; if(points.length<3) return out;
+	for(let i=0;i<points.length;i++){ const p=points[i]; while(out.length>1&&screen_turn(out[out.length-2],out[out.length-1],p)<=0) out.pop(); out.push(p); }
+	const lower=out.length+1;
+	for(let i=points.length-2;i>=0;i--){ const p=points[i]; while(out.length>=lower&&screen_turn(out[out.length-2],out[out.length-1],p)<=0) out.pop(); out.push(p); }
+	out.pop(); if(out.length<3) out.length=0; return out; }
+// glass_clip: the clip to the glass's outline, less the HUD camera's outline where it stands in front of the glass
+// (glass_rect): canvas clips intersect, so the second takes the screen with the hole cut out
 function glass_clip(g){ hctx.beginPath(); hctx.moveTo(g.corners[0][0],g.corners[0][1]);
 	for(let i=1;i<g.corners.length;i++) hctx.lineTo(g.corners[i][0],g.corners[i][1]); hctx.closePath();
 	if(GLASS_DEBUG){ hctx.save(); hctx.strokeStyle="#ff40ff"; hctx.lineWidth=2; hctx.stroke(); hctx.restore(); }
-	hctx.clip(); }
+	hctx.clip();
+	const hole=g.hole; if(!hole||hole.length<3) return;
+	hctx.beginPath(); hctx.rect(0,0,HW,HH); hctx.moveTo(hole[0][0],hole[0][1]);
+	for(let i=1;i<hole.length;i++) hctx.lineTo(hole[i][0],hole[i][1]); hctx.closePath();
+	if(GLASS_DEBUG){ hctx.save(); hctx.strokeStyle="#ff40ff"; hctx.lineWidth=2; hctx.stroke(); hctx.restore(); }
+	hctx.clip("evenodd"); }
 // proj_dir: where a world direction lands on the screen, into out when given, as proj_point.
 function proj_dir(d,out){ _p.copy(camera.position).addScaledVector(d,1000).project(camera); if(_p.z>1) return null; out=out||[0,0]; out[0]=(_p.x*0.5+0.5)*HW; out[1]=(-_p.y*0.5+0.5)*HH; return out; }
 // hud_field: the HUD's field on the screen - the glass in the pit, the window in the HUD view - as its outline

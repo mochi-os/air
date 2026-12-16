@@ -110,7 +110,7 @@ describe('the score and trim rows', () => {
 describe('the per-frame draws', () => {
   const top = (name: string) => { const start = source.indexOf(`\nfunction ${name}(`); const end = source.slice(start + 1).search(/\n(?=\S)/); return start < 0 ? '' : source.slice(start, start + 1 + end) }
   it('make no vectors, copies, closures or serialised keys of their own', () => {
-    for (const name of ['update_papi', 'glass_rect', 'hud_field', 'hud_edge', 'hud_launch_zone', 'draw_hmd', 'known', 'pointer_draw']) {
+    for (const name of ['update_papi', 'glass_rect', 'screen_hull', 'glass_clip', 'hud_field', 'hud_edge', 'hud_launch_zone', 'draw_hmd', 'known', 'pointer_draw']) {
       const body = top(name)
       expect(body, name).not.toBe('')
       expect(body, name).not.toMatch(/new THREE\.|Object\.(entries|values)\(|JSON\.stringify\(|\.filter\(|\.map\(|=>|homeward\(/)

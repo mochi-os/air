@@ -672,7 +672,10 @@ python3 -m unittest test_cockpit                                                
 
 It builds the cockpit from `layout.panel` (#305):
 - `modules`: each panel a flat face on its four triangulated corners, as a plate (cut to an `outline` where a
-  corner is chamfered), a bezel round a window, or separate panels with their fasteners; its controls (keys,
+  corner is chamfered), a bezel round a window, or separate panels with their fasteners, a plate sunk with `wells`
+  (a round one opening it down to a floor `depth` in, a deeper one walled below it, a part standing on the floor;
+  an oblong one, its `size` with its ends rounded, to a floor no deeper than the plate; either with `screws` heads
+  on its floor); its controls (keys,
   buttons, knobs, toggles, dials, lenses, blocks) placed on it, unnamed ones fixed; its legends printed on the face
   or on a control's cap. A toggle may sit in a `bezel`, its first position up (or, thrown across, left); a block or
   a `guard` (a switch's cover, hinged on a barrel along its top or bottom edge, lifting toward the pilot) may carry
@@ -689,7 +692,8 @@ It builds the cockpit from `layout.panel` (#305):
 - `units`: a module's parts shared by several (the two DDIs);
 - `faces`: the flat panel round the modules, open where a module stands in it;
 - `surfaces`: the shell (sills, walls, the knee well, the floor), each ruled between two lines;
-- `compass`: the standby compass, a flange and bowl turned and tilted as its facts say, its card a flown drum
+- `compass`: the standby compass, a flange and bowl turned and tilted as its facts say, the bowl's back rounded
+  over (`dome`), a plate over its top running `length` forward of the face, its card a flown drum
   (`compass_card`) turning about the jet's vertical to the heading the engine reads off it (`gauges.compass`);
 - `seat`: the ejection seat's thigh pads round their notch, bucket, side plates, back pad and headbox (its
   headrest a cushion, its front edges rounded all round, and a canopy breaker rising at each top front corner), and its handles on joints: the ejection handle's banded loop pulled up, the emergency oxygen ring and its reset, SAFE/ARMED
@@ -702,13 +706,22 @@ It builds the cockpit from `layout.panel` (#305):
   points file for the engine's live glass, a side one turned in its own plane to lie along the arch, on `links` to the
   bow frame, each with its own mount, and a `blocks` block from its back to its mount), the chart light (swivelling and tilting), the LOCK and SHOOT lights' box and the two
   hand-holds (`handholds`: D-shaped loops between two feet) on joints copying the canopy's own slide and swing
-  (layout.motion canopy, `cockpit.canopy`), carried out of sight when it is jettisoned (`cockpit.canopy_gone`);
+  (layout.motion canopy, `cockpit.canopy`), carried out of sight when it is jettisoned (`cockpit.canopy_gone`); and
+  its bow frame (`frame`, `bow()`), along the arch's bow inside the exterior's painted band, whose skin stands
+  `skin` in outside the bow and runs to the band's aft `edge`: a forward wall `gap` in aft of the arch's face with
+  a light seal on its face, each `depth` in deep from the skin; at each foot a deeper web with `holes` lightening
+  holes; a lip along the edge; a cable bundle on P-clamps from one foot over the crown, with leads to the fittings
+  it feeds; the feet standing on the sill at WL `foot`. The band between wall and lip is the exterior's own skin;
 - `arch`: the windscreen's arch inside its aft edge (`bow`, foot to foot): a face hanging `depth` in from the bow
   square to it in the plane the bow leans in, an inner face running straight forward from the face's inner edge to
   the glass line (`glass`, the windscreen a little forward of the bow) and closing up to the glass there, with a
-  row of domed bolt heads `along` its run facing into the cockpit, both legs carried down to WL `foot`, and the
-  canopy bow's forward face lying on the arch's face between the bow's feet, riding the canopy;
-- `glareshield`, `hud`, `stick` (pitch and roll joints about a pivot below its fitting, flown from the hands, and
+  row of domed bolt heads `along` its run facing into the cockpit, both legs carried down to WL `foot`; the
+  canopy's bow frame lies on its face while the canopy is shut;
+- `glareshield` (its top stopping on the windscreen's base at FS `end` each side, so the corner by the arch's
+  foot stays open), `hud` (its posts, its glass, and its video `camera` lying across on its clamp, the camera's
+  corners and rims written to the points file (`cockpit.camera`): the engine cuts their outline on the screen out of
+  the glass's clip, hiding the symbology behind the camera and not beside it, and the window (`cockpit.window`)
+  looks past it), `stick` (pitch and roll joints about a pivot below its fitting, flown from the hands, and
   its grip's `switches`, each placed by its share up the grip and its side), and `throttles`, each grip a cast body lofted from its side, end and plan
   outlines on its stem (`hull`). A grip's `lever` makes it the joint `throttle_<name>`, swung through its
   `slot` about a pivot below where it crosses at `rest` (a stop's drive value), the grip square on it; each
