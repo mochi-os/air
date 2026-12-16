@@ -236,7 +236,7 @@ describe('an ejection in a match', () => {
   function landed(o: { multiplayer: boolean; ejected: boolean; wire: boolean }) {
     for (const [name, text] of [['abandoned', abandoned], ['the trap', trap], ['the bolter', bolter]]) expect(text, name).not.toBe('')
     return new Function('o', `const MULTIPLAYER=o.multiplayer, ejected=o.ejected, ended=[], notices=[];
-      const pass_end=(why)=>ended.push(why), notice=(n)=>notices.push(n), translate=(t)=>t, grade_text=()=>"OK", recoach=()=>{}, hint=()=>{}, HINT={}, mission_start=()=>"case1", ship_downwind=()=>0;
+      const pass_end=(why)=>ended.push(why), notice=(n)=>notices.push(n), translate=(t)=>t, grade_text=()=>"OK", mission_start=()=>"case1";
       const ownship={ grounded:false, trapped:false, hookTarget:1, touch:{ deck:true, t:0 }, speed:70 }, sim_time=1, wire=o.wire?2:-1;
       let prev_wire=-1, prev_wow=true;
       ${abandoned}${trap}${bolter}
@@ -262,11 +262,11 @@ describe('an ejection in a match', () => {
     for (const [name, text] of [['abandoned', abandoned], ['the LSO watch', watch]]) expect(text, name).not.toBe('')
     const steps = [{ along: 900, dev: 0 }, { along: 600, dev: 0 }, { along: 400, dev: o.low ? -1 : 0 }, { along: -100, dev: o.low ? -1 : 0 }]
     return new Function('o', 'steps', `const MULTIPLAYER=o.multiplayer, ended=[], radios=[]; let ejected=false, sim_time=0, step=null;
-      const carrier_ols={ ramp:-20 }, deck_closed=false, HOOK_AFT=-5, GROOVE={ slope:3.5 }, D2R=Math.PI/180, HINT={};
+      const carrier_ols={ ramp:-20 }, deck_closed=false, HOOK_AFT=-5, GROOVE={ slope:3.5 }, D2R=Math.PI/180;
       const ownship={ trapped:false, hook:1, gear:0, speed:70, aoa:8, vely:-3, pos:{}, waving:false, groove:false, ended:false, grounded:false, pass:null, closing:null };
       const ols_dev=()=>({ along:step.along, dist:Math.abs(step.along), lat:0, dev:step.dev });
       const pass_start=()=>({}), pass_sample=()=>{}, pass_ramp=()=>{}, pass_end=(why)=>{ ended.push(why); ownship.ended=true; };
-      const radio=(r)=>radios.push(r), translate=(t)=>t, recoach=()=>{}, hint=()=>{}, mission_start=()=>"case1", ship_groove=()=>0;
+      const radio=(r)=>radios.push(r), translate=(t)=>t, mission_start=()=>"case1";
       ${abandoned}
       steps.forEach((s,k)=>{ step=s; sim_time=k; if(k===2&&o.pull) ejected=true;
         ${watch}

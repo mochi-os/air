@@ -1637,17 +1637,6 @@ describe('what a replay draws is recorded', () => {
       ['1', null, '0', null, '1']
     )
   })
-
-  it('writes the coaching as it changes, and its clearing', () => {
-    const text = lines([
-      { coach: ['Gear down', 'Hook down'] },
-      { coach: ['Gear down', 'Hook down'] },
-      { coach: [] },
-    ])
-    expect(text[0]).toContain(',Coach=Gear down;Hook down')
-    expect(text[1]).not.toContain('Coach=')
-    expect(text[2]).toMatch(/,Coach=(,|$)/)
-  })
 })
 
 describe('a multiplayer remote is recorded, not just tracked (#163/#164)', () => {

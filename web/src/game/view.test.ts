@@ -338,10 +338,10 @@ describe("the views' options", () => {
     expect(['full', 'edge', 'clean', 'bare'].map((o) => shown('hud', o))).toEqual([true, true, true, false])
     expect(['cockpit', 'chase', 'weapon'].map((v) => shown(v, 'bare'))).toEqual([true, true, true])
   })
-  it('leaves the edge display, the coaching, the radio and the banners as the overlay says', () => {
+  it('leaves the edge display, the radio and the banners as the overlay says', () => {
     const draw = lift('draw_hud')
     expect(draw).toContain('const furnished=!authentic&&overlay_shows(overlay,"edge");')
-    for (const gate of ['if(furnished){ hctx.save(); hctx.setTransform(screen); const tgx=30', 'if(furnished){   // hud-view furniture', 'if(furnished){   // the beacons', 'if(!furnished) hud_stack.left=[];', 'if(furnished){   // stores furniture', 'if(!authentic&&messages_shown()&&(comms.length||', 'net_notice_t<=0 && messages_shown() && ', 'if(net_notice_t<=0&&cfg.hints===false&&messages_shown())'])
+    for (const gate of ['if(furnished){ hctx.save(); hctx.setTransform(screen); const tgx=30', 'if(furnished){   // hud-view furniture', 'if(furnished){   // the beacons', 'if(!furnished) hud_stack.left=[];', 'if(furnished){   // stores furniture', 'if(!authentic&&messages_shown()&&comms.length)', 'net_notice_t<=0 && messages_shown() && ', 'if(net_notice_t<=0&&messages_shown())'])
       expect(draw, gate).toContain(gate)
     expect(draw).toContain('(cfg.view!=="hud"||(boresight<0.44&&overlay_shows(overlay,"symbology")))') // the HUD itself
     expect(source).toContain('if(net_notice_t>0){ net_notice_t-=dt; if(messages_shown()) hud_message(net_notice); }') // the notices, their time running on

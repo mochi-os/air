@@ -310,8 +310,8 @@ describe('the waveoff', () => {
 
   it('has PADDLES call it on the radio once, as the call begins', () => {
     expect(call).not.toBe('')
-    const run = (frames: number) => new Function('frames', `const comms=[], ownship={ waving:false, waved:false }, wave=true, deck_closed=false, HINT={ abort:'a', wave:'w' };
-      const sim_time=1, radio=(text)=>comms.push(text), translate=(t)=>t, pass_end=()=>{}, recoach=()=>{}, mission_start=()=>'carrier', hint=()=>{}, ship_groove=()=>90;
+    const run = (frames: number) => new Function('frames', `const comms=[], ownship={ waving:false, waved:false }, wave=true, deck_closed=false;
+      const sim_time=1, radio=(text)=>comms.push(text), translate=(t)=>t, pass_end=()=>{}, mission_start=()=>'carrier';
       for(let i=0;i<frames;i++){ const calling=ownship.waving; ownship.waving=false;   // as the watch steps it: the call cleared, and judged against the last step's
         ${call}
       }
@@ -321,8 +321,8 @@ describe('the waveoff', () => {
   })
 
   it('ends the pass as a foul deck when the ship has closed it, and as the pilot\'s wave-off when not', () => {
-    const ended = (closed: boolean) => new Function('closed', `const ended=[], ownship={ waving:false, waved:false }, wave=true, deck_closed=closed, HINT={ abort:'a', wave:'w' };
-      const sim_time=1, radio=()=>{}, translate=(t)=>t, pass_end=(e)=>ended.push(e), recoach=()=>{}, mission_start=()=>'case1', hint=()=>{}, ship_groove=()=>90, calling=false;
+    const ended = (closed: boolean) => new Function('closed', `const ended=[], ownship={ waving:false, waved:false }, wave=true, deck_closed=closed;
+      const sim_time=1, radio=()=>{}, translate=(t)=>t, pass_end=(e)=>ended.push(e), mission_start=()=>'case1', calling=false;
       ${call}
       return ended;`)(closed) as string[]
     expect(ended(true)).toEqual(['foul'])
@@ -504,12 +504,12 @@ describe("the LSO's wave-off call", () => {
     const world = new Function(
       'ownship',
       'calls',
-      `const carrier_ols = { ramp: 0 }, GROOVE = { slope: 3.5 }, D2R = Math.PI / 180, HOOK_AFT = 9, deck_closed = false, HINT = { wave: 'wave', abort: 'abort' }
+      `const carrier_ols = { ramp: 0 }, GROOVE = { slope: 3.5 }, D2R = Math.PI / 180, HOOK_AFT = 9, deck_closed = false
        const abandoned = () => false // a pilot in his jet (midair.test.ts has the one who left)
        let sim_time = 0
        const ols_dev = () => ({ along: 900, lat: 0, dist: 900, dev: 0 })
        const pass_start = () => ({}), pass_end = () => {}, pass_sample = () => {}, pass_ramp = () => {}
-       const radio = (line) => calls.push(line), translate = (s) => s, recoach = () => {}, hint = () => {}, mission_start = () => 'case1', ship_groove = () => 0
+       const radio = (line) => calls.push(line), translate = (s) => s, mission_start = () => 'case1'
        return (dt) => { sim_time += dt; ${watch} }`
     )(ownship, calls) as (dt: number) => void
     for (let k = 0; k < 120; k++) world(1 / 60) // two seconds of a wave-off that holds

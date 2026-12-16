@@ -89,10 +89,10 @@ describe('seedStart', () => {
   })
 })
 
-// The config's shipped-key invariants (#116). `hints` was read at five sites in
-// the engine and shipped as a Settings switch while being absent from both the
-// MissionConfig interface and DEFAULT_CONFIG. Nothing caught it: the interface
-// carries a catch-all index signature, and engine.ts opens with @ts-nocheck.
+// The config's shipped-key invariants (#116): a key read by the engine and
+// shipped as a Settings switch was once absent from both the MissionConfig
+// interface and DEFAULT_CONFIG, and nothing caught it: the interface carries a
+// catch-all index signature, and engine.ts opens with @ts-nocheck.
 describe('DEFAULT_CONFIG', () => {
   it('no longer carries the Distance LOD switch (#3): distance stages and spotting dots are the same for every player', () => {
     expect(DEFAULT_CONFIG).not.toHaveProperty('lod')
@@ -104,18 +104,9 @@ describe('DEFAULT_CONFIG', () => {
     expect(DEFAULT_CONFIG.end).toBe('06')
   })
 
-  it('declares hints, defaulted ON', () => {
-    // A COMPILE-TIME assertion, and it needs to be: MissionConfig carries a
-    // catch-all index signature, so DEFAULT_CONFIG type-checks whether or not
-    // `hints` is declared, and vitest strips types rather than checking them.
-    // This binding only compiles if the interface narrows hints to boolean --
-    // `tsc -b`, which the build runs, is what enforces it.
-    const declared: boolean = DEFAULT_CONFIG.hints
-    expect(declared).toBe(true)
-
-    // Every consumer tests `cfg.hints !== false`, so ON is what the undeclared
-    // key already meant; the declaration must not quietly change it.
-    expect(DEFAULT_CONFIG.hints).toBe(true)
+  it('no longer carries the flight hints switch: the game coaches nothing', () => {
+    expect(DEFAULT_CONFIG).not.toHaveProperty('hints')
+    expect(TAB_FIELDS.general).not.toContain('hints')
   })
 
   it('holds no undefined value', () => {

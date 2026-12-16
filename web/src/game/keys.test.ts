@@ -636,21 +636,16 @@ describe('the prompts that name a key', () => {
   const engine = read('./engine.ts')
   const key_of = /\nfunction key_of\(action\)\{[^\n]*\n/.exec(engine)?.[0] ?? ''
   // translate as the engine's: the catalogue key with its placeholders filled
-  const run = (code: string, keys: Record<string, string>) => new Function('pretty', 'KEYS', 'keys', `const cfg={ keys, hints:false }, translate=(t,v)=>t.replace(/\\{(\\w+)\\}/g,(_,n)=>v[n]), shown=[];
-    const hud_message=(t)=>shown.push(t), launch_status=()=>2, net_notice_t=0, messages_shown=()=>true, mctx={ fillText:(t)=>shown.push(t) }, hinted={ }, HINT={ salute:"Hand off stick; press {key} to salute and launch", tension:"" }, hint=(k,v)=>shown.push(translate(k,v));
+  const run = (code: string, keys: Record<string, string>) => new Function('pretty', 'KEYS', 'keys', `const cfg={ keys }, translate=(t,v)=>t.replace(/\\{(\\w+)\\}/g,(_,n)=>v[n]), shown=[];
+    const hud_message=(t)=>shown.push(t), launch_status=()=>2, net_notice_t=0, messages_shown=()=>true, mctx={ fillText:(t)=>shown.push(t) };
     ${key_of} ${code} return shown;`)(pretty, KEY_DEFAULTS, keys) as string[]
-  const banner = /\n\tif\(net_notice_t<=0&&cfg\.hints===false&&messages_shown\(\)\)\{[^\n]*\n/.exec(engine)?.[0] ?? ''
+  const banner = /\n\tif\(net_notice_t<=0&&messages_shown\(\)\)\{[^\n]*\n/.exec(engine)?.[0] ?? ''
   const map = /mctx\.fillText\(translate\("\{key\} to close"[^;]*;/.exec(engine)?.[0] ?? ''
-  const salute = /if\(ls===2\)\{ delete hinted\[HINT\.tension\]; hint\(HINT\.salute[^\n]*?\); \}/.exec(engine)?.[0] ?? ''
 
   it('names the launch key in the catapult banner, as bound', () => {
     expect(banner).not.toBe('')
     expect(run(banner, {})).toEqual(['PRESS ENTER TO LAUNCH'])
     expect(run(banner, { launch: 'Space' })).toEqual(['PRESS SPACE TO LAUNCH'])
-  })
-  it('names the launch key in the salute line, as bound', () => {
-    expect(salute).not.toBe('')
-    expect(run('const ls=2; ' + salute, { launch: 'KeyL' })).toEqual(['Hand off stick; press L to salute and launch'])
   })
   it('names the map key in the map\'s close prompt, as bound', () => {
     expect(map).not.toBe('')

@@ -335,6 +335,26 @@ describe('the picture at a BVR start', () => {
   })
 })
 
+// The bearings the radio gives read against the north the displays read (#152): magnetic with HDG MAG, the
+// system's choice at power up, so a bearing called is what the HUD's scale shows, as the ship's BRC and the
+// field's painted numbers are; true with HDG TRUE. compass() is run on the real navigation module.
+describe("the radio's bearings against the displays' north", () => {
+  const start = source.indexOf('function compass(dx,dz)')
+  const compass = new Function('navigate', 'nav', `${source.slice(start, source.indexOf('\n', start))} return compass;`)
+  const D = Math.PI / 180
+  const read = (magnetic: boolean, variation: number, dx: number, dz: number) => (compass({ shown }, { magnetic, variation: variation * D }) as (dx: number, dz: number) => string)(dx, dz)
+  it('gives the bearing magnetic with HDG MAG: due east with 7° of easterly variation is 083', () => {
+    expect(start).toBeGreaterThan(0)
+    expect(read(true, 7, 1, 0)).toBe('083°')
+    expect(read(true, -10.8, 0, -1)).toBe('011°') // north, at Norfolk's westerly variation
+    expect(read(true, 7, 0.12, -1)).toBe('360°') // 6.8° true: magnetic north reads 360, never 000
+  })
+  it('gives it true with HDG TRUE', () => {
+    expect(read(false, 7, 1, 0)).toBe('090°')
+    expect(read(false, 7, 0, 1)).toBe('180°')
+  })
+})
+
 // The radio menu (#323): the radio key opens it over whatever view is up, the
 // look keys up and down pick a call, the acquire key sends it, and Escape or
 // the radio key close it. BOGEY DOPE asks AWACS where the bandit is, and AWACS

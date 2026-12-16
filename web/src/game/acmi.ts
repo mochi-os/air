@@ -302,7 +302,6 @@ interface Flight {
   probe?: number // refuelling probe, 0 stowed .. 1 out
   damage?: number[] // the core's per-element losses, then the three gear struts and the eight jammed channels, 0..1
   eject?: boolean // this life ended in the seat
-  coach?: string[] // the coaching slot's rows as shown, none when it is empty
   radio?: string[] // radio and chat lines raised on this sample, each "#colour text" or text alone
   notice?: string[] // centre banners raised on this sample
 }
@@ -811,10 +810,6 @@ export function writer(): (sample: Sample, out: string[]) => void {
           if (held.get(`${o.id}:Eject`) === '1') line += ',Eject=0'
           held.delete(`${o.id}:Eject`)
         } else if (changed('Eject', '1')) line += ',Eject=1'
-        if (d.coach !== undefined) {
-          const value = list(d.coach)
-          if (changed('Coach', value)) line += `,Coach=${value}`
-        }
         if (d.radio && d.radio.length) line += `,Radio=${list(d.radio)}`
         if (d.notice && d.notice.length) line += `,Notice=${list(d.notice)}`
         // Written as it moves and not while it rests, like the configuration.
