@@ -398,11 +398,12 @@ describe('the state-driven switches', () => {
 const pressfn = /\nfunction pit_press\(action,direction\)\{ const d=[\s\S]*?\n\t\} \}\n/.exec(source)?.[0] ?? ''
 const indexfn = /\nfunction index_step\(index,direction\)\{[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
 const crankfn = /\nfunction canopy_crank\(d\)\{[^\n]*\n[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
+const footingfn = /\nfunction footing_speed\(\)\{[^\n]*\n[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
 const saritrim = /\nconst SARI_TRIM=[^\n]*\n/.exec(source)?.[0] ?? ''
 const handlefn = /\nfunction handle_down\(st\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
 const foldfn = /\nconst FOLD_HANDLE=[^\n]*\nlet fold_handle="lock";\nfunction fold_set\(handle\)\{[^\n]*\n(?:\/\/[^\n]*\n)*function fold_turn\(d\)\{[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
 interface Pit {
-  squish?: number; speed?: number; ground?: boolean; canopyTarget?: number; foldTarget?: number; gearTarget?: number; hookTarget?: number
+  squish?: number; speed?: number; deck?: number; ground?: boolean; canopyTarget?: number; foldTarget?: number; gearTarget?: number; hookTarget?: number
   probeTarget?: number; lights?: boolean; parking?: boolean; alt_radar?: boolean; declutter?: number; fuel_dump?: boolean; sil?: boolean
   hook_bypass?: string; flap_select?: number; peak_g?: number; index?: number; on?: boolean; bingo?: boolean; fuellow?: boolean
   exterior?: Partial<Panel>; handle?: string; fold?: number; gone?: boolean; essential?: boolean; armed?: boolean; canopy?: number; trim?: number; cranked?: boolean
@@ -413,14 +414,16 @@ interface Pressed {
   exterior: Panel; clicked: number; handle: string; sari: number; trim: number; pulled: number; gone: boolean; cranked: boolean; armed: boolean
 }
 function press(action: string, direction: number, state: Pit = {}): Pressed {
-  if (!pressfn || !foldfn || !saritrim || !handlefn) throw new Error('pit_press, the fold handle, the gear handle\'s reading or the standby attitude indicator\'s trim not found in engine.ts')
+  if (!pressfn || !foldfn || !saritrim || !handlefn || !footingfn) throw new Error('pit_press, the fold handle, the gear handle\'s reading, the standby attitude indicator\'s trim or footing_speed not found in engine.ts')
   const run = new Function('action', 'direction', 'state', 'panel', 'STROBE', `
-    const exterior={ ...panel, ...state.exterior }, ownship={ squish:state.squish??1, speed:state.speed??0, canopy:state.canopy??0, canopyTarget:state.canopyTarget??0, foldTarget:state.foldTarget??0, gearTarget:state.gearTarget??0, hookTarget:state.hookTarget??0, probeTarget:state.probeTarget??0, lights:!!state.lights, grounded:state.ground??true };
+    const way=state.deck??0, over=state.speed??0;   // the ship's way along x, and the jet's speed over her deck: its speed over the sea is the two together
+    const flight_footing=(x,y,z)=>x===1&&y===2&&z===3?{ x:way, y:0, z:0 }:{ x:0, y:0, z:0 };   // the deck's velocity, where the jet stands
+    const exterior={ ...panel, ...state.exterior }, ownship={ squish:state.squish??1, speed:Math.abs(way+over), velx:way+over, vely:0, velz:0, pos:{ x:1, y:2, z:3 }, canopy:state.canopy??0, canopyTarget:state.canopyTarget??0, foldTarget:state.foldTarget??0, gearTarget:state.gearTarget??0, hookTarget:state.hookTarget??0, probeTarget:state.probeTarget??0, lights:!!state.lights, grounded:state.ground??true };
     let canopy_gone=!!state.gone, cranked=!!state.cranked, seat_armed=state.armed??true; const buses={ essential:state.essential??true };
     let gear_emergency=!!state.emergency, parking=!!state.parking, alt_radar=!!state.alt_radar, declutter=state.declutter??0, fuel_dump=!!state.fuel_dump, hook_bypass=state.hook_bypass??"carrier", flap_select=state.flap_select??0, flap_armed=0, peak_g=state.peak_g??1, law_index=state.index??200, radalt_on=state.on??true, radalt_test=-Infinity, radalt_greet=false, lights_clicked=-Infinity, sari_clicked=-Infinity, sari_trim=state.trim??0, sari_pulled=-Infinity;
     const D2R=Math.PI/180; ${saritrim}
     const THREE={MathUtils:{clamp:(v,lo,hi)=>Math.min(hi,Math.max(lo,v))}}, RADAR={ sil:!!state.sil }, bingo_low=()=>!!state.bingo, fuel_low=()=>!!state.fuellow, sim_time=10, glance=10, notices=[], notice=(t)=>notices.push(t), translate=(t)=>t, on_ground=()=>state.ground??true, masters=[], set_master=(m)=>masters.push(m);
-    ${handlefn} ${pressfn} ${indexfn} ${foldfn} ${crankfn}
+    ${handlefn} ${pressfn} ${indexfn} ${foldfn} ${crankfn} ${footingfn}
     fold_handle=state.handle??"lock"; ownship.fold=state.fold??0;
     pit_press(action, direction);
     return { ownship, parking, alt_radar, declutter, fuel_dump, hook_bypass, flap_select, flap_armed, sil:RADAR.sil, notices, masters, peak_g, index:law_index, on:radalt_on, greet:radalt_greet, test:radalt_test, exterior, clicked:lights_clicked, handle:fold_handle, sari:sari_clicked, trim:sari_trim, pulled:sari_pulled, gone:canopy_gone, cranked, armed:seat_armed };`)
@@ -599,6 +602,18 @@ describe('the clickable switches', () => {
     expect([turn('lock', 0), turn('fold', 0, 1), turn('hold', 0, 0.5), turn('spread', 0), turn('spread', 0, 0.5)]).toEqual([['fold', 1], ['spread', 0], ['spread', 0], ['lock', 0], ['spread', 0]])
     expect(press('fold', -1, { speed: 20 }).notices).toEqual(['WINGS LOCKED'])
     expect(press('fold', -1, { speed: 20 }).handle).toBe('lock')
+  })
+
+  // Taxi speeds are over the deck: a ship under way carries a jet on it at her
+  // own way, up to 30 kt (15.4 m/s), and on a calm day she makes 28 kt (14.4 m/s)
+  // for the wind over her deck.
+  it('open the canopy, crank it and fold the wings on the deck of a ship under way, judging taxi speed over her deck', () => {
+    expect(press('canopy', 1, { deck: 15.4 }).ownship.canopyTarget).toBe(1) // chocked on her deck at her top speed
+    expect(press('canopy', 1, { deck: 14.4, speed: 1 }).ownship.canopyTarget).toBe(1) // taxiing forward at a walk on a calm day
+    expect(press('canopy.crank', -1, { deck: 15.4 }).ownship.canopyTarget).toBeCloseTo(0.05)
+    expect(press('fold', -1, { deck: 15.4 }).handle).toBe('spread')
+    expect(press('canopy', 1, { deck: 2.6, speed: 15 }).notices).toEqual(['CANOPY LOCKED']) // past taxi speed over her deck
+    expect(press('fold', -1, { deck: 2.6, speed: 15 }).notices).toEqual(['WINGS LOCKED'])
   })
 
   it('step the reject switch down to REJ 2 and up to NORM without wrapping, and cycle it from the key', () => {

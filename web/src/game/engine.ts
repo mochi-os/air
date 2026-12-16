@@ -1902,7 +1902,7 @@ function check_seat(){ return !seat_armed&&!!ownship.grounded&&!secured[1]&&(own
 let canopy_gone=false;
 let cranked=false;   // the canopy last moved by the crank, which leaves the canopy switch at HOLD
 function canopy_crank(d){ if(canopy_gone) return;
-	if(!((ownship.squish??0)>0.5&&ownship.speed<15)){ notice(translate("CANOPY LOCKED")); return; }
+	if(!((ownship.squish??0)>0.5&&footing_speed()<15)){ notice(translate("CANOPY LOCKED")); return; }
 	ownship.canopyTarget=THREE.MathUtils.clamp((cranked?ownship.canopyTarget??0:ownship.canopy??0)-0.05*d,0,1); cranked=true; }   // a turn made before the canopy catches up adds to the last (#339); the first from where the canopy stands
 const D2R=Math.PI/180;
 // fleet: aircraft name -> { proto, rig:[{clip, t0, t1, drive, min, max, flip}] } once loaded.
@@ -8728,8 +8728,8 @@ if(DEV_MODE) (dev_global as any).dev_pages=()=>Object.fromEntries(DDI_ORDER.map(
 function pit_press(action,direction){ const d=direction||0;
 	switch(action){
 	case "canopy": if(canopy_gone||!buses.essential) break;   // the canopy's actuator runs on the essential bus; gone, it has nothing to drive (#113)
-		if((ownship.squish??0)>0.5 && ownship.speed<15){ cranked=false; ownship.canopyTarget=d>0?1:d<0?0:(ownship.canopyTarget??0)>0.5?0:1; } else notice(translate("CANOPY LOCKED")); break;   // ground only, taxi speeds (NATOPS 2.15.1.1.1); up is OPEN, down is CLOSE
-	case "fold": if((ownship.squish??0)>0.5 && ownship.speed<15) fold_turn(d); else notice(translate("WINGS LOCKED")); break;   // counterclockwise to FOLD, clockwise to SPREAD (NATOPS 2.11.1)
+		if((ownship.squish??0)>0.5 && footing_speed()<15){ cranked=false; ownship.canopyTarget=d>0?1:d<0?0:(ownship.canopyTarget??0)>0.5?0:1; } else notice(translate("CANOPY LOCKED")); break;   // ground only, taxi speeds (NATOPS 2.15.1.1.1); up is OPEN, down is CLOSE
+	case "fold": if((ownship.squish??0)>0.5 && footing_speed()<15) fold_turn(d); else notice(translate("WINGS LOCKED")); break;   // counterclockwise to FOLD, clockwise to SPREAD (NATOPS 2.11.1)
 	case "brake.parking":   // the emergency/parking brake handle (2.10.3.3, 2.10.3.4): out to its detent is EMERG, out and turned PARK. A click steps it, out on the right button and in on the left; the key toggles PARK
 		if(d===0){ parking=!parking; pulled=false; }
 		else { const at=THREE.MathUtils.clamp((parking?2:pulled?1:0)+(d>0?1:-1),0,2); parking=at===2; pulled=at===1; }
@@ -11398,10 +11398,10 @@ function sync_core(out){   // core state -> the ownship object every consumer re
 	ownship.launching=core_catapult>=0&&core_stroke>=0;
 	const wire=out[STATE.wire];
 	if(wire>=0&&prev_wire<0&&!abandoned()){ ownship.trapped=true; ownship.wire=wire+1; pass_end("trap"); ownship.turned=false; ownship.taxied=false; notice(grade_text(ownship.grade)+", "+translate(ownship.wire+" WIRE"), 8); }   // a jet its pilot has left in a match flies no pass: no grade, no wire called
-	if(!MULTIPLAYER&&ownship.trapped&&!ownship.turned&&ownship.speed<0.5){ ownship.turned=true;   // chocked and chained: the deck crew turn the jet around and service it (#128). Single player only: in a match the server holds the rounds and the fuel, and rearms only at a spawn
+	if(!MULTIPLAYER&&ownship.trapped&&!ownship.turned&&footing_speed()<0.5){ ownship.turned=true;   // chocked and chained: the deck crew turn the jet around and service it (#128). Single player only: in a match the server holds the rounds and the fuel, and rearms only at a spawn
 		ownship.rounds=MAGAZINE; ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||loadout()).length; dispenser_fill(ownship); rearm_order(ownship); update_rails(ownship,ownship.msl);
 		const b=flight_get(); b[STATE.fuel]=FUEL(); external_fill(b); flight_set(b); }   // the deck crew top the externals too — every spawn and service is a full-tank fill (#17)
-	if(ownship.turned&&!ownship.taxied&&ownship.speed>4){ ownship.taxied=true; notice(translate("REARMED")); }   // announce the rearm only once the player TAXIES clear of the trap — so it never lands on top of the LSO grade at the stop (#72)   // end the LSO grade banner so REARMED replaces it cleanly instead of overprinting it (#72)
+	if(ownship.turned&&!ownship.taxied&&footing_speed()>4){ ownship.taxied=true; notice(translate("REARMED")); }   // announce the rearm only once the player TAXIES clear of the trap — so it never lands on top of the LSO grade at the stop (#72)   // end the LSO grade banner so REARMED replaces it cleanly instead of overprinting it (#72)
 	else if(wire<0&&prev_wire>=0){ ownship.trapped=false; }
 	prev_wire=wire;
 	// Airfield service: a full stop on a paved strip after a flight rearms and
@@ -11414,6 +11414,14 @@ function sync_core(out){   // core state -> the ownship object every consumer re
 		ownship.rounds=MAGAZINE; ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||loadout()).length; dispenser_fill(ownship); rearm_order(ownship); update_rails(ownship,ownship.msl);
 		const b=flight_get(); b[STATE.fuel]=FUEL(); external_fill(b); flight_set(b); }
 }
+// footing_speed is the jet's speed over the surface under it, what "stopped"
+// and "taxi speed" mean on deck: a ship under way (5 to 30 kt, never stopped)
+// carries a jet chocked on her deck at her own way. Over the sea and on land
+// it is the jet's own speed. Before the core's first step the jet has only its
+// spawn's speed, which is already over the surface (flight_push).
+function footing_speed(){ if(ownship.velx===undefined) return ownship.speed;
+	const f=flight_footing(ownship.pos.x,ownship.pos.y,ownship.pos.z);
+	return Math.hypot(ownship.velx-f.x,ownship.vely-f.y,ownship.velz-f.z); }
 function on_strip(p){   // point inside any paved capsule (the airfield strips; the carrier deck is not one)
 	for(const c of physics_strips){ const dx=c.b[0]-c.a[0], dz=c.b[1]-c.a[1], len=dx*dx+dz*dz;
 		const t=len>0?THREE.MathUtils.clamp(((p.x-c.a[0])*dx+(p.z-c.a[1])*dz)/len,0,1):0;
