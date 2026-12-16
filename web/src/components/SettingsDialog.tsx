@@ -1445,19 +1445,6 @@ function GeneralPanel({
         />
       </div>
 
-      {/* Coaching through the comms area as you fly — the carrier recovery
-          procedures first (#70). On by default: the players who need it most
-          never find a buried toggle, and it only speaks on approach. */}
-      <div>
-        <SwitchRow
-          id='hints'
-          tight
-          label={<Trans>Flight hints</Trans>}
-          checked={config.hints !== false}
-          onChange={(v) => set('hints', v)}
-        />
-      </div>
-
       <div>
         <SwitchRow
           id='record'
@@ -1537,8 +1524,8 @@ export function SettingsDialog({
                 // no default to reset TO, and assigning undefined is worse than
                 // doing nothing: JSON.stringify drops the key, config/save
                 // upserts only what arrives, and the stored row silently keeps
-                // its old value while the switch shows the opposite (#116 —
-                // `hints` shipped that way). Leave it alone instead.
+                // its old value while the switch shows the opposite (#116).
+                // Leave it alone instead.
                 if (DEFAULT_CONFIG[field] === undefined) continue
                 next[field] = DEFAULT_CONFIG[field]
               }

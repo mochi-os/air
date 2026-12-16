@@ -3020,7 +3020,7 @@ const REPEAT_GLASS="rgba(0,0,0,0.3)";   // smoked glass behind the panel: the wo
 let overlay=overlay_load(cfg);
 function repeat_size(){ return Math.round(Math.min(HW,HH)*0.30); }
 function repeat_shown(){ return overlay_shows(overlay,"panel")&&!map_on; }   // the HUD view's SA panel is up: the overlay has it, and the map is down
-function messages_shown(){ return cfg.view!=="hud"||overlay_shows(overlay,"messages"); }   // the passing messages (the centre banners, the radio and chat, the coaching) are drawn: everywhere but the HUD view's bare overlay
+function messages_shown(){ return cfg.view!=="hud"||overlay_shows(overlay,"messages"); }   // the passing messages (the centre banners, the radio and chat) are drawn: everywhere but the HUD view's bare overlay
 // overlay_press: the HUD key pressed in the HUD view steps the overlay on, and saves what the next flight keeps.
 function overlay_press(source){ overlay=overlay_next(overlay); view_note("overlay",overlay,source);
 	const kept=overlay_kept(overlay); if(cfg.overlay!==kept){ cfg.overlay=kept; if(on_config) on_config({ overlay:kept }); } }
@@ -7450,7 +7450,7 @@ function homeward(p){ return earth_point(theatre.charting,{ x:p.x, y:p.y??0, z:p
 // homeward_into is homeward written into out, for the paths that run every frame or world step and must not
 // allocate; each caller keeps its own out.
 function homeward_into(p,out){ return earth_placed(theatre.charting,p.x,p.y??0,p.z,out); }
-const _papi_home={ x:0, y:0, z:0 }, _runway_home={ x:0, y:0, z:0 }, _watch_home={ x:0, y:0, z:0 };
+const _papi_home={ x:0, y:0, z:0 };
 const _papi_deck={ dark:false, closed:false, aboard:null }, _papi_aboard=[0,0];   // the deck as her lights show it (ship.ts Deck), filled each frame
 function chart_point(p){ return earth_point(theatre.charted,{ x:p.x, y:p.y??0, z:p.z }); }
 function worldward(p){ return earth_point(theatre.outward,{ x:p.x, y:p.y??0, z:p.z }); }
@@ -7560,7 +7560,7 @@ const PAPI_AT=320, PAPI_LIFT=0.75, TAKEOFF_AT=55;   // m: the PAPI's touchdown p
 const FINAL={ range:3, slope:3 }, GROOVE={ range:0.75, slope:3.5 };   // the approach starts (#133): NM from the touchdown, and the path's degrees - the PAPI's 3° and the lens's 3.5°
 let cold_start=false;   // this spawn is parked cold and dark (#133)
 // runway_use: the end in use (#133, cfg.end, 06 into the trades by default) as the airfield's start and roll-out
-// direction, the frame the takeoff and arrival hints, the approach coupler and the field marks work in.
+// direction, the frame the approach coupler and the field marks work in.
 function runway_use(ap){ const e=ap.ends[cfg.end==="24"?"24":"06"]; ap.start.x=e.x; ap.start.z=e.z; ap.dir.copy(e.dir); }
 function update_papi(p){ const flash=(sim_time*1000%520)<90;   // REIL: ~2 Hz synchronized white flash, on the world's clock as fast as it runs
 	const dark=cfg.tod!=="day";                                     // edge/threshold/REIL lit only when dark; PAPI is always on
@@ -8409,117 +8409,11 @@ function call_the_ball(){
 		return Math.abs(Math.atan2(s.lat,Math.max(s.along,1))*180/Math.PI)>4 || s.dev<-1; })();
 	const ball=clara?translate("CLARA"):translate("BALL");
 	radio((cfg.callsign||"701")+": "+translate("HORNET")+" "+ball+" "+hundreds.toFixed(1)+(atc_on&&atc_speed===null?" "+translate("AUTO"):"")); // i18n-format-ok: the ball call is radio phraseology, spoken the same way in every locale
-	hint(HINT.ball); }   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
-// The flight hints (#70): carrier recovery coaching through the comms area —
-// amber, no callsign, so advice never reads as radio. Every number is sourced
-// from CNATRA P-816 (CV Procedures FTI, section 204) with the Hornet's 8.1
-// alpha on-speed from NATOPS. Each hint fires AT its moment from its own
-// fuzzy window (range rings, altitude and speed bands, configuration state),
-// never as a strict sequence: a skipped phase blocks nothing, and the
-// per-circuit set re-arms after a bolter or wave-off so the next pattern is
-// coached again. Vocabulary lines teach a term once per mission at first
-// relevance. Each line is a catalogue message (GameCanvas.tsx HUD_MESSAGES),
-// which hint() translates whole, its live figures named as placeholders.
-const HINT={
-	wake:"Case I: fly up wake, {heading}, 800', 350 knots",
-	side:"Starboard side: hold 800'; break 1NM past bow",
-	brk:"Break: level turn, throttle idle, boards out, pull 1 g per 100 knots",
-	steady:"Boards in, throttle for 250 knots",
-	roll:"Roll out downwind: {heading}, 1.2NM abeam ship",
-	form:"Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed",
-	donut:"Trim for amber light beside HUD (8.1° AOA), power for height",
-	wing:"Downwind: level at 600', ship 1.2NM off wing",
-	abeam:"Stern abeam: bank 27-30\u00b0, start down at 250 FPM",
-	arc:"The 135: 350 FPM",
-	ninety:"The 90: 450', 500 FPM; quick look at ship",
-	forty:"The 45: 325-375', roll into groove, {heading}, fly ball with power",
-	final:"Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots",
-	needle:"HUD needles: hold glideslope and centreline",
-	slope:"Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM",
-	stack:"Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero",
-	push:"Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform",
-	floor:"Below 5000': keep FPM less than altitude",
-	level:"Platform: 2000 FPM, level at 1200'",
-	gate:"10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}",
-	check:"Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM",
-	ball:"Ball call: answer, fly ball to touchdown",
-	touch:"Touchdown: MIL power, not afterburner",
-	stop:"Throttle idle; hook up, lights off, fold wings, taxi clear",
-	wave:"Wave-off: full power, boards in, wings level, climb, {heading}",
-	bolt:"Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}",
-	// The Case III bolter/wave-off pattern (P-816 section 204): climb to 1,200'
-	// and turn downwind there, where the visual pattern's is flown at 600'.
-	abort:"Wave-off: full power, boards in, wings level, climb to 1200', {heading}",
-	miss:"Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}",
-	// #152: a bound control the device does not report is dropped in silence at
-	// the read, so a degraded stick flies the jet on its good axes while its
-	// hat and trigger send nothing. The Joystick tab marks WHICH rows, and it
-	// says so only to a pilot who already suspects the hardware and goes
-	// looking - the 2026-09-09 sortie was spent before anyone did. This is the
-	// moment that saves the recording: said once, at the start, pointing at
-	// the tab that names them rather than listing raw action keys here.
-	stick:"Some bound controls are not on this stick: check Settings, Joystick",
-	// The runway set (#91): field pattern coaching in the same voice. Numbers
-	// from the same doctrine family — HALF flap takeoff and FULL flap landing
-	// per NATOPS, the 600' field pattern, on-speed 8.1 alpha ashore as afloat.
-	// "Rotate at 140" rests on the measured minimum liftoff of 116-119 KCAS
-	// (TestRotateFlap): the model's rotation is tail-authority-limited and
-	// nearly weight-flat, so one honest number beats a fitted fiction.
-	lineup:"On runway: half flaps, run up to military power, brakes off",
-	rotate:"140 knots: rotate to 8° nose up",
-	cleanup:"Positive rate: gear up; flaps auto passing 250 knots",
-	depart:"Climb out: runway heading {heading}, 350 knots",
-	initial:"Initial: over runway, {heading}, 800', 350 knots",
-	downwind:"Roll out downwind: {heading}, 800', 1 NM abeam runway",
-	dirty:"Below 250 knots: gear, full flaps; descend to 600', slow to on-speed",
-	numbers:"Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM",
-	papi:"Final: runway heading {heading}, power for two red, two white on PAPI",
-	rollout:"Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake",
-	around:"Go around: full power, boards in, wings level, climb on {heading} to 600'",
-	// The catapult launch. The deck half of a carrier sortie had two centre
-	// banner prompts and no coaching at all, so the one thing about it a pilot
-	// cannot guess — that the jet flies ITSELF off the cat, and pulling makes
-	// it worse — was never taught. Power follows the same weight board the
-	// kneeboard reads (NATOPS 8.2.7): MAX is required at 45,000 lb and above,
-	// below it the technique is the pilot's choice and military is the call.
-	// The order is NATOPS 8.2.8's: left hand on the throttles and the stick left
-	// alone through the stroke, the jet rotating itself (a restrained stick
-	// invites PIO), gear and flaps once a positive rate of climb is established.
-	// The departure is CNATRA P-816's Case I: a clearing turn (right off the bow
-	// cats, left off the waist), then parallel the ship's course at 500' and 300
-	// knots to 7 DME, then climb on course.
-	tension:"Hooked up: run up to {power}, wipe out controls",
-	salute:"Hand off stick; press {key} to salute and launch",
-	flyaway:"Off the cat: hand off stick, let jet rotate 12\u00b0 nose up",   // NATOPS 8.3.6's "monitor rotation of the aircraft to 12° nose up": the law rotates the jet to the launch trim's reference AOA (fa18c.go Control.Capture), the pilot does not fly it
-	positive:"Positive rate: take stick, gear up, flaps auto",
-	bar:"On catapult: extend launch bar to hook up",   // a jet on a catapult with its bar up (#127): the crew hook up only a bar that is down
-	clearing:"Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles",
-	climb:"7 miles: climb on course",
-	// The cold start (#133), in NATOPS 7.2's order: power and the APU, the right engine first on the APU's air, its
-	// HYD 2 recharging the APU accumulator, then the left, then the INS.
-	battery:"Cold start: BATT switch ON, then APU switch ON",
-	crank:"APU READY: ENG CRANK R, right throttle to IDLE at 15% N2",
-	left:"Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2",
-	align:"Engines at idle: INS knob to {mode} to align",
-};
-const CIRCUIT=[HINT.brk,HINT.steady,HINT.roll,HINT.form,HINT.wing,HINT.abeam,HINT.arc,HINT.ninety,HINT.forty,HINT.slope,HINT.check,HINT.ball,HINT.touch,HINT.stop,HINT.wave,HINT.bolt,HINT.abort,HINT.miss];   // the per-circuit set: re-armed by a bolter or wave-off
-const LAUNCH=[HINT.tension,HINT.salute,HINT.flyaway,HINT.positive];   // the deck set up to the clean-up, retired on leaving the ship (#189); the departure's own lines end by the departure's rules, which run to 7 NM
-const RUNWAY=[HINT.brk,HINT.initial,HINT.downwind,HINT.dirty,HINT.numbers,HINT.ninety,HINT.papi,HINT.rollout,HINT.around];   // the field circuit (#91): re-armed by a go-around, so a touch-and-go session is coached every pattern
-// A line is read in HINT_DWELL seconds and then leaves the glass, unless it is
-// waiting on the pilot doing what it says - running up, the shot, the climb, the
-// clean-up, the takeoff roll, the break, the gear - which the sets track, and
-// which ends it or brings the next line.
-const HINT_DWELL=5;
-const WAITING=new Set([HINT.battery,HINT.crank,HINT.left,HINT.align,HINT.bar,HINT.tension,HINT.salute,HINT.flyaway,HINT.positive,HINT.lineup,HINT.rotate,HINT.cleanup,HINT.depart,HINT.rollout,HINT.brk,HINT.steady,HINT.dirty,HINT.form,HINT.stop]);
-let hinted={};
-// The pattern's roll-out headings (#90), from the live ship: the wake is the
-// hull course, the downwind its reciprocal, and the groove the angled deck's
-// landing line. Three digits, as the brief reads them, against the north the displays read (#152): magnetic
-// with HDG MAG, as the ship's BRC and the painted runway numbers are.
+}
+// compass: a heading in three digits, as a brief reads it, against the north the displays read (#152): magnetic
+// with HDG MAG, as the ship's BRC and the painted runway numbers are. ship_course is the hull's.
 function compass(dx,dz){ return String(Math.round((navigate.shown(nav,Math.atan2(dx,-dz))*180/Math.PI+360)%360)||360).padStart(3,"0")+"\u00b0"; }
 function ship_course(){ return compass(CARRIER_C,-CARRIER_S); }
-function ship_downwind(){ return compass(-CARRIER_C,CARRIER_S); }
-function ship_groove(){ const a=carrier_world(...SHIP.landing.line[0]), b=carrier_world(...SHIP.landing.line[1]); return compass(b.x-a.x,b.z-a.z); }
 // One pitch for every stacked HUD legend, and one function that lays a stack
 // out. Fixed per-row y values are what produced both the holes in the
 // configuration column and the odd 12 px step between the cautions and the
@@ -8531,298 +8425,6 @@ const hud_stack={pitch:STACK_PITCH,left:[],right:[]};   // dev (#186): what each
 function stack_draw(rows,x,base){ const laid=[]; let cy=base;
 	for(const [colour,text] of rows){ hctx.fillStyle=colour; hctx.fillText(text,x,cy); laid.push({text:String(text),y:cy,colour:String(colour)}); cy-=STACK_PITCH; }
 	return laid; }
-let hint_since=0;   // the wall time (glance) the slot's line went up, so a set can hold a line for a minimum read before the next replaces it: a read is the pilot's, not the sim's
-// Which set raised the slot's line, so a surface's retirement takes down only
-// its own: the break and the 90 are one key in the ship's pattern and the
-// field's, the two surfaces sit 11 NM apart, and each one's 6 NM retirement
-// cleared the other's break and 90 in the frame they went up. Lines raised
-// outside the sets (spawn briefs, bolter, wave-off, the ball) take the last set.
-let hinting="carrier", hint_set=null;
-let hint_rows=null, hint_key=null;   // the coaching slot (#70 round 2): ONE hint at a time, held on screen until the next replaces it — four fading rows at the spawn were unreadable mid-flight. hint_key is what it is showing, so a set that has ended can take its own line down without touching another's (#189)
-// Coaching is free flight's. A joust, and every multiplayer match, which runs
-// as one, is a fight: the pattern lines read a low turn over the field as a
-// circuit, and the bolter and wave-off lines a recovery nothing briefed. The
-// stick line is about the hardware, not the flying, and a fight is where a
-// dead trigger costs most, so it stands in every mission.
-function hint(key,values){ if(cfg.hints===false||hinted[key]||(mission_start()==="joust"&&key!==HINT.stick)) return; hinted[key]=1;
-	// One row where it fits; the longer teachings wrap at clause marks to at
-	// most two. The slot never fades, so there is no clock to outrun.
-	// The line is translated whole, then split: the constant is the catalogue
-	// key as well as the dedup key, and a line that carries a live figure (a
-	// roll-out heading, #90) names it as a placeholder the values fill.
-	const rows=[]; let line="";
-	for(const part of translate(key,values).split("; ")){
-		const next=line?line+"; "+part:part;
-		if(next.length<=78){ line=next; continue; }
-		if(line) rows.push(line+";");
-		line=part;
-		while(line.length>78){ const cut=line.lastIndexOf(": ",78); if(cut<1) break; rows.push(line.slice(0,cut+1)); line=line.slice(cut+2); }
-	}
-	if(line) rows.push(line);
-	hint_rows=rows; hint_key=key; hint_since=glance; hint_set=hinting;
-	if(DEV_MODE){ const log=((dev_global as any).dev_comms??=[]); for(const row of rows) log.push(String(row)); }   // the probes keep reading hints here, as they did when hints rode comm()
-}
-// A hint stands until the next replaces it — but the LAST hint of a set has no
-// next, so it stood for the rest of the sortie (#189: the departure line sat on
-// the HUD all the way to the tanker). Retiring is keyed on what the slot is
-// actually showing: leaving the field cannot take down a bolter's call, and
-// leaving the carrier pattern cannot take down the marshal's.
-function hint_retire(...keys){ if(hint_key!=null&&keys.indexOf(hint_key)>=0) hint_rows=hint_key=null; }
-// The departure is over, so anything from here is an ARRIVAL. The arrival set
-// opens on a window the CLIMB-OUT also satisfies - aligned, on the centreline,
-// 500-1,150 ft, within 2,200 m of the runway start - so departing tripped the
-// initial, then the break, then the dirty-up, and a pilot who had just taken
-// off was handed a landing checklist (#196). Two ways out of the departure, and
-// neither can be true while climbing away straight ahead: CLIMB above the
-// pattern the window belongs to, or TURN off the runway heading. The low field
-// circuit needs the second (it never leaves 600 ft); the straight-out departure
-// needs the first (it never turns). Distance cannot serve either one: the box
-// edge at 2,200 m falls inside the climb through 500-1,150 ft, and the 6 NM /
-// 3,000 ft guard is further still than a circuit ever goes.
-let hooked=false;   // attached to a catapult on the last hint frame: the launch set reads an unhook off the drop
-let stroked=false, rising=null;   // the launch set's shot: whether a catapult stroke has run, and the sim time the climb rate last went positive (null while it is not)
-let upwind=false;   // climbing out from a go-around: the overhead entry waits until the jet has turned off the runway heading
-let field_left=false, ship_left=false;   // left the surface the mission STARTED from: until then the arrival set for that surface is a jet being told to land on the runway it is rolling down (#196), or to break over the ship it just launched from (#204)
-function recoach(){ for(const key of CIRCUIT) delete hinted[key]; }
-function runway_recoach(){ for(const key of RUNWAY) delete hinted[key]; }
-// The field's roll-out headings, from the airfield the map built — the #90
-// convention: three digits, as the brief reads them.
-function runway_heading(){ const ap=airports[0]; return ap?compass(ap.dir.x,ap.dir.z):"000°"; }
-function runway_reciprocal(){ const ap=airports[0]; return ap?compass(-ap.dir.x,-ap.dir.z):"000°"; }
-// hints_runway (#91): the field analogue of the carrier coaching below — the
-// same fuzzy windows against the runway's own frame. The takeoff set runs for
-// runway starts; the arrival set arms for any non-carrier mission inside 6 NM
-// of the field below 3,000', which is how a free flight practises circuits.
-function hints_runway(st){ hinting="runway";
-	const ap=airports[0]; if(!ap) return;
-	const own=homeward_into(ownship.pos,_runway_home);   // the field is laid in the chart
-	const rx=(own.x-ap.start.x), rz=(own.z-ap.start.z);
-	const hx=ap.dir.x, hz=ap.dir.z;
-	const along=rx*hx+rz*hz, lateral=Math.abs(rz*hx-rx*hz), range=Math.hypot(rx,rz);
-	const feet=(own.y-ap.sy)*3.28084, kt=(ownship.cas||0)*1.9438, down=handle_down(ownship);   // down is the SWITCH thrown, which is what a checklist hint coaches
-	const fdot=ownship.fwd.x*hx+ownship.fwd.z*hz;   // +1 flying up the runway, -1 downwind
-	if(on_ground()){
-		if((hinted[HINT.papi]||hinted[HINT.donut])&&ownship.speed>35){ hint(HINT.rollout); return; }   // donut as well as papi: an arrival that was coached on-speed but never got a final still touches down, and the aerobrake line is the one that matters on the rollout. Neither can have fired before a takeoff roll - the arrival chain is unreachable on the ground - so this cannot mistake a departure for a landing
-		if(ownship.speed<4) hint_retire(HINT.rollout);   // stopped: the aerobrake is flown and the line is stale
-		if((st!=="runway"&&st!=="apron")||hinted[HINT.rollout]) return;   // the field's departures: lined up from its end or taxied out from the apron
-		if(ownship.speed<4&&over_runway(own)) hint(HINT.lineup);
-		if(hinted[HINT.lineup]&&kt>110) hint(HINT.rotate);
-		return;
-	}
-	if(hinted[HINT.rotate]&&!hinted[HINT.cleanup]&&feet>40) hint(HINT.cleanup);
-	if(hinted[HINT.cleanup]&&kt>280) hint(HINT.depart,{heading:runway_heading()});
-	// Retire on the instruction being FLOWN, not on leaving the coaching area:
-	// the departure line appears at 280 knots and the field guard below is 6 NM
-	// or 3,000 ft away, which is a minute of climb with a finished line on the
-	// glass. Once the jet is at the speed and on the heading the line asked for,
-	// it has been read and obeyed. The guard stays as the backstop for a pilot
-	// who never gets there.
-	if(hinted[HINT.depart]&&kt>340&&fdot>0.5) hint_retire(HINT.depart);
-	// ...or on the crosswind turn. A circuit never reaches 340 knots, never
-	// leaves 6 NM and never climbs through 3,000 ft, so a pilot flying the
-	// pattern had the departure line on the glass all the way to final (#198).
-	// Turning off the runway heading ends the departure whatever the speed.
-	if(hinted[HINT.depart]&&fdot<-0.5) hint_retire(HINT.depart);
-	// The go-around: power back on, low and slow in the landing configuration —
-	// and the circuit re-arms so the next pattern is coached again.
-	if(hinted[HINT.papi]&&down&&feet<500&&ownship.throttle>0.95&&(ownship.vely??0)>2){ hint(HINT.around,{heading:runway_heading()}); runway_recoach(); upwind=true; return; }
-	// Left the field: climbed above the pattern, turned off the runway heading, or
-	// flew clear of the coaching area. The last is the departure flown as its own
-	// line asks, 350 knots straight out and low, which never climbs or turns
-	// inside 6 NM; latched only by those two, it came back for the initial with
-	// the arrival set still held for a jet taking off.
-	if((hinted[HINT.depart]&&feet>1200)||fdot<-0.5||range>6*1852||feet>3000) field_left=true;
-	if(range>6*1852||feet>3000){ hint_retire(HINT.depart,HINT.rollout); return; }   // clear of the field: the takeoff set is finished and nothing downstream can replace its last line
-	if((st==="runway"||st==="apron")&&hinted[HINT.rotate]&&!field_left) return;   // still departing: the arrival set belongs to the pilot coming back (#196)
-	// A go-around re-arms the pattern, and its own upwind then met the initial's
-	// geometry passing 500 ft, so a closed pattern was coached as an overhead
-	// break. The overhead entry waits for the crosswind turn.
-	if(fdot<0.5) upwind=false;
-	if(fdot>0.5&&lateral<700&&feet>500&&feet<1150&&Math.abs(along)<2200&&!hinted[HINT.brk]&&!upwind) hint(HINT.initial,{heading:runway_heading()});
-	if(hinted[HINT.initial]&&along>600&&fdot>0.3) hint(HINT.brk);
-	// The break is ONE way into the pattern, not the only one. A closed traffic
-	// circuit - upwind, crosswind, downwind, base, final - never re-flies the
-	// initial, so a chain hanging off it left the whole arrival set unreachable
-	// and nothing ever replaced the departure line (#198). Downwind geometry is
-	// the other entry: on the reciprocal, at pattern height, beside the field.
-	// After the break the roll-out call waits for the nose to come round, as the
-	// ship's does: raised on the break alone, it replaced the break line in the
-	// frame the break fired, and the pilot never saw it.
-	const circuit=fdot<-0.7&&feet>350&&feet<1150&&lateral<3200;
-	if((hinted[HINT.brk]&&fdot<-0.7)||circuit) hint(HINT.downwind,{heading:runway_reciprocal()});
-	// The third way in (#205). The initial wants the jet OVER the field at
-	// pattern height and the circuit wants the reciprocal, so a straight-in -
-	// on the runway axis, miles out, descending - reached neither, and because
-	// every later rung chains off those two the whole set stayed dark through
-	// the touchdown line. It is how a pilot arrives from anywhere else: back
-	// from the ship, out of a fight, off a ferry. It joins at the configuration
-	// rung, since there is no break, no downwind and no 90 to coach.
-	// The far gate is 2,500 m, not the 1,200 the first cut used: a closed
-	// pattern's UPWIND leg is the same geometry as a straight-in - on the
-	// runway heading, short of the threshold, at pattern height - and at 1,200
-	// the two overlapped, so the climb-out consumed the dirty-up call and the
-	// downwind that followed had nothing left to give (runwaycheck went 24/25).
-	// A pattern never reaches 2,500 m out on the runway heading; a straight-in
-	// is coached from there inward, which is where the configuration call belongs.
-	const straight=fdot>0.7&&lateral<900&&along<-2500&&along>-9000&&feet>150&&feet<2500;
-	if(straight&&!hinted[HINT.initial]&&!hinted[HINT.downwind]){
-		if(!down&&kt<285) hint(HINT.dirty);
-		else if(down) hint(HINT.donut); }
-	if(hinted[HINT.downwind]&&kt<285&&!down&&(hint_key!==HINT.downwind||glance-hint_since>=HINT_DWELL)) hint(HINT.dirty);   // downwind, not the break: a break entered below 285 knots lost its line to this in the same frame
-	if(hinted[HINT.dirty]&&down) hint(HINT.donut);
-	if(down&&fdot<-0.5&&along<300&&along>-1800&&lateral>400&&lateral<3200) hint(HINT.numbers);   // 400 m, not 900: the floor is there to say BESIDE the runway rather than over it, and a 60 m strip is cleared long before half a mile — a tight pattern flown inside 900 sailed straight past the abeam call (#198)
-	if(hinted[HINT.numbers]&&Math.abs(fdot)<0.45&&feet<560) hint(HINT.ninety);
-	// The pattern rolls into the groove out of the 90; the straight-in is
-	// already on the line and reads the PAPI from a good deal further out.
-	const groove=hinted[HINT.ninety]?(fdot>0.55&&feet<430):(straight&&hinted[HINT.donut]&&fdot>0.7&&feet<900);
-	if(groove) hint(HINT.papi,{heading:runway_heading()});
-}
-// Which set coaches is decided by WHERE THE JET IS, not by how the mission
-// started (#204, ruled 2026-09-12). Departure is the one exception and stays
-// with the start, because a jet can only depart the surface it began on.
-// Keying the whole thing on the Start selector is what left a carrier launch
-// to an island landing uncoached from end to end, and what left a deck-start
-// bolter holding a line nothing could retire (#190): the case split asked how
-// the sortie began when the only question that matters is what lies ahead.
-function hints_watch(){ if(cfg.hints===false||!running) return;
-	// Not on the first frame: browsers expose a pad only after a button press
-	// (read_gamepad), so a one-shot check at mission start would find nothing
-	// on the very hardware it exists to catch. Keyed on the dedup flag, this
-	// keeps looking until a pad appears and then says it once.
-	if(presenting&&!hinted[HINT.stick]){ const stick=read_gamepad();   // polled once a frame, not every sim chunk
-		if(stick&&unreachable(pad_bindings(stick),stick.axes.length,stick.buttons.length)) hint(HINT.stick); }
-	if(hint_key!=null&&!WAITING.has(hint_key)&&glance-hint_since>=HINT_DWELL) hint_rows=hint_key=null;
-	const st=mission_start(), ap=airports[0], own=homeward_into(ownship.pos,_watch_home);
-	const ship=Math.hypot((ownship.pos.x-CARRIER.x),(ownship.pos.z-CARRIER.z));
-	const field=ap?Math.hypot((own.x-ap.start.x),(own.z-ap.start.z)):Infinity;   // the field in the chart
-	// The launch bar (#127): a jet on a catapult spot with the bar up is told how to get hooked up, and the line
-	// holds until the bar goes down or the jet leaves the spot, which re-arms it for the next catapult.
-	if(cold_start&&hints_start()) return;   // a cold and dark jet is coached through its start (#133) before anything else
-	if((ownship.squish??0)>0.5&&!ownship.launching&&bar_switch==="retract"&&on_cat_spot()>=0) hint(HINT.bar);
-	else { hint_retire(HINT.bar); delete hinted[HINT.bar]; }
-	// Retiring a set's last line belongs HERE, not inside the set, because a
-	// pilot leaves a pattern by flying away from it - which is the moment
-	// proximity hands the coaching to the other surface. Left in the case I
-	// branch, the ship's retirement became unreachable the instant the island
-	// was the nearer of the two, and the 45 stood on the glass 15 NM out.
-	if(ship>6*1852&&hint_set!=="runway") hint_retire(...CIRCUIT,HINT.side,...LAUNCH);
-	if(field>6*1852&&hint_set==="runway") hint_retire(...RUNWAY);
-	// A deck launch is coached by the launch set through its departure, and
-	// only when that is over (hints_launch sets ship_left) does proximity
-	// decide. Without that the Case I set would open on a jet in the holdback
-	// and tell it to break over a bow it has not crossed; ended at 3 NM or
-	// 1,500 ft, it also dropped a departure that runs at 500' to 7 miles.
-	if((st==="carrier"||st==="deck")&&!ship_left) return hints_launch(ship);   // the ship's departures: spotted on a catapult or taxied to one from the deck park
-	if(field<=ship) hints_runway(st); else hints_carrier(st);
-}
-// The catapult launch, from the holdback to the end of the departure. Keyed on
-// the START, like every departure: a jet can only be shot off the ship it began on.
-function hints_launch(ship){ hinting="launch";
-	const ls=launch_status();
-	// Unhooked without a shot - a tension abort, or taxiing off the shuttle -
-	// the deck lines describe a hookup that no longer exists, and nothing else
-	// takes them down while the jet is on the deck. The shot ends the hookup
-	// too, so a drop that starts the stroke is not an unhook: the flyaway line
-	// waits on the salute's record.
-	if(hooked&&ls===0&&!ownship.launching){ hint_retire(HINT.tension,HINT.salute); delete hinted[HINT.tension]; delete hinted[HINT.salute]; }
-	// Hooked by the core only: before it runs the jet reads as on the cat from
-	// its spot alone, and the core then reports it free until weight-on-wheels
-	// lets it hook up, a drop that blanked the shot call at every deck start.
-	hooked=flight_active&&ls>0;
-	// The run-up and shot lines say what the throttle is doing now, not a step
-	// taken once: the jet is handed over at military, so the shot line was spent
-	// at the hookup, and a pilot who came off power and ran back up was left
-	// reading the run-up instruction. Each line re-arms the other.
-	if(ls===1){ delete hinted[HINT.salute]; hint(HINT.tension,{power:gross_weight()>=45000?translate("full afterburner"):translate("military power")}); }   // NATOPS 8.2.7 weight board, the same rule the kneeboard's CAT line reads
-	if(ls===2){ delete hinted[HINT.tension]; hint(HINT.salute,{key:pretty(key_of("launch"))}); }
-	// Everything after the salute is keyed on the shot having run, not on a
-	// height: a military-power shot settles below the deck off the bow, and the
-	// old deck + 50 ft and + 200 ft gates held the hand-off-stick line six
-	// seconds past the stroke it is about, and the gear call nine.
-	if(ownship.launching) stroked=true;
-	if(!stroked) return;
-	const feet=ownship.pos.y*3.28084;
-	if(!ownship.launching) hint(HINT.flyaway);   // the end of the stroke
-	// Positive rate: 100 fpm held for a second, and the rotation line read for
-	// at least two first.
-	if((ownship.vely??0)>0.508){ if(rising===null) rising=sim_time; } else rising=null;
-	if(hinted[HINT.flyaway]&&rising!==null&&sim_time-rising>=1&&(hint_key!==HINT.flyaway||glance-hint_since>=2)) hint(HINT.positive);
-	// Clean - gear handle up, flaps auto - and the gear call read for at least
-	// three seconds: then the departure.
-	const clean=!handle_down(ownship)&&flap_select===0;
-	if(hinted[HINT.positive]&&clean&&(hint_key!==HINT.positive||glance-hint_since>=3)) hint(HINT.clearing,{side:cat_idx<2?translate("right"):translate("left"),heading:ship_course()});
-	if(hinted[HINT.clearing]&&!hinted[HINT.climb]){
-		const O=carrier_world(0,0), F=carrier_world(100,0), course=ownship.fwd.x*(F.x-O.x)+ownship.fwd.z*(F.z-O.z);
-		if(ship>7*1852) hint(HINT.climb);
-		else if(feet>3000||course<0){ hint_retire(HINT.clearing); ship_left=true; } }   // gone above the departure or turned more than 90\u00b0 off it: the pilot has left it
-	if(hinted[HINT.climb]&&hint_key!==HINT.climb) ship_left=true;   // the climb call read and gone: the departure is over
-	// Never cleaned up: the departure's own bounds still end the set.
-	if(!hinted[HINT.clearing]&&(ship>7*1852||feet>3000)){ hint_retire(...LAUNCH); ship_left=true; }
-}
-// hints_start (#133): a cold and dark start step by step, each line standing until the next; true while it is coached.
-function hints_start(){ const lit=e=>!!last_out&&!((last_out[STATE.rundown+e]||0)>0)&&!secured[e], lines=[HINT.battery,HINT.crank,HINT.left,HINT.align];
-	if(!ownship.grounded){ hint_retire(...lines); return false; }   // flying: the start is over, done or not
-	if(lit(0)&&lit(1)){ if(nav.ins.knob==="off"){ hint(HINT.align,{ mode:aboard()?"CV":"GND" }); return true; } hint_retire(...lines); return false; }
-	if(lit(1)) hint(HINT.left); else if(apu_ready()) hint(HINT.crank); else if(!starter.running) hint(HINT.battery);
-	return true; }
-function hints_carrier(st){ hinting="carrier";
-	// The deck, in every case: MIL at the touchdown, so a hook that misses
-	// flies away, and once the wire has held the jet three seconds the power
-	// comes off and the deck is cleared - the hook up lets the wire go.
-	const touched=ownship.touch&&ownship.touch.deck?sim_time-ownship.touch.t:Infinity;   // seconds since the wheels met the deck
-	if(on_ground()&&touched<3) hint(HINT.touch);
-	if(ownship.trapped&&touched>=3) hint(HINT.stop);
-	if(!ownship.trapped&&(ownship.speed??0)>4) hint_retire(HINT.stop);   // off the wire and taxiing
-	if(on_ground()) return;
-	// The case start says which recovery was BRIEFED. A mission that briefed
-	// none - a deck launch, a runway departure, a free flight - still flies the
-	// visual pattern home, so it is coached as Case I rather than not at all.
-	const kase=(st==="case2"||st==="case3"||st==="groove")?st:"case1";   // the groove start begins past the pattern the Case I lines coach
-	const rx=(ownship.pos.x-CARRIER.x), rz=(ownship.pos.z-CARRIER.z);
-	const range=Math.hypot(rx,rz);
-	const feet=ownship.pos.y*3.28084, kt=(ownship.cas||0)*1.9438, down=handle_down(ownship);   // down is the SWITCH thrown, which is what a checklist hint coaches
-	// The visual pattern coaches inside 6 NM, the way the field's does inside
-	// its own (#204). On proximity any mission that is merely nearer the ship
-	// than the island arrives here, and the pattern's ungated lines (the
-	// on-speed donut has no geometry of its own) fired on a jet 6 NM out and
-	// heading away, spending a one-shot it would want on the real approach.
-	// The guard is the pattern's alone: Case II gates on its own ranges, and
-	// the Case III rungs follow the marshal procedure, which commences at 20 NM
-	// and dirties up at 10 - a ship-wide 6 NM return left all of them dark.
-	if(kase==="case1"&&range<=6*1852){
-		const O=carrier_world(0,0), F=carrier_world(100,0); let hx=F.x-O.x, hz=F.z-O.z; const hl=Math.hypot(hx,hz)||1; hx/=hl; hz/=hl;
-		const along=rx*hx+rz*hz, lateral=Math.abs(rz*hx-rx*hz);
-		const fdot=ownship.fwd.x*hx+ownship.fwd.z*hz;   // +1 flying up the wake, -1 downwind
-		const A=carrier_world(...SHIP.landing.line[0]), B=carrier_world(...SHIP.landing.line[1]); let gx=B.x-A.x, gz=B.z-A.z; const gl=Math.hypot(gx,gz)||1; gx/=gl; gz/=gl;
-		const gdot=ownship.fwd.x*gx+ownship.fwd.z*gz;   // +1 on the final approach course, the angled deck's, and the cosine of the angle to it
-		// The pattern's own height band, the field's 1,150 ft ceiling: once the
-		// launch set hands a departing jet over, a climb-out on the ship's course
-		// is nearer the ship than the island, and these lines - the side
-		// with no height and no bow, the break with only a range, the donut with
-		// only the gear - coached the departure as an arrival.
-		const low=feet<1150;
-		if(low&&along>-1400&&along<160&&fdot>0.3&&!hinted[HINT.brk]) hint(HINT.side);   // drawing level with the ship, still inbound, not yet past the bow
-		if(low&&fdot>0.3&&along>SHIP.length/2+1852&&lateral<1852) hint(HINT.brk);   // a mile past the bow, still flying up her wake
-		if((hinted[HINT.brk]||hinted[HINT.side])&&kt<265&&fdot<0.9&&!hinted[HINT.roll]) hint(HINT.steady);   // nearing 250 knots in the break, the nose off the wake: the boards in and the power on hold it there round to the roll-out
-		if((hinted[HINT.brk]||hinted[HINT.side])&&fdot<-0.7) hint(HINT.roll,{heading:ship_downwind()});   // the nose has come around downwind: after the break, or after a break flown short of its mile, which the side line saw coming
-		if(hinted[HINT.roll]&&kt<285&&!down&&(hint_key!==HINT.roll||glance-hint_since>=HINT_DWELL)) hint(HINT.form);   // after the roll-out: keyed on the break, a slow break lost its line to this in the same frame
-		if(low&&down) hint(HINT.donut);
-		if(down&&feet<750&&fdot<-0.5&&range>1000) hint(HINT.wing);
-		if(down&&fdot<-0.3&&along<-SHIP.length/2&&along>-SHIP.length/2-400&&lateral>1100&&lateral<4600) hint(HINT.abeam);   // abeam her stern
-		if(hinted[HINT.abeam]&&gdot>-0.71&&gdot<0&&low) hint(HINT.arc);   // 135° to the final approach course
-		if(hinted[HINT.abeam]&&gdot>-0.26&&gdot<0.45&&feet<560) hint(HINT.ninety);   // 90° to it, from the 105° the 135's line has had its turn by
-		if(hinted[HINT.ninety]&&fdot>0.55&&feet<430) hint(HINT.forty,{heading:ship_groove()});
-	}
-	if(kase==="case2"&&range<5*1852) hint(HINT.needle);
-	if(kase==="case2"&&range<3.2*1852&&feet>700) hint(HINT.slope);
-	if(kase==="case3"&&marshal){
-		if(marshal.commenced) hint(HINT.push,{heading:ship_groove()});
-		if(marshal.commenced&&feet<5800&&hint_key!==HINT.push) hint(HINT.floor);   // the FPM-under-altitude rule, taught as the descent actually approaches the floor - once the commence line has been read: at 4000 FPM the floor is 3 s below the fix, and a jet already under it at the fix would have lost the commence line in the same frame
-		if(marshal.platform) hint(HINT.level);
-		if(marshal.dirty) hint(HINT.gate,{heading:ship_groove()});
-		if(range<3.2*1852) hint(HINT.check);
-	}
-}
 function mission_start(){ const start=cfg.task==="joust"?"joust":cfg.start; return start==="landing"?"case2":start; }   // joust always starts at the merge; the Start selector applies to free flight only. "landing" is the legacy saved value for what is now Case II (#205)
 function takeoff_surface(){ const st=mission_start(); if(st==="carrier"||st==="deck") return CARRIER.deckY; if((st==="runway"||st==="apron")&&airports.length) return airports[0].start.y; return 8; }
 function on_ground(){ return ownship.launching||!!ownship.grounded; }   // the real resting flag, not an altitude guess — off the cat you fly level at deck height, where a +12 m heuristic left G dead
@@ -9918,12 +9520,12 @@ function recording_sample(){
 		// What a replay draws (2026-09-26): the surfaces, the weapon and the HUD
 		// switch, the stores, the catapult and the wire, the lights and the deck
 		// states, the achieved spool, the airframe's damage, the seat, and what
-		// the pilot was told - coaching, radio and banners.
+		// the pilot was told - radio and banners.
 		surfaces:[out[STATE.stabilator]||0,out[STATE.stabilator+1]||0,out[STATE.aileron]||0,out[STATE.aileron+1]||0,out[STATE.rudder]||0,out[STATE.slat]||0,out[STATE.trailing]||0,out[STATE.trailing+1]||0,out[STATE.toe]||0],
 		master, declutter, stores:JSON.stringify(ownship.loadout||{}), heaters:ownship.msl|0, amraams:Math.max(0,ownship.amraam|0),
 		catapult:core_catapult, stroke:core_stroke, wire:ownship.trapped?(ownship.wire|0):0, waving:!!ownship.waving,
 		lights:!!ownship.lights, bar:bar_switch==="extend", canopy:ownship.canopy??0, fold:ownship.fold??0, probe:ownship.probe??0, spool:ownship.spool??0,
-		damage:damage_words(out), ...(ejected?{eject:true}:{}), coach:hint_rows?[...hint_rows]:[],
+		damage:damage_words(out), ...(ejected?{eject:true}:{}),
 		...(due&&record_radio.length?{radio:record_radio.splice(0)}:{}), ...(due&&record_notices.length?{notice:record_notices.splice(0)}:{}) }:undefined;
 	if(own!=="gone") add(ownship,1,cfg.callsign||"Player","Blue",undefined,data);
 	if(!MULTIPLAYER&&bandit.group&&bandit_record()!=="gone")
@@ -10378,9 +9980,9 @@ if(DEV_MODE) (dev_global as any).dev_playback=()=>{ if(!playback) return null;
 	return { clock:+playback_clock.toFixed(2), duration:+playback.duration.toFixed(2), own:playback.own, jets:[...playback_jets.entries()].filter(([,st])=>st.group.visible).map(([id])=>id), running, record:!!cfg.record, samples:recorder.length,   // i18n-format-ok: developer telemetry, never shown to a user
 		at:at?{ x:+at.x.toFixed(1), y:+at.y.toFixed(1), z:+at.z.toFixed(1), yaw:+at.yaw.toFixed(1) }:null,   // i18n-format-ok: developer telemetry, never shown to a user
 		jet:{ x:+ownship.pos.x.toFixed(1), y:+ownship.pos.y.toFixed(1), z:+ownship.pos.z.toFixed(1), yaw:+((Math.atan2(ownship.fwd.x,-ownship.fwd.z)*180/Math.PI+360)%360).toFixed(1), gear:+(ownship.gear??1).toFixed(2), speed:+(ownship.speed||0).toFixed(1), handle:ownship.gearTarget??1, brake:+(ownship.speedbrake??0).toFixed(2) }, darts:playback_darts, view:cfg.view, held:playback_held, braked:!!playback.tracks.get(playback.own)?.frames.some(f=>playback_number(f.properties,"SpeedBrake",0)>0.5),   // i18n-format-ok: developer telemetry, never shown to a user
-		recorded:at?{ surfaces:at.properties.Surfaces??null, master:at.properties.Master??null, stores:at.properties.Stores??null, heaters:at.properties.Heaters??null, lights:at.properties.Lights??null, canopy:at.properties.Canopy??null, catapult:at.properties.Catapult??null, wire:at.properties.Wire??null, spool:at.properties.Spool??null, stick:at.properties.Stick??null, coach:at.properties.Coach??null, radar:at.properties.Radar??null, lock:at.properties.Lock??null, target:at.properties.Target??null, damage:at.properties.Damage??null, beta:at.properties.Beta??null, yawrate:at.properties.YawRate??null }:null, messages:(playback.tracks.get(playback.own)?.frames||[]).filter(f=>f.properties.Radio!==undefined||f.properties.Notice!==undefined).length,
+		recorded:at?{ surfaces:at.properties.Surfaces??null, master:at.properties.Master??null, stores:at.properties.Stores??null, heaters:at.properties.Heaters??null, lights:at.properties.Lights??null, canopy:at.properties.Canopy??null, catapult:at.properties.Catapult??null, wire:at.properties.Wire??null, spool:at.properties.Spool??null, stick:at.properties.Stick??null, radar:at.properties.Radar??null, lock:at.properties.Lock??null, target:at.properties.Target??null, damage:at.properties.Damage??null, beta:at.properties.Beta??null, yawrate:at.properties.YawRate??null }:null, messages:(playback.tracks.get(playback.own)?.frames||[]).filter(f=>f.properties.Radio!==undefined||f.properties.Notice!==undefined).length,
 		effects:{ sparks:_spark_count, bursts:spawn_report.burst, flares:flares.activeList.length }, expect:(playback_expect??=playback_expected()),
-		drawn:{ surfaces:ownship.surfaces?[ownship.surfaces.stabL,ownship.surfaces.stabR,ownship.surfaces.aileronL,ownship.surfaces.aileronR,ownship.surfaces.rudder,ownship.surfaces.slat,ownship.surfaces.trailingL,ownship.surfaces.trailingR,ownship.surfaces.toe].map(r=>Math.round(r/D2R)).join("|"):null, master, declutter, stores:JSON.stringify(ownship.loadout||{}), heaters:ownship.msl|0, lights:!!ownship.lights, canopy:+(ownship.canopy??0).toFixed(2), catapult:core_catapult, launching:!!ownship.launching, wire:ownship.trapped?ownship.wire:0, spool:+(ownship.spool??0).toFixed(2), stick:last_controls?+last_controls.pitch.toFixed(3):null, hints:hint_rows?[...hint_rows]:null, comms:comms.map(c=>c.text), banner:net_notice_t>0?net_notice:"", fate:ownship.fate??null, crashed:crash_t>0, heard:playback_heard, damage:last_out?damage_words(last_out).join("|"):null, beta:last_out?(last_out[STATE.beta]||0)/D2R:null, yawrate:last_out?-(last_out[STATE.omega+1]||0)/D2R:null, radar:RADAR.silent()?"sil":(RADAR.stt!=null?"stt":RADAR.mode), lock:RADAR.stt, target:hud_target()?designated:null } }; };   // i18n-format-ok: developer telemetry, never shown to a user. dev: the replay's clock, where the recording has the jet and where it is drawn
+		drawn:{ surfaces:ownship.surfaces?[ownship.surfaces.stabL,ownship.surfaces.stabR,ownship.surfaces.aileronL,ownship.surfaces.aileronR,ownship.surfaces.rudder,ownship.surfaces.slat,ownship.surfaces.trailingL,ownship.surfaces.trailingR,ownship.surfaces.toe].map(r=>Math.round(r/D2R)).join("|"):null, master, declutter, stores:JSON.stringify(ownship.loadout||{}), heaters:ownship.msl|0, lights:!!ownship.lights, canopy:+(ownship.canopy??0).toFixed(2), catapult:core_catapult, launching:!!ownship.launching, wire:ownship.trapped?ownship.wire:0, spool:+(ownship.spool??0).toFixed(2), stick:last_controls?+last_controls.pitch.toFixed(3):null, comms:comms.map(c=>c.text), banner:net_notice_t>0?net_notice:"", fate:ownship.fate??null, crashed:crash_t>0, heard:playback_heard, damage:last_out?damage_words(last_out).join("|"):null, beta:last_out?(last_out[STATE.beta]||0)/D2R:null, yawrate:last_out?-(last_out[STATE.omega+1]||0)/D2R:null, radar:RADAR.silent()?"sil":(RADAR.stt!=null?"stt":RADAR.mode), lock:RADAR.stt, target:hud_target()?designated:null } }; };   // i18n-format-ok: developer telemetry, never shown to a user. dev: the replay's clock, where the recording has the jet and where it is drawn
 // playback_expected counts, for the developer hook, what a recording should
 // make a replay draw: the hits taken, the flares dispensed, the missiles that
 // fused, and how the pilot's own jet ended.
@@ -10421,7 +10023,6 @@ if(DEV_MODE) (dev_global as any).dev_stars=(count=6)=>{   // dev: the brightest 
 		if(v.z<1&&Math.abs(v.x)<0.95&&Math.abs(v.y)<0.95) out.push({ magnitude:s.magnitude, ascension:s.ascension*180/Math.PI, declination:s.declination*180/Math.PI, x:(v.x+1)/2*w, y:(1-v.y)/2*h, altitude:Math.asin(pos[i*3+1]/STAR_RADIUS)*180/Math.PI }); });
 	return out.sort((a,b)=>a.magnitude-b.magnitude).slice(0,count); };
 if(DEV_MODE) (dev_global as any).dev_hud=()=>hud_stack;   // dev (#186): the laid-out legend stacks, so a probe can assert an even pitch and no shared row
-if(DEV_MODE) (dev_global as any).dev_slot=()=>hint_rows;   // dev (#189): the coaching slot as the pilot sees it right now, not dev_comms' running log — the probes assert that a finished set takes its line down
 if(DEV_MODE) (dev_global as any).dev_flyby=(distance=30,burning=true)=>{ audio_flyby(+distance||30,!!burning); return "flyby at "+distance+" m"+(burning?" (boost)":""); };   // #80: audition the near-pass sound at any range from the console — a real miss inside 200 m is slightly tricky to arrange on demand   // dev: fire the ball exchange and return both lines — a flown pattern turn is not reachable from a headless harness, and this exercises the real function
 if(DEV_MODE) (dev_global as any).dev_flight=()=>({ pitch:+(Math.asin(THREE.MathUtils.clamp(ownship.fwd.y,-1,1))*57.3).toFixed(2), g:+(ownship.gload??1).toFixed(2), aoa:+(ownship.aoa??0).toFixed(1), stick:last_controls?+(+last_controls.pitch).toFixed(3):0, throttle:ownship.throttle??0, head:[+head_az.toFixed(3),+head_el.toFixed(3)], padlocked, law:law_active, pip:dev_pip, hold:weapons_hold, rounds:ownship.rounds??-1, gear:+(ownship.gear??1).toFixed(2), flap:flap_select, droop:+(((last_out||[])[STATE.flap])||0).toFixed(4), sparks:_spark_count, bandit:has_enemy?{thrust:+(bandit.harm.thrust||0).toFixed(2),leak:+(bandit.harm.leak||0).toFixed(2),fire:(bandit.harm.fire||[0,0]).map(v=>+v.toFixed(2)),burning:!!bandit.harm.burning,marks:impact_marks.length}:null });   // dev (#242, #243, #244): flight-state sampler for headless input-shaping verification — the unload test reads pitch/g/stick at ~12 Hz through a pull-release cycle (i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop)
 if(DEV_MODE) (dev_global as any).dev_approach=(clouds,nm,ft)=>{   // dev (#6): set a cloud deck and park the jet on the 3.5 deg glideslope at nm — cfg/apply_clouds/carrier_world are module-scope, so a headless approach test cannot be driven from page script without this
@@ -10743,7 +10344,7 @@ if(DEV_MODE) (dev_global as any).dev_magnetic=()=>{ const gz=ownship.gauges||{},
 if(DEV_MODE) (dev_global as any).dev_place=function(x,y,z,dx,dz,speed,hold=false){ flight_level(+x,+y,+z,+dx,+dz,+speed,(ownship.fuel??2450));   // #91 probe: relocate to a pattern station in trimmed level flight
 	if(hold){ const trimmed=flight_get(); ownship.throttle=Math.max(0,Math.min(1,(trimmed[STATE.engine]-IDLE)/(1-IDLE))); } };   // hold: the lever at the power the trim solved, so the jet holds the level flight it was given
 if(DEV_MODE) (dev_global as any).dev_chart=(x:number,z:number)=>{ const p=chart_point({ x, y:0, z }); return { x:+p.x.toFixed(1), y:+p.y.toFixed(1), z:+p.z.toFixed(1) }; };   // dev: a point of the chart (HOME, where the map, the clearings and the ship's track are laid) in the engine's frame, where the probes read and place   // i18n-format-ok: dev probe payload
-if(DEV_MODE) (dev_global as any).dev_field=function(){ const ap=airports[0]; if(!ap) return null;   // #91 probe: the airfield frame the runway hints fly against, in the engine's frame, where dev_nav reads the jet and dev_place lays it (the airports are laid in the chart, and the frame moves off it)
+if(DEV_MODE) (dev_global as any).dev_field=function(){ const ap=airports[0]; if(!ap) return null;   // probe: the airfield frame, in the engine's frame, where dev_nav reads the jet and dev_place lays it (the airports are laid in the chart, and the frame moves off it)
 	const at=chart_point({ x:ap.start.x, y:ap.sy, z:ap.start.z }), dir=earth_vector(theatre.charted,{ x:ap.dir.x, y:0, z:ap.dir.z });
 	return { x:at.x, y:at.y, z:at.z, dx:dir.x, dz:dir.z }; };
 if(DEV_MODE){ const frame=(x,z)=>({ fa:carrier_fore_aft(x,z), lat:carrier_lateral(x,z) });   // probes: the ship under way, and what rides it in its own frame
@@ -10752,10 +10353,10 @@ if(DEV_MODE){ const frame=(x,z)=>({ fa:carrier_fore_aft(x,z), lat:carrier_latera
 		cat:frame(cat_spot(0).x,cat_spot(0).z), shuttle:carrier_shuttles?(v=>frame(v.x,v.z))(carrier_shuttles[Math.max(0,on_cat_spot())].mesh.getWorldPosition(new THREE.Vector3())):null,
 		touchdown:carrier_ols?frame(carrier_ols.tdx,carrier_ols.tdz):null, model:carrier_model?(v=>frame(v.x,v.z))(carrier_model.getWorldPosition(new THREE.Vector3())):null,
 		lens:carrier_ols?(v=>frame(v.x,v.z))(carrier_ols.datumPts.localToWorld(new THREE.Vector3().fromBufferAttribute(carrier_ols.datumPts.geometry.attributes.position,0))):null,
-		catapult:on_cat_spot(), waving:!!ownship.waving, grade:ownship.grade||"",
+		catapult:on_cat_spot(), launch:launch_status(), waving:!!ownship.waving, grade:ownship.grade||"",
 		deflectors:carrier_jbds?carrier_jbds.map(j=>{ const o=carrier_model.getObjectByName(j.joint); return { time:+j.time.toFixed(3), angle:o?+(2*Math.acos(Math.min(1,Math.abs(o.quaternion.w)))).toFixed(4):null }; }):null, launching:!!ownship.launching }; };   // each deflector's time into its raise and the angle its node stands at; i18n-format-ok: developer probe values
 	(dev_global as any).dev_voyage=(ship)=>{ flight_voyage(ship); carrier_pose(carrier_time); }; }   // a track as a match's server sends it: { into, track:[[start, x, z, heading, speed, turn, change], ...] }
-if(DEV_MODE) (dev_global as any).dev_ship=function(){ const O=carrier_world(0,0), F=carrier_world(100,0), l=Math.hypot(F.x-O.x,F.z-O.z)||1; return {x:O.x,z:O.z,dx:(F.x-O.x)/l,dz:(F.z-O.z)/l}; };   // probe: the ship frame the Case I hints fly against - the hull's centre and its course
+if(DEV_MODE) (dev_global as any).dev_ship=function(){ const O=carrier_world(0,0), F=carrier_world(100,0), l=Math.hypot(F.x-O.x,F.z-O.z)||1; return {x:O.x,z:O.z,dx:(F.x-O.x)/l,dz:(F.z-O.z)/l}; };   // probe: the ship frame - the hull's centre and its course
 let paint_force=-1;   // #102: -1 = the brain's own radar; 0/1/2 force the SP bandit's emitter, so RWR/jammer cockpit-truth probes stop depending on when the doctrine chooses to lock
 if(DEV_MODE) (dev_global as any).dev_paint=function(mode){ paint_force=[0,1,2].includes(+mode)?+mode:-1; return paint_force; };
 const spawn_report={burst:0,soot:0};   // cumulative explosion spawn counts — the pool total also carries debris micro-trail wisps (~60/s after a burst), so sequencing is only measurable from exact counters (#92)
@@ -10769,7 +10370,7 @@ if(DEV_MODE) (dev_global as any).dev_start=()=>{ const g=ownship.gauges||{};
 		ins:{ knob:nav.ins.knob, mode:nav.ins.mode }, grounded:!!ownship.grounded, speed:ownship.speed, pos:[ownship.pos.x,ownship.pos.y,ownship.pos.z], fwd:[ownship.fwd.x,ownship.fwd.z],
 		deck:{ fa:carrier_fore_aft(ownship.pos.x,ownship.pos.z), lat:carrier_lateral(ownship.pos.x,ownship.pos.z), y:CARRIER.deckY, island:deck_grid?deck_grid.island:null,
 			forward:[carrier_fore_aft(ownship.pos.x+ownship.fwd.x,ownship.pos.z+ownship.fwd.z)-carrier_fore_aft(ownship.pos.x,ownship.pos.z), carrier_lateral(ownship.pos.x+ownship.fwd.x,ownship.pos.z+ownship.fwd.z)-carrier_lateral(ownship.pos.x,ownship.pos.z)] },
-		home:(()=>{ const h=homeward(ownship.pos); return [h.x,h.y,h.z]; })(), hint:hint_key, shown:hint_rows?hint_rows.join(' '):null, ols:carrier_ols?ols_dev(ownship.pos,carrier_ols):null, end:airports[0]?{ x:airports[0].start.x, z:airports[0].start.z, dx:airports[0].dir.x, dz:airports[0].dir.z, y:airports[0].sy }:null }); };
+		home:(()=>{ const h=homeward(ownship.pos); return [h.x,h.y,h.z]; })(), ols:carrier_ols?ols_dev(ownship.pos,carrier_ols):null, end:airports[0]?{ x:airports[0].start.x, z:airports[0].start.z, dx:airports[0].dir.x, dz:airports[0].dir.z, y:airports[0].sy }:null }); };
 // dev_switch (#133): throws a travel-only control to a position, as clicks would
 if(DEV_MODE) (dev_global as any).dev_switch=(name,at)=>{ thrown[name]=at; return travel_at(name); };
 const soot_queue=[];   // air bursts soot AFTER the fireball: the dark cloud is the fire's product, not its curtain (#92)
@@ -11259,7 +10860,7 @@ const playback_gone=new Set();   // recorded ids whose end (a missile's fuse, a 
 let playback_ends=[], playback_ended=0, playback_absent=false;   // the recording's deaths in order, and how many the clock has passed; whether the recording has no jet of the pilot's at the moment shown
 const playback_out=new Float64Array(STATE.stage+1);
 const playback_words=new Map();   // recorded id -> the damage words another jet's shed panels read
-let playback_heard=-1, playback_stores="", playback_coach=null, playback_rails=[-1,-1,null];   // the own track's last frame whose messages were raised; the loadout hung; the coaching shown
+let playback_heard=-1, playback_stores="", playback_rails=[-1,-1,null];   // the own track's last frame whose messages were raised; the loadout hung
 const _pf=new THREE.Vector3(), _pu=new THREE.Vector3(), _pr=new THREE.Vector3(), _pl=new THREE.Vector3(), _pm=new THREE.Matrix4(), _pw=new THREE.Vector3(0,1,0);
 // playback_local carries a replay's poses from the world frame a recording
 // keeps into the engine's.
@@ -11268,12 +10869,12 @@ function playback_local(poses){ const r=theatre.inward; if(r.plain) return poses
 // playback_arm sets the mission up as the recording's header describes it.
 function playback_arm(text){
 	carrier_place(chart_point(HOME.sea(CHART.x,CHART.z).point),Math.PI/2-CHART.yaw);   // a recording made before the ship sailed has none in it: it lay where the map charts it
-	playback=playback_parse(text); playback_rate=1; playback_follow=false; playback_compressed=/,Compression=(?!1(?![\d.]))/.test(text); playback_expect=null; playback_clock=0; playback_spool=0; playback_heard=-1; playback_stores=""; playback_coach=null; playback_rails=[-1,-1,null]; playback_ends=playback_deaths(playback); playback_ended=0; playback_absent=false;
+	playback=playback_parse(text); playback_rate=1; playback_follow=false; playback_compressed=/,Compression=(?!1(?![\d.]))/.test(text); playback_expect=null; playback_clock=0; playback_spool=0; playback_heard=-1; playback_stores=""; playback_rails=[-1,-1,null]; playback_ends=playback_deaths(playback); playback_ended=0; playback_absent=false;
 	const info=playback.information;
 	if(info.Match_start) cfg.start=info.Match_start;
 	if(info.Match_tod) cfg.tod=info.Match_tod;
 	if(info.Match_clouds) cfg.clouds=info.Match_clouds;
-	cfg.task="free"; cfg.record=false; cfg.hints=false; cfg.cheats={}; }
+	cfg.task="free"; cfg.record=false; cfg.cheats={}; }
 // playback_attitude is the recorder's attitude() undone: yaw=atan2(fwd.x,-fwd.z),
 // pitch=asin(fwd.y), roll=atan2(right.y,up.y), with the body's x, y and z
 // along fwd, up and right.
@@ -11374,16 +10975,14 @@ function playback_loadout(p){ let hung=false;
 	if(heaters>=0) ownship.msl=heaters; if(amraams>=0) ownship.amraam=amraams;
 	if(hung||heaters!==playback_rails[0]||amraams!==playback_rails[1]||ownship.racks!==playback_rails[2]){ playback_rails=[heaters,amraams,ownship.racks]; update_rails(ownship,ownship.msl); } }   // fresh racks (a new loadout, or the stores model arriving) draw every rail full until the counts empty them
 // playback_messages raises what the pilot was told as the clock passes it:
-// each radio line and banner once, on the sample it was recorded on, and the
-// coaching slot as it stood. A seek lands without raising what it skipped.
+// each radio line and banner once, on the sample it was recorded on. A seek
+// lands without raising what it skipped.
 function playback_messages(){ const track=playback.tracks.get(playback.own); if(!track) return;
 	const f=track.frames; let i=playback_heard;
 	while(i+1<f.length&&f[i+1].time<=playback_clock){ i++;
 		for(const line of playback_items(f[i].properties.Radio)){ const m=/^(#[0-9a-fA-F]{3,8}) (.*)$/.exec(line); comm(m?m[2]:line,m?m[1]:undefined); }
 		for(const line of playback_items(f[i].properties.Notice)) notice(line,3); }
-	playback_heard=i;
-	const coach=i>=0?f[i].properties.Coach:undefined;
-	if(coach!==undefined&&coach!==playback_coach){ playback_coach=coach; const rows=playback_items(coach); hint_rows=rows.length?rows:null; } }
+	playback_heard=i; }
 // playback_own flies the pilot's jet: a core state built from the recording,
 // handed through sync_core like the core's own.
 function playback_own(pose,dt){
@@ -11513,7 +11112,7 @@ function playback_seek(seconds){ if(!playback) return;
 	playback_ended=0; while(playback_ended<playback_ends.length&&playback_ends[playback_ended].time<playback_clock) playback_ended++;
 	const track=playback.tracks.get(playback.own); playback_heard=-1;
 	if(track) while(playback_heard+1<track.frames.length&&track.frames[playback_heard+1].time<=playback_clock) playback_heard++;
-	playback_coach=null; playback_stores=""; playback_rails=[-1,-1,null];
+	playback_stores=""; playback_rails=[-1,-1,null];
 	crash_t=0; ownship.fate=undefined; own_killer=""; own_wreck=0; ejected=false;
 	yaw_state.t=-Infinity; cabin_feet=null;   // the clocks a seek runs backwards past: the turn needle moves only on a later time than it holds, and the cabin altimeter eases from where it stood (the fuel flow, the panel's step and the compass take the new time as it comes)
 	forecasts.clear(); playback_snap=true; rewatch=!!watch; }
@@ -12019,7 +11618,7 @@ function fly_player(dt){
 	if(out[STATE.touch]>0.5){ const crashed=verdict(out); flight_clear(); if(crashed) return; }
 	if(sim_time<test_idle && out[STATE.wow]<0.5 && out[STATE.velocity+1]>1){ test_idle=0; _test_power=0; }   // climbing away (a bolter): end the rollout grace — the pilot needs the throttle back
 	// bolter: hook down, touched the deck this pass, airborne again without a wire; none for a jet its pilot has left, who flies no pass
-	if(!abandoned()&&prev_wow&&!ownship.grounded&&!ownship.trapped&&(ownship.hookTarget??0)>0.5&&ownship.touch&&ownship.touch.deck&&(sim_time-ownship.touch.t)<8&&ownship.speed>30){ pass_end("bolter"); notice(translate("BOLTER"), 6); recoach(); if(mission_start()==="case3") hint(HINT.miss,{heading:ship_downwind()}); else hint(HINT.bolt,{heading:ship_downwind()}); }   // the bolter pattern is the recovery case's: 1,200' for Case III, the 600' visual pattern otherwise
+	if(!abandoned()&&prev_wow&&!ownship.grounded&&!ownship.trapped&&(ownship.hookTarget??0)>0.5&&ownship.touch&&ownship.touch.deck&&(sim_time-ownship.touch.t)<8&&ownship.speed>30){ pass_end("bolter"); notice(translate("BOLTER"), 6); }   // the bolter pattern is the recovery case's: 1,200' for Case III, the 600' visual pattern otherwise
 	prev_wow=ownship.grounded;
 	ownship.group.quaternion.copy(ownship.q); ownship.group.position.copy(datum(ownship));
 	if(MULTIPLAYER && render_offset.lengthSq()>1e-8){ render_offset.multiplyScalar(Math.max(0,1-dt*7)); ownship.group.position.add(render_offset); }   // the correction shows as a ~150 ms visual decay, never a physics change
@@ -12266,7 +11865,7 @@ function visuals(dt){
 function debris_struck(){ const met=flight_debris_meet(); if(!met||!met.strikes) return;
 	ownship.struck=(ownship.struck||0)+met.strikes; hit_flash=Math.min(1,hit_flash+0.25*met.strikes); audio_hit(Math.min(met.strikes,4)); }
 function step_world(dt){ sim_time+=dt;
-	marshal_watch(); pattern_watch(); hints_watch(); picture_watch(); timer_update(); radio_watch();
+	marshal_watch(); pattern_watch(); picture_watch(); timer_update(); radio_watch();
 	fly_player(dt); if(!MULTIPLAYER&&!playback&&!lost()&&!cheat("invulnerable")) debris_struck(); if(has_enemy) fly_bandit(dt); if(MULTIPLAYER&&net) net_frame(dt);
 	nav_frame(dt);
 	avionics_frame(dt);
@@ -12303,7 +11902,7 @@ function step_world(dt){ sim_time+=dt;
 				|| (s.dev>1.8 && s.along<800 && s.along>250)   // way high in close: unlandable, go around
 				|| ((ownship.hook??0)<0.5 && s.along<1200)    // hook up on an approach — a mandatory wave-off on any deck
 				|| (deck_closed && s.along<1200);   // a foul deck: the ship is turning, or steaming away from the wind, and takes no one
-			if(wave){ if(!ownship.waved) pass_end(deck_closed?"foul":"waveoff"); ownship.waved=true; if(!calling){ ownship.wavet=sim_time; radio("PADDLES: "+translate("WAVE OFF")); recoach(); if(mission_start()==="case3") hint(HINT.abort,{heading:ship_groove()}); else hint(HINT.wave,{heading:ship_groove()}); } ownship.waving=true; }   // stamp the call's onset: the blink phase anchors here, so the banner always opens with a full ON period (a free-running clock made it flicker off just as it appeared)
+			if(wave){ if(!ownship.waved) pass_end(deck_closed?"foul":"waveoff"); ownship.waved=true; if(!calling){ ownship.wavet=sim_time; radio("PADDLES: "+translate("WAVE OFF")); } ownship.waving=true; }   // stamp the call's onset: the blink phase anchors here, so the banner always opens with a full ON period (a free-running clock made it flicker off just as it appeared)
 			}
 		}
 	} else { ownship.waving=false; ownship.groove=false; }
@@ -12332,7 +11931,6 @@ function reset_ownship(){
 	ddi_recall();   // a fresh pit shows the spawn master mode's display set
 	ddi_fresh=true; if(cfg.view==="ddi") ddi_open();   // and its first 3 opens the radar
 	marshal=null;   // a fresh spawn restarts any Case III procedure (the case3 branch re-arms it)
-	hinted={}; hint_rows=hint_key=null; field_left=ship_left=false; stroked=false; rising=null; upwind=false;   // and the flight hints (#70)
 	law_halfleg=false; law_wheels=-Infinity; law_fast=false; trim_manual=false;   // a fresh core starts with no takeoff-leg latch, no wheel timer and below the AUTO handover
 	handle_lit=-1; tone_silenced=false;   // a fresh spawn has no handle light history and no silenced tone (#22)
 	landing.nz=null; landing.grounded=true;   // a fresh jet has made no landing
@@ -12407,8 +12005,7 @@ function reset_ownship(){
 		ownship.fwd.set(hx,0,hz).normalize();
 		const r=new THREE.Vector3().crossVectors(ownship.fwd,world_up).normalize(); const u=new THREE.Vector3().crossVectors(r,ownship.fwd).normalize();
 		ownship.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ownship.fwd,u,r)); ownship.vel_dir.copy(ownship.fwd);
-		pattern={ broke:false, told:false, dirty:false, downwind:false, ball:false };
-		hint(HINT.wake,{heading:ship_course()}); }   // side follows at its position — one hint at a time in the slot
+		pattern={ broke:false, told:false, dirty:false, downwind:false, ball:false }; }
 	else if(st==="case2"){   // Case II (#205): established on the FINAL BEARING at 1,200 ft, on-speed, configured — needles to the break-out, visual finish. Level at 1,200 intercepts the 3.5° glideslope ~3 nm out (CV-1)
 		const A=carrier_world(...SHIP.landing.line[0]), B=carrier_world(...SHIP.landing.line[1]);   // landing centreline, A (aft) → B (forward, toward the rollout)
 		let ldx=B.x-A.x, ldz=B.z-A.z; const ll=Math.hypot(ldx,ldz)||1; ldx/=ll; ldz/=ll;           // unit landing direction (the way the aircraft rolls out)
@@ -12419,8 +12016,7 @@ function reset_ownship(){
 		const r=new THREE.Vector3().crossVectors(ownship.fwd,world_up).normalize(); const u=new THREE.Vector3().crossVectors(r,ownship.fwd).normalize();
 		ownship.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ownship.fwd,u,r)); ownship.vel_dir.copy(ownship.fwd);
 		ownship.q.premultiply(new THREE.Quaternion().setFromAxisAngle(r,8.1*D2R));   // attitude = on-speed alpha over the level path (pre-core fallback)
-		pattern={ broke:true, told:true, dirty:true, downwind:true, ball:false };   // Case II starts configured on the final bearing: only the ball remains
-		hint(HINT.final,{heading:ship_groove()}); }   // needle follows a mile in — one hint at a time in the slot
+		pattern={ broke:true, told:true, dirty:true, downwind:true, ball:false }; }   // Case II starts configured on the final bearing: only the ball remains
 	else if(st==="case3"){   // Case III (#205): marshal — 21 NM on the final bearing at angels 6, clean, 250 kt, inbound at the fix. The push clock is running: fly the racetrack, commence on time
 		const A=carrier_world(...SHIP.landing.line[0]), B=carrier_world(...SHIP.landing.line[1]);
 		let ldx=B.x-A.x, ldz=B.z-A.z; const ll=Math.hypot(ldx,ldz)||1; ldx/=ll; ldz/=ll;
@@ -12432,8 +12028,7 @@ function reset_ownship(){
 		ownship.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ownship.fwd,u,r)); ownship.vel_dir.copy(ownship.fwd);
 		marshal={ push:sim_time+MARSHAL_PUSH, commenced:false, platform:false, dirty:false, ball:false };
 		timer.cd.seconds=MARSHAL_PUSH; timer_run("cd",true); timer.shown="cd";   // the push time on the CD timer, running on the HUD, as a pilot sets it at marshal
-		radio("MARSHAL: "+translate("PUSH TIME")+" "+clock_text(MARSHAL_PUSH));
-		hint(HINT.stack,{heading:ship_groove()}); }
+		radio("MARSHAL: "+translate("PUSH TIME")+" "+clock_text(MARSHAL_PUSH)); }
 	else if(st==="joust"){   // 1v1 merge: head-on east-west directly over the atoll at 15,000 ft, 1 NM either side, equal AIRSPEED — symmetric in every respect (island below both at all fight orientations, sun/moon abeam both noses); the side is a coin flip so the sun-left/sun-right mirror can't systematically favour one player - except a single-player BVR joust, whose pilot takes the carrier's end (joust_end, #250)
 		const bvr=joust_duel()==="bvr";   // in a match the welcome's start, not the single player's setting. #32: the BVR start — the same head-on symmetry across the DERIVED separation, at the block, weapons free (the distance is the hold)
 		weapons_hold=!bvr;   // #87: fight's on at the merge, not before — except the BVR start, which is free from spawn
@@ -12453,7 +12048,7 @@ function reset_ownship(){
 	{ const down=wheels||st==="case2"||st==="groove"||st==="final"; ownship.gearTarget=down?0:1; ownship.gear=ownship.gearTarget; }   // gear down on deck/runway/Case II (established on the approach); Cases I and III spawn CLEAN — the dirty-up is part of the procedure
 	{ const hk=(st==="case2"||st==="groove")?1:0; ownship.hookTarget=hk; ownship.hook=hk; }
 	bar_switch=st==="carrier"?"extend":"retract";   // a catapult start has its launch bar down on the shuttle (2.10.4); every other start has it up   // hook down only where the aircraft is already ESTABLISHED on the approach (Case II, on the final bearing configured). NATOPS 8.2.10 has the pattern entered with the hook down, so a Case I spawn at the initial could defensibly start hooked — but the checklist is the player's to fly (2026-08-11): Case I hands over 3 NM astern clean and stowed, and lowering it before the break is part of the exercise. Case III lowers it at the dirty-up
-	flap_select=(st==="case2"||st==="groove"||st==="final")?2:wheels?1:0;   // HALF on the runway and the cat: NATOPS takes off on HALF flap and charts the launch trim for HALF (8.2.5), and the jet is handed over configured for it exactly as Case II is handed over on FULL. The core already flies the takeoff droop and the PA gains from its own on-the-wheels latch (flight/fcs.go halfleg), so this changes no handling on the roll — it makes the switch say what the jet is doing, and it makes the lineup hint a checklist item rather than a gesture. The clean-up passing 250 knots returns it to AUTO, which is what releases the latch.
+	flap_select=(st==="case2"||st==="groove"||st==="final")?2:wheels?1:0;   // HALF on the runway and the cat: NATOPS takes off on HALF flap and charts the launch trim for HALF (8.2.5), and the jet is handed over configured for it exactly as Case II is handed over on FULL. The core already flies the takeoff droop and the PA gains from its own on-the-wheels latch (flight/fcs.go halfleg), so this changes no handling on the roll — it makes the switch say what the jet is doing. The clean-up passing 250 knots returns it to AUTO, which is what releases the latch.
 	// The flap switch otherwise follows the same established/clean split, and resets between missions — it selects the pitch law now (#86), so a FULL left over from a previous flight would fly a clean spawn on the approach law. On deck AUTO is right: the core latches the HALF-flap takeoff configuration itself while on the wheels
 	flight_push();   // deliver the spawn to the flight core (no-op until it boots; the boot pushes this pose itself)
 	ownship.group.quaternion.copy(ownship.q); ownship.group.position.copy(datum(ownship));
@@ -13394,11 +12989,8 @@ function draw_hud(){
 			const cursor_y=deck_y_at(carrier_model,bx,bz,-1e9);   // the measuring cursor belongs to the DECK: off the ship the fallback (deck height) hangs it in the sky over the island runway
 			dev_cursor.position.set(bx, cursor_y+0.06, bz); dev_cursor.visible=cursor_y>-1e8; }
 		}
-	// The launch prompts are COACHING now (the launch hint set), so the centre
-	// banner keeps them only for a pilot who has turned coaching off — without
-	// that fallback, hints=off leaves a jet sitting on the cat with nothing on
-	// screen saying which key fires the shot.
-	if(net_notice_t<=0&&cfg.hints===false&&messages_shown()){ const ls=launch_status(); if(ls>0) hud_message(ls===2?translate("PRESS {key} TO LAUNCH",{key:pretty(key_of("launch")).toUpperCase()}):translate("RUN UP ENGINE")); }   // transient notices own the centre banner — never draw two messages on top of each other
+	// The launch prompts: on the cat, the centre banner says to run up, then which key fires the shot.
+	if(net_notice_t<=0&&messages_shown()){ const ls=launch_status(); if(ls>0) hud_message(ls===2?translate("PRESS {key} TO LAUNCH",{key:pretty(key_of("launch")).toUpperCase()}):translate("RUN UP ENGINE")); }   // transient notices own the centre banner — never draw two messages on top of each other
 	radio_draw();   // the radio menu (#323), in every view and every overlay
 	if(cfg.view==="weapon") weapon_overlay();
 	if(cfg.view!=="hud" && cfg.view!=="cockpit"){ return; }
@@ -13711,14 +13303,10 @@ function draw_hud(){
 	// meaningless, and INVULNERABLE rides the caution stack above — drawn there
 	// with the team score, so nothing can land on top of a caution.
 	hctx.textAlign="left"; hctx.font="13px 'Hornet Display', monospace";
-	if(!authentic&&messages_shown()&&(comms.length||(hint_rows&&(cfg.hints!==false||playback)))){   // the radio/chat log (#84): top-left, scrolling, fading — game furniture, never in the authentic cockpit. Single player too since the Case III radio script (#205)
+	if(!authentic&&messages_shown()&&comms.length){   // the radio/chat log (#84): top-left, scrolling, fading — game furniture, never in the authentic cockpit. Single player too since the Case III radio script (#205)
 		const cnow=performance.now(); { let kept=0; for(let i=0;i<comms.length;i++){ const c=comms[i]; if(c.until>cnow) comms[kept++]=c; } comms.length=kept; }   // in place, not a new list each frame
 		hctx.save(); hctx.textAlign="left"; hctx.font="15px ui-monospace, SFMono-Regular, Menlo, monospace";
 		let cy=128;
-		if(hint_rows&&(cfg.hints!==false||playback)){ hctx.globalAlpha=1;   // a replay's hints are off, and its coaching is the recording's   // the coaching slot (#70): no fade — it stands until the next hint replaces it
-			for(const row of hint_rows){ hctx.fillStyle="#00000090"; hctx.fillText(row,41,cy+1);
-				hctx.fillStyle="#ffce7a"; hctx.fillText(row,40,cy); cy+=19; }
-			cy+=6; }
 		for(const c of comms){ hctx.globalAlpha=Math.min(1,(c.until-cnow)/2000);
 			hctx.fillStyle="#00000090"; hctx.fillText(c.text,41,cy+1);
 			hctx.fillStyle=c.colour; hctx.fillText(c.text,40,cy); cy+=19; }
@@ -15457,7 +15045,6 @@ function start_mission(){
 	const scq=devq.get("scenario"); if(scq!==null&&scaffolding()){ const n=parseInt(scq)||0; const arm=setInterval(()=>{ if(TESTS[n]&&TESTS[n].carrier?carrier_ols:airports.length){ clearInterval(arm); start_test(n); } }, 500); on_stop(()=>clearInterval(arm)); }   // &scenario=N: fire a landing test once ITS surface data exists (carrier scenarios need the OLS survey, not just the airfield list) — a fixed 3 s timer lost the race to the map load and the hook silently never ran
 	const startq=devq.get("start"); if(startq){ cfg.start=startq; cfg.task="free"; }
 	{ const coldq=devq.get("cold"), endq=devq.get("end"); if(coldq!==null) cfg.cold=coldq!=="0"; if(endq) cfg.end=endq; }   // ?cold=1 a parked start cold and dark, ?end=24 the runway end (#133)
-	const hintq=devq.get("hints"); if(hintq==="1") cfg.hints=true; else if(hintq==="0") cfg.hints=false;   // &hints=0|1 — force the flight hints for headless verification (#70)
 	replay_seed=parseInt(devq.get("seed")||"0",10)||0;   // &seed=N — replay one bandit's habits (bandit_seed); 0 draws a fresh one per mission
 	{ const azq=devq.get("az"); if(azq!==null){ set_view("chase","start"); cam_az=parseFloat(azq)||0; const elq=parseFloat(devq.get("el")||""); if(!isNaN(elq)) cam_el=elq; const dq=parseFloat(devq.get("dist")||""); if(!isNaN(dq)) cam_dist=dq; } }   // &az=<rad>[&el=&dist=] — headless chase-camera pose without relocating (unlike ?shot)
 	{ const pq=devq.get("probe"); if(pq){ const [px,py]=pq.split(",").map(Number); dev_probe={x:px,y:py}; } }   // &probe=x,y (viewport fractions) — raycast that pixel each second and print the hit on the dev HUD (headless artifact identification)

@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest'
 // every exterior light on except the taxi/landing light (NATOPS
 // A1-F18AC-NFM-000 8.3.9); lit, its beam flooded the whole ship from 0.2 NM.
 // engine.ts cannot be imported (WebGL at module scope), so it is read as text,
-// as hint-selection.test.ts does, and the two start functions are evaluated.
+// and the two start functions are evaluated.
 const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 
 // The body of one top-level `function name(` up to the next one; '' when the

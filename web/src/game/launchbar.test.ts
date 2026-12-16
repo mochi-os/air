@@ -21,7 +21,6 @@ const bridge = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url
 const wire = readFileSync(fileURLToPath(new URL('./net.ts', import.meta.url)), 'utf8')
 const writer = readFileSync(fileURLToPath(new URL('./acmi.ts', import.meta.url)), 'utf8')
 const settings = readFileSync(fileURLToPath(new URL('../components/SettingsDialog.tsx', import.meta.url)), 'utf8')
-const canvas = readFileSync(fileURLToPath(new URL('../components/GameCanvas.tsx', import.meta.url)), 'utf8')
 const pressfn = /\nfunction pit_press\(action,direction\)\{ const d=[\s\S]*?\n\t\} \}\n/.exec(source)?.[0] ?? ''
 const points = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c-cockpit.json', import.meta.url)), 'utf8')) as Points
 function lift(name: string): string {
@@ -116,22 +115,6 @@ describe('the launch bar switch', () => {
     const start = (st: string) => new Function('st', `let bar_switch=null; ${line} return bar_switch;`)(st) as string
     expect(start('carrier')).toBe('extend')
     for (const st of ['runway', 'case1', 'case2', 'case3', 'joust', 'free']) expect(start(st), st).toBe('retract')
-  })
-
-  it('asks for the bar on a catapult spot with it up, and takes the line down once it is down or the jet leaves the spot', () => {
-    const lines = /\n\tif\(\(ownship\.squish\?\?0\)>0\.5&&!ownship\.launching&&bar_switch==="retract"&&on_cat_spot\(\)>=0\) hint\(HINT\.bar\);\n\telse \{ hint_retire\(HINT\.bar\); delete hinted\[HINT\.bar\]; \}\n/.exec(source)?.[0] ?? ''
-    expect(lines).not.toBe('')
-    // frames: the switch, the cat spot (-1 for none), and whether the jet is on its wheels; returns what the slot shows after each
-    const watch = (frames: [string, number, number][]) => new Function('frames', `const HINT={ bar:"BAR" }, hinted={}, ownship={ launching:false, squish:1 };
-      let bar_switch="retract", spot=-1, shown=null;
-      const on_cat_spot=()=>spot, hint=(key)=>{ if(hinted[key]) return; hinted[key]=1; shown=key; }, hint_retire=(...keys)=>{ if(keys.includes(shown)) shown=null; };
-      return frames.map(([at,cat,squish])=>{ bar_switch=at; spot=cat; ownship.squish=squish; ${lines} return shown; });`)(frames) as (string | null)[]
-    expect(watch([['retract', -1, 1], ['retract', 0, 1], ['retract', 0, 1], ['extend', 0, 1]])).toEqual([null, 'BAR', 'BAR', null])
-    expect(watch([['retract', 0, 1], ['retract', -1, 1], ['retract', 1, 1]])).toEqual(['BAR', null, 'BAR']) // re-armed for the next catapult
-    expect(watch([['retract', 0, 0]])).toEqual([null]) // a jet in the air over a catapult is not on it
-    expect(source).toMatch(/\tbar:"On catapult: extend launch bar to hook up",/)
-    expect(source).toMatch(/const WAITING=new Set\(\[[^\]]*\bHINT\.bar,/) // it waits on the pilot, not the read
-    expect(canvas).toMatch(/'On catapult: extend launch bar to hook up': msg`On catapult: extend launch bar to hook up`,/)
   })
 
   it('is recorded, and a replay lowers the bar from it before the shot', () => {

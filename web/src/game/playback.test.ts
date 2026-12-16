@@ -197,7 +197,7 @@ describe('parse', () => {
     expect(at(0.55)).toBe(1) // carried forward from the sample that last wrote it
   })
 
-  it('raises a message on its own sample only, and carries the coaching and the loadout', () => {
+  it('raises a message on its own sample only, and carries the loadout', () => {
     const stores = JSON.stringify({ '1': { fixture: 'rail', stores: ['9m'] } })
     const p = parse(
       record([
@@ -208,7 +208,6 @@ describe('parse', () => {
               data: {
                 radio: ['#8fd0ff Tower, 701; ready \\ out'],
                 notice: ['BINGO FUEL', 'FUEL LO'],
-                coach: ['Gear down, hook down'],
                 stores,
               },
             }),
@@ -216,7 +215,7 @@ describe('parse', () => {
         },
         {
           time: 0.1,
-          objects: [jet({ data: { coach: ['Gear down, hook down'], stores } })],
+          objects: [jet({ data: { stores } })],
         },
       ])
     )
@@ -227,7 +226,6 @@ describe('parse', () => {
     expect(items(first.properties.Notice)).toEqual(['BINGO FUEL', 'FUEL LO'])
     expect(second.properties.Radio).toBeUndefined()
     expect(second.properties.Notice).toBeUndefined()
-    expect(items(second.properties.Coach)).toEqual(['Gear down, hook down'])
     expect(JSON.parse(second.properties.Stores)).toEqual(JSON.parse(stores))
     expect(items(undefined)).toEqual([])
     expect(items('')).toEqual([])

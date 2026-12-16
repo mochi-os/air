@@ -552,7 +552,6 @@ export interface MissionConfig {
   chaff?: number | null // the dispenser's chaff bundles of its 60 cartridges, the rest flares (#233), as the pilot set them on the loadout's slider; null or none for the fight's own split, which a preset leaves it to (#221). A preset stores null, not undefined: a save sends JSON, which drops an undefined key, and config/save keeps the stored number it never hears replaced
   record: boolean // record flights for replay download
   sharing?: boolean // whether the developers may read this player's flight recordings: unset reads as allowed, and only false leaves the player out (claude/scripts/recordings.py reads it the same way)
-  hints: boolean // in-flight coaching (#70/#91). Consumers all test `!== false`, so the effective default has always been ON
   bandit: 'novice' | 'intermediate' | 'expert' | 'superhuman'
   aircraft: 'fa18c' // one shipping aircraft today; the field + catalogue stay so a second type re-adds cleanly (client AIRCRAFT_MODELS, world aircraft.Get, and the menu picker)
   joystick: string // menu-selected stick id ('' = first connected)
@@ -671,10 +670,10 @@ export function seedStart(
 // DEFAULT_CONFIG, not of the UI: a field listed here with no default has
 // nothing to reset TO, and assigning undefined is worse than doing nothing --
 // JSON.stringify drops the key, config/save upserts only what arrives, and the
-// stored row keeps its old value while the switch shows the opposite. `hints`
-// shipped that way (#116). config.test.ts pins the invariant.
+// stored row keeps its old value while the switch shows the opposite (#116).
+// config.test.ts pins the invariant.
 export const TAB_FIELDS: Record<string, string[]> = {
-  general: ['callsign', 'record', 'hints'],
+  general: ['callsign', 'record'],
   controls: ['joystick', 'sticks'],
   keys: ['keys'],
   sound: ['sound', 'volume'],
@@ -696,7 +695,6 @@ export const DEFAULT_CONFIG: MissionConfig = {
   bandit: 'expert',
   fuel: FUEL.gun, // the load of the gun-only preset free flight starts on (#293)
   record: true, // flight recorder (#212): always running, saved from the log
-  hints: true, // ON, matching the `!== false` idiom every consumer already used while this key was undeclared (#116)
   aircraft: 'fa18c',
   joystick: '',
   sticks: {},
