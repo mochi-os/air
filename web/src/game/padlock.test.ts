@@ -13,7 +13,7 @@ import { recent, told } from './fate'
 // target or leaving the first-person views releases it and the head eases
 // home. engine.ts cannot be imported (WebGL at module scope), so look_press and
 // update_camera's padlock block are lifted as text and run with stand-ins.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 function lift(name: string): string {
   const start = ((at: number) => (at >= 0 ? at : source.search(new RegExp(`\\n(?:const|let) ${name}=`)) + 1))(source.indexOf(`function ${name}(`)) // a function, or a scratch record declared on a line of its own
   if (start < 0) throw new Error(`${name} not found in engine.ts`)
@@ -30,8 +30,9 @@ const block = source.slice(from, to)
 function pit<T>(body: string): T {
   return new Function('THREE', `const cfg={ view:"hud" }, PIT_REST=0, _look_d=new THREE.Vector3(), notices=[];
     const ownship={ pos:new THREE.Vector3(), fwd:new THREE.Vector3(1,0,0), up:new THREE.Vector3(0,1,0), right:new THREE.Vector3(0,0,1) };
-    let padlocked=false, look_home=false, head_az=0, head_el=0, gaze=1, crash_t=0, target={ pos:new THREE.Vector3(1000,0,-1000) }, landing=null, sim_time=5, view_events=[];
-    const look_target=()=>target, look_landing=()=>landing, notice=(m)=>notices.push(m), translate=(m)=>m;
+    let padlocked=false, look_home=false, head_az=0, head_el=0, gaze=1, crash_t=0, target={ pos:new THREE.Vector3(1000,0,-1000) }, landing=null, ship=null, sim_time=5, view_events=[];
+    const _look_ship={ pos:new THREE.Vector3(1000,0,-1000) };
+    const look_target=()=>target, look_landing=()=>landing, look_ship=()=>ship, notice=(m)=>notices.push(m), translate=(m)=>m;
     ${lift('view_note')}
     ${lift('latch')}
     ${lift('look_deck')}
@@ -45,7 +46,7 @@ function pit<T>(body: string): T {
 // fireball runs a body against the padlock with the real look_target and crash_ownship: a single-player
 // joust in the HUD view, the bandit 45° left, and the jet about to be destroyed.
 function fireball<T>(body: string): T {
-  return new Function('THREE', 'told', 'recent', `const cfg={ view:"hud", callsign:"" }, own_damaged=-1, BANDIT="Bandit", PIT_REST=0, _look_d=new THREE.Vector3(), notices=[];
+  return new Function('THREE', 'told', 'recent', `const cfg={ view:"hud", callsign:"", task:"joust", start:"case1" }, own_damaged=-1, BANDIT="Bandit", PIT_REST=0, _look_d=new THREE.Vector3(), notices=[];
     const ownship={ pos:new THREE.Vector3(), fwd:new THREE.Vector3(1,0,0), up:new THREE.Vector3(0,1,0), right:new THREE.Vector3(0,0,1), group:{ visible:true }, speed:200, fate:undefined };
     const bandit={ pos:new THREE.Vector3(1000,0,-1000), group:{ visible:true } }, remotes=new Map(), net=null;
     let padlocked=false, look_home=false, head_az=0, head_el=0, gaze=1, crash_t=0, own_written=true, own_killer="", own_deaths=0, own_wreck=0, has_enemy=true, MULTIPLAYER=false, sim_time=5, view_events=[];
@@ -61,6 +62,11 @@ function fireball<T>(body: string): T {
     ${lift('look_acquire')}
     ${lift('look_watched')}
     ${lift('look_press')}
+    ${lift('mission_start')}
+    ${lift('recovery_start')}
+    ${lift('carrier_start')}
+    ${lift('_look_ship')}
+    ${lift('look_ship')}
     ${lift('look_target')}
     ${lift('lost')}
     ${lift('crash_ownship').replace(/ as any/g, '')}
@@ -145,6 +151,75 @@ describe('the look-at-target key', () => {
     expect(lift('view_reset')).toContain('latch(false,source);')
     expect(lift('reset_ownship')).toContain('designated=-1; latch(false,"auto");')
     expect(source).toContain('net_waiting=false; latch(false,"auto");') // a match's respawn
+  })
+})
+
+// aboard runs a body against the padlock with the real look_target, look_ship and hud_target, on a free flight's carrier
+// start (Case I unless the body says otherwise): in the HUD view, in the air with the gear up, the carrier's landing area
+// 45° left, and the bandit, standing in for any jet the radar can designate, 45° right.
+function aboard<T>(body: string): T {
+  return new Function('THREE', `const cfg={ view:"hud", task:"free", start:"case1" }, PIT_REST=0, _look_d=new THREE.Vector3(), notices=[];
+    const ownship={ pos:new THREE.Vector3(), fwd:new THREE.Vector3(1,0,0), up:new THREE.Vector3(0,1,0), right:new THREE.Vector3(0,0,1), launching:false, grounded:false, trapped:false };
+    const bandit={ pos:new THREE.Vector3(1000,0,1000), group:{ visible:true } }, remotes=new Map(), net=null;
+    let padlocked=false, look_home=false, head_az=0, head_el=0, gaze=1, crash_t=0, has_enemy=false, MULTIPLAYER=false, playback=false, designated=-1, landing=null, sim_time=5, view_events=[];
+    let carrier_ols={ tdx:1000, dy:0, tdz:-1000 };
+    const look_landing=()=>landing, notice=(m)=>notices.push(m), translate=(m)=>m;
+    ${lift('on_ground')}
+    ${lift('mission_start')}
+    ${lift('recovery_start')}
+    ${lift('carrier_start')}
+    ${lift('_look_ship')}
+    ${lift('look_ship')}
+    ${lift('hud_target')}
+    ${lift('look_target')}
+    ${lift('view_note')}
+    ${lift('latch')}
+    ${lift('look_deck')}
+    ${lift('look_acquire')}
+    ${lift('look_watched')}
+    ${lift('look_press')}
+    const frame=(dt)=>{ ${block} };
+    const frames=(n)=>{ for(let i=0;i<n;i++) frame(1/60); };
+    ${body}`)(THREE) as T
+}
+const degrees = (a: number) => Math.round((a * 180) / Math.PI)
+
+describe('the look-at-target key on a carrier start', () => {
+  it('watches the carrier from the start, gear up, on every start aboard her or on her approaches', () => {
+    for (const start of ['carrier', 'deck', 'groove', 'case1', 'case2', 'case3', 'landing']) {
+      expect(aboard(`cfg.start="${start}"; look_press(); frames(120); return { padlocked, az:Math.round(head_az*180/Math.PI), notices };`), start)
+        .toEqual({ padlocked: true, az: 45, notices: [] })
+    }
+  })
+  it('has no carrier to watch on any other start, nor in a joust', () => {
+    for (const start of ['air', 'runway', 'apron', 'final']) {
+      expect(aboard(`cfg.start="${start}"; look_press(); return { padlocked, notices };`), start).toEqual({ padlocked: false, notices: ['NO TARGET'] })
+    }
+    expect(aboard('cfg.task="joust"; look_press(); return { padlocked, notices };')).toEqual({ padlocked: false, notices: ['NO TARGET'] })
+  })
+  it('keeps to the carrier with a jet about until the pilot designates it, then follows that jet, and goes back to the carrier when the designation drops or the jet is lost', () => {
+    const s = aboard<{ az: number[]; padlocked: boolean; designated: unknown; notices: string[] }>(`has_enemy=true; look_press(); frames(120); const az=[head_az];
+      designated="bandit"; frames(120); az.push(head_az); designated=-1; frames(120); az.push(head_az);
+      designated="bandit"; frames(120); az.push(head_az); bandit.group.visible=false; frames(120); az.push(head_az);
+      return { az, padlocked, designated, notices };`)
+    expect(s.az.map(degrees)).toEqual([45, -45, 45, -45, 45])
+    expect(s).toMatchObject({ padlocked: true, designated: -1, notices: [] })
+  })
+  it('moves on from where the jet will land to the carrier when the gear comes up', () => {
+    const s = aboard<{ deck: boolean; az: number[]; padlocked: boolean; notices: string[] }>('landing={ pos:new THREE.Vector3(1000,0,1000) }; look_press(); frames(120); const deck=look_deck, az=[head_az]; landing=null; frames(120); az.push(head_az); return { deck, az, padlocked, notices };')
+    expect({ ...s, az: s.az.map(degrees) }).toEqual({ deck: true, az: [-45, 45], padlocked: true, notices: [] })
+    expect(aboard('cfg.start="final"; landing={ pos:new THREE.Vector3(1000,0,1000) }; look_press(); frames(60); landing=null; frames(1); return { padlocked, notices };')).toEqual({ padlocked: false, notices: [] }) // no carrier to move on to from a field's final
+  })
+  it('lets go of the carrier quietly when the jet lands on her or is trapped, and has nothing to watch on her deck or with no ship', () => {
+    for (const landed of ['ownship.grounded=true', 'ownship.trapped=true']) {
+      expect(aboard(`look_press(); frames(60); ${landed}; frames(1); return { padlocked, notices };`), landed).toEqual({ padlocked: false, notices: [] })
+    }
+    expect(aboard('cfg.start="carrier"; ownship.launching=true; look_press(); return { padlocked, notices };')).toEqual({ padlocked: false, notices: ['NO TARGET'] })
+    expect(aboard('cfg.start="deck"; ownship.grounded=true; look_press(); return { padlocked, notices };')).toEqual({ padlocked: false, notices: ['NO TARGET'] })
+    expect(aboard('carrier_ols=null; look_press(); return { padlocked, notices };')).toEqual({ padlocked: false, notices: ['NO TARGET'] })
+  })
+  it('says NO TARGET for a target lost on its first frame, after a latch on the carrier went before it', () => {
+    expect(pit('target=_look_ship; look_press(); frames(10); look_press(); target={ pos:new THREE.Vector3(1000,0,1000) }; look_press(); target=null; frames(1); return notices;')).toEqual(['NO TARGET'])
   })
 })
 

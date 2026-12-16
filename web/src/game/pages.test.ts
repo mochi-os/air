@@ -259,14 +259,14 @@ function repeat(o: Repeat = {}): Shown {
   const climb = o.climb ?? 0, speed = 150
   const vel = fwd.clone().multiplyScalar(speed).add(new THREE.Vector3(0, climb, 0))
   const ownship = { fwd, right, up, speed, cas: speed, velx: vel.x, vely: vel.y, velz: vel.z, vel_dir: vel.clone().normalize(), aoa: 0, gload: 1, gear: o.gear ?? 1, grounded: false, pos: { x: 0, y: 3000, z: 0 }, rounds: 578, msl: 2, amraam: 4 }
-  const names = ['ddi_place', 'ddi_hud', 'hud_limit', 'hud_landing', 'hud_pitch', 'hud_symbols', 'hud_tape', 'signed', 'hud_cluster', 'hud_steer', 'dir_at', 'gpws_arrow', 'breakaway_shown', 'breakaway']
+  const names = ['ddi_place', 'ddi_hud', 'flight_path', 'hud_limit', 'hud_landing', 'hud_pitch', 'hud_symbols', 'hud_tape', 'signed', 'hud_cluster', 'hud_steer', 'dir_at', 'gpws_arrow', 'breakaway_shown', 'breakaway']
   // the scratch and the fixed field ddi_hud and hud_pitch keep beside them
-  const scratch = ['DDI_PPD', 'DDI_BORE', '_ddi_path', '_ddi_fpm', '_pitch_dir'].map((n) => new RegExp(`\\n(?:const|let) ${n}=[^\\n]*\\n`).exec(source)![0]).join('')
+  const scratch = ['DDI_PPD', 'DDI_BORE', '_ddi_path', '_ddi_fpm', '_pitch_dir', 'VECTOR_VALID'].map((n) => new RegExp(`\\n(?:const|let) ${n}=[^\\n]*\\n`).exec(source)![0]).join('')
   return new Function('THREE', 'ownship', 'navigate', `const mc=()=>({ one:true, two:true }), fed=()=>true, fpas={ climb:false }; const hold={ engaged:false, modes:{ attitude:false, select:false, barometric:false, radar:false, coupled:false }, source:"track", caution:-Infinity, flash:-Infinity }, link={ selected:false, five:null, six:null }, autopilot={ cue:()=>false, cautions:()=>[], advisories:()=>[] }, hud_link=()=>"", hud_coupled=()=>""; let coupled=""; const D2R=Math.PI/180, HH=900, reference=${JSON.stringify(o.reference ?? 'auto')}, world_up=new THREE.Vector3(0,1,0), master=${JSON.stringify(o.master ?? 'nav')}, caged=false, declutter=${o.declutter ?? 0};
     const law_active=false, hud_cue="", sim_time=0, glance=0, carrier_ols=false, CARRIER={ x:0, z:0 }, SHIP={ ident:"NIM" }, atc_on=${!!o.atc}, atc_flash=-99, steering=-1, lever_wait=false, amraam_visual=false, peak_g=1, last_out=null, STATE={ mach:0 };
     let baro_armed=false, baro_shown=-99, baro_flash=false, baro_set=2992, baro_last=2992;
     const baro_error=()=>0, altitude_reading=()=>(${o.reading ?? '{ feet:9843, radar:false, fallback:false }'}), approach_deviation=()=>null, hud_target=()=>null, wrap_distance=()=>0, wrap_axis=(v)=>v;
-    const cheat=()=>false, translate=(s)=>s, timer_text=()=>"", tacan=()=>({ slant:0 }), hud_launch_zone=()=>{}, surfaced=()=>${!!o.surface}, agr=null, hud_priority=false, aiming=${o.aiming ?? (o.gun ? '{ gun:true }' : 'null')}, hud_bombing=()=>(${o.bombing ?? 'null'}), aim_breakaway=()=>false;
+    const cheat=()=>false, on_ground=()=>!!ownship.grounded, translate=(s)=>s, timer_text=()=>"", tacan=()=>({ slant:0 }), hud_launch_zone=()=>{}, surfaced=()=>${!!o.surface}, agr=null, hud_priority=false, aiming=${o.aiming ?? (o.gun ? '{ gun:true }' : 'null')}, hud_bombing=()=>(${o.bombing ?? 'null'}), aim_breakaway=()=>false;
     ${navdefs} ${o.nav ?? ''}
     ${scratch} ${names.map((n) => lift(n)).join(' ')}
     const text=[], rects=[], lines=[], arcs=[], rotations=[]; let m=[1,0,0,1,0,0], stack=[], at=[0,0];

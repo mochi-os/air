@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useLingui } from '@lingui/react/macro'
 import {
+  cn,
   LazyBoundary,
   shellSetTitle,
   toast,
@@ -39,6 +40,26 @@ const GameCanvas = lazy(() =>
     }
   )
 )
+
+// Holding is the screen while the game's code loads: the pointer hidden unless the mouse moved within the last two
+// seconds, as on the game's own loading screen (engine.ts pointer_hidden, POINTER_IDLE).
+const IDLE = 2000 // ms of stillness before the pointer hides again
+function Holding() {
+  const [moving, setMoving] = useState(false)
+  const timer = useRef(0)
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  const moved = () => {
+    setMoving(true)
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => setMoving(false), IDLE)
+  }
+  return (
+    <div
+      className={cn('fixed inset-0 z-20 bg-[#0a1412]', !moving && 'cursor-none')}
+      onPointerMove={moved}
+    />
+  )
+}
 
 // The Settings tabs are COMPONENT state, not a route: inside the shell iframe
 // every URL change relays a navigation to the parent, stacking a history entry
@@ -150,9 +171,7 @@ function Index() {
             )
           }}
         >
-          <Suspense
-            fallback={<div className='fixed inset-0 z-20 cursor-none bg-[#0a1412]' />}
-          >
+          <Suspense fallback={<Holding />}>
             <GameCanvas
               key={gameKey}
               config={config}

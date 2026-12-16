@@ -5,17 +5,22 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { type Contract, type Deck, deflectors, followers, foul, glide, HOOK, layout, lit, meatball, missing, raising, STATIONS, stations, view } from './ship'
+import { type Contract, type Deck, deflectors, followers, foul, glide, HOOK, layout, lit, meatball, missing, raising, STATIONS, stations, surface, view } from './ship'
 
 // A small deck: a landing line angled to port, one wire whose pendant runs
 // between sheaves 16 m to port and 18 to starboard of where it crosses the
-// line, a port elevator, a housed lens, the catapult's shuttle and blast
-// deflector joints and a hull 30 m across at the stern
+// line, a port elevator in its notch in the deck's edge, a housed lens, the
+// catapult's shuttle and blast deflector joints and a hull 30 m across at the
+// stern
 const contract: Contract = {
   deck: {
     height: 18.27,
     outline: [
       [-100, -30],
+      [-62, -30],
+      [-60, -20],
+      [-40, -20],
+      [-38, -30],
       [100, -30],
       [100, 30],
       [-100, 30],
@@ -95,7 +100,6 @@ describe('layout', () => {
 
   it('keeps the deck, the catapults and their deflectors, and the end speed a shot is capped at', () => {
     expect(read.deck).toBe(18.27)
-    expect(read.outline).toEqual(contract.deck.outline)
     expect(read.catapults[0]).toEqual({
       x: 40,
       z: 5,
@@ -137,6 +141,105 @@ describe('layout', () => {
     expect(read.lights).toEqual({})
     expect(read.parking).toBeUndefined()
     expect(read.joints).toEqual(contract.joints)
+  })
+
+  // inside: whether a point lies within a plan polygon (even-odd, as the
+  // flight core's Aboard reads its deck)
+  const inside = ([x, z]: number[], outline: number[][]) => {
+    let odd = false
+    for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+      const [xi, zi] = outline[i]
+      const [xj, zj] = outline[j]
+      if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) odd = !odd
+    }
+    return odd
+  }
+
+  it("stands a wheel on the elevator's platform: its notch in the deck's outline closed", () => {
+    expect(read.outline).toEqual([
+      [-100, -30],
+      [-62, -30],
+      [-38, -30],
+      [100, -30],
+      [100, 30],
+      [-100, 30],
+    ])
+    expect(inside([-50, -25], contract.deck.outline)).toBe(false)
+    expect(inside([-50, -25], read.outline)).toBe(true)
+  })
+
+  it("joins a platform standing out past the deck's edge, and the gaps beside it in its well, whichever way round its corners run", () => {
+    const deck: [number, number][] = [
+      [-100, -30],
+      [100, -30],
+      [100, 30],
+      [20.3, 30],
+      [18, 20],
+      [-2, 20],
+      [-4.3, 30],
+      [-100, 30],
+    ]
+    const platform: [number, number][] = [
+      [-2, 20],
+      [18, 20],
+      [20, 30.2],
+      [-4, 30.2],
+    ]
+    const joined = [
+      [-100, -30],
+      [100, -30],
+      [100, 30],
+      [20.3, 30],
+      [20, 30.2],
+      [-4, 30.2],
+      [-4.3, 30],
+      [-100, 30],
+    ]
+    for (const outline of [platform, [...platform].reverse(), [...platform.slice(2), ...platform.slice(0, 2)]]) {
+      const out = surface(deck, [{ number: 2, side: 'starboard', outline }])
+      expect(out).toEqual(joined)
+      for (const q of [[8, 25], [8, 30.1], [19.9, 29.9], [-3.9, 29.9]]) expect(inside(q, out), `${q}`).toBe(true)
+    }
+    expect(inside([8, 25], deck)).toBe(false)
+    expect(surface(deck, [])).toEqual(deck)
+  })
+
+  it("refuses a platform that does not close a notch in the deck's outline", () => {
+    const square: [number, number][] = [
+      [-100, -30],
+      [100, -30],
+      [100, 30],
+      [-100, 30],
+    ]
+    expect(() => layout({ ...contract, deck: { height: 18.27, outline: square } })).toThrow(
+      "elevator 3's platform does not close a notch in the deck's outline"
+    )
+    // its inboard corners both corners of the deck, but not one side of a notch
+    const apart: [number, number][] = [
+      [-100, -30],
+      [-60, -20],
+      [-62, -30],
+      [-38, -30],
+      [-40, -20],
+      [100, -30],
+      [100, 30],
+      [-100, 30],
+    ]
+    expect(() => surface(apart, contract.elevators)).toThrow("elevator 3's platform")
+    // its inboard corners a notch's, but not one side of the platform
+    const crossed: [number, number][] = [
+      [-60, -20],
+      [-38, -30],
+      [-40, -20],
+      [-62, -30],
+    ]
+    expect(() => surface(contract.deck.outline, [{ number: 3, side: 'port', outline: crossed }])).toThrow("elevator 3's platform")
+    // a corner the platform shares with the deck written differently, the
+    // other the deck's first
+    const moved = contract.elevators[0].outline.map(([x, z]) => [x, x === -40 ? -20.0001 : z] as [number, number])
+    const first = [...contract.deck.outline.slice(2), ...contract.deck.outline.slice(0, 2)]
+    expect(surface(first, contract.elevators)).toHaveLength(6)
+    expect(() => surface(first, [{ number: 3, side: 'port', outline: moved }])).toThrow("elevator 3's platform")
   })
 
   it('takes the lens from its position and the elevators by their outboard sides', () => {

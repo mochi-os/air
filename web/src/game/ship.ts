@@ -104,7 +104,7 @@ export interface Joint {
 
 export interface Layout {
   deck: number // the deck's height over the waterline
-  outline: Plan[]
+  outline: Plan[] // what a wheel stands on: the deck with its elevators' platforms (surface)
   catapults: {
     x: number
     z: number
@@ -368,6 +368,37 @@ export function missing(c: Contract): string[] {
   return out
 }
 
+// surface is what a wheel stands on, in plan: the deck's outline with each
+// elevator's platform joined into it. The ship file's outline leaves the
+// platforms out, as the model builds each one as a part of its own, so the
+// outline is notched where each one stands, its two inboard corners two of the
+// notch's corners; the platforms stand at deck level (none is driven down), and
+// a jet taxiing onto one must not fall through it. Each inboard corner gives
+// way to the outboard corner beside it on the platform, which closes the notch
+// and the narrow gap between the platform and its well's sides. A platform that
+// does not close a notch so is refused, rather than leaving a hole in the deck.
+// The ship file writes a corner the deck and a platform share as one pair of
+// numbers, so a shared corner is the same numbers
+export function surface(outline: Plan[], elevators: Contract['elevators']): Plan[] {
+  const same = (p: Plan, q: Plan) => p[0] === q[0] && p[1] === q[1]
+  const adjacent = (i: number, j: number, n: number) => (i - j + n) % n === 1 || (j - i + n) % n === 1
+  let out = [...outline]
+  for (const e of elevators) {
+    const m = e.outline.length
+    const inboard = [...e.outline].sort((a, b) => Math.abs(a[1]) - Math.abs(b[1])).slice(0, 2)
+    const on = inboard.map((q) => e.outline.indexOf(q))
+    const at = inboard.map((q) => out.findIndex((p) => same(p, q)))
+    if (!adjacent(on[0], on[1], m) || at.some((i) => i < 0) || !adjacent(at[0], at[1], out.length))
+      throw new Error(`elevator ${e.number}'s platform does not close a notch in the deck's outline`)
+    inboard.forEach((_, k) => {
+      const next = e.outline[(on[k] + 1) % m]
+      out[at[k]] = next === inboard[1 - k] ? e.outline[(on[k] + m - 1) % m] : next
+    })
+    out = out.filter((p, i, all) => !same(p, all[(i + all.length - 1) % all.length]))
+  }
+  return out
+}
+
 // layout reads a contract ship file, refusing one that lacks what the engine
 // draws the ship from (missing)
 export function layout(c: Contract): Layout {
@@ -377,7 +408,7 @@ export function layout(c: Contract): Layout {
   const ends = c.landing.wires.map((w) => w.ends)
   const out: Layout = {
     deck: c.deck.height,
-    outline: c.deck.outline,
+    outline: surface(c.deck.outline, c.elevators),
     catapults: c.catapults.map((cat) => ({
       x: cat.x,
       z: cat.z,

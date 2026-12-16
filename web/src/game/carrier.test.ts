@@ -117,7 +117,64 @@ describe("the carrier's ship file", () => {
       })
       expect(heading).toBeCloseTo((want.heading * Math.PI) / 180, 12)
     })
-    expect(c.deck).toEqual(ford.deck.outline.map(([x, z]) => ({ x, z })))
+    expect(c.deck).toEqual(ship.outline.map(([x, z]) => ({ x, z })))
+  })
+
+  // inside: whether a point lies within a plan polygon (even-odd, as the
+  // flight core's Aboard reads its deck)
+  const inside = ([x, z]: number[], outline: number[][]) => {
+    let odd = false
+    for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+      const [xi, zi] = outline[i]
+      const [xj, zj] = outline[j]
+      if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi)
+        odd = !odd
+    }
+    return odd
+  }
+
+  it("gives the flight core every elevator's platform as deck, the deck's outline otherwise as the file has it", () => {
+    const deck = carrier().deck.map((p) => [p.x, p.z])
+    expect(ford.elevators).toHaveLength(3)
+    for (const e of ford.elevators) {
+      const [mx, mz] = [0, 1].map(
+        (k) => e.outline.reduce((sum, q) => sum + q[k], 0) / e.outline.length
+      )
+      expect(inside([mx, mz], ford.deck.outline), `elevator ${e.number}`).toBe(
+        false
+      )
+      // its middle, and each corner drawn 0.1 m in towards it
+      for (const [x, z] of [[mx, mz], ...e.outline]) {
+        const d = Math.hypot(mx - x, mz - z) || 1
+        const q = [x + ((mx - x) * 0.1) / d, z + ((mz - z) * 0.1) / d]
+        expect(inside(q, deck), `elevator ${e.number} at ${q}`).toBe(true)
+      }
+    }
+    // every corner a corner of the deck or of a platform, and the deck's
+    // kept in their order
+    const corners = [...ford.deck.outline, ...ford.elevators.flatMap((e) => e.outline)]
+    for (const p of deck)
+      expect(corners.some((q) => q[0] === p[0] && q[1] === p[1]), `${p}`).toBe(true)
+    const kept = ford.deck.outline.filter((q) =>
+      deck.some((p) => p[0] === q[0] && p[1] === q[1])
+    )
+    expect(kept).toEqual(deck.filter((p) => ford.deck.outline.some((q) => q[0] === p[0] && q[1] === p[1])))
+    expect(kept.length).toBe(ford.deck.outline.length - 2 * ford.elevators.length)
+    // and no side crossing another
+    const cross = (a: number[], b: number[], c: number[], d: number[]) => {
+      const turn = (p: number[], q: number[], r: number[]) =>
+        Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]))
+      return turn(a, b, c) * turn(a, b, d) < 0 && turn(c, d, a) * turn(c, d, b) < 0
+    }
+    const n = deck.length
+    for (let i = 0; i < n; i++)
+      for (let j = i + 2; j < n; j++) {
+        if (i === 0 && j === n - 1) continue
+        expect(
+          cross(deck[i], deck[(i + 1) % n], deck[j], deck[(j + 1) % n]),
+          `${deck[i]} - ${deck[(i + 1) % n]} across ${deck[j]} - ${deck[(j + 1) % n]}`
+        ).toBe(false)
+      }
   })
 
   it('runs each wire between the sheaves the file measures, across the landing line', () => {
@@ -263,16 +320,6 @@ describe("the carrier's ship file", () => {
     const lane = {
       x: [spot.x - 10, island + 20],
       z: [spot.z - 4.3, spot.z + 4.3],
-    }
-    const inside = ([x, z]: number[], outline: number[][]) => {
-      let c = false
-      for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
-        const [xi, zi] = outline[i]
-        const [xj, zj] = outline[j]
-        if (zi > z !== zj > z && x < xi + ((z - zi) * (xj - xi)) / (zj - zi))
-          c = !c
-      }
-      return c
     }
     const track = ([x, z]: number[]) =>
       Math.min(

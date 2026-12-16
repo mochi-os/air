@@ -4158,8 +4158,7 @@ function ddi_place(d,out){ const fwd=ownship.fwd, right=ownship.right, up=ownshi
 function ddi_hud(x){
 	const ppd=DDI_PPD, k=ppd/(HH/45), cx=DDI_CX, wly=DDI_WATERLINE, bore=DDI_BORE, GREEN="#39e07a";   // k: the HUD layout's pixels onto the display's
 	const fwd=ownship.fwd, right=ownship.right, up=ownship.up, focal=DDI_FOCAL, pa=hud_landing();   // pa: the landing symbology, on the gear as the HUD's (item 13)
-	const path=_ddi_path.set(ownship.velx??ownship.vel_dir.x*ownship.speed,ownship.vely??ownship.vel_dir.y*ownship.speed,ownship.velz??ownship.vel_dir.z*ownship.speed).addScaledVector(fwd,Math.max(0,2-ownship.speed));   // the flight path as the HUD takes it,
-	if(path.lengthSq()>1e-9) path.normalize(); else path.copy(fwd);
+	const path=flight_path(_ddi_path);   // the flight path as the HUD takes it
 	const cage=master==="nav"?caged:!pa;
 	let fpm=ddi_place(path,_ddi_fpm), fpm_limited=false, ghost=null, ghost_limited=false;
 	if(fpm){ const truth=fpm;   // limited to 8° about the optical centre (item 10)
@@ -8123,6 +8122,8 @@ function update_jbds(dt){   // the hooked cat's deflector rises through run-up a
 // whole ship from 0.2 NM, so the landing picture was the jet's own light, not the ship's.
 // A recovery therefore spawns with the LDG/TAXI switch OFF.
 function recovery_start(){ const st=mission_start(); return st==="case1"||st==="case2"||st==="case3"||st==="groove"; }
+// carrier_start: a start aboard the carrier or on her approaches - a catapult, her parking, the groove, Case I, II or III
+function carrier_start(){ const st=mission_start(); return st==="carrier"||st==="deck"||recovery_start(); }
 // on_wheels: a start that hands the jet over standing on the deck or the field (#133)
 function on_wheels(st){ return st==="carrier"||st==="deck"||st==="runway"||st==="apron"; }
 function update_aircraft_lights(){
@@ -8358,14 +8359,14 @@ function head_apply(dt){ if(!head_track) return;
 	if(fresh&&Math.abs(az)>0.05){ padlocked=false; look_home=false; } }   // a deliberate head turn takes the view back from padlock; a resting head leaves it alone
 */
 let padlocked=false, look_home=false;   // look-at-target (#243): a press of the look key latches the padlock - the head eases to the target fast and smoothly and follows it - and the next press, a manual look, a view reset, the target lost or the view left releases it and eases the head home. No helmet symbology: the user removed the JHMCS after three rounds — overlays never substituted for knowing your own jet
-let look_deck=false;   // the padlock latched on where the jet will land (look_landing), not on a target: it holds that point until the jet is no longer landing, and then lets go without NO TARGET
+let look_deck=false, look_last=null;   // look_deck: the padlock latched on where the jet will land (look_landing), not on a target: it holds that point until the jet is no longer landing, then moves on to the carrier on a carrier start (look_ship), or lets go without NO TARGET. look_last: what it followed on the last frame, so the carrier going as the jet lands on her lets go as quietly
 // look_press works the look key in the first-person views: latch on the target, or release.
 // latch sets the padlock and records the change.
 function latch(on,source){ if(padlocked===on) return; padlocked=on; view_note("padlock",on?"on":"off",source); }
 // look_acquire chooses what a latching padlock watches: landing, where the jet will land (look_landing), else the
 // target (look_target). False with neither. look_watched is what it follows on a frame, null once that is gone.
-function look_acquire(){ look_deck=!!look_landing(); return look_deck||!!look_target(); }
-function look_watched(){ return look_deck?look_landing():look_target(); }
+function look_acquire(){ look_last=null; look_deck=!!look_landing(); return look_deck||!!look_target(); }
+function look_watched(){ return look_deck?look_landing()||look_ship():look_target(); }
 function look_press(source){ if(cfg.view!=="hud"&&cfg.view!=="cockpit") return;
 	if(crash_t>0) return;   // no jet to look from: a press over the fireball neither latches nor says NO TARGET
 	if(padlocked){ latch(false,source); look_home=true; return; }
@@ -8695,12 +8696,14 @@ const pointer={ x:0, y:0, moved:-Infinity, seen:[NaN,NaN,NaN,NaN,NaN,NaN], mark:
 function pointer_seen(e){ pointer.x=e.clientX; pointer.y=e.clientY; pointer.moved=performance.now()/1000; }
 stage.addEventListener("pointermove",pointer_seen,{ signal });
 stage.addEventListener("pointerdown",pointer_seen,{ signal });
-function pointer_shown(){ return (cfg.view==="cockpit"||cfg.view==="ddi")&&!map_on&&performance.now()/1000-pointer.moved<POINTER_IDLE; }
-// pointer_hidden: the stage hides the mouse pointer from the moment a flight starts loading, as nothing on the
-// loading screen takes a click, and in flight, where the mouse steers nothing. It shows in the menu, paused, in a
-// replay (its timeline), while the chat's input has focus, when panel-measuring, and in the cockpit and instrument
-// views while the mouse moves (pointer_shown).
-function pointer_hidden(){ return running&&!game_paused&&(loading||(!playback&&!pointer_shown()&&!PANEL_POINT&&!(document.activeElement instanceof HTMLInputElement))); }
+// pointer_moving: the mouse moved within POINTER_IDLE. pointer_shown: so in the cockpit and instrument views.
+function pointer_moving(){ return performance.now()/1000-pointer.moved<POINTER_IDLE; }
+function pointer_shown(){ return (cfg.view==="cockpit"||cfg.view==="ddi")&&!map_on&&pointer_moving(); }
+// pointer_hidden: the stage hides the mouse pointer on the loading screen unless the mouse is moving, as nothing
+// there takes a click, and in flight, where the mouse steers nothing. It shows in the menu, paused, in a replay (its
+// timeline), while the chat's input has focus, when panel-measuring, and in the cockpit and instrument views while
+// the mouse moves (pointer_shown).
+function pointer_hidden(){ return running&&!game_paused&&(loading?!pointer_moving():!playback&&!pointer_shown()&&!PANEL_POINT&&!(document.activeElement instanceof HTMLInputElement)); }
 let tie_flicked=-Infinity;   // when GEN TIE CONTROL was last cycled to RESET, on the pilot's clock
 const TIE_HOLD=0.4;   // seconds the GEN TIE lever shows at RESET before its spring returns it to NORM
 const _seen_ray=new THREE.Raycaster(); _seen_ray.layers.enable(LAYER_OWN);   // cast at the model alone (model_of), as the pit's sightlines are: the canvas faces over it are see-through where they draw nothing
@@ -10768,7 +10771,7 @@ if(DEV_MODE) (dev_global as any).dev_probe=()=>({ cue:hud_cue, bingo:bingo_low()
 	apart:(!MULTIPLAYER&&has_enemy)?Math.round(Math.hypot((bandit.pos.x-ownship.pos.x),bandit.pos.y-ownship.pos.y,(bandit.pos.z-ownship.pos.z))):-1,   // #32: the SP pair's separation, for the BVR joust checks
 	rounds:missiles.filter(m=>m.active&&m.kind==="120c").map(m=>({ phase:m.phase??-1, mach:+(m.mach??0).toFixed(2), reach:Math.round(m.rangeToGo??0), stale:+(m.stale??0).toFixed(1), flew:+(m.flew??0).toFixed(1), took:m.took||0, enemy:!!m.enemy })),   // #27 phase 2: each AIM-120 in flight, straight from the Go core (i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop)
 	running, loading, gates:{ carrier:!!carrier_model, aircraft:model_active, map:airports.length>0, core:flight_ready() },   // #restart debugging: which load gate is stuck
-	atc:atc_on, missiles:missiles_on(), hold:weapons_hold, master, brake:!!input.brake, park:parking, flap:flap_select, banditspent:bandit.spent||0, trim:input.trim||0, lean:input.lean||0, flares:ownship.flares, chaff:ownship.chaff, probe:ownship.probeTarget??0, harm:{...bandit.harm}, own:{ burn:[+own_burn[0].toFixed(2),+own_burn[1].toFixed(2)], burning:own_burning, leak:+own_leak.toFixed(2), struck:ownship.struck||0, thrust:+((((last_out||[])[STATE.engine_harm]||0)+(((last_out||[])[STATE.engine_harm+1])||0))/2).toFixed(3) }, alerts:{ lamp:caution_lamp, keys:[...caution_keys] }, face:ddi_view_rect, pattern:pattern&&{...pattern}, hook:+(ownship.hook??0).toFixed(2), gross:gross_weight(), fuel:Math.round(((ownship.gauges||{}).fuelRaw)||0), departure:departure_drive, yawrate:+((Math.abs((last_out||[])[STATE.omega+1]||0))*57.2958).toFixed(1), dump:fuel_dump?1:0, secured:[...secured], /* #57 parked: tracking:{ on:head_track?1:0, ok:head_ok?1:0, az:+head_az.toFixed(3), el:+head_el.toFixed(3) }, */ radar:{ mode:RADAR.silent()?"sil":RADAR.stt!=null?"stt":RADAR.mode, search:RADAR.mode, acm:RADAR.auto?RADAR.acm:null, w:Math.round(RADAR.half()/D2R), scale:RADAR.scale, sweep:+(RADAR.sweep/D2R).toFixed(1), bricks:RADAR.bricks.length, tracks:RADAR.tracks.length, ls:RADAR.ls??null, stt:RADAR.stt??null, emit:RADAR.emitter(), bandit:bandit_emitter, banditlock:bandit_locked,el:Math.round(RADAR.elevation/D2R), track:RADAR.tracks.length?(()=>{ const g=radar_geometry(radar_own(),RADAR.tracks[0]); return { az:+(g.azimuth/D2R).toFixed(1), range:Math.round(g.range) }; })():null }, draws:ddi_draws, emitters:MULTIPLAYER&&net?Object.fromEntries(net.emitters):null, rwr:{ n:RWR.contacts.length, lock:RWR.locked(), missile:RWR.warned(), paints:RWR.paints, contacts:RWR.contacts.map(c=>({ id:c.id, brg:Math.round(c.bearing/D2R), lk:c.locked?1:0, ms:c.missile?1:0, age:+(RWR.time-c.at).toFixed(1) })) },home:(()=>{const h=fpas_home(); return h?Math.round(h.arrive):null})(), spool:[+(((ownship.gauges||{}).spoolL)||0).toFixed(2),+(((ownship.gauges||{}).spoolR)||0).toFixed(2)],   // #50: the visual-pattern gates   // #47 alert diagnostics; face is the full-screen DDI's on-screen box, which headless page verification crops from   // #40: the ownship's OWN damage — in multiplayer this comes from the server's copy via the self pose   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
+	atc:atc_on, missiles:missiles_on(), hold:weapons_hold, master, brake:!!input.brake, park:parking, flap:flap_select, banditspent:bandit.spent||0, trim:input.trim||0, lean:input.lean||0, flares:ownship.flares, chaff:ownship.chaff, probe:ownship.probeTarget??0, harm:{...bandit.harm}, own:{ burn:[+own_burn[0].toFixed(2),+own_burn[1].toFixed(2)], burning:own_burning, leak:+own_leak.toFixed(2), struck:ownship.struck||0, thrust:+((((last_out||[])[STATE.engine_harm]||0)+(((last_out||[])[STATE.engine_harm+1])||0))/2).toFixed(3) }, alerts:{ lamp:caution_lamp, keys:[...caution_keys] }, face:ddi_view_rect, hook:+(ownship.hook??0).toFixed(2), gross:gross_weight(), fuel:Math.round(((ownship.gauges||{}).fuelRaw)||0), departure:departure_drive, yawrate:+((Math.abs((last_out||[])[STATE.omega+1]||0))*57.2958).toFixed(1), dump:fuel_dump?1:0, secured:[...secured], /* #57 parked: tracking:{ on:head_track?1:0, ok:head_ok?1:0, az:+head_az.toFixed(3), el:+head_el.toFixed(3) }, */ radar:{ mode:RADAR.silent()?"sil":RADAR.stt!=null?"stt":RADAR.mode, search:RADAR.mode, acm:RADAR.auto?RADAR.acm:null, w:Math.round(RADAR.half()/D2R), scale:RADAR.scale, sweep:+(RADAR.sweep/D2R).toFixed(1), bricks:RADAR.bricks.length, tracks:RADAR.tracks.length, ls:RADAR.ls??null, stt:RADAR.stt??null, emit:RADAR.emitter(), bandit:bandit_emitter, banditlock:bandit_locked,el:Math.round(RADAR.elevation/D2R), track:RADAR.tracks.length?(()=>{ const g=radar_geometry(radar_own(),RADAR.tracks[0]); return { az:+(g.azimuth/D2R).toFixed(1), range:Math.round(g.range) }; })():null }, draws:ddi_draws, emitters:MULTIPLAYER&&net?Object.fromEntries(net.emitters):null, rwr:{ n:RWR.contacts.length, lock:RWR.locked(), missile:RWR.warned(), paints:RWR.paints, contacts:RWR.contacts.map(c=>({ id:c.id, brg:Math.round(c.bearing/D2R), lk:c.locked?1:0, ms:c.missile?1:0, age:+(RWR.time-c.at).toFixed(1) })) },home:(()=>{const h=fpas_home(); return h?Math.round(h.arrive):null})(), spool:[+(((ownship.gauges||{}).spoolL)||0).toFixed(2),+(((ownship.gauges||{}).spoolR)||0).toFixed(2)],   // #50: the visual-pattern gates   // #47 alert diagnostics; face is the full-screen DDI's on-screen box, which headless page verification crops from   // #40: the ownship's OWN damage — in multiplayer this comes from the server's copy via the self pose   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
 	aoa:+(ownship.aoa??0).toFixed(2), zoom:+view_zoom.toFixed(2), view:cfg.view, sparks:_spark_count,   // i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop
 	stores:{ msl:ownship.msl, mask:own_mask().toString(2), external:+(((ownship.gauges||{}).externalRaw)||0).toFixed(0), rounds:stores_rounds(ownship.loadout||{}).map(r=>r.name), carriage:{...(ownship.carriage||{})}, cas:+(((ownship.cas||0))*1.9438).toFixed(0), debris:falling.length, dpos:falling[0]?falling[0].piece.position.toArray().map(n=>+n.toFixed(1)):null, dinfo:(()=>{ const f=falling[0]; if(!f) return null; let mesh=null; f.piece.traverse(o=>{ if(!mesh&&o.isMesh) mesh=o; }); return { vis:f.piece.visible, parent:f.piece.parent===scene, scale:+f.piece.scale.x.toFixed(4), mask:mesh?mesh.layers.mask:-1, mvis:mesh?mesh.visible:false, geo:!!(mesh&&mesh.geometry&&mesh.geometry.attributes.position), ndc:(()=>{ const v=new THREE.Vector3().copy(f.piece.position).project(camera); return [+v.x.toFixed(2),+v.y.toFixed(2),+v.z.toFixed(3)]; })(), opos:ownship.group.position.toArray().map(n=>+n.toFixed(1)) }; })(),   // #17/#18 diagnostics: the flown loadout, the live core mask, carriage harm, knots CAS (i18n-format-ok: canvas-drawn numeric readout; useFormat is a React hook and this is the render loop)
 		racks:Object.fromEntries(Object.entries((ownship.racks&&ownship.racks.nodes)||{}).map(([n,o])=>[n,o.visible])),
@@ -12176,10 +12179,13 @@ function reset_ownship(){
 }
 
 // ============================================================================ camera
-// look_target: what the look-at-target key watches. Single player, the bandit while
-// the duel stands; multiplayer, the nearest remote not on my team (any remote
+// look_target: what the look-at-target key watches. On a carrier start, the carrier
+// (look_ship) until the pilot designates a jet with the radar (hud_target), and the
+// carrier again once that designation drops. Otherwise single player, the bandit
+// while the duel stands; multiplayer, the nearest remote not on my team (any remote
 // in a teamless furball). Null means nothing to watch.
 function look_target(){
+	if(carrier_start()) return hud_target()||look_ship();
 	if(!MULTIPLAYER) return (has_enemy&&bandit.group&&bandit.group.visible)?bandit:null;
 	if(!net) return null;
 	const mine=net.teams.get(net.slot)||"";
@@ -12204,6 +12210,12 @@ function look_landing(){ if(!landing_configured()) return null;
 	if(carrier_ols){ const o=carrier_ols; look_weigh(o.tdx,o.dy,o.tdz,-o.apx,-o.apz); }
 	for(const ap of airports){ const a=runway_aim(ap); look_weigh(a.x,a.y,a.z,a.dx,a.dz); }
 	return look_span<Infinity?_look_landing:null; }
+// look_ship: the carrier as the look-at-target key watches her on a carrier start (look_target), gear up or down: her
+// landing area, the touchdown the lens brings the hook to, where look_landing looks on her approach. Null on the wheels
+// or trapped, aboard her, and with no ship.
+const _look_ship={ pos:new THREE.Vector3() };
+function look_ship(){ if(!carrier_start()||!carrier_ols||on_ground()||ownship.trapped) return null;
+	_look_ship.pos.set(carrier_ols.tdx,carrier_ols.dy,carrier_ols.tdz); return _look_ship; }
 const _cam_eye=new THREE.Vector3(), _cam_target=new THREE.Vector3();   // the camera's eye and aim, each frame
 // own_park keeps the pilot's own jet out of sight once it is lost: blown up in the fireball, or in a match flying on
 // without him as a wreck, drawn as one. It is moved out of the view, not made invisible: the emergency light hangs on
@@ -12231,8 +12243,8 @@ function update_camera(dt){
 	// with a rate cap. The clamps are the mask: a target past ±150° az or under
 	// the sill stays out of view, head parked at its limit.
 	{ const first=cfg.view==="hud"||cfg.view==="cockpit", t=padlocked&&first?look_watched():null;
-		if(padlocked&&!t){ latch(false,"auto"); look_home=true; if(first&&!look_deck) notice(translate("NO TARGET")); }   // the target lost, or the view left: release and ease home. Landed, waved off with the gear up or touched down, the deck's point goes quietly
-		if(padlocked){ look_home=false;
+		if(padlocked&&!t){ latch(false,"auto"); look_home=true; if(first&&!look_deck&&look_last!==_look_ship) notice(translate("NO TARGET")); }   // the target lost, or the view left: release and ease home. Landed, waved off with the gear up or touched down, the deck's point goes quietly, and the carrier as the jet lands on her
+		if(padlocked){ look_home=false; look_last=t;
 			_look_d.copy(t.pos).sub(ownship.pos).normalize();
 			const bf=_look_d.dot(ownship.fwd), bu=_look_d.dot(ownship.up), br=_look_d.dot(ownship.right);
 			const azT=THREE.MathUtils.clamp(Math.atan2(-br,bf),-2.618,2.618);
@@ -12532,6 +12544,16 @@ let hud_boxed=null;   // the target the HUD is flying against this frame (the bo
 const _hud_path=new THREE.Vector3(), _hud_centre=new THREE.Vector3(), _hud_marked=new THREE.Vector3(), _hud_level=new THREE.Vector3(), _hud_level_right=new THREE.Vector3();
 const _hud_to=new THREE.Vector3(), _hud_muzzle=new THREE.Vector3(), _hud_round=new THREE.Vector3(), _hud_toward=new THREE.Vector3(), _hud_edge_line=new THREE.Vector3();
 const _hud_caged=[0,0], _hud_marker=[0,0], _hud_ghost=[0,0], _heat_shown={ shoot:false };
+// flight_path: the direction the velocity vector marks, into out: the flight path over the sea, as the INS gives it,
+// but on the wheels below VECTOR_VALID of ground speed, where the real jet's is invalid, the horizon on the HUD's
+// vertical centreline (VRS Superbug's HUD, from NATOPS: "The Velocity vector is invalid WonW, below 80 knots"),
+// so a taxi, a parked jet aboard the moving carrier and the start of a catapult stroke hold it there.
+const VECTOR_VALID=80*0.514444;   // m/s
+function flight_path(out){ const fwd=ownship.fwd, up=ownship.up;
+	const vx=ownship.velx??ownship.vel_dir.x*ownship.speed, vy=ownship.vely??ownship.vel_dir.y*ownship.speed, vz=ownship.velz??ownship.vel_dir.z*ownship.speed;
+	if(on_ground()&&Math.hypot(vx,vz)<VECTOR_VALID) out.copy(fwd).multiplyScalar(up.y).addScaledVector(up,-fwd.y);   // level, in the jet's own vertical plane
+	else out.set(vx,vy,vz);
+	if(out.lengthSq()>1e-9) out.normalize(); else out.copy(fwd); return out; }
 // hud_limit: p held to a circle of rmax about centre (the velocity vector's 8° about the optical centre), into
 // out; true when it was held.
 function hud_limit(p,centre,rmax,out){ const dx=p[0]-centre[0], dy=p[1]-centre[1], r=Math.hypot(dx,dy);
@@ -13155,12 +13177,8 @@ function draw_hud(){
 	// ---- velocity vector, limited to an 8° circle about the HUD optical centre
 	// and flashing when limited (NATOPS 2.13.4.8.11 item 10). The optical centre
 	// is 4° below the waterline (item 2), so an on-speed approach at 8.1° alpha
-	// sits about 4° from it. A crawling jet's velocity has no meaningful direction, and
-	// vel_dir switches from the nose to the velocity at 0.5 m/s, which snapped
-	// the marker and the ladder sideways in a slow taxi turn: the flight path
-	// fades from the nose to the velocity over the first 2 m/s instead.
-	const path=_hud_path.set(ownship.velx??ownship.vel_dir.x*ownship.speed,ownship.vely??ownship.vel_dir.y*ownship.speed,ownship.velz??ownship.vel_dir.z*ownship.speed).addScaledVector(ownship.fwd,Math.max(0,2-ownship.speed));
-	if(path.lengthSq()>1e-9) path.normalize(); else path.copy(ownship.fwd);
+	// sits about 4° from it. On the wheels below 80 kt it holds the horizon (flight_path).
+	const path=flight_path(_hud_path);
 	// NATOPS I-2-102 item 10: at its limit the marker flashes, and that is all
 	// - the ghost belongs to the cage. Caged, the marker sits on the HUD's
 	// vertical centreline and a ghost marks the true flight path whenever it is
@@ -14158,10 +14176,10 @@ function hud_symbols(hctx,GR,bore,fpm,fpm_limited,ghost,ghost_limited,pa,ppd,hs)
 	// ---- the velocity vector, placed above with the ladder that hangs on it ----
 	if(fpm){ const marker=(m,ring=true)=>{ hctx.beginPath(); if(ring) hctx.arc(m[0],m[1],6*hs,0,Math.PI*2);
 			hctx.moveTo(m[0]-6*hs,m[1]); hctx.lineTo(m[0]-14*hs,m[1]); hctx.moveTo(m[0]+6*hs,m[1]); hctx.lineTo(m[0]+14*hs,m[1]); hctx.moveTo(m[0],m[1]-6*hs); hctx.lineTo(m[0],m[1]-12*hs); hctx.stroke(); };
-		if(!fpm_limited||(glance*6)%2<1){ hctx.strokeStyle=GR; hctx.setLineDash([]); marker(fpm);
+		if(!fpm_limited||(glance*4)%2<1){ hctx.strokeStyle=GR; hctx.setLineDash([]); marker(fpm);   // limited, it flashes twice a second (VRS Superbug's HUD, from NATOPS), and the ghost the same
 			if(hud_priority){ hctx.fillStyle=GR; hctx.beginPath(); hctx.arc(fpm[0],fpm[1],1.5*hs,0,Math.PI*2); hctx.fill(); } }   // with the TDC at the HUD, a dot in its centre (the DCS guide)
 		// The ghost: the wings and tail without the circle (figure 2-26), so it cannot be taken for the caged marker it stands beside.
-		if(ghost&&(!ghost_limited||(glance*6)%2<1)){ hctx.strokeStyle=GR; hctx.setLineDash([]); marker(ghost,false); } }
+		if(ghost&&(!ghost_limited||(glance*4)%2<1)){ hctx.strokeStyle=GR; hctx.setLineDash([]); marker(ghost,false); } }
 
 	// ---- the course line's steering arrow (24.2.9.2, figure 24-13), NAV only: the selected course against the
 	// ground track, beside the velocity vector by the angle the aircraft is off the line - full scale at 8°,
