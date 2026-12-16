@@ -14,7 +14,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 // wherever the ship is. engine.ts cannot be imported (WebGL at module scope),
 // so its functions are lifted from its text and run with stand-ins.
 const source = readFileSync(
-  fileURLToPath(new URL('./engine.ts', import.meta.url)),
+  process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)),
   'utf8'
 )
 
@@ -605,5 +605,54 @@ describe.skipIf(!built)('the carrier speed developer code sets', () => {
     expect(client).toMatch(/export function flight_plan\(\): void \{\n {2}core\?\.plan\?\.\(\)\n {2}if \(held > 0\) core\?\.speed\?\.\(held\)\n\}/)
     expect(client).toMatch(/if \(speed && speed > 0\) held = speed\n/)
     expect(source).toMatch(/speed: \(knots\) => \{ if \(!DEV_MODE \|\| MULTIPLAYER \|\| playback\) return null; const now = flight_speed\(knots \? knots \* 0\.514444 : undefined\); return now === null \? null : now \/ 0\.514444 \},/)
+  })
+})
+
+// The deck crew service a jet chocked after a trap, in single player: stopped
+// in the wire, its rounds, flares and tanks are filled, and REARMED is shown
+// once it taxies clear. A ship under way never stops (5 to 30 kt), so stopped
+// and taxiing are over her deck: judged over the sea, no trap was serviced.
+describe('the deck service after a trap on a ship under way', () => {
+  const block = /\n\tconst wire=out\[STATE\.wire\];\n[\s\S]*?\n\tprev_wire=wire;\n/.exec(source)?.[0] ?? ''
+  const footing = /\nfunction footing_speed\(\)\{[^\n]*\n[^\n]*\n[^\n]*\n/.exec(source)?.[0] ?? ''
+  // Each frame: the wire held (-1 none) and the jet's speed over her deck along her bow; she steams at `way`.
+  const fly = (way: number, frames: [number, number][]) => new Function('way', 'frames', `
+    const STATE={ wire:0, fuel:1 }, MULTIPLAYER=false, MAGAZINE=578, notices=[], log=[];
+    const ownship={ pos:{ x:5, y:22, z:-7 }, rounds:0, msl:0, loadout:{} };
+    const flight_footing=(x,y,z)=>x===5&&y===22&&z===-7?{ x:way*0.8, y:0, z:-way*0.6 }:{ x:0, y:0, z:0 };   // her deck's velocity where the jet stands
+    const abandoned=()=>false, pass_end=(how)=>log.push(how), grade_text=()=>"CUT", translate=(t)=>t, notice=(t)=>notices.push(t);
+    const magazine=()=>2, stores_amraams=()=>[1,2], loadout=()=>({}), dispenser_fill=()=>log.push("flares"), rearm_order=()=>{}, update_rails=()=>{};
+    const tanks=new Float64Array(2); tanks[1]=4750; const flight_get=()=>tanks, FUEL=()=>4900, external_fill=()=>log.push("externals"), flight_set=(b)=>log.push("fuel "+b[1]);
+    let prev_wire=-1; const states=[];
+    ${footing}
+    for(const [held,over] of frames){ const out=[held,0];
+      ownship.velx=(way+over)*0.8; ownship.vely=0; ownship.velz=-(way+over)*0.6; ownship.speed=Math.abs(way+over);   // the core's velocity is over the sea
+      ${block}
+      states.push([ownship.trapped?1:0, ownship.turned?1:0, ownship.taxied?1:0, ownship.rounds]); }
+    return { states, notices, log };`)(way, frames) as { states: number[][]; notices: string[]; log: string[] }
+
+  it('services a jet stopped in the wire and shows REARMED once it taxies clear, at steerage way and on a calm day', () => {
+    expect(block).not.toBe('')
+    for (const way of [2.6, 14.4]) {
+      const flown = fly(way, [[1, 30], [1, 5], [1, 0], [1, 0], [-1, 0], [-1, 2], [-1, 5]])
+      expect(flown.states, `${way} m/s`).toEqual([
+        [1, 0, 0, 0], // caught at 30 m/s over her deck
+        [1, 0, 0, 0], // still rolling out
+        [1, 1, 0, 578], // stopped in the wire: chocked and serviced
+        [1, 1, 0, 578],
+        [0, 1, 0, 578], // the hook raised and the wire dropped
+        [0, 1, 0, 578], // creeping
+        [0, 1, 1, 578], // taxiing clear
+      ])
+      expect(flown.log, `${way} m/s`).toEqual(['trap', 'flares', 'externals', 'fuel 4900'])
+      expect(flown.notices, `${way} m/s`).toEqual(['CUT, 2 WIRE', 'REARMED'])
+    }
+  })
+
+  it("reads a jet not yet stepped by the core at its spawn's speed, which is already over her deck", () => {
+    expect(footing).not.toBe('')
+    const read = (speed: number) => new Function(`const ownship={ speed:${speed}, pos:{ x:0, y:0, z:0 } }, flight_footing=()=>({ x:14.4, y:0, z:0 });
+      ${footing} return footing_speed();`)() as number
+    expect([read(0), read(3)]).toEqual([0, 3])
   })
 })

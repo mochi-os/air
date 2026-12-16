@@ -765,6 +765,7 @@ describe('the turnaround after a stop', () => {
   const sync = engine.slice(engine.indexOf('\nfunction sync_core('))
   const start = sync.indexOf('\tif(!MULTIPLAYER&&ownship.trapped')
   const tail = sync.slice(start, sync.indexOf('\n}\n', start))
+  const footing = /\nfunction footing_speed\(\)\{[^\n]*\n[^\n]*\n[^\n]*\n/.exec(engine)?.[0] ?? ''
   const serviced = (multiplayer: boolean, trapped: boolean) => {
     const ownship = { trapped, turned: false, taxied: false, flown: !trapped, grounded: true, speed: 0, pos: {}, rounds: 0, msl: 0, amraam: 0, flares: 0, chaff: 0, loadout: {} }
     const fuel: number[] = []
@@ -777,13 +778,15 @@ describe('the turnaround after a stop', () => {
        const notice = () => {}, translate = (s) => s
        const MAGAZINE = 578, magazine = () => 2, stores_amraams = () => [1, 2], loadout = () => ({}), dispenser_fill = (st) => { st.flares = 60; st.chaff = 60 }
        const rearm_order = () => {}, update_rails = () => {}, STATE = { fuel: 0 }, FUEL = () => 4900, external_fill = () => {}
-       const flight_get = () => [0], flight_set = (b) => fuel.push(b[0]), on_strip = () => true
+       const flight_get = () => [0], flight_set = (b) => fuel.push(b[0]), on_strip = () => true, flight_footing = () => ({ x: 0, y: 0, z: 0 })
+       ${footing}
        ${tail}`
     )(ownship, fuel, multiplayer)
     return { rounds: ownship.rounds, fuel }
   }
   it('rearms and refuels a jet trapped or stopped on a strip in single player', () => {
     expect(start).toBeGreaterThan(0)
+    expect(footing).not.toBe('')
     expect(serviced(false, true)).toEqual({ rounds: 578, fuel: [4900] })
     expect(serviced(false, false)).toEqual({ rounds: 578, fuel: [4900] })
   })
