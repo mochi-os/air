@@ -1516,26 +1516,26 @@ class CacheTest(unittest.TestCase):
 
 	def test_cached_atlases(self):
 		first, baked = self.build("first")
-		self.assertEqual(baked, {"paint": True, "stores": True})
+		self.assertEqual(baked, {"paint": True, "stores": True, "pilot": True, "simple": True})
 		# the wing rests unbent: its flex morph weighted 0 (Blender 5 weights a new shape key 1)
 		flexed = {m["name"]: m["weights"] for m in gltf(first)["meshes"] if "weights" in m}
 		self.assertIn("wing_outer_left", flexed)
 		self.assertEqual({name: w for name, w in flexed.items() if any(w)}, {})
-		# again: both from the cache, the same model
+		# again: every group from the cache, the same model
 		again, baked = self.build("again")
-		self.assertEqual(baked, {"paint": False, "stores": False})
+		self.assertEqual(baked, {"paint": False, "stores": False, "pilot": False, "simple": False})
 		self.assertEqual(again, first)
 		# the upper grey lighter: the paint alone
 		painted = json.loads(json.dumps(FACTS))
 		painted["layout"]["paint"]["upper"] = [90, 93, 104]
 		model, baked = self.build("painted", painted)
-		self.assertEqual(baked, {"paint": False, "stores": False})
+		self.assertEqual(baked, {"paint": False, "stores": False, "pilot": False, "simple": False})
 		self.assertNotEqual(model, first)
 		# the wing tanks a tenth of an inch fatter: the stores alone
 		tanks = json.loads(json.dumps(FACTS))
 		tanks["layout"]["stores"]["tank"]["profile"][7][1] += 0.1
 		model, baked = self.build("tanks", tanks)
-		self.assertEqual(baked, {"paint": False, "stores": True})
+		self.assertEqual(baked, {"paint": False, "stores": True, "pilot": False, "simple": False})
 		self.assertNotEqual(model, first)
 
 

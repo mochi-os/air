@@ -188,9 +188,10 @@ LAYOUT = {"modules": {"trial": {"corners": [[208, 140, -3], [208, 140, 3], [212,
 	# hidden; a strip swinging as a lever
 	# and a well 0.6 in deep sunk into its plate, a knob with a rim and a
 	# button standing on the well's floor (last, so the module's legend is
-	# printed after a sunk part)
+	# printed after a sunk part), and an oblong recess 0.1 in deep with a
+	# screw head on its floor at either end
 	"compound_trial": {"corners": [[208, 20, -3], [208, 20, 3], [212, 12, 3], [212, 12, -3]], "depth": 0.3,
-		"wells": [{"at": [5, 2.3], "radius": 0.5, "depth": 0.6}], "legends": [["WELL", [3, 8.0], 0.1]], "parts": [
+		"wells": [{"at": [5, 2.3], "radius": 0.5, "depth": 0.6}, {"at": [1.3, 5.0], "size": [1.2, 0.4], "depth": 0.1, "screws": [[0.85, 5.0], [1.75, 5.0]], "head": {"radius": 0.07, "proud": 0.03}}], "legends": [["WELL", [3, 8.0], 0.1]], "parts": [
 		{"kind": "knob", "name": "pull_knob", "at": [1, 1], "radius": 0.3, "proud": 0.4, "slide": {"name": "pull_knob_out", "travel": 0.25}},
 		{"kind": "knob", "name": "push_knob", "at": [3, 1], "radius": 0.3, "proud": 0.4, "positions": 3, "turn": 90, "slide": {"name": "push_knob_in", "travel": -0.1, "momentary": True},
 			"centre": {"name": "push_knob_button", "radius": 0.1, "travel": 0.05}, "inner": {"name": "push_knob_inner", "radius": 0.15, "proud": 0.2}},
@@ -273,7 +274,7 @@ LAYOUT = {"modules": {"trial": {"corners": [[208, 140, -3], [208, 140, 3], [212,
 		"lights": {"at": [237.6, 151.2, 9.8], "mount": [237.6, 151.6, 11.5], "size": [0.7, 1.0], "cells": [["trial_lock", "LOCK", "green"], [None, "", None]]},
 		# the bow's frame along the arch below, its band's edge 3 in aft of the bow, the skin 0.2 in outside the bow there;
 		# its cable from the right foot over the crown to BL -3, a lead to a point either side of the crown
-		"frame": {"edge": [[353, 200, -10], [353, 205, -9], [353, 208.5, -6], [353, 210, 0], [353, 208.5, 6], [353, 205, 9], [353, 200, 10]], "skin": 0.2,
+		"frame": {"edge": [[353, 200, -10], [353, 205, -9], [353, 208.5, -6], [353, 210, 0], [353, 208.5, 6], [353, 205, 9], [353, 200, 10]], "foot": 200.5, "skin": 0.2,
 			"wall": {"gap": 0.04, "depth": 1.55, "thickness": 0.15}, "seal": {"depth": 1.25, "thickness": 0.08, "finish": "cap"}, "lip": {"depth": 0.5, "thickness": 0.12},
 			"gussets": {"height": 5.0, "depth": 3.0, "bar": 0.3, "holes": 3},
 			"cable": {"from": 1, "to": -3.0, "along": 0.3, "stand": 0.6, "radius": 0.25, "finish": "red", "leads": [[351.8, 209.9, 2.0], [351.8, 209.9, -3.0]],
@@ -288,9 +289,10 @@ LAYOUT = {"modules": {"trial": {"corners": [[208, 140, -3], [208, 140, 3], [212,
 	"pedals": {"plate": [380, 50, 5.5], "size": [4.5, 6.5], "thickness": 0.6, "lean": 25, "travel": 3, "pivot": [370, 59], "arm": 0.4, "ribs": 5, "reach": 4, "brake": 7},
 	# a glareshield, a face of the panel and a HUD, each well clear of the rest:
 	# the glareshield's lips from their inboard ends out and down to their
-	# feet, its base from the left foot round the front to the right
+	# feet, its base from the left foot round the front to the right, its top
+	# ending on the base at FS 230 each side
 	"glareshield": {"lips": {"left": [[236, 190, -3], [236, 191, -8], [237, 186, -12]], "right": [[236, 190, 3], [236, 191, 8], [237, 186, 12]]},
-		"base": [[238, 178, -14], [200, 179, 0], [238, 178, 14]], "thickness": 1.0, "samples": 9, "meets": {"left": "wall_left", "right": "wall_right"}},
+		"base": [[238, 178, -14], [200, 179, 0], [238, 178, 14]], "end": 230, "thickness": 1.0, "samples": 9, "meets": {"left": "wall_left", "right": "wall_right"}},
 	"faces": {"trial_backing": {"outline": [[220, 228, -6], [220, 228, 6], [224, 220, 6], [224, 220, -6]], "depth": 0.25, "finish": "grey"},
 		# a backing with a unit standing in it, open where the unit stands so its window shows its glass
 		"holed_backing": {"outline": [[300, 190, -6], [300, 190, 6], [304, 182, 6], [304, 182, -6]], "depth": 0.25, "holes": ["hatch"]}},
@@ -322,12 +324,16 @@ LAYOUT = {"modules": {"trial": {"corners": [[208, 140, -3], [208, 140, 3], [212,
 	# a standby compass well clear of the rest, right of the centreline, its
 	# face turned 10 deg inboard and tilted 30 deg up
 	"compass": {"window": [208, 30, 12], "turn": 10, "tilt": 30, "face": [2.9, 2.6], "flange": 0.6, "opening": 1.0,
-		"bezel": {"width": 0.08, "proud": 0.05}, "bowl": {"radius": 1.3, "length": 2.0}, "top": {"reach": 0.3, "thickness": 0.12},
+		"bezel": {"width": 0.08, "proud": 0.05}, "bowl": {"radius": 1.3, "length": 2.0, "dome": 0.6}, "top": {"reach": 0.3, "thickness": 0.12},
 		"bracket": {"reach": 1.4, "height": 1.6, "thickness": 0.12},
 		"card": {"radius": 0.9, "height": 0.55, "inset": 0.3, "legend": 0.16, "text": 0.08, "tick": -0.24, "ticks": [0.12, 0.07]}, "lubber": [0.03, 1.4]},
+	# the HUD: its posts, its glass, and its video camera lying across the
+	# glass's lower middle as the eye sees it
 	"hud": {"posts": {"left": {"legs": [[[234, 200, -3.5], [230, 210, -3]], [[230, 200, -3.5], [230, 210, -3]]], "width": 0.4, "depth": 0.6},
 		"right": {"legs": [[[234, 200, 3.5], [230, 210, 3]], [[230, 200, 3.5], [230, 210, 3]]], "width": 0.4, "depth": 0.6}},
-		"glass": {"front": {"corners": [[229, 211, -2.5], [229, 211, 2.5], [231, 203, 2.5], [231, 203, -2.5]], "thickness": 0.2}}}}
+		"glass": {"front": {"corners": [[229, 211, -2.5], [229, 211, 2.5], [231, 203, 2.5], [231, 203, -2.5]], "thickness": 0.2}},
+		"camera": {"barrel": [[232, 201, -1.5], [232, 201, 1.0]], "radius": 0.5, "clamp": [[231.5, 200.2, -0.5], [232.6, 201.4, 0.6]],
+			"screw": {"at": [200.9, 0.0], "radius": 0.15, "proud": 0.12}}}}
 
 
 def seat(station, waterline, buttline):
@@ -370,6 +376,27 @@ def deep(across, down, out=0.0):
 	# the same point on LAYOUT's compound_trial, 120 in below the trial face
 	point = on(across, down, out)
 	return [point[0], point[1] - 120 * INCH, point[2]]
+
+
+def crossed(start, point, faces, slack=0.002):
+	# a face (a triangle's three corners) lies on the line from start to point, short of it by slack (cockpit.py
+	# window's SLACK)
+	import numpy as np
+	start = np.asarray(start, float)
+	d = np.asarray(point, float) - start
+	length = np.linalg.norm(d)
+	d = d / length
+	a, e1, e2 = faces[:, 0], faces[:, 1] - faces[:, 0], faces[:, 2] - faces[:, 0]
+	h = np.cross(d, e2)
+	det = (e1 * h).sum(1)
+	ok = np.abs(det) > 1e-12
+	f = np.where(ok, 1 / np.where(ok, det, 1), 0)
+	s = start - a
+	u = f * (s * h).sum(1)
+	q = np.cross(s, e1)
+	v = f * (q * d).sum(1)
+	t = f * (e2 * q).sum(1)
+	return bool((ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 0) & (t < length - slack)).any())
 
 
 def dot(a, b):
@@ -602,6 +629,22 @@ class PanelTest(unittest.TestCase):
 			and abs(math.dist(q, window) - math.hypot(1.08, 0.05) * INCH) < 2e-4]
 		self.assertGreaterEqual(len(ring), 32)
 
+	def test_the_compass_bowls_back_is_rounded_over_on_its_axis(self):
+		# the bowl ends 2.6 in behind the window (flange 0.6, length 2.0) and its dome runs on 0.6 in on the axis:
+		# near the axis the panel reaches 3.1-3.2 in behind the window, and at the bowl's side (1.3 in off the axis) no
+		# deeper than the bowl's end, as a longer bowl would
+		t, p = math.radians(10), math.radians(30)
+		normal = [-math.cos(p) * math.cos(t), math.sin(p), -math.cos(p) * math.sin(t)]
+		window = seat(208, 30, 12)
+		def place(q):
+			d = [a - b for a, b in zip(q, window)]
+			depth = -sum(x * n for x, n in zip(d, normal)) / INCH
+			return depth, math.sqrt(max(sum(x * x for x in d) / INCH ** 2 - depth ** 2, 0))
+		behind = [place(q) for q in self.mesh("panels")[0]]
+		behind = [(depth, off) for depth, off in behind if off < 1.5 and 0 < depth < 4]
+		self.assertTrue(3.1 < max(depth for depth, off in behind if off < 0.5) < 3.21)
+		self.assertLess(max(depth for depth, off in behind if 1.28 < off < 1.5), 2.62)
+
 	def test_the_compass_card_turns_with_the_heading_its_numbers_falling_to_the_right(self):
 		joint = self.points["joints"]["compass_card"]
 		self.assertTrue(joint.get("flown"))   # no grip: the engine sets it
@@ -720,10 +763,21 @@ class PanelTest(unittest.TestCase):
 
 	def test_the_glareshield_runs_from_its_lip_to_the_windscreens_base(self):
 		positions, _, _, normals = self.mesh("panels")
-		for point in ([238, 178, -14], [200, 179, 0], [238, 178, 14], [237, 186, -12], [237, 186, 12]):
+		for point in ([200, 179, 0], [237, 186, -12], [237, 186, 12]):
 			self.assertTrue(self.near(positions, seat(*point)), point)
 		for k in self.near(positions, seat(200, 179, 0)):
 			self.assertGreater(normals[k][1], 0.3, "its top at the windscreen faces up")
+
+	def test_the_glareshields_top_stops_on_the_base_at_its_end(self):
+		# the fixture's end, FS 230: the top meets the base there each side, on the base's line from its front (FS 200,
+		# WL 179) to its feet (FS 238, WL 178, BL 14 each side), and comes no further aft along it
+		positions, _, _, _ = self.mesh("panels")
+		share = 30 / 38
+		for sign in (-1, 1):
+			self.assertTrue(self.near(positions, seat(230, 179 - share, sign * 14 * share)), "the top's end on the base")
+			for station in (232, 235, 238):
+				along = (station - 200) / 38
+				self.assertFalse(self.near(positions, seat(station, 179 - along, sign * 14 * along), 0.05 * INCH), f"nothing on the base at FS {station}")
 
 	def test_the_glareshields_lip_rolls_round_its_traced_edge(self):
 		# the lip's middle on the centreline (halfway along its traced edges, by
@@ -869,6 +923,86 @@ class PanelTest(unittest.TestCase):
 		for a, b in zip(bolts, reversed(bolts)):
 			self.close(a, [b[0], b[1], -b[2]], 4, "the bolts centred between the feet")
 		self.assertTrue(199.8 < bolts[0][1] / INCH + 105 < 200.9, "the row starting within half a pitch of the foot")
+
+	def test_the_canopys_bow_frame_stands_behind_the_arch_with_its_seal_webs_lip_and_cable(self):
+		primitive = self.document["meshes"][self.nodes["panels"]["mesh"]]["primitives"][0]
+		positions, triangles, uvs, _ = self.mesh("panels")
+		owners = accessor(self.document, self.binary, primitive["attributes"]["JOINTS_0"])
+		weights = accessor(self.document, self.binary, primitive["attributes"]["WEIGHTS_0"])
+		scale = {5121: 255, 5123: 65535}[self.document["accessors"][primitive["attributes"]["JOINTS_0"]]["componentType"]]
+		skin = self.document["skins"][0]["joints"]
+		def bone(k):
+			return self.document["nodes"][skin[round(owners[k][max(range(4), key=lambda j: weights[k][j])] * scale)]]["name"]
+		image = self.atlas()
+		def colours(found):
+			return {image.getpixel((int(uvs[k][0] * image.width), int(uvs[k][1] * image.height))) for k in found}
+		black, cap, red, grey = (40, 41, 42), (200, 201, 202), (200, 30, 30), (130, 135, 140)
+		fs, wl, bl = (lambda p: 456 - p[0] / INCH), (lambda p: p[1] / INCH + 105), (lambda p: p[2] / INCH)
+		inside = lambda p: 349.9 < fs(p) < 353.5 and 198 < wl(p) < 211 and abs(bl(p)) < 11
+		region = [t for t in triangles if all(inside(positions[i]) for i in t) and bone(t[0]) == "canopy_gone"]
+		self.assertTrue(region)
+		edges = collections.Counter()
+		for t in region:
+			for k in range(3):
+				edges[(tuple(round(v, 6) for v in positions[t[k]]), tuple(round(v, 6) for v in positions[t[(k + 1) % 3]]))] += 1
+		self.assertTrue(all(edges[(b, a)] == n for (a, b), n in edges.items()), "closed solids")
+		# at the crown (the bow FS 350 WL 210, the skin 0.2 in above it, the
+		# band's edge FS 353 WL 210): the seal from 0.04 to 0.12 in aft of the
+		# bow, 1.25 in deep from just inside the skin; the wall behind it to
+		# 0.27 in aft, 1.55 in deep; the lip at the edge, 0.12 in thick and 0.5
+		# in deep square to the skin; all riding the canopy
+		for point, finish in (((350.04, 210.177333, 0), cap), ((350.04, 208.947333, 0), cap), ((350.12, 208.942, 0), cap),
+				((350.12, 208.642, 0), black), ((350.27, 208.632, 0), black), ((350.27, 210.162, 0), black),
+				((352.878935, 209.988027, 0), black), ((352.847006, 209.50909, 0), black), ((352.96674, 209.501107, 0), black), ((352.99867, 209.980044, 0), black)):
+			found = self.near(positions, seat(*point))
+			self.assertTrue(found, f"the frame at {point}")
+			self.assertIn(finish, colours(found), f"the frame's finish at {point}")
+			self.assertEqual({bone(k) for k in found}, {"canopy_gone"}, f"the frame at {point} rides the canopy")
+		# its feet stand on the sill at WL 200.5 at the bow, the seal's inner
+		# edge leaning down the leg's slope (at most 1 in 5) from there
+		for side in (-1, 1):
+			seal = [positions[i] for t in region for i in t if fs(positions[i]) < 350.13 and bl(positions[i]) * side > 7 and cap in colours([i])]
+			self.assertTrue(200.25 <= min(wl(p) for p in seal) <= 200.5, f"the seal's foot, side {side}")
+		key = lambda k: tuple(round(v, 6) for v in positions[k])
+		parent = {}
+		def root(k):
+			while parent.setdefault(k, k) != k:
+				k = parent[k]
+			return k
+		for t in region:
+			for i in t[1:]:
+				parent[root(key(i))] = root(key(t[0]))
+		groups = collections.defaultdict(set)
+		for t in region:
+			groups[root(key(t[0]))].update(t)
+		pieces = [list({key(k): positions[k] for k in found}.values()) + [colours(found)] for found in groups.values()]
+		# the web at the left foot: its bars in the wall's plane, 3 in deep
+		# from the skin at the foot, leaving three holes: the foot, the
+		# inner edge and two posts across
+		web = [p[:-1] for p in pieces if p[-1] == {black} and all(350.1 < fs(q) < 350.3 and -10.6 < bl(q) < -6 and 199.5 < wl(q) < 206.5 for q in p[:-1])]
+		self.assertEqual(len(web), 4, "the left foot's web's bars")
+		self.assertTrue(-7.25 < max(bl(q) for p in web for q in p) < -6.85, "the web 3 in deep from the skin at the foot")
+		# the cable: from the right foot over the crown, its middle there 0.3
+		# of the band's width aft of the bow and 0.6 in inside the skin, 0.25
+		# in round, to BL -3; a lead 0.125 in round ending on each target
+		cable = [q for p in pieces if p[-1] == {red} for q in p[:-1]]
+		crown = [q for q in cable if abs(bl(q)) < 0.01]
+		self.assertTrue(crown, "the cable over the crown")
+		for q in crown:
+			self.assertAlmostEqual(math.dist((fs(q), wl(q)), (350.860089, 209.541329)), 0.25, 3, "the cable round its middle at the crown")
+		self.assertTrue(-3.3 < min(bl(q) for q in cable) < -2.9, "the cable ends at BL -3")
+		self.assertGreater(max(bl(q) for q in cable), 9, "the cable starts at the right foot")
+		for target in ((351.8, 209.9, 2.0), (351.8, 209.9, -3.0)):
+			self.assertTrue(any(abs(math.dist((fs(q), wl(q), bl(q)), target) - 0.125) < 0.005 for q in cable), f"a lead ends on {target}")
+		# the clamps: a collar round the bundle and a tab out to the skin
+		# each, 5 in apart along it
+		clamps = [p[:-1] for p in pieces if p[-1] == {grey}]
+		collars = [p for p in clamps if len(p) > 8]
+		self.assertGreaterEqual(len(collars), 3, "the clamps")
+		self.assertEqual(len(clamps), 2 * len(collars), "a tab to each collar")
+		middles = sorted(([sum(q[j] for q in p) / len(p) for j in range(3)] for p in collars), key=lambda m: -m[2])
+		for a, b in zip(middles, middles[1:]):
+			self.assertTrue(4.8 < math.dist(a, b) / INCH < 5.0, "the clamps' pitch")
 
 	def test_the_canopys_fittings_move_as_the_canopy_does_and_leave_with_it(self):
 		import numpy
@@ -1053,6 +1187,18 @@ class PanelTest(unittest.TestCase):
 		self.assertTrue(self.near(positions, deep(5.25, 2.3, -0.2), 2e-4), "the rim's inner top edge")
 		self.assertTrue(self.near(positions, deep(5.4, 2.3, -0.2), 2e-4), "the rim's outer top edge")
 		self.close(self.legend("WELL")["at"], deep(3, 8.0, 0.01), 5, "the module's legend on its face, not a sunk part's")
+
+	def test_an_oblong_well_opens_the_plate_round_its_floor_with_a_screw_head_at_either_end(self):
+		# the oblong's straight sides' ends (its corners rounded to half its height) at the face and on the floor
+		# 0.1 in down, the floor 0.02 in thick, and each screw head's rim on the floor and 0.03 in proud of it
+		positions, _, _, _ = self.mesh("panels")
+		for across in (0.9, 1.7):
+			for down in (4.8, 5.2):
+				for out in (0, -0.1, -0.12):
+					self.assertTrue(self.near(positions, deep(across, down, out), 2e-4), (across, down, out))
+		for across in (0.85, 1.75):
+			for out in (-0.1, -0.07):
+				self.assertTrue(self.near(positions, deep(across + 0.07, 5.0, out), 2e-4), (across, out))
 
 	def test_a_banded_levers_shaft_is_striped_in_its_finish_and_black(self):
 		positions, _, uvs, _ = self.mesh("panels")
@@ -1481,6 +1627,39 @@ class PanelTest(unittest.TestCase):
 		reach = math.hypot(0.2, 0.3) * INCH + 1e-5
 		for point in ([234, 200, -3.5], [230, 200, -3.5], [230, 210, -3], [234, 200, 3.5], [230, 200, 3.5], [230, 210, 3]):
 			self.assertTrue(self.near(positions, seat(*point), reach), point)
+
+	def test_the_huds_camera_lies_across_in_its_clamp_with_the_thumbscrew_aft(self):
+		# the barrel's rims at both ends, the clamp's corners and the thumbscrew's rim proud of the clamp's aft face,
+		# all fixed; every one of their vertices in the points file's camera, for the engine to cut its outline
+		# out of the glass's clip
+		positions, _, _, _ = self.mesh("panels")
+		rims = [[232, 201 + 0.5 * up, end] for end in (-1.5, 1.0) for up in (1, -1)]   # each rim's top and bottom
+		corners = [[f, w, b] for f in (231.5, 232.6) for w in (200.2, 201.4) for b in (-0.5, 0.6)]
+		screw = [[232.6 + 0.12, 200.9, 0.15], [232.6, 200.9, 0.15]]
+		for point in rims + corners + screw:
+			self.assertTrue(self.near(positions, seat(*point), 1e-5), point)
+		camera = self.points["cockpit"]["camera"]
+		self.assertEqual(len(camera), 2 * 20 + 8 + 2 * 16)   # the barrel's two rims, the clamp's corners, the thumbscrew's two rims
+		for point in rims + corners + screw:
+			self.assertTrue(any(math.dist(p, seat(*point)) < 2e-5 for p in camera), point)
+		self.assertEqual(camera, sorted(camera))
+
+	def test_the_huds_window_looks_past_its_camera(self):
+		# the camera stands between the design eye and the glass's middle, hiding part of it over the window's floor;
+		# the floor goes on down past it to where the rest of the cockpit cuts the view: just under each row's floor
+		# a face not the camera's lies on the line from that row's eye
+		import numpy as np
+		positions, triangles = self.mesh("panels")[:2]
+		faces = np.array(positions, float)[np.array(triangles)]
+		camera = np.array(self.points["cockpit"]["camera"], float)
+		mine = ((faces >= camera.min(0) - 0.0005) & (faces <= camera.max(0) + 0.0005)).all(axis=(1, 2))
+		self.assertTrue(mine.any())
+		eye, x = np.array(self.points["cockpit"]["eye"], float), seat(230, 0, 0)[0]
+		rows = self.points["cockpit"]["window"]
+		for row in rows:
+			self.assertTrue(crossed(eye + [0, row["rise"], 0], [x, row["floor"] - 0.0005, 0], faces[~mine]), row)
+		floor = next(r["floor"] for r in rows if r["rise"] == 0)
+		self.assertTrue(any(crossed(eye, [x, y, 0], faces[mine]) for y in np.linspace(floor, seat(230, 207, 0)[1], 40)), "the camera hides the glass over the floor")
 
 	def legend(self, text):
 		return next(l for l in self.points["cockpit"]["legends"] if l["text"] == text)
@@ -2238,11 +2417,18 @@ class SightTest(unittest.TestCase):
 				out.add(name)
 		return out
 
-	def blocked(self, start, point, slack=0.002):
-		# a face of the cockpit but the combiner's lies on the sight line from start to point, short of it by slack (the
-		# engine's HUD rule)
+	def camera(self):
+		# which triangles are the HUD video camera's: those inside the box round the points file's camera, 0.5 mm out
 		np = self.np
-		solid = self.materials != "glass"
+		points = np.array(self.points["cockpit"]["camera"], float)
+		low, high = points.min(0) - 0.0005, points.max(0) + 0.0005
+		return ((self.triangles >= low) & (self.triangles <= high)).all(axis=(1, 2))
+
+	def blocked(self, start, point, slack=0.002, past=True):
+		# a face of the cockpit but the combiner's lies on the sight line from start to point, short of it by slack (the
+		# engine's HUD rule); but the camera's, past which the window looks (cockpit.py window), unless past is False
+		np = self.np
+		solid = (self.materials != "glass") & ~self.camera() if past else self.materials != "glass"
 		a, b, c = self.triangles[solid, 0], self.triangles[solid, 1], self.triangles[solid, 2]
 		e1, e2 = b - a, c - a
 		d = np.asarray(point, float) - start
@@ -2289,6 +2475,122 @@ class SightTest(unittest.TestCase):
 				self.assertFalse(self.blocked(eye, [x, height, z]) or self.blocked(eye, [x, height, -z]), (row, "across", z))
 			if side < half - near:
 				self.assertTrue(self.blocked(eye, [x, height, side + near]) or self.blocked(eye, [x, height, -side - near]), (row, "past the side"))
+
+	def test_the_huds_camera_rests_on_the_box_above_the_ufc_and_hides_the_glasss_lower_middle(self):
+		# under the camera's middle, the barrel's underside within 0.1 in of the box's top and the clamp's foot on it
+		# or in it; and from the design eye the camera alone hides the glass's middle just above the window's floor,
+		# which the engine's clip cuts out of the glass (cockpit.camera)
+		np = self.np
+		cockpit = self.points["cockpit"]
+		points = np.array(cockpit["camera"], float)
+		mine = self.camera()
+		self.assertGreater(mine.sum(), 0)
+		middle = (points.min(0) + points.max(0)) / 2
+		solid = (self.materials != "glass") & ~mine
+		a, b, c = self.triangles[solid, 0], self.triangles[solid, 1], self.triangles[solid, 2]
+		down = np.array([0, -1.0, 0])
+		e1, e2 = b - a, c - a
+		h = np.cross(down, e2)
+		det = (e1 * h).sum(1)
+		ok = np.abs(det) > 1e-12
+		f = np.where(ok, 1 / np.where(ok, det, 1), 0)
+		s = middle - a
+		u = f * (s * h).sum(1)
+		q = np.cross(s, e1)
+		v = f * (q * down).sum(1)
+		t = f * (e2 * q).sum(1)
+		hits = t[ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 0)]
+		self.assertTrue(len(hits), "the box under the camera")
+		spec = json.loads((HERE / "facts.json").read_text())["layout"]["panel"]["hud"]["camera"]
+		axis, box = (spec["barrel"][0][1] - 105) * INCH, middle[1] - hits.min()
+		self.assertLess(abs(axis - box - spec["radius"] * INCH), 0.1 * INCH, "the barrel's underside within 0.1 in of the box's top")
+		self.assertLess(points[:, 1].min(), box + 1e-4, "the clamp's foot on the box or in it")
+		corners = np.array([p for plate in cockpit["combiner"] for p in plate], float)
+		x = (corners[:, 0].min() + corners[:, 0].max()) / 2
+		eye = np.array(cockpit["eye"], float)
+		floor = cockpit["window"][len(cockpit["window"]) // 2]["floor"]   # the design eye's row
+		self.assertTrue(self.blocked(eye, [x, floor + 0.002, 0], past=False), "the camera hides the glass's middle over the floor")
+		self.assertFalse(self.blocked(eye, [x, floor + 0.002, 0]), "and nothing else does")
+
+	def compass(self):
+		# the standby compass's window (facts layout.panel compass) in the engine's frame: its centre and four
+		# points 0.6 of the way to its rim, each 0.02 in out in front of its face, and the centre in inches
+		np = self.np
+		spec = json.loads((HERE / "facts.json").read_text())["layout"]["panel"]["compass"]
+		centre = np.array(spec["window"], float)
+		turn, tilt = math.radians(spec["turn"]), math.radians(spec["tilt"])
+		inboard = -1 if centre[2] > 0 else 1
+		normal = np.array([math.cos(turn) * math.cos(tilt), math.sin(tilt), inboard * math.sin(turn) * math.cos(tilt)])   # FS, WL, BL: aft, up and inboard
+		across = np.cross([0, 1, 0], normal)
+		across /= np.linalg.norm(across)
+		along = np.cross(normal, across)
+		reach = 0.6 * spec["opening"]
+		points = [centre + normal * 0.02 + a * across * reach + b * along * reach for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))]
+		frame = lambda p: np.array([(456 - p[0]) * 0.0254, (p[1] - 105) * 0.0254, p[2] * 0.0254])
+		return [frame(p) for p in points], centre
+
+	def canopy(self):
+		# which triangles ride the canopy: every bone whose joints chain up to canopy_slide
+		joints = self.points["joints"]
+		def rides(name):
+			while name in joints:
+				if name == "canopy_slide":
+					return True
+				name = joints[name].get("parent")
+			return False
+		return self.np.array([rides(b) for b in self.bones])
+
+	def test_the_eye_sees_the_standby_compass_across_its_window_from_the_design_eye_up_through_the_seats_travel(self):
+		# a pilot reads the compass in a glance from the seat, so with the canopy shut nothing stands between the eye and
+		# its window: not the canopy's bow frame, nor the right side mirror on its leg beside it
+		np = self.np
+		eye = np.array(self.points["cockpit"]["eye"], float)
+		rise = self.points["joints"]["seat_bucket"]["keys"][-1][1]
+		points, _ = self.compass()
+		for lift in np.linspace(0, rise, 3):
+			for k, point in enumerate(points):
+				self.assertFalse(self.blocked(eye + [0, lift, 0], point), f"the compass's window, point {k}, with the eye {lift / 0.0254:+.2f} in")
+
+	def test_with_the_canopy_shut_none_of_its_pieces_pass_through_the_fixed_cockpit_round_its_bow(self):
+		# the canopy closes over the standby compass on the right windscreen arch and over the glareshield's ends at the
+		# arch's feet: no edge of a piece riding the canopy (its bow frame, its feet's webs, the cable, the mirrors and their
+		# links) crosses a face of the fixed cockpit between FS 233.5 and 244.5 above WL 134, nor a fixed edge there a
+		# canopy face
+		np = self.np
+		frame = lambda p: np.array([(456 - p[0]) * 0.0254, (p[1] - 105) * 0.0254, p[2] * 0.0254])
+		centres = self.triangles.mean(1)
+		box = (centres[:, 0] > frame([244.5, 0, 0])[0]) & (centres[:, 0] < frame([233.5, 0, 0])[0]) & (centres[:, 1] > frame([0, 134, 0])[1])
+		rides = self.canopy()
+		moving, still = self.triangles[box & rides], self.triangles[box & ~rides]
+		_, compass = self.compass()
+		bow = json.loads((HERE / "facts.json").read_text())["layout"]["panel"]["arch"]["bow"]
+		for name, point in (("the compass", compass), ("the left foot", bow[0]), ("the right foot", bow[-1])):
+			for side, tris in (("the canopy's", moving), ("the fixed", still)):   # both sides are there to test
+				near = np.linalg.norm(tris.mean(1) - frame(point), axis=1) < 3 * 0.0254
+				self.assertGreater(int(near.sum()), 50, (name, side))
+
+		def crossings(tris, faces):
+			# each edge of `tris` against each of `faces` whose box its own meets (Moller-Trumbore), counted
+			edges = np.concatenate([tris[:, [0, 1]], tris[:, [1, 2]], tris[:, [2, 0]]])
+			low, high = edges.min(1), edges.max(1)
+			bottom, top = faces.min(1), faces.max(1)
+			count = 0
+			for k in range(0, len(edges), 500):
+				i, j = np.nonzero(((low[k:k + 500, None] <= top[None]) & (high[k:k + 500, None] >= bottom[None])).all(-1))
+				p, d = edges[k + i, 0], edges[k + i, 1] - edges[k + i, 0]
+				a, e1, e2 = faces[j, 0], faces[j, 1] - faces[j, 0], faces[j, 2] - faces[j, 0]
+				h = np.cross(d, e2)
+				det = (e1 * h).sum(1)
+				ok = np.abs(det) > 1e-12
+				f = np.where(ok, 1 / np.where(ok, det, 1), 0)
+				s = p - a
+				u = f * (s * h).sum(1)
+				w = np.cross(s, e1)
+				v = f * (w * d).sum(1)
+				t = f * (e2 * w).sum(1)
+				count += int((ok & (u > 1e-6) & (v > 1e-6) & (u + v < 1 - 1e-6) & (t > 1e-6) & (t < 1 - 1e-6)).sum())
+			return count
+		self.assertEqual(crossings(moving, still) + crossings(still, moving), 0)
 
 	def test_from_somewhere_in_the_seats_travel_the_eye_sees_every_control_but_those_named(self):
 		self.assertEqual(sorted(self.hidden()), sorted(self.KNOWN))
