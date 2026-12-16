@@ -277,6 +277,10 @@ msgstr "24 ώρες"
 msgid "3 WIRE"
 msgstr "ΚΑΛΩΔΙΟ 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ ΜΙΛΙΟΥ, ΑΝΑΦΕΡΕ ΤΗΝ ΜΠΑΛΑ"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Οποιοσδήποτε είναι συνδεδεμένος"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Ό,τι είναι εγγεγραμμένο σε αυτήν τη ροή θα σταματήσει να τη λαμβάνει. Μπορείτε να αντιγράψετε μια νέα διεύθυνση URL στη συνέχεια."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "ΠΡΟΣΕΓΓΙΣΗ ΚΑΝΑΛΙ {button}, ΥΨΟΜΕΤΡΟ {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Ισχύς προσέγγισης (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "ΚΑΘΕΤΑ"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "ΚΑΤΩ ΑΠΟ 250 — ΣΥΣΤΗΜΑ ΚΑΙ ΠΤΕΡΥΓΙΑ"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Βέλτιστη άνοδος (Vy, 100% ώση)"
@@ -758,10 +762,6 @@ msgstr "ΑΠΟΤΟΜΑ ΑΡΙΣΤΕΡΑ"
 msgid "BREAK RIGHT"
 msgstr "ΑΠΟΤΟΜΑ ΔΕΞΙΑ"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "ΣΤΡΟΦΗ ΟΤΑΝ ΕΤΟΙΜΟΣ"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Ειδοποιήσεις προγράμματος περιήγησης"
@@ -791,10 +791,6 @@ msgstr "Κλείδωμα / απελευθέρωση"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Διακομιστής ημερολογίου"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ΑΝΆΦΕΡΕ ΤΗΝ ΜΠΆΛΑ"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Λεζάντα"
 msgid "Case I (day)"
 msgstr "Περίπτωση I (ημέρα)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ΠΕΡΙΠΤΩΣΗ I, BRC {brc}, ΥΨΟΜΕΤΡΟ {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Περίπτωση II (καιρός)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ΠΕΡΙΠΤΩΣΗ II, BRC {brc}, ΥΨΟΜΕΤΡΟ {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Περίπτωση III (νύχτα)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "ΠΕΡΙΠΤΩΣΗ III ΠΡΟΣΝΗΩΣΗ, ΠΡΟΣΕΓΓΙΣΗ CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Ζαβολιές"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Πλαίσιο ελέγχου"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "ΑΝΑΦΕΡΟΜΑΙ, ΚΑΥΣΙΜΟ {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Παλέτα εντολών"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "ΞΕΚΙΝΏ"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "ΞΕΚΙΝΩ, {altimeter}, ΚΑΥΣΙΜΟ {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Διαφορετικός κεντρικός υπολογιστής πα�
 msgid "Directory"
 msgstr "Κατάλογος"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "ΚΑΤΕΒΑΣΕ ΣΥΣΤΗΜΑ"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Λήψη"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Η λήψη απέτυχε"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "ΥΠΗΝΕΜΟ 600 ΠΟΔΙΑ"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Ανάπτυξη όλων"
 msgid "Expand sidebar"
 msgstr "Επέκταση πλευρικής μπάρας"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "ΑΝΑΜΕΝΟΜΕΝΗ ΤΕΛΙΚΗ ΠΟΡΕΙΑ {bearing}, ΑΝΑΜΕΝΟΜΕΝΗ ΩΡΑ ΠΡΟΣΕΓΓΙΣΗΣ {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "Η ΜΑΧΗ ΞΕΚΙΝΑ"
 msgid "Files"
 msgstr "Αρχεία"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "ΤΕΛΙΚΗ ΠΟΡΕΙΑ {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Τελική, διάδρομος {end}"
@@ -2102,6 +2114,26 @@ msgstr "Πτήση"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Πέταξε ξανά"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "ΠΙΟ ΧΑΜΗΛΑ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "ΠΙΟ ΑΡΙΣΤΕΡΑ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "ΠΙΟ ΔΕΞΙΑ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "ΠΙΟ ΨΗΛΑ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "ΑΚΟΛΟΥΘΑ ΤΙΣ ΒΕΛΟΝΕΣ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Μόνο γράμματα, αριθμοί, παύλες και κάτω 
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Μόνο γράμματα, αριθμοί, κενά, παύλες και κάθετοι"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "ΕΥΘΕΊΑ ΣΤΑ 1200, ΣΎΣΤΗΜΑ ΚΆΤΩ"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Φωτεινό"
@@ -2816,6 +2844,10 @@ msgstr "Χάρτης"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Σήμανση όλων ως αναγνωσμένα"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "ΑΝΑΜΟΝΗ ΣΤΗΝ ΑΚΤΙΝΙΚΗ {radial}, {range} ΜΙΛΙΑ, {angels} ΧΙΛΙΑΔΕΣ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "ΣΤΟ ΚΕΝΤΡΟ"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Ωχ! Η σελίδα δεν βρέθηκε!"
@@ -3593,10 +3630,6 @@ msgstr "Δημόσιοι διακομιστές"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Ειδοποίηση push"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ΏΡΑ ΠΡΟΣΈΓΓΙΣΗΣ"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Σάββατο"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Αποθήκευση"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "ΑΝΑΦΕΡΕ ΤΙΣ ΒΕΛΟΝΕΣ"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Κυριακή"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Υπεράνθρωπος"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "ΑΛΛΑΞΕ ΣΕ ΠΡΟΣΕΓΓΙΣΗ, ΚΑΝΑΛΙ {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

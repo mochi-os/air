@@ -277,6 +277,10 @@ msgstr "२४ घण्टा"
 msgid "3 WIRE"
 msgstr "तार 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ माइल, बल घोषणा गर"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "लग इन भएको जो कोही"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "यो फिड सदस्यता लिएका सबैले यो प्राप्त गर्न बन्द गर्नेछन्। त्यसपछि तपाईं नयाँ URL प्रतिलिपि गर्न सक्नुहुन्छ।"
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "अप्रोच च्यानल {button}, उचाइमापक {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "अवतरण शक्ति (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "छेउबाट"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "२५० भन्दा तल — गियर र फ्ल्याप"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "सर्वोत्तम चढाइ (Vy, 100% थ्रस्ट)"
@@ -758,10 +762,6 @@ msgstr "बायाँ मोड"
 msgid "BREAK RIGHT"
 msgstr "दायाँ मोड"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "तयार भएपछि मोड्नुहोस्"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "ब्राउजर सूचनाहरू"
@@ -791,10 +791,6 @@ msgstr "लक गर्नुहोस् / मुक्त गर्नुह�
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "क्यालेन्डर सर्भर"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "बल घोषणा गर"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "क्याप्शन"
 msgid "Case I (day)"
 msgstr "केस I (दिन)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "केस I, BRC {brc}, उचाइमापक {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "केस II (मौसम)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "केस II, BRC {brc}, उचाइमापक {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "केस III (रात)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "केस III अवतरण, CV-1 अप्रोच"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "चिटहरू"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "चेकबक्स"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "सम्पर्कमा छु, इन्धन {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "कमाण्ड प्यालेट"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "सुरु गर्दैछु"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "सुरु गर्दैछु, {altimeter}, इन्धन {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "फरक गेम सर्भर"
 msgid "Directory"
 msgstr "निर्देशिका"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "गियर तल"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "डाउनलोड गर्नुहोस्"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "डाउनलोड असफल भयो"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "डाउनविन्ड ६०० फिट"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "सबै विस्तार गर्नुहोस्"
 msgid "Expand sidebar"
 msgstr "साइडबार विस्तार गर्नुहोस्"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "अपेक्षित अन्तिम दिशा {bearing}, अपेक्षित अप्रोच समय {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "लडाइँ सुरु भयो"
 msgid "Files"
 msgstr "फाइलहरू"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "अन्तिम दिशा {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "फाइनल, रनवे {end}"
@@ -2102,6 +2114,26 @@ msgstr "उडान"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "फेरि उड्नुहोस्"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "तल उड"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "बायाँ उड"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "दायाँ उड"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "माथि उड"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "सुईहरू पछ्याऊ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "केवल अक्षर, अङ्क, हाइफन र अन�
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "अक्षर, अङ्क, खाली ठाउँ, योजक चिह्न र स्ल्यास मात्र"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200 मा समतल, पाङ्ग्रा तल"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "उज्यालो"
@@ -2816,6 +2844,10 @@ msgstr "नक्सा"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "सबै पढिएको रूपमा चिन्ह लगाउनुहोस्"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "रेडियल {radial} मा पर्ख, {range}, {angels} हजार"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "बीचमा"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "ओहो! पृष्ठ भेटिएन!"
@@ -3593,10 +3630,6 @@ msgstr "सार्वजनिक सर्भरहरू"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "पुश सूचना"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "अप्रोच समय"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "शनिबार"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "सुरक्षित गर्नुहोस्"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "सुईहरू भन"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "आइतबार"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "अतिमानव"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "अप्रोचमा जाऊ, च्यानल {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

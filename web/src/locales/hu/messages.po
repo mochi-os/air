@@ -277,6 +277,10 @@ msgstr "24 óra"
 msgid "3 WIRE"
 msgstr "KÖTÉL 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MÉRFÖLD, JELENTSD A LABDÁT"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Bárki, aki be van jelentkezve"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Minden, ami feliratkozott erre a hírcsatornára, nem kapja meg többé. Utána másolhat egy új URL-t."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "MEGKÖZELÍTÉS, CSATORNA {button}, MAGASSÁGMÉRŐ {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Megközelítési teljesítmény (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "OLDALRÓL"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "250 ALATT — FUTÓMŰ ÉS FÉKSZÁRNY"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Legjobb emelkedés (Vy, 100% tolóerő)"
@@ -758,10 +762,6 @@ msgstr "BREAK BALRA"
 msgid "BREAK RIGHT"
 msgstr "BREAK JOBBRA"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "FORDULÓ HA KÉSZ"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Böngészőértesítések"
@@ -791,10 +791,6 @@ msgstr "Rögzítés / kioldás"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Naptárkiszolgáló"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "JELENTSD A LABDÁT"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Képaláírás"
 msgid "Case I (day)"
 msgstr "Eset I (nappal)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ESET I, BRC {brc}, MAGASSÁGMÉRŐ {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Eset II (időjárás)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ESET II, BRC {brc}, MAGASSÁGMÉRŐ {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Eset III (éjszaka)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "ESET III LESZÁLLÁS, CV-1 MEGKÖZELÍTÉS"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Csalások"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Jelölőnégyzet"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "BEJELENTKEZEM, ÜZEMANYAG {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Parancspaletta"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "MEGKEZDEM"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "MEGKEZDEM, {altimeter}, ÜZEMANYAG {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Másik játékkiszolgáló"
 msgid "Directory"
 msgstr "Címtár"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "FUTÓMŰ KI"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Letöltés"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "A letöltés sikertelen"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "SZÉLIRÁNYBAN 600 LÁB"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Összes kibontása"
 msgid "Expand sidebar"
 msgstr "Oldalsáv kibontása"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "VÁRHATÓ VÉGSŐ IRÁNY {bearing}, VÁRHATÓ MEGKÖZELÍTÉSI IDŐ {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "KEZDŐDIK A HARC"
 msgid "Files"
 msgstr "Fájlok"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "VÉGSŐ IRÁNY {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Célegyenes, kifutópálya {end}"
@@ -2102,6 +2114,26 @@ msgstr "Repülés"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Repülj újra"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "LEFELÉ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "BALRA"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "JOBBRA"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "FELFELÉ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "KÖVESD A MUTATÓKAT"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Csak betűk, számok, kötőjelek és aláhúzásjelek"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Csak betűk, számok, szóközök, kötőjelek és perjelek"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "TARTS 1200-AT, FUTÓMŰ KI"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Világos"
@@ -2816,6 +2844,10 @@ msgstr "Térkép"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Összes megjelölése olvasottként"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "VÁRAKOZZ, RADIÁL {radial}, {range}, {angels} EZER"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "KÖZÉPEN"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Hopp! Az oldal nem található!"
@@ -3593,10 +3630,6 @@ msgstr "Nyilvános szerverek"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Push értesítés"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "MEGKÖZELÍTÉSI IDŐ"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Szombat"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Mentés"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "JELENTSD A MUTATÓKAT"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Vasárnap"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Emberfeletti"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "VÁLTS MEGKÖZELÍTÉSRE, CSATORNA {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

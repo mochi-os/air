@@ -277,6 +277,10 @@ msgstr "24 hodín"
 msgid "3 WIRE"
 msgstr "LANO 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MÍLE, OHLÁS LOPTU"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Ktokoľvek, kto je prihlásený"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Všetko, čo je prihlásené na tento kanál, ho prestane dostávať. Potom môžete skopírovať novú adresu URL."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "PRIBLÍŽENIE NA KANÁLI {button}, VÝŠKOMER {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Výkon pri priblížení (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "BOKOM"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "POD 250 — PODVOZOK A KLAPKY"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Najlepšie stúpanie (Vy, 100% ťah)"
@@ -758,10 +762,6 @@ msgstr "OSTRO DOĽAVA"
 msgid "BREAK RIGHT"
 msgstr "OSTRO DOPRAVA"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "ZATÁČKA AŽ BUDEŠ PRIPRAVENÝ"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Notifikácie prehliadača"
@@ -791,10 +791,6 @@ msgstr "Zaistiť / uvoľniť"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Kalendárový server"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "OHLÁS LOPTU"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Popis"
 msgid "Case I (day)"
 msgstr "Prípad I (deň)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "PRÍPAD I, BRC {brc}, VÝŠKOMER {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Prípad II (počasie)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "PRÍPAD II, BRC {brc}, VÝŠKOMER {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Prípad III (noc)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "PRISTÁTIE PODĽA PRÍPADU III, PRIBLÍŽENIE CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Cheaty"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Zaškrtávacie pole"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "HLÁSIM SA, PALIVO {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Paleta príkazov"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "ZAČÍNAM"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "ZAČÍNAM, {altimeter}, PALIVO {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Iný herný hostiteľ"
 msgid "Directory"
 msgstr "Adresár"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "VYSUŇ PODVOZOK"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Stiahnuť"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Sťahovanie zlyhalo"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "PO VETRE 600 STÔP"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Rozbaliť všetko"
 msgid "Expand sidebar"
 msgstr "Rozbaliť bočný panel"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "OČAKÁVANÝ KONEČNÝ KURZ {bearing}, OČAKÁVANÝ ČAS PRIBLÍŽENIA {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "BOJ SA ZAČÍNA"
 msgid "Files"
 msgstr "Súbory"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "KONEČNÝ KURZ {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Finále, dráha {end}"
@@ -2102,6 +2114,26 @@ msgstr "Letieť"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Letieť znova"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "DOLE"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "VĽAVO"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "VPRAVO"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "HORE"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "LEŤ PODĽA RUČIČIEK"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Iba písmená, číslice, spojovníky a podčiarkovníky"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Iba písmená, číslice, medzery, spojovníky a lomky"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "VYROVNAŤ V 1200, PODVOZOK DOLE"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Svetlý"
@@ -2816,6 +2844,10 @@ msgstr "Mapa"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Označiť všetko ako prečítané"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "ČAKAJ NA RADIÁLE {radial}, {range}, {angels} TISÍC"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "V STREDE"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Ups! Stránka sa nenašla!"
@@ -3593,10 +3630,6 @@ msgstr "Verejné servery"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Push oznámenie"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ČAS PRIBLÍŽENIA"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Sobota"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Uložiť"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "HLÁS RUČIČKY"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Nedeľa"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Nadľudský"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "PREPNI NA PRIBLÍŽENIE, KANÁL {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

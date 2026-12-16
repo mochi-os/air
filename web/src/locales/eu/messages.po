@@ -277,6 +277,10 @@ msgstr "24 ordu"
 msgid "3 WIRE"
 msgstr "KABLE 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MILIA, ESAN BOLA"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Saioa hasi duen edonor"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Jario honetara harpidetutako guztiak jasotzeari utziko dio. Ondoren URL berri bat kopia dezakezu."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "HURBILKETA KANALA {button}, ALTIMETROA {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Hurbilketa-potentzia (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "ALBOZ"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "250 AZPITIK — TRENA ETA FLAPAK"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Igoera onena (Vy, 100% bultzada)"
@@ -758,10 +762,6 @@ msgstr "BIRATU EZKERRERA"
 msgid "BREAK RIGHT"
 msgstr "BIRATU ESKUINERA"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "PREST ZAUDENEAN BIRATU"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Nabigatzaile jakinarazpenak"
@@ -791,10 +791,6 @@ msgstr "Blokeatu / askatu"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Egutegi-zerbitzaria"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ESAN BOLA"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Epigrafea"
 msgid "Case I (day)"
 msgstr "Kasua I (eguna)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "KASUA I, BRC {brc}, ALTIMETROA {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Kasua II (eguraldia)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "KASUA II, BRC {brc}, ALTIMETROA {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Kasua III (gaua)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "KASUA III LURRERATZEA, CV-1 HURBILKETA"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Trikimailuak"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Kontrol-laukia"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "HARREMANETAN, ERREGAIA {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Komando-paleta"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "HASTEN"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "HASTEN, {altimeter}, ERREGAIA {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Beste joko-ostalari bat"
 msgid "Directory"
 msgstr "Direktorioa"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "TRENA JAITSI"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Deskargatu"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Deskargak huts egin du"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "HAIZE-ALDEA 600 OIN"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Zabaldu guztiak"
 msgid "Expand sidebar"
 msgstr "Zabaldu alboko barra"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "ESPERO DEN AZKEN NORABIDEA {bearing}, ESPERO DEN HURBILKETA-ORDUA {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "BORROKA HASI DA"
 msgid "Files"
 msgstr "Fitxategiak"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "AZKEN NORABIDEA {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Azken tartea, pista {end}"
@@ -2102,6 +2114,26 @@ msgstr "Hegan"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Hegan egin berriro"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "BEHERANTZ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "EZKERRERA"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "ESKUINERA"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "GORANTZ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "JARRAITU ORRATZEI"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Letrak, zenbakiak, marratxoak eta azpimarrak soilik"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Letrak, zenbakiak, zuriuneak, marratxoak eta barrak soilik"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200EAN BERDINDUTA, TRENA BEHERA"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Argia"
@@ -2816,6 +2844,10 @@ msgstr "Mapa"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Markatu denak irakurritzat"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "ITXARON {radial} ERRADIALEAN, {range} MILIA, {angels} MILA"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "ERDIAN"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Hutsegitea! Ez da orria aurkitu!"
@@ -3593,10 +3630,6 @@ msgstr "Zerbitzari publikoak"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Push jakinarazpena"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "HURBILKETA-ORDUA"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Larunbata"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Gorde"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "ESAN ORRATZAK"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Igandea"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Gizagaindiko"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "ALDATU HURBILKETARA, KANALA {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

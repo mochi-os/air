@@ -277,6 +277,10 @@ msgstr "24 ore"
 msgid "3 WIRE"
 msgstr "CAVO 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ DI MIGLIO, ANNUNCIA LA PALLA"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Chiunque abbia effettuato l'accesso"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Tutto ciò che è iscritto a questo feed smetterà di riceverlo. Potrai copiare un nuovo URL in seguito."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "AVVICINAMENTO, CANALE {button}, ALTIMETRO {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Potenza di avvicinamento (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "DI TRAVERSO"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "SOTTO 250 — CARRELLO E FLAP"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Salita migliore (Vy, spinta 100%)"
@@ -758,10 +762,6 @@ msgstr "BREAK A SINISTRA"
 msgid "BREAK RIGHT"
 msgstr "BREAK A DESTRA"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "VIRATA QUANDO PRONTO"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Notifiche del browser"
@@ -791,10 +791,6 @@ msgstr "Blocca / sblocca"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Server di calendario"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ANNUNCIA LA PALLA"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Didascalia"
 msgid "Case I (day)"
 msgstr "Caso I (giorno)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "CASO I, BRC {brc}, ALTIMETRO {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Caso II (meteo)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "CASO II, BRC {brc}, ALTIMETRO {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Caso III (notte)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "APPONTAGGIO CASO III, AVVICINAMENTO CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Trucchi"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Casella di controllo"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "IN CONTATTO, CARBURANTE {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Palette dei comandi"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "INIZIO"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "INIZIO, {altimeter}, CARBURANTE {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Host di gioco diverso"
 msgid "Directory"
 msgstr "Directory"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "CARRELLO GIÙ"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Scarica"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Download non riuscito"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "SOTTOVENTO 600 PIEDI"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Espandi tutto"
 msgid "Expand sidebar"
 msgstr "Espandi barra laterale"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "ROTTA FINALE PREVISTA {bearing}, ORARIO DI AVVICINAMENTO PREVISTO {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "INIZIA IL COMBATTIMENTO"
 msgid "Files"
 msgstr "File"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "ROTTA FINALE {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Finale, pista {end}"
@@ -2102,6 +2114,26 @@ msgstr "Vola"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Vola ancora"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "SCENDI"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "A SINISTRA"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "A DESTRA"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "SALI"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "SEGUI GLI AGHI"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Solo lettere, numeri, trattini e trattini bassi"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Solo lettere, numeri, spazi, trattini e barre"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "LIVELLATO A 1200, CARRELLO GIÙ"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Chiaro"
@@ -2816,6 +2844,10 @@ msgstr "Mappa"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Segna tutto come letto"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "ATTESA SULLA RADIALE {radial}, {range}, {angels} MILA"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "CENTRATO"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Oops! Pagina non trovata!"
@@ -3593,10 +3630,6 @@ msgstr "Server pubblici"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Notifica push"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ORARIO DI AVVICINAMENTO"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Sabato"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Salva"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "RIPORTA GLI AGHI"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Domenica"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Sovrumano"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "PASSA AD AVVICINAMENTO, CANALE {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

@@ -277,6 +277,10 @@ msgstr "24 hora"
 msgid "3 WIRE"
 msgstr "CABLE 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MILLA, PELOTA WILLAY"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Pipas yaykusqa"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Kay feed-ta suscribisqa tukuy imapas manaña chaskinqachu. Chaymanta musuq URL-ta copiayta atinki."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "ASUYKUY BOTON {button}, ALTIMETRO {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Asuykuy kallpa (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "KINRAYMANTA"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "250 URAY — TREN CHAYMANTA FLAPS"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Allin wichay (Vy, 100% kallpa)"
@@ -758,10 +762,6 @@ msgstr "LLUQ'IMAN MUYUY"
 msgid "BREAK RIGHT"
 msgstr "PAÑAMAN MUYUY"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "MUYUY WAKICHISQA KASPA"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Navegador willaykuna"
@@ -791,10 +791,6 @@ msgstr "Wichqay / kachariy"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Calendario servidor"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "PELOTA WILLAY"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Sut'inchay"
 msgid "Case I (day)"
 msgstr "Case I (p'unchaw)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "CASE I, BRC {brc}, ALTIMETRO {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Case II (clima)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "CASE II, BRC {brc}, ALTIMETRO {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Case III (tuta)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "CASE III KUTIMUY, CV-1 ASUYKUY"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Trampakuna"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Casilla"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "CHAYAMUNI, COMBUSTIBLE {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Kamachiy paleta"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "QALLARICHKANI"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "QALLARICHKANI, {altimeter}, COMBUSTIBLE {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Huk pukllay servidor"
 msgid "Directory"
 msgstr "Directorio"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "TREN URAYCHAY"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Uraykachiy"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Uraykachiy mana atikurqanchu"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "WAYRA QHIPAN 600 CHAKI"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Llapanta mast'ariy"
 msgid "Expand sidebar"
 msgstr "Waqta barrata mast'ariy"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "SUYAKUSQA PUCHUKAY ÑAN {bearing}, SUYAKUSQA ASUYKUY PACHA {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "AWQANAKUY QALLARIN"
 msgid "Files"
 msgstr "Archivokuna"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "PUCHUKAY ÑAN {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Final, pista {end}"
@@ -2102,6 +2114,26 @@ msgstr "Phaway"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Kutimanta phaway"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "URAYMAN"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "LLOQ'IMAN"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "PAÑAMAN"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "HANAQMAN"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "YAWRIYKIKUNATA QATIY"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Qillqakuna, yupaykuna, guionkuna, subrayakuna sapalla"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Letrakuna, yupaykuna, ch'usaqkuna, guionkuna hinaspa barrakunalla"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200PI KUSKACHASQA, RUEDAKUNA URAY"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Sut'i"
@@ -2816,6 +2844,10 @@ msgstr "Mapa"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Llapanta ñawinchasqa hina marcay"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "{radial} RADIALPI SUYAY, {range}, {angels} WARANQA"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "CHAWPIPI"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "¡Ay! ¡Página mana tarisqachu!"
@@ -3593,10 +3630,6 @@ msgstr "Público servidorkuna"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Push willay"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "PUSH PACHA"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "K'uychichaw"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Waqaychay"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "YAWRIKUNATA WILLAY"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Intichaw"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Runamanta aswan"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "ASUYKUYMAN T'IKRAY, BOTON {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

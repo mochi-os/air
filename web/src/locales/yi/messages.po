@@ -277,6 +277,10 @@ msgstr "24 שעה"
 msgid "3 WIRE"
 msgstr "דראָט 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ מייל, מעלד די באַלל"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "װער עס איז אײַנגעלאָגט"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "אַלץ וואָס איז אַבאָנירט אויף דעם פֿיד וועט אויפֿהערן עס צו באַקומען. איר קענט קאָפּירן אַ נייַעם URL דערנאָך."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "צוגאַנג קנעפּל {button}, הייכמעסער {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "דערנעענטערונג־כּוח (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "פֿון דער זייט"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "אונטער 250 — געציַג און קלאַפּן"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "בעסטע שטײַגונג (Vy, 100% שטופּקראַפֿט)"
@@ -758,10 +762,6 @@ msgstr "שאַרף לינקס"
 msgid "BREAK RIGHT"
 msgstr "שאַרף רעכטס"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "דרײ װען גרייט"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "בראָוזער נאָטיפֿיקאַציעס"
@@ -791,10 +791,6 @@ msgstr "פֿאַרשליסן / באַפֿרײַען"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "קאַלענדאַר־סערווער"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "מעלד די באַלל"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "אונטערשריפֿט"
 msgid "Case I (day)"
 msgstr "פאַל I (טאָג)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "פאַל I, BRC {brc}, הייכמעסער {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "פאַל II (וועטער)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "פאַל II, BRC {brc}, הייכמעסער {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "פאַל III (נאַכט)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "פאַל III לאַנדונג, CV-1 צוגאַנג"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "טשיטס"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "טשעקבאָקס"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "מעלד זיך, ברענשטאָף {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "באַפֿעל־פּאַליטרע"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "הייב אָן"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "הייב אָן, {altimeter}, ברענשטאָף {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "אַן אַנדער שפּיל־האָסט"
 msgid "Directory"
 msgstr "פֿאַרצײכעניש"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "לאָז אַראָפּ דאָס געציַג"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "אַראָפּלאָדן"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "אַראָפּלאָדן דורכגעפֿאַלן"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "מיטן װינט 600 פֿוס"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "אויסשפּרייטן אַלץ"
 msgid "Expand sidebar"
 msgstr "פֿאַרברייטערן זײַטלאַסט"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "דערוואַרטער לעצטער קורס {bearing}, דערוואַרטע צוגאַנג צײַט {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "דער קאַמף גייט אָן"
 msgid "Files"
 msgstr "פֿײַלן"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "לעצטער קורס {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "ענדצוגאַנג, לאַנדבאַן {end}"
@@ -2102,6 +2114,26 @@ msgstr "פֿליען"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "פֿלי ווידער"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "אַראָפּ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "לינקס"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "רעכטס"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "אַרויף"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "פֿלי לויט די נאָדלען"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "נאָר אותיות, נומערן, מקפֿן און אונטערשט�
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "בלויז אותיות, ציפֿערן, ליידיקע ערטער, בינדשטריכן און שראָגשטריכן"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "גלײַך אויף 1200, רעדער אַראָפּ"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "ליכטיק"
@@ -2816,6 +2844,10 @@ msgstr "מאַפּע"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "צייכענען אַלץ ווי געלייענט"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "וואַרט אויפֿן ראַדיאַל {radial}, {range}, {angels} טויזנט"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "אין צענטער"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "אױ! זײַטל ניט געפֿונען!"
@@ -3593,10 +3630,6 @@ msgstr "עפֿנטלעכע סערווערס"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "פּוש־מעלדונג"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "צוגאַנג צײַט"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "שבת"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "היט אויף"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "מעלד די נאָדלען"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "זונטיק"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "איבערמענטשלעך"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "גיי איבער צום צוגאַנג, קנעפּל {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

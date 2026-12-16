@@ -277,6 +277,10 @@ msgstr "24 ຊົ່ວໂມງ"
 msgid "3 WIRE"
 msgstr "ສາຍ 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ ໄມລ໌, ແຈ້ງບານ"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "ໃຜກໍໄດ້ທີ່ເຂົ້າສູ່ລະບົບ"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "ທຸກຢ່າງທີ່ສະໝັກຮັບຟີດນີ້ຈະຢຸດຮັບມັນ. ທ່ານສາມາດສຳເນົາ URL ໃໝ່ໄດ້ຫຼັງຈາກນັ້ນ."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "ເຂົ້າໃກ້ ຊ່ອງ {button}, ເຄື່ອງວັດຄວາມສູງ {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "ກຳລັງເຂົ້າຈອດ (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "ຂວາງ"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "ຕ່ຳກວ່າ 250 — ລໍ້ ແລະ ແຜ່ນປີກ"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "ໄຕ່ລະດັບດີສຸດ (Vy, ແຮງຂັບ 100%)"
@@ -758,10 +762,6 @@ msgstr "ລ້ຽວຊ້າຍທັນທີ"
 msgid "BREAK RIGHT"
 msgstr "ລ້ຽວຂວາທັນທີ"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "ລ້ຽວເມື່ອພ້ອມ"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "ການແຈ້ງເຕືອນຕົວທ່ອງເວັບ"
@@ -791,10 +791,6 @@ msgstr "ລັອກ / ປົດປ່ອຍ"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "ເຊີບເວີປະຕິທິນ"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ແຈ້ງບານ"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "ຄຳບັນຍາຍ"
 msgid "Case I (day)"
 msgstr "ກໍລະນີ I (ກາງເວັນ)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ກໍລະນີ I, BRC {brc}, ເຄື່ອງວັດຄວາມສູງ {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "ກໍລະນີ II (ອາກາດ)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ກໍລະນີ II, BRC {brc}, ເຄື່ອງວັດຄວາມສູງ {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "ກໍລະນີ III (ກາງຄືນ)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "ລົງຈອດກໍລະນີ III, ເຂົ້າໃກ້ CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "ສູດໂກງ"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "ກ່ອງໝາຍ"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "ລາຍງານຕົວ, ນ້ຳມັນ {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "ແຜງຄຳສັ່ງ"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "ເລີ່ມຕົ້ນ"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "ເລີ່ມຕົ້ນ, {altimeter}, ນ້ຳມັນ {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "ເຊີບເວີເກມອື່ນ"
 msgid "Directory"
 msgstr "ໄດເລກທໍຣີ"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "ລົງລໍ້"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "ດາວໂຫຼດ"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "ດາວໂຫຼດບໍ່ສຳເລັດ"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "ຕາມລົມ 600 ຟຸດ"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "ຂະຫຍາຍທັງໝົດ"
 msgid "Expand sidebar"
 msgstr "ຂະຫຍາຍແຖບຂ້າງ"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "ທິດສຸດທ້າຍທີ່ຄາດ {bearing}, ເວລາເຂົ້າຈອດທີ່ຄາດ {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "ການຕໍ່ສູ້ເລີ່ມແລ້ວ"
 msgid "Files"
 msgstr "ໄຟລ໌"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "ທິດສຸດທ້າຍ {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "ຂາສຸດທ້າຍ, ທາງແລ່ນ {end}"
@@ -2102,6 +2114,26 @@ msgstr "ບິນ"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "ບິນອີກຄັ້ງ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "ບິນລົງ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "ບິນໄປຊ້າຍ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "ບິນໄປຂວາ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "ບິນຂຶ້ນ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "ບິນຕາມເຂັມ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "ຕົວອັກສອນ, ຕົວເລກ, ຂີດເຊື່�
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "ໃຊ້ໄດ້ສະເພາະຕົວອັກສອນ ຕົວເລກ ຍະຫວ່າງ ຂີດກາງ ແລະ ຂີດຂວາງ"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "ຮາບພຽງທີ່ 1200, ລໍ້ລົງ"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "ສະຫວ່າງ"
@@ -2816,6 +2844,10 @@ msgstr "ແຜນທີ່"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "ໝາຍທັງໝົດເປັນອ່ານແລ້ວ"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "ລໍຖ້າທີ່ລັດສະໝີ {radial}, {range}, {angels} ພັນ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "ຢູ່ກາງ"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "ອຸບຍ! ບໍ່ພົບໜ້າ!"
@@ -3593,10 +3630,6 @@ msgstr "ເຊີບເວີສາທາລະນະ"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "ການແຈ້ງເຕືອນແບບພຸຊ"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ເວລາເຂົ້າຈອດ"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "ວັນເສົາ"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "ບັນທຶກ"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "ລາຍງານເຂັມ"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "ວັນອາທິດ"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "ເໜືອມະນຸດ"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "ປ່ຽນໄປເຂົ້າໃກ້, ຊ່ອງ {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

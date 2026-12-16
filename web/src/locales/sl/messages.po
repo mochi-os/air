@@ -277,6 +277,10 @@ msgstr "24 ur"
 msgid "3 WIRE"
 msgstr "VRV 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MILJE, JAVI ŽOGO"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Kdor koli, ki je prijavljen"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Vse, kar je naročeno na ta kanal, ga ne bo več prejemalo. Nato lahko kopirate nov URL."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "PRILET NA KANALU {button}, VIŠINOMER {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Moč pri priletu (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "BOČNO"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "POD 250 — PODVOZJE IN ZAKRILCA"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Najboljše vzpenjanje (Vy, 100% potiska)"
@@ -758,10 +762,6 @@ msgstr "OSTRO LEVO"
 msgid "BREAK RIGHT"
 msgstr "OSTRO DESNO"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "ZAVOJ KO SI PRIPRAVLJEN"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Obvestila brskalnika"
@@ -791,10 +791,6 @@ msgstr "Zakleni / sprosti"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Koledarski strežnik"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "JAVI ŽOGO"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Napis"
 msgid "Case I (day)"
 msgstr "Primer I (dan)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "PRIMER I, BRC {brc}, VIŠINOMER {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Primer II (vreme)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "PRIMER II, BRC {brc}, VIŠINOMER {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Primer III (noč)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "PRISTAJANJE PO PRIMERU III, PRILET CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Goljufije"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Potrditveno polje"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "JAVLJAM SE, GORIVO {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Paleta ukazov"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "ZAČENJAM"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "ZAČENJAM, {altimeter}, GORIVO {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Drug gostitelj igre"
 msgid "Directory"
 msgstr "Imenik"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "SPUSTI PODVOZJE"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Prenesi"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Prenos ni uspel"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "PO VETRU 600 ČEVLJEV"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Razširi vse"
 msgid "Expand sidebar"
 msgstr "Razširi stransko vrstico"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "PRIČAKOVANI KONČNI KURZ {bearing}, PRIČAKOVANI ČAS PRILETA {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "BOJ SE ZAČENJA"
 msgid "Files"
 msgstr "Datoteke"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "KONČNI KURZ {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Final, steza {end}"
@@ -2102,6 +2114,26 @@ msgstr "Leti"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Poleti znova"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "DOL"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "LEVO"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "DESNO"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "GOR"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "LETI PO KAZALCIH"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Samo črke, številke, vezaji in podčrtaji"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Samo črke, številke, presledki, vezaji in poševnice"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "RAVNO NA 1200, PODVOZJE DOL"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Svetlo"
@@ -2816,6 +2844,10 @@ msgstr "Zemljevid"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Označi vse kot prebrano"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "ČAKAJ NA RADIALU {radial}, {range}, {angels} TISOČ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "NA SREDINI"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Ups! Strani ni bilo mogoče najti!"
@@ -3593,10 +3630,6 @@ msgstr "Javni strežniki"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Push obvestilo"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ČAS PRILETA"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Sobota"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Shrani"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "JAVI KAZALCE"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Nedelja"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Nadčloveški"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "PREKLOPI NA PRILET, KANAL {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

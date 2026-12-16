@@ -277,6 +277,10 @@ msgstr "24 awr"
 msgid "3 WIRE"
 msgstr "CEBL 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MILLTIR, GALWCH Y BÊL"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Unrhyw un sydd wedi mewngofnodi"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Bydd unrhyw beth sydd wedi tanysgrifio i'r porthiant hwn yn peidio â'i dderbyn. Gallwch gopïo URL newydd wedyn."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "DYNESU AR SIANEL {button}, ALTIMEDR {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Pŵer dynesu (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "AR DRAWS"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "O DAN 250 — OLWYNION A FFLAPIAU"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Dringo gorau (Vy, 100% gwthiad)"
@@ -758,10 +762,6 @@ msgstr "TRO I'R CHWITH"
 msgid "BREAK RIGHT"
 msgstr "TRO I'R DDE"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "TROI PAN YN BAROD"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Hysbysiadau porwr"
@@ -791,10 +791,6 @@ msgstr "Cloi / rhyddhau"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Gweinydd calendr"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "GALWCH Y BÊL"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Capsiwn"
 msgid "Case I (day)"
 msgstr "Achos I (dydd)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ACHOS I, BRC {brc}, ALTIMEDR {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Achos II (tywydd)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ACHOS II, BRC {brc}, ALTIMEDR {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Achos III (nos)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "ACHOS III GLANIO, DYNESIAD CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Twyllau"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Blwch ticio"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "YN CYSYLLTU, TANWYDD {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Palet gorchmynion"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "YN CYCHWYN"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "YN CYCHWYN, {altimeter}, TANWYDD {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Gwesteiwr gêm gwahanol"
 msgid "Directory"
 msgstr "Cyfeiriadur"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "GOSTWNG YR OLWYNION"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Lawrlwytho"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Methwyd â lawrlwytho"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "GYDA'R GWYNT 600 TROEDFEDD"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Ehangu'r cyfan"
 msgid "Expand sidebar"
 msgstr "Ehangu'r bar ochr"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "CWRS TERFYNOL DISGWYLIEDIG {bearing}, AMSER DYNESU DISGWYLIEDIG {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "I'R GAD"
 msgid "Files"
 msgstr "Ffeiliau"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "CWRS TERFYNOL {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Coes derfynol, rhedfa {end}"
@@ -2102,6 +2114,26 @@ msgstr "Hedfan"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Hedfan eto"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "HEDFAN I LAWR"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "HEDFAN I'R CHWITH"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "HEDFAN I'R DDE"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "HEDFAN I FYNY"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "DILYNWCH Y NODWYDDAU"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Llythrennau, rhifau, cysylltnodau a thanlinellau yn unig"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Llythrennau, rhifau, bylchau, cysylltnodau a slaesau yn unig"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "GWASTAD AR 1200, OLWYNION I LAWR"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Golau"
@@ -2816,6 +2844,10 @@ msgstr "Map"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Marcio'r cyfan fel wedi'u darllen"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "ARHOSWCH AR REIDDIOL {radial}, {range} MILLTIR, {angels} MIL"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "YN Y CANOL"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Wps! Heb Ddod o Hyd i'r Dudalen!"
@@ -3593,10 +3630,6 @@ msgstr "Gweinyddwyr cyhoeddus"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Hysbysiad gwthio"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "AMSER DYNESU"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Dydd Sadwrn"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Cadw"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "GALWCH Y NODWYDDAU"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Dydd Sul"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Goruwchddynol"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "NEWIDIWCH I DYNESU, SIANEL {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

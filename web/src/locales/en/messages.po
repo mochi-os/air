@@ -277,6 +277,10 @@ msgstr "24 hours"
 msgid "3 WIRE"
 msgstr "3 WIRE"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MILE, CALL THE BALL"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Anyone who is logged in"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Approach power (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "BEAM"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "BELOW 250 — GEAR AND FLAPS"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Best climb (Vy, 100% thrust)"
@@ -758,10 +762,6 @@ msgstr "BREAK LEFT"
 msgid "BREAK RIGHT"
 msgstr "BREAK RIGHT"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "BREAK WHEN READY"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Browser notifications"
@@ -791,10 +791,6 @@ msgstr "Cage / uncage"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Calendar server"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "CALL THE BALL"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Caption"
 msgid "Case I (day)"
 msgstr "Case I (day)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Case II (weather)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Case III (night)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "CASE III RECOVERY, CV-1 APPROACH"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Cheats"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Checkbox"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "CHECKING IN, STATE {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Command Palette"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "COMMENCING"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "COMMENCING, {altimeter}, STATE {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Different game host"
 msgid "Directory"
 msgstr "Directory"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "DIRTY UP"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Download"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Download failed"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "DOWNWIND 600 FEET"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Expand all"
 msgid "Expand sidebar"
 msgstr "Expand sidebar"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "FIGHT'S ON"
 msgid "Files"
 msgstr "Files"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "FINAL BEARING {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Final, runway {end}"
@@ -2102,6 +2114,26 @@ msgstr "Fly"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Fly again"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "FLY DOWN"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "FLY LEFT"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "FLY RIGHT"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "FLY UP"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "FLY YOUR NEEDLES"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Letters, numbers, hyphens, and underscores only"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Letters, numbers, spaces, hyphens, and slashes only"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "LEVEL AT 1200, DIRTY UP"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Light"
@@ -2816,6 +2844,10 @@ msgstr "Map"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Mark all as read"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "ON"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Oops! Page Not Found!"
@@ -3593,10 +3630,6 @@ msgstr "Public servers"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Push notification"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "PUSH TIME"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Saturday"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Save"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "SAY NEEDLES"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Sunday"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Superhuman"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "SWITCH APPROACH, BUTTON {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

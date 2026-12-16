@@ -277,6 +277,10 @@ msgstr "24 цаг"
 msgid "3 WIRE"
 msgstr "ТРОС 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ МИЛЬ, БӨМБӨГИЙГ МЭДЭГД"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Нэвтэрсэн хэн ч"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Энэ хангамжид бүртгүүлсэн бүх зүйл хүлээн авахаа болино. Дараа нь та шинэ URL хуулж болно."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "ОЙРТОЛТЫН СУВАГ {button}, ӨНДӨР ХЭМЖИГЧ {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Ойртолтын чадал (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "ХӨНДЛӨН"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "250-ААС ДООШ — ШАССИ БА ЖИГҮҮР"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Хамгийн сайн авиралт (Vy, 100% түлхэх хүч)"
@@ -758,10 +762,6 @@ msgstr "ОГЦОМ ЗҮҮН ТИЙШ"
 msgid "BREAK RIGHT"
 msgstr "ОГЦОМ БАРУУН ТИЙШ"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "БЭЛЭН БОЛМОГЦ ЭРГЭ"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Хөтчийн мэдэгдэл"
@@ -791,10 +791,6 @@ msgstr "Түгжих / чөлөөлөх"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Хуанлийн сервер"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "БӨМБӨГИЙГ МЭДЭГД"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Тайлбар"
 msgid "Case I (day)"
 msgstr "Тохиолдол I (өдөр)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ТОХИОЛДОЛ I, BRC {brc}, ӨНДӨР ХЭМЖИГЧ {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Тохиолдол II (цаг агаар)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ТОХИОЛДОЛ II, BRC {brc}, ӨНДӨР ХЭМЖИГЧ {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Тохиолдол III (шөнө)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "ТОХИОЛДОЛ III БУУЛТ, CV-1 ОЙРТОЛТ"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Читүүд"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Чекбокс"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "ХОЛБОГДОЖ БАЙНА, ТҮЛШ {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Командын самбар"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "ЭХЭЛЖ БАЙНА"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "ЭХЭЛЖ БАЙНА, {altimeter}, ТҮЛШ {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Өөр тоглоомын сервер"
 msgid "Directory"
 msgstr "Лавлах"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "ШАССИ БУУЛГА"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Татах"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Татаж чадсангүй"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "САЛХИНЫ ДАГУУ 600 ФУТ"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Бүгдийг дэлгэх"
 msgid "Expand sidebar"
 msgstr "Хажуугийн самбарыг тэлэх"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "ХҮЛЭЭГДЭЖ БУЙ ЭЦСИЙН ЧИГ {bearing}, ХҮЛЭЭГДЭЖ БУЙ ОЙРТОЛТЫН ЦАГ {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "ТУЛААН ЭХЭЛЛЭЭ"
 msgid "Files"
 msgstr "Файлууд"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "ЭЦСИЙН ЧИГ {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Эцсийн шулуун, хөөрөлтийн зам {end}"
@@ -2102,6 +2114,26 @@ msgstr "Нисэх"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Дахин нисэх"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "ДООШ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "ЗҮҮН ТИЙШ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "БАРУУН ТИЙШ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "ДЭЭШ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "ЗҮҮНҮҮДИЙГ ДАГА"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Зөвхөн үсэг, тоо, зураас болон доогуур з
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Зөвхөн үсэг, тоо, хоосон зай, зураас, ташуу зураас"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200-Д ТЭГШ, АРАА БУУЛГА"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Цайвар"
@@ -2816,6 +2844,10 @@ msgstr "Газрын зураг"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Бүгдийг уншсан гэж тэмдэглэх"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "{radial} РАДИАЛ ДЭЭР ХҮЛЭЭ, {range}, {angels} МЯНГА"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "ТӨВДӨӨ"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Уучлаарай! Хуудас олдсонгүй!"
@@ -3593,10 +3630,6 @@ msgstr "Нийтийн серверүүд"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Пуш мэдэгдэл"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ОЙРТОЛТЫН ЦАГ"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Бямба"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Хадгалах"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "ЗҮҮНҮҮДИЙГ МЭДЭГД"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Ням гараг"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Хүнээс давсан"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "ОЙРТОЛТ РУУ ШИЛЖ, СУВАГ {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

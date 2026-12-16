@@ -277,6 +277,10 @@ msgstr "24 giờ"
 msgid "3 WIRE"
 msgstr "CÁP 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ DẶM, BÁO BÓNG"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Bất kỳ ai đã đăng nhập"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Mọi thứ đã đăng ký nguồn cấp này sẽ ngừng nhận. Bạn có thể sao chép URL mới sau đó."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "TIẾP CẬN Ở NÚT {button}, KHÍ ÁP {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Công suất tiếp cận (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "NGANG"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "DƯỚI 250 — CÀNG VÀ CÁNH TÀ"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Lấy độ cao tốt nhất (Vy, 100% lực đẩy)"
@@ -758,10 +762,6 @@ msgstr "NGOẶT TRÁI GẤP"
 msgid "BREAK RIGHT"
 msgstr "NGOẶT PHẢI GẤP"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "VÒNG KHI SẴN SÀNG"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Thông báo trình duyệt"
@@ -791,10 +791,6 @@ msgstr "Khóa / nhả"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Máy chủ lịch"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "BÁO BÓNG"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Chú thích"
 msgid "Case I (day)"
 msgstr "Trường hợp I (ngày)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "TRƯỜNG HỢP I, BRC {brc}, KHÍ ÁP {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Trường hợp II (thời tiết)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "TRƯỜNG HỢP II, BRC {brc}, KHÍ ÁP {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Trường hợp III (đêm)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "HẠ CÁNH TRƯỜNG HỢP III, TIẾP CẬN CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Cheat"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Hộp kiểm"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "BÁO DANH, NHIÊN LIỆU {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Bảng lệnh"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "BẮT ĐẦU TIẾP CẬN"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "BẮT ĐẦU TIẾP CẬN, {altimeter}, NHIÊN LIỆU {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Máy chủ trò chơi khác"
 msgid "Directory"
 msgstr "Danh bạ"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "HẠ CÀNG"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Tải xuống"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Tải xuống thất bại"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "XUÔI GIÓ 600 BỘ"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Mở rộng tất cả"
 msgid "Expand sidebar"
 msgstr "Mở rộng thanh bên"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "HƯỚNG CUỐI DỰ KIẾN {bearing}, GIỜ TIẾP CẬN DỰ KIẾN {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "TRẬN CHIẾN BẮT ĐẦU"
 msgid "Files"
 msgstr "Tệp"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "HƯỚNG CUỐI {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Final, đường băng {end}"
@@ -2102,6 +2114,26 @@ msgstr "Bay"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Bay lại"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "BAY XUỐNG"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "BAY SANG TRÁI"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "BAY SANG PHẢI"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "BAY LÊN"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "BAY THEO KIM"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Chỉ chữ cái, chữ số, dấu gạch nối và dấu gạch dướ
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Chỉ chữ cái, chữ số, dấu cách, dấu gạch nối và dấu gạch chéo"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "GIỮ 1200, THẢ CÀNG"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Sáng"
@@ -2816,6 +2844,10 @@ msgstr "Bản đồ"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Đánh dấu tất cả là đã đọc"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "CHỜ Ở PHƯƠNG VỊ {radial}, {range}, {angels} NGHÌN"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "Ở GIỮA"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Rất tiếc! Không tìm thấy trang!"
@@ -3593,10 +3630,6 @@ msgstr "Máy chủ công khai"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Thông báo đẩy"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "GIỜ TIẾP CẬN"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Thứ bảy"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Lưu"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "BÁO KIM"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Chủ nhật"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Siêu phàm"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "CHUYỂN SANG TIẾP CẬN, NÚT {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

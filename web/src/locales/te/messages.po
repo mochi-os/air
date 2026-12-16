@@ -277,6 +277,10 @@ msgstr "24 గంటలు"
 msgid "3 WIRE"
 msgstr "కేబుల్ 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ మైలు, బాల్ ప్రకటించండి"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "లాగిన్ అయిన ఎవరైనా"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "ఈ ఫీడ్‌కు సభ్యత్వం పొందిన ప్రతిదీ దాన్ని స్వీకరించడం ఆపేస్తుంది. ఆ తర్వాత మీరు కొత్త URLని కాపీ చేయవచ్చు."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "చేరువ బటన్ {button}, ఎత్తుమాపకం {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "అప్రోచ్ శక్తి (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "పక్కగా"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "250 కంటే తక్కువ — గేర్ మరియు ఫ్లాప్"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "ఉత్తమ ఆరోహణ (Vy, 100% నెట్టుడు)"
@@ -758,10 +762,6 @@ msgstr "ఎడమకు తిరుగు"
 msgid "BREAK RIGHT"
 msgstr "కుడికి తిరుగు"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "సిద్ధమైనప్పుడు తిరగండి"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "బ్రౌజర్ నోటిఫికేషన్‌లు"
@@ -791,10 +791,6 @@ msgstr "లాక్ చేయి / విడుదల చేయి"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "క్యాలెండర్ సర్వర్"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "బాల్ ప్రకటించండి"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "క్యాప్షన్"
 msgid "Case I (day)"
 msgstr "కేసు I (పగలు)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "కేసు I, BRC {brc}, ఎత్తుమాపకం {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "కేసు II (వాతావరణం)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "కేసు II, BRC {brc}, ఎత్తుమాపకం {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "కేసు III (రాత్రి)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "కేసు III అవతరణ, CV-1 చేరువ"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "చీట్స్"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "చెక్‌బాక్స్"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "సంప్రదింపులో ఉన్నాను, ఇంధనం {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "కమాండ్ ప్యాలెట్"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "ప్రారంభిస్తున్నాను"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "ప్రారంభిస్తున్నాను, {altimeter}, ఇంధనం {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "వేరే గేమ్ హోస్ట్"
 msgid "Directory"
 msgstr "డైరెక్టరీ"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "గేర్ దించండి"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "డౌన్‌లోడ్ చేయండి"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "డౌన్‌లోడ్ విఫలమైంది"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "డౌన్‌విండ్ 600 అడుగులు"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "అన్నీ విస్తరించు"
 msgid "Expand sidebar"
 msgstr "సైడ్‌బార్‌ను విస్తరించండి"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "అంచనా తుది దిశ {bearing}, అంచనా చేరువ సమయం {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "పోరాటం మొదలైంది"
 msgid "Files"
 msgstr "ఫైళ్లు"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "తుది దిశ {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "ఫైనల్, రన్‌వే {end}"
@@ -2102,6 +2114,26 @@ msgstr "ఎగరడం"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "మళ్లీ ఎగరండి"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "కిందకు"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "ఎడమకు"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "కుడికి"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "పైకి"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "సూదుల ప్రకారం ఎగరండి"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "అక్షరాలు, సంఖ్యలు, హైఫన్‌ల�
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "అక్షరాలు, సంఖ్యలు, ఖాళీలు, హైఫన్‌లు, స్లాష్‌లు మాత్రమే"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200 వద్ద సమతలం, చక్రాలు కిందకు"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "లైట్"
@@ -2816,6 +2844,10 @@ msgstr "మ్యాప్"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "అన్నింటినీ చదివినట్లు గుర్తించండి"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "{radial} రేడియల్ వద్ద వేచి ఉండండి, {range}, {angels} వేలు"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "మధ్యలో"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "అయ్యో! పేజీ కనుగొనబడలేదు!"
@@ -3593,10 +3630,6 @@ msgstr "పబ్లిక్ సర్వర్లు"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "పుష్ నోటిఫికేషన్"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "చేరువ సమయం"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "శనివారం"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "సేవ్ చేయండి"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "సూదులు చెప్పండి"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "ఆదివారం"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "అతిమానవ"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "చేరువకు మారండి, బటన్ {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

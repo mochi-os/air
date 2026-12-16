@@ -277,6 +277,10 @@ msgstr "24 сағат"
 msgid "3 WIRE"
 msgstr "ТРОС 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ МИЛЬ, ДОПТЫ ХАБАРЛА"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Кірген кез келген адам"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Осы арнаға жазылған барлық нәрсе оны алуды тоқтатады. Содан кейін жаңа URL мекенжайын көшіре аласыз."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "ЖАҚЫНДАУ АРНАСЫ {button}, АЛЬТИМЕТР {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Қонуға кіру қуаты (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "КӨЛДЕНЕҢ"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "250-ДЕН ТӨМЕН — ШАССИ ЖӘНЕ ҚАЛҚАН"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Ең жақсы көтерілу (Vy, 100% тарту)"
@@ -758,10 +762,6 @@ msgstr "КҮРТ СОЛҒА"
 msgid "BREAK RIGHT"
 msgstr "КҮРТ ОҢҒА"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "ДАЙЫН БОЛҒАНДА БҰРЫЛ"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Браузер хабарландырулары"
@@ -791,10 +791,6 @@ msgstr "Бекіту / босату"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Күнтізбе сервері"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ДОПТЫ ХАБАРЛА"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Түсіндірме"
 msgid "Case I (day)"
 msgstr "Жағдай I (күндіз)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ЖАҒДАЙ I, BRC {brc}, АЛЬТИМЕТР {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Жағдай II (ауа райы)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ЖАҒДАЙ II, BRC {brc}, АЛЬТИМЕТР {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Жағдай III (түн)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "ЖАҒДАЙ III ҚОНУ, CV-1 ЖАҚЫНДАУ"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Читтер"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Белгілеу ұяшығы"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "БАЙЛАНЫСТАМЫН, ОТЫН {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Пәрмендер палитрасы"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "БАСТАЙМЫН"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "БАСТАЙМЫН, {altimeter}, ОТЫН {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Басқа ойын сервері"
 msgid "Directory"
 msgstr "Каталог"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "ШАССИДІ ТҮСІР"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Жүктеп алу"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Жүктеп алу сәтсіз аяқталды"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "ЖЕЛ БОЙЫМЕН 600 ФУТ"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Барлығын жаю"
 msgid "Expand sidebar"
 msgstr "Бүйір тақтаны кеңейту"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "КҮТІЛЕТІН СОҢҒЫ БАҒЫТ {bearing}, КҮТІЛЕТІН ЖАҚЫНДАУ УАҚЫТЫ {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "ШАЙҚАС БАСТАЛДЫ"
 msgid "Files"
 msgstr "Файлдар"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "СОҢҒЫ БАҒЫТ {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Соңғы түзу, ұшу-қону жолағы {end}"
@@ -2102,6 +2114,26 @@ msgstr "Ұшу"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Қайта ұшу"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "ТӨМЕН"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "СОЛҒА"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "ОҢҒА"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "ЖОҒАРЫ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "ТІЛШЕЛЕРМЕН ҰШ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Тек әріптер, сандар, дефистер және асты�
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Тек әріптер, сандар, бос орындар, дефистер және қиғаш сызықтар"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200-ДЕ ТҮЗУ, ШАССИ ТӨМЕН"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Ашық"
@@ -2816,6 +2844,10 @@ msgstr "Карта"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Барлығын оқылды деп белгілеу"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "{radial} РАДИАЛЫНДА КҮТ, {range}, {angels} МЫҢ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "ОРТАДА"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Ой! Бет табылмады!"
@@ -3593,10 +3630,6 @@ msgstr "Ашық серверлер"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Push хабарландыруы"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ЖАҚЫНДАУ УАҚЫТЫ"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Сенбі"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Сақтау"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "ТІЛШЕЛЕРДІ ХАБАРЛА"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Жексенбі"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Адамнан тыс"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "ЖАҚЫНДАУҒА АУЫС, АРНА {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

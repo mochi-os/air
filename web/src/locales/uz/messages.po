@@ -277,6 +277,10 @@ msgstr "24 soat"
 msgid "3 WIRE"
 msgstr "TROS 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MIL, TOʻPNI EʼLON QIL"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Tizimga kirgan har kim"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Bu tasmaga obuna boʻlgan hamma narsa uni olishni toʻxtatadi. Keyin yangi URL nusxalashingiz mumkin."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "YAQINLASHISH TUGMASI {button}, ALTIMETR {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Yaqinlashish quvvati (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "YONDAN"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "250 DAN PAST — SHASSI VA QANOTCHA"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Eng yaxshi ko'tarilish (Vy, 100% tortish kuchi)"
@@ -758,10 +762,6 @@ msgstr "KESKIN CHAPGA"
 msgid "BREAK RIGHT"
 msgstr "KESKIN OʻNGGA"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "TAYYOR BO'LGANDA BURIL"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Brauzer bildirishnomalari"
@@ -791,10 +791,6 @@ msgstr "Qulflash / bo'shatish"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Kalendar serveri"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "TOʻPNI EʼLON QIL"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Izoh"
 msgid "Case I (day)"
 msgstr "Holat I (kunduz)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "HOLAT I, BRC {brc}, ALTIMETR {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Holat II (ob-havo)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "HOLAT II, BRC {brc}, ALTIMETR {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Holat III (tun)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "HOLAT III QOʻNISH, CV-1 YAQINLASHISH"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Chitlar"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Belgilash katakchasi"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "ALOQADAMAN, YOQILGʻI {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Buyruqlar palitrasi"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "BOSHLAYAPMAN"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "BOSHLAYAPMAN, {altimeter}, YOQILGʻI {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Boshqa oʻyin xosti"
 msgid "Directory"
 msgstr "Katalog"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "SHASSINI TUSHIR"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Yuklab olish"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Yuklab olib boʻlmadi"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "SHAMOL BO'YLAB 600 FUT"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Hammasini yoyish"
 msgid "Expand sidebar"
 msgstr "Yon panelni kengaytirish"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "KUTILGAN YAKUNIY YOʻNALISH {bearing}, KUTILGAN YAQINLASHISH VAQTI {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "JANG BOSHLANDI"
 msgid "Files"
 msgstr "Fayllar"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "YAKUNIY YOʻNALISH {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Final, uchish yoʻlagi {end}"
@@ -2102,6 +2114,26 @@ msgstr "Uchish"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Yana uchish"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "PASTGA"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "CHAPGA"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "OʻNGGA"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "YUQORIGA"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "KOʻRSATKICHLAR BOʻYICHA UCH"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Faqat harflar, raqamlar, defislar va pastki chiziqlar"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Faqat harflar, raqamlar, boʻshliqlar, defislar va qiya chiziqlar"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200 DA TEKIS, SHASSI PASTGA"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Yorugʻ"
@@ -2816,6 +2844,10 @@ msgstr "Xarita"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Hammasini oʻqilgan deb belgilash"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "{radial} RADIALDA KUT, {range}, {angels} MING"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "MARKAZDA"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Voy! Sahifa topilmadi!"
@@ -3593,10 +3630,6 @@ msgstr "Ommaviy serverlar"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Push bildirishnoma"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "YAQINLASHISH VAQTI"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Shanba"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Saqlash"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "KOʻRSATKICHLARNI AYT"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Yakshanba"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "G‘ayriinsoniy kuchli"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "YAQINLASHISHGA OʻT, TUGMA {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

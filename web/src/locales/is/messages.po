@@ -277,6 +277,10 @@ msgstr "24 klukkustundir"
 msgid "3 WIRE"
 msgstr "VÍR 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MÍLA, TILKYNNTU BOLTANN"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Allir sem eru skráðir inn"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Allt sem er áskrifandi að þessari veitu hættir að fá hana. Þú getur afritað nýja vefslóð á eftir."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "AÐFLUGSSTJÓRN, RÁS {button}, HÆÐARMÆLIR {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Aðflugsafl (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "ÞVERT"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "UNDIR 250 — HJÓL OG VÆNGBÖRÐ"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Besta klifur (Vy, 100% spyrna)"
@@ -758,10 +762,6 @@ msgstr "HART VINSTRI"
 msgid "BREAK RIGHT"
 msgstr "HART HÆGRI"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "BEYGÐU ÞEGAR TILBÚINN"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Tilkynningar vafra"
@@ -791,10 +791,6 @@ msgstr "Læsa / losa"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Dagatalsþjónn"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "TILKYNNTU BOLTANN"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Myndatexti"
 msgid "Case I (day)"
 msgstr "Tilvik I (dagur)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "TILVIK I, BRC {brc}, HÆÐARMÆLIR {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Tilvik II (veður)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "TILVIK II, BRC {brc}, HÆÐARMÆLIR {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Tilvik III (nótt)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "LENDING TILVIK III, CV-1 AÐFLUG"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Svindl"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Gátreitur"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "TILKYNNI MIG, ELDSNEYTI {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Skipanaspjald"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "HEF AÐFLUG"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "HEF AÐFLUG, {altimeter}, ELDSNEYTI {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Annar leikjahýsill"
 msgid "Directory"
 msgstr "Skrá"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "HJÓL NIÐUR"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Hlaða niður"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Niðurhal mistókst"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "UNDAN VINDI 600 FET"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Fletta öllu út"
 msgid "Expand sidebar"
 msgstr "Útvíkka hliðarstiku"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "ÁÆTLUÐ LOKASTEFNA {bearing}, ÁÆTLAÐUR AÐFLUGSTÍMI {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "BARDAGINN ER HAFINN"
 msgid "Files"
 msgstr "Skrár"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "LOKASTEFNA {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Lokaaðflug, flugbraut {end}"
@@ -2102,6 +2114,26 @@ msgstr "Fljúga"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Fljúga aftur"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "FLJÚGÐU NIÐUR"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "FLJÚGÐU TIL VINSTRI"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "FLJÚGÐU TIL HÆGRI"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "FLJÚGÐU UPP"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "FYLGDU NÁLUNUM"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Aðeins bókstafir, tölustafir, bandstrik og undirstrik"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Aðeins bókstafir, tölur, bil, bandstrik og skástrik"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "FLATT Í 1200, HJÓL NIÐUR"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Ljóst"
@@ -2816,6 +2844,10 @@ msgstr "Kort"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Merkja allt sem lesið"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "BIÐFLUG Á RADÍAL {radial}, {range}, {angels} ÞÚSUND"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "Á MIÐJU"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Úps! Síða fannst ekki!"
@@ -3593,10 +3630,6 @@ msgstr "Opinberir netþjónar"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Ýtitilkynning"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "AÐFLUGSTÍMI"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Laugardagur"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Vista"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "TILKYNNTU NÁLAR"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Sunnudagur"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Ofurmannlegur"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "SKIPTU Á AÐFLUGSSTJÓRN, RÁS {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

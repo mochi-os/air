@@ -277,6 +277,10 @@ msgstr "24 საათი"
 msgid "3 WIRE"
 msgstr "ტროსი 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ ᲛᲘᲚᲘ, ᲒᲐᲛᲝᲐᲪᲮᲐᲓᲔ ᲑᲣᲠᲗᲘ"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "ნებისმიერი, ვინც შესულია"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "ყველაფერი, რაც ამ არხზეა გამოწერილი, შეწყვეტს მის მიღებას. შემდეგ შეგიძლიათ დააკოპიროთ ახალი URL."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "ᲛᲘᲐᲮᲚᲝᲔᲑᲘᲡ ᲐᲠᲮᲘ {button}, ᲡᲘᲛᲐᲦᲚᲔᲛᲖᲝᲛᲘ {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "მიახლოების სიმძლავრე (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "გვერდულად"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "250-ზე ქვემოთ — შასი და ფრთები"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "საუკეთესო ასვლა (Vy, 100% წევა)"
@@ -758,10 +762,6 @@ msgstr "მკვეთრად მარცხნივ"
 msgid "BREAK RIGHT"
 msgstr "მკვეთრად მარჯვნივ"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "მოტრიალდი მზადყოფნისას"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "ბრაუზერის შეტყობინებები"
@@ -791,10 +791,6 @@ msgstr "ჩაკეტვა / გათავისუფლება"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "კალენდრის სერვერი"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ᲒᲐᲛᲝᲐᲪᲮᲐᲓᲔ ᲑᲣᲠᲗᲘ"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "წარწერა"
 msgid "Case I (day)"
 msgstr "შემთხვევა I (დღე)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ᲨᲔᲛᲗᲮᲕᲔᲕᲐ I, BRC {brc}, ᲡᲘᲛᲐᲦᲚᲔᲛᲖᲝᲛᲘ {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "შემთხვევა II (ამინდი)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ᲨᲔᲛᲗᲮᲕᲔᲕᲐ II, BRC {brc}, ᲡᲘᲛᲐᲦᲚᲔᲛᲖᲝᲛᲘ {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "შემთხვევა III (ღამე)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "ᲨᲔᲛᲗᲮᲕᲔᲕᲐ III ᲓᲐᲯᲓᲝᲛᲐ, CV-1 ᲛᲘᲐᲮᲚᲝᲔᲑᲐ"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "ჩითები"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "ფლაგი"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "ᲙᲐᲕᲨᲘᲠᲨᲘ ᲕᲐᲠ, ᲡᲐᲬᲕᲐᲕᲘ {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "ბრძანებების პალიტრა"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "ᲕᲘᲬᲧᲔᲑ"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "ᲕᲘᲬᲧᲔᲑ, {altimeter}, ᲡᲐᲬᲕᲐᲕᲘ {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "სხვა თამაშის სერვერი"
 msgid "Directory"
 msgstr "კატალოგი"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "შასი ჩამოუშვი"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "ჩამოტვირთვა"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "ჩამოტვირთვა ვერ მოხერხდა"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "ქარის მიმართულებით 600 ფუტი"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "ყველას გაშლა"
 msgid "Expand sidebar"
 msgstr "გვერდითი პანელის გაშლა"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "ᲛᲝᲡᲐᲚᲝᲓᲜᲔᲚᲘ ᲡᲐᲑᲝᲚᲝᲝ ᲙᲣᲠᲡᲘ {bearing}, ᲛᲝᲡᲐᲚᲝᲓᲜᲔᲚᲘ ᲛᲘᲐᲮᲚᲝᲔᲑᲘᲡ ᲓᲠᲝ {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "ბრძოლა დაიწყო"
 msgid "Files"
 msgstr "ფაილები"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "ᲡᲐᲑᲝᲚᲝᲝ ᲙᲣᲠᲡᲘ {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "საბოლოო სწორი, ასაფრენი ბილიკი {end}"
@@ -2102,6 +2114,26 @@ msgstr "ფრენა"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "ისევ ფრენა"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "ᲥᲕᲔᲛᲝᲗ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "ᲛᲐᲠᲪᲮᲜᲘᲕ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "ᲛᲐᲠᲯᲕᲜᲘᲕ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "ᲖᲔᲛᲝᲗ"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "ᲛᲘᲰᲧᲔᲕᲘ ᲘᲡᲠᲔᲑᲡ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "მხოლოდ ასოები, ციფრები, დეფ�
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "მხოლოდ ასოები, ციფრები, ჰარეები, დეფისები და დახრილი ხაზები"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "ᲡᲬᲝᲠᲐᲓ 1200-ᲖᲔ, ᲨᲐᲡᲘ ᲥᲕᲔᲕᲘᲗ"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "ღია"
@@ -2816,6 +2844,10 @@ msgstr "რუკა"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "ყველას წაკითხულად მონიშვნა"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "ᲔᲚᲝᲓᲔ {radial} ᲠᲐᲓᲘᲐᲚᲖᲔ, {range}, {angels} ᲐᲗᲐᲡᲘ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "ᲪᲔᲜᲢᲠᲨᲘ"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "უპს! გვერდი ვერ მოიძებნა!"
@@ -3593,10 +3630,6 @@ msgstr "საჯარო სერვერები"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "პუშ-შეტყობინება"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ᲛᲘᲐᲮᲚᲝᲔᲑᲘᲡ ᲓᲠᲝ"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "შაბათი"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "შენახვა"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "ᲒᲐᲛᲝᲐᲪᲮᲐᲓᲔ ᲘᲡᲠᲔᲑᲘ"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "კვირა"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "ზეადამიანური"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "ᲒᲐᲓᲐᲠᲗᲔ ᲛᲘᲐᲮᲚᲝᲔᲑᲐᲖᲔ, ᲐᲠᲮᲘ {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

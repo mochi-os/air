@@ -277,6 +277,10 @@ msgstr "24 timer"
 msgid "3 WIRE"
 msgstr "KABEL 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ SØMIL, MELD BOLDEN"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Alle, der er logget ind"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Alt, der abonnerer på dette feed, holder op med at modtage det. Du kan kopiere en ny URL bagefter."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "ANFLYVNING PÅ KANAL {button}, HØJDEMÅLER {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Indflyvningseffekt (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "PÅ TVÆRS"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "UNDER 250 — UNDERSTEL OG FLAPS"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Bedste stigning (Vy, 100% trykkraft)"
@@ -758,10 +762,6 @@ msgstr "HÅRDT VENSTRE"
 msgid "BREAK RIGHT"
 msgstr "HÅRDT HØJRE"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "DREJ NÅR DU ER KLAR"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Browsernotifikationer"
@@ -791,10 +791,6 @@ msgstr "Lås / frigør"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Kalenderserver"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "MELD BOLDEN"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Billedtekst"
 msgid "Case I (day)"
 msgstr "Tilfælde I (dag)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "TILFÆLDE I, BRC {brc}, HØJDEMÅLER {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Tilfælde II (vejr)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "TILFÆLDE II, BRC {brc}, HØJDEMÅLER {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Tilfælde III (nat)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "TILFÆLDE III LANDING, CV-1-ANFLYVNING"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Snyd"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Afkrydsningsfelt"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "MELDER IND, BRÆNDSTOF {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Kommandopalet"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "PÅBEGYNDER"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "PÅBEGYNDER, {altimeter}, BRÆNDSTOF {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Anden spilvært"
 msgid "Directory"
 msgstr "Kartotek"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "UNDERSTEL NED"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Download"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Download mislykkedes"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "MEDVIND 600 FOD"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Udvid alle"
 msgid "Expand sidebar"
 msgstr "Udvid sidebjælke"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "FORVENTET SLUTKURS {bearing}, FORVENTET ANFLYVNINGSTID {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "KAMPEN ER I GANG"
 msgid "Files"
 msgstr "Filer"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "SLUTKURS {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Finale, bane {end}"
@@ -2102,6 +2114,26 @@ msgstr "Flyv"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Flyv igen"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "FLYV NED"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "FLYV TIL VENSTRE"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "FLYV TIL HØJRE"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "FLYV OP"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "FØLG NÅLENE"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Kun bogstaver, tal, bindestreger og understregninger"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Kun bogstaver, tal, mellemrum, bindestreger og skråstreger"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "PLANT I 1200, HJUL UDE"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Lys"
@@ -2816,6 +2844,10 @@ msgstr "Kort"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Markér alle som læst"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "VENT PÅ RADIAL {radial}, {range} SØMIL, {angels} TUSIND"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "CENTRERET"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Ups! Siden blev ikke fundet!"
@@ -3593,10 +3630,6 @@ msgstr "Offentlige servere"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Push-notifikation"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ANFLYVNINGSTID"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Lørdag"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Gem"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "MELD NÅLENE"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Søndag"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Overmenneskelig"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "SKIFT TIL ANFLYVNING, KANAL {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

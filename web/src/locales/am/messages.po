@@ -277,6 +277,10 @@ msgstr "24 ሰዓት"
 msgid "3 WIRE"
 msgstr "ገመድ 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ ማይል፣ ኳሱን ጥራ"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "የገባ ማንኛውም ሰው"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "በዚህ ፊድ የተመዘገበ ማንኛውም ነገር መቀበሉን ያቆማል። ከዚያ በኋላ አዲስ URL መቅዳት ይችላሉ።"
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "አቀራረብ ቻናል {button}፣ ከፍታ መለኪያ {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "የአቀራረብ ኃይል (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "በጎን"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "ከ250 በታች — ማረፊያና ፍላፕ"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "የተሻለ መውጣት (Vy፣ 100% ግፊት)"
@@ -758,10 +762,6 @@ msgstr "ወደ ግራ ታጠፍ"
 msgid "BREAK RIGHT"
 msgstr "ወደ ቀኝ ታጠፍ"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "ዝግጁ ሲሆኑ ይሰብሩ"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "የአሳሽ ማሳወቂያዎች"
@@ -791,10 +791,6 @@ msgstr "ቆልፍ / ልቀቅ"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "የቀን መቁጠሪያ አገልጋይ"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ኳሱን ጥራ"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "መግለጫ ጽሑፍ"
 msgid "Case I (day)"
 msgstr "ሁኔታ I (ቀን)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ሁኔታ I፣ BRC {brc}፣ ከፍታ መለኪያ {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "ሁኔታ II (አየር ሁኔታ)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ሁኔታ II፣ BRC {brc}፣ ከፍታ መለኪያ {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "ሁኔታ III (ሌሊት)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "ሁኔታ III ማረፊያ፣ CV-1 አቀራረብ"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "ቺቶች"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "ቼክቦክስ"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "ገብቻለሁ፣ ነዳጅ {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "የትዕዛዝ ፓሌት"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "መጀመር"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "መጀመር፣ {altimeter}፣ ነዳጅ {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "የተለየ የጨዋታ አስተናጋጅ"
 msgid "Directory"
 msgstr "ማውጫ"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "ማረፊያ አውርድ"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "አውርድ"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "ማውረድ አልተሳካም"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "ወደታች 600 ጫማ"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "ሁሉንም ዘርጋ"
 msgid "Expand sidebar"
 msgstr "ጎንደርን ዘርጋ"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "የሚጠበቅ የመጨረሻ አቅጣጫ {bearing}፣ የሚጠበቅ የመቅረብ ሰዓት {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "ውጊያው ተጀመረ"
 msgid "Files"
 msgstr "ፋይሎች"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "የመጨረሻ አቅጣጫ {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "የመጨረሻ መስመር፣ ማኮብኮቢያ {end}"
@@ -2102,6 +2114,26 @@ msgstr "በር"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "እንደገና ብረር"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "ወደ ታች በር"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "ወደ ግራ በር"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "ወደ ቀኝ በር"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "ወደ ላይ በር"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "መርፌዎቹን ተከተል"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "ፊደላት፣ ቁጥሮች፣ ሰረዞች እና የስር መስመ�
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "ፊደላት፣ ቁጥሮች፣ ክፍተቶች፣ ሰረዞች እና ሰያፍ መስመሮች ብቻ"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "በ1200 ቀጥ በል፣ መንኮራኩር አውርድ"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "ብርሃን"
@@ -2816,6 +2844,10 @@ msgstr "ካርታ"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "ሁሉንም እንደተነበበ ምልክት አድርግ"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "በራዲያል {radial} ጠብቅ፣ {range} ማይል፣ {angels} ሺህ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "መሃል ላይ"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "ኦህ! ገጽ አልተገኘም!"
@@ -3593,10 +3630,6 @@ msgstr "የሕዝብ አገልጋዮች"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "የግፋ ማሳወቂያ"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "የመቅረብ ሰዓት"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "ቅዳሜ"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "ያስቀምጡ"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "መርፌዎቹን ንገር"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "እሁድ"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "ከሰው በላይ"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "ወደ አቀራረብ ቀይር፣ ቻናል {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

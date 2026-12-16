@@ -277,6 +277,10 @@ msgstr "24 valandos"
 msgid "3 WIRE"
 msgstr "TROSAS 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MYLIOS, PRANEŠK KAMUOLĮ"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Bet kas, kas prisijungęs"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Viskas, kas prenumeruoja šį srautą, nustos jį gauti. Vėliau galėsite nukopijuoti naują URL."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "ARTĖJIMAS, KANALAS {button}, AUKŠTIMATIS {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Artėjimo galia (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "ŠONU"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "ŽEMIAU 250 — VAŽIUOKLĖ IR UŽSPARNIAI"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Geriausias kilimas (Vy, 100% traukos)"
@@ -758,10 +762,6 @@ msgstr "STAIGIAI KAIRĖN"
 msgid "BREAK RIGHT"
 msgstr "STAIGIAI DEŠINĖN"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "POSŪKIS KAI PASIRUOŠĘS"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Naršyklės pranešimai"
@@ -791,10 +791,6 @@ msgstr "Užrakinti / atlaisvinti"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Kalendorių serveris"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "PRANEŠK KAMUOLĮ"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Antraštė"
 msgid "Case I (day)"
 msgstr "Atvejis I (diena)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ATVEJIS I, BRC {brc}, AUKŠTIMATIS {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Atvejis II (oras)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "ATVEJIS II, BRC {brc}, AUKŠTIMATIS {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Atvejis III (naktis)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "ATVEJO III TŪPIMAS, ARTĖJIMAS CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Sukčiavimai"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Žymimasis langelis"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "PRISIJUNGIU, KURAS {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Komandų paletė"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "PRADEDU"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "PRADEDU, {altimeter}, KURAS {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Kitas žaidimo serveris"
 msgid "Directory"
 msgstr "Katalogas"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "IŠLEISK VAŽIUOKLĘ"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Atsisiųsti"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Atsisiųsti nepavyko"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "PAVĖJUI 600 PĖDŲ"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Išskleisti visus"
 msgid "Expand sidebar"
 msgstr "Išskleisti šoninę juostą"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "NUMATOMAS GALUTINIS KURSAS {bearing}, NUMATOMAS ARTĖJIMO LAIKAS {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "KOVA PRASIDEDA"
 msgid "Files"
 msgstr "Failai"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "GALUTINIS KURSAS {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Finalas, kilimo takas {end}"
@@ -2102,6 +2114,26 @@ msgstr "Skristi"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Skristi dar kartą"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "ŽEMYN"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "KAIRĖN"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "DEŠINĖN"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "AUKŠTYN"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "SEK RODYKLES"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Tik raidės, skaičiai, brūkšneliai ir pabraukimai"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Tik raidės, skaičiai, tarpai, brūkšneliai ir pasvirieji brūkšniai"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "LYGIAI 1200, VAŽIUOKLĖ ŽEMYN"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Šviesi"
@@ -2816,6 +2844,10 @@ msgstr "Žemėlapis"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Pažymėti visus kaip skaitytus"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "LAUK RADIALE {radial}, {range}, {angels} TŪKSTANČIŲ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "CENTRE"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Oi! Puslapis nerastas!"
@@ -3593,10 +3630,6 @@ msgstr "Vieši serveriai"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Push pranešimas"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ARTĖJIMO LAIKAS"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Šeštadienis"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Išsaugoti"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "PRANEŠK RODYKLES"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Sekmadienis"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Antžmogiškas"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "PEREIK Į ARTĖJIMĄ, KANALAS {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

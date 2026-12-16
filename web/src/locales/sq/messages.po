@@ -277,6 +277,10 @@ msgstr "24 orë"
 msgid "3 WIRE"
 msgstr "KABLLO 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MILJE, NJOFTO TOPIN"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Kushdo që ka hyrë"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Gjithçka e abonuar në këtë prurje do të ndalojë ta marrë. Më pas mund të kopjoni një URL të ri."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "AFRIMI NË KANALIN {button}, ALTIMETRI {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Fuqia e afrimit (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "ANËSOR"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "NËN 250 — TRENI DHE FLAPSAT"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Ngjitja më e mirë (Vy, 100% shtytje)"
@@ -758,10 +762,6 @@ msgstr "KTHEHU MAJTAS"
 msgid "BREAK RIGHT"
 msgstr "KTHEHU DJATHTAS"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "KTHESË KUR TË JESH GATI"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Njoftime të shfletuesit"
@@ -791,10 +791,6 @@ msgstr "Kyç / liro"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Server kalendari"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "NJOFTO TOPIN"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Legjenda"
 msgid "Case I (day)"
 msgstr "Rast I (ditë)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "RAST I, BRC {brc}, ALTIMETRI {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Rast II (mot)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "RAST II, BRC {brc}, ALTIMETRI {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Rast III (natë)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "ULJE RAST III, AFRIM CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Mashtrime"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Kuti zgjedhjeje"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "NË LIDHJE, KARBURANT {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Paleta e komandave"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "PO FILLOJ"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "PO FILLOJ, {altimeter}, KARBURANT {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Strehues tjetër i lojës"
 msgid "Directory"
 msgstr "Drejtoria"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "ULE TRENIN"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Shkarko"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Shkarkimi dështoi"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "ME ERËN 600 KËMBË"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Zgjero të gjitha"
 msgid "Expand sidebar"
 msgstr "Zgjero shiritin anësor"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "KURSI PËRFUNDIMTAR I PRITUR {bearing}, ORA E PRITUR E AFRIMIT {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "LUFTA FILLOI"
 msgid "Files"
 msgstr "Skedarët"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "KURSI PËRFUNDIMTAR {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Final, pista {end}"
@@ -2102,6 +2114,26 @@ msgstr "Fluturo"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Fluturo sërish"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "POSHTË"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "MAJTAS"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "DJATHTAS"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "LART"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "NDIQ GJILPËRAT"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Vetëm shkronja, numra, viza dhe nënvizime"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Vetëm shkronja, numra, hapësira, vija ndarëse dhe vija të pjerrëta"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "RRAFSH NË 1200, ULNI RROTAT"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "E çelët"
@@ -2816,6 +2844,10 @@ msgstr "Hartë"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Shëno të gjitha si të lexuara"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "PRIT NË RADIALIN {radial}, {range}, {angels} MIJË"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "NË QENDËR"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Ups! Faqja s'u gjet!"
@@ -3593,10 +3630,6 @@ msgstr "Serverë publikë"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Njoftim push"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ORA E AFRIMIT"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "E shtunë"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Ruaj"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "NJOFTO GJILPËRAT"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "E diel"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Mbinjerëzor"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "KALO NË AFRIM, KANALI {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

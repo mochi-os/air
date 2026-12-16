@@ -277,6 +277,10 @@ msgstr "Sa'aatii 24"
 msgid "3 WIRE"
 msgstr "HAADA 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MAAYILII, KUBBAA LABSI"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Namni seene kamiyyuu"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Wanti kamiyyuu feed kana ajaje fudhachuu ni dhaaba. Booda URL haaraa garagalchuu dandeessa."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "DHIYAACHUU, SARARA {button}, SAFARTUU OL'AANAA {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Humna itti dhiyaachuu (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "CINAACHAAN"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "250 GADI — KOOFIYAA FI QOCHOO"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Ol-ba'uu gaarii (Vy, dhiibbaa 100%)"
@@ -758,10 +762,6 @@ msgstr "BITAATTI GORI"
 msgid "BREAK RIGHT"
 msgstr "MIRGATTI GORI"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "QOPHOOFTU YOO TAATE MAR"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Beeksisa barreessaa"
@@ -791,10 +791,6 @@ msgstr "Cufi / gadi dhiisi"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Sarvarii kaalaandarii"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "KUBBAA LABSI"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Ibsa"
 msgid "Case I (day)"
 msgstr "Haala I (guyyaa)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "HAALA I, BRC {brc}, SAFARTUU OL'AANAA {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Haala II (haala qilleensaa)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "HAALA II, BRC {brc}, SAFARTUU OL'AANAA {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Haala III (halkan)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "QUBACHUU HAALA III, DHIYAACHUU CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Gowwoomsaa"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Saanduqa filannoo"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "WAL QUNNAMAA JIRA, BOBA'AA {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Paaleetii ajaja"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "JALQABAA JIRA"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "JALQABAA JIRA, {altimeter}, BOBA'AA {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Sarvara taphaa adda"
 msgid "Directory"
 msgstr "Galmee"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "KOOFIYAA GADI BUUSI"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Buufadhu"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Buufachuun hin milkoofne"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "QILLEENSA WAJJIN 600 FIITII"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Hunda babalʼisi"
 msgid "Expand sidebar"
 msgstr "Sidebar baldhisi"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "KALLATTII DHUMAA EEGAMU {bearing}, YEROO DHIYAACHUU EEGAMU {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "LOLLI JALQABAME"
 msgid "Files"
 msgstr "Faayilota"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "KALLATTII DHUMAA {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Xumura, daandii balalii {end}"
@@ -2102,6 +2114,26 @@ msgstr "Balali’i"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Ammas balali'i"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "GADI BARRISI"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "BITAATTI BARRISI"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "MIRGATTI BARRISI"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "OL BARRISI"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "LILMOOWWAN HORDOFI"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Qubee, lakkoofsa, sararoo fi sarara jalaa qofa"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Qubee, lakkoofsa, iddoo duwwaa, sarara gabaabaa fi sarara dabaa qofa"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200 IRRATTI WAL QIXXEESSI, GEENGOO GADI BUUSI"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Ifaa"
@@ -2816,6 +2844,10 @@ msgstr "Kaartaa"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Hunda dubbifame jechuu mallatteessi"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "RAADIYAALII {radial} IRRATTI EEGI, {range}, {angels} KUMA"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "GIDDUU IRRA"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Hoo! Fuulli hin argamne!"
@@ -3593,10 +3630,6 @@ msgstr "Sarveroota ummataa"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Beeksisa push"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "YEROO DHIYAACHUU"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Sanbata"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Olkaa'i"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "LILMOOWWAN HIMI"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Dilbata"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Nama caalu"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "GARA DHIYAACHUUTTI JIJJIIRI, SARARA {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

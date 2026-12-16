@@ -277,6 +277,10 @@ msgstr "24 èdtan"
 msgid "3 WIRE"
 msgstr "KAB 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MIL, ANONSE BOUL LA"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Nenpòt moun ki konekte"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Tout sa ki abòne nan fil sa a ap sispann resevwa l. Ou ka kopye yon nouvo URL apre."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "APWÒCH, KANAL {button}, ALTIMÈT {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Pisans apwòch (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "SOU KOTE"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "ANBA 250 — TREN AK VOLÈ"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Pi bon monte (Vy, 100% pouse)"
@@ -758,10 +762,6 @@ msgstr "VIRE AGOCH"
 msgid "BREAK RIGHT"
 msgstr "VIRE ADWAT"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "VIRE LÈ OU PARE"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Notifikasyon navigatè"
@@ -791,10 +791,6 @@ msgstr "Bloke / lage"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Sèvè kalandriye"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ANONSE BOUL LA"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Lejand"
 msgid "Case I (day)"
 msgstr "Ka I (lajounen)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "KA I, BRC {brc}, ALTIMÈT {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Ka II (tan)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "KA II, BRC {brc}, ALTIMÈT {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Ka III (lannwit)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "ATERISAJ KA III, APWÒCH CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Trich"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Kaz"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "MWEN ANTRE AN KONTAK, KABIRAN {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Palèt kòmand"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "KÒMANSE"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "KÒMANSE, {altimeter}, KABIRAN {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Lòt sèvè jwèt"
 msgid "Directory"
 msgstr "Anyè"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "DESANN TREN"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "Telechaje"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Telechajman an echwe"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "AK VAN 600 PYE"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Elaji tout"
 msgid "Expand sidebar"
 msgstr "Elaji ba kote"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "DIREKSYON FINAL PREVI {bearing}, LÈ APWÒCH PREVI {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "BATAY LA KÒMANSE"
 msgid "Files"
 msgstr "Fichye"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "DIREKSYON FINAL {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Final, pis {end}"
@@ -2102,6 +2114,26 @@ msgstr "Vole"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Vole ankò"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "DESANN"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "ALE AGOCH"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "ALE ADWAT"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "MONTE"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "SWIV ZEGWI OU YO"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Lèt, chif, tirè ak souliyen sèlman"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Sèlman lèt, chif, espas, tirè ak bar oblik"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "EGAL A 1200, DESANN WOU YO"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Klè"
@@ -2816,6 +2844,10 @@ msgstr "Kat"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Make tout kòm li"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "KENBE SOU RADYAL {radial}, {range}, {angels} MIL"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "SANTRE"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Oops! Paj Pa Jwenn!"
@@ -3593,10 +3630,6 @@ msgstr "Sèvè piblik"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Notifikasyon push"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "LÈ APWÒCH"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Samdi"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "Sove"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "DI ZEGWI YO"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Dimanch"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Depase moun"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "PASE SOU APWÒCH, KANAL {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"

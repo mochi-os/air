@@ -277,6 +277,10 @@ msgstr "24 oras"
 msgid "3 WIRE"
 msgstr "KABLE 3"
 
+#: src/components/GameCanvas.tsx
+msgid "¾ MILE, CALL THE BALL"
+msgstr "¾ MILYA, IANUNSYO ANG BOLA"
+
 #: src/components/MissionSetup.tsx
 msgid "30,000 AMSL"
 msgstr "30,000 AMSL"
@@ -499,6 +503,10 @@ msgstr "Sinumang naka-log in"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Titigil sa pagtanggap nito ang lahat ng naka-subscribe sa feed na ito. Maaari kang kumopya ng bagong URL pagkatapos."
 
+#: src/components/GameCanvas.tsx
+msgid "APPROACH BUTTON {button}, ALTIMETER {altimeter}"
+msgstr "PAGLAPIT SA BUTONES {button}, ALTIMETRO {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Lakas sa paglapit (ATC)"
@@ -637,10 +645,6 @@ msgctxt "aspect"
 msgid "BEAM"
 msgstr "PAHALANG"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "BABA SA 250 — GEAR AT FLAPS"
-
 #: src/components/MissionSetup.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Pinakamahusay na pag-akyat (Vy, 100% lakas)"
@@ -758,10 +762,6 @@ msgstr "KUMALIWA NA"
 msgid "BREAK RIGHT"
 msgstr "KUMANAN NA"
 
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "LUMIKO KAPAG HANDA"
-
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Mga notification ng browser"
@@ -791,10 +791,6 @@ msgstr "I-lock / palayain"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Server ng kalendaryo"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "IANUNSYO ANG BOLA"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -876,13 +872,25 @@ msgstr "Caption"
 msgid "Case I (day)"
 msgstr "Kaso I (araw)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE I, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "KASO I, BRC {brc}, ALTIMETRO {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Kaso II (panahon)"
 
+#: src/components/GameCanvas.tsx
+msgid "CASE II, BRC {brc}, ALTIMETER {altimeter}"
+msgstr "KASO II, BRC {brc}, ALTIMETRO {altimeter}"
+
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Kaso III (gabi)"
+
+#: src/components/GameCanvas.tsx
+msgid "CASE III RECOVERY, CV-1 APPROACH"
+msgstr "PAGLAPAG SA KASO III, PAGLAPIT NA CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -958,6 +966,10 @@ msgstr "Cheats"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Checkbox"
+
+#: src/components/GameCanvas.tsx
+msgid "CHECKING IN, STATE {state}"
+msgstr "NAG-UULAT, GASOLINA {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1103,8 +1115,8 @@ msgid "Command Palette"
 msgstr "Command palette"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "NAGSISIMULA"
+msgid "COMMENCING, {altimeter}, STATE {state}"
+msgstr "NAGSISIMULA, {altimeter}, GASOLINA {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1558,10 +1570,6 @@ msgstr "Ibang host ng laro"
 msgid "Directory"
 msgstr "Direktoryo"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "IBABA ANG GEAR"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1635,10 +1643,6 @@ msgstr "I-download"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Nabigo ang pag-download"
-
-#: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "KASUNOD NG HANGIN 600 TALAMPAKAN"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
@@ -1836,6 +1840,10 @@ msgstr "Palawakin lahat"
 msgid "Expand sidebar"
 msgstr "I-expand ang sidebar"
 
+#: src/components/GameCanvas.tsx
+msgid "EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}"
+msgstr "INAASAHANG HULING KURSO {bearing}, INAASAHANG ORAS NG PAGLAPIT {time}"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
@@ -2017,6 +2025,10 @@ msgstr "LABAN NA"
 msgid "Files"
 msgstr "Mga file"
 
+#: src/components/GameCanvas.tsx
+msgid "FINAL BEARING {bearing}"
+msgstr "HULING KURSO {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Final, runway {end}"
@@ -2102,6 +2114,26 @@ msgstr "Lumipad"
 #: src/components/GameCanvas.tsx
 msgid "Fly again"
 msgstr "Lumipad ulit"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY DOWN"
+msgstr "PABABA"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY LEFT"
+msgstr "PAKALIWA"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY RIGHT"
+msgstr "PAKANAN"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY UP"
+msgstr "PATAAS"
+
+#: src/components/GameCanvas.tsx
+msgid "FLY YOUR NEEDLES"
+msgstr "SUNDAN ANG MGA KARAYOM"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2610,10 +2642,6 @@ msgstr "Mga titik, numero, gitling, at underscore lamang"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Mga titik, numero, espasyo, gitling, at slash lamang"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "PANTAY SA 1200, IBABA ANG GULONG"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Maliwanag"
@@ -2816,6 +2844,10 @@ msgstr "Mapa"
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Mark all as read"
 msgstr "Markahan lahat bilang nabasa"
+
+#: src/components/GameCanvas.tsx
+msgid "MARSHAL ON THE {radial}, {range}, ANGELS {angels}"
+msgstr "MAGHINTAY SA RADIAL {radial}, {range}, {angels} LIBO"
 
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
@@ -3293,6 +3325,11 @@ msgctxt "landing grade"
 msgid "OK"
 msgstr "OK"
 
+#: src/components/GameCanvas.tsx
+msgctxt "needle"
+msgid "ON"
+msgstr "NASA GITNA"
+
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Ay! Hindi Nahanap ang Pahina!"
@@ -3593,10 +3630,6 @@ msgstr "Pampublikong server"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
 msgstr "Push notification"
-
-#: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ORAS NG PAGLAPIT"
 
 #: src/components/GameCanvas.tsx
 msgid "R ENG"
@@ -3983,6 +4016,10 @@ msgstr "Sabado"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 msgid "Save"
 msgstr "I-save"
+
+#: src/components/GameCanvas.tsx
+msgid "SAY NEEDLES"
+msgstr "IULAT ANG MGA KARAYOM"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level"
@@ -4410,6 +4447,10 @@ msgstr "Linggo"
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
 msgstr "Higit sa tao"
+
+#: src/components/GameCanvas.tsx
+msgid "SWITCH APPROACH, BUTTON {button}"
+msgstr "LUMIPAT SA PAGLAPIT, BUTONES {button}"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
