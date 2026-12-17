@@ -1110,25 +1110,27 @@ export function round_predict(
 }
 
 // joust_opening is a BVR joust's start (#46), drawn from a seed by the same Go
-// the world server draws a match's with: each end's block (the first the
-// player's), the block speed, the flank both hold off the line between them,
-// the separation, and the line's bearing from east toward +z (#295). null
-// before the core has booted.
+// the world server draws a match's with: each end's block, speed and flank off
+// the line between them (the first the player's; #319), the separation, and
+// the line's bearing from east toward +z (#295). null before the core has
+// booted.
 export function joust_opening(
   seed: number
 ): {
   altitude: [number, number]
-  speed: number
-  flank: number
+  speed: [number, number]
+  flank: [number, number]
   apart: number
   bearing: number
 } | null {
   if (!core || !core.joust_opening) return null
   round_input[0] = seed
   round_output[5] = 0 // a core built before #295 writes five words: its line is the classic east-west one
+  round_output[6] = round_output[7] = NaN // and one built before #319 six: both ends share the first's speed and flank
   core.joust_opening(round_input_bytes, round_output_bytes)
   const o = round_output
-  return { altitude: [o[0], o[1]], speed: o[2], flank: o[3], apart: o[4], bearing: o[5] }
+  const shared = Number.isNaN(o[6])
+  return { altitude: [o[0], o[1]], speed: [o[2], shared ? o[2] : o[6]], flank: [o[3], shared ? o[3] : o[7]], apart: o[4], bearing: o[5] }
 }
 
 // heater_ladder is the AIM-9M's launch zone in the AMRAAM's shape (#47): Rmax

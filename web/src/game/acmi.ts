@@ -547,7 +547,7 @@ export function stamp(fight: {
   mode: string // multiplayer: the welcome's session mode. Single player: cfg.task
   duel: string // single player only: the joust's start shape
   bandit: string // single player only: the bandit's tier - a multiplayer match has none
-  opening?: string // single-player BVR joust only: the start drawn (#46), the player's block|the bandit's (m)|speed (m/s)|flank (deg)|separation (m)|the line's bearing from east toward +z (deg, #295)
+  opening?: string // single-player BVR joust only: the start drawn (#46), the player's block|the bandit's (m)|the player's speed|the bandit's (m/s, #319)|the player's flank|the bandit's (deg, #319)|separation (m)|the line's bearing from east toward +z (deg, #295)
   weapons: string // 'guns' | 'fox2' | 'open'
   start: string
   clouds: string

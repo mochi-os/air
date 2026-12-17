@@ -312,13 +312,13 @@ describe('the BVR joust start', () => {
   // bvr_opening, joust_heading, joust_place and joust_drawn lifted with the
   // core's draw stubbed: the draw itself is Go (air.Draw), tested beside the
   // world server's spawn.
-  type Opening = { altitude: [number, number]; speed: number; flank: number; apart: number; bearing?: number; pending?: boolean }
+  type Opening = { altitude: [number, number]; speed: [number, number]; flank: [number, number]; apart: number; bearing?: number; pending?: boolean }
   type Vec = { x: number; y: number; z: number }
   type Jet = { pos: Vec; fwd: Vec; speed: number }
   type Joust = {
     asked: [number, number][]
     bvr_opening(): Opening
-    joust_heading(side: number): Vec
+    joust_heading(side: number, draw: number): Vec
     joust_place(): void
     joust_drawn(): void
     set(o: Opening | null, side?: number): void
@@ -343,8 +343,8 @@ describe('the BVR joust start', () => {
          set:(o,side=1)=>{ joust_start=o; joust_side=side; }, draw:(o)=>{ drawn=o; }, derive:(n)=>{ separation=n; }, start:()=>joust_start };`
     )(THREE, drawn, multiplayer) as Joust
   }
-  const drawn: Opening = { altitude: [9000, 5000], speed: 250, flank: Math.PI / 6, apart: 120000 }
-  const head: Opening = { altitude: [6096, 6096], speed: 272, flank: 0, apart: 111000, bearing: 0 }
+  const drawn: Opening = { altitude: [9000, 5000], speed: [250, 270], flank: [Math.PI / 6, -Math.PI / 12], apart: 120000 }
+  const head: Opening = { altitude: [6096, 6096], speed: [272, 272], flank: [0, 0], apart: 111000, bearing: 0 }
 
   it('draws each joust from a fresh seed', () => {
     const s = start('', drawn)
@@ -369,29 +369,31 @@ describe('the BVR joust start', () => {
     expect([s.ownship.pos.x, s.bandit.pos.x]).toEqual([-55500, 55500])
     expect(s.asked).toEqual([]) // the pinned start is never drawn from a seed
   })
-  it('turns both ends the flank the same way, so each sees the other the same angle off its nose', () => {
+  // Each jet draws its own flank (#319): both turned the same way by the same
+  // angle, the pilot knew where the bandit would be before he looked.
+  it('turns each end its own flank off the line', () => {
     const s = start('', drawn)
     s.set(drawn)
-    const east = s.joust_heading(1), west = s.joust_heading(-1)
+    const east = s.joust_heading(1, 0), west = s.joust_heading(-1, 1)
     expect(east.x).toBeCloseTo(Math.cos(Math.PI / 6), 9)
     expect(east.z).toBeCloseTo(Math.sin(Math.PI / 6), 9)
-    expect(west.x).toBeCloseTo(-east.x, 9) // antiparallel: the line between them is the flank off both noses
-    expect(west.z).toBeCloseTo(-east.z, 9)
+    expect(west.x).toBeCloseTo(-Math.cos(-Math.PI / 12), 9) // toward the other end, turned its own 15 degrees the other way
+    expect(west.z).toBeCloseTo(-Math.sin(-Math.PI / 12), 9)
     s.set(null)
-    const merge = s.joust_heading(-1) // the merge: nose to nose along the line
+    const merge = s.joust_heading(-1, 1) // the merge: nose to nose along the line
     expect([merge.x, merge.y, merge.z + 0]).toEqual([-1, 0, 0])
   })
-  it('places the pilot on the first block and the bandit on the second, apart and turned by the draw', () => {
+  it('places the pilot on the first block, speed and flank and the bandit on the second, apart along the line', () => {
     const s = start('', drawn)
     s.set(drawn, -1)
     s.joust_place()
     expect([s.ownship.pos.x, s.ownship.pos.y, s.ownship.pos.z].map((v) => v + 0)).toEqual([60000, 9000, 0]) // + 0: the line's z, sin 0 times a side, is -0 at one end
     expect([s.bandit.pos.x, s.bandit.pos.y, s.bandit.pos.z].map((v) => v + 0)).toEqual([-60000, 5000, 0])
-    expect(s.ownship.fwd.x).toBeCloseTo(-Math.cos(Math.PI / 6), 9)
+    expect(s.ownship.fwd.x).toBeCloseTo(-Math.cos(Math.PI / 6), 9) // the pilot on the first draw's flank and speed
     expect(s.ownship.fwd.z).toBeCloseTo(-Math.sin(Math.PI / 6), 9)
-    expect(s.bandit.fwd.x).toBeCloseTo(Math.cos(Math.PI / 6), 9)
-    expect(s.bandit.fwd.z).toBeCloseTo(Math.sin(Math.PI / 6), 9)
-    expect([s.ownship.speed, s.bandit.speed]).toEqual([250, 250])
+    expect(s.bandit.fwd.x).toBeCloseTo(Math.cos(-Math.PI / 12), 9) // the bandit on the second's
+    expect(s.bandit.fwd.z).toBeCloseTo(Math.sin(-Math.PI / 12), 9)
+    expect([s.ownship.speed, s.bandit.speed]).toEqual([250, 270])
     s.set(null)
     s.joust_place() // the merge ring: 1.5 nm either side at 15,000 ft
     expect([s.ownship.pos.x, s.ownship.pos.y, s.bandit.pos.x, s.bandit.pos.y, s.ownship.speed]).toEqual([-2778, 4572, 2778, 4572, 220])
@@ -428,7 +430,7 @@ describe('the BVR joust start', () => {
     expect(s.ownship.pos.z).toBeCloseTo(-60000, 6)
     expect(s.bandit.pos.x).toBeCloseTo(0, 6)
     expect(s.bandit.pos.z).toBeCloseTo(60000, 6)
-    const heading = s.joust_heading(1) // along the bearing, turned the flank
+    const heading = s.joust_heading(1, 0) // along the bearing, turned the pilot's flank
     expect(heading.x).toBeCloseTo(Math.cos(Math.PI / 2 + Math.PI / 6), 9)
     expect(heading.z).toBeCloseTo(Math.sin(Math.PI / 2 + Math.PI / 6), 9)
     // CHART at x -18500, z 7500: along +z the boat is on the +z side, so the pilot takes that end
@@ -445,10 +447,10 @@ describe('the BVR joust start', () => {
     s.joust_place() // the merge keeps its fixed east-west line, where the sun's place is fair
     expect([s.ownship.pos.x, s.ownship.pos.z, s.bandit.pos.x, s.bandit.pos.z].map((v) => v + 0)).toEqual([-2778, 0, 2778, 0])
   })
-  it('reads the line\u2019s bearing from the core, as the classic east-west line from a core that writes none (#295)', () => {
+  it('reads the line\u2019s bearing and each end\u2019s speed and flank from the core, as an older core\u2019s classic line and shared draw (#295, #319)', () => {
     const bridge = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
-    expect(bridge).toMatch(/round_output\[5\] = 0 [^\n]*\n\s*core\.joust_opening\(round_input_bytes, round_output_bytes\)/)
-    expect(bridge).toMatch(/return \{ altitude: \[o\[0\], o\[1\]\], speed: o\[2\], flank: o\[3\], apart: o\[4\], bearing: o\[5\] \}/)
+    expect(bridge).toMatch(/round_output\[5\] = 0 [^\n]*\n\s*round_output\[6\] = round_output\[7\] = NaN [^\n]*\n\s*core\.joust_opening\(round_input_bytes, round_output_bytes\)/) // and one before #319 the first end's speed and flank for both
+    expect(bridge).toMatch(/return \{ altitude: \[o\[0\], o\[1\]\], speed: \[o\[2\], shared \? o\[2\] : o\[6\]\], flank: \[o\[3\], shared \? o\[3\] : o\[7\]\], apart: o\[4\], bearing: o\[5\] \}/) // each end's own speed and flank (#319)
   })
   it('draws the start the spawn could not once the core binds, and places both ends on it', () => {
     const s = start('', null)
