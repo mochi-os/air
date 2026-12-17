@@ -9,11 +9,12 @@
 # faces were made in, the corner a face starts at, a part out of reach); an
 # entry gives back the UVs it was baked on, face by face, and its arrays as
 # they were; a build's faces differing from an entry's take nothing from it;
-# Blender's temporary folder moves where it is told. Runs inside Blender:
+# Blender's temporary folder moves where it is told, and a later run removes
+# those whose owner is gone and no other. Runs inside Blender:
 #
 #   systemd-run --user --scope --slice=probe.slice -p MemoryMax=6G -p MemorySwapMax=0 \
 #     blender -b --factory-startup --python-exit-code 1 -P test_cache.py
-import sys, tempfile, unittest
+import json, sys, tempfile, unittest
 from pathlib import Path
 
 import bpy
@@ -379,7 +380,8 @@ class FetchTest(unittest.TestCase):
 
 class TemporaryTest(unittest.TestCase):
 	# Blender's temporary folder, where Cycles writes a large bake's tile
-	# buffers, moved into a new folder in the one given
+	# buffers, moved into a new folder in the one given, and the folders of
+	# builds killed before they could remove theirs cleared
 	def tearDown(self):
 		bpy.context.preferences.filepaths.temporary_directory = ""
 
@@ -388,6 +390,31 @@ class TemporaryTest(unittest.TestCase):
 			folder = cache.temporary(directory)
 			self.assertEqual(folder.parent, Path(directory))
 			self.assertTrue(Path(bpy.app.tempdir).resolve().is_relative_to(folder.resolve()), bpy.app.tempdir)
+			# naming this process as its owner
+			self.assertEqual(json.loads((folder / cache.OWNER).read_text()), cache.identity())
+
+	def test_a_folder_whose_owner_is_gone_is_removed_and_no_other(self):
+		# a killed build's folders (its process gone, its id taken by another
+		# since, or from an earlier boot, in any sandbox) go; a running build's,
+		# one without an owner named, one whose owner ran in another sandbox this
+		# boot (its id names another process here) and a folder of another kind
+		# with one stay
+		me = cache.identity()
+		import subprocess
+		ended = subprocess.Popen(["true"])
+		ended.wait()
+		owners = {"blender-ended": {**me, "process": ended.pid}, "blender-taken": {**me, "start": me["start"] - 1},
+			"blender-booted": {**me, "boot": "another"}, "blender-booted-sandboxed": {**me, "boot": "another", "namespace": "pid:[1]"},
+			"blender-running": me, "blender-unnamed": None, "blender-sandboxed": {**me, "process": ended.pid, "namespace": "pid:[1]"},
+			"texswap-ended": {**me, "process": ended.pid}}
+		with tempfile.TemporaryDirectory() as directory:
+			for name, owner in owners.items():
+				(Path(directory) / name / "tiles").mkdir(parents=True)
+				if owner is not None:
+					(Path(directory) / name / cache.OWNER).write_text(json.dumps(owner))
+			folder = cache.temporary(directory)
+			left = sorted(p.name for p in Path(directory).iterdir() if p != folder)
+			self.assertEqual(left, ["blender-running", "blender-sandboxed", "blender-unnamed", "texswap-ended"])
 
 
 if __name__ == "__main__":

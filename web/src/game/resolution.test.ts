@@ -218,7 +218,7 @@ describe('the DDIs', () => {
   })
 })
 
-// The faces at the screen's pixels (#18, sharp_pass): the frame rendered at the governor's scale into frame_rt and
+// The faces at the screen's pixels (#18, sharp_pass): the frame rendered at the governor's scale into frame_target and
 // drawn up onto a canvas kept at the screen's pixels, the cockpit then drawn again at those pixels inside the faces.
 function between(from: string, to: string): string {
   const start = source.indexOf(from), end = source.indexOf(to, start)
@@ -233,7 +233,7 @@ interface Sharp {
   apply_size: () => void
   sharp_stand: () => number
   sharp_pass: () => void
-  state: { frame_rt: THREE.WebGLRenderTarget | null; canvas: number[]; scale: number; antialias: boolean; off: boolean; calls: Call[]; autoClear: () => boolean }
+  state: { frame_target: THREE.WebGLRenderTarget | null; canvas: number[]; scale: number; antialias: boolean; off: boolean; calls: Call[]; autoClear: () => boolean }
   pit_new: { root: THREE.Object3D | null }
   ownship: { group: THREE.Group }
   renderer: { setRenderTarget: (t: unknown) => void }
@@ -244,15 +244,15 @@ function sharp_kit(): Sharp {
   return new Function('THREE', `const LAYER_OWN=1, innerWidth=1600, innerHeight=900, devicePixelRatio=1, rt=null;
     const cfg={ render_scale:0.5 }, pit_new={ root:null }, ownship={ group:new THREE.Group() }, scene=new THREE.Scene();
     const camera=new THREE.PerspectiveCamera(60,1,0.1,10), cockpit_cam=new THREE.PerspectiveCamera(60,1,0.01,10), glare_view=new THREE.Camera(), canvas={ style:{} }, pacing={ reset(){} };
-    const state={ frame_rt:null, canvas:[0,0], antialias:true, off:false, calls:[] };
-    let frame_rt=null, target=null;
+    const state={ frame_target:null, canvas:[0,0], antialias:true, off:false, calls:[] };
+    let frame_target=null, target=null;
     const materials=()=>{ const out=[]; for(const c of ownship.group.children) c.traverse(o=>{ if(o.material) out.push(o.material); }); return out; };
     const renderer={ autoClear:true, info:{ render:{ calls:0 } }, setSize(w,h){ state.canvas=[w,h]; }, getContext:()=>({ getContextAttributes:()=>({ antialias:state.antialias }) }),
       setRenderTarget(t){ target=t; },
       render(s,c){ renderer.info.render.calls=7; const x=ownship.group.userData.exterior?.object; state.calls.push({ scene:s, camera:c, target, clear:renderer.autoClear, exterior:x?x.visible:false, stencil:materials().map(m=>[m.stencilWrite,m.stencilFunc,m.stencilRef]) }); } };
     const supersample=()=>1.5, screen_points_resize=()=>{}, hud_resize=()=>{}, cloud_active=()=>false, size_rt=()=>{};
     Object.defineProperty(state,'scale',{ set(v){ cfg.render_scale=v; } });
-    Object.defineProperty(state,'frame_rt',{ get(){ return frame_rt; } });
+    Object.defineProperty(state,'frame_target',{ get(){ return frame_target; } });
     state.autoClear=()=>renderer.autoClear;
     ${between('const sharp={', 'function sharp_frame(')}
     ${lift('sharp_frame')} ${lift('sharp_stand')} ${lift('sharp_pass')}
@@ -277,23 +277,37 @@ describe("the faces at the screen's pixels", () => {
   it('keep the canvas at the screen\'s pixels and render the frame at the scale only in the detailed cockpit, the frame coarser than the screen', () => {
     const k = sharp_kit(), s = k.state
     k.apply_size() // not in the detailed cockpit: the canvas at the frame's scale (0.5 x 1.5 supersampled)
-    expect(s.canvas).toEqual([1200, 675]); expect(s.frame_rt).toBeNull()
+    expect(s.canvas).toEqual([1200, 675]); expect(s.frame_target).toBeNull()
     k.sharp.wanted = true; k.apply_size()
     expect(s.canvas).toEqual([1600, 900]) // the screen's
-    expect([s.frame_rt!.width, s.frame_rt!.height]).toEqual([1200, 675]) // the frame's
-    expect((s.frame_rt as unknown as { isXRRenderTarget: boolean }).isXRRenderTarget).toBe(true) // three tone maps and encodes into it as into the canvas
-    expect(s.frame_rt!.texture.colorSpace).toBe(THREE.SRGBColorSpace)
-    expect(s.frame_rt!.texture.internalFormat).toBe('RGBA8') // the encoded bytes kept as they are
-    expect(s.frame_rt!.samples).toBe(4) // multisampled as the canvas is
-    const kept = s.frame_rt
+    expect([s.frame_target!.width, s.frame_target!.height]).toEqual([1200, 675]) // the frame's
+    expect((s.frame_target as unknown as { isXRRenderTarget: boolean }).isXRRenderTarget).toBe(true) // three tone maps and encodes into it as into the canvas
+    expect(s.frame_target!.texture.colorSpace).toBe(THREE.SRGBColorSpace)
+    expect(s.frame_target!.texture.internalFormat).toBe('RGBA8') // the encoded bytes kept as they are
+    expect(s.frame_target!.samples).toBe(4) // multisampled as the canvas is
+    const kept = s.frame_target
     s.scale = 0.6; k.apply_size()
-    expect(s.frame_rt).toBe(kept); expect([kept!.width, kept!.height]).toEqual([1440, 810]) // resized in place
+    expect(s.frame_target).toBe(kept); expect([kept!.width, kept!.height]).toEqual([1440, 810]) // resized in place
     s.scale = 1; k.apply_size() // 1.5 supersampled: finer than the screen
-    expect(s.canvas).toEqual([2400, 1350]); expect(s.frame_rt).toBeNull()
+    expect(s.canvas).toEqual([2400, 1350]); expect(s.frame_target).toBeNull()
     s.scale = 0.5; s.off = true; k.apply_size() // &sharp=0
-    expect(s.canvas).toEqual([1200, 675]); expect(s.frame_rt).toBeNull()
+    expect(s.canvas).toEqual([1200, 675]); expect(s.frame_target).toBeNull()
     s.off = false; s.antialias = false; k.apply_size() // a canvas without multisampling: nor the frame
-    expect(s.frame_rt!.samples).toBe(0)
+    expect(s.frame_target!.samples).toBe(0)
+  })
+
+  // frame_target holds the frame's pixels, multisampled; the head-down view draws no world, so it lets it go as every
+  // view but the detailed cockpit does.
+  it('want the frame apart from the canvas in the detailed cockpit alone, the head-down view letting it go', () => {
+    const head = /\nfunction render_frame\(\)\{\n[^\n]*\n\tif\(cfg\.view==="ddi"\) return;/.exec(source)?.[0]
+    expect(head, 'render_frame\'s head').toBeTruthy()
+    const frame = (view: string, wanted: boolean, map = false) => new Function('cfg', 'map_on', 'pit_new', 'ownship', 'sharp', `let sized=0; const apply_size=()=>{ sized++; };${head} return 'world'; }\nconst drawn=render_frame(); return { wanted:sharp.wanted, sized, drawn };`)(
+      { view }, map, { fitted: {} }, { group: { userData: { pitnew: [{}] } } }, { wanted })
+    expect(frame('cockpit', false)).toEqual({ wanted: true, sized: 1, drawn: 'world' })
+    expect(frame('cockpit', true)).toEqual({ wanted: true, sized: 0, drawn: 'world' }) // held: no resize each frame
+    expect(frame('ddi', true)).toEqual({ wanted: false, sized: 1, drawn: undefined }) // head-down: let go, no world drawn
+    expect(frame('hud', true)).toEqual({ wanted: false, sized: 1, drawn: 'world' })
+    expect(frame('cockpit', true, true)).toEqual({ wanted: false, sized: 1, drawn: 'world' }) // the map over it
   })
 
   it('mark every face of the detailed cockpit and nothing else, where each is, afresh when the cockpit is fitted again', () => {
@@ -321,12 +335,12 @@ describe("the faces at the screen's pixels", () => {
   it('draw the frame up, then the cockpit again inside the faces alone, the airframe left out, each material testing the mark for the pass alone', () => {
     const k = sharp_kit(), s = k.state, { panels, airframe } = cockpit(k)
     k.sharp.wanted = true; k.apply_size(); k.cockpit_cam.layers.set(1)
-    k.renderer.setRenderTarget(s.frame_rt) // the cockpit pass's target
+    k.renderer.setRenderTarget(s.frame_target) // the cockpit pass's target
     k.sharp_pass()
     const [copy, mask, again] = s.calls
     expect(s.calls.length).toBe(3)
     expect([copy.scene, copy.target, copy.clear]).toEqual([k.sharp.copy, null, true]) // onto the canvas, its colour, depth and stencil cleared first
-    expect(k.sharp_copy.uniforms.u_frame.value).toBe(s.frame_rt!.texture)
+    expect(k.sharp_copy.uniforms.u_frame.value).toBe(s.frame_target!.texture)
     expect(k.sharp_copy.fragmentShader).not.toMatch(/colorspace_fragment|tonemapping_fragment/) // the frame's bytes passed through as they are
     expect([mask.scene, mask.camera, mask.target, mask.clear]).toEqual([k.sharp.mask, k.cockpit_cam, null, false])
     expect([again.scene, again.camera, again.target, again.clear, again.exterior]).toEqual([k.scene, k.cockpit_cam, null, false, false])

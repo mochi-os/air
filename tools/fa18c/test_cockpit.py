@@ -1387,6 +1387,28 @@ class PanelTest(unittest.TestCase):
 		self.assertTrue(near, "the release button")
 		self.assertTrue(any(image.getpixel((int(uvs[i][0] * image.width), int(uvs[i][1] * image.height))) == (200, 30, 30) for i in near), "red")
 
+	def test_a_grip_turned_about_its_axis_brings_its_starboard_side_forward(self):
+		# the trial grip turned 30 deg: the column's middle section's ahead and starboard points turned with it about
+		# the grip's up, neither left where the grip unturned puts them
+		stick = json.loads(json.dumps(LAYOUT["stick"]))
+		stick["grip"]["lean"] = stick["grip"]["lean"] + [30]
+		layout = Path(tempfile.mkdtemp(prefix="turn")) / "turn.json"
+		layout.write_text(json.dumps({"modules": {}, "finishes": LAYOUT["finishes"], "stick": stick}))
+		document, binary, _ = build("--layout", str(layout))
+		node = next(n for n in document["nodes"] if n["name"] == "panels")
+		positions = accessor(document, binary, document["meshes"][node["mesh"]]["primitives"][0]["attributes"]["POSITION"])
+		point, (normal, front) = stick_frame()
+		ahead, starboard = front(0), (0, 0, 1)
+		turn = math.radians(30)
+		turned = ([a * math.cos(turn) - s * math.sin(turn) for a, s in zip(ahead, starboard)], [s * math.cos(turn) + a * math.sin(turn) for a, s in zip(ahead, starboard)])
+		def vertex(frame, side, inches):
+			# the section's middle 0.4 in ahead and 0.5 to starboard of its spine, and its point a distance along a side
+			target = [c + (f * 0.4 + s * 0.5 + (f, s)[side] * inches) * INCH for c, f, s in zip(point(2, 0, 0), *frame)]
+			return any(math.dist(p, target) < 2e-5 for p in positions)
+		for side, inches, name in ((0, 1.3, "ahead"), (1, 1.1, "starboard"), (1, -0.9, "port")):
+			self.assertTrue(vertex(turned, side, inches), f"the middle section's {name} point turned")
+			self.assertFalse(vertex((ahead, starboard), side, inches), f"the middle section's {name} point unturned")
+
 	def test_a_throttle_grip_is_lofted_from_its_outlines_on_its_stem(self):
 		positions, triangles, uvs, normals = self.mesh("panels")
 		def grip(x, y, z):
@@ -1647,12 +1669,16 @@ class PanelTest(unittest.TestCase):
 	def test_the_huds_window_looks_past_its_camera(self):
 		# the camera stands between the design eye and the glass's middle, hiding part of it over the window's floor;
 		# the floor goes on down past it to where the rest of the cockpit cuts the view: just under each row's floor
-		# a face not the camera's lies on the line from that row's eye
+		# a face not the camera's lies on the line from that row's eye. The camera's faces are those whose every
+		# corner is one of the camera's points (rounded to 1e-5 m), found among those inside its box
 		import numpy as np
 		positions, triangles = self.mesh("panels")[:2]
 		faces = np.array(positions, float)[np.array(triangles)]
 		camera = np.array(self.points["cockpit"]["camera"], float)
 		mine = ((faces >= camera.min(0) - 0.0005) & (faces <= camera.max(0) + 0.0005)).all(axis=(1, 2))
+		corners = faces[mine].reshape(-1, 3)
+		near = np.linalg.norm(corners[:, None] - camera[None], axis=-1).min(1) < 2e-5
+		mine[mine] = near.reshape(-1, 3).all(1)
 		self.assertTrue(mine.any())
 		eye, x = np.array(self.points["cockpit"]["eye"], float), seat(230, 0, 0)[0]
 		rows = self.points["cockpit"]["window"]
@@ -1778,6 +1804,45 @@ class RestsTest(unittest.TestCase):
 			self.assertIn("ValueError", str(caught.exception), name)
 
 
+class RefusedTest(unittest.TestCase):
+	# A layout the build refuses, saying what is wrong: an arch whose glass
+	# line has another count of points than its bow, or that repeats a point
+	# (its legs' feet included), and a stick switch whose point lies inside
+	# none of the grip's solids
+	def refused(self, name, part, spec):
+		folder = Path(tempfile.mkdtemp(prefix="refused"))
+		layout = folder / f"{name}.json"
+		layout.write_text(json.dumps({"modules": {}, "finishes": LAYOUT["finishes"], part: spec}))
+		with self.assertRaises(AssertionError, msg=name) as caught:
+			build("--layout", str(layout))
+		self.assertIn("ValueError", str(caught.exception), name)
+		return str(caught.exception)
+
+	def test_an_arch_whose_lines_differ_in_count_is_refused(self):
+		arch = json.loads(json.dumps(LAYOUT["arch"]))
+		arch["glass"].insert(3, [348, 209.5, -3])
+		self.assertIn("the arch's bow has 7 points and its glass line 8", self.refused("count", "arch", arch))
+
+	def test_an_arch_repeating_a_point_is_refused(self):
+		arch = json.loads(json.dumps(LAYOUT["arch"]))
+		arch["bow"][2] = list(arch["bow"][3])
+		self.assertIn("the arch's bow line repeats its point [350, 210, 0] (its points 3 and 4", self.refused("repeat", "arch", arch))
+		# a leg's foot on its first point
+		arch = json.loads(json.dumps(LAYOUT["arch"]))
+		arch["foot"] = arch["glass"][0][1]
+		self.assertIn("the arch's bow line repeats its point [350, 200, -10] (its points 0 and 1", self.refused("foot", "arch", arch))
+
+	def test_a_grip_lean_of_more_than_three_values_is_refused(self):
+		stick = json.loads(json.dumps(LAYOUT["stick"]))
+		stick["grip"]["lean"] = stick["grip"]["lean"] + [10, 5]
+		self.assertIn("the stick's grip leans by forward, sideways and an optional turn, not", self.refused("lean", "stick", stick))
+
+	def test_a_stick_switch_off_the_grip_is_refused(self):
+		stick = json.loads(json.dumps(LAYOUT["stick"]))
+		stick["switches"].append({"name": "trial_far", "facing": "ahead", "at": [2, 5, 0], "radius": 0.15})
+		self.assertIn("the stick's switch trial_far: its point [2, 5, 0] lies inside none of the grip's solids", self.refused("switch", "stick", stick))
+
+
 class PartsTest(unittest.TestCase):
 	def test_the_comparison_builds_each_control_a_node_of_its_own(self):
 		document, _, points = build("--prototype", "--parts")
@@ -1786,6 +1851,61 @@ class PartsTest(unittest.TestCase):
 		self.assertTrue(set(points["joints"]) <= names)
 		self.assertEqual(sum(len(m["primitives"]) for m in document["meshes"]), len(points["joints"]) + 1)
 
+
+
+class SizesTest(unittest.TestCase):
+	# The ring sizes (cockpit.py Cockpit.sizes()) from the grips' radii, without
+	# Blender: python3 -m unittest test_cockpit.SizesTest. Groups are cut only
+	# in a gap of 5% or more between neighbouring radii: three groups where
+	# there are two such gaps or more, else a group either side of each gap
+	@classmethod
+	def setUpClass(cls):
+		import ast, itertools
+		tree = ast.parse((HERE / "cockpit.py").read_text())
+		owner = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "Cockpit")
+		found = [n for n in owner.body if isinstance(n, ast.FunctionDef) and n.name == "sizes"]
+		space = {"math": math, "itertools": itertools}
+		exec(compile(ast.Module(body=found, type_ignores=[]), "cockpit.py", "exec"), space)
+		cls.function = staticmethod(space["sizes"])
+
+	def sized(self, radii):
+		# the sizes for grips of these radii, and each grip's size in order
+		import types
+		grips = {f"grip{k}": {"radius": r} for k, r in enumerate(radii)}
+		out = self.function(types.SimpleNamespace(grips=grips))
+		return out, [grips[f"grip{k}"]["size"] for k in range(len(radii))]
+
+	def held(self, out, radii, given):
+		# every grip within its ring and its bound, the bounds between the groups' rings
+		for r, size in zip(radii, given):
+			self.assertLessEqual(r, out[size]["radius"] + 1e-9)
+			if out[size]["bound"] is not None:
+				self.assertLessEqual(r, out[size]["bound"])
+		self.assertEqual(sum(s["bound"] is None for s in out.values()), 1)
+
+	def test_two_wide_gaps_make_three_sizes(self):
+		radii = [0.005, 0.0051, 0.0052, 0.008, 0.0081, 0.012]
+		out, given = self.sized(radii)
+		self.assertEqual(given, ["small"] * 3 + ["medium"] * 2 + ["large"])
+		self.held(out, radii, given)
+
+	def test_one_wide_gap_makes_two_sizes(self):
+		radii = [0.005, 0.0051, 0.0052, 0.008, 0.0081]
+		out, given = self.sized(radii)
+		self.assertEqual(given, ["medium"] * 3 + ["large"] * 2)
+		self.assertEqual(set(out), {"medium", "large"})
+		self.assertAlmostEqual(out["medium"]["bound"], math.sqrt(0.0052 * 0.008), 5)
+		self.held(out, radii, given)
+
+	def test_no_wide_gap_makes_one_size(self):
+		radii = [0.005, 0.0051, 0.0052, 0.0053]
+		out, given = self.sized(radii)
+		self.assertEqual(given, ["large"] * 4)
+		self.assertEqual(out, {"large": {"radius": 0.0053, "bound": None}})
+
+	def test_one_grip_makes_one_size_and_none_makes_none(self):
+		self.assertEqual(self.sized([0.006]), ({"large": {"radius": 0.006, "bound": None}}, ["large"]))
+		self.assertEqual(self.sized([]), ({}, []))
 
 
 class PaintTest(unittest.TestCase):
@@ -2144,6 +2264,122 @@ class BandTest(unittest.TestCase):
 	def test_the_uvs_are_as_they_were(self):
 		before, after = self.out["uvs"]
 		self.np.testing.assert_array_equal(after, before)
+
+
+WINDOW = r"""
+import json, sys
+sys.path.insert(0, %(here)r)
+import bpy
+import cockpit as d
+args = sys.argv[sys.argv.index("--") + 1:]
+
+
+def block(low, high):
+	# a closed box between two corners, each (FS, WL, BL)
+	vertices = [d.at(f, w, b) for f in (low[0], high[0]) for w in (low[1], high[1]) for b in (low[2], high[2])]
+	return vertices, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+
+
+# the camera an L: a bar across the eye's line to the glass's middle and a post
+# down from its starboard end, so its box holds room that is none of its own
+CAMERA = (block((234.9, 152.3, -1.0), (235.1, 152.5, 1.0)), block((234.9, 151.5, 0.8), (235.1, 152.3, 1.0)))
+out = {}
+for case, others, marked in (("camera", [], True), ("unmarked", [], False),
+		("inside", [block((234.95, 151.8, -0.2), (235.05, 152.0, 0.2))], True),   # in the camera's box, below its bar
+		("outside", [block((234.95, 151.0, -0.2), (235.05, 151.2, 0.2))], True)):   # below the box
+	c = d.assembled({"modules": {}}, False, False)
+	# the combiner a plate square to the jet's axis at FS 230, WL 150 to 158, BL -3 to 3: its middle WL 154
+	c.combiner = [[d.exported(d.at(230, w, b)) for w, b in ((158, -3), (158, 3), (150, 3), (150, -3))]]
+	for shape in CAMERA:
+		laid = c.piece("cockpit", shape)
+		if marked:
+			c.overlooked.add(laid)
+		c.camera += [d.exported(v) for v in shape[0]]
+	for shape in others:
+		c.piece("cockpit", shape)
+	row = c.window()[0]
+	out[case] = {"floor": row["floor"] / d.INCH + 105, "side": row["side"] / d.INCH}
+open(args[0], "w").write(json.dumps(out))
+"""
+
+
+class WindowTest(unittest.TestCase):
+	# cockpit.py Cockpit.window(): the HUD's window looks past the camera's own
+	# faces and no other, a part standing inside the camera's box cutting the
+	# view as one standing beside it does. The design eye (FS 250.7, WL 154.5)
+	# looks at a combiner at FS 230 past an L-shaped camera at FS 235; a part
+	# cuts the view where the line over its top forward corner meets the glass,
+	# the floor the last step (0.01 in) above that
+	@classmethod
+	def setUpClass(cls):
+		folder = Path(tempfile.mkdtemp(prefix="window"))
+		script, out = folder / "driver.py", folder / "out.json"
+		script.write_text(WINDOW % {"here": str(HERE)})
+		run = subprocess.run(["blender", "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(script), "--", str(out)],
+			capture_output=True, text=True, timeout=600)
+		if run.returncode:
+			raise AssertionError(run.stdout[-3000:] + run.stderr[-3000:])
+		cls.out = json.loads(out.read_text())
+
+	def test_the_window_looks_past_the_camera_to_the_foot_of_the_glass(self):
+		self.assertAlmostEqual(self.out["camera"]["floor"], 150.0, delta=0.02, msg=self.out)
+		self.assertAlmostEqual(self.out["camera"]["side"], 3.0, delta=0.02, msg=self.out)
+
+	def test_the_camera_unmarked_cuts_the_view_at_its_bar(self):
+		# the bar's top forward corner (FS 234.9, WL 152.5): the glass at WL 151.880
+		self.assertAlmostEqual(self.out["unmarked"]["floor"], 151.885, delta=0.01, msg=self.out)
+
+	def test_a_part_inside_the_cameras_box_cuts_the_view(self):
+		# its top forward corner (FS 234.95, WL 152.0): the glass at WL 151.214
+		self.assertAlmostEqual(self.out["inside"]["floor"], 151.219, delta=0.01, msg=self.out)
+
+	def test_a_part_beside_the_camera_cuts_the_view(self):
+		# its top forward corner (FS 234.95, WL 151.2): the glass at WL 150.163
+		self.assertAlmostEqual(self.out["outside"]["floor"], 150.168, delta=0.01, msg=self.out)
+
+
+class KeyTest(unittest.TestCase):
+	# The key the panels' bakes are kept under (cockpit.py keyed(), --keys):
+	# the same for the same layout; changed by a mesh the bakes' rays meet
+	# beside the panels (the HUD's combiner moved 0.1 in forward, the panels
+	# themselves unchanged); unchanged by what no bake sees (a legend's wording);
+	# written from a draft as from a painted build
+	CASES = {"base": lambda l: None, "again": lambda l: None, "draft": lambda l: None,
+		"combiner": lambda l: [p.__setitem__(0, p[0] - 0.1) for p in l["hud"]["glass"]["front"]["corners"]],
+		"legend": lambda l: l["modules"]["trial"]["parts"][0]["legends"][0].__setitem__(0, "2")}
+
+	@classmethod
+	def setUpClass(cls):
+		from concurrent.futures import ThreadPoolExecutor
+		cls.folder = Path(tempfile.mkdtemp(prefix="keys"))
+		with ThreadPoolExecutor(2) as pool:
+			cls.keys = dict(zip(cls.CASES, pool.map(cls.keyed, cls.CASES)))
+
+	@classmethod
+	def keyed(cls, name):
+		layout = json.loads(json.dumps(LAYOUT))
+		cls.CASES[name](layout)
+		where = cls.folder / name
+		where.mkdir()
+		(where / "layout.json").write_text(json.dumps(layout))
+		run = subprocess.run(["blender", "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(HERE / "cockpit.py"), "--",
+			str(where / "c.glb"), str(where / "c.json"), "--layout", str(where / "layout.json"), "--keys", str(where / "keys.json"), *(["--draft"] if name == "draft" else [])],
+			capture_output=True, text=True, timeout=600)
+		if run.returncode:
+			raise AssertionError(run.stdout[-3000:] + run.stderr[-3000:])
+		return json.loads((where / "keys.json").read_text())["cockpit"]
+
+	def test_the_same_layout_keys_the_same(self):
+		self.assertEqual(self.keys["again"], self.keys["base"])
+
+	def test_a_mesh_beside_the_panels_counts(self):
+		self.assertNotEqual(self.keys["combiner"], self.keys["base"])
+
+	def test_what_no_bake_sees_does_not_count(self):
+		self.assertEqual(self.keys["legend"], self.keys["base"])
+
+	def test_a_draft_writes_the_key_a_painted_build_bakes_under(self):
+		self.assertEqual(self.keys["draft"], self.keys["base"])
 
 
 class SimpleTest(unittest.TestCase):

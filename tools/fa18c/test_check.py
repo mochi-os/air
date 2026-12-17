@@ -193,6 +193,20 @@ class GeometryTest(unittest.TestCase):
 		(loop,) = check.loops(chain)
 		self.assertEqual([tuple(p) for p in loop], [(0, 0), (1, 0), (2, 0), (3, 0), (4, 0)])
 
+	def test_outside_reads_past_the_outermost_skin_not_a_surface_inside_it(self):
+		# a canopy's arch over a skin inside it whose top rises just above a
+		# part's waterline near the centreline (the skin under the canopy's
+		# bow): the part, inside the arch, stands outside nothing; one past
+		# the arch reads its distance past it, and one over the top its height
+		# over the top
+		def arc(radius, wl, degrees):
+			points = [[236.0, wl + radius * math.cos(math.radians(a)), radius * math.sin(math.radians(a))] for a in range(-degrees, degrees + 1, 5)]
+			return [p for pair in zip(points, points[1:]) for p in pair]
+		hull = np.array(arc(10.0, 150.0, 90) + arc(9.5, 149.5, 40))
+		self.assertEqual(check.outside(hull, np.array([[236.0, 158.9, 2.8], [236.0, 158.9, -2.8]])), 0.0)
+		self.assertAlmostEqual(check.outside(hull, np.array([[236.0, 158.9, 5.5]])), 5.5 - math.sqrt(100 - 8.9 ** 2), delta=0.05)
+		self.assertAlmostEqual(check.outside(hull, np.array([[236.0, 160.5, 0.0]])), 0.5)
+
 	def test_inverted_finds_a_closed_island_turned_inward(self):
 		# a box turned out passes, the same box turned in is found with its
 		# volume, and beside an outward one only the inward island counts,

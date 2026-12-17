@@ -49,6 +49,13 @@ describe('the HUD trim readout follows the PA law, not the gear', () => {
     expect(step(airborne(80, 'down'), 23, 0)).toBe(false) // and the latch stays cleared
   })
 
+  it('drops PA at once when AUTO is selected from HALF in the climb, as the core does (NATOPS 2.8.2.2.1)', () => {
+    const step = mirror()
+    expect(step({ grounded: true, speed: 0, cas: 0, gearTarget: 0 }, 0, 1)).toBe(true) // on the cat at HALF: the latch sets
+    expect(step(airborne(80, 'down'), 20, 1)).toBe(true) // climbing out on HALF: the switch keys the law
+    expect(step(airborne(75, 'up'), 21, 0)).toBe(false) // AUTO at 146 KCAS, slower than the latch's 180: up-and-away
+  })
+
   it('keeps PA for three seconds after the wheels, like the core rolling timer', () => {
     const step = mirror()
     expect(step({ grounded: true, speed: 60, cas: 60, gearTarget: 1 }, 0, 0)).toBe(true) // fast on the wheels: no latch, the timer runs

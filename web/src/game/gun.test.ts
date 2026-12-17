@@ -249,6 +249,22 @@ describe('the port', () => {
     expect(source).toMatch(/return \{ port:\{ x:station, y:height\+0\.04, z:0 \}, top, tip:box\.max\.x \};/)
   })
 
+  // Single player flies the rounds in the wasm's battle from this pose; the server fires from the airframe's gun
+  // position, the points file's muzzle, so the HUD's funnel and the tracers show where the rounds go.
+  it('is where the single-player rounds leave, the points file\'s muzzle in the body frame', () => {
+    const pose = new Function('THREE', 'fa18c_points', 'world_up', `const _body_right=new THREE.Vector3();\n${lift('MUZZLE')}\n${lift('battle_pose')}\nreturn battle_pose;`)(THREE, points, new THREE.Vector3(0, 1, 0)) as (st: object) => { position: { x: number; y: number; z: number } }
+    const [x, y, z] = points.points.gun.muzzle
+    const level = pose({ pos: { x: 10, y: 1000, z: -5 }, fwd: new THREE.Vector3(1, 0, 0), speed: 200 }).position
+    expect(level.x).toBeCloseTo(10 + x, 9)
+    expect(level.y).toBeCloseTo(1000 + y, 9)
+    expect(level.z).toBeCloseTo(-5 + z, 9)
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.3, 0.8, 0.5, 'YZX')) // banked, climbing and turned
+    const fwd = new THREE.Vector3(1, 0, 0).applyQuaternion(q), up = new THREE.Vector3(0, 1, 0).applyQuaternion(q), right = new THREE.Vector3(0, 0, 1).applyQuaternion(q)
+    const turned = pose({ pos: { x: 0, y: 0, z: 0 }, fwd, up, right, speed: 200 }).position
+    const want = new THREE.Vector3(x, y, z).applyQuaternion(q)
+    expect([turned.x, turned.y, turned.z].map((v, i) => v - want.getComponent(i)).every((d) => Math.abs(d) < 1e-9)).toBe(true)
+  })
+
   it('is where the tracers leave, the trail starts and the burst is recorded for the rig', () => {
     expect(source).toMatch(/const k=pool_spawn\(tracers\); if\(k<0\) break; const sp=gun_port\(st\);/)
     expect(source).toMatch(/\n\tspend\(fired\);\n\tst\.burst=\(st\.burst\|\|0\)\+fired; if\(fired>0\) gun_trail\(st,gun_port\(st\),fired,dt\);/)
