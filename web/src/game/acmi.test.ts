@@ -1425,11 +1425,12 @@ describe('stamp', () => {
   })
 
   it("records a single-player BVR joust's drawn start, and no other fight's", () => {
-    expect(stamp({ ...fight, opening: '9000|5000|250|30|120000' }).match.opening).toBe('9000|5000|250|30|120000')
-    expect(stamp({ ...fight, multiplayer: true, mode: 'joust', opening: '9000|5000|250|30|120000' }).match.opening).toBe('')
-    expect(stamp({ ...fight, mode: 'free', opening: '9000|5000|250|30|120000' }).match.opening).toBe('')
+    const opening = '9000|5000|250|270|30|-12|120000|45'
+    expect(stamp({ ...fight, opening }).match.opening).toBe(opening)
+    expect(stamp({ ...fight, multiplayer: true, mode: 'joust', opening }).match.opening).toBe('')
+    expect(stamp({ ...fight, mode: 'free', opening }).match.opening).toBe('')
     expect(stamp(fight).match.opening).toBe('') // a merge, or a BVR joust flown before the draw: acmi() drops it
-    expect(source).toMatch(/opening:\(cfg\.duel==="bvr"&&joust_start\)\?\[joust_start\.altitude\[0\],joust_start\.altitude\[1\],joust_start\.speed,joust_start\.flank\/D2R,joust_start\.apart,\(joust_start\.bearing\|\|0\)\/D2R\]/) // the line's bearing last (#295)
+    expect(source).toMatch(/opening:\(cfg\.duel==="bvr"&&joust_start\)\?\[joust_start\.altitude\[0\],joust_start\.altitude\[1\],joust_start\.speed\[0\],joust_start\.speed\[1\],joust_start\.flank\[0\]\/D2R,joust_start\.flank\[1\]\/D2R,joust_start\.apart,\(joust_start\.bearing\|\|0\)\/D2R\]/) // each end's own speed and flank (#319), the line's bearing last (#295)
   })
 
   it('names a multiplayer match by the mode the SERVER says it is', () => {

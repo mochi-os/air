@@ -303,7 +303,7 @@ let load_failure=null;   // why the first of the gate's own model downloads fail
 function load_failed(error){ if(!load_failure) load_failure=String((error&&error.message)||error); }
 const load_marks={}; let load_pending=[];   // loading-screen profiling: per-gate ready times + what is still pending (drawn under LOADING)   // flight-start LOADING screen: the sim + render hold until assets_ready(), and give up when one of the gate's own loads fails (load_failure, flight_failure) or 20 s pass with no byte arriving anywhere (load_progress) - a slow load holds as long as bytes keep coming
 let joust_side=1;   // which end of the merge the player drew this round (+1 = start west heading east); coin-flipped per joust start
-let joust_start=null;   // the BVR joust's drawn start (#46): each end's block (the player's first), the block speed, the flank, the separation and the line's bearing (#295); null for the merge
+let joust_start=null;   // the BVR joust's drawn start (#46): each end's block, speed and flank (the player's first, #319), the separation and the line's bearing (#295); null for the merge
 const sun_dir = new THREE.Vector3(0.45,0.42,-0.32).normalize();
 // Where the wind blows, a unit vector in the world's xz (x east, z south). The sea's waves and
 // foam and the clouds' streets and drift all follow it; one uniform object, shared by every
@@ -9769,7 +9769,7 @@ function recording_file(){
 	const {kind,match}=stamp({ multiplayer:MULTIPLAYER,
 		mode:MULTIPLAYER?welcome_mode():(cfg.task||""),
 		duel:cfg.duel||"", bandit:cfg.bandit||"", weapons:armed,
-		opening:(cfg.duel==="bvr"&&joust_start)?[joust_start.altitude[0],joust_start.altitude[1],joust_start.speed,joust_start.flank/D2R,joust_start.apart,(joust_start.bearing||0)/D2R].map(v=>Math.round(v)).join("|"):"",   // the BVR start drawn (#46): the player's block|the bandit's (m)|speed (m/s)|flank (deg)|separation (m)|the line's bearing from east toward +z (deg, #295) — i18n-format-ok: recording header data, not display text
+		opening:(cfg.duel==="bvr"&&joust_start)?[joust_start.altitude[0],joust_start.altitude[1],joust_start.speed[0],joust_start.speed[1],joust_start.flank[0]/D2R,joust_start.flank[1]/D2R,joust_start.apart,(joust_start.bearing||0)/D2R].map(v=>Math.round(v)).join("|"):"",   // the BVR start drawn (#46): the player's block|the bandit's (m)|the player's speed|the bandit's (m/s, #319)|the player's flank|the bandit's (deg, #319)|separation (m)|the line's bearing from east toward +z (deg, #295) — i18n-format-ok: recording header data, not display text
 		start:cfg.start||"", clouds:cfg.clouds||"", tod:cfg.tod||"", world:cfg.world||"", callsign:cfg.callsign||"",
 		cheats:cfg.cheats as Record<string,boolean>|undefined, effects:cfg.effects_quality as number|undefined, version:flight_version(), passes:passes_text(),
 		wind:(()=>{ const w=weather().wind, speed=Math.hypot(w.x,w.z); if(speed<0.1) return "calm";   // the vector points where the air goes: it comes from the reciprocal
@@ -12639,7 +12639,7 @@ function bvr_separation(){ if(bvr_apart>0) return bvr_apart;
 // the head-on block at the derivation's present figure, marked pending for
 // joust_drawn to draw once the core binds: the buffer is only a few kilometres,
 // so a start left on a stand-in figure could begin inside the round's reach.
-function bvr_opening(){ const apart=bvr_separation(), head={ altitude:[6096,6096], speed:272, flank:0, apart:apart||91700, bearing:0 };
+function bvr_opening(){ const apart=bvr_separation(), head={ altitude:[6096,6096], speed:[272,272], flank:[0,0], apart:apart||91700, bearing:0 };
 	if(DEV_MODE&&new URLSearchParams(location.search).get("opening")==="head") return apart?head:{ ...head, pending:true };
 	return joust_opening(Math.floor(Math.random()*2147483647))||{ ...head, pending:true }; }
 // joust_end picks the end a joust's pilot starts at, as joust_side counts it
@@ -12656,17 +12656,18 @@ function joust_end(bvr){ const b=joust_start?joust_start.bearing||0:0;
 	return bvr&&!MULTIPLAYER?(Math.cos(b)*CHART.x+Math.sin(b)*CHART.z<0?1:-1):Math.random()<0.5?1:-1; }
 // joust_heading is the heading an end of the joust starts on: along the line
 // toward the other end (side +1 along the bearing, east on the classic line),
-// turned the flank off it - the same way for both ends, so each sees the other
-// the same angle off its nose.
-function joust_heading(side){ const f=joust_start?joust_start.flank+(joust_start.bearing||0):0; return new THREE.Vector3(side*Math.cos(f),0,side*Math.sin(f)); }
+// turned that jet's own flank off it (#319: draw 0 the pilot's, 1 the
+// bandit's), so each sees the other its own angle off its nose.
+function joust_heading(side,draw){ const f=joust_start?joust_start.flank[draw]+(joust_start.bearing||0):0; return new THREE.Vector3(side*Math.cos(f),0,side*Math.sin(f)); }
 // joust_place puts both ends of the joust on joust_start - the pilot on the
-// first block, the bandit on the second - or on the merge ring when it is null.
-function joust_place(){ const bvr=!!joust_start; const reach=bvr?joust_start.apart/2:1.5*NM, pace=bvr?joust_start.speed:220;
+// first block, speed and flank, the bandit on the second - or on the merge
+// ring when it is null.
+function joust_place(){ const bvr=!!joust_start; const reach=bvr?joust_start.apart/2:1.5*NM;
 	const b=bvr?joust_start.bearing||0:0, ax=Math.cos(b), az=Math.sin(b);   // the line: drawn for BVR (#295), east-west for the merge
-	ownship.pos.set(-joust_side*reach*ax, bvr?joust_start.altitude[0]:4572, -joust_side*reach*az); ownship.fwd.copy(joust_heading(joust_side)); ownship.speed=pace;
+	ownship.pos.set(-joust_side*reach*ax, bvr?joust_start.altitude[0]:4572, -joust_side*reach*az); ownship.fwd.copy(joust_heading(joust_side,0)); ownship.speed=bvr?joust_start.speed[0]:220;
 	const r=new THREE.Vector3().crossVectors(ownship.fwd,world_up).normalize(); const u=new THREE.Vector3().crossVectors(r,ownship.fwd).normalize();
 	ownship.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ownship.fwd,u,r)); ownship.vel_dir.copy(ownship.fwd);
-	bandit.pos.set(joust_side*reach*ax, bvr?joust_start.altitude[1]:4572, joust_side*reach*az); bandit.fwd.copy(joust_heading(-joust_side)); bandit.speed=pace; }
+	bandit.pos.set(joust_side*reach*ax, bvr?joust_start.altitude[1]:4572, joust_side*reach*az); bandit.fwd.copy(joust_heading(-joust_side,1)); bandit.speed=bvr?joust_start.speed[1]:220; }
 // joust_drawn draws a single-player BVR joust's start that its spawn could not,
 // the core not having booted yet - a page's first mission - and puts both ends
 // on it, on the frame the core binds and before either jet has flown.
