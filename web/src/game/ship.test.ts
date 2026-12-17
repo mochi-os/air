@@ -204,6 +204,43 @@ describe('layout', () => {
     expect(surface(deck, [])).toEqual(deck)
   })
 
+  it('joins every outboard corner of a platform of more than four, wherever the outline begins', () => {
+    const deck: [number, number][] = [
+      [-100, -30],
+      [100, -30],
+      [100, 30],
+      [20.3, 30],
+      [18, 20],
+      [-2, 20],
+      [-4.3, 30],
+      [-100, 30],
+    ]
+    const platform: [number, number][] = [
+      [-2, 20],
+      [18, 20],
+      [20, 30.2],
+      [8, 31],
+      [-4, 30.2],
+    ]
+    const joined = [
+      [-100, -30],
+      [100, -30],
+      [100, 30],
+      [20.3, 30],
+      [20, 30.2],
+      [8, 31],
+      [-4, 30.2],
+      [-4.3, 30],
+      [-100, 30],
+    ]
+    // the last a platform whose inboard corners are its outline's last and first
+    for (const outline of [platform, [...platform].reverse(), [...platform.slice(3), ...platform.slice(0, 3)], [...platform.slice(1), platform[0]]]) {
+      expect(surface(deck, [{ number: 2, side: 'starboard', outline }])).toEqual(joined)
+      // the outline beginning at the notch's second corner, and ending at its first
+      expect(surface([...deck.slice(5), ...deck.slice(0, 5)], [{ number: 2, side: 'starboard', outline }])).toEqual([...joined.slice(7), ...joined.slice(0, 7)])
+    }
+  })
+
   it("refuses a platform that does not close a notch in the deck's outline", () => {
     const square: [number, number][] = [
       [-100, -30],

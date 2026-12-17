@@ -373,9 +373,9 @@ export function missing(c: Contract): string[] {
 // platforms out, as the model builds each one as a part of its own, so the
 // outline is notched where each one stands, its two inboard corners two of the
 // notch's corners; the platforms stand at deck level (none is driven down), and
-// a jet taxiing onto one must not fall through it. Each inboard corner gives
-// way to the outboard corner beside it on the platform, which closes the notch
-// and the narrow gap between the platform and its well's sides. A platform that
+// a jet taxiing onto one must not fall through it. The two inboard corners give
+// way to the platform's other corners, in order around its outboard side, which
+// closes the notch and the narrow gap between the platform and its well's sides. A platform that
 // does not close a notch so is refused, rather than leaving a hole in the deck.
 // The ship file writes a corner the deck and a platform share as one pair of
 // numbers, so a shared corner is the same numbers
@@ -390,11 +390,18 @@ export function surface(outline: Plan[], elevators: Contract['elevators']): Plan
     const at = inboard.map((q) => out.findIndex((p) => same(p, q)))
     if (!adjacent(on[0], on[1], m) || at.some((i) => i < 0) || !adjacent(at[0], at[1], out.length))
       throw new Error(`elevator ${e.number}'s platform does not close a notch in the deck's outline`)
-    inboard.forEach((_, k) => {
-      const next = e.outline[(on[k] + 1) % m]
-      out[at[k]] = next === inboard[1 - k] ? e.outline[(on[k] + m - 1) % m] : next
-    })
-    out = out.filter((p, i, all) => !same(p, all[(i + all.length - 1) % all.length]))
+    // i the inboard corner the deck's outline reaches first, j the other: the
+    // platform's other corners, walked from i away from j, take their place
+    const [i, j] = (at[0] + 1) % out.length === at[1] ? [0, 1] : [1, 0]
+    const step = (on[i] + 1) % m === on[j] ? m - 1 : 1
+    const around: Plan[] = []
+    for (let k = (on[i] + step) % m; k !== on[j]; k = (k + step) % m) around.push(e.outline[k])
+    if (at[j] === at[i] + 1) out.splice(at[i], 2, ...around)
+    else {
+      out.splice(at[i], 1, ...around) // the outline ends at i and begins at j
+      out.shift()
+    }
+    out = out.filter((p, n, all) => !same(p, all[(n + all.length - 1) % all.length]))
   }
   return out
 }

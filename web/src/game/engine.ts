@@ -8359,14 +8359,14 @@ function head_apply(dt){ if(!head_track) return;
 	if(fresh&&Math.abs(az)>0.05){ padlocked=false; look_home=false; } }   // a deliberate head turn takes the view back from padlock; a resting head leaves it alone
 */
 let padlocked=false, look_home=false;   // look-at-target (#243): a press of the look key latches the padlock - the head eases to the target fast and smoothly and follows it - and the next press, a manual look, a view reset, the target lost or the view left releases it and eases the head home. No helmet symbology: the user removed the JHMCS after three rounds — overlays never substituted for knowing your own jet
-let look_deck=false, look_last=null;   // look_deck: the padlock latched on where the jet will land (look_landing), not on a target: it holds that point until the jet is no longer landing, then moves on to the carrier on a carrier start (look_ship), or lets go without NO TARGET. look_last: what it followed on the last frame, so the carrier going as the jet lands on her lets go as quietly
+let look_deck=false, look_last=null;   // look_deck: the padlock latched on where the jet will land (look_landing), not on a target: it holds that point until the jet is no longer landing, then, still flying on a carrier start (look_ship), moves on to what look_target watches there (a designation, else the carrier), or lets go without NO TARGET. look_last: what it followed on the last frame, so the carrier going as the jet lands on her lets go as quietly
 // look_press works the look key in the first-person views: latch on the target, or release.
 // latch sets the padlock and records the change.
 function latch(on,source){ if(padlocked===on) return; padlocked=on; view_note("padlock",on?"on":"off",source); }
 // look_acquire chooses what a latching padlock watches: landing, where the jet will land (look_landing), else the
 // target (look_target). False with neither. look_watched is what it follows on a frame, null once that is gone.
 function look_acquire(){ look_last=null; look_deck=!!look_landing(); return look_deck||!!look_target(); }
-function look_watched(){ return look_deck?look_landing()||look_ship():look_target(); }
+function look_watched(){ return look_deck?look_landing()||(look_ship()&&look_target()):look_target(); }
 function look_press(source){ if(cfg.view!=="hud"&&cfg.view!=="cockpit") return;
 	if(crash_t>0) return;   // no jet to look from: a press over the fireball neither latches nor says NO TARGET
 	if(padlocked){ latch(false,source); look_home=true; return; }
@@ -10982,7 +10982,8 @@ function playback_arm(text){
 	carrier_place(chart_point(HOME.sea(CHART.x,CHART.z).point),Math.PI/2-CHART.yaw);   // a recording made before the ship sailed has none in it: it lay where the map charts it
 	playback=playback_parse(text); playback_rate=1; playback_follow=false; playback_compressed=/,Compression=(?!1(?![\d.]))/.test(text); playback_expect=null; playback_clock=0; playback_spool=0; playback_heard=-1; playback_stores=""; playback_rails=[-1,-1,null]; playback_ends=playback_deaths(playback); playback_ended=0; playback_absent=false;
 	const info=playback.information;
-	if(info.Match_start) cfg.start=info.Match_start;
+	const start=info.Match_multiplayer==="1"||info.Match_task==="joust"?"joust":info.Match_start;   // a joust or a match began at the merge or its spawn, whatever the Start selector held as it was recorded
+	if(start) cfg.start=start;
 	if(info.Match_tod) cfg.tod=info.Match_tod;
 	if(info.Match_clouds) cfg.clouds=info.Match_clouds;
 	cfg.task="free"; cfg.record=false; cfg.cheats={}; }
@@ -12181,11 +12182,13 @@ function reset_ownship(){
 // ============================================================================ camera
 // look_target: what the look-at-target key watches. On a carrier start, the carrier
 // (look_ship) until the pilot designates a jet with the radar (hud_target), and the
-// carrier again once that designation drops. Otherwise single player, the bandit
-// while the duel stands; multiplayer, the nearest remote not on my team (any remote
-// in a teamless furball). Null means nothing to watch.
+// carrier again once that designation drops. Otherwise in a replay, the designation
+// it recorded; single player, the bandit while the duel stands; multiplayer, the
+// nearest remote not on my team (any remote in a teamless furball). Null means
+// nothing to watch.
 function look_target(){
 	if(carrier_start()) return hud_target()||look_ship();
+	if(playback) return hud_target();
 	if(!MULTIPLAYER) return (has_enemy&&bandit.group&&bandit.group.visible)?bandit:null;
 	if(!net) return null;
 	const mine=net.teams.get(net.slot)||"";

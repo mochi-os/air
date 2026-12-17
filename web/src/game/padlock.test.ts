@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
 import { recent, told } from './fate'
+import { acmi, stamp } from './acmi'
+import { deaths, parse } from './playback'
 
 // The look-at-target key (#243): a press latches the padlock and the head
 // follows the target; the next press, a manual look, a view reset, losing the
@@ -49,7 +51,7 @@ function fireball<T>(body: string): T {
   return new Function('THREE', 'told', 'recent', `const cfg={ view:"hud", callsign:"", task:"joust", start:"case1" }, own_damaged=-1, BANDIT="Bandit", PIT_REST=0, _look_d=new THREE.Vector3(), notices=[];
     const ownship={ pos:new THREE.Vector3(), fwd:new THREE.Vector3(1,0,0), up:new THREE.Vector3(0,1,0), right:new THREE.Vector3(0,0,1), group:{ visible:true }, speed:200, fate:undefined };
     const bandit={ pos:new THREE.Vector3(1000,0,-1000), group:{ visible:true } }, remotes=new Map(), net=null;
-    let padlocked=false, look_home=false, head_az=0, head_el=0, gaze=1, crash_t=0, own_written=true, own_killer="", own_deaths=0, own_wreck=0, has_enemy=true, MULTIPLAYER=false, sim_time=5, view_events=[];
+    let padlocked=false, look_home=false, head_az=0, head_el=0, gaze=1, crash_t=0, own_written=true, own_killer="", own_deaths=0, own_wreck=0, has_enemy=true, MULTIPLAYER=false, playback=null, sim_time=5, view_events=[];
     const notice=(m)=>notices.push(m), translate=(m)=>m, feed=()=>{}, explosion_at=()=>{}, look_landing=()=>null;
     const missiles=[], own_aloft=0, burning_stores=()=>[], audio_remote_drop=()=>{}, DEV_MODE=false; let mission_done=false;   // nothing of the pilot's left flying: the bandit stands down at the crash (joust_pending)
     ${lift('lethal')}
@@ -210,6 +212,20 @@ describe('the look-at-target key on a carrier start', () => {
     expect({ ...s, az: s.az.map(degrees) }).toEqual({ deck: true, az: [-45, 45], padlocked: true, notices: [] })
     expect(aboard('cfg.start="final"; landing={ pos:new THREE.Vector3(1000,0,1000) }; look_press(); frames(60); landing=null; frames(1); return { padlocked, notices };')).toEqual({ padlocked: false, notices: [] }) // no carrier to move on to from a field's final
   })
+  it('follows a designation made after it moved on from where the jet will land to the carrier, and on a field lets go with a jet about', () => {
+    const s = aboard<{ az: number[]; padlocked: boolean; notices: string[] }>(`has_enemy=true; landing={ pos:new THREE.Vector3(1000,0,1000) }; look_press(); frames(120); landing=null; frames(120); const az=[head_az];
+      designated="bandit"; frames(120); az.push(head_az); designated=-1; frames(120); az.push(head_az); return { az, padlocked, notices };`)
+    expect({ ...s, az: s.az.map(degrees) }).toEqual({ az: [45, -45, 45], padlocked: true, notices: [] })
+    expect(aboard('cfg.start="final"; has_enemy=true; landing={ pos:new THREE.Vector3(1000,0,1000) }; look_press(); frames(60); landing=null; frames(1); return { padlocked, notices };')).toEqual({ padlocked: false, notices: [] })
+    for (const landed of ['ownship.grounded=true', 'ownship.trapped=true']) { // landed on her, a designation standing: let go as quietly as without one
+      expect(aboard(`has_enemy=true; designated="bandit"; landing={ pos:new THREE.Vector3(1000,0,1000) }; look_press(); frames(60); landing=null; ${landed}; frames(1); return { padlocked, notices };`), landed).toEqual({ padlocked: false, notices: [] })
+    }
+  })
+  it('follows the designation a replay recorded, on a start that is no carrier start', () => {
+    const s = aboard<{ padlocked: boolean; az: number; notices: string[] }>('cfg.start="joust"; playback={}; remotes.set(7, bandit); designated=7; look_press(); frames(120); return { padlocked, az:head_az, notices };')
+    expect({ ...s, az: degrees(s.az) }).toEqual({ padlocked: true, az: -45, notices: [] })
+    expect(aboard('cfg.start="joust"; playback={}; look_press(); return { padlocked, notices };')).toEqual({ padlocked: false, notices: ['NO TARGET'] })
+  })
   it('lets go of the carrier quietly when the jet lands on her or is trapped, and has nothing to watch on her deck or with no ship', () => {
     for (const landed of ['ownship.grounded=true', 'ownship.trapped=true']) {
       expect(aboard(`look_press(); frames(60); ${landed}; frames(1); return { padlocked, notices };`), landed).toEqual({ padlocked: false, notices: [] })
@@ -259,5 +275,31 @@ describe('where the look-at-target key looks landing', () => {
     expect(look('ownship.gearTarget=1; return at();')).toBeNull()
     expect(look('ownship.grounded=true; return at();')).toBeNull()
     expect(look('ownship.trapped=true; return at();')).toBeNull()
+  })
+})
+
+// replayed arms a replay of a recording, the menu's own start on Case I as the replay page opens, and answers what the
+// engine then takes the start for. header is a recording's header as the recorder stamps it, with the Start selector at start.
+const header = (multiplayer: boolean, mode: string, start: string) =>
+  acmi([], new Date('2026-12-16T10:00:00Z'), 'Mochi Air: flight', stamp({ multiplayer, mode, duel: '', bandit: '', weapons: 'guns', start, clouds: '', tod: '',
+    world: multiplayer ? 'midway' : '', callsign: '', cheats: undefined, effects: undefined, version: 1, stick: '', mapping: '', axes: 0, buttons: 0, unreachable: '' }).match)
+function replayed(text: string): { start: string; carrier: boolean } {
+  return new Function('playback_parse', 'playback_deaths', 'text', `const cfg={ task:"free", start:"case1" };
+    const CHART={ x:0, z:0, yaw:0 }, HOME={ sea:()=>({ point:null }) }, chart_point=(p)=>p, carrier_place=()=>{};
+    let playback=null, playback_rate=0, playback_follow=false, playback_compressed=false, playback_expect=null, playback_clock=0, playback_spool=0, playback_heard=0, playback_stores="", playback_rails=null, playback_ends=null, playback_ended=0, playback_absent=false;
+    ${lift('playback_arm')}
+    ${lift('mission_start')}
+    ${lift('recovery_start')}
+    ${lift('carrier_start')}
+    playback_arm(text); return { start:mission_start(), carrier:carrier_start() };`)(parse, deaths, text)
+}
+
+describe('a replay', () => {
+  it('starts where the flight began: a free flight at its start, a joust or a match at the merge whatever the selector held', () => {
+    expect(replayed(header(false, 'free', 'case1'))).toEqual({ start: 'case1', carrier: true })
+    expect(replayed(header(false, 'free', 'air'))).toEqual({ start: 'air', carrier: false })
+    expect(replayed(header(false, 'joust', 'case1'))).toEqual({ start: 'joust', carrier: false })
+    expect(replayed(header(true, 'furball', 'case1'))).toEqual({ start: 'joust', carrier: false })
+    expect(replayed(acmi([], new Date('2026-09-25T10:00:00Z'), 'Mochi Air: flight', { start: 'deck' }))).toEqual({ start: 'deck', carrier: true }) // a recording from before the task was written
   })
 })
