@@ -313,7 +313,7 @@ describe('every jet, every frame', () => {
     const contrails = new Set<Rig>()
     const made = { rigs: 0 }
     const body = `let sim_time=0, crash_t=0, presenting=true; const _shape={}; const jets_all=()=>[...new Set([ownship,bandit,...remotes.values()])];
-      let frame_rt=null; ${lift('frame_height')}\n${lift('contrail_air')}\n${lift('contrail_band')}\n${lift('contrail_shape')}\n${lift('contrail_lay')}\n${lift('contrail_vertices')}\n${lift('_engines')}\n${lift('contrail_engines')}\n${lift('contrail_effects')}
+      let frame_target=null; ${lift('frame_height')}\n${lift('contrail_air')}\n${lift('contrail_band')}\n${lift('contrail_shape')}\n${lift('contrail_lay')}\n${lift('contrail_vertices')}\n${lift('_engines')}\n${lift('contrail_engines')}\n${lift('contrail_effects')}
       return { run:contrail_effects, clock:(t)=>{ sim_time=t }, crash:(t)=>{ crash_t=t } };`
     const w = new Function('ownship', 'bandit', 'remotes', 'scene', 'camera', 'renderer', 'contrails', 'presented', 'body_offset', 'nozzle', 'wrap_axis', 'contrail_rig', body)(
       own, bandit, remotes, scene, { position: { x: 0, y: 0, z: 0 }, fov: 45 }, { domElement: { height: HEIGHT } }, contrails, (st: Jet) => st.pos, offset, nozzle, (v: number) => v,

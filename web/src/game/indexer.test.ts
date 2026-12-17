@@ -898,13 +898,15 @@ describe('the cockpit pointer', () => {
  
     // the sight lines are cast once for a pointer, head and zoom, and again when any of them moves; a move of the
     // cockpit's pose alone (the stick, a lever) carries the marked ring with its grip, casting none (#23)
-    const picks = (found: Record<string, unknown> | null, follows: boolean) => new Function('found', 'follows', `const running=true, game_paused=false, playback=null, devicePixelRatio=1, HW=1280, HH=760, cfg={ view:"cockpit" }, pit_new={ fitted:{}, pose:0 }, cockpit_cam={}, hctx={ save(){}, restore(){}, setTransform(){}, beginPath(){}, stroke(){}, arc(){} };
+    const picks = (found: Record<string, unknown> | null, follows: boolean | boolean[]) => new Function('found', 'follows', `const running=true, game_paused=false, playback=null, devicePixelRatio=1, HW=1280, HH=760, cfg={ view:"cockpit" }, pit_new={ fitted:{}, pose:0 }, cockpit_cam={}, hctx={ save(){}, restore(){}, setTransform(){}, beginPath(){}, stroke(){}, arc(){} };
       let head_az=0, head_el=0, view_zoom=1, n=0; const followed=[], pointer={ x:400, y:300, screen:null, seen:[NaN,NaN,NaN,NaN,NaN,NaN], mark:null }, pointer_shown=()=>true;
-      const pit_pick=()=>{ n++; return found&&{ ...found }; }, pit_follow=(f,camera,width,height,grip)=>{ followed.push([f===pit_new.fitted, camera===cockpit_cam, width, height, grip]); return follows?{ x:3, y:4, radius:7, name:grip }:null; };
+      const pit_pick=()=>{ n++; return found&&{ ...found }; }, pit_follow=(f,camera,width,height,grip)=>{ followed.push([f===pit_new.fitted, camera===cockpit_cam, width, height, grip]); return (Array.isArray(follows)?follows[followed.length-1]:follows)?{ x:3, y:4, radius:7, name:grip }:null; };
       ${decl('const MARK_SMALLEST=')}${top('pointer_draw')}
       const seen=[], screens=[]; const frame=(f)=>{ f(); pointer_draw(); seen.push(n); screens.push(pointer.screen); };
       frame(()=>{}); frame(()=>{}); frame(()=>{ pointer.x=401; }); frame(()=>{ head_az=0.1; }); frame(()=>{ head_el=0.1; }); frame(()=>{ view_zoom=2; });
-      frame(()=>{ pit_new.pose++; }); const carried=pointer.mark&&{ ...pointer.mark }; frame(()=>{}); frame(()=>{ pointer.x=402; });
+      frame(()=>{ pit_new.pose++; }); const carried=pointer.mark&&{ ...pointer.mark }; frame(()=>{});
+      if(Array.isArray(follows)) for(let i=1;i<follows.length;i++) frame(()=>{ pit_new.pose++; });
+      frame(()=>{ pointer.x=402; });
       return { seen, followed, carried, screens:screens.slice(5) };`)(found, follows)
     const gear = { x: 1, y: 2, radius: 9, name: 'gear_handle', grip: 'gear_handle_pull' } // a family's member (pit_pick): the ring its grip's
     expect(picks(gear, true)).toEqual({
@@ -916,6 +918,9 @@ describe('the cockpit pointer', () => {
     expect(picks({ x: 1, y: 2, radius: 9, name: 'master_arm' }, true).followed).toEqual([[true, true, 1280, 760, 'master_arm']]) // a lone control, by its own name
     const gone = picks(gear, false) // its grip gone behind the camera: no ring
     expect([gone.carried, gone.screens]).toEqual([null, [[1, 2, 9], null, null, [1, 2, 9]]])
+    const back = picks(gear, [false, true]) // its grip out of sight for a frame, then back: the ring comes back with it
+    expect(back.followed.map((f: unknown[]) => f[4])).toEqual(['gear_handle_pull', 'gear_handle_pull'])
+    expect(back.screens).toEqual([[1, 2, 9], null, null, [3, 4, 7], [1, 2, 9]])
     expect(picks(null, true).followed).toEqual([]) // no ring, nothing to follow
   })
 
@@ -947,7 +952,7 @@ describe('the cockpit pointer', () => {
   })
 
   it('looks for the target as a click does, and a click reaches a display\'s picture only past the rings', () => {
-    expect(top('pointer_draw')).toMatch(/pointer\.mark=pit_pick\(pit_new\.fitted,pointer\.x,pointer\.y\); \}\n\telse if\(s\[5\]!==pit_new\.pose\)\{[^\n]*\n[^\n]*\n\tconst r=pointer\.mark; if\(!r\) return;/)
+    expect(top('pointer_draw')).toMatch(/const m=pit_pick\(pit_new\.fitted,pointer\.x,pointer\.y\); pointer\.mark=m; pointer\.held=m&&\{ name:m\.name, grip:m\.grip \}; \}\n\telse if\(s\[5\]!==pit_new\.pose\)\{[^\n]*\n[^\n]*\n\tconst r=pointer\.mark; if\(!r\) return;/)
     expect(top('pit_click')).toMatch(/const r=pit_pick\(f,e\.clientX,e\.clientY\);/) // f: pit_new.fitted
     expect(pit_click({ button: 0, clientX: 300, clientY: 200 }, true)).toEqual({ worked: [[true, 'ring', -1]], cast: 0 }) // the ring's control, and no picture under it
     expect(pit_click({ button: 0, clientX: 300, clientY: 200 }, false)).toEqual({ worked: [], cast: 1 }) // the TDC on the attack format and the grid (#30)
@@ -1212,7 +1217,7 @@ describe('the seat\'s height', () => {
     for (const shadows of [true, false]) for (const mirrors of [true, false]) {
       const w = warm({ shadows, mirrors }), label = `shadows ${shadows} mirrors ${mirrors}`
       const jet = w.passes.filter((p) => p.scene === 'jet'), sharp = w.passes.filter((p) => p.scene !== 'jet')
-      expect(w.passes.map((p) => p.scene), label).toEqual([...(mirrors ? ['jet', 'jet'] : []), 'jet', 'mask', 'copy'])
+      expect(w.passes.map((p) => p.scene), label).toEqual([...(mirrors ? ['jet', 'jet', 'jet', 'jet'] : ['jet']), 'mask', 'copy'])
       for (const p of w.passes) {
         expect(new Set(p.lights).size, label).toBe(p.lights.length) // each light counted once
         expect(p.shown, label).toEqual([true, true, true, true, false, false]) // shown as the cockpit view shows it: its cockpit, not the stand-in or the pane
@@ -1223,13 +1228,16 @@ describe('the seat\'s height', () => {
         expect(new Set(p.materials), label).toEqual(new Set([w.exterior, w.panel, w.seat, w.glow, k === 0 ? w.glass : w.live])) // the meshes it can draw, the faces glass, then live
         expect(new Set(p.lights), label).toEqual(new Set([w.sun, w.sky, w.emergency])) // the world's sun before the cockpit's swaps in
       }
-      const pit = jet[jet.length - 1]
-      expect([pit.camera, pit.into, pit.planes], label).toEqual([w.cockpit_cam, null, 0]) // keyed as the canvas, as frame_rt is; no planes
-      expect(new Set(pit.materials), label).toEqual(new Set([w.exterior, w.panel, w.seat, w.glow, mirrors ? w.live : w.glass])) // the cockpit's every mesh, its lamps unlit too; never a part the jet hides, the distant stage or the world
-      expect(pit.suns, label).toEqual(shadows ? [false, true] : [true, false]) // the cockpit's own sun where it casts shadows (pit_new_light)
-      expect(new Set(pit.lights), label).toEqual(new Set([shadows ? w.pit_sun : w.sun, w.sky, w.flood, w.gunlight, w.emergency]))
+      const pits = jet.slice(mirrors ? 2 : 0) // the faces live, then their glass, which the view shows until its first reflection stands
+      expect(pits.length, label).toBe(mirrors ? 2 : 1)
+      for (const [k, pit] of pits.entries()) {
+        expect([pit.camera, pit.into, pit.planes], label).toEqual([w.cockpit_cam, null, 0]) // keyed as the canvas, as frame_target is; no planes
+        expect(new Set(pit.materials), label).toEqual(new Set([w.exterior, w.panel, w.seat, w.glow, mirrors && k === 0 ? w.live : w.glass])) // the cockpit's every mesh, its lamps unlit too; never a part the jet hides, the distant stage or the world
+        expect(pit.suns, label).toEqual(shadows ? [false, true] : [true, false]) // the cockpit's own sun where it casts shadows (pit_new_light)
+        expect(new Set(pit.lights), label).toEqual(new Set([shadows ? w.pit_sun : w.sun, w.sky, w.flood, w.gunlight, w.emergency]))
+      }
       expect(sharp.map((p) => [p.camera, p.into, p.planes, p.materials]), label).toEqual([[w.cockpit_cam, null, 0, [w.marker]], [w.glare_view, null, 0, [w.copier]]]) // sharp_pass's stencil and copy
-      expect(w.log, label).toEqual(mirrors ? ['live cockpit false 2', 'targets', 'faces true', `stand 3`, 'faces false'] : ['live cockpit false 2', 'stand 1'])
+      expect(w.log, label).toEqual(mirrors ? ['live cockpit false 2', 'targets', 'faces true', 'faces false', `stand 4`, 'faces false'] : ['live cockpit false 2', 'stand 1'])
       expect([w.scene.children.indexOf(w.g), w.g.visible, w.root.visible, w.body.visible, w.wing.visible, w.nose.visible, w.canopy.visible, w.flame.visible, w.sun.visible, w.pit_sun.visible, w.face.material], label)
         .toEqual([4, false, false, true, true, true, true, false, true, false, w.glass]) // all put back
       expect(w.lamp.visible, label).toBe(false)

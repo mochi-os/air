@@ -449,7 +449,7 @@ describe('the LEX ropes', () => {
       'VAPOUR_LEX',
       'ROPE_ROWS',
       'ROPE_SIDES',
-      `let frame_rt=null;\n${['frame_height', 'rope_fill', 'vapour_burst', 'vapour_thin', 'vapour_point', 'vapour_core', 'vapour_ropes'].map(lift).join('\n')}\nreturn { rope_fill, vapour_burst, vapour_point, vapour_core, vapour_ropes };`
+      `let frame_target=null;\n${['frame_height', 'rope_fill', 'vapour_burst', 'vapour_thin', 'vapour_point', 'vapour_core', 'vapour_ropes'].map(lift).join('\n')}\nreturn { rope_fill, vapour_burst, vapour_point, vapour_core, vapour_ropes };`
     )(
       THREE,
       D2R,
@@ -1132,8 +1132,9 @@ describe("the puffs' shader", () => {
   const make_points = new Function(
     'THREE',
     'scene',
+    'attenuate',
     `${lift('make_points')}\nreturn make_points;`
-  )(THREE, { add: () => {} }) as (
+  )(THREE, { add: () => {} }, (material: THREE.PointsMaterial) => material) as (
     max: number,
     size: number,
     additive: boolean,

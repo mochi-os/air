@@ -7650,11 +7650,13 @@ def cockpit():
 	hull = built(["fuselage", "canopy", "windscreen"])
 	clear = LAYOUT["cockpit"]["clear"]
 
-	def limit(v):
+	def limit(v, clear, outermost):
+		# the wall's buttline at the vertex's station and waterline, less
+		# `clear`: the first skin out from the centreline, or the last
 		hits = crossings(hull, Vector((v.x, 0.0, v.z)), Vector((0.0, 1.0 if v.y > 0 else -1.0, 0.0)))
-		return max(hits[0] - clear, 0.0) * INCH if hits else None
+		return max(hits[-1 if outermost else 0] - clear, 0.0) * INCH if hits else None
 
-	def held(vertices, faces):
+	def held(vertices, faces, clear, outermost=False):
 		# a large piece (a console, a panel: more than layout.cockpit's
 		# trimmed across) trimmed at the wall vertex by vertex; a small one
 		# (a knob, a box) moved inboard whole by its furthest vertex's
@@ -7676,7 +7678,7 @@ def cockpit():
 		for members in islands.values():
 			points = [out[i] for i in members]
 			span = max((max(p[k] for p in points) - min(p[k] for p in points)) for k in range(3))
-			limits = [limit(p) for p in points]
+			limits = [limit(p, clear, outermost) for p in points]
 			if span > LAYOUT["cockpit"]["trimmed"] * INCH:
 				for i, p, m in zip(members, points, limits):
 					if m is not None and abs(p.y) > m:
@@ -7699,7 +7701,13 @@ def cockpit():
 			faces += [tuple(base + i for i in f) for f in fs]
 			finishes += fi if material == "cockpit" else ["screen"] * len(fs)
 		if group == "fixed":
-			vertices = held(vertices, faces)
+			vertices = held(vertices, faces, clear)
+		else:
+			# what the canopy carries, shut, held inside the canopy's own
+			# skin, which the canopy's bow frame follows a fixed step in from
+			# the bow line where the skin's step narrows at its feet; the
+			# skin under the canopy's edge lies inside it, so the outermost
+			vertices = held(vertices, faces, 0.0, outermost=True)
 		if faces:
 			node(name, parent=parent, mesh=(vertices, faces), paint="cockpit", uvs=[detailed.swatch(f) for f in finishes])
 	glass = groups.get("fixed", {}).get("glass")
@@ -7884,8 +7892,8 @@ def jet_key(parts, frames):
 	# the glass the occlusion's rays pass through (its see-through share, its
 	# colour and its index), which lights what lies under the canopy
 	key.add(sorted([name, list(COLOURS[name]), INDEX] for name in GLASS))
-	key.add(BAKE_MARGIN)
-	key.code(bakes, detailed.banded, baking, kinds, texels, stencil_islands, stencil_texel, flattened, unfolded, coarsened, posed, interp, exposed, closes, built)
+	key.add(MARGIN)
+	key.code(bakes, detailed.banded, baking, kinds, detailed.texels, stencil_islands, stencil_texel, flattened, unfolded, coarsened, posed, interp, exposed, closes, built)
 	return key
 
 
@@ -8019,7 +8027,7 @@ def paint(directory, folder=None):
 	for o in stored:
 		o.hide_render = True
 	frames = stencil_frames()
-	keys = jet_key(parts, frames), store_key(stored, parts), pilot_key(), simple_key()
+	keys = jet_key(parts, frames), store_key(stored, parts), pilot_key(), Simple.key()
 	image = bpy.data.images.new("paint", ATLAS, ATLAS, alpha=False)
 	for m in MATERIALS.values():
 		nodes = m.node_tree.nodes
@@ -8052,7 +8060,7 @@ def paint(directory, folder=None):
 			m.node_tree.nodes.remove(next(n for n in m.node_tree.nodes if n.type == "TEX_IMAGE"))
 	paint_stores(stored, keys[1], folder)
 	paint_pilot(keys[2], folder)
-	paint_simple(keys[3], folder)
+	Simple.paint(keys[3], folder)
 
 
 def atlas(baked, lent):
@@ -8220,7 +8228,7 @@ def baking(parts):
 # open shadows the belly it is stowed against
 OPENED = {"gear.doors": 1.0, "gear.nose": 1.0, "gear.main": 1.0, "speedbrake": 1.0, "probe": 1.0}
 OPEN_REACH = 24.0   # inches: the ambient occlusion's reach on what stands open
-BAKE_MARGIN = 6   # texels the bakes extend each island by, past its faces
+MARGIN = 6   # texels the bakes extend each island by, past its faces
 # The thin fittings standing off the skin, whose own share of the ambient
 # occlusion is taken back off the skin round them (unshade()): wholly within
 # THIN_NEAR of one, easing to none at THIN_REACH, inches
@@ -8431,10 +8439,10 @@ def bakes(parts, frames):
 	scene.cycles.device = "CPU"
 	# each pass a band of the atlas's rows at a time (banded()), its margin
 	# EXTEND: what lies across a seam is on another island, in another band
-	scene.render.bake.margin, scene.render.bake.margin_type = BAKE_MARGIN, "EXTEND"
+	scene.render.bake.margin, scene.render.bake.margin_type = MARGIN, "EXTEND"
 
 	def band(whole, run, data=True):
-		return detailed.banded([whole], targets, ATLAS, BAKE_MARGIN, run, data=data)
+		return detailed.banded([whole], targets, ATLAS, MARGIN, run, data=data)
 
 	# which texels are the nozzles' flaps and which are seen open only: each
 	# face's kind (kinds()), emitted below
@@ -8554,14 +8562,7 @@ def paint_stores(stored, key, folder=None):
 	# seeing no edge there (finish.bleed()); grey past them
 	out, painted = finish.bleed(out, covered)
 	out[~painted] = grey
-	from PIL import Image
-	import tempfile
-	path = Path(tempfile.mkdtemp()) / "stores.jpg"
-	Image.fromarray((out[::-1] * 255 + 0.5).astype(np.uint8)).save(path, "JPEG", quality=QUALITY, subsampling=0)
-	image = bpy.data.images.load(str(path))
-	image.pack()
-	image.name = "stores"
-	target.image = image
+	target.image = packed((out[::-1] * 255 + 0.5).astype(np.uint8), "stores")
 	links.new(target.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
 
 
@@ -8656,7 +8657,7 @@ def pilot_seated():
 def swatched(o):
 	# Each face's finish, read off the swatch its UVs stand on
 	# (detailed.swatch()): its swatch's place in the grid, from 1, which is the
-	# finish's index in the finishes' order. paint_simple() and paint_pilot()
+	# finish's index in the finishes' order. Simple.paint() and paint_pilot()
 	# lay it on the faces as the attribute `finish` the bakes read, so their
 	# keys take it too: a part given another finish bakes again
 	grid = detailed.GRID
@@ -8741,100 +8742,112 @@ def pilot_bakes(o, seated, size, target):
 	return {"finish": surface, "where": where, "occlusion": occlusion}
 
 
-def simple_parts():
-	# The simple cockpit's meshes its own atlas covers (paint_simple())
-	return [NODES[n] for n in ("cockpit_panels", "cockpit_canopy") if n in NODES]
-
-
-def simple_spec():
-	# The simple cockpit's paint: the detailed cockpit's (layout.panel paint)
-	# at its own atlas's size (layout.cockpit paint)
-	return {**LAYOUT["panel"]["paint"], **LAYOUT["cockpit"]["paint"]}
-
-
-def simple_key():
-	# The simple cockpit's bakes' key: its faces, the pilot's within the
-	# occlusion's reach of them, the numbers its bakes read and the code that
-	# unwraps and bakes
-	spec = simple_spec()
-	parts = simple_parts()
-	key = cache.Key("simple")
-	key.meshes(parts)
-	key.surroundings(parts, [NODES["pilot"]] if "pilot" in NODES else [], spec["reach"] * INCH, INCH)
-	key.add({k: spec[k] for k in ("atlas", "margin", "reach", "cavity", "bevel", "samples")})
-	key.add([[o.name, swatched(o)] for o in sorted(parts, key=lambda o: o.name)], sorted(detailed.FINISHES))
-	key.code(simple_bakes, detailed.maps, detailed.banded, baking, texels, swatched)
-	return key
-
-
-def simple_bakes(parts, spec, target):
-	# The simple cockpit's UVs, one atlas over its meshes (Blender's smart
-	# projection, its islands cut at 60 degrees, packed), and its maps
-	# (cockpit.py maps()), its occlusion cast by itself and the pilot alone
-	scene = bpy.context.scene
-	bpy.ops.object.select_all(action="DESELECT")
-	for o in parts:
-		o.select_set(True)
-	bpy.context.view_layer.objects.active = parts[0]
-	bpy.ops.object.mode_set(mode="EDIT")
-	bpy.ops.mesh.select_all(action="SELECT")
-	bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.0, scale_to_bounds=False)
-	bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", scale=True, margin_method="FRACTION", margin=spec["margin"] / spec["atlas"], shape_method="AABB")
-	bpy.ops.object.mode_set(mode="OBJECT")
-	shown = {*parts, *([NODES["pilot"]] if "pilot" in NODES else [])}
-	hidden = {x: x.hide_render for x in scene.objects}
-	for x in scene.objects:
-		x.hide_render = x not in shown
-
-	def run(kind):
-		with baking(parts):
-			bpy.ops.object.bake(type=kind, normal_space="TANGENT", use_clear=True, margin=spec["margin"], margin_type="EXTEND")
-	try:
-		return detailed.maps(OWN["cockpit"], spec, target, run, parts)
-	finally:
-		for x, was in hidden.items():
-			x.hide_render = was
-
-
-def paint_simple(key, folder=None):
-	# The simple cockpit's own atlas (layout.cockpit paint) in place of the
-	# detailed cockpit's swatches it wore: each face's finish read off the
-	# swatch its UVs stand on (detailed.swatch()), the bakes from the cache
-	# folder when it holds an entry under the key (simple_key()), painted as
-	# the detailed cockpit's panels are (cockpit.py painted()), as JPEG
-	spec = simple_spec()
-	parts = simple_parts()
-	if not parts:
-		return
-	names = sorted(detailed.FINISHES)
-	for o in parts:
-		faces = swatched(o)
-		for old in list(o.data.uv_layers):
-			o.data.uv_layers.remove(old)
-		o.data.uv_layers.new(name="UVMap")
-		attribute = o.data.attributes.new("finish", "FLOAT", "FACE")
-		attribute.data.foreach_set("value", faces)
-	material = OWN["cockpit"]
-	nodes, links = material.node_tree.nodes, material.node_tree.links
-	swatches = next(n for n in nodes if n.type == "TEX_IMAGE")
-	target = nodes.new("ShaderNodeTexImage")
-	nodes.active = target
-	scene = bpy.context.scene
-	scene.world = scene.world or bpy.data.worlds.new("world")
-	baked = cache.fetch(folder, "simple", key, parts, lambda: simple_bakes(parts, spec, target))
-	for o in parts:
-		o.data.attributes.remove(o.data.attributes["finish"])
-	colour = detailed.painted(baked, names, spec)
+def packed(pixels, name):
+	# An image of pixels (rows from the image's top, 0-255 RGB) as JPEG at
+	# QUALITY, loaded and packed into the model, its file gone
 	from PIL import Image
 	import tempfile
-	path = Path(tempfile.mkdtemp()) / "cockpit.jpg"
-	Image.fromarray((colour[::-1] * 255 + 0.5).astype(np.uint8)).save(path, "JPEG", quality=QUALITY, subsampling=0)
-	image = bpy.data.images.load(str(path))
-	image.pack()
-	image.name = "cockpit"
-	target.image = image
-	links.new(target.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
-	nodes.remove(swatches)
+	with tempfile.TemporaryDirectory() as folder:
+		path = Path(folder) / f"{name}.jpg"
+		Image.fromarray(pixels).save(path, "JPEG", quality=QUALITY, subsampling=0)
+		image = bpy.data.images.load(str(path))
+		image.pack()
+	image.name = name
+	return image
+
+
+class Simple:
+	# The simple cockpit's own atlas (layout.cockpit paint): the meshes it
+	# covers, the numbers its bakes read, their key, the bakes and the paint
+
+	@staticmethod
+	def parts():
+		# The simple cockpit's meshes its own atlas covers
+		return [NODES[n] for n in ("cockpit_panels", "cockpit_canopy") if n in NODES]
+
+	@staticmethod
+	def spec():
+		# The simple cockpit's paint: the detailed cockpit's (layout.panel paint)
+		# at its own atlas's size (layout.cockpit paint)
+		return {**LAYOUT["panel"]["paint"], **LAYOUT["cockpit"]["paint"]}
+
+	@staticmethod
+	def key():
+		# The simple cockpit's bakes' key: its faces, the pilot's within the
+		# occlusion's reach of them, the numbers its bakes read and the code that
+		# unwraps and bakes
+		spec = Simple.spec()
+		parts = Simple.parts()
+		key = cache.Key("simple")
+		key.meshes(parts)
+		key.surroundings(parts, [NODES["pilot"]] if "pilot" in NODES else [], spec["reach"] * INCH, INCH)
+		key.add({k: spec[k] for k in ("atlas", "margin", "reach", "cavity", "bevel", "samples")})
+		key.add([[o.name, swatched(o)] for o in sorted(parts, key=lambda o: o.name)], sorted(detailed.FINISHES))
+		key.code(Simple.bakes, detailed.maps, detailed.banded, baking, detailed.texels, swatched)
+		return key
+
+	@staticmethod
+	def bakes(parts, spec, target):
+		# The simple cockpit's UVs, one atlas over its meshes (Blender's smart
+		# projection, its islands cut at 60 degrees, packed), and its maps
+		# (cockpit.py maps()), its occlusion cast by itself and the pilot alone
+		scene = bpy.context.scene
+		bpy.ops.object.select_all(action="DESELECT")
+		for o in parts:
+			o.select_set(True)
+		bpy.context.view_layer.objects.active = parts[0]
+		bpy.ops.object.mode_set(mode="EDIT")
+		bpy.ops.mesh.select_all(action="SELECT")
+		bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.0, scale_to_bounds=False)
+		bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", scale=True, margin_method="FRACTION", margin=spec["margin"] / spec["atlas"], shape_method="AABB")
+		bpy.ops.object.mode_set(mode="OBJECT")
+		shown = {*parts, *([NODES["pilot"]] if "pilot" in NODES else [])}
+		hidden = {x: x.hide_render for x in scene.objects}
+		for x in scene.objects:
+			x.hide_render = x not in shown
+
+		def run(kind):
+			with baking(parts):
+				bpy.ops.object.bake(type=kind, normal_space="TANGENT", use_clear=True, margin=spec["margin"], margin_type="EXTEND")
+		try:
+			return detailed.maps(OWN["cockpit"], spec, target, run, parts)
+		finally:
+			for x, was in hidden.items():
+				x.hide_render = was
+
+	@staticmethod
+	def paint(key, folder=None):
+		# The simple cockpit's own atlas in place of the detailed cockpit's
+		# swatches it wore: each face's finish read off the swatch its UVs stand
+		# on (detailed.swatch()), the bakes from the cache folder when it holds
+		# an entry under the key (Simple.key()), painted as the detailed
+		# cockpit's panels are (cockpit.py painted()), as JPEG
+		spec = Simple.spec()
+		parts = Simple.parts()
+		if not parts:
+			return
+		names = sorted(detailed.FINISHES)
+		for o in parts:
+			faces = swatched(o)
+			for old in list(o.data.uv_layers):
+				o.data.uv_layers.remove(old)
+			o.data.uv_layers.new(name="UVMap")
+			attribute = o.data.attributes.new("finish", "FLOAT", "FACE")
+			attribute.data.foreach_set("value", faces)
+		material = OWN["cockpit"]
+		nodes, links = material.node_tree.nodes, material.node_tree.links
+		swatches = next(n for n in nodes if n.type == "TEX_IMAGE")
+		target = nodes.new("ShaderNodeTexImage")
+		nodes.active = target
+		scene = bpy.context.scene
+		scene.world = scene.world or bpy.data.worlds.new("world")
+		baked = cache.fetch(folder, "simple", key, parts, lambda: Simple.bakes(parts, spec, target))
+		for o in parts:
+			o.data.attributes.remove(o.data.attributes["finish"])
+		colour = detailed.painted(baked, names, spec)
+		target.image = packed((colour[::-1] * 255 + 0.5).astype(np.uint8), "cockpit")
+		links.new(target.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
+		nodes.remove(swatches)
 
 
 def stitched(where, covered, size):
@@ -8904,14 +8917,7 @@ def paint_pilot(key, folder=None):
 	colour *= stitched(where, covered & (surface == suit), texel)[..., None]
 	colour, painted = finish.bleed(np.clip(colour, 0, 1), covered)
 	colour[~painted] = palette[names.index("suit") + 1]
-	from PIL import Image
-	import tempfile
-	path = Path(tempfile.mkdtemp()) / "pilot.jpg"
-	Image.fromarray((colour[::-1] * 255 + 0.5).astype(np.uint8)).save(path, "JPEG", quality=QUALITY, subsampling=0)
-	image = bpy.data.images.load(str(path))
-	image.pack()
-	image.name = "pilot"
-	target.image = image
+	target.image = packed((colour[::-1] * 255 + 0.5).astype(np.uint8), "pilot")
 	links.new(target.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
 	nodes.remove(swatches)
 
@@ -10886,7 +10892,7 @@ def main():
 	if keys:
 		# the keys the atlases would bake under, and nothing more (test_build.py)
 		stored, parts = painted_parts()
-		Path(keys).write_text(json.dumps({"paint": jet_key(parts, stencil_frames()).hex(), "stores": store_key(stored, parts).hex(), "pilot": pilot_key().hex(), "simple": simple_key().hex()}))
+		Path(keys).write_text(json.dumps({"paint": jet_key(parts, stencil_frames()).hex(), "stores": store_key(stored, parts).hex(), "pilot": pilot_key().hex(), "simple": Simple.key().hex()}))
 		return
 	if "--draft" not in args:
 		cache.temporary(Path(out[0]).resolve().parent)

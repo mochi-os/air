@@ -916,6 +916,30 @@ def inside_polygon(point, polygon):
 	return bool(np.count_nonzero(cross & (at > x)) % 2)
 
 
+def outside(hull, parts):
+	# How far the furthest of `parts` (points, FS WL BL) stands outside a
+	# station's section `hull` (its segments' ends in pairs, as Jet.cut gives
+	# them): past the outermost of the hull's crossings at its waterline on
+	# its side, or over the section's top. Only the outermost crossing bounds
+	# the section, so a surface inside it (the skin under the canopy's edge)
+	# narrows nothing; a point with no crossing on its side at its waterline
+	# is left unjudged
+	segments = hull.reshape(-1, 2, 3)
+	low, high = segments[:, :, 1].min(axis=1), segments[:, :, 1].max(axis=1)
+	top, worst = float(hull[:, 1].max()), 0.0
+	for wl, bl in parts[:, 1:]:
+		if wl > top:
+			worst = max(worst, wl - top)
+			continue
+		across = segments[(low <= wl) & (high >= wl) & (high > low)]
+		a, b = across[:, 0], across[:, 1]
+		crossings = a[:, 2] + (b[:, 2] - a[:, 2]) * (wl - a[:, 1]) / (b[:, 1] - a[:, 1])
+		side = crossings[np.sign(crossings) == (np.sign(bl) or 1)]
+		if len(side):
+			worst = max(worst, abs(bl) - float(np.abs(side).max()))
+	return worst
+
+
 def inside_segments(point, segments):
 	# Whether a point (2) lies inside a closed outline given as segments (N, 2,
 	# 2) in any order, by crossings
@@ -4813,22 +4837,9 @@ def checks(jet, only=(), seen=None):
 		for s in np.arange(220.0, 300.0, 2.0):
 			hull = jet.cut(["fuselage", "canopy", "windscreen"], [s, 100, 0], [1, 0, 0])
 			parts = jet.cut(["cockpit_panels", "cockpit_canopy", "cockpit_combiner", "pilot"], [s, 100, 0], [1, 0, 0])
-			if not len(hull) or not len(parts):
-				continue
-			for wl, bl in parts[:, 1:]:
-				# the hull's half-width at this waterline, from the cut's segments' points nearest it above and below
-				side = hull[np.sign(hull[:, 2]) == (np.sign(bl) or 1)]
-				above, below = side[side[:, 1] >= wl], side[side[:, 1] < wl]
-				if wl > hull[:, 1].max():
-					inside = max(inside, wl - hull[:, 1].max())
-					continue
-				if not len(above) or not len(below):
-					continue
-				a = above[np.argmin(above[:, 1] - wl)]
-				b = below[np.argmin(wl - below[:, 1])]
-				f = (wl - b[1]) / ((a[1] - b[1]) or 1)
-				inside = max(inside, abs(bl) - abs(b[2] + (a[2] - b[2]) * f))
-		yield result("layout.cockpit", "cockpit standing outside the fuselage and canopy", 0.0, max(0.0, inside), 0.05)
+			if len(hull) and len(parts):
+				inside = max(inside, outside(hull, parts))
+		yield result("layout.cockpit", "cockpit standing outside the fuselage and canopy", 0.0, inside, 0.05)
 		# the formation strips on the fins' and nacelles' faces and on the
 		# wingtip launchers' adapters, above the rail and below it
 		# (layout.strips), and the lenses on the fins, the LEX's edges and the

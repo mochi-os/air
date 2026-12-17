@@ -326,15 +326,19 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias:!MSAA_OFF && cfg.cl
 // 1080p screen, whose buffer is POINT_HEIGHT rows (supersampled 1.5x), and apply_size rescales
 // them with the buffer: a light keeps its share of the view on any screen, pixel ratio or
 // render scale, where a fixed size was half as big on a 4K monitor and changed as dynamic
-// resolution moved the render scale (#12).
-const POINT_HEIGHT=1620, screen_points=[];
-// frame_rt: the target the frame renders into while the faces are drawn at the screen's pixels (#18, sharp_pass), the
+// resolution moved the render scale (#12). attenuated: the lights and puffs sized in the world (sizeAttenuation on),
+// which three scales by the canvas's height whatever target is bound: each is drawn at its size times the frame's
+// share of the canvas, where in frame_target it was drawn as much larger as the canvas is than the frame.
+const POINT_HEIGHT=1620, screen_points=[], attenuated=[];
+// frame_target: the target the frame renders into while the faces are drawn at the screen's pixels (#18, sharp_pass), the
 // canvas (null) otherwise; frame_size and frame_height give the frame's own pixels either way.
-let frame_rt=null;
-function frame_size(v){ return frame_rt?v.set(frame_rt.width,frame_rt.height):renderer.getDrawingBufferSize(v); }
-function frame_height(){ return frame_rt?frame_rt.height:renderer.domElement.height; }
+let frame_target=null;
+function frame_size(v){ return frame_target?v.set(frame_target.width,frame_target.height):renderer.getDrawingBufferSize(v); }
+function frame_height(){ return frame_target?frame_target.height:renderer.domElement.height; }
 function screen_point(material,size){ screen_points.push({ material, size }); material.size=size*frame_height()/POINT_HEIGHT; return material; }
-function screen_points_resize(){ const k=frame_height()/POINT_HEIGHT; for(const p of screen_points) p.material.size=p.size*k; }
+function screen_points_resize(){ const k=frame_height()/POINT_HEIGHT; for(const p of screen_points) p.material.size=p.size*k;
+	const share=frame_height()/renderer.domElement.height; for(const p of attenuated) p.material.size=p.size*share; }
+function attenuate(material){ attenuated.push({ material, size:material.size }); material.size*=frame_height()/renderer.domElement.height; return material; }
 renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 // The sun's shadow map is drawn once a frame, by render_frame's first pass over the scene. Left to itself three
@@ -1518,11 +1522,11 @@ function sun_follow(){ const aboard=!!carrier_model&&Math.hypot(ownship.pos.x-CA
 	sun.target.position.copy(_sun_focus); sun.position.copy(_sun_focus).addScaledVector(sun_dir,4000); sun.target.updateMatrixWorld(); }
 const _listen_ahead=new THREE.Vector3(), _listen_up=new THREE.Vector3();   // the listener's forward and up, each frame
 // The faces at the screen's pixels (#18). Where the governor's render scale leaves the frame coarser than the screen
-// in the detailed cockpit, the canvas keeps the screen's pixels and the frame renders into frame_rt at the scale, to
+// in the detailed cockpit, the canvas keeps the screen's pixels and the frame renders into frame_target at the scale, to
 // be drawn up onto the canvas; the cockpit pass is then drawn again at the screen's pixels inside the faces the
 // engine draws (the displays, the IFEI's and the UFC's windows, the dials), so the upscale does not smear their
 // lettering. The mask is the faces' own area, whatever lies in front of them: the stick or the vapour over a face is
-// drawn again with it. frame_rt is the screen to three (isXRRenderTarget), so every material tone maps and encodes
+// drawn again with it. frame_target is the screen to three (isXRRenderTarget), so every material tone maps and encodes
 // into it as into the canvas, and keeps the bytes the canvas would (RGBA8, no sRGB storage to decode them again);
 // the copy up passes them through. The glare follows, over the whole screen.
 const sharp={ wanted:false, root:null, copy:new THREE.Scene(), mask:new THREE.Scene(), proxies:new Map(), materials:new Set(), info:null };
@@ -1533,12 +1537,12 @@ const sharp_copy=new THREE.ShaderMaterial({ uniforms:{ u_frame:{ value:null } },
 const sharp_marker=new THREE.MeshBasicMaterial({ colorWrite:false, depthTest:false, depthWrite:false, side:THREE.DoubleSide,
 	stencilWrite:true, stencilRef:1, stencilFunc:THREE.AlwaysStencilFunc, stencilZPass:THREE.ReplaceStencilOp });   // marks a face's pixels, whatever covers them
 sharp.mask.matrixWorldAutoUpdate=false;   // each stand-in's place is copied from its face
-// sharp_frame sizes frame_rt to w by h pixels, or drops it (w 0).
+// sharp_frame sizes frame_target to w by h pixels, or drops it (w 0).
 function sharp_frame(w,h){
-	if(!w){ if(frame_rt){ frame_rt.dispose(); frame_rt=null; } return; }
-	if(frame_rt){ if(frame_rt.width!==w||frame_rt.height!==h) frame_rt.setSize(w,h); return; }
-	frame_rt=new THREE.WebGLRenderTarget(w,h,{ samples:renderer.getContext().getContextAttributes().antialias?4:0 });   // multisampled as the canvas is
-	frame_rt.isXRRenderTarget=true; frame_rt.texture.colorSpace=THREE.SRGBColorSpace; frame_rt.texture.internalFormat="RGBA8"; }
+	if(!w){ if(frame_target){ frame_target.dispose(); frame_target=null; } return; }
+	if(frame_target){ if(frame_target.width!==w||frame_target.height!==h) frame_target.setSize(w,h); return; }
+	frame_target=new THREE.WebGLRenderTarget(w,h,{ samples:renderer.getContext().getContextAttributes().antialias?4:0 });   // multisampled as the canvas is
+	frame_target.isXRRenderTarget=true; frame_target.texture.colorSpace=THREE.SRGBColorSpace; frame_target.texture.internalFormat="RGBA8"; }
 // sharp_stand places a stand-in on each face of the detailed cockpit, sharing its geometry, where the face is this
 // frame; the count placed.
 function sharp_stand(){ const root=pit_new.root; if(!root) return 0;
@@ -1549,12 +1553,12 @@ function sharp_stand(){ const root=pit_new.root; if(!root) return 0;
 		let p=sharp.proxies.get(o); if(!p){ p=new THREE.Mesh(o.geometry,sharp_marker); p.matrixAutoUpdate=false; p.layers.set(LAYER_OWN); sharp.mask.add(p); sharp.proxies.set(o,p); }
 		p.matrixWorld.copy(o.matrixWorld); p.visible=true; n++; });
 	return n; }
-// sharp_pass: after the cockpit pass into frame_rt, its lights still set. The frame copied up onto the canvas, the
+// sharp_pass: after the cockpit pass into frame_target, its lights still set. The frame copied up onto the canvas, the
 // faces marked in the stencil, and the cockpit pass again inside them, the airframe outside left out (nothing of it
 // lies over a face). Every material it draws tests the mark for the pass alone.
 function sharp_pass(){
 	const began=performance.now(); let calls=0;
-	renderer.setRenderTarget(null); sharp_copy.uniforms.u_frame.value=frame_rt.texture; renderer.render(sharp.copy,glare_view); calls+=renderer.info.render.calls;   // autoClear: the canvas's colour, depth and stencil cleared first
+	renderer.setRenderTarget(null); sharp_copy.uniforms.u_frame.value=frame_target.texture; renderer.render(sharp.copy,glare_view); calls+=renderer.info.render.calls;   // autoClear: the canvas's colour, depth and stencil cleared first
 	if(sharp_stand()){
 		const g=ownship.group, x=g.userData.exterior?.object, shown=x?x.visible:false, list=sharp.materials;
 		renderer.autoClear=false; renderer.render(sharp.mask,cockpit_cam); calls+=renderer.info.render.calls;
@@ -1566,6 +1570,7 @@ function sharp_pass(){
 		if(x) x.visible=shown; renderer.autoClear=true; }
 	const ms=performance.now()-began, was=sharp.info; sharp.info={ calls, ms:was?was.ms+0.02*(ms-was.ms):ms }; }   // the pass's cost (dev_scale): its draws, and the time its render calls take to submit them, smoothed over about 50 frames
 function render_frame(){
+	{ const wanted=cfg.view==="cockpit"&&!map_on&&!!pit_new.fitted&&!!ownship.group.userData.pitnew; if(wanted!==sharp.wanted){ sharp.wanted=wanted; apply_size(); } }   // the detailed cockpit in view: its faces want the screen's pixels (sharp_pass); any other view lets frame_target go, the head-down one too
 	if(cfg.view==="ddi") return;   // head-down: the opaque 2D panel covers the screen — skip the world passes entirely (the sim and audio run on; set_view marks cloud history stale for the return cut)
 	sun_follow(); renderer.shadowMap.needsUpdate=true;   // the sun placed, the frame's first pass over the scene draws its map; every later pass reuses it
 	{ const f=_listen_ahead.set(0,0,-1).applyQuaternion(camera.quaternion), u=_listen_up.set(0,1,0).applyQuaternion(camera.quaternion);
@@ -1573,7 +1578,6 @@ function render_frame(){
 	// Cockpit split (#99), stateless per frame so nothing can strand a stale mask:
 	// in cockpit view the world passes skip the ownship layer entirely.
 	const pit = cfg.view==="cockpit" && !map_on;
-	{ const wanted=pit&&!!pit_new.fitted&&!!ownship.group.userData.pitnew; if(wanted!==sharp.wanted){ sharp.wanted=wanted; apply_size(); } }   // the detailed cockpit in view: its faces want the screen's pixels (sharp_pass)
 	pit_ready(pit);
 	camera.layers.set(0); if(!pit) camera.layers.enable(LAYER_OWN);
 	const dip=Math.max(camera.position.y,3)/45000;   // #108: where the cloud horizon band centres (sky_dome's ovc), a generous dip below the sea/sky line: a peak clipped below the line is invisible, a crest above it is the band
@@ -1608,20 +1612,20 @@ function render_frame(){
 		acc_mat.uniforms.uPrevVP.value.copy(prevVP); acc_mat.uniforms.uInvVP.value.copy(invVP); acc_mat.uniforms.uCamPos.value.copy(camera.position);
 		acc_mat.uniforms.uHistValid.value=hist_valid?1.0:0.0; acc_mat.uniforms.uHistory.value=cloud_history();
 		renderer.setRenderTarget(rt_hist[hist_write]); renderer.render(acc_scene,fs_cam);   // blend into the reprojected history
-		renderer.setRenderTarget(frame_rt); renderer.render(scene,camera);   // the player-visible scene: the EXACT no-clouds path (canvas MSAA and all), into frame_rt as the canvas while the faces are drawn sharp
+		renderer.setRenderTarget(frame_target); renderer.render(scene,camera);   // the player-visible scene: the EXACT no-clouds path (canvas MSAA and all), into frame_target as the canvas while the faces are drawn sharp
 		comp_mat.uniforms.tCloud.value=rt_hist[hist_write].texture; comp_mat.uniforms.uTexel.value.set(1/rt_march.width,1/rt_march.height);
 		comp_mat.uniforms.tDepthLow.value=rt.depthTexture; comp_mat.uniforms.tDepthHigh.value=rt.depthTexture;   // one buffer at full res: the depth weighting still stops the joint filter bleeding cloud across a silhouette, it simply no longer has a resolution gap to bridge
 		comp_mat.uniforms.uNear.value=camera.near; comp_mat.uniforms.uFar.value=camera.far;
 		renderer.autoClear=false; renderer.render(comp_scene,fs_cam); renderer.autoClear=true;   // blend the cloud layer over it
 		prevVP.copy(curVP); hist_valid=true; hist_write=hr;   // this frame's accumulation is next frame's history
-	} else { renderer.setRenderTarget(frame_rt); renderer.render(scene,camera); }
+	} else { renderer.setRenderTarget(frame_target); renderer.render(scene,camera); }
 	mirror_frame();   // before the near pass, which draws the mirrors' faces
 	if(pit){   // the near pass: ownship only, depth cleared, drawn OVER the composited world+clouds — clouds can never bleed onto the panel, and the world shows through the glass
 		cockpit_cam.position.copy(camera.position); cockpit_cam.quaternion.copy(camera.quaternion);
 		const shaded=pit_new_light(), began=performance.now();   // the detailed cockpit's own sun, where it has one
 		renderer.autoClear=false; renderer.clearDepth(); renderer.render(scene,cockpit_cam); renderer.autoClear=true;
 		if(pit_new.fitted){ const ms=performance.now()-began, was=pit_new.info; pit_new.info={ calls:renderer.info.render.calls, triangles:renderer.info.render.triangles, ms:was&&was.ms!==undefined?was.ms+0.02*(ms-was.ms):ms }; }   // the cockpit pass's cost, its shadow map's included (#302): its calls, and the time its render call takes to submit them, smoothed over about 50 frames
-		if(frame_rt) sharp_pass();   // the frame up onto the canvas, the faces drawn again at its pixels, under the same light
+		if(frame_target) sharp_pass();   // the frame up onto the canvas, the faces drawn again at its pixels, under the same light
 		if(shaded){ sun.visible=true; pit_sun.visible=false; }
 	}
 	if(!glare_off) glare_render();
@@ -2245,7 +2249,7 @@ function face_context(f){ const x=f.canvas.getContext("2d"); x.setTransform(f.sc
 // cockpit's glass laid where the points file puts it, cockpit.ts glass); anything else at its box's face in its plane.
 const _face_corners=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()];
 function face_extent(mesh,dpr){ const g=mesh.geometry, position=g.getAttribute("position"), uv=g.getAttribute("uv"), [a,c,d,e]=_face_corners;
-	if(position&&uv&&position.count===4) for(let i=0;i<4;i++) [a,c,d,e][(uv.getX(i)>0.5?1:0)+(uv.getY(i)>0.5?2:0)].fromBufferAttribute(position,i);   // a its (0,0) corner, c (1,0), d (0,1), e (1,1)
+	if(position&&uv&&position.count===4) for(let i=0;i<4;i++) _face_corners[(uv.getX(i)>0.5?1:0)+(uv.getY(i)>0.5?2:0)].fromBufferAttribute(position,i);   // a its (0,0) corner, c (1,0), d (0,1), e (1,1)
 	else { if(!g.boundingBox) g.computeBoundingBox(); const b=g.boundingBox; a.set(b.min.x,b.min.y,0); c.set(b.max.x,b.min.y,0); d.set(b.min.x,b.max.y,0); e.set(b.max.x,b.max.y,0); }
 	let left=Infinity, right=-Infinity, low=Infinity, high=-Infinity;
 	for(const v of _face_corners){ v.applyMatrix4(mesh.matrixWorld).project(cockpit_cam); if(v.z>1) return null;   // behind the eye
@@ -5434,7 +5438,7 @@ function pit_ready(pit){
 // pit_warm compiles each pass of the cockpit view's first frames as it will draw the jet:
 //   - the mirrors' jet (mirror_scene), on their layer, cut by one plane, into their targets, with the faces glass as
 //     on the view's first frame and live as on the frames after;
-//   - the cockpit pass, under the cockpit's own sun where it casts shadows (pit_new_light), onto the canvas (frame_rt
+//   - the cockpit pass, under the cockpit's own sun where it casts shadows (pit_new_light), onto the canvas (frame_target
 //     is keyed as the canvas);
 //   - sharp_pass's stencil and copy.
 // and uploads the images of the materials they draw. three keys a program by the lights it gathers (the target scene's, then again the compiled
@@ -5459,7 +5463,7 @@ function pit_warm(){ const g=ownship.group, root=pit_new.root, x=g.userData.exte
 		if(mirrors){ mirror_targets(); mirror.piece.layers.set(LAYER_MIRROR); const cut=[new THREE.Plane()];
 			pass(g,mirror.piece,mirror.jets[0],cut); mirror_face_material(true); pass(g,mirror.piece,mirror.jets[0],cut); }
 		if(cfg.shadows){ sun.visible=false; pit_sun.visible=true; }
-		pass(g,cockpit_cam,null,[]);
+		pass(g,cockpit_cam,null,[]); if(mirrors){ mirror_face_material(false); pass(g,cockpit_cam,null,[]); }   // the faces live, and their silvered glass, which the view shows until its first reflection stands (mirror_frame)
 		sharp_stand(); pass(sharp.mask,cockpit_cam,null,[]); pass(sharp.copy,glare_view,null,[]); }
 	finally{ if(at>=0) parent.children.splice(at,0,g);
 		if(mirrors) mirror_face_material(false);
@@ -5842,7 +5846,7 @@ function glow_texture(soft){ const c=document.createElement("canvas"); c.width=c
 	return new THREE.CanvasTexture(c); }
 function make_points(max,size,additive,tex,sized){ const geo=new THREE.BufferGeometry();
 	geo.setAttribute("position",new THREE.BufferAttribute(new Float32Array(max*3),3)); geo.setAttribute("color",new THREE.BufferAttribute(new Float32Array(max*3),3));
-	const mat=new THREE.PointsMaterial({size,map:tex,vertexColors:true,transparent:true,blending:additive?THREE.AdditiveBlending:THREE.NormalBlending,depthWrite:false,sizeAttenuation:true,fog:!additive});
+	const mat=attenuate(new THREE.PointsMaterial({size,map:tex,vertexColors:true,transparent:true,blending:additive?THREE.AdditiveBlending:THREE.NormalBlending,depthWrite:false,sizeAttenuation:true,fog:!additive}));
 	// sized (#239): per-particle scale and alpha attributes injected into the
 	// points shader - smoke grows as it disperses and fades by transparency; the
 	// stock colour fade darkened puffs to black under normal blending.
@@ -7052,7 +7056,8 @@ bandit.rounds=MAGAZINE;   // the bandit fires from the same 578-round M61 load a
 function battle_aim(st){ const q=st.group?st.group.quaternion:ownship.q;
 	return { position:{x:st.pos.x,y:st.pos.y,z:st.pos.z}, quaternion:{w:q.w,x:q.x,y:q.y,z:q.z},
 		velocity:{x:st.velx??st.fwd.x*st.speed,y:st.vely??st.fwd.y*st.speed,z:st.velz??st.fwd.z*st.speed} }; }   // the target's motion carries it across the rounds' flight
-function battle_pose(st){ const up=st.up||world_up; return { position:{x:st.pos.x+st.fwd.x*6,y:st.pos.y+st.fwd.y*6,z:st.pos.z+st.fwd.z*6},
+function battle_pose(st){ const up=st.up||world_up, right=st.right||_body_right.crossVectors(st.fwd,world_up).normalize(), port=(k)=>st.pos[k]+st.fwd[k]*MUZZLE.x+up[k]*MUZZLE.y+right[k]*MUZZLE.z;   // the rounds leave the points file's muzzle, as the server's do
+	return { position:{x:port("x"),y:port("y"),z:port("z")},
 	forward:{x:st.fwd.x,y:st.fwd.y,z:st.fwd.z}, up:{x:up.x,y:up.y,z:up.z},
 	velocity:{x:st.velx??st.fwd.x*st.speed,y:st.vely??st.fwd.y*st.speed,z:st.velz??st.fwd.z*st.speed} }; }   // the shooter's velocity rides on every round
 // bandit_racks pushes the bandit's attached-station mask into its battle
@@ -7553,7 +7558,7 @@ function runway_texture(nTop,nBottom){ const c=document.createElement("canvas");
 	const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=renderer.capabilities.getMaxAnisotropy(); return t; }
 function glow_points(pts, color, size){   // additive glowing point-lights (runway edge / threshold / REIL)
 	const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(pts),3));
-	const p=new THREE.Points(g,new THREE.PointsMaterial({size,map:light_dot,color,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true})); p.frustumCulled=false; scene.add(p); return p;
+	const p=new THREE.Points(g,attenuate(new THREE.PointsMaterial({size,map:light_dot,color,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true}))); p.frustumCulled=false; scene.add(p); return p;
 }
 const night_lights=[];   // runway lights that are lit only when it's dark (edge lights; bidirectional)
 const ship_lights=[];   // the carrier's lights: each group of the ship file's, with what draws it in each colour it shows, lit as ship.ts lit says for the deck (update_papi)
@@ -7786,7 +7791,7 @@ function hook_swing(st,ax,az,bx,bz){
 	return THREE.MathUtils.clamp(Math.atan2(across,aft),-MOTION.swing*D2R,MOTION.swing*D2R); }
 function build_aircraft_lights(){   // the position lights (red port, green starboard, white tail), the red anti-collision strobes and the landing light, on the ownship
 	const mk=(color,x,y,z,size)=>{ const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(new Float32Array([x,y,z]),3));
-		const p=new THREE.Points(g,new THREE.PointsMaterial({size,map:light_dot,color,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true})); p.frustumCulled=false; ownship.group.add(p); return p; };   // aircraft-local: +x nose, +y up, +z starboard
+		const p=new THREE.Points(g,attenuate(new THREE.PointsMaterial({size,map:light_dot,color,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true}))); p.frustumCulled=false; ownship.group.add(p); return p; };   // aircraft-local: +x nose, +y up, +z starboard
 	const spot=new THREE.SpotLight(0xfff2d8,200,500,0.34,0.5,1); spot.castShadow=false; spot.layers.enable(LAYER_OWN);   // decay 1 (not inverse-square) so the beam still reaches the deck from up the approach; tuned so it lights a pool ahead without flooding the whole transom
 	const st=new THREE.Object3D(); scene.add(spot,st); spot.target=st;   // in the SCENE, not the aircraft group (hidden in first-person) — positioned each frame to follow the nose
 	aircraft_lights={
@@ -8692,7 +8697,7 @@ if(DEV_MODE) (dev_global as any).dev_press=(action,direction)=>{ pit_press(actio
 // cockpit a ring marks the control a left click there would work, found in
 // pit_click's order and kept in the jet's frame so it rides the panel.
 const POINTER_IDLE=2;   // wall seconds of stillness before the pointer hides again
-const pointer={ x:0, y:0, moved:-Infinity, seen:[NaN,NaN,NaN,NaN,NaN,NaN], mark:null, screen:null };   // seen: the pointer's x and y, the head's azimuth and elevation, the zoom and the cockpit's pose (pit_new.pose) the mark was found for (NaN: none); mark: the ring of the control under it (pit_pick); screen: where the ring was drawn [x, y, radius]
+const pointer={ x:0, y:0, moved:-Infinity, seen:[NaN,NaN,NaN,NaN,NaN,NaN], mark:null, held:null, screen:null };   // seen: the pointer's x and y, the head's azimuth and elevation, the zoom and the cockpit's pose (pit_new.pose) the mark was found for (NaN: none); mark: the ring of the control under it (pit_pick); screen: where the ring was drawn [x, y, radius]
 function pointer_seen(e){ pointer.x=e.clientX; pointer.y=e.clientY; pointer.moved=performance.now()/1000; }
 stage.addEventListener("pointermove",pointer_seen,{ signal });
 stage.addEventListener("pointerdown",pointer_seen,{ signal });
@@ -8714,9 +8719,9 @@ const MARK_SMALLEST=6;
 function pointer_draw(){ pointer.screen=null;
 	if(!running||game_paused||playback||!pointer_shown()||!pit_new.fitted||cfg.view!=="cockpit") return;
 	const s=pointer.seen;   // the ring the grip under the pointer gives (#308), found again only when the pointer, the head or the zoom has moved: its sight lines are cast against the skinned cockpit
-	if(s[0]!==pointer.x||s[1]!==pointer.y||s[2]!==head_az||s[3]!==head_el||s[4]!==view_zoom){ s[0]=pointer.x; s[1]=pointer.y; s[2]=head_az; s[3]=head_el; s[4]=view_zoom; s[5]=pit_new.pose; pointer.mark=pit_pick(pit_new.fitted,pointer.x,pointer.y); }
-	else if(s[5]!==pit_new.pose){ s[5]=pit_new.pose; const was=pointer.mark;   // the cockpit's pose alone moved (the stick, a lever, a switch as the flight moves them): the marked grip's ring follows its grip, no sight line cast (#23)
-		if(was){ const r=pit_follow(pit_new.fitted,cockpit_cam,HW,HH,was.grip||was.name); pointer.mark=r&&{ ...r, name:was.name, grip:was.grip }; } }
+	if(s[0]!==pointer.x||s[1]!==pointer.y||s[2]!==head_az||s[3]!==head_el||s[4]!==view_zoom){ s[0]=pointer.x; s[1]=pointer.y; s[2]=head_az; s[3]=head_el; s[4]=view_zoom; s[5]=pit_new.pose; const m=pit_pick(pit_new.fitted,pointer.x,pointer.y); pointer.mark=m; pointer.held=m&&{ name:m.name, grip:m.grip }; }
+	else if(s[5]!==pit_new.pose){ s[5]=pit_new.pose; const h=pointer.held;   // the cockpit's pose alone moved (the stick, a lever, a switch as the flight moves them): the marked grip's ring follows its grip, no sight line cast (#23); held keeps the control while its grip is out of sight, so the ring comes back with it
+		if(h){ const r=pit_follow(pit_new.fitted,cockpit_cam,HW,HH,h.grip||h.name); if(r){ r.name=h.name; r.grip=h.grip; } pointer.mark=r; } }
 	const r=pointer.mark; if(!r) return;
 	const dpr=Math.min(devicePixelRatio||1,2), radius=Math.max(r.radius,MARK_SMALLEST);
 	hctx.save(); hctx.setTransform(dpr,0,0,dpr,0,0); hctx.shadowColor="rgba(0,0,0,0.85)"; hctx.shadowBlur=3;
@@ -10060,7 +10065,8 @@ function leak_trail(pos,rate,vx,_vy,vz,dt){ for(let puffs=emitted(Math.min(1,rat
 // The HUD trim readout shows the PA pitch datum, which the core holds only in its PA law, so it follows
 // that law's own trigger (flight/fcs.go), mirrored because the law state never crosses the wire: the flap
 // switch at HALF or FULL, the deck's takeoff-leg latch (set on the wheels under 40 m/s, cleared by a
-// clean-up with the gear handle up past 92.6 m/s CAS on AUTO), or the wheels within the last 3 s. Either
+// clean-up with the gear handle up past 92.6 m/s CAS on AUTO, or airborne with the switch at HALF or FULL,
+// which keys the law itself from there, so AUTO is the clean-up), or the wheels within the last 3 s. Either
 // of the first two yields above ~240 KCAS, where NATOPS 11.1.1 hands the jet to AUTO whatever the switch
 // says (set past 126 m/s CAS, cleared under 121). The gear is not in it, so the landing-symbology gate
 // above is the wrong source for the readout.
@@ -10069,6 +10075,7 @@ function trim_law(){
 	const cas=ownship.cas??ownship.speed??0;
 	if(ownship.grounded){ law_wheels=sim_time; if((ownship.speed??0)<40) law_halfleg=true; }
 	if(!handle_down(ownship)&&cas>92.6&&flap_select<1) law_halfleg=false;
+	if(!ownship.grounded&&flap_select>=1) law_halfleg=false;
 	if(cas>126) law_fast=true; else if(cas<121) law_fast=false;
 	return ((flap_select>=1||law_halfleg)&&!law_fast)||sim_time-law_wheels<3; }
 let _spark_count=0;   // dev: how many strike flashes have been spawned
@@ -12042,6 +12049,7 @@ function reset_ownship(){
 	bandit.spent=0; bandit.rounds=MAGAZINE; assign_loadout(bandit, bandit_fit()); bandit.msl=bandit_remaining(); bandit.amraam=stores_amraams(bandit.loadout).length;   // a fresh fight rearms the bandit: full belt, full rails, clean expenditure. The counts carried the last fight's launches into the next until 2026-10-12
 	bandit.struck=0; bandit.fate=undefined; bandit.fated=undefined; bandit.decided=undefined; bandit.killer=undefined; bandit.wrecked=undefined; ownship.struck=0; ownship.fate=undefined; own_self=own_damaged=-1;   // and starts clean battle channels (#238)
 	ownship.q.set(0,0,0,1); ownship.fwd.set(1,0,0); ownship.up.set(0,1,0); ownship.right.set(0,0,1); ownship.vel_dir.set(1,0,0);
+	hotas.stick.shown.pitch=0; hotas.stick.shown.roll=0;   // the stick drawn centred, not where the last life left it, until the fresh jet's first flown frame stands it (stick_show)
 	regrant(); ownship.rounds=MAGAZINE; ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||loadout()).length; rearm_order(ownship); dispenser_fill(ownship); ownship.aoa=0; ownship.gload=1; ownship.launching=false; ownship.trapped=false; ownship.pull=0; ownship.swing=0; ownship.wire=0; atc_on=false; atc_flash=-Infinity; atc_speed=null; ownship.lights=(cfg.tod!=="day");
 	master=default_master(); default_radar(); sa_reset();   // the match's own weapon is already selected at spawn, and the radar set for it: a dead trigger at the merge is a trap, and so is arriving with the gun up in a heater fight; the SA scale the match's too, the HUD view's panel having no key to change it (#236)   // lights default on at night, off by day; the magazine is the flown loadout's round count (#17)
 	update_rails(ownship, ownship.msl); update_rails(bandit, bandit_remaining());
@@ -13536,7 +13544,7 @@ function apply_size(){ const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixel
 	renderer.setSize(Math.round(w*at),Math.round(h*at),false); sharp_frame(sharpen?Math.round(w*sc):0,Math.round(h*sc)); screen_points_resize(); pacing.reset(); canvas.style.width=w+"px"; canvas.style.height=h+"px";
 	camera.aspect=w/h; camera.updateProjectionMatrix(); cockpit_cam.aspect=w/h; cockpit_cam.updateProjectionMatrix(); hud_resize(); if(cloud_active()||rt) size_rt(); }
 addEventListener("resize",apply_size,{ signal });
-if(DEV_MODE) (dev_global as any).dev_scale=(scale)=>{ if(scale!==undefined){ cfg.dyn_res=false; cfg.render_scale=scale; apply_size(); } return { scale:cfg.render_scale, dynamic:cfg.dyn_res, canvas:[renderer.domElement.width,renderer.domElement.height], frame:frame_rt?[frame_rt.width,frame_rt.height]:[renderer.domElement.width,renderer.domElement.height], sharp:!!frame_rt, pass:frame_rt?sharp.info:null }; };   // dev: the render scale pinned, the governor off, as a slow machine's governor leaves it; the canvas's pixels and the frame's, apart while sharp_pass draws the faces at the screen's
+if(DEV_MODE) (dev_global as any).dev_scale=(scale)=>{ if(scale!==undefined){ cfg.dyn_res=false; cfg.render_scale=scale; apply_size(); } return { scale:cfg.render_scale, dynamic:cfg.dyn_res, canvas:[renderer.domElement.width,renderer.domElement.height], frame:frame_target?[frame_target.width,frame_target.height]:[renderer.domElement.width,renderer.domElement.height], sharp:!!frame_target, pass:frame_target?sharp.info:null }; };   // dev: the render scale pinned, the governor off, as a slow machine's governor leaves it; the canvas's pixels and the frame's, apart while sharp_pass draws the faces at the screen's
 let dyn_cd=0, dyn_ceiling=2.0, dyn_ceiling_t=0, dyn_strain=0, dyn_health=0, dyn_compressed=false;
 function dynamic_res(dt){ if(!cfg.dyn_res) return;
 	// A compressed frame's length is the world's work, which a lower render scale

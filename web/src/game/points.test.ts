@@ -22,16 +22,17 @@ interface Material {
 }
 function points() {
   const block =
-    /const POINT_HEIGHT=[^\n]*\n(?:\/\/[^\n]*\n)*let frame_rt=null;\nfunction frame_size\([^\n]*\nfunction frame_height\([^\n]*\nfunction screen_point\([^\n]*\nfunction screen_points_resize\([^\n]*\n/.exec(
+    /const POINT_HEIGHT=[^\n]*\n(?:\/\/[^\n]*\n)*let frame_target=null;\nfunction frame_size\([^\n]*\nfunction frame_height\([^\n]*\nfunction screen_point\([^\n]*\nfunction screen_points_resize\([^\n]*\n[^\n]*\nfunction attenuate\([^\n]*\n/.exec(
       source
     )?.[0]
   if (!block) throw new Error('the screen point helpers not found in engine.ts')
   return new Function(
     'renderer',
-    `${block} return { screen_point, screen_points_resize, frame:(rt)=>{ frame_rt=rt; } };`
+    `${block} return { screen_point, screen_points_resize, attenuate, frame:(rt)=>{ frame_target=rt; } };`
   ) as (renderer: { domElement: { height: number } }) => {
     screen_point(material: Material, size: number): Material
     screen_points_resize(): void
+    attenuate(material: Material): Material
     frame(target: { height: number } | null): void
   }
 }
@@ -54,12 +55,42 @@ describe('screen-space lights', () => {
   it('take the frame\'s pixels, not the canvas\'s, while the faces are drawn at the screen\'s', () => {
     const renderer = { domElement: { height: 1620 } } // the canvas at the screen's pixels
     const { screen_point, screen_points_resize, frame } = points()(renderer)
-    frame({ height: 810 }) // the world drawn at half of them into frame_rt
+    frame({ height: 810 }) // the world drawn at half of them into frame_target
     const ball = screen_point({ size: 1 }, 11)
     expect(ball.size).toBeCloseTo(5.5, 9)
     frame(null)
     screen_points_resize()
     expect(ball.size).toBe(11)
+  })
+
+  // three scales a world-sized point (sizeAttenuation on) by the canvas's
+  // height whatever target is bound, so in frame_target, at half the canvas's
+  // rows, a tracer or a runway light drew twice its size.
+  it('size the world-sized points by the frame\'s share of the canvas', () => {
+    const renderer = { domElement: { height: 1620 } }
+    const { screen_points_resize, attenuate, frame } = points()(renderer)
+    const tracer = attenuate({ size: 4 })
+    expect(tracer.size).toBe(4) // no frame_target: the canvas is the frame
+    frame({ height: 810 }) // the frame at half the canvas's rows
+    screen_points_resize()
+    expect(tracer.size).toBeCloseTo(2, 9)
+    const light = attenuate({ size: 8 }) // made while frame_target is live
+    expect(light.size).toBeCloseTo(4, 9)
+    frame(null)
+    screen_points_resize()
+    expect([tracer.size, light.size]).toEqual([4, 8])
+  })
+
+  it('registers every world-sized point', () => {
+    // every PointsMaterial: one that does not say sizeAttenuation:false is world-sized, three's default
+    const made = source.match(/[^\n]{0,40}new THREE\.PointsMaterial\(\{[^}]*\}\)/g) ?? []
+    expect(made.length).toBeGreaterThanOrEqual(9)
+    for (const site of made)
+      expect(site, site).toMatch(
+        /sizeAttenuation:false/.test(site)
+          ? /screen_point\(new THREE\.PointsMaterial\(/
+          : /attenuate\(new THREE\.PointsMaterial\(/
+      )
   })
 
   it('registers every constant-size point, and rescales them whenever the buffer is resized', () => {

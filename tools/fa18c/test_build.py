@@ -24,7 +24,7 @@
 # Blender run).
 #
 # usage: systemd-run --user --scope --slice=probe.slice -p MemoryMax=6G -p MemorySwapMax=0 python3 -I test_build.py
-import ast, json, math, os, re, struct, subprocess, tempfile, unittest
+import ast, json, math, os, re, signal, struct, subprocess, tempfile, unittest
 import numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -1346,7 +1346,9 @@ print("result " + json.dumps({"moved": moved, "corner": at((0, 4)), "edge": at((
 
 class KeyTest(unittest.TestCase):
 	# Each case a draft build writing its keys (build.py --keys): a changed
-	# facts file, or a copy of build.py beside it with its code changed
+	# facts file, or a copy of build.py beside it with its code changed, or
+	# one importing a copy of cockpit.py with its code changed (the third
+	# entry, the edit to cockpit.py)
 	CASES = {
 		"base": (None, None),
 		"colour": (lambda l: l["paint"].update(upper=[90, 93, 104]), None),
@@ -1365,20 +1367,37 @@ class KeyTest(unittest.TestCase):
 		"strip": (None, ("STRIP = 0.03   #", "STRIP = 0.04   #")),
 		"density": (None, ("STENCIL_DENSITY = 4.6   #", "STENCIL_DENSITY = 3.0   #")),
 		"open_reach": (None, ("OPEN_REACH = 24.0   #", "OPEN_REACH = 25.0   #")),
-		"bake_margin": (None, ("BAKE_MARGIN = 6   #", "BAKE_MARGIN = 7   #")),
+		"bake_margin": (None, ("\nMARGIN = 6   #", "\nMARGIN = 7   #")),
 		"pilot": (lambda l: l["pilot"]["gear"]["mask"].update(radius=1.9), None),   # under the canopy, out of the stores' reach
 		"margin": (None, ("STENCIL_MARGIN = 1.5    #", "STENCIL_MARGIN = 2.0    #")),
 		"nozzles": (None, ("			NOZZLE_PARTS.append(petal)\n", "			NOZZLE_PARTS.append(petal) if k else None\n")),
 		"baking": (None, ("		mesh.transform(o.matrix_world)\n", "		mesh.transform(o.matrix_world)   # changed\n")),
 		"headrest": (lambda l: l["panel"]["seat"]["headbox"]["headrest"].update(finish="cushion"), None),   # its faces the same, their finish another
 		"visor": (None, ("		finishes += [finish] * len(fs)\n", '		finishes += [("cushion" if finish == "visor" else finish)] * len(fs)\n')),   # a finish none of its neighbours wears, so its seams and faces stay as they were
+		"texels": (None, None, ("	out = np.empty(len(image.pixels), np.float32)\n", "	out = np.empty(len(image.pixels), np.float32)   # changed\n")),   # cockpit.py's, which the banded bakes read through
 	}
+
+	made = set()   # the copies written beside build.py and not yet removed
 
 	@classmethod
 	def setUpClass(cls):
 		cls.folder = tempfile.TemporaryDirectory()
-		with ThreadPoolExecutor(3) as pool:
-			cls.keys = dict(zip(cls.CASES, pool.map(cls.keyed, cls.CASES)))
+		previous = signal.signal(signal.SIGTERM, cls.ended)
+		try:
+			with ThreadPoolExecutor(3) as pool:
+				cls.keys = dict(zip(cls.CASES, pool.map(cls.keyed, cls.CASES)))
+		finally:
+			signal.signal(signal.SIGTERM, previous)
+
+	@classmethod
+	def ended(cls, number, frame):
+		# a run stopped by its time limit (timeout's SIGTERM) runs no finally,
+		# and the builds' threads are still waiting on Blender: remove the
+		# copies here, then end as the signal would have
+		for path in list(cls.made):
+			path.unlink(missing_ok=True)
+		signal.signal(number, signal.SIG_DFL)
+		os.kill(os.getpid(), number)
 
 	@classmethod
 	def tearDownClass(cls):
@@ -1386,27 +1405,49 @@ class KeyTest(unittest.TestCase):
 
 	@classmethod
 	def keyed(cls, name):
-		change, edit = cls.CASES[name]
+		change, edit, *inner = cls.CASES[name]
 		where = Path(cls.folder.name) / name
 		where.mkdir()
 		script = HERE / "build.py"
-		if edit:
+		made = []
+		if edit or inner:
 			# beside the original, so it finds the facts, the references and the shared modules as it does
-			old, new = edit
 			source = script.read_text()
-			if source.count(old) != 1:
-				raise RuntimeError(f"{name}: the line to change is not in build.py once")
+			if edit:
+				old, new = edit
+				if source.count(old) != 1:
+					raise RuntimeError(f"{name}: the line to change is not in build.py once")
+				source = source.replace(old, new)
+			if inner:
+				# a changed cockpit.py beside it under a name of its own, imported in its place
+				old, new = inner[0]
+				detailed = (HERE / "cockpit.py").read_text()
+				if detailed.count(old) != 1:
+					raise RuntimeError(f"{name}: the line to change is not in cockpit.py once")
+				module = f"keys_{os.getpid()}_{name}"
+				line = "import cockpit as detailed"
+				if source.count(line) != 1:
+					raise RuntimeError(f"{name}: build.py does not import cockpit.py once")
+				source = source.replace(line, f"import {module} as detailed")
+				made.append((HERE / f"{module}.py", detailed.replace(old, new)))
 			script = HERE / f".keys-{os.getpid()}-{name}.py"
-			script.write_text(source.replace(old, new))
+			made.append((script, source))
 		options = ["--facts", str(where / "facts.json")] if change else []
 		if change:
 			(where / "facts.json").write_text(json.dumps(changed(change)))
 		try:
+			# every check passed before the copies are written, and each goes however the build ends
+			for path, text in made:
+				cls.made.add(path)
+				path.write_text(text)
+			# no bytecode cached for the changed cockpit.py
 			run = subprocess.run(["blender", "-b", "--factory-startup", "--python-use-system-env", "--python-exit-code", "1", "-P", str(script), "--",
-				str(where / "fa18c.glb"), str(where / "fa18c.json"), "--draft", "--keys", str(where / "keys.json"), *options], capture_output=True, text=True)
+				str(where / "fa18c.glb"), str(where / "fa18c.json"), "--draft", "--keys", str(where / "keys.json"), *options], capture_output=True, text=True,
+				env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
 		finally:
-			if edit:
-				script.unlink()
+			for path, _ in made:
+				path.unlink(missing_ok=True)
+				cls.made.discard(path)
 		if run.returncode or "Traceback" in run.stdout + run.stderr:
 			raise RuntimeError(run.stdout[-3000:] + run.stderr[-3000:])
 		return json.loads((where / "keys.json").read_text())
@@ -1488,6 +1529,42 @@ class KeyTest(unittest.TestCase):
 
 	def test_the_pilots_finishes_bake_the_pilot_alone(self):
 		self.assertEqual(self.moved("visor", ("paint", "stores", "pilot", "simple")), {"paint": False, "stores": False, "pilot": True, "simple": False})
+
+	def test_the_cockpits_reading_of_a_band_counts_in_the_jets_and_the_simple_cockpits_keys(self):
+		# both bake their bands through cockpit.py's banded(), which reads each band with its texels(); the
+		# stores and the pilot bake whole images, read with build.py's own
+		self.assertEqual(self.moved("texels", ("paint", "stores", "pilot", "simple")), {"paint": True, "stores": False, "pilot": False, "simple": True})
+
+
+class EndedTest(unittest.TestCase):
+	# KeyTest stopped by its time limit while a build runs: its copy of
+	# build.py goes, and the run ends as the signal ends it
+	CHILD = """
+import sys, time
+sys.path.insert(0, sys.argv[1])
+import test_build
+test_build.KeyTest.CASES = {"bakes": test_build.KeyTest.CASES["bakes"]}
+def run(*arguments, **options):
+	print("running", flush=True)
+	time.sleep(60)
+test_build.subprocess.run = run
+test_build.KeyTest.setUpClass()
+"""
+
+	def test_a_stopped_run_removes_its_copies(self):
+		child = subprocess.Popen(["python3", "-I", "-c", self.CHILD, str(HERE)], stdout=subprocess.PIPE, text=True)
+		copy = HERE / f".keys-{child.pid}-bakes.py"
+		try:
+			self.assertEqual(child.stdout.readline().strip(), "running")
+			self.assertTrue(copy.exists())
+			child.send_signal(signal.SIGTERM)
+			self.assertEqual(child.wait(timeout=30), -signal.SIGTERM)
+			self.assertFalse(copy.exists())
+		finally:
+			child.kill()
+			child.wait()
+			child.stdout.close()
+			copy.unlink(missing_ok=True)
 
 
 class CacheTest(unittest.TestCase):

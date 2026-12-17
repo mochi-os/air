@@ -32,11 +32,12 @@
 #
 # The panels wear an atlas painted from Cycles' bakes (paint(), layout.panel
 # paint); --draft keeps their flat swatches and skips the bakes, --cache DIR
-# keeps the bakes between builds.
+# keeps the bakes between builds, --keys FILE writes the key they would be
+# kept under, and stops.
 #
-# usage: blender -b --factory-startup --python-exit-code 1 -P cockpit.py -- OUT.glb OUT.json [--draft] [--cache DIR] [--layout FILE] [--prototype [--copies N] [--parts]]
+# usage: blender -b --factory-startup --python-exit-code 1 -P cockpit.py -- OUT.glb OUT.json [--draft] [--cache DIR] [--keys FILE] [--layout FILE] [--prototype [--copies N] [--parts]]
 
-import collections, copy, json, math, sys
+import collections, copy, itertools, json, math, sys
 from pathlib import Path
 
 import bpy
@@ -683,6 +684,7 @@ class Cockpit:
 		self.mirrors = []   # each rear-view mirror's glass: its middle in its joint's frame, its face, across and up, and size, for the engine's live reflection
 		self.combiner = []   # the HUD's combiner glass: each plate's four corners in the engine's frame, for the engine to fit the HUD's symbology to
 		self.camera = []   # the HUD video camera's corners and rims in the engine's frame, standing between the eye and the glass: the engine hides the symbology behind it, and the window looks past it
+		self.overlooked = set()   # the pieces the HUD's window looks past (the camera's), each (material, its place among the material's pieces)
 		self.meshes = {}   # each material's skinned mesh once built (armature()), and its faces' finishes in order
 
 	def joint(self, name, hinge, motion, axis, drive, keys, parent="fixed", **kind):
@@ -702,10 +704,12 @@ class Cockpit:
 		self.joints[name] = {"motion": motion, "axis": exported(axis.normalized()), "drive": drive, "keys": keys, "parent": parent, **kind}
 
 	def piece(self, material, shape, bone="fixed", finish="black"):
+		# the piece laid, and which it is: (material, its place among the material's pieces)
 		bone = bone or "fixed"
 		if material == "cockpit" and finish not in FINISHES:
 			raise ValueError(f"no finish {finish}")
 		self.pieces.setdefault(material, []).append((*shape, bone, finish))
+		return material, len(self.pieces[material]) - 1
 
 	def grip(self, name, centre, radius, on=None):
 		# the part of the control the hand works: a sphere about centre (the
@@ -854,21 +858,24 @@ class Cockpit:
 		# where the rings sit closest round their grips (the least mean of the
 		# log of ring over grip, across every grip), and only in a gap between
 		# radii of RATIO or more, each bound in the middle of its gap by ratio,
-		# so no grip lies near one. Cut at the widest gaps in millimetres, the
-		# few largest grips took two sizes and every other grip the smallest
-		# ring, four times a display button's radius.
+		# so no grip lies near one; with fewer than two such gaps, a group
+		# either side of each there is (two sizes, or one). Cut at the widest
+		# gaps in millimetres, the few largest grips took two sizes and every
+		# other grip the smallest ring, four times a display button's radius.
 		RATIO = 1.05
 		radii = sorted({g["radius"] for g in self.grips.values()})
 		every = sorted(g["radius"] for g in self.grips.values())
+		if not radii:
+			return {}
 		cuts = [i for i in range(1, len(radii)) if radii[i] >= radii[i - 1] * RATIO]
 
-		def spread(first, second):
-			edges = [0, first, second, len(radii)]
-			rings = [radii[edges[k + 1] - 1] for k in range(3)]
+		def spread(chosen):
+			edges = [0, *chosen, len(radii)]
+			rings = [radii[e - 1] for e in edges[1:]]
 			return sum(math.log(next(r for r, e in zip(rings, edges[1:]) if g <= radii[e - 1]) / g) for g in every)
 
-		first, second = min(((a, b) for a in cuts for b in cuts if a < b), key=lambda pair: spread(*pair))
-		bounds = [math.sqrt(radii[i - 1] * radii[i]) for i in (first, second)] + [math.inf]
+		chosen = min(itertools.combinations(cuts, min(2, len(cuts))), key=spread)
+		bounds = [math.sqrt(radii[i - 1] * radii[i]) for i in chosen] + [math.inf]
 		names = ("small", "medium", "large")[-len(bounds):]
 		rings = {}
 		for name, grip in self.grips.items():
@@ -904,13 +911,15 @@ class Cockpit:
 		if not self.combiner:
 			return []
 		STEP, SLACK, LIFTS = 0.00025, 0.002, 9
-		vertices, polygons = [], []
+		vertices, polygons, past = [], [], set()   # past: the polygons of the pieces the window looks past
 		for material, entries in sorted(self.pieces.items()):
 			if material == "glass":
 				continue
-			for v, f, _, _ in entries:
+			for k, (v, f, _, _) in enumerate(entries):
 				base = len(vertices)
 				vertices += [Vector((p.x, p.z, -p.y)) for p in v]   # exported's frame, unrounded
+				if (material, k) in self.overlooked:
+					past.update(range(len(polygons), len(polygons) + len(f)))
 				polygons += [tuple(base + i for i in face) for face in f]
 		tree = BVHTree.FromPolygons(vertices, polygons)
 		points = [Vector(p) for plate in self.combiner for p in plate]
@@ -921,19 +930,16 @@ class Cockpit:
 		seat = self.joints.get("seat_bucket")
 		travel = seat["keys"][-1][1] if seat else 0   # the eye's rise at the top of the seat's travel
 
-		near = 0.0005   # the camera's points' rounding, and some
-		low = Vector([min(p[k] for p in self.camera) - near for k in range(3)]) if self.camera else None
-		high = Vector([max(p[k] for p in self.camera) + near for k in range(3)]) if self.camera else None
-
 		def clear(eye, point):
-			# past a face inside the camera's box, the line goes on from there
+			# past a face of a piece it looks past, the line goes on from there; any other face stops it, inside
+			# the camera's box or out
 			d = point - eye
 			direction, start, reach = d.normalized(), eye, d.length - SLACK
 			while True:
-				hit = tree.ray_cast(start, direction, reach)[0]
+				hit, _, index, _ = tree.ray_cast(start, direction, reach)
 				if hit is None:
 					return True
-				if low is None or not all(low[k] <= hit[k] <= high[k] for k in range(3)):
+				if index not in past:
 					return False
 				reach -= (hit - start).length + 1e-6
 				start = hit + direction * 1e-6
@@ -1600,7 +1606,7 @@ def hud(c, spec):
 		for shape, ink in ((cylinder(a, (b - a).normalized(), camera["radius"] * INCH, (b - a).length, 20), finish),
 				(slab(aft, -PORT, UP, FORWARD, (high[2] - low[2]) * INCH, (high[1] - low[1]) * INCH, (high[0] - low[0]) * INCH), finish),
 				(disc(at(high[0], *screw["at"]), -PORT, UP, -FORWARD, screw["radius"] * INCH, screw["proud"] * INCH, 16), screw.get("finish", "screw"))):
-			c.piece("cockpit", shape, finish=ink)
+			c.overlooked.add(c.piece("cockpit", shape, finish=ink))
 			c.camera += [exported(v) for v in shape[0]]
 		c.camera = sorted(set(map(tuple, c.camera)))
 
@@ -1702,7 +1708,7 @@ def compass(c, spec):
 	c.piece("cockpit", slab(window - normal * (inset / 2 * INCH), right, up, normal, lubber[0] * INCH, lubber[1] * INCH, 0.01 * INCH), finish="screw")
 
 
-def grip_ring(frame, section, sides=24):
+def contour(frame, section, sides=24):
 	# a grip's section (stick() "grip"): its middle [up, ahead, starboard] in
 	# the grip's frame, its plane leaning (degrees) from square to the frame's
 	# up toward its ahead, and four radii about the middle (ahead, aft, port,
@@ -1727,7 +1733,8 @@ def stick(c, spec):
 	# the collar (neck), the collar ring, and the grip standing on the
 	# collar's top (spec "grip"): its frame's up leaning forward and to
 	# starboard of the jet's vertical by "lean" (degrees) from its "foot", its
-	# ahead level, and two solids lofted through sections (grip_ring()): the
+	# ahead level, then turned about its up by lean's optional third value
+	# (degrees, its starboard side forward), and two solids lofted through sections (contour()): the
 	# column, square to its spine, and the head, parallel to its face, the
 	# top section the face's level, with a rim standing round the face,
 	# highest round its front and sides and falling to its rear height at
@@ -1759,13 +1766,17 @@ def stick(c, spec):
 	c.piece("cockpit", loft([ellipse(neck - shaft.normalized() * (collar["height"] * INCH / 2), shaft, collar["radius"], collar["radius"]),
 		ellipse(neck + shaft.normalized() * (collar["height"] * INCH / 2), shaft, collar["radius"], collar["radius"])]), bone, collar.get("finish", "grey"))
 	g = spec["grip"]
-	forth, side = (math.radians(x) for x in g["lean"])
+	if len(g["lean"]) not in (2, 3):
+		raise ValueError(f"the stick's grip leans by forward, sideways and an optional turn, not {g['lean']}")
+	forth, side, *turn = (math.radians(x) for x in g["lean"])
 	up = (UP * (math.cos(forth) * math.cos(side)) + FORWARD * (math.sin(forth) * math.cos(side)) - PORT * math.sin(side)).normalized()
 	ahead = (FORWARD - up * FORWARD.dot(up)).normalized()
 	starboard = ahead.cross(up)   # Blender's y is port
+	if turn:   # turned about its axis, positive bringing its starboard side forward
+		ahead, starboard = ahead * math.cos(turn[0]) - starboard * math.sin(turn[0]), starboard * math.cos(turn[0]) + ahead * math.sin(turn[0])
 	axes = (at(*g["foot"]), up, ahead, starboard)
-	column = loft([grip_ring(axes, row)[0] for row in g["column"]])
-	rings = [grip_ring(axes, row) for row in g["head"]]
+	column = loft([contour(axes, row)[0] for row in g["column"]])
+	rings = [contour(axes, row) for row in g["head"]]
 	head = [ring for ring, _, _ in rings]
 	face, normal, front = rings[-1]
 	rim = g.get("rim")
@@ -1776,11 +1787,11 @@ def stick(c, spec):
 		# falling to the rear height across the back quarter; its inner edge a
 		# wall's thickness in, and the face recessed below the top section
 		low, high = rim["height"][1], rim["height"][0]
-		top_row = g["head"][-1]
+		uppermost = g["head"][-1]
 		offset = front * (rim["offset"][0] * INCH) + starboard * (rim["offset"][1] * INCH)
 		def lifted(radii, lift):
-			row = [*top_row[:4], *radii]
-			ring, _, _ = grip_ring(axes, row)
+			row = [*uppermost[:4], *radii]
+			ring, _, _ = contour(axes, row)
 			out = []
 			for k, p in enumerate(ring):
 				y = math.sin(2 * math.pi * k / len(ring))
@@ -1808,17 +1819,22 @@ def stick(c, spec):
 			crossings += 1
 			q = hit[0] + probe * 1e-6
 	def leaving(p, d):
-		for _ in range(8):
+		# None for a point inside none of them
+		for k in range(8):
 			exits = [hit[0] for tree in solids if inside(tree, p) for hit in [tree.ray_cast(p, d)] if hit[0] is not None]
 			if not exits:
-				return p
+				return p if k else None
 			p = max(exits, key=lambda q: (q - p).dot(d)) + d * 1e-6
 		return p
-	for sw in spec.get("switches", []):
+	for k, sw in enumerate(spec.get("switches", [])):
 		facing = sw["facing"]
 		d = {"ahead": ahead, "aft": -ahead, "port": -starboard, "starboard": starboard, "face": normal}[facing]
 		start = axes[0] + (up * sw["at"][0] + ahead * sw["at"][1] + starboard * sw["at"][2]) * INCH
 		hinge = leaving(start, d)
+		if hinge is None:
+			# named by its joint, or its first axis's, or its place in the list
+			label = sw.get("name") or next((a[0] if isinstance(a, list) else a for a in sw.get("axes", [])), f"{k + 1} (facing {facing})")
+			raise ValueError(f"the stick's switch {label}: its point {sw['at']} lies inside none of the grip's solids, so its cap would stand off the grip")
 		toward = front if facing == "face" else up
 		right = toward.cross(d).normalized()
 		depth = (sw.get("proud", 0.1) + 0.05) * INCH
@@ -2238,12 +2254,20 @@ def bowline(spec):
 	# STEPS points a span; the bow's own feet among its points, above the
 	# legs' runs into the rail; the normal of the plane the bow leans in,
 	# aft; and at each bow point the direction square to the bow in that
-	# plane, toward the arch's middle
+	# plane, toward the arch's middle. Each glass point lies opposite the bow
+	# point of its place in the list, so the two lines have as many points,
+	# and no point of either line, its legs' feet included, stands on the one
+	# before it
 	foot = spec["foot"]
+	if len(spec["bow"]) != len(spec["glass"]):
+		raise ValueError(f"the arch's bow has {len(spec['bow'])} points and its glass line {len(spec['glass'])}: each glass point lies opposite a bow point")
 	lines = []
 	for name in ("bow", "glass"):
-		line = [at(*p) for p in spec[name]]
-		lines.append([at(spec[name][0][0], foot, spec[name][0][2])] + line + [at(spec[name][-1][0], foot, spec[name][-1][2])])
+		given = [[spec[name][0][0], foot, spec[name][0][2]], *spec[name], [spec[name][-1][0], foot, spec[name][-1][2]]]
+		for k, (a, b) in enumerate(zip(given, given[1:])):
+			if math.dist(a, b) < 1e-4:
+				raise ValueError(f"the arch's {name} line repeats its point {list(b)} (its points {k} and {k + 1}, counting its first leg's foot at WL {foot} as 0)")
+		lines.append([at(*p) for p in given])
 	bow, glass = (through(line, STEPS) for line in lines)
 	ends = (STEPS, len(bow) - 1 - STEPS)
 	left, right, top = lines[0][1], lines[0][-2], lines[0][len(lines[0]) // 2]
@@ -2316,8 +2340,8 @@ def arch(c, spec):
 		t = (s - lengths[j]) / (lengths[j + 1] - lengths[j])
 		centre = run[j].lerp(run[j + 1], t)
 		i = ends[0] + j
-		run_forward = (flanges[i][2] - flanges[i][1]).normalized()
-		normal = (inwards[i] - run_forward * inwards[i].dot(run_forward)).normalized()   # square to the inner face, into the cockpit
+		along = (flanges[i][2] - flanges[i][1]).normalized()   # the inner face's run forward
+		normal = (inwards[i] - along * inwards[i].dot(along)).normalized()   # square to the inner face, into the cockpit
 		c.piece("cockpit", spheroid(centre, normal, bolts["diameter"] / 2 * INCH, 2 * bolts["height"] * INCH, 10, 4), finish=bolts["finish"])
 
 
@@ -3715,13 +3739,24 @@ def normalled(baked, names, spec):
 	return out
 
 
-def paint_key(o, spec):
-	# The bakes' key: the panels' faces and their finishes, every number the
-	# unwrap and bakes read, the eye's places and the code that unwraps and
-	# bakes
+def keyed(o, casters, spec):
+	# The bakes' key: the faces of the panels (o) and of every other mesh the
+	# bakes' rays meet (`casters`: the lenses, the screens and the combiner),
+	# what those others' materials do to a ray, the panels' finishes, every
+	# number the unwrap and bakes read, the eye's places and the code that
+	# unwraps and bakes
 	import cache
 	key = cache.Key("cockpit")
-	key.meshes([o])
+	key.meshes(casters)
+	# each other mesh's surface as the occlusion's rays meet it: its colour,
+	# the share it stops and its index (the combiner lets rays through)
+	surfaces = []
+	for x in casters:
+		if x is not o:
+			for m in x.data.materials:
+				bsdf = m.node_tree.nodes["Principled BSDF"].inputs
+				surfaces.append([x.name, m.name, list(bsdf["Base Color"].default_value), bsdf["Alpha"].default_value, bsdf["IOR"].default_value, bsdf["Transmission Weight"].default_value])
+	key.add(sorted(surfaces))
 	# each face's finish (the face attribute `finish` the bakes read, its index
 	# in the finishes' order, from 1), and that order: a part given another
 	# finish bakes again
@@ -3733,11 +3768,13 @@ def paint_key(o, spec):
 	return key
 
 
-def paint(c, folder=None):
+def paint(c, folder=None, keys=None):
 	# The panels' atlas (layout.panel paint) in place of their swatches: the
 	# bakes from the cache folder when it holds them under the key, else baked
-	# (and kept there); painted(); laid on the panels' material as JPEG
+	# (and kept there); painted(); laid on the panels' material as JPEG. With
+	# `keys` (a file) it writes the key there and stops short of the bakes
 	import cache
+	import tempfile
 	spec = FACTS["layout"]["panel"]["paint"]
 	o, finishes = c.meshes["cockpit"]
 	names = sorted(FINISHES)
@@ -3755,33 +3792,44 @@ def paint(c, folder=None):
 	nodes.active = target
 	scene = bpy.context.scene
 	scene.world = scene.world or bpy.data.worlds.new("world")
-	# the armature's modifier set aside while the key reads the mesh and the
-	# bakes see it: at rest it moves nothing, and the cache keys meshes alone
+	# every mesh the bakes' rays meet: each the render shows (bakes() selects
+	# the panels alone, and the rest cast on them)
+	casters = [x for x in scene.objects if x.type == "MESH" and not x.hide_render]
+	# the armature's modifier set aside on each while the key reads the meshes
+	# and the bakes see them: at rest it moves nothing, and the cache keys
+	# meshes alone
 	rig = o.modifiers["cockpit"].object
-	o.modifiers.remove(o.modifiers["cockpit"])
-	baked = cache.fetch(folder, "cockpit", paint_key(o, spec), [o], lambda: bakes(o, spec, target))
-	o.modifiers.new("cockpit", "ARMATURE").object = rig
+	for x in casters:
+		x.modifiers.remove(x.modifiers["cockpit"])
+	key = keyed(o, casters, spec)
+	if keys:
+		Path(keys).write_text(json.dumps({"cockpit": key.hex()}))
+		return
+	baked = cache.fetch(folder, "cockpit", key, [o], lambda: bakes(o, spec, target))
+	for x in casters:
+		x.modifiers.new("cockpit", "ARMATURE").object = rig
 	o.data.attributes.remove(o.data.attributes["finish"])
 	from PIL import Image
 	import finish
-	import tempfile
-	folder = Path(tempfile.mkdtemp())
-	# each map saved as soon as it is made, so no two atlases are held at once
-	for name, make in (("cockpit", painted), ("cockpit_normal", normalled)):
-		pixels = finish.encoded(make(baked, names, spec))
-		Image.fromarray(pixels).save(folder / f"{name}.jpg", "JPEG", quality=spec["quality"], subsampling=0)
-		del pixels
-	del baked
-	image = bpy.data.images.load(str(folder / "cockpit.jpg"))
-	image.pack()
+	# each map saved as soon as it is made, so no two atlases are held at
+	# once, and packed into the model before its folder goes
+	with tempfile.TemporaryDirectory() as made:
+		made = Path(made)
+		for name, make in (("cockpit", painted), ("cockpit_normal", normalled)):
+			pixels = finish.encoded(make(baked, names, spec))
+			Image.fromarray(pixels).save(made / f"{name}.jpg", "JPEG", quality=spec["quality"], subsampling=0)
+			del pixels
+		del baked
+		image = bpy.data.images.load(str(made / "cockpit.jpg"))
+		image.pack()
+		normal = bpy.data.images.load(str(made / "cockpit_normal.jpg"))
+		normal.pack()
 	image.name = "cockpit"
 	target.image = image
 	links.new(target.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
 	nodes.remove(swatches)
 	# the normal map: data, read in the faces' tangent space (the export
 	# writes the mesh's tangents, so the engine reads it as baked)
-	normal = bpy.data.images.load(str(folder / "cockpit_normal.jpg"))
-	normal.pack()
 	normal.name = "cockpit_normal"
 	normal.colorspace_settings.name = "Non-Color"
 	texture = nodes.new("ShaderNodeTexImage")
@@ -3808,6 +3856,10 @@ def main():
 		path = ARGS[ARGS.index("--layout") + 1]
 		out.remove(path)
 		layout = json.loads(Path(path).read_text())
+	keys = None
+	if "--keys" in ARGS:   # the key the panels' bakes would be kept under, written there, and nothing more (tests)
+		keys = ARGS[ARGS.index("--keys") + 1]
+		out.remove(keys)
 	bpy.ops.wm.read_factory_settings(use_empty=True)
 	if "--prototype" in ARGS:
 		c = assembled(layout, "--parts" in ARGS, False)
@@ -3819,6 +3871,9 @@ def main():
 		c = assembled(layout, "--parts" in ARGS)
 	c.build()
 	painting = "--prototype" not in ARGS and "--parts" not in ARGS and "--draft" not in ARGS
+	if keys and "--prototype" not in ARGS and "--parts" not in ARGS:   # the key a painted build would bake under, from a draft as from a painted build
+		paint(c, folder, keys)
+		return
 	if painting:
 		import cache
 		cache.temporary(Path(out[0]).resolve().parent)

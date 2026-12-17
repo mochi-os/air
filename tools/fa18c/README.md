@@ -164,10 +164,11 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   its pilot sits under the canopy: the detailed cockpit's own pieces (`cockpit.py` `simple()`), each where its
   controls rest, those under `layout.cockpit` smallest dropped, merged into `cockpit_panels` (the material
   `cockpit`, out of the paint's atlas: the detailed cockpit's swatches in a draft, and in the painted build an
-  atlas of its own, `paint_simple()`, `layout.cockpit` paint, painted as the detailed cockpit's panels are over its
-  own bakes, its occlusion cast by itself and the pilot) and `cockpit_combiner`, the mirrors and
-  chart light riding the canopy as `cockpit_canopy`, held `layout.cockpit` clear inside the skin (a piece wider
-  than its trimmed taken in at that line point by point, a smaller one moved in whole); and the pilot (`figure()`, `layout.pilot`): ANSUR II's
+  atlas of its own, `Simple.paint()`, `layout.cockpit` paint, painted as the detailed cockpit's panels are over its
+  own bakes, its occlusion cast by itself and the pilot) and `cockpit_combiner`, held `layout.cockpit` clear
+  inside the skin (a piece wider than its trimmed taken in at that line point by point, a smaller one moved in
+  whole); the canopy's bow frame, mirrors and chart light riding the canopy as `cockpit_canopy`, held the same
+  way inside the canopy's outermost skin, shut; and the pilot (`figure()`, `layout.pilot`): ANSUR II's
   median male in the seat, eyes on the design eye, hands on the stick and throttles, feet on the pedals (the
   trunk's shoulders rounding over the acromions to the neck, the harness and hose draped on it: `draped()`; each
   arm and leg one tube bent round its elbow or knee, `rounded()`, where two tubes crossed in a jagged crease the
@@ -426,10 +427,11 @@ change a mesh.
 
 The build also unwraps every part into one atlas and bakes its ambient occlusion in Cycles (`paint.png`
 beside OUT.glb), a band of 1,024 rows at a time (`cockpit.py` `banded()`, so the bake holds a quarter of the atlas),
-each island's margin extended `BAKE_MARGIN` texels from its edge (Blender's default margin copies the faces across
+each island's margin extended `MARGIN` texels from its edge (Blender's default margin copies the faces across
 the seam, which may lie in another band; a band with its margin is more than one Cycles tile, whose buffers Cycles
 writes to Blender's temporary folder, so both builds move that folder off /tmp, held in memory here, to a folder
-beside OUT.glb removed when Blender exits: `cache.temporary()`), the shading the paint is laid over, its texel-to-texel noise smoothed within each island
+beside OUT.glb removed when Blender exits: `cache.temporary()`, which first removes any such folder a build killed
+before its exit left, judged by the process its `owner.json` names being gone), the shading the paint is laid over, its texel-to-texel noise smoothed within each island
 (`soften()`). An island too narrow to hold a texel centre of its own is lent the texels beside it, each the occlusion
 cast across the strip there (`lend()`, `finish.lent()`), which the smoothing keeps among their own kind and never takes
 for a buried sample. The skin round the thin fittings standing off it (the LEX fences, the blade antennas, the
@@ -655,7 +657,9 @@ drawn as one skinned mesh a material (`panels`, `lenses`), each vertex following
 adds a `cockpit` table: each control's grip (centre and radius in its joint's frame, or in the frame of the joint
 `on` names: an outer knob's grip lies on its ring beside the knob or button standing in its middle, on the eye's side
 or, for a knob down in a well, the far one, and rides the knob's mount so the knob's turn does not carry it behind that
-part) and ring size (`small`, `medium`, `large`, grouped from the grips' radii at their two widest gaps); `around`,
+part) and ring size (`small`, `medium`, `large`, the grips' radii grouped where the rings sit closest round their
+grips, cut only in gaps of 5% or more between neighbouring radii; with one such gap `medium` and `large`, with none
+`large` alone, `Cockpit.sizes()`, `SizesTest`); `around`,
 every joint of the parts a hand reaches round (`layout.around`: the stick, the throttles, the seat), which never hide a
 control from the pointer; and the legends the engine draws as vector text (wording, place, height, lighting group, the
 joint they ride). A part wholly within a dial's flange stands on the flange's face, the instrument's case.
@@ -666,7 +670,7 @@ FIRE lights' barber poles) is hidden by collapsing its bone to its head (`joints
 bone's vertices whatever the bone's own visibility says.
 
 ```
-blender -b --factory-startup --python-exit-code 1 -P cockpit.py -- OUT.glb OUT.json [--draft] [--cache DIR] [--layout FILE] [--prototype [--copies N] [--parts]]   # through heavy.py: 4 GB painted
+blender -b --factory-startup --python-exit-code 1 -P cockpit.py -- OUT.glb OUT.json [--draft] [--cache DIR] [--keys FILE] [--layout FILE] [--prototype [--copies N] [--parts]]   # through heavy.py: 4 GB painted
 python3 -m unittest test_cockpit                                                                             # runs Blender
 ```
 
@@ -735,7 +739,9 @@ It builds the cockpit from `layout.panel` (#305):
   ring, its drive set each frame from the engine's lever travel (`fly` in `game/cockpit.ts`).
 
 The panels' mesh wears an atlas of its own (`paint()`, `layout.panel` paint; `--draft` keeps the flat swatches and
-skips the bakes, `--cache DIR` keeps the bakes between builds, `tools/cache.py`): each face a place of its own
+skips the bakes, `--cache DIR` keeps the bakes between builds, `tools/cache.py`, under a key of the faces of every mesh
+the bakes' rays meet, the lenses', screens' and combiner's with the panels', `keyed()`, which `--keys FILE` writes and
+stops, `test_cockpit.py` `KeyTest`): each face a place of its own
 (Blender's smart projection), the faces the eye sees from the seat's travel (`eyes()`, `seen()`) at full size and the
 rest at `hidden` of it across; Cycles bakes each texel's finish, place and facing, its occlusion out to `reach`
 and to `cavity`, and the normal of its faces rounded `bevel` over every edge, in tangent space (`maps()`);

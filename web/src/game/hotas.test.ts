@@ -117,6 +117,7 @@ describe('the stick and the pedals', () => {
     expect(axes, 'the pad axes').not.toBe('')
     expect(chosen, 'the command and the stick chosen').not.toBe('')
     expect(source).toMatch(/\n\tlast_controls=controls; stick_show\(controls\);/) // stood each frame from what was flown
+    expect(lift('reset_ownship')).toMatch(/\n\thotas\.stick\.shown\.pitch=0; hotas\.stick\.shown\.roll=0;/) // and centred at each spawn, not where the last life left it
     expect(source).toMatch(/stickPitch:hotas\.stick\.shown\.pitch, stickRoll:hotas\.stick\.shown\.roll,/) // the cockpit's stick drawn from it
     expect(source).toMatch(/hotas\.paddle=last_controls\.override; hotas\.stick\.shown\.pitch=last_controls\.pitch; hotas\.stick\.shown\.roll=last_controls\.roll;/) // a replay's, from the recording
     const shape = /\nfunction pad_axis\(pad,i\)\{[\s\S]*?\n\}\n/.exec(source)?.[0] ?? ''
@@ -184,7 +185,9 @@ describe('the grips\' switches', () => {
     const f = grips({ paddle: true }), grip = new THREE.Vector3().fromArray(points.cockpit.grips.stick_paddle.centre)
     expect(at(f, 'stick_paddle')).toBe(1)
     expect(turned(f, 'stick_paddle')).toBeCloseTo(10 * Math.PI / 180, 6)
-    expect(grip.clone().applyQuaternion(f.nodes.get('stick_paddle')!.quaternion).sub(grip).x).toBeCloseTo(-0.0024, 4) // its lever 2.4 mm aft
+    const moved = grip.clone().applyQuaternion(f.nodes.get('stick_paddle')!.quaternion).sub(grip)
+    expect(moved.length()).toBeCloseTo(0.0024, 4) // its lever 2.4 mm
+    expect(moved.x).toBeLessThan(-0.9 * moved.length()) // aft, the grip's turn about its own axis carrying a little of it to the side
   })
 
   it('rock the TDC with the slew and sink it in when pressed', () => {
