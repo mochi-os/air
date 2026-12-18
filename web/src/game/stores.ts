@@ -79,8 +79,10 @@ export function points(fixture: string): number {
 // it (hang.ts braced): the flight catalogue's (world/games/air/aircraft/fa18c
 // fa18c.go), a Mk 82's 10.75 in, which NAVEDTRA 14313 fig 1-14 gives to the
 // inch as 11.
-export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charge: number; diameter: number }> = {
-  blu111: { mnemonic: '82LD', retard: false, charge: 89, diameter: 0.273 },
+// name and pounds are its setup label, the designation and its weight class:
+// `BLU-111 (500 lb)`.
+export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charge: number; diameter: number; name: string; pounds: number }> = {
+  blu111: { mnemonic: '82LD', retard: false, charge: 89, diameter: 0.273, name: 'BLU-111', pounds: 500 },
 }
 
 // options lists the store ids one point accepts, always including empty. The
@@ -507,7 +509,30 @@ export interface Outcome {
   hidden?: boolean
 }
 
-export function outcomes(station: number): Outcome[] {
+// FAMILIES orders a station's choices in the setup by kind, each under its
+// own heading where a station mixes kinds: the empty station first, then the
+// missiles, the fuel tanks and the air-to-ground stores, and last the rarely
+// wanted empty pylons ('other').
+export const FAMILIES = ['', 'missiles', 'tanks', 'bombs', 'other']
+
+// family is the kind of store an outcome hangs: '' for an empty station,
+// 'other' for an empty pylon or twin launcher.
+export function family(id: string): string {
+  if (id in ORDNANCE) return 'bombs'
+  if (id === 'tank') return 'tanks'
+  if (id === '') return ''
+  if (id === 'pylon' || id === 'twin0') return 'other'
+  return 'missiles'
+}
+
+// bombs are the air-to-ground choices of a wing station's pylon, its BRU-32
+// hanging one (options): hidden but where air-to-ground is open (ground), so
+// a loadout that carries one still reads as its outcome.
+function bombs(ground: boolean): Outcome[] {
+  return Object.keys(ORDNANCE).map((id) => ({ id, slot: { fixture: 'pylon', stores: [id] }, ...(ground ? {} : { hidden: true }) }))
+}
+
+export function outcomes(station: number, ground = false): Outcome[] {
   if (station === 1 || station === 9) {
     return [
       { id: '', slot: { fixture: 'rail', stores: [''] } },
@@ -555,8 +580,8 @@ export function outcomes(station: number): Outcome[] {
       {
         id: 'twin0',
         slot: { fixture: 'twin', stores: ['', ''] },
-        hidden: true,
       },
+      ...bombs(ground),
     ]
   }
   if (station === 4 || station === 6) {
@@ -607,8 +632,8 @@ export function outcomes(station: number): Outcome[] {
       {
         id: 'twin0',
         slot: { fixture: 'twin', stores: ['', ''] },
-        hidden: true,
       },
+      ...bombs(ground),
     ]
   }
   if (station === 5) {

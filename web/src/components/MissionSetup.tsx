@@ -40,7 +40,10 @@ import {
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from '@mochi/web/components/ui/select'
@@ -100,14 +103,18 @@ import {
 import * as countermeasures from '../game/countermeasures'
 import {
   asymmetry,
+  family,
+  FAMILIES,
   missiles_loaded,
   normalize,
+  ORDNANCE,
   outcome,
   outcomes,
   weight,
   resolve,
   type Catalog,
 } from '../game/stores'
+import { available } from '../game/ground'
 import { useServers } from '../hooks/use-servers'
 import { type MissionConfig, type Start, type StationSlot, answered, fight_of, rearm, seedStart, start_of } from '../lib/config'
 import { useIdentityName } from '../lib/config-store'
@@ -443,10 +450,28 @@ function Armament({
       case 'mixedb':
         return 'AIM-9M + AIM-120C'
       case 'twin0':
-        return <Trans>Empty pylon</Trans>
-      default:
+        return <Trans>Empty dual pylon</Trans>
+      default: {
+        const store = ORDNANCE[id]
+        if (store)
+          return (
+            <>
+              {store.name}{' '}
+              <span className='text-muted-foreground text-[0.85em]'>
+                {`(${formatNumber(store.pounds)} lb)`}
+              </span>
+            </>
+          )
         return <Trans>None</Trans>
+      }
     }
+  }
+  // The heading of each kind of store a station offers, where it mixes kinds.
+  const headings: Record<string, ReactNode> = {
+    missiles: <Trans>Missiles</Trans>,
+    tanks: <Trans>Fuel tanks</Trans>,
+    bombs: <Trans>Bombs</Trans>,
+    other: <Trans>Other</Trans>,
   }
   const w = book ? weight(loadout, book) : { hardware: 0, fuel: 0 }
   const gross = book
@@ -474,9 +499,12 @@ function Armament({
       {(() => {
         const cell = (station: number) => {
           const slot = loadout[String(station)]
-          const open = outcomes(station)
+          const open = outcomes(station, available())
           const current = outcome(station, slot)
           const usable = open.filter((o) => !o.hidden || o.id === current)
+          // the choices by kind, in FAMILIES' order, headed where the station mixes kinds
+          const kinds = FAMILIES.map((f) => ({ f, items: usable.filter((o) => family(o.id) === f) })).filter((k) => k.items.length > 0)
+          const headed = kinds.filter((k) => k.f !== '').length > 1
           const dead = usable.length <= 1
           // The dense pre-merge cell: a label line and the dropdown, no card
           // chrome — nine bordered cells pushed the dialog past its height and
@@ -505,15 +533,30 @@ function Armament({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {usable.map((o) => (
-                      <SelectItem
-                        key={o.id || 'none'}
-                        value={o.id || 'none'}
-                        className='text-xs'
-                      >
-                        {label(o.id)}
-                      </SelectItem>
-                    ))}
+                    {kinds.map((k, i) => {
+                      // a kind under its heading: set off by a rule, its
+                      // heading bold and its choices indented beneath it
+                      const under = headed && k.f !== ''
+                      return (
+                        <SelectGroup key={k.f || 'none'}>
+                          {under && i > 0 && <SelectSeparator />}
+                          {under && (
+                            <SelectLabel className='text-foreground text-xs font-semibold'>
+                              {headings[k.f]}
+                            </SelectLabel>
+                          )}
+                          {k.items.map((o) => (
+                            <SelectItem
+                              key={o.id || 'none'}
+                              value={o.id || 'none'}
+                              className={under ? 'ps-5 text-xs' : 'text-xs'}
+                            >
+                              {label(o.id)}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      )
+                    })}
                   </SelectContent>
                 </Select>
               )}

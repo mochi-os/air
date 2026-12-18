@@ -18,17 +18,19 @@ import aim120c_model_url from '../assets/aim120c.glb?url'
 import aim9m_points from '../assets/aim9m.json'
 import aim9m_model_url from '../assets/aim9m.glb?url'
 import { available } from '../game/ground'
-import { outfit, type Fittings, type Kind, type Seat } from '../game/hang'
+import { built, outfit, type Fittings, type Kind, type Seat } from '../game/hang'
 import { model } from '../game/library'
 import { normalize } from '../game/stores'
 import type { StationSlot } from '../lib/config'
 
-// Our own jet and missiles (claude/plans/air-fa18c.md #9), with their points
-// files: the store parts the jet carries and where each round hangs.
+// Our own jet, missiles and, where air-to-ground is open, the bombs built
+// (hang.ts built), with their points files: the store parts the jet carries
+// and where each round hangs.
 const JET = fa18c_points as unknown as { points: { stores: string[]; hardpoints: Record<string, { rounds: Record<string, Seat> }> } }
 const MOUNTS: Fittings['mounts'] = {
   aim9m: (aim9m_points as unknown as { points: { mount: number[] } }).points.mount,
   aim120c: (aim120c_points as unknown as { points: { mount: number[] } }).points.mount,
+  ...Object.fromEntries(Object.entries(built).map(([kind, made]) => [kind, made.points.points.mount])),
 }
 const FITTINGS: Fittings = { ...JET.points, mounts: MOUNTS }
 
@@ -38,13 +40,19 @@ let loading: Promise<void> | null = null
 
 function fetch_models(renderer: THREE.WebGLRenderer): Promise<void> {
   loading ??= (async () => {
-    const [jet, nine, amraam] = await Promise.all([
+    const bombs = (available() ? Object.keys(built) : []) as Kind[]
+    const [jet, nine, amraam, ...hung] = await Promise.all([
       model(fa18c_model_url, renderer),
       model(aim9m_model_url, renderer),
       model(aim120c_model_url, renderer),
+      ...bombs.map((kind) => model(built[kind]!.url, renderer)),
     ])
     airframe = jet.scene.clone(true)
-    missiles = { aim9m: nine.scene.clone(true), aim120c: amraam.scene.clone(true) }
+    missiles = {
+      aim9m: nine.scene.clone(true),
+      aim120c: amraam.scene.clone(true),
+      ...Object.fromEntries(bombs.map((kind, i) => [kind, hung[i].scene.clone(true)])),
+    }
   })().catch((error) => {
     // A failed download must not be kept. preload.ts already drops its own
     // entry so the next open refetches; holding the rejected promise here
