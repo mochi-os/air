@@ -155,6 +155,16 @@ LAYOUT = {"modules": {"trial": {"corners": [[208, 140, -3], [208, 140, 3], [212,
 	"pair_left": {"unit": "pair", "corners": [[208, 150, -3], [208, 150, 3], [212, 142, 3], [212, 142, -3]]},
 	# the unit again, standing in holed_backing's plane well clear of the rest
 	"hatch": {"unit": "pair", "corners": [[300.5, 189, -3], [300.5, 189, 3], [303.5, 183, 3], [303.5, 183, -3]]},
+	# a level console of three panels well clear of the rest, its studs at the corners (layout studs): the first
+	# panel takes all four; the second none at its top left, where a fastener the photos placed stands, and none at
+	# its foot right, where a block stands; the third, too short for two rows, one each side across its middle, less
+	# its right one, where a legend stands
+	"stud_trial": {"corners": [[250, 101, -40], [250, 101, -34], [257, 101, -34], [257, 101, -40]], "parts": [{"kind": "block", "at": [5.5, 5.4], "size": [0.4, 0.4], "proud": 0.1}],
+		"legends": [["TEST", [5.6, 6.5], 0.15]],
+		"panels": [{"box": [0, 0, 6, 3]}, {"box": [0, 3.1, 6, 6], "fasteners": [[0.25, 3.6]], "head": {"radius": 0.12}}, {"box": [0, 6.1, 6, 6.9]}]},
+	# an upright unit facing aft with a bezel, standing in its backing well clear of the rest: its top corners cut,
+	# its window's corners rounded, a gap round it in the backing, and a screw on its face
+	"bezel_trial": {"unit": "bezelled", "corners": [[261, 90, -48], [261, 90, -42], [261, 83.5, -42], [261, 83.5, -48]]},
 	# two upright plates 4 in forward of the glareshield's lips, the faces its
 	# underside closes on
 	"wall_left": {"corners": [[232, 184, -12], [232, 184, -3], [232, 176, -3], [232, 176, -12]]},
@@ -221,10 +231,12 @@ LAYOUT = {"modules": {"trial": {"corners": [[208, 140, -3], [208, 140, 3], [212,
 		"parts": [{"kind": "strip", "from": [0.5, 1], "to": [0.5, 5], "width": 0.4, "proud": 0.1, "screws": [[0.5, 3]], "head": {"radius": 0.08, "finish": "red"}},
 			{"kind": "brush", "from": [7, 1], "to": [7, 5], "width": 0.8}],
 		"legends": [["IDLE", [4, 6], 0.1], ["MIL", [4, 4], 0.1], ["MAX", [4, 2], 0.1], ["SLOT", [7, 6], 0.1, 0.1, -90]]}},
-	"units": {"pair": {"window": [1, 1, 5, 4], "depth": 0.3, "recess": 0.2, "parts": [
+	"units": {"bezelled": {"window": [0.7, 1.0, 5.3, 5.6], "depth": 0.3, "recess": 0.15, "parts": [],
+		"bezel": {"chamfer": 1.8, "corner": 0.48, "gap": 0.1, "screws": [[3, 0.4]], "head": {"radius": 0.07, "proud": 0.02}}},
+		"pair": {"window": [1, 1, 5, 4], "depth": 0.3, "recess": 0.2, "parts": [
 		{"kind": "key", "name": "switch", "at": [3, 6], "size": [0.4, 0.4], "finish": "cap"},
 		{"kind": "screen", "corners": [[1, 1], [5, 1], [5, 4], [1, 4]]}]}},
-	"finishes": {"colours": {"black": [40, 41, 42], "grey": [130, 135, 140], "cap": [200, 201, 202], "red": [200, 30, 30]}},
+	"finishes": {"colours": {"black": [40, 41, 42], "grey": [130, 135, 140], "cap": [200, 201, 202], "red": [200, 30, 30], "knob": [90, 200, 90]}},
 	# where controls rest when the cockpit opens, and the positions they spring back from
 	"rests": {"joints": {"bezel_toggle": {"rest": 1, "springs": [0, 2]}, "trial_dimmer": {"rest": 0.5}, "detent_knob": {"rest": 2}}},
 	# a stick well clear of the rest: its shaft from the floor fitting up to
@@ -250,7 +262,7 @@ LAYOUT = {"modules": {"trial": {"corners": [[208, 140, -3], [208, 140, 3], [212,
 			{"name": "trial_paddle", "facing": "ahead", "at": [1, 0, 0], "size": [0.5, 0.8], "proud": 0.15, "motion": "squeeze", "positions": 2, "throw": 10}]},
 	# a seat well clear of the rest, its pads' front edge at FS 400, WL 60,
 	# their backs at FS 411, WL 58; and pedals ahead of it
-	"seat": {"cushion": {"front": [400, 60], "back": [411, 58], "half": 9.5, "notch": [2.6, 4], "thickness": 3},
+	"seat": {"cushion": {"front": [400, 60], "back": [411, 58], "half": 9.5, "notch": [2.6, 4], "thickness": 3, "round": 1},
 		"bucket": {"front": 401, "back": 413, "bottom": 50, "half": 10},
 		"plates": {"front": 402, "back": 415, "bottom": 51, "top": [64, 67], "half": 10.05, "thickness": 0.25},
 		"back": {"foot": [411, 58.5], "head": [416, 80], "half": 7.5, "thickness": 3, "frame": 1.5},
@@ -296,7 +308,9 @@ LAYOUT = {"modules": {"trial": {"corners": [[208, 140, -3], [208, 140, 3], [212,
 		"base": [[238, 178, -14], [200, 179, 0], [238, 178, 14]], "end": 230, "thickness": 1.0, "samples": 9, "meets": {"left": "wall_left", "right": "wall_right"}},
 	"faces": {"trial_backing": {"outline": [[220, 228, -6], [220, 228, 6], [224, 220, 6], [224, 220, -6]], "depth": 0.25, "finish": "grey"},
 		# a backing with a unit standing in it, open where the unit stands so its window shows its glass
-		"holed_backing": {"outline": [[300, 190, -6], [300, 190, 6], [304, 182, 6], [304, 182, -6]], "depth": 0.25, "holes": ["hatch"]}},
+		"holed_backing": {"outline": [[300, 190, -6], [300, 190, 6], [304, 182, 6], [304, 182, -6]], "depth": 0.25, "holes": ["hatch"]},
+		"bezel_backing": {"outline": [[261, 92, -50], [261, 92, -40], [261, 81, -40], [261, 81, -50]], "depth": 0.25, "holes": ["bezel_trial"]}},
+	"studs": {"modules": ["stud_trial"], "radius": 0.165, "proud": 0.08, "side": 0.025, "slot": {"width": 0.05, "depth": 0.035}, "edge": 0.175, "end": 0.55, "near": 0.6, "margin": 0.05, "finish": "red"},
 	# a wall strip ruled between two lines of different point counts, and a
 	# lining given as three rows, its middle row standing 1 in further out,
 	# each well clear of the rest
@@ -359,6 +373,18 @@ def desk(across, down, out=0.0):
 	normal = [0, 6 / slope, 1 / slope]
 	return [((456 - 250) - down) * INCH + normal[0] * out * INCH, (16 - across / slope) * INCH + normal[1] * out * INCH,
 		(-20 + 6 * across / slope) * INCH + normal[2] * out * INCH]
+
+
+def studs(across, down, out=0.0):
+	# a point on LAYOUT's stud_trial, level: its top left at FS 250, WL 101,
+	# BL -40, its across starboard and its down aft
+	return seat(250 + down, 101 + out, -40 + across)
+
+
+def bezel(across, down, out=0.0):
+	# a point on LAYOUT's bezel_trial, upright and facing aft: its top left at
+	# FS 261, WL 90, BL -48, its across starboard and its down down
+	return seat(261 + out, 90 - down, -48 + across)
 
 
 def above(across, down, out=0.0):
@@ -1308,9 +1334,19 @@ class PanelTest(unittest.TestCase):
 
 	def test_the_seat_stands_on_its_cushion_corner_with_its_handles_working(self):
 		positions = self.mesh("panels")[0]
-		for point in ([400, 60, 9.5], [400, 60, -9.5], [411, 58, 9.5], [416, 97, 6.5], [413, 78, 6.5], [425, 78, -6.5]):
-			self.assertTrue(self.near(positions, seat(*point), 2e-4), point)   # the pads' front and back corners, the headbox's, its front raked back to its top
+		for point in ([416, 97, 6.5], [413, 78, 6.5], [425, 78, -6.5]):
+			self.assertTrue(self.near(positions, seat(*point), 2e-4), point)   # the headbox's corners, its front raked back to its top
 		self.assertFalse(self.near(positions, seat(413, 97, 6.5), 0.5 * INCH))   # no square front at its top
+		# the thigh pads, cushions 3 in thick on the line from FS 400, WL 60 to FS 411, WL 58, their up square to it
+		# ((2, 11) over 11.18 in FS and WL): their front and outer edges rolled over on a 1 in round, so each
+		# pad's top is drawn in 1 in from its front and its side, its walls rising straight to 1 in below it, and
+		# nothing stands at the square corner; the seam on the centreline and the back square
+		aft, rise = 2 / math.hypot(2, 11), 11 / math.hypot(2, 11)
+		for side in (-1, 1):
+			for point in ([400 + rise, 60 - aft, side * 8.5], [400 - aft, 60 - rise, side * 9.5], [411 - aft, 58 - rise, side * 9.5]):
+				self.assertTrue(self.near(positions, seat(*point), 2e-4), point)   # the top's corner drawn in, the walls' tops at the front and back
+			self.assertFalse(self.near(positions, seat(400, 60, side * 9.5), 0.3 * INCH), "no square corner")
+		self.assertTrue(self.near(positions, seat(411, 58, 0), 2e-4), "the seam's back corner square")
 		# the headrest pad lies on the raked face, a cushion: where its top's rounding (0.8 in) begins, its front
 		# 1.2 in ahead of the face there and its sides 5 in out, the corners between them rounded, and nothing
 		# at the square corner its top would have
@@ -1814,11 +1850,12 @@ class PanelTest(unittest.TestCase):
 		self.assertAlmostEqual(min(ys), -0.355 * 0.25, 4)
 		self.close(outline["right"], [0, 0, 1], 5, "across the pointer, its length up the face")
 
-	def depth(self, across, down):
-		# how far behind console_trial's face a ray straight down onto it at
-		# (across, down) first meets the panels mesh, in inches
+	def depth(self, across, down, where=desk):
+		# how far behind a face (console_trial's, or another `where` places
+		# points on) a ray straight down onto it at (across, down) first meets
+		# the panels mesh, in inches
 		positions, triangles, _, _ = self.mesh("panels")
-		start, end = desk(across, down, 1.0), desk(across, down, -1.0)
+		start, end = where(across, down, 1.0), where(across, down, -1.0)
 		direction = [b - a for a, b in zip(start, end)]
 		best = None
 		for tri in triangles:
@@ -1850,6 +1887,74 @@ class PanelTest(unittest.TestCase):
 		image = self.atlas()
 		k = min(range(len(positions)), key=lambda k: math.dist(positions[k], desk(0.3, 3.3, 0.02)))
 		self.assertEqual(image.getpixel((int(uvs[k][0] * image.width), int(uvs[k][1] * image.height))), (200, 30, 30), "the head takes its finish")
+
+	def test_a_consoles_studs_stand_at_its_panels_corners_domed_and_slotted(self):
+		# stud_trial's panels (layout studs: radius 0.165, rim 0.025 high, top
+		# 0.08 proud, a 0.05 in slot along the face's across, its floor 0.045
+		# up); the dome's vertices across the slot from its edge stand 0.025 +
+		# 0.055 x sqrt(1 - (r/0.165)^2) proud: 0.07454 at r 0.07167, 0.06333
+		# at r 0.11833
+		for u, v in ((0.175, 0.55), (5.825, 0.55), (0.175, 2.45), (5.825, 2.45), (5.825, 3.65), (0.175, 5.45), (0.175, 6.5)):
+			self.assertAlmostEqual(self.depth(u, v, studs), -0.045, 3, f"the slot's floor at {(u, v)}")
+			self.assertAlmostEqual(self.depth(u + 0.1, v, studs), -0.045, 3, f"along the slot at {(u, v)}")
+			for side in (1, -1):
+				self.assertAlmostEqual(self.depth(u + 0.002, v + side * 0.07167, studs), -0.0745, 3, f"the dome high by the slot at {(u, v)}")
+				self.assertAlmostEqual(self.depth(u + 0.002, v + side * 0.11833, studs), -0.0633, 3, f"and lower toward the rim at {(u, v)}")
+		self.assertAlmostEqual(self.depth(0.175, 0.55 + 0.25, studs), 0.0, 3, "the panel past the head's rim")
+
+	def test_a_corner_with_its_own_fastener_a_control_or_a_legend_takes_no_stud(self):
+		self.assertAlmostEqual(self.depth(0.25, 3.6, studs), -0.02, 3, "the photos' fastener, flat")
+		self.assertAlmostEqual(self.depth(0.175, 3.65 + 0.1, studs), 0.0, 3, "no stud beside it")
+		self.assertAlmostEqual(self.depth(5.825, 5.45 + 0.1, studs), 0.0, 3, "none beside the block")
+		self.assertAlmostEqual(self.depth(5.825, 6.5 + 0.1, studs), 0.0, 3, "none under the legend")
+		self.assertAlmostEqual(self.depth(3.0, 6.5 + 0.1, studs), 0.0, 3, "the short panel's at its sides only")
+
+	def test_a_knob_takes_the_knobs_finish(self):
+		# trial_knob names no finish of its own: its body is the knobs' (the
+		# fixture's green), not the panel's grey
+		primitive = self.document["meshes"][self.nodes["panels"]["mesh"]]["primitives"][0]
+		positions, _, uvs, _ = self.mesh("panels")
+		owners = accessor(self.document, self.binary, primitive["attributes"]["JOINTS_0"])
+		weights = accessor(self.document, self.binary, primitive["attributes"]["WEIGHTS_0"])
+		scale = {5121: 255, 5123: 65535}[self.document["accessors"][primitive["attributes"]["JOINTS_0"]]["componentType"]]
+		skin = self.document["skins"][0]["joints"]
+		bone = lambda k: self.document["nodes"][skin[round(owners[k][max(range(4), key=lambda j: weights[k][j])] * scale)]]["name"]
+		image = self.atlas()
+		colours = collections.Counter(image.getpixel((int(uvs[k][0] * image.width), int(uvs[k][1] * image.height))) for k in range(len(positions)) if bone(k) == "trial_knob")
+		self.assertTrue(colours, "the knob's vertices")
+		self.assertEqual(colours.most_common(1)[0][0], (90, 200, 90), colours)
+		self.assertNotIn((130, 135, 140), colours)
+
+	def test_a_stud_takes_the_studs_finish(self):
+		positions, _, uvs, _ = self.mesh("panels")
+		image = self.atlas()
+		k = min(range(len(positions)), key=lambda k: math.dist(positions[k], studs(0.175 + 0.05, 0.55 + 0.1, 0.07)))
+		self.assertEqual(image.getpixel((int(uvs[k][0] * image.width), int(uvs[k][1] * image.height))), (200, 30, 30))
+
+	def test_a_bezels_window_has_round_corners_and_its_top_corners_are_cut(self):
+		# bezel_trial: 6 across, 6.5 down; its window 0.7-5.3 across and
+		# 1.0-5.6 down, its corners rounded 0.48; the back plate's front 0.46
+		# in behind the face; the bezel's top corners cut on u + v = 1.8 (and
+		# its mirror), its backing's hole that outline grown 0.1 all round
+		# (the cut's line moved out to u + v = 1.8 - 0.1 x sqrt 2), a floor
+		# behind the gap at the backing's depth, 0.25
+		self.assertAlmostEqual(self.depth(0.7 + 0.06, 1.0 + 0.06, bezel), 0.0, 3, "the bezel fills the window's corner")
+		self.assertAlmostEqual(self.depth(5.3 - 0.06, 5.6 - 0.06, bezel), 0.0, 3, "and its opposite one")
+		self.assertAlmostEqual(self.depth(0.7 + 0.3, 1.0 + 0.3, bezel), 0.46, 3, "inside the arc: the window")
+		self.assertAlmostEqual(self.depth(0.7 + 0.06, 3.0, bezel), 0.46, 3, "the window along its edge")
+		for u in (0.8646, 6 - 0.8646):
+			self.assertAlmostEqual(self.depth(u, 0.8646, bezel), 0.25, 3, f"the gap's floor past the cut at {u}")
+			self.assertAlmostEqual(self.depth(u, 0.95, bezel), 0.0, 3, "the bezel inside the cut")
+			self.assertAlmostEqual(self.depth(u, 0.75, bezel), 0.0, 3, "the backing beyond the gap")
+		self.assertAlmostEqual(self.depth(0.05, 6.45, bezel), 0.0, 3, "the foot's corners whole")
+
+	def test_a_bezel_stands_in_a_dark_gap_in_its_backing(self):
+		self.assertAlmostEqual(self.depth(-0.05, 3.25, bezel), 0.25, 3, "the gap: its floor")
+		self.assertAlmostEqual(self.depth(6.05, 3.25, bezel), 0.25, 3)
+		self.assertAlmostEqual(self.depth(3.0, 6.55, bezel), 0.25, 3)
+		self.assertAlmostEqual(self.depth(3.0, -0.05, bezel), 0.25, 3)
+		self.assertAlmostEqual(self.depth(-0.3, 3.25, bezel), 0.0, 3, "the backing beyond it")
+		self.assertAlmostEqual(self.depth(3.0, 0.4, bezel), -0.02, 3, "the bezel's screw")
 
 	def test_a_legend_reads_along_its_faces_rows(self):
 		# the console's across runs starboard and down 1 in over 6; the
@@ -2075,9 +2180,12 @@ class PaintTest(unittest.TestCase):
 		# the patch's normal map (normalled()), decoded to unit vectors
 		return 2.0 * self.space["normalled"](self.baked(finish, **bakes), self.names, self.spec) - 1.0
 
-	def test_the_occlusion_shades_the_paint_to_its_floor(self):
-		dark, open_ = self.paint("black", occlusion=0.0), self.paint("black", occlusion=1.0)
-		self.assertAlmostEqual(float((dark / open_).mean()), self.spec["shade"], places=3)
+	def test_the_paint_carries_no_occlusion(self):
+		# the engine shades the sky's light by the surface map's occlusion
+		# (model.ts sky): the paint is the same wherever the bake saw nothing
+		for name in ("black", "grey"):
+			dark, open_ = self.paint(name, occlusion=0.0), self.paint(name, occlusion=1.0)
+			self.assertTrue(self.np.allclose(dark, open_), name)
 
 	def test_each_finish_keeps_its_measured_colour_on_average(self):
 		for name in ("black", "grey"):
@@ -2510,6 +2618,7 @@ result = {}
 for name, kw in cases.items():
 	before = {m: len(v) for m, v in c.pieces.items()}
 	mark = len(painted)
+	kw.setdefault("finish", "grey")
 	d.knob(c, "knob_" + name, face, kw.pop("at"), kw.pop("radius"), 0.5, math.radians(270), "cockpit.k", **kw)
 	pieces = [{"finish": finish, "bone": bone, "vertices": [local(v) for v in vertices]}
 		for m, v in c.pieces.items() for vertices, faces, bone, finish in v[before.get(m, 0):]]
