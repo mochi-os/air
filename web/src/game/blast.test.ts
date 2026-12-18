@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { BLAST_REACH } from './audio'
-import { blast_plan, Blasts, column, LADDER, magnitude, REFERENCE, SOUND } from './blast'
+import { blast_plan, Blasts, column, LADDER, magnitude, raised, RAISED, REFERENCE, SOUND } from './blast'
 import { ORDNANCE } from './stores'
 
 // engine.ts cannot be imported (WebGL at module scope): the scenario's engine
@@ -197,6 +197,17 @@ describe("a burst's size by its charge", () => {
     expect(magnitude(89)).toBeCloseTo(2.116, 3) // the BLU-111
   })
 
+  it("raises the surface under a bomb's burst low in the air: all of a surface burst's skirt at the surface, none from 25 m up for a BLU-111", () => {
+    expect(RAISED * magnitude(89)).toBeCloseTo(25.4, 1)
+    expect(raised(0, 89)).toBe(1)
+    expect(raised(-2, 89)).toBe(1) // a burst reckoned a little under the surface is on it
+    expect(raised(20 * 0.3048, 89)).toBeCloseTo(0.76, 2) // EFUZ VT's nominal 20 ft
+    expect(raised(RAISED * magnitude(89), 89)).toBe(0)
+    expect(raised(300, 89)).toBe(0)
+    expect(raised(6, 8 * 89) > raised(6, 89)).toBe(true) // a bigger burst reaches further down
+    for (const height of [Number.NaN, Number.POSITIVE_INFINITY]) expect(raised(height, 89), String(height)).toBe(0)
+  })
+
   it("throws a BLU-111's dust about 62 m and its spray about 54 m", () => {
     expect(column('ground', 89)).toBeCloseTo(62.5, 1)
     expect(column('water', 89)).toBeCloseTo(53.6, 1)
@@ -223,22 +234,26 @@ describe('the engine draws a burst its size and kind', () => {
     flashes: unknown[][]
     dust: unknown[][]
     columns: unknown[][]
+    asked: unknown[][]
+    skirts: unknown[][]
     smoke: Pool
     debris: Pool
     soot: { scale: number; at: number }[]
   }
   // explosion_at with its stages stood in for: what it sizes, and which surface stage it raises.
-  const burst = (kind: string | undefined, charge: number | undefined, y = 10): Seen => {
-    const seen: Seen = { sounds: [], flashes: [], dust: [], columns: [], smoke: pool(), debris: pool(), soot: [] }
+  const burst = (kind: string | undefined, charge: number | undefined, y = 10, under: unknown = null): Seen => {
+    const seen: Seen = { sounds: [], flashes: [], dust: [], columns: [], asked: [], skirts: [], smoke: pool(), debris: pool(), soot: [] }
     new Function(
       'seen',
       'blast_magnitude',
+      'under',
       `const ownship={ pos:{ x:0, y:0, z:0 } }, cfg={ effects_quality:2 }, sim_time=0, spawn_report={ burst:0 }, soot_queue=seen.soot;
        const smoke=seen.smoke, debris=seen.debris, count=new Map(), pool_spawn=(p)=>{ const k=count.get(p)??0; count.set(p,k+1); return k; };
        const audio_explosion=(...a)=>seen.sounds.push(a), transient_blast=(...a)=>seen.flashes.push(a), dust_burst=(...a)=>seen.dust.push(a), column_burst=(...a)=>seen.columns.push(a);
+       const burst_under=(...a)=>{ seen.asked.push(a); return under; }, skirt_burst=(...a)=>seen.skirts.push(a);
        ${lift('explosion_at')}
        explosion_at(100, ${y}, 0, ${JSON.stringify(kind)}, ${charge});`
-    )(seen, magnitude)
+    )(seen, magnitude, under)
     return seen
   }
   const s = magnitude(89)
@@ -273,6 +288,42 @@ describe('the engine draws a burst its size and kind', () => {
     expect([splash.smoke.px.length, splash.debris.px.length]).toEqual([36, 9])
     const air = burst('air', 89, 1)
     expect([air.flashes[0][3], air.flashes[0][5], air.dust, air.columns]).toEqual([false, false, [], []])
+  })
+
+  it("raises the surface's skirt under a bomb's burst low in the air, and looks under no other burst", () => {
+    const low = burst('air', 89, 6, { level: 0.5, water: false, share: 0.7 })
+    expect(low.asked).toEqual([[100, 6, 0, 89]])
+    expect(low.skirts).toEqual([[100, 0.5, 0, false, s, 0.7]])
+    expect([low.dust, low.columns]).toEqual([[], []]) // no column: nothing is dug out
+    expect([low.flashes[0][5], low.soot.length, low.debris.px.length]).toEqual([false, 1, Math.round(9 * s)]) // its fireball, soot and fragments as any burst in the air
+    const high = burst('air', 89, 300)
+    expect([high.asked.length, high.skirts]).toEqual([1, []])
+    const cases: [string | undefined, number | undefined, number][] = [['ground', 89, 1.5], ['water', 89, 0.2], ['air', undefined, 6], [undefined, undefined, 300], ['own', undefined, 6]]
+    for (const [kind, charge, y] of cases) {
+      const seen = burst(kind, charge, y, { level: 0, water: false, share: 1 })
+      expect([seen.asked, seen.skirts], String(kind)).toEqual([[], []])
+    }
+  })
+
+  // burst_under with the land, the deck or the open sea under the burst, the sea 4 m under the frame's level there.
+  const under = (land: number, surface: string, y: number) =>
+    new Function(
+      'blast_raised',
+      `let _ground_kind='stale'; const ground_height=()=>{ _ground_kind=${JSON.stringify(surface)}; return ${land}; }, theatre={ frame:{ sea:()=>({ point:{ y:-4 } }) } };
+       ${lift('burst_under')}
+       return burst_under(100, ${y}, 0, 89);`
+    )(raised)
+
+  it('finds what lies under a low burst, the land or the sea where it lies there, and nothing over a deck or from high up', () => {
+    const land = under(30, 'ground', 36.1)
+    expect([land.level, land.water]).toEqual([30, false])
+    expect(land.share).toBeCloseTo(raised(6.1, 89), 12)
+    const sea = under(-1e9, '', 2.1)
+    expect([sea.level, sea.water]).toEqual([-4, true])
+    expect(sea.share).toBeCloseTo(raised(6.1, 89), 12)
+    expect(under(20, 'deck', 26)).toBeNull()
+    expect(under(30, 'ground', 330)).toBeNull()
+    expect(under(-1e9, '', 300)).toBeNull()
   })
 
   // The surface stages, lifted with the pools they spawn into.
@@ -318,6 +369,43 @@ describe('the engine draws a burst its size and kind', () => {
     expect(debris.px.length).toBe(Math.round(10 * s)) // and the spray falls back
     expect(debris.vy.every((v) => (v * v) / (2 * 9.8) <= column('water', 89) + 1e-9)).toBe(true) // no higher than it stood
     expect(debris.py.every((y) => y === -3.7)).toBe(true)
+  })
+
+  // skirt_burst with its pool and the flash ring it lays, as update_transient_fx takes it.
+  const skirt = (water: boolean, share: number, quality = 2) => {
+    const smoke = pool(), rings: { reach: number; y: number }[] = []
+    new Function(
+      'smoke',
+      'rings',
+      `const count=new Map(), pool_spawn=(p)=>{ const k=count.get(p)??0; count.set(p,k+1); return k; }, cfg={ effects_quality:${quality} };
+       const THREE={ Mesh:function(){ return { position:{ set(x,y,z){ this.y=y; } }, rotation:{} }; }, RingGeometry:function(){}, MeshBasicMaterial:function(){}, DoubleSide:2 };
+       const scene={ add(){} }, transient_fx={ push(f){ rings.push({ reach:f.reach, y:f.mesh.position.y }); } };
+       ${/\nconst SMOKE_DRAG=[^\n]*\n/.exec(source)?.[0] ?? ''}
+       ${/\nconst PUFF=[^\n]*\n/.exec(source)?.[0] ?? ''}
+       ${lift('skirt_burst')}
+       skirt_burst(100, 3, 0, ${water}, ${s}, ${share});`
+    )(smoke, rings)
+    return { smoke, rings }
+  }
+
+  it("blows a low burst's skirt out along the surface by its share, dust on land and spray at sea, and stands no column", () => {
+    const land = skirt(false, 0.75)
+    expect(land.smoke.px.length).toBe(12) // three quarters of a surface burst's sixteen
+    expect(land.smoke.vy.every((v) => v <= 1.5)).toBe(true) // it hugs the ground: nothing climbs
+    expect(land.smoke.py.every((y) => y === 3.5)).toBe(true)
+    const runs = land.smoke.vx.map((v, i) => Math.hypot(v, land.smoke.vz[i]) / slow)
+    expect(Math.min(...runs)).toBeGreaterThanOrEqual(8 * s * 0.75 - 1e-9) // run out less far than a surface burst's, by its share
+    expect(Math.max(...runs)).toBeLessThanOrEqual(14 * s * 0.75 + 1e-9)
+    expect(land.smoke.r.every((r, i) => r < 0.3 && r > land.smoke.g[i] && land.smoke.g[i] > land.smoke.b[i])).toBe(true) // earth
+    expect(land.smoke.paling.length === 12 && land.smoke.paling.every((p) => p <= 0.2)).toBe(true)
+    expect(land.rings.length).toBe(1)
+    expect(land.rings[0].reach).toBeCloseTo(1.3 * s * 0.75, 12)
+    expect(land.rings[0].y).toBeCloseTo(3.15, 12)
+    const sea = skirt(true, 1)
+    expect([sea.smoke.px.length, sea.smoke.r[0], sea.smoke.b[0], sea.smoke.paling.length]).toEqual([16, 0.88, 0.98, 0]) // pale spray
+    expect(sea.rings[0].y).toBeCloseTo(3.12, 12)
+    const plain = skirt(false, 1, 0) // low effects: the puffs without the flash's ring
+    expect([plain.smoke.px.length, plain.rings]).toEqual([16, []])
   })
 
   it("grows a bomb's soot over a life the root of its size, so the cloud ends its size", () => {

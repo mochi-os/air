@@ -55,14 +55,14 @@ import { diagnose } from '../lib/graphics'
 import { oleo, flatten, REACH, PACE } from './oleo'
 import { rig as joints_rig, pose as joints_pose, roll as wheel_roll, schedule as joints_schedule } from './joints'
 import { advance as gear_advance, settled as gear_settled, type Timeline as GearTimeline } from './gear'
-import { rounds as hang_rounds, parts as hang_parts, braced as hang_braced, place as hang_place, KINDS as round_kinds } from './hang'
+import { rounds as hang_rounds, parts as hang_parts, braced as hang_braced, place as hang_place, seat as hang_seat, built as hang_built, KINDS as round_kinds } from './hang'
 // #57 parked: import { start as head_start, shape as head_shape, Euro as HeadEuro } from './head'
 import { Radar, Picture as RadarPicture, COLUMNS as MAP_COLUMNS, ROWS as MAP_ROWS, LEVELS as MAP_LEVELS, EXPANDS as MAP_EXPANDS, boresight, ranging as radar_range, notched as radar_notched, fixes as radar_fixes, geometry as radar_geometry, pick as radar_pick, WIDTHS as RADAR_WIDTHS, SCALES as RADAR_SCALES, BARS as RADAR_BARS, TILT as RADAR_TILT, GIMBAL as RADAR_GIMBAL, FRAME as RADAR_FRAME } from './radar'
 import { Rwr, threats, arrived as rwr_arrived, band as rwr_band } from './rwr'
 import { attained, chunking, faster, shortfall, slower, stepping, written } from './compression'
 import { words as menace_words } from './menace'
 import { opening as chat_opening } from './chat'
-import { blast_plan, Blasts, magnitude as blast_magnitude, column as blast_column } from './blast'
+import { blast_plan, Blasts, magnitude as blast_magnitude, column as blast_column, raised as blast_raised } from './blast'
 import { surface as impact_surface } from './impact'
 import { impact as pipper_impact } from './pipper'
 import { Hysteresis, Pacing } from './pacing'
@@ -5068,8 +5068,8 @@ function apply_stores(st){ const x=st.group&&st.group.userData.exterior; if(!x) 
 		for(const name of stores_entries(station,slot)){
 			const own=name.startsWith("tank")?hung.filter(p=>p.startsWith("tank")):stores_hardware(name)?hung.filter(p=>!p.startsWith("tank")):[];
 			if(own.length) parts[name]=own.map(p=>x.object.getObjectByName(p)).filter(Boolean); }
-		const seats=((x.points.hardpoints||{})[String(station)]||{}).rounds||{};
-		for(const r of hang_rounds(station,slot)){ const proto=missile_protos[r.kind], seat=seats[r.part], part=x.object.getObjectByName(r.part);
+		const hardpoint=(x.points.hardpoints||{})[String(station)];
+		for(const r of hang_rounds(station,slot)){ const proto=missile_protos[r.kind], seat=hang_seat(hardpoint,r), part=x.object.getObjectByName(r.part);
 			if(!proto){ void init_missile_model(r.kind); continue; }   // hung when it lands
 			if(!seat||!part||!part.parent) continue;
 			const piece=proto.clone(true), at=hang_place(seat,MISSILE_POINTS[r.kind].points.mount), origin=exterior_origin(x,part.parent);
@@ -5325,12 +5325,13 @@ function ground_select(){ if(!SURFACE) return;
 	if(next!==sms_delivery.selected) delivery.select(sms_delivery,lo,next);
 	ddi_dirty=true; }
 // bomb_piece copies a bomb's store node off the jet that carried it, as it hung there, into the world; null when the
-// jet's model has none (a store not modelled yet, or a jet not drawn).
+// jet's model has none (a store not modelled yet, or a jet not drawn). What only hangs stays with the jet: the copy
+// hides the node its points file shows while hung (`hung`: the arming wire, the switch's cable and lanyard).
 function bomb_piece(st,name){ const node=st&&st.racks&&st.racks.nodes&&st.racks.nodes[name]; if(!node||!node.parent) return null;
 	const piece=node.clone(true);
 	node.parent.updateWorldMatrix(true,false);
 	piece.applyMatrix4(node.parent.matrixWorld);
-	piece.visible=true; piece.traverse(o=>{ o.layers.enable(0); });   // world furniture, as separate_debris has it: the store may already be off the jet, and hidden there
+	piece.visible=true; piece.traverse(o=>{ o.layers.enable(0); if(o.name==="hung") o.visible=false; });   // world furniture, as separate_debris has it: the store may already be off the jet, and hidden there
 	scene.add(piece);
 	return piece; }
 function bomb_add(number,store,owner,piece,position,velocity){
@@ -5744,7 +5745,7 @@ const missile_protos={}, missile_pending={};
 // load_split: a model from the library, cloned: the stock is shared with the loadout preview and never dressed in place.
 async function load_split(url){ return (await model_stock(url, renderer)).scene.clone(true); }
 function init_missile_model(kind){
-	if(missile_protos[kind]||missile_pending[kind]) return missile_pending[kind];
+	if(missile_protos[kind]||missile_pending[kind]||!MISSILE_URLS[kind]) return missile_pending[kind];   // a kind with no model yet hangs nothing
 	missile_pending[kind]=(async()=>{ try{
 		missile_protos[kind]=await load_split(MISSILE_URLS[kind]);
 		apply_stores(ownship); apply_stores(bandit);
@@ -5911,6 +5912,7 @@ async function init_carrier_model(){
 			if(mission_start()==="carrier" && !ownship.launching && ownship.speed<5){ place_on_cat(); flight_push(); }   // re-spot on the cat at the now-known deck height, unless already taxiing / launched
 			else if(mission_start()==="deck" && ownship.speed<5){ place_parked(); flight_push(); }   // and on the parking spot (#133)
 		}catch(e){ throw new Error("carrier model: failed to process "+tag+": "+(e&&e.message||e)); } },
+for(const [kind,built] of Object.entries(hang_built)){ MISSILE_URLS[kind]=built.url; MISSILE_POINTS[kind]=built.points; }   // the bombs, hung the same way where their models are built (hang.ts built)
 		err=>{ throw new Error("carrier model: parse failed for "+tag+" ("+((err&&err.message)||"bad glTF")+")"); });
 	}catch(e){ throw new Error("carrier model: not loaded "+tag+" ("+((e&&e.message)||e)+")"); }
 }
@@ -10451,8 +10453,9 @@ function update_transient_fx(dt){
 // explosion_at draws and sounds a burst (#44). kind says where it went off: "water" at sea, "ground" on the land, "air"
 // in the air, "own" the jet's own fireball, or none for the sea to be judged by its height (a missile's burst, a
 // wreck's end). charge, a bomb's kilograms, sizes everything it throws and how far it is heard (blast_magnitude), and
-// raises a burst on the surface's column: dust and earth on land, spray at sea. A burst of no charge is a missile
-// warhead's, the size the others are scaled from.
+// raises a burst on the surface's column: dust and earth on land, spray at sea; a bomb's burst low in the air raises
+// the surface's skirt alone (burst_under, skirt_burst). A burst of no charge is a missile warhead's, the size the
+// others are scaled from.
 function explosion_at(x,y,z,kind,charge){
 	const scale=blast_magnitude(charge), slow=Math.sqrt(scale);   // sizes and speeds grow with the burst, its stages' lives more gently
 	audio_explosion(Math.hypot(x-ownship.pos.x,y-ownship.pos.y,z-ownship.pos.z),x,y,z,kind==="own",scale);   // the burst arrives from its direction (#88 audit); the jet's own fireball is muffled - the burst that killed it has already cracked
@@ -10632,6 +10635,7 @@ function carrier_hang(at,turn){ _hang_turn.set(turn.x,turn.y,turn.z,turn.w); car
 	ols_follow();
 	for(const st of nav.stations) if(st.channel===SHIP.tacan.channel&&st.band===SHIP.tacan.band){ st.x=at.x; st.y=at.y-CARRIER.height; st.z=at.z; } }   // the stored station is the beacon on the ship: the INS takes its position updates from where it is
 // carrier_place poses the ship from a recording: where it had her, at the sea
+	if(charge!==undefined&&kind==="air"){ const under=burst_under(x,y,z,charge); if(under) skirt_burst(x,under.level,z,under.water,scale,under.share); }   // a bomb's burst low in the air (EFUZ VT): the dust or the spray its blast throws out from under it
 // in the engine's frame, by her compass heading, level on the sea there.
 function carrier_place(at,yaw){ const local=theatre.frame.level(at), r=between(local,theatre.frame), heading=Math.PI/2-yaw;   // the compass heading, as the engine counts headings
 	const turn=earth_attitude(r,{ x:0, y:Math.sin(heading/2), z:0, w:Math.cos(heading/2) }), deck=earth_point(r,{ x:0, y:CARRIER.height, z:0 });
@@ -10680,6 +10684,26 @@ function deck_carry(st,then){ const deck=flight_deck(then); if(!deck||!carrier_m
 	st.group.quaternion.premultiply(_deck_turn.setFromAxisAngle(world_up,(CARRIER_YD-was.heading)*k)); }
 // carry_start: a single-player start laid before the core came up was laid against
 // the ship where it last stood; the core then sets the ship under way from its own
+// burst_under is the surface under a bomb's burst in the air when the burst is low enough to raise it (blast_raised):
+// its level there, whether it is the sea, and the share of a surface burst's skirt the burst raises. Null from higher
+// up, and over a deck, which has no dust to give.
+function burst_under(x,y,z,charge){ const land=ground_height(x,z), surface=_ground_kind;
+	if(land>-1e8){ const share=surface==="deck"?0:blast_raised(y-land,charge); return share>0?{ level:land, water:false, share }:null; }
+	const sea=theatre.frame.sea(x,z).point.y, share=blast_raised(y-sea,charge); return share>0?{ level:sea, water:true, share }:null; }
+// skirt_burst is what a bomb's burst low in the air raises from the surface under it, `share` of what a burst on the
+// surface would (blast_raised): the shock's pale flash running out across it, and its dust on land or its spray at sea
+// blown out along it. No column stands: nothing is dug out or thrown up.
+function skirt_burst(x,y,z,water,scale,share){ const slow=Math.sqrt(scale);
+	if((cfg.effects_quality??2)>=1){ const mesh=new THREE.Mesh(new THREE.RingGeometry(.45,1,48),new THREE.MeshBasicMaterial({color:water?0xd9f4ff:0xfff0d8,transparent:true,opacity:.72,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
+		mesh.position.set(x,y+(water?.12:.15),z); mesh.rotation.x=-Math.PI/2; scene.add(mesh); transient_fx.push({mesh,age:0,life:.35,reach:1.3*scale*share}); }
+	for(let i=0;i<Math.round(16*share);i++){ const k=pool_spawn(smoke); if(k<0) break;
+		const a=Math.random()*Math.PI*2, out=(8+Math.random()*6)*scale*share*SMOKE_SLOW;
+		smoke.px[k]=x; smoke.py[k]=y+.5; smoke.pz[k]=z;
+		smoke.vx[k]=Math.cos(a)*out; smoke.vy[k]=.5+Math.random(); smoke.vz[k]=Math.sin(a)*out;
+		smoke.ttl[k]=smoke.life[k]=(water?2+Math.random()*1.5:5+Math.random()*3)*slow;
+		smoke.sz[k]=(5+Math.random()*2)*scale/PUFF; smoke.gr[k]=3*slow/PUFF;
+		if(water){ smoke.r[k]=.88; smoke.g[k]=.93; smoke.b[k]=.98; }
+		else { const tone=.85+Math.random()*.3; smoke.r[k]=.22*tone; smoke.g[k]=.17*tone; smoke.b[k]=.12*tone; smoke.paling[k]=.15; } } }
 // station. Carry the jet with the ship - or, for a start that only aims at it, re-aim.
 let placed=null;
 const _carry_offset=new THREE.Vector3();

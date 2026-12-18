@@ -45,6 +45,21 @@ export function column(surface: keyof typeof COLUMN, charge?: number): number {
   return COLUMN[surface] * Math.cbrt(REFERENCE) * magnitude(charge)
 }
 
+// RAISED is how high over the surface a bomb's burst in the air still raises
+// it, metres for each multiple of the reference burst's size: one fuzed for
+// proximity (EFUZ VT) bursts some 4 to 8 m up, and its blast throws the dust
+// or the spray under it outward. No public source gives the height at which
+// a bomb's blast stops lifting dust; 12 m a multiple is ours, 25 m for a
+// BLU-111.
+export const RAISED = 12
+
+// raised is how much of a surface burst's skirt a burst of `charge` kilograms
+// raises from `height` metres over the surface, 0 to 1: all of it on the
+// surface, less with height, none from RAISED up.
+export function raised(height: number, charge?: number): number {
+  return Number.isFinite(height) ? Math.min(1, Math.max(0, 1 - height / (RAISED * magnitude(charge)))) : 0
+}
+
 export interface Blast {
   distance: number // metres from the jet
   death: boolean // the heater burst plus the jet's own fireball, at once

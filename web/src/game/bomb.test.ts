@@ -86,7 +86,7 @@ interface Setting {
   grounded?: boolean
   refuse?: boolean
   selected?: string
-  model?: boolean
+  model?: boolean | 'whole'
   crashed?: boolean
   flying?: boolean
   hold?: boolean
@@ -121,7 +121,8 @@ function world(setting: Setting = {}): World {
      const cfg={ record:true }, net={ slot:3 }, remotes=new Map([[5,{ name:'r5' }]]);
      const ownship={ pos:{ x:10, y:3000, z:20 }, velx:250, vely:0, velz:0, grounded:!!setting.grounded, loadout:loadout_given };
      const node={ parent:{ matrixWorld:new THREE.Matrix4(), updateWorldMatrix(){} }, clone(){ return { applyMatrix4(){}, traverse(){}, layers:{ enable(){} }, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() }; } };
-     if(setting.model) ownship.racks={ nodes:{ blu1112:node, blu1113:node } };
+     const whole=()=>{ const pylon=new THREE.Group(), bomb=new THREE.Group(), body=new THREE.Mesh(), hung=new THREE.Group(); body.name='body'; hung.name='hung'; hung.add(new THREE.Mesh()); bomb.add(body,hung); pylon.add(bomb); return { blu1112:bomb }; };
+     if(setting.model) ownship.racks={ nodes:setting.model==='whole'?whole():{ blu1112:node, blu1113:node } };
      let aiming=setting.aiming??null, aiming_at=0, aiming_fallen=null, release_consent=false; const nav={ designation:setting.designation??null };
      const arms={ arm:!setting.sim }, armament={ armed:()=>!setting.sim&&(setting.armed??true), simulated:()=>!!setting.sim }, arm_sense=()=>0, mc=()=>({ two:setting.computer??true }), hotas={ release:false };
      const uhf={ one:{ on:true, volume:0.6 }, two:{ on:true, volume:0.8 } }, buses={ essential:true }, fed=()=>buses.essential;
@@ -158,6 +159,16 @@ describe('a bomb release', () => {
     expect(w.bombs.get(1)!.position.toArray()).toEqual([10, 3000, 20])
     expect(w.pieces.length).toBe(1) // station 2's store copied off the jet; the model has no node for station 8's
     expect(w.owed()).toBeNull()
+  })
+
+  it('leaves the arming wire and the switch\'s cable and lanyard with the jet: the falling copy hides them', () => {
+    const w = world({ model: 'whole' })
+    expect(w.bomb_release([2])).toEqual([2])
+    const copy = w.pieces[0] as THREE.Object3D
+    expect(copy.getObjectByName('hung')!.visible).toBe(false)
+    expect(copy.getObjectByName('body')!.visible).toBe(true)
+    const hung = (w.ownship as unknown as { racks: { nodes: Record<string, THREE.Object3D> } }).racks.nodes.blu1112
+    expect(hung.getObjectByName('hung')!.visible).toBe(true) // the one hung there, as it was
   })
 
   it('releases nothing from a station the core does not find carrying the bomb', () => {

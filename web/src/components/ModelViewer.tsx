@@ -35,7 +35,7 @@ import aim120c_points from '../assets/aim120c.json'
 import fa18c_points from '../assets/fa18c.json'
 import { fit, point, press, release, wheel, type Points as CockpitPoints, type Ring } from '../game/cockpit'
 import * as cycle from '../game/cycle'
-import { outfit, type Fittings, type Kind, type Seat } from '../game/hang'
+import { built, outfit, type Fittings, type Kind, type Seat } from '../game/hang'
 import { pose, rig, type Joint } from '../game/joints'
 import { model } from '../game/library'
 import { dome, glazed } from '../game/model'
@@ -57,6 +57,7 @@ const FITTINGS: Fittings = {
   mounts: {
     aim9m: (aim9m_points as unknown as { points: { mount: number[] } }).points.mount,
     aim120c: (aim120c_points as unknown as { points: { mount: number[] } }).points.mount,
+    ...Object.fromEntries(Object.entries(built).map(([kind, model]) => [kind, model.points.points.mount])),
   },
 }
 const LOADOUTS: { name: string; stores: Loadout }[] = [
@@ -66,7 +67,10 @@ const LOADOUTS: { name: string; stores: Loadout }[] = [
   { name: 'showcase', stores: SHOWCASE },
   // the wing pylons bare, their BRU-32s below them, where air-to-ground is open
   ...(available()
-    ? [{ name: 'bare pylons', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: [''] }]))) }]
+    ? [
+        { name: 'bare pylons', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: [''] }]))) },
+        { name: 'strike', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: ['blu111'] }]))) },
+      ]
     : []),
 ]
 
@@ -87,8 +91,8 @@ function staged(gltf: GLTF): THREE.Object3D {
 
 // The distant rounds (rounds-far.glb), each held in a group of its own so it can
 // be placed without losing its packed mesh's own transform, as the engine holds them.
-function held(gltf: GLTF): Record<Kind, THREE.Object3D> {
-  const out = {} as Record<Kind, THREE.Object3D>
+function held(gltf: GLTF): Partial<Record<Kind, THREE.Object3D>> {
+  const out: Partial<Record<Kind, THREE.Object3D>> = {}
   for (const name of ['aim9m', 'aim120c'] as Kind[]) {
     const part = staged(gltf).getObjectByName(name)
     const group = new THREE.Group()
@@ -149,6 +153,9 @@ const MODELS: Entry[] = [
   // Our own missiles as tools/missiles/build.py builds them, at rest.
   { name: 'aim120c.glb', url: amraam_model_url, prepare: (gltf: GLTF) => gltf.scene.clone(true) },
   { name: 'aim9m.glb', url: aim9m_model_url, prepare: (gltf: GLTF) => gltf.scene.clone(true) },
+  // Our own bombs as tools/bombs/build.py builds them, hung, while each sits
+  // beside the game as <kind>-new.glb (hang.ts built), where air-to-ground is open.
+  ...(available() ? Object.entries(built).map(([kind, model]) => ({ name: `${kind}-new.glb`, url: model.url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })) : []),
   // Our own F/A-18C as tools/fa18c/build.py builds it, at rest: gear up, every
   // surface neutral, clean (its stores hidden but the wingtip rails) until its
   // button hangs a loadout.
@@ -690,19 +697,24 @@ export function ModelViewer({
     }
   }, [loaded, chosen])
 
-  // The F/A-18C wears the loadout asked for, its rounds our own missiles hung as
-  // the flight hangs them.
+  // The F/A-18C wears the loadout asked for, its rounds our own missiles and
+  // bombs hung as the flight hangs them.
   useEffect(() => {
     const current = view.current
     if (!current || !loaded || (chosen !== 'fa18c.glb' && chosen !== 'fa18c-far.glb')) return
     const jet = loaded
     let wanted = true
-    // the distant stage wears the rounds' distant stage, the jet our own missiles
-    const sources = chosen === 'fa18c-far.glb' ? [model(rounds_far_url, current.renderer)] : [model(aim9m_model_url, current.renderer), model(amraam_model_url, current.renderer)]
+    // the distant stage wears the rounds' distant stage, the jet our own missiles and, where air-to-ground is open, the bombs built
+    const bombs = (available() ? Object.keys(built) : []) as Kind[]
+    const sources =
+      chosen === 'fa18c-far.glb'
+        ? [model(rounds_far_url, current.renderer)]
+        : [model(aim9m_model_url, current.renderer), model(amraam_model_url, current.renderer), ...bombs.map((kind) => model(built[kind]!.url, current.renderer))]
     Promise.all(sources).then(
       (loads) => {
         if (!wanted || current.shown !== jet) return
-        const missiles: Record<Kind, THREE.Object3D> = loads.length === 1 ? held(loads[0]) : { aim9m: loads[0].scene, aim120c: loads[1].scene }
+        const missiles: Partial<Record<Kind, THREE.Object3D>> =
+          chosen === 'fa18c-far.glb' ? held(loads[0]) : { aim9m: loads[0].scene, aim120c: loads[1].scene, ...Object.fromEntries(bombs.map((kind, i) => [kind, loads[2 + i].scene])) }
         outfit(jet, LOADOUTS[worn].stores, missiles, FITTINGS, available())
         current.draw()
         setCount(polygons(jet))
