@@ -377,6 +377,8 @@ describe('the radio menu', () => {
     acquired(): number
     menus(): number
     dispatched(): string[]
+    escape(): boolean
+    wait(ms: number): void
     set(state: Record<string, unknown>): void
   }
   // menu: the radio's functions with the key handler's three lines that reach
@@ -394,7 +396,10 @@ describe('the radio menu', () => {
        ${lift('RADIO_DELAY')}
        ${lift('radio_open')}
        ${lift('radio_held')}
-       ${['radio_calls', 'radio_shown', 'radio_move', 'radio_send', 'radio_press', 'radio_key', 'radio_watch', 'held'].map(lift).join('\n')}
+       let clock=1000; const performance={ now:()=>clock };   // the page's clock, ms, which the fullscreen Escape reads (#335)
+       ${lift('RADIO_ESCAPE')}
+       ${lift('radio_shut')}
+       ${['radio_calls', 'radio_shown', 'radio_move', 'radio_send', 'radio_press', 'radio_key', 'radio_escape', 'radio_watch', 'held'].map(lift).join('\n')}
        let acquired=0, menus=0; const dispatched=[];
        const down=(k,shift)=>{ if(!keys.has(k)){ const ch=(shift?"Shift+":"")+k; if(!radio_key(ch)&&!playback){ dispatched.push(ch); if(ch===key_of("acquire")) acquired++; if(ch===key_of("menu")&&running) menus++; } } keys.add(k); if(shift) keys.add("Shift+"+k); };
        const up=(k)=>{ keys.delete(k); keys.delete("Shift+"+k); radio_held.delete(k); radio_held.delete("Shift+"+k); };
@@ -403,6 +408,7 @@ describe('the radio menu', () => {
          blur(){ keys.clear(); radio_held.clear(); },
          held, tick(s){ sim_time+=s; radio_watch(); }, shown:radio_shown, selected:()=>radio_selected, calls:()=>radio_calls().map(c=>c.said),
          heard:()=>said, answered:()=>answered, recorded:()=>record_radio, acquired:()=>acquired, menus:()=>menus, dispatched:()=>dispatched,
+         escape:radio_escape, wait(ms){ clock+=ms; },
          set(state){ for(const [k,v] of Object.entries(state)){ if(k==='bandit') Object.assign(bandit,v); else if(k==='multiplayer') throw new Error('MULTIPLAYER is a const'); else eval(k+'=v'); } } };`
     )(KEY_DEFAULTS) as Menu
   it('opens on the radio key and closes on it, on Escape, and on a call sent', () => {
@@ -422,6 +428,44 @@ describe('the radio menu', () => {
     m.press('Enter')
     expect(m.acquired()).toBe(1) // and acquires again once the menu has closed
     expect(m.dispatched()).toEqual(['Escape', 'Enter']) // the menu's keys reached nothing else while it was open
+  })
+  // In fullscreen the browser takes Escape to leave fullscreen, and the host
+  // opens the game menu as fullscreen ends unless escape() says the radio menu
+  // had it. Chrome delivers the key as well, Firefox only the end of fullscreen.
+  it('lets an Escape in fullscreen close the radio menu and open no game menu, whichever the browser reports first (#335)', () => {
+    const keyFirst = menu() // the key, then the end of fullscreen
+    keyFirst.press('Backslash')
+    keyFirst.press('Escape')
+    keyFirst.wait(30)
+    expect([keyFirst.shown(), keyFirst.escape(), keyFirst.menus()]).toEqual([false, true, 0])
+    const endFirst = menu() // the end of fullscreen, then the key
+    endFirst.press('Backslash')
+    expect(endFirst.escape()).toBe(true)
+    expect(endFirst.shown()).toBe(false)
+    endFirst.wait(30)
+    endFirst.press('Escape')
+    expect([endFirst.menus(), endFirst.dispatched()]).toEqual([0, []])
+    const firefox = menu() // the end of fullscreen alone
+    firefox.press('Backslash')
+    expect([firefox.escape(), firefox.shown()]).toEqual([true, false])
+    for (const m of [keyFirst, endFirst, firefox]) { // the next Escape is the game menu's again, in fullscreen or out
+      m.wait(1000)
+      expect(m.escape()).toBe(false)
+      m.press('Escape')
+    }
+    expect([keyFirst.menus(), endFirst.menus(), firefox.menus()]).toEqual([1, 1, 1])
+    const late = menu() // a key that closed the menu long before fullscreen ends has no say
+    late.press('Backslash')
+    late.press('Escape')
+    late.wait(2000)
+    expect(late.escape()).toBe(false)
+    const shut = menu() // with no radio menu, leaving fullscreen opens the game menu as before
+    expect(shut.escape()).toBe(false)
+  })
+  it('has the host ask the radio menu before opening the game menu as fullscreen ends (#335)', () => {
+    const canvas = readFileSync(fileURLToPath(new URL('../components/GameCanvas.tsx', import.meta.url)), 'utf8')
+    expect(canvas).toMatch(/if \(!document\.fullscreenElement && !handleRef\.current\?\.escape\(\)\) setMenu\(true\)/)
+    expect(source).toMatch(/\n\s+escape: radio_escape,\n/)
   })
   it('moves its selection with the look keys up and down, wrapping, and the head looks nowhere meanwhile', () => {
     const m = menu()
@@ -590,7 +634,8 @@ describe('the radio menu', () => {
 describe('the RDR page draws the scan volume', () => {
   // set may move the cursor too; texts and boxes record where each was drawn,
   // lines each moveTo and lineTo.
-  function draw(set: (radar: Radar, cursor: { azimuth: number; range: number }) => void, cue = { shoot: false, brk: false }) {
+  // attitude sets the jet's nose and lift vector, level and north by default.
+  function draw(set: (radar: Radar, cursor: { azimuth: number; range: number }) => void, cue = { shoot: false, brk: false }, attitude = { fwd: { x: 0, y: 0, z: -1 }, up: { x: 0, y: 1, z: 0 } }) {
     const text: string[] = []
     const at: [string, number][] = [] // each text with where it was drawn across
     const placed: [string, number, number][] = [] // each text with where it was drawn
@@ -608,20 +653,21 @@ describe('the RDR page draws the scan volume', () => {
       'squares',
       'lines',
       'cue',
+      'attitude',
       `const THREE={MathUtils:{clamp:(v,a,b)=>Math.min(Math.max(v,a),b)}};
        const NM=1852, D2R=Math.PI/180, wrap_axis=(v)=>v, sim_time=0, RADAR_TILT=${TILT};
        const RADAR=new Radar();
        const radar_cursor={ azimuth:0, range:20*NM };
-       const ownship={ pos:{x:0,y:6096,z:0}, gauges:{heading:0}, speed:250, fwd:{x:0,y:0,z:-1} };
+       const ownship={ pos:{x:0,y:6096,z:0}, gauges:{heading:0}, speed:250, fwd:attitude.fwd, up:attitude.up };
        const attack_cue=()=>cue, breakaway=()=>{}, surfaced=()=>false;
        const theatre={ frame:{ altitude:(p)=>p.y } };   // the frame's level the sea's here: a flat test world
-       ${[lift('radar_own'), lift('ddi_legend'), lift('rdr_x'), lift('rdr_y'), lift('rdr_stick'), lift('HOVER'), lift('rdr_hover'), lift('rdr_tilt'), lift('rdr_star'), lift('_rdr_at'), lift('rdr_height'), lift('rdr_aspect'), lift('rdr_block'), lift('ddi_rdr')].join('\n')}
+       ${[lift('radar_own'), lift('ddi_legend'), lift('rdr_x'), lift('rdr_y'), lift('rdr_stick'), lift('HOVER'), lift('rdr_hover'), lift('rdr_tilt'), lift('rdr_body'), lift('rdr_star'), lift('_rdr_at'), lift('rdr_height'), lift('rdr_aspect'), lift('rdr_block'), lift('ddi_rdr')].join('\n')}
        set(RADAR,radar_cursor);
        const x=new Proxy({}, { get:(t,k)=>k==='fillText'?(s,px,py)=>{ text.push(String(s)); at.push([String(s),px]); placed.push([String(s),px,py]); }:k==='strokeRect'?(bx,by)=>{ boxes.push(bx); squares.push([bx,by]); }:k==='moveTo'||k==='lineTo'?(lx,ly)=>lines.push([k,lx,ly]):k==='measureText'?(s)=>({ width:10*String(s).length }):()=>{}, set:()=>true });
        ddi_rdr(x);
        return RADAR;`
     )
-    const radar = run(Radar, geometry, set, text, at, placed, boxes, squares, lines, cue) as Radar
+    const radar = run(Radar, geometry, set, text, at, placed, boxes, squares, lines, cue, attitude) as Radar
     return { text, at, placed, boxes, squares, lines, radar }
   }
   it('labels the bars scanned, TWS dropping bars as it caps the width', () => {
@@ -752,6 +798,17 @@ describe('the RDR page draws the scan volume', () => {
       const up = 10 * D, range = 20000
       const { lines } = draw((r) => { r.bars = 2; r.stt = 'b'; r.tracks = [{ id: 'b', x: 0, y: 6096 + range * Math.tan(up), z: -range, vx: 0, vy: 0, vz: 250, at: 0, hits: 1 }] })
       expect(tip(lines)[0]).toBeCloseTo(250 - (Math.atan2(range * Math.tan(up), range) / TILT) * 180, 6)
+    })
+    it('reads an STT off the airframe, not the horizon: a level target 10° under a nose pitched 10° up (#335)', () => {
+      const pitch = 10 * D
+      const nose = { fwd: { x: 0, y: Math.sin(pitch), z: -Math.cos(pitch) }, up: { x: 0, y: Math.cos(pitch), z: Math.sin(pitch) } }
+      const level = { id: 'b', x: 0, y: 6096, z: -20000, vx: 0, vy: 0, vz: 250, at: 0, hits: 1 }
+      const { lines } = draw((r) => { r.bars = 2; r.stt = 'b'; r.tracks = [level] }, undefined, nose)
+      expect(tip(lines)[0]).toBeCloseTo(250 + (pitch / TILT) * 180, 6) // 10° below the caret's zero
+      const banked = { fwd: { x: 0, y: 0, z: -1 }, up: { x: Math.sin(60 * D), y: Math.cos(60 * D), z: 0 } } // 60° of bank: a target level ahead still lies in the wings' plane's zero
+      expect(tip(draw((r) => { r.stt = 'b'; r.tracks = [level] }, undefined, banked).lines)[0]).toBeCloseTo(250, 6)
+      const search = draw((r) => { r.bars = 2; r.centre = { azimuth: 0, elevation: 0 } }, undefined, nose)
+      expect(tip(search.lines)[0]).toBeCloseTo(250 - (search.radar.beam() / TILT) * 180, 6) // search still reads its bar off the horizon, whatever the nose
     })
     it('ticks every ten degrees to ±30°, the horizon longest', () => {
       const { lines } = draw(() => {})

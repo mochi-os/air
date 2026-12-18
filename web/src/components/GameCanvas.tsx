@@ -468,10 +468,11 @@ export function GameCanvas({
   // leaves fullscreen AND delivers the key. Losing fullscreen therefore OPENS
   // the menu popup — set, not toggled, so it converges with the key's own
   // arrival whichever of the two fires first. An open chat prompt is left as
-  // it is under the menu and gets the keyboard back on Resume.
+  // it is under the menu and gets the keyboard back on Resume. An Escape that
+  // closed the game's radio menu opens nothing (#335).
   useEffect(() => {
     const fell = () => {
-      if (!document.fullscreenElement) setMenu(true)
+      if (!document.fullscreenElement && !handleRef.current?.escape()) setMenu(true)
     }
     document.addEventListener('fullscreenchange', fell)
     return () => document.removeEventListener('fullscreenchange', fell)

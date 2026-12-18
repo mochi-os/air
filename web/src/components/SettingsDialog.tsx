@@ -406,6 +406,8 @@ const BUTTONS = new Set([
   'view.reset',
   'view.hud', // in the HUD view it steps the overlay, the display repeater's work
   'option.hud',
+  'view.displays', // held, a glance at the displays until let go (#332, #335)
+  'option.displays',
   'look.up',
   'look.down',
   'look.left',
