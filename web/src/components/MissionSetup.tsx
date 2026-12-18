@@ -84,11 +84,13 @@ import {
 import { flight_catalog, flight_load } from '../game/flight'
 import {
   default_server,
-  lobby_enter,
+  lobby_hold,
+  lobby_say,
   lobby_watch,
   normalize_server,
+  pilot_known,
+  pilot_secret,
   pilot_token,
-  world_status,
   world_withdraw,
   world_say,
   type Join,
@@ -107,7 +109,7 @@ import {
   type Catalog,
 } from '../game/stores'
 import { useServers } from '../hooks/use-servers'
-import { type MissionConfig, type Start, type StationSlot, arm, fight_of, seedStart, start_of } from '../lib/config'
+import { type MissionConfig, type Start, type StationSlot, answered, fight_of, rearm, seedStart, start_of } from '../lib/config'
 import { useIdentityName } from '../lib/config-store'
 import { diagnose } from '../lib/graphics'
 import { LobbyFailure, Multiplayer } from './Multiplayer'
@@ -700,7 +702,8 @@ function Armed({
   catapult: boolean
 }) {
   useEffect(() => {
-    if (settled && config.armed !== start) onChange(arm(config, start))
+    const next = rearm(config, settled, start)
+    if (next) onChange(next)
   }, [config, settled, onChange, start])
   return (
     <Armament
@@ -1117,31 +1120,29 @@ function LobbyChat({ server, callsign }: { server: string; callsign: string }) {
     box?.scrollTo({ top: box.scrollHeight })
   }, [lounge])
 
-  const say = async () => {
-    const words = lineRef.current?.value.trim()
-    if (!words || flight.current) return
-    flight.current = true
-    setSending(true)
-    try {
-      await world_say(address, name, words)
-      // Cleared once the server has the line, so a send that failed leaves it
-      // to send again - unless the player has typed on meanwhile.
-      if (lineRef.current && lineRef.current.value.trim() === words)
-        lineRef.current.value = ''
+  // One line goes once, and the box is cleared only once the server has it,
+  // so a send that failed leaves it to send again (net.ts lobby_say).
+  const say = () =>
+    lobby_say(flight, {
+      read: () => lineRef.current?.value ?? '',
+      clear: () => {
+        if (lineRef.current) lineRef.current.value = ''
+      },
+      send: (words) => world_say(address, name, words),
+      sending: setSending,
       // Pinned once the line is actually in the room: saying something is
       // asking to be shown it, but a send that failed must not drag the reader
       // off what they had scrolled back to.
-      stuck.current = true
-      setFailure(null)
-      await watch.current?.refresh()
-    } catch (e) {
-      setUp(false)
-      setFailure(e)
-    } finally {
-      flight.current = false
-      setSending(false)
-    }
-  }
+      sent: async () => {
+        stuck.current = true
+        setFailure(null)
+        await watch.current?.refresh()
+      },
+      failed: (e) => {
+        setUp(false)
+        setFailure(e)
+      },
+    })
 
   return (
     <div className='flex h-full flex-col'>
@@ -1290,14 +1291,16 @@ function ServerFlow({
   const [private_, setPrivate] = useState(false)
   const [world, setWorld] = useState('')
   const lobby = normalize_server(here || default_server())
+  // The heading is the server's name from the page's one shared poll, as the
+  // match list and the chat read it: a failed poll keeps the name it had, and
+  // a later one fills it in.
   useEffect(() => {
     if (!entered) return
-    const abort = new AbortController()
     setWorld('')
-    world_status(lobby, abort.signal)
-      .then((s) => setWorld(s.name))
-      .catch(() => {})
-    return () => abort.abort()
+    const handle = lobby_watch(lobby, 'air', undefined, (view) => {
+      if (view.status) setWorld(view.status.name)
+    })
+    return () => handle.stop()
   }, [entered, lobby])
 
   // The token this server sees (#102): derived from the account's secret and
@@ -1305,7 +1308,7 @@ function ServerFlow({
   // out in an effect, not in render (SubtleCrypto answers asynchronously), and
   // only from the secret as loaded; until then no token rides the poll.
   const [token, setToken] = useState<{ key: string; value?: string } | null>(null)
-  const secret = settled ? String(config.pilot ?? '') : ''
+  const secret = pilot_secret(settled, config)
   const key = secret + '\n' + lobby
   useEffect(() => {
     if (!secret) return
@@ -1320,31 +1323,26 @@ function ServerFlow({
   // A match is entered only once it is known (#568): undefined while the load,
   // the secret entering mints or the digest is still out, null where none can
   // be had (no SubtleCrypto, or no secret to work it from), else the token.
-  const pilot = !settled
-    ? undefined
-    : !secret
-      ? held
-        ? undefined
-        : null
-      : token?.key === key
-        ? (token.value ?? null)
-        : undefined
+  const pilot = pilot_known(settled, secret, held, token, key)
   const recents = String(config.servers ?? '')
     .split('\n')
     .filter(Boolean)
   const enter = (server: string) => {
     const chosen = server.trim() || default_server()
     // The secret is minted here, in the handler, never during render; and
-    // from the config as loaded, so an account's own secret and list stand.
-    if (settled) onChange(lobby_enter(config, chosen))
-    else setHeld(chosen)
+    // from the config as loaded, so an account's own secret and list stand:
+    // until it has, the entry is held (net.ts lobby_hold).
+    const entry = lobby_hold(settled, config, chosen)
+    if (entry.config) onChange(entry.config)
+    else setHeld(entry.held)
     setEntered(true)
     bar(chosen)
   }
   useEffect(() => {
-    if (!settled || !held) return
-    onChange(lobby_enter(config, held))
-    setHeld('')
+    const entry = lobby_hold(settled, config, held)
+    if (!entry.config) return
+    onChange(entry.config)
+    setHeld(entry.held)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once the load has answered, with the config it answered
   }, [settled, held])
   // A server joined once - a test instance, a friend's machine that has gone
@@ -1542,7 +1540,8 @@ function ServerFlow({
               />
             }
             onFly={() => {
-              if (config.sharing === undefined) set('sharing', true)
+              const flown = answered(config)
+              if (flown !== config) onChange(flown)
             }}
             hideServer
             pilot={pilot}
@@ -1982,7 +1981,8 @@ export function MissionSetup({
                 // Flying with the switch shown answers it as shown: allowed
                 // unless turned off. Saved, so it shows on the first flight
                 // only.
-                if (config.sharing === undefined) set('sharing', true)
+                const flown = answered(config)
+                if (flown !== config) onChange(flown)
                 close()
                 onStart()
               }}

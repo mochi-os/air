@@ -456,25 +456,26 @@ describe('the engine hands the cores what each jet carries', () => {
   })
 
   it("fits the ownship's core with its loadout, again only when the loadout changes", () => {
-    const world = { book: null as unknown, rev: 0 }
+    const world = { book: null as unknown, rev: 0, built: 0 }
     const run = new Function('stores_fitting', 'world', `
       const ownship={ loadout:null }, loadout=()=>world.flown;
       const stores_catalog=()=>world.book;
       let loadout_rev=0;
       ${lift('own_fitting_memo')}
       ${lift('own_fitting')}
-      return { own_fitting, ownship, bump:()=>loadout_rev++ };`)(fitting, world) as
-      { own_fitting: () => number[] | undefined; ownship: { loadout: unknown }; bump: () => void }
+      return { own_fitting, ownship, bump:()=>loadout_rev++ };`)((...given: Parameters<typeof fitting>) => { world.built++; return fitting(...given) }, world) as
+      { own_fitting: () => string | undefined; ownship: { loadout: unknown }; bump: () => void }
     ;(world as { flown?: unknown }).flown = tips
     expect(run.own_fitting(), 'before the catalogue').toBeUndefined()
     world.book = book
-    const first = run.own_fitting()!
-    expect(first).toEqual(fitting(tips, book))
-    expect(run.own_fitting()).toBe(first)
+    // the text the core reads (world wasm fitting_parse), built once a loadout: a frame builds none
+    for (let frame = 0; frame < 3; frame++) expect(run.own_fitting()).toBe(fitting(tips, book).join(','))
+    expect(world.built).toBe(1)
     run.ownship.loadout = wing
     run.bump()
-    expect(run.own_fitting()).toEqual(fitting(wing, book))
-    expect(run.own_fitting()![4]).toBe(0) // the AIM-9 on station 2's outboard point
+    for (let frame = 0; frame < 3; frame++) expect(run.own_fitting()).toBe(fitting(wing, book).join(','))
+    expect(world.built).toBe(2)
+    expect(run.own_fitting()!.split(',')[4]).toBe('0') // the AIM-9 on station 2's outboard point
   })
 
   it("hands the bandit's hulk its fitting beside its rack", () => {
@@ -489,12 +490,12 @@ describe('the engine hands the cores what each jet carries', () => {
       { bandit_racks: () => void; bandit: { loadout: unknown }; bump: () => void }
     run.bandit.loadout = tips
     run.bandit_racks()
-    expect(calls[calls.length - 1]).toEqual([0, mask(tips, 0, book), fitting(tips, book)])
+    expect(calls[calls.length - 1]).toEqual([0, mask(tips, 0, book), fitting(tips, book).join(',')])
     const railed = normalize({ ...tips, 2: { fixture: 'rail', stores: [''] } }) // as many rounds, an empty rail more
     run.bandit.loadout = railed
     run.bump()
     run.bandit_racks()
-    expect(calls[calls.length - 1]).toEqual([0, mask(railed, 0, book), fitting(railed, book)])
+    expect(calls[calls.length - 1]).toEqual([0, mask(railed, 0, book), fitting(railed, book).join(',')])
     expect(fitting(railed, book)).not.toEqual(fitting(tips, book))
   })
 

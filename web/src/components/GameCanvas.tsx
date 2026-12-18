@@ -304,7 +304,6 @@ export function GameCanvas({
   config,
   join = null,
   onExit,
-  onReady,
   onConfigChange,
   onConfig,
   onAgain,
@@ -314,7 +313,6 @@ export function GameCanvas({
   join?: NetJoin | null
   replay?: string | null // a stored recording to watch flown back, instead of a mission
   onExit?: () => void
-  onReady?: (handle: GameHandle) => void
   onConfigChange?: (config: MissionConfig) => void
   onConfig?: (partial: Record<string, number | string>) => void
   onAgain?: () => void // remount a fresh mission after this one ended at a crash (#240)
@@ -435,7 +433,6 @@ export function GameCanvas({
       return
     }
     handleRef.current = game
-    onReady?.(game)
     return () => {
       closingRef.current = true
       game.stop()

@@ -12,8 +12,10 @@ import {
   DEFAULT_CONFIG,
   FRESH,
   SHARED,
+  answered,
   arm,
   fight_of,
+  rearm,
   start_of,
   TAB_FIELDS,
   HOLD,
@@ -658,5 +660,34 @@ describe('the loadout each start keeps', () => {
     expect([same.armed, matches(same.stores), same.fuel]).toEqual(['bvr', 'fox2', 7000])
     const free = arm(legacy, 'free')
     expect(free.loadouts.bvr).toEqual({ stores: PRESETS.fox2, fuel: 7000, chaff: null })
+  })
+  // A change of start puts its loadout in hand, once config/load has answered:
+  // an arm before it is an edit the load lays over the saved kept loadouts.
+  it('arms an editor’s start only once the config has loaded, and only when another start is in hand', () => {
+    const free = { ...DEFAULT_CONFIG, fuel: 4000 }
+    expect(rearm(free, false, 'merge')).toBeNull() // the cache or the defaults: nothing is written
+    const dogfight = rearm(free, true, 'merge')
+    expect(dogfight).toEqual(arm(free, 'merge'))
+    expect([dogfight?.armed, dogfight?.loadouts.free?.fuel]).toEqual(['merge', 4000])
+    expect(rearm(dogfight!, true, 'merge')).toBeNull() // in hand already: no edit, so the editor's effect settles
+    expect(rearm(free, true, 'free')).toBeNull()
+    const legacy = { ...DEFAULT_CONFIG, task: 'joust' as const, duel: 'bvr' as const, armed: undefined }
+    expect(rearm(legacy, false, 'bvr')).toBeNull()
+    expect(rearm(legacy, true, 'bvr')).toEqual({ ...legacy, armed: 'bvr' }) // a save from before #293 is marked for its own task once
+  })
+})
+
+// The recordings question (sharing) is asked beside each Fly until the player
+// has answered it: flying with it shown answers it as shown.
+describe('the recordings question', () => {
+  it('is answered as allowed by flying, and an answer already given stands', () => {
+    const unasked = { ...DEFAULT_CONFIG, sharing: undefined }
+    expect(answered(unasked)).toEqual({ ...unasked, sharing: true })
+    expect(unasked.sharing).toBeUndefined() // a new config, not an edit in place
+    const refused = { ...DEFAULT_CONFIG, sharing: false }
+    expect(answered(refused)).toBe(refused) // flying never turns a no into a yes
+    const allowed = { ...DEFAULT_CONFIG, sharing: true }
+    expect(answered(allowed)).toBe(allowed)
+    expect(answered(DEFAULT_CONFIG).sharing).toBe(true) // a new player's config holds no answer
   })
 })

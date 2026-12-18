@@ -15,20 +15,21 @@ const { lobby_watch, world_poll, LobbyError } = net
 
 const status = { name: 'w', version: 'v', protocol: 1, games: ['air'], sessions: 0, players: 0, address: 'https://w/play' }
 
-// serve stands in for fetch: old servers have no /poll, and a browser reports
-// that as a failed fetch (the 404 carries no CORS header), not as a 404.
-function serve(old: boolean, down = false, refusing = 0) {
+// serve stands in for fetch. capped is a server that answers everything but
+// /poll, as one at its per-address connection cap closes the poll's
+// connection unanswered, which a browser reports as a failed fetch.
+function serve(capped: boolean, down = false, refusing = 0) {
   const asked: string[] = []
   let sequence = 0
   const fetch = vi.fn(async (url: string) => {
     const path = new URL(url).pathname
     asked.push(path)
-    if (down || (old && path === '/poll')) throw new TypeError('Failed to fetch')
+    if (down || (capped && path === '/poll')) throw new TypeError('Failed to fetch')
     if (refusing) return { ok: false, status: refusing, json: async () => ({ error: 'rate' }) } as Response
     const since = Number(new URL(url).searchParams.get('since') ?? 0)
     sequence++
     const chat = { lines: [{ sequence, time: 0, name: 'a', text: 'line ' + sequence }].filter((l) => l.sequence > since), sequence }
-    const body = path === '/poll' ? { status, sessions: [], chat } : path === '/status' ? status : path === '/sessions' ? { sessions: [] } : chat
+    const body = path === '/poll' ? { status, sessions: [], chat } : chat
     return { ok: true, status: 200, json: async () => body } as Response
   })
   vi.stubGlobal('fetch', fetch)
@@ -48,56 +49,16 @@ describe('a poll of a world server', () => {
     expect([poll.status.name, poll.sessions, poll.chat.lines.length]).toEqual(['w', [], 1])
   })
 
-  it('asks a server that predates it the old way, and for a while goes straight there', async () => {
+  // A poll a server at its connection cap closes unanswered was taken for a
+  // server from before /poll and asked again as three separate reads, each
+  // against the same cap, and then for a minute or more after. /poll is the
+  // only read: the failure is the poll's, one request each time.
+  it('fails a poll that gets no answer as it came, with one request, never the old reads', async () => {
     const asked = serve(true)
-    const poll = await world_poll('https://old.example:4433', 'air', 0)
-    expect(poll.status.name).toBe('w')
-    await world_poll('https://old.example:4433', 'air', poll.chat.sequence)
-    expect(asked.filter((p) => p === '/poll')).toHaveLength(1)
-    expect(asked).toHaveLength(7)
-  })
-
-  // One unanswered /poll - a server at its connection cap, a request dropped
-  // on the way - looks just like a server without it, so it is asked again
-  // later instead of three times over for the rest of the page's life.
-  it('asks /poll again after a wait that doubles while it stays unanswered', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(0)
-    const asked = serve(true)
-    const polls = () => asked.filter((p) => p === '/poll').length
-    await world_poll('https://capped.example:4433', 'air', 0)
-    vi.setSystemTime(59000)
-    await world_poll('https://capped.example:4433', 'air', 0)
-    expect(polls()).toBe(1)
-    vi.setSystemTime(60000)
-    await world_poll('https://capped.example:4433', 'air', 0)
-    expect(polls()).toBe(2) // unanswered again: two minutes now
-    vi.setSystemTime(60000 + 119000)
-    await world_poll('https://capped.example:4433', 'air', 0)
-    expect(polls()).toBe(2)
-    vi.setSystemTime(60000 + 120000)
-    await world_poll('https://capped.example:4433', 'air', 0)
-    expect(polls()).toBe(3)
-    expect(asked).toHaveLength(3 + 5 * 3) // every poll still answered, by the three reads
-  })
-
-  it('goes back to the one read once /poll answers', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(0)
-    serve(true)
-    await world_poll('https://back.example:4433', 'air', 0)
-    const asked = serve(false) // it answers /poll now
-    vi.setSystemTime(60000)
-    await world_poll('https://back.example:4433', 'air', 0)
-    vi.setSystemTime(61000)
-    const poll = await world_poll('https://back.example:4433', 'air', 0)
+    await expect(world_poll('https://capped.example:4433', 'air', 0)).rejects.toMatchObject({ kind: 'unreachable' })
+    expect(asked).toEqual(['/poll'])
+    await expect(world_poll('https://capped.example:4433', 'air', 0)).rejects.toMatchObject({ kind: 'unreachable' })
     expect(asked).toEqual(['/poll', '/poll'])
-    expect(poll.status.name).toBe('w')
-    const again = serve(true) // and unanswered once more: the wait starts afresh, not doubled
-    await world_poll('https://back.example:4433', 'air', 0)
-    vi.setSystemTime(61000 + 60000)
-    await world_poll('https://back.example:4433', 'air', 0)
-    expect(again.filter((p) => p === '/poll')).toHaveLength(2)
   })
 
   it('takes a /poll that timed out as the poll\'s, without asking three times over', async () => {
@@ -120,11 +81,11 @@ describe('a poll of a world server', () => {
     expect(asked).toEqual(['/poll'])
   })
 
-  it('reports a server that is down as down, and keeps asking it the new way', async () => {
-    const asked = serve(true, true)
+  it('reports a server that is down as down, asking it once a poll', async () => {
+    const asked = serve(false, true)
     await expect(world_poll('https://down.example:4433', 'air', 0)).rejects.toMatchObject({ kind: 'unreachable' })
     await expect(world_poll('https://down.example:4433', 'air', 0)).rejects.toThrow()
-    expect(asked.filter((p) => p === '/poll')).toHaveLength(2)
+    expect(asked).toEqual(['/poll', '/poll'])
   })
 })
 
@@ -204,7 +165,7 @@ describe('a failed lobby request', () => {
 
   it('names a server that does not answer in time', async () => {
     failing(new DOMException('signal timed out', 'TimeoutError'))
-    const error = await net.world_status('https://slow.example').catch((e: unknown) => e)
+    const error = await world_poll('https://slow.example', 'air', 0).catch((e: unknown) => e)
     expect(error).toBeInstanceOf(LobbyError)
     expect(error).toMatchObject({ kind: 'timeout' })
   })
@@ -216,7 +177,7 @@ describe('a failed lobby request', () => {
 
   it('names an error status, and a refusal with the reason the server gave as data', async () => {
     answer({ ok: false, status: 502, json: async () => { throw new SyntaxError('Unexpected token <') } }) // a proxy's HTML page
-    await expect(net.world_status('https://proxy.example')).rejects.toMatchObject({ kind: 'status', status: 502, reason: '' })
+    await expect(world_poll('https://proxy.example', 'air', 0)).rejects.toMatchObject({ kind: 'status', status: 502, reason: '' })
     answer({ ok: false, status: 400, json: async () => ({ error: 'full' }) })
     await expect(net.world_create('https://full.example', { game: 'air', mode: 'furball', label: 'x' })).rejects.toMatchObject({ kind: 'refused', status: 400, reason: 'full' })
     answer({ ok: true, status: 200, json: async () => ({ error: 'offers' }) })
@@ -233,7 +194,7 @@ describe('a failed lobby request', () => {
     const abort = new DOMException('stopped', 'AbortError')
     stop.abort(abort)
     failing(abort)
-    await expect(net.world_status('https://left.example', stop.signal)).rejects.toBe(abort)
+    await expect(world_poll('https://left.example', 'air', 0, stop.signal)).rejects.toBe(abort)
   })
 })
 

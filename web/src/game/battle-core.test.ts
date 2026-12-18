@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { PRESETS, entries, fitting, mask, masked, normalize, outcomes, resolve, type Fitment } from './stores'
+import { PRESETS, entries, fitting, fixtures, mask, masked, normalize, options, outcomes, points, resolve, type Fitment } from './stores'
 
 // A store fire as single player meets it: gun rounds into the bandit's battle
 // hulk through the built wasm under node, the battle output's word 63 naming
@@ -315,19 +315,33 @@ describe.skipIf(!built)('a store fire in the battle core', () => {
   })
 
   // The client names every store a slot can hang as the core does, on the
-  // station the core puts it: a name the core cannot place hangs nothing.
+  // station the core puts it: a name the core cannot place hangs nothing, and
+  // a bomb the core cannot resolve never leaves its rack. Every slot a station
+  // can legally hold is walked, each fixture it takes and each store each
+  // point accepts, not only what the setup offers: the setup offers no bomb.
   it("names every store a slot can hang as the core's catalogue does", () => {
     const book = resolve(JSON.parse(core.catalog('fa18c')) as { stores: Fitment[]; points: number; default: string[]; internal: number; empty: number })
-    let named = 0
+    const named = new Set<string>()
+    for (let station = 1; station <= 9; station++)
+      for (const fixture of fixtures(station)) {
+        let slots: string[][] = [[]]
+        for (let point = 0; point < points(fixture); point++)
+          slots = slots.flatMap((held) => options(station, fixture).map((store) => [...held, store]))
+        for (const stores of slots)
+          for (const name of entries(station, { fixture, stores })) {
+            const row = book.index.get(name)
+            expect(row, `station ${station} ${fixture} [${stores.join(', ')}]: ${name}`).toBeDefined()
+            expect(book.stores[row!].station, name).toBe(station)
+            named.add(name)
+          }
+      }
     for (let station = 1; station <= 9; station++)
       for (const o of outcomes(station))
-        for (const name of entries(station, o.slot)) {
-          const row = book.index.get(name)
-          expect(row, `station ${station} ${o.id}: ${name}`).toBeDefined()
-          expect(book.stores[row!].station, name).toBe(station)
-          named++
-        }
-    expect(named).toBeGreaterThan(50)
+        for (const name of entries(station, o.slot)) expect(named, `the setup's ${o.id} on station ${station}: ${name}`).toContain(name)
+    expect([...named].filter((name) => name.startsWith('blu111')).sort(), 'a bomb on each wing pylon').toEqual(['blu1112', 'blu1113', 'blu1117', 'blu1118'])
+    expect(named, 'the outboard pylons').toContain('pylon2')
+    expect(named).toContain('pylon8')
+    expect(named.size, 'distinct entries').toBeGreaterThanOrEqual(48)
     expect(book.default).toEqual(['9m1', '9m9'])
   })
 

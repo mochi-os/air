@@ -317,13 +317,14 @@ describe('the STORES page in A/G', () => {
   const STRIKE = { 1: { fixture: 'rail', stores: ['9m'] }, 2: { fixture: 'pylon', stores: ['blu111'] }, 3: { fixture: 'pylon', stores: ['blu111'] },
     7: { fixture: 'pylon', stores: ['blu111'] }, 8: { fixture: 'pylon', stores: ['blu111'] }, 9: { fixture: 'rail', stores: ['9m'] } }
   interface Drawn { text: [string, number, number][]; inks: [string, string][]; boxes: number[][]; lines: number[][]; state: delivery.Delivery; ufc: string; pressed: boolean[] }
-  type Page = Jet & { surface?: boolean; loadout?: unknown; presses?: number[]; arm?: boolean; setup?: string }
+  type Page = Jet & { surface?: boolean; loadout?: unknown; presses?: number[]; arm?: boolean; setup?: string; hold?: boolean; computer?: boolean }
   const page = (o: Page = {}) => cockpit<Drawn>(`arms.arm=o.arm??true; ownship.failures=[]; ownship.loadout=stores.normalize(o.loadout); const hud_sms=0;
+    const weapons_hold=!!o.hold, mc=()=>({ one:true, two:o.computer??true });
     const SURFACE=o.surface??true, stores_rounds=stores.rounds, stores_amraams=stores.amraams, stores_entries=stores.entries, stores_hardware=stores.hardware, stores_ordnance=stores.ORDNANCE, stores_carried=stores.carried, sequence=stores.sequence, departed=stores.departed;
     const text=[], inks=[], boxes=[], lines=[], ufc={ func:"", entry:"", error:false, option:-1, letter:"", back:"", half:null, after:null }, ufc_update=()=>{}, sms_delivery=delivery.fresh();
     const x={ fillText:(s,px,py)=>{ text.push([String(s),px,py]); inks.push([String(s),x.fillStyle]); }, strokeRect:(...r)=>boxes.push(r), moveTo:(...p)=>lines.push(p), lineTo:(...p)=>lines.push(p), measureText:(s)=>({ width:String(s).length*10 }),
       save(){}, restore(){}, beginPath(){}, closePath(){}, stroke(){}, fill(){} };
-    ${lift('sms_label')} ${lift('sms_ground')} ${lift('sms_ready')} ${lift('arm_status')} ${lift('ddi_sms_ground')} ${lift('sms_press')} ${lift('ufc_bomb_page')} ${lift('ufc_bomb_close')} ${lift('ground_sync')} ${lift('ddi_legend')} ${lift('ddi_sms')}
+    ${lift('sms_label')} ${lift('sms_ground')} ${lift('sms_ready')} ${lift('release_ready')} ${lift('arm_status')} ${lift('ddi_sms_ground')} ${lift('sms_press')} ${lift('ufc_bomb_page')} ${lift('ufc_bomb_close')} ${lift('ground_sync')} ${lift('ddi_legend')} ${lift('ddi_sms')}
     ${o.setup ?? ''}
     const pressed=(o.presses||[]).map(pb=>sms_press(pb));
     ddi_sms(x,"left"); return { text, inks, boxes, lines, state:sms_delivery, ufc:ufc.func, pressed };`, { master: 'ag', loadout: STRIKE, ...o })
@@ -382,6 +383,14 @@ describe('the STORES page in A/G', () => {
       expect(at(d, 400, 386)).toEqual(['STBY'])
     }
     expect(at(page({ arm: false }), 256, 446)).toEqual(['SAFE'])
+  })
+  it('reads RDY only when the release would let the weapon go: not during a joust hold, nor with MC 2 down', () => {
+    expect(at(page({ presses: [6] }), 96, 60), 'CONTROL').toEqual(['RDY'])
+    for (const o of [{ hold: true }, { computer: false }]) {
+      const d = page({ presses: [6], ...o })
+      expect(d.state.selected, JSON.stringify(o)).toBe('blu111')
+      expect(has(d, 'RDY'), JSON.stringify(o)).toBe(false)
+    }
   })
   it('crosses out PROG while the program cannot release', () => {
     const lines = (setup: string) => page({ setup: 'delivery.select(sms_delivery,ownship.loadout,"blu111"); ' + setup }).lines

@@ -449,7 +449,7 @@ describe('the BVR joust start', () => {
   })
   it('reads the line\u2019s bearing and each end\u2019s speed and flank from the core, as an older core\u2019s classic line and shared draw (#295, #319)', () => {
     const bridge = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
-    expect(bridge).toMatch(/round_output\[5\] = 0 [^\n]*\n\s*round_output\[6\] = round_output\[7\] = NaN [^\n]*\n\s*core\.joust_opening\(round_input_bytes, round_output_bytes\)/) // and one before #319 the first end's speed and flank for both
+    expect(bridge).toMatch(/round_output\[5\] = 0 [^\n]*\n\s*round_output\[6\] = round_output\[7\] = NaN [^\n]*\n\s*if \(faulted\('joust_opening', core\.joust_opening\(round_input_bytes, round_output_bytes\)\)\) return null/) // and one before #319 the first end's speed and flank for both
     expect(bridge).toMatch(/return \{ altitude: \[o\[0\], o\[1\]\], speed: \[o\[2\], shared \? o\[2\] : o\[6\]\], flank: \[o\[3\], shared \? o\[3\] : o\[7\]\], apart: o\[4\], bearing: o\[5\] \}/) // each end's own speed and flank (#319)
   })
   it('draws the start the spawn could not once the core binds, and places both ends on it', () => {

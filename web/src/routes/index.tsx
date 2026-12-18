@@ -187,9 +187,8 @@ function Index() {
               }}
               onConfigChange={setConfig}
               onConfig={(partial) => {
-                // Engine-side setting changes (per-view zoom, the HUD view's
-                // repeater) merge into the same persisted config the menu owns —
-                // one store, one save path.
+                // Engine-side setting changes merge into the same persisted
+                // config the menu owns — one store, one save path.
                 setConfig({ ...config, ...partial })
               }}
               onAgain={() => {

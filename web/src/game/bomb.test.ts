@@ -22,7 +22,7 @@ function lift(name: string): string {
   const end = /\n(?=\S)/.exec(rest.slice(1))
   return end ? rest.slice(0, end.index + 1) : rest
 }
-const NAMES = ['bomb_release', 'bomb_asking', 'bomb_aboard', 'bomb_away', 'release_start', 'release_hold', 'release_tone', 'aim_mode', 'aim_released', 'bomb_piece', 'bomb_add', 'bombs_update', 'bomb_end', 'bomb_copied', 'bomb_burst', 'bomb_number', 'bomb_store', 'bomb_wet', 'bomb_kind', 'bombs_clear', 'bombs_record', 'playback_bomb',
+const NAMES = ['bomb_release', 'release_ready', 'bomb_asking', 'bomb_aboard', 'bomb_away', 'release_start', 'release_hold', 'release_tone', 'aim_mode', 'aim_released', 'bomb_piece', 'bomb_add', 'bombs_update', 'bomb_end', 'bomb_copied', 'bomb_burst', 'bomb_number', 'bomb_store', 'bomb_wet', 'bomb_kind', 'bombs_clear', 'bombs_record', 'playback_bomb',
   'assign_loadout', 'stores_shed', 'ground_sync', 'ufc_bomb_page', 'ufc_bomb_close']
 // CRASHED is fly_player's frame while the pilot is down or the mission done (#597)
 const CRASHED = /\n\tif\(crash_t>0\|\|mission_done\)\{\n[\s\S]*?\n\t\treturn; \}\n/.exec(source)?.[0] ?? 'throw new Error("the crashed frame is not in engine.ts")'

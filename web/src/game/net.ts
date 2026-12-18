@@ -186,6 +186,46 @@ export function lobby_enter<T extends { world: string; servers: string; pilot: s
   }
 }
 
+// lobby_hold is entering a server before and after config/load has answered
+// (#96): the entry is written (lobby_enter) only to the config as loaded, and
+// the page holds the server until then. Written to the cache before the load,
+// the edit carried a freshly minted pilot secret and a recent list of one over
+// the account's own. It answers the config to write, null with none, and the
+// server the page goes on holding: none once the entry is written, so a held
+// entry is written once.
+export function lobby_hold<T extends { world: string; servers: string; pilot: string }>(
+  settled: boolean,
+  config: T,
+  server: string
+): { config: T | null; held: string } {
+  if (!settled) return { config: null, held: server }
+  return { config: server ? lobby_enter(config, server) : null, held: '' }
+}
+
+// pilot_secret is the account's secret a token is worked out from (#102): the
+// config's once config/load has answered, and none before then, when the
+// config is the cache, perhaps another account's.
+export function pilot_secret(settled: boolean, config: { pilot?: string }): string {
+  return settled ? String(config.pilot ?? '') : ''
+}
+
+// pilot_known is the token the server page hands its panel (#568): undefined
+// while it is on its way - the load, the secret a held entry mints, or the
+// digest still out - null where none can be had (no SubtleCrypto, or no secret
+// to work it from), else the token. key names the secret and the server a
+// token was worked out for: one worked out for another is not this server's.
+export function pilot_known(
+  settled: boolean,
+  secret: string,
+  held: string,
+  token: { key: string; value?: string } | null,
+  key: string
+): string | null | undefined {
+  if (!settled) return undefined
+  if (!secret) return held ? undefined : null
+  return token?.key === key ? (token.value ?? null) : undefined
+}
+
 function hex(bytes: Uint8Array): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
 }
@@ -424,32 +464,6 @@ function lobby_chat(value: unknown, since: number): { lines: WorldChatLine[]; se
   return { lines: lines.slice(-LOBBY_LINES), sequence }
 }
 
-export async function world_status(
-  server: string,
-  signal?: AbortSignal
-): Promise<WorldStatus> {
-  const response = await lobby_fetch(server + '/status', {}, signal)
-  if (!response.ok) throw await refusal(response)
-  return lobby_status(await lobby_json(response, signal))
-}
-
-export async function world_sessions(
-  server: string,
-  game: string,
-  signal?: AbortSignal,
-  pilot?: string
-): Promise<WorldSession[]> {
-  // The pilot token rides the poll: on the server side the match-list request
-  // IS the heartbeat that keeps this player's own offer alive (#77).
-  const query =
-    '/sessions?game=' +
-    encodeURIComponent(game) +
-    (pilot ? '&pilot=' + encodeURIComponent(pilot) : '')
-  const response = await lobby_fetch(server + query, {}, signal)
-  if (!response.ok) throw await refusal(response)
-  return lobby_sessions(fields(await lobby_json(response, signal))?.sessions)
-}
-
 export async function world_create(
   server: string,
   request: {
@@ -531,23 +545,13 @@ export interface WorldPoll {
   chat: { lines: WorldChatLine[]; sequence: number }
 }
 
-// Servers whose /poll went unanswered while the three separate reads were
-// answered: most likely they predate it. An unknown path on such a server
-// answers without the CORS header, so the browser reports it as a failed
-// fetch, not a 404 - the separate reads succeeding is what tells it apart from
-// a server that is down. But a server at its connection cap, or one that
-// dropped the one request, fails a fetch the same way, and its status cannot
-// say which it is (its protocol was the same before /poll), so each is asked
-// the old way only for a while: /poll is tried again after the wait, which
-// doubles from REPROBE to REPROBE_MOST while it stays unanswered.
-const unpolled = new Map<string, { until: number; wait: number }>()
-const REPROBE = 60000 // ms
-const REPROBE_MOST = 15 * 60000
-
 // world_poll asks a server for its status, match list and chat since a cursor
 // in one read: the page's polls cost one read of the server's per-address
 // budget instead of three, so a household behind one address is not refused.
-// The pilot token makes it the offer heartbeat, as world_sessions is.
+// It is the only read the server page makes: a poll that fails, a server at
+// its connection cap included, fails as it came, and is not asked again three
+// times over. The pilot token rides it: on the server side the match-list
+// read IS the heartbeat that keeps this player's own offer alive (#77).
 export async function world_poll(
   server: string,
   game: string,
@@ -555,59 +559,21 @@ export async function world_poll(
   signal?: AbortSignal,
   pilot?: string
 ): Promise<WorldPoll> {
-  const held = unpolled.get(server)
-  if (!held || Date.now() >= held.until) {
-    const query =
-      '/poll?game=' +
-      encodeURIComponent(game) +
-      '&since=' +
-      since +
-      (pilot ? '&pilot=' + encodeURIComponent(pilot) : '')
-    let response: Response
-    try {
-      response = await lobby_fetch(server + query, {}, signal)
-    } catch (e) {
-      if (signal?.aborted) throw e
-      // A timeout is a server too slow to answer, which three reads would
-      // only load three times over: it is the poll's failure.
-      if (e instanceof LobbyError && e.kind === 'timeout') throw e
-      // No answer at all: an older server, or one that is down. The separate
-      // reads tell them apart, and fail with what is wrong when it is down.
-      const answer = await world_reads(server, game, since, signal, pilot)
-      const wait = held ? Math.min(2 * held.wait, REPROBE_MOST) : REPROBE
-      unpolled.set(server, { until: Date.now() + wait, wait })
-      return answer
-    }
-    // Any status at all is this server answering /poll: an error is the
-    // poll's, never a reason to ask three times over - a server refusing a
-    // rate-limited caller would be asked three times as often.
-    unpolled.delete(server)
-    if (!response.ok) throw await refusal(response)
-    const body = fields(await lobby_json(response, signal))
-    if (!body) throw new LobbyError('malformed', response.status)
-    return {
-      status: lobby_status(body.status),
-      sessions: lobby_sessions(body.sessions),
-      chat: lobby_chat(body.chat, since),
-    }
+  const query =
+    '/poll?game=' +
+    encodeURIComponent(game) +
+    '&since=' +
+    since +
+    (pilot ? '&pilot=' + encodeURIComponent(pilot) : '')
+  const response = await lobby_fetch(server + query, {}, signal)
+  if (!response.ok) throw await refusal(response)
+  const body = fields(await lobby_json(response, signal))
+  if (!body) throw new LobbyError('malformed', response.status)
+  return {
+    status: lobby_status(body.status),
+    sessions: lobby_sessions(body.sessions),
+    chat: lobby_chat(body.chat, since),
   }
-  return world_reads(server, game, since, signal, pilot)
-}
-
-// world_reads is a poll the old way, for a server that has not answered /poll.
-async function world_reads(
-  server: string,
-  game: string,
-  since: number,
-  signal?: AbortSignal,
-  pilot?: string
-): Promise<WorldPoll> {
-  const [status, sessions, chat] = await Promise.all([
-    world_status(server, signal),
-    world_sessions(server, game, signal, pilot),
-    world_chat(server, since, signal),
-  ])
-  return { status, sessions, chat }
 }
 
 // LobbyView is what one shared poll of a server has seen: its status and
@@ -763,6 +729,275 @@ export interface Join {
   stores?: Record<string, { fixture: string; stores: string[] }> // the requested loadout (#17); the server validates against the catalog and the match rules and spawns the granted result
   fuel?: number // the requested spawn fuel in POUNDS (#221), like the IFEI; the server bounds it by the airframe's tank. Absent takes the match's own default
   chaff?: number | null // the requested dispenser split (#233): chaff bundles of the 60 cartridges, the rest flares; the server clamps it. Absent takes the match's own load
+}
+
+// ---------------------------------------------------------- the server page
+//
+// What the server page decides (components/Multiplayer.tsx and the server
+// flow in MissionSetup.tsx), as functions of what it knows. The components
+// wire them to their state and their buttons, and the tests call them.
+
+// The reasons a refusal names that the page has words of its own for.
+const LOBBY_REASONS = ['rate', 'full', 'offers'] as const
+export type LobbyReason = (typeof LOBBY_REASONS)[number]
+
+// LobbyWording is which of the page's wordings a failure takes.
+type LobbyWording =
+  | { kind: 'fallback' } // not a world server's failure: the caller's own words
+  | { kind: 'refused'; reason: LobbyReason }
+  | { kind: 'unreachable' }
+  | { kind: 'timeout' }
+  | { kind: 'malformed' }
+  | { kind: 'status'; status: number }
+
+// lobby_wording picks a failure's wording by its kind, never the browser's
+// text or the server's. The reason a refusal names is worded only where the
+// page knows it; any other, like an error status naming none, is shown by its
+// status.
+export function lobby_wording(error: unknown): LobbyWording {
+  if (!(error instanceof LobbyError)) return { kind: 'fallback' }
+  const reason = LOBBY_REASONS.find((known) => known === error.reason)
+  if (error.kind === 'refused' && reason) return { kind: 'refused', reason }
+  if (error.kind === 'unreachable' || error.kind === 'timeout' || error.kind === 'malformed') return { kind: error.kind }
+  return { kind: 'status', status: error.status }
+}
+
+// lobby_listed is the matches the page lists: one with air-to-ground open is
+// listed to developers alone (ground.ts).
+export function lobby_listed(sessions: WorldSession[], developer: boolean): WorldSession[] {
+  return developer ? sessions : sessions.filter((s) => s.parameters?.ground !== true)
+}
+
+// lobby_row is one listed match's gates. closed is the one gate, shared by
+// the row and every button in it: a full or finished match must not be
+// joinable by any of them, nor any match before this player's token is known
+// (#568). cancel is the token that withdraws the match, or null where the row
+// offers no Cancel: your own match is cancellable while it is an offer or
+// stands empty. Flying it yourself ends its life as an offer, and without the
+// second the match you then left would sit in every list until the idle
+// sweep. One somebody is flying is theirs now.
+export function lobby_row(
+  session: WorldSession,
+  pilot: string | null | undefined
+): { closed: boolean; cancel: string | null } {
+  const flying = (session.players ?? []).length
+  return {
+    closed: pilot === undefined || flying >= session.capacity || session.state === 'finished',
+    cancel: pilot && session.mine && (session.offer || flying === 0) ? pilot : null,
+  }
+}
+
+// lobby_gates is what the panel's own buttons let through. Nothing is created
+// until the server has answered and this player's token is known (#568), so
+// every offer has its owner and every join is armed with the loadout as
+// loaded; and while a create is out nothing starts another, or closes the
+// form under it (#569).
+export function lobby_gates(
+  status: WorldStatus | null,
+  pilot: string | null | undefined,
+  busy: boolean
+): { waiting: boolean; create: boolean; confirm: boolean; toggle: boolean } {
+  const waiting = pilot === undefined
+  return {
+    waiting, // the token is still on its way, and the status line says so
+    create: !!status && !waiting, // Create and fly
+    confirm: !busy && !waiting, // the loadout dialog's Join or Create and fly
+    toggle: !!status && !busy && !waiting, // Create match, which opens and closes the form
+  }
+}
+
+// LobbyPending is a way into a match waiting on the loadout dialog: a listed
+// match's join and what it carries, or the create form's match.
+export type LobbyPending =
+  | {
+      kind: 'join'
+      params: Join
+      withdraw: string | null // the offer to retire on confirm, or null: carrying the token itself rather than a flag keeps "whose offer" and "whether" one decision
+      parameters?: Record<string, unknown> // the match's own, which the loadout is armed for
+      mode?: string
+    }
+  | { kind: 'create' }
+
+// lobby_join is the join of a listed match, or null while none may be
+// entered: before the server has answered, and before this player's token is
+// known (#568). Flying somebody else's match retires your own offer. Joining
+// your OWN offer must not withdraw it: the withdraw wins the race against the
+// game dial and kills a just-made match before its creator arrives. It is
+// decided here and SPENT on confirm - withdrawing when the dialog merely
+// opens would retire the offer of someone who then cancels.
+export function lobby_join(
+  page: {
+    status: WorldStatus | null
+    sessions: WorldSession[]
+    server: string // the lobby's address
+    name: string
+    pilot: string | null | undefined
+  },
+  session: string,
+  team?: string
+): Extract<LobbyPending, { kind: 'join' }> | null {
+  const { status, sessions, server, name, pilot } = page
+  if (!status || pilot === undefined) return null
+  const target = sessions.find((s) => s.session === session)
+  return {
+    kind: 'join',
+    params: {
+      server,
+      title: status.name,
+      address: status.address,
+      certificate: status.certificate,
+      session,
+      name,
+      team,
+    },
+    withdraw: pilot && !target?.mine ? pilot : null,
+    parameters: target?.parameters,
+    mode: target?.mode,
+  }
+}
+
+// lobby_request is a join as it is sent: with the player's loadout, fuel and
+// dispenser split as they stand when it goes, not as they stood when its
+// dialog opened, so the jet that flies is the one the pilot just finished
+// arming. Fuel and the split ride in the same request as the loadout (#221).
+// A developer's &stores fit (stores.ts developer) takes the loadout's place,
+// so the server grants the jet the engine flies, which is the join's request
+// (#599).
+export function lobby_request(
+  params: Join,
+  fit: Join['stores'] | null,
+  load: Pick<Join, 'stores' | 'fuel' | 'chaff'>
+): Join {
+  return { ...params, stores: fit ?? load.stores, fuel: load.fuel, chaff: load.chaff }
+}
+
+// lobby_shown is the way in the loadout dialog shows: the one pending, and
+// while the dialog closes the one it was opened for. Its content stays
+// mounted for the exit animation, and read from pending, now null, a join's
+// editor re-rendered as the create form's fight and armed that fight's
+// loadout under the join already sent.
+export function lobby_shown(pending: LobbyPending | null, opened: LobbyPending | null): LobbyPending | null {
+  return pending ?? opened
+}
+
+// LobbyMatch is the create form's choices.
+interface LobbyMatch {
+  mode: 'furball' | 'joust' | 'teams'
+  tod: 'day' | 'night'
+  clouds: string
+  weapons: 'guns' | 'fox2' | 'open' // the weapons class (#32)
+  start: 'merge' | 'bvr' // a joust's start (#32)
+  spaced: boolean // a teams match's anchored sides (#32)
+  cheats: Record<string, boolean> // invulnerable (humans only), ammunition, fuel
+  ground: boolean // air-to-ground open (ground.ts)
+  bots: Record<string, number> // server-flown aircraft per skill level; a teams match's red side
+  blue: Record<string, number> // a teams match's blue side
+}
+
+// lobby_fight is the fight the loadout dialog arms for: a listed match's own
+// parameters and mode for a join, else the create form's - the weapons class,
+// a joust's start and a teams match's anchored sides, which decide the
+// loadout a start keeps (config.ts fight_of) and the dispenser split a preset
+// leaves to the fight (#221).
+export function lobby_fight(
+  shown: LobbyPending | null,
+  match: Pick<LobbyMatch, 'mode' | 'weapons' | 'start' | 'spaced'>
+): { parameters: Record<string, unknown>; mode: string } {
+  if (shown?.kind === 'join') return { parameters: shown.parameters ?? {}, mode: shown.mode ?? '' }
+  const { mode, weapons, start, spaced } = match
+  return {
+    parameters: { weapons, ...(mode === 'joust' ? { start } : {}), ...(mode === 'teams' ? { spaced } : {}) },
+    mode,
+  }
+}
+
+// lobby_rules is the parameters a created match carries. weapons is the class
+// rule (#32); missiles stays derived from it so old servers and old rows keep
+// their meaning. A joust carries its start, and a teams match its anchored
+// sides (an open match places arrivals clear of the fight, always) and its
+// bots per side. No fuel (#221): every player, the creator included, brings
+// their own load in the join request, and the parameter survives on the
+// server as the default for bots and for clients that send none. The match
+// carries the air-to-ground rule only when a developer turned it on.
+export function lobby_rules(match: LobbyMatch, developer: boolean): Record<string, unknown> {
+  const { mode, tod, clouds, weapons, start, spaced, cheats, ground, bots, blue } = match
+  return {
+    tod,
+    clouds,
+    weapons,
+    missiles: weapons !== 'guns',
+    ...(mode === 'joust' ? { start } : {}),
+    ...(mode === 'teams' ? { spaced } : {}),
+    bots: mode === 'teams' ? { red: bots, blue } : bots,
+    cheats,
+    ...(ground && developer ? { ground: true } : {}),
+  }
+}
+
+// LobbyCreating is the create form and its one create.
+interface LobbyCreating {
+  making: boolean // the form is open
+  busy: boolean // a create is out
+  fault: unknown // the last create's failure, null with none: shown beside Create match
+}
+
+export const LOBBY_CREATING: LobbyCreating = { making: false, busy: false, fault: null }
+
+type LobbyCreatingEvent =
+  | { kind: 'toggle' } // Create match: opens the form, or closes it
+  | { kind: 'close' } // the form's own Cancel
+  | { kind: 'attempt' } // a create goes out
+  | { kind: 'made' } // and comes back a match
+  | { kind: 'failed'; error: unknown } // or a failure
+
+// lobby_creating steps it. An attempt clears the last failure and a failure
+// sets it; nothing else touches it, so it outlives the form, which the create
+// made from the loadout dialog may find closed by the time it fails. The form
+// closes only once its create is back: one in flight keeps it open (#569).
+export function lobby_creating(state: LobbyCreating, event: LobbyCreatingEvent): LobbyCreating {
+  switch (event.kind) {
+    case 'toggle':
+      return state.busy ? state : { ...state, making: !state.making }
+    case 'close':
+      return state.busy || !state.making ? state : { ...state, making: false }
+    case 'attempt':
+      return { ...state, busy: true, fault: null }
+    case 'made':
+      return { ...state, busy: false }
+    case 'failed':
+      return { ...state, busy: false, fault: event.error }
+  }
+}
+
+// LobbySay is the chat box as lobby_say drives it.
+interface LobbySay {
+  read(): string // the line as the box holds it now
+  clear(): void // empty the box
+  send(words: string): Promise<void> // hand the server the line
+  sending(out: boolean): void // a send went out, or came back
+  sent(): void | Promise<void> // the server has the line
+  failed(error: unknown): void // it has not
+}
+
+// lobby_say sends the chat box's line. gate is the send that is out: Send and
+// Enter wait for it, so one line cannot go twice. The box is cleared only
+// once the server has the line, so a send that failed leaves it to send again
+// - unless the player has typed on meanwhile.
+export async function lobby_say(gate: { current: boolean }, say: LobbySay): Promise<void> {
+  const words = say.read().trim()
+  if (!words || gate.current) return
+  gate.current = true
+  say.sending(true)
+  try {
+    await say.send(words)
+    if (say.read().trim() === words) say.clear()
+    await say.sent()
+  } catch (e) {
+    say.failed(e)
+  } finally {
+    gate.current = false
+    say.sending(false)
+  }
 }
 
 // ---------------------------------------------------------------- connection

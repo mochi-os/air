@@ -633,12 +633,28 @@ export function arm(config: MissionConfig, start: Start): MissionConfig {
   return { ...config, loadouts, armed: start, stores: structuredClone(kept.stores), fuel: kept.fuel, chaff: kept.chaff }
 }
 
+// rearm is the edit a loadout editor opened for start makes: that start's
+// loadout put in hand (arm), or null with nothing to write. It arms only once
+// config/load has answered (settled): before that config is the cache or the
+// defaults, and an arm is an edit, which the load lays over the saved config,
+// kept loadouts and all.
+export function rearm(config: MissionConfig, settled: boolean, start: Start): MissionConfig | null {
+  return settled && config.armed !== start ? arm(config, start) : null
+}
+
+// answered is the config once a flight starts with the recordings question
+// (sharing) shown: flying answers it as its switch showed it, allowed. An
+// answer the player has given stands, and the config comes back as it was.
+export function answered(config: MissionConfig): MissionConfig {
+  return config.sharing === undefined ? { ...config, sharing: true } : config
+}
+
 // seedStart applies a start choice with everything it defines: the recovery
 // cases seed their weather and every start seeds matching fuel (NATOPS 4.1.7:
 // full internal exceeds the 33,000 lb carrier landing limit). A launch start
-// seeds the fuel of the stores preset the jet is loaded with, as its button
-// does, and full internal for a fit of the player's own. Seeded values stay
-// overridable; re-picking re-seeds.
+// seeds the fuel of the preset the stores in hand match (FUEL, as arm gives a
+// start never armed), and full internal (10,800 lb) for any other fit. Seeded
+// values stay overridable; re-picking re-seeds.
 export function seedStart(
   config: MissionConfig,
   start: MissionConfig['start']

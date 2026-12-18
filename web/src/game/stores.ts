@@ -57,6 +57,11 @@ const STATIONS: Record<number, { fixtures: string[]; locked?: boolean }> = {
   9: { fixtures: ['rail'], locked: true },
 }
 
+// fixtures lists the fixtures a station accepts, as normalize allows them.
+export function fixtures(station: number): string[] {
+  return [...(STATIONS[station]?.fixtures ?? [])]
+}
+
 // points is how many store points a fixture exposes.
 export function points(fixture: string): number {
   if (fixture === 'twin') return 2

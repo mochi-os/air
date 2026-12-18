@@ -195,7 +195,7 @@ export function startGame({
   // probe was lost that way to the sky's illuminance setter). The records the engine rewrites as they fill
   // (DEV_RECORDS) are the exceptions, by name.
   const dev_published = new Map<PropertyKey, unknown>()
-  const DEV_RECORDS = new Set(['dev_missiles', 'dev_crash', 'ddi_geometry'])
+  const DEV_RECORDS = new Set(['dev_missiles', 'dev_crash'])
   const dev_global = new Proxy(globalThis, { set: (target, key, value) => {
     if (dev_published.has(key) && !DEV_RECORDS.has(key)) throw new Error('developer probe ' + String(key) + ' is already published')
     Reflect.set(target, key, value); dev_published.set(key, value); return true } })
@@ -4760,10 +4760,14 @@ const sms_delivery=delivery.fresh();
 function ufc_bomb(label){ if(delivery.gunnery(sms_delivery)==="priority") return label==="RTCL"&&sms_delivery.gun.mode==="manual";
 	return label!=="RTCL"||delivery.current(sms_delivery)?.mode==="manual"; }
 function sms_ground(lo){ return SURFACE&&(master==="ag"||(master==="nav"&&delivery.weapons(lo).length>0)); }
-// sms_ready: the selected weapon in a release condition: A/G master mode, the ARM conditions met, or SIM's as it plays
-// them (#22), one left, and a program that can release.
-function sms_ready(lo){ const program=delivery.current(sms_delivery);
-	return !!program&&master==="ag"&&(armament.armed(arms,arm_sense())||armament.simulated(arms,arm_sense()))&&delivery.count(lo,sms_delivery.selected)>0&&delivery.valid(program,sms_delivery.selected); }
+// sms_ready: the selected weapon in a release condition, the page's RDY: whatever lets the release go (release_ready).
+function sms_ready(lo){ return release_ready(lo); }
+// release_ready: whether the selected weapon can be released now, the one rule the stores page's RDY cue and the release
+// (bomb_release) both read: A/G, the ARM conditions met or SIM, MC 2 up (without it nothing leaves the jet, as no missile
+// does, figure 12-1), no joust hold, a program that can release, and one of the weapon aboard. The release adds only
+// what belongs to the act itself.
+function release_ready(lo){ const program=delivery.current(sms_delivery), kind=sms_delivery.selected;
+	return !!program&&master==="ag"&&(armament.armed(arms,arm_sense())||armament.simulated(arms,arm_sense()))&&mc().two&&!weapons_hold&&delivery.count(lo,kind)>0&&delivery.valid(program,kind); }
 // arm_status is the stores page's master arm status: SIM with SIM boxed (#22), ARM with the ARM conditions met, else SAFE.
 function arm_status(){ return arms.sim?"SIM":armament.armed(arms,arm_sense())?"ARM":"SAFE"; }
 function ddi_sms_ground(x,lo,live,alive,spots){
@@ -5107,12 +5111,13 @@ function own_mask(){ const book=stores_catalog(); if(!book) return 0b11;
 	const key=loadout_rev+"|"+stores_revised()+"|"+remaining+"|"+aleft;
 	if(own_mask_memo.key!==key) own_mask_memo={ key, value:stores_mask(lo, Math.max(0,order.heaters.length-remaining), book, order.amraams.length-aleft, order) };
 	return own_mask_memo.value; }
-// own_fitting: the store the flown loadout puts on each of the core's points, memoised on the loadout
-// revision, for flight_stores to mount beside the mask; before the catalog is readable the core keeps its own.
+// own_fitting: the store the flown loadout puts on each of the core's points, as the text the core reads, memoised
+// on the loadout revision, for flight_stores to mount beside the mask (a frame builds no text, and the wrapper sends
+// one only when it changes); before the catalog is readable the core keeps its own.
 let own_fitting_memo={ key:"", value:undefined };
 function own_fitting(){ const book=stores_catalog(); if(!book) return undefined;
 	const key=loadout_rev+"|"+(ownship.loadout?"own":"flown");
-	if(own_fitting_memo.key!==key) own_fitting_memo={ key, value:stores_fitting(ownship.loadout||loadout(),book) };
+	if(own_fitting_memo.key!==key) own_fitting_memo={ key, value:stores_fitting(ownship.loadout||loadout(),book).join(",") };
 	return own_fitting_memo.value; }
 // external_capacity is the flown loadout's full-tank external fuel, kg — the
 // deck crew's fill line and the setup's gross-weight arithmetic both use it.
@@ -5164,9 +5169,10 @@ let bomb_numbers=0, bomb_owed=null;
 // program's QTY, MULT and INT choose (release_hold), and a developer's probe with any (dev_release).
 function bomb_release(stations){
 	const simulated=armament.simulated(arms,arm_sense());   // SIM (#22, #21): the HUD goes through the release, and nothing leaves the jet
-	if(!running||!flight_active||!ground_rule||crash_t>0||ownship.grounded||weapons_hold||master!=="ag"||!(armament.armed(arms,arm_sense())||simulated)||!mc().two) return [];   // without MC 2 nothing leaves the jet, as no missile does (figure 12-1)
-	const program=delivery.current(sms_delivery), kind=sms_delivery.selected; if(!program||!stores_ordnance[kind]||!delivery.valid(program,kind)) return [];
-	const lo=ownship.loadout||loadout(), next=stores_normalize(lo), gone=[];
+	const lo=ownship.loadout||loadout();
+	if(!running||!flight_active||!ground_rule||crash_t>0||ownship.grounded||!release_ready(lo)) return [];   // the act's own conditions, then the page's RDY (release_ready)
+	const program=delivery.current(sms_delivery), kind=sms_delivery.selected; if(!stores_ordnance[kind]) return [];
+	const next=stores_normalize(lo), gone=[];
 	if(simulated){ const held=[...new Set(stations)].filter(station=>{ const slot=next[String(station)]; return slot&&slot.stores[0]===kind; });   // each station once, as the release below finds a station named again empty
 		if(held.length) aim_released(); return held; }
 	for(const station of stations){ const key=String(station), slot=next[key];
@@ -7144,7 +7150,7 @@ function bandit_racks(){ const book=stores_catalog(); if(!book||!battle_rigged) 
 	const order=sequence(bandit);
 	const left=Math.min(Math.max(0,(bandit.msl??order.heaters.length)|0), order.heaters.length), aleft=Math.min(Math.max(0,(bandit.amraam??order.amraams.length)|0), order.amraams.length);   // the counts default to a FULL rack: an undefined count means carried, not fired
 	const key=loadout_rev+"|"+stores_revised()+"|"+left+"|"+aleft;
-	if(bandit_rack_memo.key!==key) bandit_rack_memo={ key, value:stores_mask(lo, order.heaters.length-left, book, order.amraams.length-aleft, order), fitting:stores_fitting(lo,book) };
+	if(bandit_rack_memo.key!==key) bandit_rack_memo={ key, value:stores_mask(lo, order.heaters.length-left, book, order.amraams.length-aleft, order), fitting:stores_fitting(lo,book).join(",") };   // the fitting as the text the core reads, built once a change
 	battle_racks(0,bandit_rack_memo.value,bandit_rack_memo.fitting); }
 function battle_rig(){ battle_rigged=battle_hulk(0,"fa18c");   // battle_rigged: mission start races the async wasm load and battle_hulk silently no-ops until the core lands — the frame loop retries until the rig takes (an unrigged hulk made the bandit UNHITTABLE: every gun burst and missile blast on him no-opped for the whole mission)
 	bandit.harm={thrust:0,wing:0,killed:false,burning:false,fire:[0,0],leak:0}; battle_reset=true; bandit_dispensed=0; bandit_words=null; bandit_fed=false; bandit.jamming=false; bandit.armed=false;   // a fresh fight: its radar has seen nothing of us yet, nor we its jammer
@@ -7901,7 +7907,6 @@ function exterior_lights_ride(){ const L=aircraft_lights; if(!L||!L.ride) return
 	for(const r of L.ride){ g.worldToLocal(_ride.copy(r.local).applyMatrix4(r.node.matrixWorld));
 		const a=r.sprite.geometry.getAttribute("position"); a.setXYZ(0,_ride.x,_ride.y,_ride.z); a.needsUpdate=true;
 		if(r.name==="landing") L.nose={ x:_ride.x, y:_ride.y }; } }
-const build_error="";   // first cockpit-builder failure, surfaced via dev_probe
 const instrument_mats=[];   // the two gauge-atlas materials and the panel's emissive placards: they stay shared with the loaded model (apply_model_to), where instrument_backlight sets them from INST PNL
 let backlight_state="";
 let unpowered=false;   // both generators off the line: the emergency instrument light's only trigger (NATOPS 2.6.2.8, #17), and the integral lighting's loss
@@ -10892,7 +10897,7 @@ if(DEV_MODE) (dev_global as any).dev_probe=()=>({ cue:hud_cue, bingo:bingo_low()
 		return { indexer:!!pit_new.fitted, lamps:!!pit_new.fitted, radalt:!!u.radalt,
 		ufc:windows("ufc").length?{ windows:windows("ufc").length, rect:rect(windows("ufc")), ...ufc_face(ufc,ufc_live(),performance.now()/1000) }:null,
 		ifei:windows("ifei").length?{ windows:windows("ifei").length, face:ifei_current(), rect:rect(windows("ifei")) }:null,
-		probe:dev_probe_text, screens:(u.screens||[]).length, err:build_error,
+		probe:dev_probe_text, screens:(u.screens||[]).length,
 		compass:(()=>{ const at=place(pit_new.fitted&&pit_new.fitted.nodes.get("compass_card")); return at?{ at, card:pit_new.fitted.values["cockpit.compass"]??null }:null; })(),   // the standby compass's card in its housing, and the heading the card shows
 		standby:u.standby?Object.fromEntries(["asi","alt","vsi","adi"].map(k=>[k,u.standby[k].mesh.position.toArray().map(n=>+n.toFixed(3))])):null,   // i18n-format-ok: dev readout — the standby faces' seats (#32)
 		rwr:u.rwr?{ at:u.rwr.mesh.position.toArray().map(n=>+n.toFixed(3)), mask:u.rwr.mesh.layers.mask, count:u.rwr.count }:null,   // i18n-format-ok: dev readout — the azimuth indicator's seat (#28), its layer and the contacts it last drew
@@ -14448,9 +14453,11 @@ let acm_clock=0;
 // (#21), the radar pointed along the line the suite computes to the target or the impact (agr_line) and measuring
 // the slant range to where it meets the ground. range: m, null while the
 // radar cannot range (silent, the line off its gimbal, nothing within reach); error: VEL, the closing speed it
-// measures along its line less the INS's, knots. null while AGR is not commanded.
+// measures along its line less the INS's, knots. null while AGR is not commanded (agr_commanded): with a target the
+// radar designated on its own picture it maps on, so no reader (the HUD's TGT range) takes a range it is not measuring.
 let agr=null;
-function radar_agr(){ const line=agr_line();
+function radar_agr(){ if(!agr_commanded()) return null;
+	const line=agr_line();
 	if(!line) return null;
 	const range=RADAR.silent()?null:radar_range(radar_own(),ownship.fwd,line,(x,y,z)=>sunk(x,y,z)||y<=ground_height(x,z));
 	return { range, error:-(nav.ins.drift.x*line.x+nav.ins.drift.z*line.z)*1.944 }; }   // the INS's velocity is the truth plus its drift
