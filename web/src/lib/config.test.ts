@@ -23,6 +23,7 @@ import {
   assign,
   bindings,
   caught,
+  detector,
   deviceDefaults,
   slot,
   profileBindings,
@@ -480,9 +481,27 @@ describe("a stick button's click and hold", () => {
     for (const press of ['acquire', 'radar.undesignate', 'look.target', 'radar.mode', 'radar.bars']) expect(LEVELS.has(press), press).toBe(false)
     const settings = readFileSync(fileURLToPath(new URL('../components/SettingsDialog.tsx', import.meta.url)), 'utf8')
     expect(settings).toContain('store(axes, assign(buttons, action, value))')
-    expect(settings).toContain('setButton(name, caught(name, index, held))')
-    expect(settings).toMatch(/if \(LEVELS\.has\(name\)\) bind\(i, 0\)/) // a level is bound on its press, with no wait
+    expect(settings).toContain('const read = detector(name, baseline.buttons)') // Detect reads the live stick through detector, whose own test is below
+    expect(settings).toMatch(/if \(found === undefined\) return\n\s*clearInterval\(timer\)\n\s*setButton\(name, found\)/)
     expect(settings).toMatch(/\{!LEVELS\.has\(id\) && \(\n\s*<SelectItem value=\{`\$\{option\}:hold`\}>\n\s*<Trans>Button \{i\} hold<\/Trans>/) // a level's picker offers no hold
+  })
+
+  it("parts Detect's click from its hold at HOLD to the read, not at the 120 ms poll: a release just inside it is the click, a hold just past it the hold", () => {
+    // Read every 8 ms as the Joystick tab does, from a press at 3 ms.
+    const run = (action: string, up: number, baseline: boolean[] = [false, false, false]) => {
+      const read = detector(action, baseline)
+      for (let now = 0; now < 2000; now += 8) {
+        const found = read(now, [false, now >= 3 && now < up, false])
+        if (found !== undefined) return { found, now }
+      }
+      return undefined
+    }
+    const next = (t: number) => Math.ceil(t / 8) * 8 // the first read at or after t
+    expect(run('acquire', 3 + HOLD - 10)).toEqual({ found: '1', now: next(3 + HOLD - 10) }) // let go 10 ms short: the click, seen on the next read
+    expect(run('acquire', 3 + HOLD + 20)?.found).toBe('1:hold') // still down 20 ms past it: the hold
+    expect(run('acquire', 3 + HOLD + 20)!.now).toBe(next(next(3) + HOLD)) // and called on the first read HOLD after the read that saw the press
+    expect(run('fire', 3 + HOLD + 20)).toEqual({ found: '1', now: 8 }) // a level binds on the press
+    expect(run('acquire', 3 + HOLD + 20, [false, true, false])).toBeUndefined() // a button down when Detect began is not the one pressed
   })
 })
 

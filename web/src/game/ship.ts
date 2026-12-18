@@ -59,7 +59,7 @@ export interface Contract {
 // The lens: its cell column's centre at datum height, the way it faces, its
 // cells and their pitch, and its datum, cut and wave-off lights; housed: the
 // model carries its housing, mast and arms, so the engine draws only the lights
-export interface Lens {
+interface Lens {
   position: Point
   facing: Point
   cells: number
@@ -83,7 +83,7 @@ export interface Lights {
 // A vehicle parked on the deck as the flight core collides with it: its
 // kind, its footprint in the ship's plan and the height of its top over the
 // waterline
-export interface Vehicle {
+interface Vehicle {
   kind: string
   outline: Plan[]
   top: number
@@ -235,7 +235,7 @@ export function meatball(
 // centred ball and met the deck past the 3-wire.
 export const HOOK = { below: 2.7, aft: 5.5 }
 // SLOPE is the lens's glideslope to the touchdown, degrees.
-export const SLOPE = 3.5
+const SLOPE = 3.5
 
 // glide is the hook's deviation off the glideslope to the touchdown, degrees,
 // high positive, for an eye `above` the deck and `along` astern of the

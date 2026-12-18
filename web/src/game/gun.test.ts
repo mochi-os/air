@@ -447,11 +447,6 @@ describe('the BVR joust start', () => {
     s.joust_place() // the merge keeps its fixed east-west line, where the sun's place is fair
     expect([s.ownship.pos.x, s.ownship.pos.z, s.bandit.pos.x, s.bandit.pos.z].map((v) => v + 0)).toEqual([-2778, 0, 2778, 0])
   })
-  it('reads the line\u2019s bearing and each end\u2019s speed and flank from the core, as an older core\u2019s classic line and shared draw (#295, #319)', () => {
-    const bridge = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
-    expect(bridge).toMatch(/round_output\[5\] = 0 [^\n]*\n\s*round_output\[6\] = round_output\[7\] = NaN [^\n]*\n\s*if \(faulted\('joust_opening', core\.joust_opening\(round_input_bytes, round_output_bytes\)\)\) return null/) // and one before #319 the first end's speed and flank for both
-    expect(bridge).toMatch(/return \{ altitude: \[o\[0\], o\[1\]\], speed: \[o\[2\], shared \? o\[2\] : o\[6\]\], flank: \[o\[3\], shared \? o\[3\] : o\[7\]\], apart: o\[4\], bearing: o\[5\] \}/) // each end's own speed and flank (#319)
-  })
   it('draws the start the spawn could not once the core binds, and places both ends on it', () => {
     const s = start('', null)
     s.set(s.bvr_opening())

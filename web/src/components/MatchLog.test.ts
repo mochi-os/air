@@ -41,17 +41,25 @@ describe('the flight log labels', () => {
     }
   })
 
+  // Read off the English catalogue, which the build extracts from both
+  // components (CI fails a catalogue left behind them): each message, its
+  // context and the files that show it. One entry both name is one message,
+  // translated once, in the one sense.
   it('names the free-for-all Open, in the sense the lobby gives it', () => {
-    const lobby = /<Trans context='([^']+)'>Open<\/Trans>/.exec(
-      read('./Multiplayer.tsx')
-    )
-    expect(lobby, "the lobby's Open").toBeTruthy()
-    expect(labeller('modeLabel')).toMatch(
-      new RegExp(
-        `furball: t\\(\\{ message: 'Open', context: '${lobby![1]}' \\}\\)`
-      )
-    )
-    expect(source).not.toMatch(/Furball/)
+    const catalogue = read('../locales/en/messages.po')
+      .split(/\n\n+/)
+      .map((entry) => ({
+        files: [...entry.matchAll(/^#: (.+)$/gm)].flatMap((m) => m[1].split(' ')),
+        context: /^msgctxt "(.*)"$/m.exec(entry)?.[1],
+        message: /^msgid "(.*)"$/m.exec(entry)?.[1],
+      }))
+    const shown = (file: string, message: string) =>
+      catalogue.filter((e) => e.message === message && e.files.includes(`src/components/${file}`))
+    const open = shown('MatchLog.tsx', 'Open')
+    expect(open, "the log's Open").toHaveLength(1)
+    expect(open[0].context, 'a sense of its own').toBeTruthy()
+    expect(shown('Multiplayer.tsx', 'Open')).toEqual(open) // the lobby's
+    expect(shown('MatchLog.tsx', 'Furball')).toEqual([])
   })
 
   it('marks a developer-mode flight as it marks a cheated one', () => {
@@ -65,7 +73,7 @@ describe('the flight log labels', () => {
 // abbreviations on hover, in the reader's language, at the size the LSO
 // wrote it (lso.ts terms reads it back).
 describe("the LSO's write-up", () => {
-  const label = /const termLabel = \(term: Term\): string => \{[\s\S]*?\n  \}\n/.exec(source)?.[0] ?? ''
+  const label = /const termLabel = \(term: Term\): string => \{[\s\S]*?\n {2}\}\n/.exec(source)?.[0] ?? ''
   const phrase = (context: string) => `t\\(\\{ message: '[^']+', context: '${context}' \\}\\)`
 
   it('explains every abbreviation the LSO writes', () => {

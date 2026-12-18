@@ -29,7 +29,7 @@ export const MIRROR_WIDTH = 768
 export const MIRROR_HEIGHT = 384
 // Silvered glass returns about 88% of the light. The targets hold display
 // values, as the canvas does, so the share is taken in display terms.
-export const MIRROR_GAIN = Math.pow(0.88, 1 / 2.2)
+const MIRROR_GAIN = Math.pow(0.88, 1 / 2.2)
 // How the mirrors are set, as a pilot sets his: the centre one looks dead aft
 // just over the headrest; each side one looks level and MIRROR_OUT out to its
 // own side, past the fuselage. From the centre mirror's virtual eye the
@@ -37,11 +37,11 @@ export const MIRROR_GAIN = Math.pow(0.88, 1 / 2.2)
 // side of dead aft, and its peak to 10.5 on the centreline, so no setting
 // shows both it and the horizon behind; the mirror's 4.5 degrees of glass,
 // centred at MIRROR_ABOVE, holds the peak at its lower edge.
-export const MIRROR_ABOVE = (13 * Math.PI) / 180
-export const MIRROR_OUT = (20 * Math.PI) / 180
+const MIRROR_ABOVE = (13 * Math.PI) / 180
+const MIRROR_OUT = (20 * Math.PI) / 180
 // A mirror whose centre lies within this of the eye's plane of symmetry,
 // metres, is the centre one.
-export const MIRROR_MIDDLE = 0.15
+const MIRROR_MIDDLE = 0.15
 
 // mirror_setting: the direction a mirror is set to look along, in the jet's
 // frame (forward, up, right), for the mirror `across` metres right of the eye.

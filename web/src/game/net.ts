@@ -59,7 +59,7 @@ export function local(pose: RemotePose): RemotePose {
 
 // core carries the server's own-state core into the engine's frame: its
 // position, velocity and attitude words, the rest being the jet's own.
-export function core(words: Float64Array): Float64Array {
+function core(words: Float64Array): Float64Array {
   const r = theatre.inward
   if (r.plain) return words
   const out = words.slice()
@@ -372,8 +372,8 @@ function text(value: unknown, most = LOBBY_TEXT): string {
 // zero-width joiner would reorder or hide what follows), cut to the server's
 // limit in characters. A hostile server's name is otherwise kept whole, up to
 // a frame's 64 KiB, and recorded with every banner that names it.
-export const SPOKEN = { name: 32, team: 16, chat: 200, reason: 32 }
-export function spoken(value: unknown, most: number): string {
+const SPOKEN = { name: 32, team: 16, chat: 200, reason: 32 }
+function spoken(value: unknown, most: number): string {
   if (typeof value !== 'string') return ''
   return Array.from(value.replace(/[\p{Cc}\p{Cf}]/gu, '').trim()).slice(0, most).join('')
 }
@@ -975,29 +975,34 @@ interface LobbySay {
   clear(): void // empty the box
   send(words: string): Promise<void> // hand the server the line
   sending(out: boolean): void // a send went out, or came back
-  sent(): void | Promise<void> // the server has the line
+  sent(): void | Promise<void> // the server has the line: read the room again
   failed(error: unknown): void // it has not
 }
 
 // lobby_say sends the chat box's line. gate is the send that is out: Send and
 // Enter wait for it, so one line cannot go twice. The box is cleared only
 // once the server has the line, so a send that failed leaves it to send again
-// - unless the player has typed on meanwhile.
+// - unless the player has typed on meanwhile. Send is free again as soon as
+// the server has the line, and the room is read again behind it, not waited
+// on: a read that fails is no failed send, and the poll tells the room's
+// watchers of its own failure (lobby_watch), as it does every poll's.
 export async function lobby_say(gate: { current: boolean }, say: LobbySay): Promise<void> {
   const words = say.read().trim()
   if (!words || gate.current) return
   gate.current = true
   say.sending(true)
+  let delivered = false
   try {
     await say.send(words)
+    delivered = true
     if (say.read().trim() === words) say.clear()
-    await say.sent()
   } catch (e) {
     say.failed(e)
   } finally {
     gate.current = false
     say.sending(false)
   }
+  if (delivered) void (async () => say.sent())().catch(() => {})
 }
 
 // ---------------------------------------------------------------- connection
@@ -1104,7 +1109,7 @@ export interface InputSample {
 // Release is a bomb release (#36): the stations whose bombs leave, and the
 // delivery program's fuzing by the names delivery.ts gives them (world air
 // stores.go dropping).
-export interface Release {
+interface Release {
   stations: number[]
   mechanical: string
   electronic: string

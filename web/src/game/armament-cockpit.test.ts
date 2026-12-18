@@ -46,7 +46,7 @@ interface Jet { grounded?: boolean; handle?: number; gear?: number; rounds?: num
 function cockpit<T>(body: string, o: Jet = {}): T {
   for (const [name, text] of [['pit_press', press], ['the panels', panels]]) if (!text) throw new Error(name + ' not found in engine.ts')
   return new Function('o', ...Object.keys(modules), `const SHIP={ channels:[305000,262500,275800,318500], icls:11 }, secured=o.pushed||[false,false], D2R=Math.PI/180;
-    let sim_time=0, glance=0, master=o.master||"nav", apu_accumulator=0.4, isolate_clicked=3, taping="off", ufc_dirty=false, ddi_dirty=false, recalled=0;
+    let sim_time=0, glance=0, master=o.master||"nav", playback=null, apu_accumulator=0.4, isolate_clicked=3, taping="off", ufc_dirty=false, ddi_dirty=false, recalled=0;
     const ownship={ gearTarget:o.handle??1, gear:o.gear??1, rounds:o.rounds??578, msl:o.missiles??2, amraam:o.amraams??4, failures:[7], loadout:{} }, on_ground=()=>!!o.grounded;
     const said=[], notice=(t)=>said.push(t), translate=(t)=>t, dropped=[], jettison_stations=(stations,what)=>{ dropped.push([stations,what]); return true; }, ddi_recall=()=>{ recalled++; };
     ${line('EMERGENCY_HOLD')} ${line('EMERGENCY_PAIRS')} ${line('emergency')} ${lift('handle_down')} ${panels} ${lift('ddi_family')} ${lift('set_master')} ${lift('gun_acquisition')} const RADAR={ auto:false, acm:'bst' }; ${line('air_weapon')} ${lift('air_press')} ${lift('ground_press')} ${lift('next_master')} ${lift('jettison_press')} ${lift('emergency_update')} ${press}

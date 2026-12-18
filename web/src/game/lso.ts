@@ -30,7 +30,7 @@ export const SEGMENTS: Segment[] = ['X', 'IM', 'IC', 'AR', 'IW']
 // as degrees of alpha off on-speed (+ slow); settle as metres a second sunk
 // faster than the slope's own rate, in close only. null until the segment has
 // been flown.
-export interface Worst {
+interface Worst {
   glideslope: number
   lineup: number
   speed: number

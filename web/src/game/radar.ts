@@ -699,7 +699,7 @@ export function notched(
 
 // jammed: his jammer drowns his echo, which it does beyond BURNTHROUGH. With
 // notched, what starves a tracker of its fix.
-export function jammed(own: RadarOwn, target: RadarTarget): boolean {
+function jammed(own: RadarOwn, target: RadarTarget): boolean {
   return !!target.jamming && geometry(own, target).range > BURNTHROUGH
 }
 

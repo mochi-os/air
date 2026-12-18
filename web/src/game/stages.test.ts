@@ -6,13 +6,16 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
+import nine from '../assets/aim9m.json'
+import amraam from '../assets/aim120c.json'
 import points from '../assets/fa18c.json'
+import ship from '../assets/ford.json'
 
 // Distance stages (#3): another aircraft is drawn in full, then as a merged
 // medium model, a far silhouette and a dot as it shrinks on screen, and the
-// carrier swaps to its far model. engine.ts cannot be imported (WebGL at
-// module scope), so the functions are lifted from its text and run with
-// stand-ins.
+// carrier swaps to its far model, each at the sizes measured into its own data
+// file. engine.ts cannot be imported (WebGL at module scope), so the functions
+// are lifted from its text and run with stand-ins.
 const source = readFileSync(
   process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), // AIR_ENGINE_SOURCE: a negative control's scratch copy
   'utf8'
@@ -30,11 +33,33 @@ function lift(name: string): string {
   }
   throw new Error(`${name} never closes`)
 }
+// a number the engine's text holds, the first group of pattern
+function number(pattern: RegExp): number {
+  const found = pattern.exec(source)?.[1]
+  if (found === undefined) throw new Error(`${pattern} not found in engine.ts`)
+  return Number(found)
+}
 function line(pattern: RegExp): string {
   const found = pattern.exec(source)?.[0]
   if (!found) throw new Error(`${pattern} not found in engine.ts`)
   return found
 }
+// each model's stage sizes, as stagemeasure.py measured them into its data file (reference pixels of its length)
+type Sizes = { stages: Record<string, number> }
+const measured = {
+  jet: (points as unknown as Sizes).stages,
+  carrier: (ship as unknown as Sizes).stages,
+  aim9m: (nine as unknown as Sizes).stages,
+  aim120c: (amraam as unknown as Sizes).stages,
+}
+// the stage machinery runs here on sizes of its own, each stage in use: a measured size may leave one unused (the
+// jet's medium below its far); the carrier swaps at her own
+const jet = { medium: 80, far: 8 }, rounds = { aim9m: { far: 80 }, aim120c: { far: 80 } }
+const carrier = { far: measured.carrier.far }
+const DOT = number(/\bDOT_LIMIT=([\d.]+)/), MARGIN = number(/\bSTAGE_MARGIN=([\d.]+)/)
+// the distance at which length metres are pixels reference pixels long, at a 45-degree view
+const distance = (length: number, pixels: number) => (length * 1080) / (2 * pixels * Math.tan((22.5 * Math.PI) / 180))
+const LIMITS = `${line(/^const stage_cache=[^\n]*/m)}\n${lift('stage_limits')}`
 
 type Part = { visible: boolean }
 interface Stages {
@@ -58,8 +83,9 @@ interface Jet {
 }
 interface Harness {
   update_stages(): void
-  stage_for(size: number, current: number): number
+  stage_for(size: number, current: number, limits: number[]): number
   screen_size(length: number, distance: number): number
+  limits: number[]
   jet: Jet
   posed: Jet[]
   dots(): THREE.Points | null
@@ -86,14 +112,17 @@ function harness(wrecks: Jet[] = []): Harness {
     'THREE',
     'stages',
     'wrecks',
+    'jet',
+    'carrier',
     `${line(/^const STAGES=[^\n]*/m)}
     ${line(/^const DOT_SIZE=[^\n]*/m)}
-    ${line(/^const CARRIER_LIMIT=[^\n]*/m)}
+    ${line(/^const CARRIER_KEEP=[^\n]*/m)}
+    ${LIMITS}
     ${line(/^const _stage_eye=[^\n]*/m)}
     const D2R=Math.PI/180, camera={ fov:45, getWorldPosition:(v)=>v.set(0,0,0) }, scene={ add(){} };
     const sun={ color:new THREE.Color(1,1,1), intensity:2.4 }, sun_dir=new THREE.Vector3(0,1,0);
     const hemi={ color:new THREE.Color(1,1,1), groundColor:new THREE.Color(0.5,0.5,0.5), intensity:0.9 }, amb={ color:new THREE.Color(1,1,1), intensity:0.4 };
-    const AIRCRAFT_MODELS={ fa18c:{ length:17.07 } }, SHIP={ length:333 }, presenting=true, posed=[];
+    const AIRCRAFT_MODELS={ fa18c:{ length:17.07, stages:jet } }, SHIP={ length:333, stages:carrier }, presenting=true, posed=[];
     const screen_point=(m,s)=>{ m.size=s; return m; }, apply_anim=(st)=>posed.push(st);
     let stage_dots=null, carrier_far=null;
     const bandit={ gear:1, group:{ visible:true, position:new THREE.Vector3(), userData:{ stages, stage:-1, hasModel:"fa18c" } } }, remotes=new Map();   // -1: freshly attached, as stages_attach leaves it
@@ -105,16 +134,19 @@ function harness(wrecks: Jet[] = []): Harness {
     const jets_other=()=>[...new Set([bandit,...remotes.values()])];
     ${lift('stage_pass')}
     ${lift('update_stages')}
-    return { update_stages, stage_for, screen_size, jet:bandit, posed, dots:()=>stage_dots, carrier:(far)=>{ carrier_far=far; } };`
-  )(THREE, stages, wrecks) as Harness
+    return { update_stages, stage_for, screen_size, limits:stage_limits(AIRCRAFT_MODELS.fa18c,["medium","far"]), jet:bandit, posed, dots:()=>stage_dots, carrier:(far)=>{ carrier_far=far; } };`
+  )(THREE, stages, wrecks, jet, carrier) as Harness
 }
 
-// the jet's on-screen length in reference pixels, at a 45-degree view
-function at(h: Harness, distance: number) {
-  h.jet.group.position.set(distance, 0, 0)
+// the jet's stage with it placed at metres from the eye, which looks at 45 degrees
+function at(h: Harness, metres: number) {
+  h.jet.group.position.set(metres, 0, 0)
   h.update_stages()
   return ['full', 'medium', 'far', 'dot'][h.jet.group.userData.stage]
 }
+// where the jet is drawn in each stage: past its size's margin, between two sizes, and under the dot's
+const FULL = distance(17.07, jet.medium * MARGIN * 1.2), MEDIUM = distance(17.07, Math.sqrt(jet.medium * jet.far)),
+  FAR = distance(17.07, Math.sqrt(jet.far * DOT)), DOTTED = distance(17.07, DOT * 0.75)
 
 describe('distance stages', () => {
   it('measures size on screen in reference pixels, 1/1080 of the view height, at the view the camera has', () => {
@@ -128,22 +160,31 @@ describe('distance stages', () => {
     expect(h.screen_size(17.07, 280)).toBeLessThan(80)
   })
 
-  it('draws a jet in full above 80 px, medium to 8, far to 2, then a dot', () => {
+  it("draws a jet in full down to its points file's medium size, medium to its far size, far to DOT_LIMIT, then a dot", () => {
     const h = harness()
-    expect(at(h, 200)).toBe('full')
-    expect(at(h, 1000)).toBe('medium')
-    expect(at(h, 5000)).toBe('far')
-    expect(at(h, 15000)).toBe('dot')
+    expect(jet.medium).toBeGreaterThan(jet.far * MARGIN)
+    expect(jet.far).toBeGreaterThan(DOT * MARGIN)
+    expect(h.limits).toEqual([jet.medium, jet.far, DOT])
+    expect(at(h, FULL)).toBe('full')
+    expect(at(h, MEDIUM)).toBe('medium')
+    expect(at(h, FAR)).toBe('far')
+    expect(at(h, DOTTED)).toBe('dot')
   })
 
   it('moves a jet back to a nearer stage only past a 15% margin, so it cannot flicker at a limit', () => {
-    const h = harness()
-    expect(h.stage_for(79, 0)).toBe(1) // shrinking: out of full at once
-    expect(h.stage_for(85, 1)).toBe(1) // growing: still medium within the margin
-    expect(h.stage_for(92.1, 1)).toBe(0) // and full past it
-    expect(h.stage_for(2.2, 3)).toBe(3)
-    expect(h.stage_for(2.31, 3)).toBe(2)
-    expect(h.stage_for(100, 3)).toBe(0) // a jump straight back to full
+    const h = harness(), l = h.limits
+    expect(h.stage_for(jet.medium * 0.99, 0, l)).toBe(1) // shrinking: out of full at once
+    expect(h.stage_for(jet.medium * 1.1, 1, l)).toBe(1) // growing: still medium within the margin
+    expect(h.stage_for(jet.medium * 1.16, 1, l)).toBe(0) // and full past it
+    expect(h.stage_for(DOT * 1.1, 3, l)).toBe(3)
+    expect(h.stage_for(DOT * 1.16, 3, l)).toBe(2)
+    expect(h.stage_for(jet.medium * 2, 3, l)).toBe(0) // a jump straight back to full
+  })
+
+  it('draws a model with no measured sizes in full at every range', () => {
+    const h = harness(), limits = new Function(`${line(/^const STAGES=[^\n]*/m)}\n${LIMITS}\nreturn stage_limits`)()({ length: 17 }, ['medium', 'far'])
+    expect(limits).toEqual([0, 0, DOT])
+    for (const size of [1000, 1, 0.01]) expect(h.stage_for(size, 2, limits)).toBe(0)
   })
 
   it('shows each stage alone, the medium one with the gear part for where the gear is', () => {
@@ -158,10 +199,10 @@ describe('distance stages', () => {
       far: s.far.visible,
       loadout: s.loadout.visible,
     })
-    at(h, 200)
+    at(h, FULL)
     expect(shown()).toMatchObject({ parts: true, root: false })
     h.jet.gear = 1
-    at(h, 1000)
+    at(h, MEDIUM)
     expect(shown()).toEqual({
       parts: false,
       root: true,
@@ -172,7 +213,7 @@ describe('distance stages', () => {
       loadout: true,
     })
     h.jet.gear = 0
-    at(h, 1000)
+    at(h, MEDIUM)
     expect(shown()).toEqual({
       parts: false,
       root: true,
@@ -182,7 +223,7 @@ describe('distance stages', () => {
       far: false,
       loadout: true,
     })
-    at(h, 5000)
+    at(h, FAR)
     expect(shown()).toEqual({
       parts: false,
       root: true,
@@ -192,15 +233,15 @@ describe('distance stages', () => {
       far: true,
       loadout: false,
     })
-    at(h, 15000)
+    at(h, DOTTED)
     expect(shown()).toMatchObject({ parts: false, root: false })
   })
 
   it('poses the full model afresh as a jet comes back into full view, and not before', () => {
     const h = harness()
-    at(h, 1000)
+    at(h, MEDIUM)
     expect(h.posed).toHaveLength(0)
-    at(h, 100)
+    at(h, FULL)
     expect(h.posed).toEqual([h.jet])
   })
 
@@ -233,7 +274,7 @@ describe('distance stages', () => {
     at(h, 15000)
     expect(h.dots()!.geometry.drawRange.count).toBe(2)
     expect(h.dots()!.geometry.attributes.position.getX(1)).toBe(18000)
-    wreck.group.position.set(100, 0, 0)
+    wreck.group.position.set(FULL, 0, 0)
     h.jet.group.visible = false
     at(h, 15000)
     expect(wreck.group.userData.stage).toBe(0)
@@ -241,7 +282,7 @@ describe('distance stages', () => {
     expect(h.posed).toContain(wreck) // posed afresh coming back into full view, as a jet is
   })
 
-  it('swaps the carrier to its far model under 150 px and back past the margin, keeping the deck parts', () => {
+  it("swaps the carrier to its far model under her ship file's far size and back past the margin, keeping the deck parts", () => {
     const h = harness()
     const near = [{ visible: true }, { visible: true }]
     const far = {
@@ -257,7 +298,7 @@ describe('distance stages', () => {
       far.group.position.set(d - 5000, 0, 0)
       h.update_stages()
     }
-    const limit = h.screen_size(333, 1) / 150 // the distance where the carrier is 150 px long
+    const limit = h.screen_size(333, 1) / carrier.far // the distance where the carrier is her far size long
     place(limit * 0.98)
     expect(far.far).toBe(false)
     place(limit * 1.02)
@@ -269,6 +310,7 @@ describe('distance stages', () => {
     expect(far.far).toBe(false)
     expect(near.every((o) => o.visible)).toBe(true)
   })
+
 })
 
 describe('distance stages in the engine', () => {
@@ -280,7 +322,7 @@ describe('distance stages in the engine', () => {
     expect(lift('stages_attach')).toMatch(
       /if\(g\.userData\.player\|\|!far\|\|far==="loading"\|\|!g\.userData\.exterior\) return;/
     )
-    expect(source).toMatch(/fa18c:\{ far:fa18c_far_url, length:17\.07,/)
+    expect(source).toMatch(/fa18c:\{ far:fa18c_far_url, stages:fa18c_points\.stages, length:17\.07,/)
     expect(source).not.toMatch(/\n\t\tstages:\{/) // no frame of their own: they are cut from our model in its frame (#49)
   })
 
@@ -324,6 +366,23 @@ describe('distance stages in the engine', () => {
     own.userData = { ...g.userData, player: true, stages: null }
     run.stages_attach(own, 'fa18c')
     expect(own.userData.stages).toBeNull()
+  })
+
+  it("reads each model's stage sizes from its own data file, as measured", () => {
+    expect(source).toMatch(/\n\t\tfar:ford_far_url, stages:ford_ship\.stages,\n/)
+    expect(lift('update_stages')).toContain('stage_limits(SHIP,["far"])')
+    expect(lift('stage_pass')).toContain('stage_limits(spec,["medium","far"])')
+    expect(lift('round_stage')).toContain('stage_limits(points,["far"])')
+    expect(source).toMatch(/MISSILE_POINTS=\{ aim9m:aim9m_points, aim120c:aim120c_points \}/)
+    expect(source).not.toMatch(/STAGE_LIMITS|CARRIER_LIMIT/)
+    // every model the engine stages carries each of its sizes, measured
+    expect(Object.keys(measured.jet).sort()).toEqual(['far', 'medium'])
+    for (const name of ['carrier', 'aim9m', 'aim120c'] as const) expect(Object.keys(measured[name]), name).toEqual(['far'])
+    for (const [name, sizes] of Object.entries(measured))
+      for (const [stage, size] of Object.entries(sizes)) expect(size, `${name} ${stage}`).toBeGreaterThan(0)
+    // and the engine takes them as they are, the dot's last
+    const limits = new Function(`${line(/^const STAGES=[^\n]*/m)}\n${LIMITS}\nreturn stage_limits`)()
+    expect(limits({ stages: measured.jet }, ['medium', 'far'])).toEqual([measured.jet.medium, measured.jet.far, DOT])
   })
 
   it('retires the Distance LOD switch, dropping the value saved configs still carry', () => {
@@ -386,23 +445,25 @@ describe('distance stages in the engine', () => {
   })
 })
 
-// A flying round (#49): its full model up close, its distant stage (rounds-far.glb) from 80 px down to 2, and past
-// that only its trail, on the jets' limits and margin.
+// A flying round (#49): its full model up close, its distant stage (rounds-far.glb) from its own far size down to
+// DOT_LIMIT, and past that only its trail, on the jets' margin.
 describe('a round in flight is drawn at its distance stage', () => {
   function harness(loaded = true) {
     return new Function(
       'THREE',
       'loaded',
+      'rounds',
       `${line(/^const STAGES=[^\n]*/m)}
+      ${LIMITS}
       const camera={ fov:45 }, D2R=Math.PI/180;
-      const MISSILE_POINTS={ aim9m:{ points:{ length:2.8702 } }, aim120c:{ points:{ length:3.6576 } } };
+      const MISSILE_POINTS={ aim9m:{ points:{ length:2.8702 }, stages:rounds.aim9m }, aim120c:{ points:{ length:3.6576 }, stages:rounds.aim120c } };
       const held=(name)=>{ const g=new THREE.Group(); g.name=name; g.add(new THREE.Mesh()); return g; };
       const rounds_far=loaded?{ aim9m:held("aim9m"), aim120c:held("aim120c") }:{};
       ${lift('screen_size')}
       ${lift('stage_for')}
       ${lift('round_stage')}
       return round_stage;`
-    )(THREE, loaded) as (group: THREE.Group, range: number) => void
+    )(THREE, loaded, rounds) as (group: THREE.Group, range: number) => void
   }
   // a holder dressed as weapons.ts dress() leaves it
   function holder(round: string) {
@@ -412,43 +473,43 @@ describe('a round in flight is drawn at its distance stage', () => {
     group.userData = { round, model }
     return group
   }
-  // the range at which a round of this length is so many reference pixels long, at a 45-degree view
-  const range = (length: number, pixels: number) => (length * 1080) / (2 * pixels * Math.tan((22.5 * Math.PI) / 180))
+  const range = distance
+  const nine = rounds.aim9m.far, amraam = rounds.aim120c.far
   const shown = (g: THREE.Group) => [g.userData.model.visible, g.userData.far ? g.userData.far.visible : null]
 
-  it('draws its full model above 80 px, its distant stage to 2, and nothing past that', () => {
+  it("draws its full model down to its own file's far size, its distant stage to DOT_LIMIT, and nothing past that", () => {
     const stage = harness()
     const g = holder('aim9m')
-    stage(g, range(2.8702, 120))
+    stage(g, range(2.8702, nine * 1.5))
     expect(shown(g)).toEqual([true, false])
-    stage(g, range(2.8702, 40))
+    stage(g, range(2.8702, nine * 0.9))
     expect(shown(g)).toEqual([false, true])
     expect(g.userData.far.name).toBe('aim9m')
     expect(g.userData.far.parent).toBe(g) // in the holder, so it flies in the round's own frame
-    stage(g, range(2.8702, 5))
+    stage(g, range(2.8702, DOT * 1.1))
     expect(shown(g)).toEqual([false, true])
-    stage(g, range(2.8702, 1))
+    stage(g, range(2.8702, DOT * 0.5))
     expect(shown(g)).toEqual([false, false])
   })
 
   it('comes back to its full model only past the 15% margin', () => {
     const stage = harness()
     const g = holder('aim120c')
-    stage(g, range(3.6576, 40))
-    stage(g, range(3.6576, 85))
+    stage(g, range(3.6576, amraam * 0.5))
+    stage(g, range(3.6576, amraam * 1.1))
     expect(shown(g)).toEqual([false, true])
-    stage(g, range(3.6576, 95))
+    stage(g, range(3.6576, amraam * 1.2))
     expect(shown(g)).toEqual([true, false])
   })
 
   it('swaps its distant stage when the pool slot is dressed as the other kind', () => {
     const stage = harness()
     const g = holder('aim9m')
-    stage(g, range(2.8702, 40))
-    const nine = g.userData.far
+    stage(g, range(2.8702, nine * 0.9))
+    const held = g.userData.far
     g.userData.round = 'aim120c'
-    stage(g, range(3.6576, 40))
-    expect(nine.parent).toBeNull()
+    stage(g, range(3.6576, amraam * 0.9))
+    expect(held.parent).toBeNull()
     expect(g.userData.far.name).toBe('aim120c')
     expect(g.children.filter((c) => c.name === 'aim9m' || c.name === 'aim120c')).toHaveLength(1)
   })
@@ -479,9 +540,11 @@ describe('a round in flight is drawn at its distance stage', () => {
       'THREE',
       'round',
       'dart',
+      'rounds',
       `${line(/^const STAGES=[^\n]*/m)}
+      ${LIMITS}
       const camera={ fov:45, position:new THREE.Vector3(-25,3000,0), updateProjectionMatrix:()=>{} }, cockpit_cam={ fov:45, updateProjectionMatrix:()=>{} }, D2R=Math.PI/180;
-      const MISSILE_POINTS={ aim9m:{ points:{ length:2.8702 } }, aim120c:{ points:{ length:3.6576 } } }, MOTOR_EXIT={ "9m":-1.4732, "120c":-1.63576 };
+      const MISSILE_POINTS={ aim9m:{ points:{ length:2.8702 }, stages:rounds.aim9m }, aim120c:{ points:{ length:3.6576 }, stages:rounds.aim120c } }, MOTOR_EXIT={ "9m":-1.4732, "120c":-1.63576 };
       const held=(name)=>{ const g=new THREE.Group(); g.name=name; g.add(new THREE.Mesh()); return g; }, rounds_far={ aim9m:held("aim9m"), aim120c:held("aim120c") };
       const ranges=[], burn=(group,exit,burning,range)=>ranges.push([group.userData.round,exit,burning,range]);
       const missiles=[round, { active:false, mesh:{ position:new THREE.Vector3() } }], darts_pool=[dart, { mesh:{ visible:false } }], fox3_pool=[];
@@ -499,7 +562,7 @@ describe('a round in flight is drawn at its distance stage', () => {
     round.mesh.position.set(0, 3000, 0)
     dart.mesh.position.set(-5, 3000, 0)
     dart.mesh.visible = true
-    const ranges = run(THREE, round, dart) as [string, number, boolean, number][]
+    const ranges = run(THREE, round, dart, rounds) as [string, number, boolean, number][]
     expect(shown(round.mesh)).toEqual([true, false])
     expect(ranges).toEqual([
       ['aim120c', -1.63576, true, 25],

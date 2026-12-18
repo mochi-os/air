@@ -25,7 +25,7 @@ export const WARM = 1050
 export const DRIFT = 0.5 * D
 export const HOLD = 1
 export const NUDGE = 1 * D
-export const SHOWN = 3
+const SHOWN = 3
 // FIELD: the display's radius, a 20° monocular field (2.21, figure 2-55).
 // SEEKER: the AIM-9's field about the line it looks along, the 5° circle;
 // TRACK: the smaller circle it draws once uncaged and tracking (the DCS guide
@@ -146,7 +146,7 @@ export function align(h: Helmet): void {
 }
 // fine works FINE, offered once a coarse alignment is valid: boxed, fine
 // alignment; unboxed, back to coarse.
-export function fine(h: Helmet): void {
+function fine(h: Helmet): void {
   if (!h.mode || !h.coarse) return
   Object.assign(h, { mode: h.mode === 'fine' ? 'coarse' : 'fine', axis: 'position', held: 0 })
 }

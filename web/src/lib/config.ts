@@ -72,6 +72,32 @@ export function caught(action: string, index: number, held: number): string {
   return held >= HOLD && !LEVELS.has(action) ? `${index}:hold` : String(index)
 }
 
+// detector reads a stick for Detect, fed its buttons as they stand every few
+// ms: the first button down that was up when Detect began, and how long it is
+// held, give the binding caught names, the click on a release inside HOLD and
+// the hold the moment HOLD passes; undefined until then. Both edges are timed
+// as read, so a coarse poll moves the click and hold boundary by its period.
+export function detector(
+  action: string,
+  baseline: readonly boolean[]
+): (now: number, buttons: readonly boolean[]) => string | undefined {
+  let index = -1
+  let at = 0
+  return (now, buttons) => {
+    if (index < 0) {
+      const found = buttons.findIndex((down, k) => down && !baseline[k])
+      if (found < 0) return undefined
+      if (LEVELS.has(action)) return caught(action, found, 0) // a level takes no hold: bound on the press
+      index = found
+      at = now
+      return undefined
+    }
+    if (!buttons[index]) return caught(action, index, now - at)
+    if (now - at >= HOLD) return caught(action, index, HOLD)
+    return undefined
+  }
+}
+
 // PARTNERS pairs the controls a default puts on one stick button on purpose:
 // the trigger brakes the wheels on the ground, and the thumbwheel works the
 // antenna under an air-to-air master and pitch trim otherwise (engine.ts
@@ -603,7 +629,7 @@ export interface MissionConfig {
 // and the BVR joust, single player's and a match's alike, each keeping the
 // stores, fuel and dispenser split the pilot last armed it with.
 export type Start = 'free' | 'merge' | 'bvr'
-export interface Kept {
+interface Kept {
   stores: Record<string, StationSlot>
   fuel: number
   chaff: number | null

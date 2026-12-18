@@ -161,7 +161,7 @@ export const DEVICE: readonly (keyof MissionConfig)[] = [
 
 // The settings in the cache that are the account's own, named above: a visitor
 // no one signed in as is shown the cache without them.
-export const ACCOUNT: readonly (keyof MissionConfig)[] = [
+const ACCOUNT: readonly (keyof MissionConfig)[] = [
   'pilot',
   'callsign',
   'world',
@@ -171,7 +171,7 @@ export const ACCOUNT: readonly (keyof MissionConfig)[] = [
 
 // visitor is the config shown to a visitor no one signed in as: `config` with
 // every ACCOUNT setting at its default, and sharing unasked.
-export function visitor(config: MissionConfig): MissionConfig {
+function visitor(config: MissionConfig): MissionConfig {
   const out: Record<string, unknown> = { ...config }
   for (const key of ACCOUNT) {
     if (key in DEFAULT_CONFIG) out[key] = DEFAULT_CONFIG[key]
@@ -370,7 +370,7 @@ export function answered(raw: unknown): Taken {
 }
 
 // page_session is a page's name for its saves: 96 random bits as hex.
-export function page_session(): string {
+function page_session(): string {
   const bytes = new Uint8Array(12)
   crypto.getRandomValues(bytes)
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')

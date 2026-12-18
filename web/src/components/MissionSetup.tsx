@@ -529,7 +529,7 @@ function Armament({
                       })
                   }}
                 >
-                  <SelectTrigger size='sm' className='h-7 w-full px-2 text-xs'>
+                  <SelectTrigger size='sm' className='h-7 w-full gap-1 px-1.5 text-xs'>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -564,7 +564,8 @@ function Armament({
           )
         }
         return (
-          <div className='grid grid-cols-3 gap-2'>
+          // the wing columns wider than the centreline's: their choices' names are longer
+          <div className='grid grid-cols-[1fr_0.75fr_1fr] gap-2'>
             <div className='space-y-1.5'>{[9, 8, 7, 6].map(cell)}</div>
             {/* the centreline at the foot of the middle column, level with the fuselage stations */}
             <div className='flex flex-col justify-end'>{[5].map(cell)}</div>

@@ -1100,6 +1100,7 @@ describe('a kill by a wreck', () => {
       'remote',
       `const net={ slot:2, names:new Map([[7,'VIPER'],[4,'HORNET'],[2,'ME']]) }, remotes=new Map([[7,remote]]), fallen=seen.fallen, ownship=seen.own, hmd={}, helmet={ fresh:()=>({}) };
        let own_deaths=0, own_kills=0, net_waiting=false, own_killer='HORNET', ejected=true, eject_flag=true, crash_t=3;
+       let seat_armed=false, canopy_gone=true, cranked=true, seat_lift=-1, seat_aim=-1; const SEAT_START=1/3;   // the last life's seat fired, its canopy gone by the crank and its bucket low
        const wreck_look=(slot)=>({ look:slot }), wreck_end=(...a)=>seen.ended.push(a), splash_note=(p)=>seen.splashed.push(p), apply_own_state=()=>{}, arrival=(s)=>s, flight_push=()=>{ seen.pushed=[ownship.msl, ownship.amraam, ownship.loadout]; }, latch=()=>{}, systems_fresh=()=>{};
        const crash_ownship=(...a)=>seen.crashed.push(a), feed=(...a)=>seen.fed.push(a), notice=()=>{}, translate=(s)=>s;
        const theatre_point=(p)=>p, explosion_at=()=>seen.blasts++, fall_note=()=>{};
@@ -1108,7 +1109,7 @@ describe('a kill by a wreck', () => {
        ${lift('regrant')}
        ${lift('net_event')}
        for(const e of events) net_event(e);
-       return { own_killer, ejected, crash_t };`
+       return { own_killer, ejected, crash_t, seat:{ armed:seat_armed, canopy:!canopy_gone, cranked, lift:seat_lift, aim:seat_aim } };`
     )(events, seen, remote)
     return { ...seen, remote }
   }
@@ -1188,7 +1189,7 @@ describe('a kill by a wreck', () => {
   // wreck's never showed, and the seat stayed fired.
   it('starts the next life with the last one’s end forgotten', () => {
     const seen = heard([{ kind: 'respawn', slot: 2, state: {} }])
-    expect([seen.own.fate, seen.own.intact, seen.left]).toEqual([undefined, false, { own_killer: '', ejected: false, crash_t: 0 }])
+    expect([seen.own.fate, seen.own.intact, seen.left]).toEqual([undefined, false, { own_killer: '', ejected: false, crash_t: 0, seat: { armed: true, canopy: true, cranked: false, lift: 1 / 3, aim: 1 / 3 } }]) // the seat armed, the canopy on and the bucket where a flight starts it
   })
 
   it('tells everyone of another pilot’s, and keeps his last pose hidden until he respawns', () => {

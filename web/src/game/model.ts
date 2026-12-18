@@ -374,7 +374,7 @@ export function through(cosine: number, index: number): number {
   const rp = ((index * ci - ct) / (index * ci + ct)) ** 2
   return ((1 - rs) / (1 + rs) + (1 - rp) / (1 + rp)) / 2
 }
-const THROUGH = `float through( float ci, float index ) {
+export const THROUGH = `float through( float ci, float index ) {
   ci = min( 1.0, abs( ci ) );
   float st = sqrt( 1.0 - ci * ci ) / index;
   float ct = sqrt( max( 0.0, 1.0 - st * st ) );

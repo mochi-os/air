@@ -60,9 +60,8 @@ import {
   type StickBindings,
   assign,
   bindings,
-  caught,
+  detector,
   deviceDefaults,
-  HOLD,
   LEVELS,
   profileBindings,
   profileFor,
@@ -456,11 +455,6 @@ function JoystickPanel({
     axes: number[]
     buttons: boolean[]
   } | null>(null)
-  // The button Detect saw go down and when: let go inside the hold time it
-  // binds the click, held past it the hold (#322).
-  const [holding, setHolding] = useState<{ index: number; at: number } | null>(
-    null
-  )
 
   const store = (
     nextAxes: Record<string, string>,
@@ -541,38 +535,35 @@ function JoystickPanel({
           return
         }
       }
-    } else {
-      const bind = (index: number, held: number) => {
-        setButton(name, caught(name, index, held))
-        setDetecting(null)
-        setBaseline(null)
-        setHolding(null)
-      }
-      if (holding) {
-        // Let go inside the hold time, the click; still down when it is up,
-        // the hold, read off the live pad, as the poll reports only changes.
-        if (!pad.buttons[holding.index])
-          return bind(holding.index, performance.now() - holding.at)
-        const timer = setTimeout(
-          () => {
-            const live = Array.from(navigator.getGamepads?.() ?? []).find(
-              (p) => p?.id === pad.id
-            )
-            bind(holding.index, live?.buttons[holding.index]?.pressed ? HOLD : 0)
-          },
-          Math.max(0, holding.at + HOLD - performance.now())
-        )
-        return () => clearTimeout(timer)
-      }
-      for (let i = 0; i < pad.buttons.length; i++) {
-        if (pad.buttons[i] && !baseline.buttons[i]) {
-          if (LEVELS.has(name)) bind(i, 0) // a level takes no hold: bound on the press
-          else setHolding({ index: i, at: performance.now() })
-          return
-        }
-      }
     }
-  }, [detecting, pad, baseline, holding]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [detecting, pad, baseline]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A button is read off the live stick every few ms rather than the 120 ms
+  // poll, so its click and its hold (#322) part at HOLD as the engine parts
+  // them. Keyed on the stick, not its state, so the press is timed once.
+  const padId = pad?.id
+  useEffect(() => {
+    if (!detecting || !baseline || padId === undefined) return
+    const [kind, name] = detecting.split(':')
+    if (kind !== 'button') return
+    const read = detector(name, baseline.buttons)
+    const timer = setInterval(() => {
+      const live = Array.from(navigator.getGamepads?.() ?? []).find(
+        (p) => p?.id === padId
+      )
+      if (!live) return
+      const found = read(
+        performance.now(),
+        live.buttons.map((b) => b.pressed)
+      )
+      if (found === undefined) return
+      clearInterval(timer)
+      setButton(name, found)
+      setDetecting(null)
+      setBaseline(null)
+    }, 8)
+    return () => clearInterval(timer)
+  }, [detecting, baseline, padId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const axisOptions = Array.from({ length: axisCount }, (_, i) => String(i))
   const buttonOptions = Array.from({ length: buttonCount }, (_, i) => String(i))
@@ -931,7 +922,6 @@ function JoystickPanel({
                             disabled={!pad}
                             onClick={() => {
                               setBaseline(null)
-                              setHolding(null)
                               setDetecting(
                                 detecting === 'button:' + id
                                   ? null

@@ -1035,17 +1035,20 @@ describe('the panel\'s switches in the cockpit', () => {
     expect([1, 1, -1, -1, -1, -1, -1, -1].map((d) => { knob.click('trim_rudder', d); return scope.rudder_trim })).toEqual([0.25, 0.5, 0.25, 0, -0.25, -0.5, -0.75, -1]) // a click a quarter of the way to a stop, as its key
   })
 
-  it('hold FIRE TEST out of NORM while the test runs', () => {
-    const fire_test = { at: -Infinity, loop: 0 }, scope: Record<string, unknown> = { glance: 10, fire_test, fire_switch: (d: number) => { fire_test.loop = d; fire_test.at = 10 } }
+  it('hold FIRE TEST out of NORM while the test runs, the bat thrown forward to TEST A and aft to TEST B', () => {
+    const fire_test = { at: -Infinity, loop: 0 }, scope: Record<string, unknown> = { glance: 10, fire_test }
+    scope.fire_switch = (d: number) => { fire_test.loop = d; fire_test.at = scope.glance as number }
     const pit = cockpit(scope)
-    pit.click('fire_test', 1); pit.click('fire_test', 1)
-    expect(fire_test).toEqual({ at: 10, loop: 1 }) // TEST B, sprung back to NORM as the click lets go
+    pit.click('fire_test', 1)
+    expect(fire_test).toEqual({ at: 10, loop: -1 }) // forward: TEST A, sprung back to NORM as the click lets go
     scope.glance = 12 // two seconds into its four
-    expect(drawn(pit.frame(), 'fire_test')).toBe(2)
-    fire_test.loop = -1
     expect(drawn(pit.frame(), 'fire_test')).toBe(0)
     scope.glance = 14.5
     expect(drawn(pit.frame(), 'fire_test')).toBe(1) // NORM once it has run
+    pit.click('fire_test', -1)
+    expect(fire_test).toEqual({ at: 14.5, loop: 1 }) // aft: TEST B
+    scope.glance = 16
+    expect(drawn(pit.frame(), 'fire_test')).toBe(2)
   })
 })
 
@@ -1112,10 +1115,15 @@ describe('the pilot and the stick in the cockpit view', () => {
     expect(source).toMatch(/else if\(cfg\.view==="cockpit"\)\{ const at=ownship\.group\.userData\.eye[^\n]*\n\t\tconst eye=[^\n]*camera\.position\.copy\(eye\);\n/)
   })
   it('throws the stick 3 inches at the grip in pitch and in roll, back and right for the hands\' back and right', () => {
-    // the crown: the trim switch's hinge on top of the grip, from the stick's pivot, as the cockpit's model lays it
+    // the crown: the grip's top as the cockpit's facts place it (tools/fa18c facts.json layout.panel.stick's top, which
+    // the jet's photos triangulate over the release button and the trim switch, the grip turned and leaned to put its
+    // own on them), from the stick's pivot, its depth below the floor fitting along the shaft's line; each a station,
+    // waterline and buttline, inches, taken into the model's frame (forward, up, starboard), metres
+    const stick = (JSON.parse(readFileSync(fileURLToPath(new URL('../../../tools/fa18c/facts.json', import.meta.url)), 'utf8')) as { layout: { panel: { stick: { base: number[]; neck: number[]; top: number[]; pivot: { depth: number } } } } }).layout.panel.stick
+    const [base, neck, top] = [stick.base, stick.neck, stick.top].map(([station, waterline, buttline]) => new THREE.Vector3(-station, waterline, buttline).multiplyScalar(0.0254))
+    const crown = top.clone().sub(base.clone().addScaledVector(base.clone().sub(neck).normalize(), stick.pivot.depth * 0.0254))
     const model = readFileSync(fileURLToPath(new URL('../assets/fa18c-cockpit.glb', import.meta.url)))
     const nodes = (JSON.parse(model.subarray(20, 20 + model.readUInt32LE(12)).toString('utf8')) as { nodes: { name?: string; translation?: number[] }[] }).nodes
-    const crown = new THREE.Vector3().fromArray(nodes.find((n) => n.name === 'stick_trim_longitudinal')!.translation!)
     expect(nodes.find((n) => n.name === 'stick_roll')!.translation ?? [0, 0, 0]).toEqual([0, 0, 0]) // both joints turn about the one pivot
     for (const [hands, axis] of [[{ stickPitch: 1 }, 0], [{ stickRoll: 1 }, 2], [{ stickPitch: -1 }, 0], [{ stickRoll: -1 }, 2]] as [Record<string, number>, number][]) {
       const f = cockpit({ ownship: { gauges: { throttleL: 0, throttleR: 0, stickPitch: 0, stickRoll: 0, compass: null, ...hands } } }).frame()
