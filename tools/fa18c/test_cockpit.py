@@ -132,7 +132,8 @@ LAYOUT = {"modules": {"trial": {"corners": [[208, 140, -3], [208, 140, 3], [212,
 	{"kind": "button", "name": "trial_button", "at": [5, 1], "radius": 0.2},
 	{"kind": "knob", "name": "trial_knob", "at": [1, 4], "radius": 0.3, "turn": 135, "positions": 4},
 	{"kind": "knob", "name": "trial_dimmer", "at": [5, 4], "radius": 0.25},
-	{"kind": "toggle", "name": "trial_toggle", "at": [3, 6], "positions": 2, "throw": 20},
+	{"kind": "knob", "name": "fluted_knob", "at": [1, 2.5], "radius": 0.25, "flutes": [40, 0.025], "pointer": "slot", "ring": [0.35, 0.12]},
+	{"kind": "toggle", "name": "trial_toggle", "at": [3, 6], "positions": 2, "throw": 20, "ring": [0.3, 0.12]},
 	{"kind": "lens", "at": [3, 2], "size": [1, 0.5]},
 	{"kind": "block", "at": [3, 8], "size": [2, 0.5], "proud": 0.1},
 	{"kind": "screen", "display": "trial", "corners": [[2, 3], [4, 3], [4, 5], [2, 5]]},
@@ -284,7 +285,7 @@ LAYOUT = {"modules": {"trial": {"corners": [[208, 140, -3], [208, 140, 3], [212,
 	# line 2 in forward of it, its legs run down to WL 196
 	"arch": {"bow": [[350, 200, -10], [350, 205, -9], [350, 208.5, -6], [350, 210, 0], [350, 208.5, 6], [350, 205, 9], [350, 200, 10]],
 		"glass": [[348, 200, -10], [348, 205, -9], [348, 208.5, -6], [348, 210, 0], [348, 208.5, 6], [348, 205, 9], [348, 200, 10]],
-		"depth": 0.7, "foot": 196, "inset": 0.03, "finish": "grey", "flange": "black",
+		"depth": 0.7, "foot": 196, "inset": 0.03, "crown": {"depth": 0.2, "run": 1.0, "blend": [0.3, 0.8]}, "finish": "grey", "flange": "black",
 		"bolts": {"pitch": 1.8, "along": 0.75, "diameter": 0.28, "height": 0.08, "finish": "cap"}},
 	"pedals": {"plate": [380, 50, 5.5], "size": [4.5, 6.5], "thickness": 0.6, "lean": 25, "travel": 3, "pivot": [370, 59], "arm": 0.4, "ribs": 5, "reach": 4, "brake": 7},
 	# a glareshield, a face of the panel and a HUD, each well clear of the rest:
@@ -864,15 +865,21 @@ class PanelTest(unittest.TestCase):
 		grey, black, cap = (130, 135, 140), (40, 41, 42), (200, 201, 202)
 		# the face from just inside the bow 0.7 in inward, its aft side on the
 		# bow's plane, 0.06 in thick; the inner face from 0.01 in forward of it
-		# straight forward, 0.7 in inside, to the glass line, closing to 0.06
-		# in inside the glass there; both carried down to WL 196, fixed
-		for point, finish in (((350, 209.97, 0), grey), ((350, 209.3, 0), grey), ((349.94, 209.3, 0), grey), ((349.93, 209.3, 0), black), ((348, 209.3, 0), black),
-				((348, 209.94, 0), black), ((349.93, 209.91, 0), black),
-				((350, 196, -9.97), grey), ((350, 196, 9.97), grey), ((348, 196, -9.94), black), ((348, 196, 9.94), black)):
+		# forward along the glass, on the legs (where the inward runs level;
+		# its forward corner meets the foot 0.017 in up) to the glass line 0.7
+		# in inside it, and at the crown (where it points down) 1 in forward
+		# of the bow, halfway to the glass line, 0.2 in inside, closing to
+		# 0.06 in inside the glass; both carried down to WL 196, fixed
+		for point, finish in (((350, 209.97, 0), grey), ((350, 209.3, 0), grey), ((349.94, 209.3, 0), grey), ((349.93, 209.3, 0), black), ((349, 209.8, 0), black),
+				((349, 209.94, 0), black), ((349.93, 209.91, 0), black),
+				((350, 196, -9.97), grey), ((350, 196, 9.97), grey), ((348, 196, -9.94), black), ((348, 196, 9.94), black),
+				((348, 196.017, -9.3), black), ((348, 196.017, 9.3), black)):
 			found = self.near(positions, seat(*point))
 			self.assertTrue(found, f"the arch at {point}")
 			self.assertIn(finish, colours(found), f"the arch's finish at {point}")
 			self.assertEqual({bone(k) for k in found}, {"fixed"}, f"the arch at {point} fixed")
+		self.assertFalse(self.near(positions, seat(349, 209.3, 0)) or self.near(positions, seat(348, 209.3, 0)), "the inner face as deep under the glass at the crown as on the legs")
+		self.assertFalse(self.near(positions, seat(348, 209.94, 0)), "the inner face running on to the glass line at the crown")
 		inside = lambda p: 347.5 < 456 - p[0] / INCH < 350.5 and 195 < p[1] / INCH + 105 < 211 and abs(p[2] / INCH) < 11
 		region = [t for t in triangles if all(inside(positions[i]) for i in t)]
 		# each piece a closed solid
@@ -887,11 +894,13 @@ class PanelTest(unittest.TestCase):
 		self.assertTrue(riding)
 		self.assertGreater(min(p[1] / INCH + 105 for p in riding), 199.5, "the canopy's frame ends at the bow's feet")
 		# the bolts: closed domes 0.28 in across, each its own solid, on the
-		# inner face three quarters of its run forward from the face (FS
-		# 349.93 to 348: FS 348.4825), facing into the cockpit, so their
-		# heads lie across the jet's length, in the bolts' finish, 1.8 in
-		# apart along it and centred between the feet (joined by position:
-		# the exporter splits a vertex where its faces' normals differ)
+		# inner face three quarters of its run forward from the face (on the
+		# legs FS 349.93 to 348: FS 348.4825; at the crown to 349: FS
+		# 349.2325), facing into the cockpit, so their heads lie across the
+		# jet's length (tilted at the crown with the inner face, rising 0.5 in
+		# over its 0.93 in), in the bolts' finish, 1.8 in apart along it and
+		# centred between the feet (joined by position: the exporter splits a
+		# vertex where its faces' normals differ)
 		key = lambda k: tuple(round(v, 6) for v in positions[k])
 		parent = {}
 		def root(k):
@@ -912,12 +921,17 @@ class PanelTest(unittest.TestCase):
 				self.assertAlmostEqual(span, 0.28, 3, "a bolt's head across")
 				self.assertEqual(colours(found), {cap}, "a bolt's finish")
 				stations = [456 - p[0] / INCH for p in points]
-				self.assertGreater(max(stations) - min(stations), 0.25, "a bolt's head across the jet's length, facing into the cockpit")
+				self.assertGreater(max(stations) - min(stations), 0.2, "a bolt's head across the jet's length, facing into the cockpit")
 				bolts.append([sum(p[j] for p in points) / len(points) for j in range(3)])
 		self.assertGreater(len(bolts), 10, "the bolts")
 		bolts.sort(key=lambda p: p[2])
 		for p in bolts:
-			self.assertAlmostEqual(456 - p[0] / INCH, 348.4825, 2, "a bolt three quarters along the inner face")
+			self.assertTrue(348.47 < 456 - p[0] / INCH < 349.245, f"a bolt three quarters along the inner face: FS {456 - p[0] / INCH}")
+		for p in (bolts[0], bolts[-1]):
+			self.assertAlmostEqual(456 - p[0] / INCH, 348.4825, delta=0.05, msg="a bolt by a foot three quarters along the inner face to the glass line")
+		top = min(bolts, key=lambda p: abs(p[2]))
+		self.assertLess(abs(top[2] / INCH), 1.0, "a bolt by the crown")
+		self.assertAlmostEqual(456 - top[0] / INCH, 349.2325, delta=0.05, msg="the bolt by the crown three quarters along the inner face's shorter run")
 		for a, b in zip(bolts, bolts[1:]):
 			self.assertAlmostEqual(math.dist(a, b) / INCH, 1.8, delta=0.02, msg="the bolts' pitch")
 		for a, b in zip(bolts, reversed(bolts)):
@@ -1425,9 +1439,9 @@ class PanelTest(unittest.TestCase):
 		# chamfer (x + y = 3) at its forward starboard corner
 		# and, the outlines being flat-topped, so its base and its top, each capped flat
 		for height, name in ((0, "base"), (1, "middle"), (2, "top")):
-			section = [p for p in body if abs(p[2] - height) < 1e-3 and abs(math.hypot(p[0] - 1.5, p[1]) - 0.5) > 1e-3   # the stem's top ring aside
-				and not (math.hypot(p[0] - 1.5, p[2] - 1) <= 0.3 + 1e-3 and p[1] > 0.9)]   # and the button's
-			self.assertGreaterEqual(len(section), 32, f"the {name} section")
+			section = {tuple(round(v, 5) for v in p) for p in body if abs(p[2] - height) < 1e-3 and abs(math.hypot(p[0] - 1.5, p[1]) - 0.5) > 1e-3   # the stem's top ring aside
+				and not (math.hypot(p[0] - 1.5, p[2] - 1) <= 0.3 + 1e-3 and p[1] > 0.9)}   # and the button's
+			self.assertGreaterEqual(len(section), {"base": 32, "middle": 29, "top": 32}[name], f"the {name} section: the loft's 32 points round it, the button's ring taking five at the middle")
 			cut = 0
 			for x, y, _ in section:
 				self.assertLessEqual(x + y, 3 + 1e-3, f"{name}: inside the plan at {x:.3f}, {y:.3f}")
@@ -1738,6 +1752,68 @@ class PanelTest(unittest.TestCase):
 		slope = math.hypot(4, 8)
 		self.close(legend["up"], [4 / slope, 8 / slope, 0], 5, "its top up the face")
 
+	def test_a_toggles_ring_is_painted_round_its_pivot_with_the_legends(self):
+		# a legend with no text: a ring 0.3 in in radius drawn in the 0.12 in
+		# legends' stroke, 0.01 in proud of the face about the pivot, fixed to
+		# the panel and lit in its group; and a knob's the same, round its
+		# shaft (fluted_knob, 0.35 in)
+		rings = [l for l in self.points["cockpit"]["legends"] if l.get("strokes") and l["joint"] == "fixed"]
+		self.assertEqual(len(rings), 2)
+		for (u, v), radius in (((3, 6), 0.3), ((1, 2.5), 0.35)):
+			(ring,) = [l for l in rings if math.dist(l["at"], on(u, v, 0.01)) < 1e-4]
+			self.assertEqual((ring["text"], ring["group"]), ("", "panel"))
+			self.assertAlmostEqual(ring["height"], 0.12 * INCH, 5)
+			self.close(ring["right"], [0, 0, 1], 5, "in the face's plane")
+			(line,) = ring["strokes"]
+			self.assertEqual(line[0], line[-1], "closed")
+			self.assertGreaterEqual(len(line), 33)
+			for x, y in line:
+				self.assertAlmostEqual(math.hypot(x, y) * ring["height"], radius * INCH, 6)
+			bearings = sorted(math.atan2(y, x) for x, y in line)
+			self.assertLess(max(b - a for a, b in zip(bearings, bearings[1:])), 0.2, "all the way round")
+
+	def test_a_fluted_knobs_side_runs_in_lands_and_grooves_and_a_slot_pointer_is_a_black_slot_with_a_painted_outline(self):
+		# fluted_knob (0.25 in, 0.4 in proud, fluted 40 by 0.025 in, a slot
+		# pointer): its cap's edge 40 lands at 0.25 in and 40 grooves at 0.225 in,
+		# two corners each, nothing between
+		positions, _, uvs, _ = self.mesh("panels")
+		origin, slope = on(0, 0), math.hypot(4, 8)
+		along, normal = [-4 / slope, -8 / slope, 0], [-8 / slope, 4 / slope, 0]
+		def face(p):
+			d = [(a - b) / INCH for a, b in zip(p, origin)]
+			return d[2], sum(x * y for x, y in zip(d, along)), sum(x * y for x, y in zip(d, normal))
+		cap = {tuple(round(q, 4) for q in face(p)) for p in positions}
+		cap = [q for q in cap if math.hypot(q[0] - 1, q[1] - 2.5) < 0.26 and abs(q[2] - 0.4) < 1e-3]
+		radii = [math.hypot(u - 1, v - 2.5) for u, v, _ in cap]
+		self.assertEqual(sum(abs(r - 0.25) < 3e-4 for r in radii), 80, "the lands' corners")
+		self.assertEqual(sum(abs(r - 0.225) < 3e-4 for r in radii), 80, "the grooves' corners (the slot's far corners 0.0009 in inside them)")
+		self.assertFalse([r for r in radii if 0.226 < r < 0.249], "nothing between")
+		# the slot: a black slab 0.005 in on the cap, 0.57 of the radius wide, from
+		# 0.05 to 0.85 of it up the face (the pointer at its drive's 0), its
+		# corners inside the grooves (nothing between, above)
+		image = self.atlas()
+		top = [k for k, p in enumerate(positions) if abs(face(p)[2] - 0.405) < 1e-3 and math.hypot(face(p)[0] - 1, face(p)[1] - 2.5) < 0.26]
+		self.assertTrue(top, "the slot's top")
+		for k in top:
+			u, v, _ = face(positions[k])
+			self.assertLessEqual(abs(u - 1), 0.57 * 0.25 / 2 + 1e-3)
+			self.assertTrue(2.5 - 0.85 * 0.25 - 1e-3 <= v <= 2.5 - 0.05 * 0.25 + 1e-3, v)
+			self.assertEqual(image.getpixel((int(uvs[k][0] * image.width), int(uvs[k][1] * image.height))), (40, 41, 42), "black")
+		# its outline a legend riding the knob, 0.006 in over the slot's foot at its middle, in the 0.12 in legends' stroke:
+		# a closed loop 0.105 of the radius either side of the pointer's line and 0.355 of it either way along it
+		(outline,) = [l for l in self.points["cockpit"]["legends"] if l["joint"] == "fluted_knob"]
+		self.assertEqual((outline["text"], outline["group"]), ("", "panel"))
+		self.assertAlmostEqual(outline["height"], 0.12 * INCH, 5)
+		self.close(outline["at"], [b - a for a, b in zip(on(1, 2.5), on(1, 2.5 - 0.1125, 0.406))], 5, "over the slot's middle, in the knob's frame")
+		(line,) = outline["strokes"]
+		self.assertEqual(line[0], line[-1], "closed")
+		xs, ys = [x * outline["height"] / INCH for x, _ in line], [y * outline["height"] / INCH for _, y in line]
+		self.assertAlmostEqual(max(xs), 0.105 * 0.25, 4)
+		self.assertAlmostEqual(min(xs), -0.105 * 0.25, 4)
+		self.assertAlmostEqual(max(ys), 0.355 * 0.25, 4)
+		self.assertAlmostEqual(min(ys), -0.355 * 0.25, 4)
+		self.close(outline["right"], [0, 0, 1], 5, "across the pointer, its length up the face")
+
 	def depth(self, across, down):
 		# how far behind console_trial's face a ray straight down onto it at
 		# (across, down) first meets the panels mesh, in inches
@@ -1832,6 +1908,14 @@ class RefusedTest(unittest.TestCase):
 		arch["foot"] = arch["glass"][0][1]
 		self.assertIn("the arch's bow line repeats its point [350, 200, -10] (its points 0 and 1", self.refused("foot", "arch", arch))
 
+	def test_an_arch_whose_inner_face_closes_on_the_glass_or_runs_aft_at_the_crown_is_refused(self):
+		arch = json.loads(json.dumps(LAYOUT["arch"]))
+		arch["crown"]["depth"] = 0.05
+		self.assertIn("the arch's inner face reaches 0.05 in under the glass at the crown", self.refused("under", "arch", arch))
+		arch = json.loads(json.dumps(LAYOUT["arch"]))
+		arch["crown"]["run"] = 0
+		self.assertIn("the arch's inner face runs 0 in forward of the bow at the crown", self.refused("run", "arch", arch))
+
 	def test_a_grip_lean_of_more_than_three_values_is_refused(self):
 		stick = json.loads(json.dumps(LAYOUT["stick"]))
 		stick["grip"]["lean"] = stick["grip"]["lean"] + [10, 5]
@@ -1917,8 +2001,8 @@ class PaintTest(unittest.TestCase):
 		import numpy
 		sys.path.insert(0, str(HERE))
 		tree = ast.parse((HERE / "cockpit.py").read_text())
-		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("lattice", "noise", "spread", "linear", "weave", "painted", "normalled")]
-		cls.space = {"np": numpy, "math": math, "INCH": 0.0254, "FINISHES": {"black": [48, 51, 53], "grey": [131, 135, 141], "cushion": [93, 90, 80], "red": [163, 18, 27]}}
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("lattice", "noise", "spread", "linear", "weave", "weathered", "painted", "surfaced", "normalled")]
+		cls.space = {"np": numpy, "math": math, "INCH": 0.0254, "FINISHES": {"black": [48, 51, 53], "grey": [131, 135, 141], "cushion": [93, 90, 80], "red": [163, 18, 27], "screw": [174, 175, 174]}}
 		exec(compile(ast.Module(body=found, type_ignores=[]), "cockpit.py", "exec"), cls.space)
 		cls.spec = json.loads((HERE / "facts.json").read_text())["layout"]["panel"]["paint"]
 		cls.names = sorted(cls.space["FINISHES"])
@@ -1942,6 +2026,50 @@ class PaintTest(unittest.TestCase):
 		np = self.np
 		out = self.space["painted"](self.baked(finish, **bakes), self.names, spec or self.spec)
 		return np.where(out <= 0.04045, out / 12.92, ((out + 0.055) / 1.055) ** 2.4)
+
+	def surface(self, finish, spec=None, **bakes):
+		# the patch's surface map (surfaced()): its occlusion, roughness and metalness
+		return self.space["surfaced"](self.baked(finish, **bakes), self.names, spec or self.spec)
+
+	def test_each_finish_takes_its_own_roughness_and_metalness(self):
+		# open and flat, nothing rubbed or dusted: the lusterless paints
+		# matte, the bare metal smoother and partly metallic; nothing
+		# occluding it
+		surface = self.spec["surface"]
+		for name in ("black", "grey", "red", "screw"):
+			got = self.surface(name).reshape(-1, 3).mean(0)
+			want = (1.0, surface["roughness"][name], surface["metalness"].get(name, 0.0))
+			for g, w in zip(got, want):
+				self.assertAlmostEqual(float(g), w, places=6, msg=name)
+		self.assertLess(surface["roughness"]["screw"], surface["roughness"]["black"])
+
+	def test_the_red_carries_the_occlusion_alone(self):
+		# the bake's occlusion in the red, whatever the finish; its roughness
+		# and metalness as they are in the open
+		np = self.np
+		for name in ("black", "screw"):
+			shut, open_ = self.surface(name, occlusion=0.3), self.surface(name, occlusion=1.0)
+			self.assertTrue(np.allclose(shut[..., 0], 0.3), name)
+			self.assertTrue(np.allclose(shut[..., 1:], open_[..., 1:]), name)
+
+	def test_a_rubbed_edge_is_smoother_on_the_finishes_that_wear_alone(self):
+		# the edge rubbed toward `worn` by the share its colour wears by
+		np = self.np
+		edge, flat = self.surface("black", edge=1.0)[..., 1], self.surface("black", edge=0.0)[..., 1]
+		self.assertLess(float(edge.mean()), float(flat.mean()) - 0.05)
+		self.assertGreaterEqual(float(edge.min()), self.spec["surface"]["worn"] - 1e-9)
+		self.assertTrue(np.allclose(self.surface("red", edge=1.0), self.surface("red", edge=0.0)))
+
+	def test_dust_in_a_hollow_roughens_the_surface(self):
+		hollow, open_ = self.surface("red", cavity=0.0)[..., 1], self.surface("red", cavity=1.0)[..., 1]
+		self.assertGreater(float(hollow.mean()), float(open_.mean()) + 0.05)
+		self.assertLessEqual(float(hollow.max()), self.spec["surface"]["dust"] + 1e-9)
+
+	def test_a_finish_without_a_roughness_is_refused(self):
+		spec = {**self.spec, "surface": {**self.spec["surface"], "roughness": {k: v for k, v in self.spec["surface"]["roughness"].items() if k != "grey"}}}
+		with self.assertRaises(ValueError) as caught:
+			self.surface("black", spec=spec)
+		self.assertIn("no roughness for the finishes ['grey']", str(caught.exception))
 
 	def bumps(self, finish, **bakes):
 		# the patch's normal map (normalled()), decoded to unit vectors
@@ -2264,6 +2392,276 @@ class BandTest(unittest.TestCase):
 	def test_the_uvs_are_as_they_were(self):
 		before, after = self.out["uvs"]
 		self.np.testing.assert_array_equal(after, before)
+
+
+SMOOTH = r"""
+import json, math, sys
+sys.path.insert(0, %(here)r)
+import bpy
+from mathutils import Vector
+import cockpit as d
+out = sys.argv[sys.argv.index("--") + 1]
+def made(name, shape):
+	vertices, faces = shape
+	mesh = bpy.data.meshes.new(name)
+	mesh.from_pydata(vertices, [], faces)
+	o = bpy.data.objects.new(name, mesh)
+	bpy.context.scene.collection.objects.link(o)
+	d.smoothed(o)
+	return {"modifiers": len(o.modifiers), "corners": [[list(mesh.vertices[mesh.loops[l].vertex_index].co), list(mesh.corner_normals[l].vector), list(p.normal)] for p in mesh.polygons for l in p.loop_indices]}
+x, y, z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
+turn = math.radians(30)
+strip = ([(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0), (1, 1 + 0.1 * math.cos(turn), -0.1 * math.sin(turn)), (-1, 1 + 0.1 * math.cos(turn), -0.1 * math.sin(turn))], [(0, 1, 2, 3), (3, 2, 4, 5)])
+json.dump({"round": made("round", d.disc(Vector(), x, y, z, 0.3, 0.4, 20)), "octagon": made("octagon", d.disc(Vector(), x, y, z, 0.3, 0.4, 8)),
+	"hexagon": made("hexagon", d.disc(Vector(), x, y, z, 0.3, 0.4, 6)), "strip": made("strip", strip)}, open(out, "w"))
+"""
+
+
+class SmoothTest(unittest.TestCase):
+	# cockpit.py smoothed(): the panels shaded smooth but across edges turning
+	# more than 46 degrees, each corner's normal weighted by its faces' areas
+	@classmethod
+	def setUpClass(cls):
+		folder = Path(tempfile.mkdtemp(prefix="smooth"))
+		script = folder / "driver.py"
+		script.write_text(SMOOTH % {"here": str(HERE)})
+		run = subprocess.run(["blender", "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(script), "--", str(folder / "out.json")],
+			capture_output=True, text=True, timeout=600)
+		if run.returncode:
+			raise AssertionError(run.stdout[-3000:] + run.stderr[-3000:])
+		cls.out = json.loads((folder / "out.json").read_text())
+
+	def lean(self, a, b):
+		return math.degrees(math.acos(max(-1.0, min(1.0, sum(p * q for p, q in zip(a, b)) / math.hypot(*a) / math.hypot(*b)))))
+
+	def test_a_round_parts_side_shades_round_and_its_caps_flat(self):
+		# a 20-sided and an 8-sided disc (45 degrees a face): each side corner's
+		# normal straight out from the axis (flat faces lean 9 and 22.5 degrees
+		# off it), each cap's corners along the axis, split from the side
+		for name in ("round", "octagon"):
+			corners = self.out[name]["corners"]
+			sides = [c for c in corners if abs(c[2][2]) < 0.5]
+			caps = [c for c in corners if abs(c[2][2]) > 0.5]
+			self.assertTrue(sides and caps, name)
+			for at, normal, _ in sides:
+				self.assertLess(self.lean(normal, [at[0], at[1], 0]), 0.5, name)
+			for at, normal, face in caps:
+				self.assertLess(self.lean(normal, face), 0.01, f"{name}: a cap's corner keeps the cap's normal")
+			self.assertEqual(self.out[name]["modifiers"], 0, "the weighting applied, no modifier left for the bake key to refuse")
+
+	def test_a_hexagon_keeps_its_facets(self):
+		# 60 degrees a face, past 46: every corner keeps its own face's normal
+		for at, normal, face in self.out["hexagon"]["corners"]:
+			self.assertLess(self.lean(normal, face), 0.01)
+
+	def test_a_broad_face_stays_flat_beside_a_narrow_one_across_a_smooth_edge(self):
+		# a 2 in square and a strip 0.1 in wide off one edge, turned down 30
+		# degrees: the square's corners on the shared edge lean under 2 degrees
+		# (by its area, 4 against 0.2), the strip's take the turn; shaded by the
+		# corners' angles alone they would lean 15 each
+		corners = self.out["strip"]["corners"]
+		square = [c for c in corners if c[2][2] > 0.99]
+		edge = [c for c in square if abs(c[0][1] - 1) < 1e-6]
+		self.assertEqual(len(edge), 2)
+		for at, normal, face in edge:
+			self.assertLess(self.lean(normal, face), 2, "the square's corner on the edge")
+		strip = [c for c in corners if c[2][2] < 0.99 and abs(c[0][1] - 1) < 1e-6]
+		self.assertEqual(len(strip), 2)
+		for at, normal, face in strip:
+			self.assertGreater(self.lean(normal, face), 25, "the strip's corner on the edge takes the turn")
+
+
+MARKS = r"""
+import json, math, sys
+sys.path.insert(0, %(here)r)
+import bpy
+from mathutils import Vector
+import cockpit as d
+out = sys.argv[sys.argv.index("--") + 1]
+I = d.INCH
+# a flat face 6 in square: across +x, down -y, its normal +z
+face = d.Face([Vector((0, 0, 0)), Vector((6 * I, 0, 0)), Vector((6 * I, -6 * I, 0)), Vector((0, -6 * I, 0))])
+d.FINISHES.update({"grey": [130, 135, 140], "black": [40, 41, 42]})
+c = d.Cockpit({})
+painted = []
+legend = c.legend
+def caught(text, centre, normal, height, group, joint="fixed", right=None, light=None, strokes=None):
+	painted.append((centre.copy(), normal.copy(), right.copy(), strokes, joint))
+	return legend(text, centre, normal, height, group, joint, right, light, strokes)
+c.legend = caught
+def local(p):
+	q = p - face.origin
+	return [q.dot(face.across) / I, q.dot(face.down) / I, q.dot(face.normal) / I]
+cases = {
+	"wedge": dict(at=(1, 1), radius=0.3, shape="wedge", pointer_kind="slot"),
+	"bar": dict(at=(3, 1), radius=0.35, shape="bar", pointer_kind="slot"),
+	"arrow": dict(at=(5, 1), radius=0.2, flutes=[10, 0.02], pointer_kind="arrow"),
+	"turned": dict(at=(1, 3), radius=0.2, flutes=[10, 0.02], pointer_kind="arrow", detents=[90, 180]),
+	"line": dict(at=(3, 3), radius=0.3, pointer_kind="line"),
+	"collar": dict(at=(5, 3), radius=0.8, pointer_kind="line", rim={"inner": 0.45, "height": 0.3}),
+	"dot": dict(at=(1, 5), radius=0.22, pointer_kind="dot"),
+	"tab": dict(at=(3, 5), radius=0.17, pointer_kind="tab"),
+	"none": dict(at=(5, 5), radius=0.25, pointer_kind="none"),
+	"skirt": dict(at=(1, 7), radius=0.3, pointer_kind="none", skirt=[0.42, 0.15, [12, 0.04]]),
+	"inner": dict(at=(3, 7), radius=0.4, pointer_kind="slot", inner={"name": "inner_inner", "radius": 0.24, "proud": 0.25, "pointer": "slot"}),
+	"ridge": dict(at=(5, 7), radius=0.25),
+}
+result = {}
+for name, kw in cases.items():
+	before = {m: len(v) for m, v in c.pieces.items()}
+	mark = len(painted)
+	d.knob(c, "knob_" + name, face, kw.pop("at"), kw.pop("radius"), 0.5, math.radians(270), "cockpit.k", **kw)
+	pieces = [{"finish": finish, "bone": bone, "vertices": [local(v) for v in vertices]}
+		for m, v in c.pieces.items() for vertices, faces, bone, finish in v[before.get(m, 0):]]
+	legends = []
+	for centre, normal, right, strokes, joint in painted[mark:]:
+		right = (right - normal * right.dot(normal)).normalized()
+		up = normal.normalized().cross(right)
+		legends.append({"joint": joint, "lines": [[local(centre + right * x + up * y) for x, y in line] for line in strokes]})
+	result[name] = {"hinge": local(c.hinges["knob_" + name]), "pieces": pieces, "legends": legends}
+json.dump(result, open(out, "w"))
+"""
+
+
+class MarkTest(unittest.TestCase):
+	# cockpit.py cap(): a knob's body (round, fluted, a wedge, a bar) and the
+	# mark saying where it points (a ridge, a slot, an arrow, a line, a dot, a
+	# tab, none), on a flat face 6 in square (across +x, down -y, out +z),
+	# each knob 0.5 in proud at its drive's 0, its pointer up the face
+	@classmethod
+	def setUpClass(cls):
+		folder = Path(tempfile.mkdtemp(prefix="marks"))
+		script = folder / "driver.py"
+		script.write_text(MARKS % {"here": str(HERE)})
+		run = subprocess.run(["blender", "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(script), "--", str(folder / "out.json")],
+			capture_output=True, text=True, timeout=600)
+		if run.returncode:
+			raise AssertionError(run.stdout[-3000:] + run.stderr[-3000:])
+		cls.out = json.loads((folder / "out.json").read_text())
+
+	def plan(self, name, finish=None, bone=None):
+		# a knob's pieces' vertices (or those of one finish or bone) in its own
+		# plan: across and up the face from its hinge, and out, inches
+		case = self.out[name]
+		u0, v0, _ = case["hinge"]
+		return [(u - u0, v0 - v, w) for p in case["pieces"] if (finish is None or p["finish"] == finish) and (bone is None or p["bone"] == bone)
+			for u, v, w in p["vertices"]]
+
+	def lines(self, name, joint=None):
+		case = self.out[name]
+		u0, v0, _ = case["hinge"]
+		return [[(u - u0, v0 - v, w) for u, v, w in line] for l in case["legends"] if joint is None or l["joint"] == joint for line in l["lines"]]
+
+	def test_a_wedge_narrows_to_its_nose_along_the_pointer_its_slot_inside_it(self):
+		r = 0.3
+		body = [(x, y) for x, y, w in self.plan("wedge", "grey")]
+		self.assertAlmostEqual(max(y for x, y in body), r, 4, "its nose reaches the radius along the pointer")
+		self.assertAlmostEqual(min(y for x, y in body), -r, 4, "its back the radius behind")
+		self.assertTrue(0.78 * r < max(abs(x) for x, y in body) <= 0.8 * r + 1e-6, "0.8 of it across")
+		# narrower toward the nose: its half width at 0.85 of the radius out under 0.27 of it
+		ring = sorted({(round(x, 6), round(y, 6)) for x, y in body}, key=lambda p: math.atan2(p[1], p[0]))
+		def half(at):
+			widths = []
+			for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
+				if (y0 - at) * (y1 - at) <= 0 and y0 != y1:
+					widths.append(abs(x0 + (x1 - x0) * (at - y0) / (y1 - y0)))
+			return max(widths)
+		self.assertLess(half(0.85 * r), 0.27 * r)
+		slot = [(x, y) for x, y, w in self.plan("wedge", "black")]
+		self.assertTrue(slot)
+		for x, y in slot:
+			self.assertLessEqual(abs(x), half(y) + 1e-6, f"the slot's corner {x:.3f}, {y:.3f} inside the wedge")
+		for line in self.lines("wedge"):
+			for x, y, w in line:
+				self.assertLessEqual(abs(x), 0.2 * r + 1e-6, "its outline inside the slot")
+
+	def test_a_bar_knob_stands_a_bar_across_a_low_base_its_slot_along_the_bar(self):
+		r = 0.35
+		pieces = self.out["bar"]["pieces"]
+		base, bar = [p for p in pieces if p["finish"] == "grey"]
+		u0, v0, _ = self.out["bar"]["hinge"]
+		self.assertAlmostEqual(max(w for u, v, w in base["vertices"]), 0.5 * 0.35, 4, "the base 0.35 of the knob's height")
+		self.assertAlmostEqual(max(math.hypot(u - u0, v - v0) for u, v, w in base["vertices"]), r, 4)
+		self.assertAlmostEqual(max(w for u, v, w in bar["vertices"]), 0.5, 4, "the bar the knob's full height")
+		self.assertAlmostEqual(max(abs(u - u0) for u, v, w in bar["vertices"]), 0.21 * r, 4, "0.42 of the radius wide")
+		self.assertAlmostEqual(max(abs(v - v0) for u, v, w in bar["vertices"]), r, 4, "across the whole knob along the pointer")
+		for x, y, w in self.plan("bar", "black"):
+			self.assertLessEqual(abs(x), 0.125 * r + 1e-6, "the slot within the bar's top")
+			self.assertGreaterEqual(w, 0.5 - 1e-6)
+
+	def test_an_arrow_points_out_in_a_black_notch_inside_the_grooves(self):
+		for name, pointer in (("arrow", (0, 1)), ("turned", (1, 0))):
+			r, inside = 0.2, 0.18
+			notch = self.plan(name, "black")
+			self.assertTrue(notch, name)
+			for x, y, w in notch:
+				self.assertLessEqual(math.hypot(x, y), inside + 1e-6, f"{name}: the notch's corner inside the grooves")
+				self.assertGreaterEqual(x * pointer[0] + y * pointer[1], 0.15 * r - 1e-6, name)
+			# the arrow's tip, the farthest point out along the pointer, on its
+			# shaft's line, the barbs behind it either side
+			points = [(x * pointer[0] + y * pointer[1], x * pointer[1] - y * pointer[0]) for line in self.lines(name) for x, y, w in line]
+			tip = max(points)
+			self.assertAlmostEqual(tip[1], 0, 6, name)
+			self.assertAlmostEqual(tip[0], 0.76 * r, 6, f"{name}: the tip out toward the rim, not back toward the middle")
+			self.assertAlmostEqual(min(points)[0], 0.28 * r, 6, name)
+			barbs = [p for p in points if abs(p[1]) > 1e-6]
+			self.assertEqual(len(barbs), 2, name)
+			self.assertTrue(all(p[0] < tip[0] - 0.1 * r for p in barbs), name)
+
+	def test_a_line_runs_out_to_the_rim_on_the_cap_or_a_collars_top(self):
+		(line,) = self.lines("line")
+		self.assertEqual([(round(x, 6), round(y, 6), round(w, 6)) for x, y, w in line], [(0, round(0.2 * 0.3, 6), 0.506), (0, round(0.92 * 0.3, 6), 0.506)])
+		(line,) = self.lines("collar")
+		self.assertAlmostEqual(line[0][1], 0.45 + 0.05 * 0.8, 6, "starting a twentieth of the radius outside the collar's 0.45 in hole")
+		self.assertAlmostEqual(line[1][1], 0.92 * 0.8, 6)
+		self.assertAlmostEqual(line[0][2], 0.5 + 0.3 + 0.006, 6, "on the collar's top")
+
+	def test_a_dot_is_painted_near_the_rim(self):
+		(dot,) = self.lines("dot")
+		self.assertEqual(dot[0], dot[-1], "closed")
+		middle = (sum(x for x, y, w in dot[:-1]) / (len(dot) - 1), sum(y for x, y, w in dot[:-1]) / (len(dot) - 1))
+		self.assertAlmostEqual(middle[0], 0, 6)
+		self.assertAlmostEqual(middle[1], 0.7 * 0.22, 6)
+		for x, y, w in dot:
+			self.assertAlmostEqual(math.hypot(x - middle[0], y - middle[1]), 0.012, 6)
+
+	def test_a_tab_stands_past_the_rim_with_its_outline_along_it(self):
+		r = 0.17
+		disc, tab = [p for p in self.out["tab"]["pieces"]]
+		u0, v0, _ = self.out["tab"]["hinge"]
+		self.assertAlmostEqual(max(v0 - v for u, v, w in tab["vertices"]), 1.5 * r, 6, "out past the rim to 1.5 of the radius")
+		self.assertAlmostEqual(min(v0 - v for u, v, w in tab["vertices"]), 0, 6, "from the middle")
+		self.assertAlmostEqual(max(abs(u - u0) for u, v, w in tab["vertices"]), 0.175 * r, 6)
+		self.assertAlmostEqual(max(w for u, v, w in tab["vertices"]), 0.5, 6, "as tall as the cap")
+		(outline,) = self.lines("tab")
+		ys = [y for x, y, w in outline]
+		self.assertAlmostEqual((max(ys) + min(ys)) / 2, 0.8 * r, 6)
+		self.assertAlmostEqual(max(ys) - min(ys), 2 * (0.55 + 0.09) * r, 6)
+
+	def test_none_leaves_the_cap_bare_and_a_ridge_is_still_the_default(self):
+		self.assertEqual([p["finish"] for p in self.out["none"]["pieces"]], ["grey"])
+		self.assertEqual(self.out["none"]["legends"], [])
+		cap, ridge = self.out["ridge"]["pieces"]
+		u0, v0, _ = self.out["ridge"]["hinge"]
+		self.assertAlmostEqual(max(w for u, v, w in ridge["vertices"]), 0.53, 6)
+		self.assertAlmostEqual(max(v0 - v for u, v, w in ridge["vertices"]), 0.9 * 0.25, 6)
+		self.assertEqual(self.out["ridge"]["legends"], [])
+
+	def test_a_skirt_may_be_scalloped(self):
+		skirt = self.out["skirt"]["pieces"][0]
+		u0, v0, _ = self.out["skirt"]["hinge"]
+		radii = sorted({round(math.hypot(u - u0, v - v0), 5) for u, v, w in skirt["vertices"]})
+		self.assertEqual(radii, [0.38, 0.42])
+		self.assertEqual(len(skirt["vertices"]), 2 * 4 * 12)
+		self.assertAlmostEqual(max(w for u, v, w in skirt["vertices"]), 0.15, 6)
+
+	def test_an_inner_knob_takes_its_own_mark_riding_it(self):
+		slot = self.plan("inner", "black", "inner_inner")
+		self.assertTrue(slot, "a black slot on the inner knob, riding its joint")
+		self.assertTrue(all(abs(w - 0.755) < 1e-6 for x, y, w in slot if w > 0.751), "on its cap, 0.25 in over the outer's")
+		self.assertTrue(all(math.hypot(x, y) < 0.24 for x, y, w in slot))
+		self.assertEqual(len(self.lines("inner", "inner_inner")), 1, "its outline riding it")
+		self.assertEqual(len(self.lines("inner", "knob_inner")), 1, "and the outer's riding the outer")
 
 
 WINDOW = r"""

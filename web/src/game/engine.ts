@@ -1886,9 +1886,11 @@ let seat_armed=true;
 // second, up with the right button and down with the left, and the eye rides the bucket, the design eye
 // (layout.eye) at the travel's middle. The pilot raises it to see past the HUD's video box to the AOA indexer
 // (#336). The travel is the cockpit build's (seat_bucket's keys); a full stroke in 6 s is a guess, no source
-// giving the motor's speed.
-const SEAT_RATE=1/3, SEAT_RUN=1;   // the bucket's travel a second, on its -1 to 1, and a click's run, seconds
-let seat_lift=0, seat_aim=0, seat_fit=0, seat_clock=0;   // where the bucket stands and where its motor is taking it, -1 lowest to 1 highest; where the HUD was last fitted from; the glance it last moved at
+// giving the motor's speed. A flight starts with the bucket a third of the way up (SEAT_START), the eye 1 in
+// (25 mm) over the design eye: over the nose the glareshield then leaves 12° below the horizon in view, not 8°,
+// and the bow's lower edge stands 7° above it, not 11° (the user's choice, 2026-12-17).
+const SEAT_RATE=1/3, SEAT_RUN=1, SEAT_START=1/3;   // the bucket's travel a second, on its -1 to 1, a click's run, seconds, and where a flight starts it
+let seat_lift=SEAT_START, seat_aim=SEAT_START, seat_fit=0, seat_clock=0;   // where the bucket stands and where its motor is taking it, -1 lowest to 1 highest; where the HUD was last fitted from; the glance it last moved at
 // seat_rise: metres the bucket stands above the middle at the top of its travel
 function seat_rise(){ const k=(PIT_NEW_POINTS as any)?.joints?.seat_bucket?.keys; return k?k[k.length-1][1]:0; }
 // seat_move runs the bucket's motor dt seconds toward its aim and stands the eye of g on it; whether it has come
@@ -5420,6 +5422,7 @@ function pit_new_attach(g){ const x=g.userData.exterior, stock=pit_new_stock; if
 		return pit_new.glows.get(key); };
 	pit_new.fitted=pit_fit(root,PIT_NEW_POINTS,ink,glow); pit_new.root=root;
 	root.traverse(o=>{ if(o.isMesh){ const lit=o.name.startsWith("lamp_"); o.castShadow=!lit; o.receiveShadow=!lit; o.userData.modelmesh=true; } });   // a lamp's glow neither casts nor takes a shadow
+	root.traverse(o=>{ if(!o.isMesh) return; for(const m of [o.material].flat()) if(m&&m.aoMap&&!mirror_mats.includes(m)){ m.envMap=mirror_env&&mirror_env.texture; m.needsUpdate=true; mirror_mats.push(m); } });   // the panels reflect the sky as the glass and mirrors do, from the same map, each finish by its own roughness and metalness, shadowed by the occlusion its surface map carries (model.ts occlude)
 	for(const n of ["cockpit","cockpit_canopy","pilot"]) x.object.getObjectByName(n)?.traverse(c=>{ c.userData.simple=true; });   // the simple cockpit (its mirrors and chart light ride the canopy) and pilot, which first person hides
 	x.object.traverse(o=>{ if(o.isMesh&&[o.material].flat().some(m=>m&&m.userData.glass)) o.castShadow=false; });   // the glass lets the sun through
 	const eye=(PIT_NEW_POINTS as any).cockpit?.eye??x.points.eye; if(eye){ g.userData.eye={ x:eye[0], y:eye[1] }; g.userData.design={ ...g.userData.eye }; }   // the design eye (layout.eye) in our exterior's frame, as the cockpit's build last read it, and the eye the seat's bucket stands where it is (seat_move)
@@ -8305,11 +8308,11 @@ const CHASE_NEAR=14, CHASE_FAR=5000;   // the chase camera's distance: no nearer
 let buffet_env=0;   // low-passed buffet intensity (#234): the seat cue's shared envelope — the camera writes it each frame, draw_hud reads it
 const PIT_REST=-8*D2R;   // the cockpit view's resting head pitch: from the design eye the waterline runs through the upper HUD; a pilot's head rests a few degrees down, looking through the HUD's glass, so the helmet blanks there. head_el is the look relative to it
 // The eyes glance PIT_GLANCE below the head at 1x, so the cockpit view's 58° frames the HUD whole above and both
-// DDIs whole, their bottom pushbuttons too, below (from the design eye the glass runs +9° to -13° and the DDIs'
-// bezels to -45°), while the head and the helmet stay on the HUD. Zooming in looks where the head looks: the
-// glance has gone by PIT_FOCUS, so the HUD is never zoomed off the top. gaze eases the glance away while the
-// padlock holds, so the eyes and the helmet are both on its point.
-const PIT_GLANCE=-9*D2R, PIT_FOCUS=1.5;
+// DDIs whole, their bottom pushbuttons too, below, from the eye the seat starts at (SEAT_START, 1 in over the
+// design eye, which lowers the DDIs 2° from it), while the head and the helmet stay on the HUD. Zooming in looks
+// where the head looks: the glance has gone by PIT_FOCUS, so the HUD is never zoomed off the top. gaze eases the
+// glance away while the padlock holds, so the eyes and the helmet are both on its point.
+const PIT_GLANCE=-11*D2R, PIT_FOCUS=1.5;
 let gaze=1;
 // pit_glance: how far below the head the cockpit view's eyes look now, radians (negative, down).
 function pit_glance(){ return PIT_GLANCE*THREE.MathUtils.clamp((PIT_FOCUS-view_zoom)/(PIT_FOCUS-1),0,1)*gaze; }
@@ -12084,7 +12087,7 @@ function reset_ownship(){
 	mc_switch="norm"; Object.assign(bit,avionics.fresh()); Object.assign(bit_state,{ level:"", select:false, post:1, page:0 }); display_test.on=false; ufc_test.at=-Infinity; ownship.torn=false;   // both mission computers on, nothing in test (#95, #96)
 	fuel_dump=false; secured[0]=secured[1]=cold_start;   // a fresh jet spawns with the dump off and both engines fuelled (#54), or cold and dark with both throttles at OFF (#133)
 	parking=parked; pulled=false;   // the parking brake set at a parked spot (#133), off everywhere else
-	seat_armed=true; canopy_gone=false; cranked=false; seat_lift=seat_aim=0;   // ...the seat armed, its bucket at the middle of its travel and its canopy on (#112, #113, #336)
+	seat_armed=true; canopy_gone=false; cranked=false; seat_lift=seat_aim=SEAT_START;   // ...the seat armed, its bucket where a flight starts it and its canopy on (#112, #113, #336)
 	antiskid=st!=="carrier"&&st!=="deck"&&!recovery_start();   // the ANTI SKID switch as the pre-flight leaves it: OFF for all carrier operations, a cat shot or a recovery (NATOPS 8.2.3), ON from the field and in the air
 	brake_accumulator=ACCUMULATOR.full; drawn=false;   // a charged brake accumulator, over the 2,600 psi the exterior inspection asks (NATOPS 7.1.2)
 	Object.assign(sensors,SENSORS);   // the sensor panel's FLIR, LTD/R and LST/NFLR as the pre-flight leaves them
@@ -14823,7 +14826,7 @@ function net_event(e){ const slot=Number(e.slot);
 		break; }
 	case "respawn": fallen.delete(slot);
 		if(net&&slot===net.slot){ if(net_waiting) views_fresh();   // a joust's match starts here, in the flight already running (#138)
-			ownship.fate=undefined; ownship.intact=false; own_killer=""; own_wreck=0; ejected=false; eject_flag=false; seat_armed=true; canopy_gone=false; cranked=false; seat_lift=seat_aim=0;   // the last life's end goes with it: kept, it named every later death, and the seat stayed fired and the canopy gone. A handle still held, pulled before the match began, would eject the fresh jet on its first sample
+			ownship.fate=undefined; ownship.intact=false; own_killer=""; own_wreck=0; ejected=false; eject_flag=false; seat_armed=true; canopy_gone=false; cranked=false; seat_lift=seat_aim=SEAT_START;   // the last life's end goes with it: kept, it named every later death, and the seat stayed fired and the canopy gone. A handle still held, pulled before the match began, would eject the fresh jet on its first sample
 			regrant(); ownship.rounds=MAGAZINE; ownship.msl=magazine(); ownship.amraam=stores_amraams(ownship.loadout||loadout()).length;   // a fresh jet, its granted stores and full magazines, as the server rearms it: before flight_push, which trims the jet for the stores aboard
 			apply_own_state(arrival(e.state)); flight_push(); crash_t=0; ownship.group.visible=true; net_waiting=false; latch(false,"auto");
 			rearm_order(ownship); dispenser_fill(ownship); update_rails(ownship, ownship.msl); systems_fresh(true); Object.assign(hmd,helmet.fresh(true,hmd.error,hmd.direction)); }   // in a joust the match-starting double-respawn releases the waiting room

@@ -145,6 +145,58 @@ def disc(centre, right, up, normal, radius, depth, sides=20):
 	return prism(ring, centre, normal.normalized(), depth)
 
 
+def circle(radius, sides=48):
+	# a closed polyline round a middle at radius, (across, up) pairs: a ring
+	# painted round a control (Cockpit.legend strokes)
+	return [(radius * math.cos(2 * math.pi * k / sides), radius * math.sin(2 * math.pi * k / sides)) for k in range(sides + 1)]
+
+
+def stadium(length, radius, steps=8):
+	# a closed polyline round a slot's middle: straight sides length either
+	# side of it along up, radius out to either side, its ends half circles
+	# (Cockpit.legend strokes)
+	out = []
+	for end in (1, -1):
+		for k in range(steps + 1):
+			a = math.pi * k / steps
+			out.append((end * radius * math.cos(a), end * (length + radius * math.sin(a))))
+	return out + [out[0]]
+
+
+def tapered(right, up, normal, radius, steps=12):
+	# a wedge knob's outline, a teardrop narrowing along up (its pointer): its
+	# back a circle 0.8 of radius round a point 0.2 of it back, its nose a
+	# circle 0.3 of it round a point 0.7 of it out, the two joined along their
+	# outer tangents, so it reaches radius either way along up and 0.8 of it
+	# across; counter-clockwise seen from where normal points
+	back, nose = (-0.2 * radius, 0.8 * radius), (0.7 * radius, 0.3 * radius)
+	# the tangents touch both circles where their outward normals turn this far
+	# from up
+	turn = math.acos((back[1] - nose[1]) / (nose[0] - back[0]))
+	outline = []
+	for (centre, r), start, sweep in ((nose, turn, -2 * turn), (back, -turn, -(2 * math.pi - 2 * turn))):
+		for k in range(steps + 1):
+			a = start + sweep * k / steps   # from up toward right
+			outline.append(right * (r * math.sin(a)) + up * (centre + r * math.cos(a)))
+	if right.cross(up).dot(normal) < 0:
+		outline.reverse()
+	return outline
+
+
+def fluted(right, up, normal, radius, depth, count):
+	# a fluted knob's outline: count lands at radius, each half its pitch,
+	# between grooves depth deep, each three tenths of it with flanks a tenth
+	# of it either side, counter-clockwise seen from where normal points
+	outline = []
+	for k in range(count):
+		for share, r in ((0.0, radius), (0.5, radius), (0.6, radius - depth), (0.9, radius - depth)):
+			a = 2 * math.pi * (k + share) / count
+			outline.append(right * (r * math.cos(a)) + up * (r * math.sin(a)))
+	if right.cross(up).dot(normal) < 0:
+		outline.reverse()
+	return outline
+
+
 def facing(vertices, faces, outward):
 	# each face turned so its normal points along outward(its centre)
 	result = []
@@ -255,7 +307,7 @@ def button(c, name, face, at, radius, proud, travel, drive, finish="black"):
 	c.grip(name, face.at(*at, proud), radius * INCH)
 
 
-def knob(c, name, face, at, radius, proud, turn, drive, positions=None, sides=20, skirt=None, finish="grey", slide=None, centre=None, inner=None, crank=None, paddle=None, rim=None, detents=None, well=False):
+def knob(c, name, face, at, radius, proud, turn, drive, positions=None, sides=20, skirt=None, finish="grey", slide=None, centre=None, inner=None, crank=None, paddle=None, rim=None, detents=None, well=False, flutes=None, pointer_kind=None, group="panel", shape=None):
 	# a knob turning about its shaft, square to the face: turn radians
 	# clockwise as the pilot sees it over its drive's travel, smooth or in
 	# positions detents (keys from 0 to positions - 1); a pointer ridge on
@@ -267,7 +319,10 @@ def knob(c, name, face, at, radius, proud, turn, drive, positions=None, sides=20
 	# smaller knob on the same shaft standing out of it, turning on its own;
 	# detents (degrees clockwise from up as the pilot sees it, one a position
 	# in turning order) where each position points, read off the legends
-	# round it: its pointer built at the first, each key the turn to its own
+	# round it: its pointer built at the first, each key the turn to its own.
+	# flutes (count, depth inches) its side fluted, shape and pointer_kind
+	# its body and the mark in place of the ridge (cap()); a skirt's third
+	# item (count, depth inches) scallops its side
 	hinge = face.at(*at)
 	parent = "fixed"
 	start = 0.0
@@ -289,10 +344,14 @@ def knob(c, name, face, at, radius, proud, turn, drive, positions=None, sides=20
 	else:
 		c.joint(name, hinge, "rotate", face.normal, drive, [[0, 0], [1, -turn]], parent=parent, smooth=True)
 	if skirt:
-		c.piece("cockpit", disc(hinge, face.across, -face.down, face.normal, skirt[0] * INCH, skirt[1] * INCH, sides), name, finish)
-	c.piece("cockpit", disc(hinge, face.across, -face.down, face.normal, radius * INCH, proud * INCH, sides), name, finish)
-	c.piece("cockpit", slab(hinge + face.normal * (proud * INCH) + pointer * (radius * 0.45 * INCH), beside, pointer, face.normal,
-		radius * 0.18 * INCH, radius * 0.9 * INCH, 0.03 * INCH), name, finish)
+		if len(skirt) > 2:
+			# a scalloped skirt: (count, depth inches) round its side
+			count, depth = skirt[2]
+			c.piece("cockpit", prism(fluted(face.across, -face.down, face.normal, skirt[0] * INCH, depth * INCH, count), hinge, face.normal.normalized(), skirt[1] * INCH), name, finish)
+		else:
+			c.piece("cockpit", disc(hinge, face.across, -face.down, face.normal, skirt[0] * INCH, skirt[1] * INCH, sides), name, finish)
+	cap(c, name, hinge, face, pointer, beside, radius, proud, finish, sides, flutes, shape, pointer_kind, group,
+		lift=rim["height"] if rim else 0.0, hole=rim["inner"] if rim else 0.0)
 	hole = inner["radius"] if inner else rim["inner"] if rim else 0
 	if hole:
 		# the cap's middle is another part's (an inner knob, a button in the collar): the grip on the cap's ring
@@ -335,10 +394,107 @@ def knob(c, name, face, at, radius, proud, turn, drive, positions=None, sides=20
 	if inner:
 		top = hinge + face.normal * (proud * INCH)
 		c.joint(inner["name"], top, "rotate", face.normal, f"cockpit.{inner['name']}", [[0, 0], [1, -math.radians(inner.get("turn", 270))]], parent=parent, smooth=True)
-		c.piece("cockpit", disc(top, face.across, -face.down, face.normal, inner["radius"] * INCH, inner["proud"] * INCH, sides), inner["name"], inner.get("finish", finish))
-		c.piece("cockpit", slab(top + face.normal * (inner["proud"] * INCH) - face.down * (inner["radius"] * 0.45 * INCH), face.across, -face.down, face.normal,
-			inner["radius"] * 0.18 * INCH, inner["radius"] * 0.9 * INCH, 0.03 * INCH), inner["name"], inner.get("finish", finish))
+		cap(c, inner["name"], top, face, -face.down, face.across, inner["radius"], inner["proud"], inner.get("finish", finish), sides,
+			inner.get("flutes"), None, inner.get("pointer"), group)
 		c.grip(inner["name"], top + face.normal * (inner["proud"] * INCH), inner["radius"] * INCH)
+
+
+def ringed(c, face, part, group):
+	# a ring painted on the face round a toggle's pivot or a knob's shaft,
+	# lit with its module's legends: part's ring [radius, the capitals'
+	# height whose stroke it is drawn in], inches
+	if "ring" in part:
+		radius, height = part["ring"]
+		c.legend("", face.at(*part["at"], 0.01), face.normal, height * INCH, group, "fixed", face.across, strokes=[circle(radius * INCH)])
+
+
+def cap(c, name, hinge, face, pointer, beside, radius, proud, finish, sides, flutes=None, shape=None, mark=None, group="panel", lift=0.0, hole=0.0):
+	# A knob's body standing proud inches from hinge on the face, riding the
+	# joint name, and the mark on it saying where it points (pointer and
+	# beside the face's unit vectors along and across the mark at its drive's
+	# 0). shape None a round cap (flutes (count, depth inches) its side in
+	# lands and grooves, the cap's edge toothed), "wedge" a teardrop narrowing
+	# to a nose along the pointer (tapered()), "bar" a raised bar across a low
+	# round base. mark None a raised ridge; "slot" a black slot from near the
+	# middle to the rim, its white outline painted in it; "arrow" a black notch
+	# inside the rim holding a white arrow; "line" a white line painted out to
+	# the rim; "dot" a white dot near the rim; "tab" a tab standing past the
+	# rim, its outline painted along it; "none" nothing. Each painted mark is a
+	# legend in group's ink riding the knob, in the 0.12 in legends' stroke,
+	# lift inches over the cap (a collar's top, whose hole inches across the
+	# middle a line starts outside)
+	r = radius * INCH
+	normal = face.normal.normalized()
+	top = hinge + normal * (proud * INCH)
+	surface = top + normal * (lift * INCH)   # where a line or a dot is painted
+	joint = name if name in c.hinges else "fixed"
+	# a legend's up (its normal across its right, beside) is the pointer, a
+	# face's down being its across across its normal: the marks are drawn
+	# with the pointer up
+	def paint(at, lines):
+		c.legend("", at + normal * (0.006 * INCH), face.normal, 0.12 * INCH, group, joint, beside, strokes=lines)
+	inside = r   # how far out along the pointer the cap's top stays whole across a mark's width
+	if shape == "wedge":
+		c.piece("cockpit", prism(tapered(beside, pointer, normal, r), hinge, normal, proud * INCH), name, finish)
+		width = 0.4
+	elif shape == "bar":
+		c.piece("cockpit", disc(hinge, face.across, -face.down, face.normal, r, proud * 0.35 * INCH, sides), name, finish)
+		c.piece("cockpit", slab(hinge, beside, pointer, normal, r * 0.42, r * 2, proud * INCH), name, finish)
+		width = 0.25
+	elif shape is None:
+		if flutes:
+			count, depth = flutes
+			c.piece("cockpit", prism(fluted(face.across, -face.down, face.normal, r, depth * INCH, count), hinge, normal, proud * INCH), name, finish)
+			inside = r - depth * INCH
+		else:
+			c.piece("cockpit", disc(hinge, face.across, -face.down, face.normal, r, proud * INCH, sides), name, finish)
+		width = 0.57
+	else:
+		raise ValueError(f"knob {name}: shape {shape} is none of wedge, bar")
+	if mark == "slot":
+		# from 0.05 to 0.85 of the radius out, its corners inside a fluted
+		# cap's grooves, a wedge's nose and a bar's top
+		middle = top + pointer * (r * 0.45)
+		c.piece("cockpit", slab(middle, beside, pointer, normal, r * width, r * 0.8, 0.005 * INCH), name, "black")
+		paint(middle, [stadium(r * 0.25, r * width * 0.184)])
+	elif mark == "arrow":
+		# the notch from 0.15 of the radius out to 0.85, as wide as stays
+		# inside the grooves, up to 0.6 of the radius; the arrow pointing out
+		half = min(r * 0.3, math.sqrt(max(inside ** 2 - (r * 0.85) ** 2, 0.0)))
+		middle = top + pointer * (r * 0.5)
+		c.piece("cockpit", slab(middle, beside, pointer, normal, half * 2, r * 0.7, 0.005 * INCH), name, "black")
+		paint(middle, [[(0, -r * 0.22), (0, r * 0.26)], [(-half * 0.6, r * 0.06), (0, r * 0.26), (half * 0.6, r * 0.06)]])
+	elif mark == "line":
+		start = max(0.2, hole / radius + 0.05) * r
+		paint(surface, [[(0, start), (0, r * 0.92)]])
+	elif mark == "dot":
+		paint(surface + pointer * (r * 0.7), [circle(0.012 * INCH, 12)])
+	elif mark == "tab":
+		# a fin as tall as the cap from its middle to 1.5 of its radius out
+		c.piece("cockpit", slab(hinge + pointer * (r * 0.75), beside, pointer, normal, r * 0.35, r * 1.5, proud * INCH), name, finish)
+		paint(top + pointer * (r * 0.8), [stadium(r * 0.55, r * 0.09)])
+	elif mark is None:
+		c.piece("cockpit", slab(top + pointer * (r * 0.45), beside, pointer, normal, r * 0.18, r * 0.9, 0.03 * INCH), name, finish)
+	elif mark != "none":
+		raise ValueError(f"knob {name}: pointer {mark} is none of slot, arrow, line, dot, tab, none")
+
+
+def smoothed(o):
+	# An object's faces shaded smooth but across edges turning more than 46
+	# degrees (a box's corners, a cap's rim, a hexagon's), so the round parts
+	# read round, an eight-sided tube's 45 degrees a face included, where flat
+	# faces showed each facet; each corner's normal weighted by its faces'
+	# areas, so a broad face beside a narrow one across a smooth edge stays
+	# flat and the narrow one takes the turn
+	mesh = o.data
+	mesh.set_sharp_from_angle(angle=math.radians(46))   # in Blender 5 this shades every face smooth too
+	weighted = o.modifiers.new("weighted", "WEIGHTED_NORMAL")
+	weighted.mode = "FACE_AREA"
+	weighted.keep_sharp = True
+	with bpy.context.temp_override(object=o, active_object=o):
+		bpy.ops.object.modifier_apply(modifier=weighted.name)
+	if not mesh.has_custom_normals:
+		raise RuntimeError(f"{o.name}: the area-weighted normals did not apply")
 
 
 def toward(face, point):
@@ -354,7 +510,8 @@ def toggle(c, name, face, at, positions, throw, drive, length=0.55, horizontal=F
 	# a toggle switch: its bat swings about a pivot on the face, up and down
 	# (or across, horizontal) throw radians each side of the middle over its
 	# positions, listed first-up (or first-left); a round boss at its foot,
-	# and where bezel gives a radius, a bright ring round a dark well
+	# the bat and its tip bare metal, and where bezel gives a radius, a bright
+	# ring round a dark well
 	hinge = face.at(*at)
 	if bezel:
 		c.piece("cockpit", disc(hinge, face.across, -face.down, face.normal, bezel * INCH, 0.03 * INCH, 24), finish="grey")
@@ -367,8 +524,8 @@ def toggle(c, name, face, at, positions, throw, drive, length=0.55, horizontal=F
 	steps = [sense * (throw - 2 * throw * k / (positions - 1)) for k in range(positions)] if positions > 1 else [0]
 	c.joint(name, hinge, "rotate", axis, drive, [[k, s] for k, s in enumerate(steps)], positions=positions)
 	c.piece("cockpit", disc(hinge, face.across, -face.down, face.normal, 0.22 * INCH, 0.06 * INCH, 12))
-	c.piece("cockpit", cylinder(hinge, face.normal, 0.08 * INCH, length * INCH, 8), name)
-	c.piece("cockpit", cylinder(hinge + face.normal * (length * INCH), face.normal, 0.12 * INCH, 0.1 * INCH, 10), name)
+	c.piece("cockpit", cylinder(hinge, face.normal, 0.08 * INCH, length * INCH, 8), name, "metal")
+	c.piece("cockpit", cylinder(hinge + face.normal * (length * INCH), face.normal, 0.12 * INCH, 0.1 * INCH, 10), name, "metal")
 	c.grip(name, face.at(*at, length + 0.05), 0.16 * INCH)
 
 
@@ -721,18 +878,23 @@ class Cockpit:
 			return
 		self.grips[name] = {"centre": exported(centre - self.hinges[on or name]), "radius": round(radius, 5), **({"on": on} if on else {})}
 
-	def legend(self, text, centre, normal, height, group, joint="fixed", right=None, light=None):
+	def legend(self, text, centre, normal, height, group, joint="fixed", right=None, light=None, strokes=None):
 		# right, where given, is the face's own across (a console's or a
 		# turned module's text runs along its rows, not level); light, where
 		# given, a lamp (name, colour) the legend lights with: a push light's
-		# legend, drawn in its group's ink and, lit, in the lamp's colour
+		# legend, drawn in its group's ink and, lit, in the lamp's colour;
+		# strokes, where given, a mark painted in place of text (a ring round
+		# a control, a pointer's outline): polylines of points (across, up)
+		# from centre, metres, written in capitals' heights and drawn in their
+		# stroke
 		if right is None:
 			right, up = frame(normal)
 		else:
 			right = (right - normal * right.dot(normal)).normalized()
 			up = normal.normalized().cross(right)
+		height = round(height, 5)   # as written: a mark's strokes are in it
 		self.legends.append({"text": text, "at": exported(centre - self.hinges[joint]), "right": exported(right), "up": exported(up),
-			"height": round(height, 5), "group": group, "joint": joint})
+			"height": height, "group": group, "joint": joint, **({"strokes": [[[round(x / height, 4), round(y / height, 4)] for x, y in line] for line in strokes]} if strokes else {})})
 		if light:
 			if light["colour"] not in LAMPS:
 				raise ValueError(f"legend {text}: lamp {light['name']}'s colour {light['colour']} is none of {LAMPS}")
@@ -789,6 +951,8 @@ class Cockpit:
 			obj = bpy.data.objects.new(MESHES[material], mesh)
 			bpy.context.scene.collection.objects.link(obj)
 			obj.parent = rig
+			if material == "cockpit":
+				smoothed(obj)   # the combiner's panes, the screens and the lenses flat, as built
 			self.meshes[material] = (obj, finishes)
 			for bone in sorted(set(owners)):
 				group = obj.vertex_groups.new(name=bone)
@@ -1167,10 +1331,12 @@ def panel(c, layout):
 				knob(c, joint, face, part["at"], part["radius"], part.get("proud", 0.4), math.radians(part.get("turn", 270)), drive,
 					positions=part.get("positions"), sides=part.get("sides", 20), skirt=part.get("skirt"), finish=part.get("finish", "grey"),
 					slide=part.get("slide"), centre=part.get("centre"), inner=part.get("inner"), crank=part.get("crank"), paddle=part.get("paddle"), rim=part.get("rim"),
-					detents=part.get("detents"), well=part.get("sunk", 0) > 0)
+					detents=part.get("detents"), well=part.get("sunk", 0) > 0, flutes=part.get("flutes"), pointer_kind=part.get("pointer"), group=module.get("group", "panel"), shape=part.get("shape"))
+				ringed(c, face, part, module.get("group", "panel"))
 			elif kind == "toggle":
 				toggle(c, joint, face, part["at"], part["positions"], math.radians(part.get("throw", 20)), drive,
 					length=part.get("length", 0.55), horizontal=part.get("horizontal", False), bezel=part.get("bezel"))
+				ringed(c, face, part, module.get("group", "panel"))
 			elif kind == "guard":
 				guard(c, joint, face, part["at"], *part["size"], part.get("proud", 0.3), math.radians(part.get("open", 90)), drive, part.get("hinge", "top"), part.get("finish", "yellow"), part.get("stripes"), part.get("bars"))
 			elif kind == "lens":
@@ -2299,14 +2465,23 @@ def arch(c, spec):
 	# The windscreen's arch inside the bow (layout.panel arch): its aft face
 	# (`finish`) hanging `depth` in inward from the bow, square to the bow's
 	# line in the plane the bow leans in, its inner face (`flange`) running
-	# straight forward from the face's inner edge, as deep under the glass,
-	# to the glass line (`glass`) and closing up to just inside the glass
-	# there, each leg carried straight down to WL `foot` in the rail; and a
-	# row of domed bolt heads on the inner face `along` its run from the
-	# face, from foot to foot. The canopy's bow frame lies on its face while
-	# the canopy is shut (bow())
+	# forward from the face's inner edge along the glass, to the glass line
+	# (`glass`) as deep under the glass there where the arch's inward runs
+	# level (the legs), and where it points down (the crown) `crown` run
+	# inches forward of the bow along the glass, `crown` depth under it,
+	# between the two over `crown` blend (the inward's downward share), and
+	# closing up to just inside the glass there, each leg carried straight
+	# down to WL `foot` in the rail; and a row of domed bolt heads on the
+	# inner face `along` its run from the face, from foot to foot. The
+	# canopy's bow frame lies on its face while the canopy is shut (bow())
 	bow, glass, ends, lean, inwards = bowline(spec)
 	depth, inset, sunk = spec["depth"] * INCH, spec["inset"] * INCH, 0.06 * INCH
+	crown = spec["crown"]
+	under, reach, (level, down) = crown["depth"] * INCH, crown["run"] * INCH, crown["blend"]
+	if not 2 * inset < under <= depth:
+		raise ValueError(f"the arch's inner face reaches {crown['depth']} in under the glass at the crown: it must lie between twice the inset and the depth")
+	if not 0 < crown["run"]:
+		raise ValueError(f"the arch's inner face runs {crown['run']} in forward of the bow at the crown: it must run forward")
 	faces, flanges, row = [], [], []
 	for i, p in enumerate(bow):
 		inward = inwards[i]
@@ -2314,11 +2489,16 @@ def arch(c, spec):
 		faces.append([outer, inner, inner - lean * sunk, outer - lean * sunk])
 		# the inner face's solid starts just forward of the face's slab, so the
 		# two never share a face the exporter would take for a duplicate; seen
-		# from the seat its inner side, running straight forward, shows past
-		# the face's inner edge
+		# from the seat its inner side, running forward, shows past the face's
+		# inner edge
 		back = lean * (sunk + 0.01 * INCH)
-		ahead = glass[i] + inward * depth
-		flanges.append([outer + inward * (2 * inset) - back, inner - back, ahead, glass[i] + inward * (2 * inset)])
+		share = min(max((-inward.z - level) / (down - level), 0.0), 1.0)
+		# where the glass begins: the glass line on the legs, `crown` run
+		# forward of the bow at the crown, along the line between them
+		along = glass[i] - p
+		front = p + along * (1.0 + (reach / along.length - 1.0) * share)
+		ahead = front + inward * (depth + (under - depth) * share)
+		flanges.append([outer + inward * (2 * inset) - back, inner - back, ahead, front + inward * (2 * inset)])
 		row.append((inner - back).lerp(ahead, spec["bolts"]["along"]))
 	c.piece("cockpit", loft(wound(faces, bow)), finish=spec["finish"])
 	c.piece("cockpit", loft(wound(flanges, bow)), finish=spec["flange"])
@@ -3656,27 +3836,13 @@ def painted(baked, names, spec):
 	if woven.any():
 		w = spec["weave"]
 		colour[woven] *= ((1.0 - w["depth"]) + w["depth"] * weave(points[woven], normals[woven], w["pitch"] * INCH, w["groove"]))[:, None]
-	# dust: settled in the hollows (the cavity's shade) and on what faces up,
-	# in patches
-	dust = spec["dust"]
-	up = np.clip(normals[:, 2], 0.0, 1.0)
-	patch = np.clip(0.5 + 0.5 * noise(points, dust["scale"] * INCH, 4), 0.0, 1.0)
-	settled = np.clip((1.0 - cavity) / (1.0 - dust["cavity"]), 0.0, 1.0)
-	amount = dust["amount"] * np.clip(settled + dust["up"] * up * patch, 0.0, 1.0)
+	amount, rub = weathered(points, normals, ids, cavity, edge, names, spec)
 	colour *= 1 - amount[:, None]
-	colour += linear(dust["colour"])[None, :] * amount[:, None]
-	del up, patch, settled, amount
-	# wear: on the convex edges (an edge the cavity's rays leave open) of the
-	# finishes that wear, broken up along the edge
-	wear = spec["wear"]
-	worn = np.isin(ids, [names.index(n) + 1 for n in wear["finishes"] if n in names])
-	convex = edge * np.clip((cavity - wear["open"]) / (1.0 - wear["open"]), 0.0, 1.0)
-	broken = np.clip(0.5 + noise(points, wear["scale"] * INCH, 5), 0.0, 1.0)
-	rub = np.where(worn, wear["amount"] * convex * broken, 0.0)
+	colour += linear(spec["dust"]["colour"])[None, :] * amount[:, None]
 	colour *= 1 - rub[:, None]
-	colour += linear(wear["colour"])[None, :] * rub[:, None]
+	colour += linear(spec["wear"]["colour"])[None, :] * rub[:, None]
 	colour *= (spec["shade"] + (1.0 - spec["shade"]) * occlusion)[:, None]
-	del points, normals, ids, edge, cavity, occlusion, worn, convex, broken, rub
+	del points, normals, ids, edge, cavity, occlusion, amount, rub
 	out = np.zeros(covered.shape + (3,))
 	out[covered] = colour
 	del colour
@@ -3686,6 +3852,68 @@ def painted(baked, names, spec):
 	for start, stop, low, high in finish.bands(len(out), 0):
 		band = out[start:stop]
 		out[start:stop] = np.where(band <= 0.0031308, band * 12.92, 1.055 * np.power(np.clip(band, 0, 1), 1 / 2.4) - 0.055)
+	return out
+
+
+def weathered(points, normals, ids, cavity, edge, names, spec):
+	# Each covered texel's dust and wear, the shares painted() lays their
+	# colours over its paint by and surfaced() their roughness: dust settled
+	# in the hollows (the cavity's shade) and on what faces up, in patches;
+	# wear on the convex edges (an edge the cavity's rays leave open) of the
+	# finishes that wear, broken up along the edge
+	import numpy as np
+	dust = spec["dust"]
+	up = np.clip(normals[:, 2], 0.0, 1.0)
+	patch = np.clip(0.5 + 0.5 * noise(points, dust["scale"] * INCH, 4), 0.0, 1.0)
+	settled = np.clip((1.0 - cavity) / (1.0 - dust["cavity"]), 0.0, 1.0)
+	amount = dust["amount"] * np.clip(settled + dust["up"] * up * patch, 0.0, 1.0)
+	del up, patch, settled
+	wear = spec["wear"]
+	worn = np.isin(ids, [names.index(n) + 1 for n in wear["finishes"] if n in names])
+	convex = edge * np.clip((cavity - wear["open"]) / (1.0 - wear["open"]), 0.0, 1.0)
+	broken = np.clip(0.5 + noise(points, wear["scale"] * INCH, 5), 0.0, 1.0)
+	rub = np.where(worn, wear["amount"] * convex * broken, 0.0)
+	return amount, rub
+
+
+def surfaced(baked, names, spec):
+	# The panels' surface map as glTF reads it (occlusion in red, roughness
+	# in green and metalness in blue, the three in one image; rows from the
+	# atlas's bottom, as Blender keeps them): the occlusion bake softened as
+	# painted() softens it, which the engine shadows the sky's reflection by
+	# (the paint carries it for the diffuse light already), each finish's
+	# roughness and metalness (`surface`), the worn edges rubbed toward
+	# `surface` worn and the dust toward `surface` dust by the shares
+	# painted() lays their colours by
+	import numpy as np
+	import finish
+	surface = spec["surface"]
+	missing = sorted(set(names) - set(surface["roughness"]))
+	if missing:
+		raise ValueError(f"the panels' surface map gives no roughness for the finishes {missing}")
+	codes = np.rint(baked["finish"])
+	where = baked["where"]
+	covered = (codes > 0) & (codes <= len(names))
+	texel = finish.texel_size(where, covered)
+	occlusion = finish.soften(baked["occlusion"], where, covered, texel, sigma=1.5, reach=3)[covered]
+	cavity = finish.soften(baked["cavity"], where, covered, texel, sigma=1.0, reach=2)[covered]
+	points = where[covered].astype(np.float64)
+	ids = codes[covered].astype(np.int64)
+	del texel, where, codes
+	edge = np.clip((1.0 - (2.0 * baked["bevel"][..., 2][covered].astype(np.float64) - 1.0)) / spec["wear"]["edge"], 0.0, 1.0)
+	normals = baked["normal"][covered][:, :3].astype(np.float64)
+	amount, rub = weathered(points, normals, ids, cavity, edge, names, spec)
+	del points, normals, cavity, edge
+	rough = np.array([0.0] + [surface["roughness"][n] for n in names])[ids]
+	metal = np.array([0.0] + [surface["metalness"].get(n, 0.0) for n in names])[ids]
+	rough += (surface["worn"] - rough) * rub
+	rough += (surface["dust"] - rough) * amount
+	del ids, amount, rub
+	out = np.zeros(covered.shape + (3,))
+	out[covered] = np.stack([occlusion, rough, metal], axis=-1)
+	del occlusion, rough, metal
+	out, have = finish.bleed(np.clip(out, 0.0, 1.0, out=out), covered)
+	out[~have] = (1.0, surface["roughness"]["black"], surface["metalness"].get("black", 0.0))
 	return out
 
 
@@ -3764,7 +3992,7 @@ def keyed(o, casters, spec):
 	o.data.attributes["finish"].data.foreach_get("value", finishes)
 	key.add(finishes, sorted(FINISHES))
 	key.add({k: spec[k] for k in ("atlas", "margin", "hidden", "head", "reach", "cavity", "bevel", "samples")}, [list(e) for e in eyes()])
-	key.code(bakes, maps, banded, unwrapped, islands, seen, eyes, texels)
+	key.code(bakes, maps, banded, unwrapped, islands, seen, eyes, texels, smoothed)
 	return key
 
 
@@ -3815,7 +4043,7 @@ def paint(c, folder=None, keys=None):
 	# once, and packed into the model before its folder goes
 	with tempfile.TemporaryDirectory() as made:
 		made = Path(made)
-		for name, make in (("cockpit", painted), ("cockpit_normal", normalled)):
+		for name, make in (("cockpit", painted), ("cockpit_normal", normalled), ("cockpit_surface", surfaced)):
 			pixels = finish.encoded(make(baked, names, spec))
 			Image.fromarray(pixels).save(made / f"{name}.jpg", "JPEG", quality=spec["quality"], subsampling=0)
 			del pixels
@@ -3824,6 +4052,8 @@ def paint(c, folder=None, keys=None):
 		image.pack()
 		normal = bpy.data.images.load(str(made / "cockpit_normal.jpg"))
 		normal.pack()
+		sheen = bpy.data.images.load(str(made / "cockpit_surface.jpg"))
+		sheen.pack()
 	image.name = "cockpit"
 	target.image = image
 	links.new(target.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
@@ -3839,6 +4069,25 @@ def paint(c, folder=None, keys=None):
 	mapped.uv_map = "UVMap"
 	links.new(texture.outputs["Color"], mapped.inputs["Color"])
 	links.new(mapped.outputs["Normal"], nodes["Principled BSDF"].inputs["Normal"])
+	# the surface map: data, its red the occlusion, its green the roughness
+	# and its blue the metalness, which the exporter writes as the material's
+	# occlusion and metallicRoughness, one image, the file as it is (its
+	# occlusion read from the glTF output group's Occlusion input, the one
+	# place the exporter looks for it)
+	sheen.name = "cockpit_surface"
+	sheen.colorspace_settings.name = "Non-Color"
+	texture = nodes.new("ShaderNodeTexImage")
+	texture.image = sheen
+	split = nodes.new("ShaderNodeSeparateColor")
+	links.new(texture.outputs["Color"], split.inputs["Color"])
+	links.new(split.outputs["Green"], nodes["Principled BSDF"].inputs["Roughness"])
+	links.new(split.outputs["Blue"], nodes["Principled BSDF"].inputs["Metallic"])
+	group = bpy.data.node_groups.get("glTF Material Output") or bpy.data.node_groups.new("glTF Material Output", "ShaderNodeTree")
+	if "Occlusion" not in group.interface.items_tree:
+		group.interface.new_socket("Occlusion", in_out="INPUT", socket_type="NodeSocketFloat")
+	output = nodes.new("ShaderNodeGroup")
+	output.node_tree = group
+	links.new(split.outputs["Red"], output.inputs["Occlusion"])
 
 
 def main():

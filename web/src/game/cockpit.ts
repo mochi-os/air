@@ -70,6 +70,7 @@ export interface Legend {
   joint: string
   lamp?: string // a push light's legend: the lamp it lights with, drawn in its group's ink and, lit, in colour
   colour?: string
+  strokes?: number[][][] // a mark painted in place of text (a ring round a control, a pointer's outline): its polylines' points [across, up] in capitals' heights from its middle, drawn in their stroke
 }
 
 export interface Points {

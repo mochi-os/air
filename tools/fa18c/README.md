@@ -748,9 +748,27 @@ and to `cavity`, and the normal of its faces rounded `bevel` over every edge, in
 `painted()` lays each finish's measured colour over them in linear light with its grain and mottle (each noise scaled
 to the spread the photos measure), the cushions' waffle weave, dust in the hollows and on what faces up, the convex
 edges of the black, grey and cap finishes worn lighter (by the bevel's turn from the face), all shaded by the
-occlusion; `normalled()` makes the normal map, the bevel's rounded edges with the weave's pads raised. Both go into
-the GLB as JPEG, the mesh's tangents with them, and the engine's loader (`game/model.ts` `load()`) applies the normal
-map. `test_cockpit.py` `PaintTest` holds the painter without Blender.
+occlusion; `normalled()` makes the normal map, the bevel's rounded edges with the weave's pads raised; `surfaced()`
+makes the surface map (glTF's metallicRoughness, `layout.panel` paint surface), each finish's roughness and
+metalness, the worn edges rubbed smoother and the dust rougher by the shares `painted()` lays their colours by, and
+the occlusion in its red, named again as glTF's occlusionTexture. All three go into the GLB as JPEG, the mesh's
+tangents with them, and the engine's loader (`game/model.ts` `load()`) applies the normal and surface maps, and
+the occlusion where it names the surface map's image: to the reflection alone (`occlude()`), since the colour
+already holds it. The engine gives these panels the sky's reflection the glass and mirrors take, re-baked with the
+time of day (`engine.ts` `mirror_mats`). `test_cockpit.py` `PaintTest` holds the painter without Blender.
+
+The panels' mesh is shaded smooth, but across edges turning more than 46 degrees, each corner's normal weighted by
+its faces' areas (`smoothed()`, `SmoothTest`): a knob's or a dial's side shades round, while a broad face keeps
+its own normal beside a narrow chamfer. The combiner's panes, the screens and the lenses stay flat as built.
+
+A toggle's or a knob's `ring` (radius, line height) paints a white ring round its pivot. A knob's body (`cap()`) is
+round, its `flutes` (count, depth) cutting its side in lands and grooves, or its `shape` a `wedge` (a teardrop
+narrowing to its nose, `tapered()`) or a `bar` across a low base; a skirt's third item scallops it. Its `pointer` is
+the raised ridge unless named: a `slot` (black, its outline painted in it), an `arrow` (a black notch inside the
+rim holding a white arrow), a `line`, a `dot`, a `tab` standing past the rim, or `none`; an inner knob takes its own.
+Each painted mark is a legend drawn in the engine's stroke at its line height: its `strokes` (polylines in line
+heights from its middle) in place of text (`game/legends.ts`), lit with its group. `MarkTest` builds each on a
+flat face.
 
 Each display's glass (`screens`) goes into the points file for the engine to draw on: the DDIs' and the AMPCD's
 pages, and the IFEI's and UFC's readouts, each window on a canvas of its own (`cockpit.ts` WINDOWS). Each legend's

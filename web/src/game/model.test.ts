@@ -4,7 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { finish, glass, glaze, glazed, GLASS, lined, once, pane, SHEEN, textures, through, type Source } from './model'
+import { finish, glass, glaze, glazed, GLASS, lined, occlude, once, pane, SHEEN, textures, through, type Source } from './model'
 
 function material(name: string): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ metalness: 0.5, roughness: 0.4 })
@@ -31,6 +31,15 @@ describe('finish', () => {
     const m = material('glass')
     finish(m)
     expect([m.metalness, m.roughness]).toEqual([0.5, 0.4])
+  })
+
+  it('takes roughness and metalness from a surface map alone where one is worn', () => {
+    // the detailed cockpit's panels: each finish's roughness and metalness
+    // in the map, which three multiplies by the material's own
+    const m = material('cockpit')
+    m.roughnessMap = m.metalnessMap = new THREE.Texture()
+    finish(m)
+    expect([m.metalness, m.roughness]).toEqual([1, 1])
   })
 })
 
@@ -334,6 +343,53 @@ describe('textures', () => {
     expect(Array.from(captured.paint.normal!.bytes)).toEqual([5, 6, 7, 8])
     expect(captured.paint.base).not.toBe(captured.paint.normal)
     expect(captured.metal.normal).toBeNull()
+  })
+
+  it("captures a material's surface map (metallicRoughness), and none where it names none", () => {
+    const parts = shared()
+    ;(parts.json.materials[0] as { pbrMetallicRoughness: Record<string, unknown> }).pbrMetallicRoughness.metallicRoughnessTexture = { index: 2 }
+    const captured = textures(parts)
+    expect(Array.from(captured.paint.surface!.bytes)).toEqual([5, 6, 7, 8])
+    expect(captured.metal.surface).toBeNull()
+  })
+
+  it("takes the surface map's red as the occlusion only where the occlusion names the same image", () => {
+    const parts = shared()
+    const pbr = (k: number) => (parts.json.materials[k] as { pbrMetallicRoughness: Record<string, unknown> }).pbrMetallicRoughness
+    const own = (k: number) => parts.json.materials[k] as Record<string, unknown>
+    pbr(0).metallicRoughnessTexture = { index: 2 }
+    own(0).occlusionTexture = { index: 2 } // one image: occlusion in red, roughness in green, metalness in blue
+    pbr(1).metallicRoughnessTexture = { index: 2 }
+    own(1).occlusionTexture = { index: 0 } // an occlusion image of its own
+    own(2).occlusionTexture = { index: 2 } // an occlusion without a surface map
+    const captured = textures(parts)
+    expect([captured.paint.occluded, captured.metal.occluded, captured.glass.occluded]).toEqual([true, false, false])
+  })
+})
+
+describe('occlude', () => {
+  it("leaves the diffuse light unoccluded and the environment's reflection alone, occluded", () => {
+    const m = new THREE.MeshStandardMaterial()
+    occlude(m)
+    const shader = { fragmentShader: 'a\n#include <lights_fragment_maps>\nb\n#include <aomap_fragment>\nc', vertexShader: '', uniforms: {} }
+    m.onBeforeCompile(shader as unknown as THREE.WebGLProgramParametersWithUniforms, undefined as unknown as THREE.WebGLRenderer)
+    const f = shader.fragmentShader
+    expect(f).not.toContain('#include')
+    expect(f).not.toContain('reflectedLight.indirectDiffuse *= ambientOcclusion;')
+    expect(f).not.toContain('iblIrradiance += getIBLIrradiance( geometryNormal );')
+    expect(f).toContain('reflectedLight.indirectSpecular *= computeSpecularOcclusion(')
+    expect(f).toContain('getIBLRadiance(')
+    expect(m.customProgramCacheKey()).toBe('occlude')
+  })
+
+  it("refuses three's chunks once they no longer hold the lines it takes out", () => {
+    const kept = THREE.ShaderChunk.aomap_fragment
+    try {
+      ;(THREE.ShaderChunk as Record<string, string>).aomap_fragment = kept.replace('reflectedLight.indirectDiffuse *= ambientOcclusion;', '')
+      expect(() => occlude(new THREE.MeshStandardMaterial())).toThrow(/no longer reads/)
+    } finally {
+      ;(THREE.ShaderChunk as Record<string, string>).aomap_fragment = kept
+    }
   })
 })
 

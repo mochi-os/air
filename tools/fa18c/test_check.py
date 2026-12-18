@@ -230,6 +230,16 @@ class GeometryTest(unittest.TestCase):
 		flaps = np.array([[[400, 100, 33], [400, 110, 33], [410, 110, 33]], [[400, 100, 30], [410, 110, 30], [400, 110, 30]]], float)
 		self.assertEqual(check.inverted(np.concatenate([slab, flaps])), [])
 
+	def test_inverted_leaves_an_island_pressed_flat_unjudged(self):
+		# the simple cockpit's trim lays a large piece's corner past the wall
+		# onto it: a box pressed to a millionth of an inch, turned in, has no
+		# inside to turn; one a hundredth of an inch thick, as thin as the
+		# cockpit's thinnest pieces, is still judged
+		for thick, found in ((1e-6, 0), (0.01, 1)):
+			v, f = box((400, 100, 30), (400.06, 100.025, 30 + thick))
+			inward = np.asarray(v, float)[np.asarray(f)][:, ::-1]
+			self.assertEqual(len(check.inverted(inward, thinnest=0.001)), found, thick)
+
 	def test_inverted_leaves_an_open_shell_unjudged(self):
 		# a box with one end left open turned in, as an inlet's skin and duct
 		# or a well are open shells: its volume swings with the origin, so it
