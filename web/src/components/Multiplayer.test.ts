@@ -300,7 +300,7 @@ describe('the lobby chat', () => {
     expect(room.box.value).toBe('  hello  ') // still in the box: the server has not answered
     room.answer()
     await Promise.all([first, second])
-    expect(room.log).toEqual(['out', 'send hello', 'clear', 'sent', 'back'])
+    expect(room.log).toEqual(['out', 'send hello', 'clear', 'back', 'sent'])
     expect(room.box.value).toBe('')
     expect(room.gate.current).toBe(false)
   })
@@ -315,7 +315,7 @@ describe('the lobby chat', () => {
     const again = net.lobby_say(room.gate, room.say)
     room.answer()
     await again
-    expect(room.log.slice(4)).toEqual(['out', 'send hello', 'clear', 'sent', 'back'])
+    expect(room.log.slice(4)).toEqual(['out', 'send hello', 'clear', 'back', 'sent'])
     expect(room.box.value).toBe('')
   })
 
@@ -325,7 +325,7 @@ describe('the lobby chat', () => {
     room.box.value = 'hello there'
     room.answer()
     await first
-    expect(room.log).toEqual(['out', 'send hello', 'sent', 'back'])
+    expect(room.log).toEqual(['out', 'send hello', 'back', 'sent'])
     expect(room.box.value).toBe('hello there')
   })
 
@@ -336,21 +336,46 @@ describe('the lobby chat', () => {
     expect(room.box.value).toBe('   ')
   })
 
-  it('holds the next line until the room has been read again', async () => {
-    let done = () => {}
-    const room = chat('one', new Promise<void>((resolve) => (done = resolve)))
+  // read is a read of the room after a line, held out until it is settled
+  function reading() {
+    let settle: { resolve: () => void; reject: (error: unknown) => void } = { resolve() {}, reject() {} }
+    const read = new Promise<void>((resolve, reject) => (settle = { resolve: () => resolve(), reject }))
+    return { read, settle: () => settle }
+  }
+
+  // Send is free again once the server has the line: the room is read again
+  // behind it, and the next line need not wait on that read.
+  it('frees Send as soon as the server has the line, reading the room again behind it', async () => {
+    const { read, settle } = reading()
+    const room = chat('one', read)
     const first = net.lobby_say(room.gate, room.say)
     room.answer()
-    await turn()
-    expect(room.log).toEqual(['out', 'send one', 'clear', 'sent'])
+    await first // over, the room's read still out
+    expect(room.log).toEqual(['out', 'send one', 'clear', 'back', 'sent'])
+    expect(room.gate.current).toBe(false)
     room.box.value = 'two'
     const second = net.lobby_say(room.gate, room.say)
     await turn()
-    expect(room.log).toEqual(['out', 'send one', 'clear', 'sent']) // the first is still out
-    done()
-    await Promise.all([first, second])
-    expect(room.log).toEqual(['out', 'send one', 'clear', 'sent', 'back'])
-    expect(room.box.value).toBe('two')
+    expect(room.log.slice(5)).toEqual(['out', 'send two']) // sent while the read is out
+    room.answer()
+    await second
+    settle().resolve()
+    expect(room.log.slice(5)).toEqual(['out', 'send two', 'clear', 'back', 'sent'])
+    expect(room.box.value).toBe('')
+  })
+
+  // The server has the line, so a read of the room after it that fails is no
+  // failed send: the poll tells the room's watchers of its own failure.
+  it('reports no failed send when the read of the room after it fails', async () => {
+    const { read, settle } = reading()
+    const room = chat('one', read)
+    const first = net.lobby_say(room.gate, room.say)
+    room.answer()
+    await first
+    settle().reject(new LobbyError('unreachable'))
+    await turn()
+    expect(room.log).toEqual(['out', 'send one', 'clear', 'back', 'sent'])
+    expect([room.box.value, room.gate.current]).toEqual(['', false])
   })
 })
 

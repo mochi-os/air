@@ -9,10 +9,8 @@
 // the release then flies. Pure: the engine asks the core for the fall and
 // draws the HUD from these.
 
-import { type Program, RETICLE } from './delivery'
+import { type Program } from './delivery'
 import { GRAVITY, LIFE, launch, travel } from './pipper'
-
-export { RETICLE }
 
 export interface Point {
   x: number

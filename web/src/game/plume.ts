@@ -80,10 +80,10 @@ export const PLUME = {
   handover: [4, 10] as [number, number],
 }
 
-export const SAMPLES = { along: 160, across: 48 }
+const SAMPLES = { along: 160, across: 48 }
 const WAVES: [number, number, number] = [0.61, 0.55, 0.465]   // µm: red, green and blue
 const SECOND = 14388   // µm K, Planck's second radiation constant
-export const REFERENCE = 2083
+const REFERENCE = 2083
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x))
 const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
@@ -201,7 +201,7 @@ export function intensity(stage: number, mach: number, diameter: number): { ligh
 
 // shown is the screen's colour for scene light `c` at `exposure`: three's ACES filmic and the
 // sRGB encoding, as the shaders' shown() has them (engine.ts TONE).
-export function shown(c: [number, number, number], exposure: number): [number, number, number] {
+function shown(c: [number, number, number], exposure: number): [number, number, number] {
   const k = exposure / 0.6, x = c.map(v => v * k)
   const i = [0.59719 * x[0] + 0.35458 * x[1] + 0.04823 * x[2], 0.076 * x[0] + 0.90834 * x[1] + 0.01566 * x[2], 0.0284 * x[0] + 0.13383 * x[1] + 0.83777 * x[2]]
   const t = i.map(v => (v * (v + 0.0245786) - 0.000090537) / (v * (0.983729 * v + 0.432951) + 0.238081))
@@ -224,7 +224,7 @@ export function mach(speed: number, altitude: number): number {
 export const SHAPE = envelope()
 
 // texture samples the field over the envelope: red theta, green the diamonds, blue the violet.
-export function texture(): THREE.DataTexture {
+function texture(): THREE.DataTexture {
   const { along, across } = SAMPLES, reach = Math.max(...SHAPE.radii.map(r => r[1]))
   const data = new Uint16Array(along * across * 4)
   for (let j = 0; j < across; j++) {
@@ -416,10 +416,4 @@ function intensity_cached(stage: number, flight: number, diameter: number) {
   if (!w) { w = intensity(s / 50, m / 20, 1); WHOLE.set(key, w) }
   const k = diameter ** 3
   return { light: w.light.map(x => x * k) as [number, number, number], centre: w.centre * diameter }
-}
-
-export function dispose(r: Rig): void {
-  for (const m of r.flames) (m.material as THREE.Material).dispose()
-  ;(r.point.material as THREE.Material).dispose(); r.point.geometry.dispose()
-  r.root.removeFromParent()
 }

@@ -18,7 +18,7 @@
 
 export const SIZE = 256
 export const CASCADES = [300, 57, 10.8] // m, each tile's side
-export const GRAVITY = 9.81
+const GRAVITY = 9.81
 const TENSION = 7.4e-5 // surface tension over density, m^3/s^2: capillary dispersion
 
 export interface Wind {
@@ -27,11 +27,11 @@ export interface Wind {
   fetch: number // m of open water it has blown over
 }
 
-export const omega = (k: number) => Math.sqrt(GRAVITY * k + TENSION * k * k * k)
+const omega = (k: number) => Math.sqrt(GRAVITY * k + TENSION * k * k * k)
 const slope = (k: number) => (GRAVITY + 3 * TENSION * k * k) / (2 * omega(k)) // d omega / dk
 
 // JONSWAP (Hasselmann et al., 1973): energy per unit angular frequency.
-export function jonswap(
+function jonswap(
   w: number,
   peak: number,
   alpha: number,
@@ -49,7 +49,7 @@ export function jonswap(
 
 // Donelan, Hamilton and Hui (1985) with Banner's (1990) tail: how the energy
 // at a frequency spreads in direction, narrowest at the peak.
-export function spread(theta: number, w: number, peak: number): number {
+function spread(theta: number, w: number, peak: number): number {
   const ratio = w / peak
   let beta: number
   if (ratio < 0.95) beta = 2.61 * Math.pow(ratio, 1.3)
@@ -71,7 +71,7 @@ const wrap = (a: number) =>
   a - 2 * Math.PI * Math.floor((a + Math.PI) / (2 * Math.PI))
 
 // The directional wavenumber spectrum, m^4: energy per unit area of k.
-export function density(kx: number, kz: number, wind: Wind): number {
+function density(kx: number, kz: number, wind: Wind): number {
   const k = Math.hypot(kx, kz)
   if (k < 1e-6 || wind.speed < 0.1) return 0
   const w = omega(k)

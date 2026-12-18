@@ -701,11 +701,38 @@ describe('the keyboard: Shift chords, the range keys and the radar keys', () => 
     expect(found, String(pattern)).toBeTruthy()
     return found!
   }
-  type Held = { down(code: string, shift: boolean): void; up(code: string): void; held(action: string): boolean }
+  type Held = { down(code: string, shift: boolean): void; up(code: string): void; held(action: string): boolean; trigger(): boolean; release(): boolean }
   const keyboard = (zoomed: { keys?: Record<string, string> } = {}) =>
-    new Function('KEYS', 'saved', `const cfg={ keys:saved }, keys=new Set(), radio_held=new Set();
-      ${[lift('key_of'), lift('held'), lift('chord_down'), lift('chord_up')].join('\n')}
-      return { down:chord_down, up:chord_up, held };`)(KEY_DEFAULTS, zoomed.keys ?? {}) as Held
+    new Function('KEYS', 'saved', `const cfg={ keys:saved }, keys=new Set(), radio_held=new Set(), chord_first=new Set();
+      ${[lift('key_of'), lift('held'), lift('chord_down'), lift('chord_up'), lift('trigger_held'), lift('release_held')].join('\n')}
+      return { down:chord_down, up:chord_up, held, trigger:trigger_held, release:release_held };`)(KEY_DEFAULTS, zoomed.keys ?? {}) as Held
+
+  it('keeps a burst firing through a Shift pressed after the trigger, and reads a trigger pressed with Shift as the weapon release until it comes up (#318)', () => {
+    expect([KEY_DEFAULTS.fire, KEY_DEFAULTS.release]).toEqual(['Space', 'Shift+Space'])
+    const k = keyboard()
+    const reads = () => [k.trigger(), k.release()]
+    k.down('Space', false)
+    expect(reads()).toEqual([true, false])
+    k.down('ShiftLeft', true)
+    expect(reads()).toEqual([true, false]) // Shift to slew or zoom mid-burst: the gun keeps firing, and it is no release
+    k.down('Space', true) // the key's own repeat, now with Shift
+    expect(reads()).toEqual([true, false])
+    k.up('ShiftLeft')
+    expect(reads()).toEqual([true, false])
+    k.up('Space')
+    expect(reads()).toEqual([false, false])
+    k.down('ShiftRight', true)
+    k.down('Space', true)
+    expect(reads()).toEqual([false, true]) // Shift first: the weapon release
+    k.up('ShiftRight')
+    expect(reads()).toEqual([false, true]) // Shift let go first: still the release, never a gun burst
+    k.up('Space')
+    expect(reads()).toEqual([false, false])
+    const rebound = keyboard({ keys: { fire: 'KeyG' } })
+    rebound.down('KeyG', false)
+    rebound.down('ShiftLeft', true)
+    expect([rebound.trigger(), rebound.release()]).toEqual([true, false])
+  })
 
   it('slews the radar cursor on Shift and an arrow, and turns the head on the arrow alone, whichever went down first (#324)', () => {
     expect(['tdc.up', 'tdc.down', 'tdc.left', 'tdc.right'].map((action) => KEY_DEFAULTS[action])).toEqual(['Shift+ArrowUp', 'Shift+ArrowDown', 'Shift+ArrowLeft', 'Shift+ArrowRight'])
@@ -733,7 +760,7 @@ describe('the keyboard: Shift chords, the range keys and the radar keys', () => 
     expect([k.held('range.down'), k.held('zoom.in')]).toEqual([true, false])
     k.down('ShiftLeft', true)
     expect([k.held('range.down'), k.held('zoom.in')]).toEqual([false, true])
-    const zooming = new Function('KEYS', `let map_on=false; const cfg={ view:"cockpit", keys:{} }, keys=new Set(), radio_held=new Set();
+    const zooming = new Function('KEYS', `let map_on=false; const cfg={ view:"cockpit", keys:{} }, keys=new Set(), radio_held=new Set(), chord_first=new Set();
       ${[lift('key_of'), lift('held'), lift('chord_down'), lift('chord_up'), lift('radar_ranging'), lift('zooming')].join('\n')}
       return (view,map,down,shift)=>{ cfg.view=view; map_on=map; keys.clear(); if(shift) chord_down("ShiftLeft",true); for(const code of down) chord_down(code,shift); return [zooming(1),zooming(-1)]; };`)(KEY_DEFAULTS) as (view: string, map: boolean, down: string[], shift: boolean) => boolean[]
     for (const view of ['cockpit', 'hud']) {
@@ -815,7 +842,10 @@ describe('the keyboard: Shift chords, the range keys and the radar keys', () => 
     expect(r.RADAR.bars).toBe(3)
     r.press('KeyI')
     expect(r.RADAR.bars).toBe(0) // round to one
-    expect(lift('mode_press')).toContain('else rdr_press(6);')
+    expect(lift('mode_press')).toContain('else if(!surfaced()) rdr_press(6);') // in A/G the map's button 6 is its mode, not RWS/TWS
+    const ag = presser('hud', { ag: true })
+    ag.press('KeyI')
+    expect([ag.mapped, ag.RADAR.bars]).toEqual([[], 2]) // and its 13 is EXP3, not the bars
     const settings = read('../components/SettingsDialog.tsx')
     const ids = rows(settings).map((row) => row.id)
     for (const id of ['radar.mode', 'radar.bars', 'range.up', 'range.down']) {

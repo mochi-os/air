@@ -176,7 +176,7 @@ export function engine(hold: number): Mover {
 // wire, the hook down, and stowed a swing would take its point through the
 // nozzles. The hook strokes in its own seconds; the swing reaches either stop
 // from the centre in its own (fa18c.json motion.seconds.swing)
-export function hooked(hook: number, swing: number, seconds: number): { hook: Mover; swing: Mover } {
+function hooked(hook: number, swing: number, seconds: number): { hook: Mover; swing: Mover } {
   const legs = [hook, seconds, 2 * seconds, seconds, hook]
   const cycle = legs.reduce((a, b) => a + b, 0)
   let clock = 0

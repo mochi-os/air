@@ -716,11 +716,11 @@ describe("the carrier's ship file", () => {
       stood.union(new THREE.Box3().setFromObject(o, true))
     })
     const drawn = new THREE.Box3().setFromObject(far, true)
-    // within a pixel where it is nearest (CARRIER_LIMIT times STAGE_MARGIN pixels of 1080 down a 45 degree view)
+    // within a pixel where it is nearest: her ship file's far size times STAGE_MARGIN reference pixels
     const number = (pattern: RegExp) => Number(pattern.exec(source)![1])
     const pixel =
       number(/ford:\{ url:ford_model_url, length:([\d.]+)/) /
-      (number(/CARRIER_LIMIT=([\d.]+)/) * number(/STAGE_MARGIN=([\d.]+)/))
+      ((ford as unknown as { stages: { far: number } }).stages.far * number(/STAGE_MARGIN=([\d.]+)/))
     expect(pixel).toBeGreaterThan(1)
     for (const axis of ['x', 'y'] as const) {
       expect(Math.abs(drawn.min[axis] - stood.min[axis]), axis).toBeLessThan(pixel)

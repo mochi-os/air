@@ -151,7 +151,7 @@ describe('the stick and the pedals', () => {
 
   it('reads the pedals before the rudder trim, the trigger, the paddle and the weapon release button from their keys, every frame', () => {
     expect(source).toMatch(/\n\thotas\.pedals=Math\.abs\(py\)>Math\.abs\(key_axes\.yaw\)\?py:key_axes\.yaw;\n\tinput\.yaw=THREE\.MathUtils\.clamp\(hotas\.pedals\+rudder_trim\*RUDDER_TRIM,-1,1\);/)
-    expect(source).toMatch(/\n\thotas\.trigger=held\("fire"\)\|\|pad_fire; hotas\.paddle=keys\.has\(key_of\("override"\)\);[^\n]*\n\taim_update\(\); release_hold\(SURFACE&&\(held\("release"\)\|\|pad_release\)\);[^\n]*\n\tnws_step\(\);/) // the trigger never as a chord's bare key: Shift+Space is the release button (#22), for developers, after the aiming that times AUTO's release (#21)
+    expect(source).toMatch(/\n\thotas\.trigger=trigger_held\(\)\|\|pad_fire; hotas\.paddle=keys\.has\(key_of\("override"\)\);[^\n]*\n\taim_update\(\); release_hold\(SURFACE&&\(release_held\(\)\|\|pad_release\)\);[^\n]*\n\tnws_step\(\);/) // the trigger never as a chord's bare key: Shift+Space is the release button (#22), for developers, after the aiming that times AUTO's release (#21); keys.test.ts reads both (#318)
     expect(source).toMatch(/input\.yaw=last_controls\.yaw; hotas\.pedals=input\.yaw; hotas\.paddle=last_controls\.override;/) // a replay's, from the recording
   })
 
@@ -556,7 +556,7 @@ function buttons(bindings: Record<string, string>, samples: Sample[], master = '
   return new Function('pad_slot', 'PAD_HOLD', 'PAD_LEVELS', 'bindings', 'samples', 'changes', 'start', `let master=start, pad_fire=false, pad_release=false, now=0, radio_open=false; const pad_buttons={}, pad_looks={}, worked=[], fired=[], levels=[];
     const trigger_missile=()=>fired.push(now), pad_act=(action,down)=>{ worked.push(now+" "+action+" "+(down?"down":"up")); if(action==="radio"&&down) radio_open=!radio_open; };
     const radio_shown=()=>radio_open, radio_move=(step)=>worked.push(now+" move "+step), radio_send=()=>{ worked.push(now+" send"); radio_open=false; };
-    ${[lift('PAD_CHATTER'), lift('pad_switches'), lift('pad_switch'), lift('pad_holding'), lift('pad_press')].join('\n')}
+    ${[lift('PAD_CHATTER'), lift('pad_switches'), lift('pad_switch'), lift('pad_holding'), lift('pad_layout'), lift('pad_trims'), lift('pad_slots'), lift('pad_press')].join('\n')}
     const bind={ buttons:bindings };
     for(const [at,down] of samples){ now=at; if(changes[at]) master=changes[at]; pad_fire=false; pad_release=false; for(const k in pad_looks) pad_looks[k]=false;
       pad_press({ buttons:Array.from({ length:24 },(_,i)=>({ pressed:down.includes(i) })) },bind,at); levels.push({ at, fire:pad_fire, release:pad_release, looks:{ ...pad_looks } }); }
@@ -565,6 +565,16 @@ function buttons(bindings: Record<string, string>, samples: Sample[], master = '
 const VELOCITYONE = 'Turtle Beach VelocityOne Flightstick (Vendor: 10f5 Product: 7055)'
 
 describe("the stick's buttons: a press, a click or a hold (#322), debounced (#318)", () => {
+  it('works out which button clicks and holds what once per binding and stick, not every frame', () => {
+    const slots = new Function('pad_slot', 'PAD_LEVELS', `${[lift('pad_layout'), lift('pad_trims'), lift('pad_slots')].join('\n')} return pad_slots;`)(slot, LEVELS) as (buttons: Record<string, string>, count: number) => { clicks: Record<string, string[]>; holds: Record<string, string[]>; wheels: Record<string, boolean> }
+    const bound = { 'trim.up': '11', 'antenna.up': '11', acquire: '15:hold', 'look.target': '15' }
+    const first = slots(bound, 24)
+    expect([first.clicks, first.holds, first.wheels]).toEqual([{ 11: ['trim.up', 'antenna.up'], 15: ['look.target'] }, { 15: ['acquire'] }, { 11: true, 15: false }])
+    expect(slots(bound, 24)).toBe(first) // the next frame's
+    expect(slots({ ...bound }, 24)).not.toBe(first) // a binding changed in the settings
+    expect(slots(bound, 12).clicks).toEqual({ 11: ['trim.up', 'antenna.up'] }) // another stick, with fewer buttons
+  })
+
   it('works a button no hold is bound to on its press, with no wait, as it always has', () => {
     expect(buttons({ gear: '7' }, [[0, [7]], [16, [7]], [100, []]]).worked).toEqual(['0 gear down', '100 gear up'])
   })
@@ -606,6 +616,26 @@ describe("the stick's buttons: a press, a click or a hold (#322), debounced (#31
     // 25 ms pulses 45 ms apart: past the press's chatter and the release's phantom, each a notch of its own.
     const roll: Sample[] = [[0, [12]], [25, []], [70, [12]], [95, []], [140, [12]], [165, []], [300, []]]
     expect(buttons({ 'trim.down': '12' }, roll).worked).toEqual(['0 trim.down down', '25 trim.down up', '70 trim.down down', '95 trim.down up', '140 trim.down down', '165 trim.down up'])
+  })
+
+  it('counts every notch of a fast roll read once a frame, at 60 and 144 Hz and every millisecond, and still one click through the bounce (#335)', () => {
+    // The wheel read as a frame loop reads it: each frame sees the button as it stands at that moment.
+    const framed = (down: (t: number) => boolean, step: number, phase: number, end: number): Sample[] => {
+      const samples: Sample[] = []
+      for (let t = phase; t < end; t += step) samples.push([t, down(t) ? [12] : []])
+      return samples
+    }
+    const notches = (samples: Sample[]) => buttons({ 'trim.down': '12' }, samples).worked.filter((w) => w.endsWith('down')).length
+    for (const [on, off] of [[25, 45], [30, 30], [25, 25], [20, 30]])
+      for (const step of [1000 / 60, 1000 / 144, 1])
+        for (const phase of [0, 4, 9, 13]) {
+          const pulses = 20, period = on + off
+          const got = notches(framed((t) => t >= 0 && t < pulses * period && t % period < on, step, phase, pulses * period + 200))
+          expect(got, `${on}/${off} ms read every ${step.toFixed(1)} ms from ${phase} ms`).toBe(pulses)
+        }
+    // The recorded click: the press chattering for 10 ms, a 22 ms phantom 2 ms after letting go. One click at any rate.
+    const click = (t: number) => (t >= 0 && t < 2) || (t >= 4 && t < 6) || (t >= 10 && t < 186) || (t >= 188 && t < 210)
+    for (const step of [1000 / 60, 1000 / 144, 1]) for (const phase of [0, 1, 3, 5, 8, 12]) expect(notches(framed(click, step, phase, 400)), `read every ${step.toFixed(1)} ms from ${phase} ms`).toBe(1)
   })
 
   it('works pitch trim on the thumbwheel in NAV and the antenna under an air-to-air master, a held trim let go as the master changes (#318)', () => {

@@ -113,8 +113,8 @@ describe('an ejection in a match', () => {
     for (const [name, text] of [['the handle', chord], ['the eject case', seat], ['the kill case', block], ['the send', send], ['the respawn case', respawn]]) expect(text, name).not.toBe('')
     return new Function('steps', `let crash_t=0, ejected=false, canopy_gone=false, eject_flag=false, seat_armed=true, net_waiting=false, own_deaths=0, own_kills=0, end=null;
       let flare_flag=false, solo_flag=false, chaff_flag=false, missile_flag=false, fox3_flag=false, fox3_visual=false, extinguish_flag=false, onspeed_owed=false, reset_owed=false;
-      let own_killer="", own_wreck=0, cranked=false;
-      const ch="E", dev_parked=false, MULTIPLAYER=true, net={ slot:0, names:new Map([[0,'Alpha'],[1,'Bravo']]) };
+      let own_killer="", own_wreck=0, cranked=false, seat_lift=0, seat_aim=0;
+      const SEAT_START=1/3, ch="E", dev_parked=false, MULTIPLAYER=true, net={ slot:0, names:new Map([[0,'Alpha'],[1,'Bravo']]) };
       const key_of=()=>"E", lost=()=>crash_t>0, notice=()=>{}, translate=(t)=>t, audio_eject=()=>{};
       const remotes=new Map(), fallen=new Map(), explosion_at=()=>{}, feed=()=>{}, wreck_look=()=>({});
       const ownship={ group:{ visible:true }, msl:2 }, hmd={}, helmet={ fresh:()=>({}) };

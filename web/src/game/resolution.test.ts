@@ -299,15 +299,16 @@ describe("the faces at the screen's pixels", () => {
   // frame_target holds the frame's pixels, multisampled; the head-down view draws no world, so it lets it go as every
   // view but the detailed cockpit does.
   it('want the frame apart from the canvas in the detailed cockpit alone, the head-down view letting it go', () => {
-    const head = /\nfunction render_frame\(\)\{\n[^\n]*\n\tif\(cfg\.view==="ddi"\) return;/.exec(source)?.[0]
+    const head = /\nfunction render_frame\(\)\{\n[^\n]*\n\teye_step\([^\n]*\);\n\tif\(cfg\.view==="ddi"\) return;/.exec(source)?.[0]
     expect(head, 'render_frame\'s head').toBeTruthy()
-    const frame = (view: string, wanted: boolean, map = false) => new Function('cfg', 'map_on', 'pit_new', 'ownship', 'sharp', `let sized=0; const apply_size=()=>{ sized++; };${head} return 'world'; }\nconst drawn=render_frame(); return { wanted:sharp.wanted, sized, drawn };`)(
+    const frame = (view: string, wanted: boolean, map = false) => new Function('cfg', 'map_on', 'pit_new', 'ownship', 'sharp', `let sized=0, seen; const apply_size=()=>{ sized++; }, eye_step=(s)=>{ seen=s; };${head} return 'world'; }\nconst drawn=render_frame(); return { wanted:sharp.wanted, sized, drawn, seen };`)(
       { view }, map, { fitted: {} }, { group: { userData: { pitnew: [{}] } } }, { wanted })
-    expect(frame('cockpit', false)).toEqual({ wanted: true, sized: 1, drawn: 'world' })
-    expect(frame('cockpit', true)).toEqual({ wanted: true, sized: 0, drawn: 'world' }) // held: no resize each frame
-    expect(frame('ddi', true)).toEqual({ wanted: false, sized: 1, drawn: undefined }) // head-down: let go, no world drawn
-    expect(frame('hud', true)).toEqual({ wanted: false, sized: 1, drawn: 'world' })
-    expect(frame('cockpit', true, true)).toEqual({ wanted: false, sized: 1, drawn: 'world' }) // the map over it
+    // seen: what the eye's adaptation (adaptation.ts, eye_step) is told every frame, the head-down one's too: whether the detailed cockpit is drawn
+    expect(frame('cockpit', false)).toEqual({ wanted: true, sized: 1, drawn: 'world', seen: true })
+    expect(frame('cockpit', true)).toEqual({ wanted: true, sized: 0, drawn: 'world', seen: true }) // held: no resize each frame
+    expect(frame('ddi', true)).toEqual({ wanted: false, sized: 1, drawn: undefined, seen: false }) // head-down: let go, no world drawn
+    expect(frame('hud', true)).toEqual({ wanted: false, sized: 1, drawn: 'world', seen: false })
+    expect(frame('cockpit', true, true)).toEqual({ wanted: false, sized: 1, drawn: 'world', seen: false }) // the map over it
   })
 
   it('mark every face of the detailed cockpit and nothing else, where each is, afresh when the cockpit is fitted again', () => {

@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
+import ts from 'typescript'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 // The carrier under way: the flight core flies the ship's track and the
@@ -497,12 +498,173 @@ describe('the carrier under way in the engine', () => {
     follow()
     expect(sun.target.position.distanceTo(before) === 0 || sun.target.position.distanceTo(before) > 0.99 * texel).toBe(true)
     // before anything is drawn each frame
-    expect(source).toMatch(/function render_frame\(\)\{\n\tif\(cfg\.view==="ddi"\) return;[^\n]*\n\tsun_follow\(\);/)
+    const frame = lift('render_frame'), placed = frame.indexOf('\n\tsun_follow();')
+    expect(placed).toBeGreaterThan(frame.indexOf('if(cfg.view==="ddi") return;'))
+    expect(frame.slice(0, placed)).not.toMatch(/\.render\(|_pass\(/)
   })
 
-  it("draws the ship into the sun's shadow map pushed back by each face's slant, so her deck never shadows itself", () => {
+  // engine.ts is unchecked, and the build drops an import that a name declared at the top of the module or of
+  // startGame's body (where the engine lives) shadows: every call to the import then reaches the other, as a camera
+  // named for the ship once took the lens's place and stopped the first frame of every mission
+  it('declares nothing at the top of the module or of startGame under a name an import binds', () => {
+    const file = ts.createSourceFile('engine.ts', source, ts.ScriptTarget.Latest)
+    const imported = new Set<string>(), declared: string[] = []
+    const declare = (statements: ts.NodeArray<ts.Statement>) => {
+      for (const statement of statements) {
+        if (ts.isVariableStatement(statement)) {
+          for (const d of statement.declarationList.declarations) if (ts.isIdentifier(d.name)) declared.push(d.name.text)
+        } else if ((ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement)) && statement.name) declared.push(statement.name.text)
+      }
+    }
+    for (const statement of file.statements) {
+      if (!ts.isImportDeclaration(statement)) continue
+      const clause = statement.importClause
+      if (clause?.name) imported.add(clause.name.text)
+      const bindings = clause?.namedBindings
+      if (bindings && ts.isNamedImports(bindings)) for (const e of bindings.elements) imported.add(e.name.text)
+      else if (bindings) imported.add(bindings.name.text)
+    }
+    const engine = file.statements.find((s): s is ts.FunctionDeclaration => ts.isFunctionDeclaration(s) && s.name?.text === 'startGame')
+    declare(file.statements)
+    declare(engine!.body!.statements)
+    expect(imported.size).toBeGreaterThan(50)
+    expect(declared).toContain('ship_sun')
+    expect(declared.filter((name) => imported.has(name))).toEqual([])
+  })
+
+  it('draws her own shadow map round her while she is in view, on a layer only its own pass gathers, and her into that map alone', () => {
+    const constant = (name: string) => new RegExp(`^const ${name}=[^\\n]*`, 'm').exec(source)![0]
+    const layer = Number(/^const LAYER_SHIP=(\d+);/m.exec(source)![1])
+    const renders: { layers: number; update: boolean; auto: boolean; cast: boolean[] }[] = []
+    const scene = { matrixWorldAutoUpdate: true, add() {} }
+    let sun: THREE.DirectionalLight | null = null
+    const hull = new THREE.Mesh(), wire = new THREE.Mesh()
+    hull.castShadow = wire.castShadow = true
+    let fail = false
+    const renderer = {
+      shadowMap: { enabled: true, needsUpdate: false },
+      target: 'frame' as unknown,
+      getRenderTarget() { return this.target },
+      setRenderTarget(t: unknown) { this.target = t },
+      render(_scene: unknown, view: THREE.Camera) {
+        renders.push({ layers: view.layers.mask, update: this.shadowMap.needsUpdate, auto: scene.matrixWorldAutoUpdate, cast: [hull.castShadow, wire.castShadow] })
+        if (fail) throw new Error('lost context')
+        ;(sun!.shadow as unknown as { map: unknown }).map = { texture: 'her map' }
+      },
+    }
+    const ship = new THREE.Object3D()
+    ship.position.set(-18500, 0, 7500)
+    ship.rotation.y = 1.1
+    ship.updateMatrixWorld()
+    const dir = new THREE.Vector3(0.4, 0.8, -0.3).normalize()
+    const cfg = { shadows: true }
+    const h = new Function('THREE', 'renderer', 'scene', 'carrier_model', 'carrier_rig', 'sun_dir', 'cfg', `
+      ${['LAYER_SHIP', 'ship_sun', 'ship_camera', 'ship_scratch', 'ship_casters', 'ship_uniforms'].map(constant).join('\n')}
+      ${/^ship_sun\.userData[^\n]*/m.exec(source)![0]}
+      let ship_bound=new THREE.Sphere(new THREE.Vector3(10,20,0),175);
+      ${lift('ship_cast')}
+      ${lift('ship_shade')}
+      return { ship_cast, ship_shade, ship_sun, ship_uniforms };`)(THREE, renderer, scene, ship, { updateMatrixWorld() {} }, dir, cfg)
+    sun = h.ship_sun
+    // a mesh of hers lies on her layer as well as the eye's, and casts into no map until her pass: three draws a
+    // caster into every directional light's map a pass gathers, and the eye's pass gathers the sun
+    h.ship_cast(hull)
+    h.ship_cast(wire)
+    for (const o of [hull, wire]) {
+      expect(o.layers.isEnabled(layer)).toBe(true)
+      expect(o.layers.isEnabled(0)).toBe(true)
+      expect(o.castShadow).toBe(false)
+    }
+    const centre = new THREE.Vector3(10, 20, 0).applyMatrix4(ship.matrixWorld)
+    const view = new THREE.PerspectiveCamera(60, 1, 3, 130000)
+    view.position.copy(centre).add(new THREE.Vector3(0, 300, -5000))
+    view.lookAt(centre)
+    // in view: one pass through a camera that sees her layer alone, with the shadow maps due, the scene's
+    // matrices left as they are, and her meshes casting for it alone; her map fitted round her along the sun,
+    // and her materials told to read it
+    expect(h.ship_shade(view)).toBe(true)
+    expect(renders).toEqual([{ layers: 1 << layer, update: true, auto: false, cast: [true, true] }])
+    expect([hull.castShadow, wire.castShadow]).toEqual([false, false])
+    expect(scene.matrixWorldAutoUpdate).toBe(true)
+    expect(renderer.target).toBe('frame')
+    const shadow = h.ship_sun.shadow.camera
+    expect([shadow.left, shadow.right, shadow.top, shadow.bottom]).toEqual([-175, 175, 175, -175])
+    expect(shadow.near).toBeLessThan(shadow.far - 350)
+    expect(h.ship_sun.target.position.distanceTo(centre)).toBeLessThan(1e-6)
+    expect(h.ship_sun.position.distanceTo(centre.clone().addScaledVector(dir, 176))).toBeLessThan(1e-6)
+    expect(h.ship_uniforms.ship_on.value).toBe(1)
+    expect(h.ship_uniforms.ship_map.value).toBe('her map')
+    expect(h.ship_uniforms.ship_matrix.value).toBe(h.ship_sun.shadow.matrix)
+    // looking away from her: no pass, and her materials take the sun's map alone
+    view.lookAt(view.position.clone().multiplyScalar(2).sub(centre))
+    expect(h.ship_shade(view)).toBe(false)
+    expect(renders).toHaveLength(1)
+    expect(h.ship_uniforms.ship_on.value).toBe(0)
+    // nor with the Shadows setting off, in view or not: the renderer's map stays on for the cockpit's sun
+    view.lookAt(centre)
+    cfg.shadows = false
+    expect(h.ship_shade(view)).toBe(false)
+    expect(renders).toHaveLength(1)
+    expect(h.ship_uniforms.ship_on.value).toBe(0)
+    expect(lift('apply_effects')).toMatch(/^function apply_effects\(\)\{ renderer\.shadowMap\.enabled=true; sun\.castShadow=cfg\.shadows;/)
+    // her light lies on her layer alone, so no other pass's camera gathers it, nor lights anything by it
+    expect(h.ship_sun.layers.mask).toBe(1 << layer)
+    expect(source).toMatch(/camera\.layers\.set\(0\); if\(!pit\) camera\.layers\.enable\(LAYER_OWN\); camera\.layers\.enable\(LAYER_PLUME\);/)
+    expect([1, 2, 3]).not.toContain(layer)
+    // a pass that fails leaves her casting into no map, and the frame's target and matrices as they were
+    cfg.shadows = true
+    fail = true
+    expect(() => h.ship_shade(view)).toThrow('lost context')
+    expect(renders.at(-1)!.cast).toEqual([true, true])
+    expect([hull.castShadow, wire.castShadow]).toEqual([false, false])
+    expect(renderer.target).toBe('frame')
+    expect(scene.matrixWorldAutoUpdate).toBe(true)
+    // both her models and the wires on her deck cast through it and no other way, her models read it, and each
+    // frame draws it before the sun's map
+    for (const name of ['init_carrier_model', 'init_carrier_far']) {
+      expect(lift(name), name).toMatch(/ship_shade_receive\(cloud_shadow_receive\(mm\)\); ship_cast\(o\);/)
+      expect(lift(name), name).not.toContain('castShadow')
+    }
+    const aids = lift('build_carrier_deck_aids')
+    expect(aids).toContain('scene.add(w); ship_cast(w);')
+    expect(aids).toContain('scene.add(m); ship_cast(m);')
+    expect(aids).not.toMatch(/castShadow=true/)
+    expect(lift('render_frame')).toContain('sun_follow(); ship_shade(camera); renderer.shadowMap.needsUpdate=true;')
+  })
+
+  it("has her materials take the sun's light through her own map, beside the cloud's beam", () => {
+    const h = new Function('THREE', `
+      const cloud_shadow_receivers=new WeakSet(), cloud_shadow_uniforms={}, cloud_shadow_compiles={ injected:0, missed:0 }, CLOUD_SHADOW_RESOLVE="";
+      const ship_uniforms={ ship_map:{value:null}, ship_matrix:{value:new THREE.Matrix4()}, ship_size:{value:new THREE.Vector2()}, ship_on:{value:0} };
+      ${lift('cloud_shadow_receive')}
+      ${/^const ship_receivers=[^\n]*/m.exec(source)![0]}
+      ${lift('ship_shade_receive')}
+      return { cloud_shadow_receive, ship_shade_receive, ship_uniforms, compiles:cloud_shadow_compiles };`)(THREE)
+    const material = new THREE.MeshStandardMaterial()
+    h.ship_shade_receive(h.ship_shade_receive(h.cloud_shadow_receive(material)))   // a material shared by two meshes is patched once
+    const shader = { uniforms: {} as Record<string, unknown>, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader }
+    const warnings: unknown[] = [], warn = console.warn
+    console.warn = (...a: unknown[]) => warnings.push(a)
+    try { material.onBeforeCompile(shader as never, {} as never) } finally { console.warn = warn }
+    expect(warnings).toEqual([])
+    expect(h.compiles.injected).toBe(1)
+    for (const key of Object.keys(h.ship_uniforms)) expect(shader.uniforms[key]).toBe(h.ship_uniforms[key])
+    // the vertex's place in her map, where three's own shadow coordinates are made
+    expect(shader.vertexShader).toContain('#include <shadowmap_vertex>\n#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0\n\tv_ship=ship_matrix*worldPosition;\n#endif')
+    // read once a pixel through three's own filter, and laid on every directional light's colour in the loop
+    const fragment = shader.fragmentShader
+    // read only in a frame ship_shade drew her map: in one where she is out of the eye's view, a pass that still sees her (the mirror's) would read an old map, or none
+    const read = fragment.indexOf('if(ship_on>0.5) ship_lit=getShadow(ship_map,ship_size,0.0,1.0,v_ship);'), loop = fragment.indexOf('getDirectionalLightInfo( directionalLight, directLight );')
+    expect(read).toBeGreaterThan(0)
+    expect(loop).toBeGreaterThan(read)
+    expect(fragment.slice(loop)).toMatch(/^getDirectionalLightInfo\( directionalLight, directLight \);\n\t\tdirectLight\.color\*=shadow_beam\*ship_lit;/)
+    expect(fragment.match(/ship_lit/g)).toHaveLength(3)
+    expect(fragment).not.toContain('#include <lights_fragment_begin>')
+  })
+
+  it("draws the ship into her own shadow map pushed back by each face's slant, so her deck never shadows itself", () => {
     // three's depth material packs a depth of its own making, so the push is added to it, three texels of its
-    // slope at most 4 m; polygon offset would move only the depth buffer's, which the shadow map never reads
+    // slope at most 5e-4 of the map's depth; polygon offset would move only the depth buffer's, which the shadow map never reads
     expect(source).toContain(
       'const carrier_depth=new THREE.MeshDepthMaterial({ depthPacking:THREE.RGBADepthPacking });'
     )

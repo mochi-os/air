@@ -22,7 +22,7 @@
 import { AEROSOL, COLUMNS, MONTHS, ROWS, SPACING, STEP } from './aerosol'
 
 export const GROUND = 6360
-export const TOP = 6460
+const TOP = 6460
 const RAYLEIGH = [5.802e-3, 13.558e-3, 33.1e-3] // scattering, per km, at sea level
 const MIE_SCATTER = 3.996e-3
 const MIE_EXTINCT = 4.4e-3
@@ -81,7 +81,7 @@ const HORIZON = Math.sqrt(TOP * TOP - GROUND * GROUND)
 
 // The transmittance table's parameterisation (Bruneton): u spans the distance
 // to the top of the atmosphere, v the height, both from 0 to 1.
-export function transmittanceUV(r: number, mu: number): [number, number] {
+function transmittanceUV(r: number, mu: number): [number, number] {
   const rho = Math.sqrt(Math.max(0, r * r - GROUND * GROUND))
   const d = Math.max(
     0,
@@ -103,7 +103,7 @@ function transmittanceRMu(u: number, v: number): [number, number] {
 }
 
 // RGBA float table, rows of increasing height.
-export function transmittanceTable(aerosol: number): Float32Array {
+function transmittanceTable(aerosol: number): Float32Array {
   const table = new Float32Array(TRANSMITTANCE.width * TRANSMITTANCE.height * 4)
   for (let y = 0; y < TRANSMITTANCE.height; y++)
     transmittanceRow(table, y, aerosol)
@@ -211,7 +211,7 @@ const miePhase = (c: number, g: number) => {
 // a height (v), the light every order of scattering past the first adds, as
 // an isotropic source, from a sphere of directions integrated to second order
 // and summed as the geometric series 1/(1 - f_ms). The sea reflects 6%.
-export function scatteringTable(
+function scatteringTable(
   transmitted: Float32Array,
   aerosol: number
 ): Float32Array {

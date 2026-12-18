@@ -1,0 +1,227 @@
+// Copyright © 2026 Mochisoft OÜ
+// SPDX-License-Identifier: AGPL-3.0-only
+// This file is part of Mochi, licensed under the GNU AGPL v3 with the
+// Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { createElement, useState, type ReactNode } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { i18n } from '@lingui/core'
+import { I18nProvider } from '@lingui/react'
+import { describe, expect, it, vi } from 'vitest'
+import type { Programme } from '../game/countermeasures'
+
+// The main menu (MissionSetup.tsx) and the loadout editor its dialogs open,
+// rendered on their own: no page (lib/web's theme provider reads the page's
+// root element as it loads), no router round them, no WebGL to probe, no
+// server to call and no flight core built.
+vi.mock('@mochi/web/context/theme-provider.tsx', () => ({ ThemeProvider: ({ children }: { children: ReactNode }) => children, useTheme: () => ({ theme: 'light', setTheme: () => {} }) }))
+vi.mock('@mochi/web', async (original) => ({ ...(await original<object>()), createAppClient: () => ({}) }))
+vi.mock('../lib/config-store', async (original) => ({ ...(await original<object>()), useIdentityName: () => '' }))
+vi.mock('@tanstack/react-router', async (original) => ({
+  ...(await original<object>()),
+  Link: ({ to, search, className, children }: { to: string; search: (previous: Record<string, unknown>) => Record<string, unknown>; className: string; children: ReactNode }) =>
+    createElement('a', { href: to, className, 'data-search': JSON.stringify(search({ developer: '1' })) }, children),
+  useNavigate: () => () => {},
+}))
+vi.mock('../lib/graphics', async (original) => ({ ...(await original<object>()), diagnose: () => null }))
+vi.mock('../assets/flight.wasm?url', () => ({ default: 'flight.wasm' }))
+vi.mock('../assets/wasm_exec.js?url', () => ({ default: 'wasm_exec.js' }))
+const { MissionSetup } = await import('./MissionSetup')
+const { MenuDialog, SplitRow } = await import('./menu-parts')
+const { FeedbackDialog } = await import('./Feedback')
+const { SettingsDialog } = await import('./SettingsDialog')
+const { Multiplayer } = await import('./Multiplayer')
+const { DEFAULT_CONFIG } = await import('../lib/config')
+const countermeasures = await import('../game/countermeasures')
+const { PRESETS } = await import('../game/stores')
+type MissionConfig = typeof DEFAULT_CONFIG
+
+// A component run as React runs it, under a probe that draws none of it: each
+// render is the tree of elements it returns, its buttons' handlers there to
+// press, and a handler pressed while the probe renders is a click it takes
+// before its next render (React renders a component again at once when its own
+// state changes as it renders). What a part shows is its element rendered to
+// markup, in English: no catalogue is loaded.
+i18n.load('en', {})
+i18n.activate('en')
+type Element = { type: unknown; props: Record<string, unknown> }
+const element = (node: unknown): node is Element => !!node && typeof node === 'object' && 'type' in node && 'props' in node
+// every element of a tree, those its props hold (a dialog's title and footer) included
+const elements = (node: unknown): Element[] => (Array.isArray(node) ? node.flatMap(elements) : element(node) ? [node, ...Object.values(node.props).flatMap(elements)] : [])
+const markup = (node: unknown) => renderToStaticMarkup(createElement(I18nProvider, { i18n }, node as ReactNode))
+const text = (node: unknown) => markup(node).replace(/<[^>]+>/g, '')
+const named = (node: Element, name: string) => (node.type as { name?: string }).name === name
+// probe renders component with props at an address whose query is search, pressing presses[k] on its k-th render:
+// the trees it returned
+function probe(component: unknown, props: object, search = '', ...presses: ((tree: Element) => void)[]): Element[] {
+  const trees: Element[] = []
+  function Probe() {
+    const tree = (component as (props: object) => Element)(props)
+    trees.push(tree)
+    presses[trees.length - 1]?.(tree)
+    return null
+  }
+  vi.stubGlobal('window', { location: { search } })
+  try {
+    renderToStaticMarkup(createElement(I18nProvider, { i18n }, createElement(Probe)))
+  } finally {
+    vi.unstubAllGlobals()
+  }
+  return trees
+}
+// menu flies the menu on a config, pressing as it goes: each render, what the menu asked of the page in order
+// (a config changed, a flight started), and the config each change handed it
+function menu(config: MissionConfig, ...presses: ((tree: Element) => void)[]) {
+  const asked: string[] = [], changed: MissionConfig[] = []
+  const props = { config, settled: true, onChange: (next: MissionConfig) => { asked.push('change'); changed.push(next) }, tab: 'general', onTabChange: () => {}, onStart: () => asked.push('start'), onJoin: () => {} }
+  return { renders: probe(MissionSetup, props, '', ...presses), asked, changed }
+}
+// the menu's buttons, two to a row, and what is open over it
+const tiles = (tree: Element) => elements(tree).find((e) => String(e.props.className).split(' ').includes('grid-cols-2'))!.props.children as Element[]
+const opened = (tree: Element) =>
+  elements(tree).flatMap((e) =>
+    e.type === MenuDialog && e.props.open ? [text(e.props.title)] : e.type === FeedbackDialog && e.props.open ? ['feedback'] : e.type === SettingsDialog && e.props.open ? ['settings'] : named(e, 'ServerFlow') ? ['server'] : []
+  )
+const dialog = (tree: Element) => elements(tree).find((e) => e.type === MenuDialog)!
+// the dialog's own Fly, the one button its footer holds (found without drawing it: a press runs as the probe renders)
+const fly = (tree: Element) => elements(dialog(tree).props.footer).find((e) => typeof e.props.onClick === 'function')!
+const press = (tile: number) => (tree: Element) => (tiles(tree)[tile].props.onOpen as () => void)()
+const unset = { ...DEFAULT_CONFIG, sharing: undefined }
+
+describe('the main menu', () => {
+  it('opens with Fly across both columns, an aircraft on it, and it shows the create flight dialog', () => {
+    const [first] = menu(unset).renders
+    const shown = markup(tiles(first)[0])
+    expect(text(tiles(first)[0])).toBe('Fly')
+    expect(shown).toMatch(/^<button [^>]*class="[^"]*\bcol-span-2\b/)
+    expect(shown).toContain('lucide-plane')
+    expect(opened(first)).toEqual([]) // nothing over the menu as it opens
+    const { renders } = menu(unset, press(0))
+    expect(renders.map(opened)).toEqual([[], ['Create flight']])
+  })
+
+  it('never flies from the menu itself: only the create flight dialog starts a flight', () => {
+    for (const [k, tile] of tiles(menu(unset).renders[0]).entries())
+      if (typeof tile.props.onOpen === 'function') expect(menu(unset, press(k)).asked, text(tile)).toEqual([])
+    const flown = menu(unset, press(0), (tree) => (fly(tree).props.onClick as () => void)())
+    expect(text(fly(flown.renders[1]))).toBe('Fly')
+    expect(flown.asked).toEqual(['change', 'start'])
+    expect(flown.renders.map(opened)).toEqual([[], ['Create flight'], []]) // and the dialog closes behind it
+  })
+
+  it('sets Join server and Flight log in the second row, Settings and Feedback in the third', () => {
+    const shown = tiles(menu(unset).renders[0])
+    expect(shown.map(text)).toEqual(['Fly', 'Join server', 'Flight log', 'Settings', 'Feedback'])
+    expect(shown.map((tile) => /^<\w+ [^>]*class="[^"]*\bcol-span-2\b/.test(markup(tile)))).toEqual([true, false, false, false, false]) // Fly alone spans the row
+    expect(shown.map((tile) => /<svg [^>]*class="lucide lucide-([\w-]+)/.exec(markup(tile))?.[1])).toEqual(['plane', 'users', 'history', 'settings', 'message-square'])
+    expect([1, 3, 4].map((k) => menu(unset, press(k)).renders.map(opened))).toEqual([[[], ['server']], [[], ['settings']], [[], ['feedback']]])
+    expect(markup(shown[2])).toMatch(/^<a href="\/log" [^>]*data-search="\{&quot;developer&quot;:&quot;1&quot;\}"/) // the flight log's page, the address's search kept
+  })
+
+  it("asks about flight recordings with a switch left of the dialog's Fly, middle aligned, until it is set, allowed unless turned off, and never with a pop-up", () => {
+    // the footer's row: the switch at its start, Fly pushed to its end, their middles level
+    const footer = (config: MissionConfig) => markup(dialog(menu(config).renders[0]).props.footer)
+    expect(footer(unset)).toMatch(/^<div class="flex items-center gap-4"><div [^>]*>.*?<button type="button" role="switch" aria-checked="true"[^>]*id="mission-sharing".*?<label [^>]*for="mission-sharing"[^>]*>Allow developers to read your flight recordings to improve the game<\/label><\/div><button [^>]*class="[^"]*\bms-auto\b[^"]*"[^>]*>.*?Fly<\/button><\/div>$/)
+    for (const sharing of [true, false]) expect(footer({ ...DEFAULT_CONFIG, sharing }), String(sharing)).not.toContain('mission-sharing') // set: never asked again
+    // judged once a dialog opening, so the switch stays while it is flipped, and shows the flip
+    const asked = elements(dialog(menu(unset).renders[0]).props.footer).find((e) => named(e, 'SharingSwitch'))!
+    const flips = [undefined, false, true]
+    const trees = probe(function Flipping(props: object) {
+      const [step, setStep] = useState(0)
+      if (step + 1 < flips.length) setStep(step + 1) // flipped before the next render
+      return (asked.type as (props: object) => Element)({ ...props, sharing: flips[step] })
+    }, asked.props)
+    expect(trees.map((tree) => /aria-checked="(\w+)"/.exec(markup(tree))?.[1])).toEqual(['true', 'false', 'true'])
+    // Fly answers it as shown, allowed unless turned off, before the flight starts: nothing after it asks
+    expect(menu(unset, press(0), (tree) => (fly(tree).props.onClick as () => void)()).changed.map((c) => c.sharing)).toEqual([true])
+    for (const sharing of [true, false]) expect(menu({ ...DEFAULT_CONFIG, sharing }, press(0), (tree) => (fly(tree).props.onClick as () => void)()).asked, String(sharing)).toEqual(['start'])
+    // and settings shows it always, allowed unless turned off
+    const general = (sharing: boolean | undefined) => {
+      const settings = elements(menu({ ...DEFAULT_CONFIG, sharing }).renders[0]).find((e) => e.type === SettingsDialog)!
+      const panel = elements(probe(SettingsDialog, { ...settings.props, open: true })[0]).find((e) => named(e, 'GeneralPanel'))!
+      return /<button type="button" role="switch" aria-checked="(\w+)"[^>]*id="sharing"/.exec(markup(panel))?.[1]
+    }
+    expect([undefined, true, false].map(general)).toEqual(['true', 'true', 'false'])
+  })
+
+  it('draws each button as a compact card, the icon beside its name, and a rule over Reference and Credits', () => {
+    const [first] = menu(unset).renders
+    for (const tile of tiles(first)) {
+      const shown = markup(tile), card = /^<\w+ [^>]*class="([^"]*)"/.exec(shown)![1].split(' ')
+      for (const box of ['bg-surface-1', 'border-border', 'border-[length:var(--card-border-width)]', 'rounded-lg', 'shadow-[var(--card-shadow)]', 'flex-row', 'py-3']) expect(card, `${text(tile)} ${box}`).toContain(box)
+      expect(shown, text(tile)).toMatch(/^<\w+ [^>]*><span class="[^"]*\bsize-8\b[^"]*"><svg [^>]*class="lucide [^"]*\bsize-4\b[^"]*"[^>]*>.*?<\/svg><\/span><span class="[^"]*\btruncate text-sm font-semibold\b[^"]*">[^<]+<\/span><\/\w+>$/)
+    }
+    const rule = elements(first).find((e) => String(e.props.className).split(' ').includes('border-t'))!
+    expect(String(rule.props.className).split(' ')).toEqual(expect.arrayContaining(['border-t', 'pt-4', 'justify-center']))
+    expect(text(rule)).toBe('Reference•Credits')
+  })
+})
+
+// The dispenser split (#233): one slider across the 60 cartridges, chaff left
+// of the thumb and flares right of it, in the one loadout editor the create
+// flight dialog and the lobby both open, read and written as the config's
+// chaff, which the engine, a join and each start's kept loadout carry (#221,
+// #293). The lobby's half of a join is decided in game/net.ts (lobby_fight and
+// lobby_request), which Multiplayer.test.ts runs.
+describe('the dispenser split', () => {
+  // the create flight dialog's editor for a config: what it is armed for, the editor and its slider, and what
+  // the menu was asked as it moved
+  function editor(config: MissionConfig) {
+    const flown = menu(config, press(0))
+    const panel = dialog(flown.renders[1]).props.children as Element
+    const armed = elements(probe(panel.type, panel.props)[0]).find((e) => named(e, 'Armed'))!
+    const armament = probe(armed.type, armed.props)[0]
+    const slider = elements(probe(armament.type, armament.props)[0]).find((e) => e.type === SplitRow)!
+    return { flown, armed, armament, slider }
+  }
+
+  it('wires the dispenser split from the dialog to the join and each start’s kept loadout', () => {
+    // the fight each start is armed for: free flight on guns, the dogfight joust on heaters, the BVR joust the radar programme
+    const fights: [Partial<MissionConfig>, Programme][] = [
+      [{ task: 'free', stores: PRESETS.gun }, countermeasures.programme('guns', false)],
+      [{ task: 'joust', duel: 'merge', stores: PRESETS.fox2 }, countermeasures.programme('fox2', false)],
+      [{ task: 'joust', duel: 'bvr', stores: PRESETS.fox3 }, countermeasures.programme('open', true)],
+    ]
+    for (const [start, fight] of fights)
+      for (const chaff of [null, 0, 23]) {
+        const config = { ...DEFAULT_CONFIG, ...start, chaff }, label = `${JSON.stringify(start)} chaff ${chaff}`
+        const { flown, armed, armament, slider } = editor(config)
+        expect(armed.props.fight, label).toEqual(fight)
+        expect(armament.props.chaff, label).toBe(chaff)
+        // the slider shows what the jet loads in this fight: his own split where chaff is carried, the fight's
+        // where he set none, and none, unmovable, where nothing radar-guided flies
+        expect([slider.props.value, slider.props.total, slider.props.disabled], label).toEqual([countermeasures.split(chaff ?? undefined, fight).chaff, countermeasures.CARTRIDGES, fight.chaff.count === 0])
+        ;(slider.props.onChange as (value: number) => void)(31)
+        expect([flown.asked.slice(-1), flown.changed.slice(-1)], label).toEqual([['change'], [{ ...config, chaff: 31 }]]) // the pilot's split, into the config
+      }
+    // the lobby's: the editor armed for the match the dialog opens on, a start counting in a joust alone, as the
+    // server's, and the class an old server's match sends as its missiles boolean
+    const config = { ...DEFAULT_CONFIG, chaff: 23 }
+    const server = elements(menu(config, press(1)).renders[1]).find((e) => named(e, 'ServerFlow'))!
+    const lobby = elements(probe(server.type, server.props, '?server=w.example')[0]).find((e) => e.type === Multiplayer)!
+    expect(lobby.props.chaff).toBe(23)
+    const matches: [{ mode: string; parameters: Record<string, unknown> }, Programme][] = [
+      [{ mode: 'joust', parameters: { weapons: 'open', start: 'bvr' } }, countermeasures.programme('open', true)],
+      [{ mode: 'joust', parameters: { weapons: 'open', start: 'merge' } }, countermeasures.programme('open', false)],
+      [{ mode: 'furball', parameters: { weapons: 'open', start: 'bvr' } }, countermeasures.programme('open', false)],
+      [{ mode: 'joust', parameters: { weapons: 'fox2', start: 'bvr' } }, countermeasures.programme('fox2', true)],
+      [{ mode: 'teams', parameters: { weapons: 'guns' } }, countermeasures.programme('guns', false)],
+      [{ mode: 'furball', parameters: { missiles: true } }, countermeasures.programme('open', false)],
+      [{ mode: 'furball', parameters: {} }, countermeasures.programme('guns', false)],
+    ]
+    for (const [match, fight] of matches) {
+      const armed = (lobby.props.loadout as (match: object) => Element)(match)
+      expect(armed.props.fight, JSON.stringify(match)).toEqual(fight)
+      expect(armed.props.config, JSON.stringify(match)).toBe(config) // the same config, its split with it
+    }
+  })
+
+  // The thumb divides the whole: the track left of it is the left load, so
+  // the slider's value is that load and the right one is the remainder.
+  it('shows the left load at the thumb and the rest to its right', () => {
+    const shown = markup(createElement(SplitRow, { left: 'Chaff', right: 'Flares', value: 23, total: 60, onChange: () => {} }))
+    expect(shown.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).slice(0, 4)).toEqual(['Chaff', '23', 'Flares', '37'])
+    expect(shown).toMatch(/role="slider" aria-valuemin="0" aria-valuemax="60"/)
+    const range = /data-slot="slider-range"[^>]*style="left:([\d.]+)%;right:([\d.]+)%"/.exec(shown)!
+    expect([Number(range[1]), 100 - Number(range[2])].map((v) => +v.toFixed(6))).toEqual([0, +((23 / 60) * 100).toFixed(6)]) // the track filled from its start to the thumb
+  })
+})

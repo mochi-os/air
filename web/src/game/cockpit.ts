@@ -48,14 +48,14 @@ export interface Lamp {
   lit?: { drive: string; value: number }
 }
 
-export interface Grip {
+interface Grip {
   centre: number[] // in the joint's frame (on's where given), metres
   on?: string // the joint whose frame it rides instead of its own: an outer knob's grip, off its shaft on the ring the knob standing in its middle leaves, rides the knob's mount, so turning the knob does not carry it round behind that knob
   radius: number
   size: string // its ring's size: small, medium or large
 }
 
-export interface Size {
+interface Size {
   radius: number // the ring's radius, metres: it holds the largest grip of its size
   bound: number | null // the largest grip radius of this size; null for the largest
 }
@@ -254,7 +254,7 @@ export interface Fitted {
 // SENSE_MOVE: how far a control's grip must move between its first two
 // positions, metres, to read which way its positions run; a knob's grip
 // stands on its axis and barely moves, and a knob's positions run clockwise.
-export const SENSE_MOVE = 0.001
+const SENSE_MOVE = 0.001
 
 const _from = new THREE.Vector3()
 const _to = new THREE.Vector3()
@@ -379,6 +379,13 @@ export function local(root: THREE.Object3D): boolean {
   return alike
 }
 
+// The seated pilot's meshes (cockpit.py pilot()): his body, which a hand moves
+// out of the way, so it never hides a control from the pointer, and his head
+// (HEAD), which the seat never draws and the mirrors do (engine.ts
+// layer_own_group)
+export const HEAD = 'pilot_head'
+export const FIGURE: ReadonlySet<string> = new Set(['pilot', HEAD])
+
 // fit rigs a loaded cockpit's joints, lays its legends beside its skinned
 // panels in ink(group) and its lamps' glows on their lenses in glow(colour),
 // and a push light's legends again in glow(colour), drawn over its ink copy
@@ -389,7 +396,7 @@ export function fit(root: THREE.Object3D, points: Points, ink: (group: string) =
   const posed = rig(root, points.joints)
   const meshes: THREE.Object3D[] = []
   root.traverse((o) => {
-    if ((o as THREE.Mesh).isMesh) meshes.push(o)
+    if ((o as THREE.Mesh).isMesh && !FIGURE.has(o.name)) meshes.push(o)
   })
   const panels = root.getObjectByName('panels') as THREE.SkinnedMesh | undefined
   const laid = panels?.isSkinnedMesh ? legends(panels, points.cockpit.legends, ink) : new Map<string, THREE.SkinnedMesh>()

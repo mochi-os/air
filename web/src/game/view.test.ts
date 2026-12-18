@@ -259,7 +259,7 @@ describe('a glance at the displays', () => {
     const start = source.indexOf('addEventListener("keyup",'), end = source.indexOf('addEventListener("pagehide",')
     expect(start).toBeGreaterThan(0)
     const listeners = source.slice(start, end)
-    const heard = new Function(`const keys=new Set(["Digit3","Shift+Digit3"]), radio_held=new Set(), signal=null, released=[], handlers={};
+    const heard = new Function(`const keys=new Set(["Digit3","Shift+Digit3"]), radio_held=new Set(), chord_first=new Set(), signal=null, released=[], handlers={};
       let peek={ code:"Digit3" };
       const peek_release=(code,source)=>released.push([code,source]), addEventListener=(type,f)=>{ handlers[type]=f; };
       ${lift('chord_up')}
@@ -378,14 +378,20 @@ describe("the views' options", () => {
   })
 })
 
-// The cockpit view's field: 58° with the eyes PIT_GLANCE below a head resting PIT_REST down. From the design
-// eye (the cockpit's points file) that frames the HUD's glass whole above and both DDIs whole below, their
+// The cockpit view's field: 58° with the eyes PIT_GLANCE below a head resting PIT_REST down. From the eye a flight
+// starts at (the cockpit's points file's design eye, the seat's bucket SEAT_START up its travel) that frames the
+// HUD's glass whole above and both DDIs whole below, their
 // bottom pushbutton rows some 3.5° under the glass too, across a window from 16:10 to 21:9, while the head
 // looks through the glass, where the helmet blanks. Every first-person view zooms out to the same 75°.
 describe("the cockpit view's field", () => {
   const pit = cockpit.cockpit as { eye: number[]; screens: Record<string, number[][]>; combiner: number[][][] }
+  // the eye a flight starts at: the design eye, raised with the seat's bucket SEAT_START of the way up its travel (seat_rise)
+  const [numerator, denominator = '1'] = (/\nconst SEAT_RATE=[^\n]*?SEAT_START=([\d.]+(?:\/[\d.]+)?);/.exec(source)?.[1] ?? '').split('/')
+  const start = Number(numerator) / Number(denominator)
+  const bucket = cockpit.joints.seat_bucket.keys
+  const eye = [pit.eye[0], pit.eye[1] + start * bucket[bucket.length - 1][1], pit.eye[2]]
   const angles = ([x, y, z]: number[]) => {
-    const [dx, dy, dz] = [x - pit.eye[0], y - pit.eye[1], z - pit.eye[2]]
+    const [dx, dy, dz] = [x - eye[0], y - eye[1], z - eye[2]]
     return [Math.atan2(dz, dx) / D, Math.atan2(dy, Math.hypot(dx, dz)) / D] // azimuth + right, elevation + up
   }
   const D = Math.PI / 180
@@ -394,7 +400,8 @@ describe("the cockpit view's field", () => {
 
   it('frames the HUD and both DDIs whole, the head resting on the HUD', () => {
     const rest = constant('PIT_REST'), glance = constant('PIT_GLANCE')
-    expect([rest, glance, field]).toEqual([-8, -9, 58])
+    expect(Number.isFinite(start), 'SEAT_START in engine.ts').toBe(true)
+    expect([rest, glance, field]).toEqual([-8, -11, 58])
     const centre = rest + glance, top = centre + field / 2, bottom = centre - field / 2
     const glass = pit.combiner.flat().map(angles), displays = ['display_left', 'display_right'].flatMap((d) => pit.screens[d].map(angles))
     const glassTop = Math.max(...glass.map(([, e]) => e)), glassBottom = Math.min(...glass.map(([, e]) => e))

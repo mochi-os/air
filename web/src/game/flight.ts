@@ -601,12 +601,17 @@ export function bandit_mirror(
   firing: boolean,
   alive: boolean,
   radiating = false, // the player's jammer, armed and painted: the bandit's radar starves on it
-  locked = false // the player's STT holds the bandit, fed or on memory: its warning receiver's spike, which its own jammer answers (#246)
+  locked = false, // the player's STT holds the bandit, fed or on memory: its warning receiver's spike, which its own jammer answers (#246)
+  searching = false // the player's radar radiates: with no lock on the bandit, the search whose track-while-scan shot gives no warning (#338)
 ): void {
   if (!core?.bandit_mirror) return
   mirror.set(state.subarray(0, SIZE))
   mirror[SIZE] =
-    (firing ? 1 : 0) | (alive ? 2 : 0) | (radiating ? 4 : 0) | (locked ? 8 : 0)
+    (firing ? 1 : 0) |
+    (alive ? 2 : 0) |
+    (radiating ? 4 : 0) |
+    (locked ? 8 : 0) |
+    (searching ? 16 : 0)
   core.bandit_mirror(mirror_bytes)
 }
 
@@ -1360,10 +1365,9 @@ export function flight_debris_meet(): {
 // all on by dt and tells how each stands; a bomb done is told once and gone.
 // False and null from a core without bombs.
 export const BOMB_FALLING = 0
-export const BOMB_BURST = 1
-export const BOMB_DUD = 2
+export const BOMB_BURST = 1 // and 2 a dud (world wasm bomb.go), which the engine reads as any fate past these
 export const BOMBS_TOLD = 64 // the most bombs the core flies as copies, world wasm bomb.go bomb_copies; bomb_out holds as many at first
-const BOMB_RECORD = 9 // world wasm bomb.go bomb_record
+const BOMB_RECORD = 11 // world wasm bomb.go bomb_record
 const bomb_words = new Float64Array(9)
 let bomb_out = new Float64Array(1 + BOMBS_TOLD * BOMB_RECORD)
 export interface Bomb {
@@ -1372,6 +1376,7 @@ export interface Bomb {
   velocity: { x: number; y: number; z: number }
   fate: number
   aloft: boolean // it met a jet it struck in the air, not the ground or the sea
+  crater: [number, number] | null // the crater its burst dug in the ground, radius and depth, m
 }
 export function flight_bomb_drop(store: string, station: number, number: number, mechanical: string, electronic: string): boolean {
   if (!core?.bomb_drop) return false
@@ -1416,6 +1421,7 @@ export function flight_bomb_fall(dt: number): Bomb[] | null {
         velocity: { x: bomb_out[at + 4], y: bomb_out[at + 5], z: bomb_out[at + 6] },
         fate: bomb_out[at + 7],
         aloft: bomb_out[at + 8] > 0.5,
+        crater: bomb_out[at + 9] > 0 ? [bomb_out[at + 9], bomb_out[at + 10]] : null,
       })
     }
     if (!(left > 0)) break

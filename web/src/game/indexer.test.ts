@@ -1055,6 +1055,44 @@ describe('the two-position controls (#122)', () => {
   })
 })
 
+// A switch that springs back and that the game does not read (the HDG and CRS switches beside the AMPCD, its four
+// rockers) is moved by a notch of the wheel as by a click: a position toward the notch by its sense, the game told
+// where, and let go back to its rest.
+describe('the sprung switches the game does not read, under the wheel', () => {
+  const SPRUNG = ['heading_set', 'course_set', 'display_centre_range', 'display_centre_symbology', 'display_centre_gain', 'display_centre_contrast']
+  it('are centred and sprung both ways', () => {
+    for (const name of SPRUNG) expect(points.joints[name], name).toMatchObject({ positions: 3, rest: 1, springs: [0, 2] })
+  })
+
+  it('slew the heading and the course a click a notch, away clockwise by the switch\'s sense, and spring back', () => {
+    for (const [name, which] of [['heading_set', 'heading'], ['course_set', 'course']]) {
+      const drive = points.joints[name].drive!
+      for (const [n, sense, d] of [[1, 1, 1], [-2, 1, -1], [1, -1, -1]]) {
+        const slewed: unknown[][] = [], thrown: number[] = []
+        const f = fitted({}, { [name]: sense })
+        const scope = { set_press: (...a: unknown[]) => slewed.push(a), setTimeout: (go: () => void) => { thrown.push(f.values[drive]); go() } }
+        expect(pit(scope).wheel(f, ring(name), n), `${name} ${n}`).toBe(true)
+        expect(slewed, `${name} ${n} ${sense}`).toEqual([[which, d]])
+        expect(thrown, `${name} ${n} ${sense}`).toEqual([d > 0 ? 2 : 0]) // posed thrown until its spring lets go
+        expect([f.values[drive], f.held], `${name} ${n}`).toEqual([1, null])
+      }
+    }
+  })
+
+  it('press the AMPCD\'s rockers, the wired ones setting the display, and spring every one back', () => {
+    const displays = { center: { mode: 'day' } }, pressed: unknown[][] = []
+    const scope = { displays, display_press: (...a: unknown[]) => pressed.push(a) }
+    const f = fitted({}, { display_centre_range: -1, display_centre_contrast: -1 })
+    expect(pit(scope).wheel(f, ring('display_centre_range'), 1)).toBe(true) // to its first position: the NGT end pressed in, the night range
+    expect(displays.center.mode).toBe('night')
+    expect(pit(scope).wheel(f, ring('display_centre_contrast'), 1)).toBe(true) // away: its upper end, more contrast
+    expect(pressed).toEqual([['center', 'contrast', 1]])
+    for (const name of ['display_centre_symbology', 'display_centre_gain']) expect(pit(scope).wheel(f, ring(name), 1), name).toBe(true)
+    for (const name of SPRUNG) expect(f.values[points.joints[name].drive!], name).toBe(1)
+    expect(f.held).toBe(null)
+  })
+})
+
 // The seat's bucket (2.15.3.12, #336): its position switch runs the motor a
 // second a click, up with the right button and down with the left, held at the
 // travel's ends; the switch stands thrown while the motor runs; the bucket's
@@ -1137,10 +1175,10 @@ describe('the seat\'s height', () => {
   // The jet is readied to be drawn from its seat before the cockpit view first shows it, not on that view's first
   // frame, which compiling its programs, using each once and uploading its images stopped for seconds (#22). Its
   // cockpit's attaching marks it; it is readied once, on the first frame flown outside that view with its exterior
-  // loaded and its lights made, before the frame's passes.
+  // loaded and its lights made, before the frame's passes. Its glass and glows (pit_glazing_attach) are laid with it.
   it('readies the jet for the cockpit view once, on its first frame flown outside it with its lights made', () => {
-    expect(source).toMatch(/\n\tg\.userData\.pitnew=\[root\]; layer_own_group\(g\); airframe_show\(g,true\);\n\tpit_faces\(\); pit_new\.warm=true; \}\n/)
-    expect(source).toMatch(/\n\tpit_ready\(pit\);\n\tcamera\.layers\.set\(0\); if\(!pit\) camera\.layers\.enable\(LAYER_OWN\);\n/) // before the world's passes
+    expect(source).toMatch(/\n\tg\.userData\.pitnew=\[root\]; layer_own_group\(g\); airframe_show\(g,true\);\n\tpit_faces\(\); pit_glazing_attach\(g\); pit_new\.warm=true; \}\n/)
+    expect(source).toMatch(/\n\tpit_ready\(pit\);\n\tcamera\.layers\.set\(0\); if\(!pit\) camera\.layers\.enable\(LAYER_OWN\); camera\.layers\.enable\(LAYER_PLUME\);\n/) // before the world's passes
     const start = source.indexOf('\nfunction pit_ready(')
     expect(start).toBeGreaterThan(0)
     const text = ts.transpileModule(source.slice(start, source.indexOf('\n// ', start + 1)), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
@@ -1222,17 +1260,17 @@ describe('the seat\'s height', () => {
         },
         initTexture: (t: unknown) => uploaded.push(t),
       }
-      const pit_new = { root, linking: [] as unknown[] }
-      new Function('THREE', 'renderer', 'scene', 'ownship', 'pit_new', 'cockpit_cam', 'glare_view', 'sun', 'pit_sun', 'cfg', 'MIRRORS_OFF', 'mirror_live', 'mirror', 'mirror_targets', 'LAYER_MIRROR', 'mirror_face_material', 'sharp_stand', 'sharp',
+      const pit_new = { root, linking: [] as unknown[] }, meter = { name: 'meter' } // the eye's meter's target (eye_view)
+      new Function('THREE', 'renderer', 'scene', 'ownship', 'pit_new', 'cockpit_cam', 'glare_view', 'sun', 'pit_sun', 'cfg', 'MIRRORS_OFF', 'mirror_live', 'mirror', 'mirror_targets', 'LAYER_MIRROR', 'mirror_face_material', 'sharp_stand', 'sharp', 'eye_view',
         `${code}; pit_warm();`)(THREE, renderer, scene, { group: g }, pit_new, cockpit_cam, glare_view, sun, pit_sun, { shadows: o.shadows, effects_quality: 2 }, false,
         (view: string, map: boolean, effects: number) => { log.push(`live ${view} ${map} ${effects}`); return true }, mirror, () => log.push('targets'), MIRROR,
-        (on: boolean) => { log.push(`faces ${on}`); face.material = on ? live : glass }, () => log.push(`stand ${passes.length}`), sharp)
-      return { passes, log, renderer, held, given, scene, g, root, body, wing, nose, canopy, flame, lamp, glow, sun, pit_sun, sky, flood, gunlight, emergency, face, glass, live, exterior, panel, seat, marker, copier, cockpit_cam, glare_view, piece, jets, programs, pit_new, uploaded, textures: [map, emissive, shared] }
+        (on: boolean) => { log.push(`faces ${on}`); face.material = on ? live : glass }, () => log.push(`stand ${passes.length}`), sharp, () => meter)
+      return { passes, log, renderer, held, given, scene, g, root, body, wing, nose, canopy, flame, lamp, glow, sun, pit_sun, sky, flood, gunlight, emergency, face, glass, live, exterior, panel, seat, marker, copier, cockpit_cam, glare_view, piece, jets, programs, pit_new, uploaded, meter, textures: [map, emissive, shared] }
     }
     for (const shadows of [true, false]) for (const mirrors of [true, false]) {
       const w = warm({ shadows, mirrors }), label = `shadows ${shadows} mirrors ${mirrors}`
       const jet = w.passes.filter((p) => p.scene === 'jet'), sharp = w.passes.filter((p) => p.scene !== 'jet')
-      expect(w.passes.map((p) => p.scene), label).toEqual([...(mirrors ? ['jet', 'jet', 'jet', 'jet'] : ['jet']), 'mask', 'copy'])
+      expect(w.passes.map((p) => p.scene), label).toEqual([...(mirrors ? ['jet', 'jet', 'jet', 'jet', 'jet'] : ['jet', 'jet']), 'mask', 'copy'])
       for (const p of w.passes) {
         expect(new Set(p.lights).size, label).toBe(p.lights.length) // each light counted once
         expect(p.shown, label).toEqual([true, true, true, true, false, false]) // shown as the cockpit view shows it: its cockpit, not the stand-in or the pane
@@ -1243,16 +1281,21 @@ describe('the seat\'s height', () => {
         expect(new Set(p.materials), label).toEqual(new Set([w.exterior, w.panel, w.seat, w.glow, k === 0 ? w.glass : w.live])) // the meshes it can draw, the faces glass, then live
         expect(new Set(p.lights), label).toEqual(new Set([w.sun, w.sky, w.emergency])) // the world's sun before the cockpit's swaps in
       }
-      const pits = jet.slice(mirrors ? 2 : 0) // the faces live, then their glass, which the view shows until its first reflection stands
+      const pits = jet.slice(mirrors ? 2 : 0, -1) // the faces live, then their glass, which the view shows until its first reflection stands
       expect(pits.length, label).toBe(mirrors ? 2 : 1)
       for (const [k, pit] of pits.entries()) {
         expect([pit.camera, pit.into, pit.planes], label).toEqual([w.cockpit_cam, null, 0]) // keyed as the canvas, as frame_target is; no planes
         expect(new Set(pit.materials), label).toEqual(new Set([w.exterior, w.panel, w.seat, w.glow, mirrors && k === 0 ? w.live : w.glass])) // the cockpit's every mesh, its lamps unlit too; never a part the jet hides, the distant stage or the world
-        expect(pit.suns, label).toEqual(shadows ? [false, true] : [true, false]) // the cockpit's own sun where it casts shadows (pit_new_light)
-        expect(new Set(pit.lights), label).toEqual(new Set([shadows ? w.pit_sun : w.sun, w.sky, w.flood, w.gunlight, w.emergency]))
+      }
+      const meter = jet[jet.length - 1] // and into the eye's meter (eye_meter), the faces under their glass
+      expect([meter.camera, meter.into, meter.planes], label).toEqual([w.cockpit_cam, w.meter, 0])
+      expect(new Set(meter.materials), label).toEqual(new Set([w.exterior, w.panel, w.seat, w.glow, w.glass]))
+      for (const pit of [...pits, meter]) {
+        expect(pit.suns, label).toEqual([false, true]) // the cockpit's own sun, whatever the shadows setting (pit_new_light)
+        expect(new Set(pit.lights), label).toEqual(new Set([w.pit_sun, w.sky, w.flood, w.gunlight, w.emergency]))
       }
       expect(sharp.map((p) => [p.camera, p.into, p.planes, p.materials]), label).toEqual([[w.cockpit_cam, null, 0, [w.marker]], [w.glare_view, null, 0, [w.copier]]]) // sharp_pass's stencil and copy
-      expect(w.log, label).toEqual(mirrors ? ['live cockpit false 2', 'targets', 'faces true', 'faces false', `stand 4`, 'faces false'] : ['live cockpit false 2', 'stand 1'])
+      expect(w.log, label).toEqual(mirrors ? ['live cockpit false 2', 'targets', 'faces true', 'faces false', `stand 5`, 'faces false'] : ['live cockpit false 2', 'stand 2'])
       expect([w.scene.children.indexOf(w.g), w.g.visible, w.root.visible, w.body.visible, w.wing.visible, w.nose.visible, w.canopy.visible, w.flame.visible, w.sun.visible, w.pit_sun.visible, w.face.material], label)
         .toEqual([4, false, false, true, true, true, true, false, true, false, w.glass]) // all put back
       expect(w.lamp.visible, label).toBe(false)

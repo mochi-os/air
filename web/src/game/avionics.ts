@@ -129,7 +129,7 @@ export const UNITS: readonly Unit[] = [
 ]
 // What the engine finds each unit to be: working, switched off, still coming
 // up (an INS aligning, a GPS acquiring), or degraded by a failure.
-export type Condition = 'ok' | 'off' | 'wait' | 'degraded'
+type Condition = 'ok' | 'off' | 'wait' | 'degraded'
 export type Conditions = Record<string, Condition>
 
 // ---- built-in test (2.20.3.4) ----

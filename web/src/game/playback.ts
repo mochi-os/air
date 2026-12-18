@@ -9,7 +9,7 @@
 // Dependency-free so it unit-tests without WebGL.
 import { EARTH, metres } from './acmi'
 
-export interface Frame {
+interface Frame {
   time: number // s from the start of the recording
   x: number // world frame metres (earth.ts EARTH); the engine carries them into its own
   y: number
@@ -20,7 +20,7 @@ export interface Frame {
   properties: Record<string, string> // everything the object carries at this sample, the delta-suppressed ones carried forward
 }
 
-export interface Track {
+interface Track {
   id: number
   samples: number[] // the recording's sample indices this object appears in, ascending
   frames: Frame[] // one per entry in samples

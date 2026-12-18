@@ -151,6 +151,24 @@ describe('a call the core failed', () => {
   })
 })
 
+// A BVR joust's start (#46), off the core's output words: a core writes eight
+// (each end's block, the first end's speed and flank, the separation, the
+// line's bearing, the second end's speed and flank), one built before #319 six
+// (both ends the first's speed and flank), and one before #295 five (the
+// classic east-west line). The words are shared with every other call, so the
+// last call's must never stand in for the ones an older core leaves unwritten.
+describe('the joust opening', () => {
+  it('reads the line’s bearing and each end’s speed and flank from the core, as an older core’s classic line and shared draw (#295, #319)', () => {
+    fill.joust_opening = [9000, 5000, 250, 1, 120000, 0.5, 300, -1]
+    expect(joust_opening(7)).toEqual({ altitude: [9000, 5000], speed: [250, 300], flank: [1, -1], apart: 120000, bearing: 0.5 })
+    fill.joust_opening = [8000, 6000, 260, -1, 100000, 0.25] // before #319
+    expect(joust_opening(7)).toEqual({ altitude: [8000, 6000], speed: [260, 260], flank: [-1, -1], apart: 100000, bearing: 0.25 })
+    fill.joust_opening = [7000, 7000, 270, 1, 90000] // before #295
+    expect(joust_opening(7)).toEqual({ altitude: [7000, 7000], speed: [270, 270], flank: [1, 1], apart: 90000, bearing: 0 })
+    expect(sent('joust_opening')).toEqual([['bytes', 'bytes'], ['bytes', 'bytes'], ['bytes', 'bytes']])
+  })
+})
+
 describe("a jet's fitting", () => {
   const tips = '-1,-1,0,0', wing = '-1,2,0,0'
   it("crosses to the ownship's model when it changes, the mask every frame", () => {

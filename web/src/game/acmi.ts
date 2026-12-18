@@ -99,6 +99,7 @@ interface Round {
   judged?: number // the miss as the damage core measured it, metres (#85) — disagreement with burst is a client/core position split
   fate?: string // written once, on the last sample: fuse / energy / life / ocean / lost / battery; a bomb's burst / dud
   aloft?: boolean // with a bomb's fate: it met a jet it struck in the air, so a replay draws an air burst (#44)
+  crater?: [number, number] // with a bomb's fate: the crater its burst dug, radius and depth in metres, which a replay lays
   killed?: boolean // the fuse's verdict, when it fused
 }
 
@@ -446,7 +447,7 @@ export function conceal(recording: string): string {
 // comma, a semicolon and itself, as TacView escapes a comma, and a line break
 // becomes a space. list joins several texts with semicolons. The replay reads
 // both back (playback.ts items).
-export const text = (v: string) =>
+const text = (v: string) =>
   v
     .replace(/\\/g, '\\\\')
     .replace(/,/g, '\\,')
@@ -643,7 +644,7 @@ function header(started: Date, title: string, match?: Match): string[] {
 // writer converts samples to ACMI lines one at a time, keeping between them
 // the state its delta suppression needs, so a recording can be written out as
 // it grows (#16) and not rebuilt from its first sample on every save.
-export function writer(): (sample: Sample, out: string[]) => void {
+function writer(): (sample: Sample, out: string[]) => void {
   // Declared properties are written once per object and repeated only when
   // they change — ACMI is a delta format, and repeating them every frame
   // multiplies the file size for no information.
@@ -948,6 +949,7 @@ export function writer(): (sample: Sample, out: string[]) => void {
         if (r.fate !== undefined) {
           guide += `,Fate=${field(r.fate)},Killed=${r.killed ? 1 : 0}`
           if (r.aloft) guide += ',Aloft=1'
+          if (r.crater) guide += `,Crater=${round(r.crater[0], 1)}|${round(r.crater[1], 1)}`
         }
         if (r.burst !== undefined) {
           guide += `,Burst=${round(r.burst, 1)},Closure=${round(r.closure ?? 0, 0)},When=${round(r.when ?? 0, 2)}`

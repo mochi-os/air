@@ -58,6 +58,7 @@ type Rig = {
   state(): { designator: string; master: string }
   set(designator: string, master: string): void
   select(master: string): void
+  replay(): void
   show(display: string, page: string): void
   levers: Record<string, { armed: boolean; rest?: number }>
   helmet(on: boolean): void
@@ -139,7 +140,7 @@ function rig(contacts: { id: string; x: number; y: number; z: number; vx?: numbe
      const ownship={ pos:{x:0,y:0,z:0}, fwd:{x:0,y:0,z:-1}, up:{x:0,y:1,z:0}, right:{x:1,y:0,z:0}, gauges:{heading:0} };
      const pad_levers={}, hotas={ tdc:{ x:0, y:0, at:-Infinity } };
      const ddi_state={ left:{ page:'sms', menu:'' }, right:{ page:'rdr', menu:'' }, center:{ page:'sa', menu:'' } };
-     let designator='right', master='120c', ddi_dirty=false;
+     let designator='right', master='120c', ddi_dirty=false, playback=null;
      let grid_up=false; const grid_calls=[]; const tdc_hsi=()=>false, hsi_designate=()=>{}, hsi_slew=()=>{}, tdc_grid=()=>grid_up, grid_designate=()=>grid_calls.push('designate'), grid_slew=(x,y,dt)=>grid_calls.push([x,y,dt]), nav={}, navigate={ undesignate:()=>false };   // the HSI's use of the TDC and the undesignate button is navigation-cockpit.test.ts's
      const contacts=()=>contactList;
      ${code}
@@ -150,7 +151,7 @@ function rig(contacts: { id: string; x: number; y: number; z: number; vx?: numbe
        rdrPress:(pb)=>rdr_press(pb),
        events:()=>radar_events, clock:(t)=>{ sim_time=t; glance=t; },
        sensor, slew:tdc_slew, tdc:tdc_press, acm:acm_press, mode:mode_press, cursor:radar_cursor, grid:(up)=>{ grid_up=up; return grid_calls; },
-       levers:pad_levers, state:()=>({ designator, master }), set:(d,m)=>{ designator=d; master=m; }, select:set_master, show:(d,p)=>{ ddi_state[d].page=p; },
+       levers:pad_levers, state:()=>({ designator, master }), set:(d,m)=>{ designator=d; master=m; }, select:set_master, replay:()=>{ playback={}; }, show:(d,p)=>{ ddi_state[d].page=p; },
        helmet:(on)=>{ Object.assign(hmd,helmet.fresh(on,{ azimuth:0, elevation:0, roll:0 },0)); }, look:(v)=>{ line=v; }, priority:()=>hmd.priority, castle:()=>castle };`
   )
   return run(Radar, geometry, pick, notched, contacts, BARS, helmet) as Rig
@@ -483,7 +484,7 @@ describe('the radio menu', () => {
     expect(m.dispatched()).toEqual(['ArrowUp'])
   })
   it('steps its selection down and up through several calls, wrapping', () => {
-    const steps = new Function(`const radio_calls=()=>['A','B','C']; let radio_selected=0; ${lift('radio_move')}
+    const steps = new Function(`const radio_calls=()=>['A','B','C'].map(said=>({ said })); let radio_selected=0, radio_chosen=''; ${lift('radio_move')}
       const seen=[]; for(const step of [1,1,1,-1,-1]){ radio_move(step); seen.push(radio_selected); } return seen;`)() as number[]
     expect(steps).toEqual([1, 2, 0, 2, 1])
   })
@@ -551,6 +552,22 @@ describe('the radio menu', () => {
     expect([m.heard(), m.answered()]).toEqual([['701: MARSHAL, 176 FOR 30, ANGELS 12, STATE 9.0'], ['MARSHAL, 176 FOR 30, ANGELS 12, STATE 9.0']])
     m.tick(2)
     expect(m.heard().length).toBe(1) // AWACS was not asked
+    const going = menu() // the bandit goes with Marshal's call lit: the call lit stays lit, and is the one sent
+    going.set({ recovery: ['COMMENCING', 'PLATFORM'] })
+    going.press('Backslash')
+    going.press('ArrowDown')
+    going.press('ArrowDown')
+    going.set({ bandit: { fate: 'fire' } })
+    expect([going.shown(), going.calls(), going.selected()]).toEqual([true, ['COMMENCING', 'PLATFORM'], 1])
+    going.press('Enter')
+    expect(going.answered()).toEqual(['PLATFORM'])
+    const last = menu() // the lit call itself goes: the one now in its place, never past the end
+    last.set({ recovery: ['COMMENCING'] })
+    last.press('Backslash')
+    last.set({ bandit: { fate: 'fire' } })
+    expect([last.shown(), last.selected()]).toEqual([true, 0])
+    last.press('Enter')
+    expect(last.answered()).toEqual(['COMMENCING'])
     const alone = menu()
     alone.set({ has_enemy: false, recovery: ['COMMENCING'] })
     expect(alone.calls()).toEqual(['COMMENCING'])
@@ -2639,6 +2656,17 @@ describe('gun acquisition', () => {
     const missile = rig()
     missile.select('9m')
     expect(missile.RADAR.auto).toBe(false) // a missile commands nothing
+  })
+
+  it('is never commanded in a replay, whose radar is the recording\'s', () => {
+    const r = rig()
+    r.replay()
+    r.select('gun')
+    expect([r.RADAR.auto, r.RADAR.acm, r.state().master]).toEqual([false, 'bst', 'gun'])
+    r.RADAR.auto = true
+    r.RADAR.acm = 'gacq'
+    r.select('120c')
+    expect([r.RADAR.auto, r.RADAR.acm]).toEqual([true, 'gacq'])
   })
 
   it('keeps the lock GACQ took when the gun is deselected', () => {

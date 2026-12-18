@@ -593,8 +593,9 @@ function lit_frame(c: { warn?: number; knobs?: Record<string, number>; tod?: str
   if (!light || !colours || !knob || !state || !fn) throw new Error('pit_new_light, PIT_LAMPS or the interior lights not found in engine.ts')
   return new Function('THREE', 'c', 'shine', `const cfg={ tod:c.tod??"day" }, unpowered=!!c.unpowered, pit_values={}; ${knob} Object.assign(knobs,c.knobs||{}); ${state} ${fn} lighting_set(); if(c.warn!==undefined) lighting.warn=c.warn; ${colours}
     const glass=(k,indexer)=>{ const m=new THREE.MeshBasicMaterial(); m.userData.colour=k; m.userData.indexer=indexer; return m; };   // as pit_new_attach's glow makes them: one a colour, and the approach indexer's apart
-    const inks=new Map(["panel","console","caution"].map((g)=>[g,new THREE.MeshStandardMaterial()])), glows=new Map([...Object.keys(PIT_LAMPS).map((k)=>[k,glass(k,false)]),...Object.keys(PIT_LAMPS).map((k)=>["indexer:"+k,glass(k,true)])]);
+    const inks=new Map(["panel","console","caution","placard"].map((g)=>[g,new THREE.MeshStandardMaterial()])), glows=new Map([...Object.keys(PIT_LAMPS).map((k)=>[k,glass(k,false)]),...Object.keys(PIT_LAMPS).map((k)=>["indexer:"+k,glass(k,true)])]);
     const pit_new={ fitted:{ lamps:new Map(), lit:new Map(), points:{ cockpit:{ lamps:{} } } }, faces:true, inks, glows }, ownship={ group:{ userData:{ pitnew:[{}] } } }, buses={ essential:true }, pit_shine=shine, pit_lamps={}, lamps_testing=false;
+    const sun=new THREE.DirectionalLight(), pit_sun=new THREE.DirectionalLight(), sun_dir=new THREE.Vector3(0,1,0), cockpit_cam=new THREE.PerspectiveCamera(), renderer={ shadowMap:{ needsUpdate:false } }, pit_shade=()=>{};   // the cockpit's own sun, which shades it in every preset
     ${light} pit_new_light();
     const hex=(indexer)=>Object.fromEntries([...glows].filter(([k])=>k.startsWith("indexer:")===indexer).map(([k,m])=>[k.replace("indexer:",""),m.color.getHex()]));
     return { inks:Object.fromEntries([...inks].map(([g,m])=>[g,m.emissiveIntensity])), glows:hex(false), indexer:hex(true) };`)(THREE, c, cockpit.shine) as { inks: Record<string, number>; glows: Record<string, number>; indexer: Record<string, number> }
@@ -621,14 +622,16 @@ describe('the interior lights panel', () => {
     const dial = (instrument: number) => new Function('THREE', 'instrument', `let backlight_state=""; const instrument_mats=[], lighting={ instrument:0.22, warn:1 }, lighting_set=()=>{ lighting.instrument=instrument; };
       ${material} ${backlight} const m=gauge_material(null), made=m.emissiveIntensity; instrument_backlight(); return [made, m.emissiveIntensity, instrument_mats.includes(m)];`)(THREE, instrument) as [number, number, boolean]
     expect(dial(0.62)).toEqual([0.22, 0.62, true]) // made at the level, and turned with INST PNL
-    expect(lit_frame({ tod: 'night', knobs: { instrument: 0.5, consoles: 0.25, warn: 1 } }).inks).toEqual({ panel: 0.3, console: 0.15, caution: 0.6 })
-    expect(lit_frame({ tod: 'day' }).inks).toEqual({ panel: 0.6 * 0.22, console: 0, caution: 0.6 }) // the pre-flight's levels by day
+    expect(lit_frame({ tod: 'night', knobs: { instrument: 0.5, consoles: 0.25, warn: 1 } }).inks).toEqual({ panel: 0.3, console: 0.15, caution: 0.6, placard: 0 }) // a placard's lettering painted on, lit by no knob
+    expect(lit_frame({ tod: 'night', knobs: { instrument: 1, consoles: 1, warn: 1 } }).inks.placard).toBe(0)
+    expect(lit_frame({ tod: 'day' }).inks).toEqual({ panel: 0.6 * 0.22, console: 0, caution: 0.6, placard: 0 }) // the pre-flight's levels by day
   })
 
   // The panels' integral lighting goes with both generators (2.6.2.8): lighting_set takes INST PNL and CONSOLES to 0,
-  // and the legends are that lighting as the dials are. Every legend of the cockpit is in the panel group.
+  // and the legends are that lighting as the dials are. Every legend of the cockpit is in the panel group, but the
+  // placards' and stencils' lettering (details.py), which no lamp lights.
   it('takes the legends\' lighting down with the generators, as the dials\'', () => {
-    expect([...new Set(points.cockpit.legends.map((l) => l.group))]).toEqual(['panel'])
+    expect([...new Set(points.cockpit.legends.map((l) => l.group))].filter((g) => g !== 'placard')).toEqual(['panel'])
     const dark = lit_frame({ tod: 'night', unpowered: true }).inks
     expect([dark.panel, dark.console, dark.caution]).toEqual([0, 0, 0]) // the caution panel's legends too, whatever WARN/CAUT reads
   })
@@ -749,6 +752,7 @@ describe('the lights test', () => {
       const buses={ ac:!unpowered, essential:c.essential??true }, fed=()=>true, battery_switch=()=>!!c.batt, check_seat=()=>!!c.seat, fire_testing=()=>!!c.fire, cabin_feet=null, clock_elapsed=()=>0;
       const wheels_warning=()=>false, sim_time=0, glance=0, GEAR_COLLAPSE=0.7, flap_select=0, spin_switch=c.spin||"norm";
       const bar_switch="retract", ownship={ group:{ userData:{ pitnew:[{}] } }, gearTarget:1, barTarget:0, hook:0, hookTarget:0, grounded:false, gauges:undefined };
+      const sun={ color:{}, intensity:1, visible:true }, pit_sun={ color:{ copy:()=>{} }, intensity:0, visible:false }, pit_shade=()=>{}, cockpit_cam={ position:{} }, sun_dir={}, renderer={ shadowMap:{ needsUpdate:false } };   // the cockpit's own sun, which shades it in every preset
       ${update}${light}
       return { frame(down){ if(down) keys.add("Shift+KeyL"); else keys.clear(); ownship.gauges={ hyd1:2.83, hyd2:2.83 }; lamps_update(out); ownship.gauges=undefined; pit_new_light();
         const r={}; for(const [n,m] of [...f.lamps,...f.lit]) r[n]={ on:m.visible, writes:m.writes }; return r; } };`)(c, countermeasures, cockpit.shine, cockpit.wired, points, lamps, legends, rests) as Rig

@@ -224,9 +224,9 @@ describe('the AI light', () => {
 // server applies the same truth itself.
 describe('the jammer in single player', () => {
   const flight = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
-  it('tells the bandit when it radiates, so its radar starves on it, and when our STT holds it (#246)', () => {
-    expect(source).toMatch(/bandit_mirror\(flight_get\(\), input\.guns, crash_t<=0, jammer_loud\(\), RADAR\.stt==="bandit"&&!RADAR\.silent\(\)\)/)
-    expect(flight).toMatch(/\(firing \? 1 : 0\) \| \(alive \? 2 : 0\) \| \(radiating \? 4 : 0\) \| \(locked \? 8 : 0\)/)
+  it('tells the bandit when it radiates, so its radar starves on it, when our STT holds it (#246), and when our radar searches (#338)', () => {
+    expect(source).toMatch(/bandit_mirror\(flight_get\(\), input\.guns, crash_t<=0, jammer_loud\(\), RADAR\.stt==="bandit"&&!RADAR\.silent\(\), RADAR\.emitter\(\)>=1\)/)
+    expect(flight).toMatch(/\(firing \? 1 : 0\) \|\s+\(alive \? 2 : 0\) \|\s+\(radiating \? 4 : 0\) \|\s+\(locked \? 8 : 0\) \|\s+\(searching \? 16 : 0\)/)
   })
   it('lets a round home on its target\'s jammer: the bandit\'s on ours, ours on the bandit\'s or a remote\'s (#246)', () => {
     expect(source).toMatch(/round_step\(m\.slot,dt,support,truth,!!truth&&\(m\.enemy\?jammer_loud\(\):!!t\?\.jamming\)\)/)
