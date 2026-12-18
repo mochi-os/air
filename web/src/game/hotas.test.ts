@@ -485,13 +485,14 @@ describe('the seat and the canopy\'s emergency controls', () => {
   it('gives a match respawn its seat and canopy back', () => {
     const respawn = /\n\tcase "respawn":[\s\S]*?\n\t\tbreak;\n/.exec(source)?.[0] ?? ''
     expect(respawn).not.toBe('')
-    const after = new Function(`let seat_armed=false, canopy_gone=true, cranked=true, net_waiting=false, own_killer="x", ejected=true, eject_flag=true, crash_t=4;
+    const after = new Function(`let seat_armed=false, canopy_gone=true, cranked=true, net_waiting=false, own_killer="x", ejected=true, eject_flag=true, crash_t=4, seat_lift=-1, seat_aim=1;
+      const SEAT_START=0.25;
       const fallen=new Map(), remotes=new Map(), net={ slot:3 }, ownship={ group:{ visible:false }, msl:2 }, hmd={}, helmet={ fresh:()=>({}) };
       const views_fresh=()=>{}, apply_own_state=()=>{}, arrival=s=>s, flight_push=()=>{}, latch=()=>{}, MAGAZINE=578, magazine=()=>6, stores_amraams=()=>[], loadout=()=>({}), regrant=()=>{}, remote_racks=()=>{}, rearm_order=()=>{}, update_rails=()=>{}, systems_fresh=()=>{}, remote_magazine=()=>0, filled=[], dispenser_fill=(st)=>filled.push(st===ownship);
       const e={ kind:"respawn", slot:3, state:{} }, slot=3;
       switch(e.kind){ ${respawn} }
-      return { seat_armed, canopy_gone, cranked, ejected, eject_flag, visible:ownship.group.visible, filled };`)()
-    expect(after).toEqual({ seat_armed: true, canopy_gone: false, cranked: false, ejected: false, eject_flag: false, visible: true, filled: [true] }) // the dispenser refilled, as the server rearms the jet
+      return { seat_armed, canopy_gone, cranked, ejected, eject_flag, visible:ownship.group.visible, filled, seat:[seat_lift, seat_aim] };`)()
+    expect(after).toEqual({ seat_armed: true, canopy_gone: false, cranked: false, ejected: false, eject_flag: false, visible: true, filled: [true], seat: [0.25, 0.25] }) // the dispenser refilled, as the server rearms the jet
   })
 
   it('hides the canopy once it has gone, leaving its slide, and puts it back for a fresh jet', () => {
@@ -555,7 +556,7 @@ function buttons(bindings: Record<string, string>, samples: Sample[], master = '
   return new Function('pad_slot', 'PAD_HOLD', 'PAD_LEVELS', 'bindings', 'samples', 'changes', 'start', `let master=start, pad_fire=false, pad_release=false, now=0, radio_open=false; const pad_buttons={}, pad_looks={}, worked=[], fired=[], levels=[];
     const trigger_missile=()=>fired.push(now), pad_act=(action,down)=>{ worked.push(now+" "+action+" "+(down?"down":"up")); if(action==="radio"&&down) radio_open=!radio_open; };
     const radio_shown=()=>radio_open, radio_move=(step)=>worked.push(now+" move "+step), radio_send=()=>{ worked.push(now+" send"); radio_open=false; };
-    ${[lift('PAD_BOUNCE'), lift('pad_switches'), lift('pad_switch'), lift('pad_holding'), lift('pad_press')].join('\n')}
+    ${[lift('PAD_CHATTER'), lift('pad_switches'), lift('pad_switch'), lift('pad_holding'), lift('pad_press')].join('\n')}
     const bind={ buttons:bindings };
     for(const [at,down] of samples){ now=at; if(changes[at]) master=changes[at]; pad_fire=false; pad_release=false; for(const k in pad_looks) pad_looks[k]=false;
       pad_press({ buttons:Array.from({ length:24 },(_,i)=>({ pressed:down.includes(i) })) },bind,at); levels.push({ at, fire:pad_fire, release:pad_release, looks:{ ...pad_looks } }); }
@@ -596,6 +597,15 @@ describe("the stick's buttons: a press, a click or a hold (#322), debounced (#31
     expect(buttons({ 'radar.bars': '14' }, bounce).worked).toEqual(['0 radar.bars down', '190 radar.bars up'])
     expect(buttons({ 'radar.bars': '14', lights: '14:hold' }, bounce).worked).toEqual(['190 radar.bars down', '190 radar.bars up']) // one click, never a second
     expect(buttons({ 'radar.bars': '14' }, [...bounce, [300, [14]], [400, []]]).worked).toEqual(['0 radar.bars down', '190 radar.bars up', '300 radar.bars down', '400 radar.bars up']) // a press past the bounce counts
+    // As recorded (stickwatch2): the press chattering for 10 ms, and the longest phantom, 22 ms from 2 ms after letting go.
+    const recorded: Sample[] = [[0, [14]], [2, []], [4, [14]], [6, []], [10, [14]], [186, []], [188, [14]], [210, []], [260, []]]
+    expect(buttons({ 'radar.bars': '14' }, recorded).worked).toEqual(['0 radar.bars down', '186 radar.bars up'])
+  })
+
+  it('counts every notch of a fast roll of the wheel, its pulses shorter than the bounce once was (#335)', () => {
+    // 25 ms pulses 45 ms apart: past the press's chatter and the release's phantom, each a notch of its own.
+    const roll: Sample[] = [[0, [12]], [25, []], [70, [12]], [95, []], [140, [12]], [165, []], [300, []]]
+    expect(buttons({ 'trim.down': '12' }, roll).worked).toEqual(['0 trim.down down', '25 trim.down up', '70 trim.down down', '95 trim.down up', '140 trim.down down', '165 trim.down up'])
   })
 
   it('works pitch trim on the thumbwheel in NAV and the antenna under an air-to-air master, a held trim let go as the master changes (#318)', () => {
@@ -627,6 +637,12 @@ describe("the stick's buttons: a press, a click or a hold (#322), debounced (#31
     expect(buttons(stick, [...open, [700, [14]], [1150, [14]], [1300, []]], 'gun').worked).toEqual(['460 radio down', '600 radio up', '1150 radio down', '1300 radio up']) // a second hold shuts it
   })
 
+  it('turns the head on a look button only while the radio menu is shut (#335)', () => {
+    const samples: Sample[] = [[0, [5]], [100, []], [200, [6]], [300, []], [400, [5]], [500, []], [600, [6]], [700, []], [800, [5]]]
+    const { levels } = buttons({ 'look.left': '5', radio: '6' }, samples)
+    expect(levels.map((level) => !!level.looks.left)).toEqual([true, false, false, false, false, false, false, false, true])
+  })
+
   it("looks at the target on a click of the standard gamepad's right stick and acquires on its hold; undesignates on back (#333)", () => {
     const pad = deviceDefaults('Xbox Wireless Controller', 'standard').buttons
     expect(buttons(pad, [[0, [11]], [150, []]], 'gun').worked).toEqual(['150 look.target down', '150 look.target up'])
@@ -636,7 +652,7 @@ describe("the stick's buttons: a press, a click or a hold (#322), debounced (#31
 
   it('steps the zoom once a notch on a button, its bounce ignored as every button\'s (scan_zoom)', () => {
     const zoomed = new Function('pad_slot', 'samples', `let now=0; const performance={ now:()=>now }, pad_buttons={}, steps=[]; const zoom_step=(d)=>steps.push(now+" "+d);
-      ${[lift('PAD_BOUNCE'), lift('pad_switches'), lift('pad_switch'), lift('scan_zoom')].join('\n')}
+      ${[lift('PAD_CHATTER'), lift('pad_switches'), lift('pad_switch'), lift('scan_zoom')].join('\n')}
       for(const [at,down] of samples){ now=at; scan_zoom({ buttons:Array.from({ length:24 },(_,i)=>({ pressed:down.includes(i) })) },{ buttons:{ 'zoom.in':'12', 'zoom.out':'13' } }); }
       return steps;`)(slot, [[0, [12]], [30, []], [32, [12]], [42, []], [150, [13]], [152, []], [154, [13]], [180, []], [300, [12]], [330, []]]) as string[]
     expect(zoomed).toEqual(['0 1', '150 -1', '300 1'])

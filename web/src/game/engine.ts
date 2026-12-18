@@ -140,6 +140,7 @@ export interface GameHandle {
   say: (text: string) => void                   // send one line to everyone on the server: the lobby ring beside the match list
   scope: () => string                           // what the chat key opens: "team" in a teams match, else "match"
   key: (action: string) => string               // an action's key chord as configured, so the open prompt can tell the chat keys apart
+  escape: () => boolean                         // fullscreen has ended: true when its Escape closed the radio menu, so the host opens no game menu (#335)
   speed: (knots?: number) => number | null      // developer code's carrier speed, developer mode only: hold single player's ship to a speed on her straight runs; her speed into the wind, knots, or null where it is not offered (outside developer mode, a match, a replay)
 }
 
@@ -3447,6 +3448,12 @@ function rdr_hover(half,scaleM){ if(RADAR.mode!=="rws"||RADAR.stt!=null) return 
 // rdr_tilt: the height on the attack format's left edge of an antenna elevation, for its caret (#327): the
 // antenna's ±60° gimbal the face's full height, level halfway up
 function rdr_tilt(elevation){ return 250-THREE.MathUtils.clamp(elevation/RADAR_TILT,-1,1)*180; }
+// rdr_body: how far a point lies above the wings' plane, rad, seen from the jet: where the antenna looks in elevation
+// when it tracks the point, so the caret an STT draws reads the airframe, as the real jet's does, where search reads
+// the horizon (#335)
+function rdr_body(t){ const dx=t.x-ownship.pos.x, dy=t.y-ownship.pos.y, dz=t.z-ownship.pos.z, u=ownship.up;
+	const up=dx*u.x+dy*u.y+dz*u.z;
+	return Math.atan2(up,Math.sqrt(Math.max(0,dx*dx+dy*dy+dz*dz-up*up))); }
 function rdr_star(x,px,py){   // the L&S star
 	x.lineWidth=2; x.beginPath();
 	for(let k=0;k<4;k++){ const a=k*Math.PI/4; x.moveTo(px-Math.cos(a)*6,py-Math.sin(a)*6); x.lineTo(px+Math.cos(a)*6,py+Math.sin(a)*6); }
@@ -3572,7 +3579,7 @@ function ddi_rdr(x){
 	{ const tilt=Math.round(RADAR.centre.elevation/D2R);   // where the scan points, slewed or following the L&S: say so — a silent tilt is a mystery blind scan
 		if(tilt!==0){ x.textAlign="right"; x.fillText("EL "+(tilt>0?"+":"-")+Math.abs(tilt)+"°",430,92); } }
 	x.strokeStyle="rgba(57,224,122,0.5)"; x.lineWidth=1.5; x.strokeRect(76,70,360,360);
-	{ const lock=RADAR.stt!=null?RADAR.tracks.find(k=>k.id===RADAR.stt):null, py=rdr_tilt(lock?radar_geometry(own,lock).elevation:RADAR.beam());   // the antenna elevation caret (#327) outside the face's left edge: on the bar being scanned, or the target an STT holds; ticks every 10° to ±30°, the horizon's longer
+	{ const lock=RADAR.stt!=null?RADAR.tracks.find(k=>k.id===RADAR.stt):null, py=rdr_tilt(lock?rdr_body(lock):RADAR.beam());   // the antenna elevation caret (#327) outside the face's left edge: on the bar being scanned off the horizon, or on the target an STT holds off the airframe (#335); ticks every 10° to ±30°, the zero's longer
 		x.beginPath(); for(let d=-30;d<=30;d+=10){ const ty=rdr_tilt(d*D2R); x.moveTo(d===0?62:66,ty); x.lineTo(72,ty); } x.stroke();
 		x.strokeStyle="#39e07a"; x.lineWidth=2; x.beginPath(); x.moveTo(62,py-6); x.lineTo(74,py); x.lineTo(62,py+6); x.stroke(); x.lineWidth=1.5; }
 	for(const az of [0,half/2,-half/2]){ const px=rdr_x(RADAR.centre.azimuth+az,half);   // azimuth grid
@@ -9264,14 +9271,16 @@ function pad_axis(pad,i){ const v=pad.axes[i]??0;   // raw ±1, no calibration: 
 	const dz=Math.abs(v)<0.05?0:(v-Math.sign(v)*0.05)/0.95;   // small centre deadzone against electrical jitter
 	return Math.sign(dz)*Math.pow(Math.abs(dz),1.25);   // gentle expo: fine control near centre, full authority at the stops
 }
-// pad_switch is a stick button as the game reads it (#318): a change within PAD_BOUNCE of the button's last is its
-// contacts bouncing, and is not read. The VelocityOne's thumbwheel click sent a phantom press of 4-22 ms 2 ms after
-// letting go, and chattered 2 ms on the press. Every button, read at the frame's time, as often as a frame asks.
-const PAD_BOUNCE=50;   // ms
+// pad_switch is a stick button as the game reads it (#318): the VelocityOne's thumbwheel click chattered for 10 ms
+// on the press, and sent a phantom press of 4-22 ms 2 ms after letting go. So a release inside PAD_CHATTER of the
+// press it ends, and a press inside PAD_PHANTOM of the release before it, are the contacts bouncing and are not
+// read; any other change is read at once, so a fast roll of the wheel counts every notch (#335). Every button,
+// read at the frame's time, as often as a frame asks.
+const PAD_CHATTER=20, PAD_PHANTOM=40;   // ms
 const pad_switches={};   // per button index: the state read, and when it last changed
 function pad_switch(pad,b,now){ const s=pad_switches[b]||(pad_switches[b]={ down:false, changed:-Infinity });
 	const raw=!!(pad.buttons[b]&&pad.buttons[b].pressed);
-	if(raw!==s.down&&now-s.changed>=PAD_BOUNCE){ s.down=raw; s.changed=now; }
+	if(raw!==s.down&&now-s.changed>=(raw?PAD_PHANTOM:PAD_CHATTER)){ s.down=raw; s.changed=now; }
 	return s; }
 // pad_press works the stick's buttons once a frame (#322). A binding names a button's press, or with ":hold" its
 // hold (lib/config slot). A button no hold is bound to acts on its press, as it always has. A button with one
@@ -9291,7 +9300,7 @@ function pad_press(pad,bind,now){ const clicks={}, holds={}, air=master!=="nav"&
 			if(menu&&notch&&!was) radio_move(list.includes("trim.down")||list.includes("antenna.down")?1:-1); }
 		for(const action of list){ if(holds[b]&&!PAD_LEVELS.has(action)) continue;   // its click waits on the hold, below
 			const down=pad_switch(pad,+b,now).down&&!(wheel&&(menu||(air?trims(action):antennas(action))));   // the wheel's other half reads let go, so a held trim's key comes up as the master changes, and both halves while the menu is open
-			if(action.startsWith("look.")&&action!=="look.target"){ if(down) pad_looks[action.slice(5)]=true; continue; }   // look DIRECTIONS are level state for the camera, not key events. look.target is NOT one of them: it is a bound hold read from the keys set, and the bare prefix swallowed it into pad_looks.target, which nothing reads — so the stick's "Look at target" button did nothing at all. It falls through to the key replay below instead
+			if(action.startsWith("look.")&&action!=="look.target"){ if(down&&!menu) pad_looks[action.slice(5)]=true; continue; }   // while the radio menu is open the head stays put, as it does for the look keys the menu takes (#335). Look DIRECTIONS are level state for the camera, not key events. look.target is NOT one of them: it is a bound hold read from the keys set, and the bare prefix swallowed it into pad_looks.target, which nothing reads — so the stick's "Look at target" button did nothing at all. It falls through to the key replay below instead
 			if(action==="release"){ if(down) pad_release=true; continue; }   // the weapon release button (#22): a level, as fire is, its press edge release_hold's
 			if(action==="fire"){   // held fire stays a LEVEL read (any bound button, immune to another button's release); the PRESS edge calls the 9M launch DIRECTLY — no synthetic key event, which wedged Space into the held-keys set and froze the edge for keyboard and trigger alike
 				if(down){ pad_fire=true;
@@ -12710,6 +12719,11 @@ function picture_call(){ const dx=bandit.pos.x-ownship.pos.x, dz=bandit.pos.z-ow
 const RADIO_DELAY=1;   // s of the world's time before AWACS answers
 let radio_open=false, radio_selected=0, radio_due=-1;   // the menu is up, the call it has selected, and when AWACS answers, or -1
 const radio_held=new Set();   // keys the menu has taken, which look nowhere until they are let go
+// In fullscreen the browser takes Escape to leave fullscreen, and the host opens the game menu when fullscreen ends.
+// An Escape that closes the radio menu must open nothing else (#335), whichever the browser tells the page first:
+// the key (Chrome delivers it), the end of fullscreen (Firefox delivers only that), or both in either order.
+const RADIO_ESCAPE=500;   // ms within which the key and the end of fullscreen are one Escape
+let radio_shut=-Infinity, radio_left=-Infinity;   // when the menu key last closed the menu, and when leaving fullscreen last did
 function radio_calls(){ if(MULTIPLAYER||playback||!running||lost()) return [];   // each call as it is shown and said, and what hearing it sets going
 	return [...(has_enemy&&bandit.group.visible&&!bandit.fate?[{ said:translate("BOGEY DOPE"), heard:()=>{ radio_due=sim_time+RADIO_DELAY; } }]:[]), ...recovery_calls()]; }
 function radio_shown(){ if(radio_open&&!radio_calls().length) radio_open=false; return radio_open; }   // a menu whose calls have all gone closes
@@ -12723,13 +12737,20 @@ function radio_press(){ if(radio_shown()){ radio_open=false; return; }
 // radio_key: the radio key, and the menu's keys while it is open; true when the key was the menu's alone
 function radio_key(ch){
 	if(ch===key_of("radio")){ const was=radio_shown(); radio_press(); return was||radio_open; }
+	if(ch===key_of("menu")&&performance.now()-radio_left<RADIO_ESCAPE){ radio_left=-Infinity; return true; }   // the key of the Escape whose end of fullscreen closed the menu
 	if(!radio_shown()) return false;
 	if(ch===key_of("look.up")) radio_move(-1);
 	else if(ch===key_of("look.down")) radio_move(1);
 	else if(ch===key_of("acquire")) radio_send();
-	else if(ch===key_of("menu")) radio_open=false;
+	else if(ch===key_of("menu")){ radio_open=false; radio_shut=performance.now(); }
 	else return false;
 	radio_held.add(ch); return true; }
+// radio_escape: the host's question when fullscreen ends, true when that Escape was the radio menu's, closing it now
+// or having closed it with its key, so the host opens no game menu
+function radio_escape(){ const now=performance.now();
+	if(radio_shown()){ radio_open=false; radio_left=now; return true; }
+	if(now-radio_shut<RADIO_ESCAPE){ radio_shut=-Infinity; return true; }
+	return false; }
 function radio_watch(){ if(radio_due<0||sim_time<radio_due) return; radio_due=-1;
 	if(has_enemy&&bandit.group.visible&&!bandit.fate) radio("AWACS: "+picture_call()); }   // worked out as it is said
 // radio_draw: the menu while it is open, in every view: top-left over the radio log, its title and calls, the selected one lit
@@ -15407,6 +15428,7 @@ void flight_load();   // the wasm flight core loads alongside the GLBs; assets_r
     say: (words) => { if (MULTIPLAYER && join) world_say(join.server, join.name, String(words).slice(0, 200)).catch(() => {}) },   // the lobby echoes it back through the poll below, like the match wire echoes a match line
     scope: chat_scope,
     key: key_of,
+    escape: radio_escape,
     speed: (knots) => { if (!DEV_MODE || MULTIPLAYER || playback) return null; const now = flight_speed(knots ? knots * 0.514444 : undefined); return now === null ? null : now / 0.514444 },
   }
 }

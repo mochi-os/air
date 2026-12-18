@@ -80,6 +80,12 @@ describe('key bindings', () => {
     expect(orphans, 'BUTTONS naming a control KEY_ROWS lacks').toEqual([])
   })
 
+  it('offers the displays view and its next page in the Buttons tab, so a stick button can glance at them (#332, #335)', () => {
+    const buttons = buttonIds(read('../components/SettingsDialog.tsx'))
+    for (const id of ['view.displays', 'option.displays'])
+      expect(buttons, `BUTTONS lacks ${id}`).toContain(id)
+  })
+
   it('offers the antenna elevation in the Keys and Buttons tabs', () => {
     const settings = read('../components/SettingsDialog.tsx')
     const keys = rows(settings).map((row) => row.id)
