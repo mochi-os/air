@@ -406,6 +406,13 @@ describe('the STORES page in A/G', () => {
     expect(at(set, 96, 140)).toEqual(['MFUZ NT'])
     expect(at(set, 10, 176)).toEqual(['MFUZ'])
   })
+  it('offers EFUZ its five choices down the left, VT for the proximity sensor second', () => {
+    const open = page({ presses: [6, 3] })
+    expect([96, 176, 256, 336, 416].map((py) => at(open, 10, py))).toEqual([['OFF'], ['VT'], ['INST'], ['DLY1'], ['DLY2']])
+    const set = page({ presses: [6, 3, 4] })
+    expect(set.state.programs.blu111[0].electronic).toBe('proximity')
+    expect(at(set, 96, 154)).toEqual(['EFUZ VT'])
+  })
   it('steps the program with PROG and the station with STEP', () => {
     expect(at(page({ presses: [6, 20] }), 96, 112)).toEqual(['PROG 2'])
     const stepped = page({ presses: [6, 13] })

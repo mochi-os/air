@@ -1,0 +1,161 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# This file is part of Mochi, licensed under the GNU AGPL v3 with the
+# Mochi Application Interface Exception - see license.txt and license-exception.md.
+#
+# Measures a built bomb back against its facts (facts.json): the case's
+# diameter, the lugs' spacing and size, the centre of gravity and the
+# charging receptacle between them, the proximity sensor's collar, skirt and
+# tip, the fin's span, and where its points file puts the nose, the tail, the
+# mount and the lugs. Every
+# cited size of the bomb is measured or listed in EXEMPT with the reason, so a
+# new fact cannot go unchecked. Exits non-zero on a miss past its tolerance.
+#
+# usage: python3 -I check.py BOMB MODEL.glb POINTS.json
+import json, math, sys
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "verify"))
+import model as verify  # noqa: E402
+
+FACTS = json.loads((HERE / "facts.json").read_text())
+INCH = 0.0254
+# Where every source and photo has been tried and none shows a value, it is
+# guessed (user, 2026-12-07): every facts.json text saying so (verify's GUESS
+# words: "guessed", "by eye", "not measured", "unseen" and the like) is listed
+# here with how many guesses it holds, what was guessed and why no source
+# served, or test_check fails; a text that gains a guess fails again until its
+# entry says what the new one is
+GUESSES = {
+	"layout.blu111.lugsink.where": (1, "how far the lugs' legs run under the case's top line: hidden inside the case, so no photo can show it"),
+	"layout.blu111.sensor.tabs.where": (1, "the tabs' width round the skirt: the one side-on view sees their length and height, the close-up their width only at an angle"),
+	"layout.blu111.sensor.lobes.where": (1, "the depth of the step in the collar's rim: about a tenth of an inch, seen only at an angle in the maker's close-up"),
+	"layout.blu111.sensor.bosses.where": (1, "the screw bosses' and their pockets' sizes: no view square to one; read against the tab beside them in the maker's close-up"),
+	"layout.blu111.sensor.ribs.where": (1, "the ribs' width, depth and taper: a few hundredths of an inch, under what the side-on picture resolves"),
+	"layout.blu111.sensor.disc.where": (1, "the tip disc's and its button's radii: seen only in quarter views, none square to the tip"),
+	"layout.blu111.sensor.well.where": (1, "the nose face's inner edge: covered by the sensor's collar in every view"),
+	"layout.blu111.fin.blades.thickness.where": (2, "the blades' 0.09 in sheet, no photo seeing an edge sharp enough: the tail-on and edge-on views found (dvids392451, 2900903) are too soft or too far to read a sheet under a tenth of an inch"),
+	"layout.blu111.hung.where": (1, "the arming wire's, coaxial cable's and lanyard's paths while carried: no photo found sees a hung round's top between the lugs close enough; the routes follow navedtra14313 ch1 fig 1-10 and ch13 p13-6/7"),
+	"layout.blu111.stencils.where": (1, "line 3's drawing number: '...3-9?2AS331' read as 'DWG 923AS331', the only legible copy (dvids1474626) worn and half hidden"),
+	"layout.blu111.bumps.where": (1, "the bumps' depth, fitted to the photo's stipple under a light 45 deg off the normal: a height can't be read off one photo's shading without knowing its light"),
+	"layout.blu111.wear.where": (1, "the coating's mottle and grain and the stencils' fading, as the missiles' paint: the photos' light varies more across one round than the mottle does"),
+}
+
+EXEMPT = {
+	"case": "the case's 60.57 in to its aft shoulder lies under the fin's skirt; the skirt's edge is measured instead (layout.joint)",
+	"wire": "the arming wire's diameter: a tube on the hung node, shown only while carried",
+}
+
+
+def value(entry):
+	return entry["value"] if isinstance(entry, dict) and "value" in entry else entry
+
+
+def measure(bomb, glb, points):
+	facts = FACTS[bomb]
+	model = verify.Model(glb)
+	document = json.loads(Path(points).read_text())
+	posed = verify.pose(document["joints"], {})
+	parts = model.parts(posed)
+	materials = lambda names: model.parts(posed, set(names))
+	radial = lambda p: np.hypot(p[:, 1], p[:, 2])
+	skin = materials(["paint"]).get("body", np.zeros((0, 3, 3)))
+	case = skin.reshape(-1, 3)
+	out = []
+
+	def result(name, what, expected, measured, tolerance):
+		out.append({"fact": name, "what": what, "expected": round(float(expected), 3), "measured": round(float(measured), 3), "tolerance": tolerance})
+
+	# the coated case's widest: the cited diameter is the bare steel's, the
+	# coating adds a little, inside the agreed quarter inch
+	result("diameter", "the case's widest, coating and all", value(facts["diameter"]), 2 * radial(case).max() / INCH if len(case) else math.nan, 0.25)
+	# the lugs: the metal standing clear of the case's top, in two clusters
+	metal = materials(["metal"]).get("body", np.zeros((0, 3, 3))).reshape(-1, 3)
+	top = radial(case).max() if len(case) else math.inf
+	standing = metal[metal[:, 1] > top + 0.8 * INCH] if len(metal) else metal
+	lugs = []
+	if len(standing):
+		order = np.sort(standing[:, 0])
+		gap = np.argmax(np.diff(order)) if len(order) > 1 else 0
+		split = (order[gap] + order[gap + 1]) / 2 if len(order) > 1 else order[0]
+		lugs = [standing[standing[:, 0] > split], standing[standing[:, 0] <= split]]   # forward first
+	centres = [(l[:, 0].min() + l[:, 0].max()) / 2 for l in lugs if len(l)]
+	spacing = (centres[0] - centres[1]) / INCH if len(centres) == 2 else math.nan
+	result("lugs", "the lugs' centres apart", value(facts["lugs"]["spacing"]), spacing, 0.05)
+	forward = centres[0] if len(centres) == 2 else math.nan
+	result("gravity", "the origin aft of the forward lug", value(facts["gravity"]), forward / INCH, 0.05)
+	p = document["points"]
+	result("gravity", "the points file's gravity on the origin", 0.0, np.linalg.norm(p["gravity"]) / INCH, 0.01)
+	# the lug's size: its head across and its top over the case's top line,
+	# read on sections 2 in either side of it (the skin under its foot is
+	# cut away), MS3314 fig 1
+	if len(centres) == 2:
+		lug = lugs[0]
+		tops = [verify.cut(skin, (forward + side * 2 * INCH, 0, 0), (1, 0, 0)) for side in (-1, 1)]
+		line = float(np.mean([s[..., 1].max() for s in tops])) if all(len(s) for s in tops) else math.nan
+		result("lug", "the forward lug's top over the case beside it", value(facts["lug"]["height"]), (lug[:, 1].max() - line) / INCH, 0.06)
+		result("lug", "the forward lug's head across", value(facts["lug"]["width"]), np.ptp(lug[:, 2]) / INCH, 0.03)
+	else:
+		result("lug", "the forward lug's top over the case beside it", value(facts["lug"]["height"]), math.nan, 0.06)
+	# the charging receptacle: the switch's centre (its brass and the well's red ring)
+	switch = np.concatenate([t.reshape(-1, 3) for t in materials(["brass", "red"]).values()]) if materials(["brass", "red"]) else np.zeros((0, 3))
+	at = (switch[:, 0].min() + switch[:, 0].max()) / 2 if len(switch) else math.nan
+	result("charging", "the switch's centre aft of the forward lug", value(facts["charging"]), (forward - at) / INCH, 0.05)
+	# the proximity sensor: its collar the cited diameter across its lobes; its
+	# radome's skirt, cut between the bosses' fronts and the ribs' rear ends,
+	# where but for the four tabs the section is the skirt's own, so its
+	# points' median distance off the axis is the skirt's (its facets sag
+	# half a hundredth of an inch); and its tip over the case's nose
+	# face (the case's foremost) where the layout puts it. Its cited length
+	# ends in the nose well, where a shipped build keeps no face:
+	# test_build.py probes its body's end on a whole build
+	layout = FACTS["layout"][bomb]["sensor"]
+	collar = materials(["collar"]).get("body", np.zeros((0, 3, 3))).reshape(-1, 3)
+	result("sensor", "the sensor's collar across", value(facts["sensor"]["diameter"]), 2 * radial(collar).max() / INCH if len(collar) else math.nan, 0.03)
+	radome = materials(["sensor"]).get("body", np.zeros((0, 3, 3)))
+	face = case[:, 0].max() if len(case) else math.nan
+	ahead = (value(layout["collar"]) + value(layout["bosses"])["length"] + value(layout["ribs"])["span"][0]) / 2
+	section = verify.cut(radome, (face + ahead * INCH, 0, 0), (1, 0, 0)).reshape(-1, 3) if len(radome) and math.isfinite(face) else np.zeros((0, 3))
+	result("sensor", "the radome's skirt across", 2 * value(layout["skirt"]), 2 * float(np.median(radial(section))) / INCH if len(section) else math.nan, 0.03)
+	fitted = np.concatenate([radome.reshape(-1, 3), collar])
+	result("sensor", "the sensor's tip ahead of the case's nose face", value(layout["dome"])[1], (fitted[:, 0].max() - face) / INCH if len(fitted) else math.nan, 0.05)
+	fin = materials(["fin"]).get("fin", np.zeros((0, 3, 3))).reshape(-1, 3)
+	result("span", "the blades' tips, tip to tip", value(facts["span"]), 2 * radial(fin).max() / INCH if len(fin) else math.nan, 0.1)
+	whole = np.concatenate([t.reshape(-1, 3) for t in parts.values()])
+	result("nose", "the points file's nose on the sensor's tip", whole[:, 0].max() / INCH, p["nose"][0] / INCH, 0.05)
+	result("tail", "the points file's tail on the fin's end", whole[:, 0].min() / INCH, p["tail"][0] / INCH, 0.05)
+	result("mount", "the mount on the case's top between the lugs", top / INCH if math.isfinite(top) else math.nan, p["mount"][1] / INCH, 0.05)
+	for i, c in enumerate(centres):
+		result("lugs", f"the points file's {('forward', 'aft')[i]} lug over its lug", c / INCH, p["lugs"][i][0] / INCH, 0.05)
+	return out
+
+
+def failed(r):
+	# past its tolerance, or nothing measured (NaN compares false against any tolerance, and would pass)
+	return not math.isfinite(r["measured"]) or abs(r["measured"] - r["expected"]) > r["tolerance"]
+
+
+def unaccounted(bomb, results):
+	measured = {r["fact"] for r in results}
+	return [k for k in FACTS[bomb] if k not in measured and k not in EXEMPT]
+
+
+def main():
+	bomb, glb, points = sys.argv[1:4]
+	results = measure(bomb, glb, points)
+	failures = [r for r in results if failed(r)]
+	for r in results:
+		state = "FAIL" if r in failures else "ok"
+		miss = r["measured"] - r["expected"]
+		print(f"{state:5s} {bomb}.{r['fact']:9s} {r['what']:48s} {r['expected']:9.3f} {r['measured']:9.3f} in, off {miss:+.3f} in ({miss * 25.4:+.1f} mm; +-{r['tolerance']})")
+	missing = unaccounted(bomb, results)
+	for name in missing:
+		print(f"FAIL  {bomb}.{name}: neither measured nor exempt")
+	print(f"{len(results)} measurements, {len(failures)} outside tolerance, {len(missing)} unaccounted")
+	sys.exit(1 if failures or missing else 0)
+
+
+if __name__ == "__main__":
+	main()

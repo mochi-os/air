@@ -10,12 +10,42 @@
 import * as THREE from 'three'
 import { entries, normalize, ORDNANCE, type Slot } from './stores'
 
-export type Kind = 'aim9m' | 'aim120c'
+export type Kind = 'aim9m' | 'aim120c' | 'blu111'
 
 export interface Round {
-  name: string // the round as stores.ts names it: 9m1, 9m2a, 120c4
-  part: string // the part it rides: rail_1, rail_2a, launcher_2b, rack_3, ejector_4
+  name: string // the round as stores.ts names it: 9m1, 9m2a, 120c4, blu1112
+  part: string // the part it rides: rail_1, rail_2a, launcher_2b, rack_3, ejector_4, ejector_2
   kind: Kind
+}
+
+// BOMBS are the kinds a wing pylon's BRU-32 hangs by their lugs, seated by the
+// hardpoint's store rather than by a rail's seat.
+const BOMBS = new Set<Kind>(['blu111'])
+
+// A round's points file, as tools/missiles and tools/bombs write it: in its own
+// frame, metres, x forward, y up toward its lugs, the origin at its centre of
+// gravity; `mount` is what its rail, rack or BRU-32 seats.
+export interface Points {
+  points: { length: number; mount: number[] }
+}
+
+// built is each bomb's model as tools/bombs builds it, with its points file. A
+// build sits beside the game as <kind>-new.glb until it ships, kept out of git,
+// so a clone without one hangs no bombs.
+const files = import.meta.glob<string>('../assets/blu111-new.glb', {
+  query: '?url',
+  import: 'default',
+  eager: true,
+})
+const documents = import.meta.glob<Points>('../assets/blu111-new.json', {
+  import: 'default',
+  eager: true,
+})
+export const built: Partial<Record<Kind, { url: string; points: Points }>> = {}
+for (const kind of BOMBS) {
+  const url = files[`../assets/${kind}-new.glb`]
+  const points = documents[`../assets/${kind}-new.json`]
+  if (url && points) built[kind] = { url, points }
 }
 
 // A hardpoint's round on its part, at rest in the aircraft's frame: where the
@@ -29,22 +59,25 @@ export interface Seat {
 
 // KINDS names each round's model by the store code the loadout and the sim
 // use for it.
-export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c' }
+export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c', blu111: 'blu111' }
 
 // rounds lists each round a station's slot carries and the part it rides. A
 // twin's side carries its round on the rail that suits it (a LAU-7 for an
 // AIM-9, a LAU-127 for an AIM-120); a single AIM-9 rides the outboard LAU-7, a
 // single AIM-120 the LAU-115's own rail (both decided 2026-11-08); the cheek's
-// on its LAU-116.
+// on its LAU-116; a bomb on its wing pylon's BRU-32.
 export function rounds(station: number, slot: Slot): Round[] {
   const out: Round[] = []
   for (const name of entries(station, slot)) {
-    const m = /^(9m|120c)(\d)([ab]?)$/.exec(name)
+    const m = /^(9m|120c|blu111)(\d)([ab]?)$/.exec(name)
     if (!m) continue
     const kind = KINDS[m[1]]
     const point = m[3]
     let part: string
-    if (station === 1 || station === 9) part = `rail_${station}`
+    if (BOMBS.has(kind)) {
+      if (point || !braced(station, slot)) continue // only a wing pylon's own BRU-32 hangs a bomb
+      part = `ejector_${station}`
+    } else if (station === 1 || station === 9) part = `rail_${station}`
     else if (station === 4 || station === 6) part = `ejector_${station}`
     else if (point)
       part = `${kind === 'aim9m' ? 'rail' : 'launcher'}_${station}${point}`
@@ -100,9 +133,9 @@ const _u = new THREE.Vector3()
 const _z = new THREE.Vector3()
 const _m = new THREE.Matrix4()
 
-// place lays a missile's own mount (its points file's, in its frame: x
-// forward, y up toward its lugs) on its seat: the missile's position and turn
-// in the aircraft's frame at rest.
+// place lays a round's own mount (its points file's, in its frame: x forward,
+// y up toward its lugs) on its seat: the round's position and turn in the
+// aircraft's frame at rest.
 export function place(
   seat: Seat,
   mount: number[]
@@ -120,12 +153,30 @@ export function place(
   return { position, quaternion }
 }
 
-// The points outfit reads: the jet's store parts and each hardpoint's seats
-// (fa18c.json), and each missile's own mount (its points file's).
+// A hardpoint as the jet's points file gives it: each missile's seat by the
+// part it rides, and on a wing pylon where its BRU-32 hangs a store: the
+// store's top at the rack's middle, on its feet's ends, and the rack's forward
+// and up.
+export interface Hardpoint {
+  rounds: Record<string, Seat>
+  store?: { top: number[]; forward: number[]; up: number[] }
+}
+
+// seat is where a round sits on its hardpoint: a missile on its rail's or
+// rack's seat, a bomb with its own mount (the top of its body between its
+// lugs) at the top of the store its BRU-32 hangs.
+export function seat(hardpoint: Hardpoint | undefined, round: Round): Seat | undefined {
+  if (!BOMBS.has(round.kind)) return hardpoint?.rounds[round.part]
+  const store = hardpoint?.store
+  return store && { kind: round.kind, mount: store.top, forward: store.forward, up: store.up }
+}
+
+// The points outfit reads: the jet's store parts and its hardpoints
+// (fa18c.json), and each round's own mount (its points file's).
 export interface Fittings {
   stores: string[]
-  hardpoints: Record<string, { rounds: Record<string, Seat> }>
-  mounts: Record<Kind, number[]>
+  hardpoints: Record<string, Hardpoint>
+  mounts: Partial<Record<Kind, number[]>>
 }
 
 // origin is a node's origin at rest in the jet's frame: every part rests
@@ -138,14 +189,15 @@ function origin(node: THREE.Object3D, root: THREE.Object3D): THREE.Vector3 {
 }
 
 // outfit hangs a loadout on a jet as the flight does: the store parts its
-// stations show, the rest hidden, and each round's missile, a clone of its
-// kind's model, laid on its seat beside its part. The rounds of the loadout it
-// wore before are taken away first. With no missiles yet it shows the parts.
+// stations show, the rest hidden, and each round, a clone of its kind's model,
+// laid on its seat beside its part. The rounds of the loadout it wore before
+// are taken away first. A round whose model or mount has not loaded yet is
+// left off, and with none loaded it shows the parts alone.
 // `ground` is parts' own: whether air-to-ground is open to the page.
 export function outfit(
   jet: THREE.Object3D,
   stores: Record<string, Slot>,
-  missiles: Record<Kind, THREE.Object3D> | null,
+  models: Partial<Record<Kind, THREE.Object3D>> | null,
   fittings: Fittings,
   ground = false
 ): void {
@@ -157,13 +209,15 @@ export function outfit(
   for (let station = 1; station <= 9; station++) {
     const slot = loadout[String(station)]
     for (const part of parts(station, slot, ground)) shown.add(part)
-    const seats = fittings.hardpoints[String(station)]?.rounds ?? {}
+    const hardpoint = fittings.hardpoints[String(station)]
     for (const r of rounds(station, slot)) {
       const part = jet.getObjectByName(r.part)
-      const seat = seats[r.part]
-      if (!part?.parent || !seat || !missiles) continue
-      const piece = missiles[r.kind].clone(true)
-      const at = place(seat, fittings.mounts[r.kind])
+      const where = seat(hardpoint, r)
+      const model = models?.[r.kind]
+      const mount = fittings.mounts[r.kind]
+      if (!part?.parent || !where || !model || !mount) continue
+      const piece = model.clone(true)
+      const at = place(where, mount)
       piece.position.copy(at.position).sub(origin(part.parent, jet))
       piece.quaternion.copy(at.quaternion)
       part.parent.add(piece)

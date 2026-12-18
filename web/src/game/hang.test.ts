@@ -8,7 +8,7 @@ import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 
 import points from '../assets/fa18c.json'
-import { braced, outfit, parts, place, rounds, type Fittings } from './hang'
+import { braced, outfit, parts, place, rounds, seat, type Fittings, type Hardpoint } from './hang'
 import { departed, entries, fitting, hardware, mask, masked, normalize, ORDNANCE, order, PRESETS, resolve, sequence, SHOWCASE, type Fitment } from './stores'
 
 const close = (a: number, b: number) => expect(a).toBeCloseTo(b, 6)
@@ -25,6 +25,24 @@ describe('rounds', () => {
     expect(rounds(3, { fixture: 'pylon', stores: ['120c'] })).toEqual([{ name: '120c3', part: 'rack_3', kind: 'aim120c' }])
     expect(rounds(6, { fixture: 'rail', stores: ['120c'] })).toEqual([{ name: '120c6', part: 'ejector_6', kind: 'aim120c' }])
     expect(rounds(7, { fixture: 'pylon', stores: ['tank'] })).toEqual([])
+  })
+  it('hangs a bomb on its wing pylon BRU-32, and nowhere else', () => {
+    expect(rounds(2, { fixture: 'pylon', stores: ['blu111'] })).toEqual([{ name: 'blu1112', part: 'ejector_2', kind: 'blu111' }])
+    expect(rounds(8, { fixture: 'pylon', stores: ['blu111'] })).toEqual([{ name: 'blu1118', part: 'ejector_8', kind: 'blu111' }])
+    // loadouts not normalized: a twin rack or the centreline carries no BRU-32 bomb
+    expect(rounds(3, { fixture: 'twin', stores: ['blu111', ''] })).toEqual([])
+    expect(rounds(5, { fixture: 'pylon', stores: ['blu111'] })).toEqual([])
+  })
+})
+
+describe('seat', () => {
+  const nine = { kind: 'aim9m', mount: [0.2, -0.6, 3.4], forward: [1, 0, 0], up: [0, 1, 0] }
+  const store = { top: [0.04, -0.56, -3.44], forward: [0.999, -0.044, 0.014], up: [0.044, 0.999, 0.001] }
+  it('seats a missile on its part, and a bomb at the top of the store its BRU-32 hangs', () => {
+    expect(seat({ rounds: { rail_2a: nine }, store }, { name: '9m2a', part: 'rail_2a', kind: 'aim9m' })).toBe(nine)
+    expect(seat({ rounds: { rail_2a: nine }, store }, { name: 'blu1112', part: 'ejector_2', kind: 'blu111' })).toEqual({ kind: 'blu111', mount: store.top, forward: store.forward, up: store.up })
+    expect(seat({ rounds: {} }, { name: 'blu1112', part: 'ejector_2', kind: 'blu111' })).toBeUndefined()
+    expect(seat(undefined, { name: '9m2a', part: 'rail_2a', kind: 'aim9m' })).toBeUndefined()
   })
 })
 
@@ -100,7 +118,7 @@ describe('parts', () => {
   // points file seats: a preset or a hand-built loadout never asks for a part
   // fa18c.glb lacks.
   it('names only parts the points file lists, and seats every round', () => {
-    const doc = points as unknown as { points: { stores: string[]; hardpoints: Record<string, { rounds: Record<string, { kind: string }> }> } }
+    const doc = points as unknown as { points: { stores: string[]; hardpoints: Record<string, Hardpoint> } }
     const built = new Set([...doc.points.stores, 'rail_1', 'rail_9'])
     const loadouts = [...Object.values(PRESETS), normalize({
       2: { fixture: 'twin', stores: ['9m', '120c'] }, 3: { fixture: 'twin', stores: ['120c', '9m'] }, 4: { fixture: 'rail', stores: ['120c'] },
@@ -113,9 +131,9 @@ describe('parts', () => {
       for (const [station, slot] of Object.entries(normalize(loadout))) {
         for (const part of parts(Number(station), slot, true)) expect(built.has(part), part).toBe(true)
         for (const r of rounds(Number(station), slot)) {
-          const seat = doc.points.hardpoints[station].rounds[r.part]
-          expect(seat, `${station} ${r.part}`).toBeTruthy()
-          expect(seat.kind).toBe(r.kind)
+          const where = seat(doc.points.hardpoints[station], r)
+          expect(where, `${station} ${r.part}`).toBeTruthy()
+          expect(where!.kind).toBe(r.kind)
         }
       }
     }
@@ -175,7 +193,7 @@ describe('outfit', () => {
     root.updateMatrixWorld(true)
     for (const [parent, seat] of [['flex_pylon_8', nine], ['flex_rail_right', tip]] as const) {
       const round = rounds.find((r) => r.parent!.name === parent)!
-      const mount = new THREE.Vector3(...fittings.mounts.aim9m).applyMatrix4(round.matrixWorld)
+      const mount = new THREE.Vector3(...fittings.mounts.aim9m!).applyMatrix4(round.matrixWorld)
       expect(mount.distanceTo(new THREE.Vector3(...seat.mount)), parent).toBeLessThan(1e-9)
     }
   })
@@ -191,6 +209,26 @@ describe('outfit', () => {
     outfit(root, loadout, null, fittings)
     expect(visible(root)).toEqual(['pylon_5', 'pylon_8', 'rack_8', 'rail_8a', 'rail_8b', 'tank_5'])
     expect(hung(root)).toEqual([])
+  })
+  it('hangs a bomb on its BRU-32, its mount on the top of the store the rack hangs, once its model has loaded', () => {
+    const root = jet()
+    const ejector = Object.assign(new THREE.Mesh(), { name: 'ejector_8' })
+    root.getObjectByName('flex_pylon_8')!.add(ejector)
+    const store = { top: [0.45, -0.56, 3.44], forward: [1, 0, 0], up: [0, 1, 0] }
+    const bombs = { ...fittings, stores: [...fittings.stores, 'ejector_8'], hardpoints: { 8: { rounds: {}, store } }, mounts: { ...fittings.mounts, blu111: [0.1, 0.1365, 0] } }
+    const bomb = Object.assign(new THREE.Group(), { name: 'blu111' })
+    const struck = { 8: { fixture: 'pylon', stores: ['blu111'] } }
+    outfit(root, struck, missiles, bombs)
+    expect(root.getObjectByName('flex_pylon_8')!.children.filter((o) => o.name === 'blu111')).toEqual([]) // not loaded yet
+    expect(ejector.visible).toBe(true)
+    outfit(root, struck, { ...missiles, blu111: bomb }, { ...bombs, mounts: fittings.mounts })
+    expect(root.getObjectByName('flex_pylon_8')!.children.filter((o) => o.name === 'blu111')).toEqual([]) // its points file not loaded yet
+    outfit(root, struck, { ...missiles, blu111: bomb }, bombs)
+    const round = root.getObjectByName('flex_pylon_8')!.children.find((o) => o.name === 'blu111')!
+    expect(round).toBeTruthy()
+    root.updateMatrixWorld(true)
+    const mount = new THREE.Vector3(...bombs.mounts.blu111).applyMatrix4(round.matrixWorld)
+    expect(mount.distanceTo(new THREE.Vector3(...store.top))).toBeLessThan(1e-9)
   })
 })
 
@@ -267,18 +305,18 @@ describe('the engine hangs the loadout on our model', () => {
       pylon.add(part)
     }
     object.add(flex, pylon)
-    const x = { object, joints: [], points: { hardpoints: { 9: { rounds: { rail_9: tip } }, 8: { rounds: { rack_8: rack } } } } }
+    const x = { object, joints: [], points: { hardpoints: { 9: { rounds: { rail_9: tip } }, 8: { rounds: { rack_8: rack }, store: { top: [0.45, -0.56, 3.44], forward: [1, 0, 0], up: [0, 1, 0] } } } } }
     const group = new THREE.Group()
     group.add(object)
     group.userData = { exterior: x, player: false }
     return { group, x, msl: 1, amraam: 1, loadout: null as unknown, order: undefined as unknown }
   }
-  const run = new Function('THREE', 'hang_parts', 'hang_braced', 'hang_rounds', 'hang_place', 'stores_entries', 'stores_normalize', 'sequence', 'departed', 'stores_hardware', `
+  const run = new Function('THREE', 'hang_parts', 'hang_braced', 'hang_rounds', 'hang_place', 'hang_seat', 'stores_entries', 'stores_normalize', 'sequence', 'departed', 'stores_hardware', `
     const cfg={ shadows:false }, layer_own_group=()=>{}, init_missile_model=()=>{}, _v=new THREE.Vector3();
     let SURFACE=false, ground_rule=false, _pose={};
     const TIP_PAIR=["9m9","9m1"], TIPS_ONLY=stores_normalize({ 1:{fixture:"rail",stores:["9m"]}, 9:{fixture:"rail",stores:["9m"]} });
-    const missile_protos={ aim9m:new THREE.Group(), aim120c:new THREE.Group() };
-    const MISSILE_POINTS={ aim9m:{ points:{ mount:[-0.2,0.0635,0] } }, aim120c:{ points:{ mount:[-0.8,0.0889,0] } } };
+    const missile_protos={ aim9m:new THREE.Group(), aim120c:new THREE.Group(), blu111:new THREE.Group() };
+    const MISSILE_POINTS={ aim9m:{ points:{ mount:[-0.2,0.0635,0] } }, aim120c:{ points:{ mount:[-0.8,0.0889,0] } }, blu111:{ points:{ mount:[0.1,0.1365,0] } } };
     const LAYER_MIRROR=3, held=(name)=>{ const g=new THREE.Group(); g.name=name; g.add(new THREE.Mesh()); return g; };
     const rounds_far={ aim9m:held("aim9m"), aim120c:held("aim120c") };
     ${lift('exterior_origin')}
@@ -290,7 +328,7 @@ describe('the engine hangs the loadout on our model', () => {
     ${lift('apply_stores')}
     ${lift('exterior_value')}
     const ground=(on)=>{ ground_rule=on; }, value=(x,drive,name)=>{ _pose={ x }; return exterior_value(drive,name); };
-    return { apply_stores, store_position, stages_stores, update_rails, rounds_far, ground, value };`)(THREE, parts, braced, rounds, place, entries, normalize, sequence, departed, hardware) as {
+    return { apply_stores, store_position, stages_stores, update_rails, rounds_far, ground, value };`)(THREE, parts, braced, rounds, place, seat, entries, normalize, sequence, departed, hardware) as {
     ground: (on: boolean) => void
     value: (x: unknown, drive: string, name: string) => number | undefined
     apply_stores: (st: ReturnType<typeof jet>) => void
@@ -331,8 +369,16 @@ describe('the engine hangs the loadout on our model', () => {
     expect(run.value(x, 'braces.3', 'brace_3a')).toBe(0)
     expect(run.value(x, 'nothing', 'pylon_3')).toBeUndefined()
     // the rack falls with its pylon in a jettison
-    const racks = (st as unknown as { racks: { parts: Record<string, THREE.Object3D[]> } }).racks
+    const racks = (st as unknown as { racks: { parts: Record<string, THREE.Object3D[]>; nodes: Record<string, THREE.Object3D> } }).racks
     expect(racks.parts.pylon8?.map((o) => o.name).sort()).toEqual(['ejector_8', 'pylon_8'])
+    // the bomb hangs beside its rack, its own mount at the top of the store
+    // the rack hangs: the node a release copies to fall
+    const bomb = racks.nodes.blu1118
+    expect(bomb.parent?.name).toBe(st.x.object.getObjectByName('ejector_8')!.parent?.name)
+    const mount = new THREE.Vector3(0.1, 0.1365, 0).applyQuaternion(bomb.quaternion).add(bomb.getWorldPosition(new THREE.Vector3()))
+    close(mount.x, 0.45)
+    close(mount.y, -0.56)
+    close(mount.z, 3.44)
     run.ground(true)
     try {
       run.apply_stores(st)
@@ -507,5 +553,17 @@ describe('the engine hands the cores what each jet carries', () => {
     expect(adopted[adopted.length - 1].sort()).toEqual(['9m2a', '9m9'])
     cooked({}, 2 ** 0)
     expect(adopted[adopted.length - 1]).toEqual(['9m1']) // a jet with no known loadout carries the wingtip pair
+  })
+})
+
+describe('the model viewer', () => {
+  const viewer = readFileSync(process.env.AIR_VIEWER_SOURCE ?? fileURLToPath(new URL('../components/ModelViewer.tsx', import.meta.url)), 'utf8') // AIR_VIEWER_SOURCE: a negative control's scratch copy
+
+  it('lists the bombs built and fetches them for the jet only where air-to-ground is open', () => {
+    const listed = viewer.split('\n').filter((line) => line.includes('`${kind}-new.glb`'))
+    expect(listed).toHaveLength(1)
+    expect(listed[0]).toMatch(/^\s*\.\.\.\(available\(\) \? Object\.entries\(built\)\.map\(.*\) : \[\]\),$/)
+    const fetched = viewer.split('\n').filter((line) => /\bconst bombs\b/.test(line))
+    expect(fetched).toEqual(['    const bombs = (available() ? Object.keys(built) : []) as Kind[]'])
   })
 })

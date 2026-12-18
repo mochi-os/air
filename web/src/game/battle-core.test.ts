@@ -161,6 +161,31 @@ describe.skipIf(!built)('a store fire in the battle core', () => {
     expect(out[33]).toBe(0)
   }, 60000)
 
+  // EFUZ VT (delivery.ts 'proximity') through the built core: the bomb bursts
+  // in the air, its own DSU-33's height over the sea (14 to 26 ft), where an
+  // impact fuze meets it.
+  it('bursts a bomb fuzed for proximity in the air over the sea', () => {
+    core.init(JSON.stringify({ aircraft: 'fa18c', environment: { seed: 1 }, world: { sea: 3 } }))
+    const book = resolve(JSON.parse(core.catalog('fa18c')) as { stores: Fitment[]; points: number; default: string[]; internal: number; empty: number })
+    const strike = normalize({ '2': { fixture: 'pylon', stores: ['blu111'] }, '8': { fixture: 'pylon', stores: ['blu111'] } })
+    core.stores(mask(strike, 0, book), fitting(strike, book).join(','))
+    core.level(0, 300, 0, 0, -1, 200, 3000)
+    step(1, true)
+    const fell = new Float64Array(1 + 64 * 9), told = new Uint8Array(fell.buffer)
+    const fall = (station: number, electronic: string) => {
+      expect(core.bomb_drop('blu111', station, station, 'off', electronic)).toBe(true)
+      for (let frame = 0; frame < 60 * 20; frame++) {
+        core.bomb_fall(1 / 60, told)
+        if (fell[0] === 1 && fell[8] !== 0) return { fate: fell[8], height: fell[3], aloft: fell[9] }
+      }
+      return null
+    }
+    const struck = fall(2, 'instant')!, sensed = fall(8, 'proximity')!
+    expect([struck.fate, struck.aloft, sensed.fate, sensed.aloft]).toEqual([1, 0, 1, 1])
+    expect(sensed.height - struck.height).toBeGreaterThan(14 * 0.3048 - 0.05)
+    expect(sensed.height - struck.height).toBeLessThan(26 * 0.3048 + 0.05)
+  }, 60000)
+
   it("counts each side's rounds still in the air", () => {
     const fly = () => {
       input.fill(0)

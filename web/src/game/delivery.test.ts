@@ -256,5 +256,15 @@ describe('the delivery programs', () => {
     expect(delivery.legend('mechanical', 'both')).toBe('NT')
     expect(delivery.legend('mode', 'manual')).toBe('MAN')
     expect(delivery.legend('electronic', 'delay2')).toBe('DLY2')
+    expect(delivery.legend('electronic', 'proximity')).toBe('VT')
+  })
+
+  it('offer EFUZ its choices in the guide\'s order, VT for the proximity sensor among them', () => {
+    expect(delivery.OPTIONS.electronic.choices).toEqual([['off', 'OFF'], ['proximity', 'VT'], ['instant', 'INST'], ['delay1', 'DLY1'], ['delay2', 'DLY2']])
+    const state = selected()
+    delivery.open(state, 'electronic')
+    expect(delivery.choose(state, 'proximity')).toBe(true)
+    expect(delivery.current(state)!.electronic).toBe('proximity')
+    expect(delivery.valid({ ...delivery.standard(), mechanical: 'off', electronic: 'proximity' }, 'blu111')).toBe(true)
   })
 })

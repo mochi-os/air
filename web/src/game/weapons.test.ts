@@ -389,6 +389,51 @@ describe('the engine draws each round in flight as its own model', () => {
     expect(round.mesh.userData.round).toBe('aim9m')
   })
 
+  it('hangs a bomb by the model built for it, and fetches nothing for a kind without one', async () => {
+    const fetched: string[] = []
+    const load = (built: Record<string, { url: string; points: unknown }>) =>
+      new Function(
+        'missile_protos',
+        'missile_pending',
+        'load_split',
+        'hang_built',
+        'aim9m_model_url',
+        'amraam_model_url',
+        'aim9m_points',
+        'aim120c_points',
+        'apply_stores',
+        'ownship',
+        'bandit',
+        'remotes',
+        'missiles',
+        `${declared('const MISSILE_URLS=')}\n${declared('for(const [kind,built] of Object.entries(hang_built))')}\n${lift('init_missile_model')}\nreturn { init_missile_model, MISSILE_POINTS };`
+      )(
+        {},
+        {},
+        async (url: string) => {
+          fetched.push(url)
+          return new THREE.Group()
+        },
+        built,
+        'aim9m.glb',
+        'aim120c.glb',
+        {},
+        {},
+        () => {},
+        null,
+        null,
+        new Map(),
+        []
+      ) as { init_missile_model: (kind: string) => Promise<void> | undefined; MISSILE_POINTS: Record<string, unknown> }
+    const bare = load({})
+    expect(bare.init_missile_model('blu111')).toBeUndefined()
+    const points = { points: { length: 2.17, mount: [0, 0.139, 0] } }
+    const built = load({ blu111: { url: 'blu111-new.glb', points } })
+    await built.init_missile_model('blu111')
+    expect(fetched).toEqual(['blu111-new.glb'])
+    expect(built.MISSILE_POINTS.blu111).toBe(points)
+  })
+
   it("dresses our own and the bandit's rounds at launch, by their kind", () => {
     for (const name of [
       'launch_missile',

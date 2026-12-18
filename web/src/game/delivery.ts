@@ -51,13 +51,14 @@ export interface Delivery {
 
 // OPTIONS: each delivery program option, its legend and its choices, each a
 // value and its legend, in the order the left pushbuttons offer them from the
-// top. FD is left off: the jet here has no flight director delivery. So is
-// EFUZ's VT with its height of burst: a proximity fuze comes with canister
-// munitions or a proximity sensor, which no store here carries.
+// top. FD is left off: the jet here has no flight director delivery. EFUZ's
+// VT (variable time, the guide's name for proximity) has the DSU-33 sensor in
+// the bomb's nose fire its fuze over the surface, at the height the sensor is
+// made with: the guide's HT option sets a height only for canister munitions.
 export const OPTIONS: Record<string, { legend: string; choices: [string, string][] }> = {
   mode: { legend: 'MODE', choices: [['auto', 'AUTO'], ['ccip', 'CCIP'], ['manual', 'MAN']] },
   mechanical: { legend: 'MFUZ', choices: [['off', 'OFF'], ['nose', 'NOSE'], ['tail', 'TAIL'], ['both', 'NT']] },
-  electronic: { legend: 'EFUZ', choices: [['off', 'OFF'], ['instant', 'INST'], ['delay1', 'DLY1'], ['delay2', 'DLY2']] },
+  electronic: { legend: 'EFUZ', choices: [['off', 'OFF'], ['proximity', 'VT'], ['instant', 'INST'], ['delay1', 'DLY1'], ['delay2', 'DLY2']] },
   drag: { legend: 'DRAG', choices: [['free', 'FF'], ['retarded', 'RET']] },
 }
 
