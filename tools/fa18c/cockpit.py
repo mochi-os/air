@@ -307,7 +307,7 @@ def button(c, name, face, at, radius, proud, travel, drive, finish="black"):
 	c.grip(name, face.at(*at, proud), radius * INCH)
 
 
-def knob(c, name, face, at, radius, proud, turn, drive, positions=None, sides=20, skirt=None, finish="grey", slide=None, centre=None, inner=None, crank=None, paddle=None, rim=None, detents=None, well=False, flutes=None, pointer_kind=None, group="panel", shape=None):
+def knob(c, name, face, at, radius, proud, turn, drive, positions=None, sides=20, skirt=None, finish="knob", slide=None, centre=None, inner=None, crank=None, paddle=None, rim=None, detents=None, well=False, flutes=None, pointer_kind=None, group="panel", shape=None):
 	# a knob turning about its shaft, square to the face: turn radians
 	# clockwise as the pilot sees it over its drive's travel, smooth or in
 	# positions detents (keys from 0 to positions - 1); a pointer ridge on
@@ -1225,11 +1225,13 @@ def controls(c, k, offset):
 FACTS = json.loads((HERE / "facts.json").read_text())
 
 
-def plates(c, face, panels, depth, finish, seam=0.05):
+def plates(c, face, panels, depth, finish, seam=0.05, studs=None, parts=(), legends=()):
 	# a module made of separate panels, each its own plate flush with the
 	# face over its box (across0, down0, across1, down1), the module's backing
-	# seam inches behind showing in the gaps between them, and each panel's
-	# fastener heads standing on it
+	# seam inches behind showing in the gaps between them, each panel's
+	# fastener heads standing on it, and where `studs` (layout.panel studs)
+	# is given the quarter-turn studs at its corners (studded()) clear of the
+	# module's parts and legends
 	c.piece("cockpit", slab(face.centre - face.normal * (depth * INCH), face.across, -face.down, face.normal, face.width * INCH, face.height * INCH,
 		(depth - seam) * INCH), finish=finish)
 	for spec in panels:
@@ -1240,22 +1242,175 @@ def plates(c, face, panels, depth, finish, seam=0.05):
 		for u, v in spec.get("fasteners", []):
 			c.piece("cockpit", disc(face.at(u, v), face.across, -face.down, face.normal, head["radius"] * INCH, head.get("proud", 0.02) * INCH, 10),
 				finish=head.get("finish", finish))
+	if studs:
+		for u, v in studded(panels, parts, legends, studs):
+			c.piece("cockpit", stud(face.at(u, v), face.across, face.normal, studs), finish=studs.get("finish", finish))
 
 
-def framed(c, face, window, depth, recess):
-	# a bezel round a display's window (across0, down0, across1, down1): four
-	# strips of the face's plate round the hole, and a back plate behind the
-	# glass so the hole shows the screen and nothing through it
+def studded(panels, parts, legends, spec):
+	# Where a console's quarter-turn studs stand (layout.panel studs), (across,
+	# down) on its face: at each panel's corners, `edge` inches in from its
+	# sides and `end` from its ends, or one pair across its middle where it
+	# is too short for two; less a corner where a fastener the photos placed
+	# stands within `near` inches (the photos' own stud), and one whose head
+	# would meet a control (its footprint: radius, skirt, ring, size, a guard's
+	# or a strip's) or a legend (its letters' box, MS33558's widths)
+	r, margin = spec["radius"], spec.get("margin", 0.05)
+
+	def blocked(u, v):
+		for part in parts:
+			if "from" in part:
+				(a0, b0), (a1, b1) = part["from"], part["to"]
+				du, dv = a1 - a0, b1 - b0
+				t = max(0.0, min(1.0, ((u - a0) * du + (v - b0) * dv) / max(du * du + dv * dv, 1e-9)))
+				if math.hypot(u - a0 - t * du, v - b0 - t * dv) < part.get("width", 0.3) / 2 + r + margin:
+					return True
+				continue
+			if "at" not in part:
+				continue
+			reach = 0.25
+			for key in ("radius", "flange"):
+				if isinstance(part.get(key), (int, float)):
+					reach = max(reach, part[key])
+			if part.get("skirt"):
+				reach = max(reach, part["skirt"][0])
+			if part.get("ring"):
+				reach = max(reach, part["ring"][0] + part["ring"][1] / 2)
+			if part.get("size"):
+				reach = max(reach, math.hypot(*part["size"][:2]) / 2)
+			if math.hypot(u - part["at"][0], v - part["at"][1]) < reach + r + margin:
+				return True
+		for text, centre, height, *rest in legends:
+			turn = math.radians((rest + [0.0, 0.0])[1])
+			du, dv = u - centre[0], v - centre[1]
+			along, across = du * math.cos(turn) - dv * math.sin(turn), du * math.sin(turn) + dv * math.cos(turn)
+			if abs(along) < 0.45 * height * len(text) + r + margin and abs(across) < height / 2 + r + margin:
+				return True
+		return False
+
+	out = []
+	for panel in panels:
+		u0, v0, u1, v1 = panel["box"]
+		rows = [v0 + spec["end"], v1 - spec["end"]] if v1 - v0 >= 2 * spec["end"] + 2 * r else [(v0 + v1) / 2]
+		for v in rows:
+			for u in (u0 + spec["edge"], u1 - spec["edge"]):
+				if any(math.hypot(u - a, v - b) < spec["near"] for a, b in panel.get("fasteners", [])) or blocked(u, v):
+					continue
+				out.append((round(u, 4), round(v, 4)))
+	return out
+
+
+def stud(centre, along, normal, spec, rows=6, columns=3):
+	# A quarter-turn stud's head (layout.panel studs) standing on a face at
+	# centre: a dome `radius` across its half, its rim `side` inches high and
+	# its top `proud`, split along `along` by its slot, `slot` wide and
+	# `depth` deep; its foot sunk `sink` into the face. Two lobes either side
+	# of the slot, each a grid over its half of the head, rows along the slot
+	# and columns from its edge out to the rim (the slot's ends drawn in a
+	# little short of the rim, so no row closes to a point); (vertices, faces)
+	radius, proud, side = spec["radius"] * INCH, spec["proud"] * INCH, spec["side"] * INCH
+	half, depth, sink = spec["slot"]["width"] / 2 * INCH, spec["slot"]["depth"] * INCH, 0.005 * INCH
+	along = (along - normal * along.dot(normal)).normalized()
+	across = normal.cross(along)
+	reach = math.sqrt(radius * radius - half * half) * 0.96   # how far along the slot each lobe runs
+
+	def height(r):
+		return side + (proud - side) * math.sqrt(max(0.0, 1.0 - (r / radius) ** 2))
+
+	def point(a, b, z):
+		return centre + along * a + across * b + normal * z
+
+	vertices, faces = [], []
+
+	def add(p):
+		vertices.append(p)
+		return len(vertices) - 1
+
+	def oriented(face, outward):
+		a, b, d = (vertices[i] for i in face[:3])
+		faces.append(face if (b - a).cross(d - a).dot(outward) >= 0 else tuple(reversed(face)))
+
+	steps = [-reach + 2 * reach * j / rows for j in range(rows + 1)]
+	floors = [max(0.0, min(proud - depth, height(math.hypot(a, half)) - 0.4 * side)) for a in steps]
+	edges = {}
+	for sign in (1, -1):
+		top, rim, wall = [], [], []
+		for a in steps:
+			chord = math.sqrt(radius * radius - a * a)
+			row = []
+			for k in range(columns + 1):
+				b = half + (chord - half) * k / columns
+				row.append(add(point(a, sign * b, height(math.hypot(a, b)))))
+			top.append(row)
+			rim.append(add(point(a, sign * chord, -sink)))
+		for j, a in enumerate(steps):
+			wall.append(add(point(a, sign * half, floors[j])))
+		for j in range(rows):
+			middle = (steps[j] + steps[j + 1]) / 2
+			for k in range(columns):
+				oriented((top[j][k], top[j + 1][k], top[j + 1][k + 1], top[j][k + 1]), normal)
+			oriented((top[j][columns], top[j + 1][columns], rim[j + 1], rim[j]), along * middle + across * sign * radius)
+			oriented((top[j][0], wall[j], wall[j + 1], top[j + 1][0]), -across * sign)
+		for j, end in ((0, -1), (rows, 1)):
+			foot = add(point(steps[j], sign * half, -sink))
+			oriented(tuple([foot] + top[j] + [rim[j]]), along * end)   # the slot wall's foot on its edge, left out so no three points of it lie in line
+			edges[(sign, j)] = (wall[j], foot)
+		edges[sign] = wall
+	for j in range(rows):
+		oriented((edges[1][j], edges[1][j + 1], edges[-1][j + 1], edges[-1][j]), normal)
+	for j, end in ((0, -1), (rows, 1)):
+		(high, low), (other, under) = edges[(1, j)], edges[(-1, j)]
+		oriented((high, low, under, other), along * end)
+	return vertices, faces
+
+
+def chamfered(width, height, leg, grow=0.0):
+	# a face's outline, (across, down) inches from its top left, its two top
+	# corners cut at 45 degrees `leg` inches along each edge, the whole grown
+	# `grow` inches outward all round (each edge, the cuts' included, moved
+	# out square to itself)
+	k = leg + grow - grow * math.sqrt(2)
+	g = grow
+	return [(k, -g), (width - k, -g), (width + g, k), (width + g, height + g), (-g, height + g), (-g, k)]
+
+
+def softened(box, radius, steps=6):
+	# a box's outline (across0, down0, across1, down1), its corners rounded
+	# to `radius` inches, steps segments each
+	u0, v0, u1, v1 = box
+	out = []
+	for cu, cv, start in ((u1 - radius, v0 + radius, -90), (u1 - radius, v1 - radius, 0), (u0 + radius, v1 - radius, 90), (u0 + radius, v0 + radius, 180)):
+		for k in range(steps + 1):
+			t = math.radians(start + 90 * k / steps)
+			out.append((cu + radius * math.cos(t), cv + radius * math.sin(t)))
+	return out
+
+
+def framed(c, face, window, depth, recess, bezel=None):
+	# a bezel round a display's window (across0, down0, across1, down1): the
+	# face's plate round the hole, and a back plate behind the glass so the
+	# hole shows the screen and nothing through it. Plain, four strips; with
+	# `bezel` (a unit's bezel: its top corners cut `chamfer` inches along each
+	# edge, the window's corners rounded to `corner`), one plate of that
+	# outline with the window's hole through it, its screws' heads on it
 	u0, v0, u1, v1 = window
-	strips = [(0, 0, face.width, v0), (0, v1, face.width, face.height), (0, v0, u0, v1), (u1, v0, face.width, v1)]
-	# the strips run back to the back plate's back, so the window's walls close
+	# the plate runs back to the back plate's back, so the window's walls close
 	# its well: stopped at the plate's depth, a sight line into the window by
 	# its edge left the well behind the bezel and saw past the panel
 	back = depth + recess + 0.11
-	for a0, b0, a1, b1 in strips:
-		if a1 - a0 > 1e-3 and b1 - b0 > 1e-3:
-			middle = face.at((a0 + a1) / 2, (b0 + b1) / 2, -back)
-			c.piece("cockpit", slab(middle, face.across, -face.down, face.normal, (a1 - a0) * INCH, (b1 - b0) * INCH, back * INCH))
+	if bezel:
+		outline = [face.at(u, v) for u, v in chamfered(face.width, face.height, bezel["chamfer"])]
+		hole = [face.at(u, v) for u, v in softened(window, bezel["corner"])]
+		c.piece("cockpit", holed_plate(outline, [hole], back * INCH, face.normal))
+		head = bezel.get("head", {})
+		for u, v in bezel.get("screws", []):
+			c.piece("cockpit", disc(face.at(u, v), face.across, -face.down, face.normal, head["radius"] * INCH, head.get("proud", 0.02) * INCH, 10))
+	else:
+		strips = [(0, 0, face.width, v0), (0, v1, face.width, face.height), (0, v0, u0, v1), (u1, v0, face.width, v1)]
+		for a0, b0, a1, b1 in strips:
+			if a1 - a0 > 1e-3 and b1 - b0 > 1e-3:
+				middle = face.at((a0 + a1) / 2, (b0 + b1) / 2, -back)
+				c.piece("cockpit", slab(middle, face.across, -face.down, face.normal, (a1 - a0) * INCH, (b1 - b0) * INCH, back * INCH))
 	# the back plate 0.05 in thick, its face 0.01 in behind the glass (screen()
 	# sets the glass depth + recess behind the face)
 	back = face.at((u0 + u1) / 2, (v0 + v1) / 2, -depth - recess - 0.06)
@@ -1276,9 +1431,11 @@ def panel(c, layout):
 		spec = {**unit, **module}
 		face = Face([at(*p) for p in module["corners"]])
 		if "window" in spec:
-			framed(c, face, spec["window"], spec.get("depth", 0.25), spec.get("recess", 0.2))
+			framed(c, face, spec["window"], spec.get("depth", 0.25), spec.get("recess", 0.2), spec.get("bezel"))
 		elif "panels" in spec:
-			plates(c, face, spec["panels"], spec.get("depth", 0.25), spec.get("finish", "black"))
+			studs = layout.get("studs")
+			plates(c, face, spec["panels"], spec.get("depth", 0.25), spec.get("finish", "black"),
+				studs=studs if studs and name in studs["modules"] else None, parts=spec.get("parts", []), legends=spec.get("legends", []))
 		elif "wells" in spec:
 			# a plate with wells sunk into it, each a part may stand in (its
 			# sunk inches below the face): round (radius), or oblong (size
@@ -1329,7 +1486,7 @@ def panel(c, layout):
 				button(c, joint, face, part["at"], part["radius"], part.get("proud", 0.15), part.get("travel", 0.06), drive, part.get("finish", "black"))
 			elif kind == "knob":
 				knob(c, joint, face, part["at"], part["radius"], part.get("proud", 0.4), math.radians(part.get("turn", 270)), drive,
-					positions=part.get("positions"), sides=part.get("sides", 20), skirt=part.get("skirt"), finish=part.get("finish", "grey"),
+					positions=part.get("positions"), sides=part.get("sides", 20), skirt=part.get("skirt"), finish=part.get("finish", "knob"),
 					slide=part.get("slide"), centre=part.get("centre"), inner=part.get("inner"), crank=part.get("crank"), paddle=part.get("paddle"), rim=part.get("rim"),
 					detents=part.get("detents"), well=part.get("sunk", 0) > 0, flutes=part.get("flutes"), pointer_kind=part.get("pointer"), group=module.get("group", "panel"), shape=part.get("shape"))
 				ringed(c, face, part, module.get("group", "panel"))
@@ -1444,7 +1601,7 @@ def panel(c, layout):
 		meets = {side: Face([at(*p) for p in layout["modules"][name]["corners"]]) for side, name in layout["glareshield"]["meets"].items()}
 		hood(c, layout["glareshield"], meets)
 	for name, spec in sorted(layout.get("faces", {}).items()):
-		backing(c, spec, layout["modules"])
+		backing(c, spec, layout["modules"], layout.get("units", {}))
 	eye = at(FACTS["layout"]["eye"]["station"], FACTS["layout"]["eye"]["waterline"], 0)
 	for name, spec in sorted(layout.get("surfaces", {}).items()):
 		if name == "note":
@@ -1685,14 +1842,29 @@ def holed_plate(points, holes, depth, toward):
 	return vertices, faces
 
 
-def backing(c, spec, modules):
+def backing(c, spec, modules, units=None):
 	# A flat face of the panel behind and round its modules (layout.panel
 	# faces): an outline of points (FS, WL, BL) on one plane, filled, depth
 	# behind it, its front toward the pilot; open where the modules it names
-	# (holes) stand in it, so their windows show their glass
+	# (holes) stand in it, so their windows show their glass. A module with a
+	# bezel (its unit's) stands in a hole of the bezel's outline grown by its
+	# `gap`, a floor at the face's depth closing the gap round it
+	depth = spec.get("depth", 0.25)
 	outline = [at(*p) for p in spec["outline"]]
-	holes = [[at(*p) for p in modules[name]["corners"]] for name in spec.get("holes", [])]
-	shape = holed_plate(outline, holes, spec.get("depth", 0.25) * INCH, -FORWARD) if holes else flat_plate(outline, spec.get("depth", 0.25) * INCH, -FORWARD)
+	holes = []
+	for name in spec.get("holes", []):
+		module = modules[name]
+		bezel = {**(units or {}).get(module.get("unit"), {}), **module}.get("bezel")
+		if not bezel:
+			holes.append([at(*p) for p in module["corners"]])
+			continue
+		face = Face([at(*p) for p in module["corners"]])
+		grown = chamfered(face.width, face.height, bezel["chamfer"], bezel["gap"])
+		holes.append([face.at(u, v) for u, v in grown])
+		# the floor a ring under the gap alone: whole, it stood in the window's well in front of the screen
+		floor = holed_plate([face.at(u, v, -depth) for u, v in grown], [[face.at(u, v, -depth) for u, v in chamfered(face.width, face.height, bezel["chamfer"])]], 0.05 * INCH, face.normal)
+		c.piece("cockpit", floor, finish=spec.get("finish", "black"))
+	shape = holed_plate(outline, holes, depth * INCH, -FORWARD) if holes else flat_plate(outline, depth * INCH, -FORWARD)
 	c.piece("cockpit", shape, finish=spec.get("finish", "black"))
 
 
@@ -1778,6 +1950,43 @@ def hud(c, spec):
 
 
 # ---- the stick (layout.panel stick) ----
+
+def padded(points, base, up, thickness, rounds, steps=4):
+	# A cushion on a flat outline: points (offsets from base, wound
+	# counter-clockwise seen from up) filled and raised thickness inches along
+	# up from base, each edge (from point k to k + 1) rolled over to the top
+	# on a quarter round of rounds[k] inches (0 for a square edge), so the
+	# top is the outline drawn in by each edge's rounding and the walls rise
+	# straight to where the rounding begins; (vertices, faces)
+	r = max(rounds)
+	if r > thickness:
+		raise ValueError(f"padded: its rounding ({r} in) is more than its thickness ({thickness} in)")
+	n = len(points)
+	edges = [(points[(k + 1) % n] - points[k]).normalized() for k in range(n)]
+	inward = [up.cross(e).normalized() for e in edges]   # the left of each edge, wound counter-clockwise: into the outline
+
+	def drawn(share):
+		# the outline drawn in by each edge's rounding times share
+		out = []
+		for k in range(n):
+			n1, n2 = inward[k - 1], inward[k]
+			d1, d2 = rounds[k - 1] * share * INCH, rounds[k] * share * INCH
+			cos = n1.dot(n2)
+			if abs(1 - cos * cos) < 1e-9:
+				move = n2 * d2
+			else:
+				move = n1 * ((d1 - cos * d2) / (1 - cos * cos)) + n2 * ((d2 - cos * d1) / (1 - cos * cos))
+			out.append(base + points[k] + move)
+		return out
+
+	rings = [drawn(0.0)]
+	if r <= 0:
+		return loft(rings + [[q + up * (thickness * INCH) for q in rings[0]]])
+	for j in range(steps + 1):
+		a = math.pi / 2 * j / steps
+		rings.append([q + up * ((thickness - r + r * math.sin(a)) * INCH) for q in drawn(1 - math.cos(a))])
+	return loft(rings)
+
 
 def loft(rings):
 	# a closed solid through rings of points (each the same count, wound the
@@ -2054,11 +2263,16 @@ def seat(c, spec):
 		# a pad's top, from the front edge's outer corner round the notch's side and back to the seat's back,
 		# the two pads meeting on the centreline behind the notch
 		ring = [at(*front, outer), at(*front, inner), at(*nose, inner), at(*nose, 0), at(*back, 0), at(*back, outer)]
+		# each edge's rounding: the front, the notch's sides and the outer side rolled `round` inches, the seam on
+		# the centreline and the back, under the other pad and the back pad, square
+		r = k.get("round", 0.0)
+		rounds = [r, r, r, 0.0, 0.0, r]
 		points = [p_ - a for p_ in ring]
 		area = sum(p_.cross(q).dot(up) for p_, q in zip(points, points[1:] + points[:1]))
 		if area < 0:
 			points.reverse()
-		c.piece("cockpit", prism(points, a - up * (t * INCH), up, t * INCH), bucket_bone, finish=k.get("finish", "cushion"))
+			rounds = rounds[-2::-1] + rounds[-1:]   # each edge's rounding follows it: edge k ran from point k to k + 1
+		c.piece("cockpit", padded(points, a - up * (t * INCH), up, t, rounds), bucket_bone, finish=k.get("finish", "cushion"))
 	bucket = spec["bucket"]
 	c.piece("cockpit", box_between(at(bucket["front"], bucket["bottom"], -bucket["half"]), at(bucket["back"], min(front[1], back[1]) - t, bucket["half"])), bucket_bone, finish=bucket.get("finish", "grey"))
 	plates = spec["plates"]
@@ -3485,8 +3699,9 @@ def simple(c, smallest):
 # facing, its ambient occlusion out to `reach`, its cavity (the occlusion out
 # to `cavity`) and how near it lies to an edge (`bevel`); painted() lays each
 # finish's colour over them in linear light: its grain and mottle, the
-# cushions' weave, dust in the hollows, wear on the convex edges, and the
-# occlusion's shade. --draft keeps the swatches.
+# cushions' weave, dust in the hollows and wear on the convex edges; the
+# occlusion goes into the surface map, for the engine to shade the sky's light
+# by (model.ts sky), never into the paint. --draft keeps the swatches.
 
 
 def eyes():
@@ -3802,8 +4017,9 @@ def painted(baked, names, spec):
 	# bottom, as Blender keeps them): each finish's measured colour (layout.panel
 	# finishes) with its grain and mottle, the weave where it is woven, dust in
 	# the hollows and on what faces up, the convex edges worn toward `wear`'s
-	# colour where it wears, then shaded by the occlusion: the share `shade`
-	# where the bake saw nothing, all of it in the open
+	# colour where it wears. The occlusion shades none of it: the engine shades
+	# the sky's light by the surface map's (model.ts sky) and the sun's by its
+	# shadows, where paint carrying it as well would darken every face twice
 	import numpy as np
 	import finish
 	surface = np.rint(baked["finish"])
@@ -3815,7 +4031,6 @@ def painted(baked, names, spec):
 	# band of rows at a time from the bakes as they are (finish.bands()), so
 	# a 4096 atlas paints in under 2 GB
 	texel = finish.texel_size(where, covered)
-	occlusion = finish.soften(baked["occlusion"], where, covered, texel, sigma=1.5, reach=3)[covered]
 	cavity = finish.soften(baked["cavity"], where, covered, texel, sigma=1.0, reach=2)[covered]
 	points = where[covered].astype(np.float64)
 	ids = surface[covered].astype(np.int64)
@@ -3841,8 +4056,7 @@ def painted(baked, names, spec):
 	colour += linear(spec["dust"]["colour"])[None, :] * amount[:, None]
 	colour *= 1 - rub[:, None]
 	colour += linear(spec["wear"]["colour"])[None, :] * rub[:, None]
-	colour *= (spec["shade"] + (1.0 - spec["shade"]) * occlusion)[:, None]
-	del points, normals, ids, edge, cavity, occlusion, amount, rub
+	del points, normals, ids, edge, cavity, amount, rub
 	out = np.zeros(covered.shape + (3,))
 	out[covered] = colour
 	del colour
@@ -3879,9 +4093,9 @@ def weathered(points, normals, ids, cavity, edge, names, spec):
 def surfaced(baked, names, spec):
 	# The panels' surface map as glTF reads it (occlusion in red, roughness
 	# in green and metalness in blue, the three in one image; rows from the
-	# atlas's bottom, as Blender keeps them): the occlusion bake softened as
-	# painted() softens it, which the engine shadows the sky's reflection by
-	# (the paint carries it for the diffuse light already), each finish's
+	# atlas's bottom, as Blender keeps them): the occlusion bake softened,
+	# which the engine shades the sky's light and its reflection by (the paint
+	# carries none: painted()), each finish's
 	# roughness and metalness (`surface`), the worn edges rubbed toward
 	# `surface` worn and the dust toward `surface` dust by the shares
 	# painted() lays their colours by

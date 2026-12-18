@@ -250,27 +250,40 @@ export function finish(m: THREE.MeshStandardMaterial): void {
   m.roughness = 0.88
 }
 
-// occlude lets a material's sky reflection (an environment map the engine
-// gives it) fall only where its occlusion, the surface map's red, leaves the
-// sky open, for a model whose paint carries the occlusion for the diffuse light
-// already (the detailed cockpit's panels): the occlusion takes nothing from
-// the diffuse light, and the environment adds only its reflection, never its
-// diffuse light, which the scene's sky and ambient lights give. It throws if
-// three's chunks no longer read as they did, so an upgrade cannot quietly
-// undo it.
-const OCCLUDE_DIFFUSE = 'reflectedLight.indirectDiffuse *= ambientOcclusion;'
+// sky lights a material by the sky itself, the environment map the engine
+// gives it (the sky dome baked, mirror_bake), in place of the scene's
+// hemisphere light, its rough stand-in: a white face open to the whole sky
+// then shows as bright as the sky does, as a white card does under it, where
+// the hemisphere light left it a third as bright. The diffuse light from the
+// sky and the ambient light are shadowed by the occlusion the surface map
+// carries (its red), as three does with any occlusion map, and the sun's is
+// left to its shadows; the paint carries no occlusion. The light it sends to
+// the screen takes the eye's adaptation to the cockpit, a gain for each channel
+// (ADAPTATION, which the engine sets: adaptation.ts). For the detailed cockpit's panels and their
+// legends, which the engine gives the map. It throws if three's chunks no
+// longer read as they did, so an upgrade cannot quietly undo it.
+export const ADAPTATION = { value: new THREE.Vector3(1, 1, 1) }
+const HEMISPHERE = 'irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );'
 const ENVIRONMENT_DIFFUSE = 'iblIrradiance += getIBLIrradiance( geometryNormal );'
-export function occlude(m: THREE.MeshStandardMaterial): void {
-  const occlusion = THREE.ShaderChunk.aomap_fragment
-  const maps = THREE.ShaderChunk.lights_fragment_maps
-  if (!occlusion.includes(OCCLUDE_DIFFUSE) || !maps.includes(ENVIRONMENT_DIFFUSE))
-    throw new Error('three\'s aomap_fragment or lights_fragment_maps no longer reads as occlude expects')
+const OCCLUDE_DIFFUSE = 'reflectedLight.indirectDiffuse *= ambientOcclusion;'
+const OUTPUT = '#include <opaque_fragment>'
+export function sky(m: THREE.MeshStandardMaterial): void {
+  const lights = THREE.ShaderChunk.lights_fragment_begin
+  if (
+    !lights.includes(HEMISPHERE) ||
+    !THREE.ShaderChunk.lights_fragment_maps.includes(ENVIRONMENT_DIFFUSE) ||
+    !THREE.ShaderChunk.aomap_fragment.includes(OCCLUDE_DIFFUSE) ||
+    !THREE.ShaderLib.physical.fragmentShader.includes(OUTPUT)
+  )
+    throw new Error('three\'s lights_fragment_begin, lights_fragment_maps, aomap_fragment or physical shader no longer reads as sky expects')
   m.onBeforeCompile = (shader) => {
+    shader.uniforms.adaptation = ADAPTATION
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <aomap_fragment>', occlusion.replace(OCCLUDE_DIFFUSE, ''))
-      .replace('#include <lights_fragment_maps>', maps.replace(ENVIRONMENT_DIFFUSE, ''))
+      .replace('#include <common>', '#include <common>\nuniform vec3 adaptation;')
+      .replace('#include <lights_fragment_begin>', lights.replace(HEMISPHERE, ''))
+      .replace(OUTPUT, 'outgoingLight *= adaptation;\n\t' + OUTPUT)
   }
-  m.customProgramCacheKey = () => 'occlude'
+  m.customProgramCacheKey = () => 'sky'
 }
 
 // lined draws a double-sided material's back faces in the colour its build
@@ -309,6 +322,44 @@ export function lined(m: THREE.MeshStandardMaterial): boolean {
 // The glass finishes (claude/plans/air-fa18c.md, decision 8 Glass): the
 // canopy's clear acrylic (glass) and the windscreen's gold (windscreen).
 export const GLASS = new Set(['glass', 'windscreen'])
+
+// The glass over the cockpit's displays and instruments. The engine draws each
+// display's picture and each dial unlit on a face of its own; cover lays the
+// glass in front of it: black and added over the picture, so all it shows is
+// what the glass reflects of the sky (envMap), the more the more slantwise it
+// is seen, as three's lighting gives a smooth dielectric. COVER is its
+// roughness: the photos' display glass is glossy, coated, its reflections of
+// the canopy soft and dim (the right DDI's 4.6 times its dark glass, survey
+// 2026-12-17), so a little rough.
+export const COVER = 0.15
+export function cover(envMap: THREE.Texture | null): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({
+    color: 0x000000,
+    roughness: COVER,
+    metalness: 0,
+    envMap,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+  })
+  m.userData.glass = true
+  return m
+}
+
+// covered lays `material`'s glass over a display or dial face: a mesh of the
+// face's own shape riding it, drawn on its layers, which no pick ray meets, so
+// a click lands on what is under the glass.
+export function covered(face: THREE.Mesh, material: THREE.Material): THREE.Mesh {
+  const glass = new THREE.Mesh(face.geometry, material)
+  glass.name = face.name + '_cover'
+  glass.layers.mask = face.layers.mask
+  glass.raycast = () => {}
+  face.add(glass)
+  return glass
+}
 
 // through is the share of light a clear pane lets through at the angle a line
 // of sight meets it (its cosine to the pane's normal), for the pane's
@@ -623,13 +674,13 @@ export async function load(
       }
       // one image, read by three as glTF packs it: roughness from its green,
       // metalness from its blue, and its occlusion from its red where the
-      // file says so, shadowing the sky's reflection alone (occlude)
+      // file says so, shadowing the sky's light (sky)
       if (d && d.surface && mesh.geometry.attributes.uv) {
         m.roughnessMap = d.surface
         m.metalnessMap = d.surface
         if (d.occluded) {
           m.aoMap = d.surface
-          occlude(m)
+          sky(m)
         }
       }
       if (d && d.emissive) {

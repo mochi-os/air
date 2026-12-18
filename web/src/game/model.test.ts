@@ -4,7 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { finish, glass, glaze, glazed, GLASS, lined, occlude, once, pane, SHEEN, textures, through, type Source } from './model'
+import { ADAPTATION, cover, COVER, covered, finish, glass, glaze, glazed, GLASS, lined, once, pane, SHEEN, sky, textures, through, type Source } from './model'
 
 function material(name: string): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ metalness: 0.5, roughness: 0.4 })
@@ -367,28 +367,41 @@ describe('textures', () => {
   })
 })
 
-describe('occlude', () => {
-  it("leaves the diffuse light unoccluded and the environment's reflection alone, occluded", () => {
+describe('sky', () => {
+  it("lights by the sky's own map in place of the hemisphere light, its diffuse and reflected light both under the occlusion", () => {
     const m = new THREE.MeshStandardMaterial()
-    occlude(m)
-    const shader = { fragmentShader: 'a\n#include <lights_fragment_maps>\nb\n#include <aomap_fragment>\nc', vertexShader: '', uniforms: {} }
+    sky(m)
+    const shader = { fragmentShader: '#include <common>\na\n#include <lights_fragment_begin>\nb\n#include <lights_fragment_maps>\nc\n#include <aomap_fragment>\nd\n#include <opaque_fragment>', vertexShader: '', uniforms: {} as Record<string, unknown> }
     m.onBeforeCompile(shader as unknown as THREE.WebGLProgramParametersWithUniforms, undefined as unknown as THREE.WebGLRenderer)
     const f = shader.fragmentShader
-    expect(f).not.toContain('#include')
-    expect(f).not.toContain('reflectedLight.indirectDiffuse *= ambientOcclusion;')
-    expect(f).not.toContain('iblIrradiance += getIBLIrradiance( geometryNormal );')
-    expect(f).toContain('reflectedLight.indirectSpecular *= computeSpecularOcclusion(')
-    expect(f).toContain('getIBLRadiance(')
-    expect(m.customProgramCacheKey()).toBe('occlude')
+    // the eye's gain on all the light it sends, the one uniform every such material shares
+    expect(f).toContain('uniform vec3 adaptation;')
+    expect(f.indexOf('outgoingLight *= adaptation;')).toBeLessThan(f.indexOf('#include <opaque_fragment>'))
+    expect(f.indexOf('outgoingLight *= adaptation;')).toBeGreaterThan(f.indexOf('#include <aomap_fragment>'))
+    expect(shader.uniforms.adaptation).toBe(ADAPTATION)
+    expect(f).not.toContain('#include <lights_fragment_begin>')
+    expect(f).not.toContain('getHemisphereLightIrradiance( hemisphereLights')
+    expect(f).toContain('getAmbientLightIrradiance(')
+    expect(f).toContain('#include <lights_fragment_maps>')
+    expect(f).toContain('#include <aomap_fragment>')
+    expect(THREE.ShaderChunk.lights_fragment_maps).toContain('iblIrradiance += getIBLIrradiance( geometryNormal );')
+    expect(THREE.ShaderChunk.aomap_fragment).toContain('reflectedLight.indirectDiffuse *= ambientOcclusion;')
+    expect(m.customProgramCacheKey()).toBe('sky')
   })
 
-  it("refuses three's chunks once they no longer hold the lines it takes out", () => {
-    const kept = THREE.ShaderChunk.aomap_fragment
-    try {
-      ;(THREE.ShaderChunk as Record<string, string>).aomap_fragment = kept.replace('reflectedLight.indirectDiffuse *= ambientOcclusion;', '')
-      expect(() => occlude(new THREE.MeshStandardMaterial())).toThrow(/no longer reads/)
-    } finally {
-      ;(THREE.ShaderChunk as Record<string, string>).aomap_fragment = kept
+  it("refuses three's chunks once they no longer hold the lines it reads", () => {
+    for (const [chunk, line] of [
+      ['lights_fragment_begin', 'irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );'],
+      ['lights_fragment_maps', 'iblIrradiance += getIBLIrradiance( geometryNormal );'],
+      ['aomap_fragment', 'reflectedLight.indirectDiffuse *= ambientOcclusion;'],
+    ]) {
+      const kept = (THREE.ShaderChunk as Record<string, string>)[chunk]
+      try {
+        ;(THREE.ShaderChunk as Record<string, string>)[chunk] = kept.replace(line, '')
+        expect(() => sky(new THREE.MeshStandardMaterial())).toThrow(/no longer reads/)
+      } finally {
+        ;(THREE.ShaderChunk as Record<string, string>)[chunk] = kept
+      }
     }
   })
 })
@@ -407,5 +420,36 @@ describe('once', () => {
     expect(seen).toHaveLength(2)
     expect(metal).toBe(paint)
     expect(glass).not.toBe(paint)
+  })
+})
+
+describe('cover', () => {
+  it('is black glass added over the face: its reflection of the sky alone', () => {
+    const env = new THREE.Texture()
+    const m = cover(env)
+    expect(m.color.getHex()).toBe(0x000000)
+    expect(m.metalness).toBe(0)
+    expect(m.roughness).toBe(COVER)
+    expect(m.envMap).toBe(env)
+    expect(m.blending).toBe(THREE.AdditiveBlending)
+    expect(m.transparent).toBe(true)
+    expect(m.depthWrite).toBe(false)
+    expect(m.polygonOffset && m.polygonOffsetFactor < 0 && m.polygonOffsetUnits < 0).toBe(true)
+    expect(m.userData.glass).toBe(true)   // which casts no shadow (engine.ts pit_clear)
+  })
+  it('rides its face, on its layers, its shape, and meets no pick ray', () => {
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial())
+    face.name = 'screen_left'
+    face.layers.set(1)
+    face.layers.enable(3)
+    const glass = covered(face, cover(null))
+    expect(glass.parent).toBe(face)
+    expect(glass.geometry).toBe(face.geometry)
+    expect(glass.layers.mask).toBe(face.layers.mask)
+    expect(glass.name).toBe('screen_left_cover')
+    const ray = new THREE.Raycaster(new THREE.Vector3(0.2, 0.1, 1), new THREE.Vector3(0, 0, -1))   // off the diagonal its two triangles share
+    ray.layers.enableAll()
+    const hits = ray.intersectObject(face, true)
+    expect(hits.map((h) => h.object.name)).toEqual([face.name])
   })
 })

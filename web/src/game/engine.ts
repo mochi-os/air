@@ -43,7 +43,9 @@ import { SEEKERS, seeker_sight, seeker_break, seeker_steer } from './seeker'
 import { decoy_aspect, decoy_chance, decoy_lure } from './decoy'
 import { normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, PRESETS as stores_presets, jettison as stores_jettison, LIMITS as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, masked as stores_masked, revised as stores_revised, fitting as stores_fitting, hardware as stores_hardware, ORDNANCE as stores_ordnance, carried as stores_carried, renamed as stores_renamed, developer as stores_developer } from './stores'
 import { burn, dress, holder, motor } from './weapons'
-import { split as model_split, repack as model_repack, glazed as model_glazed } from './model'
+import { split as model_split, repack as model_repack, glazed as model_glazed, sky as model_sky, ADAPTATION as PIT_ADAPTATION, cover as model_cover, covered as model_covered } from './model'
+import { rig as plume_rig, drive as plume_drive, shared as plume_shared, mach as plume_mach, PLUME } from './plume'
+import { adapt as eye_adapt, asked as eye_asked, balance as eye_balance, decode as eye_decode, ease as eye_ease, METER as EYE_METER, HIGHEST as EYE_HIGHEST, OPENING as EYE_OPENING } from './adaptation'
 import { WINDOWS as PIT_WINDOWS, disc as pit_disc, glass as pit_glass, pane as pit_pane, fit as pit_fit, point as pit_point, follow as pit_follow, press as pit_work, release as pit_let, wheel as pit_roll, shade as pit_shade, rings as pit_rings, fly as pit_fly, shine as pit_shine, wired as pit_wired, step as pit_step, turn as pit_turn } from './cockpit'
 import { clone as skinned_clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { model as model_stock } from './library'
@@ -367,6 +369,7 @@ cockpit_cam.layers.set(LAYER_OWN);
 // The mirrors' rear view draws the jet's own airframe and cockpit from LAYER_MIRROR: the player's meshes the cockpit
 // pass draws, but the see-through ones (the glass, the vapour) and the mirrors' own faces (mirror_drawn).
 const LAYER_MIRROR=2;
+const LAYER_PLUME=3;   // the afterburners' flames (plume.ts): the world pass draws them, the cloud pass's depth and the mirrors leave them out
 function layer_own_group(g){ g.traverse(o=>{ o.layers.set(LAYER_OWN); if(g.userData.player&&mirror_drawn(o)) o.layers.enable(LAYER_MIRROR); }); }   // layers are per-object, not hierarchical: run over the whole subtree, and re-run whenever children are added
 // mirror_drawn: whether the mirrors' airframe pass draws an object of the player's: a mesh all of whose materials are
 // opaque, not a mirror's own face. A see-through one would lay its colour over the target the faces read as the
@@ -455,6 +458,14 @@ const TONE=`
 		vec3 a=1.0-0.983729*y, b=0.0245786-0.4329510*y, k=-(0.000090537+0.238081*y);
 		vec3 v=(-b+sqrt(b*b-4.0*a*k))/(2.0*a);   // the tone fit's quadratic, its positive root
 		return max(ini*v,0.0)*0.6/exposure; }`;   // three's ACES and sRGB as shown(), and its inverse: the sky, the sea, the clouds and the glare share them
+// The afterburners' flames (plume.ts): the values every flame shares, set once a frame
+// (render_frame), and the light the ownship's flames throw on what is round its tail, made once
+// and left in the scene dark, as the blasts' are, so lighting one recompiles nothing. Its
+// program is compiled here, at load, on flames kept for it, not when the first burner lights.
+const plume_frame=plume_shared();
+const nozzle_light=new THREE.PointLight(0xff9a50,0,60,2); scene.add(nozzle_light);
+{ const warm=new THREE.Scene(), r=plume_rig(plume_frame,TONE,[new THREE.Vector3(0,0,-20),new THREE.Vector3(0,0,-20)],0);
+	r.flames.forEach(m=>{ m.visible=true; }); r.point.visible=true; warm.add(r.root); renderer.compile(warm,camera); }
 // The moon (#90) as Midway saw it at the hour's fixed moment (moon.ts, tools/moon.py): its face
 // from the baked image, the image's right and up laid on the sky, its light scene-linear and added
 // to the sky's BEFORE the tone - so a daytime crescent is as pale as the sky's own light makes it,
@@ -1570,8 +1581,56 @@ function sharp_pass(){
 		for(const m of list){ m.stencilWrite=false; m.stencilRef=0; m.stencilFunc=THREE.AlwaysStencilFunc; }
 		if(x) x.visible=shown; renderer.autoClear=true; }
 	const ms=performance.now()-began, was=sharp.info; sharp.info={ calls, ms:was?was.ms+0.02*(ms-was.ms):ms }; }   // the pass's cost (dev_scale): its draws, and the time its render calls take to submit them, smoothed over about 50 frames
+// The eye's adaptation to the cockpit (adaptation.ts). Every tenth of a second in the cockpit view, after the cockpit
+// pass, eye_meter draws the cockpit alone (the airframe round it left out) into a small target in the light it is lit
+// by, before the gain and the tone curve; a pass reduces it to sums for each cell, its luminance and the colour of its
+// greys, and they are asked for without waiting: a pixel buffer read behind a fence, collected on a later frame once
+// the fence has passed, so the meter never stalls the GPU. eye_step moves the gain toward what the cockpit metered
+// asks and the light's colour toward the one metered, and the cockpit's panels and legends take both in the cockpit
+// view (model.ts ADAPTATION): the world keeps the time of day's exposure and colour, and the view comes back to the
+// adaptation it left with. &eye=0 (dev) holds it at none, a probe's comparison. A renderer that cannot draw into
+// floats has none.
+const EYE_OFF=DEV_MODE&&new URLSearchParams(location.search).get("eye")==="0";
+const EYE_CELLS=[16,9], EYE_VIEW=[160,90], EYE_EVERY=0.1;   // the meter's cells, the size the cockpit is drawn at for it, and seconds between meterings
+const eye={ gain:1, light:[1,1] as [number,number], measured:null as ReturnType<typeof eye_decode>, clock:0, started:0, view:null as THREE.WebGLRenderTarget|null, target:null as THREE.WebGLRenderTarget|null, buffer:null as WebGLBuffer|null, sync:null as WebGLSync|null,
+	floats:new Float32Array(EYE_CELLS[0]*2*EYE_CELLS[1]*4), scene:new THREE.Scene(), clear:new THREE.Color(), held:new THREE.Vector3(),
+	material:new THREE.ShaderMaterial({ uniforms:{ u_view:{ value:null }, u_cells:{ value:new THREE.Vector2(EYE_CELLS[0],EYE_CELLS[1]) } }, depthTest:false, depthWrite:false,
+		vertexShader:`varying vec2 v_uv; void main(){ v_uv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`, fragmentShader:EYE_METER }) };
+{ const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),eye.material); quad.frustumCulled=false; eye.scene.add(quad); }
+// eye_view is the target the cockpit is drawn into for the meter: linear light in half floats, transparent where
+// the cockpit is not. pit_warm compiles the cockpit's programs for it.
+function eye_view(){ if(!eye.view) eye.view=new THREE.WebGLRenderTarget(EYE_VIEW[0],EYE_VIEW[1],{ type:THREE.HalfFloatType }); return eye.view; }
+// eye_meter: after the cockpit pass, its lights still set. A finished read is decoded first; then, once a tenth of a
+// second has passed, the cockpit is metered and read again, one read in flight at a time.
+function eye_meter(){ const gl=renderer.getContext(), x=ownship.group.userData.exterior?.object;
+	if(EYE_OFF||!pit_new.root||!(gl instanceof WebGL2RenderingContext)||!renderer.extensions.has("EXT_color_buffer_float")) return;
+	if(eye.sync){ const state=gl.clientWaitSync(eye.sync,0,0); if(state===gl.TIMEOUT_EXPIRED) return;
+		gl.deleteSync(eye.sync); eye.sync=null;
+		if(state!==gl.WAIT_FAILED){ gl.bindBuffer(gl.PIXEL_PACK_BUFFER,eye.buffer); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,eye.floats); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null); eye.measured=eye_decode(eye.floats); } }
+	const now=performance.now()/1000; if(now-eye.started<EYE_EVERY) return; eye.started=now;
+	if(!eye.target) eye.target=new THREE.WebGLRenderTarget(EYE_CELLS[0]*2,EYE_CELLS[1],{ type:THREE.FloatType, depthBuffer:false });
+	if(!eye.buffer){ eye.buffer=gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,eye.buffer); gl.bufferData(gl.PIXEL_PACK_BUFFER,eye.floats.byteLength,gl.STREAM_READ); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null); }
+	const was=renderer.getRenderTarget(), alpha=renderer.getClearAlpha(), shown=x?x.visible:false; renderer.getClearColor(eye.clear); eye.held.copy(PIT_ADAPTATION.value);
+	PIT_ADAPTATION.value.set(1,1,1); if(x) x.visible=false;
+	try{ renderer.setRenderTarget(eye_view()); renderer.setClearColor(0x000000,0); renderer.clear(); renderer.render(scene,cockpit_cam);   // the cockpit's shadow map reused
+		eye.material.uniforms.u_view.value=eye.view.texture; renderer.setRenderTarget(eye.target); renderer.render(eye.scene,glare_view);   // the target bound: the read takes its texels
+		gl.bindBuffer(gl.PIXEL_PACK_BUFFER,eye.buffer); gl.readPixels(0,0,EYE_CELLS[0]*2,EYE_CELLS[1],gl.RGBA,gl.FLOAT,0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+		eye.sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0); }
+	finally{ PIT_ADAPTATION.value.copy(eye.held); if(x) x.visible=shown; renderer.setClearColor(eye.clear,alpha); renderer.setRenderTarget(was); } }
+// eye_step, each frame before the scene is drawn: `seen` whether the cockpit view is drawn. The adaptation moves
+// while it is, by day only (by night the panels' own lights and the time of day's exposure show them), and the
+// cockpit takes it while it is seen.
+function eye_step(seen){ const now=performance.now()/1000, dt=eye.clock?Math.min(0.1,now-eye.clock):0, day=tod_preset===TOD.day; eye.clock=now;
+	if(seen&&!EYE_OFF&&eye.measured){ const m=eye.measured;
+		eye.gain=eye_adapt(eye.gain,eye_asked(m.luminance,tod_preset.exp,day?EYE_HIGHEST:1),dt);
+		eye.light=[eye_ease(eye.light[0],day?m.light[0]:1,dt,EYE_OPENING),eye_ease(eye.light[1],day?m.light[1]:1,dt,EYE_OPENING)]; }
+	if(seen&&!EYE_OFF){ const [r,g,b]=eye_balance(eye.light); PIT_ADAPTATION.value.set(r*eye.gain,g*eye.gain,b*eye.gain); }
+	else PIT_ADAPTATION.value.set(1,1,1); }
+if(DEV_MODE) (dev_global as any).dev_eye=()=>({ gain:eye.gain, light:eye.light, applied:PIT_ADAPTATION.value.toArray(), measured:eye.measured,
+	wanted:eye.measured?eye_asked(eye.measured.luminance,tod_preset.exp,tod_preset===TOD.day?EYE_HIGHEST:1):null });   // dev: the eye's adaptation, for probes
 function render_frame(){
 	{ const wanted=cfg.view==="cockpit"&&!map_on&&!!pit_new.fitted&&!!ownship.group.userData.pitnew; if(wanted!==sharp.wanted){ sharp.wanted=wanted; apply_size(); } }   // the detailed cockpit in view: its faces want the screen's pixels (sharp_pass); any other view lets frame_target go, the head-down one too
+	eye_step(sharp.wanted);
 	if(cfg.view==="ddi") return;   // head-down: the opaque 2D panel covers the screen — skip the world passes entirely (the sim and audio run on; set_view marks cloud history stale for the return cut)
 	sun_follow(); renderer.shadowMap.needsUpdate=true;   // the sun placed, the frame's first pass over the scene draws its map; every later pass reuses it
 	{ const f=_listen_ahead.set(0,0,-1).applyQuaternion(camera.quaternion), u=_listen_up.set(0,1,0).applyQuaternion(camera.quaternion);
@@ -1580,12 +1639,15 @@ function render_frame(){
 	// in cockpit view the world passes skip the ownship layer entirely.
 	const pit = cfg.view==="cockpit" && !map_on;
 	pit_ready(pit);
-	camera.layers.set(0); if(!pit) camera.layers.enable(LAYER_OWN);
+	camera.layers.set(0); if(!pit) camera.layers.enable(LAYER_OWN); camera.layers.enable(LAYER_PLUME);
 	const dip=Math.max(camera.position.y,3)/45000;   // #108: where the cloud horizon band centres (sky_dome's ovc), a generous dip below the sea/sky line: a peak clipped below the line is invisible, a crest above it is the band
 	sky_mat.uniforms.u_dip.value=dip; cloud_mat.uniforms.uDip.value=dip;
 	air_step();   // a slice of any bake under way (air_settle)
 	sky_view_render(camera.position.y);   // the sky from this height, for everything that shows it
 	fog_toward(camera);
+	{ const u=plume_frame, q=Math.max(0,Math.min(3,Math.round(Number(cfg.effects_quality??2)))), h=frame_height();   // the flames' light over the sky's horizon behind them, the frame's exposure and haze, the march's steps by the effects setting, and the screen's pixels for a metre at a metre
+		u.u_back.value.set(scene.fog.color.r,scene.fog.color.g,scene.fog.color.b).multiplyScalar(PLUME.back); u.u_exposure.value=atmosphere_uniforms.u_exposure.value; u.u_fog.value=scene.fog.density;
+		u.u_time.value=sim_time; u.u_steps.value=[10,10,16,24][q]; u.u_scale.value=h/(2*Math.tan(camera.fov*Math.PI/360)); u.u_point.value=PLUME.point*Math.max(1,h/1080); }
 	// Below an overcast deck at night everything but lights blacks out: the deck blocks the
 	// moon the night scene is lit by. Tied to the CAMERA for the sky and the deck, so a
 	// moonlit deck top seen from above stays visible; the sea and the land are always
@@ -1598,8 +1660,8 @@ function render_frame(){
 		const blackout=deck&&deck.flat>0.5?1+(hour-1)*(1-THREE.MathUtils.smoothstep(camera.position.y,deck.base,deck.top)):1;
 		sky_mat.uniforms.u_blackout.value=blackout; cloud_mat.uniforms.uBlackout.value=deck&&deck.flat>0.5?hour:1; stars.material.uniforms.u_opacity.value=(TOD[cfg.tod]||TOD.day).stars*blackout; frame_size(star_buffer); stars.material.uniforms.u_scale.value=Math.max(1,star_buffer.y/1080); if(waves&&("WAVES" in ocean_mat.defines)) waves.update(renderer,ocean_mat.uniforms.u_time.value); }   // the spectrum's sea at this moment
 	if(cloud_active()){ size_rt();
-		scene.overrideMaterial=depth_override; renderer.setRenderTarget(rt); renderer.render(scene,camera);
-		scene.overrideMaterial=null;   // depth-only pass at the cloud buffer's resolution, used for cloud occlusion — no colour, no lighting or textures
+		scene.overrideMaterial=depth_override; camera.layers.disable(LAYER_PLUME); renderer.setRenderTarget(rt); renderer.render(scene,camera);
+		scene.overrideMaterial=null; camera.layers.enable(LAYER_PLUME);   // depth-only pass at the cloud buffer's resolution, used for cloud occlusion — no colour, no lighting or textures, and no flames, which write no depth
 		curVP.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse); invVP.copy(curVP).invert();
 		cloud_mat.uniforms.tDepth.value=rt.depthTexture;
 		cloud_mat.uniforms.uCamPos.value.copy(camera.position); cloud_mat.uniforms.uInvVP.value.copy(invVP);
@@ -1626,7 +1688,7 @@ function render_frame(){
 		const shaded=pit_new_light(), began=performance.now();   // the detailed cockpit's own sun, where it has one
 		renderer.autoClear=false; renderer.clearDepth(); renderer.render(scene,cockpit_cam); renderer.autoClear=true;
 		if(pit_new.fitted){ const ms=performance.now()-began, was=pit_new.info; pit_new.info={ calls:renderer.info.render.calls, triangles:renderer.info.render.triangles, ms:was&&was.ms!==undefined?was.ms+0.02*(ms-was.ms):ms }; }   // the cockpit pass's cost, its shadow map's included (#302): its calls, and the time its render call takes to submit them, smoothed over about 50 frames
-		if(frame_target) sharp_pass();   // the frame up onto the canvas, the faces drawn again at its pixels, under the same light
+		if(frame_target){ if(sharp.wanted) eye_meter(); sharp_pass(); }   // the frame metered for the eye's adaptation, then up onto the canvas, the faces drawn again at its pixels, under the same light
 		if(shaded){ sun.visible=true; pit_sun.visible=false; }
 	}
 	if(!glare_off) glare_render();
@@ -5414,24 +5476,25 @@ const PIT_NEW=true;
 const PIT_NEW_URL=fa18c_cockpit_url;
 const PIT_NEW_POINTS=fa18c_cockpit_points;
 let pit_new_stock=null;   // the cockpit's model, loaded with the player's aircraft before the loading gate opens (init_external_model)
-const pit_new={ fitted:null, root:null, inks:new Map(), glows:new Map(), info:null, faces:false, windows:[], pose:0, warm:false, linking:[] };   // warm: the jet to be readied for the cockpit view, linking: the programs that readied it, still to be used once (pit_ready)
+const pit_new={ fitted:null, root:null, inks:new Map(), glows:new Map(), cover:null as THREE.MeshStandardMaterial|null, info:null, faces:false, windows:[], pose:0, warm:false, linking:[] };   // warm: the jet to be readied for the cockpit view, linking: the programs that readied it, still to be used once (pit_ready)
 const pit_values={};   // the drives pit_new_light flies the cockpit to, refilled each frame
 const PIT_LAMPS={ red:0xff2a18, amber:0xffa21a, green:0x42ff5a, white:0xfff4dc };   // the colours the cockpit's warning, caution and advisory lights light in (cockpit.py LAMPS)
+const pit_clear=o=>o.name.startsWith("lamp_")||[o.material].flat().some(m=>m&&m.userData.glass);   // a mesh that casts no shadow: glass, which lets the sun through, and a lamp's glow
 function pit_new_attach(g){ const x=g.userData.exterior, stock=pit_new_stock; if(!PIT_NEW||!PIT_NEW_URL||!PIT_NEW_POINTS||!x||!stock) return;
 	const root=skinned_clone(stock.scene);
 	if(pit_new.root) pit_new.root.removeFromParent();
 	pit_new.faces=false; pit_new.windows=[];
 	const armature=root.getObjectByName("cockpit"); if(armature) armature.name="cockpit_bones";   // the exterior's simple cockpit is "cockpit"
 	root.name="cockpit_new"; g.add(root);
-	const ink=group=>{ if(!pit_new.inks.has(group)) pit_new.inks.set(group,new THREE.MeshStandardMaterial({ color:0xe6e6e0, roughness:0.8, emissive:0x9cffa0, emissiveIntensity:0 })); return pit_new.inks.get(group); };   // white paint, lit green-white by the interior lights
+	const ink=group=>{ if(!pit_new.inks.has(group)){ const m=new THREE.MeshStandardMaterial({ color:0xe6e6e0, roughness:0.8, emissive:0x9cffa0, emissiveIntensity:0, envMap:mirror_env&&mirror_env.texture }); model_sky(m); mirror_mats.push(m); pit_new.inks.set(group,m); } return pit_new.inks.get(group); };   // white paint, lit green-white by the interior lights, and by the sky as the panels it is painted on are (model.ts sky)
 	const glow=(colour,lamp)=>{ const indexer=lamp.startsWith("indexer_"), key=(indexer?"indexer:":"")+colour;   // a lit lens: its colour, unshaded; the approach indexer's apart, which its own knob dims (2.13.4.8.7)
 		if(!pit_new.glows.has(key)){ const m=new THREE.MeshBasicMaterial({ color:PIT_LAMPS[colour], toneMapped:false }); m.userData.colour=colour; m.userData.indexer=indexer; pit_new.glows.set(key,m); }
 		return pit_new.glows.get(key); };
 	pit_new.fitted=pit_fit(root,PIT_NEW_POINTS,ink,glow); pit_new.root=root;
 	root.traverse(o=>{ if(o.isMesh){ const lit=o.name.startsWith("lamp_"); o.castShadow=!lit; o.receiveShadow=!lit; o.userData.modelmesh=true; } });   // a lamp's glow neither casts nor takes a shadow
-	root.traverse(o=>{ if(!o.isMesh) return; for(const m of [o.material].flat()) if(m&&m.aoMap&&!mirror_mats.includes(m)){ m.envMap=mirror_env&&mirror_env.texture; m.needsUpdate=true; mirror_mats.push(m); } });   // the panels reflect the sky as the glass and mirrors do, from the same map, each finish by its own roughness and metalness, shadowed by the occlusion its surface map carries (model.ts occlude)
+	root.traverse(o=>{ if(!o.isMesh) return; for(const m of [o.material].flat()) if(m&&m.aoMap&&!mirror_mats.includes(m)){ m.envMap=mirror_env&&mirror_env.texture; m.needsUpdate=true; mirror_mats.push(m); } });   // the panels lit by the sky and reflecting it, from the map the glass and mirrors reflect, each finish by its own roughness and metalness, shadowed by the occlusion its surface map carries (model.ts sky)
 	for(const n of ["cockpit","cockpit_canopy","pilot"]) x.object.getObjectByName(n)?.traverse(c=>{ c.userData.simple=true; });   // the simple cockpit (its mirrors and chart light ride the canopy) and pilot, which first person hides
-	x.object.traverse(o=>{ if(o.isMesh&&[o.material].flat().some(m=>m&&m.userData.glass)) o.castShadow=false; });   // the glass lets the sun through
+	x.object.traverse(o=>{ if(o.isMesh) o.castShadow=!pit_clear(o); });   // the airframe shades the cockpit in every preset (pit_new_light), its canopy frame across the panels, and the glass lets the sun through
 	const eye=(PIT_NEW_POINTS as any).cockpit?.eye??x.points.eye; if(eye){ g.userData.eye={ x:eye[0], y:eye[1] }; g.userData.design={ ...g.userData.eye }; }   // the design eye (layout.eye) in our exterior's frame, as the cockpit's build last read it, and the eye the seat's bucket stands where it is (seat_move)
 	g.userData.pitnew=[root]; layer_own_group(g); airframe_show(g,true);
 	pit_faces(); pit_new.warm=true; }
@@ -5472,8 +5535,9 @@ function pit_warm(){ const g=ownship.group, root=pit_new.root, x=g.userData.exte
 	try{
 		if(mirrors){ mirror_targets(); mirror.piece.layers.set(LAYER_MIRROR); const cut=[new THREE.Plane()];
 			pass(g,mirror.piece,mirror.jets[0],cut); mirror_face_material(true); pass(g,mirror.piece,mirror.jets[0],cut); }
-		if(cfg.shadows){ sun.visible=false; pit_sun.visible=true; }
+		sun.visible=false; pit_sun.visible=true;
 		pass(g,cockpit_cam,null,[]); if(mirrors){ mirror_face_material(false); pass(g,cockpit_cam,null,[]); }   // the faces live, and their silvered glass, which the view shows until its first reflection stands (mirror_frame)
+		pass(g,cockpit_cam,eye_view(),[]);   // and into the eye's meter (eye_meter)
 		sharp_stand(); pass(sharp.mask,cockpit_cam,null,[]); pass(sharp.copy,glare_view,null,[]); }
 	finally{ if(at>=0) parent.children.splice(at,0,g);
 		if(mirrors) mirror_face_material(false);
@@ -5497,7 +5561,8 @@ function pit_link(){ const live=new Set(renderer.info.programs||[]);
 const PIT_NEW_DISPLAYS=[["display_left","left"],["display_right","right"],["display_centre","center"]];
 const PIT_NEW_WINDOW_SCALE=3600;   // canvas pixels per metre of an IFEI or UFC window
 function pit_faces(){ const u=ownship.group.userData, P=(PIT_NEW_POINTS as any).cockpit, glass=P.screens||{}, dials=P.dials||{}, root=pit_new.root; if(!root) return;
-	const lay=(mesh,name)=>{ mesh.name=name; mesh.layers.set(LAYER_OWN); if(mirror_drawn(mesh)) mesh.layers.enable(LAYER_MIRROR); root.add(mesh); return mesh; };   // as layer_own_group lays the cockpit round it: the cockpit pass's, and the mirrors'
+	if(!pit_new.cover){ pit_new.cover=model_cover(mirror_env&&mirror_env.texture); mirror_mats.push(pit_new.cover); }   // one glass for every face, reflecting the sky as the panels do
+	const lay=(mesh,name)=>{ mesh.name=name; mesh.layers.set(LAYER_OWN); if(mirror_drawn(mesh)) mesh.layers.enable(LAYER_MIRROR); root.add(mesh); model_covered(mesh,pit_new.cover); return mesh; };   // as layer_own_group lays the cockpit round it: the cockpit pass's, and the mirrors'; under its glass (model.ts cover)
 	const screens=[];
 	for(const [name,display] of PIT_NEW_DISPLAYS){ const q=glass[name]; if(!q) continue;
 		const canvas=document.createElement("canvas"); canvas.width=canvas.height=512;
@@ -5627,7 +5692,6 @@ function pit_new_light(){ if(!pit_new.fitted||!ownship.group.userData.pitnew) re
 	for(const [group,m] of pit_new.inks) m.emissiveIntensity=0.6*(group==="caution"?(unpowered?0:knob_level("warn")):group==="console"?lighting.consoles:lighting.instrument);   // each lighting group by its interior lights knob, all of them dark with the generators (2.6.2.8)
 	{ const f=pit_new.fitted; pit_shine(f,(name,lamp)=>buses.essential&&(lamps_testing||!!pit_lamps[name]||(!!lamp&&pit_wired(f,lamp))));   // a light its own switch lights (the SPN RCVY light at RCVY, #324), or every light under the lights test, on the essential bus as every warning light is (#116)
 		for(const m of pit_new.glows.values()) m.color.setHex(PIT_LAMPS[m.userData.colour]).multiplyScalar(m.userData.indexer?knob_level("indexer"):lighting.warn); }   // WARN/CAUT and the NITE mode dim every warning, caution and advisory light (2.6.2.1, 2.17.2.2); the indexer its own knob
-	if(!cfg.shadows) return false;
 	pit_sun.color.copy(sun.color); pit_sun.intensity=sun.intensity; pit_shade(pit_sun,cockpit_cam.position,sun_dir);
 	sun.visible=false; pit_sun.visible=true; renderer.shadowMap.needsUpdate=true; return true; }
 if(DEV_MODE) (dev_global as any).dev_pitsun=(hex)=>{ if(hex!==undefined&&pit_new.root) pit_new.root.traverse(o=>{ if(o.isMesh&&!o.name.startsWith("legends")) o.material.color.setHex(hex); });   // dev (#302): the prototype repainted (a light grey shows its shadows), and the cockpit sun's state
@@ -10219,6 +10283,9 @@ if(DEV_MODE) (dev_global as any).dev_vapour=(set)=>{   // dev: every jet's vapou
 		jets[name]={ flight:round(rig.flight), shown:round(rig.shown), drawn:rig.drawn, humid:Math.round((vapour_humid??humidity(cfg.clouds,presented(st).y))*1000)/1000 }; }
 	const rig=ownship.vapour, rows=rig&&rig.cores[0].visible?rig.rows[0].map(r=>[r.x,r.y,r.z,r.width,r.alpha].map(v=>Math.round(v*10000)/10000)):[];
 	return { puffs:vapour_pool.activeList.length, pinned:{ humid:vapour_humid, flight:vapour_force }, jets, rope:rows }; };   // rope: the pilot's starboard LEX rope while it shows, apex first, in the jet's frame - x, y, z, width (m) and density
+if(DEV_MODE) (dev_global as any).dev_plume=(on)=>{ if(on!==undefined) cfg.afterburner=!!on; const r=ownship.group.userData.plume, u=plume_frame; if(!r) return null;   // dev: the ownship's afterburner flames as drawn (plume.ts), the light they throw, and the frame's values every flame shares; `on` sets the afterburner setting, for timing the flames against none
+	return { visible:r.root.visible, flames:r.flames.map(m=>({ visible:m.visible, weight:m.material.uniforms.u_weight.value, peak:m.material.uniforms.u_peak.value, scale:m.scale.x })), point:{ visible:r.point.visible, light:[...r.point.geometry.getAttribute("light").array], span:[...r.point.geometry.getAttribute("span").array] },
+		light:r.light, nozzle:nozzle_light.intensity, frame:{ back:u.u_back.value.toArray(), exposure:u.u_exposure.value, fog:u.u_fog.value, scale:u.u_scale.value, point:u.u_point.value, steps:u.u_steps.value }, distance:camera.position.distanceTo(ownship.group.position) }; };
 if(DEV_MODE) (dev_global as any).dev_chase=(az,el,dist)=>{ if(cfg.view!=="chase") set_view("chase","dev"); cam_az=+az||0; cam_el=+el||0; if(dist) cam_dist=+dist; return { az:cam_az, el:cam_el, dist:cam_dist }; };   // dev: pose the chase camera (radians, metres) for captures
 if(DEV_MODE) (dev_global as any).dev_wake=()=>{ const w=flight_wake(), at=(st)=>({ x:+st.pos.x.toFixed(1), y:+st.pos.y.toFixed(1), z:+st.pos.z.toFixed(1), vx:+(st.velx||0).toFixed(1), vy:+(st.vely||0).toFixed(1), vz:+(st.velz||0).toFixed(1) });   // i18n-format-ok: developer telemetry, never shown to a user
 	const others={}; if(has_enemy&&bandit.group.visible) others.bandit=at(bandit); for(const [slot,st] of remotes) if(st.group.visible) others["r"+slot]=at(st);
@@ -11923,6 +11990,21 @@ function ease_to(cur,tgt,dt){ const d=tgt-cur; return Math.abs(d)>1e-4 ? cur+Mat
 // burners is a jet's reheat per engine: the pilot's and the bandit's as their
 // cores achieve it, a remote's single burner off the pose wire on both.
 function burners(st){ return st===ownship?(ownship.reheats||[0,0]):(st.reheats||[st.reheat??0,st.reheat??0]); }
+// plumes_frame draws every jet in sight's afterburner flames (plume.ts) from each engine's achieved reheat, the
+// port core first as the nozzles' exits are listed, off with the afterburner setting and drawn as meshes above the
+// lowest effects setting; the ownship's flames light what is round its tail.
+const _plume_at=new THREE.Vector3();
+function plumes_frame(){ const jets=[ownship,bandit]; for(const st of remotes.values()) if(st!==bandit) jets.push(st);
+	let own=null;
+	for(const st of jets){ const g=st.group; if(!g||!g.userData.flames) continue;
+		let r=g.userData.plume;
+		if(!r){ const n=fa18c_points.points.nozzles; r=g.userData.plume=plume_rig(plume_frame,TONE,[new THREE.Vector3(...n.left.exit),new THREE.Vector3(...n.right.exit)],LAYER_PLUME); g.add(r.root); }
+		const on=!!cfg.afterburner&&g.visible, pixels=plume_frame.u_scale.value/Math.max(camera.position.distanceTo(g.position),1);
+		plume_drive(r,on?burners(st):[0,0],plume_mach(st.speed||0,g.position.y),(cfg.effects_quality??2)>=1,pixels);
+		r.root.visible=on; if(st===ownship&&on) own=r; }
+	const peak=own?Math.max(...own.light):0;   // the flames' whole light, thrown from where it centres
+	nozzle_light.intensity=peak;
+	if(own&&peak>0){ nozzle_light.color.setRGB(own.light[0]/peak,own.light[1]/peak,own.light[2]/peak); nozzle_light.position.copy(_plume_at.copy(own.centre).applyQuaternion(ownship.group.quaternion).add(ownship.group.position)); } }
 // update_anim eases and draws the moving parts of every jet in sight: the
 // pilot's, the bandit's (the first remote in a match), and every other remote,
 // which in a furball used to fly its whole match in the model's authored pose.
@@ -11994,6 +12076,7 @@ function visuals(dt){
 		smoke.r[k]=0.30;smoke.g[k]=0.29;smoke.b[k]=0.28; }
 	update_anim(dt);
 	if(!presenting) return;
+	plumes_frame();
 	_live_particles=flush_points(tracers,tr_pts)+flush_points(flares,fl_pts)+flush_points(smoke,sm_pts)+flush_points(strikes,strike_pts)+flush_points(debris,db_pts)+flush_points(vapour_pool,vp_pts);
 	tr_pts.visible=cfg.tracers; fl_pts.visible=true; strike_pts.visible=true;   // flares are no longer a mission setting (dispensing is always allowed); a strike flash is not a tracer, so it stays on with tracers switched off
 	update_stages(); update_papi(ownship.pos); update_ols(ownship.pos); update_wire_drag(); exterior_lights_ride(); update_aircraft_lights(); update_shuttles(); update_jbds(framed);
@@ -13769,8 +13852,8 @@ function weapon_overlay(){ if(!watch||watch.ended!==null) return;
 	const caption=[watch.name||"", Math.floor(flown/60)+":"+String(flown%60).padStart(2,"0"), spent(watch)?translate("SPENT"):countdown(watch.forecast)].filter(Boolean).join(" · ");
 	hctx.font="20px 'Hornet Display', monospace"; hctx.fillText(caption,HW/2,HH-48);
 	hctx.restore(); }
-function apply_effects(){ renderer.shadowMap.enabled=cfg.shadows; sun.castShadow=cfg.shadows; effects_limits(); apply_waves();
-	const setc=g=>g.traverse(c=>{ if(c.isMesh&&(c.userData.body||c.userData.modelmesh))c.castShadow=cfg.shadows; }); setc(ownship.group); setc(bandit.group); }
+function apply_effects(){ renderer.shadowMap.enabled=true; sun.castShadow=cfg.shadows; effects_limits(); apply_waves();   // the map is the cockpit sun's in every preset (pit_new_light), and the world sun's under the setting: a light that does not cast draws none
+	const setc=(g,cast)=>g.traverse(c=>{ if(c.isMesh&&(c.userData.body||c.userData.modelmesh))c.castShadow=cast&&!pit_clear(c); }); setc(ownship.group,true); setc(bandit.group,cfg.shadows); }   // the player's jet casts into its cockpit whatever the setting, its canopy frame across the panels; the world sun casts its shadow only under the setting
 
 // ============================================================================
 // multiplayer The server is authoritative; fly_player runs as the local
@@ -14795,7 +14878,7 @@ let racks_seen=0;   // the net racksRevision already applied to the remote fleet
 // liveried clones of its painted parts - which are its alone to dispose. Every other material it draws
 // with is the fleet prototype's, shared by every jet the player's own included, and disposing one of
 // those drops the programs every jet still flying is drawn with.
-function jet_owned(g){ const own=new Set([...(g.userData.glow||[]),...(g.userData.burner||[]),...Object.values(g.userData.gearLamps||{}),...(g.userData.lenses?[...g.userData.lenses.position,...g.userData.lenses.strobe]:[])]);
+function jet_owned(g){ const plume=g.userData.plume, own=new Set([...(plume?[...plume.flames.map(m=>m.material),plume.point.material,plume.point.geometry]:[]),...(g.userData.glow||[]),...(g.userData.burner||[]),...Object.values(g.userData.gearLamps||{}),...(g.userData.lenses?[...g.userData.lenses.position,...g.userData.lenses.strobe]:[])]);
 	g.traverse(o=>{ if(o.isMesh&&o.userData.liveried) own.add(o.material); }); return own; }
 function remote_drop(slot){ const st=remotes.get(slot); if(!st) return; remotes.delete(slot); jets_stale=true; audio_remote_drop("r"+slot);
 	if(st===bandit){ st.group.visible=false; }
