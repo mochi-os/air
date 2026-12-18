@@ -27,6 +27,7 @@ import {
   missiles_loaded,
   normalize,
   options,
+  family,
   outcome,
   outcomes,
   points,
@@ -50,6 +51,7 @@ import {
   type Fitment,
   type Rails,
 } from './stores'
+import { arm, DEFAULT_CONFIG } from '../lib/config'
 
 // A catalog mirroring the core's fa18c table: the rows a legal loadout names.
 const FITMENTS: Fitment[] = [
@@ -240,29 +242,17 @@ describe('presets', () => {
     expect(request(lo, 10800, Number.NaN)).toEqual({ ...lo, fuel: 10800 })
     expect(request(undefined, undefined, 12)).toEqual({ chaff: 12 })
   })
-  it('wires the dispenser split from the dialog to the join and each start\u2019s kept loadout', () => {
-    const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
-    const setup = read('../components/MissionSetup.tsx'), lobby = read('../components/Multiplayer.tsx'), parts = read('../components/menu-parts.tsx')
-    expect(setup.match(/chaff=\{config\.chaff\}/g)).toHaveLength(2) // the one armament editor (Armed, for every start) and the lobby
-    expect(setup).toMatch(/onChaff=\{\(chaff\) => onChange\(\{ \.\.\.config, chaff \}\)\}/)
-    // A start never armed takes its preset's split as null, the fight's own (#221, #293): JSON drops an undefined key, and the save would keep the number before it.
-    expect(read('../lib/config.ts')).toMatch(/\?\? \{ stores: PRESETS\[FRESH\[start\]\], fuel: FUEL\[FRESH\[start\]\], chaff: null \}/)
-    // The slider shows what the jet loads in this fight (#221): his own split
-    // where chaff is carried, the fight's where he set none, and none,
-    // unmovable, where nothing radar-guided flies.
-    expect(setup).toMatch(/<SplitRow\s+left=\{<Trans>Chaff<\/Trans>\}\s+right=\{<Trans>Flares<\/Trans>\}\s+value=\{countermeasures\.split\(chaff \?\? undefined, fight\)\.chaff\}\s+total=\{countermeasures\.CARTRIDGES\}\s+tight\s+disabled=\{fight\.chaff\.count === 0\}/)
-    expect(setup).toMatch(/fight=\{solo\(config\)\}/)
-    expect(setup).toMatch(/loadout=\{\(fight\) => \(\s*<Armed[^]*?fight=\{rival\(fight\)\}/) // the match the dialog opens on
-    expect(setup).toMatch(/fight\.mode === 'joust' && rules\.start === 'bvr'/) // a start counts in a joust alone, as the server's
-    // The lobby's half is decided in net.ts (lobby_join, lobby_fight and
-    // lobby_request, which components/Multiplayer.test.ts runs): the panel
-    // hands them the fight its dialog shows and the load it was given.
-    expect(lobby).toMatch(/\{loadout\(lobby_fight\(shown, \{ mode, weapons, start, spaced \}\)\)\}/)
-    expect(lobby).toMatch(/const request = lobby_request\(params, developer\(\), \{\s*stores,\s*fuel,\s*chaff,\s*\}\)/)
-    // The thumb divides the whole: the track left of it is the left load, so the
-    // slider's value is that load and the right one is the remainder.
-    expect(parts).toMatch(/value=\{\[value\]\}\s+min=\{0\}\s+max=\{total\}/)
-    expect(parts).toMatch(/\{count\(value\)\}[\s\S]*\{count\(total - value\)\}/)
+  // A start never armed takes its preset's split as null, the fight's own
+  // (#221, #293): JSON drops an undefined key, and the save would keep the
+  // number before it. The loadout editor's slider, which writes the split, is
+  // run in components/MissionSetup.test.ts.
+  it('keeps the dispenser split with each start\u2019s loadout, one never armed saved as the fight\u2019s own', () => {
+    const free = { ...DEFAULT_CONFIG, task: 'free' as const, armed: 'free' as const, chaff: 23 }
+    const bvr = arm(free, 'bvr')
+    expect(JSON.parse(JSON.stringify(bvr))).toHaveProperty('chaff', null)
+    const back = arm({ ...bvr, chaff: 40 }, 'free')
+    expect(back.chaff).toBe(23)
+    expect(arm(back, 'bvr').chaff).toBe(40)
   })
   it('migrate maps the retired boolean', () => {
     expect(matches(migrate(true))).toBe('fox2')
@@ -504,6 +494,17 @@ describe('outcomes', () => {
     const twin = normalize({ 2: { fixture: 'twin', stores: ['9m', ''] } })
     expect(outcome(2, twin['2'])).toBe('twin1')
     expect(outcomes(2).find((o) => o.id === 'twin1')?.hidden).toBe(true)
+  })
+  it('offers a bomb on the wing pylons where air-to-ground is open, and reads one carried where it is not', () => {
+    for (const station of [2, 3, 7, 8]) {
+      expect(outcomes(station, true).find((o) => o.id === 'blu111')).toEqual({ id: 'blu111', slot: { fixture: 'pylon', stores: ['blu111'] } })
+      expect(outcomes(station).find((o) => o.id === 'blu111')?.hidden).toBe(true)
+      expect(outcome(station, { fixture: 'pylon', stores: ['blu111'] })).toBe('blu111')
+    }
+    for (const station of [1, 4, 5, 6, 9]) expect(outcomes(station, true).some((o) => o.id === 'blu111')).toBe(false)
+  })
+  it('sorts each choice into its kind', () => {
+    expect(['', 'pylon', 'twin0', '9m', '120c2', 'mixed', 'tank', 'blu111'].map(family)).toEqual(['', 'other', 'other', 'missiles', 'missiles', 'missiles', 'tanks', 'bombs'])
   })
   it('presets are expressible as outcomes', () => {
     for (const preset of Object.values(PRESETS)) {
@@ -825,8 +826,8 @@ describe('air-to-ground stores', () => {
     expect(jettison(STRIKE, 8, 'rack')['8']).toEqual({ fixture: '', stores: [] })
   })
 
-  it('names the BLU-111 82LD on the stores page, a low-drag bomb with no retarding tail and 89 kg of explosive, 0.273 m across', () => {
-    expect(ORDNANCE.blu111).toEqual({ mnemonic: '82LD', retard: false, charge: 89, diameter: 0.273 })
+  it('names the BLU-111 82LD on the stores page and BLU-111 (500 lb) in the setup, a low-drag bomb with no retarding tail and 89 kg of explosive, 0.273 m across', () => {
+    expect(ORDNANCE.blu111).toEqual({ mnemonic: '82LD', retard: false, charge: 89, diameter: 0.273, name: 'BLU-111', pounds: 500 })
   })
   // The braces close on the bomb the flight model flies: one size for it in
   // the game (world/games/air/aircraft/fa18c/fa18c.go, its Radius).
