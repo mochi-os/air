@@ -20,7 +20,7 @@ import aim9m_model_url from '../assets/aim9m.glb?url'
 import { available } from '../game/ground'
 import { built, outfit, type Fittings, type Kind, type Seat } from '../game/hang'
 import { model } from '../game/library'
-import { normalize } from '../game/stores'
+import { normalize, ORDNANCE } from '../game/stores'
 import type { StationSlot } from '../lib/config'
 
 // Our own jet, missiles and, where air-to-ground is open, the bombs built
@@ -37,22 +37,17 @@ const FITTINGS: Fittings = { ...JET.points, mounts: MOUNTS }
 let airframe: THREE.Group | null = null
 let missiles: Partial<Record<Kind, THREE.Group>> | null = null
 let loading: Promise<void> | null = null
+const bombing: Partial<Record<Kind, Promise<void>>> = {}
 
 function fetch_models(renderer: THREE.WebGLRenderer): Promise<void> {
   loading ??= (async () => {
-    const bombs = (available() ? Object.keys(built) : []) as Kind[]
-    const [jet, nine, amraam, ...hung] = await Promise.all([
+    const [jet, nine, amraam] = await Promise.all([
       model(fa18c_model_url, renderer),
       model(aim9m_model_url, renderer),
       model(aim120c_model_url, renderer),
-      ...bombs.map((kind) => model(built[kind]!.url, renderer)),
     ])
     airframe = jet.scene.clone(true)
-    missiles = {
-      aim9m: nine.scene.clone(true),
-      aim120c: amraam.scene.clone(true),
-      ...Object.fromEntries(bombs.map((kind, i) => [kind, hung[i].scene.clone(true)])),
-    }
+    missiles = { aim9m: nine.scene.clone(true), aim120c: amraam.scene.clone(true) }
   })().catch((error) => {
     // A failed download must not be kept. preload.ts already drops its own
     // entry so the next open refetches; holding the rejected promise here
@@ -61,6 +56,26 @@ function fetch_models(renderer: THREE.WebGLRenderer): Promise<void> {
     throw error
   })
   return loading
+}
+
+// fetch_bombs fetches the built model of each bomb the loadout carries and
+// has none yet, where air-to-ground is open, as the flight fetches a store on
+// its first need: true when one was added. A failed one is asked again next
+// time.
+async function fetch_bombs(stores: Record<string, StationSlot>, renderer: THREE.WebGLRenderer): Promise<boolean> {
+  if (!available() || !missiles) return false
+  const carried = new Set(Object.values(normalize(stores)).flatMap((slot) => slot.stores))
+  const wanted = (Object.keys(built) as Kind[]).filter((kind) => carried.has(kind) && kind in ORDNANCE && !missiles![kind])
+  if (wanted.length === 0) return false
+  await Promise.all(
+    wanted.map((kind) =>
+      (bombing[kind] ??= model(built[kind]!.url, renderer).then(
+        (gltf) => void (missiles![kind] = gltf.scene.clone(true)),
+        () => void delete bombing[kind]
+      ))
+    )
+  )
+  return wanted.some((kind) => missiles![kind])
 }
 
 // extent projects the visible meshes' vertices through the camera and reports
@@ -235,6 +250,12 @@ export function LoadoutPreview({
         frame(camera, wrap, width / height)
         outfit(jet, wanted.current, missiles, FITTINGS, available())
         renderer.render(scene, camera)
+        const drawn = state.current
+        void fetch_bombs(wanted.current, renderer).then((added) => {
+          if (!added || gone || state.current !== drawn) return
+          outfit(jet, wanted.current, missiles, FITTINGS, available())
+          renderer.render(scene, camera)
+        })
       })
     return () => {
       gone = true
@@ -254,6 +275,12 @@ export function LoadoutPreview({
     if (!s) return
     outfit(s.jet, wanted.current, missiles, FITTINGS, available())
     s.renderer.render(s.scene, s.camera) // the camera stays where FULLEST framed it — the jet never moves
+    // a bomb newly carried hangs once its model lands, drawn then
+    void fetch_bombs(wanted.current, s.renderer).then((added) => {
+      if (!added || state.current !== s) return
+      outfit(s.jet, wanted.current, missiles, FITTINGS, available())
+      s.renderer.render(s.scene, s.camera)
+    })
   }, [shape])
 
   return (
