@@ -67,16 +67,22 @@ export function repack(json: any, bin: Uint8Array | null): ArrayBuffer {
 }
 
 // Captured is one material's images: its base colour, emissive and normal
-// map, and whether it named an emissive image at all.
+// map, its surface map (glTF's metallicRoughness: roughness in green,
+// metalness in blue), whether the surface map's red is its occlusion (glTF's
+// occlusionTexture naming the same image), and whether it named an emissive
+// image at all.
 export type Captured = {
   base: Source | null
   emissive: Source | null
   normal: Source | null
+  surface: Source | null
+  occluded: boolean
   hadEmissive: boolean
 }
 
-// textures maps each material's baseColor/emissive/normal image bytes by
-// material name, following KTX2 sources into the basisu extension.
+// textures maps each material's baseColor/emissive/normal/metallicRoughness
+// image bytes by material name, following KTX2 sources into the basisu
+// extension.
 export function textures(parts: Parts): Record<string, Captured> {
   const out: Record<string, Captured> = {}
   const images = parts.json.images || []
@@ -113,11 +119,16 @@ export function textures(parts: Parts): Record<string, Captured> {
     )
     const emissive = image(m.emissiveTexture)
     const normal = image(m.normalTexture)
-    if (base || emissive || normal)
+    const surface = image(
+      m.pbrMetallicRoughness && m.pbrMetallicRoughness.metallicRoughnessTexture
+    )
+    if (base || emissive || normal || surface)
       out[m.name] = {
         base,
         emissive,
         normal,
+        surface,
+        occluded: !!surface && image(m.occlusionTexture) === surface,
         hadEmissive: !!m.emissiveTexture,
       }
   }
@@ -220,8 +231,15 @@ async function decode(
 export const SHEEN = new Set(['metal', 'bare', 'bracket', 'wheel'])
 
 // finish lays a loaded material matte, as every model's paint is, unless it is
-// glass, a screen, an oleo, gear, or one of the SHEEN finishes.
+// glass, a screen, an oleo, gear, or one of the SHEEN finishes. A material
+// wearing a surface map (the detailed cockpit's panels) takes its roughness
+// and metalness from the map alone, texel by texel: each finish its own.
 export function finish(m: THREE.MeshStandardMaterial): void {
+  if (m.roughnessMap || m.metalnessMap) {
+    m.metalness = 1.0
+    m.roughness = 1.0
+    return
+  }
   if (
     m.metalness === undefined ||
     SHEEN.has(m.name) ||
@@ -230,6 +248,29 @@ export function finish(m: THREE.MeshStandardMaterial): void {
     return
   m.metalness = 0.0
   m.roughness = 0.88
+}
+
+// occlude lets a material's sky reflection (an environment map the engine
+// gives it) fall only where its occlusion, the surface map's red, leaves the
+// sky open, for a model whose paint carries the occlusion for the diffuse light
+// already (the detailed cockpit's panels): the occlusion takes nothing from
+// the diffuse light, and the environment adds only its reflection, never its
+// diffuse light, which the scene's sky and ambient lights give. It throws if
+// three's chunks no longer read as they did, so an upgrade cannot quietly
+// undo it.
+const OCCLUDE_DIFFUSE = 'reflectedLight.indirectDiffuse *= ambientOcclusion;'
+const ENVIRONMENT_DIFFUSE = 'iblIrradiance += getIBLIrradiance( geometryNormal );'
+export function occlude(m: THREE.MeshStandardMaterial): void {
+  const occlusion = THREE.ShaderChunk.aomap_fragment
+  const maps = THREE.ShaderChunk.lights_fragment_maps
+  if (!occlusion.includes(OCCLUDE_DIFFUSE) || !maps.includes(ENVIRONMENT_DIFFUSE))
+    throw new Error('three\'s aomap_fragment or lights_fragment_maps no longer reads as occlude expects')
+  m.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <aomap_fragment>', occlusion.replace(OCCLUDE_DIFFUSE, ''))
+      .replace('#include <lights_fragment_maps>', maps.replace(ENVIRONMENT_DIFFUSE, ''))
+  }
+  m.customProgramCacheKey = () => 'occlude'
 }
 
 // lined draws a double-sided material's back faces in the colour its build
@@ -512,7 +553,7 @@ export async function load(
   const decoding = once((source: Source) =>
     decode(ktx2, source, true, anisotropy)
   )
-  // a normal map is data, not colour: decoded apart, linear
+  // a normal map and a surface map are data, not colour: decoded apart, linear
   const data = once((source: Source) =>
     decode(ktx2, source, false, anisotropy)
   )
@@ -522,6 +563,8 @@ export async function load(
       base: THREE.Texture | null
       emissive: THREE.Texture | null
       normal: THREE.Texture | null
+      surface: THREE.Texture | null
+      occluded: boolean
       hadEmissive: boolean
     }
   > = {}
@@ -538,6 +581,10 @@ export async function load(
           normal: captured[name].normal
             ? await data(captured[name].normal!)
             : null,
+          surface: captured[name].surface
+            ? await data(captured[name].surface!)
+            : null,
+          occluded: captured[name].occluded,
           hadEmissive: captured[name].hadEmissive,
         }
       } catch (error) {
@@ -545,6 +592,8 @@ export async function load(
           base: null,
           emissive: null,
           normal: null,
+          surface: null,
+          occluded: false,
           hadEmissive: captured[name].hadEmissive,
         }
         console.warn(
@@ -571,6 +620,17 @@ export async function load(
         // derivatives, whose green runs the other way (GLTFLoader's own flip)
         if (!mesh.geometry.attributes.tangent)
           m.normalScale.y = -Math.abs(m.normalScale.y)
+      }
+      // one image, read by three as glTF packs it: roughness from its green,
+      // metalness from its blue, and its occlusion from its red where the
+      // file says so, shadowing the sky's reflection alone (occlude)
+      if (d && d.surface && mesh.geometry.attributes.uv) {
+        m.roughnessMap = d.surface
+        m.metalnessMap = d.surface
+        if (d.occluded) {
+          m.aoMap = d.surface
+          occlude(m)
+        }
       }
       if (d && d.emissive) {
         m.emissiveMap = d.emissive

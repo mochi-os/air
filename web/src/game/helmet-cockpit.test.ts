@@ -119,24 +119,24 @@ describe('where the helmet believes it looks and draws', () => {
   })
   // In the cockpit view the eyes glance PIT_GLANCE below the head, and the helmet rides the head: its line of
   // sight, the boresight it aligns against, where it draws and what it blanks through the glass are the head's,
-  // 9° above the middle at 1x; at PIT_FOCUS and under the padlock (gaze) the eyes are back on the head's line.
+  // 11° above the middle at 1x; at PIT_FOCUS and under the padlock (gaze) the eyes are back on the head's line.
   it("rides the head above the cockpit view's glance, the eyes back on its line zoomed in or padlocked", () => {
-    const s = pit(`gaze=1; look(0,-17); const r=[];
+    const s = pit(`gaze=1; look(0,-19); const r=[];
       const el=()=>Math.round(Math.asin(hmd_line().y)/D2R*100)/100, centre=()=>hmd_centre().map((v)=>Math.round(v));
       r.push(el(), centre(), deg(hmd_cross().elevation+helmet.RAISED));
       r.push(hmd_blanked({ corners:[[400,200],[600,200],[600,330],[400,330]] }), hmd_blanked({ corners:[[400,350],[600,350],[600,450],[400,450]] }));
       view_zoom=1.25; r.push(el()); view_zoom=1.5; r.push(el(), centre()); view_zoom=1; gaze=0; r.push(el()); gaze=1; cfg.view='hud'; r.push(el(), centre()); return r;`)
     expect(s).toEqual([
-      -8, [500, 290], 8, // the head 8° down over eyes at 17°: its centre 9° above the middle of a 60°, 800-pixel field, the nose 8° over it
+      -8, [500, 265], 8, // the head 8° down over eyes at 19°: its centre 11° above the middle of a 60°, 800-pixel field, the nose 8° over it
       true, false, // blanked by the glass around the head's point, not by glass around the eyes' alone
-      -12.5, -17, [500, 400], -17, // half the glance at 1.25x, none at 1.5x; none while padlocked
-      -17, [500, 400], // the HUD view's camera is the head
+      -13.5, -19, [500, 400], -19, // half the glance at 1.25x, none at 1.5x; none while padlocked
+      -19, [500, 400], // the HUD view's camera is the head
     ])
     // its alignment error turns about the head, not the eyes: rolled 90°, the head's own line stays put
-    const turned = pit<number[][]>(`gaze=1; look(0,-17); hmd.error={ azimuth:0, elevation:0, roll:90*D2R };
+    const turned = pit<number[][]>(`gaze=1; look(0,-19); hmd.error={ azimuth:0, elevation:0, roll:90*D2R };
       const sight=hmd_at(at(0,-8,1)).map((v)=>Math.round(v)); hmd.error={ azimuth:0, elevation:0, roll:0 };
-      return [sight, hmd_toward(at(20,-17,1)).map((v)=>Math.round(v*10)/10)];`)
-    expect(turned).toEqual([[500, 290], [0.9, 0.4]]) // and a point 20° right, level with the eyes, lies right and below the head's centre
+      return [sight, hmd_toward(at(20,-19,1)).map((v)=>Math.round(v*10)/10)];`)
+    expect(turned).toEqual([[500, 265], [0.9, 0.5]]) // and a point 20° right, level with the eyes, lies right and below the head's centre
   })
   it('carries the AIM-9\'s symbol while it works and its mission computer gives it the line of sight (2.21.15), blanked through the HUD or not', () => {
     expect(pit(`const r=[hmd_seeker()]; computers={ one:false, two:true }; r.push(hmd_seeker()); computers={ one:true, two:false }; r.push(hmd_seeker());
@@ -243,7 +243,7 @@ describe('the helmet display', () => {
     expect(show(`hmd.priority=true;`).arcs.some(([x, y, r]) => x === 500 && y === 400 && r < 2)).toBe(true) // the dot, not the field's edge
   })
   it("draws on the head's line of sight, above the cockpit view's glance", () => {
-    expect(show(`gaze=1; look(0,-17); hmd.priority=true;`).arcs.filter(([, , r]) => r < 2).map(([x, y]) => [Math.round(x), Math.round(y)])).toEqual([[500, 290]])
+    expect(show(`gaze=1; look(0,-19); hmd.priority=true;`).arcs.filter(([, , r]) => r < 2).map(([x, y]) => [Math.round(x), Math.round(y)])).toEqual([[500, 265]])
   })
   it('shows a mission computer\'s backup set: MC2\'s keeps the L&S, MC1\'s does not', () => {
     const boxed = 'const boxed={ pos:at(3,0,2000) };'

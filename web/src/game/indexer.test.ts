@@ -1116,7 +1116,22 @@ describe('the seat\'s height', () => {
     expect(motor(fitted).move(g, 0.1)).toBe(false) // and not again once fitted there
     expect(source).toMatch(/if\(seat_move\(ownship\.group,[^\n]*?\)\)\{ seat_fit=seat_lift; pit_hud\(\); \} seat_clock=glance;/) // the HUD refitted where the seat stops
     expect(source).toMatch(/g\.userData\.design=\{ \.\.\.g\.userData\.eye \}/) // the design eye kept beside the eye
-    expect(source.match(/seat_lift=seat_aim=0;/g)?.length).toBe(2) // a new life starts with the bucket at the middle
+    expect(source.match(/seat_lift=seat_aim=SEAT_START;/g)?.length).toBe(2) // a new life starts with the bucket where a flight does
+  })
+
+  // A flight starts with the bucket a third of the way up its travel, the eye 1 in (25 mm) over the design eye,
+  // where the glareshield leaves more of the view over the nose (the user's choice, 2026-12-17), and the HUD is
+  // fitted from there on its first frame.
+  it('starts a flight with the bucket a third of the way up, the eye 1 in over the design eye', () => {
+    const text = ts.transpileModule(seat, { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
+    const start = new Function('PIT_NEW_POINTS', `${text}
+      const g={ userData:{ design:{ x:5, y:1.25 }, eye:{ x:5, y:1.25 } } }, stopped=seat_move(g,0);
+      return { lift:seat_lift, aim:seat_aim, eye:g.userData.eye.y, design:g.userData.design.y, stopped, rise:seat_rise() };`)(points) as Record<string, number | boolean>
+    expect(start.lift).toBeCloseTo(1 / 3)
+    expect(start.aim).toBe(start.lift) // at rest
+    expect(((start.eye as number) - 1.25) / 0.0254).toBeCloseTo(1, 1) // 1 in over the design eye
+    expect(start.design).toBe(1.25)
+    expect(start.stopped).toBe(true) // where the HUD was not yet fitted from
   })
 
   // The jet is readied to be drawn from its seat before the cockpit view first shows it, not on that view's first
