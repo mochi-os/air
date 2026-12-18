@@ -262,10 +262,7 @@ def config_save(a):
 		a.error.label(400, "errors.invalid_request")
 		return
 	# stamps gives each key the number of the page's edit the save carries:
-	# a page counts its edits from 1, across every key. A page loaded before
-	# stamps numbers its saves instead, and each key then carries the save's
-	# number; that fallback is for pages left open across the release that
-	# brought stamps.
+	# a page counts its edits from 1, across every key.
 	stamps = {}
 	if session:
 		if a.input("stamps", ""):
@@ -273,9 +270,6 @@ def config_save(a):
 			if type(stamps) != "dict" or len(stamps) > SETTINGS_MAXIMUM:
 				a.error.label(400, "errors.invalid_request")
 				return
-		else:
-			sequence = whole(a, "sequence")
-			stamps = {name: sequence for name in config}
 		# A key without a stamp, or one below 1, would read as already taken
 		# and be answered as saved while nothing was written.
 		for name in config:

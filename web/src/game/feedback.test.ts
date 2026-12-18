@@ -111,7 +111,7 @@ describe('the main menu', () => {
     const route = read('../routes/index.tsx')
     const settings = read('../components/SettingsDialog.tsx')
     // the footer's row: the switch at its start, Fly pushed to its end, their middles level
-    expect(menu).toMatch(/footer=\{\s*<div className='flex items-center gap-4'>\s*<SharingSwitch\s+sharing=\{config\.sharing\}\s+onChange=\{\(v\) => set\('sharing', v\)\}\s+\/>\s*<Button\s+className='ms-auto [^']*'\s+onClick=\{\(\) => \{\s*(?:\/\/[^\n]*\n\s*)*if \(config\.sharing === undefined\) set\('sharing', true\)\s*close\(\)\s*onStart\(\)/)
+    expect(menu).toMatch(/footer=\{\s*<div className='flex items-center gap-4'>\s*<SharingSwitch\s+sharing=\{config\.sharing\}\s+onChange=\{\(v\) => set\('sharing', v\)\}\s+\/>\s*<Button\s+className='ms-auto [^']*'\s+onClick=\{\(\) => \{\s*(?:\/\/[^\n]*\n\s*)*const flown = answered\(config\)\s*if \(flown !== config\) onChange\(flown\)\s*close\(\)\s*onStart\(\)/)
     // so Fly answers it as shown and it is asked on the first flight only
     const component = /function SharingSwitch\([^]*?\n\}\n/.exec(menu)![0]
     // only until it is set, judged once per opening so it stays while flipped

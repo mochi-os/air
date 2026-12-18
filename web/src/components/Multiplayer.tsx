@@ -6,7 +6,14 @@
 // matches, join one or create your own. Creators choose match type, weather and
 // rules, carried as session parameters the world relays to every participant.
 // The standing "Furball" match is listed first.
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useReducer,
+  useRef,
+  useState,
+} from 'react'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import { Button } from '@mochi/web/components/ui/button'
 import { Input } from '@mochi/web/components/ui/input'
@@ -29,11 +36,23 @@ import {
   default_server,
   normalize_server,
   supported,
+  lobby_creating,
+  lobby_fight,
+  lobby_gates,
+  lobby_join,
+  lobby_listed,
+  lobby_request,
+  lobby_row,
+  lobby_rules,
+  lobby_shown,
   lobby_watch,
-  LobbyError,
+  lobby_wording,
+  LOBBY_CREATING,
   world_create,
   world_withdraw,
   type Join,
+  type LobbyPending,
+  type LobbyReason,
   type LobbyWatch,
   type WorldSession,
   type WorldStatus,
@@ -130,14 +149,15 @@ const DEVIATIONS: Record<string, React.ReactNode> = {
 // The reasons a world server names when it refuses, worded here: the server's
 // own text is never shown as it stands, and a reason this table does not know
 // is shown by its status.
-const REFUSALS: Record<string, React.ReactNode> = {
+const REFUSALS: Record<LobbyReason, React.ReactNode> = {
   rate: <Trans>Too many requests to the world server</Trans>,
   full: <Trans>The world server has no room for another match</Trans>,
   offers: <Trans>Too many matches offered from your address</Trans>,
 }
 
 // LobbyFailure words a world server's failure (net.ts LobbyError) in the
-// player's language. Anything else shows the caller's fallback.
+// player's language, as lobby_wording picks it. Anything else shows the
+// caller's fallback.
 export function LobbyFailure({
   error,
   fallback,
@@ -145,19 +165,16 @@ export function LobbyFailure({
   error: unknown
   fallback: React.ReactNode
 }) {
-  if (!(error instanceof LobbyError)) return <>{fallback}</>
-  const status = error.status
-  if (
-    error.kind === 'refused' &&
-    Object.prototype.hasOwnProperty.call(REFUSALS, error.reason)
-  )
-    return <>{REFUSALS[error.reason]}</>
-  if (error.kind === 'unreachable')
+  const wording = lobby_wording(error)
+  if (wording.kind === 'fallback') return <>{fallback}</>
+  if (wording.kind === 'refused') return <>{REFUSALS[wording.reason]}</>
+  if (wording.kind === 'unreachable')
     return <Trans>World server not reachable</Trans>
-  if (error.kind === 'timeout')
+  if (wording.kind === 'timeout')
     return <Trans>The world server did not answer in time</Trans>
-  if (error.kind === 'malformed')
+  if (wording.kind === 'malformed')
     return <Trans>The world server sent an answer that could not be read</Trans>
+  const status = wording.status
   return <Trans>The world server answered with error {status}</Trans>
 }
 
@@ -206,39 +223,32 @@ export function Multiplayer({
   } | null>(null)
   const [sessions, setSessions] = useState<WorldSession[]>([])
   const [failure, setFailure] = useState<unknown>(null) // the last poll's, null when it answered
-  // The last create's failure, shown beside its button until the next attempt:
-  // the status line above is the poll's, and the create made from the loadout
-  // dialog has closed that dialog by the time it fails.
-  const [fault, setFault] = useState<unknown>(null)
-  const [busy, setBusy] = useState(false)
-  const [making, setMaking] = useState(false)
+  // The create form and its one create (net.ts lobby_creating): whether the
+  // form is open, whether a create is out, and the last create's failure,
+  // shown beside its button until the next attempt: the status line above is
+  // the poll's, and the create made from the loadout dialog has closed that
+  // dialog by the time it fails.
+  const [{ making, busy, fault }, step] = useReducer(
+    lobby_creating,
+    LOBBY_CREATING
+  )
   // Nothing creates or joins until the token is known (#568), so every offer
   // has its owner and every join is armed with the loadout as loaded.
-  const waiting = pilot === undefined
+  const gates = lobby_gates(status, pilot, busy)
   // Refresh's own pending flag, not the poll's: the poll's tick must never
   // spin the button under a reader who did not press it.
   const [refreshing, setRefreshing] = useState(false)
   // The join waiting on a loadout choice (#221). Every way into a match goes
   // through the editor, because a loadout is a decision about THIS fight and a
   // button you have to remember to press beforehand is one nobody presses.
-  const [pending, setPending] = useState<
-    | {
-        kind: 'join'
-        params: Join
-        withdraw: string | null
-        parameters?: Record<string, unknown>
-        mode?: string
-      }
-    | { kind: 'create' }
-    | null
-  >(null)
+  const [pending, setPending] = useState<LobbyPending | null>(null)
   // shown is the fight the loadout dialog was opened for, kept while it closes:
   // its content stays mounted for the exit animation, and read from pending,
   // now null, a join's editor re-rendered as the create form's fight and armed
   // that fight's loadout under the join already sent.
   const opened = useRef(pending)
   if (pending) opened.current = pending
-  const shown = pending ?? opened.current
+  const shown = lobby_shown(pending, opened.current)
   const [mode, setMode] = useState<'furball' | 'joust' | 'teams'>('furball')
   const [tod, setTod] = useState<'day' | 'night'>('day')
   const [clouds, setClouds] = useState('none')
@@ -287,11 +297,7 @@ export function Multiplayer({
     const handle = lobby_watch(address, 'air', pilot ?? undefined, (view) => {
       setStatus(view.status)
       // A match with air-to-ground open is listed to developers alone.
-      setSessions(
-        available()
-          ? view.sessions
-          : view.sessions.filter((s) => s.parameters?.ground !== true)
-      )
+      setSessions(lobby_listed(view.sessions, available()))
       setFailure(view.failure ?? null)
     })
     watch.current = handle
@@ -318,7 +324,11 @@ export function Multiplayer({
       // is the one the pilot just finished arming. A developer's &stores fit
       // takes the loadout's place, so the server grants the jet the engine
       // flies, which is the join's request (#599).
-      const request = { ...params, stores: developer() ?? stores, fuel, chaff }
+      const request = lobby_request(params, developer(), {
+        stores,
+        fuel,
+        chaff,
+      })
       const other = crossHost(params.address, address)
       if (other) setRedirect({ host: other, proceed: () => onJoin(request) })
       else onJoin(request)
@@ -328,44 +338,27 @@ export function Multiplayer({
 
   const join = useCallback(
     (session: string, team?: string) => {
-      if (!status || waiting) return
-      // Flying somebody else's match retires your own offer. Joining your OWN
-      // offer must not withdraw it: the withdraw wins the race against the game
-      // dial and kills a just-made match before its creator arrives. It is
-      // decided here and SPENT on confirm - withdrawing when the dialog merely
-      // opens would retire the offer of someone who then cancels.
-      const target = sessions.find((s) => s.session === session)
-      const params: Join = {
-        server: address,
-        title: status.name,
-        address: status.address,
-        certificate: status.certificate,
+      // What the join carries, and whose offer it retires, is decided here
+      // (net.ts lobby_join) and SPENT on confirm - withdrawing when the dialog
+      // merely opens would retire the offer of someone who then cancels.
+      const entry = lobby_join(
+        { status, sessions, server: address, name, pilot },
         session,
-        name,
-        team,
-      }
-      // The offer to retire on confirm, or null: carrying the token itself
-      // rather than a flag keeps "whose offer" and "whether" one decision.
-      const withdraw = pilot && !target?.mine ? pilot : null
+        team
+      )
+      if (!entry) return
       if (loadout) {
-        setPending({
-          kind: 'join',
-          params,
-          withdraw,
-          parameters: target?.parameters,
-          mode: target?.mode,
-        })
+        setPending(entry)
         return
       }
-      if (withdraw) void world_withdraw(address, withdraw)
-      dispatch(params)
+      if (entry.withdraw) void world_withdraw(address, entry.withdraw)
+      dispatch(entry.params)
     },
-    [address, name, status, waiting, dispatch, sessions, pilot, loadout]
+    [address, name, status, dispatch, sessions, pilot, loadout]
   )
 
   const create = async () => {
-    setFault(null)
-    setBusy(true)
+    step({ kind: 'attempt' })
     try {
       const made = await world_create(address, {
         pilot: pilot ?? undefined,
@@ -374,22 +367,24 @@ export function Multiplayer({
         label: t`${name}'s match`,
         name,
         capacity: mode === 'joust' ? 2 : 0,
-        // bots: per-level counts {drone, novice, ...}; the teams mode places them per side. Fuel in pounds; cheats: {invulnerable, ammunition, fuel}.
-        // weapons is the class rule (#32); missiles stays derived so old servers and old rows keep their meaning.
-        parameters: {
-          tod,
-          clouds,
-          weapons,
-          missiles: weapons !== 'guns',
-          ...(mode === 'joust' ? { start } : {}),
-          ...(mode === 'teams' ? { spaced } : {}), // anchored sides: the teams start rule (an open match places arrivals clear of the fight, always)
-          bots: mode === 'teams' ? { red: bots, blue: blueBots } : bots,
-          // No fuel here (#221): every player, the creator included, brings
-          // their own load in the join request. The parameter survives on the
-          // server as the default for bots and for clients that send none.
-          cheats,
-          ...(ground && available() ? { ground: true } : {}),
-        },
+        // The match's rules (net.ts lobby_rules): the class, the start, the
+        // bots per level and per side, the cheats, and for a developer who
+        // turned it on, air-to-ground.
+        parameters: lobby_rules(
+          {
+            mode,
+            tod,
+            clouds,
+            weapons,
+            start,
+            spaced,
+            cheats,
+            ground,
+            bots,
+            blue: blueBots,
+          },
+          available()
+        ),
       })
       dispatch({
         server: address,
@@ -399,10 +394,9 @@ export function Multiplayer({
         session: made.session,
         name,
       })
+      step({ kind: 'made' })
     } catch (e) {
-      setFault(e)
-    } finally {
-      setBusy(false)
+      step({ kind: 'failed', error: e })
     }
   }
 
@@ -491,23 +485,13 @@ export function Multiplayer({
                 <Trans>Loadout</Trans>
               </ResponsiveDialogTitle>
             </ResponsiveDialogHeader>
-            {loadout(
-              shown?.kind === 'join'
-                ? {
-                    parameters: shown.parameters ?? {},
-                    mode: shown.mode ?? '',
-                  }
-                : {
-                    parameters: { weapons, ...(mode === 'joust' ? { start } : {}), ...(mode === 'teams' ? { spaced } : {}) },
-                    mode,
-                  }
-            )}
+            {loadout(lobby_fight(shown, { mode, weapons, start, spaced }))}
             {sharing}
             <ResponsiveDialogFooter>
               <Button variant='outline' onClick={() => setPending(null)}>
                 <Trans>Cancel</Trans>
               </Button>
-              <Button onClick={fly} disabled={busy || waiting}>
+              <Button onClick={fly} disabled={!gates.confirm}>
                 {shown?.kind === 'create' ? (
                   <>
                     <Plus className='size-4' />
@@ -561,7 +545,7 @@ export function Multiplayer({
               other='# players'
             />{' '}
             · <Plural value={status.players} one='# flying' other='# flying' />
-            {waiting && (
+            {gates.waiting && (
               <>
                 {' '}
                 · <Trans>Loading your account…</Trans>
@@ -597,11 +581,10 @@ export function Multiplayer({
           .map((s) => {
             // The one gate, shared by the row and every button in it: a full or
             // finished match must not be joinable by any of them, nor any
-            // match before this player's token is known (#568).
-            const closed =
-              waiting ||
-              (s.players ?? []).length >= s.capacity ||
-              s.state === 'finished'
+            // match before this player's token is known (#568). And the token
+            // its Cancel withdraws the match with, where the row offers one
+            // (net.ts lobby_row).
+            const { closed, cancel } = lobby_row(s, pilot)
             // The whole row joins, not just the button on the end - a match is
             // the thing being picked, and the button is a small target for it.
             // A click that landed on one of the row's own controls (withdraw,
@@ -682,21 +665,19 @@ export function Multiplayer({
                       offer, and without this the match you then left would
                       sit in every list until the idle sweep. One somebody is
                       flying is theirs now. */}
-                  {pilot &&
-                    s.mine &&
-                    (s.offer || (s.players ?? []).length === 0) && (
-                      <Button
-                        type='button'
-                        variant='outline'
-                        size='sm'
-                        onClick={async () => {
-                          await world_withdraw(address, pilot)
-                          void refresh()
-                        }}
-                      >
-                        <Trans context='withdraw'>Cancel</Trans>
-                      </Button>
-                    )}
+                  {cancel && (
+                    <Button
+                      type='button'
+                      variant='outline'
+                      size='sm'
+                      onClick={async () => {
+                        await world_withdraw(address, cancel)
+                        void refresh()
+                      }}
+                    >
+                      <Trans context='withdraw'>Cancel</Trans>
+                    </Button>
+                  )}
                   {s.mode === 'teams' && (
                     <>
                       <Button
@@ -1041,7 +1022,7 @@ export function Multiplayer({
               variant='outline'
               size='sm'
               disabled={busy}
-              onClick={() => setMaking(false)}
+              onClick={() => step({ kind: 'close' })}
             >
               <X className='size-4' />
               <Trans>Cancel</Trans>
@@ -1049,7 +1030,7 @@ export function Multiplayer({
             <Button
               type='button'
               size='sm'
-              disabled={!status || waiting}
+              disabled={!gates.create}
               loading={busy}
               icon={<Plus className='size-4' />}
               /* The creator arms the same way everyone else does (#221), and
@@ -1101,8 +1082,8 @@ export function Multiplayer({
         <Button
           type='button'
           variant='outline'
-          disabled={!status || busy || waiting}
-          onClick={() => setMaking((v) => !v)}
+          disabled={!gates.toggle}
+          onClick={() => step({ kind: 'toggle' })}
         >
           <Plus className='size-4' />
           <Trans>Create match</Trans>

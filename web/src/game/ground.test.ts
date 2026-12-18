@@ -327,6 +327,9 @@ return surfaced();`)() as boolean
        const ownship={ fwd:{ x:0, y:0, z:-1 }, pos:{ x:0, y:3000, z:0 } }, designation_line=()=>(${JSON.stringify(thirty)});
        const radar_own=()=>({ x:0, y:3000, z:0, heading:0 }), sunk=(x,y,z)=>y<=0, ground_height=()=>o.hill??-Infinity;
        const aim_ranging=()=>!!o.impact, aiming=o.impact?{ fall:{ impact:o.impact } }:null, THREE=Three;
+       const SURFACE=o.surface??true; let master="ag";
+       ${lift('surfaced')}
+       ${lift('agr_commanded')}
        ${/\nconst _agr_line=[^\n]*\n/.exec(source)![0]}
        ${lift('agr_line')}
        ${lift('radar_agr')}
@@ -349,6 +352,11 @@ return radar_agr();`
     expect(commanded({ designation: { x: 0, z: -5196, elevation: 0, stage: 'oap' } }), 'an offset aimpoint waiting for its offset').toBeNull()
     expect(commanded({ surface: false })).toBeNull()
     expect(commanded({ silent: true })).toEqual({ range: null, error: -0 })
+  })
+
+  it("ranges nothing for a target the radar designated on its own picture, which it goes on mapping", () => {
+    expect(commanded({ designation: { x: 0, z: -5196, elevation: 0, stage: 'tgt', sensor: 'radar' } }), 'MAP or SEA: AGR is not commanded, so the HUD takes the computed range').toBeNull()
+    expect(commanded({ designation: { x: 0, z: -5196, elevation: 0, stage: 'tgt', sensor: 'hud' } })!.range, 'CONTROL: the HUD\'s designation is ranged').toBeCloseTo(6000, 0)
   })
 
   it('leaves the sensor control switch to the ground: forward is no ACM condition', () => {

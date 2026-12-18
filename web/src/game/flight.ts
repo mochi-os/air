@@ -170,11 +170,11 @@ interface Core {
     aircraft: string,
     stores?: number,
     fitting?: string
-  ): boolean
-  volley(input: Uint8Array, output: Uint8Array): number
-  fly(input: Uint8Array, output: Uint8Array): number
-  blast(input: Uint8Array, output: Uint8Array): boolean
-  progress(input: Uint8Array, output: Uint8Array): void
+  ): boolean | string
+  volley(input: Uint8Array, output: Uint8Array): number | string
+  fly(input: Uint8Array, output: Uint8Array): number | string
+  blast(input: Uint8Array, output: Uint8Array): number | string
+  progress(input: Uint8Array, output: Uint8Array): string | null
   round_launch(input: Uint8Array): string | null
   round_step(input: Uint8Array, output: Uint8Array): string | null
   round_ladder(input: Uint8Array, output: Uint8Array): string | null
@@ -190,7 +190,7 @@ interface Core {
   bandit_step?(state: Uint8Array, rounds: number): number
   bandit_aim?(handed: Uint8Array): number
   bandit_coast?(lean: number, state: Uint8Array): number
-  racks?(index: number, mask: number, fitting?: string): boolean
+  racks?(index: number, mask: number, fitting?: string): boolean | string
   bandit_mode?(): string
   bandit_journal?(): string
   plan?(): string
@@ -213,6 +213,28 @@ declare global {
 
 let core: Core | null = null
 let failure: string | null = null
+
+// faulted reports whether a call into the core failed. The core guards every
+// export (world wasm guard): a panic comes back as its text with nothing
+// written, and a call made before the core has a mission as "uninitialised".
+// A wrapper whose call failed reads no output, since the buffer still holds
+// whatever the last call wrote there. Each call's first failure is logged.
+const faults = new Set<string>()
+function faulted(call: string, answer: unknown): boolean {
+  if (typeof answer !== 'string' || answer === '') return false
+  if (!faults.has(call)) {
+    faults.add(call)
+    console.error('flight core:', call, answer)
+  }
+  return true
+}
+
+// The fitting text last mounted on the ownship's model and on each hulk. The
+// core is handed a fitting only when it differs from the one it holds, so a
+// frame sends the mask alone. A new model (flight_init) or hulk (battle_hulk)
+// holds none, nor does a new core.
+let stores_mounted: string | undefined
+const racks_mounted = new Map<number, string>()
 
 // Preallocated boundary buffers: the same memory every frame, viewed as
 // bytes for the copy and floats for access.
@@ -261,6 +283,8 @@ async function load_core(): Promise<void> {
       core = null
       loading = null
       failure = 'flight core exited'
+      stores_mounted = undefined
+      racks_mounted.clear()
       delete (globalThis as { air_flight?: unknown }).air_flight
     })
     const started = performance.now()
@@ -299,6 +323,7 @@ export function flight_init(world: object): boolean {
   const error = core.init(JSON.stringify(world))
   if (error) console.error('flight init:', error)
   accumulator = 0
+  stores_mounted = undefined // a new model: its fitting is sent again
   return !error
 }
 
@@ -310,7 +335,7 @@ export function flight_set(state: Float64Array): void {
 }
 
 export function flight_get(): Float64Array {
-  core?.get(output_bytes)
+  faulted('get', core?.get(output_bytes)) // a failed read leaves the last state
   return output
 }
 
@@ -361,7 +386,8 @@ export const steps = { value: 0 }
 
 // flight_frame advances the model by elapsed wall seconds at the fixed
 // timestep and returns the state+instrument buffer (valid until the next
-// call).
+// call). A frame the core failed steps nothing: the buffer keeps the last
+// frame's state and steps reads 0, so the controls' edges are offered again.
 export function flight_frame(
   controls: Controls,
   elapsed: number
@@ -376,7 +402,7 @@ export function flight_frame(
   }
   steps.value = count
   fill(controls, count)
-  core?.frame(input_bytes, output_bytes)
+  if (faulted('frame', core?.frame(input_bytes, output_bytes))) steps.value = 0
   return output
 }
 
@@ -507,7 +533,7 @@ export function flight_reframe(latitude: number, longitude: number): void {
 
 const battle_input = new Float64Array(26)
 const battle_input_bytes = new Uint8Array(battle_input.buffer)
-const battle_output = new Float64Array(66) // progress_words in world/wasm/battle.go
+const battle_output = new Float64Array(66) // battle_fly's and battle_blast's answers
 const battle_output_bytes = new Uint8Array(battle_output.buffer)
 
 // Event mask bits (world/wasm/battle.go).
@@ -676,22 +702,30 @@ export function battle_hulk(
   index: number,
   aircraft: string,
   stores?: number,
-  fitting?: number[]
+  fitting?: string
 ): boolean {
-  return !!core?.hulk(index, aircraft, stores ?? 0, fitting?.join(','))
+  racks_mounted.delete(index) // a new hulk: it holds the fitting it is rigged with, or none
+  const done = core?.hulk(index, aircraft, stores ?? 0, fitting) === true
+  if (done && fitting !== undefined) racks_mounted.set(index, fitting)
+  return done
 }
 
 // battle_racks sets a hulk's attached-point mask (bit i = the airframe's
-// point i) and its fitting (stores.ts fitting), whose rounds its hit
-// geometry carries. A real aircraft's rails come from its flight model; a
-// hulk has none, so the client pushes the bandit's mask as rounds leave — an
-// empty rail must stop being a cook-off target.
+// point i) and its fitting (stores.ts fitting, as the text the core reads),
+// whose rounds its hit geometry carries. The fitting crosses only when it is
+// not the one the hulk already holds. A real aircraft's rails come from its
+// flight model; a hulk has none, so the client pushes the bandit's mask as
+// rounds leave — an empty rail must stop being a cook-off target.
 export function battle_racks(
   index: number,
   stores: number,
-  fitting?: number[]
+  fitting?: string
 ): boolean {
-  return !!(core?.racks && core.racks(index, stores, fitting?.join(','))) // optional export: an older core simply has no rails to set
+  if (!core?.racks) return false // optional export: an older core simply has no rails to set
+  const fresh = fitting !== undefined && fitting !== racks_mounted.get(index)
+  const done = core.racks(index, stores, fresh ? fitting : undefined) === true
+  if (fresh && done) racks_mounted.set(index, fitting)
+  return done
 }
 
 // battle_volley fires REAL rounds into the shared airborne set: identity 0 =
@@ -742,7 +776,7 @@ export function battle_volley(
   b[16] = rounds
   b[17] = tick
   b[18] = ground ? 1 : 0
-  core.volley(battle_input_bytes, battle_output_bytes)
+  faulted('volley', core.volley(battle_input_bytes, battle_output_bytes))
 }
 
 // GRAZED is where the core puts the near-miss block: after the whole impact
@@ -770,20 +804,23 @@ const ALOFT = GRAZED + 4
 // the ownship's, then the bandit's.
 // ground is a mission open to air-to-ground (game/ground.ts): a round clear of
 // its gun strikes the jet that fired it too, and counts among that jet's hits.
+// A step the core failed, like one before the core is up, reports nothing.
+export interface Flown {
+  bandit: number
+  own: number
+  impacts: { x: number; y: number; z: number }[]
+  graze: { gap: number; ahead: number; above: number; right: number } | null
+  aloft: { own: number; bandit: number }
+}
+const unflown = (): Flown => ({ bandit: 0, own: 0, impacts: [], graze: null, aloft: { own: 0, bandit: 0 } })
 export function battle_fly(
   dt: number,
   invulnerable: boolean,
   aim: Aim | null,
   since = -1,
   ground = false
-): {
-  bandit: number
-  own: number
-  impacts: { x: number; y: number; z: number }[]
-  graze: { gap: number; ahead: number; above: number; right: number } | null
-  aloft: { own: number; bandit: number }
-} {
-  if (!core) return { bandit: 0, own: 0, impacts: [], graze: null, aloft: { own: 0, bandit: 0 } }
+): Flown {
+  if (!core) return unflown()
   const b = battle_input
   b[0] = dt
   b[1] = invulnerable ? 1 : 0
@@ -802,7 +839,7 @@ export function battle_fly(
   }
   b[13] = since
   b[14] = ground ? 1 : 0
-  core.fly(battle_input_bytes, battle_output_bytes)
+  if (faulted('fly', core.fly(battle_input_bytes, battle_output_bytes))) return unflown()
   const count = Math.min(battle_output[2] || 0, 8)
   const impacts: { x: number; y: number; z: number }[] = []
   for (let n = 0; n < count; n++) {
@@ -839,6 +876,16 @@ export function battle_fly(
 // identity is the shooter's, which the burst's damage is credited to: 0 the
 // ownship, 1 the bandit.
 export const WARHEAD = { heater: 1.0, radar: 1.4 }
+// A burst the core failed, like one before the core is up, harms nothing and
+// was judged nowhere (judged -1).
+export interface Burst {
+  kill: boolean
+  mask: number
+  impacts: { x: number; y: number; z: number }[]
+  judged: number
+  spot: { x: number; y: number; z: number }
+}
+const unburst = (): Burst => ({ kill: false, mask: 0, impacts: [], judged: -1, spot: { x: 0, y: 0, z: 0 } })
 export function battle_blast(
   target: number,
   point: { x: number; y: number; z: number },
@@ -847,21 +894,8 @@ export function battle_blast(
   tick: number,
   class_ = WARHEAD.heater,
   closure = 0
-): {
-  kill: boolean
-  mask: number
-  impacts: { x: number; y: number; z: number }[]
-  judged: number
-  spot: { x: number; y: number; z: number }
-} {
-  if (!core)
-    return {
-      kill: false,
-      mask: 0,
-      impacts: [],
-      judged: -1,
-      spot: { x: 0, y: 0, z: 0 },
-    }
+): Burst {
+  if (!core) return unburst()
   const b = battle_input
   b[0] = target
   b[1] = point.x
@@ -880,7 +914,7 @@ export function battle_blast(
   b[12] = tick
   b[13] = class_
   b[14] = closure // missile-target relative speed at the fuse (#57): fragments gain head-on, lose astern; 0 keeps the 650 m/s anchor
-  core.blast(battle_input_bytes, battle_output_bytes)
+  if (faulted('blast', core.blast(battle_input_bytes, battle_output_bytes))) return unburst()
   // Words 2.. are where the fragments LANDED, in the target's body frame —
   // the difference between a fireball he flies through and steel in him.
   const impacts: { x: number; y: number; z: number }[] = []
@@ -914,19 +948,24 @@ export function battle_blast(
 // before leak); 62 and 63 the rounds whose motors burn on the ownship's and
 // hulk 0's rails, as point masks (bit i the airframe's point i); 65 the
 // seconds since the bandit last damaged the ownship, or -1 when it did not.
+// The cascade has a buffer of its own, not the one battle_fly and battle_blast
+// answer in, so a frame the core failed leaves the last frame's cascade and
+// never another call's words.
+const progress_output = new Float64Array(66) // progress_words in world/wasm/battle.go
+const progress_output_bytes = new Uint8Array(progress_output.buffer)
 export function battle_progress(
   throttle: number,
   tick: number,
   reset: boolean,
   secure: number
 ): Float64Array {
-  if (!core) return battle_output
+  if (!core) return progress_output
   battle_input[0] = throttle
   battle_input[1] = tick
   battle_input[2] = reset ? 1 : 0
   battle_input[3] = secure // per-engine fuel-off bitmask (1 port, 2 starboard): the fire drill starves a secured engine's fire at any throttle
-  core.progress(battle_input_bytes, battle_output_bytes)
-  return battle_output
+  faulted('progress', core.progress(battle_input_bytes, progress_output_bytes))
+  return progress_output
 }
 
 // ---- The AIM-120 round (#27 phase 2): the same Go integrator the multiplayer
@@ -1076,7 +1115,7 @@ export function round_ladder(
   r[10] = target.velocity.y
   r[11] = target.velocity.z
   r[12] = still ? 1 : 0
-  core.round_ladder(round_input_bytes, round_output_bytes)
+  if (faulted('round_ladder', core.round_ladder(round_input_bytes, round_output_bytes))) return null
   const o = round_output
   return { aero: o[0], max: o[1], escape: o[2], minimum: o[3], active: o[4] }
 }
@@ -1085,7 +1124,9 @@ export function round_ladder(
 // rounds in flight (world round.Predict): the seconds until its seeker goes
 // active and until it arrives, -1 for either it never comes to, from a round
 // flown on from where it is, time seconds after launch, against the track
-// flying straight on. null before the core has booted.
+// flying straight on. null before the core has booted, and from a call the
+// core failed: the output words are shared with the other round calls, and
+// would be another call's.
 export function round_predict(
   round: Aimed & { time: number },
   track: Aimed
@@ -1105,7 +1146,7 @@ export function round_predict(
   r[10] = track.velocity.x
   r[11] = track.velocity.y
   r[12] = track.velocity.z
-  core.round_predict(round_input_bytes, round_output_bytes)
+  if (faulted('round_predict', core.round_predict(round_input_bytes, round_output_bytes))) return null
   return { active: round_output[0], impact: round_output[1] }
 }
 
@@ -1127,7 +1168,7 @@ export function joust_opening(
   round_input[0] = seed
   round_output[5] = 0 // a core built before #295 writes five words: its line is the classic east-west one
   round_output[6] = round_output[7] = NaN // and one built before #319 six: both ends share the first's speed and flank
-  core.joust_opening(round_input_bytes, round_output_bytes)
+  if (faulted('joust_opening', core.joust_opening(round_input_bytes, round_output_bytes))) return null
   const o = round_output
   const shared = Number.isNaN(o[6])
   return { altitude: [o[0], o[1]], speed: [o[2], shared ? o[2] : o[6]], flank: [o[3], shared ? o[3] : o[7]], apart: o[4], bearing: o[5] }
@@ -1167,7 +1208,7 @@ export function heater_ladder(
   r[13] = swing.y
   r[14] = swing.z
   r[15] = lit
-  core.heater_ladder(round_input_bytes, round_output_bytes)
+  if (faulted('heater_ladder', core.heater_ladder(round_input_bytes, round_output_bytes))) return null
   const o = round_output
   return { aero: o[0], max: o[1], escape: o[2], minimum: o[3], active: o[4] }
 }
@@ -1251,7 +1292,7 @@ export function flight_wind(
   wind_words[0] = x
   wind_words[1] = y
   wind_words[2] = z
-  core.wind(wind_in, wind_out_bytes)
+  if (faulted('wind', core.wind(wind_in, wind_out_bytes))) return { x: 0, y: 0, z: 0 }
   return { x: wind_out[0], y: wind_out[1], z: wind_out[2] }
 }
 
@@ -1272,7 +1313,7 @@ export function flight_footing(
   footing_words[0] = x
   footing_words[1] = y
   footing_words[2] = z
-  core.footing(footing_in, footing_out_bytes)
+  if (faulted('footing', core.footing(footing_in, footing_out_bytes))) return { x: 0, y: 0, z: 0 }
   return { x: footing_out[0], y: footing_out[1], z: footing_out[2] }
 }
 
@@ -1478,9 +1519,13 @@ export function flight_wake(): {
 // carries (stores.ts fitting): the engine asserts the flown loadout and
 // clears bits as stores depart, dropping their mass and carriage drag in the
 // core. Tanks fill on the off-to-on transition and clamp on departure. The
-// core mounts a fitting only when it changes; without one it keeps its own.
-export function flight_stores(mask: number, fitting?: number[]): void {
-  core?.stores(mask, fitting?.join(','))
+// fitting is the text the core reads, and crosses only when it is not the one
+// the model already holds; without one the core keeps its own.
+export function flight_stores(mask: number, fitting?: string): void {
+  if (!core) return
+  const fresh = fitting !== undefined && fitting !== stores_mounted
+  const answer = core.stores(mask, fresh ? fitting : undefined)
+  if (fresh && answer === '') stores_mounted = fitting
 }
 
 // flight_catalog reads the named aircraft's fitment catalog from the core:

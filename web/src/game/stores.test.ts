@@ -254,9 +254,11 @@ describe('presets', () => {
     expect(setup).toMatch(/fight=\{solo\(config\)\}/)
     expect(setup).toMatch(/loadout=\{\(fight\) => \(\s*<Armed[^]*?fight=\{rival\(fight\)\}/) // the match the dialog opens on
     expect(setup).toMatch(/fight\.mode === 'joust' && rules\.start === 'bvr'/) // a start counts in a joust alone, as the server's
-    expect(lobby).toMatch(/parameters: target\?\.parameters,\s*mode: target\?\.mode,/)
-    expect(lobby).toMatch(/parameters: \{ weapons, \.\.\.\(mode === 'joust' \? \{ start \} : \{\}\), \.\.\.\(mode === 'teams' \? \{ spaced \} : \{\}\) \},\s*mode,/)
-    expect(lobby).toMatch(/const request = \{ \.\.\.params, stores: developer\(\) \?\? stores, fuel, chaff \}/)
+    // The lobby's half is decided in net.ts (lobby_join, lobby_fight and
+    // lobby_request, which components/Multiplayer.test.ts runs): the panel
+    // hands them the fight its dialog shows and the load it was given.
+    expect(lobby).toMatch(/\{loadout\(lobby_fight\(shown, \{ mode, weapons, start, spaced \}\)\)\}/)
+    expect(lobby).toMatch(/const request = lobby_request\(params, developer\(\), \{\s*stores,\s*fuel,\s*chaff,\s*\}\)/)
     // The thumb divides the whole: the track left of it is the left load, so the
     // slider's value is that load and the right one is the remainder.
     expect(parts).toMatch(/value=\{\[value\]\}\s+min=\{0\}\s+max=\{total\}/)
