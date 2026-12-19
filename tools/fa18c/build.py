@@ -10849,6 +10849,16 @@ def mended():
 		bm.free()
 	print("faces of no area removed: {}; faces with a straight corner split: {}".format(*totals))
 
+def measured(name):
+	# The sizes each distant stage stands in below (stages), which claude/scripts/air/stagemeasure.py measures
+	# in the game into the shipped data file once the build is done: carried over, they are what the last
+	# model measured, so measure again after changing a model or a distant stage
+	path = HERE.parent.parent / "web/src/assets" / name
+	stages = json.loads(path.read_text()).get("stages") if path.exists() else None
+	if stages: print(f"{name}: the shipped stage sizes kept, {stages}; measure them again with claude/scripts/air/stagemeasure.py")
+	return {"stages": stages} if stages else {}
+
+
 def main():
 	folder, keys = option("--cache"), option("--keys")
 	args = ARGS
@@ -10909,7 +10919,7 @@ def main():
 	document = {"frame": {"origin": {"station": ORIGIN["station"], "waterline": ORIGIN["waterline"], "buttline": 0}},
 		"motion": motion,
 		"joints": dict(sorted(JOINTS.items())),
-		"points": {**located, "landmarks": {name: exported(point) for name, point in sorted(LANDMARKS.items())}}}
+		"points": {**located, "landmarks": {name: exported(point) for name, point in sorted(LANDMARKS.items())}}, **measured("fa18c.json")}
 	Path(out[1]).write_text(json.dumps(document, indent="\t") + "\n")
 	if len(out) > 2:
 		features = {"about": "The model's named points and curves, each on the node it rides on, at rest in the model frame (build.py). A point on a node with shape keys gives its move under each at full weight, in the node's frame (morphs).",
