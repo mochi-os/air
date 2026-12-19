@@ -75,7 +75,7 @@ import { Wake, WAKE, POINTS as WAKE_POINTS, GROUPS as WAKE_GROUPS, HULL as WAKE_
 import { slopes as spectrum_slopes, CASCADES } from './spectrum'
 import { tables as atmosphere_tables, radiance as sky_radiance, haze as aerosol_haze, baking as atmosphere_baking, ATMOSPHERE, FOG as AIR_FOG, SKY as SKY_SIZE, TRANSMITTANCE, SCATTERING, SKY_VIEW_VERTEX, SKY_VIEW_FRAGMENT } from './atmosphere'
 import { shellStorage } from '@mochi/web'
-import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_succeed, slot as pad_slot, HOLD as PAD_HOLD, LEVELS as PAD_LEVELS } from '../lib/config'
+import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_succeed, slot as pad_slot, HOLD as PAD_HOLD, LEVELS as PAD_LEVELS, CHATTER as PAD_CHATTER, PHANTOM as PAD_PHANTOM } from '../lib/config'
 import { CREDIT, credit, demise, opponent, recent, report, told } from './fate'
 import { available } from './ground'
 import * as delivery from './delivery'
@@ -8767,12 +8767,12 @@ function marshal_fresh(kind,at,holding=kind>1){ return { case:kind, holding, at,
 // holding fix, with how far off the push it is.
 function recovery_calls(){ const calls=[];
 	if(!marshal&&!on_ground()&&!ownship.trapped&&Math.hypot(CARRIER.x-ownship.pos.x,CARRIER.z-ownship.pos.z)<CHECKIN*1852){ const dx=ownship.pos.x-CARRIER.x, dz=ownship.pos.z-CARRIER.z;
-		calls.push({ said:translate("MARSHAL, {radial} FOR {range}, ANGELS {angels}, STATE {state}",{ radial:said_bearing(dx,dz), range:Math.round(Math.hypot(dx,dz)/1852), angels:Math.round(own_height()*3.28084/1000), state:fuel_call() }),
+		calls.push({ key:"checkin", said:translate("MARSHAL, {radial} FOR {range}, ANGELS {angels}, STATE {state}",{ radial:said_bearing(dx,dz), range:Math.round(Math.hypot(dx,dz)/1852), angels:Math.round(own_height()*3.28084/1000), state:fuel_call() }),
 			heard:()=>{ marshal=marshal_fresh(recovery_case(),sim_time+RADIO_DELAY); } }); }
 	if(marshal&&marshal.holding&&marshal.briefed&&!marshal.commenced){ const delta=sim_time-marshal.push;
 		let said=translate("COMMENCING, {altimeter}, STATE {state}",{ altimeter:ALTIMETER, state:fuel_call() });
 		if(Math.abs(delta)>10) said+=" — "+(delta<0?translate("EARLY"):translate("LATE"))+" "+Math.round(Math.abs(delta))+"s";   // within ±10 s of the expected approach time is on time
-		calls.push({ said, heard:()=>{ marshal.commenced=true; marshal.roger=sim_time+RADIO_DELAY; } }); }
+		calls.push({ key:"commencing", said, heard:()=>{ marshal.commenced=true; marshal.roger=sim_time+RADIO_DELAY; } }); }
 	return calls; }
 // marshal_answer: Marshal's answer to the check-in, for the recovery's case.
 function marshal_answer(cs){ const values={ brc:ship_course().slice(0,3), altimeter:ALTIMETER };   // the BRC: the hull's course for the recovery
@@ -8948,7 +8948,7 @@ addEventListener("keydown",e=>{ if(e.target instanceof HTMLInputElement||e.targe
 			else if(!jettison_stations([3,5,7],"stores")) notice(translate("NO TANKS")); }
 		if(ch===key_of("atc")){ hotas.atc=glance; pit_press("atc",0); }   // P: ATC (#202) — approach mode with the flaps down, cruise mode with them at AUTO (atc_engage); toggling off is always allowed. Engaging takes the throttle back from an armed physical lever (same as the keyboard keys at the throttling take-back) — a lever is armed from mission start, so without this ATC disengaged the same frame it engaged; the next DELIBERATE lever sweep re-arms and disengages, the real jet's throttle-grip force-override
 		if(ch===key_of("menu") && running){ if(onMenu) onMenu(); else exit_match(); } } }   // Esc: the in-game menu popup (#84); the popup exits via exit_match, and a host without a popup falls back to the old immediate exit
-	chord_down(k,e.shiftKey); }, { signal });   // chords live in the held set too: trim's Shift pairs are HELD actions, not edges
+	chord_down(k,e.shiftKey,!e.repeat); }, { signal });   // chords live in the held set too: trim's Shift pairs are HELD actions, not edges
 addEventListener("keyup",e=>{ chord_up(e.code); radio_held.delete(e.code); radio_held.delete("Shift+"+e.code);
 	peek_release(e.code,e.isTrusted?"key":"stick"); },{ signal });   // a glance at the displays let go (#332)
 addEventListener("blur",()=>{ keys.clear(); radio_held.clear(); chord_first.clear(); peek=null; },{ signal });   // a key let go out of focus is never heard: a glance stays head-down
@@ -9438,11 +9438,11 @@ function ddi_range(direction){ if(!running) return;
 // in flight AND from frame() while the map is up: read_input does not run in a
 // replay or after a crash, and the wheel went dead over the map without this.
 // Edge-detected, a second look in the same frame steps nothing.
-function scan_zoom(pad,bind){ const now=performance.now();
+function scan_zoom(pad,bind){
 	for(const [action,list] of Object.entries(bind.buttons)){ if(action!=="zoom.in"&&action!=="zoom.out") continue;
 		for(const part of String(list).split(",")){ const b=pad_slot(part).index;
 			if(!(b>=0)||b>=pad.buttons.length) continue;
-			const down=pad_switch(pad,b,now).down, was=pad_buttons[action+"/"+b]||false;   // debounced as every button is (#318)
+			const down=pad_state(b).down, was=pad_buttons[action+"/"+b]||false;   // debounced as every button is (#318), as this frame read it
 			if(down!==was){ pad_buttons[action+"/"+b]=down; if(down) zoom_step(action==="zoom.in"?1:-1,"stick"); } } } }
 stage.addEventListener("wheel",e=>{ e.preventDefault();   // scroll = zoom (any mouse wheel; the VelocityOne trim wheel in DIGITAL mode arrives as button pulses instead — see zoom.in/zoom.out)
 	if(!running||game_paused) return;
@@ -9471,8 +9471,9 @@ function held(action){ const b=key_of(action); if(!b||b==="None") return false;
 	return b.startsWith("Shift+")||!keys.has("Shift+"+b); }
 // chord_down and chord_up keep the held set. Shift going down makes every key held its Shift chord, and its release
 // unmakes them, so a plain binding is held only with Shift up and a Shift binding only with it down, whichever went
-// down first (#324, #329): Shift+↑ slews the radar cursor and never turns the head.
-function chord_down(k,shift){ if(shift&&!keys.has(k)) chord_first.add(k); keys.add(k); if(shift) keys.add("Shift+"+k);
+// down first (#324, #329): Shift+↑ slews the radar cursor and never turns the head. A key pressed afresh, not its
+// repeat, went down with Shift or without it whatever the held set says, which a letting go never heard leaves stale.
+function chord_down(k,shift,fresh=!keys.has(k)){ if(fresh){ if(shift) chord_first.add(k); else chord_first.delete(k); } keys.add(k); if(shift) keys.add("Shift+"+k);
 	if(k==="ShiftLeft"||k==="ShiftRight") for(const code of [...keys]) if(!code.startsWith("Shift")) keys.add("Shift+"+code); }
 function chord_up(k){ keys.delete(k); keys.delete("Shift+"+k); chord_first.delete(k);
 	if(k==="ShiftLeft"||k==="ShiftRight") for(const code of [...keys]) if(code.startsWith("Shift+")) keys.delete(code); }
@@ -9579,22 +9580,34 @@ function pad_axis(pad,i){ const v=pad.axes[i]??0;   // raw ±1, no calibration: 
 	const dz=Math.abs(v)<0.05?0:(v-Math.sign(v)*0.05)/0.95;   // small centre deadzone against electrical jitter
 	return Math.sign(dz)*Math.pow(Math.abs(dz),1.25);   // gentle expo: fine control near centre, full authority at the stops
 }
-// pad_switch is a stick button as the game reads it (#318): the VelocityOne's thumbwheel click chattered for 10 ms
-// on the press, and sent a phantom press of 4-22 ms 2 ms after letting go. So a release inside PAD_CHATTER of the
-// press it ends, and a press inside PAD_PHANTOM of the release before it, are the contacts bouncing and are not
-// read; any other change is read at once, so a fast roll of the wheel counts every notch (#335). Every button,
-// read at the frame's time, as often as a frame asks. Each change is timed from the first frame that saw it, not
-// the frame that read it: at 60 Hz an edge held a frame by one window, timed from its reading, pushed the other
-// window over the next notch. The press chatters for at most 10 ms and the phantom ends at most 24 ms after the
-// release; a window longer than a 60 Hz frame (as 20 ms was) merges a 25 ms notch with the next.
-const PAD_CHATTER=15, PAD_PHANTOM=30;   // ms
-const pad_switches={};   // per button index: the state read, when it changed, and when a frame first saw it differ
-function pad_switch(pad,b,now){ const s=pad_switches[b]||(pad_switches[b]={ down:false, changed:-Infinity, since:null });
-	const raw=!!(pad.buttons[b]&&pad.buttons[b].pressed);
-	if(raw===s.down){ s.since=null; return s; }   // back as read: a bounce inside the window, not a change
+// The stick's buttons, debounced (#318): the VelocityOne's thumbwheel click chattered for 10 ms on the press, and
+// sent a phantom press of 4-22 ms 2 ms after letting go. So a release inside PAD_CHATTER of the press it ends, and a
+// press inside PAD_PHANTOM of the release before it, are the contacts bouncing and are not read; any other change is
+// read at once, so a fast roll of the wheel counts every notch (#335). The phantom ends 24 ms after a release and a
+// fast roll's next notch begins 25 ms after it, so the edges are timed by a poll every PAD_POLL, not by the frames:
+// read once a frame, an edge's time was a frame uncertain, and at 75 Hz, or 60 with the frames a millisecond
+// uneven, the window ran over the next notch (pad_sample). A frame reads each button once (pad_frame): every press
+// is read down for a frame, even one pressed and let go between two frames, and in turn when a slow frame rate
+// leaves several to read.
+const PAD_POLL=4, PAD_STALE=250;   // ms
+const pad_switches={};   // per button index: its level, when that changed, when a sample first saw it differ, the presses no frame has read yet, and how this frame read it
+let pad_framed=-Infinity, pad_read=false;   // when a frame last read the stick, and whether read_input has read it this frame: a second reading in one frame would step the presses twice
+function pad_state(b){ return pad_switches[b]||(pad_switches[b]={ level:false, changed:-Infinity, since:null, presses:0, down:false }); }
+// pad_sample reads every button of the stick at now, from the poll and from each frame
+function pad_sample(pad,now){ for(let b=0;b<pad.buttons.length;b++){ const s=pad_state(b), raw=!!(pad.buttons[b]&&pad.buttons[b].pressed);
+	if(raw===s.level){ s.since=null; continue; }   // back as read: a bounce inside the window, not a change
 	if(s.since===null) s.since=now;
-	if(now-s.changed>=(raw?PAD_PHANTOM:PAD_CHATTER)){ s.down=raw; s.changed=s.since; s.since=null; }
-	return s; }
+	if(now-s.changed>=(raw?PAD_PHANTOM:PAD_CHATTER)){ s.level=raw; s.changed=s.since; s.since=null; if(raw) s.presses++; } } }
+// pad_frame reads each button as this frame sees it: down for a press no frame has read yet, and between two such
+// presses up for a frame, so each is an edge of its own; with none, as the button stands
+function pad_frame(pad,now){
+	if(now-pad_framed>=PAD_STALE) for(const b in pad_switches) pad_switches[b].presses=0;   // pressed while no frame read the stick (a replay, a crash, a long stall): gone with it
+	pad_framed=now; pad_sample(pad,now);
+	for(const b in pad_switches){ const s=pad_switches[b];
+		if(s.presses&&s.down) s.down=false;
+		else if(s.presses){ s.down=true; s.presses--; }
+		else s.down=s.level; } }
+{ const poll=setInterval(()=>{ if(!running) return; const pad=read_gamepad(); if(pad) pad_sample(pad,performance.now()); },PAD_POLL); on_stop(()=>clearInterval(poll)); }
 // pad_press works the stick's buttons once a frame (#322). A binding names a button's press, or with ":hold" its
 // hold (lib/config slot). A button no hold is bound to acts on its press, as it always has. A button with one
 // waits: let go inside PAD_HOLD, it works its click, down and up together; held past it, its hold works at that
@@ -9617,10 +9630,10 @@ function pad_slots(buttons,count){ if(pad_layout.buttons===buttons&&pad_layout.c
 	return pad_layout={ buttons, count, clicks, holds, wheels }; }
 function pad_press(pad,bind,now){ const { clicks, holds, wheels }=pad_slots(bind.buttons,pad.buttons.length), air=master!=="nav"&&master!=="ag", menu=radio_shown(), trims=pad_trims, antennas=pad_antennas;
 	for(const b in clicks){ const list=clicks[b], wheel=wheels[b];
-		if(wheel){ const notch=pad_switch(pad,+b,now).down, was=pad_buttons["radio/"+b]||false; pad_buttons["radio/"+b]=notch;   // tracked shut too, so a wheel held as the menu opens moves nothing
+		if(wheel){ const notch=pad_state(+b).down, was=pad_buttons["radio/"+b]||false; pad_buttons["radio/"+b]=notch;   // tracked shut too, so a wheel held as the menu opens moves nothing
 			if(menu&&notch&&!was) radio_move(list.includes("trim.down")||list.includes("antenna.down")?1:-1); }
 		for(const action of list){ if(holds[b]&&!PAD_LEVELS.has(action)) continue;   // its click waits on the hold, below
-			const down=pad_switch(pad,+b,now).down&&!(wheel&&(menu||(air?trims(action):antennas(action))));   // the wheel's other half reads let go, so a held trim's key comes up as the master changes, and both halves while the menu is open
+			const down=pad_state(+b).down&&!(wheel&&(menu||(air?trims(action):antennas(action))));   // the wheel's other half reads let go, so a held trim's key comes up as the master changes, and both halves while the menu is open
 			if(action.startsWith("look.")&&action!=="look.target"){ if(down&&!menu) pad_looks[action.slice(5)]=true; continue; }   // while the radio menu is open the head stays put, as it does for the look keys the menu takes (#335). Look DIRECTIONS are level state for the camera, not key events. look.target is NOT one of them: it is a bound hold read from the keys set, and the bare prefix swallowed it into pad_looks.target, which nothing reads — so the stick's "Look at target" button did nothing at all. It falls through to the key replay below instead
 			if(action==="release"){ if(down) pad_release=true; continue; }   // the weapon release button (#22): a level, as fire is, its press edge release_hold's
 			if(action==="fire"){   // held fire stays a LEVEL read (any bound button, immune to another button's release); the PRESS edge calls the 9M launch DIRECTLY — no synthetic key event, which wedged Space into the held-keys set and froze the edge for keyboard and trigger alike
@@ -9631,7 +9644,7 @@ function pad_press(pad,bind,now){ const { clicks, holds, wheels }=pad_slots(bind
 			if(action==="zoom.in"||action==="zoom.out") continue;   // notch zoom is scanned by scan_zoom (also polled from frame() while the map is up)
 			const was=pad_buttons[action+"/"+b]||false;
 			if(down!==was){ pad_buttons[action+"/"+b]=down; pad_act(action,down); } } }
-	for(const b in holds){ const s=pad_switch(pad,+b,now), h=pad_holding[b]||(pad_holding[b]={ down:false, held:false });
+	for(const b in holds){ const s=pad_state(+b), h=pad_holding[b]||(pad_holding[b]={ down:false, held:false });
 		if(s.down&&!h.down) h.held=false;
 		if(s.down&&!h.held&&now-s.changed>=PAD_HOLD){ h.held=true; for(const action of holds[b]) pad_act(action,true); }   // held past the threshold: the hold works now, not at the release
 		if(!s.down&&h.down){ if(h.held) for(const action of holds[b]) pad_act(action,false);   // let go after its hold: the hold's keys up, and nothing more
@@ -9821,7 +9834,7 @@ function read_input(dt){
 			if(pad.axes.length>hi+1){ const hx=pad.axes[hi], hy=pad.axes[hi+1];
 				if(hx<-0.5) pad_looks.left=true; if(hx>0.5) pad_looks.right=true;
 				if(hy<-0.5) pad_looks.up=true; if(hy>0.5) pad_looks.down=true; } } }
-		pad_press(pad,bind,performance.now());   // the buttons: presses, clicks and holds, debounced (#322, #318)
+		{ const now=performance.now(); pad_frame(pad,now); pad_press(pad,bind,now); pad_read=true; }   // the buttons: presses, clicks and holds, debounced (#322, #318), as this frame reads them
 	}
 	else { pad_looks.up=pad_looks.down=pad_looks.left=pad_looks.right=false; pad_fire=false; pad_release=false; pad_weapon=""; pad_tdc.x=pad_tdc.y=0; pad_forget_levers(); }   // no pad this frame: a returning stick must re-arm its levers before commanding anything
 	input.pitch=Math.abs(pp)>Math.abs(key_axes.pitch)?pp:key_axes.pitch;
@@ -13081,25 +13094,25 @@ function picture_call(){ const dx=bandit.pos.x-ownship.pos.x, dz=bandit.pos.z-ow
 // the check-in and COMMENCING go to Marshal (recovery_calls). A match offers no call yet, and with none the radio
 // key does nothing.
 const RADIO_DELAY=1;   // s of the world's time before AWACS answers
-let radio_open=false, radio_selected=0, radio_chosen="", radio_due=-1;   // the menu is up, the call it has selected (its place and its words), and when AWACS answers, or -1
+let radio_open=false, radio_selected=0, radio_chosen="", radio_due=-1;   // the menu is up, the call it has selected (its place and its kind), and when AWACS answers, or -1
 const radio_held=new Set();   // keys the menu has taken, which look nowhere until they are let go
 // In fullscreen the browser takes Escape to leave fullscreen, and the host opens the game menu when fullscreen ends.
 // An Escape that closes the radio menu must open nothing else (#335), whichever the browser tells the page first:
 // the key (Chrome delivers it), the end of fullscreen (Firefox delivers only that), or both in either order.
 const RADIO_ESCAPE=500;   // ms within which the key and the end of fullscreen are one Escape
 let radio_shut=-Infinity, radio_left=-Infinity;   // when the menu key last closed the menu, and when leaving fullscreen last did
-function radio_calls(){ if(MULTIPLAYER||playback||!running||lost()) return [];   // each call as it is shown and said, and what hearing it sets going
-	return [...(has_enemy&&bandit.group.visible&&!bandit.fate?[{ said:translate("BOGEY DOPE"), heard:()=>{ radio_due=sim_time+RADIO_DELAY; } }]:[]), ...recovery_calls()]; }
+function radio_calls(){ if(MULTIPLAYER||playback||!running||lost()) return [];   // each call: its kind, as it is shown and said, and what hearing it sets going
+	return [...(has_enemy&&bandit.group.visible&&!bandit.fate?[{ key:"bogey", said:translate("BOGEY DOPE"), heard:()=>{ radio_due=sim_time+RADIO_DELAY; } }]:[]), ...recovery_calls()]; }
 function radio_shown(){ if(!radio_open) return false; const calls=radio_calls();
 	if(!calls.length) return radio_open=false;   // a menu whose calls have all gone closes
-	const k=calls.findIndex(c=>c.said===radio_chosen);   // a call come or gone moves the others, never the selection: the lit call is the one sent
-	radio_selected=k>=0?k:Math.min(radio_selected,calls.length-1); radio_chosen=calls[radio_selected].said; return true; }
-function radio_move(step){ const calls=radio_calls(), n=calls.length; if(n){ radio_selected=((radio_selected+step)%n+n)%n; radio_chosen=calls[radio_selected].said; } }   // +1 down, wrapping
+	const k=calls.findIndex(c=>c.key===radio_chosen);   // a call come or gone moves the others, never the selection: the lit call is the one sent. By its kind, as a call's words change as it stands (the check-in's range, COMMENCING's seconds)
+	radio_selected=k>=0?k:Math.min(radio_selected,calls.length-1); radio_chosen=calls[radio_selected].key; return true; }
+function radio_move(step){ const calls=radio_calls(), n=calls.length; if(n){ radio_selected=((radio_selected+step)%n+n)%n; radio_chosen=calls[radio_selected].key; } }   // +1 down, wrapping
 function radio_send(){ const call=radio_calls()[radio_selected]; radio_open=false; if(!call) return;
 	if(radio((cfg.callsign||"701")+": "+call.said)) call.heard(); }   // the pilot's call, heard and recorded as any radio line; unheard, nobody answers
 function radio_press(){ if(radio_shown()){ radio_open=false; return; }
 	const calls=radio_calls(); if(!calls.length) return;
-	radio_open=true; radio_selected=0; radio_chosen=calls[0].said;
+	radio_open=true; radio_selected=0; radio_chosen=calls[0].key;
 	for(const action of ["look.up","look.down"]){ const b=key_of(action); if(keys.has(b)) radio_held.add(b); } }   // a look key held as it opens looks no further until it is let go
 // radio_key: the radio key, and the menu's keys while it is open; true when the key was the menu's alone
 function radio_key(ch){
@@ -15718,7 +15731,8 @@ function frame(){ const wall=clock.getDelta(); let dt=Math.min(wall,0.05);   // 
 		if(!game_paused) forecast_frame();
 		update_camera(dt);
 	} else { sea_advance(dt); menu_backdrop(); }
-	if(map_on&&running){ const pad=read_gamepad(); if(pad) scan_zoom(pad,pad_bindings(pad)); }   // read_input does not run in a replay or after a crash: poll the wheel here so it still zooms the map
+	if(map_on&&running&&!pad_read){ const pad=read_gamepad(); if(pad){ pad_frame(pad,performance.now()); scan_zoom(pad,pad_bindings(pad)); } }   // read_input does not run in a replay or after a crash: poll the wheel here so it still zooms the map
+	pad_read=false;
 	if(!map_on&&zoom_wheel&&running&&!game_paused) zoom_to(zoom_target*Math.pow(3,zoom_wheel*4*dt),"axis");   // axis-form wheels steer the target too
 	view_zoom+=(zoom_target-view_zoom)*Math.min(1,dt*10);   // ease toward the notch target — direct FOV steps read as jerky
 	{ const fov=view_field()/view_zoom; if(Math.abs(camera.fov-fov)>0.01){ camera.fov=fov; camera.updateProjectionMatrix(); cockpit_cam.fov=fov; cockpit_cam.updateProjectionMatrix(); } }

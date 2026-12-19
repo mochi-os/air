@@ -18,8 +18,10 @@ import {
   rearm,
   start_of,
   TAB_FIELDS,
+  CHATTER,
   HOLD,
   LEVELS,
+  PHANTOM,
   assign,
   bindings,
   caught,
@@ -482,7 +484,8 @@ describe("a stick button's click and hold", () => {
     const settings = readFileSync(fileURLToPath(new URL('../components/SettingsDialog.tsx', import.meta.url)), 'utf8')
     expect(settings).toContain('store(axes, assign(buttons, action, value))')
     expect(settings).toContain('const read = detector(name, baseline.buttons)') // Detect reads the live stick through detector, whose own test is below
-    expect(settings).toMatch(/if \(found === undefined\) return\n\s*clearInterval\(timer\)\n\s*setButton\(name, found\)/)
+    expect(settings).toMatch(/bind\.current = setButton\n[\s\S]*if \(found === undefined\) return\n\s*clearInterval\(timer\)\n\s*bind\.current\(name, found\)/) // and binds through the latest render's setter, not the one it began with
+    expect(settings).toContain('(p) => p?.id === padId && p.connected && p.axes.length >= 2') // off the stick the tab lists
     expect(settings).toMatch(/\{!LEVELS\.has\(id\) && \(\n\s*<SelectItem value=\{`\$\{option\}:hold`\}>\n\s*<Trans>Button \{i\} hold<\/Trans>/) // a level's picker offers no hold
   })
 
@@ -502,6 +505,31 @@ describe("a stick button's click and hold", () => {
     expect(run('acquire', 3 + HOLD + 20)!.now).toBe(next(next(3) + HOLD)) // and called on the first read HOLD after the read that saw the press
     expect(run('fire', 3 + HOLD + 20)).toEqual({ found: '1', now: 8 }) // a level binds on the press
     expect(run('acquire', 3 + HOLD + 20, [false, true, false])).toBeUndefined() // a button down when Detect began is not the one pressed
+  })
+
+  it("reads through the thumbwheel's bounce at every phase of its 8 ms poll: a hold that chatters on the press is the hold, and a button down when Detect began counts once let go past its phantom (#318)", () => {
+    const run = (down: (t: number) => boolean, phase: number, baseline = [false, false, false]) => {
+      const read = detector('acquire', baseline)
+      for (let now = phase; now < 2000; now += 8) {
+        const found = read(now, [false, down(now), false])
+        if (found !== undefined) return found
+      }
+      return undefined
+    }
+    // As recorded: the press chattering on 0-2, off 2-4, on 4-6, off 6-10 ms, then held, and let go.
+    const pressed = (until: number) => (t: number) => (t >= 0 && t < 2) || (t >= 4 && t < 6) || (t >= 10 && t < until)
+    for (let phase = -7; phase <= 0; phase++) {
+      expect(run(pressed(10 + HOLD + 100), phase), `held, read from ${phase} ms`).toBe('1:hold')
+      expect(run(pressed(186), phase), `clicked, read from ${phase} ms`).toBe('1')
+      expect(run((t) => t >= 0 && t < 12, phase), `tapped for 12 ms, read from ${phase} ms`).toBe('1') // let go inside CHATTER, and still up past it: a click
+    }
+    expect(CHATTER).toBeGreaterThan(10) // past the 10 ms the press chatters for
+    // Down when Detect began, let go at 50 with its phantom from 52 to 74, and pressed again at 300: that press is the one.
+    const again = (t: number) => t < 50 || (t >= 52 && t < 74) || t >= 300
+    for (let phase = -7; phase <= 0; phase++) expect(run(again, phase, [false, true, false]), `read from ${phase} ms`).toBe('1:hold')
+    const bounced = (t: number) => t < 50 || t >= 52 // let go for 2 ms: its release's bounce, never a press
+    for (let phase = -7; phase <= 0; phase++) expect(run(bounced, phase, [false, true, false]), `read from ${phase} ms`).toBeUndefined()
+    expect(PHANTOM).toBeGreaterThan(24) // past the 24 ms the phantom ends by
   })
 })
 
@@ -547,7 +575,7 @@ describe('settle', () => {
   it('is laid on every config the engine takes, a visitor\'s cache included, as well as on a load', () => {
     const engine = readFileSync(fileURLToPath(new URL('../game/engine.ts', import.meta.url)), 'utf8')
     const sanitize = engine.slice(engine.indexOf('function sanitize_cfg(){'), engine.indexOf('\nlet dev_cursor'))
-    expect(engine).toContain("import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_succeed, slot as pad_slot, HOLD as PAD_HOLD, LEVELS as PAD_LEVELS } from '../lib/config'") // earth.ts has a settle of its own
+    expect(engine).toContain("import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_succeed, slot as pad_slot, HOLD as PAD_HOLD, LEVELS as PAD_LEVELS, CHATTER as PAD_CHATTER, PHANTOM as PAD_PHANTOM } from '../lib/config'") // earth.ts has a settle of its own
     expect(sanitize).toContain('\n\tif(cfg.keys&&typeof cfg.keys==="object") cfg.keys=keys_settle(cfg.keys);')
     expect(sanitize).toContain('\n\tif(cfg.sticks&&typeof cfg.sticks==="object") cfg.sticks=sticks_succeed(cfg.sticks); }')
     expect(sanitize).toContain('\n\tdelete cfg.vantage;') // the weapon view's camera choice, retired with its key (#315)

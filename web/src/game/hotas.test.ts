@@ -8,7 +8,7 @@ import * as THREE from 'three'
 import ts from 'typescript'
 import { fit, fly, press as work, release, step, type Fitted, type Points } from './cockpit'
 import * as countermeasures from './countermeasures'
-import { HOLD, LEVELS, deviceDefaults, slot } from '../lib/config'
+import { CHATTER, HOLD, LEVELS, PHANTOM, deviceDefaults, slot } from '../lib/config'
 import { KEY_DEFAULTS } from './keys'
 import { describe, expect, it } from 'vitest'
 
@@ -547,22 +547,28 @@ describe("the stick's bindings", () => {
   })
 })
 
-// The stick's buttons (#322, #318): pad_press and pad_switch lifted, the actions they work recorded as "ms action
-// down|up", over recorded edge sequences, each sample a time in ms and the buttons down then.
-type Sample = [number, number[]]
+// The stick's buttons (#322, #318): pad_frame and pad_press lifted, the actions they work recorded as "ms action
+// down|up", over recorded edge sequences, each sample a time in ms and the buttons down then: a frame, or with
+// true after them a read of the engine's poll between frames (pad_sample).
+type Sample = [number, number[]] | [number, number[], true]
 interface Worked { worked: string[]; fired: number[]; levels: { at: number; fire: boolean; release: boolean; looks: Record<string, boolean> }[] }
 // The radio menu (#323) is stubbed: the radio action's press opens or shuts it, a send shuts it, and both are recorded.
+let harness: ((...args: unknown[]) => Worked) | undefined // compiled once: lifting reads the whole engine source
 function buttons(bindings: Record<string, string>, samples: Sample[], master = 'nav', changes: Record<number, string> = {}): Worked {
-  return new Function('pad_slot', 'PAD_HOLD', 'PAD_LEVELS', 'bindings', 'samples', 'changes', 'start', `let master=start, pad_fire=false, pad_release=false, now=0, radio_open=false; const pad_buttons={}, pad_looks={}, worked=[], fired=[], levels=[];
+  harness ??= new Function('pad_slot', 'PAD_HOLD', 'PAD_LEVELS', 'PAD_CHATTER', 'PAD_PHANTOM', 'bindings', 'samples', 'changes', 'start', `let master=start, pad_fire=false, pad_release=false, now=0, radio_open=false; const pad_buttons={}, pad_looks={}, worked=[], fired=[], levels=[];
     const trigger_missile=()=>fired.push(now), pad_act=(action,down)=>{ worked.push(now+" "+action+" "+(down?"down":"up")); if(action==="radio"&&down) radio_open=!radio_open; };
     const radio_shown=()=>radio_open, radio_move=(step)=>worked.push(now+" move "+step), radio_send=()=>{ worked.push(now+" send"); radio_open=false; };
-    ${[lift('PAD_CHATTER'), lift('pad_switches'), lift('pad_switch'), lift('pad_holding'), lift('pad_layout'), lift('pad_trims'), lift('pad_slots'), lift('pad_press')].join('\n')}
+    ${[lift('PAD_POLL'), lift('pad_switches'), lift('pad_framed'), lift('pad_state'), lift('pad_sample'), lift('pad_frame'), lift('pad_holding'), lift('pad_layout'), lift('pad_trims'), lift('pad_slots'), lift('pad_press')].join('\n')}
     const bind={ buttons:bindings };
-    for(const [at,down] of samples){ now=at; if(changes[at]) master=changes[at]; pad_fire=false; pad_release=false; for(const k in pad_looks) pad_looks[k]=false;
-      pad_press({ buttons:Array.from({ length:24 },(_,i)=>({ pressed:down.includes(i) })) },bind,at); levels.push({ at, fire:pad_fire, release:pad_release, looks:{ ...pad_looks } }); }
-    return { worked, fired, levels };`)(slot, HOLD, LEVELS, bindings, samples, changes, master) as Worked
+    for(const [at,down,poll] of samples){ const pad={ buttons:Array.from({ length:24 },(_,i)=>({ pressed:down.includes(i) })) };
+      if(poll){ pad_sample(pad,at); continue; }
+      now=at; if(changes[at]) master=changes[at]; pad_fire=false; pad_release=false; for(const k in pad_looks) pad_looks[k]=false;
+      pad_frame(pad,at); pad_press(pad,bind,at); levels.push({ at, fire:pad_fire, release:pad_release, looks:{ ...pad_looks } }); }
+    return { worked, fired, levels };`) as (...args: unknown[]) => Worked
+  return harness(slot, HOLD, LEVELS, CHATTER, PHANTOM, bindings, samples, changes, master)
 }
 const VELOCITYONE = 'Turtle Beach VelocityOne Flightstick (Vendor: 10f5 Product: 7055)'
+const POLL = Number(/\bPAD_POLL=(\d+)/.exec(source)?.[1]) // ms between the engine's reads of the stick between frames
 
 describe("the stick's buttons: a press, a click or a hold (#322), debounced (#318)", () => {
   it('works out which button clicks and holds what once per binding and stick, not every frame', () => {
@@ -618,24 +624,44 @@ describe("the stick's buttons: a press, a click or a hold (#322), debounced (#31
     expect(buttons({ 'trim.down': '12' }, roll).worked).toEqual(['0 trim.down down', '25 trim.down up', '70 trim.down down', '95 trim.down up', '140 trim.down down', '165 trim.down up'])
   })
 
-  it('counts every notch of a fast roll read once a frame, at 60 and 144 Hz and every millisecond, and still one click through the bounce (#335)', () => {
-    // The wheel read as a frame loop reads it: each frame sees the button as it stands at that moment.
-    const framed = (down: (t: number) => boolean, step: number, phase: number, end: number): Sample[] => {
+  it('counts every notch of a fast roll and one click through the bounce, the stick polled between frames of any rate, uneven by 2 ms (#335)', () => {
+    // The stick as the engine reads it: the browser's copy refreshed every 4 ms (Chrome) or at each change (Firefox),
+    // the engine's poll every PAD_POLL and up to 1.5 ms late, and frames at 30-144 Hz each up to 2 ms early or late.
+    let seed = 7
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+    const read = (down: (t: number) => boolean, frame: number, browser: number, end: number): Sample[] => {
+      const offset = random() * browser
+      const seen = (t: number) => down((browser ? Math.floor((t - offset) / browser) * browser + offset : t) - 100) // from 100 ms in: a press before the first frame is forgotten
       const samples: Sample[] = []
-      for (let t = phase; t < end; t += step) samples.push([t, down(t) ? [12] : []])
-      return samples
+      for (let t = random() * frame; t < end; t += frame + (random() * 2 - 1) * 2) samples.push([t, seen(t) ? [12] : []])
+      for (let t = random() * POLL; t < end; t += POLL + random() * 1.5) samples.push([t, seen(t) ? [12] : [], true])
+      return samples.sort((a, b) => a[0] - b[0])
     }
     const notches = (samples: Sample[]) => buttons({ 'trim.down': '12' }, samples).worked.filter((w) => w.endsWith('down')).length
+    const rates = [30, 60, 75, 144]
     for (const [on, off] of [[25, 45], [30, 30], [25, 25], [20, 30]])
-      for (const step of [1000 / 60, 1000 / 144, 1])
-        for (const phase of [0, 4, 9, 13]) {
-          const pulses = 20, period = on + off
-          const got = notches(framed((t) => t >= 0 && t < pulses * period && t % period < on, step, phase, pulses * period + 200))
-          expect(got, `${on}/${off} ms read every ${step.toFixed(1)} ms from ${phase} ms`).toBe(pulses)
-        }
+      for (const rate of rates)
+        for (const browser of [0, 4])
+          for (let trial = 0; trial < 6; trial++) {
+            const pulses = 20, period = on + off
+            const got = notches(read((t) => t >= 0 && t < pulses * period && t % period < on, 1000 / rate, browser, pulses * period + 1000)) // a second after it, for a frame rate slower than the notches to read them all
+            expect(got, `${on}/${off} ms at ${rate} Hz, the browser's copy every ${browser} ms, trial ${trial}`).toBe(pulses)
+          }
     // The recorded click: the press chattering for 10 ms, a 22 ms phantom 2 ms after letting go. One click at any rate.
     const click = (t: number) => (t >= 0 && t < 2) || (t >= 4 && t < 6) || (t >= 10 && t < 186) || (t >= 188 && t < 210)
-    for (const step of [1000 / 60, 1000 / 144, 1]) for (const phase of [0, 1, 3, 5, 8, 12]) expect(notches(framed(click, step, phase, 400)), `read every ${step.toFixed(1)} ms from ${phase} ms`).toBe(1)
+    for (const rate of rates) for (const browser of [0, 4]) for (let trial = 0; trial < 6; trial++) expect(notches(read(click, 1000 / rate, browser, 400)), `${rate} Hz, the browser's copy every ${browser} ms, trial ${trial}`).toBe(1)
+   })
+
+  it('reads a notch pressed and let go between two frames, and none pressed while no frame read the stick (#335)', () => {
+    // Pressed at 20 and let go at 40, between the frames at 16 and 50: the poll saw it, and the frame at 50 reads it down.
+    const between: Sample[] = [[0, []], [16, []], [20, [12], true], [24, [12], true], [40, [], true], [44, [], true], [50, []], [66, []], [100, []]]
+    expect(buttons({ 'trim.down': '12' }, between).worked).toEqual(['50 trim.down down', '66 trim.down up'])
+    // Two notches between two frames 100 ms apart: each read down in turn, an up frame between them.
+    const two: Sample[] = [[0, []], [10, [12], true], [30, [], true], [60, [12], true], [80, [], true], [100, []], [116, []], [133, []], [150, []]]
+    expect(buttons({ 'trim.down': '12' }, two).worked).toEqual(['100 trim.down down', '116 trim.down up', '133 trim.down down', '150 trim.down up'])
+    // A notch the poll saw in a replay, with no frame reading the stick for a second: forgotten, not stepped later.
+    const idle: Sample[] = [[0, []], [400, [12], true], [430, [], true], [1000, []], [1016, []]]
+    expect(buttons({ 'trim.down': '12' }, idle).worked).toEqual([])
   })
 
   it('works pitch trim on the thumbwheel in NAV and the antenna under an air-to-air master, a held trim let go as the master changes (#318)', () => {
@@ -681,10 +707,10 @@ describe("the stick's buttons: a press, a click or a hold (#322), debounced (#31
   })
 
   it('steps the zoom once a notch on a button, its bounce ignored as every button\'s (scan_zoom)', () => {
-    const zoomed = new Function('pad_slot', 'samples', `let now=0; const performance={ now:()=>now }, pad_buttons={}, steps=[]; const zoom_step=(d)=>steps.push(now+" "+d);
-      ${[lift('PAD_CHATTER'), lift('pad_switches'), lift('pad_switch'), lift('scan_zoom')].join('\n')}
-      for(const [at,down] of samples){ now=at; scan_zoom({ buttons:Array.from({ length:24 },(_,i)=>({ pressed:down.includes(i) })) },{ buttons:{ 'zoom.in':'12', 'zoom.out':'13' } }); }
-      return steps;`)(slot, [[0, [12]], [30, []], [32, [12]], [42, []], [150, [13]], [152, []], [154, [13]], [180, []], [300, [12]], [330, []]]) as string[]
+    const zoomed = new Function('pad_slot', 'PAD_CHATTER', 'PAD_PHANTOM', 'samples', `let now=0; const performance={ now:()=>now }, pad_buttons={}, steps=[]; const zoom_step=(d)=>steps.push(now+" "+d);
+      ${[lift('PAD_POLL'), lift('pad_switches'), lift('pad_framed'), lift('pad_state'), lift('pad_sample'), lift('pad_frame'), lift('scan_zoom')].join('\n')}
+      for(const [at,down] of samples){ now=at; const pad={ buttons:Array.from({ length:24 },(_,i)=>({ pressed:down.includes(i) })) }; pad_frame(pad,at); scan_zoom(pad,{ buttons:{ 'zoom.in':'12', 'zoom.out':'13' } }); }
+      return steps;`)(slot, CHATTER, PHANTOM, [[0, [12]], [30, []], [32, [12]], [42, []], [150, [13]], [152, []], [154, [13]], [180, []], [300, [12]], [330, []]]) as string[]
     expect(zoomed).toEqual(['0 1', '150 -1', '300 1'])
   })
 
@@ -699,6 +725,8 @@ describe("the stick's buttons: a press, a click or a hold (#322), debounced (#31
       return { sent:[...new Set(sent)], acted };`)(KEY_DEFAULTS) as { sent: string[]; acted: string[] }
     expect(r.sent).toEqual(['keydown Shift+KeyV', 'keyup Shift+KeyV', 'keydown KeyQ']) // the RWS/TWS key, and acquire as the player rebound it
     expect(r.acted).toEqual(['cockpit stick'])
-    expect(source).toMatch(/\n\t\tpad_press\(pad,bind,performance\.now\(\)\);/) // every frame read_input sees the stick
+    expect(source).toMatch(/\n\t\t\{ const now=performance\.now\(\); pad_frame\(pad,now\); pad_press\(pad,bind,now\); pad_read=true; \}/) // every frame read_input sees the stick
+    expect(source).toMatch(/\n\tif\(map_on&&running&&!pad_read\)\{ const pad=read_gamepad\(\); if\(pad\)\{ pad_frame\(pad,performance\.now\(\)\); scan_zoom\([^\n]*\n\tpad_read=false;\n/) // and the map's wheel, only where read_input has not read the stick this frame: read twice, a fast roll's two notches would be read as one
+    expect(source).toMatch(/setInterval\(\(\)=>\{ if\(!running\) return; const pad=read_gamepad\(\); if\(pad\) pad_sample\(pad,performance\.now\(\)\); \},PAD_POLL\); on_stop\(\(\)=>clearInterval\(poll\)\)/) // and the poll between frames, for the engine's life
   })
 })

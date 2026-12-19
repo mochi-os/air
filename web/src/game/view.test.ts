@@ -259,15 +259,16 @@ describe('a glance at the displays', () => {
     const start = source.indexOf('addEventListener("keyup",'), end = source.indexOf('addEventListener("pagehide",')
     expect(start).toBeGreaterThan(0)
     const listeners = source.slice(start, end)
-    const heard = new Function(`const keys=new Set(["Digit3","Shift+Digit3"]), radio_held=new Set(), chord_first=new Set(), signal=null, released=[], handlers={};
+    const heard = new Function(`const keys=new Set(["Digit3","Shift+Digit3","Space"]), radio_held=new Set(["KeyQ"]), chord_first=new Set(["Space"]), signal=null, released=[], handlers={};
       let peek={ code:"Digit3" };
       const peek_release=(code,source)=>released.push([code,source]), addEventListener=(type,f)=>{ handlers[type]=f; };
       ${lift('chord_up')}
       ${listeners}
       handlers.keyup({ code:"Digit3", isTrusted:false }); const after=[...keys]; handlers.keyup({ code:"Digit3", isTrusted:true });
-      handlers.blur(); return { released, after, peek };`)() as { released: string[][]; after: string[]; peek: unknown }
+      handlers.blur(); return { released, after, peek, left:[...keys, ...radio_held, ...chord_first] };`)() as { released: string[][]; after: string[]; peek: unknown; left: string[] }
     expect(heard.released).toEqual([['Digit3', 'stick'], ['Digit3', 'key']])
-    expect(heard.after).toEqual([])
+    expect(heard.after).toEqual(['Space'])
+    expect(heard.left).toEqual([]) // out of focus every key is let go: a trigger pressed with Shift reads as the trigger on its next press
     expect(heard.peek).toBeNull()
     expect(listeners).not.toContain('playback') // a replay's release as a flight's: its press is one of the keys a replay answers (watching)
     expect(source).toMatch(/return \["view\.cockpit","view\.hud","view\.displays",/)

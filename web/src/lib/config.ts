@@ -21,6 +21,13 @@ export interface StickBindings {
 // button as it stands, so it takes no hold, and a button a hold is bound to
 // carries none.
 export const HOLD = 450 // ms
+// The VelocityOne's thumbwheel click chatters for 10 ms on the press and sends
+// a phantom press of 4-22 ms from 2 ms after the release (#318): a release
+// inside CHATTER of the press it ends, and a press inside PHANTOM of the
+// release before it, are its contacts bouncing (engine.ts pad_sample, and
+// detector below).
+export const CHATTER = 15 // ms
+export const PHANTOM = 30 // ms
 export const LEVELS = new Set([
   'fire',
   'release',
@@ -76,23 +83,33 @@ export function caught(action: string, index: number, held: number): string {
 // ms: the first button down that was up when Detect began, and how long it is
 // held, give the binding caught names, the click on a release inside HOLD and
 // the hold the moment HOLD passes; undefined until then. Both edges are timed
-// as read, so a coarse poll moves the click and hold boundary by its period.
+// as read, so a coarse poll moves the click and hold boundary by its period. A
+// release read inside CHATTER of the press is the press chattering, so it is
+// judged again at the next read; a button down when Detect began counts once
+// it has read up for PHANTOM, past its release's bounce.
 export function detector(
   action: string,
   baseline: readonly boolean[]
 ): (now: number, buttons: readonly boolean[]) => string | undefined {
+  const held = [...baseline]
+  const up: (number | undefined)[] = []
   let index = -1
   let at = 0
   return (now, buttons) => {
     if (index < 0) {
-      const found = buttons.findIndex((down, k) => down && !baseline[k])
+      held.forEach((down, k) => {
+        if (!down) return
+        if (buttons[k]) up[k] = undefined
+        else if (now - (up[k] ??= now) >= PHANTOM) held[k] = false
+      })
+      const found = buttons.findIndex((down, k) => down && !held[k])
       if (found < 0) return undefined
       if (LEVELS.has(action)) return caught(action, found, 0) // a level takes no hold: bound on the press
       index = found
       at = now
       return undefined
     }
-    if (!buttons[index]) return caught(action, index, now - at)
+    if (!buttons[index]) return now - at < CHATTER ? undefined : caught(action, index, now - at)
     if (now - at >= HOLD) return caught(action, index, HOLD)
     return undefined
   }

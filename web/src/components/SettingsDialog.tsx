@@ -479,6 +479,10 @@ function JoystickPanel({
   const setButton = (action: string, value: string) => {
     store(axes, assign(buttons, action, value))
   }
+  // Detect's poll binds through the setter of the latest render, so a change
+  // made elsewhere while it waits (another row, an axis, an import) stands.
+  const bind = useRef(setButton)
+  bind.current = setButton
 
   const fileRef = useRef<HTMLInputElement>(null)
   const exportProfile = async () => {
@@ -549,8 +553,8 @@ function JoystickPanel({
     const read = detector(name, baseline.buttons)
     const timer = setInterval(() => {
       const live = Array.from(navigator.getGamepads?.() ?? []).find(
-        (p) => p?.id === padId
-      )
+        (p) => p?.id === padId && p.connected && p.axes.length >= 2
+      ) // the stick the tab lists, as useGamepads picks them
       if (!live) return
       const found = read(
         performance.now(),
@@ -558,7 +562,7 @@ function JoystickPanel({
       )
       if (found === undefined) return
       clearInterval(timer)
-      setButton(name, found)
+      bind.current(name, found)
       setDetecting(null)
       setBaseline(null)
     }, 8)
