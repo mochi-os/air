@@ -1771,7 +1771,8 @@ function render_frame(){
 		const shaded=pit_new_light(), began=performance.now();   // the detailed cockpit's own sun, where it has one
 		renderer.autoClear=false; renderer.clearDepth(); renderer.render(scene,cockpit_cam); renderer.autoClear=true;
 		if(pit_new.fitted){ const ms=performance.now()-began, was=pit_new.info; pit_new.info={ calls:renderer.info.render.calls, triangles:renderer.info.render.triangles, ms:was&&was.ms!==undefined?was.ms+0.02*(ms-was.ms):ms }; }   // the cockpit pass's cost, its shadow map's included (#302): its calls, and the time its render call takes to submit them, smoothed over about 50 frames
-		if(frame_target){ if(sharp.wanted) eye_meter(); sharp_pass(); }   // the frame metered for the eye's adaptation, then up onto the canvas, the faces drawn again at its pixels, under the same light
+		if(sharp.wanted) eye_meter();   // the cockpit metered for the eye's adaptation whenever it is in view, at every render scale: frame_target stands only while the frame is coarser than the screen
+		if(frame_target) sharp_pass();   // the frame up onto the canvas, the faces drawn again at its pixels, under the same light
 		pit_glazing_frame();   // the seat's glass readied for the next frame, and its cube's next face drawn
 		if(shaded){ sun.visible=true; pit_sun.visible=false; }
 	}
@@ -8110,10 +8111,14 @@ function update_wire_drag(){   // each caught wire deforms into a V, its apex dr
 		if(claw){
 			const rx=st.right.x, rz=st.right.z, rl=Math.hypot(rx,rz)||1;   // starboard, horizontal-projected
 			const off=((claw.x-st.pos.x)*rx+(claw.z-st.pos.z)*rz)/(rl*rl);   // the claw vertex sits ~7 cm off the centreline (furthest-vertex of the asymmetric claw); project the apex back onto the jet's vertical centreline so the V is dead centre under the hook (#72)
-			hx=claw.x-rx*off; hz=claw.z-rz*off; hy=Math.max(claw.y, o.dy+0.05);   // clamp to the deck: the mesh tip dips a touch below, the wire rides on top
+			hx=claw.x-rx*off; hz=claw.z-rz*off; hy=claw.y;
 		}
-		else { hx=st.pos.x-st.fwd.x*6.5; hz=st.pos.z-st.fwd.z*6.5; hy=o.dy+0.5; }   // fallback before the model resolves
-		{ const h=rig_local(_wireApex.set(hx,hy,hz)); hx=h.x; hz=h.z; }   // the V hangs on the rig, in the frame the wires were built in
+		else { hx=st.pos.x-st.fwd.x*6.5; hz=st.pos.z-st.fwd.z*6.5; hy=st.pos.y; }   // fallback before the model resolves
+		// The V hangs on the rig, in the frame the wires were built in, its height as well as its place: the deck
+		// there (chart.dy) stands apart from the deck in the frame flown (o.dy) by the earth's curve between the
+		// frame's anchor and the ship, and a world height laid on the rig buries the V that far in her deck.
+		{ const h=rig_local(_wireApex.set(hx,hy,hz)), deck=o.chart.dy; hx=h.x; hz=h.z;
+			hy=claw?Math.max(h.y,deck+0.05):deck+0.5; }   // on the claw, clamped to the deck: the mesh tip dips a touch below, the wire rides on top
 		seg_between(w.vsegs[0],w.ax,w.az,hx,hz,hy); seg_between(w.vsegs[1],hx,hz,w.bx,w.bz,hy);
 		st.pull=hook_swing(st,w.ax-hx,w.az-hz,w.bx-hx,w.bz-hz); } }
 // The hook's sideways swing on a wire: the shank trails along the pull, which with one tension in both legs is
@@ -10125,7 +10130,7 @@ function splash_note(at){ if(splashes.length<ENDS) splashes.push(worldward(at));
 function splashes_record(list){ for(const p of splashes.splice(0)) list.push({ id:SPLASH_OBJECT+splash_count++, x:p.x, y:p.y, z:p.z, roll:0, pitch:0, yaw:0, name:"Splash", label:"", colour:"Orange", kind:SPLASH_KIND, data:{ fate:"splash" } }); }
 // bombs_record writes each bomb falling as its own object, under its number, and each done since the last sample once
 // more with its fate (#36): burst, or dud for one whose fuze did not function.
-const BOMB_OBJECT=2097152, BOMB_NAMES={ blu111:"BLU-111", blu110:"BLU-110" };   // a bomb's recorded id is its number past this, clear of the darts' sixteen bits
+const BOMB_OBJECT=2097152, BOMB_NAMES={ blu111:"BLU-111", blu110:"BLU-110", blu117:"BLU-117" };   // a bomb's recorded id is its number past this, clear of the darts' sixteen bits
 function bombs_record(list,recorded){ const degrees=(v)=>v*180/Math.PI;
 	const object=(number,b,shooter)=>({ id:BOMB_OBJECT+number, x:b.position.x, y:b.position.y, z:b.position.z, roll:0,
 		pitch:degrees(Math.atan2(b.velocity.y,Math.hypot(b.velocity.x,b.velocity.z)||1)), yaw:(degrees(Math.atan2(b.velocity.x,-b.velocity.z))+360)%360,

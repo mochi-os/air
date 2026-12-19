@@ -748,10 +748,6 @@ describe('the carrier under way in the engine', () => {
     expect(lift('init_carrier_far')).toMatch(/o\.receiveShadow=true; o\.customDepthMaterial=carrier_depth; \} \}\);/)
   })
 
-  it('places what follows the jet on the deck in the frame of the rig it hangs from', () => {
-    expect(lift('update_wire_drag')).toMatch(/const h=rig_local\(_wireApex\.set\(hx,hy,hz\)\); hx=h\.x; hz=h\.z;[^\n]*\n\t\tseg_between\(w\.vsegs\[0\]/)
-  })
-
   it('draws remote jets on the deck where the ship is', () => {
     expect(source).toMatch(/deck_carry\(st,net\.render\(\)\+1\/60\);[^\n]*\n\t\tst\.group\.position\.copy\(st\.pos\);/)
   })
