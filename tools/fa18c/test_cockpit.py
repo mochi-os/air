@@ -1967,6 +1967,119 @@ class PanelTest(unittest.TestCase):
 		self.close(legend["at"], [(456 - 253) * INCH, 15.5 * INCH, -17 * INCH], 3, "the console's middle")
 
 
+class RockerTest(unittest.TestCase):
+	# The AMPCD's controls on LAYOUT's tilted face, alone: a rocker switch, an oblong grey cap rocking about the line
+	# across its middle under the face, its first position pressing in the end it runs toward, a diamond painted on it;
+	# one turned 45 deg on a corner of the window, whose top corners are cut; and toggles on a red bushing and on the
+	# plain dark one
+	FACE = {"corners": [[208, 140, -3], [208, 140, 3], [212, 132, 3], [212, 132, -3]], "depth": 0.3, "recess": 0.15, "window": [1, 1, 5, 5], "cut": 1.0, "parts": [
+		{"kind": "rocker", "name": "upright_rocker", "at": [0.5, 6], "positions": 3, "throw": 12, "size": [0.36, 0.6]},
+		{"kind": "rocker", "name": "tilted_rocker", "at": [1.2, 1.2], "positions": 3, "throw": 12, "size": [0.36, 0.6], "angle": 45},
+		{"kind": "toggle", "name": "red_toggle", "at": [3, 7], "positions": 3, "bushing": "red"},
+		{"kind": "toggle", "name": "plain_toggle", "at": [5, 7], "positions": 3}]}
+	SLOPE = math.hypot(4, 8)
+	UP, NORMAL, ACROSS = [4 / SLOPE, 8 / SLOPE, 0], [-8 / SLOPE, 4 / SLOPE, 0], [0, 0, 1]
+	ROCKERS = (("upright_rocker", (0.5, 6), 0), ("tilted_rocker", (1.2, 1.2), 45))
+
+	@classmethod
+	def setUpClass(cls):
+		layout = Path(tempfile.mkdtemp(prefix="rocker")) / "layout.json"
+		layout.write_text(json.dumps({"modules": {"rocker_trial": cls.FACE}, "finishes": LAYOUT["finishes"]}))
+		cls.document, cls.binary, cls.points = build("--layout", str(layout))
+		cls.nodes = {n["name"]: n for n in cls.document["nodes"]}
+
+	mesh, atlas, close = PanelTest.mesh, PanelTest.atlas, PanelTest.close
+
+	def bones(self):
+		# each vertex of the panels' mesh's bone, by name
+		primitive = self.document["meshes"][self.nodes["panels"]["mesh"]]["primitives"][0]
+		owners = accessor(self.document, self.binary, primitive["attributes"]["JOINTS_0"])
+		weights = accessor(self.document, self.binary, primitive["attributes"]["WEIGHTS_0"])
+		scale = {5121: 255, 5123: 65535}[self.document["accessors"][primitive["attributes"]["JOINTS_0"]]["componentType"]]
+		skin = self.document["skins"][0]["joints"]
+		return [self.document["nodes"][skin[round(o[max(range(4), key=lambda j: w[j])] * scale)]]["name"] for o, w in zip(owners, weights)]
+
+	def local(self, p):
+		# a point's (across, down, out) inches on the face
+		d = [(a - b) / INCH for a, b in zip(p, on(0, 0))]
+		return d[2], -sum(x * u for x, u in zip(d, self.UP)), sum(x * n for x, n in zip(d, self.NORMAL))
+
+	def runs(self, angle):
+		# a rocker's line toward its first end, and the line across it it rocks about
+		t = math.radians(angle)
+		return [u * math.cos(t) + a * math.sin(t) for u, a in zip(self.UP, self.ACROSS)], [a * math.cos(t) - u * math.sin(t) for u, a in zip(self.UP, self.ACROSS)]
+
+	def test_a_rocker_rocks_about_the_line_across_its_middle_under_the_face_pressing_in_the_end_it_runs_toward_first(self):
+		for name, (u, v), angle in self.ROCKERS:
+			along, axis = self.runs(angle)
+			joint = self.points["joints"][name]
+			self.assertEqual((joint["motion"], joint["positions"]), ("rotate", 3), name)
+			self.close(joint["axis"], axis, 5, name)
+			self.assertEqual([k for k, _ in joint["keys"]], [0, 1, 2], name)
+			for (_, turn), want in zip(joint["keys"], (-12, 0, 12)):
+				self.assertAlmostEqual(turn, math.radians(want), 5, name)
+			self.close(self.nodes[name]["translation"], on(u, v, -0.15), 4, name)   # its hinge 0.15 in under the face
+			# the top of the end it runs toward, 0.3 in along and 0.3 in out from the hinge: pressed in at the first
+			# position, raised at the last
+			end = [a * 0.3 + n * 0.3 for a, n in zip(along, self.NORMAL)]
+			out = [sum(p * n for p, n in zip(turned(end, joint["axis"], joint["keys"][k][1]), self.NORMAL)) for k in (0, 2)]
+			self.assertLess(out[0], 0.25, name)
+			self.assertGreater(out[1], 0.35, name)
+
+	def test_a_rockers_cap_is_an_oblong_on_the_face_riding_its_joint_in_grey_its_grip_on_its_tops_middle(self):
+		positions, _, uvs, _ = self.mesh("panels")
+		bones, image = self.bones(), self.atlas()
+		name, (u, v), _ = self.ROCKERS[0]
+		mine = [self.local(positions[k]) for k in range(len(positions)) if bones[k] == name]
+		top = [p for p in mine if abs(p[2] - 0.15) < 1e-4]
+		self.assertGreaterEqual(len(top), 8)
+		self.assertAlmostEqual(min(p[0] for p in top), u - 0.18, 4)
+		self.assertAlmostEqual(max(p[0] for p in top), u + 0.18, 4)
+		self.assertAlmostEqual(min(p[1] for p in top), v - 0.3, 4)
+		self.assertAlmostEqual(max(p[1] for p in top), v + 0.3, 4)
+		self.assertAlmostEqual(min(p[2] for p in mine), -0.1, 4)   # sunk 0.1 in, so tilted its raised end's foot stays under the face
+		colours = {image.getpixel((int(uvs[k][0] * image.width), int(uvs[k][1] * image.height))) for k in range(len(positions)) if bones[k] == name}
+		self.assertEqual(colours, {(130, 135, 140)})
+		for name, (u, v), _ in self.ROCKERS:
+			grip = self.points["cockpit"]["grips"][name]
+			self.close(grip["centre"], [n * 0.3 * INCH for n in self.NORMAL], 5, name)
+			self.assertAlmostEqual(grip["radius"], math.hypot(0.36, 0.6) / 2 * INCH, 5, name)
+
+	def test_a_rocker_carries_a_diamond_from_end_to_end_painted_on_its_top(self):
+		for name, (u, v), angle in self.ROCKERS:
+			along, axis = self.runs(angle)
+			(mark,) = [l for l in self.points["cockpit"]["legends"] if l["joint"] == name]
+			self.assertEqual(mark["text"], "")
+			self.assertAlmostEqual(mark["height"], 0.12 * INCH, 5)
+			self.close(mark["right"], axis, 5, name)
+			self.close(mark["up"], along, 5, name)
+			self.close([a + h for a, h in zip(mark["at"], on(u, v, -0.15))], on(u, v, 0.156), 5, name)
+			(line,) = mark["strokes"]
+			self.assertEqual(len(line), 5)
+			self.assertEqual(line[0], line[-1], "closed")
+			self.assertAlmostEqual(max(y for _, y in line) * 0.12, 0.24, 3)   # 0.4 of its length out either way along it
+			self.assertAlmostEqual(min(y for _, y in line) * 0.12, -0.24, 3)
+			self.assertAlmostEqual(max(x for x, _ in line) * 0.12, 0.1152, 3)   # 0.32 of its width across
+			self.assertAlmostEqual(min(x for x, _ in line) * 0.12, -0.1152, 3)
+
+	def test_the_windows_top_corners_are_cut_along_each_edge_and_its_bottom_ones_square(self):
+		positions, _, _, _ = self.mesh("panels")
+		near = lambda point: any(math.dist(p, point) < 1e-5 for p in positions)
+		back = 0.3 + 0.15 + 0.11   # the plate's back (framed())
+		for u, v in ((2, 1), (1, 2), (4, 1), (5, 2)):
+			self.assertTrue(near(on(u, v)) and near(on(u, v, -back)), (u, v))
+		for u, v in ((2, 5), (1, 4), (4, 5), (5, 4)):
+			self.assertFalse(near(on(u, v)), (u, v))
+
+	def test_a_toggles_bushing_takes_its_finish_and_is_dark_without_one(self):
+		positions, _, uvs, _ = self.mesh("panels")
+		image = self.atlas()
+		for (u, v), colour in (((3, 7), (200, 30, 30)), ((5, 7), (40, 41, 42))):
+			boss = [k for k, p in enumerate(positions) if abs(self.local(p)[2] - 0.06) < 1e-4 and abs(math.hypot(self.local(p)[0] - u, self.local(p)[1] - v) - 0.22) < 1e-3]
+			self.assertGreaterEqual(len(boss), 12, (u, v))
+			self.assertEqual({image.getpixel((int(uvs[k][0] * image.width), int(uvs[k][1] * image.height))) for k in boss}, {colour}, (u, v))
+
+
 class RestsTest(unittest.TestCase):
 	def test_a_rest_or_a_hold_outside_its_controls_travel_fails_the_build(self):
 		face = {"corners": [[208, 140, -3], [208, 140, 3], [212, 132, 3], [212, 132, -3]], "parts": [
@@ -2845,6 +2958,469 @@ class WindowTest(unittest.TestCase):
 		self.assertAlmostEqual(self.out["outside"]["floor"], 150.168, delta=0.01, msg=self.out)
 
 
+REGION = r"""
+import json, math, sys
+sys.path.insert(0, %(here)r)
+import bpy
+import numpy as np
+from mathutils import Vector
+import cockpit as d
+out, source = sys.argv[sys.argv.index("--") + 1:][:2]
+bpy.ops.wm.read_factory_settings(use_empty=True)
+result = {}
+# the split: the test layout's panels, a region taking what lies to port of
+# the centreline and one taking nothing
+spec = {"regions": [{"name": "port", "buttline": [None, 0.0]}, {"name": "empty", "station": [None, 0.0]}]}
+c = d.assembled(json.loads(open(source).read()))
+c.build()
+o, finishes = c.meshes["cockpit"]
+o.data.attributes.new("finish", "FLOAT", "FACE")
+pieces = c.owners["cockpit"]
+regions = d.regioned(o, pieces, spec)
+co = [v.co.copy() for v in o.data.vertices]
+middles = {}
+for p, k in zip(o.data.polygons, pieces):
+	for i in p.vertices:
+		low, high = middles.get(k, (co[i].copy(), co[i].copy()))
+		middles[k] = (Vector(map(min, low, co[i])), Vector(map(max, high, co[i])))
+result["pieces"] = {str(k): {"regions": sorted({str(r) for r, j in zip(regions, pieces) if j == k}),
+	"buttline": -((low + high) / 2)[1] / d.INCH, "across": [(-high[1]) / d.INCH, (-low[1]) / d.INCH]} for k, (low, high) in middles.items()}
+total = len(o.data.polygons)
+groups = sorted(g.name for g in o.vertex_groups)
+parts = d.divided(o, regions, spec)
+result["total"] = total
+result["parts"] = [{"material": m, "name": x.name, "faces": len(x.data.polygons), "materials": [s.material.name for s in x.material_slots],
+	"groups": sorted(g.name for g in x.vertex_groups) == groups, "armature": [md.type for md in x.modifiers], "finish": "finish" in x.data.attributes,
+	"buttlines": [-p.center[1] / d.INCH for p in x.data.polygons]} for m, x in parts]
+result["materials"] = sorted(m.name for m in bpy.data.materials)
+# the unwrap: unit squares facing the design eye at distances from it, one
+# facing away
+eye = d.at(d.FACTS["layout"]["eye"]["station"], d.FACTS["layout"]["eye"]["waterline"], 0.0)
+ahead = Vector((1, 0, 0))
+vertices, faces, sees = [], [], []
+for k, (distance, facing) in enumerate(((6, 1), (15, 1), (30, 1), (45, 1), (90, 1), (30, -1))):
+	middle = eye + ahead * distance * d.INCH   # all on one sight line: the unwrap reads no sight
+	base = len(vertices)
+	h = 0.5 * d.INCH
+	square = [middle + Vector((0, -h, -h)), middle + Vector((0, h, -h)), middle + Vector((0, h, h)), middle + Vector((0, -h, h))]
+	vertices += square
+	faces.append((base, base + 1, base + 2, base + 3) if facing < 0 else (base + 3, base + 2, base + 1, base))
+	sees.append(facing > 0)
+mesh = bpy.data.meshes.new("squares")
+mesh.from_pydata([tuple(v) for v in vertices], [], faces)
+squares = bpy.data.objects.new("squares", mesh)
+bpy.context.scene.collection.objects.link(squares)
+mesh.uv_layers.new(name="UVMap")
+d.unwrapped(squares, sees, {"hidden": 0.15, "distance": {"near": 12.0, "far": 60.0}, "margin": 3, "atlas": 1024})
+uv = mesh.uv_layers.active.data
+def area(p):
+	points = [uv[i].uv for i in p.loop_indices]
+	return abs(sum(a.x * b.y - b.x * a.y for a, b in zip(points, points[1:] + points[:1]))) / 2
+result["areas"] = [area(p) for p in mesh.polygons]
+result["facing"] = [p.normal.dot(eye - p.center) > 0 for p in mesh.polygons]
+# the sight lines: a square behind another mesh's square
+def square(name, middle):
+	h = 0.5 * d.INCH
+	vs = [middle + Vector((0, -h, -h)), middle + Vector((0, h, -h)), middle + Vector((0, h, h)), middle + Vector((0, -h, h))]
+	m = bpy.data.meshes.new(name)
+	m.from_pydata([tuple(v) for v in vs], [], [(3, 2, 1, 0)])
+	x = bpy.data.objects.new(name, m)
+	bpy.context.scene.collection.objects.link(x)
+	return x
+far, near = square("far", eye + ahead * 40 * d.INCH), square("near", eye + ahead * 20 * d.INCH)
+result["seen"] = {"alone": d.seen(far, [eye])[0], "behind": d.seen(far, [eye], [near])[0], "front": d.seen(near, [eye], [far])[0]}
+open(out, "w").write(json.dumps(result))
+"""
+
+
+class RegionTest(unittest.TestCase):
+	# The panels' atlases by region (cockpit.py regioned(), divided()) and an
+	# island's share of its atlas by its distance from the eye (unwrapped())
+	@classmethod
+	def setUpClass(cls):
+		folder = Path(tempfile.mkdtemp(prefix="region"))
+		script, out, source = folder / "driver.py", folder / "out.json", folder / "layout.json"
+		script.write_text(REGION % {"here": str(HERE)})
+		source.write_text(json.dumps(LAYOUT))
+		run = subprocess.run(["blender", "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(script), "--", str(out), str(source)],
+			capture_output=True, text=True, timeout=900)
+		if run.returncode:
+			raise AssertionError(run.stdout[-3000:] + run.stderr[-3000:])
+		cls.out = json.loads(out.read_text())
+
+	def test_a_piece_goes_whole_to_the_region_its_middle_lies_in(self):
+		straddling = 0
+		for k, piece in self.out["pieces"].items():
+			self.assertEqual(len(piece["regions"]), 1, piece)
+			self.assertEqual(piece["regions"][0], "port" if piece["buttline"] < 0 else "None", piece)
+			straddling += piece["across"][0] < -0.1 and piece["across"][1] > 0.1
+		self.assertGreater(straddling, 0)   # some pieces cross the region's edge: whole, not cut
+
+	def test_each_region_is_a_mesh_of_its_own_in_a_material_of_its_own(self):
+		parts = self.out["parts"]
+		self.assertEqual([(p["material"], p["name"]) for p in parts], [("cockpit", "panels"), ("cockpit_port", "panels_port")])
+		self.assertEqual(sum(p["faces"] for p in parts), self.out["total"])
+		for p in parts:
+			self.assertEqual(p["materials"], [p["material"]], p["name"])
+			self.assertTrue(p["groups"], p["name"])   # its bones' weights kept
+			self.assertEqual(p["armature"], ["ARMATURE"], p["name"])
+			self.assertTrue(p["finish"], p["name"])
+		self.assertGreater(min(p["faces"] for p in parts), 50)
+
+	def test_a_region_with_no_piece_makes_nothing(self):
+		self.assertNotIn("cockpit_empty", self.out["materials"])
+
+	def test_an_island_takes_its_atlas_by_its_distance_from_the_eye_held_near_and_far(self):
+		a6, a15, a30, a45, a90, away = self.out["areas"]
+		self.assertEqual(self.out["facing"], [True] * 5 + [False])
+		self.assertAlmostEqual(a15 / a30, (30 / 15) ** 2, delta=0.05 * 4)
+		self.assertAlmostEqual(a30 / a45, (45 / 30) ** 2, delta=0.05 * 2.25)
+		self.assertAlmostEqual(a6 / a15, (15 / 12) ** 2, delta=0.05 * 1.56)   # held at near: as at 12 in
+		self.assertAlmostEqual(a45 / a90, (60 / 45) ** 2, delta=0.05 * 1.78)   # held at far: as at 60 in
+		self.assertAlmostEqual(away / a30, 0.15 ** 2, delta=0.05 * 0.0225)   # unseen: hidden's share across too
+
+	def test_a_face_behind_another_regions_face_is_not_seen(self):
+		self.assertEqual(self.out["seen"], {"alone": True, "behind": False, "front": True})
+
+
+DETAILS = r"""
+import importlib.util, json, math, sys
+from pathlib import Path
+sys.path.insert(0, %(here)r)
+import bpy
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+import details
+laid = details.laid
+caught = {}
+def spied(c, spec, cockpit):
+	# the jet's own details as panel() lays them: which pieces and legends are theirs
+	pieces, legends = len(c.pieces["cockpit"]), len(c.legends)
+	parts = laid(c, spec, cockpit)
+	caught["pieces"], caught["legends"] = [pieces, len(c.pieces["cockpit"])], [legends, len(c.legends)]
+	return parts
+details.laid = spied
+import cockpit as d
+folder = sys.argv[sys.argv.index("--") + 1]
+I = d.INCH
+
+def place(v):
+	# a point of the cockpit's frame as (FS, WL, BL) inches
+	return [456 - v.x / I, v.z / I + 105, -v.y / I]
+
+def direction(v):
+	return [-v.x, v.z, -v.y]
+
+def rig():
+	# a flat wall at BL -15 facing inboard over FS 240-280, WL 130-150; a floor
+	# at WL 136 from it to BL -5; a step 0.3 in proud on the wall over FS
+	# 244-246, WL 140-150; a switch's grip a quarter inch off the wall at FS
+	# 266, WL 141.5 and a legend on the wall at FS 266, WL 146; a handle along
+	# BL at FS 276, WL 139, its joint at its pivot
+	c = d.assembled({"modules": {}}, False, False)
+	for low, high in (((240, 130, -15.5), (280, 150, -15)), ((240, 135.5, -15), (280, 136, -5)), ((244, 140, -15), (246, 150, -14.7))):
+		c.piece("cockpit", d.box_between(d.at(*low), d.at(*high)))
+	c.joint("switch", d.at(266, 141.5, -14.75), "rotate", d.FORWARD, "cockpit.switch", [[0, 0], [1, 0.5]], positions=2)
+	c.grip("switch", d.at(266, 141.5, -14.75), 0.25 * I)
+	c.legend("SWITCH", d.at(266, 146, -14.99), -d.PORT, 0.12 * I, "panel", right=d.FORWARD)
+	d.FACTS["layout"]["panel"]["seat"]["trial"] = {"pivot": [276, 139, -8], "tip": [276, 139, -3], "tube": 0.2}
+	c.joint("trial", d.at(276, 139, -8), "rotate", d.FORWARD, "cockpit.trial", [[0, 0], [1, 0.5]], positions=2)
+	return c
+
+SPEC = {
+	"placards": {"plate": {"at": [250, 141, -15], "facing": [0, 0, 1], "turn": 10, "size": [2.0, 1.0], "depth": 0.04, "finish": "black",
+		"columns": [{"at": [0.2, 0.3], "pitch": 0.3, "height": 0.12, "lines": ["AB 12", "", "CD-3/4"]}]}},
+	"stencils": {"letters": {"at": [256, 143, -15], "facing": [0, 0, 1], "right": [0, -1, 0], "columns": [{"at": [0, 0], "pitch": 0.2, "height": 0.1, "lines": ["XY 9", "Z"]}]}},
+	"rivets": {"row": {"from": [260, 140, -15], "to": [264.5, 140, -15], "facing": [0, 0, 1], "pitch": 1.0, "diameter": 0.2, "height": 0.06, "finish": "black"}},
+	"cords": {"lead": {"top": [270, 144, -14.2], "facing": [0, 0, 1], "connector": {"length": 1.7, "radius": 0.5}, "ring": {"length": 0.3, "radius": 0.56}, "bracket": [0.5, 0.8],
+		"coil": {"to": [270.3, 136.5, -13.8], "radius": 0.43, "thickness": 0.14, "pitch": 0.16}, "finish": "black"}},
+	"bands": {"stripe": {"handle": "trial", "joint": "trial", "from": 0.2, "to": 0.8, "width": 0.3, "proud": 0.03, "finish": "yellow",
+		"stripes": {"length": 0.5, "width": 0.08, "spacing": 0.2, "angle": 45}}},
+}
+
+def kind(name):
+	return {k: {name: v} for k, items in SPEC.items() for n, v in items.items() if n == name}
+
+out = {"flat": {}, "refused": {}}
+for name in ("plate", "letters", "row", "lead", "stripe"):
+	c = rig()
+	pieces, legends = len(c.pieces["cockpit"]), len(c.legends)
+	laid(c, kind(name), d)
+	out["flat"][name] = {
+		"pieces": [{"vertices": [place(Vector(v)) for v in vertices], "bone": bone, "finish": finish} for vertices, faces, bone, finish in c.pieces["cockpit"][pieces:]],
+		"legends": [{"text": l["text"], "at": place(c.hinges[l["joint"]] + Vector((l["at"][0], -l["at"][2], l["at"][1]))), "right": direction(Vector((l["right"][0], -l["right"][2], l["right"][1]))),
+			"height": l["height"] / I, "group": l["group"], "joint": l["joint"]} for l in c.legends[legends:]]}
+
+def refused(name, spec):
+	try:
+		laid(rig(), spec, d)
+	except ValueError as e:
+		out["refused"][name] = str(e)
+	else:
+		out["refused"][name] = None
+
+plate = SPEC["placards"]["plate"]
+refused("bare", {"placards": {"plate": {**plate, "at": [250, 141, -10]}}})
+refused("step", {"placards": {"plate": {**plate, "at": [245.9, 145, -14.85], "turn": 0, "size": [1.0, 1.0]}}})
+refused("glyph", {"placards": {"plate": {**plate, "columns": [{"at": [0.2, 0.3], "pitch": 0.3, "height": 0.12, "lines": ["A,B"]}]}}})
+refused("long", {"placards": {"plate": {**plate, "columns": [{"at": [0.2, 0.3], "pitch": 0.3, "height": 0.12, "lines": ["ABCDEFGHIJKLMNOPQRSTUVWXYZ"]}]}}})
+refused("grip", {"rivets": {"row": {**SPEC["rivets"]["row"], "from": [264.5, 141.5, -15], "to": [267.5, 141.5, -15], "pitch": 0.5}}})
+refused("legend", {"stencils": {"letters": {**SPEC["stencils"]["letters"], "at": [265.8, 146.1, -15], "right": [-1, 0, 0]}}})
+refused("wall", {"cords": {"lead": {**SPEC["cords"]["lead"], "coil": {**SPEC["cords"]["lead"]["coil"], "to": [270.3, 136.5, -12.5], "thickness": 0.8}}}})
+refused("bracket", {"cords": {"lead": {**SPEC["cords"]["lead"], "top": [270, 144, -14.6]}}})
+refused("wide", {"bands": {"stripe": {**SPEC["bands"]["stripe"], "width": 0.5}}})
+
+# the bakes' key reads details.py's code: a copy of it with a line added keys
+# differently, an exact copy the same
+mesh = bpy.data.meshes.new("plate")
+mesh.from_pydata([(0, 0, 0), (0.1, 0, 0), (0.1, 0.1, 0), (0, 0.1, 0)], [], [(0, 1, 2, 3)])
+mesh.attributes.new("finish", "FLOAT", "FACE")
+mesh.materials.append(bpy.data.materials.new("cockpit"))   # keyed() names a region's key by its material
+o = bpy.data.objects.new("plate", mesh)
+bpy.context.scene.collection.objects.link(o)
+paint = d.FACTS["layout"]["panel"]["paint"]
+keys = {"base": d.keyed(o, [o], paint).hex()}
+source = open(details.__file__).read()
+for case, text in (("copy", source), ("changed", source + "\n# a line more\n")):
+	path = Path(folder) / case / "details.py"
+	path.parent.mkdir()
+	path.write_text(text)
+	spec = importlib.util.spec_from_file_location("details", path)
+	module = importlib.util.module_from_spec(spec)
+	spec.loader.exec_module(module)
+	sys.modules["details"] = module
+	keys[case] = d.keyed(o, [o], paint).hex()
+sys.modules["details"] = details
+out["keys"] = keys
+
+# the jet's own cockpit: every detail seen from the seat's eyes, none near a grip
+d.FACTS["layout"]["panel"]["seat"].pop("trial")
+c = d.assembled(None)
+first, last = caught["pieces"]
+vertices, triangles, owners = [], [], []
+for material, entries in c.pieces.items():
+	for k, (points, faces, bone, finish) in enumerate(entries):
+		base = len(vertices)
+		vertices += [Vector(p) for p in points]
+		for face in faces:
+			for j in range(1, len(face) - 1):
+				triangles.append((base + face[0], base + face[j], base + face[j + 1]))
+				owners.append(k if material == "cockpit" else -1)
+tree = BVHTree.FromPolygons(vertices, triangles, epsilon=0.0)
+eyes = d.eyes()
+unseen = []
+for k in range(first, last):
+	points, faces, bone, finish = c.pieces["cockpit"][k]
+	seen = False
+	for face in faces:
+		corners = [Vector(points[i]) for i in face]
+		middle = sum(corners, Vector()) / len(corners)
+		normal = (corners[1] - corners[0]).cross(corners[2] - corners[0])
+		for eye in eyes:
+			if normal.dot(eye - middle) <= 0:
+				continue
+			ray = middle - eye
+			hit = tree.ray_cast(eye, ray.normalized(), ray.length + 0.001)
+			if hit[0] is not None and owners[hit[2]] == k and (hit[0] - middle).length < 0.0005:
+				seen = True
+				break
+		if seen:
+			break
+	if not seen:
+		unseen.append([round(x, 2) for x in place(sum((Vector(p) for p in points), Vector()) / len(points))])
+hidden = []
+for l in c.legends[caught["legends"][0]:caught["legends"][1]]:
+	centre = c.hinges[l["joint"]] + Vector((l["at"][0], -l["at"][2], l["at"][1]))
+	normal = Vector((l["right"][0], -l["right"][2], l["right"][1])).cross(Vector((l["up"][0], -l["up"][2], l["up"][1])))
+	if not any(normal.dot(eye - centre) > 0 and tree.ray_cast(eye, (centre - eye).normalized(), (centre - eye).length - 0.003)[0] is None for eye in eyes):
+		hidden.append(l["text"])
+gaps = {}
+for name, grip in c.grips.items():
+	centre = c.hinges[grip.get("on", name)] + Vector((grip["centre"][0], -grip["centre"][2], grip["centre"][1]))
+	gaps[name] = min((Vector(p) - centre).length for points, faces, bone, finish in c.pieces["cockpit"][first:last] for p in points) - grip["radius"]
+out["jet"] = {"pieces": last - first, "legends": [l["text"] for l in c.legends[caught["legends"][0]:caught["legends"][1]]],
+	"groups": sorted({l["group"] for l in c.legends[caught["legends"][0]:caught["legends"][1]]}), "unseen": unseen, "hidden": hidden,
+	"gap": min(gaps.values()) / I, "nearest": min(gaps, key=gaps.get)}
+json.dump(out, open(folder + "/out.json", "w"))
+"""
+
+
+class DetailsTest(unittest.TestCase):
+	# details.py: each kind of small fitting laid on a flat wall (BL -15,
+	# facing inboard) by its ray, sitting on it; the parts refused that would
+	# stand off their surface, over a step, in letters the legends' face lacks,
+	# past their plate, by a grip, over a legend, through the wall or wider
+	# than their handle; the bakes keyed by details.py's code; and on the jet's
+	# own cockpit, every detail seen from the seat's eyes and clear of every
+	# control's grip
+	@classmethod
+	def setUpClass(cls):
+		folder = Path(tempfile.mkdtemp(prefix="details"))
+		script = folder / "driver.py"
+		script.write_text(DETAILS % {"here": str(HERE)})
+		run = subprocess.run(["blender", "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(script), "--", str(folder)],
+			capture_output=True, text=True, timeout=1200)
+		if run.returncode:
+			raise AssertionError(run.stdout[-3000:] + run.stderr[-3000:])
+		cls.out = json.loads((folder / "out.json").read_text())
+
+	def test_a_placard_stands_its_depth_off_the_wall_turned_with_its_lines_on_its_front(self):
+		case = self.out["flat"]["plate"]
+		(plate,) = case["pieces"]
+		self.assertEqual(plate["finish"], "black")
+		buttlines = [v[2] for v in plate["vertices"]]
+		self.assertAlmostEqual(min(buttlines), -15 - 0.01, places=3)   # its back sunk 0.01 in into the wall
+		self.assertAlmostEqual(max(buttlines), -15 + 0.04, places=3)   # its front its depth off it
+		self.assertEqual([l["text"] for l in case["legends"]], ["AB 12", "CD-3/4"])   # the blank line skipped
+		for l in case["legends"]:
+			self.assertAlmostEqual(l["at"][2], -15 + 0.05, places=3)   # on the front
+			self.assertEqual(l["group"], "placard")
+			# turned 10 deg from level: forward (as the pilot sees the left wall) and rising
+			self.assertAlmostEqual(l["right"][0], -math.cos(math.radians(10)), places=4)
+			self.assertAlmostEqual(l["right"][1], math.sin(math.radians(10)), places=4)
+		# the second line two pitches down the plate from the first (the blank
+		# one between), each centred on its own ink from the column's left end
+		first, second = (l["at"] for l in case["legends"])
+		offset = [b - a for a, b in zip(first, second)]
+		right = [-math.cos(math.radians(10)), math.sin(math.radians(10)), 0]
+		up = [math.sin(math.radians(10)), math.cos(math.radians(10)), 0]
+		self.assertAlmostEqual(-sum(o * u for o, u in zip(offset, up)), 0.6, places=3)
+		self.assertAlmostEqual(sum(o * r for o, r in zip(offset, right)), 0.12 * (self.span("CD-3/4") - self.span("AB 12")) / 2, places=3)
+		# the first's left end 0.2 in in from the plate's left edge (the plate
+		# 2 in wide about FS 250, WL 141)
+		left = [f - 0.12 * self.span("AB 12") / 2 * r for f, r in zip(first, right)]
+		edge = [c - 1.0 * r for c, r in zip((250, 141), right[:2])]
+		self.assertAlmostEqual(sum((a - b) * r for a, b, r in zip(left[:2], edge, right[:2])), 0.2, places=3)
+
+	def test_a_stencil_lies_on_its_surface_along_its_right(self):
+		case = self.out["flat"]["letters"]
+		self.assertEqual(case["pieces"], [])
+		self.assertEqual([l["text"] for l in case["legends"]], ["XY 9", "Z"])
+		for l in case["legends"]:
+			self.assertAlmostEqual(l["at"][2], -15 + 0.01, places=3)
+			self.assertEqual([round(x, 4) for x in l["right"]], [0, -1, 0])   # reading down the wall
+		# each line starts at its column's left end: the first at the place, the next a pitch aft (up is forward)
+		first, second = case["legends"]
+		self.assertAlmostEqual(first["at"][1], 143 - 0.5 * first["height"] * self.span("XY 9"), places=3)
+		self.assertAlmostEqual(second["at"][0] - first["at"][0], 0.2, places=3)
+
+	def span(self, text):
+		face = json.loads((HERE.parent.parent / "web/src/assets/ms33558.json").read_text())["glyphs"]
+		return sum(face[c]["advance"] for c in text) - face[text[-1]]["advance"] + face[text[-1]]["width"]
+
+	def test_a_rivet_row_is_centred_on_its_line_each_head_on_the_surface(self):
+		pieces = self.out["flat"]["row"]["pieces"]
+		self.assertEqual(len(pieces), 5)   # 4.5 in at 1 in apart: 5 heads, a quarter inch in from each end
+		middles = []
+		for piece in pieces:
+			buttlines = [v[2] for v in piece["vertices"]]
+			self.assertAlmostEqual(max(buttlines), -15 + 0.06, places=3)   # standing its height off the wall
+			self.assertAlmostEqual((max(buttlines) + min(buttlines)) / 2, -15, places=3)   # its middle on the wall
+			stations = [v[0] for v in piece["vertices"]]
+			self.assertAlmostEqual(max(stations) - min(stations), 0.2, places=3)
+			middles.append((max(stations) + min(stations)) / 2)
+		self.assertEqual([round(m, 3) for m in middles], [260.25, 261.25, 262.25, 263.25, 264.25])
+
+	def test_a_cords_connector_hangs_off_the_wall_on_its_bracket_its_coil_ending_on_the_floor(self):
+		ring, body, bracket, coil = self.out["flat"]["lead"]["pieces"]
+		for piece in (ring, body, coil):
+			self.assertGreater(min(v[2] for v in piece["vertices"]), -15 + 0.05)   # clear of the wall
+		self.assertAlmostEqual(min(v[2] for v in bracket["vertices"]), -15 - 0.01, places=3)   # the bracket into the wall
+		self.assertAlmostEqual(max(v[1] for v in ring["vertices"]), 144, places=3)   # hanging from its top
+		self.assertAlmostEqual(min(v[1] for v in body["vertices"]), 144 - 1.7, places=3)
+		# its last turn, leaning with the coil, resting 0.01 in over the floor (WL 136)
+		self.assertGreater(min(v[1] for v in coil["vertices"]), 136 + 0.01 - 1e-3)
+		self.assertLess(min(v[1] for v in coil["vertices"]), 136 + 0.025)
+		# every point of the coil within its turns' radius and the cord's of
+		# its axis, from just inside the connector's foot to its end over the
+		# floor under `to`, its middle the cord's radius and its lean's dip up
+		foot, end = [270, 144 - 1.7 + 0.05, -14.2], [270.3, 136, -13.8]
+		for k in range(3):
+			axis = [e - f for e, f in zip(end, foot)]
+			length = math.sqrt(sum(a * a for a in axis))
+			end[1] = 136 + 0.07 + 0.01 + 0.43 * math.sqrt(1 - (axis[1] / length) ** 2)
+		axis = [e - f for e, f in zip(end, foot)]
+		length = math.sqrt(sum(a * a for a in axis))
+		for v in coil["vertices"]:
+			offset = [p - f for p, f in zip(v, foot)]
+			along = sum(o * a for o, a in zip(offset, axis)) / length
+			self.assertLess(math.sqrt(max(sum(o * o for o in offset) - along * along, 0)), 0.43 + 0.07 + 1e-3)
+			self.assertGreater(along, -0.07 - 1e-3)
+			self.assertLess(along, length + 0.07 + 1e-3)
+
+	def test_a_band_rides_its_handles_joint_on_the_tubes_top_striped_at_its_ends(self):
+		band, *stripes = self.out["flat"]["stripe"]["pieces"]
+		self.assertEqual((band["bone"], band["finish"]), ("trial", "yellow"))
+		self.assertAlmostEqual(max(v[1] for v in band["vertices"]), 139 + 0.2 + 0.03, places=3)   # its top over the tube's
+		self.assertLess(min(v[1] for v in band["vertices"]), 139 + math.sqrt(0.2 ** 2 - 0.15 ** 2))   # its edges inside the tube
+		buttlines = [v[2] for v in band["vertices"]]
+		self.assertAlmostEqual(min(buttlines), -8 + 0.2 * 5, places=3)
+		self.assertAlmostEqual(max(buttlines), -8 + 0.8 * 5, places=3)
+		self.assertTrue(stripes)
+		for stripe in stripes:
+			self.assertEqual((stripe["bone"], stripe["finish"]), ("trial", "black"))
+			near = min(abs(v[2] - (-8 + 0.2 * 5)) for v in stripe["vertices"]), min(abs(v[2] - (-8 + 0.8 * 5)) for v in stripe["vertices"])
+			self.assertLess(min(near), 0.5 + 1e-3)   # within its end's stripes' length
+			self.assertTrue(all(abs(v[2] - (-8 + 0.2 * 5)) <= 0.5 + 1e-3 or abs(v[2] - (-8 + 0.8 * 5)) <= 0.5 + 1e-3 for v in stripe["vertices"]))
+
+	def test_a_part_is_refused_off_its_surface_over_a_step_in_a_letter_outside_the_face_or_past_its_plate(self):
+		refused = self.out["refused"]
+		self.assertIn("no surface", refused["bare"] or "")
+		self.assertIn("out of flat", refused["step"] or "")
+		self.assertIn("not in the legends' face", refused["glyph"] or "")
+		self.assertIn("past its column", refused["long"] or "")
+
+	def test_a_part_is_refused_by_a_grip_a_legend_a_wall_its_coil_or_ring_meets_or_a_handle_narrower_than_it(self):
+		refused = self.out["refused"]
+		self.assertIn("switch's grip", refused["grip"] or "")
+		self.assertIn("over the legend 'SWITCH'", refused["legend"] or "")
+		self.assertIn("surface behind it", refused["wall"] or "")
+		self.assertIn("inside its own ring", refused["bracket"] or "")
+		self.assertIn("past its handle", refused["wide"] or "")
+
+	def test_the_bakes_are_keyed_by_the_details_code(self):
+		keys = self.out["keys"]
+		self.assertEqual(keys["copy"], keys["base"])
+		self.assertNotEqual(keys["changed"], keys["base"])
+
+	def test_on_the_jet_every_detail_is_seen_from_the_seat_and_clear_of_every_grip(self):
+		jet = self.out["jet"]
+		self.assertGreater(jet["pieces"], 0)
+		self.assertTrue(jet["legends"])
+		self.assertEqual(jet["groups"], ["placard"])
+		self.assertEqual(jet["unseen"], [], "details no eye in the head's travel sees")
+		self.assertEqual(jet["hidden"], [], "detail lettering no eye in the head's travel sees")
+		self.assertGreater(jet["gap"], 0.05, f"a detail {jet['gap']:.3f} in from {jet['nearest']}'s grip")
+
+
+class SplitTest(unittest.TestCase):
+	# The jet's paint regions (layout.panel paint regions, cockpit.py region()), without Blender: the panel's atlas
+	# takes every module whose middle stands forward of the consoles' fronts (the instrument panel, its side panels
+	# and the pedestal), and each console's atlas every module aft of them on its side
+	@classmethod
+	def setUpClass(cls):
+		import ast
+		tree = ast.parse((HERE / "cockpit.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "region"]
+		space = {}
+		exec(compile(ast.Module(body=found, type_ignores=[]), "cockpit.py", "exec"), space)
+		cls.region = staticmethod(space["region"])
+		layout = json.loads((HERE / "facts.json").read_text())["layout"]["panel"]
+		cls.regions = layout["paint"]["regions"]
+		cls.modules = {n: m["corners"] for n, m in layout["modules"].items() if isinstance(m.get("corners"), list) and isinstance(m["corners"][0], list)}
+
+	def test_the_panel_takes_what_stands_forward_of_the_consoles_and_each_console_what_stands_aft_on_its_side(self):
+		front = min(c[0] for n, corners in self.modules.items() if n.startswith("console_") for c in corners)
+		ahead = 0
+		for name, corners in sorted(self.modules.items()):
+			station = (min(c[0] for c in corners) + max(c[0] for c in corners)) / 2
+			buttline = (min(c[2] for c in corners) + max(c[2] for c in corners)) / 2
+			want = "panel" if station < front else ("left" if buttline < 0 else "right")
+			ahead += want == "panel"
+			self.assertEqual(self.region(self.regions, station, buttline), want, f"{name} at FS {station:.1f}, BL {buttline:.1f}")
+		self.assertGreater(ahead, 20)   # the displays, the UFC, the side panels and the rest of the instrument panel
+
+
 class KeyTest(unittest.TestCase):
 	# The key the panels' bakes are kept under (cockpit.py keyed(), --keys):
 	# the same for the same layout; changed by a mesh the bakes' rays meet
@@ -2874,13 +3450,22 @@ class KeyTest(unittest.TestCase):
 			capture_output=True, text=True, timeout=600)
 		if run.returncode:
 			raise AssertionError(run.stdout[-3000:] + run.stderr[-3000:])
-		return json.loads((where / "keys.json").read_text())["cockpit"]
+		return json.loads((where / "keys.json").read_text())
 
 	def test_the_same_layout_keys_the_same(self):
 		self.assertEqual(self.keys["again"], self.keys["base"])
 
+	def test_each_region_keys_its_own_bakes(self):
+		# the panels' own and each region the layout's pieces reach
+		# (layout.panel paint regions: the test layout reaches all three),
+		# each under a key of its own
+		base = self.keys["base"]
+		self.assertEqual(sorted(base), ["cockpit", "cockpit_left", "cockpit_panel", "cockpit_right"])
+		self.assertEqual(len(set(base.values())), len(base))
+
 	def test_a_mesh_beside_the_panels_counts(self):
-		self.assertNotEqual(self.keys["combiner"], self.keys["base"])
+		for region, key in self.keys["base"].items():
+			self.assertNotEqual(self.keys["combiner"][region], key, region)
 
 	def test_what_no_bake_sees_does_not_count(self):
 		self.assertEqual(self.keys["legend"], self.keys["base"])
@@ -2989,6 +3574,88 @@ class FigureTest(unittest.TestCase):
 		self.assertGreater(min(v[1] for v in vertices), 118.0)   # the floor
 		self.assertIn("helmet", self.out["figure"]["finishes"])
 		self.assertIn("visor", self.out["figure"]["finishes"])
+
+
+class AtlasTest(unittest.TestCase):
+	# The shipped cockpit's atlases (cockpit.py paint(), encoded by
+	# texswap.py): the panels' own and each region's material, and no other
+	# (no pilot sits in the seat), wearing its colour, normal map and surface
+	# map (also its occlusion), each KTX2 by KHR_texture_basisu, UASTC (no
+	# ETC1S blocks on the grain, the bevels or the occlusion), with its mip
+	# levels and the transfer function its slot takes, the colour and normal
+	# map `atlas` a side (what no region takes `rest`) and the surface map
+	# `surface atlas` (no larger than its own)
+	glb = HERE.parent.parent / "web/src/assets/fa18c-cockpit.glb"
+
+	@classmethod
+	def setUpClass(cls):
+		data = cls.glb.read_bytes()
+		size = struct.unpack_from("<I", data, 12)[0]
+		cls.document = json.loads(data[20:20 + size])
+		start = 20 + size
+		cls.binary = data[start + 8:start + 8 + struct.unpack_from("<I", data, start)[0]]
+		cls.spec = json.loads((HERE / "facts.json").read_text())["layout"]["panel"]["paint"]
+
+	def image(self, slot):
+		texture = self.document["textures"][slot["index"]]
+		self.assertNotIn("source", texture)
+		image = self.document["images"][texture["extensions"]["KHR_texture_basisu"]["source"]]
+		self.assertEqual(image["mimeType"], "image/ktx2")
+		view = self.document["bufferViews"][image["bufferView"]]
+		ktx = self.binary[view.get("byteOffset", 0):view.get("byteOffset", 0) + view["byteLength"]]
+		width, height, _, _, _, levels, _ = struct.unpack_from("<7I", ktx, 20)
+		(dfd,) = struct.unpack_from("<I", ktx, 48)
+		return {"size": [width, height], "levels": levels, "transfer": {1: "linear", 2: "srgb"}[ktx[dfd + 14]], "model": ktx[dfd + 12]}
+
+	def test_each_region_wears_its_maps(self):
+		materials = {m["name"]: m for m in self.document["materials"]}
+		atlas = {"cockpit": self.spec["rest"]} | {f"cockpit_{r['name']}": self.spec["atlas"] for r in self.spec["regions"]}
+		self.assertEqual(sorted(m for m in materials if m.startswith("cockpit")), sorted(atlas))
+		for name, side in atlas.items():
+			full, surface = [side] * 2, [min(side, self.spec["surface"]["atlas"])] * 2
+			m = materials[name]
+			pbr = m["pbrMetallicRoughness"]
+			self.assertEqual(pbr["metallicRoughnessTexture"]["index"], m["occlusionTexture"]["index"], name)
+			for slot, size, transfer in ((pbr["baseColorTexture"], full, "srgb"), (m["normalTexture"], full, "linear"), (pbr["metallicRoughnessTexture"], surface, "linear")):
+				got = self.image(slot)
+				self.assertEqual(got["size"], size, name)
+				self.assertEqual(got["transfer"], transfer, name)
+				self.assertEqual(got["levels"], 1 + int(math.log2(size[0])), name)   # every mip level down to one texel
+				self.assertEqual(got["model"], 166, name)   # KHR_DF_MODEL_UASTC (ETC1S is 163)
+
+	def test_each_panels_atlas_is_packed_full(self):
+		# The panels' atlases (what no region takes, and each region's) are
+		# packed by their islands' outlines (cockpit.py unwrapped()): the small
+		# islands nest inside the canopy bow's arcs, and at least 40% of each
+		# square carries faces. Packed by the islands' boxes, the panel's
+		# filled 33%
+		import numpy
+		names = ["cockpit"] + [f"cockpit_{r['name']}" for r in self.spec["regions"]]
+		fills = {}
+		for mesh in self.document["meshes"]:
+			for primitive in mesh["primitives"]:
+				name = self.document["materials"][primitive["material"]]["name"]
+				if name not in names:
+					continue
+				uv = self.accessor(primitive["attributes"]["TEXCOORD_0"]).astype(float)
+				corners = uv[self.accessor(primitive["indices"]).reshape(-1, 3)]
+				one, two = corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]
+				fills[name] = fills.get(name, 0.0) + float(numpy.abs(one[:, 0] * two[:, 1] - one[:, 1] * two[:, 0]).sum() / 2)
+		self.assertEqual(sorted(fills), sorted(names))
+		for name, fill in fills.items():
+			self.assertGreater(fill, 0.4, name)
+
+	def accessor(self, index):
+		# an accessor's values (numpy), its view packed or strided
+		import numpy
+		a = self.document["accessors"][index]
+		view = self.document["bufferViews"][a["bufferView"]]
+		width = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[a["type"]]
+		kind = numpy.dtype({5126: numpy.float32, 5125: numpy.uint32, 5123: numpy.uint16, 5121: numpy.uint8}[a["componentType"]])
+		start = view.get("byteOffset", 0) + a.get("byteOffset", 0)
+		stride = view.get("byteStride", width * kind.itemsize)
+		rows = numpy.frombuffer(self.binary, numpy.uint8, (a["count"] - 1) * stride + width * kind.itemsize, start)
+		return numpy.lib.stride_tricks.as_strided(rows, (a["count"], width * kind.itemsize), (stride, 1)).copy().view(kind).reshape(a["count"], width)
 
 
 class IndexerTest(unittest.TestCase):
@@ -3293,6 +3960,109 @@ class SightTest(unittest.TestCase):
 		for lift in np.linspace(0, rise, 3):
 			for k, point in enumerate(points):
 				self.assertFalse(self.blocked(eye + [0, lift, 0], point), f"the compass's window, point {k}, with the eye {lift / 0.0254:+.2f} in")
+
+	def legend(self, text, near):
+		# the points file's legend reading text nearest the point near (the engine's frame)
+		np = self.np
+		found = [l for l in self.points["cockpit"]["legends"] if l["text"] == text]
+		return min(found, key=lambda l: np.linalg.norm(np.array(l["at"]) - near))
+
+	def test_from_the_design_eye_the_hdg_and_crs_switches_and_their_legends_show_under_the_hud_control_panel(self):
+		# the HUD control panel's lower edge stands above the AMPCD's top edge (c30798309, c11609676), so from the
+		# design eye, before any seat travel, nothing but each switch's own bat lies on the sight line to its grip, and
+		# nothing on those to its legend's middle and the middle of its legend's top
+		np = self.np
+		eye = np.array(self.points["cockpit"]["eye"], float)
+		a, b, c = self.triangles[:, 0], self.triangles[:, 1], self.triangles[:, 2]
+		e1, e2 = b - a, c - a
+		for name, text in (("heading_set", "HDG"), ("course_set", "CRS")):
+			point = self.grip(name)
+			d = point - eye
+			length = np.linalg.norm(d)
+			d = d / length
+			h = np.cross(d, e2)
+			det = (e1 * h).sum(1)
+			ok = np.abs(det) > 1e-12
+			f = np.where(ok, 1 / np.where(ok, det, 1), 0)
+			s = eye - a
+			u = f * (s * h).sum(1)
+			q = np.cross(s, e1)
+			v = f * (q * d).sum(1)
+			t = f * (e2 * q).sum(1)
+			hits = ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 0) & (t < length - 0.003) & (self.bones != name)
+			self.assertFalse(hits.any(), (name, sorted(set(self.bones[hits]))))
+			legend = self.legend(text, point)
+			self.assertLess(np.linalg.norm(np.array(legend["at"]) - point), 1.5 * 0.0254, text)   # its own switch's legend
+			for k, at in enumerate((np.array(legend["at"]), np.array(legend["at"]) + np.array(legend["up"]) * legend["height"] / 2)):
+				self.assertFalse(self.blocked(eye, at, past=False), (text, k))
+
+	def test_the_ampcds_night_and_day_rocker_presses_its_ngt_end_in_at_its_first_position(self):
+		# the engine reads the rocker's first position as the night range (engine.ts, display_centre_range), so that
+		# position presses in the end its NGT legend marks and lifts the DAY end (f211307031: NGT at its lower end)
+		np = self.np
+		joint = self.points["joints"]["display_centre_range"]
+		hinge = self.place(self.names.index("display_centre_range"))
+		axis = np.array(joint["axis"], float)
+		axis = axis / np.linalg.norm(axis)
+		turn = dict(joint["keys"])[0]
+		moves = {}
+		for text in ("NGT", "DAY"):
+			legend = self.legend(text, hinge)
+			at = np.array(legend["at"], float)
+			self.assertLess(np.linalg.norm(at - hinge), 1.2 * 0.0254, text)   # the rocker's own legend
+			normal = np.cross(legend["right"], legend["up"])
+			r = at - hinge
+			turned = r * math.cos(turn) + np.cross(axis, r) * math.sin(turn) + axis * (axis @ r) * (1 - math.cos(turn))
+			moves[text] = float((turned - r) @ normal)
+		self.assertLess(moves["NGT"], -1e-4, moves)   # pressed in, toward the panel
+		self.assertGreater(moves["DAY"], 1e-4, moves)
+
+	def test_from_the_design_eye_the_canopy_switchs_plate_reads_open_hold_close_and_canopy_on_its_box(self):
+		# the switch's plate stands on its box's face, OPEN, HOLD, CLOSE and CANOPY on it beside the switch (f5540697267,
+		# c1715390), so from the design eye nothing lies on the sight line to each legend's middle or the middle of its top
+		np = self.np
+		eye = np.array(self.points["cockpit"]["eye"], float)
+		switch = self.grip("canopy_switch")
+		for text in ("OPEN", "HOLD", "CLOSE", "CANOPY"):
+			legend = self.legend(text, switch)
+			at = np.array(legend["at"], float)
+			self.assertLess(np.linalg.norm(at - switch), 2.0 * 0.0254, text)   # the switch's own plate
+			for k, point in enumerate((at, at + np.array(legend["up"]) * legend["height"] / 2)):
+				self.assertFalse(self.blocked(eye, point, past=False), (text, k))
+
+	def test_the_canopy_crank_stands_in_its_stowage_clips_place_aft_of_the_equipment_placard(self):
+		# the crank's socket and its stowed handle stand where f3361896761 and f24417612740 put the handle's stowage clip,
+		# under the left sill aft of the equipment placard (its aft edge cast onto the wall at FS 253.65 on the photos'
+		# mean) and forward of the LAUNCH BAR breaker (FS 256.0 and 256.75)
+		for name in ("canopy_crank", "canopy_crank_stowed"):
+			x, y, z = self.grip(name)
+			station, waterline, buttline = 456 - x / 0.0254, 105 + y / 0.0254, z / 0.0254
+			self.assertTrue(253.65 < station < 256.0, (name, station))
+			self.assertTrue(140.9 < waterline < 145.0 and -15.5 < buttline < -13.5, (name, waterline, buttline))
+
+	def test_the_comm_panel_spreads_as_the_photos_with_ant_sel_and_mc_hyd_isol_outboard_of_it_on_the_console_top(self):
+		# c11609658's cast and c11609592's affine put the comm panel's switches 0.9 in apart fore and aft (G XMT to RLY)
+		# and its volume knobs 0.7 in apart across, about half the old model's spread, the panel ending ahead of FS 266.6;
+		# ANT SEL's two switches (IFF ahead of COMM 1) and then HYD ISOL and MC lie on the console's top outboard of it,
+		# not on the wall below the sill
+		def at(name):
+			x, y, z = self.place(self.names.index(name))
+			return 456 - x / 0.0254, 105 + y / 0.0254, z / 0.0254
+		np = self.np
+		comm = ("radio_guard", "radio_relay", "landing_source", "identification_master", "identification_mode", "identification_keys", "landing_channel",
+			"volume_intercom", "volume_weapon", "volume_link_1", "volume_auxiliary", "volume_voice", "volume_warning", "volume_link_2", "volume_navigation")
+		self.assertTrue(0.7 < np.linalg.norm(np.subtract(at("radio_relay"), at("radio_guard"))) < 1.1)
+		self.assertTrue(0.5 < np.linalg.norm(np.subtract(at("volume_warning"), at("volume_voice"))) < 0.9)
+		for name in comm:
+			self.assertLess(at(name)[0], 266.6, name)
+		edge = min(at(name)[2] for name in comm)   # the comm panel's outboard-most control
+		outboard = ("antenna_identification", "antenna_radio", "hydraulic_isolate", "computer_power")
+		stations = [at(name)[0] for name in outboard]
+		self.assertEqual(stations, sorted(stations), "IFF, COMM 1, HYD ISOL, MC from fore to aft")
+		for name in outboard:
+			station, waterline, buttline = at(name)
+			self.assertTrue(262.5 < station < 269.5 and 136.8 < waterline < 137.8, (name, station, waterline))
+			self.assertTrue(-15.6 < buttline < edge - 0.4, (name, buttline, edge))
 
 	def test_with_the_canopy_shut_none_of_its_pieces_pass_through_the_fixed_cockpit_round_its_bow(self):
 		# the canopy closes over the standby compass on the right windscreen arch and over the glareshield's ends at the

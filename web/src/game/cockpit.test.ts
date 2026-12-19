@@ -305,19 +305,6 @@ describe('a fitted cockpit', () => {
     expect([...f.legends.keys()]).toEqual(['panel'])
   })
 
-  it('lets the pointer see past the seated pilot, his body and his head', () => {
-    const { root, points } = built()
-    for (const name of ['pilot', 'pilot_head']) {
-      const mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial())
-      mesh.name = name
-      root.add(mesh)
-    }
-    const f = fit(root, points, () => new THREE.MeshBasicMaterial())
-    expect(f.meshes.map((m) => m.name)).toContain('panels')
-    expect(f.meshes.map((m) => m.name)).not.toContain('pilot')
-    expect(f.meshes.map((m) => m.name)).not.toContain('pilot_head')
-  })
-
   it('skins its panels and legends in their own frame (local)', () => {
     const { root, points } = built()
     const f = fit(root, points, () => new THREE.MeshBasicMaterial(), () => new THREE.MeshBasicMaterial())

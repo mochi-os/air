@@ -399,8 +399,8 @@ describe('the engine draws the mirrors', () => {
     for (const [x, y] of [[0.09, 0.015], [-0.09, 0.015], [0.09, -0.015], [-0.09, -0.015]]) expect(Math.min(...placed(plain).map((p) => p.distanceTo(corner(x, y))))).toBeLessThan(1e-6)
   })
 
-  it("draws the player's own opaque meshes in the mirrors as well as the cockpit pass, but nothing see-through, nor the mirrors' faces, nor another jet's, and the pilot's head in the mirrors alone", () => {
-    const layer_own_group = new Function('LAYER_OWN', 'LAYER_MIRROR', 'PIT_HEAD', `${lift('layer_own_group')}\n${lift('mirror_drawn')}\nreturn layer_own_group;`)(1, 2, 'pilot_head') as (g: THREE.Object3D) => void
+  it("draws the player's own opaque meshes in the mirrors as well as the cockpit pass, but nothing see-through, nor the mirrors' faces, nor another jet's", () => {
+    const layer_own_group = new Function('LAYER_OWN', 'LAYER_MIRROR', `${lift('layer_own_group')}\n${lift('mirror_drawn')}\nreturn layer_own_group;`)(1, 2) as (g: THREE.Object3D) => void
     const opaque = new THREE.MeshStandardMaterial(),
       glass = new THREE.MeshStandardMaterial({ transparent: true })
     const jet = () => {
@@ -410,24 +410,20 @@ describe('the engine draws the mirrors', () => {
         canopy = new THREE.Mesh(new THREE.BoxGeometry(), [opaque, glass]), // a frame and its panes in one mesh
         vapour = new THREE.Mesh(new THREE.BoxGeometry(), glass),
         face = new THREE.Mesh(new THREE.PlaneGeometry(), opaque),
-        lights = new THREE.Points(),
-        head = new THREE.Mesh(new THREE.BoxGeometry(), opaque) // the seated pilot's head, round the eye (cockpit.ts HEAD)
+        lights = new THREE.Points()
       face.name = 'mirror_0'
-      head.name = 'pilot_head'
-      holder.add(paint, canopy, vapour, face, lights, head)
+      holder.add(paint, canopy, vapour, face, lights)
       g.add(holder)
-      return { g, holder, paint, canopy, vapour, face, lights, head }
+      return { g, holder, paint, canopy, vapour, face, lights }
     }
     const own = jet()
     own.g.userData.player = true
     layer_own_group(own.g)
     expect(own.paint.layers.mask).toBe((1 << 1) | (1 << 2))
     for (const o of [own.g, own.holder, own.canopy, own.vapour, own.face, own.lights]) expect(o.layers.mask).toBe(1 << 1)
-    expect(own.head.layers.mask).toBe(1 << 2) // the mirrors draw the pilot's head, the seat never
     layer_own_group(own.g) // run again as children join: the same
     expect(own.paint.layers.mask).toBe((1 << 1) | (1 << 2))
     expect(own.face.layers.mask).toBe(1 << 1)
-    expect(own.head.layers.mask).toBe(1 << 2)
     const other = jet()
     layer_own_group(other.g)
     expect(other.paint.layers.mask).toBe(1 << 1)
@@ -629,9 +625,9 @@ describe("the sun's shadow map is drawn once a frame", () => {
     // and the detailed cockpit's own sun (#302) draws its map once more, in the cockpit's pass, nowhere else
     const cockpit = lift('pit_new_light')
     expect(cockpit).toMatch(/pit_sun\.visible=true; renderer\.shadowMap\.needsUpdate=true;/)
-    // the carrier's own map (ship_shade) is drawn through a camera on her layer alone, which gathers her own light
-    // and never the sun
-    const ship = lift('ship_shade')
+    // the carrier's own map (ship_shade, which ship_draw draws when its picture changes) is drawn through a camera on
+    // her layer alone, which gathers her own light and never the sun
+    const ship = lift('ship_draw')
     expect(ship).toMatch(/renderer\.shadowMap\.needsUpdate=true; renderer\.setRenderTarget\(ship_scratch\); renderer\.render\(scene,ship_camera\);/)
     expect(source).toMatch(/ship_camera\.layers\.set\(LAYER_SHIP\);/)
     // the mirrors' world pass draws it first where the eye's view left her out: she casts into no other map
