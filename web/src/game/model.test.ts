@@ -389,6 +389,31 @@ describe('sky', () => {
     expect(m.customProgramCacheKey()).toBe('sky')
   })
 
+  // The cockpit's lusterless paints reflect nothing specular: the photos read the black at a twelfth or less of the
+  // caps, its sheen included, where three's sheen alone at their roughness is twice its colour.
+  it('takes the specular off the lusterless finishes alone, after the occlusion and before the light is summed', async () => {
+    const m = new THREE.MeshStandardMaterial()
+    sky(m)
+    const shader = { fragmentShader: '#include <common>\n#include <lights_fragment_begin>\n#include <aomap_fragment>\nd\n#include <opaque_fragment>', vertexShader: '', uniforms: {} as Record<string, unknown> }
+    m.onBeforeCompile(shader as unknown as THREE.WebGLProgramParametersWithUniforms, undefined as unknown as THREE.WebGLRenderer)
+    const f = shader.fragmentShader, occlusion = f.indexOf('#include <aomap_fragment>')
+    for (const line of ['reflectedLight.directSpecular *= lustre;', 'reflectedLight.indirectSpecular *= lustre;']) {
+      expect(f.indexOf(line)).toBeGreaterThan(occlusion)
+      expect(f.indexOf(line)).toBeLessThan(f.indexOf('\nd\n'))
+    }
+    const rule = /float lustre = 1\.0 - smoothstep\( ([\d.]+), ([\d.]+), roughnessFactor \) \* \( 1\.0 - metalnessFactor \);/.exec(f)
+    expect(rule, 'the lustre rule').toBeTruthy()
+    const [low, high] = [Number(rule![1]), Number(rule![2])]
+    const lustre = (rough: number, metal: number) => { const t = Math.min(1, Math.max(0, (rough - low) / (high - low))); return 1 - t * t * (3 - 2 * t) * (1 - metal) }
+    const fs = await import('node:fs')
+    const surface = JSON.parse(fs.readFileSync(new URL('../../../tools/fa18c/facts.json', import.meta.url), 'utf8')).layout.panel.paint.surface
+    const of = (finish: string) => lustre(surface.roughness[finish], surface.metalness[finish] ?? 0)
+    for (const finish of ['black', 'grey', 'cap', 'yellow', 'green', 'brush', 'cushion']) expect(of(finish), finish).toBe(0) // MIL-C-8779E's lusterless paints, and the fabrics
+    for (const finish of ['knob', 'red', 'screw', 'metal', 'screen']) expect(of(finish), finish).toBe(1) // satin, polished and glass: their reflection whole
+    expect(lustre(surface.worn, 0)).toBe(1) // a rubbed edge as smooth as wear makes it
+    expect(lustre(surface.dust, 0)).toBe(0)
+  })
+
   it("refuses three's chunks once they no longer hold the lines it reads", () => {
     for (const [chunk, line] of [
       ['lights_fragment_begin', 'irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );'],
@@ -401,6 +426,20 @@ describe('sky', () => {
         expect(() => sky(new THREE.MeshStandardMaterial())).toThrow(/no longer reads/)
       } finally {
         ;(THREE.ShaderChunk as Record<string, string>)[chunk] = kept
+      }
+    }
+    const physical = THREE.ShaderLib.physical.fragmentShader
+    for (const broken of [
+      physical.replace('#include <roughnessmap_fragment>', ''),
+      physical.replace('#include <metalnessmap_fragment>', ''),
+      physical.replace('#include <aomap_fragment>', ''),
+      physical.replace('#include <roughnessmap_fragment>', '').replace('#include <aomap_fragment>', '#include <aomap_fragment>\n#include <roughnessmap_fragment>'), // read after the occlusion
+    ]) {
+      try {
+        THREE.ShaderLib.physical.fragmentShader = broken
+        expect(() => sky(new THREE.MeshStandardMaterial())).toThrow(/no longer reads/)
+      } finally {
+        THREE.ShaderLib.physical.fragmentShader = physical
       }
     }
   })

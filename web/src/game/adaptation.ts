@@ -15,11 +15,12 @@
 // 0.0211 and c129590 (the glareshield, in flight) 0.0069.
 export const TARGET = 0.024
 // The gain never falls below 1, so the cockpit is never darker than the time
-// of day's exposure shows it, and rises at most three stops, a guard against a
-// view that is all shadow (TARGET asks about 7 in the cockpit's shade by day,
-// 2026-12-17).
+// of day's exposure shows it, and rises at most 26 times, a guard against a
+// view that is all shadow: the darkest the cockpit's shade gets by day, the
+// sun ahead and the panel under the glareshield, asks 24 (16 views, four
+// headings by four looks, clouds or none, 2026-12-19).
 export const LOWEST = 1
-export const HIGHEST = 8
+export const HIGHEST = 26
 // Seconds: the eye opens to a darker view more slowly than it closes to a
 // brighter one.
 export const OPENING = 1.5
@@ -64,9 +65,10 @@ export function adapt(gain: number, want: number, seconds: number): number {
 }
 
 // The eye adapts to the colour of the light as well. The cockpit in the shade
-// is lit by the blue sky; its greys read red 0.56 and blue 1.50 against green
-// in linear light where the photos' read 0.90 to 1.09 and 0.63 to 1.05
-// (2026-12-17), as a camera balances its white and the eye adapts.
+// is lit by the blue sky; its caps take a light of red 0.66 and blue 1.73
+// against green in linear light (the sun ahead, 2026-12-19), where the photos'
+// greys read 0.90 to 1.09 and 0.63 to 1.05, as a camera balances its white and
+// the eye adapts.
 //
 // PAINT is the colour of the cockpit's paint, red and blue against green in
 // linear light: the mean of the logs of the black and the grey of facts.json's
@@ -98,21 +100,39 @@ export type Metered = { luminance: number; light: [number, number] }
 // and of blue against green over those samples, each weighted by how grey the
 // sample is (1 less its saturation, nothing for a lit display's or a stripe's
 // colour), and the sum of the weights. The cockpit's paint is greys and blacks,
-// so the colour its grey samples average is the light's on the paint's.
+// so the colour a cell's grey samples average is the light's on the paint's
+// there. The light is the cells' median colour, each cell counted by the
+// samples it covers: the light on most of what is seen. A view holds more than
+// one light, and a mean over the whole of it took the shaded panel for greyer
+// than it is (red 0.65, blue 1.41 where its cells read 0.61, 1.58 at their
+// median, the sun ahead, 2026-12-19): the lap lit past the glareshield, whose
+// greys outweighed the panel's, and the displays' green pulled it.
 export function decode(floats: Float32Array): Metered | null {
-  let sum = 0, count = 0, red = 0, blue = 0, weight = 0
+  let sum = 0, count = 0
+  const cells: { red: number; blue: number; samples: number }[] = []
   for (let i = 0; i + 7 < floats.length; i += 8) {
     sum += floats[i]
     count += floats[i + 1]
-    red += floats[i + 4]
-    blue += floats[i + 5]
-    weight += floats[i + 6]
+    if (floats[i + 6] > 0) cells.push({ red: floats[i + 4] / floats[i + 6], blue: floats[i + 5] / floats[i + 6], samples: floats[i + 1] })
   }
   if (!count) return null
   return {
     luminance: Math.pow(2, sum / count),
-    light: weight > 0 ? [Math.pow(2, red / weight) / PAINT[0], Math.pow(2, blue / weight) / PAINT[1]] : [1, 1],
+    light: cells.length ? [Math.pow(2, median(cells, 'red')) / PAINT[0], Math.pow(2, median(cells, 'blue')) / PAINT[1]] : [1, 1],
   }
+}
+
+// median answers the cells' median of one colour, each cell counted by its
+// samples: the value at which half of them lie either side.
+function median(cells: { red: number; blue: number; samples: number }[], key: 'red' | 'blue'): number {
+  const sorted = [...cells].sort((a, b) => a[key] - b[key])
+  const half = sorted.reduce((t, c) => t + c.samples, 0) / 2
+  let seen = 0
+  for (const c of sorted) {
+    seen += c.samples
+    if (seen >= half) return c[key]
+  }
+  return sorted[sorted.length - 1][key]
 }
 
 // METER is the meter's fragment shader, drawn into a float target twice as wide

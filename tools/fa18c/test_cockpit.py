@@ -2279,7 +2279,8 @@ class PaintTest(unittest.TestCase):
 		self.assertTrue(np.allclose(self.surface("red", edge=1.0), self.surface("red", edge=0.0)))
 
 	def test_dust_in_a_hollow_roughens_the_surface(self):
-		hollow, open_ = self.surface("red", cavity=0.0)[..., 1], self.surface("red", cavity=1.0)[..., 1]
+		up = (0.0, 0.0, 1.0)
+		hollow, open_ = self.surface("red", cavity=0.0, normal=up)[..., 1], self.surface("red", cavity=1.0, normal=up)[..., 1]
 		self.assertGreater(float(hollow.mean()), float(open_.mean()) + 0.05)
 		self.assertLessEqual(float(hollow.max()), self.spec["surface"]["dust"] + 1e-9)
 
@@ -2335,14 +2336,22 @@ class PaintTest(unittest.TestCase):
 		hollow, flat = self.paint("black", edge=1.0, cavity=0.5), self.paint("black", edge=0.0, cavity=0.5)
 		self.assertTrue(self.np.allclose(hollow, flat))
 
-	def test_dust_settles_in_the_hollows_and_on_what_faces_up(self):
-		hollow, open_ = self.paint("black", cavity=0.4), self.paint("black", cavity=1.0)
+	def test_dust_settles_on_what_faces_up_the_most_in_the_hollows_and_none_on_a_wall(self):
+		up, tilted = (0.0, 0.0, 1.0), (0.0, 0.8, 0.6)
+		hollow, open_ = self.paint("black", cavity=0.4, normal=up), self.paint("black", cavity=1.0, normal=up)
 		self.assertGreater(float(hollow.mean()), 1.2 * float(open_.mean()))
-		# the same patch facing up, with and without the share that settles
-		# on what faces up
-		up = self.paint("black", normal=(0.0, 0.0, 1.0))
-		bare = self.paint("black", normal=(0.0, 0.0, 1.0), spec={**self.spec, "dust": {**self.spec["dust"], "up": 0.0}})
-		self.assertGreater(float(up.mean()), 1.03 * float(bare.mean()))
+		# the open patch facing up, with and without the share that settles
+		# in patches on what faces up
+		bare = self.paint("black", normal=up, spec={**self.spec, "dust": {**self.spec["dust"], "up": 0.0}})
+		self.assertGreater(float(open_.mean()), 1.03 * float(bare.mean()))
+		# a wall's hollow as clean as its open face: the bezels' black between
+		# the displays' buttons; a face half turned up between the two
+		clean = self.paint("black", cavity=1.0, spec={**self.spec, "dust": {**self.spec["dust"], "amount": 0.0}})
+		self.assertTrue(self.np.allclose(self.paint("black", cavity=0.4), clean))
+		self.assertTrue(self.np.allclose(self.paint("black", cavity=1.0), clean))
+		half = self.paint("black", cavity=0.4, normal=tilted)
+		self.assertGreater(float(half.mean()), 1.05 * float(clean.mean()))
+		self.assertLess(float(half.mean()), 0.95 * float(hollow.mean()))
 
 	def test_the_weave_marks_the_cushions_alone(self):
 		cushion = self.paint("cushion").mean(-1)

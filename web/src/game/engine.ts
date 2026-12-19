@@ -511,8 +511,12 @@ const sky_mat = new THREE.ShaderMaterial({ side:THREE.BackSide, depthWrite:false
 const sky = new THREE.Mesh(new THREE.SphereGeometry(30000,32,16),sky_mat); sky.frustumCulled=false; sky.userData.framed=true; scene.add(sky);
 // The canopy's rear-view mirrors (#99) reflect the sky behind the pilot: an
 // environment map baked from the sky dome whenever the time of day sets it. The
-// dome writes display values, so the bake converts them to the linear light a
-// lit material expects, or the mirror would wash out.
+// dome writes display values, so the bake takes them back through the tone
+// curve (unshown) to the sky's own light, as the sea's reflection does: the
+// mirrors then show the sky as the dome does, and the cockpit is lit by the
+// sky's colour. Undoing the sRGB alone left the curve's saturation in it, and
+// the cockpit's shade took a light bluer than any daylight (red 0.56, blue 2.0
+// against green, where a clear sky's is 0.69 to 0.82 and 1.4 to 1.8).
 const mirror_mats=[];
 let mirror_env=null;
 const vault=new THREE.SphereGeometry(50,32,16);   // the bake room's walls: one for every bake, as sky_view_room keeps its plane, where a sphere made each bake was never disposed
@@ -520,7 +524,7 @@ function mirror_bake(){
 	sky_view_render(camera.position.y);   // the table the dome is drawn from, for this hour's sun
 	const generator=new THREE.PMREMGenerator(renderer);
 	const bake=new THREE.ShaderMaterial({ side:THREE.BackSide, depthWrite:false, uniforms:sky_mat.uniforms, vertexShader:sky_mat.vertexShader,
-		fragmentShader:sky_mat.fragmentShader.replace("gl_FragColor=vec4(col*u_blackout,1.0);","gl_FragColor=vec4(pow(col*u_blackout,vec3(2.2)),1.0);") });
+		fragmentShader:sky_mat.fragmentShader.replace("gl_FragColor=vec4(col*u_blackout,1.0);","gl_FragColor=vec4(unshown(col*u_blackout,u_exposure),1.0);") });
 	const room=new THREE.Scene(); room.add(new THREE.Mesh(vault,bake));
 	const target=generator.fromScene(room,0,0.1,100);
 	if(mirror_env) mirror_env.dispose(); mirror_env=target;
@@ -5960,7 +5964,7 @@ function pit_new_light(){ if(!pit_new.fitted||!ownship.group.userData.pitnew) re
 if(DEV_MODE) (dev_global as any).dev_pitsun=(hex)=>{ if(hex!==undefined&&pit_new.root) pit_new.root.traverse(o=>{ if(o.isMesh&&!o.name.startsWith("legends")) o.material.color?.setHex(hex); });   // dev (#302): the prototype repainted (a light grey shows its shadows), and the cockpit sun's state
 	return { shadows:cfg.shadows, enabled:renderer.shadowMap.enabled, map:!!pit_sun.shadow.map, size:pit_sun.shadow.map?pit_sun.shadow.map.width:0, cast:(()=>{ let n=0; ownship.group.traverse(o=>{ if(o.isMesh&&o.castShadow&&o.layers.test(cockpit_cam.layers)) n++; }); return n; })(), receive:(()=>{ let n=0; pit_new.root?.traverse(o=>{ if(o.isMesh&&o.receiveShadow) n++; }); return n; })() }; };
 if(DEV_MODE) (dev_global as any).dev_pitwhat=(x,y)=>{ const ray=new THREE.Raycaster(); ray.layers.set(LAYER_OWN); ray.setFromCamera(new THREE.Vector2((x/HW)*2-1,-(y/HH)*2+1),cockpit_cam);   // dev (#302): what part of the ownship a css pixel in the cockpit view shows, and its ancestors
-	const h=ray.intersectObject(ownship.group,true).find(k=>shown(k.object)); if(!h) return null; const names=[]; for(let o=h.object;o&&o!==ownship.group;o=o.parent) names.push(o.name||"?"); return { names, distance:+h.distance.toFixed(3), material:[h.object.material].flat()[0]?.name }; };   // i18n-format-ok: developer probe readout, never shown to a player
+	const h=ray.intersectObject(ownship.group,true).find(k=>shown(k.object)); if(!h) return null; const names=[]; for(let o=h.object;o&&o!==ownship.group;o=o.parent) names.push(o.name||"?"); return { names, distance:+h.distance.toFixed(3), material:[h.object.material].flat()[0]?.name, uv:h.uv?[h.uv.x,h.uv.y]:null }; };   // i18n-format-ok: developer probe readout, never shown to a player
 if(DEV_MODE) (dev_global as any).dev_pitwork=(name,direction)=>{ const f=pit_new.fitted; if(!f) return null; const c=f.points.joints[name];   // dev (#324): work a control of the detailed cockpit by name as a click does (+1 right button, -1 left), and read back every drive it may move and its lamps
 	const moved=pit_work(f,{ name, x:0, y:0, radius:1, depth:1, world:new THREE.Vector3() },direction); if(f.held) pit_let(f);
 	pit_new_light(); return { moved, value:c&&f.values[c.drive], held:c?.holds&&f.values[c.holds.drive], lamps:[...f.lamps].filter(([,m])=>m.visible).map(([n])=>n) }; };
