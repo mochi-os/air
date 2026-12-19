@@ -389,7 +389,7 @@ describe('the radio menu', () => {
     new Function(
       'bind',
       `let sim_time=0, now=0, running=true, playback=false, has_enemy=true, crashed=false, heard=true, picture='SINGLE GROUP BRAA 360/40, 20 THOUSAND, HOT', recovery=[], answered=[];
-       const recovery_calls=()=>recovery.map(said=>({ said, heard:()=>answered.push(said) }));
+       const recovery_calls=()=>recovery.map(call=>{ const [key,said]=Array.isArray(call)?call:[call,call]; return { key, said, heard:()=>answered.push(said) }; });   // a call's kind and words, or words that are its kind
        const MULTIPLAYER=false, cfg={ callsign:'', record:true }, bandit={ group:{ visible:true }, fate:'' }, lost=()=>crashed;
        const keys=new Set(), key_of=(a)=>bind[a], translate=(t)=>t, picture_call=()=>picture;
        const record_radio=[], said=[];
@@ -484,7 +484,7 @@ describe('the radio menu', () => {
     expect(m.dispatched()).toEqual(['ArrowUp'])
   })
   it('steps its selection down and up through several calls, wrapping', () => {
-    const steps = new Function(`const radio_calls=()=>['A','B','C'].map(said=>({ said })); let radio_selected=0, radio_chosen=''; ${lift('radio_move')}
+    const steps = new Function(`const radio_calls=()=>['A','B','C'].map(key=>({ key, said:key })); let radio_selected=0, radio_chosen=''; ${lift('radio_move')}
       const seen=[]; for(const step of [1,1,1,-1,-1]){ radio_move(step); seen.push(radio_selected); } return seen;`)() as number[]
     expect(steps).toEqual([1, 2, 0, 2, 1])
   })
@@ -561,13 +561,29 @@ describe('the radio menu', () => {
     expect([going.shown(), going.calls(), going.selected()]).toEqual([true, ['COMMENCING', 'PLATFORM'], 1])
     going.press('Enter')
     expect(going.answered()).toEqual(['PLATFORM'])
-    const last = menu() // the lit call itself goes: the one now in its place, never past the end
+    const last = menu() // the lit call itself goes: the one now in its place
     last.set({ recovery: ['COMMENCING'] })
     last.press('Backslash')
     last.set({ bandit: { fate: 'fire' } })
     expect([last.shown(), last.selected()]).toEqual([true, 0])
     last.press('Enter')
     expect(last.answered()).toEqual(['COMMENCING'])
+    const end = menu() // the lit call at the foot goes: the one above it, never past the end
+    end.set({ recovery: ['COMMENCING', 'PLATFORM'] })
+    end.press('Backslash')
+    end.press('ArrowUp')
+    expect(end.selected()).toBe(2)
+    end.set({ recovery: ['COMMENCING'] })
+    expect([end.shown(), end.calls(), end.selected()]).toEqual([true, ['BOGEY DOPE', 'COMMENCING'], 1])
+    end.press('Enter')
+    expect(end.answered()).toEqual(['COMMENCING'])
+    const moving = menu() // the lit call's words change as BOGEY DOPE comes before it: still the call lit, and the one sent
+    moving.set({ bandit: { group: { visible: false } }, recovery: [['commencing', 'COMMENCING — EARLY 12s']] })
+    moving.press('Backslash')
+    moving.set({ bandit: { group: { visible: true } }, recovery: [['commencing', 'COMMENCING — EARLY 11s']] })
+    expect([moving.shown(), moving.calls(), moving.selected()]).toEqual([true, ['BOGEY DOPE', 'COMMENCING — EARLY 11s'], 1])
+    moving.press('Enter')
+    expect(moving.answered()).toEqual(['COMMENCING — EARLY 11s'])
     const alone = menu()
     alone.set({ has_enemy: false, recovery: ['COMMENCING'] })
     expect(alone.calls()).toEqual(['COMMENCING'])

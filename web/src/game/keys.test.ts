@@ -701,7 +701,7 @@ describe('the keyboard: Shift chords, the range keys and the radar keys', () => 
     expect(found, String(pattern)).toBeTruthy()
     return found!
   }
-  type Held = { down(code: string, shift: boolean): void; up(code: string): void; held(action: string): boolean; trigger(): boolean; release(): boolean }
+  type Held = { down(code: string, shift: boolean, fresh?: boolean): void; up(code: string): void; held(action: string): boolean; trigger(): boolean; release(): boolean }
   const keyboard = (zoomed: { keys?: Record<string, string> } = {}) =>
     new Function('KEYS', 'saved', `const cfg={ keys:saved }, keys=new Set(), radio_held=new Set(), chord_first=new Set();
       ${[lift('key_of'), lift('held'), lift('chord_down'), lift('chord_up'), lift('trigger_held'), lift('release_held')].join('\n')}
@@ -732,6 +732,21 @@ describe('the keyboard: Shift chords, the range keys and the radar keys', () => 
     rebound.down('KeyG', false)
     rebound.down('ShiftLeft', true)
     expect([rebound.trigger(), rebound.release()]).toEqual([true, false])
+  })
+
+  it("reads a trigger pressed afresh without Shift as the trigger, though the page never heard it let go after a press with Shift (#318)", () => {
+    const k = keyboard()
+    k.down('ShiftLeft', true)
+    k.down('Space', true)
+    k.up('ShiftLeft') // and Space let go where the page never heard it
+    k.down('Space', false, false) // a repeat of the press it did hear: still the release
+    expect([k.trigger(), k.release()]).toEqual([false, true])
+    k.down('Space', false, true) // pressed again
+    expect([k.trigger(), k.release()]).toEqual([true, false])
+    k.down('ShiftLeft', true)
+    k.down('Space', true, true) // and again with Shift
+    expect([k.trigger(), k.release()]).toEqual([false, true])
+    expect(engine).toContain('chord_down(k,e.shiftKey,!e.repeat); }') // the key handler's own word on which press is fresh
   })
 
   it('slews the radar cursor on Shift and an arrow, and turns the head on the arrow alone, whichever went down first (#324)', () => {
