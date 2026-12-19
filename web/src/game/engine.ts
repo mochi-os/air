@@ -1710,7 +1710,7 @@ function eye_step(seen){ const now=performance.now()/1000, dt=eye.clock?Math.min
 	if(seen&&!EYE_OFF){ const [r,g,b]=eye_balance(eye.light); PIT_ADAPTATION.value.set(r*eye.gain,g*eye.gain,b*eye.gain); }
 	else PIT_ADAPTATION.value.set(1,1,1); }
 if(DEV_MODE) (dev_global as any).dev_eye=()=>({ gain:eye.gain, light:eye.light, applied:PIT_ADAPTATION.value.toArray(), measured:eye.measured,
-	wanted:eye.measured?eye_asked(eye.measured.luminance,tod_preset.exp,tod_preset===TOD.day?EYE_HIGHEST:1):null });   // dev: the eye's adaptation, for probes
+	wanted:eye.measured?eye_asked(eye.measured.luminance,tod_preset.exp,tod_preset===TOD.day?EYE_HIGHEST:1):null, cells:Array.from(eye.floats) });   // dev: the eye's adaptation, for probes, with the meter's last read as decode takes it
 function render_frame(){
 	{ const wanted=cfg.view==="cockpit"&&!map_on&&!!pit_new.fitted&&!!ownship.group.userData.pitnew; if(wanted!==sharp.wanted){ sharp.wanted=wanted; apply_size(); } }   // the detailed cockpit in view: its faces want the screen's pixels (sharp_pass); any other view lets frame_target go, the head-down one too
 	eye_step(sharp.wanted);
@@ -8893,7 +8893,7 @@ addEventListener("keydown",e=>{ if(e.target instanceof HTMLInputElement||e.targe
 	audio_gesture();   // the first gesture unlocks the audio context (browser policy)
 	const k=e.code; if(!keys.has(k)){ // edge-triggered actions
 		const ch=(e.shiftKey?"Shift+":"")+k, source=e.isTrusted?"key":"stick";   // the source a view change records: a stick button arrives here as a synthetic key — remappable actions match this, so a shift-chord never fires the bare-key action and vice versa
-		if(!radio_key(ch)&&(!playback||watching(ch))){   // a replay answers only the keys that choose what to see; the radio menu's keys answer it alone (#323)
+		if(!radio_key(ch,e)&&(!playback||watching(ch))){   // a replay answers only the keys that choose what to see; the radio menu's keys answer it alone (#323)
 		if(ch===key_of("launch") && launch_status()===2){ if((ownship.fold??0)>0.02) notice(translate("SPREAD WINGS")); else start_launch(); }   // only when spotted on the cat, lined up, at full power — and never with the wings folded
 		if(ch===key_of("acquire") && !on_ground()) acquire_press();   // radar-aware acquisition (#30): TWS steps the L&S, otherwise the ACM cone (in flight, Enter is free — the catapult owns it only on deck)
 		if(ch===key_of("radar.undesignate")) undesignate_press();   // #30/#27: STT back to search, the L&S gone — or, in TWS, the L&S steps to the next trackfile
@@ -13128,32 +13128,41 @@ function picture_call(){ const dx=bandit.pos.x-ownship.pos.x, dz=bandit.pos.z-ow
 // open the look keys up and down move its selection, the acquire key sends the call and the menu key closes it,
 // each key working nothing else until it is let go; every other key works as ever. BOGEY DOPE asks AWACS where
 // the bandit is, in single player while there is one, and AWACS answers with the picture's words a second later;
-// the check-in and COMMENCING go to Marshal (recovery_calls). A match offers no call yet, and with none the radio
-// key does nothing.
+// the check-in and COMMENCING go to Marshal (recovery_calls). A match offers no call yet; with none the menu opens
+// with its title alone, so the key is seen to work. It opens nowhere the radio is out of the pilot's hands (radio_ready).
 const RADIO_DELAY=1;   // s of the world's time before AWACS answers
 let radio_open=false, radio_selected=0, radio_chosen="", radio_due=-1;   // the menu is up, the call it has selected (its place and its kind), and when AWACS answers, or -1
+let radio_empty=false;   // the menu opened with no call to make, and has had none since: it stays up, its title alone, until closed
 const radio_held=new Set();   // keys the menu has taken, which look nowhere until they are let go
 // In fullscreen the browser takes Escape to leave fullscreen, and the host opens the game menu when fullscreen ends.
 // An Escape that closes the radio menu must open nothing else (#335), whichever the browser tells the page first:
 // the key (Chrome delivers it), the end of fullscreen (Firefox delivers only that), or both in either order.
 const RADIO_ESCAPE=500;   // ms within which the key and the end of fullscreen are one Escape
 let radio_shut=-Infinity, radio_left=-Infinity;   // when the menu key last closed the menu, and when leaving fullscreen last did
-function radio_calls(){ if(MULTIPLAYER||playback||!running||lost()) return [];   // each call: its kind, as it is shown and said, and what hearing it sets going
+function radio_ready(){ return !playback&&running&&!lost(); }   // the radio in the pilot's hands: never in a replay, out of the game, or with the jet lost
+function radio_calls(){ if(MULTIPLAYER||!radio_ready()) return [];   // each call: its kind, as it is shown and said, and what hearing it sets going
 	return [...(has_enemy&&bandit.group.visible&&!bandit.fate?[{ key:"bogey", said:translate("BOGEY DOPE"), heard:()=>{ radio_due=sim_time+RADIO_DELAY; } }]:[]), ...recovery_calls()]; }
-function radio_shown(){ if(!radio_open) return false; const calls=radio_calls();
-	if(!calls.length) return radio_open=false;   // a menu whose calls have all gone closes
+function radio_shown(){ if(!radio_open) return false; if(!radio_ready()) return radio_open=false; const calls=radio_calls();
+	if(!calls.length) return radio_open=radio_empty;   // a menu whose calls have all gone closes; one opened with none stays
+	radio_empty=false;
 	const k=calls.findIndex(c=>c.key===radio_chosen);   // a call come or gone moves the others, never the selection: the lit call is the one sent. By its kind, as a call's words change as it stands (the check-in's range, COMMENCING's seconds)
 	radio_selected=k>=0?k:Math.min(radio_selected,calls.length-1); radio_chosen=calls[radio_selected].key; return true; }
 function radio_move(step){ const calls=radio_calls(), n=calls.length; if(n){ radio_selected=((radio_selected+step)%n+n)%n; radio_chosen=calls[radio_selected].key; } }   // +1 down, wrapping
 function radio_send(){ const call=radio_calls()[radio_selected]; radio_open=false; if(!call) return;
 	if(radio((cfg.callsign||"701")+": "+call.said)) call.heard(); }   // the pilot's call, heard and recorded as any radio line; unheard, nobody answers
 function radio_press(){ if(radio_shown()){ radio_open=false; return; }
-	const calls=radio_calls(); if(!calls.length) return;
-	radio_open=true; radio_selected=0; radio_chosen=calls[0].key;
+	if(!radio_ready()) return; const calls=radio_calls();
+	radio_open=true; radio_empty=!calls.length; radio_selected=0; radio_chosen=calls[0]?.key??"";
 	for(const action of ["look.up","look.down"]){ const b=key_of(action); if(keys.has(b)) radio_held.add(b); } }   // a look key held as it opens looks no further until it is let go
-// radio_key: the radio key, and the menu's keys while it is open; true when the key was the menu's alone
-function radio_key(ch){
-	if(ch===key_of("radio")){ const was=radio_shown(); radio_press(); return was||radio_open; }
+// typed: a key typing the character an action's binding names, on whichever key the player's layout puts it (the
+// radio's \: left of Z on a UK board, above Enter on a US one, AltGr and a key on a German one), unless the key is
+// bound by its place to another control. An AltGr chord binds no place: the game's chords know Shift alone.
+function typed(action,ch,e){ const bound=key_of(action);
+	return bound.length===1&&e?.key===bound&&(e.getModifierState("AltGraph")||!Object.keys(KEYS).some(a=>a!==action&&key_of(a)===ch)); }
+// radio_key: the radio key, and the menu's keys while it is open; true when the key was the menu's alone. e: the key's
+// event, for the character it typed
+function radio_key(ch,e){
+	if(ch===key_of("radio")||typed("radio",ch,e)){ const was=radio_shown(); radio_press(); return was||radio_open; }
 	if(ch===key_of("menu")&&performance.now()-radio_left<RADIO_ESCAPE){ radio_left=-Infinity; return true; }   // the key of the Escape whose end of fullscreen closed the menu
 	if(!radio_shown()) return false;
 	if(ch===key_of("look.up")) radio_move(-1);

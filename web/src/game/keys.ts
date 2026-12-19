@@ -8,7 +8,8 @@
 // KeyboardEvent.code identifiers nor the physical key display names are
 // translatable UI prose — so this lives under the game/ lint scope.
 
-// KEY_DEFAULTS maps each action to its default KeyboardEvent.code for display.
+// KEY_DEFAULTS maps each action to its default KeyboardEvent.code for display, or
+// to a single character: the key that types it, whichever that is on the layout.
 export const KEY_DEFAULTS: Record<string, string> = {
   'pitch.up': 'KeyS',
   'pitch.down': 'KeyW',
@@ -54,7 +55,7 @@ export const KEY_DEFAULTS: Record<string, string> = {
   map: 'KeyM',
   chat: 'Backquote',
   shout: 'Shift+Backquote',
-  radio: 'Backslash', // the radio menu's calls (#323): AWACS's bogey dope
+  radio: '\\', // the radio menu's calls (#323): the key that types \ on the player's layout, wherever it is (engine.ts typed), never the # in a UK board's Backslash place
   menu: 'Escape',
   view: 'None',
   probe: 'KeyR',
@@ -117,7 +118,8 @@ export const KEY_DEFAULTS: Record<string, string> = {
 }
 
 // pretty renders a KeyboardEvent.code as its physical key label (a glyph or the
-// key's own printed name); '—' for an unbound action.
+// key's own printed name), and a character binding as itself; '—' for an
+// unbound action.
 export function pretty(code: string): string {
   if (!code || code === 'None') return '—'
   // Chords are stored as "Shift+<code>" — prettify the code half and keep the

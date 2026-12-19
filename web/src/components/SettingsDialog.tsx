@@ -1122,7 +1122,10 @@ function KeysPanel({
       }
       if (/^(Shift|Control|Alt|Meta)/.test(e.code)) return
       const chord = (e.shiftKey ? 'Shift+' : '') + e.code
-      const next = rebind(overrides, arming, chord)
+      // the character the key types, for a control bound by character: an AltGr, Alt, Control or Meta chord types none the chord keeps
+      const typed =
+        e.altKey || e.ctrlKey || e.metaKey || e.getModifierState('AltGraph') ? undefined : e.key
+      const next = rebind(overrides, arming, chord, typed)
       set('keys', next.keys)
       // a control this page does not offer is not named as having lost its key
       const told = next.taken.filter(
