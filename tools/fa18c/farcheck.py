@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 BUDGET = {'airframe': 4300, 'up': 350, 'down': 750, 'burner': 100, 'far': 450, 'pylon_5': 100, 'aim9m': 130, 'aim120c': 160}
 KINDS = {'pylon_': 70, 'rack_': 60, 'launcher_': 50, 'rail_': 50, 'tank_': 110, 'ejector_': 30}   # a store part's, by its kind
 ROUND = 0.02              # metres: a round's distant stage lies within this of its model, under half a pixel at the 80 px
-                          # its stage starts at (a fin's thin edge collapses about a centimetre off)
+                          # its stage was built to be drawn at (a fin's thin edge collapses about a centimetre off)
 SIDES = 0.05              # how far a stage's port and starboard areas may differ, as a share of either
 NEAR, ON = 0.10, 0.97     # this share of a stage's vertices lies within NEAR metres of the posed jet
 SPAN = 0.30               # metres a stage's extent may fall short of the full jet's
