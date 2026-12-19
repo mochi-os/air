@@ -625,6 +625,11 @@ describe('key bindings', () => {
     expect(pretty(KEY_DEFAULTS['trim.reset'])).toBe('—')
   })
 
+  it('binds the radio to the character \\, and names it as itself', () => {
+    expect(KEY_DEFAULTS.radio).toBe('\\') // the key that types it on the player's layout (radar-input.test.ts)
+    expect(pretty(KEY_DEFAULTS.radio)).toBe('\\')
+  })
+
   it('puts chat on the backtick key, with chat to everyone on its Shift chord', () => {
     expect(KEY_DEFAULTS.chat).toBe('Backquote')
     expect(KEY_DEFAULTS.shout).toBe('Shift+Backquote')

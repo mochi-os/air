@@ -476,13 +476,16 @@ export const SHARED: readonly (readonly [string, string])[] = [
 
 // rebind puts a chord on an action in the keyboard overrides, taking it from
 // every other control that holds it but the action's SHARED partner: two
-// controls on one chord is otherwise worse than one unbound. It answers the
-// new overrides and the controls the chord was taken from, every one of them,
-// so the Keys tab can say which are now unbound.
+// controls on one chord is otherwise worse than one unbound. typed is the
+// character the key typed, unmodified but by Shift: a control bound to that
+// character (the radio's backslash) is held by the same key. It answers the new
+// overrides and the controls the chord was taken from, every one of them, so
+// the Keys tab can say which are now unbound.
 export function rebind(
   keys: Record<string, string>,
   action: string,
-  chord: string
+  chord: string,
+  typed?: string
 ): { keys: Record<string, string>; taken: string[] } {
   const current = (id: string) => keys[id] ?? KEY_DEFAULTS[id]
   const partner = (id: string) =>
@@ -493,7 +496,11 @@ export function rebind(
   const next = { ...keys }
   const taken: string[] = []
   for (const other of Object.keys(KEY_DEFAULTS))
-    if (other !== action && !partner(other) && current(other) === chord) {
+    if (
+      other !== action &&
+      !partner(other) &&
+      (current(other) === chord || (current(other).length === 1 && current(other) === typed))
+    ) {
       next[other] = 'None'
       taken.push(other)
     }

@@ -363,9 +363,9 @@ describe("the radio's bearings against the displays' north", () => {
 // it (recovery_calls, tested with the recovery in communication-cockpit).
 describe('the radio menu', () => {
   type Menu = {
-    down(code: string, shift?: boolean): void
+    down(code: string, shift?: boolean, typed?: string, altgr?: boolean): void
     up(code: string): void
-    press(code: string): void
+    press(code: string, typed?: string): void
     blur(): void
     held(action: string): boolean
     tick(seconds: number): void
@@ -384,14 +384,18 @@ describe('the radio menu', () => {
   }
   // menu: the radio's functions with the key handler's three lines that reach
   // them (keydown, keyup and blur, pinned to the source below), a single-player
-  // joust with the bandit up, and the UHF working unless a test says not.
-  const menu = () =>
+  // joust with the bandit up, and the UHF working unless a test says not. A key
+  // types what a US board's does (\ in the Backslash place) unless a test
+  // gives the character, and overrides are the player's keyboard remaps.
+  const US: Record<string, string> = { Backslash: '\\', Enter: 'Enter', Escape: 'Escape', ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown' }
+  const menu = (overrides: Record<string, string> = {}) =>
     new Function(
       'bind',
+      'US',
       `let sim_time=0, now=0, running=true, playback=false, has_enemy=true, crashed=false, heard=true, picture='SINGLE GROUP BRAA 360/40, 20 THOUSAND, HOT', recovery=[], answered=[];
        const recovery_calls=()=>recovery.map(call=>{ const [key,said]=Array.isArray(call)?call:[call,call]; return { key, said, heard:()=>answered.push(said) }; });   // a call's kind and words, or words that are its kind
        const MULTIPLAYER=false, cfg={ callsign:'', record:true }, bandit={ group:{ visible:true }, fate:'' }, lost=()=>crashed;
-       const keys=new Set(), key_of=(a)=>bind[a], translate=(t)=>t, picture_call=()=>picture;
+       const keys=new Set(), KEYS=bind, key_of=(a)=>bind[a], translate=(t)=>t, picture_call=()=>picture;
        const record_radio=[], said=[];
        const radio=(text)=>{ if(!heard) return null; said.push(text); if(cfg.record&&!playback) record_radio.push(text); return { text }; };
        ${lift('RADIO_DELAY')}
@@ -400,18 +404,19 @@ describe('the radio menu', () => {
        let clock=1000; const performance={ now:()=>clock };   // the page's clock, ms, which the fullscreen Escape reads (#335)
        ${lift('RADIO_ESCAPE')}
        ${lift('radio_shut')}
-       ${['radio_calls', 'radio_shown', 'radio_move', 'radio_send', 'radio_press', 'radio_key', 'radio_escape', 'radio_watch', 'held'].map(lift).join('\n')}
+       ${lift('radio_empty')}
+       ${['radio_ready', 'typed', 'radio_calls', 'radio_shown', 'radio_move', 'radio_send', 'radio_press', 'radio_key', 'radio_escape', 'radio_watch', 'held'].map(lift).join('\n')}
        let acquired=0, menus=0; const dispatched=[];
-       const down=(k,shift)=>{ if(!keys.has(k)){ const ch=(shift?"Shift+":"")+k; if(!radio_key(ch)&&!playback){ dispatched.push(ch); if(ch===key_of("acquire")) acquired++; if(ch===key_of("menu")&&running) menus++; } } keys.add(k); if(shift) keys.add("Shift+"+k); };
+       const down=(k,shift,typed,altgr)=>{ if(!keys.has(k)){ const ch=(shift?"Shift+":"")+k, e={ key:typed, getModifierState:(m)=>m==="AltGraph"&&!!altgr }; if(!radio_key(ch,e)&&!playback){ dispatched.push(ch); if(ch===key_of("acquire")) acquired++; if(ch===key_of("menu")&&running) menus++; } } keys.add(k); if(shift) keys.add("Shift+"+k); };
        const up=(k)=>{ keys.delete(k); keys.delete("Shift+"+k); radio_held.delete(k); radio_held.delete("Shift+"+k); };
        return {
-         down, up, press(k){ down(k); up(k); },
+         down(k,shift,typed,altgr){ down(k,shift,typed??(shift?undefined:US[k]),altgr); }, up, press(k,typed){ down(k,false,typed??US[k]); up(k); },
          blur(){ keys.clear(); radio_held.clear(); },
          held, tick(s){ sim_time+=s; radio_watch(); }, shown:radio_shown, selected:()=>radio_selected, calls:()=>radio_calls().map(c=>c.said),
          heard:()=>said, answered:()=>answered, recorded:()=>record_radio, acquired:()=>acquired, menus:()=>menus, dispatched:()=>dispatched,
          escape:radio_escape, wait(ms){ clock+=ms; },
          set(state){ for(const [k,v] of Object.entries(state)){ if(k==='bandit') Object.assign(bandit,v); else if(k==='multiplayer') throw new Error('MULTIPLAYER is a const'); else eval(k+'=v'); } } };`
-    )(KEY_DEFAULTS) as Menu
+    )({ ...KEY_DEFAULTS, ...overrides }, US) as Menu
   it('opens on the radio key and closes on it, on Escape, and on a call sent', () => {
     const m = menu()
     m.press('Backslash')
@@ -429,6 +434,39 @@ describe('the radio menu', () => {
     m.press('Enter')
     expect(m.acquired()).toBe(1) // and acquires again once the menu has closed
     expect(m.dispatched()).toEqual(['Escape', 'Enter']) // the menu's keys reached nothing else while it was open
+  })
+  it('opens on the key that types \\, wherever the layout puts it, and never on the key in its US place that types another', () => {
+    const uk = menu() // a UK board: \ left of Z (IntlBackslash), # in the Backslash place
+    uk.press('IntlBackslash', '\\')
+    expect(uk.shown()).toBe(true)
+    uk.press('IntlBackslash', '\\')
+    uk.press('Backslash', '#')
+    expect(uk.shown()).toBe(false)
+    expect(uk.dispatched()).toEqual(['Backslash']) // the # key goes on to whatever it works
+    const us = menu()
+    us.press('Backslash')
+    expect(us.shown()).toBe(true)
+    const shifted = menu() // Shift and the same key types |, which is not the radio's
+    shifted.down('Backslash', true, '|')
+    expect(shifted.shown()).toBe(false)
+    const german = menu() // a German board: AltGr and the ß key, whose place the range key holds, types \
+    german.down('Minus', false, '\\', true)
+    expect(german.shown()).toBe(true)
+    expect(german.dispatched()).toEqual([])
+    const placed = menu({ chat: 'IntlBackslash' }) // a control the player bound by place to the key that types \ keeps it
+    placed.press('IntlBackslash', '\\')
+    expect([placed.shown(), placed.dispatched()]).toEqual([false, ['IntlBackslash']])
+    const stick = menu() // a stick button replays the radio's binding as the key's code, typing nothing
+    stick.press('\\', '')
+    expect(stick.shown()).toBe(true)
+    const moved = menu({ radio: 'KeyR' }) // rebound in Settings, it is a place like any other key
+    moved.press('Backslash')
+    expect(moved.shown()).toBe(false)
+    moved.press('KeyR', 'r')
+    expect(moved.shown()).toBe(true)
+    const enter = menu({ radio: 'Enter' }) // a key's name is no character: NumpadEnter, which reports Enter, is another place
+    enter.press('NumpadEnter', 'Enter')
+    expect(enter.shown()).toBe(false)
   })
   // In fullscreen the browser takes Escape to leave fullscreen, and the host
   // opens the game menu as fullscreen ends unless escape() says the radio menu
@@ -520,15 +558,44 @@ describe('the radio menu', () => {
     expect(m.shown()).toBe(true)
     expect(m.dispatched()).toEqual(['Shift+ArrowUp', 'KeyF'])
   })
-  it('offers BOGEY DOPE in single player while the bandit is up, and with no call the key does nothing', () => {
+  it('offers BOGEY DOPE in single player while the bandit is up, and with no call opens with its title alone', () => {
     expect(menu().calls()).toEqual(['BOGEY DOPE'])
-    for (const state of [{ has_enemy: false }, { bandit: { group: { visible: false } } }, { bandit: { fate: 'fire' } }, { playback: true }, { running: false }, { crashed: true }]) {
+    for (const state of [{ has_enemy: false }, { bandit: { group: { visible: false } } }, { bandit: { fate: 'fire' } }]) {
+      const m = menu()
+      m.set(state)
+      expect(m.calls(), JSON.stringify(state)).toEqual([])
+      m.press('Backslash')
+      expect(m.shown(), JSON.stringify(state)).toBe(true) // the key is seen to work, with nothing to call
+      m.tick(5)
+      expect(m.shown(), JSON.stringify(state)).toBe(true) // and stays up until closed
+      m.press('Backslash')
+      expect(m.shown(), JSON.stringify(state)).toBe(false)
+    }
+    for (const state of [{ playback: true }, { running: false }, { crashed: true }]) { // the radio out of the pilot's hands opens nothing
       const m = menu()
       m.set(state)
       expect(m.calls(), JSON.stringify(state)).toEqual([])
       m.press('Backslash')
       expect(m.shown(), JSON.stringify(state)).toBe(false)
+      if (!('playback' in state)) expect(m.dispatched(), JSON.stringify(state)).toEqual(['Backslash']) // the key not taken by a menu that cannot open
     }
+    const empty = menu() // opened with nothing to call: its keys are its own, and Enter closes it acquiring nothing
+    empty.set({ has_enemy: false })
+    empty.press('Backslash')
+    empty.press('Enter')
+    expect([empty.shown(), empty.acquired()]).toEqual([false, 0])
+    const coming = menu() // a call that comes while it is up is shown, and the menu closes once that call has gone
+    coming.set({ has_enemy: false })
+    coming.press('Backslash')
+    coming.set({ has_enemy: true })
+    expect([coming.shown(), coming.calls()]).toEqual([true, ['BOGEY DOPE']])
+    coming.set({ bandit: { fate: 'fire' } })
+    expect(coming.shown()).toBe(false)
+    const lost = menu() // the jet lost with it up, empty or not, closes it
+    lost.set({ has_enemy: false })
+    lost.press('Backslash')
+    lost.set({ crashed: true })
+    expect(lost.shown()).toBe(false)
     const m = menu()
     m.press('Backslash')
     m.set({ bandit: { fate: 'fire' } }) // the bandit goes while it is open
@@ -538,7 +605,7 @@ describe('the radio menu', () => {
   })
   it('offers no call in a match', () => {
     const multiplayer = lift('radio_calls').replace('function radio_calls', 'const calls=function')
-    const calls = new Function('MULTIPLAYER', `const playback=false, running=true, lost=()=>false, has_enemy=true, bandit={ group:{ visible:true }, fate:'' }, translate=(t)=>t, recovery_calls=()=>[{ said:'MARSHAL' }]; ${multiplayer}; return ()=>calls().map(c=>c.said);`)
+    const calls = new Function('MULTIPLAYER', `const playback=false, running=true, lost=()=>false, has_enemy=true, bandit={ group:{ visible:true }, fate:'' }, translate=(t)=>t, recovery_calls=()=>[{ said:'MARSHAL' }]; ${lift('radio_ready')}\n${multiplayer}; return ()=>calls().map(c=>c.said);`)
     expect(calls(true)()).toEqual([])
     expect(calls(false)()).toEqual(['BOGEY DOPE', 'MARSHAL'])
   })
@@ -629,7 +696,7 @@ describe('the radio menu', () => {
     expect(gone.heard()).toEqual(['701: BOGEY DOPE'])
   })
   it('is wired into the key handler, the held keys, the world step, a respawn and every view', () => {
-    expect(source).toContain('\t\tif(!radio_key(ch)&&(!playback||watching(ch))){')
+    expect(source).toContain('\t\tif(!radio_key(ch,e)&&(!playback||watching(ch))){')
     expect(source).toMatch(/addEventListener\("keyup",e=>\{ chord_up\(e\.code\); radio_held\.delete\(e\.code\); radio_held\.delete\("Shift\+"\+e\.code\);/)
     expect(source).toMatch(/addEventListener\("blur",\(\)=>\{ keys\.clear\(\); radio_held\.clear\(\);[^\n]*\},\{ signal \}\);/)
     expect(source).toMatch(/function step_world\(dt\)\{[^\n]*\n\t[^\n]*picture_watch\(\); timer_update\(\); radio_watch\(\);/)

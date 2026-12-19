@@ -645,6 +645,15 @@ describe('rebind', () => {
     expect(moved.taken).toEqual(['hook'])
   })
 
+  it('takes the radio from the key that types its character, and from no other', () => {
+    const uk = rebind({}, 'chat', 'IntlBackslash', '\\') // the key left of Z on a UK board types \
+    expect([uk.keys.radio, uk.taken]).toEqual(['None', ['radio']])
+    expect(rebind({}, 'chat', 'Backslash', '#').taken).toEqual([]) // the # in the Backslash place leaves it
+    expect(rebind({}, 'chat', 'Shift+IntlBackslash', '|').taken).toEqual([])
+    expect(rebind({}, 'chat', 'Minus').taken).toEqual(['range.up']) // an AltGr chord the tab passes no character for
+    expect(rebind({}, 'chat', 'NumpadEnter', 'Enter').taken).toEqual([]) // a key's name is no character binding: acquire keeps Enter
+  })
+
   it('names every control it unbinds, both of a pair included', () => {
     const moved = rebind({}, 'hook', 'Space')
     expect(moved.keys.fire).toBe('None')
@@ -659,7 +668,8 @@ describe('rebind', () => {
       ),
       'utf8'
     )
-    expect(settings).toMatch(/= rebind\(overrides, arming, chord\)/)
+    expect(settings).toMatch(/= rebind\(overrides, arming, chord, typed\)/)
+    expect(settings).toMatch(/const typed =\n\s+e\.altKey \|\| e\.ctrlKey \|\| e\.metaKey \|\| e\.getModifierState\('AltGraph'\) \? undefined : e\.key\n/)
     expect(settings).toMatch(/const told = next\.taken\.filter\(/) // all it took that the tab offers (keys.test.ts)
     expect(settings).toMatch(/\{ from: told, chord \}/)
     expect(settings).toMatch(/formatList\(named\.map\(/)
