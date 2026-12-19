@@ -379,13 +379,6 @@ export function local(root: THREE.Object3D): boolean {
   return alike
 }
 
-// The seated pilot's meshes (cockpit.py pilot()): his body, which a hand moves
-// out of the way, so it never hides a control from the pointer, and his head
-// (HEAD), which the seat never draws and the mirrors do (engine.ts
-// layer_own_group)
-export const HEAD = 'pilot_head'
-export const FIGURE: ReadonlySet<string> = new Set(['pilot', HEAD])
-
 // fit rigs a loaded cockpit's joints, lays its legends beside its skinned
 // panels in ink(group) and its lamps' glows on their lenses in glow(colour),
 // and a push light's legends again in glow(colour), drawn over its ink copy
@@ -396,7 +389,7 @@ export function fit(root: THREE.Object3D, points: Points, ink: (group: string) =
   const posed = rig(root, points.joints)
   const meshes: THREE.Object3D[] = []
   root.traverse((o) => {
-    if ((o as THREE.Mesh).isMesh && !FIGURE.has(o.name)) meshes.push(o)
+    if ((o as THREE.Mesh).isMesh) meshes.push(o)
   })
   const panels = root.getObjectByName('panels') as THREE.SkinnedMesh | undefined
   const laid = panels?.isSkinnedMesh ? legends(panels, points.cockpit.legends, ink) : new Map<string, THREE.SkinnedMesh>()

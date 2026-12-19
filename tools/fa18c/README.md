@@ -595,14 +595,19 @@ python3 ../texswap.py /tmp/fresh.glb ../../web/src/assets/fa18c-old.glb etc1s 15
   cleared from atlas 9: the engine builds them as geometry (`RIVETS` in engine.ts), since at three texels across
   the painted ones stretch to soft dashes.
 - **`../texswap.py`** - encodes the atlases to KTX2: UASTC for the panel atlases that carry lettering, ETC1S for
-  the rest. Its temporary files go beside the output and are removed.
+  the rest. Its temporary files go in a temporary folder of its own, outside the repository, where the build
+  sandbox may write, and are removed.
 
 ## Distant stages
 
 Builds `web/src/assets/fa18c-far.glb` and `web/src/assets/rounds-far.glb`, what the engine draws another jet and a
-flying round with once they are small on screen (engine.ts, distance stages): a merged **medium** stage from 80
-down to 8 reference pixels long (1/1080 of the view's height; 280 m to 2.8 km for the jet at normal zoom), a
-**far** silhouette from 8 to 2, then a dot; a round has its distant stage from 80 px to 2 and then only its trail.
+flying round with once they are small on screen (engine.ts, distance stages): a merged **medium** stage, a **far**
+silhouette, then a dot; a round has its distant stage and then only its trail. Each stage stands in below the size
+(reference pixels long, 1/1080 of the view's height) its model's data file names (`fa18c.json`'s `stages.medium` and
+`stages.far`, `aim9m.json`'s and `aim120c.json`'s `stages.far`), as `claude/scripts/air/stagemeasure.py` measured it
+in the game: built for 80 px down, they stand in unseen only to about 2.5 px, so the medium stage is not drawn and
+the far one only just before the dot. Measure again after building either a model or a stage, and build the game
+after.
 Both are cut from our own models in their own frames, so the engine hangs them where it hangs the models.
 
 ```
@@ -638,8 +643,8 @@ rm far-unpacked.glb rounds-unpacked.glb
   either side of the centreline, the far colours matching the airframe's; and each round on its model.
   `-v` writes `views.png` (side, top and front of each stage beside the full jet): look at it, and at the
   stages in the model viewer (`fa18c-far.glb`, with the Stores button; `rounds-far.glb`), before calling a
-  build done, and at the sizes the engine draws them (80, 32 and 8 px long) beside the full model, where a
-  stage must not change the jet's look as it switches in. `test_stages.py` holds its checks, `stages.py`'s
+  build done, and beside the full model at the sizes the engine switches them, where a stage must not change the
+  jet's look as it switches in. `test_stages.py` holds its checks, `stages.py`'s
   part ownership and its hull.
 - **gltfpack** - compresses and quantises the stages (`-cc`) and keeps their node names (`-kn`), which the
   engine finds them by. `farcheck.py` reads the unpacked file.
@@ -680,8 +685,10 @@ It builds the cockpit from `layout.panel` (#305):
   (a round one opening it down to a floor `depth` in, a deeper one walled below it, a part standing on the floor;
   an oblong one, its `size` with its ends rounded, to a floor no deeper than the plate; either with `screws` heads
   on its floor); its controls (keys,
-  buttons, knobs, toggles, dials, lenses, blocks) placed on it, unnamed ones fixed; its legends printed on the face
-  or on a control's cap. A toggle may sit in a `bezel`, its first position up (or, thrown across, left); a block or
+  buttons, knobs, toggles, rockers, dials, lenses, blocks) placed on it, unnamed ones fixed; its legends printed on
+  the face or on a control's cap. A toggle may sit in a `bezel`, its first position up (or, thrown across, left), its
+  `bushing` dark or coloured; a `rocker` is an oblong cap rocking about its middle on a shaft under the face, a
+  diamond painted along its top, its first position pressing in the end it runs toward; a block or
   a `guard` (a switch's cover, hinged on a barrel along its top or bottom edge, lifting toward the pilot) may carry
   black warning `stripes`. A `lever` stands from its pivot with a wheel, ball or T grip and swings toward the face's
   down; a `pull` handle (a T or a D-ring) slides straight out; a `vent` is an eyeball outlet; a `lamp` is a warning
@@ -738,24 +745,37 @@ It builds the cockpit from `layout.panel` (#305):
   of it). A throttle is `flown`: no grip
   ring, its drive set each frame from the engine's lever travel (`fly` in `game/cockpit.ts`).
 
-The panels' mesh wears an atlas of its own (`paint()`, `layout.panel` paint; `--draft` keeps the flat swatches and
-skips the bakes, `--cache DIR` keeps the bakes between builds, `tools/cache.py`, under a key of the faces of every mesh
-the bakes' rays meet, the lenses', screens' and combiner's with the panels', `keyed()`, which `--keys FILE` writes and
-stops, `test_cockpit.py` `KeyTest`): each face a place of its own
-(Blender's smart projection), the faces the eye sees from the seat's travel (`eyes()`, `seen()`) at full size and the
-rest at `hidden` of it across; Cycles bakes each texel's finish, place and facing, its occlusion out to `reach`
-and to `cavity`, and the normal of its faces rounded `bevel` over every edge, in tangent space (`maps()`);
-`painted()` lays each finish's measured colour over them in linear light with its grain and mottle (each noise scaled
-to the spread the photos measure), the cushions' waffle weave, dust in the hollows and on what faces up, the convex
-edges of the black, grey and cap finishes worn lighter (by the bevel's turn from the face), all shaded by the
-occlusion; `normalled()` makes the normal map, the bevel's rounded edges with the weave's pads raised; `surfaced()`
-makes the surface map (glTF's metallicRoughness, `layout.panel` paint surface), each finish's roughness and
-metalness, the worn edges rubbed smoother and the dust rougher by the shares `painted()` lays their colours by, and
-the occlusion in its red, named again as glTF's occlusionTexture. All three go into the GLB as JPEG, the mesh's
-tangents with them, and the engine's loader (`game/model.ts` `load()`) applies the normal and surface maps, and
-the occlusion where it names the surface map's image: to the reflection alone (`occlude()`), since the colour
-already holds it. The engine gives these panels the sky's reflection the glass and mirrors take, re-baked with the
-time of day (`engine.ts` `mirror_mats`). `test_cockpit.py` `PaintTest` holds the painter without Blender.
+No pilot sits in it: his body, seen from the seat, hid the consoles' controls beside him (the user, 2026-12-18). The
+exterior's figure (`figure()`, `layout.pilot`) is the exterior's alone.
+
+The panels wear atlases of their own (`paint()`, `layout.panel` paint; `--draft` keeps the flat swatches and skips
+the bakes), one a region (`regions`: the instrument panel forward of the consoles, each console with its wall and sill,
+and the rest in the panels' own `cockpit`, the seat, the stick and the floor between the consoles, `rest` a side
+where each region's is `atlas`): each piece goes whole to the first region its middle lies in
+(`regioned()`), and each region is a mesh of its own (`panels_<name>`, `divided()`) in a material of its own
+(`cockpit_<name>`), so the seat sees four atlases' texels where it saw one. `--cache DIR` keeps each region's bakes
+between builds (`tools/cache.py`), under a key of the faces of every mesh the bakes' rays meet, the other regions',
+lenses', screens' and combiner's with its own (`keyed()`, which `--keys FILE` writes for every region and stops,
+`test_cockpit.py` `KeyTest`). Each face takes a place of its own in its region's atlas (Blender's smart projection),
+each island scaled to `near` over its distance from the design eye (held at `near` and `far`, `distance`), so
+the screen gets about as many texels a pixel close by as across the cockpit, and to `hidden` of that across where
+the eye sees none of its faces from the seat's travel (`eyes()`, `seen()`, past every region's faces;
+`RegionTest`), and packed by their outlines, so the small ones nest inside the canopy bow's arcs (`AtlasTest`). Cycles bakes each texel's finish, place and facing, its occlusion out to `reach` and to `cavity`, and
+the normal of its faces rounded `bevel` over every edge, in tangent space (`maps()`); `painted()` lays each finish's
+measured colour over them in linear light with its grain and mottle (each noise scaled to the spread the photos
+measure), the cushions' waffle weave, dust in the hollows and on what faces up, and the convex edges of the black,
+grey and cap finishes worn lighter (by the bevel's turn from the face), the occlusion left out; `normalled()` makes
+the normal map, the bevel's rounded edges with the weave's pads raised; `surfaced()` makes the surface map (glTF's
+metallicRoughness, `layout.panel` paint surface, at `surface atlas` a side), each finish's roughness and metalness,
+the worn edges rubbed smoother and the dust rougher by the shares `painted()` lays their colours by, and the
+occlusion in its red, named again as glTF's occlusionTexture. All three go into the GLB as JPEG, without tangents
+(the exporter computes none over the panels' polygons; the loader takes them from the screen, `game/model.ts`
+`load()`), and `../texswap.py` encodes every one UASTC before it ships (below): ETC1S's blocks blot the grain,
+bend the bevels and band the occlusion. The engine's loader (`game/model.ts` `load()`) applies the normal and
+surface maps, and the occlusion where it names the surface map's image, which shades the sky's light and its
+reflection (`sky`, `occlude()`). The engine gives these panels the sky's reflection the glass and mirrors take,
+re-baked with the time of day (`engine.ts` `mirror_mats`). `test_cockpit.py` `PaintTest` holds the painter
+without Blender, and `AtlasTest` the shipped model's maps.
 
 The panels' mesh is shaded smooth, but across edges turning more than 46 degrees, each corner's normal weighted by
 its faces' areas (`smoothed()`, `SmoothTest`): a knob's or a dial's side shades round, while a broad face keeps
@@ -777,4 +797,8 @@ lighting group is lit by its interior lights knob in the engine: instrument pane
 a level console beside the seat. With it, `--copies N` lays N sets of them, for the cost of a whole cockpit's worth
 of joints, and `--parts` builds each control as a node of its own, the comparison. Shown in the model viewer as `fa18c-cockpit-new.glb` (with `fa18c-cockpit-new.json`; both kept out
 of git); the game flies `fa18c-cockpit.glb` and `fa18c-cockpit.json`, copied in together from one build as the
-exterior's are.
+exterior's are, the model through the encoder on the way:
+
+```
+python3 ../texswap.py OUT.glb ../../web/src/assets/fa18c-cockpit.glb uastc
+```

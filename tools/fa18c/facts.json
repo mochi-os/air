@@ -6183,6 +6183,13 @@
 				"atlas": 4096,
 				"margin": 3,
 				"hidden": 0.15,
+				"distance": {"near": 12.0, "far": 60.0},
+				"rest": 2048,
+				"regions": [
+					{"name": "panel", "station": [null, 246.6]},
+					{"name": "left", "station": [246.6, null], "buttline": [null, -9.0]},
+					{"name": "right", "station": [246.6, null], "buttline": [9.0, null]}
+				],
 				"quality": 92,
 				"head": {"travel": 3.05, "side": 4.0, "ahead": 3.0},
 				"reach": 4.0,
@@ -6193,8 +6200,8 @@
 				"mottle": {"scale": 2.0, "spread": 0.06},
 				"weave": {"finishes": ["cushion"], "pitch": 0.3, "groove": 0.3, "depth": 0.15, "bump": 0.03},
 				"dust": {"colour": [92, 89, 82], "amount": 0.18, "cavity": 0.6, "up": 0.35, "scale": 3.0},
-				"wear": {"finishes": ["black", "grey", "cap", "knob"], "colour": [110, 108, 104], "amount": 0.5, "edge": 0.29, "open": 0.85, "scale": 0.3}, "surface": {"roughness": {"black": 0.88, "grey": 0.88, "cap": 0.88, "knob": 0.5, "red": 0.5, "yellow": 0.88, "brush": 1.0, "screw": 0.35, "metal": 0.25, "cushion": 1.0, "green": 0.88, "screen": 0.2, "suit": 1.0, "webbing": 1.0, "helmet": 0.5, "visor": 0.15, "skin": 0.7}, "metalness": {"screw": 1.0, "metal": 1.0}, "worn": 0.5, "dust": 1.0, "unit": "each finish's roughness and metalness as three.js reads them (0 to 1); worn and dust: the roughness a fully rubbed edge and a fully dusted texel take, each reached by the share painted() lays its colour by", "source": "photo match", "where": "the paints, lusterless by MIL-C-8779E's scheme 5 (layout.panel finishes: FS 37038 and 36231, the 3 that leads each number FS 595's lusterless), at the 0.88 the engine lays every matte paint at (model.ts finish); the bare metal of the screw heads and the toggle switches' bats wholly metallic, reflecting the sky the engine lights the panels by (model.ts sky): the bats polished chrome, smooth (0.25), each with one saturated highlight at its tip in the photos, and the screws' plating a little rougher (0.35), bright but softer (survey 2026-12-17); the bats' glints in c30798309 (layout.panel finishes metal); the knobs' tops satin (0.5), soft small highlights and lighter knurled rims in the photos (survey 2026-12-17), the knobs' tops there catching the light along their rims where the hand turns them, and the stick's red release button there with a glint of its own", "note": "the panels' surface map (cockpit.py surfaced()), glTF's metallicRoughness image beside the paint and the normal map, so the engine lights each finish as its own: the lusterless paints matte, the bare metal polished, the knobs' tops, rubbed edges and knob rims satin and the dust matte. Estimated (standing permission, user, 2026-12-07: research exhausted, copy the old model or guess without asking): the red button's, the display glass's, the helmet's, the visor's and the skin's roughness, the fabrics' 1.0, and the rubbed edges' 0.5 (2026-12-16)"},
-				"unit": "atlas: pixels a side; margin: texels between islands; hidden: the share across an island keeps where the eye sees none of its faces; quality: the JPEG's; head: inches the eye moves from the design eye, up and down (the seat's travel), to either side and leaning forward, for what it sees; reach, cavity and bevel: inches, the occlusion's reach, the cavity's and the radius every edge is rounded to in the normal map; samples: the occlusion bakes' a texel (the bevel's a quarter); grain: its scale in inches and each finish's spread, a share of its paint; mottle: its scale in inches and spread; weave: the woven finishes, the cells' pitch in inches, the groove's width a share of it, its depth a share of the paint and the pads' height in the normal map, inches; dust: its sRGB colour, the share it reaches, the cavity's shade it fills fully at, the share on what faces up and its patches' scale in inches; wear: the finishes that wear, the colour worn to, the share it reaches, the bevel's turn from the face (one less its cosine) counted fully worn, the cavity's shade over which an edge counts as convex, and the breaks' scale in inches",
+				"wear": {"finishes": ["black", "grey", "cap", "knob"], "colour": [110, 108, 104], "amount": 0.5, "edge": 0.29, "open": 0.85, "scale": 0.3}, "surface": {"atlas": 2048, "roughness": {"black": 0.88, "grey": 0.88, "cap": 0.88, "knob": 0.5, "red": 0.5, "yellow": 0.88, "brush": 1.0, "screw": 0.35, "metal": 0.25, "cushion": 1.0, "green": 0.88, "screen": 0.2, "suit": 1.0, "webbing": 1.0, "helmet": 0.5, "visor": 0.15, "skin": 0.7}, "metalness": {"screw": 1.0, "metal": 1.0}, "worn": 0.5, "dust": 1.0, "unit": "atlas: the surface map's pixels a side, each region's; each finish's roughness and metalness as three.js reads them (0 to 1); worn and dust: the roughness a fully rubbed edge and a fully dusted texel take, each reached by the share painted() lays its colour by", "source": "photo match", "where": "the paints, lusterless by MIL-C-8779E's scheme 5 (layout.panel finishes: FS 37038 and 36231, the 3 that leads each number FS 595's lusterless), at the 0.88 the engine lays every matte paint at (model.ts finish); the bare metal of the screw heads and the toggle switches' bats wholly metallic, reflecting the sky the engine lights the panels by (model.ts sky): the bats polished chrome, smooth (0.25), each with one saturated highlight at its tip in the photos, and the screws' plating a little rougher (0.35), bright but softer (survey 2026-12-17); the bats' glints in c30798309 (layout.panel finishes metal); the knobs' tops satin (0.5), soft small highlights and lighter knurled rims in the photos (survey 2026-12-17), the knobs' tops there catching the light along their rims where the hand turns them, and the stick's red release button there with a glint of its own", "note": "the panels' surface map (cockpit.py surfaced()), glTF's metallicRoughness image beside the paint and the normal map, so the engine lights each finish as its own: the lusterless paints matte, the bare metal polished, the knobs' tops, rubbed edges and knob rims satin and the dust matte. Estimated (standing permission, user, 2026-12-07: research exhausted, copy the old model or guess without asking): the red button's, the display glass's, the helmet's, the visor's and the skin's roughness, the fabrics' 1.0, and the rubbed edges' 0.5 (2026-12-16)"},
+				"unit": "atlas: pixels a side, each region's; rest: the pixels a side of the atlas of what no region takes (material cockpit: the seat, the stick and the floor between the consoles), a small share of the faces, which a full atlas would give several times the texels the panel's get; margin: texels between islands; hidden: the share across an island keeps where the eye sees none of its faces; distance: inches from the design eye to an island's middle, its size across in the atlas going as near over that distance, held at near and far; regions: each an atlas of its own (material cockpit_<name>), taking every piece whose middle lies in its stations and buttlines ([fore or inboard, aft or outboard] inches, null open), the first that does, the rest staying in cockpit's: the panel's the instrument panel, its side panels and the pedestal, forward of the consoles' fronts (console_left_front's and console_right_front's FS 246.6), and left's and right's each console with what stands on it and its wall; quality: the JPEG's; head: inches the eye moves from the design eye, up and down (the seat's travel), to either side and leaning forward, for what it sees; reach, cavity and bevel: inches, the occlusion's reach, the cavity's and the radius every edge is rounded to in the normal map; samples: the occlusion bakes' a texel (the bevel's a quarter); grain: its scale in inches and each finish's spread, a share of its paint; mottle: its scale in inches and spread; weave: the woven finishes, the cells' pitch in inches, the groove's width a share of it, its depth a share of the paint and the pads' height in the normal map, inches; dust: its sRGB colour, the share it reaches, the cavity's shade it fills fully at, the share on what faces up and its patches' scale in inches; wear: the finishes that wear, the colour worn to, the share it reaches, the bevel's turn from the face (one less its cosine) counted fully worn, the cavity's shade over which an edge counts as convex, and the breaks' scale in inches",
 				"source": "photo match",
 				"where": "grain: c30798309 (measured only), the spread of linear luminance about a plane fitted to each box layout.panel finishes reads its black and grey in, in 4 by 4 pixel means (about 0.05 in on the panel): black 0.093 and 0.205 (the HUD control panel's face; the second box takes in legend edges), grey 0.030 and 0.068 (the instrument panel's face), the smaller of each taken; the pixel-to-pixel spread (0.13-0.25 and 0.05-0.11) is mostly the camera's noise at these levels. weave: the seat cushion's waffle in c11609676, 11.6-12.8 px a cell (the strongest frequency over three 200 by 140 px patches) beside the lap belt's webbing across it, 69 px wide, taken as 1.75 in (layout.pilot gear strap): 0.30 in",
 				"note": "the panels' atlas (#347): each finish's colour with its grain and mottle, the cushions' weave, dust in the hollows and on what faces up, the convex edges worn toward a lighter grey, the baked occlusion left out of it (the engine shades the sky's light on the panels by it, model.ts sky, and the sun's by its shadows); and a normal map, every edge rounded 0.06 in and the weave's pads raised. Estimated under the standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the mottle, dust and wear (their colours, shares and scales) and the weave's groove and depth, the photos showing dust in the panels' corners, lighter worn edges on the consoles and glareshield and the cushion's waffle but no measure of them; the head's lean either side and forward, which the game's look-around does not move but a pilot's head does"
@@ -6678,7 +6685,7 @@
 			},
 			"modules": {
 				"symbology": {
-					"corners": [[237.381, 144.256, -3.556], [237.34, 144.248, 3.844], [238.315, 139.67, 3.844], [238.356, 139.679, -3.556]],
+					"corners": [[237.381, 144.256, -3.556], [237.34, 144.248, 3.844], [238.028, 141.02, 3.844], [238.069, 141.029, -3.556]],
 					"legends": [
 						["NORM", [0.93, 1.26], 0.12],
 						["BRT", [2.06, 1.13], 0.12],
@@ -6706,7 +6713,7 @@
 						{"kind": "toggle", "name": "altitude_source", "positions": 2, "at": [3.456, 2.883], "ring": [0.29, 0.12]},
 						{"kind": "toggle", "name": "attitude_source", "positions": 3, "at": [4.596, 2.887], "ring": [0.29, 0.12]}
 					],
-					"note": "the HUD control panel under the UFC: its face the plane through its five toggles' pivots (symbology_reject, symbology_mode, video_mode, altitude_source, attitude_source, flat to 0.013 in), each control at its triangulated place (2-8 C photos each, the c116096xx series, c30798307 and the rest resected from the panel's solved points: misses at most 7 px); the knobs' tops 0.55 in proud, their radii (0.31 SYM BRT and BAL, 0.25 BLK LVL and AOA) and heights fitted as their top faces' true-size circles in c30798309 and c11609676 laid flat on the face, indexer_brightness's top triangulating 0.30 +- 0.15 in proud from 2 photos and fitting 0.55 in both flats; the plate fills the opening between the UFC's lower edge, the two DDIs' inner edges and the AMPCD's upper edge on that plane, its own edges not yet marked, deep enough (1.2 in) to close the step to the AMPCD 1 in behind it; positions: NORM/REJ 1/REJ 2, DAY/NIGHT, W/B/VID/OFF, BARO/RDR, INS/AUTO/STBY (the panel's legends); each toggle's white ring painted round its pivot (ring), lit with the legends, its radius 0.29 in: c30798309 (measured only), the ring lines' middles across each ring's middle 139-145 px apart (DAY/NIGHT 144.5, W/B 143.5, BARO/RDR 139, INS/AUTO/STBY 142) at 246-247 px/in on the face (the DAY/NIGHT and W/B pivots 2.14 in apart there, 526.5 px; BARO/RDR and INS/AUTO/STBY 1.14 in, 282 px), 0.56-0.59 in across, the chords a hair short of the diameters where a row misses a middle; NORM/REJ's ring shows at the photo's edge; the lines 4-6 px wide against the legends' strokes' 5-7, drawn in the 0.12 in legends' stroke. The knobs' pointers (pointer slot), each a black slot from near the cap's middle to its rim with a white outline painted in it (c30798309 and c11609676: SYM BRT's and BAL's 0.18 in wide on their 0.31 in caps, BLK LVL's 0.14 in on its 0.25 in, 0.57 of the radius, built from 0.05 to 0.85 of it out, its corners inside the fluted caps' grooves; the outline 0.09 in across in lines 0.025 in wide, 6-7 px, built 0.21 of the radius across its lines' middles in the 0.12 in legends' stroke, 0.018 in). SYM BRT and BAL fluted (flutes), the cap's edge toothed where it meets the side in c30798309, BLK LVL and AOA plain: the teeth 10-11 px apart along the edge (0.042 in at 250 px/in), seen at a slant, so no more than 46 round a 0.31 in cap: 40 guessed under the standing permission, each 0.025 in deep (5-7 px)"
+					"note": "the HUD control panel under the UFC: its face the plane through its five toggles' pivots (symbology_reject, symbology_mode, video_mode, altitude_source, attitude_source, flat to 0.013 in), each control at its triangulated place (2-8 C photos each, the c116096xx series, c30798307 and the rest resected from the panel's solved points: misses at most 7 px); the knobs' tops 0.55 in proud, their radii (0.31 SYM BRT and BAL, 0.25 BLK LVL and AOA) and heights fitted as their top faces' true-size circles in c30798309 and c11609676 laid flat on the face, indexer_brightness's top triangulating 0.30 +- 0.15 in proud from 2 photos and fitting 0.55 in both flats; the plate fills the opening between the UFC's lower edge and the two DDIs' inner edges on that plane, deep enough (1.2 in) to close the step to the AMPCD 1 in behind it, its lower edge 3.3 in down the face where c30798309, c11609711 and c15678052 put it (the edge's pixels cast onto the face: 3.1 to 3.6 in), above the AMPCD's top edge and clear of its HDG and CRS switches from the design eye; positions: NORM/REJ 1/REJ 2, DAY/NIGHT, W/B/VID/OFF, BARO/RDR, INS/AUTO/STBY (the panel's legends); each toggle's white ring painted round its pivot (ring), lit with the legends, its radius 0.29 in: c30798309 (measured only), the ring lines' middles across each ring's middle 139-145 px apart (DAY/NIGHT 144.5, W/B 143.5, BARO/RDR 139, INS/AUTO/STBY 142) at 246-247 px/in on the face (the DAY/NIGHT and W/B pivots 2.14 in apart there, 526.5 px; BARO/RDR and INS/AUTO/STBY 1.14 in, 282 px), 0.56-0.59 in across, the chords a hair short of the diameters where a row misses a middle; NORM/REJ's ring shows at the photo's edge; the lines 4-6 px wide against the legends' strokes' 5-7, drawn in the 0.12 in legends' stroke. The knobs' pointers (pointer slot), each a black slot from near the cap's middle to its rim with a white outline painted in it (c30798309 and c11609676: SYM BRT's and BAL's 0.18 in wide on their 0.31 in caps, BLK LVL's 0.14 in on its 0.25 in, 0.57 of the radius, built from 0.05 to 0.85 of it out, its corners inside the fluted caps' grooves; the outline 0.09 in across in lines 0.025 in wide, 6-7 px, built 0.21 of the radius across its lines' middles in the 0.12 in legends' stroke, 0.018 in). SYM BRT and BAL fluted (flutes), the cap's edge toothed where it meets the side in c30798309, BLK LVL and AOA plain: the teeth 10-11 px apart along the edge (0.042 in at 250 px/in), seen at a slant, so no more than 46 round a 0.31 in cap: 40 guessed under the standing permission, each 0.025 in deep (5-7 px)"
 				},
 				"indicator": {
 					"corners": [[235.365, 137.866, -9.756], [235.005, 137.683, -3.77], [236.97, 133.814, -3.77], [237.33, 133.996, -9.756]],
@@ -6744,8 +6751,8 @@
 					],
 					"depth": 0.25,
 					"parts": [
-						{"kind": "toggle", "name": "recorder_source", "positions": 2, "at": [0.73, 0.82], "ring": [0.29, 0.15]},
-						{"kind": "toggle", "name": "recorder_mode", "positions": 3, "at": [2.22, 0.76], "ring": [0.29, 0.14]},
+						{"kind": "toggle", "name": "recorder_source", "positions": 2, "at": [0.73, 0.82], "bushing": "red", "ring": [0.29, 0.15]},
+						{"kind": "toggle", "name": "recorder_mode", "positions": 3, "at": [2.22, 0.76], "bushing": "red", "ring": [0.29, 0.14]},
 						{"kind": "knob", "name": "indicator_brightness", "radius": 0.17, "proud": 0.4, "turn": 270, "at": [3.15, 0.85]}
 					],
 					"note": "the VIDEO RECORD panel below the IFEI, on the IFEI's plane (its MAN/OFF/AUTO toggle triangulates 0.2 in off it, c30798307 and c30798309): its outline and the HUD/RDDI toggle read off c30798309 laid flat on that plane; the US jet in c15678052 carries it elsewhere, so only the Swiss jets' marks are used The IFEI brightness knob (FO-5 23) at the panel's right end. Guessed (permission 2026-12-07): its place. Finishes (knob survey 2026-12-17): its toggles each in a white ring round a red bushing (c30798309, c15678052, c30798307), each ring 2.5 times its nearby legends' height in radius, 0.29 in at most, as the HUD panel's in c30798309 and the right console's in ppcf118_045 measure, drawn in their stroke."
@@ -6807,94 +6814,80 @@
 					"corners": [[262.0, 137.43, -16.201], [262.0, 136.575, -10.6], [278.0, 136.575, -10.6], [278.0, 137.574, -17.14]],
 					"depth": 0.25,
 					"panels": [
-						{"title": "comm", "box": [0.504, 0.03, 6.111, 6.959]},
-						{"title": "oxygen", "box": [0.089, 7.019, 6.111, 13.358]},
+						{"title": "comm", "box": [2.3, 0.03, 6.111, 4.46]},
+						{"title": "oxygen", "box": [2.3, 4.52, 6.111, 13.358]},
+						{"title": "blank", "box": [0.089, 7.63, 2.24, 13.358]},
 						{"title": "services", "box": [-0.291, 13.418, 6.111, 15.984]}
 					],
 					"parts": [
 						{"kind": "block", "at": [2.0, 14.7], "size": [1.6, 1.4], "proud": 0.6, "finish": "grey"},
 						{"kind": "button", "name": "suit_valve_test", "at": [2.0, 14.7], "radius": 0.25, "proud": 0.75},
 						{"kind": "block", "at": [4.6, 14.7], "size": [1.2, 1.2], "proud": 0.4},
-						{"kind": "toggle", "name": "radio_guard", "at": [1.749, 2.802], "positions": 3, "horizontal": true, "bezel": 0.335, "ring": [0.29, 0.117]},
-						{"kind": "toggle", "name": "radio_relay", "at": [1.782, 5.774], "positions": 3, "horizontal": true, "bezel": 0.335, "ring": [0.29, 0.117]},
-						{"kind": "toggle", "name": "landing_source", "at": [3.264, 2.101], "positions": 2, "horizontal": true, "bezel": 0.335, "ring": [0.273, 0.109]},
-						{"kind": "toggle", "name": "identification_master", "at": [5.139, 2.388], "positions": 2, "horizontal": true, "bezel": 0.335, "ring": [0.29, 0.131]},
-						{"kind": "toggle", "name": "identification_mode", "at": [5.073, 4.026], "positions": 3, "horizontal": true, "bezel": 0.256, "ring": [0.29, 0.124]},
-						{"kind": "toggle", "name": "identification_keys", "at": [5.121, 5.707], "positions": 3, "horizontal": true, "bezel": 0.335, "ring": [0.29, 0.124]},
-						{"kind": "knob", "name": "volume_navigation", "at": [1.857, 0.682], "radius": 0.37, "proud": 0.45, "skirt": [0.55, 0.08], "turn": 270, "inner": {"name": "volume_intercom", "radius": 0.24, "proud": 0.25, "flutes": [12, 0.02], "pointer": "slot"}, "flutes": [16, 0.03], "pointer": "slot"},
-						{"kind": "knob", "name": "volume_warning", "at": [3.497, 0.692], "radius": 0.37, "proud": 0.45, "skirt": [0.55, 0.08], "turn": 270, "inner": {"name": "volume_link_2", "radius": 0.24, "proud": 0.25, "flutes": [12, 0.02], "pointer": "slot"}, "flutes": [16, 0.03], "pointer": "slot"},
-						{"kind": "knob", "name": "volume_weapon", "at": [5.009, 0.707], "radius": 0.37, "proud": 0.45, "skirt": [0.55, 0.08], "turn": 270, "inner": {"name": "volume_link_1", "radius": 0.24, "proud": 0.25, "flutes": [12, 0.02], "pointer": "slot"}, "flutes": [16, 0.03], "pointer": "slot"},
-						{"kind": "block", "at": [3.455, 3.719], "size": [1.038, 0.394], "proud": 0.02},
-						{"kind": "block", "at": [3.455, 4.566], "size": [1.038, 0.393], "proud": 0.02},
-						{"kind": "button", "at": [3.038, 5.687], "radius": 0.276, "proud": 0.01, "finish": "yellow"},
-						{"kind": "toggle", "name": "oxygen_concentrator", "at": [1.599, 8.529], "positions": 2, "horizontal": true, "bezel": 0.343, "ring": [0.29, 0.117]},
-						{"kind": "knob", "name": "oxygen_flow", "radius": 0.4, "proud": 0.5, "positions": 2, "turn": 90, "at": [3.754, 8.949]},
-						{"kind": "knob", "name": "landing_channel", "radius": 0.2, "proud": 0.4, "positions": 20, "turn": 342, "at": [2.72, 4.75], "flutes": [10, 0.02], "pointer": "slot"},
-						{"kind": "knob", "name": "volume_voice", "radius": 0.25, "proud": 0.4, "turn": 270, "at": [1.8, 6.45], "flutes": [16, 0.025], "pointer": "slot"},
-						{"kind": "knob", "name": "volume_auxiliary", "radius": 0.25, "proud": 0.4, "turn": 270, "at": [3.4, 6.45], "flutes": [16, 0.025], "pointer": "slot"},
+						{"kind": "toggle", "name": "radio_guard", "at": [3.178, 3.117], "positions": 3, "horizontal": true, "bezel": 0.17, "ring": [0.22, 0.09]},
+						{"kind": "toggle", "name": "radio_relay", "at": [3.196, 4.012], "positions": 3, "horizontal": true, "bezel": 0.17, "ring": [0.22, 0.09]},
+						{"kind": "toggle", "name": "landing_source", "at": [4.118, 2.511], "positions": 2, "horizontal": true, "bezel": 0.17, "ring": [0.22, 0.09]},
+						{"kind": "toggle", "name": "identification_master", "at": [5.076, 2.69], "positions": 2, "horizontal": true, "bezel": 0.17, "ring": [0.22, 0.09]},
+						{"kind": "toggle", "name": "identification_mode", "at": [5.06, 3.512], "positions": 3, "horizontal": true, "bezel": 0.17, "ring": [0.22, 0.09]},
+						{"kind": "toggle", "name": "identification_keys", "at": [5.06, 4.212], "positions": 3, "horizontal": true, "bezel": 0.17, "ring": [0.22, 0.09]},
+						{"kind": "knob", "name": "volume_intercom", "at": [2.672, 0.348], "radius": 0.22, "proud": 0.4, "turn": 270, "flutes": [16, 0.025], "pointer": "slot"},
+						{"kind": "knob", "name": "volume_link_2", "at": [4.18, 1.633], "radius": 0.22, "proud": 0.4, "turn": 270, "flutes": [16, 0.025], "pointer": "slot"},
+						{"kind": "knob", "name": "volume_link_1", "at": [4.058, 0.778], "radius": 0.22, "proud": 0.4, "turn": 270, "flutes": [16, 0.025], "pointer": "slot"},
+						{"kind": "knob", "name": "volume_auxiliary", "at": [4.813, 0.968], "radius": 0.22, "proud": 0.4, "turn": 270, "flutes": [16, 0.025], "pointer": "slot"},
+						{"kind": "knob", "name": "volume_voice", "at": [2.852, 1.218], "radius": 0.22, "proud": 0.4, "turn": 270, "flutes": [16, 0.025], "pointer": "slot"},
+						{"kind": "knob", "name": "volume_warning", "at": [3.482, 1.357], "radius": 0.22, "proud": 0.4, "turn": 270, "flutes": [16, 0.025], "pointer": "slot"},
+						{"kind": "knob", "name": "volume_weapon", "at": [3.419, 0.518], "radius": 0.22, "proud": 0.4, "turn": 270, "flutes": [16, 0.025], "pointer": "slot"},
+						{"kind": "knob", "name": "volume_navigation", "at": [4.935, 1.823], "radius": 0.22, "proud": 0.4, "turn": 270, "flutes": [16, 0.025], "pointer": "slot"},
+						{"kind": "toggle", "name": "oxygen_concentrator", "at": [2.672, 4.935], "positions": 2, "horizontal": true, "bezel": 0.17, "ring": [0.22, 0.09]},
+						{"kind": "knob", "name": "oxygen_flow", "radius": 0.4, "proud": 0.5, "positions": 2, "turn": 90, "at": [4.15, 5.268]},
+						{"kind": "knob", "name": "landing_channel", "radius": 0.2, "proud": 0.4, "positions": 20, "turn": 342, "at": [3.889, 3.896], "flutes": [10, 0.02], "pointer": "slot"},
 						{"kind": "knob", "name": "suit_ventilation", "radius": 0.3, "proud": 0.45, "turn": 270, "at": [3.45, 14.7]}
 					],
 					"legends": [
 						["ANTI-G", [2.0, 13.75], 0.12],
 						["COMM", [4.6, 13.85], 0.12],
-						["VOL", [0.824, 1.081], 0.117, 0, 90],
-						["TCN", [1.199, 1.113], 0.109, 0, 90],
-						["ICS", [1.199, 0.128], 0.109, 0, 90],
-						["LOW", [2.481, 1.014], 0.109, 0, 90],
-						["HI", [2.481, 0.176], 0.109, 0, 90],
-						["RWR", [2.754, 1.136], 0.109, 0, 90],
-						["AUX 2", [2.808, 0.25], 0.109, 0, 90],
-						["LOW", [4.065, 1.014], 0.109, 0, 90],
-						["HI", [4.083, 0.207], 0.109, 0, 90],
-						["WPN", [4.465, 1.168], 0.109, 0, 90],
-						["AUX 1", [4.502, 0.25], 0.109, 0, 90],
-						["LOW", [5.594, 1.014], 0.109, 0, 90],
-						["HI", [5.576, 0.184], 0.109, 0, 90],
-						["COMM", [0.788, 4.231], 0.164, 0, 90],
-						["G XMT", [1.043, 2.782], 0.117, 0, 90],
-						["COMM 1", [1.261, 2.774], 0.117, 0, 90],
-						["O", [1.613, 2.184], 0.117, 0, 90],
-						["F", [1.771, 2.184], 0.117, 0, 90],
-						["F", [1.928, 2.184], 0.117, 0, 90],
-						["COMM 2", [2.31, 2.766], 0.117, 0, 90],
-						["RLY", [1.043, 5.585], 0.117, 0, 90],
-						["CIPHER", [1.261, 5.727], 0.117, 0, 90],
-						["O", [1.61, 5.168], 0.117, 0, 90],
-						["F", [1.767, 5.168], 0.117, 0, 90],
-						["F", [1.924, 5.168], 0.117, 0, 90],
-						["PLAIN", [2.262, 5.739], 0.117, 0, 90],
-						["ILS", [2.717, 2.636], 0.124, 0, 90],
-						["UFC", [2.856, 2.085], 0.109, 0, 90],
-						["MAN", [3.755, 2.124], 0.109, 0, 90],
-						["CHANNEL", [2.717, 4.065], 0.124, 0, 90],
-						["MASTER", [4.301, 2.337], 0.138, 0, 90],
-						["EMERG", [4.531, 2.341], 0.138, 0, 90],
-						["NORM", [5.623, 2.353], 0.131, 0, 90],
-						["MODE 4", [4.301, 3.963], 0.138, 0, 90],
-						["DIS/AUD", [4.531, 3.983], 0.138, 0, 90],
-						["D", [4.888, 3.483], 0.124, 0, 90],
-						["I", [5.055, 3.483], 0.124, 0, 90],
-						["S", [5.222, 3.483], 0.124, 0, 90],
-						["OFF", [5.503, 3.983], 0.124, 0, 90],
-						["IFF", [5.885, 4.01], 0.131, 0, 90],
-						["CRYPTO", [4.301, 5.695], 0.138, 0, 90],
-						["HOLD", [4.531, 5.687], 0.138, 0, 90],
-						["N", [4.877, 5.156], 0.124, 0, 90],
-						["O", [5.044, 5.156], 0.124, 0, 90],
-						["R", [5.211, 5.156], 0.124, 0, 90],
-						["M", [5.378, 5.156], 0.124, 0, 90],
-						["ZERO", [5.576, 5.695], 0.124, 0, 90],
-						["OBOGS", [0.755, 8.614], 0.174],
-						["ON", [1.07, 8.547], 0.144, 0, 90],
-						["OFF", [1.611, 8.003], 0.144, 0, 90],
-						["OXY FLOW", [3.754, 8.25], 0.14],
-						["VOX", [1.8, 6.0], 0.11],
-						["AUX", [3.4, 6.0], 0.11],
-						["VENT", [3.45, 13.85], 0.12]
+						["VENT", [3.45, 13.85], 0.12],
+						["VOL", [2.45, 0.72], 0.11, 0, 90],
+						["ICS", [2.382, 0.348], 0.08, 0, 90],
+						["WPN", [3.129, 0.518], 0.08, 0, 90],
+						["MIDS A", [3.768, 0.778], 0.08, 0, 90],
+						["AUX", [4.523, 0.968], 0.08, 0, 90],
+						["VOX", [2.562, 1.218], 0.08, 0, 90],
+						["RWR", [3.192, 1.357], 0.08, 0, 90],
+						["MIDS B", [3.89, 1.633], 0.08, 0, 90],
+						["TCN", [4.645, 1.823], 0.08, 0, 90],
+						["HOT", [3.112, 0.961], 0.08, 0, 90],
+						["MIC", [3.214, 0.922], 0.08, 0, 90],
+						["G XMT", [2.778, 3.117], 0.09, 0, 90],
+						["COMM 1", [2.888, 3.117], 0.09, 0, 90],
+						["COMM 2", [3.468, 3.117], 0.09, 0, 90],
+						["OFF", [3.187, 3.564], 0.09, 0, 90],
+						["RLY", [2.796, 4.012], 0.09, 0, 90],
+						["CIPHER", [2.906, 4.012], 0.09, 0, 90],
+						["PLAIN", [3.486, 4.012], 0.09, 0, 90],
+						["ILS", [3.61, 3.22], 0.1, 0, 90],
+						["CHANNEL", [3.62, 3.687], 0.1, 0, 90],
+						["UFC", [3.828, 2.511], 0.09, 0, 90],
+						["MAN", [4.408, 2.511], 0.09, 0, 90],
+						["MASTER", [4.676, 2.69], 0.09, 0, 90],
+						["EMER", [4.786, 2.69], 0.09, 0, 90],
+						["NORM", [5.366, 2.69], 0.09, 0, 90],
+						["MODE 4", [4.66, 3.512], 0.09, 0, 90],
+						["DIS/AUD", [4.77, 3.512], 0.09, 0, 90],
+						["DIS", [5.27, 3.212], 0.09, 0, 90],
+						["OFF", [5.35, 3.512], 0.09, 0, 90],
+						["IFF", [5.49, 3.512], 0.1, 0, 90],
+						["CRYPTO", [4.66, 4.212], 0.09, 0, 90],
+						["HOLD", [4.77, 4.212], 0.09, 0, 90],
+						["NORM", [5.31, 3.882], 0.09, 0, 90],
+						["ZERO", [5.35, 4.242], 0.09, 0, 90],
+						["OBOGS", [2.672, 4.605], 0.1],
+						["ON", [2.382, 4.935], 0.09, 0, 90],
+						["OFF", [2.962, 4.935], 0.09, 0, 90],
+						["OXY FLOW", [3.369, 5.268], 0.1, 0, 90]
 					],
-					"source": "old-model",
-					"where": "references/research/cockpit-2026-12-07-consoles: consoles.py lays the old model's plates (plates.ts PLATES, exported to plates.json, in the old model's frame, mapped onto ours by the rigid fit frame.py solves from each plate's face, 0.02 in residuals) on our faces; the knobs' places from the old model's hidden knob meshes boxed in our frame (parts.json)",
-					"note": "the left console's top aft of FS 262, level at the forward part's height to beside the headbox (FS 278); f24417612740, the one solved photo looking along it beyond the seat, reads its panels' row level, and no solved photo sees what is on them (#318). Its panels copied from the old model (references.json old-model) as its layouts lay them on its paint: COMM (G XMT, RLY, ILS UFC/MAN and channel, IFF MASTER, MODE 4, CRYPTO, the three volume knobs, the channel windows and the radiation mark) and OXYGEN (the OXYGEN switch and the liquid oxygen gauge), in its order behind FCS, each from FS 262 aft against the console's inboard edge and narrowed across to the console's width (COMM to 0.92, OXYGEN to 0.96 of the old widths); behind them to FS 278 a panel with the anti-G valve (its test button) and the communication connector, FO-5's items 9 and 11, guessed in place and size. Guessed: the panels' places, the old model's own lying 13.8 in further forward, as its front panels do against ours. Its painted rules and ticks left out. From the lower cockpit's bundle (references/research/cockpit-2026-12-06: lowbundle.py over the cockpit photos' solve with the sweep's photos), the face's corners Brought to the variants the inventory takes (OBOGS, the MIDS comm panel): the copied dual volume knobs' inner knobs are the ICS (beside TCN) and MIDS B and MIDS A volumes (the old panel's AUX 2 and AUX 1), the switch at UFC/MAN is the ILS source switch with its channel knob under CHANNEL, and the VOX and AUX volumes stand in the panel's foot; the liquid oxygen gauge gives way to OBOGS's OXY FLOW knob, the OXYGEN switch read as the OBOGS switch, and the vent suit flow knob stands on the pilot services panel. Guessed (permission 2026-12-07): every one of these places and sizes, no photo showing the panels. Finishes (knob survey 2026-12-17): the volume knobs fluted, about 16 lands, each with a black slot pointer outlined in white (c11609658, c11609592, f55289321716), ILS CHANNEL the same with about 10; XMT, RLY, ILS, IFF MASTER, MODE 4 and OBOGS each in a white ring (c11609658, c11609592), each ring 2.5 times its nearby legends' height in radius, 0.29 in at most, as the HUD panel's in c30798309 and the right console's in ppcf118_045 measure, drawn in their stroke. CRYPTO lies under the harness strap in both photos: its ring guessed under the standing permission (user, 2026-12-07) from every plain bat toggle the photos show ringed."
+					"source": "photo match",
+					"where": "the forward panels from c11609658 and c11609592 as the note gives; the services panel behind them from references/research/cockpit-2026-12-07-consoles: consoles.py lays the old model's plates (plates.ts PLATES, exported to plates.json, in the old model's frame, mapped onto ours by the rigid fit frame.py solves from each plate's face, 0.02 in residuals) on our faces; the knobs' places from the old model's hidden knob meshes boxed in our frame (parts.json)",
+					"note": "the left console's top aft of FS 262, level at the forward part's height to beside the headbox (FS 278); f24417612740, the one solved photo looking along it beyond the seat, reads its panels' row level. Its forward panels the Swiss C's (the MIDS comm panel and OBOGS) as c11609658 and c11609592 place them: c11609658's camera resected from seven controls of the forward console's ground power and APU panels as the model places them (14 px rms), the comm panel's switches and knobs cast through it onto this face, squared by the cast's 5.3 degree skew against the face's rows and moved 0.2 in aft to bring the forward volume knobs inside the panel; c11609592's view of six of those controls fitted to their places by an affine map, within 0.07 in of each, casting its legends, MODE 4, OBOGS, OXY FLOW's legend and the seam between the comm and oxygen panels (FS 266.4 to 266.6). The comm panel 3.8 in across and 4.4 in long, about half the old model's spread (RLY 0.9 in behind G XMT against 3.0, the volume knobs 0.7 in apart against 1.2), in FO-5 sheet 2's arrangement and proportions: the eight volume knobs (NATOPS 23.1.2) in two rows under VOL at its forward end, the forward row ICS, WPN, MIDS A and AUX, the aft row VOX (HOT MIC beside it), RWR, MIDS B and TCN (RWR's last letter read in both Swiss photos), each with its legend outboard of it, the forward row's inboard two, under the harness strap in c11609658, a row's step ahead of the aft row's; behind them G XMT and RLY outboard with OFF between, the ILS source switch (UFC/MAN) and the CHANNEL knob, IFF MASTER and MODE 4 inboard. CRYPTO, under the harness strap in both photos, guessed 0.7 in behind MODE 4 as FO-5 lays it, scaled by the photos' MODE 4 spacing, its ring as every plain bat toggle the photos show. The oxygen panel straight behind the comm panel, its outboard edge the comm panel's (c11609592): the OBOGS switch 0.37 in in from it with OBOGS ahead and ON and OFF either side, OXY FLOW's legend inboard of it; the OXY FLOW knob, under the oxygen hose in both photos, guessed inboard of its legend as FO-5 lays it. Outboard of them on the console's top the antenna select and MC/HYD ISOL panels (antenna and computer), a blank panel behind them. The old model's channel windows and yellow disc left out, neither photo showing them, the CHANNEL knob's numbers standing round it (c11609592, not drawn). Behind them to FS 278 a panel with the anti-G valve (its test button) and the communication connector, FO-5's items 9 and 11, guessed in place and size, and the vent suit flow knob on the pilot services panel. Its painted rules and ticks left out. From the lower cockpit's bundle (references/research/cockpit-2026-12-06: lowbundle.py over the cockpit photos' solve with the sweep's photos), the face's corners. Finishes (knob survey 2026-12-17): the volume knobs fluted, about 16 lands, each with a black slot pointer outlined in white (c11609658, c11609592, f55289321716), 0.22 in in radius (c11609592's about 35 px across beside 81 px an inch), ILS CHANNEL the same with about 10; each toggle in a white ring 0.22 in in radius, c11609592's rings 35 to 37 px across beside 63 px between ANT SEL's two switches 0.78 in apart, drawn in the legends' stroke, the legends 0.08 to 0.11 in high as c11609592 reads them."
 				},
 				"console_left_front": {
 					"corners": [[246.6, 132.502, -16.507], [246.6, 131.6, -10.6], [262.0, 136.575, -10.6], [262.0, 137.43, -16.201]],
@@ -6903,7 +6896,7 @@
 						{"kind": "toggle", "name": "fuel_dump", "positions": 2, "at": [4.382, 13.052], "ring": [0.29, 0.13]},
 						{"kind": "toggle", "name": "ground_power_external", "positions": 3, "at": [2.333, 4.648]},
 						{"kind": "button", "name": "flight_reset", "radius": 0.2, "proud": 0.2, "at": [4.184, 15.075]},
-						{"kind": "knob", "name": "fire_test", "detents": [6, 92, 184], "at": [4.924, 1.24], "radius": 0.21, "finish": "red"},
+						{"kind": "toggle", "name": "fire_test", "positions": 3, "at": [4.924, 1.24], "bushing": "red", "ring": [0.29, 0.13]},
 						{"kind": "knob", "name": "lights_formation", "radius": 0.37, "proud": 0.55, "at": [1.604, 5.84], "shape": "wedge", "pointer": "slot"},
 						{"kind": "toggle", "name": "ground_power_1", "positions": 3, "at": [2.632, 1.712]},
 						{"kind": "toggle", "name": "ground_power_2", "positions": 3, "at": [1.639, 2.552]},
@@ -6928,7 +6921,7 @@
 					"legends": [
 						["FIRE", [4.964, 0.59], 0.16],
 						["TEST A", [4.974, 0.79], 0.15],
-						["NORM", [5.404, 1.26], 0.14],
+						["NORM", [5.404, 1.26], 0.14, 0.0, -90],
 						["TEST B", [4.894, 1.72], 0.17],
 						["GND", [1.972, 0.902], 0.16],
 						["PWR", [1.962, 1.142], 0.16],
@@ -7006,7 +6999,7 @@
 						{"title": "FUEL", "box": [0.03, 11.03, 5.57, 13.97], "fasteners": [[1.29, 11.45], [4.27, 11.6], [5.42, 11.84], [3.63, 13.71], [5.21, 13.62]], "head": {"radius": 0.14}},
 						{"title": "FCS", "box": [0.03, 14.03, 5.17, 16.09], "fasteners": [[4.44, 14.41], [4.98, 14.62], [4.9, 15.64], [4.31, 15.79]], "head": {"radius": 0.11}}
 					],
-					"note": "the left console's top forward of FS 262 (GND PWR, FIRE TEST, the exterior lights, FUEL, APU, FCS): a plane through its 11 controls' points, 0.16 in rms, rising 0.32 in per inch aft and 0.15 outboard; its inner edge at BL 10.6 (the Swiss jet's ECS panel's inner corner, c11609711 and c11609730), its outer edge 0.6 in inside the exterior's skin at its height, its front at the left vertical panel's foot. The APU and ENG CRANK switches triangulate at BL -18, outside that edge (#317): built on the left wall's lower part instead (module starter). Each control at its point; the fuel tank switches left out (two photos name them the other way round). The toggles as the panel's; the knobs 0.74 in across, as BLEED AIR's (f55289467443 at 87 px per inch). From the lower cockpit's bundle (references/research/cockpit-2026-12-06: lowbundle.py over the cockpit photos' solve with the sweep's photos, 16 cameras refined with their lenses' k1 while the panel's points stay held; mark_v and mark_w's marks of the consoles' controls, mark_t and mark_u's of the pedestal's and the right vertical panel's). Its panels, the controls the bundle does not place, and the legends read off the face laid flat from f3361896761 (f55289321716 for the FCS panel) (references/research/cockpit-2026-12-06/consoles); the INTR LT-like strips beside the throttles are the quadrant's legend strips. Not on this face: APU and ENG CRANK (#317). Strap fittings lie over the FORMATION and POSITION knobs' feet and the STROBE switch in every photo. The throttle quadrant (#322; references/research/cockpit-2026-12-06/quad): mark_q's marks in seven photos cast onto this face through the solved cameras, the strips' tops 0.1 in above it (c11609676: the MAX strip's inboard wall 5 px against its 18 px width) and the brushes' level with it (the GND PWR panel's labels run up to the hair), the photos agreeing within 0.3 in across. The two legend strips 0.354 in wide (the FRICTION strip's aft corners), parallel, fitted through their screws and legends (0.031 in rms) 1.351 in apart, their legends' letters stacked along them, each upright as the panel's legends, 0.22 in apart (c11609676: MIL's letters 11 px apart at 51 px to the inch); the inboard slot's brushes filling the gap between them (its traced middle within 0.07-0.18 in in three photos), the outboard slot's 0.75 in wide (2.1 strip widths in f3361896761) beside the MAX strip (its traced middle within 0.08-0.25 in in two); the slots' forward ends where their hair stops, the inboard slot's aft end where its hair stops past the grips (f3361896761). Estimated: the strips' forward ends 0.3 in ahead of their first screws, as the FRICTION strip's aft end lies past its last; the MAX strip's aft end at the FRICTION strip's and the outboard slot's at the inboard's, both under the grips in every photo; and the friction lever's arm (0.15 in wide, 0.3 in proud) and knob (0.15 by 0.3 in, 0.5 in proud) on its root and tip (one and three photos). Its controls the contract names that the photos do not place (FO-5 4, 5, 6): the POSITION knob under its legend, the STROBE switch under its legend and the INTR WING switch beside it, the PROBE switch's guard (red, an open frame over the switch, lifting on its top edge), the T/O TRIM button in the rudder trim knob's centre, and the FCS GAIN switch's guard (the red block beside it, now its cover, lifting); the throttle friction lever (NATOPS 2.1.1.7.2, beside the right throttle) the photographed arm and knob, turning about the arm's foot over 30 deg. Guessed (permission 2026-12-07): these places (the knobs and switches at their legends), the guards' sizes and swings, and the friction lever's swing. The FIRE TEST knob's detents (TEST A, NORM, TEST B) point at their legends round it, 6, 92 and 184 deg clockwise from up. FIRE TEST's knob and its legends stand 0.6 in aft of where the bundle and the laid-flat face put them, its panel 0.6 in longer: the left vertical panel's refit (#319), which its four photos hold to a few pixels in station, laid its foot 0.65-0.8 in aft over the console's front, over the group's FIRE legend and knob, hiding the knob from every seat height; guessed (permission 2026-12-07) as the least move that shows it, 0.6 in. Finishes (knob survey 2026-12-17): FORMATION a wedge knob with a black slot pointer outlined in white down its nose (f3361896761, c11609658); FUEL DUMP and the external tank switches each in a white ring (f55289321716, f3361896761), each ring 2.5 times its nearby legends' height in radius, 0.29 in at most, as the HUD panel's in c30798309 and the right console's in ppcf118_045 measure, drawn in their stroke; the ground power switches carry red collars in hex nuts and no ring (f3361896761). STROBE and WING lie behind the throttles: their rings guessed under the standing permission (user, 2026-12-07) from every plain bat toggle the photos show ringed."
+					"note": "the left console's top forward of FS 262 (GND PWR, FIRE TEST, the exterior lights, FUEL, APU, FCS): a plane through its 11 controls' points, 0.16 in rms, rising 0.32 in per inch aft and 0.15 outboard; its inner edge at BL 10.6 (the Swiss jet's ECS panel's inner corner, c11609711 and c11609730), its outer edge 0.6 in inside the exterior's skin at its height, its front at the left vertical panel's foot. The APU and ENG CRANK switches triangulate at BL -18, outside that edge (#317): built on the left wall's lower part instead (module starter). Each control at its point; the fuel tank switches left out (two photos name them the other way round). The toggles as the panel's; the knobs 0.74 in across, as BLEED AIR's (f55289467443 at 87 px per inch). From the lower cockpit's bundle (references/research/cockpit-2026-12-06: lowbundle.py over the cockpit photos' solve with the sweep's photos, 16 cameras refined with their lenses' k1 while the panel's points stay held; mark_v and mark_w's marks of the consoles' controls, mark_t and mark_u's of the pedestal's and the right vertical panel's). Its panels, the controls the bundle does not place, and the legends read off the face laid flat from f3361896761 (f55289321716 for the FCS panel) (references/research/cockpit-2026-12-06/consoles); the INTR LT-like strips beside the throttles are the quadrant's legend strips. Not on this face: APU and ENG CRANK (#317). Strap fittings lie over the FORMATION and POSITION knobs' feet and the STROBE switch in every photo. The throttle quadrant (#322; references/research/cockpit-2026-12-06/quad): mark_q's marks in seven photos cast onto this face through the solved cameras, the strips' tops 0.1 in above it (c11609676: the MAX strip's inboard wall 5 px against its 18 px width) and the brushes' level with it (the GND PWR panel's labels run up to the hair), the photos agreeing within 0.3 in across. The two legend strips 0.354 in wide (the FRICTION strip's aft corners), parallel, fitted through their screws and legends (0.031 in rms) 1.351 in apart, their legends' letters stacked along them, each upright as the panel's legends, 0.22 in apart (c11609676: MIL's letters 11 px apart at 51 px to the inch); the inboard slot's brushes filling the gap between them (its traced middle within 0.07-0.18 in in three photos), the outboard slot's 0.75 in wide (2.1 strip widths in f3361896761) beside the MAX strip (its traced middle within 0.08-0.25 in in two); the slots' forward ends where their hair stops, the inboard slot's aft end where its hair stops past the grips (f3361896761). Estimated: the strips' forward ends 0.3 in ahead of their first screws, as the FRICTION strip's aft end lies past its last; the MAX strip's aft end at the FRICTION strip's and the outboard slot's at the inboard's, both under the grips in every photo; and the friction lever's arm (0.15 in wide, 0.3 in proud) and knob (0.15 by 0.3 in, 0.5 in proud) on its root and tip (one and three photos). Its controls the contract names that the photos do not place (FO-5 4, 5, 6): the POSITION knob under its legend, the STROBE switch under its legend and the INTR WING switch beside it, the PROBE switch's guard (red, an open frame over the switch, lifting on its top edge), the T/O TRIM button in the rudder trim knob's centre, and the FCS GAIN switch's guard (the red block beside it, now its cover, lifting); the throttle friction lever (NATOPS 2.1.1.7.2, beside the right throttle) the photographed arm and knob, turning about the arm's foot over 30 deg. Guessed (permission 2026-12-07): these places (the knobs and switches at their legends), the guards' sizes and swings, and the friction lever's swing. The FIRE TEST switch a three-position bat toggle on a red bushing in a white ring (f3361896761, f55289321716), thrown forward to TEST A and aft to TEST B and sprung back to NORM between them, NORM's legend reading down the panel beside it. FIRE TEST's switch and its legends stand 0.6 in aft of where the bundle and the laid-flat face put them, its panel 0.6 in longer: the left vertical panel's refit (#319), which its four photos hold to a few pixels in station, laid its foot 0.65-0.8 in aft over the console's front, over the group's FIRE legend and switch, hiding the switch from every seat height; guessed (permission 2026-12-07) as the least move that shows it, 0.6 in. Finishes (knob survey 2026-12-17): FORMATION a wedge knob with a black slot pointer outlined in white down its nose (f3361896761, c11609658); FUEL DUMP and the external tank switches each in a white ring (f55289321716, f3361896761), each ring 2.5 times its nearby legends' height in radius, 0.29 in at most, as the HUD panel's in c30798309 and the right console's in ppcf118_045 measure, drawn in their stroke; the ground power switches carry red collars in hex nuts and no ring (f3361896761). STROBE and WING lie behind the throttles: their rings guessed under the standing permission (user, 2026-12-07) from every plain bat toggle the photos show ringed."
 				},
 				"console_right_aft": {
 					"corners": [[262.0, 138.157, 10.6], [262.0, 137.857, 16.132], [278.0, 137.806, 17.072], [278.0, 138.157, 10.6]],
@@ -7096,55 +7089,53 @@
 					"note": "the right console's top aft of FS 262, level at the forward part's height to beside the headbox (FS 278), as the left's; no solved photo sees what is on it (#318). Its panels copied from the old model (references.json old-model) as its layouts lay them on its paint: the KY-58 (MODE, FILL and POWER knobs from its hidden knob meshes, its VOLUME knob under its legend where the old model has none), FO-5's fixed panel behind it (the numbered recesses, BATT INSTL and AUDIO IN) and the AMAC panel (its switches' bushings, FCTN SEL and the radiation marks), in its order behind the sensor panel, each from FS 262 aft against the console's inboard edge and narrowed across where the console is narrower (the KY-58 to 0.88); a blank panel behind them to FS 278 where FO-5 has the goggle stowage, the map case and the utility light. Guessed: the panels' places, the old model's own lying 14.1 in further forward, as its front panels do against ours. Its painted rules and ticks left out. From the lower cockpit's bundle (references/research/cockpit-2026-12-06: lowbundle.py over the cockpit photos' solve with the sweep's photos), the face's corners The copied AMAC panel's controls named for the contract's AMAC switches (FO-5 4: each side's AIR/GND, ON/OFF and FF/RET, the RELEASE CONSENT lights as the yellow buttons, CMD SEL the knob), with a STA SEL knob added; the KY-58 fill knob pulls out to reach its Z positions. The KY-58 knobs' detents are read off the legends round them: MODE's P, C, LD and RV, FILL's Z 1-5, 1 to 6 and Z ALL, POWER's OFF, ON and TD. Guessed (permission 2026-12-07): which copied control is which, the STA SEL knob's place and the CMD SEL knob's 90 deg sweep over the contract's four positions (OFF, MON, SAFE, ARM CONSENT), the old model's panel being an earlier layout than the contract's. The only photos of a Hornet's front cockpit aft of the sensor panel (ppcf118_044 and _045, CF-18B 188903; helpers 2026-12-08) show there a plate with screws and no controls, about two thirds of the sensor panel's length, where the US jet carries the KY-58; none of a US jet's aft console panels is in the sweep, so they stay as copied. Finishes: the knob survey (2026-12-17) found this console in no photo (a blank plate on the CF-18B in ppcf118_044 and ppcf118_045, the seat over it elsewhere): its toggles' rings guessed under the standing permission (user, 2026-12-07) from every plain bat toggle the photos show ringed, each ring 2.5 times its nearby legends' height in radius, 0.29 in at most, as the HUD panel's in c30798309 and the right console's in ppcf118_045 measure, drawn in their stroke."
 				},
 				"antenna": {
-					"corners": [[264.528, 139.832, -15.772], [264.503, 137.64, -16.232], [269.22, 137.639, -16.486], [269.245, 139.832, -16.026]],
+					"corners": [[262.773, 137.334, -15.573], [262.773, 137.162, -14.446], [264.953, 137.162, -14.446], [264.953, 137.334, -15.573]],
 					"depth": 0.2,
 					"parts": [
-						{"kind": "toggle", "name": "antenna_identification", "at": [1.346, 1.413], "positions": 3, "horizontal": true, "bezel": 0.343, "ring": [0.29, 0.126]},
-						{"kind": "toggle", "name": "antenna_radio", "at": [1.346, 3.409], "positions": 3, "horizontal": true, "bezel": 0.343, "ring": [0.29, 0.126]}
+						{"kind": "toggle", "name": "antenna_identification", "at": [0.663, 0.7], "positions": 3, "horizontal": true, "bezel": 0.17, "ring": [0.22, 0.09]},
+						{"kind": "toggle", "name": "antenna_radio", "at": [0.661, 1.483], "positions": 3, "horizontal": true, "bezel": 0.17, "ring": [0.22, 0.09]}
 					],
 					"legends": [
-						["ANT SEL", [0.201, 2.378], 0.157, 0, 90],
-						["IFF", [0.516, 1.417], 0.138, 0, 90],
-						["UPPER", [0.843, 1.358], 0.126, 0, 90],
-						["LOWER", [1.827, 1.358], 0.126, 0, 90],
-						["B", [1.064, 0.815], 0.126, 0, 90],
-						["O", [1.234, 0.815], 0.126, 0, 90],
-						["T", [1.404, 0.815], 0.126, 0, 90],
-						["H", [1.574, 0.815], 0.126, 0, 90],
-						["COMM 1", [0.516, 3.441], 0.138, 0, 90],
-						["UPPER", [0.843, 3.429], 0.126, 0, 90],
-						["LOWER", [1.827, 3.406], 0.126, 0, 90],
-						["A", [1.064, 2.878], 0.126, 0, 90],
-						["U", [1.234, 2.878], 0.126, 0, 90],
-						["T", [1.404, 2.878], 0.126, 0, 90],
-						["O", [1.574, 2.878], 0.126, 0, 90]
+						["ANT SEL", [0.16, 1.09], 0.11, 0, 90],
+						["IFF", [0.283, 0.7], 0.09, 0, 90],
+						["UPPER", [0.383, 0.7], 0.09, 0, 90],
+						["LOWER", [0.943, 0.7], 0.09, 0, 90],
+						["B", [0.513, 0.43], 0.08, 0, 90],
+						["O", [0.613, 0.43], 0.08, 0, 90],
+						["T", [0.713, 0.43], 0.08, 0, 90],
+						["H", [0.813, 0.43], 0.08, 0, 90],
+						["COMM 1", [0.281, 1.483], 0.09, 0, 90],
+						["UPPER", [0.381, 1.483], 0.09, 0, 90],
+						["LOWER", [0.941, 1.483], 0.09, 0, 90],
+						["A", [0.511, 1.213], 0.08, 0, 90],
+						["U", [0.611, 1.213], 0.08, 0, 90],
+						["T", [0.711, 1.213], 0.08, 0, 90],
+						["O", [0.811, 1.213], 0.08, 0, 90]
 					],
-					"source": "old-model",
-					"where": "references/research/cockpit-2026-12-07-consoles: consoles.py lays the old model's plates (plates.ts PLATES, exported to plates.json, in the old model's frame, mapped onto ours by the rigid fit frame.py solves from each plate's face, 0.02 in residuals) on our faces; the knobs' places from the old model's hidden knob meshes boxed in our frame (parts.json)",
-					"note": "the antenna select panel (FO-5 sheet 2 item 13: ANT SEL, COMM 1 and IFF, UPPER, AUTO or BOTH, LOWER), copied from the old model (references.json old-model) as its layouts lay it, on the left wall's lower part 0.1 in above the console's edge: the old model's ledge outboard of the console lies outside our exterior's skin (#317). Guessed: its place on the wall, its stations the old model's 13.8 in aft, as the front console's panels lie against the old model's, and turned about the fore and aft axis to face out of the wall Finishes (knob survey 2026-12-17): its toggles each in a white ring (c11609658, c11609592), each ring 2.5 times its nearby legends' height in radius, 0.29 in at most, as the HUD panel's in c30798309 and the right console's in ppcf118_045 measure, drawn in their stroke."
+					"source": "photo match",
+					"note": "the antenna select panel (FO-5 sheet 2 item 13: ANT SEL, COMM 1 and IFF, UPPER, AUTO or BOTH, LOWER), a plate lying in the console's top outboard of the comm panel and flush with its panels, as c11609658 and c11609592 show it: its two switches where c11609658's cast puts them on the console's face (console_left_aft's note), IFF 0.78 in ahead of COMM 1 (FS 263.5 and 264.3), both at BL -14.9, 1.4 in in from the console's outboard edge, c11609592's affine placing them within 0.07 in of it; its legends where c11609592 reads them, ANT SEL outboard, each switch's name and UPPER outboard of it, LOWER inboard, AUTO and BOTH ahead; the plate 1.14 in across and 2.18 in long round them, its edges 0.7 in ahead of IFF and behind COMM 1 and 0.12 in short of the comm panel, as FO-5 proportions it. Finishes: its toggles each in a white ring 0.22 in in radius, c11609592's rings 35 to 37 px across beside 63 px between the two switches, drawn in the legends' stroke."
 				},
 				"computer": {
-					"corners": [[270.837, 139.359, -16.173], [270.804, 137.638, -16.593], [275.404, 137.637, -16.95], [275.437, 139.358, -16.531]],
+					"corners": [[266.693, 137.351, -15.682], [266.693, 137.17, -14.496], [269.563, 137.17, -14.496], [269.563, 137.351, -15.682]],
 					"depth": 0.2,
 					"parts": [
-						{"kind": "toggle", "name": "hydraulic_isolate", "at": [1.091, 1.051], "positions": 2, "horizontal": true, "bezel": 0.343, "ring": [0.29, 0.138]},
-						{"kind": "toggle", "name": "computer_power", "at": [1.091, 3.508], "positions": 3, "horizontal": true, "bezel": 0.343, "ring": [0.29, 0.138]}
+						{"kind": "toggle", "name": "hydraulic_isolate", "at": [0.631, 0.618], "positions": 2, "horizontal": true, "bezel": 0.17, "ring": [0.22, 0.09]},
+						{"kind": "toggle", "name": "computer_power", "at": [0.702, 2.21], "positions": 3, "horizontal": true, "bezel": 0.17, "ring": [0.22, 0.09]}
 					],
 					"legends": [
-						["HYD ISOL", [0.236, 1.055], 0.138, 0, 90],
-						["ORIDE", [0.563, 1.016], 0.138, 0, 90],
-						["NORM", [1.555, 1.016], 0.138, 0, 90],
-						["N", [0.756, 3.0], 0.138, 0, 90],
-						["O", [0.942, 3.0], 0.138, 0, 90],
-						["R", [1.128, 3.0], 0.138, 0, 90],
-						["M", [1.314, 3.0], 0.138, 0, 90],
-						["MC", [0.236, 3.449], 0.138, 0, 90],
-						["1 OFF", [0.587, 3.457], 0.138, 0, 90],
-						["2 OFF", [1.555, 3.472], 0.138, 0, 90]
+						["HYD ISOL", [0.241, 0.618], 0.1, 0, 90],
+						["ORIDE", [0.351, 0.618], 0.09, 0, 90],
+						["NORM", [0.911, 0.618], 0.09, 0, 90],
+						["MC", [0.212, 2.21], 0.1, 0, 90],
+						["1 OFF", [0.422, 2.21], 0.09, 0, 90],
+						["2 OFF", [0.982, 2.21], 0.09, 0, 90],
+						["N", [0.552, 1.94], 0.08, 0, 90],
+						["O", [0.652, 1.94], 0.08, 0, 90],
+						["R", [0.752, 1.94], 0.08, 0, 90],
+						["M", [0.852, 1.94], 0.08, 0, 90]
 					],
-					"source": "old-model",
-					"where": "references/research/cockpit-2026-12-07-consoles: consoles.py lays the old model's plates (plates.ts PLATES, exported to plates.json, in the old model's frame, mapped onto ours by the rigid fit frame.py solves from each plate's face, 0.02 in residuals) on our faces; the knobs' places from the old model's hidden knob meshes boxed in our frame (parts.json)",
-					"note": "the mission computer and hydraulic isolate panel (FO-5 sheet 2 item 12: MC 1 OFF, NORM, 2 OFF; HYD ISOL ORIDE, NORM), copied from the old model (references.json old-model) as its layouts lay it, on the left wall's lower part behind the antenna select panel, as antenna's note says. Guessed: its place on the wall, its stations the old model's 13.8 in aft Finishes (knob survey 2026-12-17): its toggles each in a white ring (c11609592), each ring 2.5 times its nearby legends' height in radius, 0.29 in at most, as the HUD panel's in c30798309 and the right console's in ppcf118_045 measure, drawn in their stroke."
+					"source": "photo match",
+					"note": "the mission computer and hydraulic isolate panel (FO-5 sheet 2 item 12: MC 1 OFF, NORM, 2 OFF; HYD ISOL ORIDE, NORM), a plate lying in the console's top outboard of the oxygen panel and flush with its panels, behind the antenna select panel, as c11609592 shows it: HYD ISOL at FS 267.3 and BL -15.1, the mean of c11609592's affine (FS 267.4) and c11609658's cast (FS 267.2), 0.26 in apart; MC 1.6 in behind it at FS 268.9 and BL -15.0, c11609592's alone, MC behind HYD ISOL as FO-5 lays them; their legends where c11609592 reads them, each switch's name and ORIDE or 1 OFF outboard of it, NORM or 2 OFF inboard, MC's NORM ahead; the plate 1.2 in across and 2.87 in long round them, its edges 0.62 in ahead of HYD ISOL and 0.66 in behind MC, as FO-5 proportions it. Finishes: its toggles each in a white ring 0.22 in in radius, as the antenna select panel's, drawn in the legends' stroke."
 				},
 				"generator": {
 					"corners": [[258.125, 137.652, -15.934], [257.001, 137.289, -15.949], [257.383, 136.12, -16.224], [258.507, 136.483, -16.209]],
@@ -7306,17 +7297,14 @@
 					"note": "the ECM dispenser button (FO-5 sheet 2 item 16), red on the left wall (f24417612740's catalogue note). Guessed: its place on the wall and its size, no photo showing it (references/research/cockpit-2026-12-07-consoles fittings.py)"
 				},
 				"crank": {
-					"corners": [[256.506, 143.416, -14.876], [252.006, 141.893, -14.588], [252.006, 139.754, -15.105], [256.506, 141.258, -15.304]],
+					"corners": [[255.907, 144.922, -14.498], [253.407, 143.75, -14.382], [253.407, 141.216, -14.961], [255.907, 142.375, -15.019]],
 					"depth": 0.2,
 					"parts": [
-						{"kind": "knob", "name": "canopy_crank", "at": [3.3, 1.1], "radius": 0.45, "proud": 0.5, "skirt": [0.65, 0.1], "crank": {"name": "canopy_crank_handle", "length": 1.2, "radius": 0.15, "grip": 0.6}},
-						{"kind": "block", "at": [1.3, 1.1], "size": [1.6, 0.5], "proud": 0.3, "finish": "grey", "show": {"name": "canopy_crank_stowed", "shown": true}}
-					],
-					"legends": [
-						["CANOPY", [3.3, 0.25], 0.12]
+						{"kind": "knob", "name": "canopy_crank", "at": [1.25, 0.75], "radius": 0.45, "proud": 0.5, "skirt": [0.65, 0.1], "crank": {"name": "canopy_crank_handle", "length": 1.2, "radius": 0.15, "grip": 0.6}},
+						{"kind": "block", "at": [1.25, 1.95], "size": [1.6, 0.5], "proud": 0.3, "finish": "grey", "show": {"name": "canopy_crank_stowed", "shown": true}}
 					],
 					"source": "photo match",
-					"note": "the internal manual canopy handcrank (NATOPS 2.15.1.1.3: under the left canopy sill, its handle unstowed from a clip and socket and set in the crank socket above): the socket a knob turned smooth, the stowed handle a block. Guessed: its place on the wall and its size, no photo showing it (references/research/cockpit-2026-12-07-consoles fittings.py) The handle shows in the socket only when fitted (canopy_crank_handle, riding the crank) and in its clip only when stowed (canopy_crank_stowed), each a show joint. Guessed (permission 2026-12-07): the fitted handle's arm length and grip."
+					"note": "the internal manual canopy handcrank (NATOPS 2.15.1.1.3: under the left canopy sill, its handle unstowed from a clip and socket and set in the crank socket above): the socket a knob turned smooth, the stowed handle a block. Its place the handle's stowage clip's, under the sill from FS 253.4 to 255.9 and 2.6 in down the wall, aft of the equipment placard and forward of the LAUNCH BAR breaker, as f3361896761 and f24417612740 put it (the clip's edges' pixels cast onto the wall: FS 252.5 to 255.8, its top at the sill's lower edge, its foot at WL 140.9 to 142.5), the cable NATOPS names hanging from it in f3361896761; the socket within it over the stowed handle as NATOPS words it, its own place there unseen. The handle shows in the socket only when fitted (canopy_crank_handle, riding the crank) and in its clip only when stowed (canopy_crank_stowed), each a show joint. Guessed (permission 2026-12-07): the fitted handle's arm length and grip."
 				},
 				"breakers_left": {
 					"corners": [[264.001, 145.391, -14.674], [258.001, 144.106, -14.816], [258.001, 142.142, -15.194], [264.001, 143.429, -15.061]],
@@ -7376,18 +7364,21 @@
 					"note": "the OBOGS monitor (FO-5 sheet 2 item 22): its electronic BIT button and its plunger lock. Guessed: its place on the wall and its size, no photo showing it (references/research/cockpit-2026-12-07-consoles fittings.py) The plunger lock turns on the pneumatic BIT plunger, pressed in and held (oxygen_monitor_plunger, its lock riding it)."
 				},
 				"canopy_switch": {
-					"corners": [[250.007, 141.14, 14.443], [253.507, 142.429, 14.699], [253.507, 140.089, 15.232], [250.007, 138.819, 15.055]],
+					"corners": [[249.108, 141.796, 14.118], [253.308, 143.702, 14.377], [253.308, 141.557, 14.869], [249.108, 139.674, 14.698]],
 					"depth": 0.2,
 					"parts": [
-						{"kind": "block", "at": [1.75, 1.2], "size": [3.0, 2.0], "proud": 0.6, "finish": "black"},
-						{"kind": "toggle", "name": "canopy_switch", "at": [1.75, 1.3], "positions": 3, "length": 0.7, "bezel": 0.32, "ring": [0.29, 0.12]}
+						{"kind": "block", "at": [2.1, 1.1], "size": [4.2, 2.2], "proud": 0.45, "finish": "grey"},
+						{"kind": "block", "at": [1.025, 1.075], "size": [1.35, 1.95], "proud": 0.47, "finish": "black"},
+						{"kind": "toggle", "name": "canopy_switch", "at": [0.22, 0.9], "positions": 3, "length": 0.7, "sunk": -0.45}
 					],
 					"legends": [
-						["OPEN", [1.75, 0.35], 0.12],
-						["CLOSE", [1.75, 2.15], 0.12]
+						["OPEN", [0.6, 0.37], 0.15, 0.47],
+						["HOLD", [0.69, 0.9], 0.15, 0.47],
+						["CLOSE", [0.75, 1.35], 0.15, 0.47],
+						["CANOPY", [1.04, 1.82], 0.2, 0.47]
 					],
 					"source": "photo match",
-					"note": "the internal canopy switch's box (NATOPS 2.15.1.1.1: OPEN, HOLD and CLOSE; the armpit camera aft of it, 2.13.9). Guessed: its place on the wall and its size, no photo showing it (references/research/cockpit-2026-12-07-consoles fittings.py) Finishes: the knob survey (2026-12-17) found its switch in no photo: its ring guessed under the standing permission (user, 2026-12-07) from every plain bat toggle the photos show ringed, each ring 2.5 times its nearby legends' height in radius, 0.29 in at most, as the HUD panel's in c30798309 and the right console's in ppcf118_045 measure, drawn in their stroke."
+					"note": "the internal canopy switch's box (NATOPS 2.15.1.1.1: OPEN, HOLD and CLOSE; the armpit camera aft of it, 2.13.9), tucked under the right sill from FS 249.1 to 253.3 and 2.2 in down the wall as f5540697267 puts it (its edges' pixels cast onto the wall: its forward end FS 249.1, its aft end 253.3, its top under the sill's lower edge, its lower edge WL 139.6 to 141.4), c1715390 and ppcf118_045 showing it there too, the sill's lower edge meeting its face. A grey box standing 0.5 in off the wall, as c1715390 sees its aft end from behind (9 to 10 px deep beside 104 px for 3.9 in of its length). Its black plate on the face's forward part (f5540697267, c1715390) carries OPEN, HOLD and CLOSE and under them CANOPY, on the box and not the wall under it (the CF-188's plate in ppcf118_045 carries no CANOPY), each set and sized from its pixels cast onto the face; the switch at the box's forward end beside the plate, level with HOLD, where both photos show its ribbed lever, a plain bat standing for that lever, whose own shape no photo shows."
 				},
 				"video_camera": {
 					"corners": [[254.006, 142.612, 14.732], [255.806, 143.271, 14.823], [255.806, 141.899, 15.104], [254.006, 141.246, 15.037]],
@@ -7480,8 +7471,8 @@
 						{"kind": "knob", "name": "lights_flood", "radius": 0.3, "proud": 0.55, "at": [3.907, 6.801], "finish": "cap", "shape": "wedge", "pointer": "slot"},
 						{"kind": "knob", "name": "lights_instrument", "radius": 0.3, "proud": 0.55, "at": [2.347, 6.89], "finish": "cap", "shape": "wedge", "pointer": "slot"},
 						{"kind": "toggle", "name": "generator_left", "positions": 2, "at": [0.956, 2.036], "ring": [0.29, 0.14]},
-						{"kind": "toggle", "name": "sensor_tracker", "positions": 2, "at": [4.135, 9.751], "finish": "red"},
-						{"kind": "toggle", "name": "sensor_laser", "positions": 2, "at": [2.771, 9.764]},
+						{"kind": "toggle", "name": "sensor_tracker", "positions": 2, "at": [4.135, 9.751], "bushing": "red"},
+						{"kind": "toggle", "name": "sensor_laser", "positions": 2, "at": [2.771, 9.764], "bushing": "red"},
 						{"kind": "toggle", "name": "environment_mode", "positions": 3, "at": [0.808, 4.479], "ring": [0.29, 0.13]},
 						{"kind": "toggle", "name": "ice_pitot", "positions": 2, "at": [0.755, 5.854], "ring": [0.29, 0.13]},
 						{"kind": "toggle", "name": "generator_right", "positions": 2, "at": [4.502, 1.565], "ring": [0.29, 0.12]},
@@ -7784,26 +7775,23 @@
 					"note": "the UFC: its windows' glass (the scratchpad, the five option windows and the two channel windows) drawn on the plate's face, 0.02 in proud, as the IFEI's are: the plate as built cannot cut their openings. Its body 6 in deep behind the face, guessed: no photo or source sees behind it; as a thin plate its top edge left a slot under the HUD's camera box through which the eye saw the inside of the nose (#346) Each channel knob pulls out while held (upfront_channel_pull_1, _2, the knob riding it). Finishes (knob survey 2026-12-17): BRT, VOL 1 and VOL 2 fluted, about 10 lands, a black notch inside the rim holding a white arrow (nasaED06-0075-11, dvids1056138, f55289467443); the channel knobs finely knurled with no pointer (dvids1056138, nasaED08-0252-10); ADF's toggle in a white ring (nasaED08-0252-10, nasaED06-0075-11), each ring 2.5 times its nearby legends' height in radius, 0.29 in at most, as the HUD panel's in c30798309 and the right console's in ppcf118_045 measure, drawn in their stroke."
 				},
 				"display_centre": {
-					"note": "The HDG and CRS switches each turn left or right from upright and spring back to it (NATOPS 2.13.4.9 and 2.13.4.10: held to slew the course or heading), 30 deg either way as built; the middle under their legends.",
+					"note": "The HDG and CRS switches bat toggles, each on a red bushing in a white ring (f211307031, c30798309, c30798307, f55289467443), thrown left or right from upright and sprung back to it (NATOPS 2.13.4.9 and 2.13.4.10: held to slew the course or heading), the middle under their legends. The housing's top edge 0.35 in above those legends' middles (c11609676, c11609711 and c30798309, cast onto the face: 0.19 to 0.6 in), the HUD control panel's lower edge clearing it. The four corner controls (NATOPS 2.13.4.6: four momentary rocker switches) grey rockers 0.36 by 0.6 in with a diamond painted end to end (f211307031, c30798309: 121 px to the inch by the top row's buttons, 0.74 in apart), pressed in at either end and sprung back level; the top two lie along the window's top corners, cut 0.75 in along each edge (c30798309), at 45 deg, the lower two upright. The legends a US C's (f211307031, c15678052): NGT and DAY at the top left rocker's lower and upper ends, its first position pressing the NGT end (the night range), SYM above the top right rocker, GAIN and CONT between the lower rockers and the bottom row, OFF and BRT either side of the off and brightness knob in the upper middle (NATOPS 2.13.4.6.1: the upper centre), each set from the part it names as f211307031 sets it (its pixels cast onto the face), 0.12 in high. Guessed under the standing permission (user, 2026-12-07): the rockers' height (0.15 in proud) and tilt (12 deg either way), no photo showing either.",
 					"depth": 0.3,
 					"recess": 0.15,
-					"corners": [[237.399, 139.479, -3.215], [237.3, 139.41, 3.484], [241.301, 133.606, 3.484], [241.4, 133.674, -3.215]],
+					"corners": [[237.2, 139.767, -3.215], [237.101, 139.698, 3.484], [241.301, 133.606, 3.484], [241.4, 133.674, -3.215]],
 					"legends": [
-						["HDG", [0.26, -0.03], 0.16],
-						["CRS", [6.61, -0.03], 0.16],
-						["N", [1.34, 0.64], 0.13],
-						["G", [1.34, 0.79], 0.13],
-						["T", [1.34, 0.93], 0.13],
-						["OFF", [0.57, 1.63], 0.14],
-						["D", [5.44, 0.66], 0.13],
-						["A", [5.44, 0.8], 0.13],
-						["Y", [5.44, 0.93], 0.13],
-						["AUT", [6.24, 1.67], 0.13],
-						["B", [0.82, 6.17], 0.15],
-						["R", [0.82, 6.36], 0.15],
-						["T", [0.82, 6.55], 0.15]
+						["HDG", [0.26, 0.32], 0.16],
+						["CRS", [6.61, 0.32], 0.16],
+						["NGT", [0.46, 1.84], 0.12],
+						["DAY", [1.48, 1.2], 0.12],
+						["OFF", [2.81, 0.59], 0.12],
+						["BRT", [3.82, 0.57], 0.12],
+						["SYM", [5.25, 1.21], 0.12],
+						["GAIN", [1.1, 6.85], 0.12],
+						["CONT", [5.6, 6.85], 0.12]
 					],
-					"window": [0.8, 1.05, 5.9, 6.22],
+					"window": [0.8, 1.4, 5.9, 6.57],
+					"cut": 0.75,
 					"parts": [
 						{
 							"kind": "key",
@@ -7812,7 +7800,7 @@
 							"size": [0.32, 0.3],
 							"proud": 0.15,
 							"travel": 0.06,
-							"at": [1.872, 0.587]
+							"at": [1.872, 0.937]
 						},
 						{
 							"kind": "key",
@@ -7821,7 +7809,7 @@
 							"size": [0.32, 0.3],
 							"proud": 0.15,
 							"travel": 0.06,
-							"at": [1.893, 6.6]
+							"at": [1.893, 6.95]
 						},
 						{
 							"kind": "key",
@@ -7830,7 +7818,7 @@
 							"size": [0.32, 0.3],
 							"proud": 0.15,
 							"travel": 0.06,
-							"at": [2.613, 0.614]
+							"at": [2.613, 0.964]
 						},
 						{
 							"kind": "key",
@@ -7839,7 +7827,7 @@
 							"size": [0.32, 0.3],
 							"proud": 0.15,
 							"travel": 0.06,
-							"at": [2.653, 6.614]
+							"at": [2.653, 6.964]
 						},
 						{
 							"kind": "key",
@@ -7848,7 +7836,7 @@
 							"size": [0.32, 0.3],
 							"proud": 0.15,
 							"travel": 0.06,
-							"at": [3.343, 0.619]
+							"at": [3.343, 0.969]
 						},
 						{
 							"kind": "key",
@@ -7857,7 +7845,7 @@
 							"size": [0.32, 0.3],
 							"proud": 0.15,
 							"travel": 0.06,
-							"at": [3.394, 6.627]
+							"at": [3.394, 6.977]
 						},
 						{
 							"kind": "key",
@@ -7866,7 +7854,7 @@
 							"size": [0.32, 0.3],
 							"proud": 0.15,
 							"travel": 0.06,
-							"at": [4.084, 0.633]
+							"at": [4.084, 0.983]
 						},
 						{
 							"kind": "key",
@@ -7875,7 +7863,7 @@
 							"size": [0.32, 0.3],
 							"proud": 0.15,
 							"travel": 0.06,
-							"at": [4.143, 6.636]
+							"at": [4.143, 6.986]
 						},
 						{
 							"kind": "key",
@@ -7884,7 +7872,7 @@
 							"size": [0.32, 0.3],
 							"proud": 0.15,
 							"travel": 0.06,
-							"at": [4.822, 0.634]
+							"at": [4.822, 0.984]
 						},
 						{
 							"kind": "key",
@@ -7893,7 +7881,7 @@
 							"size": [0.32, 0.3],
 							"proud": 0.15,
 							"travel": 0.06,
-							"at": [4.883, 6.661]
+							"at": [4.883, 7.011]
 						},
 						{
 							"kind": "key",
@@ -7902,7 +7890,7 @@
 							"size": [0.32, 0.3],
 							"proud": 0.15,
 							"travel": 0.06,
-							"at": [0.411, 5.243]
+							"at": [0.411, 5.593]
 						},
 						{
 							"kind": "key",
@@ -7911,7 +7899,7 @@
 							"size": [0.32, 0.3],
 							"proud": 0.15,
 							"travel": 0.06,
-							"at": [0.445, 4.493]
+							"at": [0.445, 4.843]
 						},
 						{
 							"kind": "key",
@@ -7920,7 +7908,7 @@
 							"size": [0.32, 0.3],
 							"proud": 0.15,
 							"travel": 0.06,
-							"at": [0.445, 3.742]
+							"at": [0.445, 4.092]
 						},
 						{
 							"kind": "key",
@@ -7929,7 +7917,7 @@
 							"size": [0.32, 0.3],
 							"proud": 0.15,
 							"travel": 0.06,
-							"at": [0.473, 2.997]
+							"at": [0.473, 3.347]
 						},
 						{
 							"kind": "key",
@@ -7938,7 +7926,7 @@
 							"size": [0.32, 0.3],
 							"proud": 0.15,
 							"travel": 0.06,
-							"at": [0.452, 2.241]
+							"at": [0.452, 2.591]
 						},
 						{
 							"kind": "key",
@@ -7947,7 +7935,7 @@
 							"size": [0.32, 0.3],
 							"proud": 0.15,
 							"travel": 0.06,
-							"at": [6.263, 2.295]
+							"at": [6.263, 2.645]
 						},
 						{
 							"kind": "key",
@@ -7956,7 +7944,7 @@
 							"size": [0.32, 0.3],
 							"proud": 0.15,
 							"travel": 0.06,
-							"at": [6.263, 3.019]
+							"at": [6.263, 3.369]
 						},
 						{
 							"kind": "key",
@@ -7965,7 +7953,7 @@
 							"size": [0.32, 0.3],
 							"proud": 0.15,
 							"travel": 0.06,
-							"at": [6.263, 3.769]
+							"at": [6.263, 4.119]
 						},
 						{
 							"kind": "key",
@@ -7974,7 +7962,7 @@
 							"size": [0.32, 0.3],
 							"proud": 0.15,
 							"travel": 0.06,
-							"at": [6.263, 4.52]
+							"at": [6.263, 4.87]
 						},
 						{
 							"kind": "key",
@@ -7983,39 +7971,41 @@
 							"size": [0.32, 0.3],
 							"proud": 0.15,
 							"travel": 0.06,
-							"at": [6.263, 5.27]
+							"at": [6.263, 5.62]
 						},
 						{
-							"kind": "toggle",
+							"kind": "rocker",
 							"name": "display_centre_range",
 							"positions": 3,
 							"throw": 12,
-							"length": 0.25,
-							"at": [0.852, 1.178]
+							"size": [0.36, 0.6],
+							"angle": 225,
+							"at": [0.852, 1.528]
 						},
 						{
-							"kind": "toggle",
+							"kind": "rocker",
 							"name": "display_centre_symbology",
 							"positions": 3,
 							"throw": 12,
-							"length": 0.25,
-							"at": [5.874, 1.198]
+							"size": [0.36, 0.6],
+							"angle": -45,
+							"at": [5.874, 1.548]
 						},
 						{
-							"kind": "toggle",
+							"kind": "rocker",
 							"name": "display_centre_gain",
 							"positions": 3,
 							"throw": 12,
-							"length": 0.25,
-							"at": [0.45, 6.05]
+							"size": [0.36, 0.6],
+							"at": [0.45, 6.4]
 						},
 						{
-							"kind": "toggle",
+							"kind": "rocker",
 							"name": "display_centre_contrast",
 							"positions": 3,
 							"throw": 12,
-							"length": 0.25,
-							"at": [6.27, 6.05]
+							"size": [0.36, 0.6],
+							"at": [6.27, 6.4]
 						},
 						{
 							"kind": "knob",
@@ -8023,29 +8013,31 @@
 							"radius": 0.17,
 							"proud": 0.35,
 							"turn": 270,
-							"at": [1.1, 6.58]
+							"at": [3.2, 0.49]
 						},
 						{
-							"kind": "knob",
+							"kind": "toggle",
 							"name": "heading_set",
-							"radius": 0.22,
-							"proud": 0.35,
-							"detents": [-30, 0, 30],
-							"at": [0.232, 0.49]
+							"positions": 3,
+							"horizontal": true,
+							"bushing": "red",
+							"ring": [0.29, 0.13],
+							"at": [0.232, 0.84]
 						},
 						{
-							"kind": "knob",
+							"kind": "toggle",
 							"name": "course_set",
-							"radius": 0.22,
-							"proud": 0.35,
-							"detents": [-30, 0, 30],
-							"at": [6.562, 0.506]
+							"positions": 3,
+							"horizontal": true,
+							"bushing": "red",
+							"ring": [0.29, 0.13],
+							"at": [6.562, 0.856]
 						},
 						{
 							"kind": "screen",
 							"display": "display_centre",
-							"corners": [[0.8, 1.05], [5.9, 1.05], [5.9, 6.22], [0.8, 6.22]],
-							"at": [3.35, 3.635]
+							"corners": [[0.8, 1.4], [5.9, 1.4], [5.9, 6.57], [0.8, 6.57]],
+							"at": [3.35, 3.985]
 						}
 					]
 				},
@@ -8158,7 +8150,7 @@
 						["M", [0.96, 1.12], 0.11]
 					],
 					"parts": [
-						{"kind": "toggle", "name": "seeker_cooling", "positions": 3, "length": 0.45, "bezel": 0.28, "at": [0.6, 0.96], "ring": [0.275, 0.11]},
+						{"kind": "toggle", "name": "seeker_cooling", "positions": 3, "length": 0.45, "bezel": 0.28, "bushing": "red", "at": [0.6, 0.96], "ring": [0.275, 0.11]},
 						{"kind": "knob", "name": "helmet_brightness", "radius": 0.34, "proud": 0.35, "at": [0.86, 2.24]},
 						{"kind": "block", "size": [0.86, 2.07], "proud": 0.02, "finish": "yellow", "at": [0.54, 4.1], "stripes": {"width": 0.13, "spacing": 0.55, "angle": 45}},
 						{"kind": "block", "size": [0.5, 0.72], "proud": 0.05, "at": [0.56, 4.0]},
@@ -8253,6 +8245,78 @@
 							"at": [1.001, 4.017]
 						}
 					]
+				}
+			}
+		},
+		"details": {
+			"source": "photo match",
+			"where": "the photo survey of 2026-12-18 (references/research/details-2026-12-18), read and measured, never traced: f3361896761 and f24417612740 (the left wall under the sill and the arch's left leg, US Navy), f55289321716 (the ex-Blue Angels display jet), f5540697267 (the right wall, US Navy), ppcf118_045 and ppcf118_139 (the right wall and the left wall aft, CF-188)",
+			"unit": "inches; places (FS, WL, BL); facing a surface's outward direction (FS, WL, BL components), each part laid where a ray from its place along facing meets the panels as built; a plate's size width by height, turned `turn` degrees from level (from across toward up, as the pilot sees it), `depth` proud; a column's at (across, down) its first line's left end from the plate's top left (a stencil's from its place), pitch between its lines, height their capitals', width the most a line may run; rivets from one place to another, pitch apart, diameter across, height proud; a cord's connector hanging plumb from its top, its coil's turns radius round its axis, thickness thick, pitch apart, to the surface under its end; a band's share of its handle from its pivot",
+			"note": "The small fittings the cockpit photos show within the head's travel, laid on the panels as built (details.py): the part-number stencil on the windscreen arch's left leg, rows of rivet heads on the side walls, the coiled lead under the right breakers and the striped plate on the seat's manual override handle, in the panel's finishes. The legends' face is white ink alone: black lettering on yellow or white (the override handle's plate, the SAFE flag, the windscreen's barcode label, the white grid card under the right breakers in f5540697267) is left off. The equipment cooling placard under the left sill between the DISP button and the left breakers (f3361896761, f24417612740: a black plate about 5 by 4 in, two columns of white lines, its lines read in references/research/details-2026-12-18) is left off: the crank module stands where it would be, and the left throttle's grips fill the wall under the crank. The floor, the knee well and the consoles' aft ends carry none: every photo of the floor and the knee well is dark, and none sees the aft consoles clear of the seat's cushions and harness. The glareshield's side grilles (c30798309, f55289321716) are left off, their kind not known",
+			"stencils": {
+				"arch": {
+					"at": [238.0, 143.1, -14.5],
+					"facing": [0, 0, 1],
+					"right": [0.17, -0.97, -0.16],
+					"columns": [{"at": [0, 0], "pitch": 0.2, "height": 0.1, "lines": ["P/N 74A327520-61", "SER NO 0381", "DO NOT REMOVE"]}],
+					"note": "The part-number stencil on the inner face of the windscreen arch's left leg, white lines running down the leg, their capitals' tops toward the glass (f3361896761 at full size about (660-710, 360-510); f55289321716): three lines between the arch's face and its bolt row. No photo reads it whole (PT, 7/520-61, SER and DO NOT are legible): its wording guessed to the photo's line lengths"
+				}
+			},
+			"rivets": {
+				"defog": {
+					"from": [249.6, 135.68, 16.0],
+					"to": [255.3, 137.67, 16.0],
+					"facing": [0, 0, -1],
+					"pitch": 1.0,
+					"diameter": 0.25,
+					"height": 0.07,
+					"finish": "black",
+					"note": "The row of domed rivet heads along the top edge of the defog panel on the right wall, 0.45 in over it (ppcf118_045, CF-188: about 1.0 in apart and 0.25 in across against the panel's length, 93 px an inch at full size), painted with the wall; the black walls of the US Navy jets hide them in their photos, the structure being the same"
+				},
+				"left": {
+					"from": [264.8, 145.63, -14.7],
+					"to": [276.3, 146.41, -14.7],
+					"facing": [0, 0, 1],
+					"pitch": 0.42,
+					"diameter": 0.18,
+					"height": 0.05,
+					"finish": "black",
+					"note": "The row of domed rivet heads on the flange under the left sill aft of the breakers, 0.45 in under the sill's lower edge (ppcf118_139, CF-188, looking aft over the left console: about 0.42 in apart and 0.18 in across against the volume panel's knobs), painted with the wall"
+				},
+				"right": {
+					"from": [264.8, 145.63, 14.7],
+					"to": [276.3, 146.41, 14.7],
+					"facing": [0, 0, -1],
+					"pitch": 0.42,
+					"diameter": 0.18,
+					"height": 0.05,
+					"finish": "black",
+					"note": "The left row's mirror under the right sill: guessed, no photo shows the right wall aft of the breakers clear, the structure taken to be the same either side"
+				}
+			},
+			"cords": {
+				"lead": {
+					"top": [261.0, 142.7, 14.55],
+					"facing": [0, 0, -1],
+					"connector": {"length": 1.7, "radius": 0.5},
+					"ring": {"length": 0.3, "radius": 0.56},
+					"bracket": [0.5, 0.8],
+					"coil": {"to": [261.3, 138.6, 15.2], "radius": 0.43, "thickness": 0.14, "pitch": 0.16},
+					"finish": "black",
+					"note": "The coiled lead under the right breakers (f5540697267, US Navy; ppcf118_045, CF-188): a black connector about 1 in across and 1.7 in long, a knurled coupling round its top, hanging under the FCS CHAN 4 and HOOK breakers, its coiled cord about 0.14 in thick in coils about 0.85 in across falling onto the right console's outboard aft corner. No source names it (likely the pilot's communication lead). The bracket it hangs on is behind the connector in both photos: a block to the wall, guessed. The coil ends on the console's outboard edge, short of where it lies across the console in the photos, so it covers none of the console's controls, its last turn inboard of the wall's foot (BL 15.8 there) and resting on the console's top"
+				}
+			},
+			"bands": {
+				"override": {
+					"handle": "override",
+					"joint": "seat_override",
+					"from": 0.2,
+					"to": 0.75,
+					"width": 0.3,
+					"proud": 0.03,
+					"finish": "yellow",
+					"stripes": {"length": 0.5, "width": 0.08, "spacing": 0.2, "angle": 45},
+					"note": "The MANUAL OVERRIDE HANDLE plate along the top of the seat's manual override handle (ppcf118_045, f5540697267, f55289321716): yellow, black stripes across its ends, its black lettering left off. On the handle's round tube (layout.panel seat override) the flat plate is 0.3 in wide, under the tube's width, and runs from 0.2 to 0.75 of the way from the handle's pivot, short of its thumb button and grip: guessed"
 				}
 			}
 		},

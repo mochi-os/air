@@ -506,16 +506,16 @@ def toward(face, point):
 	return way.normalized() if way.length > 1e-6 else face.down.copy()
 
 
-def toggle(c, name, face, at, positions, throw, drive, length=0.55, horizontal=False, rest=0, bezel=None):
+def toggle(c, name, face, at, positions, throw, drive, length=0.55, horizontal=False, rest=0, bezel=None, bushing="black"):
 	# a toggle switch: its bat swings about a pivot on the face, up and down
 	# (or across, horizontal) throw radians each side of the middle over its
-	# positions, listed first-up (or first-left); a round boss at its foot,
-	# the bat and its tip bare metal, and where bezel gives a radius, a bright
-	# ring round a dark well
+	# positions, listed first-up (or first-left); a round boss at its foot in
+	# bushing's finish (dark, or a coloured bushing), the bat and its tip bare
+	# metal, and where bezel gives a radius, a bright ring round a well in it
 	hinge = face.at(*at)
 	if bezel:
 		c.piece("cockpit", disc(hinge, face.across, -face.down, face.normal, bezel * INCH, 0.03 * INCH, 24), finish="grey")
-		c.piece("cockpit", disc(hinge, face.across, -face.down, face.normal, (bezel - 0.03) * INCH, 0.035 * INCH, 24))
+		c.piece("cockpit", disc(hinge, face.across, -face.down, face.normal, (bezel - 0.03) * INCH, 0.035 * INCH, 24), finish=bushing)
 	# a turn about across swings the bat's tip toward down (normal = down x
 	# across), one about down toward the left: the first position up takes
 	# the negative turn about across, the first left the positive about down
@@ -523,10 +523,35 @@ def toggle(c, name, face, at, positions, throw, drive, length=0.55, horizontal=F
 	sense = 1 if horizontal else -1
 	steps = [sense * (throw - 2 * throw * k / (positions - 1)) for k in range(positions)] if positions > 1 else [0]
 	c.joint(name, hinge, "rotate", axis, drive, [[k, s] for k, s in enumerate(steps)], positions=positions)
-	c.piece("cockpit", disc(hinge, face.across, -face.down, face.normal, 0.22 * INCH, 0.06 * INCH, 12))
+	c.piece("cockpit", disc(hinge, face.across, -face.down, face.normal, 0.22 * INCH, 0.06 * INCH, 12), finish=bushing)
 	c.piece("cockpit", cylinder(hinge, face.normal, 0.08 * INCH, length * INCH, 8), name, "metal")
 	c.piece("cockpit", cylinder(hinge + face.normal * (length * INCH), face.normal, 0.12 * INCH, 0.1 * INCH, 10), name, "metal")
 	c.grip(name, face.at(*at, length + 0.05), 0.16 * INCH)
+
+
+def rocker(c, name, face, at, positions, throw, drive, width, length, proud, angle=0.0, finish="grey", group="panel", pivot=0.15):
+	# a rocker switch: an oblong cap width inches across and length along, its
+	# corners rounded, standing proud on the face (and sunk 0.1 in into it, so
+	# tilted its raised end's foot stays under the face), rocking about the
+	# line across its middle pivot inches under the face (its shaft inside the
+	# panel) throw radians each way over its positions; its length runs angle
+	# degrees from the face's up toward its across, and its first position
+	# presses in the end it runs toward (the top, or the end turned from it);
+	# a diamond painted on its top from end to end in group's ink, riding it
+	t = math.radians(angle)
+	along = -face.down * math.cos(t) + face.across * math.sin(t)   # toward its first end
+	across = face.across * math.cos(t) + face.down * math.sin(t)
+	hinge = face.at(*at, -pivot)
+	# a turn about across swings along toward the normal (across x along =
+	# normal): pressing the first end in is the negative turn
+	steps = [-(throw - 2 * throw * k / (positions - 1)) for k in range(positions)]
+	c.joint(name, hinge, "rotate", across, drive, [[k, s] for k, s in enumerate(steps)], positions=positions)
+	w, l = width * INCH, length * INCH
+	c.piece("cockpit", prism(oval(across, along, w / 2, l / 2, min(w, l) * 0.2, face.normal), face.at(*at, -0.1), face.normal.normalized(), (proud + 0.1) * INCH), name, finish)
+	top = face.at(*at, proud)
+	c.legend("", top + face.normal.normalized() * (0.006 * INCH), face.normal, 0.12 * INCH, group, name, across,
+		strokes=[[(0, l * 0.4), (w * 0.32, 0), (0, -l * 0.4), (-w * 0.32, 0), (0, l * 0.4)]])
+	c.grip(name, top, math.hypot(width, length) / 2 * INCH)
 
 
 def stripes(c, face, centre, width, height, spec, bone=None):
@@ -843,6 +868,7 @@ class Cockpit:
 		self.camera = []   # the HUD video camera's corners and rims in the engine's frame, standing between the eye and the glass: the engine hides the symbology behind it, and the window looks past it
 		self.overlooked = set()   # the pieces the HUD's window looks past (the camera's), each (material, its place among the material's pieces)
 		self.meshes = {}   # each material's skinned mesh once built (armature()), and its faces' finishes in order
+		self.owners = {}   # each material's faces' pieces once built (armature()): each face's place among the material's pieces
 
 	def joint(self, name, hinge, motion, axis, drive, keys, parent="fixed", **kind):
 		# a control's joint: its bone's head on the hinge, its rest unrotated;
@@ -930,13 +956,14 @@ class Cockpit:
 			got = b.matrix_local.to_3x3()
 			assert max(abs(got[i][j] - want[i][j]) for i in range(3) for j in range(3)) < 1e-6, (b.name, got)
 		for material, entries in sorted(self.pieces.items()):
-			vertices, faces, owners, finishes = [], [], [], []
-			for v, f, bone, finish in entries:
+			vertices, faces, owners, finishes, pieces = [], [], [], [], []
+			for k, (v, f, bone, finish) in enumerate(entries):
 				base = len(vertices)
 				vertices += v
 				faces += [tuple(base + i for i in face) for face in f]
 				owners += [bone] * len(v)
 				finishes += [finish] * len(f)
+				pieces += [k] * len(f)
 			mesh = bpy.data.meshes.new(MESHES[material])
 			mesh.from_pydata(vertices, [], faces)
 			assert not mesh.validate(), material   # every piece's faces are sound: validating may not drop one, or the finishes' order breaks
@@ -954,6 +981,7 @@ class Cockpit:
 			if material == "cockpit":
 				smoothed(obj)   # the combiner's panes, the screens and the lenses flat, as built
 			self.meshes[material] = (obj, finishes)
+			self.owners[material] = pieces
 			for bone in sorted(set(owners)):
 				group = obj.vertex_groups.new(name=bone)
 				group.add([i for i, o in enumerate(owners) if o == bone], 1.0, "REPLACE")
@@ -1386,13 +1414,15 @@ def softened(box, radius, steps=6):
 	return out
 
 
-def framed(c, face, window, depth, recess, bezel=None):
+def framed(c, face, window, depth, recess, bezel=None, cut=0.0):
 	# a bezel round a display's window (across0, down0, across1, down1): the
 	# face's plate round the hole, and a back plate behind the glass so the
 	# hole shows the screen and nothing through it. Plain, four strips; with
 	# `bezel` (a unit's bezel: its top corners cut `chamfer` inches along each
 	# edge, the window's corners rounded to `corner`), one plate of that
-	# outline with the window's hole through it, its screws' heads on it
+	# outline with the window's hole through it, its screws' heads on it; with
+	# `cut`, the window's top corners cut that many inches along each edge, a
+	# triangle of the plate filling each (the AMPCD's, its top rockers on them)
 	u0, v0, u1, v1 = window
 	# the plate runs back to the back plate's back, so the window's walls close
 	# its well: stopped at the plate's depth, a sight line into the window by
@@ -1411,6 +1441,13 @@ def framed(c, face, window, depth, recess, bezel=None):
 			if a1 - a0 > 1e-3 and b1 - b0 > 1e-3:
 				middle = face.at((a0 + a1) / 2, (b0 + b1) / 2, -back)
 				c.piece("cockpit", slab(middle, face.across, -face.down, face.normal, (a1 - a0) * INCH, (b1 - b0) * INCH, back * INCH))
+	if cut:
+		for u, side in ((u0, 1), (u1, -1)):
+			outline = [(u, v0), (u + side * cut, v0), (u, v0 + cut)]
+			if sum(a0 * b1 - a1 * b0 for (a0, b0), (a1, b1) in zip(outline, outline[1:] + outline[:1])) > 0:
+				outline = outline[::-1]   # counter-clockwise as the pilot sees it, as plate()'s
+			points = [face.across * (a * INCH) + face.down * (b * INCH) for a, b in outline]
+			c.piece("cockpit", prism(points, face.origin - face.normal * (back * INCH), face.normal, back * INCH))
 	# the back plate 0.05 in thick, its face 0.01 in behind the glass (screen()
 	# sets the glass depth + recess behind the face)
 	back = face.at((u0 + u1) / 2, (v0 + v1) / 2, -depth - recess - 0.06)
@@ -1431,7 +1468,7 @@ def panel(c, layout):
 		spec = {**unit, **module}
 		face = Face([at(*p) for p in module["corners"]])
 		if "window" in spec:
-			framed(c, face, spec["window"], spec.get("depth", 0.25), spec.get("recess", 0.2), spec.get("bezel"))
+			framed(c, face, spec["window"], spec.get("depth", 0.25), spec.get("recess", 0.2), spec.get("bezel"), spec.get("cut", 0.0))
 		elif "panels" in spec:
 			studs = layout.get("studs")
 			plates(c, face, spec["panels"], spec.get("depth", 0.25), spec.get("finish", "black"),
@@ -1492,8 +1529,11 @@ def panel(c, layout):
 				ringed(c, face, part, module.get("group", "panel"))
 			elif kind == "toggle":
 				toggle(c, joint, face, part["at"], part["positions"], math.radians(part.get("throw", 20)), drive,
-					length=part.get("length", 0.55), horizontal=part.get("horizontal", False), bezel=part.get("bezel"))
+					length=part.get("length", 0.55), horizontal=part.get("horizontal", False), bezel=part.get("bezel"), bushing=part.get("bushing", "black"))
 				ringed(c, face, part, module.get("group", "panel"))
+			elif kind == "rocker":
+				rocker(c, joint, face, part["at"], part["positions"], math.radians(part.get("throw", 10)), drive, *part["size"], part.get("proud", 0.15),
+					part.get("angle", 0.0), part.get("finish", "grey"), module.get("group", "panel"))
 			elif kind == "guard":
 				guard(c, joint, face, part["at"], *part["size"], part.get("proud", 0.3), math.radians(part.get("open", 90)), drive, part.get("hinge", "top"), part.get("finish", "yellow"), part.get("stripes"), part.get("bars"))
 			elif kind == "lens":
@@ -1627,6 +1667,9 @@ def panel(c, layout):
 			bow(c, layout["canopy"]["frame"], layout["arch"])   # on the canopy's joints, along the arch's bow
 	if "throttles" in layout:
 		throttles(c, layout["throttles"], layout["modules"])
+	if layout is FACTS["layout"]["panel"] and "details" in FACTS["layout"]:
+		import details   # the small fittings on what is built (details.py), on the jet's own layout alone
+		details.laid(c, FACTS["layout"]["details"], sys.modules[__name__])
 	governed(c, layout.get("rests", {}).get("joints", {}))
 
 
@@ -3718,12 +3761,19 @@ def eyes():
 	return out
 
 
-def seen(o, points):
+def seen(o, points, others=()):
 	# Which of a mesh's faces the eye sees from any of points: a sight line from
 	# one to the face's middle, or to one of its corners drawn a tenth of the way
-	# in, that meets its front and meets it first
+	# in, that meets its front and meets it first, the others' faces (meshes in
+	# the same frame: the panels' other regions) standing in the way as its own
 	mesh = o.data
-	tree = BVHTree.FromPolygons([v.co.copy() for v in mesh.vertices], [tuple(p.vertices) for p in mesh.polygons], epsilon=0.0)
+	vertices = [v.co.copy() for v in mesh.vertices]
+	faces = [tuple(p.vertices) for p in mesh.polygons]
+	for x in others:
+		base = len(vertices)
+		vertices += [v.co.copy() for v in x.data.vertices]
+		faces += [tuple(base + i for i in p.vertices) for p in x.data.polygons]
+	tree = BVHTree.FromPolygons(vertices, faces, epsilon=0.0)
 	out = []
 	for p in mesh.polygons:
 		middle, normal = p.center.copy(), p.normal.copy()
@@ -3775,8 +3825,12 @@ def islands(mesh, layer):
 def unwrapped(o, sees, spec):
 	# The mesh's UVs: Blender's smart projection, its islands cut where faces
 	# turn more than 60 degrees; each island scaled about its middle to
-	# `hidden` of its size where the eye sees none of its faces; packed into
-	# the square with `margin` texels between islands
+	# `hidden` of its size where the eye sees none of its faces, and to `near`
+	# over its distance from the design eye (its faces' middle, by area; held
+	# at `near` and `far`), so the screen gets about as many texels a pixel
+	# near as far; packed into the square with `margin` texels between islands,
+	# by their outlines (the small ones nesting inside the canopy bow's arcs,
+	# whose boxes are mostly empty), each kept square to the texels
 	bpy.ops.object.select_all(action="DESELECT")
 	o.select_set(True)
 	bpy.context.view_layer.objects.active = o
@@ -3790,19 +3844,26 @@ def unwrapped(o, sees, spec):
 	shown = {}
 	for p, s in zip(mesh.polygons, sees):
 		shown[owner[p.index]] = shown.get(owner[p.index], False) or s
-	corners = {}
+	corners, middles = {}, {}
 	for p in mesh.polygons:
 		corners.setdefault(owner[p.index], []).extend(p.loop_indices)
+		total, area = middles.get(owner[p.index], (Vector(), 0.0))
+		middles[owner[p.index]] = (total + p.center * p.area, area + p.area)
+	eye = at(FACTS["layout"]["eye"]["station"], FACTS["layout"]["eye"]["waterline"], 0.0)
+	near, far = spec["distance"]["near"], spec["distance"]["far"]
 	for island, loops in corners.items():
-		if shown[island]:
-			continue
+		total, area = middles[island]
+		middle = total / area if area > 0 else mesh.polygons[owner.index(island)].center
+		scale = near / min(max((middle - eye).length / INCH, near), far)
+		if not shown[island]:
+			scale *= spec["hidden"]
 		points = [layer.data[i].uv.copy() for i in loops]
 		middle = sum(points, Vector((0.0, 0.0))) / len(points)
 		for i, q in zip(loops, points):
-			layer.data[i].uv = middle + (q - middle) * spec["hidden"]
+			layer.data[i].uv = middle + (q - middle) * scale
 	bpy.ops.object.mode_set(mode="EDIT")
 	bpy.ops.mesh.select_all(action="SELECT")
-	bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", scale=True, margin_method="FRACTION", margin=spec["margin"] / spec["atlas"], shape_method="AABB")
+	bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", scale=True, margin_method="FRACTION", margin=spec["margin"] / spec["atlas"], shape_method="CONCAVE")
 	bpy.ops.object.mode_set(mode="OBJECT")
 	return sum(shown.values()), len(shown)
 
@@ -3934,10 +3995,10 @@ def maps(material, spec, target, run, objects):
 	return {"finish": surface, "where": where, "normal": normal, "bevel": bevel, "occlusion": occlusion, "cavity": cavity}
 
 
-def bakes(o, spec, target):
-	# The panels' UVs (unwrapped(), the faces the eye sees from the seat at
-	# full size) and their maps()
-	sees = seen(o, eyes())
+def bakes(o, spec, target, others=()):
+	# A region's UVs (unwrapped(), the faces the eye sees from the seat, past
+	# the other regions' too, at full size) and their maps()
+	sees = seen(o, eyes(), others)
 	shown, count = unwrapped(o, sees, spec)
 	print(f"paint: {sum(sees)} of {len(sees)} faces seen, {shown} of {count} islands full size", flush=True)
 
@@ -4182,14 +4243,16 @@ def normalled(baked, names, spec):
 
 
 def keyed(o, casters, spec):
-	# The bakes' key: the faces of the panels (o) and of every other mesh the
-	# bakes' rays meet (`casters`: the lenses, the screens and the combiner),
-	# what those others' materials do to a ray, the panels' finishes, every
-	# number the unwrap and bakes read, the eye's places and the code that
-	# unwraps and bakes
-	import cache
-	key = cache.Key("cockpit")
+	# A region's bakes' key: the faces of its mesh (o), of the other regions'
+	# and of every other mesh the bakes' rays meet (`casters`: the lenses, the
+	# screens and the combiner), what those others' materials do to a ray, the
+	# region's finishes, every number the unwrap and bakes read, the eye's
+	# places and the code that splits, unwraps and bakes, and that lays the
+	# small fittings (details.py)
+	import cache, details
+	key = cache.Key(o.material_slots[0].material.name)
 	key.meshes(casters)
+	key.add(o.name)
 	# each other mesh's surface as the occlusion's rays meet it: its colour,
 	# the share it stops and its index (the combiner lets rays through)
 	surfaces = []
@@ -4205,21 +4268,90 @@ def keyed(o, casters, spec):
 	finishes = [0.0] * len(o.data.polygons)
 	o.data.attributes["finish"].data.foreach_get("value", finishes)
 	key.add(finishes, sorted(FINISHES))
-	key.add({k: spec[k] for k in ("atlas", "margin", "hidden", "head", "reach", "cavity", "bevel", "samples")}, [list(e) for e in eyes()])
-	key.code(bakes, maps, banded, unwrapped, islands, seen, eyes, texels, smoothed)
+	key.add({k: spec[k] for k in ("atlas", "margin", "hidden", "distance", "regions", "head", "reach", "cavity", "bevel", "samples")}, [list(e) for e in eyes()], [FACTS["layout"]["eye"][k] for k in ("station", "waterline")])
+	key.code(bakes, maps, banded, unwrapped, islands, seen, eyes, texels, smoothed, regioned, region, divided, details)
 	return key
 
 
+def regioned(o, pieces, spec):
+	# Each face's region (layout.panel paint regions): the name of the first
+	# whose stations and buttlines hold the middle of its piece's corners (the
+	# box round them; `pieces` each face's piece), so no piece is cut between
+	# atlases; None for the panels' own
+	import numpy as np
+	co = np.empty(len(o.data.vertices) * 3, np.float64)
+	o.data.vertices.foreach_get("co", co)
+	co = co.reshape(-1, 3)
+	low, high = {}, {}
+	for p, k in zip(o.data.polygons, pieces):
+		corners = co[list(p.vertices)]
+		low[k] = np.minimum(low[k], corners.min(0)) if k in low else corners.min(0)
+		high[k] = np.maximum(high[k], corners.max(0)) if k in high else corners.max(0)
+
+	named = {}
+	for k in low:
+		middle = (low[k] + high[k]) / 2
+		named[k] = region(spec["regions"], ORIGIN["station"] - middle[0] / INCH, -middle[1] / INCH)
+	return [named[k] for k in pieces]
+
+
+def region(regions, station, buttline):
+	# The name of the first region (layout.panel paint regions) whose stations
+	# and buttlines hold a point, inches; None for the panels' own
+	for r in regions:
+		if all((fore is None or value >= fore) and (aft is None or value < aft) for value, (fore, aft) in ((station, r.get("station", [None, None])), (buttline, r.get("buttline", [None, None])))):
+			return r["name"]
+	return None
+
+
+def divided(o, regions, spec):
+	# The panels' mesh split by region (regioned()), each region's faces a
+	# mesh of their own (`panels_<name>`) wearing a copy of the panels'
+	# material (`cockpit_<name>`), its bones, armature and face attributes
+	# kept; the faces of no region stay in the panels' own. Returns [(the
+	# material's name, the mesh)], the panels' own first, then the regions in
+	# their order, those with no face left out
+	material = o.material_slots[0].material
+	names = [r["name"] for r in spec["regions"]]
+	for name in names:
+		copy = material.copy()
+		copy.name = f"cockpit_{name}"
+		o.data.materials.append(copy)
+	o.data.polygons.foreach_set("material_index", [0 if r is None else 1 + names.index(r) for r in regions])
+	bpy.ops.object.select_all(action="DESELECT")
+	o.select_set(True)
+	bpy.context.view_layer.objects.active = o
+	bpy.ops.object.mode_set(mode="EDIT")
+	bpy.ops.mesh.select_all(action="SELECT")
+	bpy.ops.mesh.separate(type="MATERIAL")
+	bpy.ops.object.mode_set(mode="OBJECT")
+	made = {}
+	for x in [o, *bpy.context.selected_objects]:
+		if x.type != "MESH" or x.name in {y.name for y in made.values()}:
+			continue
+		# separating by material leaves each mesh its own material alone
+		assert len(x.material_slots) == 1, (x.name, [s.material.name for s in x.material_slots])
+		made[x.material_slots[0].material.name] = x
+	for name in names:
+		if f"cockpit_{name}" not in made:
+			bpy.data.materials.remove(bpy.data.materials[f"cockpit_{name}"])
+	order = ["cockpit"] + [f"cockpit_{n}" for n in names]
+	for m, x in made.items():
+		x.name = x.data.name = MESHES["cockpit"] if m == "cockpit" else MESHES["cockpit"] + m[len("cockpit"):]
+	return [(m, made[m]) for m in order if m in made]
+
+
 def paint(c, folder=None, keys=None):
-	# The panels' atlas (layout.panel paint) in place of their swatches: the
-	# bakes from the cache folder when it holds them under the key, else baked
-	# (and kept there); painted(); laid on the panels' material as JPEG. With
-	# `keys` (a file) it writes the key there and stops short of the bakes
+	# The panels' atlases (layout.panel paint) in place of their swatches, one
+	# a region (divided()): each one's bakes from the cache folder when it
+	# holds them under its key, else baked (and kept there); painted(); laid on
+	# its material as JPEG. With `keys` (a file) it writes the keys there and
+	# stops short of the bakes
 	import cache
 	import tempfile
 	spec = FACTS["layout"]["panel"]["paint"]
-	o, finishes = c.meshes["cockpit"]
 	names = sorted(FINISHES)
+	o, finishes = c.meshes["cockpit"]
 	# the swatches' UV layer goes first: it is named `finish` too, and
 	# removed after the face attribute it takes that with it
 	for old in list(o.data.uv_layers):
@@ -4227,54 +4359,70 @@ def paint(c, folder=None, keys=None):
 	o.data.uv_layers.new(name="UVMap")
 	attribute = o.data.attributes.new("finish", "FLOAT", "FACE")
 	attribute.data.foreach_set("value", [float(names.index(f) + 1) for f in finishes])
-	material = o.material_slots[0].material
-	nodes, links = material.node_tree.nodes, material.node_tree.links
-	swatches = next(n for n in nodes if n.type == "TEX_IMAGE")
-	target = nodes.new("ShaderNodeTexImage")
-	nodes.active = target
+	parts = divided(o, regioned(o, c.owners["cockpit"], spec), spec)
+	sizes = {m: spec["rest"] if m == "cockpit" else spec["atlas"] for m, _ in parts}
 	scene = bpy.context.scene
 	scene.world = scene.world or bpy.data.worlds.new("world")
 	# every mesh the bakes' rays meet: each the render shows (bakes() selects
-	# the panels alone, and the rest cast on them)
+	# one region alone, and the rest cast on it)
 	casters = [x for x in scene.objects if x.type == "MESH" and not x.hide_render]
-	# the armature's modifier set aside on each while the key reads the meshes
+	# the armature's modifier set aside on each while the keys read the meshes
 	# and the bakes see them: at rest it moves nothing, and the cache keys
 	# meshes alone
 	rig = o.modifiers["cockpit"].object
 	for x in casters:
 		x.modifiers.remove(x.modifiers["cockpit"])
-	key = keyed(o, casters, spec)
+	keyed_by = {m: keyed(x, casters, dict(spec, atlas=sizes[m])) for m, x in parts}
 	if keys:
-		Path(keys).write_text(json.dumps({"cockpit": key.hex()}))
+		Path(keys).write_text(json.dumps({m: k.hex() for m, k in keyed_by.items()}, sort_keys=True))
 		return
-	baked = cache.fetch(folder, "cockpit", key, [o], lambda: bakes(o, spec, target))
-	for x in casters:
-		x.modifiers.new("cockpit", "ARMATURE").object = rig
-	o.data.attributes.remove(o.data.attributes["finish"])
 	from PIL import Image
 	import finish
-	# each map saved as soon as it is made, so no two atlases are held at
-	# once, and packed into the model before its folder goes
 	with tempfile.TemporaryDirectory() as made:
 		made = Path(made)
-		for name, make in (("cockpit", painted), ("cockpit_normal", normalled), ("cockpit_surface", surfaced)):
-			pixels = finish.encoded(make(baked, names, spec))
-			Image.fromarray(pixels).save(made / f"{name}.jpg", "JPEG", quality=spec["quality"], subsampling=0)
-			del pixels
-		del baked
-		image = bpy.data.images.load(str(made / "cockpit.jpg"))
-		image.pack()
-		normal = bpy.data.images.load(str(made / "cockpit_normal.jpg"))
-		normal.pack()
-		sheen = bpy.data.images.load(str(made / "cockpit_surface.jpg"))
-		sheen.pack()
-	image.name = "cockpit"
+		for m, x in parts:
+			material = x.material_slots[0].material
+			target = material.node_tree.nodes.new("ShaderNodeTexImage")
+			material.node_tree.nodes.active = target
+			others = [y for _, y in parts if y is not x]
+			own = dict(spec, atlas=sizes[m])
+			baked = cache.fetch(folder, m, keyed_by[m], [x], lambda: bakes(x, own, target, others))
+			material.node_tree.nodes.remove(target)
+			# each map saved as soon as it is made, so no two atlases are held
+			# at once, and packed into the model before its folder goes
+			# the surface map at `surface atlas` a side: its occlusion is soft,
+			# and its roughness and metalness change only between finishes
+			for name, make, size in ((m, painted, own["atlas"]), (f"{m}_normal", normalled, own["atlas"]), (f"{m}_surface", surfaced, min(own["atlas"], spec["surface"]["atlas"]))):
+				image = Image.fromarray(finish.encoded(make(baked, names, own)))
+				if image.size != (size, size):
+					image = image.resize((size, size), Image.BOX)
+				image.save(made / f"{name}.jpg", "JPEG", quality=spec["quality"], subsampling=0)
+				del image
+			del baked
+		for x in casters:
+			x.modifiers.new("cockpit", "ARMATURE").object = rig
+		for m, x in parts:
+			x.data.attributes.remove(x.data.attributes["finish"])
+			images = []
+			for name in (m, f"{m}_normal", f"{m}_surface"):
+				image = bpy.data.images.load(str(made / f"{name}.jpg"))
+				image.pack()
+				image.name = name
+				images.append(image)
+			dressed(x.material_slots[0].material, *images)
+
+
+def dressed(material, image, normal, sheen):
+	# A region's material in its atlas's maps: the colour, the normal map and
+	# the surface map in place of the swatches
+	nodes, links = material.node_tree.nodes, material.node_tree.links
+	swatches = next(n for n in nodes if n.type == "TEX_IMAGE")
+	target = nodes.new("ShaderNodeTexImage")
 	target.image = image
 	links.new(target.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
 	nodes.remove(swatches)
 	# the normal map: data, read in the faces' tangent space (the export
 	# writes the mesh's tangents, so the engine reads it as baked)
-	normal.name = "cockpit_normal"
 	normal.colorspace_settings.name = "Non-Color"
 	texture = nodes.new("ShaderNodeTexImage")
 	texture.image = normal
@@ -4288,7 +4436,6 @@ def paint(c, folder=None, keys=None):
 	# occlusion and metallicRoughness, one image, the file as it is (its
 	# occlusion read from the glTF output group's Occlusion input, the one
 	# place the exporter looks for it)
-	sheen.name = "cockpit_surface"
 	sheen.colorspace_settings.name = "Non-Color"
 	texture = nodes.new("ShaderNodeTexImage")
 	texture.image = sheen

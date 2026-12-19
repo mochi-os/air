@@ -48,7 +48,7 @@ import { rig as plume_rig, drive as plume_drive, shared as plume_shared, mach as
 import { GLAZING, shared as glazing_shared, material as glazing_material, seat as glazing_seat, interior as glazing_interior, due as glazing_due, capture as glazing_face, dispose as glazing_dispose, type Interior as GlazingInterior } from './glazing'
 import { shared as halo_shared, display as halo_display, lamp as halo_lamp, legend as halo_legend } from './halo'
 import { adapt as eye_adapt, asked as eye_asked, balance as eye_balance, decode as eye_decode, ease as eye_ease, METER as EYE_METER, HIGHEST as EYE_HIGHEST, OPENING as EYE_OPENING } from './adaptation'
-import { WINDOWS as PIT_WINDOWS, disc as pit_disc, glass as pit_glass, pane as pit_pane, fit as pit_fit, HEAD as PIT_HEAD, point as pit_point, follow as pit_follow, press as pit_work, release as pit_let, wheel as pit_roll, shade as pit_shade, rings as pit_rings, fly as pit_fly, shine as pit_shine, wired as pit_wired, step as pit_step, turn as pit_turn } from './cockpit'
+import { WINDOWS as PIT_WINDOWS, disc as pit_disc, glass as pit_glass, pane as pit_pane, fit as pit_fit, point as pit_point, follow as pit_follow, press as pit_work, release as pit_let, wheel as pit_roll, shade as pit_shade, rings as pit_rings, fly as pit_fly, shine as pit_shine, wired as pit_wired, step as pit_step, turn as pit_turn } from './cockpit'
 import { clone as skinned_clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { model as model_stock } from './library'
 import { fresh as ifei_fresh, press as ifei_press, face as ifei_face, test as ifei_test, reset as ifei_reset, settle as ifei_settle, zulu as ifei_zulu } from './ifei'
@@ -67,7 +67,7 @@ import { opening as chat_opening } from './chat'
 import { blast_plan, Blasts, magnitude as blast_magnitude, column as blast_column, raised as blast_raised } from './blast'
 import { surface as impact_surface } from './impact'
 import { impact as pipper_impact } from './pipper'
-import { Hysteresis, Pacing } from './pacing'
+import { Hysteresis, Pacing, paid } from './pacing'
 import { overlay_next, overlay_kept, overlay_load, overlay_shows, declutter_load, ring, foremost, newer, watch_on, follow, retake, vantage, anchored, countdown, spent } from './views'
 import { PATTERN_VERTEX as FOAM_VERTEX, PATTERN_FRAGMENT as FOAM_FRAGMENT } from './foam'
 import { Waves } from './waves'
@@ -369,11 +369,10 @@ const LAYER_OWN=1;
 const cockpit_cam = new THREE.PerspectiveCamera(45,1,0.05,60);
 cockpit_cam.layers.set(LAYER_OWN);
 // The mirrors' rear view draws the jet's own airframe and cockpit from LAYER_MIRROR: the player's meshes the cockpit
-// pass draws, but the see-through ones (the glass, the vapour) and the mirrors' own faces (mirror_drawn); and the
-// seated pilot's head (cockpit.ts HEAD), which the mirrors alone draw: the eye is inside it.
+// pass draws, but the see-through ones (the glass, the vapour) and the mirrors' own faces (mirror_drawn).
 const LAYER_MIRROR=2;
 const LAYER_PLUME=3;   // the afterburners' flames (plume.ts): the world pass draws them, the cloud pass's depth and the mirrors leave them out
-function layer_own_group(g){ g.traverse(o=>{ if(g.userData.player&&o.isMesh&&o.name===PIT_HEAD){ o.layers.set(LAYER_MIRROR); return; } o.layers.set(LAYER_OWN); if(g.userData.player&&mirror_drawn(o)) o.layers.enable(LAYER_MIRROR); }); }   // layers are per-object, not hierarchical: run over the whole subtree, and re-run whenever children are added
+function layer_own_group(g){ g.traverse(o=>{ o.layers.set(LAYER_OWN); if(g.userData.player&&mirror_drawn(o)) o.layers.enable(LAYER_MIRROR); }); }   // layers are per-object, not hierarchical: run over the whole subtree, and re-run whenever children are added
 // mirror_drawn: whether the mirrors' airframe pass draws an object of the player's: a mesh all of whose materials are
 // opaque, not a mirror's own face. A see-through one would lay its colour over the target the faces read as the
 // airframe's coverage, and the canopy's panes, which first person hides, would show seen from the virtual eye.
@@ -1541,9 +1540,9 @@ function sun_follow(){ const aboard=!!carrier_model&&Math.hypot(ownship.pos.x-CA
 // what the eye is on. Her materials take the sun's light through both maps (ship_shade_receive), the sun's laying
 // the jets' shadows on her. ship_sun lies on a layer of its own (LAYER_SHIP): three gathers a pass's lights, and the
 // casters of their maps, by the pass camera's layers, so no other pass is lit by it, and the pass here, whose camera
-// sees that layer alone and looks at nothing, draws her into its map and nothing onto any target. It is drawn each
-// frame she is in the eye's view or the mirrors' (mirror_scene), so it keeps up with her joints and with the model
-// her range draws her in.
+// sees that layer alone and looks at nothing, draws her into its map and nothing onto any target. It is read each
+// frame she is in the eye's view or the mirrors' (mirror_scene), and drawn again only when its picture would change
+// (ship_still): her joints moving, the model her range draws her in, her course or the sun.
 const LAYER_SHIP=4;
 const ship_sun=new THREE.DirectionalLight(0xffffff,0); ship_sun.castShadow=true; ship_sun.shadow.mapSize.set(2048,2048); ship_sun.layers.set(LAYER_SHIP);
 ship_sun.userData.framed=ship_sun.target.userData.framed=true; scene.add(ship_sun,ship_sun.target);   // placed afresh each frame, in the engine's frame, as the sun is
@@ -1557,18 +1556,51 @@ let ship_bound=null;   // her bounding sphere, in carrier_model's frame (init_ca
 const ship_casters=[];
 function ship_cast(o){ o.layers.enable(LAYER_SHIP); o.castShadow=false; ship_casters.push(o); }
 const ship_uniforms={ ship_map:{value:null}, ship_matrix:{value:ship_sun.shadow.matrix}, ship_size:{value:new THREE.Vector2(2048,2048)}, ship_on:{value:0} };
+// ship_drawn is what her map was last drawn from, in her own frame (carrier_model's): the sun's direction, each
+// caster's place on her and whether it shows, and the map's camera; map is the map drawn, null when there is none to
+// keep. The picture in her map changes only when one of those does, so in a frame where none has (she steams on a
+// steady course under a sun that barely moves) the map is kept and its camera carried with her (ship_carry), its
+// texels staying where they lie on her. Her pass draws about 200,000 triangles: drawn every frame, it cost as much as
+// drawing her twice.
+const ship_drawn={ map:null, sun:new THREE.Vector3(), poses:new Float64Array(0), now:new Float64Array(0), camera:new THREE.Matrix4() };
+const _ship_her=new THREE.Matrix4(), _ship_pose=new THREE.Matrix4(), _ship_sun=new THREE.Vector3();
 function ship_shade(view){ const u=ship_uniforms; u.ship_on.value=0;
-	if(!carrier_model||!ship_bound||!cfg.shadows) return false;   // the Shadows setting: the renderer's map is on in every preset, for the cockpit's sun
+	if(!carrier_model||!ship_bound||!cfg.shadows){ ship_drawn.map=null; return false; }   // the Shadows setting: the renderer's map is on in every preset, for the cockpit's sun
 	view.updateMatrixWorld(); ship_sphere.copy(ship_bound).applyMatrix4(carrier_model.matrixWorld);
 	if(!_ship_frustum.setFromProjectionMatrix(_ship_matrix.multiplyMatrices(view.projectionMatrix,view.matrixWorldInverse)).intersectsSphere(ship_sphere)) return false;
+	carrier_rig.updateMatrixWorld();   // her own matrices: all her pass reads, and all ship_still compares
+	if(ship_still()) ship_carry(); else ship_draw();
+	if(!ship_sun.shadow.map) return false;
+	u.ship_map.value=ship_sun.shadow.map.texture; u.ship_size.value.copy(ship_sun.shadow.mapSize); u.ship_on.value=1; return true; }
+// ship_still reads the sun's direction and each caster's place and showing in her frame, and answers whether her map
+// as drawn still holds them: the sun within half a texel at her bounding sphere's edge (1/mapSize radians), every
+// caster where it was within a tenth of a millimetre and showing as it was. A caster moves on her as a catapult's
+// shuttle or blast deflector runs, or a wire's legs under a hook, and shows or hides at her full and far models' swap.
+function ship_still(){ const d=ship_drawn, n=ship_casters.length*17;
+	if(d.now.length!==n) d.now=new Float64Array(n);
+	_ship_her.copy(carrier_model.matrixWorld).invert(); _ship_sun.copy(sun_dir).transformDirection(_ship_her);
+	let k=0;
+	for(const o of ship_casters){ let shown=1; for(let p=o; p; p=p.parent) if(!p.visible){ shown=0; break; }   // three draws no caster below a hidden parent
+		d.now[k++]=shown; const e=_ship_pose.multiplyMatrices(_ship_her,o.matrixWorld).elements; for(let i=0;i<16;i++) d.now[k++]=e[i]; }
+	if(!d.map||d.map!==ship_sun.shadow.map||d.poses.length!==n||d.sun.angleTo(_ship_sun)>1/ship_sun.shadow.mapSize.x) return false;
+	for(let i=0;i<n;i++) if(Math.abs(d.now[i]-d.poses[i])>1e-4) return false;
+	return true; }
+// ship_draw draws her map afresh, fitted round her along the sun, and keeps what it was drawn from (ship_drawn).
+function ship_draw(){ const d=ship_drawn; d.map=null;   // until the pass is done: one that fails leaves no map to keep
 	const r=ship_sphere.radius, c=ship_sun.shadow.camera; c.left=c.bottom=-r; c.right=c.top=r; c.near=1; c.far=2*r+2; c.updateProjectionMatrix();
 	ship_sun.target.position.copy(ship_sphere.center); ship_sun.position.copy(ship_sphere.center).addScaledVector(sun_dir,r+1); ship_sun.target.updateMatrixWorld(); ship_sun.updateMatrixWorld();
-	const was=renderer.getRenderTarget(), auto=scene.matrixWorldAutoUpdate; scene.matrixWorldAutoUpdate=false; carrier_rig.updateMatrixWorld();   // her own matrices are all the pass reads
+	const was=renderer.getRenderTarget(), auto=scene.matrixWorldAutoUpdate; scene.matrixWorldAutoUpdate=false;
 	for(const o of ship_casters) o.castShadow=true;   // for this pass alone (ship_cast)
 	try{ renderer.shadowMap.needsUpdate=true; renderer.setRenderTarget(ship_scratch); renderer.render(scene,ship_camera); }
 	finally{ renderer.setRenderTarget(was); scene.matrixWorldAutoUpdate=auto; for(const o of ship_casters) o.castShadow=false; }
-	if(!ship_sun.shadow.map) return false;
-	u.ship_map.value=ship_sun.shadow.map.texture; u.ship_size.value.copy(ship_sun.shadow.mapSize); u.ship_on.value=1; return true; }
+	if(!ship_sun.shadow.map) return;
+	d.map=ship_sun.shadow.map; d.sun.copy(_ship_sun); if(d.poses.length!==d.now.length) d.poses=new Float64Array(d.now.length); d.poses.set(d.now);
+	d.camera.multiplyMatrices(_ship_her,c.matrixWorld); }   // the map's camera in her frame
+// ship_carry keeps her map as drawn and carries its camera with her, as three's LightShadow.updateMatrices lays the
+// matrix her materials read it by.
+function ship_carry(){ const c=ship_sun.shadow.camera;
+	c.matrixWorld.multiplyMatrices(carrier_model.matrixWorld,ship_drawn.camera); c.matrixWorldInverse.copy(c.matrixWorld).invert();
+	ship_sun.shadow.matrix.set(0.5,0,0,0.5, 0,0.5,0,0.5, 0,0,0.5,0.5, 0,0,0,1).multiply(_ship_matrix.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse)); }
 // ship_shade_receive has one of her materials take the sun's light through her own map as well, laid on it beside
 // the cloud's beam (cloud_shadow_receive, which it follows): ship_lit is how much of the sun her map lets through.
 const ship_receivers=new WeakSet();
@@ -10093,7 +10125,7 @@ function splash_note(at){ if(splashes.length<ENDS) splashes.push(worldward(at));
 function splashes_record(list){ for(const p of splashes.splice(0)) list.push({ id:SPLASH_OBJECT+splash_count++, x:p.x, y:p.y, z:p.z, roll:0, pitch:0, yaw:0, name:"Splash", label:"", colour:"Orange", kind:SPLASH_KIND, data:{ fate:"splash" } }); }
 // bombs_record writes each bomb falling as its own object, under its number, and each done since the last sample once
 // more with its fate (#36): burst, or dud for one whose fuze did not function.
-const BOMB_OBJECT=2097152, BOMB_NAMES={ blu111:"BLU-111" };   // a bomb's recorded id is its number past this, clear of the darts' sixteen bits
+const BOMB_OBJECT=2097152, BOMB_NAMES={ blu111:"BLU-111", blu110:"BLU-110" };   // a bomb's recorded id is its number past this, clear of the darts' sixteen bits
 function bombs_record(list,recorded){ const degrees=(v)=>v*180/Math.PI;
 	const object=(number,b,shooter)=>({ id:BOMB_OBJECT+number, x:b.position.x, y:b.position.y, z:b.position.z, roll:0,
 		pitch:degrees(Math.atan2(b.velocity.y,Math.hypot(b.velocity.x,b.velocity.z)||1)), yaw:(degrees(Math.atan2(b.velocity.x,-b.velocity.z))+360)%360,
@@ -13948,21 +13980,30 @@ function apply_size(){ const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixel
 	const sharpen=sharp.wanted&&sc<dpr&&!SHARP_OFF, at=sharpen?dpr:sc;   // the frame coarser than the screen in the detailed cockpit: the canvas kept at the screen's pixels for its faces (sharp_pass)
 	renderer.setSize(Math.round(w*at),Math.round(h*at),false); sharp_frame(sharpen?Math.round(w*sc):0,Math.round(h*sc)); screen_points_resize(); pacing.reset(); canvas.style.width=w+"px"; canvas.style.height=h+"px";
 	camera.aspect=w/h; camera.updateProjectionMatrix(); cockpit_cam.aspect=w/h; cockpit_cam.updateProjectionMatrix(); hud_resize(); if(cloud_active()||rt) size_rt(); }
-addEventListener("resize",apply_size,{ signal });
+addEventListener("resize",()=>{ dyn_afresh(); apply_size(); },{ signal });
 if(DEV_MODE) (dev_global as any).dev_scale=(scale)=>{ if(scale!==undefined){ cfg.dyn_res=false; cfg.render_scale=scale; apply_size(); } return { scale:cfg.render_scale, dynamic:cfg.dyn_res, canvas:[renderer.domElement.width,renderer.domElement.height], frame:frame_target?[frame_target.width,frame_target.height]:[renderer.domElement.width,renderer.domElement.height], sharp:!!frame_target, pass:frame_target?sharp.info:null }; };   // dev: the render scale pinned, the governor off, as a slow machine's governor leaves it; the canvas's pixels and the frame's, apart while sharp_pass draws the faces at the screen's
 let dyn_cd=0, dyn_ceiling=2.0, dyn_ceiling_t=0, dyn_strain=0, dyn_health=0, dyn_compressed=false;
-function dynamic_res(dt){ if(!cfg.dyn_res) return;
+// A drop of the scale is judged by the first reading after it (dyn_trial: the scale and the frame before it, and the
+// pixels kept). One that bought too little (paid) is undone, and the scale lowered no more (dyn_futile) until the
+// window, the settings or the mission change what a pixel costs (dyn_afresh): each step shows the whole picture
+// re-drawn, and where the frame goes on other work (the carrier's vertices close aboard) the steps down and back up
+// bought a few per cent and showed as flicker, on the island's thin shadow across her deck most.
+let dyn_trial=null, dyn_futile=false;
+function dyn_afresh(){ dyn_trial=null; dyn_futile=false; }
+function dynamic_res(dt){ if(!cfg.dyn_res){ dyn_trial=null; return; }
 	// A compressed frame's length is the world's work, which a lower render scale
 	// cannot shorten: the governor neither judges it nor reaches a verdict on the
 	// machine from it, and starts afresh once the world is back to real time.
 	if(running&&!MULTIPLAYER&&!playback&&compression!==1){ dyn_compressed=true; return; }
-	if(dyn_compressed){ dyn_compressed=false; pacing.reset(); dyn_strain=0; dyn_health=0; }
+	if(dyn_compressed){ dyn_compressed=false; pacing.reset(); dyn_strain=0; dyn_health=0; dyn_trial=null; }
 	dyn_cd-=dt; if((dyn_ceiling_t-=dt)<=0) dyn_ceiling=2.0; if(dyn_cd>0) return; dyn_cd=0.5;
 	const judged=pacing.recent(); if(!judged) return;   // still settling after a start or a resize
 	const { mean:recent, spike }=judged;   // mean + p90 of the last second of frames
-	if(recent>18&&cfg.render_scale>0.45){ dyn_ceiling=Math.min(dyn_ceiling,cfg.render_scale); dyn_ceiling_t=30;   // this scale overloaded: don't climb back into it for a while
-		cfg.render_scale=Math.max(0.45,cfg.render_scale-0.1); apply_size(); dyn_strain=0; dyn_health=0; }
-	else if(recent>18){   // pinned at the floor and STILL over budget: the honest "this machine cannot hold it" verdict (#55), measured on the player's real scene. Only real gameplay under real acceleration counts — shader-compile stutter, the pause menu and SwiftShader must not condemn the machine.
+	if(dyn_trial){ const trial=dyn_trial; dyn_trial=null;
+		if(!paid(trial.frame,recent,trial.pixels)){ dyn_futile=true; cfg.render_scale=trial.scale; apply_size(); dyn_strain=0; dyn_health=0; return; } }
+	if(recent>18&&cfg.render_scale>0.45&&!dyn_futile){ dyn_ceiling=Math.min(dyn_ceiling,cfg.render_scale); dyn_ceiling_t=30;   // this scale overloaded: don't climb back into it for a while
+		const scale=cfg.render_scale; cfg.render_scale=Math.max(0.45,scale-0.1); dyn_trial={ scale, frame:recent, pixels:(cfg.render_scale/scale)**2 }; apply_size(); dyn_strain=0; dyn_health=0; }
+	else if(recent>18){   // pinned at the floor, or a lower scale found to buy nothing (dyn_futile), and STILL over budget: the honest "this machine cannot hold it" verdict (#55), measured on the player's real scene. Only real gameplay under real acceleration counts — shader-compile stutter, the pause menu and SwiftShader must not condemn the machine.
 		dyn_health=0;
 		if(graphics_verdict===null&&running&&!loading&&!game_paused&&(dyn_strain+=0.5)>=30){ dyn_strain=0; shellStorage.setItem("air.performance","1"); } }
 	// Raise only while solidly vsynced: pegged-with-margin qualifies (mean under
@@ -15627,7 +15668,7 @@ function start_mission(){
 	// The &ddi page hook applies AFTER reset_ownship (#48): the case start's
 	// master-mode recall (#15) otherwise clobbered it, so headless captures
 	// silently got the recalled set instead of the pages they asked for.
-	reset_ownship(); apply_size();
+	reset_ownship(); dyn_afresh(); apply_size();
 	{ const dq=devq.get("ddi"); if(dq) for(const part of dq.split(",")){ const [d,p]=part.split(":"); const st=ddi_state[d]; if(!st) continue;
 		if(DDI_PAGES[p]){ ddi_show(d,p); } else if(p==="tac"||p==="supt") st.menu=p; } }   // &ddi=left:eng,center:supt — headless page/menu selection for captures; records into the mode set like a real pick (#15)
 	menu_hold=false; map_on=false; map_el.style.display="none"; globe_show(false);
@@ -15792,6 +15833,7 @@ void flight_load();   // the wasm flight core loads alongside the GLBs; assets_r
     if (updated) {
       Object.assign(cfg, updated)
       sanitize_cfg()
+      dyn_afresh()
       apply_size()
       apply_effects()
       apply_time_of_day(cfg.tod)

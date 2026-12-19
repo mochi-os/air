@@ -549,22 +549,32 @@ describe('the carrier under way in the engine', () => {
       render(_scene: unknown, view: THREE.Camera) {
         renders.push({ layers: view.layers.mask, update: this.shadowMap.needsUpdate, auto: scene.matrixWorldAutoUpdate, cast: [hull.castShadow, wire.castShadow] })
         if (fail) throw new Error('lost context')
+        sun!.shadow.updateMatrices(sun!)   // as three's shadow pass does for each light it gathers
         ;(sun!.shadow as unknown as { map: unknown }).map = { texture: 'her map' }
       },
     }
-    const ship = new THREE.Object3D()
+    // her rig carries her model, and her model her meshes: the full model's under a group of its own, as at the swap
+    const rig = new THREE.Object3D(), ship = new THREE.Object3D(), full = new THREE.Object3D()
+    rig.add(ship)
+    ship.add(full, wire)
+    full.add(hull)
     ship.position.set(-18500, 0, 7500)
     ship.rotation.y = 1.1
-    ship.updateMatrixWorld()
+    hull.position.set(40, 12, -15)
+    wire.position.set(-60, 1, 8)
+    rig.updateMatrixWorld()
     const dir = new THREE.Vector3(0.4, 0.8, -0.3).normalize()
     const cfg = { shadows: true }
     const h = new Function('THREE', 'renderer', 'scene', 'carrier_model', 'carrier_rig', 'sun_dir', 'cfg', `
-      ${['LAYER_SHIP', 'ship_sun', 'ship_camera', 'ship_scratch', 'ship_casters', 'ship_uniforms'].map(constant).join('\n')}
+      ${['LAYER_SHIP', 'ship_sun', 'ship_camera', 'ship_scratch', 'ship_casters', 'ship_uniforms', 'ship_drawn', '_ship_her'].map(constant).join('\n')}
       ${/^ship_sun\.userData[^\n]*/m.exec(source)![0]}
       let ship_bound=new THREE.Sphere(new THREE.Vector3(10,20,0),175);
       ${lift('ship_cast')}
       ${lift('ship_shade')}
-      return { ship_cast, ship_shade, ship_sun, ship_uniforms };`)(THREE, renderer, scene, ship, { updateMatrixWorld() {} }, dir, cfg)
+      ${lift('ship_still')}
+      ${lift('ship_draw')}
+      ${lift('ship_carry')}
+      return { ship_cast, ship_shade, ship_sun, ship_uniforms };`)(THREE, renderer, scene, ship, rig, dir, cfg)
     sun = h.ship_sun
     // a mesh of hers lies on her layer as well as the eye's, and casts into no map until her pass: three draws a
     // caster into every directional light's map a pass gathers, and the eye's pass gathers the sun
@@ -595,30 +605,84 @@ describe('the carrier under way in the engine', () => {
     expect(h.ship_uniforms.ship_on.value).toBe(1)
     expect(h.ship_uniforms.ship_map.value).toBe('her map')
     expect(h.ship_uniforms.ship_matrix.value).toBe(h.ship_sun.shadow.matrix)
+    // her map is kept while its picture holds: steaming on (and heaving) draws nothing, and the map's matrix rides
+    // with her, so a point on her reads the texel it was drawn into
+    const spot = new THREE.Vector3(30, 15, -20)
+    const read = () => spot.clone().applyMatrix4(ship.matrixWorld).applyMatrix4(h.ship_sun.shadow.matrix)
+    const drawn = read()
+    // her pose is laid on her rig before the pass, as carrier_hang lays it; what moves on her, the pass updates
+    const steam = () => rig.updateMatrixWorld()
+    const shade = (draws: number) => {
+      expect(h.ship_shade(view)).toBe(true)
+      expect(renders).toHaveLength(draws)
+      expect(h.ship_uniforms.ship_on.value).toBe(1)
+      expect([hull.castShadow, wire.castShadow]).toEqual([false, false])
+    }
+    shade(1)
+    ship.position.add(new THREE.Vector3(Math.cos(1.1), 0.3, -Math.sin(1.1)).multiplyScalar(20))
+    steam()
+    shade(1)
+    expect(read().distanceTo(drawn)).toBeLessThan(1e-9)
+    expect(h.ship_uniforms.ship_matrix.value).toBe(h.ship_sun.shadow.matrix)
+    // she turns, or the sun moves, past half a texel at her edge: drawn afresh; within it, kept
+    ship.rotation.y += 0.0002
+    steam()
+    shade(1)
+    ship.rotation.y += 0.002
+    steam()
+    shade(2)
+    dir.applyAxisAngle(new THREE.Vector3(1, 0, 0), 0.0002)
+    shade(2)
+    dir.applyAxisAngle(new THREE.Vector3(1, 0, 0), 0.001)
+    shade(3)
+    // a caster moving on her (a wire's legs, a deflector) or showing or hiding (the swap, under its model's group)
+    wire.position.x += 0.00001
+    shade(3)
+    wire.position.x += 0.01
+    shade(4)
+    hull.rotation.x += 0.001   // a texel at her edge
+    shade(5)
+    full.visible = false
+    shade(6)
+    full.visible = true
+    shade(7)
+    // a map that is no longer the one drawn: drawn afresh
+    ;(h.ship_sun.shadow as unknown as { map: unknown }).map = { texture: 'another' }
+    shade(8)
     // looking away from her: no pass, and her materials take the sun's map alone
     view.lookAt(view.position.clone().multiplyScalar(2).sub(centre))
     expect(h.ship_shade(view)).toBe(false)
-    expect(renders).toHaveLength(1)
+    expect(renders).toHaveLength(8)
     expect(h.ship_uniforms.ship_on.value).toBe(0)
-    // nor with the Shadows setting off, in view or not: the renderer's map stays on for the cockpit's sun
+    // back in view with nothing changed: the map kept through it
     view.lookAt(centre)
+    shade(8)
+    // nor with the Shadows setting off, in view or not: the renderer's map stays on for the cockpit's sun; turned on
+    // again, drawn afresh
     cfg.shadows = false
     expect(h.ship_shade(view)).toBe(false)
-    expect(renders).toHaveLength(1)
+    expect(renders).toHaveLength(8)
     expect(h.ship_uniforms.ship_on.value).toBe(0)
+    cfg.shadows = true
+    shade(9)
     expect(lift('apply_effects')).toMatch(/^function apply_effects\(\)\{ renderer\.shadowMap\.enabled=true; sun\.castShadow=cfg\.shadows;/)
     // her light lies on her layer alone, so no other pass's camera gathers it, nor lights anything by it
     expect(h.ship_sun.layers.mask).toBe(1 << layer)
     expect(source).toMatch(/camera\.layers\.set\(0\); if\(!pit\) camera\.layers\.enable\(LAYER_OWN\); camera\.layers\.enable\(LAYER_PLUME\);/)
     expect([1, 2, 3]).not.toContain(layer)
-    // a pass that fails leaves her casting into no map, and the frame's target and matrices as they were
-    cfg.shadows = true
+    // a pass that fails leaves her casting into no map, and the frame's target and matrices as they were; the next
+    // frame draws afresh, keeping nothing from it
+    full.visible = false
     fail = true
     expect(() => h.ship_shade(view)).toThrow('lost context')
-    expect(renders.at(-1)!.cast).toEqual([true, true])
+    full.visible = true
+    expect(renders).toHaveLength(10)
+    expect(renders[renders.length - 1].cast).toEqual([true, true])
     expect([hull.castShadow, wire.castShadow]).toEqual([false, false])
     expect(renderer.target).toBe('frame')
     expect(scene.matrixWorldAutoUpdate).toBe(true)
+    fail = false
+    shade(11)
     // both her models and the wires on her deck cast through it and no other way, her models read it, and each
     // frame draws it before the sun's map
     for (const name of ['init_carrier_model', 'init_carrier_far']) {
