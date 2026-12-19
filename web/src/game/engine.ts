@@ -13995,7 +13995,7 @@ function dynamic_res(dt){ if(!cfg.dyn_res){ dyn_trial=null; return; }
 	// cannot shorten: the governor neither judges it nor reaches a verdict on the
 	// machine from it, and starts afresh once the world is back to real time.
 	if(running&&!MULTIPLAYER&&!playback&&compression!==1){ dyn_compressed=true; return; }
-	if(dyn_compressed){ dyn_compressed=false; pacing.reset(); dyn_strain=0; dyn_health=0; dyn_trial=null; }
+	if(dyn_compressed){ dyn_compressed=false; pacing.reset(); dyn_strain=0; dyn_health=0; }
 	dyn_cd-=dt; if((dyn_ceiling_t-=dt)<=0) dyn_ceiling=2.0; if(dyn_cd>0) return; dyn_cd=0.5;
 	const judged=pacing.recent(); if(!judged) return;   // still settling after a start or a resize
 	const { mean:recent, spike }=judged;   // mean + p90 of the last second of frames

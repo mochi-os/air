@@ -69,7 +69,7 @@ const LOADOUTS: { name: string; stores: Loadout }[] = [
   ...(available()
     ? [
         { name: 'bare pylons', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: [''] }]))) },
-        { name: 'strike', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: ['blu111'] }]))) },
+        { name: 'strike', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: [station === 3 || station === 7 ? 'blu110' : 'blu111'] }]))) },
       ]
     : []),
 ]

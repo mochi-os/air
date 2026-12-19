@@ -10,17 +10,17 @@
 import * as THREE from 'three'
 import { entries, normalize, ORDNANCE, type Slot } from './stores'
 
-export type Kind = 'aim9m' | 'aim120c' | 'blu111'
+export type Kind = 'aim9m' | 'aim120c' | 'blu111' | 'blu110'
 
 export interface Round {
-  name: string // the round as stores.ts names it: 9m1, 9m2a, 120c4, blu1112
+  name: string // the round as stores.ts names it: 9m1, 9m2a, 120c4, blu1112, blu1103
   part: string // the part it rides: rail_1, rail_2a, launcher_2b, rack_3, ejector_4, ejector_2
   kind: Kind
 }
 
 // BOMBS are the kinds a wing pylon's BRU-32 hangs by their lugs, seated by the
 // hardpoint's store rather than by a rail's seat.
-const BOMBS = new Set<Kind>(['blu111'])
+const BOMBS = new Set<Kind>(['blu111', 'blu110'])
 
 // A round's points file, as tools/missiles and tools/bombs write it: in its own
 // frame, metres, x forward, y up toward its lugs, the origin at its centre of
@@ -32,12 +32,12 @@ export interface Points {
 // built is each bomb's model as tools/bombs builds it, with its points file. A
 // build sits beside the game as <kind>-new.glb until it ships, kept out of git,
 // so a clone without one hangs no bombs.
-const files = import.meta.glob<string>('../assets/blu111-new.glb', {
+const files = import.meta.glob<string>(['../assets/blu111-new.glb', '../assets/blu110-new.glb'], {
   query: '?url',
   import: 'default',
   eager: true,
 })
-const documents = import.meta.glob<Points>('../assets/blu111-new.json', {
+const documents = import.meta.glob<Points>(['../assets/blu111-new.json', '../assets/blu110-new.json'], {
   import: 'default',
   eager: true,
 })
@@ -59,7 +59,7 @@ export interface Seat {
 
 // KINDS names each round's model by the store code the loadout and the sim
 // use for it.
-export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c', blu111: 'blu111' }
+export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c', blu111: 'blu111', blu110: 'blu110' }
 
 // rounds lists each round a station's slot carries and the part it rides. A
 // twin's side carries its round on the rail that suits it (a LAU-7 for an
@@ -69,7 +69,7 @@ export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c', b
 export function rounds(station: number, slot: Slot): Round[] {
   const out: Round[] = []
   for (const name of entries(station, slot)) {
-    const m = /^(9m|120c|blu111)(\d)([ab]?)$/.exec(name)
+    const m = /^(9m|120c|blu111|blu110)(\d)([ab]?)$/.exec(name)
     if (!m) continue
     const kind = KINDS[m[1]]
     const point = m[3]

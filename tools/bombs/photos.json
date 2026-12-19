@@ -1,5 +1,5 @@
 {
-	"about": "Single photos of BLU-111 rounds, read by measure.py: each entry one round, its outline traced column by column along the guides (outlines.json, from --trace), its axis fitted over `axis` where both edges show, its stations from the two `known` marks (the lugs, the cited spacing apart) counted from `nose`. With `focal` (pixels, from the EXIF's lens and the camera's sensor) and `principal` (the photo's centre), the perspective along the body comes from the round's turn, read off each ring mark's near half bulging toward the tail, and the scale across from the same lens, so the case's diameter is measured, not assumed; without it, from the cited diameter over the case's `parallel` stretch. A mark given as {\"ring\": guide} is a ring round the body (the nose face's rim, the fin's joint), followed along its guide and fitted as a half ellipse whose ends sit on the outline: its centre lies on the axis. An entry with `profile` false gives stations only. `skip` columns read no edge (lugs, the switch, hands); `skip_top` and `skip_bottom` one edge. `bands` reads the yellow bands' edges over its `span` of columns at each of its `insets`, pixels inside the top edge. `fins` reads the fin's planform from its edges (each followed and fitted as a line), with `opposite` the pair that lies either side of the axis. `traces` follows any other outline (the plug's head, the fin's aft end) for its stations and distances off the axis. A guide's `sense` (rise, fall) takes only steps brightening or darkening to its right, going along it. Pixels in the full-resolution photo, x right, y down. Files under references/ (fetch.py).",
+	"about": "Single photos of BLU-111 and BLU-110 rounds, read by measure.py: each entry one round, its outline traced column by column along the guides (outlines.json, from --trace), its axis fitted over `axis` where both edges show, its stations from the two `known` marks (the lugs, the cited spacing apart) counted from `nose`. With `focal` (pixels, from the EXIF's lens and the camera's sensor) and `principal` (the photo's centre), the perspective along the body comes from the round's turn, read off each ring mark's near half bulging toward the tail, and the scale across from the same lens, so the case's diameter is measured, not assumed; without it, from the cited diameter over the case's `parallel` stretch. A mark given as {\"ring\": guide} is a ring round the body (the nose face's rim, the fin's joint), followed along its guide and fitted as a half ellipse whose ends sit on the outline: its centre lies on the axis. An entry with `profile` false gives stations only. `skip` columns read no edge (lugs, the switch, hands); `skip_top` and `skip_bottom` one edge. `bands` reads the yellow bands' edges over its `span` of columns at each of its `insets`, pixels inside the top edge. `fins` reads the fin's planform from its edges (each followed and fitted as a line), with `opposite` the pair that lies either side of the axis. `traces` follows any other outline (the plug's head, the fin's aft end) for its stations and distances off the axis. A guide's `sense` (rise, fall) takes only steps brightening or darkening to its right, going along it. Pixels in the full-resolution photo, x right, y down. Files under references/ (fetch.py).",
 	"photos": {
 		"dvids2900903-hoisted": {
 			"file": "photos/dvids2900903_cart_mk122_bands_fin.jpg",
@@ -169,6 +169,33 @@
 					"dome": true
 				}
 			}
+		},
+		"commons57819758": {
+			"bomb": "blu110",
+			"file": "photos/commons57819758_inert_mk83_stencil_left.jpg",
+			"view": "an inert Mk 83 Mod 4 case on a stand, no fin, nose to the left, seen from its left side (lugs up), level and square, close through a 24 mm lens on a Nikon D3S (EXIF), the photo cropped",
+			"box": [450, 950, 3350, 1650],
+			"edges": {
+				"top": {
+					"guide": [[565, 1236], [640, 1220], [720, 1195], [800, 1176], [880, 1159], [960, 1142], [1100, 1121], [1200, 1107], [1300, 1095], [1400, 1090], [1500, 1082], [1600, 1073], [1700, 1066], [1800, 1062], [1900, 1060], [2100, 1060], [2200, 1056], [2400, 1055], [2600, 1054], [2700, 1054], [2900, 1060], [3040, 1065]],
+					"reach": 26
+				},
+				"bottom": {
+					"guide": [[565, 1418], [620, 1425], [720, 1449], [820, 1463], [920, 1484], [1020, 1498], [1120, 1508], [1220, 1527], [1320, 1538], [1420, 1535], [1620, 1538], [1820, 1542], [2020, 1545], [2420, 1546], [2620, 1546], [2820, 1544], [3020, 1540], [3120, 1535], [3220, 1525], [3270, 1510]],
+					"reach": 30
+				}
+			},
+			"marks": {
+				"nose": [505, 1330],
+				"groove": [[3118, 1062], [3130, 1548]],
+				"aft": [3290, 1300]
+			},
+			"level": true,
+			"axis": [[600, 1280], [1520, 2580], [2900, 3040]],
+			"parallel": [2000, 2600],
+			"skip_top": [[3040, 3300]],
+			"skip_bottom": [[1280, 1520], [2580, 2900]],
+			"notes": "no lugs to pin it (the hoisting adapter covers them) and the nose face behind the loader's fingers: read square to the line of sight, its scale along taken from the cited diameter across, which the aft groove's slight bulge allows (its near half bulges about 50 px, mostly the 24 deg its sight line runs off the lens's axis at the photo's right). nose: the face's estimated middle between the fingers (x 505 +-10, so stations +-0.3 in); groove: the V-groove the fin's setscrews bear in, at the top and bottom of the outline; aft: the case's aft end."
 		}
 	}
 }

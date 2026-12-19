@@ -1,8 +1,9 @@
 # Bombs
 
 Our own general-purpose bombs for Air (claude/plans/air-ground.md), built as Blender scripts from cited facts and
-photo measurements, each its own file with its own points file. So far the BLU-111A/B with the BSU-33 conical fin,
-a DSU-33 proximity sensor in its nose and the Mk 122 arming safety switch. The F/A-18C's BRU-32 racks are part of `fa18c.glb`
+photo measurements, each its own file with its own points file. So far the BLU-111A/B with the BSU-33 conical fin
+and the BLU-110A/B with the Mk 83's, each with a DSU-33 proximity sensor in its nose and the Mk 122 arming safety
+switch. The F/A-18C's BRU-32 racks are part of `fa18c.glb`
 (../fa18c), not these.
 
 ## Files
@@ -14,11 +15,13 @@ a DSU-33 proximity sensor in its nose and the Mk 122 arming safety switch. The F
   charging receptacle aft of the forward lug, the sensor, the fin's span) and `layout`, what the photos measure: the
   case's profile, the joint, the lugs' station, the sensor's parts, the switch's parts, the fin's cone and blades, the
   arming wire's and switch cable's paths, the finishes, bands, stencils, the coating's bumps and its wear.
-- `photos.json`: the single photos measured and their marks and guides, which `measure.py` reads.
+- `photos.json`: the single photos measured and their marks and guides, which `measure.py` reads, each naming the
+  bomb it shows (`bomb`, the BLU-111 if none).
 - `outlines.json`: what `measure.py --trace` followed in those photos, so the rest runs without the images.
 - `measure.py`: reads a photo's marks, outline, rings, fins and traces as stations (inches aft of the nose face) and
   distances off the axis. The stations come from the missiles' projective map (`../missiles/measure.py`), pinned by
-  the lugs' cited spacing; its perspective from the stretch's widths, a ring of known station, or the lens: through a
+  the lugs' cited spacing (or an entry's own cited length between two other marks, or, for a round square to the line of
+  sight with neither, the cited diameter's scale); its perspective from the stretch's widths, a ring of known station, or the lens: through a
   known focal length each ring's near half bulges by the round's turn, which gives the perspective and the scale
   across without the cited diameter. A fin's planform comes from two opposite fins, whose like corners' mean is the
   axis. A trace marked `dome` (the MXU-735 plug's head, which the model wore before its sensor) is fitted by a
@@ -40,8 +43,8 @@ a DSU-33 proximity sensor in its nose and the Mk 122 arming safety switch. The F
 
 ## Build
 
-    blender -b --factory-startup --python-exit-code 1 -P build.py -- blu111 OUT.glb OUT.json [--draft] [--cache DIR] [--bakes BAKES.npz] [--facts FILE] [--whole]
-    python3 -I check.py blu111 OUT.glb OUT.json
+    blender -b --factory-startup --python-exit-code 1 -P build.py -- BOMB OUT.glb OUT.json [--draft] [--cache DIR] [--bakes BAKES.npz] [--facts FILE] [--whole]
+    python3 -I check.py BOMB OUT.glb OUT.json      (BOMB: blu111 or blu110)
 
 The build paints an atlas (`layout.atlas` texels a side): every part's UVs unique, the case's and cone's skins
 unrolled in pieces, Cycles' bakes of ambient occlusion, normals, each material's colour, each texel's place and
