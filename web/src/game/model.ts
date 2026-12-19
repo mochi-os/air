@@ -259,13 +259,24 @@ export function finish(m: THREE.MeshStandardMaterial): void {
 // carries (its red), as three does with any occlusion map, and the sun's is
 // left to its shadows; the paint carries no occlusion. The light it sends to
 // the screen takes the eye's adaptation to the cockpit, a gain for each channel
-// (ADAPTATION, which the engine sets: adaptation.ts). For the detailed cockpit's panels and their
-// legends, which the engine gives the map. It throws if three's chunks no
-// longer read as they did, so an upgrade cannot quietly undo it.
+// (ADAPTATION, which the engine sets: adaptation.ts). The cockpit's paints are
+// lusterless (MIL-C-8779E), and a texel as rough as the build makes them
+// (layout.panel paint surface: 0.88 and over) and not metal reflects nothing
+// specular, easing back to the full reflection by 0.6: the rubbed edges, the
+// knobs, the screws and the metal keep theirs. The photos read the black at a
+// twelfth to a twenty-third of the caps beside it, its sheen included, which
+// leaves it none, where three's split sum gives a dielectric at that roughness
+// 0.063 of the light round it, twice the black's own colour, and drew the
+// black faces lit grey-blue with the sky (2026-12-19). For the detailed
+// cockpit's panels and their legends, which the engine gives the map. It
+// throws if three's chunks no longer read as they did, so an upgrade cannot
+// quietly undo it.
 export const ADAPTATION = { value: new THREE.Vector3(1, 1, 1) }
 const HEMISPHERE = 'irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );'
 const ENVIRONMENT_DIFFUSE = 'iblIrradiance += getIBLIrradiance( geometryNormal );'
 const OCCLUDE_DIFFUSE = 'reflectedLight.indirectDiffuse *= ambientOcclusion;'
+const OCCLUSION = '#include <aomap_fragment>'
+const LUSTERLESS = '\n\tfloat lustre = 1.0 - smoothstep( 0.6, 0.85, roughnessFactor ) * ( 1.0 - metalnessFactor );\n\treflectedLight.directSpecular *= lustre;\n\treflectedLight.indirectSpecular *= lustre;'
 const OUTPUT = '#include <opaque_fragment>'
 export function sky(m: THREE.MeshStandardMaterial): void {
   const lights = THREE.ShaderChunk.lights_fragment_begin
@@ -273,7 +284,11 @@ export function sky(m: THREE.MeshStandardMaterial): void {
     !lights.includes(HEMISPHERE) ||
     !THREE.ShaderChunk.lights_fragment_maps.includes(ENVIRONMENT_DIFFUSE) ||
     !THREE.ShaderChunk.aomap_fragment.includes(OCCLUDE_DIFFUSE) ||
-    !THREE.ShaderLib.physical.fragmentShader.includes(OUTPUT)
+    !THREE.ShaderLib.physical.fragmentShader.includes(OUTPUT) ||
+    !['#include <roughnessmap_fragment>', '#include <metalnessmap_fragment>'].every((read) => {
+      const at = THREE.ShaderLib.physical.fragmentShader.indexOf(read)
+      return at >= 0 && at < THREE.ShaderLib.physical.fragmentShader.indexOf(OCCLUSION)   // the texel's roughness and metalness read before the occlusion, where lustre takes them
+    })
   )
     throw new Error('three\'s lights_fragment_begin, lights_fragment_maps, aomap_fragment or physical shader no longer reads as sky expects')
   m.onBeforeCompile = (shader) => {
@@ -281,6 +296,7 @@ export function sky(m: THREE.MeshStandardMaterial): void {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform vec3 adaptation;')
       .replace('#include <lights_fragment_begin>', lights.replace(HEMISPHERE, ''))
+      .replace(OCCLUSION, OCCLUSION + LUSTERLESS)
       .replace(OUTPUT, 'outgoingLight *= adaptation;\n\t' + OUTPUT)
   }
   m.customProgramCacheKey = () => 'sky'

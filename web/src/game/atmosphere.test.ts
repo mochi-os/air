@@ -600,6 +600,26 @@ describe("the sea's reflection", () => {
     }
   })
 
+  it("bakes the sky the cockpit and the mirrors reflect as its own light, the dome's display undone through the curve", () => {
+    const bake = /fragmentShader:sky_mat\.fragmentShader\.replace\("([^"]+)","([^"]+)"\)/.exec(engine)
+    expect(bake).not.toBeNull()
+    const [, from, to] = bake!
+    // the dome's own shader writes what the bake replaces, once, and carries unshown()
+    const dome = engine.slice(engine.indexOf('const sky_mat = new THREE.ShaderMaterial('), engine.indexOf('const sky = new THREE.Mesh('))
+    expect(dome.split(from).length - 1).toBe(1)
+    expect(dome).toContain('`+SKY_SHOWN+`')
+    expect(to).toBe('gl_FragColor=vec4(unshown(col*u_blackout,u_exposure),1.0);')
+    // undoing the sRGB alone leaves the curve's saturation in the light: a dim
+    // clear sky (CIE D150 in linear sRGB) taken back that way comes out bluer
+    // than any daylight, through the curve as it went in
+    const sky = [0.073, 0.1, 0.167]
+    const srgb = (c: number) => (c < 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+    const display = shown(sky, 1.05), wrong = display.map(srgb), right = unshown(display, 1.05)
+    expect(wrong[0] / wrong[1]).toBeLessThan(0.66)
+    expect(wrong[2] / wrong[1]).toBeGreaterThan(1.85)
+    for (let i = 0; i < 3; i++) expect(right[i] / sky[i]).toBeCloseTo(1, 3)
+  })
+
   it('adds the sky to the water in linear light, not as displayed colours', () => {
     expect(engine).toMatch(
       /vec3 ray=reflect\(-V,N\), water=unshown\(body,u_exposure\), sky=unshown\(refl\*mix\(shade,1\.0,0\.25\),u_exposure\);/

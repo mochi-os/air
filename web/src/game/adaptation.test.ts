@@ -106,6 +106,21 @@ describe('decode', () => {
     expect(light[0]).toBeCloseTo(0.56, 5)
     expect(light[1]).toBeCloseTo(1.5, 5)
   })
+  it("answers the light on most of what is seen: the cells' median, each counted by its samples, however grey or bright the rest", () => {
+    const shade: [number, number, number] = [0.6 * PAINT[0], 1.7 * PAINT[1], 0.3], sun: [number, number, number] = [0.95 * PAINT[0], PAINT[1], 0.9]
+    const many = <T,>(n: number, v: T) => Array.from({ length: n }, () => v)
+    const floats = [
+      ...cell(many(10, -8), many(10, shade)),
+      ...cell(many(10, -8), many(10, shade)),
+      ...cell(many(15, -5), many(15, sun)), // the lap lit past the glareshield: greyer and brighter, but under half the samples
+    ]
+    const light = decode(new Float32Array(floats))!.light
+    expect(light[0]).toBeCloseTo(0.6, 5)
+    expect(light[1]).toBeCloseTo(1.7, 5)
+    const lit = decode(new Float32Array([...floats, ...cell(many(10, -5), many(10, sun))]))!.light // now the sun lights most of it
+    expect(lit[0]).toBeCloseTo(0.95, 5)
+    expect(lit[1]).toBeCloseTo(1, 5)
+  })
   it('answers a white light where no sample was grey, and nothing where the cockpit covered nothing', () => {
     expect(decode(new Float32Array(cell([-6], [])))!.light).toEqual([1, 1])
     expect(decode(new Float32Array(cell([], [])))).toBeNull()

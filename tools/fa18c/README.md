@@ -763,7 +763,7 @@ the eye sees none of its faces from the seat's travel (`eyes()`, `seen()`, past 
 `RegionTest`), and packed by their outlines, so the small ones nest inside the canopy bow's arcs (`AtlasTest`). Cycles bakes each texel's finish, place and facing, its occlusion out to `reach` and to `cavity`, and
 the normal of its faces rounded `bevel` over every edge, in tangent space (`maps()`); `painted()` lays each finish's
 measured colour over them in linear light with its grain and mottle (each noise scaled to the spread the photos
-measure), the cushions' waffle weave, dust in the hollows and on what faces up, and the convex edges of the black,
+measure), the cushions' waffle weave, dust on what faces up as far as it does, the most in the hollows and none on a wall (the photos show the bezels clean black), and the convex edges of the black,
 grey and cap finishes worn lighter (by the bevel's turn from the face), the occlusion left out; `normalled()` makes
 the normal map, the bevel's rounded edges with the weave's pads raised; `surfaced()` makes the surface map (glTF's
 metallicRoughness, `layout.panel` paint surface, at `surface atlas` a side), each finish's roughness and metalness,
@@ -773,7 +773,12 @@ occlusion in its red, named again as glTF's occlusionTexture. All three go into 
 `load()`), and `../texswap.py` encodes every one UASTC before it ships (below): ETC1S's blocks blot the grain,
 bend the bevels and band the occlusion. The engine's loader (`game/model.ts` `load()`) applies the normal and
 surface maps, and the occlusion where it names the surface map's image, which shades the sky's light and its
-reflection (`sky`, `occlude()`). The engine gives these panels the sky's reflection the glass and mirrors take,
+reflection (`sky`, `occlude()`). The occlusion reaches across the whole cockpit (`reach`), so it is the share of
+the sky each texel sees past the glareshield, the bow, the seat and the consoles: the cockpit's black and dark grey
+throw little back (one bounce off its sunlit faces gives the shaded panel about a hundredth of the sun's light),
+and out to 4 in the shade was lit near evenly, the panel's faces and walls taking two to four times the sky they
+see. A texel as rough as the lusterless paints (0.88 and over) and not metal takes no specular reflection
+(`sky`): the finishes' colours, read from photos, hold their sheen, and three's on top doubled the black. The engine gives these panels the sky's reflection the glass and mirrors take,
 re-baked with the time of day (`engine.ts` `mirror_mats`). `test_cockpit.py` `PaintTest` holds the painter
 without Blender, and `AtlasTest` the shipped model's maps.
 

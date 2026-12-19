@@ -4133,15 +4133,17 @@ def painted(baked, names, spec):
 def weathered(points, normals, ids, cavity, edge, names, spec):
 	# Each covered texel's dust and wear, the shares painted() lays their
 	# colours over its paint by and surfaced() their roughness: dust settled
-	# in the hollows (the cavity's shade) and on what faces up, in patches;
-	# wear on the convex edges (an edge the cavity's rays leave open) of the
-	# finishes that wear, broken up along the edge
+	# on what faces up, as far as it faces up, the most in the hollows (the
+	# cavity's shade) and elsewhere in patches, none on a wall (the photos
+	# show the displays' bezels and the panel's faces clean black); wear on
+	# the convex edges (an edge the cavity's rays leave open) of the finishes
+	# that wear, broken up along the edge
 	import numpy as np
 	dust = spec["dust"]
 	up = np.clip(normals[:, 2], 0.0, 1.0)
 	patch = np.clip(0.5 + 0.5 * noise(points, dust["scale"] * INCH, 4), 0.0, 1.0)
 	settled = np.clip((1.0 - cavity) / (1.0 - dust["cavity"]), 0.0, 1.0)
-	amount = dust["amount"] * np.clip(settled + dust["up"] * up * patch, 0.0, 1.0)
+	amount = dust["amount"] * up * np.clip(settled + dust["up"] * patch, 0.0, 1.0)
 	del up, patch, settled
 	wear = spec["wear"]
 	worn = np.isin(ids, [names.index(n) + 1 for n in wear["finishes"] if n in names])

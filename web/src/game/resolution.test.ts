@@ -311,6 +311,18 @@ describe("the faces at the screen's pixels", () => {
     expect(frame('cockpit', true, true)).toEqual({ wanted: false, sized: 1, drawn: 'world', seen: false }) // the map over it
   })
 
+  // frame_target stands only while the frame is coarser than the screen; the eye's meter (adaptation.ts) reads the
+  // cockpit whenever it is in view, at every render scale, or at full scale the cockpit keeps the adaptation it last had.
+  it('meter the cockpit for the eye whenever it is in view, with or without a frame of its own', () => {
+    const close = /\n\t\tif\(pit_new\.fitted\)\{ const ms=[^\n]*\n([\s\S]*?)\n\t\tpit_glazing_frame\(\);/.exec(source)?.[1]
+    expect(close, "the cockpit pass's close").toBeTruthy()
+    const run = (wanted: boolean, target: boolean) => new Function('sharp', 'frame_target', `const calls=[], eye_meter=()=>calls.push('meter'), sharp_pass=()=>calls.push('sharp');${close}\nreturn calls;`)({ wanted }, target ? {} : null)
+    expect(run(true, false)).toEqual(['meter']) // full scale: no frame of its own, metered all the same
+    expect(run(true, true)).toEqual(['meter', 'sharp'])
+    expect(run(false, true)).toEqual(['sharp'])
+    expect(run(false, false)).toEqual([])
+  })
+
   it('mark every face of the detailed cockpit and nothing else, where each is, afresh when the cockpit is fitted again', () => {
     const k = sharp_kit(), { faces } = cockpit(k)
     expect(k.sharp_stand()).toBe(4)
