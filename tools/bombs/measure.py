@@ -3,7 +3,8 @@
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 #
 # Measures a bomb's shape off single photos (photos.json beside this file).
-# Each entry is one round in one photo. --trace follows its outline column by
+# Each entry is one round in one photo, of the bomb its "bomb" names (the
+# BLU-111 if none), whose cited sizes scale it. --trace follows its outline column by
 # column in the photo itself and keeps it in outlines.json, so the rest runs
 # without the images. Then:
 #
@@ -16,7 +17,9 @@
 #   depth), else it runs along the axis as the stretch's width does;
 # - the stations come from the missiles' projective map (../missiles/
 #   measure.py stations()), pinned by two marks a cited distance apart (the
-#   lugs), and counted from the "nose" mark: the case's nose face. A "ring"
+#   lugs), and counted from the "nose" mark: the case's nose face. An entry
+#   with no "known" marks is a body square to the line of sight, "level": its
+#   stations take the scale across from the cited diameter. A "ring"
 #   of cited station (the fin's joint) pins the map's perspective in place of
 #   the stretch's widths. A mark given as several points is read at their
 #   mean: a ring's crossings of the top and bottom of the outline, whose mean
@@ -322,7 +325,10 @@ def pinned(nose, forward, aft, spacing, ring, station):
 
 def measure(entry, outline, diameter, spacing, span=None):
 	# One entry read: its marks' stations and distances off the axis, and each
-	# edge's profile as (station, radius, column) rows
+	# edge's profile as (station, radius, column) rows. Its "known" marks lie
+	# the lugs' cited spacing apart, or the entry's own "spacing" (a cited
+	# length between other marks, where the lugs are hidden)
+	spacing = entry.get("spacing", spacing)
 	skip = entry.get("skip", [])
 	top = {int(x): y for x, y in outline.get("top", {}).items() if not inside(int(x), skip + entry.get("skip_top", []))}
 	bottom = {int(x): y for x, y in outline.get("bottom", {}).items() if not inside(int(x), skip + entry.get("skip_bottom", []))}
@@ -371,7 +377,11 @@ def measure(entry, outline, diameter, spacing, span=None):
 	if len(widths) < 10:
 		raise ValueError(f"{entry['file']}: {len(widths)} columns read the parallel stretch's width")
 	along, widths = np.array(along), np.array(widths)
-	forward, aft = (place(name)[0] for name in entry["known"])
+	known = entry.get("known")
+	if known:
+		forward, aft = (place(name)[0] for name in known)
+	else:   # a body square to the line of sight: its stations from its width alone (stations())
+		forward = aft = place("nose")[0]
 	pin = entry.get("ring")
 	turns = {}
 	if entry.get("focal"):
@@ -400,7 +410,7 @@ def measure(entry, outline, diameter, spacing, span=None):
 		fit = np.array([0.0, float(np.median(widths))])
 	else:
 		fit = np.polyfit(along, widths, 1)
-	station, across = stations(forward, fit, diameter, (forward, aft, spacing))
+	station, across = stations(forward, fit, diameter, (forward, aft, spacing) if known else None)
 	read_diameter = None
 	if entry.get("focal"):
 		# through a lens of known focal length the scale across needs no cited
@@ -578,15 +588,17 @@ def main():
 				outlines[name]["bands"] = {str(i): bands(pixels, box, traced["top"], entry["bands"]["span"], i) for i in entry["bands"]["insets"]}
 			print(f"traced {name}: " + ", ".join(f"{edge} {len(rows)}" for edge, rows in outlines[name].items()))
 		stored.write_text(json.dumps(outlines, indent=None, separators=(",", ":"), sort_keys=True) + "\n")
-	spec = facts()["blu111"]
-	diameter, spacing, span = spec["diameter"]["value"], spec["lugs"]["spacing"]["value"], spec["span"]["value"]
-	results = []
+	results, measured = {}, []   # each bomb's results; every entry's (name, result)
 	for name, entry in catalogue.items():
 		if name not in outlines:
 			print(f"{name}: not traced (run --trace)")
 			continue
+		bomb = entry.get("bomb", "blu111")   # the bomb the round is: its cited sizes scale the photo
+		spec = facts()[bomb]
+		diameter, spacing, span = spec["diameter"]["value"], spec["lugs"]["spacing"]["value"], spec["span"]["value"]
 		result = measure(entry, outlines[name], diameter, spacing, span)
-		results.append(result)
+		results.setdefault(bomb, []).append(result)
+		measured.append((name, result))
 		print(f"{name}: {result['scale']['across']} px/in across, {result['scale']['along']} along (widths off their line by {result['straight']} px)")
 		for mark, r in sorted(result["marks"].items(), key=lambda kv: kv[1]["station"]):
 			print(f"    {mark:24s} station {r['station']:7.2f}  off {r['off']:6.2f}")
@@ -603,10 +615,11 @@ def main():
 			centre, radius, rms = dome(rows)
 			face = 2 * math.sqrt(radius * radius - centre * centre) if radius > abs(centre) else math.nan
 			print(f"    {part} as a sphere on the axis: radius {radius:.2f} centred at {centre:.2f}, its tip at {centre - radius:.2f}, {face:.2f} across at the nose face (rms {rms:.3f}); nearest the axis {min(d for _, d in rows):.2f}")
-	print("\nprofile: each inch's median radius over the entries and edges (spread between them, how many)")
-	for middle, radius, spread, count in medians(results):
-		print(f"  {middle:6.1f}  {radius:5.2f}  ({spread:4.2f}, {count})")
-	for name, result in zip([n for n in catalogue if n in outlines], results):
+	for bomb, rows in results.items():
+		print(f"\n{bomb} profile: each inch's median radius over the entries and edges (spread between them, how many)")
+		for middle, radius, spread, count in medians(rows):
+			print(f"  {middle:6.1f}  {radius:5.2f}  ({spread:4.2f}, {count})")
+	for name, result in measured:
 		if "fins" not in result:
 			continue
 		fins = result["fins"]

@@ -41,10 +41,23 @@ GUESSES = {
 	"layout.blu111.stencils.where": (1, "line 3's drawing number: '...3-9?2AS331' read as 'DWG 923AS331', the only legible copy (dvids1474626) worn and half hidden"),
 	"layout.blu111.bumps.where": (1, "the bumps' depth, fitted to the photo's stipple under a light 45 deg off the normal: a height can't be read off one photo's shading without knowing its light"),
 	"layout.blu111.wear.where": (1, "the coating's mottle and grain and the stencils' fading, as the missiles' paint: the photos' light varies more across one round than the mottle does"),
+	"layout.blu110.profile.where": (1, "the nose face's rim, under the DSU-33's collar in every fitted round, and the one level photo's face behind the loader's fingers: the photo's line run on over its last 2 in"),
+	"layout.blu110.lugsink.where": (1, "how far the lugs' legs run under the case's top line: hidden inside the case, so no photo can show it"),
+	"layout.blu110.sensor.tabs.where": (1, "the DSU-33's, as the BLU-111's: the tabs' width round the skirt, seen only at an angle"),
+	"layout.blu110.sensor.lobes.where": (1, "the DSU-33's, as the BLU-111's: the depth of the step in the collar's rim, seen only at an angle"),
+	"layout.blu110.sensor.bosses.where": (1, "the DSU-33's, as the BLU-111's: the screw bosses' and pockets' sizes, no view square to one"),
+	"layout.blu110.sensor.ribs.where": (1, "the DSU-33's, as the BLU-111's: the ribs' width, depth and taper, under what the side-on picture resolves"),
+	"layout.blu110.sensor.disc.where": (1, "the DSU-33's, as the BLU-111's: the tip disc's and button's radii, seen only in quarter views"),
+	"layout.blu110.sensor.well.where": (1, "the nose face's inner edge: covered by the sensor's collar in every view"),
+	"layout.blu110.fin.cone.where": (1, "the cone's run from the blades' roots down to the aft tube: the blades hide it in the drawing, and the one photo of the current fin sees it obliquely"),
+	"layout.blu110.fin.blades.thickness.where": (2, "the blades' sheet, no photo of a 1,000 lb fin seeing a blade edge-on: a little over the BSU-33's 0.09 in"),
+	"layout.blu110.hung.where": (1, "the arming wire's, coaxial cable's and lanyard's paths while carried: no photo found sees a hung 1,000 lb round's top, the BLU-111's routes carried over"),
+	"layout.blu110.bumps.where": (1, "the bumps' depth, as the BLU-111's: a height can't be read off one photo's shading without knowing its light"),
+	"layout.blu110.wear.where": (1, "the coating's mottle and grain and the stencils' fading, as the BLU-111's"),
 }
 
 EXEMPT = {
-	"case": "the case's 60.57 in to its aft shoulder lies under the fin's skirt; the skirt's edge is measured instead (layout.joint)",
+	"case": "the case's cited length to its aft end lies under the fin's skirt; the skirt's edge is measured instead (layout.joint)",
 	"wire": "the arming wire's diameter: a tube on the hung node, shown only while carried",
 }
 
@@ -126,7 +139,10 @@ def measure(bomb, glb, points):
 	whole = np.concatenate([t.reshape(-1, 3) for t in parts.values()])
 	result("nose", "the points file's nose on the sensor's tip", whole[:, 0].max() / INCH, p["nose"][0] / INCH, 0.05)
 	result("tail", "the points file's tail on the fin's end", whole[:, 0].min() / INCH, p["tail"][0] / INCH, 0.05)
-	result("mount", "the mount on the case's top between the lugs", top / INCH if math.isfinite(top) else math.nan, p["mount"][1] / INCH, 0.05)
+	# the mount on the case's top midway between the lugs, read on a cut there:
+	# the case is widest elsewhere on a body whose profile peaks ahead of them
+	middle = verify.cut(skin, ((centres[0] + centres[1]) / 2, 0, 0), (1, 0, 0)) if len(centres) == 2 else np.zeros((0, 3))
+	result("mount", "the mount on the case's top between the lugs", middle[..., 1].max() / INCH if len(middle) else math.nan, p["mount"][1] / INCH, 0.05)
 	for i, c in enumerate(centres):
 		result("lugs", f"the points file's {('forward', 'aft')[i]} lug over its lug", c / INCH, p["lugs"][i][0] / INCH, 0.05)
 	return out

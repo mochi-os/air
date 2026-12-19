@@ -100,6 +100,31 @@ class MeasureTest(unittest.TestCase):
 		result = measure.measure(entry, outline, DIAMETER, SPACING)
 		self.assertAlmostEqual(result["marks"]["joint"]["station"], 60, delta=0.1)
 
+	def test_square_with_no_known_marks(self):
+		# a round lying across the line of sight with no marks a cited
+		# distance apart: its stations take the scale across from the
+		# diameter; turned, they read short by the turn's cosine
+		entry, outline, _ = photo(yaw=0.0)
+		del entry["known"]
+		entry["level"] = True
+		result = measure.measure(entry, outline, DIAMETER, SPACING)
+		self.assertAlmostEqual(result["marks"]["lug_forward"]["station"], LUG, delta=0.05)
+		self.assertAlmostEqual(result["marks"]["joint"]["station"], 60, delta=0.1)
+		entry, outline, _ = photo(yaw=0.2)
+		del entry["known"]
+		entry["level"] = True
+		self.assertAlmostEqual(measure.measure(entry, outline, DIAMETER, SPACING)["marks"]["joint"]["station"], 60 * math.cos(0.2), delta=0.1)
+
+	def test_its_own_spacing(self):
+		# an entry whose known marks are not the lugs names its own cited
+		# distance between them: the nose face and the joint, 60 in apart
+		entry, outline, _ = photo()
+		entry["level"] = True
+		entry["known"] = ["nose", "joint"]
+		entry["spacing"] = 60.0
+		result = measure.measure(entry, outline, DIAMETER, SPACING)
+		self.assertAlmostEqual(result["marks"]["lug_forward"]["station"], LUG, delta=0.05)
+
 	def test_stations_only(self):
 		entry, outline, _ = photo()
 		entry["profile"] = False

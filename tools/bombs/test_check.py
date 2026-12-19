@@ -70,7 +70,7 @@ def write(path, nodes):
 
 
 def bomb(path, radius=5.48, aft=-7.0, forward=7.0, height=1.596, width=1.74, switch=3.5, collar=2.76, skirt=2.38, head=None, reach=7.55,
-		fin=True, nose=None, tail=-50.72, mount=None, gravity=0.0, marks=0.0):
+		fin=True, nose=None, tail=-50.72, mount=None, gravity=0.0, marks=0.0, bulge=0.0):
 	# A prism "BLU-111" about its centre of gravity, inches: the case, two
 	# lugs `height` over its top and `width` across, `forward` and `aft` of
 	# the origin, the switch `switch` aft of the forward lug, the proximity
@@ -78,7 +78,8 @@ def bomb(path, radius=5.48, aft=-7.0, forward=7.0, height=1.596, width=1.74, swi
 	# round with its tip `head` ahead of the face, where the facts draw it),
 	# and a fin whose blades reach `reach`; and its points file, its nose (on the
 	# sensor's tip), tail, mount and gravity where given and its lugs `marks`
-	# aft of the lugs
+	# aft of the lugs; the case `bulge` wider from 10 to 20 in ahead of the
+	# origin, its widest there and not between the lugs
 	layout = check.FACTS["layout"]["blu111"]["sensor"]
 	tip = layout["dome"]["value"][1]
 	head = tip if head is None else head
@@ -86,6 +87,8 @@ def bomb(path, radius=5.48, aft=-7.0, forward=7.0, height=1.596, width=1.74, swi
 	thick = layout["collar"]["value"]
 	body = [prism(-24.7, 33.78, radius) + ("paint",), prism(33.78, 33.78 + thick, collar) + ("collar",), prism(33.78 + thick, 33.78 + head, skirt, sides=64) + ("sensor",),   # round enough that its facets' sag stays inside the skirt's tolerance
 		block(33.78 + thick, 33.78 + 1.63, skirt - 0.1, collar - 0.06, -0.4, 0.4) + ("sensor",)]   # a tab standing on the skirt and sunk into it, which the skirt's row must not read
+	if bulge:
+		body.append(prism(10.0, 20.0, radius + bulge) + ("paint",))
 	for at in (forward, aft):
 		body.append(block(at - 0.6, at + 0.6, radius - 0.25, radius + height, -width / 2, width / 2) + ("metal",))
 	body.append(prism(forward - switch - 0.95, forward - switch + 0.95, 0.4, top=radius) + ("red",))
@@ -135,6 +138,11 @@ class CheckTest(unittest.TestCase):
 		for name, (amount, fact) in self.MISSES.items():
 			with self.subTest(miss=name):
 				self.assertEqual(self.failures(**{name: amount}), {fact})
+
+	def test_the_mount_is_read_between_the_lugs(self):
+		# a case widest ahead of its lugs (the BLU-110's) still has its mount
+		# on its top midway between them, not at its widest
+		self.assertEqual(self.failures(radius=5.4, bulge=0.1), set())
 
 	def test_the_lugs_off_the_origin_fail_the_centre_of_gravity(self):
 		# both lugs moved together keep their spacing: the origin is no longer midway

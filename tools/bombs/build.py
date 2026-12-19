@@ -27,7 +27,7 @@
 # the tests' probes; --bakes FILE keeps the bakes for a look at the paint
 # without Blender.
 #
-# usage: blender -b --factory-startup --python-exit-code 1 -P build.py -- BOMB OUT.glb OUT.json [--draft] [--cache DIR] [--facts FILE] [--whole] [--bakes FILE]   (BOMB: blu111)
+# usage: blender -b --factory-startup --python-exit-code 1 -P build.py -- BOMB OUT.glb OUT.json [--draft] [--cache DIR] [--facts FILE] [--whole] [--bakes FILE]   (BOMB: blu111 or blu110)
 import json, math, sys, tempfile
 from pathlib import Path
 
