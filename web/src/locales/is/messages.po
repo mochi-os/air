@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Athugaðu nettenginguna og reyndu aftur."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(breytt)"
@@ -237,22 +242,6 @@ msgstr "{victim} brotlenti"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "{victim} eyðilagðist af eigin vopni"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> til að fjarlægjast"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> til að nálgast"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> til að halla"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Dragðu</0> eða <1>{orbit}</1> til að sveima"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "Vélmenni"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "bremsur"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Hart vinstri"
 
@@ -950,14 +935,6 @@ msgstr "Breytt tilvik"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "Eltingarsýn"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Eltingarsýn:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "spjall"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "Ekki tókst að vista upptökuna"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Ekki tókst að senda skilaboðin"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Ekki tókst að hlaða niður flugvélinni: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Ekki tókst að hlaða niður flugmóðurskipinu: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "Allir"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Yfirgefa leikinn"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Hætta í verkefni"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Hætta spilun"
 
@@ -2044,10 +2032,6 @@ msgstr "Kláraðu að færa reikninginn þinn"
 msgid "Finished"
 msgstr "Lokið"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "skjóta"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "Skjóta úr vopni"
@@ -2064,14 +2048,6 @@ msgstr "SLOKKNUN"
 msgctxt "aspect"
 msgid "flank"
 msgstr "skáhallt"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "vængbörð"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "blys"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "Leikur"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "lendingarbúnaður"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "GÍR"
 
@@ -2250,6 +2222,11 @@ msgstr "Til baka"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Fara á spjallborðið"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "Saga"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "Heim"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "Krókur"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "seint"
 msgid "Launch (catapult)"
 msgstr "Skot (katapúlta)"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "flugtak / læsing"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "Skotstöng"
@@ -2674,10 +2643,6 @@ msgstr "Aðeins bókstafir, tölur, bil, bandstrik og skástrik"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Ljóst"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "ljós"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "Hlaða mismun"
 msgid "Load more"
 msgstr "Hlaða meiru"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "Hleð"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Hleð {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "Hleð flugvél"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "Hleð inn efni…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "Hleðsla mistókst"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "Stjórna flokkum"
 msgid "Manual"
 msgstr "Handvirkt"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "kort"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Kort"
@@ -2931,10 +2892,6 @@ msgstr "Miðlungs"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Meðlimir"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "valmynd"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "Bleikur"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "hnik"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "Hnig"
@@ -4003,10 +3956,6 @@ msgstr "Hægri vængur"
 msgid "Right wingtip"
 msgstr "Hægri vængbroddur"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "velta"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Velta"
@@ -4400,10 +4349,6 @@ msgstr "Rúmgott"
 msgid "SPD BK"
 msgstr "LFTB"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "loftbremsa"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "Myndavélin er þegar í notkun"
 msgid "The camera request was not answered"
 msgstr "Myndavélarbeiðninni var ekki svarað"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Niðurhalið stöðvaðist"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Fluglíkanið ræstist ekki: {detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "Þessi vél gæti verið of hæg fyrir mjúkt flug."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Þetta eyðir leiknum og spjallinu varanlega. Ekki er hægt að afturkalla þessa aðgerð."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "inngjöf"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Inngjöf"
@@ -4679,10 +4628,6 @@ msgstr "Fimmtudagur"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Þrengsti hraði viðvarandi beygju"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "tími"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "Ljósskot"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Á ferðalagi"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "trim"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "Skoða og breyta upplýsingum hlutarins"
 msgid "View controls"
 msgstr "Skoða stjórntæki"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "sýnir"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "Lendingu hætt að fyrirmælum: þilfarið ekki autt"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Við sendum staðfestingarkóða á <0>{0}</0>. Sláðu inn kóðann hér að neðan til að staðfesta netfangið þitt."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "vopn"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "Heimsþjónn"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Ekki næst í heimsþjóninn"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "snúningur"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"

@@ -129,6 +129,14 @@ import { MIRROR_CLEAR, MIRROR_HEIGHT, MIRROR_MARGIN, MIRROR_PIECE, MIRROR_PIECES
 
 export type GameConfig = Record<string, unknown>
 
+// The loading page's state: how far the bar has gone, percent; what failed (the
+// carrier's or the aircraft's download, the flight core, or every download
+// stalled) and the error as given; or null once the flight opens
+export type Load =
+  | { progress: number }
+  | { failure: { part: 'carrier' | 'aircraft' | 'core' | 'stalled'; detail: string } }
+  | null
+
 export interface GameHandle {
   stop: () => void
   resume: (config?: GameConfig) => void
@@ -155,7 +163,6 @@ export function startGame({
   stage,
   hud,
   map,
-  help,
   framerate,
   config = {},
   join = null,
@@ -164,6 +171,7 @@ export function startGame({
   onChat,
   onConfig,
   onOver,
+  onLoading,
   replay = null,
   translate = (s) => s,
   figure = (value) => String(value),
@@ -171,7 +179,6 @@ export function startGame({
   stage: HTMLCanvasElement
   hud: HTMLCanvasElement
   map: HTMLCanvasElement
-  help: HTMLElement
   framerate?: HTMLElement
   config?: GameConfig
   join?: NetJoin | null
@@ -180,6 +187,7 @@ export function startGame({
   onOver?: (result: { fate: string; struck: number; seconds: number }) => void // the SP mission ended at a crash (#240): how, how wounded, how long
   onMenu?: () => void
   onChat?: (scope: string) => void
+  onLoading?: (state: Load) => void // the loading page's state, each time it changes (load_report)
   replay?: string | null // a stored recording's ACMI text: watch it flown back instead of flying (playback_arm)
   translate?: (text: string, values?: Record<string, unknown>) => string
   figure?: (value: number, decimals?: number) => string // a number in the pilot's own number format
@@ -212,7 +220,7 @@ export function startGame({
 const cfg = { record:true, render_scale:1.0, dyn_res:true, ocean_segments:256, exterior_detail:3,   // dyn_res defaults ON (#148): slow machines self-tune render_scale down to 0.45 instead of stuttering
 	tracers:true, effects_quality:2, stores:stores_migrate(true), flares:true, shadows:false, clouds:"none", afterburner:true,   // effects_quality 0..3 scales expensive translucent work; stores (#17): the per-station loadout
 	view:"hud", framerate:false,   // no sens: the Sensitivity slider was removed because it was a flight-control gain, and the last two reads of it went with it (see sanitize_cfg)
-	task:"free", start:"carrier", tod:"day", help:false };   // task and start as the menu's DEFAULT_CONFIG has them: a first-time player starts in free flight, on the carrier's catapult 2
+	task:"free", start:"carrier", tod:"day" };   // task and start as the menu's DEFAULT_CONFIG has them: a first-time player starts in free flight, on the carrier's catapult 2
 // CARRIER_MODELS: per-ship data; a second carrier is one more entry (#100). Its
 // deck layout - catapults and their blast deflectors, the landing line and wires,
 // the lens, the elevators, the lights, the deck texture's extent and the deck
@@ -303,9 +311,11 @@ const TEST_SCENARIOS=DEV_MODE;         // (DEV_MODE must be declared FIRST: init
 let cat_idx=(()=>{ const u=DEV_MODE?parseInt(new URLSearchParams(location.search).get("cat")||"",10):NaN; const c=u>=1&&u<=4?u:(cfg.cat>=1&&cfg.cat<=4?cfg.cat:2); return c-1; })();   // selected catapult (0-based): &cat=1..4 (developer mode) wins, else the menu's Catapult choice, else #2 port bow
 let menu_hold=false, game_paused=false;   // menu_hold = the Esc popup freeze; the popup is the ONLY pause UI (the old P-pause banner/controls-window plumbing was dead code whose banner drew UNDER the popup)
 let loading=false, loading_t0=0;
-let load_failure=null;   // why the first of the gate's own model downloads failed: the carrier or the aircraft (the flight core keeps its own, flight_failure()). A download the menu began and this mission never asks for is not the gate's business
-function load_failed(error){ if(!load_failure) load_failure=String((error&&error.message)||error); }
-const load_marks={}; let load_pending=[];   // loading-screen profiling: per-gate ready times + what is still pending (drawn under LOADING)   // flight-start LOADING screen: the sim + render hold until assets_ready(), and give up when one of the gate's own loads fails (load_failure, flight_failure) or 20 s pass with no byte arriving anywhere (load_progress) - a slow load holds as long as bytes keep coming
+let load_failure=null;   // which of the gate's own model downloads failed first, the carrier or the aircraft, and why (the flight core keeps its own, flight_failure()). A download the menu began and this mission never asks for is not the gate's business
+function load_failed(part,error){ if(!load_failure) load_failure={ part, detail:String((error&&error.message)||error) }; }
+let load_top=0, load_said="", load_from=null;   // the loading page's bar as far as it has gone, what the page was last told, and the downloads at the loading's first frame (load_percent)
+function load_report(state){ const said=JSON.stringify(state); if(said===load_said) return; load_said=said; if(onLoading) onLoading(state); }   // to the host's page (onLoading), once per change: { progress }, { failure }, or null once the flight opens
+const load_marks={}; let load_pending=[];   // loading profiling: per-gate ready times + what is still pending (logged when the load fails)   // flight-start loading page: the sim + render hold until assets_ready(), and give up when one of the gate's own loads fails (load_failure, flight_failure) or 20 s pass with no byte arriving anywhere (load_progress) - a slow load holds as long as bytes keep coming
 let joust_side=1;   // which end of the merge the player drew this round (+1 = start west heading east); coin-flipped per joust start
 let joust_start=null;   // the BVR joust's drawn start (#46): each end's block, speed and flank (the player's first, #319), the separation and the line's bearing (#295); null for the merge
 const sun_dir = new THREE.Vector3(0.45,0.42,-0.32).normalize();
@@ -10193,7 +10203,7 @@ function splash_note(at){ if(splashes.length<ENDS) splashes.push(worldward(at));
 function splashes_record(list){ for(const p of splashes.splice(0)) list.push({ id:SPLASH_OBJECT+splash_count++, x:p.x, y:p.y, z:p.z, roll:0, pitch:0, yaw:0, name:"Splash", label:"", colour:"Orange", kind:SPLASH_KIND, data:{ fate:"splash" } }); }
 // bombs_record writes each bomb falling as its own object, under its number, and each done since the last sample once
 // more with its fate (#36): burst, or dud for one whose fuze did not function.
-const BOMB_OBJECT=2097152, BOMB_NAMES={ blu111:"BLU-111", blu110:"BLU-110", blu117:"BLU-117", bsu86:"BLU-111/BSU-86" };   // a bomb's recorded id is its number past this, clear of the darts' sixteen bits
+const BOMB_OBJECT=2097152, BOMB_NAMES={ blu111:"BLU-111", blu110:"BLU-110", blu117:"BLU-117", bsu86:"BLU-111/BSU-86", gbu38:"GBU-38" };   // a bomb's recorded id is its number past this, clear of the darts' sixteen bits
 function bombs_record(list,recorded){ const degrees=(v)=>v*180/Math.PI;
 	const object=(number,b,shooter)=>({ id:BOMB_OBJECT+number, x:b.position.x, y:b.position.y, z:b.position.z, roll:0,
 		pitch:degrees(Math.atan2(b.velocity.y,Math.hypot(b.velocity.x,b.velocity.z)||1)), yaw:(degrees(Math.atan2(b.velocity.x,-b.velocity.z))+360)%360,
@@ -12947,7 +12957,6 @@ let GR="#15b85f"; const AM="#ffc14d";   // GR switches to a brighter daytime gre
 // ---- full-screen map (the map key): the islands, the airports, the carrier and the pilot's picture - every
 // contact known() holds, hostiles seen or held by the radar included ----
 const map_el=map; const mctx=map_el.getContext("2d"); let map_on=false;
-const help_el=help;
 function map_resize(){ const dpr=Math.min(devicePixelRatio||1,2); map_el.width=innerWidth*dpr; map_el.height=innerHeight*dpr; map_el.style.width=innerWidth+"px"; map_el.style.height=innerHeight+"px"; mctx.setTransform(dpr,0,0,dpr,0,0); }
 const NM=1852;
 const MAP_RANGE_DEFAULT=40000; let map_range=MAP_RANGE_DEFAULT; const MAP_RANGE_MIN=5*NM, MAP_RANGE_MAX=3600*NM;   // half-width of the map view in metres; − / = / mouse wheel zoom. The widest shows the whole globe (#162)
@@ -15750,7 +15759,7 @@ function start_mission(){
 	{ const dq=devq.get("ddi"); if(dq) for(const part of dq.split(",")){ const [d,p]=part.split(":"); const st=ddi_state[d]; if(!st) continue;
 		if(DDI_PAGES[p]){ ddi_show(d,p); } else if(p==="tac"||p==="supt") st.menu=p; } }   // &ddi=left:eng,center:supt — headless page/menu selection for captures; records into the mode set like a real pick (#15)
 	menu_hold=false; map_on=false; map_el.style.display="none"; globe_show(false);
-	loading=!assets_ready(); loading_t0=performance.now(); pointer.moved=-Infinity; warm.begun=false;   // the pointer hidden from the start (pointer_hidden); hold the LOADING screen until every async asset is in — no piecemeal pop-in of carrier/airfield/airframe
+	loading=!assets_ready(); loading_t0=performance.now(); pointer.moved=-Infinity; warm.begun=false; load_top=0; load_from=null;   // the pointer hidden from the start (pointer_hidden); hold the loading page until every async asset is in — no piecemeal pop-in of carrier/airfield/airframe
 	cloud_mat.uniforms.uDebug.value=0;   // clear the Shift+C cloud A/B latch — a stale debug toggle must not survive into a fresh mission
 	running=true; mission_began=Date.now(); own_kills=0; own_deaths=0; traded=false; RWR.reset(); audio_reset(); /* #57 parked: head_begin(); */   // fresh history identity and score per mission — module state survives remounts, and a reused session key would dedup the next joust away
 	mission_done=false; mission_zero=sim_time; fuel_read=false; checkpoint_at=-Infinity; mission_epoch=Date.now();   // a fresh mission may follow an ended one without a page reload (#240)
@@ -15774,11 +15783,11 @@ function start_mission(){
 let face_ready=false;
 { const face=new FontFace("Hornet Display","url("+hornet_font_url+")"); document.fonts.add(face); on_stop(()=>document.fonts.delete(face));   // one face per engine, not one more each mission
 	face.load().then(()=>{ face_ready=true; },(e)=>{ console.warn("HUD font failed to load:",e); face_ready=true; }); }   // i18n-format-ok: developer console output, never shown to a user
-function assets_ready(){ return !!carrier_model && model_active && airports.length>0 && flight_ready() && face_ready; }   // the async loads: carrier GLB (+deck aids), fighter GLB, map/airfield, flight core wasm, HUD face
+function load_parts(){ return { carrier:!!carrier_model, aircraft:model_active, map:airports.length>0, core:flight_ready(), face:face_ready }; }   // the async loads, each open or not: carrier GLB (+deck aids), fighter GLB, map/airfield, flight core wasm, HUD face
+function assets_ready(){ return Object.values(load_parts()).every(Boolean); }
 
 // ============================================================================ boot
 apply_time_of_day(cfg.tod); apply_effects(); apply_size(); apply_wind();
-help_el.style.display="none";   // controls list lives in the pause window now (shown while paused via P)
 addEventListener("pointerdown",()=>{ audio_gesture(); try{ window.focus(); }catch{ /* focus best-effort */ } },{ signal });   // clicks are user activations too: without this, a mouse-started carrier mission is silent until the first keypress
 
 function menu_backdrop(){ const a=performance.now()*0.00007; const r=440;
@@ -15825,8 +15834,8 @@ function frame(){ const wall=clock.getDelta(); let dt=Math.min(wall,0.05);   // 
 	stage.style.cursor=pointer_hidden()?"none":"";   // before the loading screen's early return, so it hides the pointer too
 	audio_enable(cfg.sound!==false && running && !game_paused && !(playback&&playback_held));   // FIRST thing every frame — silence must not depend on anything below surviving (silent in the menu and paused)
 	audio_volumes(cfg.volume);
-	if(running && loading){   // hold on a black LOADING screen, then jump straight to the fully rendered scene (no piecemeal pop-in)
-		{ const parts={ carrier:!!carrier_model, aircraft:model_active, map:airports.length>0, core:flight_ready(), face:face_ready };   // load profiling: stamp each gate the first time it opens, report the breakdown once done
+	if(running && loading){   // hold on the host's loading page (onLoading), then jump straight to the fully rendered scene (no piecemeal pop-in)
+		{ const parts=load_parts();   // load profiling: stamp each gate the first time it opens, report the breakdown once done
 			for(const k of Object.keys(parts)) if(parts[k]&&load_marks[k]===undefined) load_marks[k]=performance.now()-loading_t0;
 			load_pending=Object.keys(parts).filter(k=>!parts[k]); }
 		if(warm.begun||assets_ready()){
@@ -15842,12 +15851,13 @@ function frame(){ const wall=clock.getDelta(); let dt=Math.min(wall,0.05);   // 
 			// aircraft, the flight core) or 20 s with no byte anywhere, never a
 			// wall-clock cap: a slow load just moves the percentage while the player
 			// waits.
-			const failure=load_failure||flight_failure();
-			if(failure || lp.idle>20000){ loading=false;
-				console.error("air load failed:", failure||"stalled", load_pending.join(","));
-				notice(translate("LOADING FAILED")); setTimeout(()=>{ if(running){ running=false; if(onExit) onExit(); } },1800); }
+			const failure=load_failure||(flight_failure()?{ part:"core", detail:flight_failure() }:null);
+			if(failure || lp.idle>20000){ loading=false; running=false;   // the page says what failed and offers the way back; nothing flies behind it, and Esc opens no menu over it
+				console.error("air load failed:", failure?failure.detail:"stalled", load_pending.join(","));
+				load_report({ failure:failure||{ part:"stalled", detail:"" } }); }
 			else { draw_loading(); __raf=requestAnimationFrame(frame); return; } }
 	}
+	if(running && !loading) load_report(null);   // loaded, or never loading (every asset already in): the page goes
 	if(running){
 		if(!game_paused){ glance+=dt; ifei_hold_step();   // frozen world stops advancing (the radar and RWR freeze with it), and a held IFEI arrow with it
 			if(playback){ const rate=world_rate(); framed=playback_held?0:dt*rate; audio_pace(rate); sea_advance(framed); playback_step(framed); }   // held - paused, or at the end - the sea, the vapour, the gun gas and the deflectors hold with the jets   // a replay runs in real time, or at the pilot's own time compression when the viewer follows it
@@ -15891,8 +15901,8 @@ function frame(){ const wall=clock.getDelta(); let dt=Math.min(wall,0.05);   // 
 // Mesa, which offers KHR_parallel_shader_compile without linking in parallel) and their first use waited 3.6 s for
 // all of them; and an upload is answered after the links queued before it, one at 4096 texels square waiting 3.3 s.
 // The flight's first frame follows the step they finish in.
-const WARM_BUDGET=100;   // ms of a loading frame spent readying the first, past one program or image: the dots step every 400 ms, so a few frames a second keep the screen alive, and fewer spend less on themselves
-const warm={ begun:false, programs:[] as any[], images:[] as THREE.Texture[], total:0 };
+const WARM_BUDGET=100;   // ms of a loading frame spent readying the first, past one program or image: a few frames a second keep the loading page's bar moving, and fewer spend less on themselves
+const warm={ begun:false, programs:[] as any[], images:[] as THREE.Texture[], made:0, pictures:0 };   // made, pictures: how many programs and images warm_begin gathered, against which warm_readied counts
 function warm_begin(){ warm.begun=true;
 	update_aircraft_lights(); gun_rig(ownship);   // the lights the first frame's programs gather, which the world's first step makes, before it
 	update_camera(0);   // the eye placed, and the jet shown or hidden, as the first frame's view has them: its lights shown from the menu's backdrop were gathered with the world's, and every lit program was made again
@@ -15900,7 +15910,7 @@ function warm_begin(){ warm.begun=true;
 	warm.programs=warm_hold(()=>{ warm_programs(drawn);
 		if(pit_new.warm&&pit_lit()){ pit_new.warm=false; for(const m of pit_warm()) drawn.add(m); } });   // whatever the view: the cockpit's first frame, or its first entry
 	const images=new Set<THREE.Texture>(); for(const m of drawn) for(const t of material_images(m)) images.add(t);
-	warm.images=[...images]; warm.total=warm.programs.length+warm.images.length; }
+	warm.images=[...images]; warm.made=warm.programs.length; warm.pictures=warm.images.length; }
 // warm_hold runs make with the context's shader compiles, program links and shader deletions held back, and answers
 // the programs it made. Each program's are issued in three's own order (compile, link, delete) by its first use, by
 // three (getUniforms, getAttributes) or by the program's readiness asked (isReady), so nothing draws with a program
@@ -15946,19 +15956,39 @@ function warm_step(){ const began=performance.now(), spent=()=>performance.now()
 	if(warm.programs.length) return false;
 	while(warm.images.length&&!spent()) renderer.initTexture(warm.images.shift());
 	return !warm.images.length; }
-// warm_percent: how much of the first frame's readying is done (warm)
-function warm_percent(){ return warm.total?Math.floor(100*(warm.total-warm.programs.length-warm.images.length)/warm.total):0; }
-function draw_loading(){ hctx.clearRect(0,0,HW,HH); hctx.fillStyle="#000"; hctx.fillRect(0,0,HW,HH);   // opaque: covers the half-built 3D scene beneath
-	hctx.textAlign="center"; hctx.fillStyle=AM; hctx.font="22px monospace";
-	const percent=warm.begun?warm_percent():load_progress().percent;   // the real download percentage across the byte-counted assets (models + flight core), then how much of the first frame is readied
-	hctx.fillText(translate("LOADING")+".".repeat(1+Math.floor(performance.now()/400)%3)+(percent>0&&percent<100?" "+percent+"%":""), HW/2, HH/2);
-	if(load_pending.length){ hctx.font="12px monospace"; hctx.fillStyle="#8fa4b8"; hctx.fillText(load_pending.join(" · "), HW/2, HH/2+24); hctx.font="20px monospace"; } }   // what the gate is still waiting on — the answer to "what is taking so long
+// warm_readied: how much of the first frame's readying is done, its programs
+// made and its images uploaded, each 0 to 1
+function warm_readied(){ return { programs:warm.made?(warm.made-warm.programs.length)/warm.made:1, images:warm.pictures?(warm.pictures-warm.images.length)/warm.pictures:1 }; }
+// load_percent: the loading page's bar, percent: the work left at its first
+// report, each part weighed by its share of a load from there with the menu's
+// downloads in, percent, as measured on a laptop GPU (the shares move with the
+// driver's shader cache: the programs took 32-56%): the models parsed and the
+// other gates opened (gates), warm_begin gathering the first frame's programs
+// (begin), making them (programs), uploading its images (images) and drawing
+// the first frame as the page goes (frame, which the bar never shows).
+// Downloads still to come at the first report weigh up to fetch, as much as all
+// of that; what the menu fetched before Fly, and the gates open by then, weigh
+// nothing (load_from). The engine's code run and its world built come before
+// the first report, with the main thread too busy for the page to move: the
+// bar starts from 0 after them
+const LOAD_WEIGHTS={ fetch:100, gates:35, begin:5, programs:40, images:10, frame:10 };
+function load_percent(){ const lp=load_progress(), parts=Object.values(load_parts()), open=parts.filter(Boolean).length;
+	if(!load_from) load_from={ received:lp.received, total:lp.total, open };
+	const w=LOAD_WEIGHTS, left=Math.max(0,load_from.total-load_from.received), shut=parts.length-load_from.open;
+	const fetch=load_from.total?w.fetch*left/load_from.total:0, gates=shut?w.gates:0;
+	const fetched=left?Math.min(1,Math.max(0,(lp.received-load_from.received)/Math.max(left,lp.total-load_from.received))):1;   // a download begun since grows what is to come
+	const gated=shut?Math.min(1,Math.max(0,(open-load_from.open)/shut)):1, readied=warm.begun?warm_readied():null;
+	const done=fetch*fetched+gates*gated+(readied?w.begin+w.programs*readied.programs+w.images*readied.images:0);
+	return Math.floor(100*done/(fetch+gates+w.begin+w.programs+w.images+w.frame)); }
+// draw_loading: the bar to the page, never moving back: a download begun late
+// grows the total under the ones already counted
+function draw_loading(){ load_top=Math.max(load_top,load_percent()); load_report({ progress:load_top }); }
 if(replay) playback_arm(replay);   // before the mission: the recording's header chooses the start, the weather and the light
 start_mission();
 if(MULTIPLAYER && !loading) net_connect();   // assets already cached: dial at once; otherwise the loading gate dials on completion
 __raf = requestAnimationFrame(frame);
-init_external_model(cfg.aircraft||"fa18c").catch(load_failed);   // one airframe today: ownship, bandit, and remotes all fly it (a second type would preload here too)
-init_carrier_model().catch(load_failed);
+init_external_model(cfg.aircraft||"fa18c").catch(e=>load_failed("aircraft",e));   // one airframe today: ownship, bandit, and remotes all fly it (a second type would preload here too)
+init_carrier_model().catch(e=>load_failed("carrier",e));
 void flight_load();   // the wasm flight core loads alongside the GLBs; assets_ready() gates on it
 
   function stop() {

@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "သင့်အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်မံကြိုးစားပါ။"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}၊ {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(တည်းဖြတ်ပြီး)"
@@ -237,22 +242,6 @@ msgstr "{victim} ပျက်ကျသည်"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "{victim} သည် ကိုယ့်လက်နက်ဖြင့် ဖျက်ဆီးခံရသည်"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> နောက်ဆုတ်ရန်"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> အနီးကပ်ကြည့်ရန်"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> စောင်းရန်"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>ဆွဲပါ</0> သို့မဟုတ် <1>{orbit}</1> လှည့်ပတ်ရန်"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "ဘော့တ်များ"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "ဘရိတ်"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "ဘယ်ဘက် အမြန်ကွေ့"
 
@@ -950,14 +935,6 @@ msgstr "ပြောင်းလဲထားသော အကြိမ်"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "လိုက်ကြည့်မြင်ကွင်း"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "လိုက်ကြည့်မြင်ကွင်း:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "ချတ်"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "မှတ်တမ်းကို သိမ်းဆည်း၍ မရ�
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "မက်ဆေ့ချ်ကို ပို့၍မရပါ"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "လေယာဉ်ကို ဒေါင်းလုဒ်လုပ်၍ မရပါ- {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "လေယာဉ်တင်သင်္ဘောကို ဒေါင်းလုဒ်လုပ်၍ မရပါ- {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "အားလုံး"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "ပွဲမှ ထွက်ရန်"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "မစ်ရှင်မှထွက်"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "ဖွင့်ခြင်းမှထွက်"
 
@@ -2044,10 +2032,6 @@ msgstr "အကောင့်ရွှေ့ပြောင်းခြင်း
 msgid "Finished"
 msgstr "ပြီးဆုံးသည်"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "ပစ်ခတ်"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "လက်နက် ပစ်ခတ်ရန်"
@@ -2064,14 +2048,6 @@ msgstr "မီးတောက်ငြိမ်း"
 msgctxt "aspect"
 msgid "flank"
 msgstr "စောင်း၍"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "ဖလက်ပ်"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "မီးပန်းများ"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "ဂိမ်း"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "ဆင်းသက်ဘီး"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "ဂီယာ"
 
@@ -2250,6 +2222,11 @@ msgstr "ပြန်သွားပါ"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "ဖိုရမ်သို့ သွားရန်"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "မှတ်တမ်း"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "ပင်မ"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "ချိတ်"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "နောက်ကျ"
 msgid "Launch (catapult)"
 msgstr "ပစ်လွှတ်ခြင်း (ကတ်တာပတ်)"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "ပျံတက် / ပစ်မှတ်"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "ပစ်လွှတ်တံ"
@@ -2674,10 +2643,6 @@ msgstr "စာလုံး၊ ဂဏန်း၊ နေရာလွတ်၊ တ
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "အလင်း"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "မီးများ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "ကွာခြားချက်များ တင်ရန်"
 msgid "Load more"
 msgstr "ထပ်တင်"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "တင်နေသည်"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "တင်နေသည် {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "လေယာဉ်ကို ဖွင့်နေသည်"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "အကြောင်းအရာ ဖွင့်နေသည်…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "တင်ခြင်း မအောင်မြင်ပါ"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "အမျိုးအစားများ စီမံရန်"
 msgid "Manual"
 msgstr "ကိုယ်တိုင်"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "မြေပုံ"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "မြေပုံ"
@@ -2931,10 +2892,6 @@ msgstr "အလယ်အလတ်"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "အဖွဲ့ဝင်များ"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "မီနူး"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "ပန်းရောင်"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "မော့ငုံ့"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "မော့ချ"
@@ -4003,10 +3956,6 @@ msgstr "ညာတောင်ပံ"
 msgid "Right wingtip"
 msgstr "ညာတောင်ပံထိပ်"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "ယိမ်း"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "ယိမ်းလဲ"
@@ -4400,10 +4349,6 @@ msgstr "ကျယ်ပြန့်သော"
 msgid "SPD BK"
 msgstr "လေ.ဘ"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "လေကြောင်းဘရိတ်"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "ကင်မရာကို အသုံးပြုနေပြီး�
 msgid "The camera request was not answered"
 msgstr "ကင်မရာ တောင်းဆိုမှုကို မဖြေကြားခဲ့ပါ"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "ဒေါင်းလုဒ် ရပ်သွားသည်"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "ပျံသန်းမှုပုံစံ မစတင်ပါ- {detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "ချောမွေ့သောပျံသန်းမှုအတွ
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "ဤလုပ်ဆောင်ချက်သည် ဂိမ်းနှင့် ၎င်း၏ ချတ်ကို အပြီးအပိုင် ဖျက်ပစ်မည်ဖြစ်သည်။ ဤလုပ်ဆောင်ချက်ကို ပြန်ပြောင်း၍မရပါ။"
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "အရှိန်"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "အရှိန်ထိန်း"
@@ -4679,10 +4628,6 @@ msgstr "ကြာသပတေး"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "အကျဉ်းဆုံးစဉ်ဆက်ကွေ့ဝိုက်မှုအမြန်နှုန်း"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "အချိန်"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "ခြေရာခံကျည်များ"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "ခရီးသွားနေသည်"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "ထရင်မ်"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "ပစ္စည်း အသေးစိတ်များကို က�
 msgid "View controls"
 msgstr "ထိန်းချုပ်မှုများ ကြည့်ရှုမည်"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "မြင်ကွင်းများ"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "ကုန်းပတ်မရှင်းသဖြင့် ဆင်�
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "<0>{0}</0> သို့ အတည်ပြုကုဒ် ပို့လိုက်ပါပြီ။ သင့်အီးမေးလ်လိပ်စာကို အတည်ပြုရန် အောက်တွင် ကုဒ်ထည့်ပါ။"
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "လက်နက်"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "ကမ္ဘာ့ဆာဗာ"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "ကမ္ဘာ့ဆာဗာသို့ ချိတ်ဆက်၍မရပါ"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "လှည့်"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"

@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Vui lòng kiểm tra kết nối internet và thử lại."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(đã chỉnh sửa)"
@@ -237,22 +242,6 @@ msgstr "{victim} đã rơi"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "{victim} bị tiêu diệt bởi vũ khí của chính mình"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> để lùi lại"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> để lại gần"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> để nghiêng"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Kéo</0> hoặc <1>{orbit}</1> để xoay quanh"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "Bot"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "phanh"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Ngoặt trái gấp"
 
@@ -950,14 +935,6 @@ msgstr "Lần lặp đã thay đổi"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "Góc nhìn bám đuôi"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Góc nhìn bám đuôi:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "chat"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "Không thể lưu bản ghi"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Không thể gửi tin nhắn"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Không thể tải xuống máy bay: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Không thể tải xuống tàu sân bay: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "Tất cả"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Rời trận đấu"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Thoát nhiệm vụ"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Thoát phát"
 
@@ -2044,10 +2032,6 @@ msgstr "Hoàn tất việc chuyển tài khoản của bạn"
 msgid "Finished"
 msgstr "Đã kết thúc"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "bắn"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "Khai hỏa"
@@ -2064,14 +2048,6 @@ msgstr "CHẾT MÁY"
 msgctxt "aspect"
 msgid "flank"
 msgstr "xiên"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "cánh tà"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "pháo sáng"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "Trò chơi"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "Càng"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "CÀNG"
 
@@ -2250,6 +2222,11 @@ msgstr "Quay lại"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Đến diễn đàn"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "Lịch sử"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "Trang chủ"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "Móc"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "muộn"
 msgid "Launch (catapult)"
 msgstr "Phóng (máy phóng)"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "phóng / mục tiêu"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "Thanh phóng"
@@ -2674,10 +2643,6 @@ msgstr "Chỉ chữ cái, chữ số, dấu cách, dấu gạch nối và dấu 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Sáng"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "đèn"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "Tải phần khác biệt"
 msgid "Load more"
 msgstr "Tải thêm"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "Đang tải"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Đang tải {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "Đang tải máy bay"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "Đang tải nội dung…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "Tải thất bại"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "Quản lý danh mục"
 msgid "Manual"
 msgstr "Thủ công"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "bản đồ"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Bản đồ"
@@ -2931,10 +2892,6 @@ msgstr "Trung bình"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Thành viên"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "trình đơn"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "Hồng"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "chúc ngóc"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "Chúc ngóc"
@@ -4003,10 +3956,6 @@ msgstr "Cánh phải"
 msgid "Right wingtip"
 msgstr "Đầu cánh phải"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "lăn"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Lăn"
@@ -4400,10 +4349,6 @@ msgstr "Rộng rãi"
 msgid "SPD BK"
 msgstr "PH.TĐ"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "phanh tốc độ"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "Máy ảnh đang được sử dụng"
 msgid "The camera request was not answered"
 msgstr "Yêu cầu máy ảnh không được trả lời"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Quá trình tải xuống đã dừng"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Mô hình bay không khởi động được: {detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "Máy này có thể quá chậm để bay mượt mà."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Thao tác này sẽ xóa vĩnh viễn trận đấu và cuộc trò chuyện của nó. Không thể hoàn tác thao tác này."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "ga"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Ga"
@@ -4679,10 +4628,6 @@ msgstr "Thứ năm"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Tốc độ vòng lượn duy trì gắt nhất"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "thời gian"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "Đạn vạch đường"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Đang di chuyển"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "trim"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "Xem và chỉnh sửa chi tiết mục"
 msgid "View controls"
 msgstr "Điều khiển xem"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "góc nhìn"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "Được lệnh hủy hạ cánh: boong chưa trống"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Chúng tôi đã gửi mã xác minh đến <0>{0}</0>. Nhập mã bên dưới để xác minh địa chỉ email của bạn."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "vũ khí"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "Máy chủ thế giới"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Không thể kết nối máy chủ thế giới"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "đảo lái"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"

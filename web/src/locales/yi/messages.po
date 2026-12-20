@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "זײַט אַזוי גוט קאָנטראָלירט אײַער אינטערנעץ פֿאַרבינדונג און פּרוּווט נאָך אַ מאָל."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(רעדאַגירט)"
@@ -237,22 +242,6 @@ msgstr "{victim} האט זיך צעבראכן"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "{victim} איז פֿארניכטעט געוואָרן פֿון זײַן אייגענעם געווער"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> צו ציִען צוריק"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> צו קומען נענטער"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> צו נייגן"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>שלעפּ</0> אָדער <1>{orbit}</1> צו קרייַזן"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "באָטס"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "ברעמזן"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "שאַרף לינקס"
 
@@ -950,14 +935,6 @@ msgstr "געביטענע פֿאָרקומעניש"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "נאָכיאָג־בליק"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "נאָכיאָג־בליק:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "שמועס"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "מע האָט נישט געקענט שפּייכערן די פֿאַרש
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "מע האָט נישט געקענט שיקן די מעלדונג"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "מען האָט נישט געקענט אַראָפּלאָדן דעם עראָפּלאַן: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "מען האָט נישט געקענט אַראָפּלאָדן דעם עראָפּלאַן־טרעגער: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "אַלע"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "פֿאַרלאָז דעם מאַטש"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "אַרויסגיין פֿון מיסיע"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "אַרויסגיין פֿון שפּילן"
 
@@ -2044,10 +2032,6 @@ msgstr "פארטיק מאכן דעם אריבערטראג פון דיין קאנ
 msgid "Finished"
 msgstr "געענדיקט"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "שיסן"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "שיסן מיטן וואָפֿן"
@@ -2064,14 +2048,6 @@ msgstr "אויסלעשונג"
 msgctxt "aspect"
 msgid "flank"
 msgstr "שרעג"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "פֿלאַפּס"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "פֿאַקלען"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "שפּיל"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "געצייג"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "שאַסי"
 
@@ -2250,6 +2222,11 @@ msgstr "צוריק"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "גיי צום פֿאָרום"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "היסטאָריע"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "היים"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "האָק"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "שפּעט"
 msgid "Launch (catapult)"
 msgstr "לאַנצירן (קאַטאַפּולט)"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "שטאַרט / ציל"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "לאַנציר־שטאַנג"
@@ -2674,10 +2643,6 @@ msgstr "בלויז אותיות, ציפֿערן, ליידיקע ערטער, בי
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "ליכטיק"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "ליכטער"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "לאָדן חילוקים"
 msgid "Load more"
 msgstr "לאָדן מער"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "לאָדט"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "לאָדט {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "לאָדט די עראָפּלאַן"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "לאָדט אינהאַלט…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "לאָדן דורכגעפֿאַלן"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "פֿאַרוואַלטן קאַטעגאָריעס"
 msgid "Manual"
 msgstr "מאַנואַל"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "מאַפּע"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "מאַפּע"
@@ -2931,10 +2892,6 @@ msgstr "מיטלמעסיק"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "מיטגלידער"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "מעניו"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "ראָזע"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "נײַג"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "פּיטש"
@@ -4003,10 +3956,6 @@ msgstr "רעכטער פליגל"
 msgid "Right wingtip"
 msgstr "שפּיץ פונעם רעכטן פליגל"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "ראָל"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "ראָל"
@@ -4400,10 +4349,6 @@ msgstr "ברייט"
 msgid "SPD BK"
 msgstr "לופֿ.בר"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "לופֿטברעמז"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "די קאַמערע ווערט שוין גענוצט"
 msgid "The camera request was not answered"
 msgstr "די קאַמערע־בקשה איז נישט געענטפֿערט געוואָרן"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "דאָס אַראָפּלאָדן האָט זיך אָפּגעשטעלט"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "דער פֿלי־מאָדעל האָט זיך נישט אָנגעהויבן: {detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "די מאַשין קען זײַן צו פּאַמעלעך פֿאַר א�
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "דאָס וועט אויף שטענדיק אויסמעקן דעם שפּיל און זײַן טשאַט. מע קען דעם ניט מבֿטל מאַכן."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "גאַז"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "גאַז"
@@ -4679,10 +4628,6 @@ msgstr "דאָנערשטיק"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "ענגסטע אָנגעהאַלטענע דריי־גיכקײט"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "צײַט"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "טרײַסערס"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "רײַזנדיק"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "טרים"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "זע און רעדאַקטיר אַרטיקל־פּרטים"
 msgid "View controls"
 msgstr "בליק־קאָנטראָלן"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "בליקן"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "אָפּגעשיקט צוליב אַ פֿאַרנומענעם דעק"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "מיר האָבן געשיקט אַ באַשטעטיקונג־קאָד צו <0>{0}</0>. גיט אײַן דעם קאָד אונטן צו באַשטעטיקן אײַער בליצפּאָסט־אַדרעס."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "וואָפֿן"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "וועלט־סערווער"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "דער וועלט־סערווער איז נישט צו דערגרייכן"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "דריי"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"

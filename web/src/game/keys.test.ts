@@ -129,39 +129,6 @@ describe('key bindings', () => {
     expect(clashes).toEqual([])
   })
 
-  it('draws the in-game help line from real, bound actions', () => {
-    const canvas = read('../components/GameCanvas.tsx')
-    const block = /const HINTS: \{[\s\S]*?\n\]/.exec(canvas)
-    expect(block, 'HINTS not found').toBeTruthy()
-    // Only the `actions: [...]` arrays — a label may be a plain string ('ATC').
-    const actions = Array.from(
-      block![0].matchAll(/actions:\s*\[([^\]]*)\]/g)
-    ).flatMap((m) => Array.from(m[1].matchAll(/'([\w.]+)'/g), (q) => q[1]))
-    expect(actions.length).toBeGreaterThan(15)
-    // Every legend must name an action that exists AND is actually bound —
-    // the line previously advertised a key that had moved to another control.
-    const unknown = actions.filter((a) => !(a in KEY_DEFAULTS)).sort()
-    expect(unknown, 'help line names actions with no binding').toEqual([])
-    const unbound = actions.filter((a) => KEY_DEFAULTS[a] === 'None').sort()
-    expect(
-      unbound,
-      'help line offers actions that are unbound, drawn as a dash'
-    ).toEqual([])
-    // The controls this help line exists to teach.
-    for (const action of ['flares', 'flaps.extend', 'trim.up'])
-      expect(actions).toContain(action)
-    // No hand-written key caps left: a bare <kbd>F</kbd> is how it went stale,
-    // and the chase line's arrows and −/= stayed put when the keys moved.
-    const caps = Array.from(
-      canvas.matchAll(/<kbd>([^<{\s][^<]*)<\/kbd>/g),
-      (m) => m[1]
-    )
-    expect(
-      caps,
-      'hand-written key caps drift; derive them from the bindings'
-    ).toEqual([])
-  })
-
   it('offers every view, look, zoom and replay key in the Keys tab', () => {
     const settings = read('../components/SettingsDialog.tsx')
     const block = rows(settings).map((row) => row.id)
@@ -398,21 +365,6 @@ describe('key bindings', () => {
     expect(watch('Digit1')).toEqual([true, false])
     expect(watch('KeyP')).toEqual([false, true]) // pause, rebound: it pauses and goes no further
     expect(watch('Space')).toEqual([false, false]) // Space no longer pauses, nor fires
-  })
-
-  it('lists the six views on the help line, from their bindings', () => {
-    const canvas = read('../components/GameCanvas.tsx')
-    const block = /const HINTS: \{[\s\S]*?\n\]/.exec(canvas)![0]
-    expect(block).toMatch(
-      /actions: \[\s*'view\.cockpit',\s*'view\.hud',\s*'view\.displays',\s*'view\.chase',\s*'view\.flypast',\s*'view\.weapon',\s*\]/
-    )
-    for (const [name, actions] of Object.entries({
-      orbit: "pretty(binding('look.left')) + pretty(binding('look.right'))",
-      tilt: "pretty(binding('look.up')) + pretty(binding('look.down'))",
-      back: "pretty(binding('zoom.out'))",
-      closer: "pretty(binding('zoom.in'))",
-    }))
-      expect(canvas).toContain(`const ${name} = ${actions}`)
   })
 
   it('shows both halves of every axis pair the engine reads as a pair', () => {

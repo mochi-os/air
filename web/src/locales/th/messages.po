@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของคุณแล้วลองอีกครั้ง"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight} {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(แก้ไขแล้ว)"
@@ -237,22 +242,6 @@ msgstr "{victim} ตก"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "{victim} ถูกทำลายด้วยอาวุธของตัวเอง"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> เพื่อถอยออก"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> เพื่อเข้าใกล้"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> เพื่อเอียง"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>ลาก</0> หรือ <1>{orbit}</1> เพื่อโคจร"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "บอท"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "เบรก"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "หักซ้าย"
 
@@ -950,14 +935,6 @@ msgstr "ครั้งที่ถูกเปลี่ยนแปลง"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "มุมมองไล่ตาม"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "มุมมองไล่ตาม:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "แชท"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "ไม่สามารถบันทึกไฟล์การบิ
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "ไม่สามารถส่งข้อความได้"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "ไม่สามารถดาวน์โหลดเครื่องบินได้: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "ไม่สามารถดาวน์โหลดเรือบรรทุกเครื่องบินได้: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "ทุกคน"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "ออกจากแมตช์"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "ออกจากภารกิจ"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "ออกจากการเล่น"
 
@@ -2044,10 +2032,6 @@ msgstr "เสร็จสิ้นการย้ายบัญชี"
 msgid "Finished"
 msgstr "จบแล้ว"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "ยิง"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "ยิงอาวุธ"
@@ -2064,14 +2048,6 @@ msgstr "เครื่องดับ"
 msgctxt "aspect"
 msgid "flank"
 msgstr "เฉียง"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "แฟลป"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "พลุล่อ"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "เกม"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "ฐานล้อ"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "ล้อ"
 
@@ -2250,6 +2222,11 @@ msgstr "กลับ"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "ไปที่ฟอรัม"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "ประวัติ"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "หน้าหลัก"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "ตะขอ"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "ช้า"
 msgid "Launch (catapult)"
 msgstr "การปล่อยตัว (เครื่องดีด)"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "ปล่อยตัว / ล็อกเป้า"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "คานปล่อยตัว"
@@ -2674,10 +2643,6 @@ msgstr "ใช้ได้เฉพาะตัวอักษร ตัวเ�
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "สว่าง"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "ไฟ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "โหลดความแตกต่าง"
 msgid "Load more"
 msgstr "โหลดเพิ่ม"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "กำลังโหลด"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "กำลังโหลด {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "กำลังโหลดเครื่องบิน"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "กำลังโหลดเนื้อหา…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "การโหลดล้มเหลว"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "จัดการหมวดหมู่"
 msgid "Manual"
 msgstr "ด้วยตนเอง"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "แผนที่"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "แผนที่"
@@ -2931,10 +2892,6 @@ msgstr "กลาง"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "สมาชิก"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "เมนู"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "ชมพู"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "ก้มเงย"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "พิตช์"
@@ -4003,10 +3956,6 @@ msgstr "ปีกขวา"
 msgid "Right wingtip"
 msgstr "ปลายปีกขวา"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "ม้วนตัว"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "โรล"
@@ -4400,10 +4349,6 @@ msgstr "กว้างขวาง"
 msgid "SPD BK"
 msgstr "เบ.ลม"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "เบรกลม"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "กล้องกำลังถูกใช้งานอยู่แ
 msgid "The camera request was not answered"
 msgstr "คำขอกล้องไม่ได้รับการตอบกลับ"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "การดาวน์โหลดหยุดลง"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "แบบจำลองการบินไม่เริ่มทำงาน: {detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "เครื่องนี้อาจช้าเกินไปสำ
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "การดำเนินการนี้จะลบเกมและแชทของเกมอย่างถาวร ไม่สามารถยกเลิกการดำเนินการนี้ได้"
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "คันเร่ง"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "คันเร่ง"
@@ -4679,10 +4628,6 @@ msgstr "วันพฤหัสบดี"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "ความเร็วเลี้ยวต่อเนื่องแคบที่สุด"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "เวลา"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "กระสุนส่องวิถี"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "กำลังเดินทาง"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "ทริม"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "ดูและแก้ไขรายละเอียดรายก
 msgid "View controls"
 msgstr "ตัวควบคุมมุมมอง"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "มุมมอง"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "ถูกสั่งยกเลิกเพราะดาดฟ้า
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "เราส่งรหัสยืนยันไปที่ <0>{0}</0> แล้ว ป้อนรหัสด้านล่างเพื่อยืนยันที่อยู่อีเมลของคุณ"
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "อาวุธ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "เซิร์ฟเวอร์โลก"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "เข้าถึงเซิร์ฟเวอร์โลกไม่ได้"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "หันเห"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"

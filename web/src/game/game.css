@@ -4,12 +4,7 @@
  * <GameCanvas> renders; the HUD is drawn imperatively onto #hud. */
 
 .air-game {
-  --hud-green: #5fffa8;
   --hud-amber: #ffc14d;
-  --hud-dim: #2a7d57;
-  --panel-bg: rgba(6, 14, 12, 0.82);
-  --panel-edge: rgba(95, 255, 168, 0.28);
-  --mono: 'SF Mono', 'JetBrains Mono', 'Consolas', ui-monospace, monospace;
 }
 
 .air-game #stage {
@@ -72,38 +67,4 @@
 
 .air-game #framerate .warning {
   color: var(--hud-amber);
-}
-
-.air-game .panel {
-  position: fixed;
-  background: var(--panel-bg);
-  border: 1px solid var(--panel-edge);
-  border-radius: 4px;
-  color: var(--hud-green);
-  font-family: var(--mono);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
-  user-select: none;
-  z-index: 10;
-}
-
-.air-game #help {
-  left: 50%;
-  bottom: 10px;
-  transform: translateX(-50%);
-  padding: 7px 14px;
-  font-size: 11px;
-  color: var(--hud-dim);
-  text-align: center;
-  line-height: 1.5;
-  max-width: 90vw;
-}
-.air-game #help b,
-.air-game #help kbd {
-  color: var(--hud-green);
-}
-/* Key legends use <kbd> for its meaning, not its default rendering: inherit
-   the panel's font so the HUD looks exactly as it did when these were <b>. */
-.air-game #help kbd {
-  font: inherit;
 }

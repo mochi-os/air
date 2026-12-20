@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Kontrolli internetiühendust ja proovi uuesti."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(muudetud)"
@@ -237,22 +242,6 @@ msgstr "{victim} kukkus alla"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "{victim} hävitati tema enda relvaga"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> tagasi tõmbumiseks"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> lähemale liikumiseks"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> kallutamiseks"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Lohista</0> või <1>{orbit}</1> tiirlemiseks"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "Botid"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "pidurid"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Järsult vasakule"
 
@@ -950,14 +935,6 @@ msgstr "Muudetud kordus"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "Jälitusvaade"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Jälitusvaade:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "vestlus"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "Salvestist ei õnnestunud salvestada"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Sõnumit ei õnnestunud saata"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Lennukit ei õnnestunud alla laadida: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Lennukikandjat ei õnnestunud alla laadida: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "Kõik"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Lahku matšist"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Välju missioonist"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Välju esitusest"
 
@@ -2044,10 +2032,6 @@ msgstr "Lõpeta konto koliminen"
 msgid "Finished"
 msgstr "Lõpetatud"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "tulista"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "Tulista relvast"
@@ -2064,14 +2048,6 @@ msgstr "KUSTUMINE"
 msgctxt "aspect"
 msgid "flank"
 msgstr "viltu"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "klapid"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "soojuslõksud"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "Mäng"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "telik"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "ŠASSII"
 
@@ -2250,6 +2222,11 @@ msgstr "Tagasi"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Mine foorumisse"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "Ajalugu"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "Avaleht"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "konks"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "hilja"
 msgid "Launch (catapult)"
 msgstr "Start (katapult)"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "start / lukustus"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "Stardivarras"
@@ -2674,10 +2643,6 @@ msgstr "Ainult tähed, numbrid, tühikud, sidekriipsud ja kaldkriipsud"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Hele"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "tuled"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "Lae muudatused"
 msgid "Load more"
 msgstr "Lae rohkem"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "Laadimine"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Laadimine {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "Lennuki laadimine"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "Sisu laadimine…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "Laadimine ebaõnnestus"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "Halda kategooriaid"
 msgid "Manual"
 msgstr "Käsitsi"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "kaart"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Kaart"
@@ -2931,10 +2892,6 @@ msgstr "Keskmine"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Liikmed"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "menüü"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "Roosa"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "kalle"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "Länge"
@@ -4003,10 +3956,6 @@ msgstr "Parem tiib"
 msgid "Right wingtip"
 msgstr "Parema tiiva ots"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "kreen"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Veere"
@@ -4400,10 +4349,6 @@ msgstr "Avar"
 msgid "SPD BK"
 msgstr "ÕHUP"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "õhupidur"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "Kaamera on juba kasutusel"
 msgid "The camera request was not answered"
 msgstr "Kaamera päringule ei vastatud"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Allalaadimine peatus"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Lennumudel ei käivitunud: {detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "See masin võib sujuvaks lennuks liiga aeglane olla."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "See kustutab mängu ja selle vestluse jäädavalt. Seda ei saa tagasi võtta."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "gaas"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Gaas"
@@ -4679,10 +4628,6 @@ msgstr "Neljapäev"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Kitsaima püsipöörde kiirus"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "aeg"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "Trasseerkuulid"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Reisil"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "trimm"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "Vaata ja muuda elemendi üksikasju"
 msgid "View controls"
 msgstr "Vaate juhtelemendid"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "vaated"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "Maandumine katkestati käsu peale: tekk polnud vaba"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Saatsime kinnituskoodi aadressile <0>{0}</0>. Sisestage kood allpool, et kinnitada oma e-posti aadress."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "relv"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "Maailmaserver"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Maailmaserver pole kättesaadav"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "pööre"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"

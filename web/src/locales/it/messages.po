@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Controlla la connessione a internet e riprova."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(modificato)"
@@ -237,22 +242,6 @@ msgstr "{victim} si è schiantato"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "{victim} è stato distrutto dalla propria arma"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> per allontanarsi"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> per avvicinarsi"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> per inclinare"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Trascina</0> o <1>{orbit}</1> per orbitare"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "Bot"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "freni"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Break a sinistra"
 
@@ -950,14 +935,6 @@ msgstr "Ricorrenza modificata"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "Vista a inseguimento"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Vista a inseguimento:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "chat"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "Impossibile salvare la registrazione"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Impossibile inviare il messaggio"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Impossibile scaricare il velivolo: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Impossibile scaricare la portaerei: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "Tutti"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Esci dalla partita"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Esci dalla missione"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Esci dalla riproduzione"
 
@@ -2044,10 +2032,6 @@ msgstr "Completa il trasferimento del tuo account"
 msgid "Finished"
 msgstr "Terminata"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "fuoco"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "Fai fuoco"
@@ -2064,14 +2048,6 @@ msgstr "SPEGNIMENTO"
 msgctxt "aspect"
 msgid "flank"
 msgstr "di fianco"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "flap"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "flare"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "Gioco"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "carrello"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "CARRELLO"
 
@@ -2250,6 +2222,11 @@ msgstr "Indietro"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Vai al forum"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "Cronologia"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "Home"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "Gancio"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "in ritardo"
 msgid "Launch (catapult)"
 msgstr "Lancio (catapulta)"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "lancio / aggancio"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "Barra di lancio"
@@ -2674,10 +2643,6 @@ msgstr "Solo lettere, numeri, spazi, trattini e barre"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Chiaro"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "luci"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "Carica differenze"
 msgid "Load more"
 msgstr "Carica altri"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "Caricamento"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Caricamento {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "Caricamento del velivolo"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "Caricamento contenuti…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "Caricamento non riuscito"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "Gestisci categorie"
 msgid "Manual"
 msgstr "Manuale"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "mappa"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Mappa"
@@ -2931,10 +2892,6 @@ msgstr "Medio"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Membri"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "menu"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "Rosa"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "beccheggio"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "Beccheggio"
@@ -4003,10 +3956,6 @@ msgstr "Ala destra"
 msgid "Right wingtip"
 msgstr "Estremità dell'ala destra"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "rollio"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Rollio"
@@ -4400,10 +4349,6 @@ msgstr "Spazioso"
 msgid "SPD BK"
 msgstr "AEROF"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "aerofreno"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "La fotocamera è già in uso"
 msgid "The camera request was not answered"
 msgstr "La richiesta della fotocamera non ha ricevuto risposta"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Il download si è interrotto"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Il modello di volo non si è avviato: {detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "Questa macchina potrebbe essere troppo lenta per un volo fluido."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Questa azione eliminerà definitivamente la partita e la relativa chat. Questa azione non può essere annullata."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "manetta"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Manetta"
@@ -4679,10 +4628,6 @@ msgstr "Giovedì"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Velocità della virata sostenuta più stretta"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "tempo"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "Traccianti"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "In viaggio"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "trim"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "Visualizza e modifica i dettagli dell'elemento"
 msgid "View controls"
 msgstr "Controlli di visualizzazione"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "viste"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "Riattaccata ordinata per ponte ingombro"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Abbiamo inviato un codice di verifica a <0>{0}</0>. Inserisci il codice qui sotto per verificare il tuo indirizzo email."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "arma"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "Server del mondo"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Server del mondo non raggiungibile"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "imbardata"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"

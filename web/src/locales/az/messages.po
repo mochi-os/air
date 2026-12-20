@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "İnternet bağlantınızı yoxlayıb yenidən cəhd edin."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(redaktə edildi)"
@@ -237,22 +242,6 @@ msgstr "{victim} qəza etdi"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "{victim} öz silahı ilə məhv edildi"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> geri çəkilmək üçün"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> yaxınlaşmaq üçün"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> əymək üçün"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Sürüşdürün</0> və ya <1>{orbit}</1> fırlanmaq üçün"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "Botlar"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "əyləclər"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Sola qır"
 
@@ -950,14 +935,6 @@ msgstr "Dəyişdirilmiş təkrar"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "Təqib görünüşü"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Təqib görünüşü:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "çat"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "Qeydi yadda saxlamaq mümkün olmadı"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Mesajı göndərmək mümkün olmadı"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Təyyarəni yükləmək alınmadı: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Aviadaşıyıcını yükləmək alınmadı: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "Hamı"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Matçdan çıx"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Missiyadan çıx"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Oynatmadan çıx"
 
@@ -2044,10 +2032,6 @@ msgstr "Hesabınızın köçürülməsini tamamlayın"
 msgid "Finished"
 msgstr "Bitdi"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "atəş"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "Silahla atəş aç"
@@ -2064,14 +2048,6 @@ msgstr "ALOV SÖNMƏSİ"
 msgctxt "aspect"
 msgid "flank"
 msgstr "çəpəkinə"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "flaplar"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "fişənglər"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "Oyun"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "şassi"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "ŞASSİ"
 
@@ -2250,6 +2222,11 @@ msgstr "Geri"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Foruma keç"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "Tarixçə"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "Ana səhifə"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "qarmaq"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "gec"
 msgid "Launch (catapult)"
 msgstr "Buraxılış (katapult)"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "buraxılış / hədəf"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "Buraxılış ştanqı"
@@ -2674,10 +2643,6 @@ msgstr "Yalnız hərflər, rəqəmlər, boşluqlar, defislər və kəsik xətlə
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "İşıqlı"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "işıqlar"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "Dəyişiklikləri yüklə"
 msgid "Load more"
 msgstr "Daha çox yüklə"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "Yüklənir"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Yüklənir {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "Təyyarə yüklənir"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "Məzmun yüklənir…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "Yükləmə alınmadı"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "Kateqoriyaları idarə et"
 msgid "Manual"
 msgstr "Əl ilə"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "xəritə"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Xəritə"
@@ -2931,10 +2892,6 @@ msgstr "Orta"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Üzvlər"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "menyu"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "Çəhrayı"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "tanqaj"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "Tanqaj"
@@ -4003,10 +3956,6 @@ msgstr "Sağ qanad"
 msgid "Right wingtip"
 msgstr "Sağ qanad ucu"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "kren"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Kren"
@@ -4400,10 +4349,6 @@ msgstr "Geniş"
 msgid "SPD BK"
 msgstr "HV.FR"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "hava freni"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "Kamera artıq istifadədədir"
 msgid "The camera request was not answered"
 msgstr "Kamera sorğusu cavablandırılmadı"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Yükləmə dayandı"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Uçuş modeli işə düşmədi: {detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "Bu maşın rəvan uçuş üçün çox yavaş ola bilər."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Bu, oyunu və onun söhbətini həmişəlik siləcək. Bu geri qaytarıla bilməz."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "qaz"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Mühərrik gücü"
@@ -4679,10 +4628,6 @@ msgstr "Cümə axşamı"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Ən dar davamlı dönmə sürəti"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "zaman"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "İzli güllələr"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Səyahət"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "trim"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "Element təfərrüatlarına baxın və redaktə edin"
 msgid "View controls"
 msgstr "Görünüş seçimləri"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "görünüşlər"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "Göyərtə boş olmadığı üçün eniş əmrlə dayandırıldı"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "<0>{0}</0> ünvanına təsdiq kodu göndərdik. E-poçt ünvanınızı təsdiqləmək üçün kodu aşağıda daxil edin."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "silah"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "Dünya serveri"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Dünya serveri əlçatan deyil"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "rıskan"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"

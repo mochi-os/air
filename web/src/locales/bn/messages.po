@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "অনুগ্রহ করে আপনার ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(সম্পাদিত)"
@@ -237,22 +242,6 @@ msgstr "{victim} বিধ্বস্ত হয়েছে"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "{victim} নিজের অস্ত্রে ধ্বংস হয়েছে"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> পিছিয়ে যেতে"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> কাছে আনতে"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> কাত করতে"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>টেনে আনুন</0> বা <1>{orbit}</1> ঘোরাতে"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "বট"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "ব্রেক"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "বাঁয়ে কাটো"
 
@@ -950,14 +935,6 @@ msgstr "পরিবর্তিত পুনরাবৃত্তি"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "অনুসরণ দৃশ্য"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "অনুসরণ দৃশ্য:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "চ্যাট"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "রেকর্ডিং সংরক্ষণ করা যায়ন
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "বার্তাটি পাঠানো যায়নি"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "বিমান ডাউনলোড করা যায়নি: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "বিমানবাহী রণতরী ডাউনলোড করা যায়নি: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "সবাই"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "ম্যাচ ছাড়ুন"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "মিশন ত্যাগ"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "প্লেব্যাক ত্যাগ"
 
@@ -2044,10 +2032,6 @@ msgstr "আপনার অ্যাকাউন্ট স্থানান্�
 msgid "Finished"
 msgstr "সম্পন্ন"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "ফায়ার"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "অস্ত্র ফায়ার করুন"
@@ -2064,14 +2048,6 @@ msgstr "ফ্লেমআউট"
 msgctxt "aspect"
 msgid "flank"
 msgstr "তির্যক"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "ফ্ল্যাপ"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "ফ্লেয়ার"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "খেলা"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "ল্যান্ডিং গিয়ার"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "গিয়ার"
 
@@ -2250,6 +2222,11 @@ msgstr "ফিরে যান"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "ফোরামে যান"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "ইতিহাস"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "হোম"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "হুক"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "দেরি"
 msgid "Launch (catapult)"
 msgstr "উৎক্ষেপণ (ক্যাটাপাল্ট)"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "লঞ্চ / টার্গেট"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "লঞ্চ বার"
@@ -2674,10 +2643,6 @@ msgstr "শুধু অক্ষর, সংখ্যা, ফাঁকা জা
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "হালকা"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "বাতি"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "পরিবর্তন লোড করুন"
 msgid "Load more"
 msgstr "আরও লোড করুন"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "লোড হচ্ছে"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "লোড হচ্ছে {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "বিমান লোড হচ্ছে"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "কন্টেন্ট লোড হচ্ছে…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "লোড ব্যর্থ হয়েছে"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "ক্যাটেগরি পরিচালনা করুন"
 msgid "Manual"
 msgstr "ম্যানুয়াল"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "মানচিত্র"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "মানচিত্র"
@@ -2931,10 +2892,6 @@ msgstr "মাঝারি"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "সদস্যগণ"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "মেনু"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "গোলাপি"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "পিচ"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "পিচ"
@@ -4003,10 +3956,6 @@ msgstr "ডান ডানা"
 msgid "Right wingtip"
 msgstr "ডান ডানার ডগা"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "রোল"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "রোল"
@@ -4400,10 +4349,6 @@ msgstr "প্রশস্ত"
 msgid "SPD BK"
 msgstr "বা.ব্র"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "বায়ু ব্রেক"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "ক্যামেরাটি ইতিমধ্যে ব্যবহ�
 msgid "The camera request was not answered"
 msgstr "ক্যামেরা অনুরোধের উত্তর দেওয়া হয়নি"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "ডাউনলোড থেমে গেছে"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "উড়ান মডেল চালু হয়নি: {detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "মসৃণ উড়ানের জন্য এই মেশিন �
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "এটি গেম এবং এর চ্যাট স্থায়ীভাবে মুছে ফেলবে। এটি ফিরিয়ে আনা যাবে না।"
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "থ্রটল"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "থ্রটল"
@@ -4679,10 +4628,6 @@ msgstr "বৃহস্পতিবার"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "সংকীর্ণতম টেকসই বাঁকের গতি"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "সময়"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "ট্রেসার"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "ভ্রমণরত"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "ট্রিম"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "আইটেমের বিস্তারিত দেখুন এব
 msgid "View controls"
 msgstr "কন্ট্রোল দেখুন"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "দৃশ্য"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "ডেক খালি না থাকায় অবতরণ বা�
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "আমরা <0>{0}</0> এ একটি যাচাইকরণ কোড পাঠিয়েছি। আপনার ইমেল ঠিকানা যাচাই করতে নীচে কোডটি লিখুন।"
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "অস্ত্র"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "ওয়ার্ল্ড সার্ভার"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "ওয়ার্ল্ড সার্ভারে পৌঁছানো যাচ্ছে না"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "ইয়ো"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"

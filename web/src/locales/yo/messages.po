@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Jọ̀wọ́ ṣàyẹ̀wò ìsopọ̀ íntánẹ́ẹ̀tì rẹ kí o sì gbìyànjú lẹ́ẹ̀kan sí i."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(a tunṣe)"
@@ -237,22 +242,6 @@ msgstr "{victim} ṣubú"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "Ohun ìjà {victim} fúnra rẹ̀ pa á run"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> láti fà sẹ́yìn"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> láti sún mọ́"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> láti tẹ̀"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Fà</0> tàbí <1>{orbit}</1> láti yíká"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "Àwọn bọ́ọ̀tì"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "breki"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Yà sósì"
 
@@ -950,14 +935,6 @@ msgstr "Ìgbà tí a yípadà"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "Ìwòran ìlépa"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Ìwòran ìlépa:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "ìfọ̀rọ̀wérọ̀"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "A kò lè fi àkọsílẹ̀ náà pamọ́"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "A kò lè fi ìfiránṣẹ́ náà ránṣẹ́"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Kò ṣeé ṣe láti gba ọkọ̀ òfuurufú sílẹ̀: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Kò ṣeé ṣe láti gba ọkọ̀ ojú omi agbé ọkọ̀ òfuurufú sílẹ̀: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "Gbogbo ènìyàn"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Kúrò nínú ìdíje"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Jáde nínú iṣẹ́"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Jáde nínú àfihàn"
 
@@ -2044,10 +2032,6 @@ msgstr "Pari gbigbe akonti rẹ"
 msgid "Finished"
 msgstr "Ó parí"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "yìnbọn"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "Yìnbọn"
@@ -2064,14 +2048,6 @@ msgstr "ẸNJINNI KÚ"
 msgctxt "aspect"
 msgid "flank"
 msgstr "ní ìdábú"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "flaps"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "iná àbò"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "Eré"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "Ẹsẹ̀"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "GÍYÀ"
 
@@ -2250,6 +2222,11 @@ msgstr "Padà"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Lọ sí àpérò"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "Ìtàn"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "Ilé"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "Ìkọ̀"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "pẹ́"
 msgid "Launch (catapult)"
 msgstr "Ta (kàtápù)"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "gbéra / àfojúsùn"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "Ọ̀pá ìta"
@@ -2674,10 +2643,6 @@ msgstr "Àwọn lẹ́tà, nọ́mbà, àyè, ìlà-àsopọ̀, àti ìlà-ìt�
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Ìmọ́lẹ̀"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "àwọn ìmọ́lẹ̀"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "Ṣí ìyàtọ̀"
 msgid "Load more"
 msgstr "Ṣí síwájú"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "Ń ṣí"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Ń ṣí {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "Ń gbé ọkọ̀ òfuurufú wọlé"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "Ìkójọpọ̀ àkóónú ń lọ…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "Ìṣí kùnà"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "Ṣàkóso àwọn ẹ̀ka"
 msgid "Manual"
 msgstr "Pẹ̀lú ọwọ́"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "máàpù"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Máàpù"
@@ -2931,10 +2892,6 @@ msgstr "Àárín"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Àwọn ọmọ ẹgbẹ́"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "àkójọ"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "Pínkì"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "gòkè-sọ̀kalẹ̀"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "Gòkè-sọ̀kalẹ̀"
@@ -4003,10 +3956,6 @@ msgstr "Ìyẹ́ apá ọ̀tún"
 msgid "Right wingtip"
 msgstr "Orí ìyẹ́ apá ọ̀tún"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "yíyí"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Yíyí"
@@ -4400,10 +4349,6 @@ msgstr "Àáyè"
 msgid "SPD BK"
 msgstr "BR.AF"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "breki àfẹ́fẹ́"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "Kámẹ́rà ti wà ní lílò"
 msgid "The camera request was not answered"
 msgstr "A kò dáhùn ìbéèrè kámẹ́rà náà"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Ìgbàsílẹ̀ dúró"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Àwòṣe ìfòfò kò bẹ̀rẹ̀: {detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "Ẹ̀rọ yìí lè lọ́ra jù fún fífò dídán."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Èyí yóò pa eré náà àti ìjíròrò rẹ̀ rẹ́ pátápátá. A kò lè yí ìṣe yìí padà."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "agbára"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Agbára"
@@ -4679,10 +4628,6 @@ msgstr "Ọjọ́bọ̀"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Ìyára ìyípo tó dúró tó há jù"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "àkókò"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "Ọta ìtọpa"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Ń rìn"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "trim"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "Wo kí o sì ṣàtúnṣe àlàyé nǹkan"
 msgid "View controls"
 msgstr "Àwọn ìṣàkóso ìwòye"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "àwọn ìwòran"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "Wọ́n ní kó fagi lé ìbalẹ̀: ìpakà ọkọ̀ kò ṣófo"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "A rán kóòdù ìjẹ́rìísí sí <0>{0}</0>. Tẹ kóòdù náà sí ìsàlẹ̀ láti fọwọ́sí àdírẹ́sì ímeèlì rẹ."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "ohun ìjà"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "Olùpín ayé"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "A kò lè dé ọ̀dọ̀ olùpín ayé"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "yíyà"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"

@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Интернет холболтоо шалгаад дахин оролдоно уу."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(засварласан)"
@@ -237,22 +242,6 @@ msgstr "{victim} сүйрэв"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "{victim} өөрийн зэвсгээр устгагдав"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> ухрахын тулд"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> ойртохын тулд"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> хазайлгахын тулд"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Чирнэ</0> эсвэл <1>{orbit}</1> тойрохын тулд"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "Ботууд"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "гальм"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Огцом зүүн тийш"
 
@@ -950,14 +935,6 @@ msgstr "Өөрчлөгдсөн давталт"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "Хөөх харагдац"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Хөөх харагдац:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "чат"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "Бичлэгийг хадгалж чадсангүй"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Зурвасыг илгээж чадсангүй"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Онгоцыг татаж чадсангүй: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Нисэх онгоц тээгч хөлгийг татаж чадсангүй: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "Бүгд"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Тоглолтоос гарах"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Даалгавраас гарах"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Тоглуулалтаас гарах"
 
@@ -2044,10 +2032,6 @@ msgstr "Бүртгэлээ шилжүүлэхийг дуусгана уу"
 msgid "Finished"
 msgstr "Дууссан"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "буудах"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "Зэвсгээр буудах"
@@ -2064,14 +2048,6 @@ msgstr "ДӨЛ УНТРАЛТ"
 msgctxt "aspect"
 msgid "flank"
 msgstr "хажуу талаас"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "флап"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "дулааны хавх"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "Тоглоом"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "Шасси"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "ШАССИ"
 
@@ -2250,6 +2222,11 @@ msgstr "Буцах"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Чуулга руу очих"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "Түүх"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "Нүүр"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "Дэгээ"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "орой"
 msgid "Launch (catapult)"
 msgstr "Хөөргөх (катапульт)"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "хөөрөх / бай"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "Хөөргөх штанг"
@@ -2674,10 +2643,6 @@ msgstr "Зөвхөн үсэг, тоо, хоосон зай, зураас, таш
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Цайвар"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "гэрлүүд"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "Ялгааг ачаалах"
 msgid "Load more"
 msgstr "Илүү ачаалах"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "Ачаалж байна"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Ачаалж байна {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "Онгоц ачааллаж байна"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "Контент ачааллаж байна…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "Ачаалалт амжилтгүй"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "Ангиллуудыг удирдах"
 msgid "Manual"
 msgstr "Гар аргаар"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "газрын зураг"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Газрын зураг"
@@ -2931,10 +2892,6 @@ msgstr "Дунд"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Гишүүд"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "цэс"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "Ягаан"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "тангаж"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "Тангаж"
@@ -4003,10 +3956,6 @@ msgstr "Баруун далавч"
 msgid "Right wingtip"
 msgstr "Баруун далавчны үзүүр"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "хазайлт"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Хажуу эргэлт"
@@ -4400,10 +4349,6 @@ msgstr "Уужим"
 msgid "SPD BK"
 msgstr "ХУ.ГЛ"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "хурдны гальм"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "Камер аль хэдийн ашиглагдаж байна"
 msgid "The camera request was not answered"
 msgstr "Камерын хүсэлтэд хариу ирсэнгүй"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Татаж авалт зогслоо"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Нислэгийн загвар эхэлсэнгүй: {detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "Энэ машин жигд нислэгт хэт удаан байж м�
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Энэ нь тоглоом болон түүний чатыг бүрмөсөн устгана. Энэ үйлдлийг буцаах боломжгүй."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "хурдасгуур"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Хурдатгал"
@@ -4679,10 +4628,6 @@ msgstr "Пүрэв гараг"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Хамгийн нарийн тогтвортой эргэлтийн хурд"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "цаг"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "Гэрэлт сум"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Аялж байна"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "трим"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "Зүйлийн дэлгэрэнгүйг үзэх, засварлах"
 msgid "View controls"
 msgstr "Хяналт үзэх"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "харагдацууд"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "Тавцан чөлөөгүй тул буултыг цуцлуулсан
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Бид <0>{0}</0> хаяг руу баталгаажуулах код илгээлээ. Имэйл хаягаа баталгаажуулахын тулд доор кодоо оруулна уу."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "зэвсэг"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "Ертөнцийн сервер"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Ертөнцийн серверт холбогдох боломжгүй"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "эргэлт"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
