@@ -35,7 +35,7 @@ import aim120c_points from '../assets/aim120c.json'
 import fa18c_points from '../assets/fa18c.json'
 import { fit, point, press, release, wheel, type Points as CockpitPoints, type Ring } from '../game/cockpit'
 import * as cycle from '../game/cycle'
-import { built, outfit, type Fittings, type Kind, type Seat } from '../game/hang'
+import { built, outfit, pose as hang_pose, type Fittings, type Kind, type Seat } from '../game/hang'
 import { pose, rig, type Joint } from '../game/joints'
 import { model } from '../game/library'
 import { dome, glazed } from '../game/model'
@@ -217,6 +217,14 @@ const MOTION = {
   file: 'fa18c.glb',
   joints: (fa18c_points as unknown as { joints: Record<string, Joint> }).joints,
   motion: () => cycle.fa18c(),
+}
+
+// The built store whose parts the Motion button moves when it is shown: a
+// bomb with a retarding tail, opened and shut on its drive as the engine
+// opens a released one (hang.ts pose)
+function opening(name: string) {
+  const model = available() && name.endsWith('-new.glb') ? built[name.slice(0, -'-new.glb'.length) as Kind] : undefined
+  return model && Object.values(model.points.joints ?? {}).some((j) => j.drive === 'open') ? model : undefined
 }
 
 // The Ford's lens lights as the game draws them (engine.ts,
@@ -572,6 +580,26 @@ export function ModelViewer({
   // back where it stood.
   useEffect(() => {
     const current = view.current
+    const tail = opening(chosen)
+    if (!current || !loaded || !moving || !tail) return
+    const shown = loaded
+    const start = performance.now()
+    let frame = 0
+    const step = (now: number) => {
+      hang_pose(shown, tail.points, 'open', (1 - Math.cos((2 * Math.PI * (now - start)) / 4000)) / 2)
+      current.draw()
+      frame = requestAnimationFrame(step)
+    }
+    frame = requestAnimationFrame(step)
+    return () => {
+      cancelAnimationFrame(frame)
+      hang_pose(shown, tail.points, 'open', 0)
+      current.draw()
+    }
+  }, [moving, loaded, chosen])
+
+  useEffect(() => {
+    const current = view.current
     if (!current || !loaded || !moving || chosen !== MOTION.file) return
     const shown = loaded
     const posed = rig(shown, MOTION.joints)
@@ -746,7 +774,7 @@ export function ModelViewer({
             ))}
           </SelectContent>
         </Select>
-        {chosen === MOTION.file && loaded && (
+        {(chosen === MOTION.file || opening(chosen)) && loaded && (
           <Button variant='outline' size='sm' onClick={() => setMoving((m) => !m)}>
             {/* jsx-text-ok: developer page, English only by decision */}
             Motion: {moving ? 'on' : 'off'}

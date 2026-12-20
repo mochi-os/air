@@ -70,10 +70,13 @@ GUESSES = {
 	"layout.blu117.stencils.where": (1, "the nomenclature's words and place: no BLU-117's stencil legible in any photo found, so the BLU-110's form with this bomb's name and cited charge"),
 	"layout.blu117.bumps.where": (1, "the bumps' depth, as the BLU-111's: a height can't be read off one photo's shading without knowing its light"),
 	"layout.blu117.wear.where": (1, "the coating's mottle and grain and the stencils' fading, as the BLU-111's"),
+	"layout.bsu86.fin.where": (2, "the struts' length and their point on the blade, no photo found seeing a BSU-86's struts square on: sized to lie inside the channel shut and to bring the collar against the absorber open; and the walls' run down to the band over their first 3.4 in, every view of the band's end seeing it at an angle"),
+	"layout.bsu86.hung.where": (1, "the fin release wire's route from the rack's tail arming solenoid to the band's latch: no photo found sees a hung BSU-86's wire"),
 }
 
 EXEMPT = {
 	"case": "the case's cited length to its aft end lies under the fin's skirt; the skirt's edge is measured instead (layout.joint)",
+	"weight": "the retarding tail's weight, not a shape: the jet's store catalogue takes it into the round's mass (world aircraft/fa18c)",
 	"wire": "the arming wire's diameter: a tube on the hung node, shown only while carried",
 }
 
@@ -82,8 +85,19 @@ def value(entry):
 	return entry["value"] if isinstance(entry, dict) and "value" in entry else entry
 
 
+def kind(table, name):
+	# A kind's entry: its own keys over its base's, each replacing the base's
+	# whole (a store built on another's case: the BLU-111 on its retarding tail)
+	entry = table[name]
+	if "base" not in entry:
+		return entry
+	return {k: v for k, v in {**kind(table, entry["base"]), **entry}.items() if k != "base"}
+
+
 def measure(bomb, glb, points):
-	facts = FACTS[bomb]
+	facts = kind(FACTS, bomb)
+	gravity = kind(FACTS["layout"], bomb)["lug"]["value"] + value(facts["gravity"])
+	point_at = lambda station: (gravity - station) * INCH   # a station's place on the model's axis (its origin the centre of gravity)
 	model = verify.Model(glb)
 	document = json.loads(Path(points).read_text())
 	posed = verify.pose(document["joints"], {})
@@ -94,8 +108,8 @@ def measure(bomb, glb, points):
 	case = skin.reshape(-1, 3)
 	out = []
 
-	def result(name, what, expected, measured, tolerance):
-		out.append({"fact": name, "what": what, "expected": round(float(expected), 3), "measured": round(float(measured), 3), "tolerance": tolerance})
+	def result(name, what, expected, measured, tolerance, unit="in"):
+		out.append({"fact": name, "what": what, "expected": round(float(expected), 3), "measured": round(float(measured), 3), "tolerance": tolerance, "unit": unit})
 
 	# the coated case's widest: the cited diameter is the bare steel's, the
 	# coating adds a little, inside the agreed quarter inch
@@ -129,7 +143,7 @@ def measure(bomb, glb, points):
 	else:
 		result("lug", "the forward lug's top over the case beside it", value(facts["lug"]["height"]), math.nan, 0.06)
 	# the charging receptacle: the switch's centre (its brass and the well's red ring)
-	switch = np.concatenate([t.reshape(-1, 3) for t in materials(["brass", "red"]).values()]) if materials(["brass", "red"]) else np.zeros((0, 3))
+	switch = np.concatenate([t.reshape(-1, 3) for n, t in materials(["brass", "red"]).items() if n == "body"] or [np.zeros((0, 3))])   # the body's: a tail's pins are brass too
 	at = (switch[:, 0].min() + switch[:, 0].max()) / 2 if len(switch) else math.nan
 	result("charging", "the switch's centre aft of the forward lug", value(facts["charging"]), (forward - at) / INCH, 0.05)
 	# the proximity sensor: its collar the cited diameter across its lobes; its
@@ -140,7 +154,7 @@ def measure(bomb, glb, points):
 	# face (the case's foremost) where the layout puts it. Its cited length
 	# ends in the nose well, where a shipped build keeps no face:
 	# test_build.py probes its body's end on a whole build
-	layout = FACTS["layout"][bomb]["sensor"]
+	layout = kind(FACTS["layout"], bomb)["sensor"]
 	collar = materials(["collar"]).get("body", np.zeros((0, 3, 3))).reshape(-1, 3)
 	result("sensor", "the sensor's collar across", value(facts["sensor"]["diameter"]), 2 * radial(collar).max() / INCH if len(collar) else math.nan, 0.03)
 	radome = materials(["sensor"]).get("body", np.zeros((0, 3, 3)))
@@ -150,12 +164,41 @@ def measure(bomb, glb, points):
 	result("sensor", "the radome's skirt across", 2 * value(layout["skirt"]), 2 * float(np.median(radial(section))) / INCH if len(section) else math.nan, 0.03)
 	fitted = np.concatenate([radome.reshape(-1, 3), collar])
 	result("sensor", "the sensor's tip ahead of the case's nose face", value(layout["dome"])[1], (fitted[:, 0].max() - face) / INCH if len(fitted) else math.nan, 0.05)
-	fin = materials(["fin"]).get("fin", np.zeros((0, 3, 3))).reshape(-1, 3)
+	# the blades' tips tip to tip, over every node the fin's paint is on (a
+	# retarding tail's blades are their own nodes), shut
+	fins = [t.reshape(-1, 3) for t in materials(["fin"]).values()]
+	fin = np.concatenate(fins) if fins else np.zeros((0, 3))
 	result("span", "the blades' tips, tip to tip", value(facts["span"]), 2 * radial(fin).max() / INCH if len(fin) else math.nan, 0.1)
+	if "open" in facts:
+		# a retarding tail: its length from the band's front edge to the hub's
+		# aft end, and how far each blade turns open, read off the model posed
+		# open as the angle its forward end swings through about its pin
+		layout = kind(FACTS["layout"], bomb)["fin"]
+		band = value(layout)["ring"]["front"]
+		tail = document["points"]["tail"][0]
+		result("length", "the fin's band to its hub's aft end", value(facts["length"]), (point_at(band) - tail) / INCH, 0.1)
+		shut = model.parts(verify.pose(document["joints"], {}))
+		wide = model.parts(verify.pose(document["joints"], {"open": 1.0}))
+		pin = value(layout)["pin"]
+		turns = []
+		for name in sorted(n for n in shut if n.startswith("blade_")):
+			a, b = shut[name].reshape(-1, 3), wide[name].reshape(-1, 3)
+			front = int(np.argmax(a[:, 0]))   # its forward-most point
+			# its hinge on its radial, which its shut points' mean sets, and
+			# its turn about the joint's axis
+			outward = a[:, 1:].mean(0)
+			outward = outward / np.linalg.norm(outward)
+			hinge = np.array([point_at(pin["station"]), *(outward * pin["radius"] * INCH)])
+			axis = np.array(document["joints"][name]["axis"], float)
+			u, v = a[front] - hinge, b[front] - hinge
+			u, v = u - axis * u.dot(axis), v - axis * v.dot(axis)
+			turns.append(math.degrees(math.atan2(axis.dot(np.cross(u, v)), u.dot(v))))
+		result("open", "the blades' turn open, the least of the four", value(facts["open"]), min(turns) if turns else math.nan, 0.5, "deg")
+		result("open", "the blades' turn open, the most of the four", value(facts["open"]), max(turns) if turns else math.nan, 0.5, "deg")
 	# an open aft end (the fin's bore): a cut half its depth inside the end
 	# meets the bore's wall, the ring of its points nearest the axis (a
 	# closed end leaves only the tube's outer wall there)
-	bore = value(FACTS["layout"][bomb]["fin"].get("bore"))
+	bore = value(kind(FACTS["layout"], bomb)["fin"].get("bore"))
 	if bore:
 		tube = materials(["fin"]).get("fin", np.zeros((0, 3, 3)))
 		end = p["tail"][0]
@@ -182,7 +225,7 @@ def failed(r):
 
 def unaccounted(bomb, results):
 	measured = {r["fact"] for r in results}
-	return [k for k in FACTS[bomb] if k not in measured and k not in EXEMPT]
+	return [k for k in kind(FACTS, bomb) if k not in measured and k not in EXEMPT]
 
 
 def main():
@@ -192,7 +235,10 @@ def main():
 	for r in results:
 		state = "FAIL" if r in failures else "ok"
 		miss = r["measured"] - r["expected"]
-		print(f"{state:5s} {bomb}.{r['fact']:9s} {r['what']:48s} {r['expected']:9.3f} {r['measured']:9.3f} in, off {miss:+.3f} in ({miss * 25.4:+.1f} mm; +-{r['tolerance']})")
+		if r["unit"] == "in":
+			print(f"{state:5s} {bomb}.{r['fact']:9s} {r['what']:48s} {r['expected']:9.3f} {r['measured']:9.3f} in, off {miss:+.3f} in ({miss * 25.4:+.1f} mm; +-{r['tolerance']})")
+		else:
+			print(f"{state:5s} {bomb}.{r['fact']:9s} {r['what']:48s} {r['expected']:9.3f} {r['measured']:9.3f} {r['unit']}, off {miss:+.3f} {r['unit']} (+-{r['tolerance']})")
 	missing = unaccounted(bomb, results)
 	for name in missing:
 		print(f"FAIL  {bomb}.{name}: neither measured nor exempt")

@@ -26,7 +26,7 @@ interface Core {
   volley(input: Uint8Array, output: Uint8Array): number
   fly(input: Uint8Array, output: Uint8Array): number
   progress(input: Uint8Array, output: Uint8Array): unknown
-  bomb_drop(store: string, station: number, number: number, mechanical: string, electronic: string): boolean | string
+  bomb_drop(store: string, station: number, number: number, mechanical: string, electronic: string, drag: string): boolean | string
   bomb_fall(dt: number, output: Uint8Array): number | string
   bomb_harm(input: Uint8Array, output: Uint8Array): number | string
 }
@@ -139,7 +139,7 @@ describe.skipIf(!built)('a store fire in the battle core', () => {
     core.stores(mask(strike, 0, book), fitting(strike, book).join(','))
     core.level(0, 300, 0, 0, -1, 200, 3000)
     step(1, true) // nothing left falling or spreading from the cases above
-    expect(core.bomb_drop('blu111', 2, 1, 'off', 'instant')).toBe(true)
+    expect(core.bomb_drop('blu111', 2, 1, 'off', 'instant', 'free')).toBe(true)
     const fell = new Float64Array(1 + 64 * 9), told = new Uint8Array(fell.buffer)
     let burst: { x: number; y: number; z: number } | null = null
     for (let frame = 0; frame < 60 * 20 && !burst; frame++) {
@@ -173,7 +173,7 @@ describe.skipIf(!built)('a store fire in the battle core', () => {
     step(1, true)
     const fell = new Float64Array(1 + 64 * 9), told = new Uint8Array(fell.buffer)
     const fall = (station: number, electronic: string) => {
-      expect(core.bomb_drop('blu111', station, station, 'off', electronic)).toBe(true)
+      expect(core.bomb_drop('blu111', station, station, 'off', electronic, 'free')).toBe(true)
       for (let frame = 0; frame < 60 * 20; frame++) {
         core.bomb_fall(1 / 60, told)
         if (fell[0] === 1 && fell[8] !== 0) return { fate: fell[8], height: fell[3], aloft: fell[9] }

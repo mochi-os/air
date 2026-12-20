@@ -22,7 +22,7 @@ function lift(name: string): string {
   const end = /\n(?=\S)/.exec(rest.slice(1))
   return end ? rest.slice(0, end.index + 1) : rest
 }
-const NAMES = ['bomb_release', 'release_ready', 'bomb_asking', 'bomb_aboard', 'bomb_away', 'release_start', 'release_hold', 'release_tone', 'aim_mode', 'aim_released', 'bomb_piece', 'bomb_add', 'bombs_update', 'bomb_end', 'bomb_copied', 'bomb_burst', 'bomb_number', 'bomb_store', 'bomb_wet', 'bomb_kind', 'bombs_clear', 'bombs_record', 'playback_bomb', 'crater_read',
+const NAMES = ['bomb_release', 'release_ready', 'bomb_asking', 'bomb_aboard', 'bomb_away', 'release_start', 'release_hold', 'release_tone', 'aim_mode', 'aim_released', 'bomb_piece', 'bomb_add', 'bombs_update', 'bomb_open', 'bomb_end', 'bomb_copied', 'bomb_burst', 'bomb_number', 'bomb_store', 'bomb_wet', 'bomb_kind', 'bombs_clear', 'bombs_record', 'playback_bomb', 'crater_read',
   'assign_loadout', 'stores_shed', 'ground_sync', 'ufc_bomb_page', 'ufc_bomb_close']
 // CRASHED is fly_player's frame while the pilot is down or the mission done (#597)
 const CRASHED = /\n\tif\(crash_t>0\|\|mission_done\)\{\n[\s\S]*?\n\t\treturn; \}\n/.exec(source)?.[0] ?? 'throw new Error("the crashed frame is not in engine.ts")'
@@ -68,6 +68,7 @@ interface World {
   bombs: Map<number, Falling>
   bomb_ends: { number: number; fate: string }[]
   craters: number[][]
+  posed: unknown[][]
   ownship: { loadout: Record<string, { fixture: string; stores: string[] }>; pos: Point; velx: number; velz?: number; msl?: number; amraam?: number; cooking?: Set<string> }
   ufc: { func: string }
   drops: unknown[][]
@@ -77,7 +78,7 @@ interface World {
   owed(): { stations: number[]; mechanical: string; electronic: string } | null
   fallen(): { at: number; word: string } | null
   set(name: string, value: unknown): void
-  tell(list: { number: number; position: Point; velocity: Point; fate: number; aloft?: boolean; crater?: number[] | null }[]): void
+  tell(list: { number: number; position: Point; velocity: Point; fate: number; aloft?: boolean; crater?: number[] | null; open?: number }[]): void
 }
 interface Setting {
   multiplayer?: boolean
@@ -130,7 +131,8 @@ function world(setting: Setting = {}): World {
      const sms_delivery=delivery.fresh(); sms_delivery.selected=setting.selected??'blu111';
      { const program=delivery.current(sms_delivery); if(program) Object.assign(program,{ mechanical:'off', electronic:'delay1' },setting.program||{}); }
      const stores_ordnance={ blu111:{ mnemonic:'82LD', charge:89 } }, stores_normalize=(lo)=>JSON.parse(JSON.stringify(lo)), loadout=()=>({});
-     const drops=[], copies=[], explosions=[], pieces=[];
+     const drops=[], copies=[], explosions=[], pieces=[], posed=[];
+     const hang_pose=(...a)=>posed.push(a), round_kinds={ blu111:'blu111' }, MISSILE_POINTS={ blu111:{ points:{ length:2 } } };
      const flight_bomb_drop=(...a)=>{ drops.push(a); return !setting.refuse; }, flight_bomb_copy=(...a)=>{ copies.push(a); return a[5]==='blu111'; };
      let told=[]; const flight_bomb_fall=()=>told;
      let loadout_rev=0, ufc_dirty=false; const bomb_asked=new Map(), BOMB_ASKED=2, ufc={ func:'', option:-1, entry:'', error:false }, ufc_update=()=>{};
@@ -142,7 +144,7 @@ function world(setting: Setting = {}): World {
      ${NAMES.map(lift).join('\n')}
      let mission_done=false; const tones_update=()=>{}, recording_sample=()=>{}, fireball=()=>{}, falling_update=()=>{};
      const crashed=(dt)=>{ ${CRASHED} };
-     return { crashed, bomb_release, release_hold, release_tone, bombs_clear, hotas, arms, uhf, power:buses, sms_delivery, bombs_update, bomb_copied, bomb_burst, bombs_record, playback_bomb, bombs, bomb_ends, craters, ownship, ufc, drops, copies, explosions, pieces,
+     return { crashed, bomb_release, release_hold, release_tone, bombs_clear, hotas, arms, uhf, power:buses, sms_delivery, bombs_update, bomb_copied, bomb_burst, bombs_record, playback_bomb, bombs, bomb_ends, craters, posed, ownship, ufc, drops, copies, explosions, pieces,
        owed:()=>bomb_owed, fallen:()=>aiming_fallen, set:(name,value)=>{ if(name==='sim_time') sim_time=value; if(name==='aiming') aiming=value; if(name==='aiming_at') aiming_at=value; if(name==='master') master=value; if(name==='crash_t') crash_t=value; }, tell:(list)=>{ told=list; } };`
   )(THREE, setting, setting.loadout ?? strike(), delivery, aiming, stores) as World
 }
@@ -152,7 +154,7 @@ describe('a bomb release', () => {
   it('lets each named station holding the selected bomb go in single player, with the program\'s fuzing, and takes it off the loadout', () => {
     const w = world({ model: true })
     expect(w.bomb_release([2, 8])).toEqual([2, 8])
-    expect(w.drops).toEqual([['blu111', 2, 1, 'off', 'delay1'], ['blu111', 8, 2, 'off', 'delay1']])
+    expect(w.drops).toEqual([['blu111', 2, 1, 'off', 'delay1', 'free'], ['blu111', 8, 2, 'off', 'delay1', 'free']])
     expect(w.ownship.loadout['2'].stores).toEqual([''])
     expect(w.ownship.loadout['8'].stores).toEqual([''])
     expect(w.ownship.loadout['3'].stores).toEqual(['blu111'])
@@ -199,7 +201,7 @@ describe('a bomb release', () => {
     const w = world({ multiplayer: true, model: true })
     expect(w.bomb_release([2])).toEqual([2])
     expect(w.bomb_release([8, 2])).toEqual([8]) // station 2 asked already: not asked again while its answer is awaited
-    expect(w.owed()).toEqual({ stations: [2, 8], mechanical: 'off', electronic: 'delay1' })
+    expect(w.owed()).toEqual({ stations: [2, 8], mechanical: 'off', electronic: 'delay1', drag: 'free' })
     expect(w.drops).toEqual([])
     expect(w.bombs.size).toBe(0) // the server's word brings its copy
     expect([w.ownship.loadout['2'].stores, w.ownship.loadout['8'].stores]).toEqual([['blu111'], ['blu111']]) // and the bombs stay aboard until it comes
@@ -453,6 +455,19 @@ describe('a bomb in its fall', () => {
     expect(w.pieces).toEqual([]) // both copies of the stores put away
   })
 
+  it('opens its retarding tail as far as the core says it stands', () => {
+    const w = world({ model: true })
+    w.bomb_release([2])
+    w.tell([{ number: 1, position: at(500, 1500, 20), velocity: at(240, -100, 0), fate: 0, open: 0 }])
+    w.bombs_update(1 / 60)
+    expect(w.posed).toEqual([])
+    w.tell([{ number: 1, position: at(510, 1499, 20), velocity: at(238, -101, 0), fate: 0, open: 0.5 }])
+    w.bombs_update(1 / 60)
+    expect(w.posed).toHaveLength(1)
+    expect(w.posed[0][0]).toBe(w.bombs.get(1)!.piece)
+    expect(w.posed[0].slice(1)).toEqual([{ points: { length: 2 } }, 'open', 0.5])
+  })
+
   it('falls on and bursts after the pilot is down, its end recorded, in single player and in a match (#597)', () => {
     for (const multiplayer of [false, true]) {
       const w = world({ multiplayer })
@@ -494,10 +509,11 @@ describe('a bomb in its fall', () => {
     const core = readFileSync(fileURLToPath(new URL('../../../../../world/wasm/bomb.go', import.meta.url)), 'utf8')
     const words = Number(/\nconst bomb_record = (\d+)/.exec(core)?.[1])
     expect(Number(/\nconst BOMB_RECORD = (\d+)/.exec(flight)?.[1])).toBe(words)
-    expect(words).toBe(11)
+    expect(words).toBe(12)
     expect(flight).toContain('aloft: bomb_out[at + 8] > 0.5,') // whether it met a jet in the air
     expect(flight).toContain('crater: bomb_out[at + 9] > 0 ? [bomb_out[at + 9], bomb_out[at + 10]] : null,') // the crater it dug
-    expect(core).toMatch(/record := \[bomb_record\]float64\{float64\(b\.Number\), (?:[^,{}]+, ){7}flag\(b\.Aloft\)\}/)
+    expect(flight).toContain('open: bomb_out[at + 11],') // how far its retarding tail stands open
+    expect(core).toMatch(/record := \[bomb_record\]float64\{float64\(b\.Number\), (?:[^,{}]+, ){7}flag\(b\.Aloft\), 0, 0, b\.Open\(\)\}/)
     expect(core).toContain('record[9], record[10] = radius, depth')
     // the most copies the engine asks the core to fly, which the core refuses past (#594)
     expect(Number(/\nexport const BOMBS_TOLD = (\d+)/.exec(flight)?.[1])).toBe(Number(/\nconst bomb_copies = (\d+)/.exec(core)?.[1]))
@@ -537,7 +553,7 @@ describe("a match's bomb", () => {
   it('is copied from the state the server says it left at, in the server\'s frame, under its number and the shooter\'s slot', () => {
     const w = world({ multiplayer: true })
     w.bomb_copied({ number: 40, station: 3, store: 'blu111', position: [1, 2000, 3], velocity: [250, -2, 5], clock: 12.5 }, 5)
-    expect(w.copies).toEqual([[40, { x: 1001, y: 2000, z: 3 }, { x: 250, y: -2, z: -5 }, 12.5, 5, 'blu111']])
+    expect(w.copies).toEqual([[40, { x: 1001, y: 2000, z: 3 }, { x: 250, y: -2, z: -5 }, 12.5, 5, 'blu111', false]])
     expect(w.bombs.get(40)!.owner).toEqual({ name: 'r5' })
     w.bomb_copied({ number: 40, station: 3, store: 'blu111', position: [1, 2000, 3], velocity: [250, -2, 5], clock: 12.5 }, 5)
     w.bomb_copied({ number: 41, store: 'blu111', position: [1, 'x', 3], velocity: [250, -2, 5], clock: 12.5 }, 5)
@@ -545,6 +561,13 @@ describe("a match's bomb", () => {
     for (const number of [undefined, '43', 43.5, -1]) w.bomb_copied({ number, store: 'blu111', position: [1, 2, 3], velocity: [250, -2, 5], clock: 12.5 }, 5)
     expect(w.copies.length).toBe(1) // the repeat, the garbled one, the heater and the numbers that are none never reach the core
     expect([...w.bombs.keys()]).toEqual([40])
+  })
+
+  it("is copied with its tail opening only when the server says true", () => {
+    const w = world({ multiplayer: true })
+    w.bomb_copied({ number: 50, station: 3, store: 'blu111', position: [1, 2000, 3], velocity: [250, -2, 5], clock: 12.5, retarded: true }, 5)
+    w.bomb_copied({ number: 51, station: 3, store: 'blu111', position: [1, 2000, 3], velocity: [250, -2, 5], clock: 12.5, retarded: 'yes' }, 5)
+    expect(w.copies.map((c) => c.slice(5))).toEqual([['blu111', true], ['blu111', false]])
   })
 
   it('copies no more than the core reports a step, and asks for none again while that many fall (#594)', () => {
@@ -756,7 +779,7 @@ describe("single player's bomb harm", () => {
 // bomb as it stands, a falling one with no room flown on untold.
 describe('flight_bomb_fall', () => {
   it('asks again, with room, for the bombs the core had no room to tell', async () => {
-    const RECORD = 11
+    const RECORD = 12
     let falling = Array.from({ length: 70 }, (_, k) => ({ number: k + 1, bursts: k === 69 }))
     let owed: number[][] = []
     const steps: number[] = []
@@ -775,7 +798,7 @@ describe('flight_bomb_fall', () => {
         let untold = 0
         const kept = []
         for (const b of falling) {
-          const record = [b.number, b.number, 100, 0, 0, -50, 0, dt > 0 && b.bursts ? 1 : 0, 0, 0, 0]
+          const record = [b.number, b.number, 100, 0, 0, -50, 0, dt > 0 && b.bursts ? 1 : 0, 0, 0, 0, 0]
           if (record[7] !== 0) tell(record)
           else {
             kept.push(b)

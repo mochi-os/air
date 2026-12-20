@@ -3,7 +3,8 @@
 Our own general-purpose bombs for Air (claude/plans/air-ground.md), built as Blender scripts from cited facts and
 photo measurements, each its own file with its own points file. So far the BLU-111A/B with the BSU-33 conical fin,
 the BLU-110A/B with the Mk 83's and the BLU-117A/B with the Mk 84's (its tube open aft, `fin.bore`), each with a
-DSU-33 proximity sensor in its nose and the Mk 122 arming safety switch. The F/A-18C's BRU-32 racks are part of `fa18c.glb`
+DSU-33 proximity sensor in its nose and the Mk 122 arming safety switch; and `bsu86`, the BLU-111A/B on its BSU-86A/B
+retarding fin, whose blades open on its `open` drive. The F/A-18C's BRU-32 racks are part of `fa18c.glb`
 (../fa18c), not these.
 
 ## Files
@@ -14,7 +15,10 @@ DSU-33 proximity sensor in its nose and the Mk 122 arming safety switch. The F/A
 - `facts.json`: every cited size (the case's diameter, the lugs' spacing and MS3314 lug, the centre of gravity and
   charging receptacle aft of the forward lug, the sensor, the fin's span) and `layout`, what the photos measure: the
   case's profile, the joint, the lugs' station, the sensor's parts, the switch's parts, the fin's cone and blades, the
-  arming wire's and switch cable's paths, the finishes, bands, stencils, the coating's bumps and its wear.
+  arming wire's and switch cable's paths, the finishes, bands, stencils, the coating's bumps and its wear. A kind
+  built on another's case names it as `base`, in its facts and its layout alike: it takes the base's entries, each of
+  its own replacing the base's whole (`build.py` and `check.py` `kind()`), so `bsu86` holds only its tail, span,
+  length, weight, opening, finishes and hung wires.
 - `photos.json`: the single photos measured and their marks and guides, which `measure.py` reads, each naming the
   bomb it shows (`bomb`, the BLU-111 if none).
 - `outlines.json`: what `measure.py --trace` followed in those photos, so the rest runs without the images.
@@ -32,7 +36,12 @@ DSU-33 proximity sensor in its nose and the Mk 122 arming safety switch. The F/A
 - `build.py`: the model and its points file: the case on its profile, the MS3314 lugs (three outlines of a solid,
   as the specification draws it), the sensor (its radome, lobed collar, tabs, pocketed screw bosses and ribs), the switch's rings and
   unit, the BSU-33's cone and blades, and the
-  `hung` node (a show joint: what stays with the jet when the bomb falls). Then the faces no view can see go
+  `hung` node (a show joint: what stays with the jet when the bomb falls). A fin with no cone is a retarding tail
+  (`retarding()`): the band, its dish, the support tube, the cast hub and its pins, the shock absorber and the band's
+  latch on the `fin` node; the `collar` sliding on the tube; four `strut_` pairs riding it; and four `blade_` nodes,
+  each two hairpin walls and two wings (one full, one tapered with the 25 deg wedge), with its origin on its pin. All
+  run on the `open` drive, 0 shut to 1 open: the blades turn in proportion to the cited angle, the collar and struts
+  as the linkage solves them (`linkage()`). Its bakes are made open, where what only an open tail shows is seen. Then the faces no view can see go
   (`../hidden.py`): the lugs' and switch's feet in the case, the sensor's neck and body in its well, the blades' roots in the
   cone.
 - `paint.py`: the paint over the atlas's bakes, plain numpy and Pillow: the yellow bands round the nose and on its
@@ -44,7 +53,7 @@ DSU-33 proximity sensor in its nose and the Mk 122 arming safety switch. The F/A
 ## Build
 
     blender -b --factory-startup --python-exit-code 1 -P build.py -- BOMB OUT.glb OUT.json [--draft] [--cache DIR] [--bakes BAKES.npz] [--facts FILE] [--whole]
-    python3 -I check.py BOMB OUT.glb OUT.json      (BOMB: blu111, blu110 or blu117)
+    python3 -I check.py BOMB OUT.glb OUT.json      (BOMB: blu111, bsu86, blu110 or blu117)
 
 The build paints an atlas (`layout.atlas` texels a side): every part's UVs unique, the case's and cone's skins
 unrolled in pieces, Cycles' bakes of ambient occlusion, normals, each material's colour, each texel's place and
@@ -57,7 +66,9 @@ a closed solid, for `test_build.py`'s probes.
 
 The frame: x forward along the bomb, y up toward its lugs, z to its right, metres, origin on the axis at the
 centre of gravity. The points file gives `length`, `diameter`, `nose` (the sensor's tip), `tail` (the fin's end),
-`gravity`, `mount` (the case's top midway between the lugs) and `lugs`.
+`gravity`, `mount` (the case's top midway between the lugs) and `lugs`; a retarding tail's also `open.area`, its
+open blades' and struts' frontal area outside the case (m²), which the world's open drag is reckoned from (`battle`
+`bomb.go`, tested against this file in `aircraft/fa18c` `points_test.go`).
 
 ## Tests
 

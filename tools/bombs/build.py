@@ -27,13 +27,14 @@
 # the tests' probes; --bakes FILE keeps the bakes for a look at the paint
 # without Blender.
 #
-# usage: blender -b --factory-startup --python-exit-code 1 -P build.py -- BOMB OUT.glb OUT.json [--draft] [--cache DIR] [--facts FILE] [--whole] [--bakes FILE]   (BOMB: blu111, blu110 or blu117)
+# usage: blender -b --factory-startup --python-exit-code 1 -P build.py -- BOMB OUT.glb OUT.json [--draft] [--cache DIR] [--facts FILE] [--whole] [--bakes FILE]   (BOMB: blu111, bsu86, blu110 or blu117)
 import json, math, sys, tempfile
 from pathlib import Path
 
 import bmesh
 import bpy
 import numpy as np
+import mathutils
 from mathutils import Vector
 
 HERE = Path(__file__).resolve().parent
@@ -75,13 +76,22 @@ def plain(entry):
 	return entry
 
 
+def kind(table, name):
+	# A kind's entry: its own keys over its base's, each replacing the base's
+	# whole (a store built on another's case: the BLU-111 on its retarding tail)
+	entry = table[name]
+	if "base" not in entry:
+		return entry
+	return {k: v for k, v in {**kind(table, entry["base"]), **entry}.items() if k != "base"}
+
+
 def linear(srgb):
 	return tuple(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in (v / 255 for v in srgb)) + (1,)
 
 
 BOMB = ARGS[0]
-SPEC = FACTS[BOMB]
-LAYOUT = plain(FACTS["layout"][BOMB])
+SPEC = kind(FACTS, BOMB)
+LAYOUT = plain(kind(FACTS["layout"], BOMB))
 NODES, HINGES, JOINTS, MATERIALS = {}, {}, {}, {}
 COLOURS = {name: linear(colour) for name, colour in LAYOUT["finishes"].items() if name != "sheen"}
 SHEEN = LAYOUT["finishes"].get("sheen")
@@ -126,15 +136,18 @@ def material(name):
 	return MATERIALS[name]
 
 
-def node(name, pieces, parent=None, crease=35):
-	# An object of closed pieces, each (vertices, faces, finish), its origin
-	# on the bomb's (every node rests unrotated at the origin: nothing turns),
-	# shaded smooth but across edges whose faces turn `crease` degrees or more
+def node(name, pieces, parent=None, crease=35, origin=None):
+	# An object of closed pieces, each (vertices, faces, finish), shaded smooth
+	# but across edges whose faces turn `crease` degrees or more. Its origin is
+	# on the bomb's, or for a part that turns or slides, `origin` (Blender's
+	# axes, metres): its hinge, where its joint turns it. Every node rests
+	# unrotated
+	origin = origin or Vector()
 	vertices, faces, finishes = [], [], []
 	for v, f, finish in pieces:
 		faces += [tuple(len(vertices) + i for i in face) for face in f]
 		finishes += [finish] * len(f)
-		vertices += v
+		vertices += [Vector(x) - origin for x in v]
 	data = bpy.data.meshes.new(name)
 	data.from_pydata(vertices, [], faces)
 	names = sorted(set(finishes))
@@ -153,9 +166,10 @@ def node(name, pieces, parent=None, crease=35):
 	data.set_sharp_from_angle(angle=math.radians(crease))
 	obj = bpy.data.objects.new(name, data)
 	bpy.context.scene.collection.objects.link(obj)
+	obj.location = origin - (HINGES[parent] if parent else Vector())
 	if parent:
 		obj.parent = NODES[parent]
-	NODES[name], HINGES[name] = obj, Vector()
+	NODES[name], HINGES[name] = obj, origin
 	return obj
 
 
@@ -467,6 +481,274 @@ def fin():
 	return [revolved(rings) + ("fin",)] + blades()
 
 
+def at(station, across, out, roll):
+	# Blender's axes in a part's own frame round the axis: a station, inches
+	# square to the part's radial toward increasing roll, and inches out along
+	# its radial at `roll` (degrees from up, toward the bomb's right)
+	a = math.radians(roll)
+	return Vector(((CG - station) * INCH, (-out * math.sin(a) - across * math.cos(a)) * INCH, (out * math.cos(a) - across * math.sin(a)) * INCH))
+
+
+def turning(roll):
+	# The axis a part at `roll` turns about on its hinge (Blender's axes):
+	# square to the bomb's axis and to the part's radial, so a positive turn
+	# swings what lies forward of the hinge outward
+	a = math.radians(roll)
+	return Vector((0, -math.cos(a), -math.sin(a)))
+
+
+def swept(sections):
+	# A closed body lofted through sections, each a ring of points in order
+	# round it (Vectors, all the same count), its ends capped flat
+	n = len(sections[0])
+	vertices = [v for s in sections for v in s]
+	faces = []
+	for k in range(len(sections) - 1):
+		for i in range(n):
+			j = (i + 1) % n
+			faces.append((k * n + i, k * n + j, (k + 1) * n + j, (k + 1) * n + i))
+	faces.append(tuple(reversed(range(n))))
+	faces.append(tuple(range((len(sections) - 1) * n, len(sections) * n)))
+	return vertices, faces
+
+
+def plate(outline, hole, normal, thickness):
+	# A flat plate: its outline (Vectors in order, one face) and an optional
+	# hole through it, the other face `thickness` inches along `normal`
+	loops = [outline] + ([hole] if hole else [])
+	flat = [v for loop in loops for v in loop]
+	triangles = mathutils.geometry.tessellate_polygon([[tuple(v) for v in loop] for loop in loops])
+	n = len(flat)
+	shift = normal.normalized() * thickness * INCH
+	vertices = flat + [v + shift for v in flat]
+	faces = [tuple(f) for f in triangles] + [tuple(n + i for i in reversed(f)) for f in triangles]
+	start = 0
+	for loop in loops:
+		m = len(loop)
+		for i in range(m):
+			a, b = start + i, start + (i + 1) % m
+			faces.append((a, b, n + b, n + a))
+		start += m
+	return vertices, faces
+
+
+def rounded(left, right, low, high, corner, steps=4):
+	# A rectangle's outline with round corners, in (station, width) pairs,
+	# in order round it
+	out = []
+	for cs, cw, start in ((right - corner, high - corner, 0), (left + corner, high - corner, 90), (left + corner, low + corner, 180), (right - corner, low + corner, 270)):
+		for k in range(steps + 1):
+			a = math.radians(start + 90 * k / steps)
+			out.append((cs + corner * math.cos(a), cw + corner * math.sin(a)))
+	return out
+
+
+# The retarding tail's four blades: each at its roll, top, right, bottom
+# and left (the wing pairs in an X between them, the walls in a +)
+BLADES = (0, 90, 180, 270)
+
+
+def wing(spec, roll, side):
+	# A blade's wing on its `side` (+1 toward increasing roll: the full wing;
+	# -1 the tapered one), from its wall's foot out to the tip the wing pair
+	# shares on the diagonal: its plate with its window, and on the tapered
+	# wing the wedge. Returns the pieces, and a function placing a point by
+	# station and the radius its outer edge reaches there
+	walls, wings = spec["walls"], spec["wings"]
+	root = Vector((side * walls["outer"], walls["foot"]))
+	reach = wings["tip"] / math.sqrt(2)
+	along = (Vector((side * reach, reach)) - root).normalized()
+	# the plate's thickness toward the blade's middle: its outer face, on the
+	# line from foot to tip, faces its pair's other wing
+	inward = Vector((-along.y, along.x)) * side
+
+	def width(radius):
+		b = root.dot(along)
+		return -b + math.sqrt(max(b * b - (root.length_squared - radius * radius), 0.0))
+
+	def place(station, w, lift=0.0):
+		q = root + along * w + inward * lift
+		return at(station, q.x, q.y, roll)
+
+	edge = wings["full"] if side > 0 else wings["tapered"]
+	outline = [(wings["front"], 0.0)] + [(s, width(r)) for s, r in edge] + [(wings["back"], 0.0)]
+	s0, s1, r0, r1 = wings["windows"]["full" if side > 0 else "tapered"]
+	hole = rounded(s0, s1, width(r0), width(r1), wings["windows"]["corner"])
+	normal = place(0, 0, 1) - place(0, 0, 0)
+	pieces = [plate([place(s, w) for s, w in outline], [place(s, w) for s, w in hole], normal, wings["thickness"]) + ("fin",)]
+	if side < 0:
+		# the 25 deg wedge on the tapered wing's exposed face at its aft tip,
+		# rising aft (navedtra14313ch1 p1-29: it spins the bomb)
+		wedge = spec["wedge"]
+		w0, w1 = width(wedge["inner"]), width(wedge["outer"])
+		lift = wings["thickness"]
+		rise = (wedge["back"] - wedge["front"]) * math.tan(math.radians(wedge["angle"]))
+		v = [place(wedge["front"], w0, lift), place(wedge["front"], w1, lift), place(wedge["back"], w1, lift), place(wedge["back"], w0, lift),
+			place(wedge["back"], w1, lift + rise), place(wedge["back"], w0, lift + rise)]
+		pieces.append((v, [(0, 3, 2, 1), (0, 1, 4, 5), (3, 5, 4, 2), (0, 5, 3), (1, 2, 4)], "fin"))
+	return pieces
+
+
+def wall(spec, roll, side):
+	# One of a blade's two hairpin walls: a slab between its inner and outer
+	# faces, from its foot to its top (rounded over, as its fold is), along
+	# its run from the band to just past the pin
+	walls = spec["walls"]
+	top = monotone(walls["top"])
+	inner, outer = side * walls["inner"], side * walls["outer"]
+	middle, bend = (inner + outer) / 2, abs(outer - inner) / 2
+	sections = []
+	for s in stations(walls["top"] + [[walls["back"], walls["top"][-1][1]]], step=1.0):
+		h = top(s) - bend
+		ring = [at(s, inner, walls["foot"], roll), at(s, outer, walls["foot"], roll)]
+		for k in range(9):
+			a = math.pi * k / 8
+			ring.append(at(s, middle + (outer - middle) * math.cos(a), h + bend * math.sin(a), roll))
+		sections.append(ring)
+	return swept(sections)
+
+
+def box(corners):
+	# A closed box from its eight corners: the four of one end in order,
+	# then the four of the other in the same order
+	return corners, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]
+
+
+def linkage(spec, angle):
+	# Where the struts put the collar for a blade turned `angle` degrees open:
+	# each strut's ends, on the collar's pin (on its ring, forward) and the
+	# blade's (inside its channel, `blade` inches forward of its pin), apart
+	# by the strut's length. Returns the collar's station and the strut's
+	# angle from the axis toward the blade's radial (degrees, 180 pointing aft)
+	pin, struts, collar = spec["pin"], spec["struts"], spec["collar"]
+	a = math.radians(angle)
+	u, v = struts["blade"], struts["pin"] - pin["radius"]
+	forward, out = u * math.cos(a) - v * math.sin(a), u * math.sin(a) + v * math.cos(a)
+	station, radius = pin["station"] - forward, pin["radius"] + out
+	rise = radius - collar["pin"]
+	run = math.sqrt(struts["length"] ** 2 - rise ** 2)
+	return station - run, math.degrees(math.atan2(rise, -run))
+
+
+def retarding():
+	# The BSU-86A/B: its fixed parts (the band and its dish, the support tube,
+	# the hub with its pins, the shock absorber and the band's latch) on the
+	# fin node; the collar sliding on the tube; each blade's struts riding
+	# the collar; and the four blades, each turning about its pin. Their
+	# joints run on the "open" drive, 0 shut to 1 open: the blades turn in
+	# proportion, the collar and struts as the linkage solves them
+	spec = LAYOUT["fin"]
+	ring, hub, pin, collar, struts = spec["ring"], spec["hub"], spec["pin"], spec["collar"], spec["struts"]
+	opened = value(SPEC["open"])
+	shut, _ = linkage(spec, 0)
+	wide, _ = linkage(spec, opened)
+	fixed = [revolved([(ring["front"], ring["radius"]), (ring["back"], ring["radius"])] + [tuple(k) for k in spec["dish"]] + [(hub["front"], spec["tube"])]) + ("fin",)]
+	nipple = hub["nipple"]
+	fixed.append(revolved([(hub["front"], 0.0), (hub["front"], hub["boss"]), (hub["back"], hub["boss"]), (hub["back"], nipple["radius"]),
+		(nipple["back"], nipple["radius"]), (nipple["back"], nipple["bore"]), (nipple["back"] - 0.6, nipple["bore"]), (nipple["back"] - 0.6, 0.0)]) + ("metal",))
+	absorber = spec["absorber"]
+	start = wide + collar["length"] / 2
+	rings = [(s, absorber["radius"] + absorber["ripple"] * math.sin(2 * math.pi * (s - start) / absorber["pitch"])) for s in np.linspace(start, hub["front"], max(2, int((hub["front"] - start) / 0.15)) + 1)]
+	fixed.append(revolved(rings) + ("brass",))
+	w = hub["width"] / 2
+	for roll in BLADES:
+		fixed.append(box([at(s, c, r, roll) for s in (hub["front"], hub["back"]) for c, r in ((-w, hub["boss"] * 0.8), (w, hub["boss"] * 0.8), (w, hub["reach"]), (-w, hub["reach"]))]) + ("metal",))
+		# the pin through the clevis and both walls
+		fixed.append(tube([(pin["station"], *rotated(c, pin["radius"], roll)) for c in (-pin["reach"], pin["reach"])], pin["diameter"] / 2, 12) + ("brass",))
+	latch = spec["latch"]
+	lw, lh = latch["width"] / 2, latch["height"]
+	fixed.append(box([at(s, c, r, latch["roll"]) for s in (latch["station"] - latch["length"] / 2, latch["station"] + latch["length"] / 2)
+		for c, r in ((-lw, ring["radius"] - 0.05), (lw, ring["radius"] - 0.05), (lw, ring["radius"] + lh), (-lw, ring["radius"] + lh))]) + ("metal",))
+	node("fin", fixed)
+	# the collar at its shut place on the tube, sliding aft as the blades open
+	centre = point(shut)
+	pieces = [revolved([(shut - collar["length"] / 2, collar["radius"]), (shut + collar["length"] / 2, collar["radius"])]) + ("metal",)]
+	for roll in BLADES:
+		pieces.append(box([at(s, c, r, roll) for s in (shut - collar["length"] / 2, shut + collar["length"] / 2)
+			for c, r in ((-0.95, collar["radius"] - 0.1), (0.95, collar["radius"] - 0.1), (0.95, collar["pin"] + 0.3), (-0.95, collar["pin"] + 0.3))]) + ("metal",))
+	node("collar", pieces, origin=centre)
+	keys = np.linspace(0, 1, 21)
+	travel = [[round(float(k), 3), round((shut - linkage(spec, opened * k)[0]) * INCH, 5)] for k in keys]   # aft: Blender's x falls
+	JOINTS["collar"] = {"motion": "slide", "axis": [1, 0, 0], "drive": "open", "keys": travel}
+	for i, roll in enumerate(BLADES, 1):
+		# the strut pair from the collar's pin to the blade's, at rest shut
+		_, lean = linkage(spec, 0)
+		hinge = at(shut, 0, collar["pin"], roll)
+		pieces = []
+		for c in (-struts["apart"], struts["apart"]):
+			ends = [(shut, collar["pin"]), (shut + struts["length"] * -math.cos(math.radians(lean)), collar["pin"] + struts["length"] * math.sin(math.radians(lean)))]
+			half, deep = struts["thickness"] / 2, struts["width"] / 2
+			pieces.append(box([at(s, c + dc, r + dr, roll) for s, r in ends for dc, dr in ((-half, -deep), (half, -deep), (half, deep), (-half, deep))]) + ("metal",))
+		node(f"strut_{i}", pieces, parent="collar", origin=hinge)
+		axis = turning(roll)
+		JOINTS[f"strut_{i}"] = {"motion": "rotate", "axis": exported(axis), "drive": "open",
+			"keys": [[round(float(k), 3), round(math.radians(linkage(spec, opened * k)[1] - lean), 5)] for k in keys]}
+		# the blade: its two walls, its wings, and the cross bolt its struts
+		# pin to, turning about the hub's pin
+		pieces = [wall(spec, roll, side) + ("fin",) for side in (-1, 1)]
+		for side in (-1, 1):
+			pieces += wing(spec, roll, side)
+		bolt = pin["station"] - struts["blade"]
+		pieces.append(tube([(bolt, *rotated(c, struts["pin"], roll)) for c in (-spec["walls"]["inner"], spec["walls"]["inner"])], 0.2, 8) + ("metal",))
+		node(f"blade_{i}", pieces, origin=at(pin["station"], 0, pin["radius"], roll))
+		JOINTS[f"blade_{i}"] = {"motion": "rotate", "axis": exported(axis), "drive": "open", "keys": [[0, 0], [1, round(math.radians(opened), 5)]]}
+
+
+def rotated(across, out, roll):
+	# A point's (inches right, inches up) off the axis in the bomb's frame,
+	# from its place in a part's frame at `roll` (as at())
+	a = math.radians(roll)
+	return (out * math.sin(a) + across * math.cos(a), out * math.cos(a) - across * math.sin(a))
+
+
+def frontal(opened):
+	# The open blades' and struts' frontal area outside the case (m²): their
+	# triangles, turned open, cast on the plane square to the axis and filled
+	# on a 0.1 in grid, less the case's own disc, whose drag the shut table
+	# already holds
+	step, reach = 0.1, 40.0
+	n = int(2 * reach / step)
+	grid = np.zeros((n, n), bool)
+	parts = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(("blade_", "strut_"))]
+	for o in parts:
+		joint = JOINTS[o.name]
+		k = 1.0
+		angle = np.interp(k, [q[0] for q in joint["keys"]], [q[1] for q in joint["keys"]])
+		axis = Vector(joint["axis"])
+		turn = mathutils.Matrix.Rotation(angle, 4, Vector((axis.x, -axis.z, axis.y)))
+		base = o.matrix_world.copy()
+		if o.parent:   # a strut rides the collar's slide
+			travel = np.interp(k, [q[0] for q in JOINTS["collar"]["keys"]], [q[1] for q in JOINTS["collar"]["keys"]])
+			base = mathutils.Matrix.Translation(Vector((travel, 0, 0))) @ base
+		matrix = base @ turn
+		mesh = o.data
+		for polygon in mesh.polygons:
+			corners = [matrix @ mesh.vertices[v].co for v in polygon.vertices]
+			yz = np.array([[(-c.y) / INCH, c.z / INCH] for c in corners])
+			cells = ((yz + reach) / step)
+			lo, hi = np.floor(cells.min(0)).astype(int), np.ceil(cells.max(0)).astype(int)
+			if (hi - lo).max() <= 0:
+				continue
+			xs, ys = np.meshgrid(np.arange(lo[0], hi[0] + 1), np.arange(lo[1], hi[1] + 1), indexing="ij")
+			points = np.stack([xs.ravel() + 0.5, ys.ravel() + 0.5], -1)
+			inside = np.ones(len(points), bool)
+			sign = None
+			for a, b in zip(cells, np.roll(cells, -1, 0)):
+				cross = (b[0] - a[0]) * (points[:, 1] - a[1]) - (b[1] - a[1]) * (points[:, 0] - a[0])
+				side = cross >= 0
+				if sign is None:
+					sign = side
+					continue
+				inside &= side == sign
+			hit = points[inside].astype(int)
+			hit = hit[(hit[:, 0] >= 0) & (hit[:, 0] < n) & (hit[:, 1] >= 0) & (hit[:, 1] < n)]
+			grid[hit[:, 0], hit[:, 1]] = True
+	centres = (np.arange(n) + 0.5) * step - reach
+	yy, zz = np.meshgrid(centres, centres, indexing="ij")
+	outside = np.hypot(yy, zz) > value(SPEC["diameter"]) / 2
+	return float((grid & outside).sum() * (step * INCH) ** 2)
+
+
 def tube(path, radius, sides=8):
 	# A closed tube of `radius` inches along a path of (station, across, up)
 	# points in inches, its rings square to the path, turned along it without
@@ -513,6 +795,8 @@ def skins():
 	# The skins laid out unrolled: each node's body of revolution and its
 	# profile's radius, a face on it when it faces out from the axis and lies
 	# on the profile
+	if "cone" not in LAYOUT["fin"]:
+		return {"body": RADIUS_AT}   # the retarding tail is flat plate, projected as it lies
 	cone = monotone(LAYOUT["fin"]["cone"])
 	return {"body": RADIUS_AT, "fin": cone}
 
@@ -634,10 +918,19 @@ def atlas(folder=None, keep=None):
 		o.pass_index = painting.PARTS[o.name]
 	key = cache.Key(BOMB)
 	key.meshes(parts)
-	key.add([size, PIECE, CG, LAYOUT["profile"], LAYOUT["fin"]["cone"]], {name: list(c) for name, c in COLOURS.items()},
+	key.add([size, PIECE, CG, LAYOUT["profile"], LAYOUT["fin"].get("cone", LAYOUT["fin"])], {name: list(c) for name, c in COLOURS.items()},
 		{o.name: o.pass_index for o in parts})
 	key.code(bakes, baked, unwrap, skins, monotone)
-	made = cache.fetch(folder, BOMB, key, parts, lambda: bakes(parts, size))
+	def made_open():
+		# the retarding tail baked open: what only an open tail shows (the
+		# blades' insides, the struts, the tube and absorber) is lit as seen,
+		# and what a shut one shows faces out either way
+		restore = posed(1.0)
+		try:
+			return bakes(parts, size)
+		finally:
+			restore()
+	made = cache.fetch(folder, BOMB, key, parts, made_open if "collar" in JOINTS else lambda: bakes(parts, size))
 	shade = made["shade"].astype(np.float64)
 	normal = made["normal"].astype(np.float64) * 2 - 1
 	albedo = made["albedo"].astype(np.float64)
@@ -685,6 +978,35 @@ def atlas(folder=None, keep=None):
 		links.new(mapped.outputs["Normal"], nodes["Principled BSDF"].inputs["Normal"])
 
 
+def posed(k):
+	# Sets every "open" joint at drive input k, as the engine does; returns
+	# a function putting them back at rest
+	kept = {}
+	for name, joint in JOINTS.items():
+		if joint["drive"] != "open":
+			continue
+		o = NODES[name]
+		kept[name] = (o.location.copy(), o.rotation_euler.copy(), o.rotation_mode)
+		amount = float(np.interp(k, [q[0] for q in joint["keys"]], [q[1] for q in joint["keys"]]))
+		a = joint["axis"]
+		axis = Vector((a[0], -a[2], a[1]))
+		if joint["motion"] == "rotate":
+			o.rotation_mode = "QUATERNION"
+			o.rotation_quaternion = mathutils.Quaternion(axis, amount)
+		elif joint["motion"] == "slide":
+			o.location = o.location + axis * amount
+	bpy.context.view_layer.update()
+
+	def restore():
+		for name, (location, rotation, mode) in kept.items():
+			o = NODES[name]
+			o.rotation_mode = mode
+			o.rotation_euler = rotation
+			o.location = location
+		bpy.context.view_layer.update()
+	return restore
+
+
 def main():
 	global RADIUS_AT
 	folder, keep = option("--cache"), option("--bakes")
@@ -696,7 +1018,10 @@ def main():
 		pieces += [p + ("metal",) for p in lug(station)]
 	pieces += switch()
 	node("body", pieces, crease=25)   # the lugs' 27 deg edge where the flare meets the bail stays an edge
-	node("fin", fin())
+	if "cone" in LAYOUT["fin"]:
+		node("fin", fin())
+	else:
+		retarding()
 	node("hung", hung())
 	JOINTS["hung"] = {"motion": "show", "drive": "hung", "keys": [[0, 0], [1, 1]]}
 	if "--whole" not in sys.argv:   # --whole keeps them: every part a closed solid, for the tests' probes
@@ -706,7 +1031,7 @@ def main():
 		atlas(folder, keep)
 	bpy.ops.export_scene.gltf(filepath=out[0], export_format="GLB", export_yup=True, use_selection=False,
 		export_apply=False, export_animations=False, export_extras=False, export_tangents=painted)
-	ends = [-LAYOUT["sensor"]["dome"][1], LAYOUT["fin"]["cone"][-1][0]]
+	ends = [-LAYOUT["sensor"]["dome"][1], LAYOUT["fin"]["cone"][-1][0] if "cone" in LAYOUT["fin"] else LAYOUT["fin"]["hub"]["nipple"]["back"]]
 	middle = (LUGS[0] + LUGS[1]) / 2
 	points = {
 		"length": round((ends[1] - ends[0]) * INCH, 5),
@@ -715,6 +1040,11 @@ def main():
 		"mount": exported(point(middle, RADIUS_AT(middle))),
 		"lugs": [exported(point(s, RADIUS_AT(s))) for s in LUGS],
 	}
+	if "collar" in JOINTS:
+		# the open tail: its blades' and struts' frontal area outside the
+		# case (m²), which its drag is reckoned from (world battle bomb.go)
+		bpy.context.view_layer.update()
+		points["open"] = {"area": round(frontal(value(SPEC["open"])), 5)}
 	document = {"frame": {"origin": {"station": CG, "about": "on the axis at the centre of gravity; stations are inches aft of the case's nose face"}},
 		"joints": dict(sorted(JOINTS.items())), "points": points}
 	Path(out[1]).write_text(json.dumps(document, indent="\t") + "\n")
