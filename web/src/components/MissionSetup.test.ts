@@ -156,6 +156,52 @@ describe('the main menu', () => {
   })
 })
 
+// The free flight's Position: the place, Midway Island or the carrier, then the
+// starting point there, in the air over Midway among the island's.
+describe('the start position', () => {
+  // the create flight dialog's two pickers for a config, as [value, options as value, label and icon], and the
+  // config each pick hands the menu
+  function position(config: MissionConfig) {
+    const flown = menu(config, press(0))
+    const panel = dialog(flown.renders[1]).props.children as Element
+    const start = elements(probe(panel.type, panel.props)[0]).find((e) => named(e, 'StartPosition'))!
+    const pickers = elements(probe(start.type, start.props)[0]).filter((e) => named(e, 'Picker'))
+    const shown = pickers.map((p) => [p.props.value, (p.props.options as { value: string; label: ReactNode; icon: unknown }[]).map((o) => [o.value, text(o.label), /lucide-([\w-]+)/.exec(markup(createElement(o.icon as string)))?.[1]])])
+    const pick = (k: number, value: string) => {
+      ;(pickers[k].props.onChange as (value: string) => void)(value)
+      return flown.changed.slice(-1)[0]
+    }
+    return { shown, pick }
+  }
+  const midway = [
+    ['runway:06', 'Runway 06', 'plane-takeoff'],
+    ['runway:24', 'Runway 24', 'plane-takeoff'],
+    ['apron', 'Parking', 'square-parking'],
+    ['final:06', 'Final, runway 06', 'plane-landing'],
+    ['final:24', 'Final, runway 24', 'plane-landing'],
+    ['air', 'In air', 'plane'],
+  ]
+  const places = [['field', 'Midway Island', 'map-pin'], ['ship', 'USS Gerald R. Ford', 'ship']]
+
+  it('offers two places, the air over Midway last among the island’s starts', () => {
+    for (const start of ['runway', 'apron', 'final', 'air'] as const)
+      expect(position({ ...DEFAULT_CONFIG, task: 'free', start, end: '06' }).shown.map(([value, options]) => [value, options]), start).toEqual([
+        ['field', places],
+        [start === 'runway' || start === 'final' ? `${start}:06` : start, midway],
+      ])
+    const ship = position({ ...DEFAULT_CONFIG, task: 'free', start: 'carrier', cat: 2 }).shown
+    expect([ship[0][0], ship[0][1], ship[1][0]]).toEqual(['ship', places, 'carrier:2'])
+  })
+
+  it('starts Midway on runway 06 and the carrier on her catapult, the air a pick within Midway', () => {
+    const { pick } = position({ ...DEFAULT_CONFIG, task: 'free', start: 'carrier', cat: 3 })
+    expect([pick(0, 'field').start, pick(0, 'field').end]).toEqual(['runway', '06'])
+    const air = position({ ...DEFAULT_CONFIG, task: 'free', start: 'runway', end: '24' })
+    expect(air.pick(1, 'air').start).toBe('air')
+    expect([air.pick(0, 'ship').start, air.pick(0, 'ship').cat]).toEqual(['carrier', 2])
+  })
+})
+
 // The dispenser split (#233): one slider across the 60 cartridges, chaff left
 // of the thumb and flares right of it, in the one loadout editor the create
 // flight dialog and the lobby both open, read and written as the config's

@@ -221,22 +221,14 @@ function Picker<T extends string>({
   value,
   onChange,
   options,
-  wrap,
 }: {
   value: T
   onChange: (value: T) => void
   options: Choice<T>[]
-  wrap?: boolean // a long choice runs onto a second line rather than being cut (#167: the airfield's full name)
 }) {
   return (
     <Select value={value} onValueChange={(v) => onChange(v as T)}>
-      <SelectTrigger
-        className={
-          wrap
-            ? 'min-h-[var(--control-height-md)] w-full text-start whitespace-normal data-[size=default]:h-auto *:data-[slot=select-value]:line-clamp-none *:data-[slot=select-value]:flex!'
-            : 'w-full'
-        }
-      >
+      <SelectTrigger className='w-full'>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -251,14 +243,12 @@ function Picker<T extends string>({
   )
 }
 
-// The free flight's Position (#167): the place it starts - in the air, at
-// Henderson Field on Midway, or aboard the carrier - then the starting point
-// there: a runway end, a catapult, parking, an approach, or anywhere on the
-// earth chosen on the map.
-type Place = 'air' | 'field' | 'ship'
+// The free flight's Position (#167): the place it starts - Midway Island or
+// aboard the carrier - then the starting point there: a runway end, a
+// catapult, parking, an approach, or in the air over Midway.
+type Place = 'field' | 'ship'
 const PLACE: Record<MissionConfig['start'], Place> = {
-  air: 'air',
-  runway: 'field', apron: 'field', final: 'field',
+  air: 'field', runway: 'field', apron: 'field', final: 'field',
   carrier: 'ship', deck: 'ship', groove: 'ship', case1: 'ship', case2: 'ship', case3: 'ship', landing: 'ship',
 }
 // point is the second select's value: the start, with the runway end or the
@@ -274,7 +264,7 @@ const Final = ({ end }: { end: string }) => <Trans>Final, runway {end}</Trans>
 const Catapult = ({ number }: { number: number }) => <Trans>Catapult {number}</Trans>
 
 function StartPosition({ config, onChange }: { config: MissionConfig; onChange: (config: MissionConfig) => void }) {
-  const place = PLACE[config.start] ?? 'air'
+  const place = PLACE[config.start] ?? 'field'
   const choose = (value: string) => {
     const [start, detail] = value.split(':') as [MissionConfig['start'], string | undefined]
     const seeded = seedStart(config, start)
@@ -282,15 +272,15 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
     if (start === 'carrier' && detail) seeded.cat = parseInt(detail, 10)
     onChange(seeded)
   }
-  const first: Record<Place, string> = { air: 'air', field: 'runway:06', ship: `carrier:${config.cat || 2}` } // where each place starts when it is picked
+  const first: Record<Place, string> = { field: 'runway:06', ship: `carrier:${config.cat || 2}` } // where each place starts when it is picked
   const points: Record<Place, Choice<string>[]> = {
-    air: [{ value: 'air', label: <Trans>Midway Island</Trans>, icon: Plane }],
     field: [
       { value: 'runway:06', label: <Runway end='06' />, icon: PlaneTakeoff },
       { value: 'runway:24', label: <Runway end='24' />, icon: PlaneTakeoff },
       { value: 'apron', label: <Trans>Parking</Trans>, icon: SquareParking },
       { value: 'final:06', label: <Final end='06' />, icon: PlaneLanding },
       { value: 'final:24', label: <Final end='24' />, icon: PlaneLanding },
+      { value: 'air', label: <Trans>In air</Trans>, icon: Plane },
     ],
     ship: [
       ...[1, 2, 3, 4].map((n) => ({ value: `carrier:${n}`, label: <Catapult number={n} />, icon: PlaneTakeoff })),
@@ -309,11 +299,9 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
         </Label>
         <Picker
           value={place}
-          wrap
           onChange={(v) => choose(first[v])}
           options={[
-            { value: 'air', label: <Trans>In air</Trans>, icon: Plane },
-            { value: 'field', label: <Trans>USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY</Trans>, icon: MapPin },
+            { value: 'field', label: <Trans>Midway Island</Trans>, icon: MapPin },
             { value: 'ship', label: <Trans>USS Gerald R. Ford</Trans>, icon: Ship },
           ]}
         />
@@ -456,7 +444,7 @@ function Armament({
         if (store)
           return (
             <>
-              {store.name}{' '}
+              {store.name} {store.retard && <><Trans context='bomb tail'>high drag</Trans>{' '}</>}
               <span className='text-muted-foreground text-[0.85em]'>
                 {`(${formatNumber(store.pounds)} lb)`}
               </span>
