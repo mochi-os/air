@@ -54,6 +54,22 @@ GUESSES = {
 	"layout.blu110.hung.where": (1, "the arming wire's, coaxial cable's and lanyard's paths while carried: no photo found sees a hung 1,000 lb round's top, the BLU-111's routes carried over"),
 	"layout.blu110.bumps.where": (1, "the bumps' depth, as the BLU-111's: a height can't be read off one photo's shading without knowing its light"),
 	"layout.blu110.wear.where": (1, "the coating's mottle and grain and the stencils' fading, as the BLU-111's"),
+	"layout.blu117.profile.where": (1, "the nose face's rim, under the DSU-33's collar in every fitted round: the drawing's last inch run on to it"),
+	"layout.blu117.lugsink.where": (1, "how far the lugs' legs run under the case's top line: hidden inside the case, so no photo can show it"),
+	"layout.blu117.sensor.tabs.where": (1, "the DSU-33's, as the BLU-111's: the tabs' width round the skirt, seen only at an angle"),
+	"layout.blu117.sensor.lobes.where": (1, "the DSU-33's, as the BLU-111's: the depth of the step in the collar's rim, seen only at an angle"),
+	"layout.blu117.sensor.bosses.where": (1, "the DSU-33's, as the BLU-111's: the screw bosses' and pockets' sizes, no view square to one"),
+	"layout.blu117.sensor.ribs.where": (1, "the DSU-33's, as the BLU-111's: the ribs' width, depth and taper, under what the side-on picture resolves"),
+	"layout.blu117.sensor.disc.where": (1, "the DSU-33's, as the BLU-111's: the tip disc's and button's radii, seen only in quarter views"),
+	"layout.blu117.sensor.well.where": (1, "the nose face's inner edge: covered by the sensor's collar in every view"),
+	"layout.blu117.fin.cone.where": (1, "the open tube's radius and end: between the drawing's tube, which held a 1960 tail fuze, and the one rear-quarter photo of the current fin"),
+	"layout.blu117.fin.bore.where": (1, "the open tube's wall and depth: no view square into it"),
+	"layout.blu117.fin.blades.thickness.where": (2, "the blades' sheet, no photo of a 2,000 lb fin seeing a blade edge-on: a little over the Mk 83 fin's 0.1 in"),
+	"layout.blu117.hung.where": (1, "the arming wire's, coaxial cable's and lanyard's paths while carried: no photo found sees a hung 2,000 lb round's top, the BLU-111's routes carried over"),
+	"layout.blu117.bands.where": (1, "the bands' width: no photo of a 2,000 lb round square enough to read them, so the family's width grown with the case"),
+	"layout.blu117.stencils.where": (1, "the nomenclature's words and place: no BLU-117's stencil legible in any photo found, so the BLU-110's form with this bomb's name and cited charge"),
+	"layout.blu117.bumps.where": (1, "the bumps' depth, as the BLU-111's: a height can't be read off one photo's shading without knowing its light"),
+	"layout.blu117.wear.where": (1, "the coating's mottle and grain and the stencils' fading, as the BLU-111's"),
 }
 
 EXEMPT = {
@@ -136,6 +152,17 @@ def measure(bomb, glb, points):
 	result("sensor", "the sensor's tip ahead of the case's nose face", value(layout["dome"])[1], (fitted[:, 0].max() - face) / INCH if len(fitted) else math.nan, 0.05)
 	fin = materials(["fin"]).get("fin", np.zeros((0, 3, 3))).reshape(-1, 3)
 	result("span", "the blades' tips, tip to tip", value(facts["span"]), 2 * radial(fin).max() / INCH if len(fin) else math.nan, 0.1)
+	# an open aft end (the fin's bore): a cut half its depth inside the end
+	# meets the bore's wall, the ring of its points nearest the axis (a
+	# closed end leaves only the tube's outer wall there)
+	bore = value(FACTS["layout"][bomb]["fin"].get("bore"))
+	if bore:
+		tube = materials(["fin"]).get("fin", np.zeros((0, 3, 3)))
+		end = p["tail"][0]
+		section = verify.cut(tube, (end + bore["depth"] / 2 * INCH, 0, 0), (1, 0, 0)).reshape(-1, 3) if len(tube) else np.zeros((0, 3))
+		reach = radial(section) if len(section) else np.zeros(0)
+		inside = reach[reach < reach.min() + 0.05 * INCH] if len(reach) else reach
+		result("bore", "the fin's open end, its wall off the axis", bore["radius"], float(np.median(inside)) / INCH if len(inside) else math.nan, 0.05)
 	whole = np.concatenate([t.reshape(-1, 3) for t in parts.values()])
 	result("nose", "the points file's nose on the sensor's tip", whole[:, 0].max() / INCH, p["nose"][0] / INCH, 0.05)
 	result("tail", "the points file's tail on the fin's end", whole[:, 0].min() / INCH, p["tail"][0] / INCH, 0.05)

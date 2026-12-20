@@ -1,9 +1,9 @@
 # Bombs
 
 Our own general-purpose bombs for Air (claude/plans/air-ground.md), built as Blender scripts from cited facts and
-photo measurements, each its own file with its own points file. So far the BLU-111A/B with the BSU-33 conical fin
-and the BLU-110A/B with the Mk 83's, each with a DSU-33 proximity sensor in its nose and the Mk 122 arming safety
-switch. The F/A-18C's BRU-32 racks are part of `fa18c.glb`
+photo measurements, each its own file with its own points file. So far the BLU-111A/B with the BSU-33 conical fin,
+the BLU-110A/B with the Mk 83's and the BLU-117A/B with the Mk 84's (its tube open aft, `fin.bore`), each with a
+DSU-33 proximity sensor in its nose and the Mk 122 arming safety switch. The F/A-18C's BRU-32 racks are part of `fa18c.glb`
 (../fa18c), not these.
 
 ## Files
@@ -44,7 +44,7 @@ switch. The F/A-18C's BRU-32 racks are part of `fa18c.glb`
 ## Build
 
     blender -b --factory-startup --python-exit-code 1 -P build.py -- BOMB OUT.glb OUT.json [--draft] [--cache DIR] [--bakes BAKES.npz] [--facts FILE] [--whole]
-    python3 -I check.py BOMB OUT.glb OUT.json      (BOMB: blu111 or blu110)
+    python3 -I check.py BOMB OUT.glb OUT.json      (BOMB: blu111, blu110 or blu117)
 
 The build paints an atlas (`layout.atlas` texels a side): every part's UVs unique, the case's and cone's skins
 unrolled in pieces, Cycles' bakes of ambient occlusion, normals, each material's colour, each texel's place and

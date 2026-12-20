@@ -71,20 +71,21 @@ export function points(fixture: string): number {
 // ORDNANCE is the air-to-ground stores, by loadout id: the stores page's
 // mnemonic for each (#20), whether its tail can retard it, and its explosive
 // charge in kilograms, which sizes its burst on screen and in the ear (#44) as
-// it sizes its blast in world/games/air/battle/bomb.go Bombs. 82LD and 83LD
-// are the page's names for a low-drag Mk 82 and Mk 83 (the jet's own codes for
-// the BLU-111A/B and BLU-110A/B are not public; the DCS F/A-18C names them
-// so). Only a match open to
+// it sizes its blast in world/games/air/battle/bomb.go Bombs. 82LD, 83LD and
+// 84LD are the page's names for a low-drag Mk 82, Mk 83 and Mk 84 (the jet's
+// own codes for the BLU-111A/B, BLU-110A/B and BLU-117A/B are not public; the
+// DCS F/A-18C names them so). Only a match open to
 // air-to-ground grants them (granted). Mirrors world/games/air/stores.go
 // stores_ground. Its diameter in metres closes the BRU-32's sway braces onto
 // it (hang.ts braced): the flight catalogue's (world/games/air/aircraft/fa18c
 // fa18c.go), a Mk 82's 10.75 in, which NAVEDTRA 14313 fig 1-14 gives to the
-// inch as 11, and a Mk 83's 14.0 in.
+// inch as 11, a Mk 83's 14.0 in, and the BLU-117's coated 18.3 in.
 // name and pounds are its setup label, the designation and its weight class:
 // `BLU-111 (500 lb)`.
 export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charge: number; diameter: number; name: string; pounds: number }> = {
   blu111: { mnemonic: '82LD', retard: false, charge: 89, diameter: 0.273, name: 'BLU-111', pounds: 500 },
   blu110: { mnemonic: '83LD', retard: false, charge: 202, diameter: 0.356, name: 'BLU-110', pounds: 1000 },
+  blu117: { mnemonic: '84LD', retard: false, charge: 409, diameter: 0.465, name: 'BLU-117', pounds: 2000 },
 }
 
 // options lists the store ids one point accepts, always including empty. The
