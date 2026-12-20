@@ -23,12 +23,12 @@ import {
   X,
 } from 'lucide-react'
 import { advance, wire, type Scope } from '../game/chat'
-import { startGame, type GameHandle } from '../game/engine'
+import { startGame, type GameHandle, type Load } from '../game/engine'
 import '../game/game.css'
-import { KEY_DEFAULTS, pretty } from '../game/keys'
 import { type Join as NetJoin } from '../game/net'
 import { clock } from '../lib/clock'
 import { type MissionConfig } from '../lib/config'
+import { Loading } from './Loading'
 import { SettingsDialog } from './SettingsDialog'
 
 // HUD strings the engine draws on the 2D canvas, declared in a React module so
@@ -103,7 +103,6 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   'PROBE UNLK': msg`PROBE UNLK`,
   FCS: msg`FCS`,
   STRUCTURE: msg`STRUCTURE`,
-  LOADING: msg`Loading`,
   CRASHED: msg`Crashed`,
   // The death banner (#149). One whole sentence per outcome, with the callsign
   // interpolated rather than concatenated, so a translator can put the name
@@ -163,7 +162,6 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   // the map, as its cap is labelled (M by default)
   '{key} to close': msg({ message: '{key} to close' }),
   'CONNECTION FAILED': msg`Connection failed`,
-  'LOADING FAILED': msg`Loading failed`,
   'FLIGHT CORE FAILED': msg`Flight core failed`,
   // Head tracking that did not start: the camera declined, the tracker's own
   // failure, or the browser's message, which stays in the browser's words
@@ -269,48 +267,6 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   // of translate() rather than out of the catalog, where a miss is silent.
 }
 
-// The in-game help line as actions, not key caps: the caps are read from the
-// binding table at render, so the line follows the player's remaps. Two actions
-// on one entry render as "W/S", and the six views as "1/2/3/4/5/6". A solo
-// entry is single player's alone, and left off the line in a match.
-const HINTS: { actions: string[]; label: React.ReactNode; solo?: boolean }[] = [
-  { actions: ['pitch.down', 'pitch.up'], label: <Trans>pitch</Trans> },
-  { actions: ['roll.left', 'roll.right'], label: <Trans>roll</Trans> },
-  { actions: ['yaw.left', 'yaw.right'], label: <Trans>yaw</Trans> },
-  { actions: ['throttle.down', 'throttle.up'], label: <Trans>throttle</Trans> },
-  { actions: ['trim.up', 'trim.down'], label: <Trans>trim</Trans> },
-  { actions: ['fire'], label: <Trans>fire</Trans> },
-  { actions: ['select'], label: <Trans>weapon</Trans> },
-  { actions: ['launch'], label: <Trans>launch / target</Trans> },
-  { actions: ['flares'], label: <Trans>flares</Trans> },
-  { actions: ['flaps.extend', 'flaps.retract'], label: <Trans>flaps</Trans> },
-  { actions: ['gear'], label: <Trans>gear</Trans> },
-  { actions: ['hook'], label: <Trans>hook</Trans> },
-  { actions: ['atc'], label: 'ATC' },
-  { actions: ['lights'], label: <Trans>lights</Trans> },
-  { actions: ['brake.wheel'], label: <Trans>brakes</Trans> },
-  { actions: ['brake.speed'], label: <Trans>speed brake</Trans> },
-  { actions: ['map'], label: <Trans>map</Trans> },
-  {
-    actions: ['time.slower', 'time.faster'],
-    label: <Trans>time</Trans>,
-    solo: true,
-  },
-  { actions: ['chat'], label: <Trans>chat</Trans> },
-  { actions: ['menu'], label: <Trans>menu</Trans> },
-  {
-    actions: [
-      'view.cockpit',
-      'view.hud',
-      'view.displays',
-      'view.chase',
-      'view.flypast',
-      'view.weapon',
-    ],
-    label: <Trans>views</Trans>,
-  },
-]
-
 export function GameCanvas({
   config,
   join = null,
@@ -382,8 +338,10 @@ export function GameCanvas({
   const { t } = useLinguiMacro()
   const hudRef = useRef<HTMLCanvasElement>(null)
   const mapRef = useRef<HTMLCanvasElement>(null)
-  const helpRef = useRef<HTMLDivElement>(null)
   const framerateRef = useRef<HTMLDivElement>(null)
+  // The loading page, shown from mount until the engine reports the flight
+  // open (onLoading's null); its bar empty until the engine's first report
+  const [load, setLoad] = useState<Load>({ progress: 0 })
 
   // Keep the active i18n in a ref so the (mount-once) engine always resolves HUD
   // text against the current locale without remounting.
@@ -393,15 +351,6 @@ export function GameCanvas({
   const { formatNumber } = useFormat()
   const formatRef = useRef(formatNumber)
   formatRef.current = formatNumber
-  // The player's remap wins over the default, exactly as the engine's key_of does.
-  const binding = (action: string) =>
-    config?.keys?.[action] ?? KEY_DEFAULTS[action]
-  // The chase camera's keys for its help line: the look keys orbit and tilt it,
-  // the zoom keys dolly it.
-  const orbit = pretty(binding('look.left')) + pretty(binding('look.right'))
-  const tilt = pretty(binding('look.up')) + pretty(binding('look.down'))
-  const back = pretty(binding('zoom.out'))
-  const closer = pretty(binding('zoom.in'))
 
   useEffect(() => {
     const translate = (text: string, values?: Record<string, unknown>) => {
@@ -416,7 +365,6 @@ export function GameCanvas({
         stage: stageRef.current!,
         hud: hudRef.current!,
         map: mapRef.current!,
-        help: helpRef.current!,
         framerate: framerateRef.current!,
         config,
         join,
@@ -431,6 +379,7 @@ export function GameCanvas({
           setMenu(true)
         },
         onChat: (scope) => setChat(scope as Scope),
+        onLoading: setLoad,
         replay,
         translate,
         figure: (value, decimals) => formatRef.current(value, decimals),
@@ -689,7 +638,16 @@ export function GameCanvas({
           </button>
         </div>
       )}
-      {menu && (
+      {load && (
+        <Loading
+          mode={replay ? 'replay' : join ? 'match' : 'flight'}
+          progress={'progress' in load ? load.progress : undefined}
+          failure={'failure' in load ? load.failure : null}
+          onExit={onExit}
+        />
+      )}
+      {/* A failed load is the page's alone: nothing behind it to resume */}
+      {menu && !(load && 'failure' in load) && (
         <div className='fixed inset-0 z-40 flex items-center justify-center bg-black/40'>
           {/* Same visual language as the front page: card surface, solid primary,
               outline secondaries, leading icons. */}
@@ -870,40 +828,6 @@ export function GameCanvas({
           onTabChange={setSettingsTab}
         />
       )}
-      <div className='panel' id='help' ref={helpRef}>
-        {/* Key legends are <kbd>; the action beside each is prose and stays wrapped. The two <b> below
-            are emphasis on translated text, not keys. Legends derive from the binding table - hand-written ones went stale. */}
-        {HINTS.filter((hint) => !hint.solo || !join).map(
-          ({ actions, label }, index) => (
-            <span key={index}>
-              {index > 0 && ' · '}
-              <kbd>
-                {actions.map((action) => pretty(binding(action))).join('/')}
-              </kbd>{' '}
-              {label}
-            </span>
-          )
-        )}
-        <br />
-        <b>
-          <Trans>Chase view:</Trans>
-        </b>{' '}
-        <Trans>
-          <b>Drag</b> or <kbd>{orbit}</kbd> to orbit
-        </Trans>
-        {' · '}
-        <Trans>
-          <kbd>{tilt}</kbd> to tilt
-        </Trans>
-        {' · '}
-        <Trans>
-          <kbd>{back}</kbd> to pull back
-        </Trans>
-        {' · '}
-        <Trans>
-          <kbd>{closer}</kbd> to move closer
-        </Trans>
-      </div>
     </div>
   )
 }

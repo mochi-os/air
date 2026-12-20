@@ -792,11 +792,13 @@ describe('the cockpit pointer', () => {
     expect(source.match(/stage\.style\.cursor=/g)).toHaveLength(1)
     expect(source).toMatch(/if\(!warm_step\(\)\)\{ draw_loading\(\); __raf=requestAnimationFrame\(frame\); return; \}\n\t+loading=false; pacing\.reset\(\); pointer\.moved=-Infinity;/)
     expect(source).toMatch(/loading=!assets_ready\(\); loading_t0=performance\.now\(\); pointer\.moved=-Infinity;/)
-    const route = readFileSync(process.env.AIR_ROUTE_SOURCE ?? fileURLToPath(new URL('../routes/index.tsx', import.meta.url)), 'utf8') // AIR_ROUTE_SOURCE: a negative control's scratch copy
-    expect(route).toContain('<Suspense fallback={<Holding />}>') // the screen while the game's code loads
-    expect(route).toMatch(/className=\{cn\('fixed inset-0 z-20 bg-\[#0a1412\]', !moving && 'cursor-none'\)\}\s+onPointerMove=\{moved\}/) // hides the pointer unless it moves
-    expect(route).toContain('timer.current = window.setTimeout(() => setMoving(false), IDLE)') // and again once it has been still for IDLE
-    expect(route).toContain('const IDLE = 2000') // POINTER_IDLE's two seconds
+    const route = readFileSync(fileURLToPath(new URL('../routes/index.tsx', import.meta.url)), 'utf8')
+    expect(route).toContain("<Loading mode={join ? 'match' : 'flight'} />") // the loading page while the game's code loads
+    const page = readFileSync(fileURLToPath(new URL('../components/Loading.tsx', import.meta.url)), 'utf8')
+    expect(page).toContain("!moving && !failure && 'cursor-none'") // hides the pointer unless it moves, never over a failure's button
+    expect(page).toContain('onPointerMove={moved}')
+    expect(page).toContain('timer.current = window.setTimeout(() => setMoving(false), IDLE)') // and again once it has been still for IDLE
+    expect(page).toContain('export const IDLE = 2000') // POINTER_IDLE's two seconds
   })
 
   it('hears the pointer on the stage, and rings its target after the HUD', () => {
@@ -1412,7 +1414,7 @@ describe('the flight\'s first frame, readied behind the loading screen', () => {
     return ts.transpileModule(source.slice(start, end), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
   }
   const budget = Number(/\nconst WARM_BUDGET=(\d+);/.exec(source)?.[1])
-  const fresh = () => ({ begun: false, programs: [] as unknown[], images: [] as unknown[], total: 0 })
+  const fresh = () => ({ begun: false, programs: [] as unknown[], images: [] as unknown[], made: 0, pictures: 0 })
 
   it('holds back the compiles, links and shader deletions of the programs it makes, and issues each program\'s at its first use in three\'s order', () => {
     class Context { log: string[] = []
@@ -1563,21 +1565,69 @@ describe('the flight\'s first frame, readied behind the loading screen', () => {
     }
     expect(run({ pit: true, lit: true }).warm).toBe(false)
     expect(log).toEqual(['lights', 'gun true', 'camera 0', 'hold', 'world', 'pit', 'held']) // the lights made and the eye placed before any program
-    expect([warm.begun, warm.programs, warm.images, warm.total]).toEqual([true, ['p1', 'p2'], ['ripples', 'deck', 'panel'], 5]) // each image once
+    expect([warm.begun, warm.programs, warm.images, warm.made, warm.pictures]).toEqual([true, ['p1', 'p2'], ['ripples', 'deck', 'panel'], 2, 3]) // each image once, and how many of each the bar counts against
     expect(run({ pit: true, lit: false }).warm).toBe(true) // the cockpit left for pit_ready once its lights are made
     expect(log).not.toContain('pit')
     run({ pit: false, lit: true })
     expect(log).not.toContain('pit')
     expect(warm.images).toEqual(['ripples', 'deck'])
-    const percent = new Function('warm', `${lift('warm_percent')}; return warm_percent();`)
-    expect(percent({ total: 0, programs: [], images: [] })).toBe(0)
-    expect(percent({ total: 8, programs: [1, 2], images: [1, 2, 3] })).toBe(37)
-    expect(percent({ total: 8, programs: [], images: [] })).toBe(100)
+    const readied = new Function('warm', `${lift('warm_readied')}; return warm_readied();`)
+    expect(readied({ made: 0, programs: [], pictures: 0, images: [] })).toEqual({ programs: 1, images: 1 }) // nothing to make
+    expect(readied({ made: 8, programs: [1, 2], pictures: 4, images: [1, 2, 3] })).toEqual({ programs: 0.75, images: 0.25 })
   })
 
   it('opens the flight on the step the readying finishes in, dialling the server once it begins', () => {
     expect(source).toMatch(/\n\t\tif\(warm\.begun\|\|assets_ready\(\)\)\{\n\t\t\tif\(!warm\.begun\)\{ try\{ warm_begin\(\); \}\n\t\t\t\tcatch\(e\)\{ console\.error\([^\n]*\); warm\.programs=\[\]; warm\.images=\[\]; \}[^\n]*\n\t\t\t\tif\(MULTIPLAYER && !net\) net_connect\(\); \}[^\n]*\n\t\t\tif\(!warm_step\(\)\)\{ draw_loading\(\); __raf=requestAnimationFrame\(frame\); return; \}\n\t\t\tloading=false;/)
-    expect(source).toMatch(/loading=!assets_ready\(\); loading_t0=performance\.now\(\); pointer\.moved=-Infinity; warm\.begun=false;/) // each mission readies its own
-    expect(source).toMatch(/\n\tconst percent=warm\.begun\?warm_percent\(\):load_progress\(\)\.percent;/) // the downloads, then the readying
+    expect(source).toMatch(/loading=!assets_ready\(\); loading_t0=performance\.now\(\); pointer\.moved=-Infinity; warm\.begun=false; load_top=0; load_from=null;/) // each mission readies its own, its bar from empty and its downloads counted from its own first frame
+  })
+
+  // The loading page's state as the engine tells it: the bar, each change once
+  const weights = /\nconst LOAD_WEIGHTS=(\{[^\n]*\});/.exec(source)?.[1]
+  const page = () => new Function('warm', 'load_progress', 'load_parts', 'onLoading', `const LOAD_WEIGHTS=${weights}; ${lift('load_failed')}; ${lift('load_report')}; ${lift('warm_readied')}; ${lift('load_percent')}; ${lift('draw_loading')}; return { draw_loading, load_report };`)
+
+  it("fills the loading page's bar forward only, from empty at its first report, by the work then left", () => {
+    expect(weights).toBe('{ fetch:100, gates:35, begin:5, programs:40, images:10, frame:10 }') // the shares the figures below are worked from
+    const fly = (bytes: { received: number; total: number }, gates: boolean[], steps: (draw: () => void, warm: ReturnType<typeof fresh>) => void) => {
+      const told: unknown[] = []
+      const warm = fresh()
+      const { draw_loading } = page()(warm, () => bytes, () => ({ ...gates }), (state: unknown) => told.push(state))
+      steps(draw_loading, warm)
+      return told.map((state) => (state as { progress: number }).progress)
+    }
+    // the menu fetched everything before Fly, two gates open by the first report: the downloads weigh nothing, nor those gates
+    const gates = [true, true, false, false, false]
+    expect(fly({ received: 100, total: 100 }, gates, (draw, warm) => {
+      draw()
+      gates[2] = true; draw(); draw() // a frame with nothing new tells the page nothing
+      gates[3] = gates[4] = true; draw()
+      Object.assign(warm, { begun: true, made: 4, programs: [1, 2, 3, 4], pictures: 2, images: ['a', 'b'] }); draw() // the gathering done
+      warm.programs = [1, 2]; draw()
+      warm.programs = []; draw()
+      warm.images = ['b']; draw() // the last image goes with the flight's opening, and the first frame's share is never shown
+    })).toEqual([0, 11, 35, 40, 60, 80, 85])
+    // nothing fetched at the first report: the downloads weigh as much as the rest
+    const cold = { received: 0, total: 100 }
+    expect(fly(cold, [true, true, true, true, true], (draw, warm) => {
+      draw()
+      cold.received = 50; draw()
+      cold.total = 200; draw() // a download begun since grows what is to come: the bar holds
+      cold.received = 200; draw()
+      Object.assign(warm, { begun: true, made: 4, programs: [1, 2, 3, 4], pictures: 0, images: [] }); draw()
+      warm.programs = []; draw()
+    })).toEqual([0, 30, 60, 69, 93])
+  })
+
+  it('tells the page which download failed first, and fails the load in place of a notice and a timed exit', () => {
+    const told: unknown[] = []
+    const run = new Function('onLoading', `let load_failure=null; ${lift('load_failed')}; ${lift('load_report')}; load_failed("carrier", new Error("404 carrier.glb")); load_failed("aircraft", "lost"); load_report({ failure:load_failure }); load_report({ failure:load_failure }); load_report(null); return load_failure;`)
+    expect(run((state: unknown) => told.push(state))).toEqual({ part: 'carrier', detail: '404 carrier.glb' })
+    expect(told).toEqual([{ failure: { part: 'carrier', detail: '404 carrier.glb' } }, null])
+    expect(source).toContain('init_external_model(cfg.aircraft||"fa18c").catch(e=>load_failed("aircraft",e));')
+    expect(source).toContain('init_carrier_model().catch(e=>load_failed("carrier",e));')
+    // the frame's gate: the flight core's own failure, or every download stalled, and nothing flies behind the page
+    expect(source).toContain('const failure=load_failure||(flight_failure()?{ part:"core", detail:flight_failure() }:null);')
+    expect(source).toMatch(/if\(failure \|\| lp\.idle>20000\)\{ loading=false; running=false;[^\n]*\n[^\n]*\n\t+load_report\(\{ failure:failure\|\|\{ part:"stalled", detail:"" \} \}\); \}/)
+    expect(source).toContain('if(running && !loading) load_report(null);') // loaded, or every asset already in: the page goes
+    expect(source).not.toContain('translate("LOADING FAILED")')
   })
 })

@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "インターネット接続を確認して、もう一度お試しください。"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}、{guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(編集済み)"
@@ -237,22 +242,6 @@ msgstr "{victim} が墜落"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "{victim} が自分の武器で撃墜"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> で引く"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> で近づく"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> で傾ける"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>ドラッグ</0> または <1>{orbit}</1> で旋回"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "ボット"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "ブレーキ"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "左ブレイク"
 
@@ -950,14 +935,6 @@ msgstr "変更された予定"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "追跡視点"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "追跡視点："
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "チャット"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "記録を保存できませんでした"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "メッセージを送信できませんでした"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "機体をダウンロードできませんでした: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "空母をダウンロードできませんでした: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "全員"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "マッチを退出"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "ミッション終了"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "再生を終了"
 
@@ -2044,10 +2032,6 @@ msgstr "アカウントの移行を完了する"
 msgid "Finished"
 msgstr "終了"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "射撃"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "兵装発射"
@@ -2064,14 +2048,6 @@ msgstr "フレームアウト"
 msgctxt "aspect"
 msgid "flank"
 msgstr "斜行"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "フラップ"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "フレア"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "ゲーム"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "脚"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "脚"
 
@@ -2250,6 +2222,11 @@ msgstr "戻る"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "フォーラムへ移動"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "履歴"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "ホーム"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "フック"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "遅い"
 msgid "Launch (catapult)"
 msgstr "発艦 (カタパルト)"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "発艦 / 捕捉"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "ランチバー"
@@ -2674,10 +2643,6 @@ msgstr "使用できるのは文字、数字、スペース、ハイフン、ス
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "ライト"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "灯火"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "差分を読み込む"
 msgid "Load more"
 msgstr "もっと読み込む"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "読み込み中"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "読み込み中 {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "機体を読み込み中"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "コンテンツを読み込んでいます…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "読み込み失敗"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "カテゴリを管理"
 msgid "Manual"
 msgstr "手動"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "マップ"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "マップ"
@@ -2931,10 +2892,6 @@ msgstr "中"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "メンバー"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "メニュー"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "ピンク"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "ピッチ"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "ピッチ"
@@ -4003,10 +3956,6 @@ msgstr "右翼"
 msgid "Right wingtip"
 msgstr "右翼端"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "ロール"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "ロール"
@@ -4400,10 +4349,6 @@ msgstr "ゆったり"
 msgid "SPD BK"
 msgstr "スピブレ"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "スピードブレーキ"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "カメラは既に使用中です"
 msgid "The camera request was not answered"
 msgstr "カメラの要求に応答がありませんでした"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "ダウンロードが停止しました"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "飛行モデルが起動しませんでした: {detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "このマシンは滑らかな飛行には遅すぎる可能性があり
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "この操作でゲームとそのチャットが完全に削除されます。この操作は元に戻せません。"
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "スロットル"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "スロットル"
@@ -4679,10 +4628,6 @@ msgstr "木曜日"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "最小持続旋回速度"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "時間"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "曳光弾"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "移動中"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "トリム"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "項目の詳細を表示・編集"
 msgid "View controls"
 msgstr "ビューコントロール"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "視点"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "甲板が空いていないため着艦中止"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "<0>{0}</0> に確認コードを送信しました。メールアドレスを確認するには、下にコードを入力してください。"
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "兵装"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "ワールドサーバー"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "ワールドサーバーに接続できません"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "ヨー"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"

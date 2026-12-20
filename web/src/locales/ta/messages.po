@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "உங்கள் இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(திருத்தப்பட்டது)"
@@ -237,22 +242,6 @@ msgstr "{victim} விழுந்தார்"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "{victim} தனது சொந்த ஆயுதத்தால் அழிக்கப்பட்டார்"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> பின்வாங்க"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> நெருங்க"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> சாய்க்க"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>இழுக்கவும்</0> அல்லது <1>{orbit}</1> சுற்ற"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "போட்கள்"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "பிரேக்கு"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "இடப்பக்கம் திரும்பு"
 
@@ -950,14 +935,6 @@ msgstr "மாற்றப்பட்ட நிகழ்வு"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "துரத்தல் காட்சி"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "துரத்தல் காட்சி:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "அரட்டை"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "பதிவைச் சேமிக்க முடியவில்�
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "செய்தியை அனுப்ப முடியவில்லை"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "விமானத்தைப் பதிவிறக்க முடியவில்லை: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "விமானந்தாங்கிக் கப்பலைப் பதிவிறக்க முடியவில்லை: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "அனைவரும்"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "போட்டியிலிருந்து வெளியேறு"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "பணியிலிருந்து வெளியேறு"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "இயக்கத்திலிருந்து வெளியேறு"
 
@@ -2044,10 +2032,6 @@ msgstr "கணக்கை நகர்த்துவதை முடிக்�
 msgid "Finished"
 msgstr "முடிந்தது"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "சுடு"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "ஆயுதத்தால் சுடு"
@@ -2064,14 +2048,6 @@ msgstr "சுடர் அணைவு"
 msgctxt "aspect"
 msgid "flank"
 msgstr "சாய்வாக"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "ஃபிளாப்"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "ஒளிக்கணைகள்"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "விளையாட்டு"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "சக்கரம்"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "கியர்"
 
@@ -2250,6 +2222,11 @@ msgstr "திரும்பு"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "மன்றத்திற்குச் செல்லவும்"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "வரலாறு"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "முகப்பு"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "கொக்கி"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "தாமதம்"
 msgid "Launch (catapult)"
 msgstr "ஏவுதல் (கேட்டப்பல்ட்)"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "ஏவு / இலக்கு"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "ஏவுதல் கம்பி"
@@ -2674,10 +2643,6 @@ msgstr "எழுத்துகள், எண்கள், இடைவெள�
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "லைட்"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "விளக்குகள்"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "வேறுபாடுகளை ஏற்று"
 msgid "Load more"
 msgstr "மேலும் ஏற்று"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "ஏற்றுகிறது"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "ஏற்றுகிறது {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "விமானம் ஏற்றப்படுகிறது"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "உள்ளடக்கம் ஏற்றப்படுகிறது…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "ஏற்றுதல் தோல்வி"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "வகைகளை நிர்வகி"
 msgid "Manual"
 msgstr "கைமுறை"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "வரைபடம்"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "வரைபடம்"
@@ -2931,10 +2892,6 @@ msgstr "நடுத்தரம்"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "உறுப்பினர்கள்"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "பட்டி"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "இளஞ்சிவப்பு"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "ஏற்றிறக்கம்"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "பிட்ச்"
@@ -4003,10 +3956,6 @@ msgstr "வலது இறக்கை"
 msgid "Right wingtip"
 msgstr "வலது இறக்கையின் நுனி"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "புரளல்"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "ரோல்"
@@ -4400,10 +4349,6 @@ msgstr "விரிவான"
 msgid "SPD BK"
 msgstr "வே.தட"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "வேக தடுப்பி"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "கேமரா ஏற்கனவே பயன்பாட்டில�
 msgid "The camera request was not answered"
 msgstr "கேமரா கோரிக்கைக்கு பதில் இல்லை"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "பதிவிறக்கம் நின்றது"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "பறப்பு மாதிரி தொடங்கவில்லை: {detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "மென்மையான பறத்தலுக்கு இந்�
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "இது விளையாட்டையும் அதன் அரட்டையையும் நிரந்தரமாக நீக்கும். இந்தச் செயலை மாற்ற முடியாது."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "முடுக்கி"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "த்ரொட்டில்"
@@ -4679,10 +4628,6 @@ msgstr "வியாழக்கிழமை"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "மிக இறுக்கமான நிலையான திருப்ப வேகம்"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "நேரம்"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "சுவடு குண்டுகள்"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "பயணிக்கிறது"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "ட்ரிம்"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "உருப்படி விவரங்களை பார்த்�
 msgid "View controls"
 msgstr "காட்சி கட்டுப்பாடுகள்"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "காட்சிகள்"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "தளம் காலியில்லாததால் தரைய�
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "நாங்கள் <0>{0}</0> க்கு சரிபார்ப்புக் குறியீட்டை அனுப்பியுள்ளோம். உங்கள் மின்னஞ்சல் முகவரியைச் சரிபார்க்க கீழே குறியீட்டை உள்ளிடவும்."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "ஆயுதம்"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "உலக சேவையகம்"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "உலக சேவையகத்தை அடைய முடியவில்லை"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "திருப்பம்"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"

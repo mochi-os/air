@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Verifică conexiunea la internet și încearcă din nou."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(editat)"
@@ -237,22 +242,6 @@ msgstr "{victim} s-a prăbușit"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "{victim} a fost distrus de propria armă"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> pentru depărtare"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> pentru apropiere"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> pentru înclinare"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Trage</0> sau <1>{orbit}</1> pentru orbitare"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "Boți"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "frâne"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Break stânga"
 
@@ -950,14 +935,6 @@ msgstr "Apariție modificată"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "Vedere de urmărire"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Vedere de urmărire:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "chat"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "Înregistrarea nu a putut fi salvată"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Mesajul nu a putut fi trimis"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Aeronava nu a putut fi descărcată: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Portavionul nu a putut fi descărcat: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "Toți"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Ieși din meci"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Ieși din misiune"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Ieși din redare"
 
@@ -2044,10 +2032,6 @@ msgstr "Finalizați mutarea contului dvs."
 msgid "Finished"
 msgstr "Finalizat"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "foc"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "Trage cu arma"
@@ -2064,14 +2048,6 @@ msgstr "STINGERE"
 msgctxt "aspect"
 msgid "flank"
 msgstr "oblic"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "flapsuri"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "flare-uri"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "Joc"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "tren"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "TREN"
 
@@ -2250,6 +2222,11 @@ msgstr "Înapoi"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Mergi la forum"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "Istoric"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "Acasă"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "cârlig"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "târziu"
 msgid "Launch (catapult)"
 msgstr "Lansare (catapultă)"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "lansare / țintire"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "Bara de lansare"
@@ -2674,10 +2643,6 @@ msgstr "Doar litere, cifre, spații, cratime și bare oblice"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Luminos"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "lumini"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "Încarcă diferențele"
 msgid "Load more"
 msgstr "Încarcă mai multe"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "Se încarcă"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Se încarcă {percent} %"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "Se încarcă aeronava"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "Se încarcă conținutul…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "Încărcare eșuată"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "Gestionează categoriile"
 msgid "Manual"
 msgstr "Manual"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "hartă"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Hartă"
@@ -2931,10 +2892,6 @@ msgstr "Mediu"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Membri"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "meniu"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "Roz"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "tangaj"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "Tangaj"
@@ -4003,10 +3956,6 @@ msgstr "Aripa dreaptă"
 msgid "Right wingtip"
 msgstr "Vârful aripii drepte"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "ruliu"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Ruliu"
@@ -4400,10 +4349,6 @@ msgstr "Spațios"
 msgid "SPD BK"
 msgstr "FR.AER"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "frână aerodinamică"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "Camera este deja utilizată"
 msgid "The camera request was not answered"
 msgstr "Solicitarea camerei nu a primit răspuns"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Descărcarea s-a oprit"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Modelul de zbor nu a pornit: {detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "Această mașină poate fi prea lentă pentru un zbor lin."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Aceasta va șterge definitiv jocul și discuția asociată. Această acțiune nu poate fi anulată."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "accelerație"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Accelerație"
@@ -4679,10 +4628,6 @@ msgstr "Joi"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Viteza celui mai strâns viraj susținut"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "timp"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "Trasoare"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "În călătorie"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "trim"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "Vizualizează și editează detaliile elementului"
 msgid "View controls"
 msgstr "Controale de vizualizare"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "vederi"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "Aterizare abandonată la ordin: punte ocupată"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Am trimis un cod de verificare la <0>{0}</0>. Introduceți codul mai jos pentru a verifica adresa de e-mail."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "armă"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "Server de lume"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Serverul de lume nu este accesibil"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "girație"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"

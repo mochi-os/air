@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Maaloo walqunnamtii intarneetii kee mirkaneeffadhuutii irra deebi'ii yaali."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(gulaalame)"
@@ -237,22 +242,6 @@ msgstr "{victim} kufe"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "{victim} meeshaa ofii isaatiin barbadaa'e"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> duubatti deebi'uuf"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> dhiyaachuuf"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> gara gubbaatti jallisuuf"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Harkisi</0> ykn <1>{orbit}</1> naanna'uuf"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "Bootota"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "bireekii"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Bitaatti gori"
 
@@ -950,14 +935,6 @@ msgstr "Taatee jijjiirame"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "Mul'ata ari'achuu"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Mul'ata ari'achuu:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "chaatii"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "Galmeen olkaa'amuu hin dandeenye"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Ergaan ergamuu hin dandeenye"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Xiyyaara buufachuun hin danda'amne: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Doonii xiyyaara baatu buufachuun hin danda'amne: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "Hunduu"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Taphicha keessaa bahi"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Ergama irraa ba’i"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Taphachiisuu irraa ba’i"
 
@@ -2044,10 +2032,6 @@ msgstr "Akkaawuntii kee jijjiiruu fixadhu"
 msgid "Finished"
 msgstr "Xumurame"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "dhukaasuu"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "Meeshaa waraanaa dhukaasi"
@@ -2064,14 +2048,6 @@ msgstr "INJINIIN DHAAME"
 msgctxt "aspect"
 msgid "flank"
 msgstr "jallisaan"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "flaapii"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "ibsaa"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "Tapha"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "koora"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "GEENGOO"
 
@@ -2250,6 +2222,11 @@ msgstr "Duubatti deebi’uu"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Gara waltajjii deemi"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "Seenaa"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "Mana"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "haaqoo"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "ture"
 msgid "Launch (catapult)"
 msgstr "Darbi (furrisaa)"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "ka'umsa / galma"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "Ulee darbii"
@@ -2674,10 +2643,6 @@ msgstr "Qubee, lakkoofsa, iddoo duwwaa, sarara gabaabaa fi sarara dabaa qofa"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Ifaa"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "ibsaa"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "Garaagarummaa fe'i"
 msgid "Load more"
 msgstr "Caalaa fe'i"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "Fe'aa jiraa"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Fe'aa jiraa {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "Xiyyaarri fe'amaa jira"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "Qabiyyee fe’aa jira…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "Fe'uun hin milkoofne"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "Ramaddilee bulchi"
 msgid "Manual"
 msgstr "Harkaan"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "kaartaa"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Kaartaa"
@@ -2931,10 +2892,6 @@ msgstr "Giddu-galeessa"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Miseensota"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "menuu"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "Rooza"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "pitch"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "Pitch"
@@ -4003,10 +3956,6 @@ msgstr "Qoochoo mirgaa"
 msgid "Right wingtip"
 msgstr "Fiixee qoochoo mirgaa"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "roll"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Roll"
@@ -4400,10 +4349,6 @@ msgstr "Bal'aa"
 msgid "SPD BK"
 msgstr "BRK.SF"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "bireekii saffisaa"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "Kaameraan duraanuu fayyadamaa jira"
 msgid "The camera request was not answered"
 msgstr "Gaaffiin kaameraa deebii hin arganne"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Buufachuun dhaabbate"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Moodeelli balali'ii hin jalqabne: {detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "Maashinni kun balali'insa lallaafaaf baay'ee suuta ta'uu danda'a."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Kun taphicha fi haasawa isaa bara baraan ni haqa. Wanti kun deebi'ee hin dandeenyu."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "throttle"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Throttle"
@@ -4679,10 +4628,6 @@ msgstr "Kamisa"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Saffisa goruu itti-fufaa cimaa"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "yeroo"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "Rasaasa ibsaa"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Imala"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "trim"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "Bal'ina wantichaa daawwadhu fi sirreessi"
 msgid "View controls"
 msgstr "Toofta daawwannaa"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "mul'atawwan"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "Dirreen doonii bilisa hin turreef deebifame"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Koodii mirkaneessaa gara <0>{0}</0> ergineerra. Teessoo imeelii kee mirkaneessuuf koodii armaan gadii galchi."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "meeshaa waraanaa"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "Serverii addunyaa"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Serverii addunyaa qaqqabuun hin danda'amne"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "yaw"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"

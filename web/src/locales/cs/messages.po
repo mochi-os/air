@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Zkontrolujte připojení k internetu a zkuste to znovu."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(upraveno)"
@@ -237,22 +242,6 @@ msgstr "{victim} havaroval"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "{victim} byl zničen vlastní zbraní"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> pro oddálení"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> pro přiblížení"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> pro naklonění"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Táhněte</0> nebo <1>{orbit}</1> pro oběh"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "Boti"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "brzdy"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Ostře doleva"
 
@@ -950,14 +935,6 @@ msgstr "Změněné opakování"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "Pohled zezadu"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Pohled zezadu:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "chat"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "Záznam se nepodařilo uložit"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Zprávu se nepodařilo odeslat"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Nepodařilo se stáhnout letadlo: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Nepodařilo se stáhnout letadlovou loď: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "Všichni"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Opustit zápas"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Ukončit misi"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Ukončit přehrávání"
 
@@ -2044,10 +2032,6 @@ msgstr "Dokončit přesun účtu"
 msgid "Finished"
 msgstr "Dokončeno"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "palba"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "Zahájit palbu"
@@ -2064,14 +2048,6 @@ msgstr "ZHASNUTÍ"
 msgctxt "aspect"
 msgid "flank"
 msgstr "šikmo"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "klapky"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "světlice"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "Hra"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "podvozek"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "PODVOZEK"
 
@@ -2250,6 +2222,11 @@ msgstr "Zpět"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Přejít na fórum"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "Historie"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "Domů"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "hák"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "pozdě"
 msgid "Launch (catapult)"
 msgstr "Vypuštění (katapult)"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "start / zaměření"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "Startovací tyč"
@@ -2674,10 +2643,6 @@ msgstr "Pouze písmena, číslice, mezery, spojovníky a lomítka"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Světlý"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "světla"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "Načíst změny"
 msgid "Load more"
 msgstr "Načíst další"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "Načítání"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Načítání {percent} %"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "Načítání letadla"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "Načítání obsahu…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "Načítání selhalo"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "Spravovat kategorie"
 msgid "Manual"
 msgstr "Ručně"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "mapa"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Mapa"
@@ -2931,10 +2892,6 @@ msgstr "Střední"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Členové"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "menu"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "Růžová"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "klopení"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "Klopení"
@@ -4003,10 +3956,6 @@ msgstr "Pravé křídlo"
 msgid "Right wingtip"
 msgstr "Konec pravého křídla"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "klonění"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Klonění"
@@ -4400,10 +4349,6 @@ msgstr "Prostorné"
 msgid "SPD BK"
 msgstr "VZD BR"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "vzdušná brzda"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "Kamera se již používá"
 msgid "The camera request was not answered"
 msgstr "Požadavek na kameru zůstal bez odpovědi"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Stahování se zastavilo"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Letový model se nespustil: {detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "Tento stroj může být na plynulý let příliš pomalý."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Tímto trvale smažete hru a její chat. Tuto akci nelze vzít zpět."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "plyn"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Plyn"
@@ -4679,10 +4628,6 @@ msgstr "Čtvrtek"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Rychlost nejtěsnějšího ustáleného zatáčení"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "čas"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "Svítící střely"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Cestuje se"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "vyvážení"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "Zobrazit a upravit detaily položky"
 msgid "View controls"
 msgstr "Zobrazit ovládací prvky"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "pohledy"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "Přerušení kvůli obsazené palubě"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Ověřovací kód jsme odeslali na <0>{0}</0>. Zadejte kód níže pro ověření vaší e-mailové adresy."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "zbraň"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "Server světa"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Server světa je nedostupný"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "zatáčení"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"

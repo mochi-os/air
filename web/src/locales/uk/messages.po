@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Будь ласка, перевірте підключення до Інтернету та спробуйте ще раз."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(відредаговано)"
@@ -237,22 +242,6 @@ msgstr "{victim} розбився"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "{victim} знищено власною зброєю"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> щоб віддалитися"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> щоб наблизитися"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> для нахилу"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Перетягніть</0> або <1>{orbit}</1> для обльоту"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "Боти"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "гальма"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Різко ліворуч"
 
@@ -950,14 +935,6 @@ msgstr "Змінене повторення"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "Вид переслідування"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Вид переслідування:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "чат"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "Не вдалося зберегти запис"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Не вдалося надіслати повідомлення"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Не вдалося завантажити літак: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Не вдалося завантажити авіаносець: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "Усі"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Покинути матч"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Вийти з місії"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Вийти з відтворення"
 
@@ -2044,10 +2032,6 @@ msgstr "Завершіть переміщення облікового запи�
 msgid "Finished"
 msgstr "Завершено"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "вогонь"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "Відкрити вогонь"
@@ -2064,14 +2048,6 @@ msgstr "ЗРИВ ПОЛУМ'Я"
 msgctxt "aspect"
 msgid "flank"
 msgstr "з флангу"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "закрилки"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "теплові пастки"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "Гра"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "шасі"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "ШАСІ"
 
@@ -2250,6 +2222,11 @@ msgstr "Назад"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Перейти до форуму"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "Історія"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "Головна"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "Гак"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "пізно"
 msgid "Launch (catapult)"
 msgstr "Старт (катапульта)"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "зліт / ціль"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "Стартова штанга"
@@ -2674,10 +2643,6 @@ msgstr "Лише літери, цифри, пробіли, дефіси та с�
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Світла"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "вогні"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "Завантажити відмінності"
 msgid "Load more"
 msgstr "Завантажити більше"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "Завантаження"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Завантаження {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "Завантаження літака"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "Завантаження вмісту…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "Збій завантаження"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "Керувати категоріями"
 msgid "Manual"
 msgstr "Вручну"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "карта"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Карта"
@@ -2931,10 +2892,6 @@ msgstr "Середній"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Учасники"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "меню"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "Рожевий"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "тангаж"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "Тангаж"
@@ -4003,10 +3956,6 @@ msgstr "Праве крило"
 msgid "Right wingtip"
 msgstr "Кінчик правого крила"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "крен"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Крен"
@@ -4400,10 +4349,6 @@ msgstr "Просторий"
 msgid "SPD BK"
 msgstr "ГАЛ.Щ"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "гальмівний щиток"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "Камера вже використовується"
 msgid "The camera request was not answered"
 msgstr "Запит камери залишився без відповіді"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Завантаження зупинилося"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Модель польоту не запустилася: {detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "Ця машина може бути надто повільною для
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Це назавжди видалить гру та її чат. Цю дію не можна скасувати."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "тяга"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Тяга"
@@ -4679,10 +4628,6 @@ msgstr "Четвер"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Швидкість найтіснішого усталеного розвороту"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "час"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "Трасери"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Подорож"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "тример"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "Переглянути та змінити деталі елемента
 msgid "View controls"
 msgstr "Елементи керування виглядом"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "види"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "Посадку перервано за командою: палуба з
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Ми надіслали код підтвердження на <0>{0}</0>. Введіть код нижче, щоб підтвердити свою адресу електронної пошти."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "зброя"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "Сервер світу"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Сервер світу недоступний"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "рискання"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"

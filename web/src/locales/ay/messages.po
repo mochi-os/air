@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Internet conexionam uñakipam ukat wasitat yant'am."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(askichata)"
@@ -237,22 +242,6 @@ msgstr "{victim} liwjatayna"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "{victim} pachpa armapampi t'unjatayna"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> qhipar kutiñataki"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> jak'achañataki"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> k'umuñataki"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Qatatiña</0> jan ukax <1>{orbit}</1> muyuñataki"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "Botanaka"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "frenu"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Ch'iqaru muytam"
 
@@ -950,14 +935,6 @@ msgstr "Mayjt'ayat luräwi"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "Arkaña uñjawi"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Arkaña uñjawi:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "chat"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "Janiw grabaciónax imasikiti"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Janïw mensajix apayaskiti"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Avión janiw apaqañjamäkiti: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Portaaviones janiw apaqañjamäkiti: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "Taqini"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Anatat mistuña"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Misión mistuña"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Uñacht'ayañat mistuña"
 
@@ -2044,10 +2032,6 @@ msgstr "Cuentam unuqtayañ tukuyaña"
 msgid "Finished"
 msgstr "Tukuyata"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "disparaña"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "Arma disparaña"
@@ -2064,14 +2048,6 @@ msgstr "MOTOR JIWATA"
 msgctxt "aspect"
 msgid "flank"
 msgstr "k'illt'a"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "flaps"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "bengalanaka"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "Anata"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "tren"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "TREN"
 
@@ -2250,6 +2222,11 @@ msgstr "Kutt'aña"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Foror saraña"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "Sarawi"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "Uta"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "gancho"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "qhipa"
 msgid "Launch (catapult)"
 msgstr "Jalaya (q'urawa)"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "jaqtaña / chimpu"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "Jalaya thuru"
@@ -2674,10 +2643,6 @@ msgstr "Qillqanaka, jakhunaka, ch'usanaka, jisk'a chimpunaka ukat k'umu chimpuna
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Qhana"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "qhananaka"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "Mayjt'awinak apaqaña"
 msgid "Load more"
 msgstr "Juk'amp apaqaña"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "Apaqaskiwa"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Apaqaskiwa {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "Avión cargaskiwa"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "Contenido apaqaskiwa…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "Janiw apaqaskiti"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "Kastanaka apnaqaña"
 msgid "Manual"
 msgstr "Manual"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "mapa"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Mapa"
@@ -2931,10 +2892,6 @@ msgstr "Taypi"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Integrantenaka"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "menu"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "Rosa"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "k'umu"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "Cabeceo"
@@ -4003,10 +3956,6 @@ msgstr "Kupi chhiqha"
 msgid "Right wingtip"
 msgstr "Kupi chhiqha puntu"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "kumpha"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Alabeo"
@@ -4400,10 +4349,6 @@ msgstr "Jach'a"
 msgid "SPD BK"
 msgstr "WY FR"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "wayra freno"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "Cámarax apnaqatäskiwa"
 msgid "The camera request was not answered"
 msgstr "Cámara mayiwix janiw jaysatäkiti"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Apaqañax sayt'awayi"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Jalaña modelox janiw qalltkiti: {detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "Aka máquinax inas wali jayrächispa suma jalañataki."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Akax anata ukat chatap wiñayatak chhaqtayi. Janiw kutt'ayañjamäkiti."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "ch'ama"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Acelerador"
@@ -4679,10 +4628,6 @@ msgstr "Jueves"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Juk'ampi jisk'a sarantir muyuña velocidad"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "pacha"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "Trazadoranaka"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Sarnaqaskiwa"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "trim"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "Item detallenak uñjaña ukat askichaña"
 msgid "View controls"
 msgstr "Vista controlanaka"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "uñjawinaka"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "Wamp'u pata jan ch'usatap layku jaytayata"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "<0>{0}</0> ukar mä chiqanchañ código apayapxsma. Email direccionam chiqanchañatakix aynachan uka código qillqam."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "arma"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "Uraqpacha servidora"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Janiw uraqpacha servidorar puriñjamäkiti"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "muyt'a"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"

@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "請檢查您的網際網路連線後再試一次。"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}，{guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "（已編輯）"
@@ -237,22 +242,6 @@ msgstr "{victim} 墜毀"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "{victim} 被自己的武器擊毀"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> 拉遠"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> 拉近"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> 俯仰"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>拖曳</0> 或 <1>{orbit}</1> 環繞"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "電腦玩家"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "剎車"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "向左急轉"
 
@@ -950,14 +935,6 @@ msgstr "已變更的活動"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "追逐視角"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "追逐視角："
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "聊天"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "無法儲存飛行記錄"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "無法傳送訊息"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "無法下載飛機：{detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "無法下載航空母艦：{detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "所有人"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "離開對戰"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "退出任務"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "退出播放"
 
@@ -2044,10 +2032,6 @@ msgstr "完成帳號遷移"
 msgid "Finished"
 msgstr "已結束"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "開火"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "發射武器"
@@ -2064,14 +2048,6 @@ msgstr "發動機熄火"
 msgctxt "aspect"
 msgid "flank"
 msgstr "斜向"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "襟翼"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "熱焰彈"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "遊戲"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "起落架"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "起落架"
 
@@ -2250,6 +2222,11 @@ msgstr "返回"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "前往論壇"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "記錄"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "首頁"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "尾鉤"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "延遲"
 msgid "Launch (catapult)"
 msgstr "彈射起飛（彈射器）"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "彈射 / 鎖定"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "彈射桿"
@@ -2674,10 +2643,6 @@ msgstr "僅限字母、數字、空格、連字號和斜線"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "淺色"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "燈光"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "載入差異"
 msgid "Load more"
 msgstr "載入更多"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "載入中"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "載入中 {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "正在載入飛機"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "正在載入內容…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "載入失敗"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "管理類別"
 msgid "Manual"
 msgstr "手動"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "地圖"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "地圖"
@@ -2931,10 +2892,6 @@ msgstr "中"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "成員"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "選單"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "粉紅色"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "俯仰"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "俯仰"
@@ -4003,10 +3956,6 @@ msgstr "右翼"
 msgid "Right wingtip"
 msgstr "右翼尖"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "滾轉"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "滾轉"
@@ -4400,10 +4349,6 @@ msgstr "寬鬆"
 msgid "SPD BK"
 msgstr "減速板"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "減速板"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "相機已在使用中"
 msgid "The camera request was not answered"
 msgstr "相機要求未獲回應"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "下載已停止"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "飛行模型未能啟動：{detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "此機器可能太慢，無法流暢飛行。"
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "此操作將永久刪除對局及其聊天記錄，且無法復原。"
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "油門"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "油門"
@@ -4679,10 +4628,6 @@ msgstr "星期四"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "最緊持續轉彎速度"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "時間"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "曳光彈"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "行進中"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "配平"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "檢視與編輯項目詳細資料"
 msgid "View controls"
 msgstr "檢視控制項"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "視角"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "甲板未淨空，奉令中止著艦"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "我們已將驗證碼傳送至 <0>{0}</0>。請在下方輸入驗證碼以驗證您的電子郵件地址。"
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "武器"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "世界伺服器"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "無法連上世界伺服器"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "偏航"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"

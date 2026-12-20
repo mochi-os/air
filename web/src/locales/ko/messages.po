@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "인터넷 연결을 확인하고 다시 시도하세요."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(편집됨)"
@@ -237,22 +242,6 @@ msgstr "{victim}이(가) 추락"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "{victim}이(가) 자신의 무기에 격추됨"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> 로 물러나기"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> 로 가까이"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> 로 기울이기"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>드래그</0> 또는 <1>{orbit}</1> 로 선회"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "봇"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "브레이크"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "좌측 급선회"
 
@@ -950,14 +935,6 @@ msgstr "변경된 일정"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "추적 시점"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "추적 시점:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "채팅"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "기록을 저장하지 못했습니다"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "메시지를 보내지 못했습니다"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "기체를 다운로드하지 못했습니다: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "항공모함을 다운로드하지 못했습니다: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "전체"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "매치 나가기"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "미션 종료"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "재생 종료"
 
@@ -2044,10 +2032,6 @@ msgstr "계정 이전 완료"
 msgid "Finished"
 msgstr "종료"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "발사"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "무기 발사"
@@ -2064,14 +2048,6 @@ msgstr "플레임아웃"
 msgctxt "aspect"
 msgid "flank"
 msgstr "사선"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "플랩"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "플레어"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "게임"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "기어"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "기어"
 
@@ -2250,6 +2222,11 @@ msgstr "뒤로"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "포럼으로 이동"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "기록"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "홈"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "후크"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "늦음"
 msgid "Launch (catapult)"
 msgstr "발진 (캐터펄트)"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "발진 / 포착"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "런치 바"
@@ -2674,10 +2643,6 @@ msgstr "문자, 숫자, 공백, 하이픈, 슬래시만 사용할 수 있습니�
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "라이트"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "등화"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "차이점 불러오기"
 msgid "Load more"
 msgstr "더 보기"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "로딩 중"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "로딩 중 {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "기체 불러오는 중"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "콘텐츠 로드 중…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "로딩 실패"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "카테고리 관리"
 msgid "Manual"
 msgstr "수동"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "지도"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "지도"
@@ -2931,10 +2892,6 @@ msgstr "보통"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "멤버"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "메뉴"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "분홍색"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "피치"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "피치"
@@ -4003,10 +3956,6 @@ msgstr "오른쪽 날개"
 msgid "Right wingtip"
 msgstr "오른쪽 날개 끝"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "롤"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "롤"
@@ -4400,10 +4349,6 @@ msgstr "여유로운"
 msgid "SPD BK"
 msgstr "감속판"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "감속판"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "카메라가 이미 사용 중입니다"
 msgid "The camera request was not answered"
 msgstr "카메라 요청에 응답이 없었습니다"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "다운로드가 중단되었습니다"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "비행 모델이 시작되지 않았습니다: {detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "이 기기는 부드러운 비행에는 너무 느릴 수 있습니다."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "이 작업은 게임과 채팅을 영구적으로 삭제합니다. 이 작업은 되돌릴 수 없습니다."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "스로틀"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "스로틀"
@@ -4679,10 +4628,6 @@ msgstr "목요일"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "최소 반경 지속 선회 속도"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "시간"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "예광탄"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "이동 중"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "트림"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "항목 세부 정보 보기 및 수정"
 msgid "View controls"
 msgstr "보기 컨트롤"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "시점"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "갑판이 비지 않아 착함 중단"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "<0>{0}</0>(으)로 인증 코드를 보냈어요. 이메일 주소를 확인하려면 아래에 코드를 입력해 주세요."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "무기"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "월드 서버"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "월드 서버에 연결할 수 없습니다"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "요"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"

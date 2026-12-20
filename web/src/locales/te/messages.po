@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "దయచేసి మీ ఇంటర్నెట్ కనెక్షన్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(సవరించబడింది)"
@@ -237,22 +242,6 @@ msgstr "{victim} కూలిపోయారు"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "{victim} తమ సొంత ఆయుధంతో ధ్వంసమయ్యారు"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> వెనక్కి వెళ్లడానికి"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> దగ్గరకు రావడానికి"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> వంచడానికి"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>లాగండి</0> లేదా <1>{orbit}</1> చుట్టూ తిరగడానికి"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "బాట్‌లు"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "బ్రేకులు"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "ఎడమకు తిరుగు"
 
@@ -950,14 +935,6 @@ msgstr "మార్చిన పునరావృత్తి"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "వెంబడింపు వీక్షణ"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "వెంబడింపు వీక్షణ:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "చాట్"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "రికార్డింగ్‌ను సేవ్ చేయలే�
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "సందేశాన్ని పంపడం సాధ్యం కాలేదు"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "విమానాన్ని డౌన్‌లోడ్ చేయడం సాధ్యపడలేదు: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "విమాన వాహక నౌకను డౌన్‌లోడ్ చేయడం సాధ్యపడలేదు: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "అందరూ"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "మ్యాచ్ నుండి నిష్క్రమించండి"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "మిషన్ నుండి నిష్క్రమించు"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "ప్లేబ్యాక్ నుండి నిష్క్రమించు"
 
@@ -2044,10 +2032,6 @@ msgstr "మీ ఖాతా తరలింపు పూర్తి చేయ�
 msgid "Finished"
 msgstr "ముగిసింది"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "కాల్చు"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "ఆయుధంతో కాల్చు"
@@ -2064,14 +2048,6 @@ msgstr "ఫ్లేమ్అవుట్"
 msgctxt "aspect"
 msgid "flank"
 msgstr "వాలుగా"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "ఫ్లాప్"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "ఫ్లేర్లు"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "ఆట"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "గేర్"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "గేర్"
 
@@ -2250,6 +2222,11 @@ msgstr "వెనక్కి వెళ్ళండి"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "ఫోరమ్‌కు వెళ్లండి"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "చరిత్ర"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "హోమ్"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "కొక్కెం"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "ఆలస్యం"
 msgid "Launch (catapult)"
 msgstr "ప్రయోగం (కేటాపుల్ట్)"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "లాంచ్ / లక్ష్యం"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "ప్రయోగ కడ్డీ"
@@ -2674,10 +2643,6 @@ msgstr "అక్షరాలు, సంఖ్యలు, ఖాళీలు, హ
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "లైట్"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "దీపాలు"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "తేడాలను లోడ్ చేయండి"
 msgid "Load more"
 msgstr "మరింత లోడ్ చేయండి"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "లోడ్ చేస్తోంది"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "లోడ్ చేస్తోంది {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "విమానం లోడ్ అవుతోంది"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "కంటెంట్ లోడ్ అవుతోంది…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "లోడింగ్ విఫలమైంది"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "వర్గాలను నిర్వహించండి"
 msgid "Manual"
 msgstr "మాన్యువల్"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "పటం"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "మ్యాప్"
@@ -2931,10 +2892,6 @@ msgstr "మధ్యస్థం"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "సభ్యులు"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "మెను"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "గులాబీ"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "పిచ్"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "పిచ్"
@@ -4003,10 +3956,6 @@ msgstr "కుడి రెక్క"
 msgid "Right wingtip"
 msgstr "కుడి రెక్క కొన"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "రోల్"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "రోల్"
@@ -4400,10 +4349,6 @@ msgstr "విశాలమైన"
 msgid "SPD BK"
 msgstr "వా.బ్రే"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "వాయు బ్రేక్"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "కెమెరా ఇప్పటికే వాడుకలో ఉం
 msgid "The camera request was not answered"
 msgstr "కెమెరా అభ్యర్థనకు స్పందన లేదు"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "డౌన్‌లోడ్ ఆగిపోయింది"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "ఫ్లైట్ మోడల్ ప్రారంభం కాలేదు: {detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "మృదువైన విమానానికి ఈ యంత్ర
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "ఇది గేమ్‌ను మరియు దాని చాట్‌ను శాశ్వతంగా తొలగిస్తుంది. ఈ చర్యను తిరిగి మార్చలేరు."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "థ్రోటిల్"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "థ్రోటిల్"
@@ -4679,10 +4628,6 @@ msgstr "గురువారం"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "అత్యంత బిగుతైన నిలకడ మలుపు వేగం"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "సమయం"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "ట్రేసర్‌లు"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "ప్రయాణిస్తోంది"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "ట్రిమ్"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "ఐటెమ్ వివరాలను వీక్షించండ�
 msgid "View controls"
 msgstr "కంట్రోల్‌లను వీక్షించండి"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "వీక్షణలు"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "డెక్ ఖాళీగా లేనందున ల్యాండ
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "మేము <0>{0}</0> కు ధృవీకరణ కోడ్‌ను పంపాము. మీ ఇమెయిల్ చిరునామాను ధృవీకరించడానికి క్రింద కోడ్‌ను నమోదు చేయండి."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "ఆయుధం"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "వరల్డ్ సర్వర్"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "వరల్డ్ సర్వర్ అందుబాటులో లేదు"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "యా"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"

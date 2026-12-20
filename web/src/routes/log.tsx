@@ -16,6 +16,7 @@ import {
   useShellImmersive,
 } from '@mochi/web'
 import { BackButton } from '@mochi/web/components/layout/back-button'
+import { Loading } from '../components/Loading'
 import { MatchLog } from '../components/MatchLog'
 // From the replay seam, NOT from the engine: importing engine.ts here pulled
 // the whole simulator and three.js (1,094 kB) into this page's chunk to read one
@@ -51,9 +52,7 @@ function Log() {
             )
           }}
         >
-          <Suspense
-            fallback={<div className='fixed inset-0 z-20 bg-[#0a1412]' />}
-          >
+          <Suspense fallback={<Loading mode='replay' />}>
             <GameCanvas
               config={config}
               replay={watched}

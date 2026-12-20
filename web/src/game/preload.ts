@@ -138,8 +138,10 @@ export function asset(url: string): Promise<ArrayBuffer> {
   return begin(url).promise
 }
 
-// progress reports the aggregate download state for the loading screen.
-export function progress(): { percent: number; idle: number } {
+// progress reports the aggregate download state for the loading page: the
+// bytes in and expected across every download begun, as a percentage too,
+// and how long since a byte last arrived while any is outstanding.
+export function progress(): { percent: number; idle: number; received: number; total: number } {
   let received = 0
   let total = 0
   let outstanding = false
@@ -155,5 +157,7 @@ export function progress(): { percent: number; idle: number } {
     // complete (a restart off cache fetches nothing) the idle clock would
     // otherwise grow forever.
     idle: outstanding ? performance.now() - moved : 0,
+    received,
+    total,
   }
 }

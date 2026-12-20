@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Ellenőrizze az internetkapcsolatát, és próbálja újra."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(szerkesztve)"
@@ -237,22 +242,6 @@ msgstr "{victim} lezuhant"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "{victim} gépét a saját fegyvere semmisítette meg"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> a távolodáshoz"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> a közelítéshez"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> a döntéshez"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Húzza</0> vagy <1>{orbit}</1> a keringéshez"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "Botok"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "fékek"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "Break balra"
 
@@ -950,14 +935,6 @@ msgstr "Módosított előfordulás"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "Követő nézet"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Követő nézet:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "csevegés"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "Nem sikerült menteni a felvételt"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Az üzenetet nem sikerült elküldeni"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Nem sikerült letölteni a repülőgépet: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Nem sikerült letölteni a repülőgép-hordozót: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "Mindenki"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Kilépés a meccsből"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Kilépés a küldetésből"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Kilépés a lejátszásból"
 
@@ -2044,10 +2032,6 @@ msgstr "Fejezze be a fiók áthelyezését"
 msgid "Finished"
 msgstr "Befejezve"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "tűz"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "Fegyver elsütése"
@@ -2064,14 +2048,6 @@ msgstr "LÁNGKIALVÁS"
 msgctxt "aspect"
 msgid "flank"
 msgstr "ferdén"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "fékszárnyak"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "fáklyák"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "Játék"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "futómű"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "FUTÓMŰ"
 
@@ -2250,6 +2222,11 @@ msgstr "Vissza"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Ugrás a fórumra"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "Előzmények"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "Kezdőlap"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "Horog"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "későn"
 msgid "Launch (catapult)"
 msgstr "Indítás (katapult)"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "indítás / befogás"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "Indítórúd"
@@ -2674,10 +2643,6 @@ msgstr "Csak betűk, számok, szóközök, kötőjelek és perjelek"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Világos"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "fények"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "Eltérések betöltése"
 msgid "Load more"
 msgstr "Továbbiak betöltése"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "Betöltés"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Betöltés {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "Repülőgép betöltése"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "Tartalom betöltése…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "Sikertelen betöltés"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "Kategóriák kezelése"
 msgid "Manual"
 msgstr "Kézi"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "térkép"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Térkép"
@@ -2931,10 +2892,6 @@ msgstr "Közepes"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Tagok"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "menü"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "Rózsaszín"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "bólintás"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "Bólintás"
@@ -4003,10 +3956,6 @@ msgstr "Jobb szárny"
 msgid "Right wingtip"
 msgstr "Jobb szárnyvég"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "orsózás"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Orsózás"
@@ -4400,10 +4349,6 @@ msgstr "Tágas"
 msgid "SPD BK"
 msgstr "SEB FK"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "sebességfék"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "A kamera már használatban van"
 msgid "The camera request was not answered"
 msgstr "A kamerakérésre nem érkezett válasz"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "A letöltés leállt"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "A repülési modell nem indult el: {detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "Ez a gép túl lassú lehet a folyamatos repüléshez."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Ez véglegesen törli a játékot és a hozzá tartozó csevegést. Ez a művelet nem vonható vissza."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "gázkar"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Gázkar"
@@ -4679,10 +4628,6 @@ msgstr "Csütörtök"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Legszűkebb tartós fordulási sebesség"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "idő"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "Nyomjelzők"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Utazás"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "trimm"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "Tétel adatainak megtekintése és szerkesztése"
 msgid "View controls"
 msgstr "Vezérlők megtekintése"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "nézetek"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "Utasításra megszakítva: a fedélzet nem volt szabad"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Küldtünk egy ellenőrző kódot ide: <0>{0}</0>. Adja meg a kódot alább az e-mail-cím megerősítéséhez."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "fegyver"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "Világszerver"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "A világszerver nem érhető el"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "legyezés"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"

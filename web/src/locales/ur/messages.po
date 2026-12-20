@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "براہ کرم اپنا انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}، {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(ترمیم شدہ)"
@@ -237,22 +242,6 @@ msgstr "{victim} گر گیا"
 #: src/components/GameCanvas.tsx
 msgid "{victim} was destroyed by their own weapon"
 msgstr "{victim} اپنے ہی ہتھیار سے تباہ ہو گیا"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> پیچھے ہٹنے کے لیے"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> قریب آنے کے لیے"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> جھکانے کے لیے"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>گھسیٹیں</0> یا <1>{orbit}</1> گردش کے لیے"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
@@ -763,10 +752,6 @@ msgid "Bots"
 msgstr "بوٹس"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "بریک"
-
-#: src/components/GameCanvas.tsx
 msgid "Break left"
 msgstr "بائیں مڑو"
 
@@ -950,14 +935,6 @@ msgstr "تبدیل شدہ تکرار"
 #: src/components/SettingsDialog.tsx
 msgid "Chase view"
 msgstr "تعاقب منظر"
-
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "تعاقب منظر:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "چیٹ"
 
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -1269,6 +1246,14 @@ msgstr "ریکارڈنگ محفوظ نہیں کی جا سکی"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "پیغام نہیں بھیجا جا سکا"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "طیارہ ڈاؤن لوڈ نہیں ہو سکا: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "طیارہ بردار جہاز ڈاؤن لوڈ نہیں ہو سکا: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1811,16 +1796,19 @@ msgid "Everyone"
 msgstr "سب"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "میچ چھوڑیں"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "مشن سے نکلیں"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "چلانے سے نکلیں"
 
@@ -2044,10 +2032,6 @@ msgstr "اپنا اکاؤنٹ منتقل کرنا مکمل کریں"
 msgid "Finished"
 msgstr "مکمل ہوا"
 
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "فائر"
-
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
 msgstr "ہتھیار فائر کریں"
@@ -2064,14 +2048,6 @@ msgstr "فلیم آؤٹ"
 msgctxt "aspect"
 msgid "flank"
 msgstr "ترچھا"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "فلیپس"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "فلیئرز"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2231,10 +2207,6 @@ msgid "Game"
 msgstr "کھیل"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "گیئر"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "گیئر"
 
@@ -2250,6 +2222,11 @@ msgstr "واپس جائیں"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "فورم پر جائیں"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2369,10 +2346,6 @@ msgstr "تاریخ"
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Home"
 msgstr "ہوم"
-
-#: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "ہُک"
 
 #: src/components/GameCanvas.tsx
 msgid "HOOK"
@@ -2630,10 +2603,6 @@ msgstr "دیر"
 msgid "Launch (catapult)"
 msgstr "لانچ (کیٹاپلٹ)"
 
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "لانچ / ہدف"
-
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
 msgstr "لانچ بار"
@@ -2674,10 +2643,6 @@ msgstr "صرف حروف، اعداد، خالی جگہیں، ڈیش اور سل�
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "لائٹ"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "روشنیاں"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2740,9 +2705,13 @@ msgstr "فرق لوڈ کریں"
 msgid "Load more"
 msgstr "مزید لوڈ کریں"
 
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Loading"
 msgstr "لوڈ ہو رہا ہے"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "لوڈ ہو رہا ہے {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2751,10 +2720,6 @@ msgstr "طیارہ لوڈ ہو رہا ہے"
 #: ../../../lib/web/src/components/ui/loading-content.tsx
 msgid "Loading content…"
 msgstr "مواد لوڈ ہو رہا ہے…"
-
-#: src/components/GameCanvas.tsx
-msgid "Loading failed"
-msgstr "لوڈنگ ناکام"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
@@ -2865,10 +2830,6 @@ msgstr "زمروں کا نظم کریں"
 msgid "Manual"
 msgstr "دستی"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "نقشہ"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "نقشہ"
@@ -2931,10 +2892,6 @@ msgstr "درمیانہ"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "ممبران"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "مینو"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -3537,10 +3494,6 @@ msgctxt "colour"
 msgid "Pink"
 msgstr "گلابی"
 
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "پچ"
-
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
 msgstr "پچ"
@@ -4003,10 +3956,6 @@ msgstr "دایاں پر"
 msgid "Right wingtip"
 msgstr "دائیں پر کا سرا"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "رول"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "رول"
@@ -4400,10 +4349,6 @@ msgstr "کشادہ"
 msgid "SPD BK"
 msgstr "ہ.بر"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "ہوائی بریک"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4595,6 +4540,14 @@ msgstr "کیمرہ پہلے سے استعمال میں ہے"
 msgid "The camera request was not answered"
 msgstr "کیمرے کی درخواست کا جواب نہیں دیا گیا"
 
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "ڈاؤن لوڈ رک گیا"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "پرواز ماڈل شروع نہیں ہوا: {detail}"
+
 #: src/routes/index.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
@@ -4656,10 +4609,6 @@ msgstr "ہموار پرواز کے لیے یہ مشین بہت سست ہو سک�
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "یہ گیم اور اس کی چیٹ کو مستقل طور پر حذف کر دے گا۔ اس عمل کو واپس نہیں لیا جا سکتا۔"
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "تھروٹل"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "تھروٹل"
@@ -4679,10 +4628,6 @@ msgstr "جمعرات"
 #: src/components/MissionSetup.tsx
 msgid "Tightest sustained turn speed"
 msgstr "سب سے تنگ مستقل موڑ کی رفتار"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "وقت"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4747,10 +4692,6 @@ msgstr "ٹریسرز"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "سفر کر رہے ہیں"
-
-#: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "ٹرم"
 
 #: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
@@ -4993,10 +4934,6 @@ msgstr "آئٹم کی تفصیلات دیکھیں اور ایڈٹ کریں"
 msgid "View controls"
 msgstr "کنٹرولز دیکھیں"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "مناظر"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -5041,10 +4978,6 @@ msgstr "عرشہ صاف نہ ہونے پر اترنا منسوخ کرنے کا �
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "ہم نے <0>{0}</0> پر ایک تصدیقی کوڈ بھیجا ہے۔ اپنا ای میل پتہ تصدیق کرنے کے لیے نیچے کوڈ درج کریں۔"
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "ہتھیار"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -5114,10 +5047,6 @@ msgstr "ورلڈ سرور"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "ورلڈ سرور تک رسائی نہیں"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "یاؤ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
