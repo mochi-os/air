@@ -152,7 +152,7 @@ describe('the wiring', () => {
 
   it('settles the record when a mission starts and whenever the canvas is resized', () => {
     expect(engine).toMatch(
-      /if\(assets_ready\(\)\)\{ loading=false; pacing\.reset\(\);/
+      /if\(!warm_step\(\)\)\{ draw_loading\(\); __raf=requestAnimationFrame\(frame\); return; \}\n\t+loading=false; pacing\.reset\(\);/
     )
     expect(engine).toMatch(
       /function apply_size\(\)\{[^\n]*\n\tconst sharpen=[^\n]*\n\trenderer\.setSize\([^\n]*\); pacing\.reset\(\);/

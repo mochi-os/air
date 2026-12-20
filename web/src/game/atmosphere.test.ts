@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -744,13 +745,22 @@ describe("the sun's glint", () => {
     expect(engine).not.toMatch(/u_glint|glint\/\(1\.0\+0\.22\*glint\)/)
   })
 
+  // the ripples' texture as the engine bakes it
+  const detail = () => {
+    const THREE = { DataTexture: function (this: { image: { data: Uint8Array } }, data: Uint8Array) { this.image = { data } }, RGBAFormat: 0, RepeatWrapping: 0, LinearFilter: 0, LinearMipmapLinearFilter: 0 }
+    return (new Function('THREE', 'renderer', `${lift('build_water_detail')}\nreturn build_water_detail();`)(
+      THREE, { capabilities: { getMaxAnisotropy: () => 2 } }) as { image: { data: Uint8Array } }).image.data
+  }
+
+  it('bakes the ripples from their tables as a cosine or sine per wave per texel made them', () => {
+    // the digest of the texture made with Math.cos and Math.sin of each wave's phase at each texel
+    expect(createHash('sha256').update(detail()).digest('hex')).toBe('2988de75654a6ea6e9371350810ac65165e643169e787199f6c13c7e35b98576')
+  })
+
   it('scatters it into glitter without changing how much light there is', () => {
     // The ripples' variance is the baked texture's own, through the octave weights the slope uses.
     const baked = (() => {
-      const THREE = { DataTexture: function (this: { image: { data: Uint8Array } }, data: Uint8Array) { this.image = { data } }, RGBAFormat: 0, RepeatWrapping: 0, LinearFilter: 0, LinearMipmapLinearFilter: 0 }
-      const texture = new Function('THREE', 'renderer', `${lift('build_water_detail')}\nreturn build_water_detail();`)(
-        THREE, { capabilities: { getMaxAnisotropy: () => 2 } }) as { image: { data: Uint8Array } }
-      const data = texture.image.data, n = data.length / 4
+      const data = detail(), n = data.length / 4
       let sum = 0, square = 0
       for (let i = 0; i < n; i++)
         for (const k of [0, 1]) { const v = (data[i * 4 + k] / 255 - 0.5) * 2; sum += v; square += v * v }
@@ -781,8 +791,8 @@ describe("the sun's glint", () => {
         expect(Math.abs(sum / (n * n) - 1)).toBeLessThan(0.03)
       }
     }
-    // The bake alone is 3.4 s on an idle machine (512x512 texels of 204
-    // waves), so under a loaded full suite vitest's 5 s default is no margin.
+    // The glitter's sums take seconds, so under a loaded full suite vitest's
+    // 5 s default is no margin.
   }, 30000)
 })
 

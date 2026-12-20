@@ -790,7 +790,7 @@ describe('the cockpit pointer', () => {
     expect(rule).toBeGreaterThan(0)
     expect(source.indexOf('\tif(running && loading){')).toBeGreaterThan(rule) // the loading screen's frames return early, after the rule
     expect(source.match(/stage\.style\.cursor=/g)).toHaveLength(1)
-    expect(source).toMatch(/if\(assets_ready\(\)\)\{ loading=false; pacing\.reset\(\); pointer\.moved=-Infinity;/)
+    expect(source).toMatch(/if\(!warm_step\(\)\)\{ draw_loading\(\); __raf=requestAnimationFrame\(frame\); return; \}\n\t+loading=false; pacing\.reset\(\); pointer\.moved=-Infinity;/)
     expect(source).toMatch(/loading=!assets_ready\(\); loading_t0=performance\.now\(\); pointer\.moved=-Infinity;/)
     const route = readFileSync(process.env.AIR_ROUTE_SOURCE ?? fileURLToPath(new URL('../routes/index.tsx', import.meta.url)), 'utf8') // AIR_ROUTE_SOURCE: a negative control's scratch copy
     expect(route).toContain('<Suspense fallback={<Holding />}>') // the screen while the game's code loads
@@ -1172,6 +1172,18 @@ describe('the seat\'s height', () => {
     expect(start.stopped).toBe(true) // where the HUD was not yet fitted from
   })
 
+  // The cockpit pass runs the seat's motor after the camera is placed, so the camera stands the eye on the seat
+  // itself: the first frame after the cockpit loaded, at the design eye, was drawn a third of the rise low.
+  it('places the cockpit camera from the eye standing on the seat where it is, before the cockpit pass first runs it', () => {
+    const text = ts.transpileModule(seat, { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
+    const stood = new Function('PIT_NEW_POINTS', `${text}
+      const g={ userData:{ design:{ x:5, y:1.25 }, eye:{ x:5, y:1.25 } } }; seat_stand(g);
+      return { eye:g.userData.eye.y, rise:seat_rise(), lift:seat_lift };`)(points) as Record<string, number>
+    expect(stood.eye).toBeCloseTo(1.25 + stood.lift * stood.rise)
+    expect(stood.eye).toBeGreaterThan(1.25 + 0.02)
+    expect(source).toMatch(/\n\telse if\(cfg\.view==="cockpit"\)\{ seat_stand\(ownship\.group\);[^\n]*\n\t\tconst at=ownship\.group\.userData\.eye\|\|DESIGN_EYE;/)
+  })
+
   // The jet is readied to be drawn from its seat before the cockpit view first shows it, not on that view's first
   // frame, which compiling its programs, using each once and uploading its images stopped for seconds (#22). Its
   // cockpit's attaching marks it; it is readied once, on the first frame flown outside that view with its exterior
@@ -1179,19 +1191,22 @@ describe('the seat\'s height', () => {
   it('readies the jet for the cockpit view once, on its first frame flown outside it with its lights made', () => {
     expect(source).toMatch(/\n\tg\.userData\.pitnew=\[root\]; layer_own_group\(g\); airframe_show\(g,true\);\n\tpit_faces\(\); pit_glazing_attach\(g\); pit_new\.warm=true; \}\n/)
     expect(source).toMatch(/\n\tpit_ready\(pit\);\n\tcamera\.layers\.set\(0\); if\(!pit\) camera\.layers\.enable\(LAYER_OWN\); camera\.layers\.enable\(LAYER_PLUME\);\n/) // before the world's passes
-    const start = source.indexOf('\nfunction pit_ready(')
+    const start = source.indexOf('\nfunction pit_ready('), lit = source.indexOf('\nfunction pit_lit(')
     expect(start).toBeGreaterThan(0)
-    const text = ts.transpileModule(source.slice(start, source.indexOf('\n// ', start + 1)), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
+    expect(lit).toBeGreaterThan(start)
+    const text = ts.transpileModule(source.slice(start, source.indexOf('\n// ', lit)), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
     type State = { pit?: boolean; running?: boolean; exterior?: boolean; flood?: boolean; gun?: boolean; warm?: boolean; linking?: unknown[] }
     const ready = (o: State, frames = 1) => {
       const pit_new = { warm: o.warm ?? true, linking: o.linking ?? [] }, calls: string[] = []
       const ownship = { group: { userData: o.exterior === false ? {} : { exterior: {} } }, gun: o.gun === false ? undefined : {} }
+      const drawn = [{ maps: ['paint', 'panel'] }, { maps: ['panel'] }], renderer = { initTexture: (t: string) => calls.push(`upload ${t}`) }
       for (let i = 0; i < frames; i++)
-        new Function('pit_new', 'running', 'ownship', 'cockpit_flood', 'pit_warm', 'pit_link', `${text}; pit_ready(${!!o.pit});`)(
-          pit_new, o.running ?? true, ownship, o.flood === false ? null : {}, () => calls.push('warm'), () => calls.push('link'))
+        new Function('pit_new', 'running', 'ownship', 'cockpit_flood', 'pit_warm', 'pit_link', 'material_images', 'renderer', `${text}; pit_ready(${!!o.pit});`)(
+          pit_new, o.running ?? true, ownship, o.flood === false ? null : {}, () => { calls.push('warm'); return new Set(drawn) }, () => calls.push('link'),
+          (m: { maps: string[] }) => new Set(m.maps), renderer)
       return { calls, warm: pit_new.warm }
     }
-    expect(ready({}, 3)).toEqual({ calls: ['warm'], warm: false }) // once
+    expect(ready({}, 3)).toEqual({ calls: ['warm', 'upload paint', 'upload panel', 'upload panel'], warm: false }) // once, and the images of what it draws uploaded
     for (const o of [{ pit: true }, { running: false }, { exterior: false }, { flood: false }, { gun: false }, { warm: false }] as State[])
       expect(ready(o).calls, JSON.stringify(o)).toEqual([]) // in the view, paused, its exterior loading, its lights not made, or done
     expect(ready({ warm: false, linking: [{}] }).calls).toEqual(['link']) // its programs used as they finish linking
@@ -1216,7 +1231,8 @@ describe('the seat\'s height', () => {
       const flood = new THREE.PointLight(), gunlight = new THREE.PointLight(), emergency = new THREE.SpotLight()
       flood.layers.set(OWN); gunlight.layers.set(OWN); emergency.layers.enableAll()
       const mesh = (name: string, layers: number[], material: THREE.Material | THREE.Material[]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(), material); m.name = name; m.layers.disableAll(); for (const l of layers) m.layers.enable(l); return m }
-      const map = new THREE.Texture(), emissive = new THREE.Texture(), shared = new THREE.Texture(), rough = new THREE.Texture(), hot = new THREE.Texture()
+      const image = () => { const t = new THREE.Texture({ width: 1, height: 1 } as unknown as HTMLImageElement); t.needsUpdate = true; return t } // each with an image to upload
+      const map = image(), emissive = image(), shared = image(), rough = image(), hot = image()
       const exterior = new THREE.MeshStandardMaterial({ map }), stand = new THREE.MeshStandardMaterial({ map: rough }), pane = new THREE.MeshStandardMaterial(), burner = new THREE.MeshStandardMaterial({ map: hot })
       const panel = new THREE.MeshStandardMaterial({ emissiveMap: emissive }), seat = new THREE.MeshBasicMaterial({ map: shared }), lod = new THREE.MeshStandardMaterial(), world = new THREE.MeshStandardMaterial()
       const glass = new THREE.MeshStandardMaterial(), live = new THREE.ShaderMaterial(), glow = new THREE.MeshBasicMaterial()
@@ -1258,14 +1274,14 @@ describe('the seat\'s height', () => {
           programs.push({ name: `made${passes.length}` })
           return new Set(materials)
         },
-        initTexture: (t: unknown) => uploaded.push(t),
       }
       const pit_new = { root, linking: [] as unknown[] }, meter = { name: 'meter' } // the eye's meter's target (eye_view)
-      new Function('THREE', 'renderer', 'scene', 'ownship', 'pit_new', 'cockpit_cam', 'glare_view', 'sun', 'pit_sun', 'cfg', 'MIRRORS_OFF', 'mirror_live', 'mirror', 'mirror_targets', 'LAYER_MIRROR', 'mirror_face_material', 'sharp_stand', 'sharp', 'eye_view',
-        `${code}; pit_warm();`)(THREE, renderer, scene, { group: g }, pit_new, cockpit_cam, glare_view, sun, pit_sun, { shadows: o.shadows, effects_quality: 2 }, false,
+      const made = new Function('THREE', 'renderer', 'scene', 'ownship', 'pit_new', 'cockpit_cam', 'glare_view', 'sun', 'pit_sun', 'cfg', 'MIRRORS_OFF', 'mirror_live', 'mirror', 'mirror_targets', 'LAYER_MIRROR', 'mirror_face_material', 'sharp_stand', 'sharp', 'eye_view',
+        `${code}; return { drawn: pit_warm(), material_images };`)(THREE, renderer, scene, { group: g }, pit_new, cockpit_cam, glare_view, sun, pit_sun, { shadows: o.shadows, effects_quality: 2 }, false,
         (view: string, map: boolean, effects: number) => { log.push(`live ${view} ${map} ${effects}`); return true }, mirror, () => log.push('targets'), MIRROR,
-        (on: boolean) => { log.push(`faces ${on}`); face.material = on ? live : glass }, () => log.push(`stand ${passes.length}`), sharp, () => meter)
-      return { passes, log, renderer, held, given, scene, g, root, body, wing, nose, canopy, flame, lamp, glow, sun, pit_sun, sky, flood, gunlight, emergency, face, glass, live, exterior, panel, seat, marker, copier, cockpit_cam, glare_view, piece, jets, programs, pit_new, uploaded, meter, textures: [map, emissive, shared] }
+        (on: boolean) => { log.push(`faces ${on}`); face.material = on ? live : glass }, () => log.push(`stand ${passes.length}`), sharp, () => meter) as { drawn: Set<THREE.Material>; material_images: (m: THREE.Material) => Set<THREE.Texture> }
+      for (const m of made.drawn) uploaded.push(...made.material_images(m)) // as its caller uploads them
+      return { passes, log, renderer, held, given, scene, g, root, body, wing, nose, canopy, flame, lamp, glow, sun, pit_sun, sky, flood, gunlight, emergency, face, glass, live, exterior, panel, seat, marker, copier, cockpit_cam, glare_view, piece, jets, programs, pit_new, uploaded, meter, drawn: made.drawn, textures: [map, emissive, shared] }
     }
     for (const shadows of [true, false]) for (const mirrors of [true, false]) {
       const w = warm({ shadows, mirrors }), label = `shadows ${shadows} mirrors ${mirrors}`
@@ -1301,8 +1317,27 @@ describe('the seat\'s height', () => {
       expect(w.lamp.visible, label).toBe(false)
       expect([w.renderer.getRenderTarget(), w.renderer.clippingPlanes, w.renderer.autoClear], label).toEqual([w.held, w.given, true])
       expect(w.pit_new.linking.map((p) => (p as { name: string }).name), label).toEqual(w.programs.slice(1).map((p) => p.name)) // the programs it made, to be used once
+      expect(w.drawn, label).toEqual(new Set(w.passes.flatMap((p) => p.materials))) // the materials its passes draw
       expect(new Set(w.uploaded), label).toEqual(new Set(w.textures)) // the images of what it draws, not of what it hides
     }
+  })
+
+  // The images uploaded before the first frame draws are those three would upload: a material's maps and its
+  // uniforms' textures, once each has its image (a texture's version counts its updates); never a render target's,
+  // which three allocates as it draws into it, nor an image still decoding.
+  it('lists the images a material draws that three uploads', () => {
+    const start = source.indexOf('\nfunction material_images(')
+    expect(start).toBeGreaterThan(0)
+    const text = ts.transpileModule(source.slice(start, source.indexOf('\n// ', start + 1)), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
+    const images = new Function(`${text}; return material_images;`)() as (m: object) => Set<THREE.Texture>
+    const image = (picture: object = { width: 1, height: 1 }) => { const t = new THREE.Texture(picture as HTMLImageElement); t.needsUpdate = true; return t }
+    const map = image(), emissive = image(), uniform = image(), decoding = image({ width: 1, height: 1, complete: false }), decoded = image({ width: 1, height: 1, complete: true })
+    const empty = new THREE.Texture({ width: 1, height: 1 } as unknown as HTMLImageElement), target = new THREE.WebGLRenderTarget(1, 1).texture // an image never flagged for upload, which three leaves alone
+    target.needsUpdate = true
+    const standard = new THREE.MeshStandardMaterial({ map, emissiveMap: emissive, roughnessMap: empty, normalMap: decoding, aoMap: decoded })
+    expect(images(standard)).toEqual(new Set([map, emissive, decoded]))
+    const shader = new THREE.ShaderMaterial({ uniforms: { u_map: { value: uniform }, u_target: { value: target }, u_scale: { value: 2 }, u_none: { value: null } } })
+    expect(images(shader)).toEqual(new Set([uniform]))
   })
 
   // Each program the warm made is used once as it finishes linking, before a frame draws with it: its first use
@@ -1360,5 +1395,189 @@ describe('the seat\'s height', () => {
       }
     const bare = JSON.parse(JSON.stringify(points)); delete bare.cockpit.window
     expect(fit(0, bare).glass).toBeUndefined() // a cockpit without the build's window: no fit
+  })
+})
+
+// The flight's first frame is readied behind the loading screen, once every asset is in: its programs made in each
+// of its passes with their compiles and links held back, then each loading frame spends WARM_BUDGET compiling,
+// linking and using them one at a time, then uploading their images. Left to the first frame, the work held the
+// game for 6-13 s on the loading screen; issued at once, the links ran one after another all the same and their
+// first use waited 3.6 s for all of them.
+describe('the flight\'s first frame, readied behind the loading screen', () => {
+  const heads = ['\n// ', '\nfunction ', '\nconst ', '\nif(']
+  const lift = (name: string) => {
+    const start = source.indexOf(`\nfunction ${name}(`)
+    expect(start, name).toBeGreaterThan(0)
+    const end = Math.min(...heads.map((h) => { const at = source.indexOf(h, start + 1); return at < 0 ? Infinity : at }))
+    return ts.transpileModule(source.slice(start, end), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
+  }
+  const budget = Number(/\nconst WARM_BUDGET=(\d+);/.exec(source)?.[1])
+  const fresh = () => ({ begun: false, programs: [] as unknown[], images: [] as unknown[], total: 0 })
+
+  it('holds back the compiles, links and shader deletions of the programs it makes, and issues each program\'s at its first use in three\'s order', () => {
+    class Context { log: string[] = []
+      compileShader(s: string) { this.log.push(`compile ${s}`) }
+      attachShader(p: string, s: string) { this.log.push(`attach ${p} ${s}`) }
+      linkProgram(p: string) { this.log.push(`link ${p}`) }
+      deleteShader(s: string) { this.log.push(`delete ${s}`) } }
+    type Program = { program: string; getUniforms: () => unknown; getAttributes: () => unknown; isReady: () => unknown; destroy: () => unknown }
+    const gl = new Context(), programs: Program[] = []
+    const build = (n: number) => { // as three's WebGLShader and WebGLProgram make one
+      gl.compileShader(`v${n}`); gl.compileShader(`f${n}`); gl.attachShader(`p${n}`, `v${n}`); gl.attachShader(`p${n}`, `f${n}`); gl.linkProgram(`p${n}`); gl.deleteShader(`v${n}`); gl.deleteShader(`f${n}`)
+      const program = { program: `p${n}`, getUniforms() { gl.log.push(`uniforms p${n}`); return `u${n}` }, getAttributes() { gl.log.push(`attributes p${n}`) }, isReady() { gl.log.push(`ready p${n}`); return true }, destroy() { gl.log.push(`destroy p${n}`) } }
+      programs.push(program); return program
+    }
+    programs.push({ program: 'old', getUniforms: () => 0, getAttributes: () => 0, isReady: () => true, destroy: () => 0 })
+    const renderer = { getContext: () => gl, info: { programs } }
+    const hold = new Function('renderer', `${lift('warm_hold')}; return warm_hold;`)(renderer) as (make: () => void) => Program[]
+    const made = hold(() => { build(1); build(2); build(3); gl.deleteShader('loose') })
+    expect(made.map((p) => p.program)).toEqual(['p1', 'p2', 'p3']) // those it made, not those before
+    expect(gl.log).toEqual(['attach p1 v1', 'attach p1 f1', 'attach p2 v2', 'attach p2 f2', 'attach p3 v3', 'attach p3 f3', 'delete loose']) // nothing compiled, linked or deleted of theirs
+    for (const k of ['compileShader', 'attachShader', 'linkProgram', 'deleteShader']) expect(Object.prototype.hasOwnProperty.call(gl, k), k).toBe(false) // the context as it was
+    gl.log = []
+    expect(made[0].getUniforms()).toBe('u1')
+    made[0].getAttributes()
+    expect(gl.log).toEqual(['compile v1', 'compile f1', 'link p1', 'delete v1', 'delete f1', 'uniforms p1', 'attributes p1']) // issued once, before its first use
+    gl.log = []
+    made[1].isReady()
+    expect(gl.log).toEqual(['compile v2', 'compile f2', 'link p2', 'delete v2', 'delete f2', 'ready p2']) // or its readiness asked
+    gl.log = []
+    made[2].destroy(); made[0].destroy()
+    expect(gl.log).toEqual(['delete v3', 'delete f3', 'destroy p3', 'destroy p1']) // let go of unused, its shaders go with it
+    const own = function (this: Context, p: string) { this.log.push(`own link ${p}`) } // a context whose method is its own
+    ;(gl as unknown as Record<string, unknown>).linkProgram = own
+    expect(() => hold(() => { build(4); throw new Error('pass') })).toThrow('pass')
+    expect((gl as unknown as Record<string, unknown>).linkProgram).toBe(own)
+    expect(Object.prototype.hasOwnProperty.call(gl, 'compileShader')).toBe(false)
+    gl.log = []
+    programs.find((p) => p.program === 'p4')?.getUniforms()
+    expect(gl.log).toEqual(['compile v4', 'compile f4', 'own link p4', 'delete v4', 'delete f4', 'uniforms p4']) // one made before a throw is issued at its use all the same
+  })
+
+  it('spends a loading frame\'s budget on the programs one at a time, one past the budget, then on the images', () => {
+    let now = 0, lost = false
+    const used: string[] = []
+    const program = (name: string, ms: number) => ({ name, getUniforms: () => { used.push(`${name} uniforms`); now += ms }, getAttributes: () => used.push(`${name} attributes`) })
+    const live: unknown[] = []
+    const renderer = { info: { programs: live }, getContext: () => ({ isContextLost: () => lost }), initTexture: (t: { name: string; ms: number }) => { used.push(`upload ${t.name}`); now += t.ms } }
+    const warm = fresh()
+    const step = new Function('performance', 'renderer', 'warm', 'WARM_BUDGET', `${lift('warm_step')}; return warm_step;`)({ now: () => now }, renderer, warm, budget) as () => boolean
+    const a = program('a', budget * 0.4), b = program('b', budget * 0.4), c = program('c', budget * 0.4), d = program('d', budget * 5), gone = program('gone', 0), e = program('e', 1)
+    live.push(a, b, c, d, e)
+    warm.programs = [a, b, c, gone, d, e]
+    warm.images = [{ name: 'paint', ms: budget * 2 }, { name: 'panel', ms: 1 }]
+    expect(step()).toBe(false)
+    expect(used).toEqual(['a uniforms', 'a attributes', 'b uniforms', 'b attributes', 'c uniforms', 'c attributes']) // the third past the budget, and no more
+    used.length = 0
+    expect(step()).toBe(false)
+    expect(used).toEqual(['d uniforms', 'd attributes']) // one let go of passed over; one however long it takes
+    used.length = 0
+    expect(step()).toBe(false)
+    expect(used).toEqual(['e uniforms', 'e attributes', 'upload paint']) // the images once the programs are done
+    used.length = 0
+    expect(step()).toBe(true)
+    expect(used).toEqual(['upload panel'])
+    used.length = 0
+    expect(step()).toBe(true) // nothing left
+    expect(used).toEqual([])
+    warm.programs = [program('h', budget), program('i', 1)]; live.push(...warm.programs)
+    expect(step()).toBe(false) // programs left with no images to follow
+    expect(step()).toBe(true)
+    used.length = 0
+    warm.programs = [program('f', 1), program('g', 1)]; live.push(...warm.programs)
+    lost = true
+    expect(step()).toBe(true) // a lost context links nothing
+    expect(used).toEqual([])
+  })
+
+  it('makes the programs of every pass the world draws in the first frame, from the eye on its layers', () => {
+    const OWN = Number(/\nconst LAYER_OWN=(\d+);/.exec(source)?.[1]), PLUME = Number(/\nconst LAYER_PLUME=(\d+);/.exec(source)?.[1]), PIT = 5
+    const passes = (o: { view: string; map?: boolean; clouds?: boolean; mirrors?: boolean }) => {
+      const scene = new THREE.Scene(), sun = new THREE.DirectionalLight()
+      sun.layers.enableAll()
+      const mesh = (name: string, layer: number, visible = true) => { const m = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial()); m.name = name; m.layers.set(layer); m.visible = visible; return m }
+      const hidden = new THREE.Group(); hidden.visible = false; hidden.add(mesh('under hidden', 0))
+      scene.add(sun, mesh('world', 0), mesh('hidden', 0, false), mesh('jet', OWN), mesh('plume', PLUME), mesh('cockpit', PIT), hidden)
+      const camera = new THREE.PerspectiveCamera(); camera.layers.set(7)
+      const pit_blank = new THREE.Scene(), frame_target = { name: 'frame' }, held = { name: 'held' }, planes = [new THREE.Plane()], log: string[] = []
+      const fs_scene = new THREE.Scene(), acc_scene = new THREE.Scene(), comp_scene = new THREE.Scene(), fs_cam = new THREE.Camera(), rt_march = { name: 'march' }, rt_hist = [{ name: 'history' }]
+      for (const [s, name] of [[fs_scene, 'march'], [acc_scene, 'history'], [comp_scene, 'blend']] as const) s.add(mesh(name, 0))
+      const mirror = { pieces: o.mirrors ? [{}] : [], camera: new THREE.PerspectiveCamera(), world: { name: 'mirror world' } }
+      mirror.camera.layers.set(PIT)
+      type Pass = { into: unknown; view: unknown; layers: number; planes: number; clear: boolean; meshes: string[]; lights: number }
+      const made: Pass[] = []
+      let into: unknown = held, cut = -1
+      const renderer = {
+        clippingPlanes: planes, autoClear: true,
+        getRenderTarget: () => into, setRenderTarget: (t: unknown) => { into = t },
+        render: (s: THREE.Scene) => { expect(s).toBe(pit_blank); cut = renderer.clippingPlanes.length },
+        compile: (object: THREE.Object3D, view: THREE.Camera, lit: THREE.Object3D | null) => {
+          const meshes: string[] = [], materials: THREE.Material[] = []
+          let lights = 0
+          const gather = (x: THREE.Object3D) => x.traverseVisible((l) => { if ((l as THREE.Light).isLight && l.layers.test(view.layers)) lights++ })
+          if (lit) gather(lit)
+          if (lit !== object) gather(object)
+          object.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh) { meshes.push(m.name); materials.push(m.material as THREE.Material) } })
+          made.push({ into, view, layers: view.layers.mask, planes: cut, clear: renderer.autoClear, meshes, lights })
+          return new Set(materials)
+        },
+      }
+      const drawn = new Set<THREE.Material>()
+      new Function('renderer', 'scene', 'camera', 'cfg', 'map_on', 'LAYER_OWN', 'LAYER_PLUME', 'pit_blank', 'frame_target', 'cloud_active', 'size_rt', 'fs_scene', 'fs_cam', 'rt_march', 'acc_scene', 'rt_hist', 'comp_scene', 'MIRRORS_OFF', 'mirror_live', 'mirror', 'mirror_targets',
+        `${lift('warm_programs')}; return warm_programs;`)(
+        renderer, scene, camera, { view: o.view, effects_quality: 2 }, !!o.map, OWN, PLUME, pit_blank, frame_target, () => !!o.clouds, () => log.push('size'), fs_scene, fs_cam, rt_march, acc_scene, rt_hist, comp_scene, false,
+        (view: string, map: boolean) => { log.push(`live ${view} ${map}`); return true }, mirror, () => log.push('targets'))(drawn)
+      return { made, log, drawn, camera, renderer, held, planes, frame_target, fs_cam, rt_march, rt_hist, mirror }
+    }
+    const hud = passes({ view: 'hud' })
+    expect(hud.made.map((p) => [p.into, p.view, p.layers, p.planes, p.clear, p.meshes, p.lights])).toEqual([
+      [hud.frame_target, hud.camera, 1 | (1 << OWN) | (1 << PLUME), 0, false, ['world', 'jet', 'plume'], 1]]) // onto the screen on the eye's layers, what it shows, the sun gathered once
+    expect(hud.drawn.size).toBe(3)
+    expect([hud.camera.layers.mask, hud.renderer.getRenderTarget(), hud.renderer.clippingPlanes, hud.renderer.autoClear]).toEqual([1 << 7, hud.held, hud.planes, true]) // all put back
+    const pit = passes({ view: 'cockpit', mirrors: true })
+    expect(pit.made.map((p) => [p.into, p.view, p.layers, p.meshes])).toEqual([
+      [pit.frame_target, pit.camera, 1 | (1 << PLUME), ['world', 'plume']], // the jet left to the cockpit's own passes (pit_warm)
+      [pit.mirror.world, pit.mirror.camera, 1, ['world']]]) // and the mirrors' world
+    expect(pit.log).toEqual(['live cockpit false', 'targets'])
+    expect(passes({ view: 'cockpit', mirrors: false }).made).toHaveLength(1)
+    expect(passes({ view: 'cockpit', map: true, mirrors: true }).made.map((p) => p.layers)).toEqual([1 | (1 << OWN) | (1 << PLUME)]) // the map shows the jet, and no mirrors
+    const clouds = passes({ view: 'hud', clouds: true })
+    expect(clouds.made.slice(1).map((p) => [p.into, p.view, p.meshes, p.lights])).toEqual([
+      [clouds.rt_march, clouds.fs_cam, ['march'], 0], [clouds.rt_hist[0], clouds.fs_cam, ['history'], 0], [clouds.frame_target, clouds.fs_cam, ['blend'], 0]]) // the clouds' march, history and blend
+    expect(clouds.log).toEqual(['size'])
+  })
+
+  it('readies the first frame as it will be drawn, and lists the images of what it draws', () => {
+    const log: string[] = [], warm = fresh()
+    const material = (name: string) => ({ name })
+    const run = (o: { pit: boolean; lit: boolean }) => {
+      log.length = 0
+      const pit_new = { warm: o.pit }
+      new Function('warm', 'update_aircraft_lights', 'gun_rig', 'ownship', 'update_camera', 'warm_hold', 'warm_programs', 'pit_new', 'pit_lit', 'pit_warm', 'material_images', `${lift('warm_begin')}; warm_begin();`)(
+        warm, () => log.push('lights'), (o: unknown) => log.push(`gun ${o === 'ownship'}`), 'ownship', (dt: number) => log.push(`camera ${dt}`),
+        (make: () => void) => { log.push('hold'); make(); log.push('held'); return ['p1', 'p2'] },
+        (drawn: Set<unknown>) => { log.push('world'); drawn.add(material('sea')); drawn.add(material('deck')) },
+        pit_new, () => o.lit, () => { log.push('pit'); return new Set([material('panel')]) },
+        (m: { name: string }) => new Set(m.name === 'sea' ? ['ripples'] : m.name === 'deck' ? ['deck', 'ripples'] : ['panel']))
+      return pit_new
+    }
+    expect(run({ pit: true, lit: true }).warm).toBe(false)
+    expect(log).toEqual(['lights', 'gun true', 'camera 0', 'hold', 'world', 'pit', 'held']) // the lights made and the eye placed before any program
+    expect([warm.begun, warm.programs, warm.images, warm.total]).toEqual([true, ['p1', 'p2'], ['ripples', 'deck', 'panel'], 5]) // each image once
+    expect(run({ pit: true, lit: false }).warm).toBe(true) // the cockpit left for pit_ready once its lights are made
+    expect(log).not.toContain('pit')
+    run({ pit: false, lit: true })
+    expect(log).not.toContain('pit')
+    expect(warm.images).toEqual(['ripples', 'deck'])
+    const percent = new Function('warm', `${lift('warm_percent')}; return warm_percent();`)
+    expect(percent({ total: 0, programs: [], images: [] })).toBe(0)
+    expect(percent({ total: 8, programs: [1, 2], images: [1, 2, 3] })).toBe(37)
+    expect(percent({ total: 8, programs: [], images: [] })).toBe(100)
+  })
+
+  it('opens the flight on the step the readying finishes in, dialling the server once it begins', () => {
+    expect(source).toMatch(/\n\t\tif\(warm\.begun\|\|assets_ready\(\)\)\{\n\t\t\tif\(!warm\.begun\)\{ try\{ warm_begin\(\); \}\n\t\t\t\tcatch\(e\)\{ console\.error\([^\n]*\); warm\.programs=\[\]; warm\.images=\[\]; \}[^\n]*\n\t\t\t\tif\(MULTIPLAYER && !net\) net_connect\(\); \}[^\n]*\n\t\t\tif\(!warm_step\(\)\)\{ draw_loading\(\); __raf=requestAnimationFrame\(frame\); return; \}\n\t\t\tloading=false;/)
+    expect(source).toMatch(/loading=!assets_ready\(\); loading_t0=performance\.now\(\); pointer\.moved=-Infinity; warm\.begun=false;/) // each mission readies its own
+    expect(source).toMatch(/\n\tconst percent=warm\.begun\?warm_percent\(\):load_progress\(\)\.percent;/) // the downloads, then the readying
   })
 })

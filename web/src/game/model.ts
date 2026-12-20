@@ -184,6 +184,27 @@ export function once<T>(
   }
 }
 
+// transcoder makes the KTX2 transcoder for a renderer, transcoding to BC7
+// wherever the GPU takes it. A GPU that offers BC7 decodes it itself, while
+// ETC2 (in every OpenGL ES 3 context) and ASTC are often decompressed on the
+// CPU as they upload, and held uncompressed: on an Intel Lunar Lake under Mesa
+// a 4096 texel square texture took 230-515 ms to upload in ASTC, 13-49 ms in
+// BC7. three ranks ASTC above BC7 for UASTC, and ETC2 above it for ETC1S.
+export function transcoder(renderer: THREE.WebGLRenderer): KTX2Loader {
+  const loader = new KTX2Loader()
+    .setTranscoderPath('basis/')
+    .detectSupport(renderer)
+  const config = (
+    loader as unknown as { workerConfig: Record<string, boolean> }
+  ).workerConfig
+  if (config.bptcSupported) {
+    config.astcSupported = false
+    config.etc2Supported = false
+    config.etc1Supported = false
+  }
+  return loader
+}
+
 async function decode(
   ktx2: KTX2Loader,
   src: Source,
@@ -613,9 +634,7 @@ export async function load(
   const captured = textures(parts)
   strip(parts.json)
   const gltf = await parse(repack(parts.json, parts.bin))
-  const ktx2 = new KTX2Loader()
-    .setTranscoderPath('basis/')
-    .detectSupport(renderer)
+  const ktx2 = transcoder(renderer)
   const anisotropy = renderer.capabilities.getMaxAnisotropy()
   const decoding = once((source: Source) =>
     decode(ktx2, source, true, anisotropy)

@@ -4,7 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { ADAPTATION, cover, COVER, covered, finish, glass, glaze, glazed, GLASS, lined, once, pane, SHEEN, sky, textures, through, type Source } from './model'
+import { ADAPTATION, cover, COVER, covered, finish, glass, glaze, glazed, GLASS, lined, once, pane, SHEEN, sky, textures, through, transcoder, type Source } from './model'
 
 function material(name: string): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ metalness: 0.5, roughness: 0.4 })
@@ -490,5 +490,27 @@ describe('cover', () => {
     ray.layers.enableAll()
     const hits = ray.intersectObject(face, true)
     expect(hits.map((h) => h.object.name)).toEqual([face.name])
+  })
+})
+
+describe('transcoder', () => {
+  // a renderer offering these compressed texture extensions
+  const renderer = (offered: string[]) =>
+    ({ extensions: { has: (name: string) => offered.includes(name) }, capabilities: { isWebGL2: true } }) as unknown as THREE.WebGLRenderer
+  const config = (offered: string[]) => {
+    const made = transcoder(renderer(offered)), held = (made as unknown as { workerConfig: Record<string, boolean> }).workerConfig
+    made.dispose()
+    return held
+  }
+  const ALL = ['WEBGL_compressed_texture_astc', 'WEBGL_compressed_texture_etc', 'WEBGL_compressed_texture_etc1', 'EXT_texture_compression_bptc', 'WEBGL_compressed_texture_s3tc']
+
+  it('transcodes to BC7 where the GPU takes it, never to ASTC or ETC there', () => {
+    const c = config(ALL)
+    expect([c.bptcSupported, c.astcSupported, c.etc2Supported, c.etc1Supported, c.dxtSupported]).toEqual([true, false, false, false, true])
+  })
+
+  it('leaves ASTC and ETC to a GPU without BC7', () => {
+    const c = config(ALL.filter((name) => name !== 'EXT_texture_compression_bptc'))
+    expect([c.bptcSupported, c.astcSupported, c.etc2Supported]).toEqual([false, true, true])
   })
 })
