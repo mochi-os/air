@@ -27,7 +27,7 @@
 # the tests' probes; --bakes FILE keeps the bakes for a look at the paint
 # without Blender.
 #
-# usage: blender -b --factory-startup --python-exit-code 1 -P build.py -- BOMB OUT.glb OUT.json [--draft] [--cache DIR] [--facts FILE] [--whole] [--bakes FILE]   (BOMB: blu111, bsu86, blu110 or blu117)
+# usage: blender -b --factory-startup --python-exit-code 1 -P build.py -- BOMB OUT.glb OUT.json [--draft] [--cache DIR] [--facts FILE] [--whole] [--bakes FILE]   (BOMB: blu111, bsu86, gbu38, blu110 or blu117)
 import json, math, sys, tempfile
 from pathlib import Path
 
@@ -249,11 +249,15 @@ def revolved(rings, rolls=None, front=True, back=True):
 def case():
 	# The case: its measured profile from the nose face to the fin's skirt,
 	# on a monotone cubic through the knots; the nose face a flat annulus
-	# into the nose well, closed under the sensor's collar
+	# into the nose well, closed under the sensor's collar. A layout's "end"
+	# cuts it short where a kit's shroud takes over, closed flat there
 	profile = LAYOUT["profile"]
 	radius = monotone(profile)
 	cuts = [s for band in LAYOUT.get("bands", []) for s in band["station"]] + LUGS + [CHARGING]
 	rings = [(s, radius(s)) for s in stations(profile, cuts)]
+	end = LAYOUT.get("end")
+	if end is not None:
+		rings = [(s, r) for s, r in rings if s < end - 1e-6] + [(end, radius(end))]
 	well = LAYOUT["sensor"]["well"]
 	return revolved([(profile[0][0], well)] + rings)
 
@@ -777,6 +781,204 @@ def tube(path, radius, sides=8):
 	return vertices, faces
 
 
+def peg(centre, direction, radius, length, sides=12):
+	# A round post from `centre` (Blender's axes) `length` inches along
+	# `direction`, `radius` inches round
+	axis = direction.normalized()
+	side = axis.orthogonal().normalized()
+	other = axis.cross(side)
+	ring = [side * math.cos(2 * math.pi * i / sides) + other * math.sin(2 * math.pi * i / sides) for i in range(sides)]
+	vertices = [centre + axis * z * INCH + v * radius * INCH for z in (0.0, length) for v in ring]
+	n = sides
+	faces = [tuple(reversed(range(n))), tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+	return vertices, faces
+
+
+def outward(roll):
+	# The radial at `roll` (Blender's axes)
+	a = math.radians(roll)
+	return Vector((0, -math.sin(a), math.cos(a)))
+
+
+def inset(outline, widths):
+	# A planform's outline moved in by each edge's own width (edge i runs from
+	# corner i to corner i + 1), its corners where the moved edges meet
+	n = len(outline)
+	middle = Vector((sum(p[0] for p in outline) / n, sum(p[1] for p in outline) / n))
+	lines = []
+	for i in range(n):
+		a, b = Vector(outline[i]), Vector(outline[(i + 1) % n])
+		normal = Vector((-(b - a).y, (b - a).x)).normalized()
+		if normal.dot(middle - a) < 0:
+			normal = -normal
+		lines.append((a + normal * widths[i], b - a))
+	out = []
+	for i in range(n):
+		(p, d), (q, e) = lines[i - 1], lines[i]
+		t = ((q - p).x * e.y - (q - p).y * e.x) / (d.x * e.y - d.y * e.x)
+		out.append(p + d * t)
+	return out
+
+
+def bevelled(outline, roll, thickness, bevel, edge):
+	# A fin's plate in the plane through the axis at `roll`: its planform
+	# (station, inches off the axis; the root edge last, from the trailing
+	# edge's foot back to the leading edge's) `thickness` across, its other
+	# edges bevelled down to `edge` over `bevel` inches
+	n = len(outline)
+	inner = inset(outline, [bevel] * (n - 1) + [0.0])
+	normal = turning(roll)
+	loops = []
+	for ring, half in ((outline, edge / 2), (inner, thickness / 2)):
+		for side in (1, -1):
+			loops.append([point(p[0], p[1], roll) + normal * side * half * INCH for p in ring])
+	vertices = [v for loop in loops for v in loop]
+	o_up, o_down, i_up, i_down = (range(k * n, (k + 1) * n) for k in range(4))
+	o_up, o_down, i_up, i_down = list(o_up), list(o_down), list(i_up), list(i_down)
+	faces = [tuple(i_up), tuple(reversed(i_down))]
+	for i in range(n):
+		j = (i + 1) % n
+		faces += [(o_up[i], o_up[j], i_up[j], i_up[i]), (i_down[i], i_down[j], o_down[j], o_down[i]), (o_down[i], o_down[j], o_up[j], o_up[i])]
+	return vertices, faces
+
+
+def guided():
+	# The JDAM tail kit: its shroud and cone on the measured profile with the
+	# screws round its forward edge and its joint, the tube's dark cap, the
+	# four fins with their clamp plates, and on top the umbilical connector's
+	# plate on a block, the connector and its cap's holder
+	spec = LAYOUT["fin"]["tail"]
+	radius = monotone(spec["profile"])
+	pieces = [revolved([(s, radius(s)) for s in stations(spec["profile"], [spec["joint"]["station"]])]) + ("fin",)]
+	cap = spec["cap"]
+	dome = [(cap["tube"] + (cap["back"] - cap["tube"]) * math.sin(math.radians(a)), cap["radius"] * math.cos(math.radians(a))) for a in range(0, 91, 15)]
+	pieces.append(revolved([(cap["front"], cap["radius"])] + dome) + ("cap",))
+	for ring, aft in ((spec["edge"], 0.0), (spec["joint"], spec["joint"]["aft"])):
+		s = ring["station"] + aft
+		for k in range(ring["screws"]):
+			roll = ring["roll"] + 360 * k / ring["screws"]
+			pieces.append(peg(point(s, radius(s) - 0.05, roll), outward(roll), ring["radius"], ring["height"] + 0.05) + ("metal",))
+	fins, clamp = spec["fins"], spec["clamps"]
+	for roll in fins["rolls"]:
+		pieces.append(bevelled(fins["outline"], roll, fins["thickness"], fins["bevel"], fins["edge"]) + ("fin",))
+		low = radius(clamp["station"]) - 0.05
+		for side in (1, -1):
+			normal = turning(roll) * side
+			corners = [(clamp["station"] - clamp["length"] / 2, low), (clamp["station"] + clamp["length"] / 2, low), (clamp["station"] + clamp["length"] / 2, low + clamp["height"]), (clamp["station"] - clamp["length"] / 2, low + clamp["height"])]
+			base = [point(s, r, roll) + normal * fins["thickness"] / 2 * INCH for s, r in corners]
+			pieces.append(plate(base, None, normal, clamp["thickness"]) + ("metal",))
+			for ds in (-0.25, 0.25):
+				for dr in (0.25, 0.6):
+					centre = point(clamp["station"] + ds, low + dr, roll) + normal * (fins["thickness"] / 2 + clamp["thickness"]) * INCH
+					pieces.append(peg(centre, normal, clamp["bolts"], 0.06, 8) + ("metal",))
+	p = spec["plate"]
+	outline = [at(s, a, p["bottom"], 0) for s, a in rounded(p["front"], p["back"], -p["width"] / 2, p["width"] / 2, p["corner"])]
+	pieces.append(plate(outline, None, outward(0), p["thickness"]) + ("fin",))
+	top = radius(p["front"] + 1.0)
+	block = [at(s, a, top - 0.3, 0) for s, a in rounded(spec["profile"][0][0] + 0.3, p["back"] - 0.5, -p["width"] / 2 + 0.4, p["width"] / 2 - 0.4, 0.3)]
+	pieces.append(plate(block, None, outward(0), p["bottom"] - top + 0.3) + ("fin",))
+	for part in (spec["connector"], spec["holder"]):
+		base = p["bottom"] + p["thickness"] - 0.02
+		pieces.append(peg(at(part["station"], 0, base, 0), outward(0), part["radius"], part["top"] - base, 20) + ("brass",))
+	label = spec["label"]
+	pieces.append(shell(label["front"], label["back"], -0.01, label["thickness"] + 0.01, [], 0.5, 3.0, radius, label["rolls"]) + ("label",))
+	return pieces
+
+
+def shell(front, back, lift, thickness, windows, step=0.2, turn=2.0, skin=None, rolls=None):
+	# A sheet laid `lift` inches off a skin (the case's, or `skin`, a radius by
+	# station) from `front` to `back`, `thickness` thick, with windows cut
+	# through it: each (station from, to, roll from, to, corner inches), on
+	# the right and mirrored on the left. A grid of cells, those whose middles
+	# lie in a window left out, the window's edge vertices drawn onto its
+	# round-cornered outline. `rolls` (from, to) makes it a patch, not a ring
+	RADIUS_AT = skin or globals()["RADIUS_AT"]
+	if rolls:
+		turn = (rolls[1] - rolls[0]) / max(1, round((rolls[1] - rolls[0]) / turn))
+	columns = int(round((rolls[1] - rolls[0] if rolls else 360) / turn))
+	rows = max(1, int(round((back - front) / step)))
+	at_station = [front + (back - front) * k / rows for k in range(rows + 1)]
+	ring = not rolls
+	rolls = [(rolls[0] if rolls else 0.0) + turn * i for i in range(columns + (0 if ring else 1))]
+	cut = [w for w in windows] + [(w[0], w[1], -w[3], -w[2], w[4]) for w in windows]
+	wrap = (lambda i: i % columns) if ring else (lambda i: i)
+	exists = (lambda k, i: 0 <= k < rows and (ring or 0 <= i < columns))
+
+	def distance(s, roll, w):
+		# inches outside window w (negative inside), on the sheet unrolled
+		r = RADIUS_AT(s) + lift
+		cs, ca = (w[0] + w[1]) / 2, math.radians((w[2] + w[3]) / 2) * r
+		hs, ha = (w[1] - w[0]) / 2, math.radians(w[3] - w[2]) / 2 * r
+		a = math.radians((roll + 180) % 360 - 180) * r
+		qx, qy = abs(s - cs) - (hs - w[4]), abs(a - ca) - (ha - w[4])
+		return math.hypot(max(qx, 0), max(qy, 0)) + min(max(qx, qy), 0) - w[4]
+
+	def inside(s, roll):
+		return any(distance(s, roll, w) < 0 for w in cut)
+
+	kept = {(k, i) for k in range(rows) for i in range(columns) if not inside((at_station[k] + at_station[k + 1]) / 2, rolls[i] + turn / 2)}
+	edge = set()
+	for k, i in kept:
+		for dk, di, corners in ((-1, 0, ((0, 0), (0, 1))), (1, 0, ((1, 0), (1, 1))), (0, -1, ((0, 0), (1, 0))), (0, 1, ((0, 1), (1, 1)))):
+			if (k + dk, wrap(i + di)) not in kept and exists(k + dk, i + di):
+				edge |= {(k + a, wrap(i + b)) for a, b in corners}
+	place = {}
+	for k in range(rows + 1):
+		for i in range(len(rolls)):
+			s, roll = at_station[k], rolls[i]
+			if (k, i) in edge:
+				# drawn onto the nearest window's outline, along its gradient
+				w = min(cut, key=lambda w: abs(distance(s, roll, w)))
+				for _ in range(4):
+					d = distance(s, roll, w)
+					r = RADIUS_AT(s) + lift
+					gs = (distance(s + 0.01, roll, w) - distance(s - 0.01, roll, w)) / 0.02
+					ga = (distance(s, roll + math.degrees(0.01 / r), w) - distance(s, roll - math.degrees(0.01 / r), w)) / 0.02
+					g = gs * gs + ga * ga
+					if g < 1e-9:
+						break
+					s, roll = s - d * gs / g, roll - math.degrees(d * ga / g / r)
+				s = min(max(s, front), back)
+			place[(k, i)] = (s, roll)
+	vertices, index = [], {}
+	for key, (s, roll) in place.items():
+		index[key] = len(vertices)
+		vertices += [point(s, RADIUS_AT(s) + lift, roll), point(s, RADIUS_AT(s) + lift + thickness, roll)]
+	faces = []
+	for k, i in kept:
+		a, b, c, d = index[(k, i)], index[(k, wrap(i + 1))], index[(k + 1, wrap(i + 1))], index[(k + 1, i)]
+		faces += [(a + 1, b + 1, c + 1, d + 1), (d, c, b, a)]
+		for (dk, di), (p, q) in (((-1, 0), (a, b)), ((1, 0), (c, d)), ((0, -1), (d, a)), ((0, 1), (b, c))):
+			if (k + dk, wrap(i + di)) not in kept:
+				faces.append((p, q, q + 1, p + 1))
+	return vertices, faces
+
+
+def strakes():
+	# The strake kit on the nose: its two saddles as one windowed sheet, the
+	# strakes standing out along their middles, the straps round them and
+	# their latches
+	spec = LAYOUT["strakes"]
+	top = lambda s: RADIUS_AT(s) + spec["lift"] + spec["thickness"]
+	pieces = [shell(spec["front"], spec["back"], spec["lift"], spec["thickness"], spec["windows"]) + ("fin",)]
+	k = spec["strakes"]
+	for roll in k["rolls"]:
+		ramp = [k["front"] + (k["full"] - k["front"]) * t / 4 for t in range(5)]
+		outer = [(s, top(s) + k["height"] * (s - k["front"]) / (k["full"] - k["front"])) for s in ramp] + [(s, top(s) + k["height"]) for s in stations([[k["full"], 0], [k["back"], 0]], step=1.0)[1:]]
+		inner = [(s, top(s) - 0.03) for s, _ in reversed(outer)]
+		pieces.append(slab(outer + inner, k["thickness"], roll) + ("fin",))
+	straps, latch = spec["straps"], spec["latches"]
+	for s in straps["stations"]:
+		a, b = s - straps["width"] / 2, s + straps["width"] / 2
+		r = max(top(a), top(b))
+		pieces.append(revolved([(a, r - 0.02), (a, r + straps["thickness"]), (b, r + straps["thickness"]), (b, r - 0.02), (a, r - 0.02)], front=False, back=False) + ("strap",))
+		for roll in latch["rolls"]:
+			outline = rounded(s - latch["width"] / 2, s + latch["width"] / 2, -latch["length"] / 2, latch["length"] / 2, 0.08, 2)
+			pieces.append(pad(outline, r, r + latch["height"], roll) + ("strap",))
+			pieces.append(peg(point(s, r + latch["height"] / 2, roll) - turning(roll) * (latch["length"] / 2 + 0.3) * INCH, turning(roll), latch["bolt"], latch["length"] + 0.6, 8) + ("metal",))
+	return pieces
+
+
 def hung():
 	# What stays with the jet: the arming wire, the switch's cable and its
 	# lanyard, each a tube along its path
@@ -795,6 +997,8 @@ def skins():
 	# The skins laid out unrolled: each node's body of revolution and its
 	# profile's radius, a face on it when it faces out from the axis and lies
 	# on the profile
+	if "tail" in LAYOUT["fin"]:
+		return {"body": RADIUS_AT, "fin": monotone(LAYOUT["fin"]["tail"]["profile"])}
 	if "cone" not in LAYOUT["fin"]:
 		return {"body": RADIUS_AT}   # the retarding tail is flat plate, projected as it lies
 	cone = monotone(LAYOUT["fin"]["cone"])
@@ -1017,9 +1221,13 @@ def main():
 	for station in LUGS:
 		pieces += [p + ("metal",) for p in lug(station)]
 	pieces += switch()
+	if "strakes" in LAYOUT:
+		pieces += strakes()
 	node("body", pieces, crease=25)   # the lugs' 27 deg edge where the flare meets the bail stays an edge
 	if "cone" in LAYOUT["fin"]:
 		node("fin", fin())
+	elif "tail" in LAYOUT["fin"]:
+		node("fin", guided())
 	else:
 		retarding()
 	node("hung", hung())
@@ -1031,7 +1239,13 @@ def main():
 		atlas(folder, keep)
 	bpy.ops.export_scene.gltf(filepath=out[0], export_format="GLB", export_yup=True, use_selection=False,
 		export_apply=False, export_animations=False, export_extras=False, export_tangents=painted)
-	ends = [-LAYOUT["sensor"]["dome"][1], LAYOUT["fin"]["cone"][-1][0] if "cone" in LAYOUT["fin"] else LAYOUT["fin"]["hub"]["nipple"]["back"]]
+	if "cone" in LAYOUT["fin"]:
+		tail = LAYOUT["fin"]["cone"][-1][0]
+	elif "tail" in LAYOUT["fin"]:
+		tail = LAYOUT["fin"]["tail"]["cap"]["back"]
+	else:
+		tail = LAYOUT["fin"]["hub"]["nipple"]["back"]
+	ends = [-LAYOUT["sensor"]["dome"][1], tail]
 	middle = (LUGS[0] + LUGS[1]) / 2
 	points = {
 		"length": round((ends[1] - ends[0]) * INCH, 5),

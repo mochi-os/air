@@ -72,11 +72,15 @@ GUESSES = {
 	"layout.blu117.wear.where": (1, "the coating's mottle and grain and the stencils' fading, as the BLU-111's"),
 	"layout.bsu86.fin.where": (2, "the struts' length and their point on the blade, no photo found seeing a BSU-86's struts square on: sized to lie inside the channel shut and to bring the collar against the absorber open; and the walls' run down to the band over their first 3.4 in, every view of the band's end seeing it at an angle"),
 	"layout.bsu86.hung.where": (1, "the fin release wire's route from the rack's tail arming solenoid to the band's latch: no photo found sees a hung BSU-86's wire"),
+	"layout.gbu38.fin.where": (3, "the cone's run under the fins from the joint to the tube, which the fins hide in every side view, as a straight line; the fins' 0.3 in thickness and bevels, the tail-on views too far to read an edge; the plate's block under it and its width, which no view sees square"),
+	"layout.gbu38.strakes.where": (2, "the strakes' 1 in height, no view square across one; the windows' sizes and corners, read against the straps and the saddles' length in photos at an angle"),
+	"layout.gbu38.hung.where": (2, "the arming wire's, coaxial cable's and lanyard's paths, the BLU-111's carried over; the umbilical cable's route from the connector to the rack: no photo found sees it on a hung round"),
+	"layout.gbu38.finishes.where": (1, "the tail cap's dark bronze, read by eye against the kit's grey beside it: the photos that show it are lit by a sky the kit's other faces don't share"),
 }
 
 EXEMPT = {
 	"case": "the case's cited length to its aft end lies under the fin's skirt; the skirt's edge is measured instead (layout.joint)",
-	"weight": "the retarding tail's weight, not a shape: the jet's store catalogue takes it into the round's mass (world aircraft/fa18c)",
+	"weight": "a kit's or a tail's weight, not a shape: the jet's store catalogue takes it into the round's mass (world aircraft/fa18c)",
 	"wire": "the arming wire's diameter: a tube on the hung node, shown only while carried",
 }
 
@@ -195,6 +199,17 @@ def measure(bomb, glb, points):
 			turns.append(math.degrees(math.atan2(axis.dot(np.cross(u, v)), u.dot(v))))
 		result("open", "the blades' turn open, the least of the four", value(facts["open"]), min(turns) if turns else math.nan, 0.5, "deg")
 		result("open", "the blades' turn open, the most of the four", value(facts["open"]), max(turns) if turns else math.nan, 0.5, "deg")
+	if "connector" in facts:
+		# a guided kit: its length from the nose's tip to the cap's end, and
+		# its umbilical connector's centre (the brass on the kit's top, the
+		# taller of its two posts) aft of the aft lug
+		result("length", "the nose's tip to the kit's tail", value(facts["length"]), (document["points"]["nose"][0] - document["points"]["tail"][0]) / INCH, 0.5)
+		brass = materials(["brass"]).get("fin", np.zeros((0, 3, 3))).reshape(-1, 3)
+		tallest = brass[brass[:, 1] > brass[:, 1].max() - 0.02 * INCH] if len(brass) else brass
+		posts = brass[np.abs(brass[:, 0] - tallest[:, 0].mean()) < 1.0 * INCH] if len(tallest) else brass
+		centre = (posts[:, 0].min() + posts[:, 0].max()) / 2 if len(posts) else math.nan
+		aft = centres[1] if len(centres) == 2 else math.nan
+		result("connector", "the connector's centre aft of the aft lug", value(facts["connector"]), (aft - centre) / INCH, 0.25)
 	# an open aft end (the fin's bore): a cut half its depth inside the end
 	# meets the bore's wall, the ring of its points nearest the axis (a
 	# closed end leaves only the tube's outer wall there)
