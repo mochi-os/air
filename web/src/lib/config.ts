@@ -757,7 +757,7 @@ export const TAB_FIELDS: Record<string, string[]> = {
 }
 
 export const DEFAULT_CONFIG: MissionConfig = {
-  task: 'free', // a first-time player starts in free flight, in the air; a returning player's saved task and start stand
+  task: 'free', // a first-time player starts in free flight, on the carrier's catapult 2; a returning player's saved task and start stand
   bandit: 'expert',
   fuel: FUEL.gun, // the load of the gun-only preset free flight starts on (#293)
   record: true, // flight recorder (#212): always running, saved from the log
@@ -765,7 +765,7 @@ export const DEFAULT_CONFIG: MissionConfig = {
   joystick: '',
   sticks: {},
   keys: {},
-  start: 'air',
+  start: 'carrier',
   cold: false,
   end: '06',
   servers: '',

@@ -212,7 +212,7 @@ export function startGame({
 const cfg = { record:true, render_scale:1.0, dyn_res:true, ocean_segments:256, exterior_detail:3,   // dyn_res defaults ON (#148): slow machines self-tune render_scale down to 0.45 instead of stuttering
 	tracers:true, effects_quality:2, stores:stores_migrate(true), flares:true, shadows:false, clouds:"none", afterburner:true,   // effects_quality 0..3 scales expensive translucent work; stores (#17): the per-station loadout
 	view:"hud", framerate:false,   // no sens: the Sensitivity slider was removed because it was a flight-control gain, and the last two reads of it went with it (see sanitize_cfg)
-	task:"free", start:"air", tod:"day", help:false };   // task and start as the menu's DEFAULT_CONFIG has them: a first-time player starts in free flight, in the air
+	task:"free", start:"carrier", tod:"day", help:false };   // task and start as the menu's DEFAULT_CONFIG has them: a first-time player starts in free flight, on the carrier's catapult 2
 // CARRIER_MODELS: per-ship data; a second carrier is one more entry (#100). Its
 // deck layout - catapults and their blast deflectors, the landing line and wires,
 // the lens, the elevators, the lights, the deck texture's extent and the deck
@@ -8833,6 +8833,7 @@ let flyby_pos=null, flyby_side=1;          // flypast view: fixed world point th
 // True while the aircraft is sitting/rolling on the deck or runway (not yet airborne) — gear can't retract then.
 let marshal=null;   // the carrier recovery under Marshal's control (#205, #50), from a recovery start or the pilot's check-in (marshal_fresh), or null
 const MARSHAL_PUSH=DEV_MODE&&+(new URLSearchParams(location.search).get("push")||0)>0?+(new URLSearchParams(location.search).get("push")||0):360;   // the least lead to the expected approach time, one six-minute racetrack; &push=N (dev) shortens it for testing
+const MARSHAL_START=3;   // s of the world's time a recovery start flies before Marshal's answer: the pilot spends the first seconds on the stick, and missed it
 const MARSHAL_FIX={ range:21, angels:6 };   // the holding fix: 21 DME on the final bearing's reciprocal at angels 6 (range = angels + 15)
 const PRESETS={ tower:1, approach:2, marshal:3, paddles:4 };   // the comm presets SHIP.channels loads, in its order
 const ALTIMETER="29.92";   // the ship's altimeter setting: the sea-level pressure of the game's standard day, inches of mercury
@@ -12621,7 +12622,7 @@ function reset_ownship(){
 		ownship.fwd.set(hx,0,hz).normalize();
 		const r=new THREE.Vector3().crossVectors(ownship.fwd,world_up).normalize(); const u=new THREE.Vector3().crossVectors(r,ownship.fwd).normalize();
 		ownship.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ownship.fwd,u,r)); ownship.vel_dir.copy(ownship.fwd);
-		marshal=marshal_fresh(1,-Infinity); }
+		marshal=marshal_fresh(1,sim_time+MARSHAL_START); }
 	else if(st==="case2"){   // Case II (#205): established on the FINAL BEARING at 1,200 ft, on-speed, configured — needles to the break-out, visual finish. Level at 1,200 intercepts the 3.5° glideslope ~3 nm out (CV-1)
 		const A=carrier_world(...SHIP.landing.line[0]), B=carrier_world(...SHIP.landing.line[1]);   // landing centreline, A (aft) → B (forward, toward the rollout)
 		let ldx=B.x-A.x, ldz=B.z-A.z; const ll=Math.hypot(ldx,ldz)||1; ldx/=ll; ldz/=ll;           // unit landing direction (the way the aircraft rolls out)
@@ -12632,7 +12633,7 @@ function reset_ownship(){
 		const r=new THREE.Vector3().crossVectors(ownship.fwd,world_up).normalize(); const u=new THREE.Vector3().crossVectors(r,ownship.fwd).normalize();
 		ownship.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ownship.fwd,u,r)); ownship.vel_dir.copy(ownship.fwd);
 		ownship.q.premultiply(new THREE.Quaternion().setFromAxisAngle(r,8.1*D2R));   // attitude = on-speed alpha over the level path (pre-core fallback)
-		marshal=marshal_fresh(2,-Infinity,false); }   // Case II starts configured on the final bearing, past the holding
+		marshal=marshal_fresh(2,sim_time+MARSHAL_START,false); }   // Case II starts configured on the final bearing, past the holding
 	else if(st==="case3"){   // Case III (#205): marshal — 21 NM on the final bearing at angels 6, clean, 250 kt, inbound at the fix. The push clock is running: fly the racetrack, commence on time
 		const A=carrier_world(...SHIP.landing.line[0]), B=carrier_world(...SHIP.landing.line[1]);
 		let ldx=B.x-A.x, ldz=B.z-A.z; const ll=Math.hypot(ldx,ldz)||1; ldx/=ll; ldz/=ll;
@@ -12642,7 +12643,7 @@ function reset_ownship(){
 		ownship.fwd.set(ldx,0,ldz).normalize();
 		const r=new THREE.Vector3().crossVectors(ownship.fwd,world_up).normalize(); const u=new THREE.Vector3().crossVectors(r,ownship.fwd).normalize();
 		ownship.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ownship.fwd,u,r)); ownship.vel_dir.copy(ownship.fwd);
-		marshal=marshal_fresh(3,-Infinity); }   // Marshal's answer, the push and its timer come on the recovery's first frame (marshal_watch)
+		marshal=marshal_fresh(3,sim_time+MARSHAL_START); }   // Marshal's answer, the push and its timer come MARSHAL_START into the recovery (marshal_watch)
 	else if(st==="joust"){   // 1v1 merge: head-on east-west directly over the atoll at 15,000 ft, 1 NM either side, equal AIRSPEED — symmetric in every respect (island below both at all fight orientations, sun/moon abeam both noses); the side is a coin flip so the sun-left/sun-right mirror can't systematically favour one player - except a single-player BVR joust, whose pilot takes the carrier's end (joust_end, #250)
 		const bvr=joust_duel()==="bvr";   // in a match the welcome's start, not the single player's setting. #32: the BVR start — the same head-on symmetry across the DERIVED separation, at the block, weapons free (the distance is the hold)
 		weapons_hold=!bvr;   // #87: fight's on at the merge, not before — except the BVR start, which is free from spawn
