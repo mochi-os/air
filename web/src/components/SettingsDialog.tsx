@@ -847,7 +847,7 @@ function JoystickPanel({
             if (!rows.length) return null
             return (
               <div key={group} className='space-y-1.5'>
-                <div className='text-muted-foreground text-xs font-semibold tracking-wider uppercase'>
+                <div className='text-muted-foreground text-xs font-semibold'>
                   {GROUP_TITLES[group]}
                 </div>
                 <div className='grid gap-2 text-xs sm:grid-cols-2'>

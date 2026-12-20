@@ -732,7 +732,7 @@ describe("the carrier's ship file", () => {
     const wires = new Set(ford.landing.wires.map((_, i) => i + 1))
     for (const file of ['../components/GameCanvas.tsx', '../components/MatchLog.tsx']) {
       const text = readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8')
-      const labelled = new Set([...text.matchAll(/`(\d+) WIRE`/g)].map((m) => Number(m[1])))
+      const labelled = new Set([...text.matchAll(/`(\d+) wire`/g)].map((m) => Number(m[1])))
       expect(labelled, file).toEqual(wires)
     }
   })

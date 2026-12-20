@@ -225,11 +225,11 @@ export function MatchLog({
   const gradeLabel = (grade: string): string => {
     const labels: Record<string, string> = {
       OK: t({ message: 'OK', context: 'landing grade' }),
-      FAIR: t`FAIR`,
-      'NO-GRADE': t`NO-GRADE`,
-      CUT: t`CUT`,
-      BOLTER: t`BOLTER`,
-      'WAVE OFF': t`WAVE OFF`,
+      FAIR: t`Fair`,
+      'NO-GRADE': t`No grade`,
+      CUT: t`Cut`,
+      BOLTER: t`Bolter`,
+      'WAVE OFF': t`Wave off`,
     }
     return labels[grade] ?? grade
   }
@@ -319,9 +319,9 @@ export function MatchLog({
     formatNumber(value, Number.isInteger(value) ? 0 : 1)
   const wireLabel = (wire: number): string => {
     const labels: Record<number, string> = {
-      1: t`1 WIRE`,
-      2: t`2 WIRE`,
-      3: t`3 WIRE`,
+      1: t`1 wire`,
+      2: t`2 wire`,
+      3: t`3 wire`,
     }
     return labels[wire] ?? String(wire)
   }

@@ -301,7 +301,7 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
   return (
     <div className='space-y-2 pt-1'>
       <div className='space-y-1'>
-        <Label className='text-muted-foreground text-xs font-medium uppercase'>
+        <Label className='text-muted-foreground text-xs font-medium'>
           <Trans context='flight start'>Position</Trans>
         </Label>
         <Picker
@@ -1219,7 +1219,7 @@ function LobbyChat({ server, callsign }: { server: string; callsign: string }) {
 
   return (
     <div className='flex h-full flex-col'>
-      <div className='text-muted-foreground mb-2 text-xs font-semibold tracking-wider uppercase'>
+      <div className='text-muted-foreground mb-2 text-xs font-semibold'>
         <Trans>Chat</Trans>
       </div>
       <div
@@ -1539,7 +1539,7 @@ function ServerFlow({
             <button
               type='button'
               onClick={() => setPrivate(!private_)}
-              className='text-muted-foreground hover:text-foreground mt-4 mb-2 flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase transition-colors'
+              className='text-muted-foreground hover:text-foreground mt-4 mb-2 flex items-center gap-1.5 text-xs font-semibold transition-colors'
             >
               <ChevronRight
                 className={`size-4 transition-transform ${entry ? 'rotate-90' : ''}`}
@@ -1694,7 +1694,7 @@ function MissionPanel({
             {config.task === 'joust' && (
               <div className='space-y-2'>
                 <div className='space-y-1'>
-                  <Label className='text-muted-foreground text-xs font-medium uppercase'>
+                  <Label className='text-muted-foreground text-xs font-medium'>
                     <Trans>Engagement</Trans>
                   </Label>
                   <Picker
@@ -1715,7 +1715,7 @@ function MissionPanel({
                   />
                 </div>
                 <div className='space-y-1'>
-                  <Label className='text-muted-foreground text-xs font-medium uppercase'>
+                  <Label className='text-muted-foreground text-xs font-medium'>
                     <Trans>Bandit</Trans>
                   </Label>
                   <Picker
@@ -1760,7 +1760,7 @@ function MissionPanel({
         <section>
           <div className='grid grid-cols-2 gap-2.5'>
             <div className='space-y-1'>
-              <Label className='text-muted-foreground text-xs font-medium uppercase'>
+              <Label className='text-muted-foreground text-xs font-medium'>
                 <Trans>Time of day</Trans>
               </Label>
               <Picker
@@ -1781,7 +1781,7 @@ function MissionPanel({
               />
             </div>
             <div className='space-y-1'>
-              <Label className='text-muted-foreground text-xs font-medium uppercase'>
+              <Label className='text-muted-foreground text-xs font-medium'>
                 <Trans>Clouds</Trans>
               </Label>
               <Picker
@@ -1820,7 +1820,7 @@ function MissionPanel({
         </section>
 
         <Collapsible open={cheatsOpen} onOpenChange={setCheatsOpen}>
-          <CollapsibleTrigger className='text-muted-foreground hover:text-foreground mt-4 mb-2 flex w-full items-center gap-1.5 text-xs font-medium tracking-wide uppercase'>
+          <CollapsibleTrigger className='text-muted-foreground hover:text-foreground mt-4 mb-2 flex w-full items-center gap-1.5 text-xs font-medium'>
             <ChevronRight
               className={`size-4 transition-transform ${cheatsOpen ? 'rotate-90' : ''}`}
             />

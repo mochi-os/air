@@ -71,7 +71,7 @@ describe('the wiring', () => {
     )
   })
 
-  it('polls the lobby ring in flight from the match start to its end, printing player lines under EVERYONE', () => {
+  it('polls the lobby ring in flight from the match start to its end, printing player lines under Everyone', () => {
     expect(engine).toMatch(
       /net=n; match_started=Date\.now\(\); lounge_start\(\);/
     )
@@ -82,7 +82,7 @@ describe('the wiring', () => {
       /comm\("\["\+translate\("EVERYONE"\)\+"\] "\+l\.name\+": "\+l\.text,"#ffe08f"\)/
     )
     expect(engine).toMatch(/lounge=setInterval\(pull,3000\)/)
-    expect(canvas).toMatch(/EVERYONE: msg`EVERYONE`,/)
+    expect(canvas).toMatch(/EVERYONE: msg`Everyone`,/)
   })
 
   it('cycles the scope with the chat keys inside the open prompt, and is one bordered element: label, field, X', () => {
