@@ -145,10 +145,10 @@ interface Core {
   wake_state?(): string
   debris_lay?(words: Uint8Array): string
   debris_meet?(output: Uint8Array): number | string
-  bomb_drop?(store: string, station: number, number: number, mechanical: string, electronic: string): boolean | string
+  bomb_drop?(store: string, station: number, number: number, mechanical: string, electronic: string, drag: string): boolean | string
   bomb_copy?(words: Uint8Array, store: string): boolean | string
   bomb_fall?(dt: number, output: Uint8Array): number | string
-  bomb_predict?(store: string, station: number, mechanical: string, electronic: string, level: number, output: Uint8Array): boolean | string
+  bomb_predict?(store: string, station: number, mechanical: string, electronic: string, drag: string, level: number, output: Uint8Array): boolean | string
   bomb_harm?(input: Uint8Array, output: Uint8Array): number | string
   wind?(input: Uint8Array, output: Uint8Array): string | null
   footing?(input: Uint8Array, output: Uint8Array): string | null
@@ -1358,17 +1358,18 @@ export function flight_debris_meet(): {
 
 // Bombs (world battle/bomb.go, #36): each bomb released falls in the core, by
 // the Go the world server flies it with. flight_bomb_drop releases the pilot's
-// own from a station, with the program's fuzing (delivery.ts names); false when
-// the jet does not carry that store there. flight_bomb_copy copies one another
-// host released, from the state it left at and the match's clock then, with a
-// safe fuze: a match's server says where it burst. flight_bomb_fall flies them
+// own from a station, with the program's fuzing and drag (delivery.ts names);
+// false when the jet does not carry that store there. flight_bomb_copy copies
+// one another host released, from the state it left at and the match's clock
+// then, with a safe fuze and its tail opening if the server says it does: a
+// match's server says where it burst. flight_bomb_fall flies them
 // all on by dt and tells how each stands; a bomb done is told once and gone.
 // False and null from a core without bombs.
 export const BOMB_FALLING = 0
 export const BOMB_BURST = 1 // and 2 a dud (world wasm bomb.go), which the engine reads as any fate past these
 export const BOMBS_TOLD = 64 // the most bombs the core flies as copies, world wasm bomb.go bomb_copies; bomb_out holds as many at first
-const BOMB_RECORD = 11 // world wasm bomb.go bomb_record
-const bomb_words = new Float64Array(9)
+const BOMB_RECORD = 12 // world wasm bomb.go bomb_record
+const bomb_words = new Float64Array(10)
 let bomb_out = new Float64Array(1 + BOMBS_TOLD * BOMB_RECORD)
 export interface Bomb {
   number: number
@@ -1377,10 +1378,11 @@ export interface Bomb {
   fate: number
   aloft: boolean // it met a jet it struck in the air, not the ground or the sea
   crater: [number, number] | null // the crater its burst dug in the ground, radius and depth, m
+  open: number // how far its retarding tail stands open, 0 to 1
 }
-export function flight_bomb_drop(store: string, station: number, number: number, mechanical: string, electronic: string): boolean {
+export function flight_bomb_drop(store: string, station: number, number: number, mechanical: string, electronic: string, drag: string): boolean {
   if (!core?.bomb_drop) return false
-  const done = core.bomb_drop(store, station, number, mechanical, electronic)
+  const done = core.bomb_drop(store, station, number, mechanical, electronic, drag)
   if (typeof done === 'string') console.error('flight bomb:', done)
   return done === true
 }
@@ -1390,10 +1392,11 @@ export function flight_bomb_copy(
   velocity: { x: number; y: number; z: number },
   clock: number,
   shooter: number,
-  store: string
+  store: string,
+  retarded = false
 ): boolean {
   if (!core?.bomb_copy) return false
-  bomb_words.set([number, position.x, position.y, position.z, velocity.x, velocity.y, velocity.z, clock, shooter])
+  bomb_words.set([number, position.x, position.y, position.z, velocity.x, velocity.y, velocity.z, clock, shooter, retarded ? 1 : 0])
   const done = core.bomb_copy(new Uint8Array(bomb_words.buffer), store)
   if (typeof done === 'string') console.error('flight bomb:', done)
   return done === true
@@ -1422,6 +1425,7 @@ export function flight_bomb_fall(dt: number): Bomb[] | null {
         fate: bomb_out[at + 7],
         aloft: bomb_out[at + 8] > 0.5,
         crater: bomb_out[at + 9] > 0 ? [bomb_out[at + 9], bomb_out[at + 10]] : null,
+        open: bomb_out[at + 11],
       })
     }
     if (!(left > 0)) break
@@ -1489,9 +1493,9 @@ export interface Fall {
   low: boolean
 }
 const predict_out = new Float64Array(7)
-export function flight_bomb_predict(store: string, station: number, mechanical: string, electronic: string, level: number): Fall | null {
+export function flight_bomb_predict(store: string, station: number, mechanical: string, electronic: string, drag: string, level: number): Fall | null {
   if (!core?.bomb_predict) return null
-  const done = core.bomb_predict(store, station, mechanical, electronic, level, new Uint8Array(predict_out.buffer))
+  const done = core.bomb_predict(store, station, mechanical, electronic, drag, level, new Uint8Array(predict_out.buffer))
   if (typeof done === 'string') console.error('flight bomb:', done)
   if (done !== true) return null
   const o = predict_out

@@ -10,34 +10,47 @@
 import * as THREE from 'three'
 import { entries, normalize, ORDNANCE, type Slot } from './stores'
 
-export type Kind = 'aim9m' | 'aim120c' | 'blu111' | 'blu110' | 'blu117'
+export type Kind = 'aim9m' | 'aim120c' | 'blu111' | 'blu110' | 'blu117' | 'bsu86'
 
 export interface Round {
-  name: string // the round as stores.ts names it: 9m1, 9m2a, 120c4, blu1112, blu1103
+  name: string // the round as stores.ts names it: 9m1, 9m2a, 120c4, blu1112, blu1103, bsu868
   part: string // the part it rides: rail_1, rail_2a, launcher_2b, rack_3, ejector_4, ejector_2
   kind: Kind
 }
 
 // BOMBS are the kinds a wing pylon's BRU-32 hangs by their lugs, seated by the
-// hardpoint's store rather than by a rail's seat.
-const BOMBS = new Set<Kind>(['blu111', 'blu110', 'blu117'])
+// hardpoint's store rather than by a rail's seat. bsu86 is the BLU-111 on its
+// BSU-86/B retarding fin.
+const BOMBS = new Set<Kind>(['blu111', 'blu110', 'blu117', 'bsu86'])
 
 // A round's points file, as tools/missiles and tools/bombs write it: in its own
 // frame, metres, x forward, y up toward its lugs, the origin at its centre of
-// gravity; `mount` is what its rail, rack or BRU-32 seats.
+// gravity; `mount` is what its rail, rack or BRU-32 seats. `joints` are its
+// parts' motions, as the F/A-18C's points file writes them: one that rotates
+// (a retarding tail's blade) turns its node about `axis`, in its parent's
+// frame through its own origin, and one that slides (its collar) moves it
+// along `axis`, by `keys`, [drive, radians or metres] read in a straight line
+// and held at their ends, resting as built.
+export interface Joint {
+  motion: string
+  drive: string
+  axis?: number[]
+  keys: number[][]
+}
 export interface Points {
   points: { length: number; mount: number[] }
+  joints?: Record<string, Joint>
 }
 
 // built is each bomb's model as tools/bombs builds it, with its points file. A
 // build sits beside the game as <kind>-new.glb until it ships, kept out of git,
 // so a clone without one hangs no bombs.
-const files = import.meta.glob<string>(['../assets/blu111-new.glb', '../assets/blu110-new.glb', '../assets/blu117-new.glb'], {
+const files = import.meta.glob<string>(['../assets/blu111-new.glb', '../assets/blu110-new.glb', '../assets/blu117-new.glb', '../assets/bsu86-new.glb'], {
   query: '?url',
   import: 'default',
   eager: true,
 })
-const documents = import.meta.glob<Points>(['../assets/blu111-new.json', '../assets/blu110-new.json', '../assets/blu117-new.json'], {
+const documents = import.meta.glob<Points>(['../assets/blu111-new.json', '../assets/blu110-new.json', '../assets/blu117-new.json', '../assets/bsu86-new.json'], {
   import: 'default',
   eager: true,
 })
@@ -59,7 +72,7 @@ export interface Seat {
 
 // KINDS names each round's model by the store code the loadout and the sim
 // use for it.
-export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c', blu111: 'blu111', blu110: 'blu110', blu117: 'blu117' }
+export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c', blu111: 'blu111', blu110: 'blu110', blu117: 'blu117', bsu86: 'bsu86' }
 
 // rounds lists each round a station's slot carries and the part it rides. A
 // twin's side carries its round on the rail that suits it (a LAU-7 for an
@@ -69,7 +82,7 @@ export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c', b
 export function rounds(station: number, slot: Slot): Round[] {
   const out: Round[] = []
   for (const name of entries(station, slot)) {
-    const m = /^(9m|120c|blu111|blu110|blu117)(\d)([ab]?)$/.exec(name)
+    const m = /^(9m|120c|blu111|blu110|blu117|bsu86)(\d)([ab]?)$/.exec(name)
     if (!m) continue
     const kind = KINDS[m[1]]
     const point = m[3]
@@ -229,4 +242,39 @@ export function outfit(
     if (part) part.visible = shown.has(name)
   }
   jet.userData.rounds = hung
+}
+
+// pose sets the round's moving parts on a drive (a retarding tail's `open`,
+// 0 to 1): each such joint's node under root turned about its axis, or slid
+// along it, by its schedule. A joint whose node root lacks is passed over.
+export function pose(root: THREE.Object3D, points: Points, drive: string, input: number): void {
+  for (const [name, joint] of Object.entries(points.joints ?? {})) {
+    if ((joint.motion !== 'rotate' && joint.motion !== 'slide') || joint.drive !== drive || joint.axis?.length !== 3 || !joint.keys.length) continue
+    const node = root.getObjectByName(name)
+    if (!node) continue
+    const amount = scheduled(joint.keys, input)
+    _axis.fromArray(joint.axis).normalize()
+    if (joint.motion === 'rotate') {
+      node.quaternion.setFromAxisAngle(_axis, amount)
+    } else {
+      // a slide: its rest place, kept the first time it is posed, moved
+      // along its axis
+      const rest = (node.userData.rest ??= node.position.toArray()) as number[]
+      node.position.fromArray(rest).addScaledVector(_axis, amount)
+    }
+  }
+}
+const _axis = new THREE.Vector3()
+
+// scheduled is a schedule's output for an input: between its keys in a
+// straight line, held at its ends.
+export function scheduled(keys: number[][], input: number): number {
+  if (input <= keys[0][0]) return keys[0][1]
+  for (let k = 1; k < keys.length; k++) {
+    if (input <= keys[k][0]) {
+      const [x0, y0] = keys[k - 1], [x1, y1] = keys[k]
+      return x1 > x0 ? y0 + ((input - x0) / (x1 - x0)) * (y1 - y0) : y1
+    }
+  }
+  return keys[keys.length - 1][1]
 }

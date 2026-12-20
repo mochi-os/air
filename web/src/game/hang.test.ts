@@ -8,7 +8,7 @@ import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 
 import points from '../assets/fa18c.json'
-import { braced, outfit, parts, place, rounds, seat, type Fittings, type Hardpoint } from './hang'
+import { braced, outfit, parts, place, pose, rounds, seat, type Fittings, type Hardpoint, type Points } from './hang'
 import { departed, entries, fitting, hardware, mask, masked, normalize, ORDNANCE, order, PRESETS, resolve, sequence, SHOWCASE, type Fitment } from './stores'
 
 const close = (a: number, b: number) => expect(a).toBeCloseTo(b, 6)
@@ -565,5 +565,45 @@ describe('the model viewer', () => {
     expect(listed[0]).toMatch(/^\s*\.\.\.\(available\(\) \? Object\.entries\(built\)\.map\(.*\) : \[\]\),$/)
     const fetched = viewer.split('\n').filter((line) => /\bconst bombs\b/.test(line))
     expect(fetched).toEqual(['    const bombs = (available() ? Object.keys(built) : []) as Kind[]'])
+  })
+})
+
+// A round's moving parts turn or slide on their own drive by their schedule,
+// held at its ends; other motions and other drives leave their nodes alone.
+describe('pose', () => {
+  it("turns or slides each joint's node by its schedule on its drive", () => {
+    const root = new THREE.Group()
+    const blade = new THREE.Object3D()
+    blade.name = 'blade_1'
+    const wire = new THREE.Object3D()
+    wire.name = 'hung'
+    const rod = new THREE.Object3D()
+    rod.name = 'rod'
+    rod.position.set(0, 0.25, 0)
+    root.add(blade, wire, rod)
+    const points: Points = {
+      points: { length: 2, mount: [0, 0.14, 0] },
+      joints: {
+        blade_1: { motion: 'rotate', drive: 'open', axis: [0, 0, 2], keys: [[0, 0], [1, 1.2]] },
+        hung: { motion: 'show', drive: 'hung', keys: [[0, 0], [1, 1]] },
+        rod: { motion: 'slide', drive: 'open', axis: [1, 0, 0], keys: [[0, 0], [1, 0.1]] },
+      },
+    }
+    const turned = () => 2 * Math.atan2(blade.quaternion.z, blade.quaternion.w)
+    pose(root, points, 'open', 0.5)
+    expect(turned()).toBeCloseTo(0.6, 9)
+    pose(root, points, 'open', 3)
+    expect(turned()).toBeCloseTo(1.2, 9)
+    pose(root, points, 'stores', 0)
+    expect(turned()).toBeCloseTo(1.2, 9)
+    expect(wire.quaternion.equals(new THREE.Quaternion())).toBe(true)
+    // the slide moves its node from where it rests, without turning it, and
+    // posing again starts from its rest, not from where the last pose left it
+    expect(rod.quaternion.equals(new THREE.Quaternion())).toBe(true)
+    expect(rod.position.toArray()).toEqual([0.1, 0.25, 0])
+    pose(root, points, 'open', 0.5)
+    pose(root, points, 'open', 0.5)
+    expect(rod.position.x).toBeCloseTo(0.05, 9)
+    expect(rod.position.y).toBe(0.25)
   })
 })

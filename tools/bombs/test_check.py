@@ -177,6 +177,15 @@ class CheckTest(unittest.TestCase):
 		finally:
 			del check.FACTS["blu111"]["fineness"]
 
+	def test_a_kind_takes_its_base(self):
+		# a kind built on another takes the base's entries, its own replacing
+		# each whole, and never carries the base's name as an entry
+		table = {"blu111": {"diameter": {"value": 10.75}, "fin": {"span": 15.1, "blades": 4}},
+			"bsu86": {"base": "blu111", "fin": {"span": 15.4}}, "tail": {"base": "bsu86", "drag": 1.1}}
+		self.assertIs(check.kind(table, "blu111"), table["blu111"])
+		self.assertEqual(check.kind(table, "bsu86"), {"diameter": {"value": 10.75}, "fin": {"span": 15.4}})
+		self.assertEqual(check.kind(table, "tail"), {"diameter": {"value": 10.75}, "fin": {"span": 15.4}, "drag": 1.1})
+
 	def test_every_guess_is_in_the_ledger(self):
 		# Where no source shows a value it is guessed and recorded: any
 		# facts.json text saying so (verify's GUESS words) is in check.GUESSES
