@@ -87,36 +87,51 @@ const dialog = (tree: Element) => elements(tree).find((e) => e.type === MenuDial
 // the dialog's own Fly, the one button its footer holds (found without drawing it: a press runs as the probe renders)
 const fly = (tree: Element) => elements(dialog(tree).props.footer).find((e) => typeof e.props.onClick === 'function')!
 const press = (tile: number) => (tree: Element) => (tiles(tree)[tile].props.onOpen as () => void)()
+// the tile of the config's own task, which opens the create flight dialog asking nothing of the page
+const own = (config: MissionConfig) => press(config.task === 'joust' ? 1 : 0)
 const unset = { ...DEFAULT_CONFIG, sharing: undefined }
 
 describe('the main menu', () => {
-  it('opens with Fly across both columns, an aircraft on it, and it shows the create flight dialog', () => {
+  it('opens with Free flight and Joust against bot side by side, each opening the create flight dialog on its task, which it shows without asking it again', () => {
     const [first] = menu(unset).renders
-    const shown = markup(tiles(first)[0])
-    expect(text(tiles(first)[0])).toBe('Fly')
-    expect(shown).toMatch(/^<button [^>]*class="[^"]*\bcol-span-2\b/)
-    expect(shown).toContain('lucide-plane')
+    const shown = tiles(first).slice(0, 2)
+    expect(shown.map(text)).toEqual(['Free flight', 'Joust against bot'])
+    expect(shown.map((tile) => /lucide-(plane|crosshair)\b/.exec(markup(tile))?.[1])).toEqual(['plane', 'crosshair'])
     expect(opened(first)).toEqual([]) // nothing over the menu as it opens
-    const { renders } = menu(unset, press(0))
-    expect(renders.map(opened)).toEqual([[], ['Create flight']])
+    for (const task of ['free', 'joust'] as const) {
+      const config = { ...DEFAULT_CONFIG, task }
+      // its own tile: the dialog, titled with the task, and nothing saved
+      const flown = menu(config, own(config))
+      expect(flown.renders.map(opened), task).toEqual([[], [task === 'joust' ? 'Joust against bot' : 'Free flight']])
+      expect(flown.asked, task).toEqual([])
+      // the other tile: the dialog, and the task saved as the player's
+      const other = menu(config, press(task === 'joust' ? 0 : 1))
+      expect(other.renders.map((tree) => !!dialog(tree).props.open), task).toEqual([false, true])
+      expect(other.changed, task).toEqual([{ ...config, task: task === 'joust' ? 'free' : 'joust' }])
+      // and the dialog holds no task to choose: its first control is the task's own
+      const panel = dialog(flown.renders[1]).props.children as Element
+      const controls = elements(probe(panel.type, panel.props)[0])
+      expect(controls.some((e) => (e.props.options as { value: string }[] | undefined)?.some((o) => o.value === 'joust')), task).toBe(false)
+      expect(controls.some((e) => named(e, 'StartPosition')), task).toBe(task === 'free')
+    }
   })
 
   it('never flies from the menu itself: only the create flight dialog starts a flight', () => {
     for (const [k, tile] of tiles(menu(unset).renders[0]).entries())
-      if (typeof tile.props.onOpen === 'function') expect(menu(unset, press(k)).asked, text(tile)).toEqual([])
+      if (typeof tile.props.onOpen === 'function') expect(menu(unset, press(k)).asked, text(tile)).not.toContain('start')
     const flown = menu(unset, press(0), (tree) => (fly(tree).props.onClick as () => void)())
     expect(text(fly(flown.renders[1]))).toBe('Fly')
     expect(flown.asked).toEqual(['change', 'start'])
-    expect(flown.renders.map(opened)).toEqual([[], ['Create flight'], []]) // and the dialog closes behind it
+    expect(flown.renders.map(opened)).toEqual([[], ['Free flight'], []]) // and the dialog closes behind it
   })
 
-  it('sets Join server and Flight log in the second row, Settings and Feedback in the third', () => {
+  it('sets the tasks in the first row, Join server and Flight log in the second, Settings and Feedback in the third', () => {
     const shown = tiles(menu(unset).renders[0])
-    expect(shown.map(text)).toEqual(['Fly', 'Join server', 'Flight log', 'Settings', 'Feedback'])
-    expect(shown.map((tile) => /^<\w+ [^>]*class="[^"]*\bcol-span-2\b/.test(markup(tile)))).toEqual([true, false, false, false, false]) // Fly alone spans the row
-    expect(shown.map((tile) => /<svg [^>]*class="lucide lucide-([\w-]+)/.exec(markup(tile))?.[1])).toEqual(['plane', 'users', 'history', 'settings', 'message-square'])
-    expect([1, 3, 4].map((k) => menu(unset, press(k)).renders.map(opened))).toEqual([[[], ['server']], [[], ['settings']], [[], ['feedback']]])
-    expect(markup(shown[2])).toMatch(/^<a href="\/log" [^>]*data-search="\{&quot;developer&quot;:&quot;1&quot;\}"/) // the flight log's page, the address's search kept
+    expect(shown.map(text)).toEqual(['Free flight', 'Joust against bot', 'Join server', 'Flight log', 'Settings', 'Feedback'])
+    expect(shown.map((tile) => /^<\w+ [^>]*class="[^"]*\bcol-span-2\b/.test(markup(tile)))).toEqual([false, false, false, false, false, false]) // two to every row
+    expect(shown.map((tile) => /<svg [^>]*class="lucide lucide-([\w-]+)/.exec(markup(tile))?.[1])).toEqual(['plane', 'crosshair', 'users', 'history', 'settings', 'message-square'])
+    expect([2, 4, 5].map((k) => menu(unset, press(k)).renders.map(opened))).toEqual([[[], ['server']], [[], ['settings']], [[], ['feedback']]])
+    expect(markup(shown[3])).toMatch(/^<a href="\/log" [^>]*data-search="\{&quot;developer&quot;:&quot;1&quot;\}"/) // the flight log's page, the address's search kept
   })
 
   it("asks about flight recordings with a switch left of the dialog's Fly, middle aligned, until it is set, allowed unless turned off, and never with a pop-up", () => {
@@ -164,7 +179,7 @@ describe('the start position', () => {
   // the create flight dialog's two pickers for a config, as [value, options as value, label and icon], and the
   // config each pick hands the menu
   function position(config: MissionConfig) {
-    const flown = menu(config, press(0))
+    const flown = menu(config, own(config))
     const panel = dialog(flown.renders[1]).props.children as Element
     const start = elements(probe(panel.type, panel.props)[0]).find((e) => named(e, 'StartPosition'))!
     const pickers = elements(probe(start.type, start.props)[0]).filter((e) => named(e, 'Picker'))
@@ -176,10 +191,10 @@ describe('the start position', () => {
     return { shown, pick }
   }
   const midway = [
-    ['runway:06', 'Runway 06', 'plane-takeoff'],
+    ['runway:06', 'Runway 6', 'plane-takeoff'],
     ['runway:24', 'Runway 24', 'plane-takeoff'],
     ['apron', 'Parking', 'square-parking'],
-    ['final:06', 'Final, runway 06', 'plane-landing'],
+    ['final:06', 'Final, runway 6', 'plane-landing'],
     ['final:24', 'Final, runway 24', 'plane-landing'],
     ['air', 'In air', 'plane'],
   ]
@@ -209,7 +224,7 @@ describe('the start position', () => {
 describe('the loadout presets', () => {
   // the create flight dialog's editor for a config: its ⋯ trigger and menu items, and the configs a pick hands the menu
   function presets(config: MissionConfig) {
-    const flown = menu(config, press(0))
+    const flown = menu(config, own(config))
     const panel = dialog(flown.renders[1]).props.children as Element
     const armed = elements(probe(panel.type, panel.props)[0]).find((e) => named(e, 'Armed'))!
     const armament = probe(armed.type, armed.props)[0]
@@ -256,7 +271,7 @@ describe('the dispenser split', () => {
   // the create flight dialog's editor for a config: what it is armed for, the editor and its slider, and what
   // the menu was asked as it moved
   function editor(config: MissionConfig) {
-    const flown = menu(config, press(0))
+    const flown = menu(config, own(config))
     const panel = dialog(flown.renders[1]).props.children as Element
     const armed = elements(probe(panel.type, panel.props)[0]).find((e) => named(e, 'Armed'))!
     const armament = probe(armed.type, armed.props)[0]
@@ -286,7 +301,7 @@ describe('the dispenser split', () => {
     // the lobby's: the editor armed for the match the dialog opens on, a start counting in a joust alone, as the
     // server's, and the class an old server's match sends as its missiles boolean
     const config = { ...DEFAULT_CONFIG, chaff: 23 }
-    const server = elements(menu(config, press(1)).renders[1]).find((e) => named(e, 'ServerFlow'))!
+    const server = elements(menu(config, press(2)).renders[1]).find((e) => named(e, 'ServerFlow'))!
     const lobby = elements(probe(server.type, server.props, '?server=w.example')[0]).find((e) => e.type === Multiplayer)!
     expect(lobby.props.chaff).toBe(23)
     const matches: [{ mode: string; parameters: Record<string, unknown> }, Programme][] = [

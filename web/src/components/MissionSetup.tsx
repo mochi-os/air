@@ -282,10 +282,10 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
   const first: Record<Place, string> = { field: 'runway:06', ship: `carrier:${config.cat || 2}` } // where each place starts when it is picked
   const points: Record<Place, Choice<string>[]> = {
     field: [
-      { value: 'runway:06', label: <Runway end='06' />, icon: PlaneTakeoff },
+      { value: 'runway:06', label: <Runway end='6' />, icon: PlaneTakeoff },
       { value: 'runway:24', label: <Runway end='24' />, icon: PlaneTakeoff },
       { value: 'apron', label: <Trans>Parking</Trans>, icon: SquareParking },
-      { value: 'final:06', label: <Final end='06' />, icon: PlaneLanding },
+      { value: 'final:06', label: <Final end='6' />, icon: PlaneLanding },
       { value: 'final:24', label: <Final end='24' />, icon: PlaneLanding },
       { value: 'air', label: <Trans>In air</Trans>, icon: Plane },
     ],
@@ -1691,30 +1691,8 @@ function MissionPanel({
       <div className='space-y-4'>
         <section>
           <div className='space-y-3'>
-            <div className='space-y-1.5'>
-              <Label className='text-muted-foreground text-xs font-medium uppercase'>
-                <Trans>Task</Trans>
-              </Label>
-              <Segmented
-                value={config.task}
-                onChange={(v) => set('task', v)}
-                options={[
-                  {
-                    value: 'free',
-                    label: <Trans>Free flight</Trans>,
-                    icon: Plane,
-                  },
-                  {
-                    value: 'joust',
-                    label: <Trans>Joust against bot</Trans>,
-                    icon: Crosshair,
-                  },
-                ]}
-              />
-            </div>
-
             {config.task === 'joust' && (
-              <div className='space-y-2 pt-1'>
+              <div className='space-y-2'>
                 <div className='space-y-1'>
                   <Label className='text-muted-foreground text-xs font-medium uppercase'>
                     <Trans>Engagement</Trans>
@@ -1939,6 +1917,12 @@ export function MissionSetup({
   const [dialog, setDialog] = useState<string | null>(
     bookmarked(window.location.search) ? 'server' : null
   )
+  // A task's tile opens the create flight dialog on that task, saved as the
+  // player's task only when it changes.
+  const begin = (task: MissionConfig['task']) => {
+    if (config.task !== task) set('task', task)
+    setDialog('mission')
+  }
   const { t } = useLingui()
   const [verdict] = useState(() => diagnose())
   const [strained] = useShellStorage('air.performance', 0)
@@ -1999,14 +1983,18 @@ export function MissionSetup({
             </div>
           )}
 
-          {/* Every flight starts at Fly, through the create flight dialog: the
-              menu never launches one unseen. */}
+          {/* Every flight starts at its task's tile, through the create flight
+              dialog: the menu never launches one unseen. */}
           <div className='grid grid-cols-2 gap-3'>
             <Tile
               icon={Plane}
-              title={<Trans>Fly</Trans>}
-              onOpen={() => setDialog('mission')}
-              className='col-span-2'
+              title={<Trans>Free flight</Trans>}
+              onOpen={() => begin('free')}
+            />
+            <Tile
+              icon={Crosshair}
+              title={<Trans>Joust against bot</Trans>}
+              onOpen={() => begin('joust')}
             />
             <Tile
               icon={Users}
@@ -2039,7 +2027,13 @@ export function MissionSetup({
       <MenuDialog
         open={dialog === 'mission'}
         onClose={close}
-        title={<Trans>Create flight</Trans>}
+        title={
+          config.task === 'joust' ? (
+            <Trans>Joust against bot</Trans>
+          ) : (
+            <Trans>Free flight</Trans>
+          )
+        }
         wide
         steady
         footer={
