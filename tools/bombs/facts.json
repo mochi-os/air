@@ -1435,6 +1435,169 @@
 				"source": "layout",
 				"where": "(station, inches right, inches up off the axis) along each run: the BLU-111's three runs, and the fin release arming wire from the rack's tail arming solenoid beside the aft lug down the case's left side to the band's latch (navedtra14313ch1 p1-26, the pilot option mode). The release wire's route is guessed: no photo found sees a hung BSU-86's wire between the rack and the band"
 			}
+		},
+		"gbu38": {
+			"base": "blu111",
+			"about": "The GBU-38/B: the BLU-111A/B with the JDAM kit, a KMU-572 tail kit in place of the conical fin and a strake kit clamped round its nose ('converts MK-82 and BLU-111/B bomb into a GPS guided weapon utilizing a strake forward design', flis-kmu572ab); the DCS F/A-18C guide's KMU-559/B is the 1,000 lb kit (flis-kmu559b). It keeps the BLU-111A/B's case, lugs, switch, sensor, bands and stencils, with the JDAM kit",
+			"end": {
+				"value": 56.5,
+				"unit": "in",
+				"source": "photo match",
+				"where": "the coated case's visible end: the tail kit's forward edge (fin.where); the coating's 0.085 in stands proud of the shroud there (dvids7575654 shows the step, 2341638 a tape over it)"
+			},
+			"fin": {
+				"about": "The KMU-572 tail kit: a thin shroud over the case's aft end tapering to a screwed joint, a cone aft of it under the fins, a short tube and a dark cap; four fins in an X to the lugs, a clamp plate on each root; the umbilical connector's plate on top over the forward edge",
+				"value": {
+					"tail": {
+						"profile": [[56.5, 4.565], [70.5, 3.46], [84.2, 2.2], [86.75, 2.2]],
+						"cap": {
+							"front": 86.75,
+							"radius": 2.15,
+							"tube": 87.55,
+							"back": 88.05
+						},
+						"joint": {
+							"station": 70.5,
+							"screws": 12,
+							"roll": 15,
+							"aft": 0.4,
+							"radius": 0.17,
+							"height": 0.1
+						},
+						"edge": {
+							"station": 57.1,
+							"screws": 8,
+							"roll": 22.5,
+							"radius": 0.15,
+							"height": 0.08
+						},
+						"fins": {
+							"rolls": [45, 135, 225, 315],
+							"outline": [[72.2, 3.15], [76.9, 8.5], [83.83, 8.5], [83.83, 2.1]],
+							"thickness": 0.3,
+							"bevel": 0.45,
+							"edge": 0.06
+						},
+						"clamps": {
+							"station": 78.6,
+							"length": 1.1,
+							"height": 0.85,
+							"thickness": 0.12,
+							"bolts": 0.11
+						},
+						"plate": {
+							"front": 55.0,
+							"back": 61.7,
+							"width": 2.8,
+							"bottom": 4.68,
+							"thickness": 0.1,
+							"corner": 0.4
+						},
+						"connector": {
+							"station": 57.78,
+							"radius": 0.62,
+							"top": 5.0
+						},
+						"holder": {
+							"station": 55.75,
+							"radius": 0.55,
+							"top": 4.98
+						},
+						"label": {
+							"front": 65.6,
+							"back": 69.8,
+							"rolls": [287, 330],
+							"thickness": 0.02
+						}
+					}
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "(station, radius off the axis) on the BLU-111's stations. dvids7528178 (85 mm, square side on, an inert Mk 82 round), against its shroud's forward diameter, 731 px: the bare case's 9.12 in there, the coated profile less the coating's 0.085 in (the shroud's line runs on the bare case's without a step, rows 2440 to 2700), 80.1 px to the inch along the axis: the forward edge to the joint ring 1,120 px (14.0 in), the joint ring's height 555 px (0.759 of the forward edge's), the aft tube's 353 px (0.483) from the fins' trailing edge to the cap, the cap's rim 25 to 130 px from the end; the forward section a straight taper (its lower edge, against the light floor, rows 1480 to 2540). The forward edge's station from the connector (milstd8591's 17.00 in aft of the aft lug), which sits 0.6 in (dvids7528171) and 1.4 in (its plate's far end, 7528171 at 62 mm) aft of it: 56.5 +-0.6; the cited length (navy-jdam-factfile, from the DSU-33's tip) puts it at 56.1. The fins from 7528178's near upper fin, each corner moved back along its line of sight to the axis's depth (it stands 0.7 of its radius nearer: 3.6 per cent at the tip): its trailing edge square at 83.83, the tip's chord 6.92 in, the leading edge from 76.9 down to its root at 72.2, 42 deg; the tip at the cited half span, the photos' 7.9 to 8.8 in. The screws: twelve round the joint, 0.4 in aft of its line (six seen over half the ring, 105 px apart), eight round the forward edge (two seen 300 px apart); the fins' clamp plates' four bolts at 78.6 (7528178 x 780). The plate: dvids9127833 (off the bomb, over the shroud's rim with the connector at its forward end), 7528171's from 1,510 to 1,840 px over a forward edge at 1,845 px, its cap holder past the edge over the case (1,932 to 2,000 px); its width against the connector's 1.24 in across, 9127833. The cap: dvids8752649 and 9301761, a dark shallow dome. The cone's run under the fins, a straight line from the joint to the tube, is guessed: the fins hide it in every side view; the fins' thickness and bevels are guessed, the tail-on views too far to read an edge; the plate's block and width are guessed, no view square to them. The label: the Navy kit's white 'BOEING JDAM' label on its left side (dvids7575654, a square view of a hung round's left), 390 to 570 px aft of the forward edge on a forward section 600 px long, from 17 to 60 deg above the side",
+				"uncertainty": 0.25
+			},
+			"strakes": {
+				"about": "The strake kit (the 'aerosurface' of the kit, 'wind strake assemblies' in dote-2004-jdam): two sheet saddles round the nose's ogive, each with a bent flange strake along its middle, clamped by two steel straps whose T-bolt latches sit near the top; windows cut in the saddles show the yellow bands",
+				"value": {
+					"front": 0.25,
+					"back": 11.0,
+					"lift": 0.06,
+					"thickness": 0.06,
+					"windows": [[4.3, 8.7, 22, 72, 0.6], [4.3, 8.7, 108, 158, 0.6], [1.2, 2.7, 32, 62, 0.35], [1.2, 2.7, 118, 148, 0.35], [9.8, 10.5, 40, 140, 0.25]],
+					"strakes": {
+						"rolls": [90, 270],
+						"front": 0.4,
+						"full": 2.2,
+						"back": 10.7,
+						"height": 1.0,
+						"thickness": 0.08
+					},
+					"straps": {
+						"stations": [3.4, 9.5],
+						"width": 0.6,
+						"thickness": 0.04
+					},
+					"latches": {
+						"rolls": [-22, 22],
+						"length": 0.8,
+						"width": 0.45,
+						"height": 0.4,
+						"bolt": 0.12
+					}
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "dvids7528171 (side on, its nose at 59.5 px to the inch from the body's width where the saddles end, 530 px, against the profile there): the saddles from the nose's ring back 660 px to station 11.0, the straps 205 and 565 px aft of it (3.4 and 9.5), each strake the saddles' length less half an inch at each end; dvids9127829 and 7024145 (nose on) put the strakes at 3 and 9 o'clock with the lugs at 12 and the latches either side of the top; dvids107538 (the saddles off the bomb) and 2358785 (a Navy round) show the windows: two large ones between the straps either side of the strake, two small ones forward, a slot aft. The strakes' height is guessed, no view square across one; the windows' sizes and corners are guessed against the straps and the saddles' length in photos at an angle",
+				"uncertainty": 0.3
+			},
+			"finishes": {
+				"value": {
+					"paint": [201, 191, 166],
+					"fin": [154, 154, 137],
+					"sensor": [214, 203, 185],
+					"collar": [28, 24, 18],
+					"metal": [140, 128, 108],
+					"brass": [197, 164, 123],
+					"red": [190, 35, 40],
+					"cable": [205, 200, 190],
+					"sheen": {
+						"metallic": 0.6,
+						"roughness": 0.45
+					},
+					"cap": [100, 94, 86],
+					"strap": [150, 150, 148],
+					"label": [227, 218, 210]
+				},
+				"source": "photo match",
+				"where": "sRGB. as the BLU-111's, but fin: the KMU-572's and the strake kit's grey, dvids7575654 (a Navy round hung on an F/A-18C, 2022, in the wing's shade), the kit's side as a share of the coating beside it in linear light, 0.555, 0.621, 0.655, times the BLU-111's coating; the shroud aft of the joint reads 157, 153, 134. cap: the tail cap's dark bronze, guessed against the kit's grey beside it in dvids8752649 and 9301761, whose sky lights the cap and not the kit's faces. strap: the straps' bare stainless steel, 2358785. label: the label's white as a share of the coating, dvids7575654"
+			},
+			"hung": {
+				"value": [
+					{
+						"diameter": 0.032,
+						"finish": "metal",
+						"path": [[41.5, 0.6, 7.5], [42.2, 0.6, 6.2], [43.5, 0.55, 5.52], [52.0, 0.45, 5.06], [58.6, 0.4, 4.43]]
+					},
+					{
+						"diameter": 0.3,
+						"finish": "cable",
+						"path": [[30.28, 0.0, 6.9], [30.1, 0.1, 7.15], [29.6, 0.2, 7.4], [29.0, 0.25, 7.6]]
+					},
+					{
+						"diameter": 0.08,
+						"finish": "metal",
+						"path": [[30.0, 0.55, 6.6], [29.8, 0.6, 7.0], [29.5, 0.6, 7.6]]
+					},
+					{
+						"diameter": 0.55,
+						"finish": "collar",
+						"path": [[57.78, 0.0, 5.0], [57.6, 0.0, 5.6], [57.0, 0.0, 6.4], [55.8, 0.0, 7.1]]
+					}
+				],
+				"unit": "in",
+				"source": "layout",
+				"where": "(station, inches right, inches up off the axis) along each run: the Mk 3 arming wire (cited 0.032 in) from the rack beside the aft lug down to the case and aft along it into the fin's skirt; the Mk 122's coaxial cable from its switching unit's top up to the rack, and its lanyard beside it (navedtra14313ch1 fig 1-10, ch13 p13-6). Their paths are guessed: no photo found sees a round hung with them in place close enough; and the MIL-STD-1760 umbilical cable from the kit's connector up to the rack (the GBU-38's), its route guessed: no photo found sees it on a hung round"
+			}
 		}
 	},
 	"bsu86": {
@@ -1466,6 +1629,37 @@
 			"source": "arl-tr-75-0174",
 			"where": "fig 1 p10, the Mk 15 Snakeye in its high-drag mode: each blade 2 to 6.5 deg forward of square to the axis, about its pin at the fin's aft end; the BSU-86's fin support, collar, shock absorber and clevis carry the Mk 15 Mod 3's drawing numbers (mtl-tr-90-61 table 1)",
 			"also": "navy050329 (VMFA-115, 2005): two rounds just released, the farther open with its blades 10 to 18 deg forward of square, too soft at 300 px a round to read closer"
+		}
+	},
+	"gbu38": {
+		"base": "blu111",
+		"length": {
+			"value": 92.64,
+			"unit": "in",
+			"source": "navy-jdam-factfile",
+			"where": "General Characteristics: 'GBU-38/B: 92.64 inches'",
+			"also": "af-jdam-factsheet 92.6 in (235.2 cm); which nose fitting either counts is not said: the check reads it from the DSU-33's tip, the Navy's fit (navy090922N2475A067, dvids7024145)",
+			"uncertainty": 0.5
+		},
+		"weight": {
+			"value": 590.0,
+			"unit": "lb",
+			"source": "navy-jdam-factfile",
+			"where": "General Characteristics: 'GBU-38/B: 590 pounds'",
+			"also": "af-jdam-factsheet 558 lb (the Air Force's Mk 82 round); weaponsfile2003 p5-37 'AF-552; Navy-558'"
+		},
+		"span": {
+			"value": 17.0,
+			"unit": "in",
+			"source": "designation-systems-jdam",
+			"where": "Specifications table, the GBU-38 column: 'Fin span 43.2 cm (17.0 in)', citing the Navy's PMA-201 JDAM page",
+			"also": "af-jdam-factsheet 'Wingspan ... GBU-38: 14 inches', which no photo bears out: dvids7528178 and 7528171 (side on, the X's two near fins' heights over the axis) read 17.7 and 15.7 in, the tail-on dvids9301761 15.8 in against its cap"
+		},
+		"connector": {
+			"value": 17.0,
+			"unit": "in",
+			"source": "milstd8591",
+			"where": "figure 5, 14 in lug stores: the MIL-STD-1760 primary connector's centre 17.00 +-.25 in aft of the aft lug, its top 1.9 to 2.4 in under the lugs' line; JDAM is a 1760 store (fas-mil-std-1760)"
 		}
 	}
 }

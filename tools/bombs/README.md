@@ -3,8 +3,9 @@
 Our own general-purpose bombs for Air (claude/plans/air-ground.md), built as Blender scripts from cited facts and
 photo measurements, each its own file with its own points file. So far the BLU-111A/B with the BSU-33 conical fin,
 the BLU-110A/B with the Mk 83's and the BLU-117A/B with the Mk 84's (its tube open aft, `fin.bore`), each with a
-DSU-33 proximity sensor in its nose and the Mk 122 arming safety switch; and `bsu86`, the BLU-111A/B on its BSU-86A/B
-retarding fin, whose blades open on its `open` drive. The F/A-18C's BRU-32 racks are part of `fa18c.glb`
+DSU-33 proximity sensor in its nose and the Mk 122 arming safety switch; `bsu86`, the BLU-111A/B on its BSU-86A/B
+retarding fin, whose blades open on its `open` drive; and `gbu38`, the BLU-111A/B with the JDAM kit (a KMU-572 tail
+kit and a strake kit round its nose). The F/A-18C's BRU-32 racks are part of `fa18c.glb`
 (../fa18c), not these.
 
 ## Files
@@ -41,7 +42,12 @@ retarding fin, whose blades open on its `open` drive. The F/A-18C's BRU-32 racks
   latch on the `fin` node; the `collar` sliding on the tube; four `strut_` pairs riding it; and four `blade_` nodes,
   each two hairpin walls and two wings (one full, one tapered with the 25 deg wedge), with its origin on its pin. All
   run on the `open` drive, 0 shut to 1 open: the blades turn in proportion to the cited angle, the collar and struts
-  as the linkage solves them (`linkage()`). Its bakes are made open, where what only an open tail shows is seen. Then the faces no view can see go
+  as the linkage solves them (`linkage()`). Its bakes are made open, where what only an open tail shows is seen. A
+  fin with a `tail` is a guided kit's (`guided()`): its shroud and cone on their profile with the screws round the
+  forward edge and the joint, the tube's dark `cap`, four bevelled fins with clamp plates, the umbilical connector's
+  plate, block, connector and cap holder, and its label, all on the `fin` node; the layout's `end` cuts the case
+  short at the shroud's edge, and its `strakes` add the strake kit to the body (`strakes()`): the saddles as one sheet
+  laid off the nose's skin with windows cut through it (`shell()`), the strakes, the straps and their latches. Then the faces no view can see go
   (`../hidden.py`): the lugs' and switch's feet in the case, the sensor's neck and body in its well, the blades' roots in the
   cone.
 - `paint.py`: the paint over the atlas's bakes, plain numpy and Pillow: the yellow bands round the nose and on its
@@ -53,7 +59,7 @@ retarding fin, whose blades open on its `open` drive. The F/A-18C's BRU-32 racks
 ## Build
 
     blender -b --factory-startup --python-exit-code 1 -P build.py -- BOMB OUT.glb OUT.json [--draft] [--cache DIR] [--bakes BAKES.npz] [--facts FILE] [--whole]
-    python3 -I check.py BOMB OUT.glb OUT.json      (BOMB: blu111, bsu86, blu110 or blu117)
+    python3 -I check.py BOMB OUT.glb OUT.json      (BOMB: blu111, bsu86, gbu38, blu110 or blu117)
 
 The build paints an atlas (`layout.atlas` texels a side): every part's UVs unique, the case's and cone's skins
 unrolled in pieces, Cycles' bakes of ambient occlusion, normals, each material's colour, each texel's place and

@@ -459,15 +459,18 @@ function Armament({
         return <Trans>Empty dual pylon</Trans>
       default: {
         const store = ORDNANCE[id]
-        if (store)
+        if (store) {
+          const weight = `${formatNumber(store.pounds)} lb`
+          const guidance = store.guidance === 'gps' ? t({ message: 'GPS', context: 'bomb guidance' }) : ''
           return (
             <>
               {store.name} {store.retard && <><Trans context='bomb tail'>high drag</Trans>{' '}</>}
               <span className='text-muted-foreground text-[0.85em]'>
-                {`(${formatNumber(store.pounds)} lb)`}
+                {guidance ? t({ message: `(${weight}, ${guidance})`, context: 'bomb label' }) : `(${weight})`}
               </span>
             </>
           )
+        }
         return <Trans>None</Trans>
       }
     }
