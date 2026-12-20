@@ -70,6 +70,7 @@ const LOADOUTS: { name: string; stores: Loadout }[] = [
     ? [
         { name: 'bare pylons', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: [''] }]))) },
         { name: 'strike', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: [station === 3 || station === 7 ? 'blu110' : 'blu111'] }]))) },
+        { name: 'heavy strike', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: [station === 3 || station === 7 ? 'blu117' : 'blu110'] }]))) },
       ]
     : []),
 ]

@@ -27,7 +27,7 @@
 # the tests' probes; --bakes FILE keeps the bakes for a look at the paint
 # without Blender.
 #
-# usage: blender -b --factory-startup --python-exit-code 1 -P build.py -- BOMB OUT.glb OUT.json [--draft] [--cache DIR] [--facts FILE] [--whole] [--bakes FILE]   (BOMB: blu111 or blu110)
+# usage: blender -b --factory-startup --python-exit-code 1 -P build.py -- BOMB OUT.glb OUT.json [--draft] [--cache DIR] [--facts FILE] [--whole] [--bakes FILE]   (BOMB: blu111, blu110 or blu117)
 import json, math, sys, tempfile
 from pathlib import Path
 
@@ -452,12 +452,18 @@ def blades():
 
 
 def fin():
-	# The BSU-33 conical fin: the cone on its measured profile, from its
-	# skirt's edge over the case's end (the case's visible end, a step of the
-	# coating's thickness) to its rounded aft end, and its blades
+	# The conical fin: the cone on its measured profile, from its skirt's edge
+	# over the case's end (the case's visible end, a step of the coating's
+	# thickness) to its aft end, and its blades. With a bore (the Mk 84's fin)
+	# the aft end is open: the profile turns in across the end to the bore's
+	# wall, runs forward along it `depth` inches and closes on its floor
 	spec = LAYOUT["fin"]
 	radius = monotone(spec["cone"])
 	rings = [(s, radius(s)) for s in stations(spec["cone"], step=0.5)]
+	bore = spec.get("bore")
+	if bore:
+		end = rings[-1][0]
+		rings += [(end, bore["radius"]), (end - bore["depth"], bore["radius"]), (end - bore["depth"], 0.0)]
 	return [revolved(rings) + ("fin",)] + blades()
 
 

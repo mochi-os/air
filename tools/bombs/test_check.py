@@ -70,7 +70,7 @@ def write(path, nodes):
 
 
 def bomb(path, radius=5.48, aft=-7.0, forward=7.0, height=1.596, width=1.74, switch=3.5, collar=2.76, skirt=2.38, head=None, reach=7.55,
-		fin=True, nose=None, tail=-50.72, mount=None, gravity=0.0, marks=0.0, bulge=0.0):
+		fin=True, nose=None, tail=-50.72, mount=None, gravity=0.0, marks=0.0, bulge=0.0, bore=None):
 	# A prism "BLU-111" about its centre of gravity, inches: the case, two
 	# lugs `height` over its top and `width` across, `forward` and `aft` of
 	# the origin, the switch `switch` aft of the forward lug, the proximity
@@ -79,7 +79,8 @@ def bomb(path, radius=5.48, aft=-7.0, forward=7.0, height=1.596, width=1.74, swi
 	# and a fin whose blades reach `reach`; and its points file, its nose (on the
 	# sensor's tip), tail, mount and gravity where given and its lugs `marks`
 	# aft of the lugs; the case `bulge` wider from 10 to 20 in ahead of the
-	# origin, its widest there and not between the lugs
+	# origin, its widest there and not between the lugs; the fin's tube open
+	# aft round a `bore` that wide, 4 in deep
 	layout = check.FACTS["layout"]["blu111"]["sensor"]
 	tip = layout["dome"]["value"][1]
 	head = tip if head is None else head
@@ -96,6 +97,8 @@ def bomb(path, radius=5.48, aft=-7.0, forward=7.0, height=1.596, width=1.74, swi
 	nodes = {"body": body}
 	if fin:
 		nodes["fin"] = [prism(-50.72, -24.7, 4.4) + ("fin",), block(-50.4, -43.0, -reach, reach, -0.05, 0.05) + ("fin",)]
+		if bore:
+			nodes["fin"].append(prism(-50.72, -46.72, bore) + ("fin",))
 	write(path / "b.glb", nodes)
 	points = {"joints": {}, "points": {"nose": [nose * INCH, 0, 0], "tail": [tail * INCH, 0, 0], "gravity": [gravity * INCH, 0, 0],
 		"mount": [0, (mount if mount is not None else radius) * INCH, 0], "lugs": [[(forward - marks) * INCH, radius * INCH, 0], [(aft - marks) * INCH, radius * INCH, 0]]}}
@@ -143,6 +146,18 @@ class CheckTest(unittest.TestCase):
 		# a case widest ahead of its lugs (the BLU-110's) still has its mount
 		# on its top midway between them, not at its widest
 		self.assertEqual(self.failures(radius=5.4, bulge=0.1), set())
+
+	def test_an_open_fin_reads_its_bore(self):
+		# a fin whose layout opens its aft end (the Mk 84's) has its bore's
+		# wall measured; drawn closed, or the bore drawn wide, it fails
+		fin = check.FACTS["layout"]["blu111"]["fin"]
+		fin["bore"] = {"value": {"radius": 1.8, "depth": 4.0}}
+		try:
+			self.assertEqual(self.failures(bore=1.8), set())
+			self.assertEqual(self.failures(), {"bore"})
+			self.assertEqual(self.failures(bore=2.0), {"bore"})
+		finally:
+			del fin["bore"]
 
 	def test_the_lugs_off_the_origin_fail_the_centre_of_gravity(self):
 		# both lugs moved together keep their spacing: the origin is no longer midway

@@ -247,6 +247,128 @@
 			"also": "navedtra14313ch13 p13-7 (the Mk 3 runs from the aft lug through the MAU-182 swivel to the fin)"
 		}
 	},
+	"blu117": {
+		"diameter": {
+			"value": 18.3,
+			"unit": "in",
+			"source": "idguideafghanistan1",
+			"where": "PDF p74, Bomb - 22: BLU-117A/B 464.62 mm (18.3 in), its coating on the Mk 84's 18.0 in",
+			"also": "tm9-1325-200 table 2-18 and op2216fig530 (Mk 84 Mod 1 body 18.0 in)"
+		},
+		"case": {
+			"value": 97.34,
+			"unit": "in",
+			"source": "idguideafghanistan1",
+			"where": "PDF p74, Bomb - 22: BLU-117A/B 2.47 m (97.34 in) from the nose face to the case's aft end; 3.91 m (154.00 in) overall"
+		},
+		"lugs": {
+			"spacing": {
+				"value": 30.0,
+				"unit": "in",
+				"source": "milstd8591",
+				"where": "figure 7, 30 in lug stores: 30.00 +-.03",
+				"also": "op2216fig530 (29.8 in at its scale)"
+			}
+		},
+		"gravity": {
+			"value": 15.0,
+			"unit": "in",
+			"source": "milstd8591",
+			"where": "figure 7 and 5.7.1.2: the centre of gravity 15.0 in aft of the forward lug, midway between them"
+		},
+		"charging": {
+			"value": 7.0,
+			"unit": "in",
+			"source": "milstd8591",
+			"where": "figure 7: the electrical fuze connector 7.00 +-.25 in aft of the forward lug"
+		},
+		"lug": {
+			"about": "the Mk 3 Mod 0 lug of the 2,000 lb class (MIL-STD-8591 fig 4, NAVAIR drawing 1380540), its outlines as the build draws an MS3314",
+			"width": {
+				"value": 2.485,
+				"unit": "in",
+				"source": "milstd8591",
+				"where": "fig 4: head 2.50 +.00/-.03 across"
+			},
+			"height": {
+				"value": 2.426,
+				"unit": "in",
+				"source": "milstd8591",
+				"where": "fig 4 section C-C: the crossbar's underside 1.350 min to 1.442 max over the store's upper surface, the top 1.03 +-.01 over that"
+			},
+			"eye": {
+				"value": 1.14,
+				"unit": "in",
+				"source": "milstd8591",
+				"where": "fig 4: eye opening 1.125 +.030/-.000 wide"
+			},
+			"crossbar": {
+				"value": 1.396,
+				"unit": "in",
+				"source": "milstd8591",
+				"where": "fig 4 section C-C: the crossbar's underside 1.350 min to 1.442 max over the store's upper surface, their mean"
+			},
+			"corner": {
+				"value": 0.77,
+				"unit": "in",
+				"source": "milstd8591",
+				"where": "fig 4: R.77 +-.01 head corners"
+			},
+			"blade": {
+				"value": 0.685,
+				"unit": "in",
+				"source": "milstd8591",
+				"where": "fig 4 section A-A: the bail .70 +.00/-.03 wide"
+			},
+			"draft": {
+				"value": 5,
+				"unit": "deg",
+				"source": "milstd8591",
+				"where": "fig 4 section C-C: 5 deg +-1 draft"
+			},
+			"flare": {
+				"value": 58,
+				"unit": "deg",
+				"source": "milstd8591",
+				"where": "fig 4 section C-C: 58 deg +-1"
+			},
+			"crown": {
+				"value": 0.33,
+				"unit": "in",
+				"source": "milstd8591",
+				"where": "fig 4 section A-A: R.33 +.00/-.02 crown"
+			}
+		},
+		"sensor": {
+			"length": {
+				"value": 11.785,
+				"unit": "in",
+				"source": "nsn1325014530723",
+				"where": "FLIS characteristics, DSU-33B/B: overall length 11.785 in nominal",
+				"also": "balk2006 p7 (the C/B keeps the B/B's interface); liberatore2019 p5 (the C/B and D/B virtually identical). dsu33datasheet2024's side-on picture, scaled by the cited diameter, puts the body's end 11.8 in behind the tip"
+			},
+			"diameter": {
+				"value": 5.52,
+				"unit": "in",
+				"source": "nsn1325014530723",
+				"where": "FLIS characteristics, DSU-33B/B: overall diameter 5.520 in nominal (its collar, the widest part)"
+			}
+		},
+		"span": {
+			"value": 25.31,
+			"unit": "in",
+			"source": "tm9-1325-200",
+			"where": "table 2-18 p2-29: Mk 84 Mod 1 fin span 25.31 in",
+			"also": "op2216fig530 (25.3 in; its fin drawing 1380529, the number dvids2031293's 2015 fin still carries)"
+		},
+		"wire": {
+			"value": 0.032,
+			"unit": "in",
+			"source": "navedtra14313ch1",
+			"where": "table 1-3 p1-21: Mk 3 arming wire, single steel, 0.032 in, 57.0 in long",
+			"also": "navedtra14313ch13 p13-7 (the Mk 3 runs from the aft lug through the MAU-182 swivel to the fin)"
+		}
+	},
 	"layout": {
 		"blu111": {
 			"about": "Placements no source states, read off the photos by measure.py (photos.json, outlines.json) unless an entry says otherwise; stations are inches aft of the case's nose face, radii inches off the axis. What the photos leave open is listed in check.GUESSES with the reason",
@@ -863,6 +985,320 @@
 				"value": 2048,
 				"source": "layout",
 				"where": "texels: as the BLU-111's, the coating's 0.1 in bumps about 2.5 texels across over this larger skin; 2560 would hold 3 but its bake needs about 3.3 GB"
+			}
+		},
+		"blu117": {
+			"profile": {
+				"value": [[0.0, 2.22], [1.0, 2.598], [2.0, 3.015], [3.0, 3.403], [4.0, 3.732], [5.0, 4.014], [6.0, 4.337], [8.0, 4.762], [10.0, 5.219], [12.0, 5.64], [14.0, 6.031], [16.0, 6.368], [18.0, 6.642], [20.0, 6.885], [22.0, 7.141], [24.0, 7.411], [26.0, 7.664], [28.0, 7.896], [30.0, 8.124], [33.0, 8.348], [36.0, 8.548], [40.0, 8.741], [44.0, 8.918], [48.0, 9.044], [52.0, 9.109], [56.0, 9.131], [60.0, 9.129], [64.0, 9.097], [68.0, 9.045], [72.0, 8.988], [76.0, 8.928], [80.0, 8.845], [84.0, 8.728], [88.0, 8.588], [92.0, 8.46], [94.0, 8.362], [96.0, 8.278], [96.8, 8.211]],
+				"unit": "in",
+				"source": "photo match",
+				"where": "op2216fig530 traced (references/research/blu117-2026-12-19/trace.py): its bottom edge (the top's dark stroke is the arming wire's where they meet), the 151.5 in dimension's ticks setting its scale along and the cited 18.0 in its scale across, each 2 in's median, smoothed over three; plus the coating's 0.15 in (the cited 18.3 in over 18.0), and near the nose 0.2 in more from 4 to 14 in, eased out by 22 in and in from the face: commons8211994's coated body reads its top edge 0.13 to 0.31 in over the drawing there (its view foreshortened, its face fitted to the drawing), as commons57819758 read the Mk 83's drawing 0.1 to 0.25 in thin. The face's rim, under the DSU-33's collar, is guessed: the drawing's last inch run on to it",
+				"uncertainty": 0.2
+			},
+			"joint": {
+				"value": 96.8,
+				"unit": "in",
+				"source": "photo match",
+				"where": "op2216fig530: the seam between the case and the conical fin's skirt at x 1270, 96.8 in aft of the nose face; the cited 97.34 in case (idguideafghanistan1) ends under the skirt",
+				"uncertainty": 0.3
+			},
+			"lug": {
+				"value": 42.84,
+				"unit": "in",
+				"source": "photo match",
+				"where": "op2216fig530: the forward lug at x 2495-2520, 42.84 in aft of the nose face, the hoisting lug 14.8 in aft of it (cited 15.0) and the aft lug 29.8 in",
+				"also": "commons593512 (2001, an inert Mk 84 square to the line of sight): the forward lug 2.39 diameters, 43 in, aft of the face",
+				"uncertainty": 0.4
+			},
+			"lugsink": {
+				"value": 0.25,
+				"unit": "in",
+				"source": "layout",
+				"where": "how far each lug's legs run under the case's top line, so the leg meets the curved skin all round its foot: hidden, and guessed"
+			},
+			"sensor": {
+				"about": "The DSU-33 proximity sensor in the nose well, the D/B as made since 2008: read off dsu33datasheet2024's side-on picture of one (references/research/sensor-2026-12-18/read.py), every length against the collar's cited 5.52 in across in the same view; inches ahead of the case's nose face, on which the collar's rear face seats (datasheet's header photo of three fitted on coated Navy rounds, navy090922N2475A067)",
+				"collar": {
+					"value": 0.7,
+					"unit": "in",
+					"source": "photo match",
+					"where": "read.py: the black collar's thickness, front face to rear, 0.70 in; its radius the cited diameter's half",
+					"uncertainty": 0.05
+				},
+				"lobes": {
+					"value": {
+						"count": 4,
+						"step": 0.12,
+						"span": 45,
+						"ramp": 5
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "dsu33datasheet2024's close-up: the collar's rim stands at its full radius over each tab and steps in between them, round each screw boss; a lobe and a recess each about an eighth of a turn (`span`, degrees), a short slope between (`ramp`, degrees). The step's depth by eye against the collar's thickness beside it",
+					"uncertainty": 0.05
+				},
+				"skirt": {
+					"value": 2.38,
+					"unit": "in",
+					"source": "photo match",
+					"where": "read.py: the radome's cylindrical skirt, 4.75 in across over its top and bottom edges",
+					"uncertainty": 0.05
+				},
+				"dome": {
+					"value": [2.55, 5.03],
+					"unit": "in",
+					"source": "photo match",
+					"where": "read.py: the dome's upper silhouette as half an ellipse on the axis, tangent to the skirt: it springs 2.55 in ahead of the nose face and its tip stands 5.03 in ahead (rms 0.024 in over 58 readings; the tip's own edge reads 5.01)",
+					"also": "dvids1172550 (one held side-on) and navy090922N2475A067 (one entering a round's nose) show the same proportions",
+					"uncertainty": 0.08
+				},
+				"tabs": {
+					"value": {
+						"count": 4,
+						"length": 0.55,
+						"ramp": 0.38,
+						"width": 0.8
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "read.py's picture: the tab on the upper silhouette stands to the collar's radius for 0.55 in ahead of the collar and slopes down to the skirt over 0.38 in more; four a quarter turn apart (dsu33datasheet2024's close-up: one at the top, the next a quarter round, a screw boss between). Its width by eye against its length in the close-up. The sensor screws into the well, so where the tabs stand round the bomb is the fitter's: one drawn at the top",
+					"uncertainty": 0.1
+				},
+				"bosses": {
+					"value": {
+						"count": 4,
+						"length": 0.6,
+						"width": 0.6,
+						"height": 0.22,
+						"screw": 0.11,
+						"pocket": [0.3, 0.25]
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "dsu33datasheet2024's close-up: a boss midway between each pair of tabs, open at its front in a pocket (`pocket`: its width and depth) that holds a socket-head screw's head (painted on the pocket's back, `screw` its radius); the side-on picture shows two 71 deg apart by their distances off the axis (a quarter turn, the picture's own turn allowed). Their sizes and the pocket's by eye against the tab beside them",
+					"uncertainty": 0.1
+				},
+				"ribs": {
+					"value": {
+						"count": 44,
+						"span": [1.65, 2.75],
+						"width": 0.06,
+						"depth": 0.04,
+						"taper": 0.3
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "references/research/sensor-2026-12-18/ribs.py: the skirt's moulded ribs in the side-on picture, 8.2 deg apart by their distances off the axis (44 round, a whole number a quarter), from 1.65 to 2.75 in ahead of the nose face, each a thin slab on the skirt (the atlas's texel there, 0.046 in, is too coarse to paint them) whose forward end slopes down into the dome (`taper`). Their width, depth and taper by eye in the close-up",
+					"uncertainty": 0.1
+				},
+				"disc": {
+					"value": [0.65, 0.13],
+					"unit": "in",
+					"source": "photo match",
+					"where": "the flush disc at the dome's tip and the button at its centre, their radii by eye against the dome's width in the close-up and in the datasheet's header photo: painted lines",
+					"uncertainty": 0.1
+				},
+				"neck": {
+					"value": [0.79, 1.73],
+					"unit": "in",
+					"source": "photo match",
+					"where": "read.py: the threaded neck behind the collar, 0.79 in long and 3.46 in across, in the nose well when fitted",
+					"uncertainty": 0.05
+				},
+				"body": {
+					"value": 1.4,
+					"unit": "in",
+					"source": "photo match",
+					"where": "read.py: the body in the nose well, 2.79 in across, its end the cited 11.785 in behind the tip",
+					"uncertainty": 0.05
+				},
+				"well": {
+					"value": 1.85,
+					"unit": "in",
+					"source": "layout",
+					"where": "the nose face's inner edge under the collar: hidden, guessed a little over the neck"
+				}
+			},
+			"charging": {
+				"parts": {
+					"value": [
+						{
+							"radius": 0.95,
+							"bottom": -0.1,
+							"top": 0.25,
+							"finish": "red"
+						},
+						{
+							"radius": 0.83,
+							"bottom": 0.25,
+							"top": 0.55
+						},
+						{
+							"radius": 0.72,
+							"bottom": 0.55,
+							"top": 1.45,
+							"finish": "brass"
+						}
+					],
+					"unit": "in",
+					"source": "photo match",
+					"where": "dvids9744453: the charging well's red ring and its steel retaining ring (the centre round, without a switch) and the Mk 122's switching unit seated on them (the right round), across against the lug's cited 1.75 in head, +-0.15 in; their heights from the same view, which sees them from about 45 deg above, +-0.2 in",
+					"uncertainty": 0.15
+				}
+			},
+			"fin": {
+				"cone": {
+					"value": [[96.8, 8.35], [97.6, 8.33], [99.5, 8.03], [101.2, 7.86], [103.0, 7.68], [105.6, 7.43], [108.2, 7.12], [110.8, 6.78], [113.5, 6.43], [116.1, 6.13], [118.7, 5.74], [121.3, 5.4], [123.9, 5.05], [126.5, 4.62], [128.6, 4.27], [132.0, 3.75], [136.0, 3.15], [140.0, 2.55], [142.5, 2.15], [143.5, 2.05], [147.5, 2.05]],
+					"unit": "in",
+					"source": "photo match",
+					"where": "op2216fig530: the conical fin's lower edge column by column (fin drawing 1380529, the fin fitted now: dvids2031293's 2015 Mk 84 fin carries the same number), from the skirt over the case's end down its cone to the blades' roots at 128.6 in; past them, where the blades hide it, the cone run on at its slope there to the open tube the current fin ends in (dvids2869923, 2016, its rear quarter: a tube a little past the blades' trailing edges, open aft), its radius and end guessed between the drawing's tube and that photo, short of where the 154.00 in overall (idguideafghanistan1) would put it with a longer nose fitting",
+					"uncertainty": 0.3,
+					"also": "where the fin ends, its tube's open end at 147.5 in: op2216fig530's 151.5 in dimension ends 148.4 in aft of the face (its nose fitting 3.1 in); delfasco-mk84-fin gives the fin about 49.09 in long, ending 145.9 in aft of the face if taken from the skirt's edge; aedc-tr-73-145's model ends 145.1 in aft of it (149.3 in over its 4.24 in plug); nasa-tm-81791's model runs its tube 4.7 in past the blades' trailing edges, 2.3 in here; no photo square to the tail decides"
+				},
+				"bore": {
+					"value": {
+						"radius": 1.8,
+						"depth": 4.0
+					},
+					"unit": "in",
+					"source": "layout",
+					"where": "the tube's open aft end (dvids2869923, dvids9744406): its wall and depth guessed, no view square into it"
+				},
+				"blades": {
+					"outline": {
+						"value": [[128.5, 3.9], [135.5, 12.655], [145.2, 12.655], [145.2, 1.85]],
+						"unit": "in",
+						"source": "photo match",
+						"where": "op2216fig530: the lower blade's outline, its tip at the cited half span (25.31 in), its leading edge 36 deg aft per span from the root at 128.5 in, its tip chord to the square trailing edge at 145.2 in; in X to the lugs (the drawing's end view, dvids9744406)",
+						"uncertainty": 0.4
+					},
+					"thickness": {
+						"value": 0.12,
+						"unit": "in",
+						"source": "layout",
+						"where": "the blades' sheet: no photo sees a blade edge-on; guessed, a little over the Mk 83 fin's 0.1 in"
+					}
+				}
+			},
+			"hung": {
+				"value": [
+					{
+						"diameter": 0.032,
+						"finish": "metal",
+						"path": [[73.54, 0.6, 11.15], [74.24, 0.6, 9.65], [75.54, 0.55, 9.08], [88.0, 0.45, 8.72], [96.9, 0.4, 8.4]]
+					},
+					{
+						"diameter": 0.3,
+						"finish": "cable",
+						"path": [[49.84, 0.0, 10.52], [49.66, 0.1, 10.77], [49.16, 0.2, 11.02], [48.56, 0.25, 11.22]]
+					},
+					{
+						"diameter": 0.08,
+						"finish": "metal",
+						"path": [[49.56, 0.55, 10.22], [49.36, 0.6, 10.62], [49.06, 0.6, 11.22]]
+					}
+				],
+				"unit": "in",
+				"source": "layout",
+				"where": "(station, inches right, inches up off the axis) along each run, the BLU-111's paths carried to this case's lugs and radius: the Mk 3 arming wire from the rack beside the aft lug down to the case and aft along it into the fin's skirt; the Mk 122's coaxial cable from its switching unit's top up to the rack, and its lanyard beside it. Their paths are guessed: no photo found sees a round hung with them in place (dvids9744455 sees the switch's lead on four rounds in a magazine)"
+			},
+			"finishes": {
+				"value": {
+					"paint": [201, 191, 166],
+					"fin": [165, 168, 157],
+					"sensor": [214, 203, 185],
+					"collar": [28, 24, 18],
+					"metal": [140, 128, 108],
+					"brass": [197, 164, 123],
+					"red": [190, 35, 40],
+					"cable": [205, 200, 190],
+					"sheen": {
+						"metallic": 0.6,
+						"roughness": 0.45
+					}
+				},
+				"source": "photo match",
+				"where": "the BLU-111's (its own measurements, same coating and fittings): sRGB. paint (the coating) and fin (the BSU-33's cone and blades): dvids2900903, both rounds, each patch's linear red and green scaled so the bands' yellow reads FED-STD-595 33538, its blue by the same cast; the coating 194-208, 184-197, 164-167, the fin's cone 173, 174, 161 and blades 157, 162, 153. sensor and collar: the DSU-33's radome and its black collar on the two rounds of dvids954027, fitted to coated Navy rounds under an overcast (references/research/sensor-2026-12-18/colour.py): patches facing up to the camera, the photo's Adobe RGB converted to sRGB; the radomes 224, 214, 196 and 204, 192, 174, their mean; the collar 28, 24, 18. They stand as the photo renders them: scaled by the band's yellow, as the paint is, they fail the control (the same round's coating so scaled reads a quarter under the paint in green, its bands a paler yellow than the standard's), so the photo's exposure sets their lightness. metal, brass, red: dvids9744453, the lugs, the switching unit and the well's ring as shares of the coating beside them; the lugs' plate (MS3314B: cadmium or zinc-nickel) reads bronze. cable: the coax's jacket, light grey, dvids9744453. sheen: the missiles' bare metal, kept"
+			},
+			"yellow": {
+				"value": [255, 170, 7],
+				"source": "milstd709d",
+				"where": "table: high explosive's yellow, FED-STD-595/33538, flat; sRGB from jaffer595c's XYZ (illuminant C/D65: 55.59, 50.09, 6.93)"
+			},
+			"bands": {
+				"value": [
+					{
+						"station": [0.0, 3.0]
+					},
+					{
+						"station": [6.0, 9.0]
+					},
+					{
+						"station": [12.0, 15.0]
+					}
+				],
+				"unit": "in",
+				"source": "layout",
+				"where": "three bands each as wide as the gap between them, the first from the nose face (dvids9744408, 9744410, 6469771); their width guessed from the family's, which grows with the case (the BLU-111's 1.95 in on 10.8 in, the BLU-110's 2.3 in on 14 in), no photo square enough to read them",
+				"uncertainty": 0.5
+			},
+			"stencils": {
+				"value": [
+					{
+						"station": [52.0, 62.0],
+						"arc": [-3.5, 5.5],
+						"upward": true,
+						"sides": [
+							"left"
+						],
+						"colour": [52, 50, 54],
+						"height": 1.0,
+						"text": [
+							"BOMB LD BLU-117A/B G.P. 2000 LBS",
+							"WITH CABLE ASSEMBLY",
+							"EXPLOSIVE PBXN-109 WT 901 LBS"
+						]
+					},
+					{
+						"station": [93.0, 93.7],
+						"arc": [1.7, 3.9],
+						"upward": true,
+						"sides": [
+							"left"
+						],
+						"colour": [52, 50, 54],
+						"height": 1.0,
+						"text": [
+							"UN0034"
+						]
+					}
+				],
+				"unit": "in",
+				"source": "layout",
+				"where": "no BLU-117's stencil is legible in any photo found: the words in the BLU-110's form (commons8356256) with this bomb's name and the cited 901 lb of PBXN-109 (idguideafghanistan1), its block between the charging well and the aft lug and its letters as the BLU-110's scaled to the case, and UN0034 just ahead of the joint as the others carry it: guessed"
+			},
+			"bumps": {
+				"value": {
+					"size": 0.12,
+					"depth": 0.003
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "dvids2358792, the yellow band at 118 px/in (the gap between the first two bands, 1.90 in over 225 px), x 2140-2300, y 2950-3150: its brightness relative to its half-inch average spreads 0.057 and its autocorrelation falls to 0.1 at 0.06-0.085 in (measure.py --stipple); bumps 0.12 in across shade with the same mean length (0.12 and 0.04 in, along and across a raking light) and 0.003 in deep with the same spread under a light 45 deg off the normal. The photo's light is not known, so the depth is guessed to that light"
+			},
+			"wear": {
+				"value": {
+					"mottle": 0.03,
+					"grain": 0.012,
+					"fade": 0.15
+				},
+				"source": "layout",
+				"where": "the coating's mottle and grain and the stencils' fading as shares of its colour: guessed, as the missiles' paint"
+			},
+			"atlas": {
+				"value": 2560,
+				"source": "layout",
+				"where": "texels: the coating's 0.1 in bumps about 2.4 texels across over this larger skin (2048 would leave under 2); its bake needs about 3.3 GB"
 			}
 		}
 	}
