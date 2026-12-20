@@ -17,6 +17,10 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
   cn,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
   LazyBoundary,
   useFormat,
   useShellStorage,
@@ -65,6 +69,7 @@ import {
   LogIn,
   MessageSquare,
   Moon,
+  MoreHorizontal,
   MapPin,
   Plane,
   PlaneLanding,
@@ -105,11 +110,13 @@ import {
   asymmetry,
   family,
   FAMILIES,
+  FUEL,
   missiles_loaded,
   normalize,
   ORDNANCE,
   outcome,
   outcomes,
+  PRESETS,
   weight,
   resolve,
   type Catalog,
@@ -364,6 +371,14 @@ function rival(fight: {
   )
 }
 
+// The loadout presets the editor's ⋯ menu offers, in its order: each a fit
+// (PRESETS) and its fuel (FUEL), loaded with the fight's own dispenser split.
+const PRESET_MENU: { name: keyof typeof FUEL; title: ReactNode }[] = [
+  { name: 'gun', title: <Trans>Gun only</Trans> },
+  { name: 'fox2', title: 'Fox 2' },
+  { name: 'fox3', title: 'Fox 3' },
+]
+
 function Armament({
   stores,
   fuel,
@@ -373,6 +388,7 @@ function Armament({
   onChange,
   onFuel,
   onChaff,
+  onPreset,
 }: {
   stores: Record<string, StationSlot>
   fuel: number
@@ -382,7 +398,9 @@ function Armament({
   onChange: (stores: Record<string, StationSlot>) => void
   onFuel: (fuel: number) => void
   onChaff: (chaff: number) => void
+  onPreset: (stores: Record<string, StationSlot>, fuel: number, chaff: null) => void
 }) {
+  const { t } = useLingui()
   // Through the app's formatter, not the browser's: the flight log and the
   // server list already group their numbers on the account's locale, and this
   // was the last screen in air printing a raw one.
@@ -471,7 +489,29 @@ function Armament({
     : 0
   const CATAPULT = 6000
   return (
-    <div className='space-y-2.5'>
+    <div className='relative space-y-2.5'>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            type='button'
+            variant='ghost'
+            size='sm'
+            className='absolute end-0 top-0 z-10'
+            icon={<MoreHorizontal className='size-4' />}
+            aria-label={t`More options`}
+          />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align='end'>
+          {PRESET_MENU.map((preset) => (
+            <DropdownMenuItem
+              key={preset.name}
+              onClick={() => onPreset(structuredClone(PRESETS[preset.name]), FUEL[preset.name], null)}
+            >
+              {preset.title}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
       <div className='mx-auto w-full max-w-[340px]'>
         {/* The preview is an enhancement, so a chunk that cannot be fetched
             leaves the dialog standing without it, exactly as a machine with no
@@ -747,6 +787,7 @@ function Armed({
       onChange={(stores) => onChange({ ...config, stores })}
       onFuel={(fuel) => onChange({ ...config, fuel })}
       onChaff={(chaff) => onChange({ ...config, chaff })}
+      onPreset={(stores, fuel, chaff) => onChange({ ...config, stores, fuel, chaff })}
     />
   )
 }
