@@ -160,7 +160,7 @@ describe('a call on the ship\'s frequencies', () => {
 
 // The carrier recovery's calls (CV NATOPS 5.1.2, 5.2.5, 5.4.2; CNATRA P-816 204): the
 // pilot's check-in from the radio menu and Marshal's answer for the case the conditions
-// give, or the answer a recovery start gives on its first frame; Case III's exchange
+// give, or the answer a recovery start gives a few seconds in; Case III's exchange
 // from the stack to the ball, with COMMENCING the pilot's own call; and the ball on
 // every pass. The engine's functions fly against a stub ship on BRC 005, whose angled
 // deck's final bearing, 9 degrees left, wraps through north to 356, with the jet due
@@ -179,10 +179,11 @@ describe("the carrier recovery's calls", () => {
   // ball: the LSO watch's line that has the ball called in the groove, run on its own against the pass's along
   const ball = /\n\t\t\t(if\(ownship\.groove[^\n]*?ball_time\(\); \})/.exec(source)?.[1] ?? ''
   const clouds = /\n(const CLOUDS=\{[\s\S]*?\n\};)/.exec(source)?.[1] ?? ''
-  const recovery = (start: 'case1' | 'case2' | 'case3' | 'free', o: { clock?: number; tod?: string; clouds?: string } = {}): Recovery => {
+  const recovery = (start: 'case1' | 'case2' | 'case3' | 'free', o: { clock?: number; tod?: string; clouds?: string; started?: number } = {}): Recovery => {
     if (start !== 'free' && !spawn(start)) throw new Error(`the ${start} spawn's recovery state not found in engine.ts`)
     if (!ball || !clouds) throw new Error('the ball call or the cloud presets not found in engine.ts')
-    // the clock reads clock at sim time 100, one second before the first step
+    // the clock reads clock at sim time 100, one second before the first step; a recovery start is flown from
+    // MARSHAL_START before that step ends, so the step hears Marshal's answer, unless started gives its sim time
     return new Function('clock', 'conditions', `let marshal=null, sim_time=100, frame={}, nav_cold=false;
     const running=true, DEV_MODE=false, cfg={ callsign:"405", ...conditions }, heard=[], radio=(text)=>heard.push(text);
     const translate=(text,values)=>values?text.replace(/\\{(\\w+)\\}/g,(m,k)=>String(values[k])):text;
@@ -195,9 +196,9 @@ describe("the carrier recovery's calls", () => {
     const approach_deviation=()=>frame.needles??null;
     const carrier_ols={}, ols_dev=()=>frame.lens??{ lat:0, along:1200, dev:0 };
     ${clouds}
-    ${line('MARSHAL_PUSH')} ${line('MARSHAL_FIX')} ${line('PRESETS')} ${line('ALTIMETER')} ${line('CHECKIN')} ${line('RADIO_DELAY')}
+    ${line('MARSHAL_PUSH')} ${line('MARSHAL_START')} ${line('MARSHAL_FIX')} ${line('PRESETS')} ${line('ALTIMETER')} ${line('CHECKIN')} ${line('RADIO_DELAY')}
     ${['compass', 'ship_course', 'carrier_world', 'own_call', 'own_height', 'fuel_call', 'said_bearing', 'landing_line', 'final_bearing', 'marshal_radial', 'recovery_case', 'marshal_fresh', 'recovery_calls', 'marshal_answer', 'marshal_watch', 'needles_read', 'ball_time', 'ball_call'].map(lift).join('\n')}
-    ${start === 'free' ? '' : spawn(start)}
+    ${start === 'free' ? '' : `sim_time=${o.started ?? '101-MARSHAL_START'}; ${spawn(start)}; sim_time=100;`}
     const fly=(o)=>{ frame=o; nav_cold=!!o.cold; ownship.trapped=!!o.trapped; ownship.grounded=!!o.grounded; ownship.altitude=(o.feet??1200)*0.3048; ownship.pos={ x:0, y:ownship.altitude-600, z:o.nm*1852 }; };   // the frame's y off the height over the sea, as away from the frame's anchor
     return { timer, needles:needles_read, state:()=>({ marshal }),
       calls:()=>recovery_calls().map(c=>c.said),
@@ -269,6 +270,24 @@ describe("the carrier recovery's calls", () => {
   // The watches run before the core's step readies the nav suite, so a fresh
   // flight's first frame has no variation yet, and its bearings would read true
   // against the magnetic BRC and the displays.
+  // The pilot spends a recovery start's first seconds on the stick: Marshal answers MARSHAL_START into it, and the
+  // push and its timer run from his answer.
+  it('holds Marshal\'s answer to a recovery start a few seconds, the push running from it', () => {
+    const wait = Number(/\nconst MARSHAL_START=(\d+(?:\.\d+)?);/.exec(source)?.[1])
+    expect(wait).toBeGreaterThanOrEqual(2)
+    const first = { case1: 'MARSHAL: 405, CASE I, BRC', case2: 'MARSHAL: 405, CASE II, BRC', case3: 'MARSHAL: 405, CASE III RECOVERY' }
+    for (const start of ['case1', 'case2', 'case3'] as const) {
+      const r = recovery(start, { started: 100 })
+      expect(r.step({ nm: 21, feet: 6000, dt: wait - 0.25 }), start).toEqual([]) // the pilot on the stick
+      expect([r.state().marshal?.push ?? null, r.timer.running], start).toEqual([null, ''])
+      expect(r.step({ nm: 21, feet: 6000, dt: 0.25 })[0], start).toMatch(new RegExp(`^${first[start]}`))
+    }
+    const r = recovery('case3', { started: 100 })
+    r.step({ nm: 21, feet: 6000, dt: wait })
+    expect(r.state().marshal?.push).toBe(100 + wait + r.timer.cd.seconds) // from the answer, on a whole minute (12:01:29 and the wait, then 12:08)
+    expect(r.timer.cd.seconds).toBe(Math.round(360 + (60 - ((29 + wait) % 60)) % 60))
+  })
+
   it('answers once the nav suite is ready, whose variation turns the bearings', () => {
     for (const start of ['case1', 'case2', 'case3'] as const) {
       const r = recovery(start)

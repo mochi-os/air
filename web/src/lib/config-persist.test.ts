@@ -285,23 +285,25 @@ describe('the answer on sharing', () => {
 // A first-time player has nothing saved: the menu shows DEFAULT_CONFIG, and the
 // first load seeds the account with it. A returning player's saved task stands.
 describe('a first-time player', () => {
-  it('starts in free flight, in the air', () => {
+  it("starts in free flight, on the carrier's catapult 2", () => {
     expect(DEFAULT_CONFIG.task).toBe('free')
-    expect(DEFAULT_CONFIG.start).toBe('air')
+    expect([DEFAULT_CONFIG.start, DEFAULT_CONFIG.cat]).toEqual(['carrier', 2])
     expect(loadOutcome(false, null)).toBe('seed')
     expect(seeded(DEFAULT_CONFIG).task).toBe('free')
-    expect(seeded(DEFAULT_CONFIG).start).toBe('air')
+    expect([seeded(DEFAULT_CONFIG).start, seeded(DEFAULT_CONFIG).cat]).toEqual(['carrier', 2])
   })
 
   it('keeps free flight when an edit lands before the first load', () => {
     expect(merged(null, { callsign: 'x' }).task).toBe('free')
-    expect(merged(null, { callsign: 'x' }).start).toBe('air')
+    expect(merged(null, { callsign: 'x' }).start).toBe('carrier')
   })
 
   it('leaves a returning player on the task and start they saved', () => {
     expect(absorb({ task: 'joust' }).task).toBe('joust')
-    expect(absorb({ start: 'carrier' }).start).toBe('carrier')
+    expect(absorb({ start: 'air' }).start).toBe('air') // the old default, saved before the carrier became it
+    expect(absorb({ start: 'runway' }).start).toBe('runway')
     expect(merged({ task: 'joust' }, { callsign: 'x' }).task).toBe('joust')
+    expect(merged({ start: 'air' }, { callsign: 'x' }).start).toBe('air')
   })
 
   it("matches the engine's own fallback", () => {
