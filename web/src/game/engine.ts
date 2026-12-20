@@ -43,7 +43,7 @@ import { SEEKERS, seeker_sight, seeker_break, seeker_steer } from './seeker'
 import { decoy_aspect, decoy_chance, decoy_lure } from './decoy'
 import { normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, PRESETS as stores_presets, jettison as stores_jettison, LIMITS as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, masked as stores_masked, revised as stores_revised, fitting as stores_fitting, hardware as stores_hardware, ORDNANCE as stores_ordnance, carried as stores_carried, renamed as stores_renamed, developer as stores_developer } from './stores'
 import { burn, dress, holder, motor } from './weapons'
-import { split as model_split, repack as model_repack, glazed as model_glazed, sky as model_sky, ADAPTATION as PIT_ADAPTATION, cover as model_cover, covered as model_covered } from './model'
+import { split as model_split, repack as model_repack, glazed as model_glazed, sky as model_sky, ADAPTATION as PIT_ADAPTATION, cover as model_cover, covered as model_covered, transcoder as model_transcoder } from './model'
 import { rig as plume_rig, drive as plume_drive, shared as plume_shared, mach as plume_mach, PLUME } from './plume'
 import { GLAZING, shared as glazing_shared, material as glazing_material, seat as glazing_seat, interior as glazing_interior, due as glazing_due, capture as glazing_face, dispose as glazing_dispose, type Interior as GlazingInterior } from './glazing'
 import { shared as halo_shared, display as halo_display, lamp as halo_lamp, legend as halo_legend } from './halo'
@@ -57,7 +57,7 @@ import { diagnose } from '../lib/graphics'
 import { oleo, flatten, REACH, PACE } from './oleo'
 import { rig as joints_rig, pose as joints_pose, roll as wheel_roll, schedule as joints_schedule } from './joints'
 import { advance as gear_advance, settled as gear_settled, type Timeline as GearTimeline } from './gear'
-import { rounds as hang_rounds, parts as hang_parts, braced as hang_braced, place as hang_place, seat as hang_seat, built as hang_built, KINDS as round_kinds } from './hang'
+import { rounds as hang_rounds, parts as hang_parts, braced as hang_braced, place as hang_place, seat as hang_seat, built as hang_built, KINDS as round_kinds, pose as hang_pose } from './hang'
 // #57 parked: import { start as head_start, shape as head_shape, Euro as HeadEuro } from './head'
 import { Radar, Picture as RadarPicture, COLUMNS as MAP_COLUMNS, ROWS as MAP_ROWS, LEVELS as MAP_LEVELS, EXPANDS as MAP_EXPANDS, boresight, ranging as radar_range, notched as radar_notched, fixes as radar_fixes, geometry as radar_geometry, pick as radar_pick, WIDTHS as RADAR_WIDTHS, SCALES as RADAR_SCALES, BARS as RADAR_BARS, TILT as RADAR_TILT, GIMBAL as RADAR_GIMBAL, FRAME as RADAR_FRAME } from './radar'
 import { Rwr, threats, arrived as rwr_arrived, band as rwr_band } from './rwr'
@@ -83,7 +83,6 @@ import * as aiming_lib from './aiming'
 import { geometry_canonical, geometry_hash } from './geometry'
 import { audio_pace, audio_pass, audio_gesture, audio_enable, audio_state, audio_volumes, audio_frame, audio_view, audio_gun, audio_hit, audio_explosion, audio_launch, audio_flare, audio_catapult, audio_trap, audio_touchdown, audio_servo, audio_gear, audio_gearlock, audio_geardoor, audio_eject, audio_caution, audio_voice, audio_voiced, audio_horn, audio_seeker, audio_tacan, audio_pickle, audio_departure, audio_law, audio_remote, audio_remote_drop, audio_reset, audio_listener, audio_rwr, audio_rwr_paint, audio_flyby } from './audio'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 // Model binaries are content-hashed bundle assets (assets/ford-<hash>.glb):
 // the URL changes when the bytes do, so there is no version constant to bump on
@@ -671,7 +670,14 @@ function build_water_detail(){
 		w.push([fx,fz,rnd()*Math.PI*2,(0.6+0.7*rnd())/Math.pow(Math.hypot(fx,fz),red)]); } return w; };
 	const WIND=0.29;   // the sea's axis (SEA_TURN's AXIS, 0.958,0.286): the shader turns it onto the wind
 	const H=band(170,3,40,1.15,WIND,0.9), B=band(26,6,24,1.0,WIND,1.4), A=mkwaves(8,3,1.0);
-	const T=Math.PI*2/S;
+	// A wave's phase at a texel, x*fx+y*fz steps of the tile's 2π/S on from its own, is read from the tables of
+	// those steps' cosines and sines by the angle sum: the wavenumbers are integers, so the step count is taken
+	// modulo S. The texture comes out byte for byte as one cosine or sine per wave per texel made it, in a
+	// sixteenth of the time (1.7 s of the flight's start).
+	const T=Math.PI*2/S, M=S-1, cos=new Float64Array(S), sin=new Float64Array(S);
+	for(let k=0;k<S;k++){ cos[k]=Math.cos(k*T); sin[k]=Math.sin(k*T); }
+	const table=w=>Float64Array.from(w.flatMap(([fx,fz,ph,am])=>[fx,fz,Math.cos(ph),Math.sin(ph),am]));   // each wave: its wavenumbers, its phase's cosine and sine, its amplitude
+	const h=table(H), bt=table(B), at=table(A);
 	// Two passes: accumulate raw fields, then normalise each channel to its own
 	// max so nothing clips (clipped slopes read as ±45° wavelets and the whole
 	// sea turns into Fresnel mirror). Decoded range is ±1; the shader weights
@@ -679,9 +685,9 @@ function build_water_detail(){
 	const raw=new Float32Array(S*S*4); const mx=[1e-6,1e-6,1e-6,1e-6];
 	for(let y=0;y<S;y++) for(let x=0;x<S;x++){
 		let gx=0,gz=0,b=0,a=0;
-		for(const [fx,fz,ph,am] of H){ const c=Math.cos((x*fx+y*fz)*T+ph); gx+=am*fx*c; gz+=am*fz*c; }
-		for(const [fx,fz,ph,am] of B) b+=am*Math.sin((x*fx+y*fz)*T+ph);
-		for(const [fx,fz,ph,am] of A) a+=am*Math.sin((x*fx+y*fz)*T+ph);
+		for(let i=0;i<h.length;i+=5){ const fx=h[i], fz=h[i+1], k=(x*fx+y*fz)&M, c=(cos[k]*h[i+2]-sin[k]*h[i+3])*h[i+4]; gx+=fx*c; gz+=fz*c; }
+		for(let i=0;i<bt.length;i+=5){ const k=(x*bt[i]+y*bt[i+1])&M; b+=bt[i+4]*(sin[k]*bt[i+2]+cos[k]*bt[i+3]); }
+		for(let i=0;i<at.length;i+=5){ const k=(x*at[i]+y*at[i+1])&M; a+=at[i+4]*(sin[k]*at[i+2]+cos[k]*at[i+3]); }
 		const o=(y*S+x)*4; raw[o]=gx; raw[o+1]=gz; raw[o+2]=b; raw[o+3]=a;
 		for(let k=0;k<4;k++) mx[k]=Math.max(mx[k],Math.abs(raw[o+k]));
 	}
@@ -1679,7 +1685,14 @@ function sharp_pass(){
 // floats has none.
 const EYE_OFF=DEV_MODE&&new URLSearchParams(location.search).get("eye")==="0";
 const EYE_CELLS=[16,9], EYE_VIEW=[160,90], EYE_EVERY=0.1;   // the meter's cells, the size the cockpit is drawn at for it, and seconds between meterings
-const eye={ gain:1, light:[1,1] as [number,number], measured:null as ReturnType<typeof eye_decode>, clock:0, started:0, view:null as THREE.WebGLRenderTarget|null, target:null as THREE.WebGLRenderTarget|null, buffer:null as WebGLBuffer|null, sync:null as WebGLSync|null,
+// The meter's own view: the whole cockpit from the eye, fixed to the airframe and blind to where the head looks, so
+// looking round the cockpit never moves the adaptation and only the light on the cockpit does. Metered through the
+// head's own view, the gain followed what was in frame: with the sun abeam, from 20 on the shaded console to 6 on the
+// sunlit one. EYE_FIELD (vertical, degrees) and EYE_PITCH (below the airframe's level) take in the panel, both
+// consoles and the floor, the cockpit whole as the photos TARGET was set from frame it.
+const EYE_FIELD=120, EYE_PITCH=-25*Math.PI/180;
+const eye={ gain:1, light:[1,1] as [number,number], measured:null as ReturnType<typeof eye_decode>, clock:0, started:0, seen:false, cut:false, view:null as THREE.WebGLRenderTarget|null, target:null as THREE.WebGLRenderTarget|null, buffer:null as WebGLBuffer|null, sync:null as WebGLSync|null,
+	camera:new THREE.PerspectiveCamera(EYE_FIELD,EYE_VIEW[0]/EYE_VIEW[1],0.05,60), pitch:new THREE.Quaternion(),
 	floats:new Float32Array(EYE_CELLS[0]*2*EYE_CELLS[1]*4), scene:new THREE.Scene(), clear:new THREE.Color(), held:new THREE.Vector3(),
 	material:new THREE.ShaderMaterial({ uniforms:{ u_view:{ value:null }, u_cells:{ value:new THREE.Vector2(EYE_CELLS[0],EYE_CELLS[1]) } }, depthTest:false, depthWrite:false,
 		vertexShader:`varying vec2 v_uv; void main(){ v_uv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`, fragmentShader:EYE_METER }) };
@@ -1687,27 +1700,54 @@ const eye={ gain:1, light:[1,1] as [number,number], measured:null as ReturnType<
 // eye_view is the target the cockpit is drawn into for the meter: linear light in half floats, transparent where
 // the cockpit is not. pit_warm compiles the cockpit's programs for it.
 function eye_view(){ if(!eye.view) eye.view=new THREE.WebGLRenderTarget(EYE_VIEW[0],EYE_VIEW[1],{ type:THREE.HalfFloatType }); return eye.view; }
+// eye_gl: the renderer's WebGL2 context where it can meter (float targets and a WebGL2 read), else null.
+function eye_gl(){ const gl=renderer.getContext(); return !EYE_OFF&&pit_new.root&&gl instanceof WebGL2RenderingContext&&renderer.extensions.has("EXT_color_buffer_float")?gl:null; }
+// eye_place: the meter's camera at the eye standing on the seat, looking EYE_PITCH below the airframe's level along
+// its nose, on the layers the cockpit pass draws
+function eye_place(){ const at=ownship.group.userData.eye||DESIGN_EYE, c=eye.camera;
+	body_offset(ownship,at.x,at.y,0,c.position); c.quaternion.copy(ownship.q).multiply(eye.pitch.setFromAxisAngle(_zaxis,EYE_PITCH)).multiply(CAMFIX);
+	c.layers.mask=cockpit_cam.layers.mask; c.updateMatrixWorld(); }
+// eye_draw: the cockpit drawn alone and ungained into the meter's view (eye_place), under the cockpit pass's
+// lights, and its cells metered into eye.target; the read queued into the pixel buffer behind a fence, or `now`
+// taken into eye.floats at once. A shadow map still to draw is drawn first with the airframe in it, which shades the
+// panel: after the cockpit pass it is drawn already, but the cut meters ahead of that pass.
+function eye_draw(gl,now){ const x=ownship.group.userData.exterior?.object; eye_place();
+	if(!eye.target) eye.target=new THREE.WebGLRenderTarget(EYE_CELLS[0]*2,EYE_CELLS[1],{ type:THREE.FloatType, depthBuffer:false });
+	if(!now&&!eye.buffer){ eye.buffer=gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,eye.buffer); gl.bufferData(gl.PIXEL_PACK_BUFFER,eye.floats.byteLength,gl.STREAM_READ); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null); }
+	const was=renderer.getRenderTarget(), alpha=renderer.getClearAlpha(), shown=x?x.visible:false; renderer.getClearColor(eye.clear); eye.held.copy(PIT_ADAPTATION.value);
+	PIT_ADAPTATION.value.set(1,1,1);
+	try{ renderer.setRenderTarget(eye_view()); renderer.setClearColor(0x000000,0);
+		if(renderer.shadowMap.enabled&&renderer.shadowMap.needsUpdate){ renderer.clear(); renderer.render(scene,eye.camera); }   // the map drawn, the airframe casting
+		if(x) x.visible=false; renderer.clear(); renderer.render(scene,eye.camera);   // the cockpit alone, the map reused
+		eye.material.uniforms.u_view.value=eye.view.texture; renderer.setRenderTarget(eye.target); renderer.render(eye.scene,glare_view);   // the target bound: the read takes its texels
+		if(now) gl.readPixels(0,0,EYE_CELLS[0]*2,EYE_CELLS[1],gl.RGBA,gl.FLOAT,eye.floats);
+		else { gl.bindBuffer(gl.PIXEL_PACK_BUFFER,eye.buffer); gl.readPixels(0,0,EYE_CELLS[0]*2,EYE_CELLS[1],gl.RGBA,gl.FLOAT,0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+			eye.sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0); } }
+	finally{ PIT_ADAPTATION.value.copy(eye.held); if(x) x.visible=shown; renderer.setClearColor(eye.clear,alpha); renderer.setRenderTarget(was); } }
 // eye_meter: after the cockpit pass, its lights still set. A finished read is decoded first; then, once a tenth of a
 // second has passed, the cockpit is metered and read again, one read in flight at a time.
-function eye_meter(){ const gl=renderer.getContext(), x=ownship.group.userData.exterior?.object;
-	if(EYE_OFF||!pit_new.root||!(gl instanceof WebGL2RenderingContext)||!renderer.extensions.has("EXT_color_buffer_float")) return;
+function eye_meter(){ const gl=eye_gl(); if(!gl) return;
 	if(eye.sync){ const state=gl.clientWaitSync(eye.sync,0,0); if(state===gl.TIMEOUT_EXPIRED) return;
 		gl.deleteSync(eye.sync); eye.sync=null;
 		if(state!==gl.WAIT_FAILED){ gl.bindBuffer(gl.PIXEL_PACK_BUFFER,eye.buffer); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,eye.floats); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null); eye.measured=eye_decode(eye.floats); } }
 	const now=performance.now()/1000; if(now-eye.started<EYE_EVERY) return; eye.started=now;
-	if(!eye.target) eye.target=new THREE.WebGLRenderTarget(EYE_CELLS[0]*2,EYE_CELLS[1],{ type:THREE.FloatType, depthBuffer:false });
-	if(!eye.buffer){ eye.buffer=gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,eye.buffer); gl.bufferData(gl.PIXEL_PACK_BUFFER,eye.floats.byteLength,gl.STREAM_READ); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null); }
-	const was=renderer.getRenderTarget(), alpha=renderer.getClearAlpha(), shown=x?x.visible:false; renderer.getClearColor(eye.clear); eye.held.copy(PIT_ADAPTATION.value);
-	PIT_ADAPTATION.value.set(1,1,1); if(x) x.visible=false;
-	try{ renderer.setRenderTarget(eye_view()); renderer.setClearColor(0x000000,0); renderer.clear(); renderer.render(scene,cockpit_cam);   // the cockpit's shadow map reused
-		eye.material.uniforms.u_view.value=eye.view.texture; renderer.setRenderTarget(eye.target); renderer.render(eye.scene,glare_view);   // the target bound: the read takes its texels
-		gl.bindBuffer(gl.PIXEL_PACK_BUFFER,eye.buffer); gl.readPixels(0,0,EYE_CELLS[0]*2,EYE_CELLS[1],gl.RGBA,gl.FLOAT,0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
-		eye.sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0); }
-	finally{ PIT_ADAPTATION.value.copy(eye.held); if(x) x.visible=shown; renderer.setClearColor(eye.clear,alpha); renderer.setRenderTarget(was); } }
+	eye_draw(gl,false); }
+// eye_cut: in the cockpit pass of the frame the cockpit view is entered, its camera and sun placed, before the
+// cockpit is drawn. Entering the view is a cut, not a look: the pilot's eye was adapted to the cockpit all along, so
+// the cockpit is metered at once and the gain and the light's colour set to what it reads. Eased in from what they
+// last were, the cockpit showed dark for seconds on the first entry (the gain from 1 to 24 over six) and too bright
+// after the light moved while the view was away. What changes while the view stays eases as the eye does.
+function eye_cut(){ eye.cut=false; const gl=eye_gl(); if(!gl) return;
+	if(eye.sync){ gl.deleteSync(eye.sync); eye.sync=null; }   // a read in flight from before the view left is stale
+	eye_draw(gl,true); eye.started=performance.now()/1000;
+	const m=eye_decode(eye.floats); if(!m) return;
+	const day=tod_preset===TOD.day; eye.measured=m; eye.gain=eye_asked(m.luminance,tod_preset.exp,day?EYE_HIGHEST:1); eye.light=day?[m.light[0],m.light[1]]:[1,1];
+	const [r,g,b]=eye_balance(eye.light); PIT_ADAPTATION.value.set(r*eye.gain,g*eye.gain,b*eye.gain); }
 // eye_step, each frame before the scene is drawn: `seen` whether the cockpit view is drawn. The adaptation moves
 // while it is, by day only (by night the panels' own lights and the time of day's exposure show them), and the
-// cockpit takes it while it is seen.
+// cockpit takes it while it is seen. The frame it comes into view marks the cut (eye_cut).
 function eye_step(seen){ const now=performance.now()/1000, dt=eye.clock?Math.min(0.1,now-eye.clock):0, day=tod_preset===TOD.day; eye.clock=now;
+	if(seen&&!eye.seen) eye.cut=true; eye.seen=seen;
 	if(seen&&!EYE_OFF&&eye.measured){ const m=eye.measured;
 		eye.gain=eye_adapt(eye.gain,eye_asked(m.luminance,tod_preset.exp,day?EYE_HIGHEST:1),dt);
 		eye.light=[eye_ease(eye.light[0],day?m.light[0]:1,dt,EYE_OPENING),eye_ease(eye.light[1],day?m.light[1]:1,dt,EYE_OPENING)]; }
@@ -1772,7 +1812,9 @@ function render_frame(){
 	mirror_frame();   // before the near pass, which draws the mirrors' faces
 	if(pit){   // the near pass: ownship only, depth cleared, drawn OVER the composited world+clouds — clouds can never bleed onto the panel, and the world shows through the glass
 		cockpit_cam.position.copy(camera.position); cockpit_cam.quaternion.copy(camera.quaternion);
-		const shaded=pit_new_light(), began=performance.now();   // the detailed cockpit's own sun, where it has one
+		const shaded=pit_new_light();   // the detailed cockpit's own sun, where it has one
+		if(eye.cut&&sharp.wanted) eye_cut();   // the view just entered: the eye already adapted to it
+		const began=performance.now();
 		renderer.autoClear=false; renderer.clearDepth(); renderer.render(scene,cockpit_cam); renderer.autoClear=true;
 		if(pit_new.fitted){ const ms=performance.now()-began, was=pit_new.info; pit_new.info={ calls:renderer.info.render.calls, triangles:renderer.info.render.triangles, ms:was&&was.ms!==undefined?was.ms+0.02*(ms-was.ms):ms }; }   // the cockpit pass's cost, its shadow map's included (#302): its calls, and the time its render call takes to submit them, smoothed over about 50 frames
 		if(sharp.wanted) eye_meter();   // the cockpit metered for the eye's adaptation whenever it is in view, at every render scale: frame_target stands only while the frame is coarser than the screen
@@ -2046,10 +2088,12 @@ const SEAT_RATE=1/3, SEAT_RUN=1, SEAT_START=1/3;   // the bucket's travel a seco
 let seat_lift=SEAT_START, seat_aim=SEAT_START, seat_fit=0, seat_clock=0;   // where the bucket stands and where its motor is taking it, -1 lowest to 1 highest; where the HUD was last fitted from; the glance it last moved at
 // seat_rise: metres the bucket stands above the middle at the top of its travel
 function seat_rise(){ const k=(PIT_NEW_POINTS as any)?.joints?.seat_bucket?.keys; return k?k[k.length-1][1]:0; }
+// seat_stand stands the eye of g on the bucket where its motor has it
+function seat_stand(g){ const d=g.userData.design, e=g.userData.eye; if(d&&e) e.y=d.y+seat_lift*seat_rise(); }
 // seat_move runs the bucket's motor dt seconds toward its aim and stands the eye of g on it; whether it has come
 // to rest at a height the HUD was not fitted from
 function seat_move(g,dt){ if(seat_lift!==seat_aim){ const step=SEAT_RATE*dt; seat_lift=seat_aim>seat_lift?Math.min(seat_aim,seat_lift+step):Math.max(seat_aim,seat_lift-step); }
-	const d=g.userData.design, e=g.userData.eye; if(d&&e) e.y=d.y+seat_lift*seat_rise();
+	seat_stand(g);
 	return seat_lift===seat_aim&&seat_fit!==seat_lift; }
 // check_seat: the CK SEAT caution (2.15.3.5.1): the right throttle at MIL or above, weight on the
 // wheels, and the seat not armed
@@ -5341,13 +5385,13 @@ function bomb_release(stations){
 	for(const station of stations){ const key=String(station), slot=next[key];
 		if(!slot||slot.stores[0]!==kind||bomb_asking(station)) continue;   // a station named again holds none by then
 		if(!MULTIPLAYER){ const number=++bomb_numbers;
-			if(!flight_bomb_drop(kind,station,number,program.mechanical,program.electronic)) continue;
+			if(!flight_bomb_drop(kind,station,number,program.mechanical,program.electronic,program.drag)) continue;
 			bomb_add(number,kind,ownship,bomb_piece(ownship,kind+key),ownship.pos,{ x:ownship.velx||0, y:ownship.vely||0, z:ownship.velz||0 }); }
 		slot.stores=slot.stores.map(()=>"");
 		gone.push(station); }
 	if(!gone.length) return [];
 	aim_released();
-	if(MULTIPLAYER){ bomb_owed={ stations:[...new Set([...(bomb_owed?bomb_owed.stations:[]),...gone])], mechanical:program.mechanical, electronic:program.electronic };   // two releases before a sample goes ride it together
+	if(MULTIPLAYER){ bomb_owed={ stations:[...new Set([...(bomb_owed?bomb_owed.stations:[]),...gone])], mechanical:program.mechanical, electronic:program.electronic, drag:program.drag };   // two releases before a sample goes ride it together
 		for(const station of gone) bomb_asked.set(station,sim_time);
 		return gone; }
 	stores_shed(ownship,next);
@@ -5419,7 +5463,7 @@ function aim_solve(){
 	if(mode==="manual") return solution;
 	const station=delivery.priority(sms_delivery,ownship.loadout||loadout()), target=mode==="auto"?aim_target():null;
 	solution.target=target; solution.level=target?{ altitude:target.elevation, source:"" }:aim_level();
-	solution.fall=station?flight_bomb_predict(kind,station,program.mechanical,program.electronic,solution.level.altitude):null;
+	solution.fall=station?flight_bomb_predict(kind,station,program.mechanical,program.electronic,program.drag,solution.level.altitude):null;
 	if(target&&solution.fall) solution.auto=aiming_lib.solve(program,ownship.pos,{ x:ownship.velx||0, y:ownship.vely||0, z:ownship.velz||0 },solution.fall.impact,target.point);
 	return solution; }
 // aim_target: the designated target as the suite places it, its offset from the position the INS keeps laid from the
@@ -5497,6 +5541,8 @@ function bomb_piece(st,name){ const node=st&&st.racks&&st.racks.nodes&&st.racks.
 	piece.visible=true; piece.traverse(o=>{ o.layers.enable(0); if(o.name==="hung") o.visible=false; });   // world furniture, as separate_debris has it: the store may already be off the jet, and hidden there
 	scene.add(piece);
 	return piece; }
+// bomb_open poses a falling bomb's retarding tail as far open as the core says (hang.ts pose, the points file's joints).
+function bomb_open(piece,store,open){ const points=MISSILE_POINTS[round_kinds[store]]; if(points) hang_pose(piece,points,"open",open); }
 function bomb_add(number,store,owner,piece,position,velocity){
 	bombs.set(number,{ store, owner, piece, position:new THREE.Vector3(position.x,position.y,position.z), velocity:new THREE.Vector3(velocity.x,velocity.y,velocity.z), landed:null }); }
 // bombs_update flies the bombs on by dt and draws them, a store's copy turned to its flight path. Single player's that
@@ -5510,7 +5556,8 @@ function bombs_update(dt){ if(!bombs.size) return;
 		seen.add(t.number);
 		_bomb_was.copy(b.velocity).normalize();
 		b.position.set(t.position.x,t.position.y,t.position.z); b.velocity.set(t.velocity.x,t.velocity.y,t.velocity.z);
-		if(b.piece){ _bomb_now.copy(b.velocity).normalize(); b.piece.position.copy(b.position); if(_bomb_was.lengthSq()>0.5&&_bomb_now.lengthSq()>0.5) b.piece.quaternion.premultiply(_bomb_turn.setFromUnitVectors(_bomb_was,_bomb_now)); }
+		if(b.piece){ _bomb_now.copy(b.velocity).normalize(); b.piece.position.copy(b.position); if(_bomb_was.lengthSq()>0.5&&_bomb_now.lengthSq()>0.5) b.piece.quaternion.premultiply(_bomb_turn.setFromUnitVectors(_bomb_was,_bomb_now));
+			if(t.open>0) bomb_open(b.piece,b.store,t.open); }
 		if(t.fate===BOMB_FALLING) continue;
 		if(!MULTIPLAYER){ bomb_end(t.number,t.fate===BOMB_BURST?"burst":"dud",b.position,null,t.aloft,"",t.crater); continue; }
 		if(b.piece){ scene.remove(b.piece); b.piece=null; }
@@ -5563,7 +5610,7 @@ function bomb_copied(e,slot){ if(!net||!flight_active||!Array.isArray(e.position
 	let falling=0; for(const b of bombs.values()) if(b.landed===null) falling++;
 	const p=theatre_point({ x:+e.position[0], y:+e.position[1], z:+e.position[2] }), v=earth_vector(theatre.inward,{ x:+e.velocity[0], y:+e.velocity[1], z:+e.velocity[2] });
 	const owner=slot===net.slot?ownship:remotes.get(slot)||null;
-	if(falling<BOMBS_TOLD&&[p.x,p.y,p.z,v.x,v.y,v.z].every(Number.isFinite)&&flight_bomb_copy(number,p,v,Number.isFinite(+e.clock)?+e.clock:0,slot,store))
+	if(falling<BOMBS_TOLD&&[p.x,p.y,p.z,v.x,v.y,v.z].every(Number.isFinite)&&flight_bomb_copy(number,p,v,Number.isFinite(+e.clock)?+e.clock:0,slot,store,e.retarded===true))
 		bomb_add(number,store,owner,Number.isInteger(station)?bomb_piece(owner,store+station):null,p,v);
 	if(owner===ownship) bomb_away(station,store); }   // our own release, the server's word (#592): off our racks, after its copy has taken its piece from them
 // bomb_burst is the server's word that a bomb's fuze went off (#36), or that it fell dead.
@@ -5766,22 +5813,25 @@ if(DEV_MODE) (dev_global as any).dev_glazing=(off)=>{ const u=pit_glazing, it=u.
 		glows:u.halos.map(h=>{ const p=h.getWorldPosition(new THREE.Vector3()).project(cockpit_cam); let shown=true; h.traverseAncestors(a=>{ if(!a.visible) shown=false; });   // each glow's source, whether it shows and where on the screen
 			return [h.parent?.name,shown&&h.visible,Math.round((p.x+1)/2*HW),Math.round((1-p.y)/2*HH)]; }) }; };
 // pit_ready readies the jet to be drawn from its seat before the cockpit view first shows it (#22): left to the
-// view's first frame, compiling its programs stopped the game for seconds. It runs from render_frame before the
-// frame's passes, on the first frame the jet flies outside that view once its cockpit has attached, its exterior
-// loaded and its lights made (the cockpit's floods, update_aircraft_lights; the gun's, gun_rig): the game's first,
-// which loading stalls anyway. A browser links a program when a later call waits on it, unless it links in parallel
+// view's first frame, compiling its programs stopped the game for seconds. The flight's start readies it behind
+// the loading screen (warm_begin); this readies a cockpit attached since, from render_frame before the frame's
+// passes, on the first frame the jet flies outside that view once its cockpit has attached, its exterior loaded
+// and its lights made (the cockpit's floods, update_aircraft_lights; the gun's, gun_rig), and uploads the images
+// its materials draw. A browser links a program when a later call waits on it, unless it links in parallel
 // (KHR_parallel_shader_compile, which Firefox lacks), so that is where the cost lands. Each program it made is then
 // used once as it finishes linking (pit_link), before a frame draws with it.
 function pit_ready(pit){
-	if(pit_new.warm&&!pit&&running&&ownship.group.userData.exterior&&cockpit_flood&&ownship.gun){ pit_new.warm=false; pit_warm(); }
+	if(pit_new.warm&&!pit&&running&&pit_lit()){ pit_new.warm=false; for(const m of pit_warm()) for(const t of material_images(m)) renderer.initTexture(t); }
 	if(pit_new.linking.length) pit_link(); }
+// pit_lit: whether the jet has what pit_warm compiles for, its exterior and the lights the cockpit pass gathers
+function pit_lit(){ return !!(ownship.group.userData.exterior&&cockpit_flood&&ownship.gun); }
 // pit_warm compiles each pass of the cockpit view's first frames as it will draw the jet:
 //   - the mirrors' jet (mirror_scene), on their layer, cut by one plane, into their targets, with the faces glass as
 //     on the view's first frame and live as on the frames after;
 //   - the cockpit pass, under the cockpit's own sun where it casts shadows (pit_new_light), onto the canvas (frame_target
 //     is keyed as the canvas);
 //   - sharp_pass's stencil and copy.
-// and uploads the images of the materials they draw. three keys a program by the lights it gathers (the target scene's, then again the compiled
+// and answers the materials they draw, whose images are uploaded by its caller. three keys a program by the lights it gathers (the target scene's, then again the compiled
 // object's), the clipping planes the last render() took, and the render target. So the jet stands out of the scene's
 // children while it is compiled, or its own lights would count twice, and an empty scene is drawn first to set each
 // pass's planes. three compiles every material under the object it is handed, shown or not, so the jet is shown as
@@ -5790,7 +5840,7 @@ function pit_ready(pit){
 // The world's own passes, the mirrors' world among them, draw what the frames before drew.
 const pit_blank=new THREE.Scene();
 const pit_drawn=(g,root,layers)=>({ traverse:f=>{ const walk=(o,all)=>{ if(!all&&!o.visible) return; if(o.layers.test(layers)) f(o); for(const c of o.children) walk(c,all||o===root); }; walk(g,false); }, traverseVisible:f=>g.traverseVisible(f) }) as unknown as THREE.Object3D;
-function pit_warm(){ const g=ownship.group, root=pit_new.root, x=g.userData.exterior; if(!root||!x) return;
+function pit_warm(){ const g=ownship.group, root=pit_new.root, x=g.userData.exterior; if(!root||!x) return new Set<THREE.Material>();
 	const parent=g.parent, at=parent?parent.children.indexOf(g):-1, target=renderer.getRenderTarget(), planes=renderer.clippingPlanes, clear=renderer.autoClear, was=[sun.visible,pit_sun.visible];
 	const shown=[g,root,x.object,...(x.airframe||[])].map(o=>[o,o.visible]);
 	const made=new Set(renderer.info.programs||[]), drawn=new Set<THREE.Material>();
@@ -5810,7 +5860,14 @@ function pit_warm(){ const g=ownship.group, root=pit_new.root, x=g.userData.exte
 		if(mirrors) mirror_face_material(false);
 		renderer.setRenderTarget(target); renderer.clippingPlanes=planes; renderer.autoClear=clear; [sun.visible,pit_sun.visible]=was; for(const [o,v] of shown) o.visible=v; }
 	pit_new.linking=(renderer.info.programs||[]).filter(p=>!made.has(p));
-	for(const m of drawn) for(const value of Object.values(m)) if((value as any)?.isTexture) renderer.initTexture(value as any); }
+	return drawn; }
+// material_images: the images a material draws that three uploads, its maps' and its uniforms', each once it has
+// one to upload (an image still decoding is uploaded when it is drawn)
+function material_images(m){ const out=new Set<THREE.Texture>();
+	const add=t=>{ if(t?.isTexture&&!t.isRenderTargetTexture&&t.version>0&&t.image&&t.image.complete!==false) out.add(t); };
+	for(const value of Object.values(m)) add(value);
+	if(m.uniforms) for(const u of Object.values(m.uniforms)) add((u as any)?.value);
+	return out; }
 // pit_link uses once each program pit_warm made that has finished linking: its first use reads back its link log and
 // its uniforms, calls that wait for the GPU to finish every command before them, and in the view's first frame they
 // waited on each of its passes' draws in turn. A program the renderer has since let go is passed over.
@@ -6048,7 +6105,7 @@ function glb_image(p,ti){ if(ti==null||!p.bin||!p.json.textures) return null; co
 // are self-hosted under the app's basis/ files action; the relative path resolves
 // against the page URL like the maps/ convention.
 let ktx2=null;
-function ktx2_loader(){ if(!ktx2){ ktx2=new KTX2Loader().setTranscoderPath("basis/").detectSupport(renderer); const made=ktx2; on_stop(()=>made.dispose()); } return ktx2; }   // its transcoder workers outlive the engine unless disposed
+function ktx2_loader(){ if(!ktx2){ ktx2=model_transcoder(renderer); const made=ktx2; on_stop(()=>made.dispose()); } return ktx2; }   // its transcoder workers outlive the engine unless disposed; BC7 where the GPU takes it (model.ts transcoder)
 async function make_tex(src,srgb){
 	if(src.mime==="image/ktx2"){
 		// KTX2 (#200): transcode to the native block format. _createTexture is
@@ -10134,7 +10191,7 @@ function splash_note(at){ if(splashes.length<ENDS) splashes.push(worldward(at));
 function splashes_record(list){ for(const p of splashes.splice(0)) list.push({ id:SPLASH_OBJECT+splash_count++, x:p.x, y:p.y, z:p.z, roll:0, pitch:0, yaw:0, name:"Splash", label:"", colour:"Orange", kind:SPLASH_KIND, data:{ fate:"splash" } }); }
 // bombs_record writes each bomb falling as its own object, under its number, and each done since the last sample once
 // more with its fate (#36): burst, or dud for one whose fuze did not function.
-const BOMB_OBJECT=2097152, BOMB_NAMES={ blu111:"BLU-111", blu110:"BLU-110", blu117:"BLU-117" };   // a bomb's recorded id is its number past this, clear of the darts' sixteen bits
+const BOMB_OBJECT=2097152, BOMB_NAMES={ blu111:"BLU-111", blu110:"BLU-110", blu117:"BLU-117", bsu86:"BLU-111/BSU-86" };   // a bomb's recorded id is its number past this, clear of the darts' sixteen bits
 function bombs_record(list,recorded){ const degrees=(v)=>v*180/Math.PI;
 	const object=(number,b,shooter)=>({ id:BOMB_OBJECT+number, x:b.position.x, y:b.position.y, z:b.position.z, roll:0,
 		pitch:degrees(Math.atan2(b.velocity.y,Math.hypot(b.velocity.x,b.velocity.z)||1)), yaw:(degrees(Math.atan2(b.velocity.x,-b.velocity.z))+360)%360,
@@ -12725,7 +12782,8 @@ function update_camera(dt){
 		camera.quaternion.copy(ownship.q).multiply(_headq.setFromAxisAngle(_yaxis,head_az)).multiply(_pitq.setFromAxisAngle(_zaxis,head_el)).multiply(CAMFIX);   // the held look keeps the pilot's head roll in the AIRFRAME frame — a glance, not a stabilised camera (world-up stabilisation tried 2026-08-10 and removed at the user's direction)
 		if(buffet_rot>1e-5) camera.quaternion.multiply(_headq.setFromAxisAngle(_zaxis,(Math.random()*2-1)*buffet_rot)).multiply(_pitq.setFromAxisAngle(_yaxis,(Math.random()*2-1)*buffet_rot));   // the temps are free again after the compose consumed them
 		}
-	else if(cfg.view==="cockpit"){ const at=ownship.group.userData.eye||DESIGN_EYE;   // calibrated from the modeled pilot head once the GLB resolves
+	else if(cfg.view==="cockpit"){ seat_stand(ownship.group);   // the eye on the seat as it stands: the cockpit pass runs the seat after this, so the first frame after the cockpit loads or a flight restarts was drawn from the eye before it
+		const at=ownship.group.userData.eye||DESIGN_EYE;   // calibrated from the modeled pilot head once the GLB resolves
 		const eye=buffet_jitter(body_offset(ownship,at.x,at.y,0,_cam_eye)); camera.position.copy(eye);
 		camera.quaternion.copy(ownship.q).multiply(_headq.setFromAxisAngle(_yaxis,head_az)).multiply(_pitq.setFromAxisAngle(_zaxis,head_el+PIT_REST+pit_glance())).multiply(CAMFIX);   // the eyes, the glance below the head (head_q); quaternion compose: lookAt fumbles roll coupling near +80° pitch; the held look keeps head roll in the airframe frame
 		}
@@ -15690,7 +15748,7 @@ function start_mission(){
 	{ const dq=devq.get("ddi"); if(dq) for(const part of dq.split(",")){ const [d,p]=part.split(":"); const st=ddi_state[d]; if(!st) continue;
 		if(DDI_PAGES[p]){ ddi_show(d,p); } else if(p==="tac"||p==="supt") st.menu=p; } }   // &ddi=left:eng,center:supt — headless page/menu selection for captures; records into the mode set like a real pick (#15)
 	menu_hold=false; map_on=false; map_el.style.display="none"; globe_show(false);
-	loading=!assets_ready(); loading_t0=performance.now(); pointer.moved=-Infinity;   // the pointer hidden from the start (pointer_hidden); hold the LOADING screen until every async asset is in — no piecemeal pop-in of carrier/airfield/airframe
+	loading=!assets_ready(); loading_t0=performance.now(); pointer.moved=-Infinity; warm.begun=false;   // the pointer hidden from the start (pointer_hidden); hold the LOADING screen until every async asset is in — no piecemeal pop-in of carrier/airfield/airframe
 	cloud_mat.uniforms.uDebug.value=0;   // clear the Shift+C cloud A/B latch — a stale debug toggle must not survive into a fresh mission
 	running=true; mission_began=Date.now(); own_kills=0; own_deaths=0; traded=false; RWR.reset(); audio_reset(); /* #57 parked: head_begin(); */   // fresh history identity and score per mission — module state survives remounts, and a reused session key would dedup the next joust away
 	mission_done=false; mission_zero=sim_time; fuel_read=false; checkpoint_at=-Infinity; mission_epoch=Date.now();   // a fresh mission may follow an ended one without a page reload (#240)
@@ -15769,9 +15827,14 @@ function frame(){ const wall=clock.getDelta(); let dt=Math.min(wall,0.05);   // 
 		{ const parts={ carrier:!!carrier_model, aircraft:model_active, map:airports.length>0, core:flight_ready(), face:face_ready };   // load profiling: stamp each gate the first time it opens, report the breakdown once done
 			for(const k of Object.keys(parts)) if(parts[k]&&load_marks[k]===undefined) load_marks[k]=performance.now()-loading_t0;
 			load_pending=Object.keys(parts).filter(k=>!parts[k]); }
-		if(assets_ready()){ loading=false; pacing.reset(); pointer.moved=-Infinity;   // the flight opens with the pointer hidden, however the mouse moved on the loading screen
-			console.warn("[load] "+Object.entries(load_marks).map(([k,v])=>k+" "+(v/1000).toFixed(2)+"s").join(" · ")+" · total "+((performance.now()-loading_t0)/1000).toFixed(2)+"s");   // i18n-format-ok: developer console timing, never shown to a user
-			if(MULTIPLAYER && !net) net_connect(); }   // dial only NOW: connecting before the assets exist left the link idle for the whole download (slow connections were dropped mid-load and bounced back to the menu)
+		if(warm.begun||assets_ready()){
+			if(!warm.begun){ try{ warm_begin(); }
+				catch(e){ console.error("air warm-up failed:",e); warm.programs=[]; warm.images=[]; }   // the flight opens all the same, its first frame making what the warm-up did not
+				if(MULTIPLAYER && !net) net_connect(); }   // dial only NOW: connecting before the assets exist left the link idle for the whole download (slow connections were dropped mid-load and bounced back to the menu)
+			if(!warm_step()){ draw_loading(); __raf=requestAnimationFrame(frame); return; }
+			loading=false; pacing.reset(); pointer.moved=-Infinity;   // the flight opens with the pointer hidden, however the mouse moved on the loading screen
+			load_marks["warm"]=performance.now()-loading_t0;
+			console.warn("[load] "+Object.entries(load_marks).map(([k,v])=>k+" "+(v/1000).toFixed(2)+"s").join(" · ")+" · total "+((performance.now()-loading_t0)/1000).toFixed(2)+"s"); }   // i18n-format-ok: developer console timing, never shown to a user
 		else { const lp=load_progress();
 			// Failure is one of the gate's own loads failing (the carrier, the
 			// aircraft, the flight core) or 20 s with no byte anywhere, never a
@@ -15816,10 +15879,77 @@ function frame(){ const wall=clock.getDelta(); let dt=Math.min(wall,0.05);   // 
 		if(held("look.up")) map_pz-=pr; if(held("look.down")) map_pz+=pr;
 		draw_map(); }
 	__raf = requestAnimationFrame(frame); }
+// warm: the flight's first frame readied behind the LOADING screen. Left to that frame, linking its programs and
+// uploading its images held the game for 6-13 s on an Intel Lunar Lake, the loading frame before it frozen on the
+// screen naming the carrier, which had long been in. Once every asset is in, warm_begin makes the programs the
+// frame draws with, in each of its passes as it will draw (warm_programs, pit_warm), their compiles and links held
+// back (warm_hold), and lists the images of the materials they draw; then each loading frame warm_step spends
+// WARM_BUDGET on what is left: the programs first, each compiled, linked and used once in turn, then the images,
+// uploaded one at a time. Issued together, the programs were linked one after another all the same (by ANGLE over
+// Mesa, which offers KHR_parallel_shader_compile without linking in parallel) and their first use waited 3.6 s for
+// all of them; and an upload is answered after the links queued before it, one at 4096 texels square waiting 3.3 s.
+// The flight's first frame follows the step they finish in.
+const WARM_BUDGET=100;   // ms of a loading frame spent readying the first, past one program or image: the dots step every 400 ms, so a few frames a second keep the screen alive, and fewer spend less on themselves
+const warm={ begun:false, programs:[] as any[], images:[] as THREE.Texture[], total:0 };
+function warm_begin(){ warm.begun=true;
+	update_aircraft_lights(); gun_rig(ownship);   // the lights the first frame's programs gather, which the world's first step makes, before it
+	update_camera(0);   // the eye placed, and the jet shown or hidden, as the first frame's view has them: its lights shown from the menu's backdrop were gathered with the world's, and every lit program was made again
+	const drawn=new Set<THREE.Material>();
+	warm.programs=warm_hold(()=>{ warm_programs(drawn);
+		if(pit_new.warm&&pit_lit()){ pit_new.warm=false; for(const m of pit_warm()) drawn.add(m); } });   // whatever the view: the cockpit's first frame, or its first entry
+	const images=new Set<THREE.Texture>(); for(const m of drawn) for(const t of material_images(m)) images.add(t);
+	warm.images=[...images]; warm.total=warm.programs.length+warm.images.length; }
+// warm_hold runs make with the context's shader compiles, program links and shader deletions held back, and answers
+// the programs it made. Each program's are issued in three's own order (compile, link, delete) by its first use, by
+// three (getUniforms, getAttributes) or by the program's readiness asked (isReady), so nothing draws with a program
+// unlinked; a program let go of unused deletes its shaders with it (destroy).
+function warm_hold(make){ const gl=renderer.getContext() as any, made=new Set(renderer.info.programs||[]), shaders=new Map(), owner=new Map(), held=new Set();
+	const own=["attachShader","compileShader","linkProgram","deleteShader"].map(k=>[k,Object.prototype.hasOwnProperty.call(gl,k),gl[k]]);
+	const attach=gl.attachShader, compile=gl.compileShader, link=gl.linkProgram, remove=gl.deleteShader;
+	gl.attachShader=(program,shader)=>{ if(!shaders.has(program)) shaders.set(program,[]); shaders.get(program).push(shader); owner.set(shader,program); return attach.call(gl,program,shader); };
+	gl.compileShader=()=>{};   // issued with its program's link
+	gl.linkProgram=program=>{ held.add(program); };
+	gl.deleteShader=shader=>{ if(!held.has(owner.get(shader))) return remove.call(gl,shader); };   // a held program's go after its link
+	let programs=[];
+	try{ make(); }
+	finally{ for(const [k,was,f] of own){ if(was) gl[k]=f; else delete gl[k]; }
+		programs=(renderer.info.programs||[]).filter(p=>!made.has(p)&&held.has((p as any).program));   // those made before a throw too
+		for(const p of programs as any[]){ const glp=p.program, list=shaders.get(glp)||[], uniforms=p.getUniforms, attributes=p.getAttributes, ready=p.isReady, destroy=p.destroy;
+			const issue=()=>{ if(!held.delete(glp)) return; for(const shader of list) compile.call(gl,shader); link.call(gl,glp); for(const shader of list) remove.call(gl,shader); };
+			p.getUniforms=function(){ issue(); return uniforms.call(this); };
+			p.getAttributes=function(){ issue(); return attributes.call(this); };
+			p.isReady=function(){ issue(); return ready.call(this); };
+			p.destroy=function(){ if(held.delete(glp)) for(const shader of list) remove.call(gl,shader); return destroy.call(this); }; } }
+	return programs; }
+// warm_programs compiles the programs the world's own passes draw with in the flight's first frame, into the drawn
+// set: the scene from the eye onto the screen (frame_target is keyed as the screen), on the layers render_frame
+// gives the eye; the clouds' march, their history and their blend over the frame where there are clouds; and from
+// the cockpit, the mirrors' world. Every mesh shown on a pass's layers is compiled, in the eye's first view or not,
+// each pass's planes set by drawing an empty scene first (pit_warm), and the lights gathered from the scene alone.
+function warm_programs(drawn){ const pit=cfg.view==="cockpit"&&!map_on, target=renderer.getRenderTarget(), planes=renderer.clippingPlanes, clear=renderer.autoClear, layers=camera.layers.mask;
+	const shown=view=>({ traverse:f=>scene.traverseVisible(o=>{ if(o.layers.test(view.layers)) f(o); }), traverseVisible:()=>{} }) as unknown as THREE.Object3D;
+	const pass=(object,view,into,lit)=>{ renderer.setRenderTarget(into); renderer.clippingPlanes=[]; renderer.autoClear=false; renderer.render(pit_blank,view);
+		for(const m of renderer.compile(object,view,lit)) drawn.add(m); };
+	try{
+		camera.layers.set(0); if(!pit) camera.layers.enable(LAYER_OWN); camera.layers.enable(LAYER_PLUME);
+		pass(shown(camera),camera,frame_target,scene);
+		if(cloud_active()){ size_rt(); pass(fs_scene,fs_cam,rt_march,null); pass(acc_scene,fs_cam,rt_hist[0],null); pass(comp_scene,fs_cam,frame_target,null); }
+		if(pit&&!MIRRORS_OFF&&mirror_live(cfg.view,map_on,cfg.effects_quality??2)&&mirror.pieces.length){ mirror_targets(); mirror.camera.layers.set(0); pass(shown(mirror.camera),mirror.camera,mirror.world,scene); } }
+	finally{ camera.layers.mask=layers; renderer.setRenderTarget(target); renderer.clippingPlanes=planes; renderer.autoClear=clear; } }
+// warm_step spends a loading frame's WARM_BUDGET readying the first frame (warm), and answers whether it is ready:
+// every program used once (its compile and link issued first, warm_hold) but those let go of since or on a lost
+// context, then every image uploaded.
+function warm_step(){ const began=performance.now(), spent=()=>performance.now()-began>=WARM_BUDGET, live=new Set(renderer.info.programs||[]), lost=renderer.getContext().isContextLost();
+	while(warm.programs.length&&!spent()){ const p=warm.programs.shift(); if(lost||!live.has(p)) continue; p.getUniforms(); p.getAttributes(); }   // each begun inside the budget, however long it takes
+	if(warm.programs.length) return false;
+	while(warm.images.length&&!spent()) renderer.initTexture(warm.images.shift());
+	return !warm.images.length; }
+// warm_percent: how much of the first frame's readying is done (warm)
+function warm_percent(){ return warm.total?Math.floor(100*(warm.total-warm.programs.length-warm.images.length)/warm.total):0; }
 function draw_loading(){ hctx.clearRect(0,0,HW,HH); hctx.fillStyle="#000"; hctx.fillRect(0,0,HW,HH);   // opaque: covers the half-built 3D scene beneath
 	hctx.textAlign="center"; hctx.fillStyle=AM; hctx.font="22px monospace";
-	const lp=load_progress();   // real download percentage across the byte-counted assets (models + flight core)
-	hctx.fillText(translate("LOADING")+".".repeat(1+Math.floor(performance.now()/400)%3)+(lp.percent>0&&lp.percent<100?" "+lp.percent+"%":""), HW/2, HH/2);
+	const percent=warm.begun?warm_percent():load_progress().percent;   // the real download percentage across the byte-counted assets (models + flight core), then how much of the first frame is readied
+	hctx.fillText(translate("LOADING")+".".repeat(1+Math.floor(performance.now()/400)%3)+(percent>0&&percent<100?" "+percent+"%":""), HW/2, HH/2);
 	if(load_pending.length){ hctx.font="12px monospace"; hctx.fillStyle="#8fa4b8"; hctx.fillText(load_pending.join(" · "), HW/2, HH/2+24); hctx.font="20px monospace"; } }   // what the gate is still waiting on — the answer to "what is taking so long
 if(replay) playback_arm(replay);   // before the mission: the recording's header chooses the start, the weather and the light
 start_mission();
