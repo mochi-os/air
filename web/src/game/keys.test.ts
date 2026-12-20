@@ -655,8 +655,8 @@ describe('the prompts that name a key', () => {
 
   it('names the launch key in the catapult banner, as bound', () => {
     expect(banner).not.toBe('')
-    expect(run(banner, {})).toEqual(['PRESS ENTER TO LAUNCH'])
-    expect(run(banner, { launch: 'Space' })).toEqual(['PRESS SPACE TO LAUNCH'])
+    expect(run(banner, {})).toEqual(['PRESS Enter TO LAUNCH'])
+    expect(run(banner, { launch: 'Space' })).toEqual(['PRESS Space TO LAUNCH'])
   })
   it('names the map key in the map\'s close prompt, as bound', () => {
     expect(map).not.toBe('')

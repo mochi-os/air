@@ -316,8 +316,8 @@ describe('the waveoff', () => {
         ${call}
       }
       return comms;`)(frames) as string[]
-    expect(run(1)).toEqual(['PADDLES: WAVE OFF'])
-    expect(run(5)).toEqual(['PADDLES: WAVE OFF'])
+    expect(run(1)).toEqual(['Paddles: WAVE OFF'])
+    expect(run(5)).toEqual(['Paddles: WAVE OFF'])
   })
 
   it('ends the pass as a foul deck when the ship has closed it, and as the pilot\'s wave-off when not', () => {
@@ -496,7 +496,7 @@ describe("the LSO's wave-off call", () => {
   const watch = engine.slice(start, engine.indexOf(close, start) + close.length)
   it('is cut out of the engine whole', () => {
     expect(start).toBeGreaterThan(0)
-    expect(watch).toContain('PADDLES')
+    expect(watch).toContain('Paddles')
   })
   it('is made once while the wave-off holds, not every step, and again for a new one', () => {
     const calls: string[] = []
@@ -514,7 +514,7 @@ describe("the LSO's wave-off call", () => {
        return (dt) => { sim_time += dt; ${watch} }`
     )(ownship, calls) as (dt: number) => void
     for (let k = 0; k < 120; k++) world(1 / 60) // two seconds of a wave-off that holds
-    expect(calls).toEqual(['PADDLES: WAVE OFF'])
+    expect(calls).toEqual(['Paddles: WAVE OFF'])
     expect(ownship.wavet).toBeCloseTo(1 / 60, 9) // stamped at the onset: the lights blink from there
     ownship.hook = 1 // hook down: the call ends
     world(1 / 60)

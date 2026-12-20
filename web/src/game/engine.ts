@@ -8754,7 +8754,7 @@ function head_begin(){ if(head_track||head_starting) return;
 				const t=performance.now(), dt=head_at?Math.min(0.2,(t-head_at)/1000):0.033; head_at=t;
 				head_pose={ yaw:head_yaw.next(p.yaw,dt), pitch:head_pitch.next(p.pitch,dt), raw:p }; } },
 			end:()=>{ head_track=null; head_ok=false; } });
-	}).then(r=>{ head_starting=false; if(r&&r.head) head_track=r.head; else if(r&&r.error) notice("HEAD TRACKING: "+String(r.error).toUpperCase()); })
+	}).then(r=>{ head_starting=false; if(r&&r.head) head_track=r.head; else if(r&&r.error) notice(r.error==="cancelled"?translate("Head tracking cancelled"):r.error==="failed"?translate("Head tracking failed"):translate("Head tracking failed: {error}",{ error:String(r.error) })); })   // the tracker's own two outcomes, or the browser's message as it gave it
 	.catch((e)=>{ head_starting=false; console.warn("head tracking failed to start",e); });
 }
 function head_close(){ if(head_track){ head_track.stop(); head_track=null; } head_ok=false; head_seen=false; head_pose=null; head_at=0; head_yaw.reset(); head_pitch.reset(); }
@@ -8845,7 +8845,7 @@ const CHECKIN=50;   // NM from the ship inside which the pilot checks in with Ma
 // COMMENCING from the menu as he leaves the fix. A recovery start comes after the check-in, so Marshal answers as it
 // starts: on its first frame with the nav suite ready (nav_ready, in the core's step after the watches), whose
 // variation turns the bearings to the displays' north. Controller callsigns verbatim, call words localised (the #139
-// radio rule); ROGER, BALL, CLARA and HORNET are spoken verbatim.
+// radio rule); roger, ball, Clara and Hornet are spoken verbatim.
 function own_call(){ return cfg.callsign||"701"; }
 function own_height(){ return ownship.altitude??ownship.pos.y; }   // the height over the sea: the frame's y is not, away from its anchor
 function fuel_call(){ return (Math.round(((ownship.fuel??0)+(ownship.external??0))*2.2046/100)/10).toFixed(1); }   // the state: thousands of pounds to the nearest hundred // i18n-format-ok: radio phraseology, spoken the same way in every locale
@@ -8875,43 +8875,44 @@ function recovery_calls(){ const calls=[];
 	return calls; }
 // marshal_answer: Marshal's answer to the check-in, for the recovery's case.
 function marshal_answer(cs){ const values={ brc:ship_course().slice(0,3), altimeter:ALTIMETER };   // the BRC: the hull's course for the recovery
-	if(marshal.case===1){ radio("MARSHAL: "+cs+", "+translate("CASE I, BRC {brc}, ALTIMETER {altimeter}",values)); return; }
-	if(marshal.case===2) radio("MARSHAL: "+cs+", "+translate("CASE II, BRC {brc}, ALTIMETER {altimeter}",values));
+	if(marshal.case===1){ radio("Marshal: "+cs+", "+translate("CASE I, BRC {brc}, ALTIMETER {altimeter}",values)); return; }
+	if(marshal.case===2) radio("Marshal: "+cs+", "+translate("CASE II, BRC {brc}, ALTIMETER {altimeter}",values));
 	if(!marshal.holding) return;
 	const now=mission_clock(), lead=MARSHAL_PUSH+(60-now.getUTCSeconds()-now.getUTCMilliseconds()/1000)%60;   // the push on a whole minute of Zulu time (the IFEI's ZTOD), at least MARSHAL_PUSH away
 	marshal.push=sim_time+lead;
 	timer.cd.seconds=Math.round(lead); timer_run("cd",true); timer.shown="cd";   // the push on the CD timer, running on the HUD, as a pilot sets it at marshal
 	const time=String(new Date(now.getTime()+lead*1000).getUTCMinutes()).padStart(2,"0");   // spoken as the minutes past the Zulu hour
-	if(marshal.case===3) radio("MARSHAL: "+cs+", "+translate("CASE III RECOVERY, CV-1 APPROACH"));
-	radio("MARSHAL: "+translate("MARSHAL ON THE {radial}, {range}, ANGELS {angels}",{ radial:marshal_radial(), range:MARSHAL_FIX.range, angels:MARSHAL_FIX.angels }));
-	if(marshal.case===2){ radio("MARSHAL: "+translate("EXPECTED APPROACH TIME {time}",{ time })); return; }
-	radio("MARSHAL: "+translate("EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}",{ bearing:final_bearing(), time }));
-	radio("MARSHAL: "+translate("APPROACH BUTTON {button}, ALTIMETER {altimeter}",{ button:PRESETS.approach, altimeter:ALTIMETER })); }
+	if(marshal.case===3) radio("Marshal: "+cs+", "+translate("CASE III RECOVERY, CV-1 APPROACH"));
+	radio("Marshal: "+translate("MARSHAL ON THE {radial}, {range}, ANGELS {angels}",{ radial:marshal_radial(), range:MARSHAL_FIX.range, angels:MARSHAL_FIX.angels }));
+	if(marshal.case===2){ radio("Marshal: "+translate("EXPECTED APPROACH TIME {time}",{ time })); return; }
+	radio("Marshal: "+translate("EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}",{ bearing:final_bearing(), time }));
+	radio("Marshal: "+translate("APPROACH BUTTON {button}, ALTIMETER {altimeter}",{ button:PRESETS.approach, altimeter:ALTIMETER })); }
 // marshal_watch: the recovery from Marshal's answer: his roger to the push, then Case III's penetration by altitude
 // and range. A trap ends it, as does leaving the control area, and the jet checks in afresh.
 function marshal_watch(){ if(!marshal||!running) return;
 	const range=Math.hypot((CARRIER.x-ownship.pos.x),(CARRIER.z-ownship.pos.z)), cs=own_call();
 	if(ownship.trapped||range>CHECKIN*1852){ marshal=null; return; }
 	if(!marshal.briefed){ if(nav_cold||sim_time<marshal.at) return; marshal.briefed=true; marshal_answer(cs); return; }
-	if(marshal.roger>=0&&sim_time>=marshal.roger){ marshal.roger=-1; radio("MARSHAL: "+cs+", ROGER"); }
+	if(marshal.roger>=0&&sim_time>=marshal.roger){ marshal.roger=-1; radio("Marshal: "+cs+", roger"); }
 	if(marshal.case<3||!marshal.commenced||marshal.roger>=0) return;   // the penetration's calls are Case III's, after the roger
 	if(!marshal.switched && own_height()<1676){ marshal.switched=true;   // the handoff to the final controller in the penetration, before platform
-		radio("MARSHAL: "+cs+", "+translate("SWITCH APPROACH, BUTTON {button}",{ button:PRESETS.approach }));
+		radio("Marshal: "+cs+", "+translate("SWITCH APPROACH, BUTTON {button}",{ button:PRESETS.approach }));
 		radio(cs+": "+translate("CHECKING IN, STATE {state}",{ state:fuel_call() }));
-		radio("APPROACH: "+cs+", "+translate("FINAL BEARING {bearing}",{ bearing:final_bearing() })); }
+		radio("Approach: "+cs+", "+translate("FINAL BEARING {bearing}",{ bearing:final_bearing() })); }
 	if(!marshal.platform && own_height()<1524){ marshal.platform=true; radio(cs+": "+translate("PLATFORM")); }
 	if(!marshal.needles && range<8*1852 && range>4*1852){ const n=approach_deviation(); if(n){ marshal.needles=true;   // the ACLS locks on between 8 and 4 DME, and the pilot reads his needles back
-		radio("APPROACH: "+cs+", "+translate("SAY NEEDLES"));
+		radio("Approach: "+cs+", "+translate("SAY NEEDLES"));
 		radio(cs+": "+needles_read(n));
-		radio("APPROACH: "+cs+", "+translate("FLY YOUR NEEDLES")); } } }
+		radio("Approach: "+cs+", "+translate("FLY YOUR NEEDLES")); } } }
 // needles_read: the needles as the pilot reads them back: the glideslope's first, then the localiser's, each a
-// command to fly toward the bar, or ON within a fifth of full scale (approach_deviation: gs + high, az + bar right).
+// command to fly toward the bar, or on within a fifth of full scale (approach_deviation: gs + high, az + bar right).
+// The glideslope's word begins the line and the localiser's follows a comma, so each has its own case.
 function needles_read(n){
-	const vertical=n.gs>0.2?translate("FLY DOWN"):n.gs<-0.2?translate("FLY UP"):translate("ON"), lateral=n.az>0.2?translate("FLY RIGHT"):n.az<-0.2?translate("FLY LEFT"):translate("ON");
+	const vertical=n.gs>0.2?translate("FLY DOWN"):n.gs<-0.2?translate("FLY UP"):translate("ON"), lateral=n.az>0.2?translate("FLY RIGHT"):n.az<-0.2?translate("FLY LEFT"):translate("on");
 	return vertical+", "+lateral; }
 // ball_time: the ball call of a pass, rolling into the groove at three quarters of a mile (the LSO's watch): Approach's
 // prompt first in Case III, once he has the jet.
-function ball_time(){ if(marshal&&marshal.switched) radio("APPROACH: "+own_call()+", "+translate("¾ MILE, CALL THE BALL")); ball_call(); }
+function ball_time(){ if(marshal&&marshal.switched) radio("Approach: "+own_call()+", "+translate("¾ MILE, CALL THE BALL")); ball_call(); }
 // ball_call: the pilot's call (NATOPS 8.2.10: "call sign, Hornet, Ball or CLARA, fuel state, auto"), and paddles'
 // answer to a ball in sight.
 function ball_call(){
@@ -8920,9 +8921,9 @@ function ball_call(){
 	// lens travel where the amber ball has dropped out of view.
 	const clara=(()=>{ if(!carrier_ols) return true; const s=ols_dev(ownship.pos,carrier_ols);
 		return Math.abs(Math.atan2(s.lat,Math.max(s.along,1))*180/Math.PI)>4 || s.dev<-1; })();
-	const ball=clara?translate("CLARA"):translate("BALL");
-	radio(own_call()+": "+translate("HORNET")+" "+ball+" "+fuel_call()+(atc_on&&atc_speed===null?" "+translate("AUTO"):""));
-	if(!clara) radio("PADDLES: ROGER BALL"); }
+	const ball=clara?translate("Clara"):translate("ball");
+	radio(own_call()+": "+translate("Hornet")+" "+ball+" "+fuel_call()+(atc_on&&atc_speed===null?" "+translate("auto"):""));
+	if(!clara) radio("Paddles: Roger ball"); }
 // compass: a heading in three digits, as a brief reads it, against the north the displays read (#152): magnetic
 // with HDG MAG, as the ship's BRC and the painted runway numbers are. ship_course is the hull's.
 function compass(dx,dz){ return String(Math.round((navigate.shown(nav,Math.atan2(dx,-dz))*180/Math.PI+360)%360)||360).padStart(3,"0")+"\u00b0"; }
@@ -8976,7 +8977,7 @@ addEventListener("keydown",e=>{ if(e.target instanceof HTMLInputElement||e.targe
 		if(ch===key_of("altitude")) pit_press("altitude",0);   // HUD altitude switch: BARO <-> RDR
 		if(ch===key_of("reject")) pit_press("reject",0);     // the three-position symbology reject switch (NATOPS 2.13.4.8.1) — unbound by default: re-pressing 2 cycles it; the action stays for players who want a dedicated key or button
 		if(ch===key_of("fire")) trigger_missile();   // one trigger, weapon-selected: in 9M the trigger launches (the real Hornet's trigger fires the selected A/A weapon) chases the acquisition when one exists (the server's seeker judges the real damage)
-		if(TEST_SCENARIOS && e.ctrlKey && k==="KeyC"){ copy_here(); notice("POSITION COPIED"); }   // dev (Ctrl+C): the live position line to the clipboard — for identifying deck locations (spots, markings) by taxiing onto them
+		if(TEST_SCENARIOS && e.ctrlKey && k==="KeyC"){ copy_here(); notice("Position copied"); }   // dev (Ctrl+C): the live position line to the clipboard — for identifying deck locations (spots, markings) by taxiing onto them
 		if(ch===key_of("probe")) pit_press("probe",0);   // refueling probe (real limit is ~300 KCAS — procedural, not enforced)
 		if(ch===key_of("fold")) pit_press("fold",0);   // wing fold — ground only, taxi speeds; the outer panels carry the ailerons and outer slats with them
 		if(ch===key_of("canopy")) pit_press("canopy",0);   // Shift+C: canopy — ground only, taxi speeds (NATOPS closes it before takeoff; ~60 kt operation wind limit)
@@ -12519,7 +12520,7 @@ function step_world(dt){ sim_time+=dt;
 				|| (s.dev>1.8 && s.along<800 && s.along>250)   // way high in close: unlandable, go around
 				|| ((ownship.hook??0)<0.5 && s.along<1200)    // hook up on an approach — a mandatory wave-off on any deck
 				|| (deck_closed && s.along<1200);   // a foul deck: the ship is turning, or steaming away from the wind, and takes no one
-			if(wave){ if(!ownship.waved) pass_end(deck_closed?"foul":"waveoff"); ownship.waved=true; if(!calling){ ownship.wavet=sim_time; radio("PADDLES: "+translate("WAVE OFF")); } ownship.waving=true; }   // stamp the call's onset: the blink phase anchors here, so the banner always opens with a full ON period (a free-running clock made it flicker off just as it appeared)
+			if(wave){ if(!ownship.waved) pass_end(deck_closed?"foul":"waveoff"); ownship.waved=true; if(!calling){ ownship.wavet=sim_time; radio("Paddles: "+translate("WAVE OFF")); } ownship.waving=true; }   // stamp the call's onset: the blink phase anchors here, so the banner always opens with a full ON period (a free-running clock made it flicker off just as it appeared)
 			}
 		}
 	} else { ownship.waving=false; ownship.groove=false; }
@@ -13678,7 +13679,7 @@ function draw_hud(){
 			dev_cursor.position.set(bx, cursor_y+0.06, bz); dev_cursor.visible=cursor_y>-1e8; }
 		}
 	// The launch prompts: on the cat, the centre banner says to run up, then which key fires the shot.
-	if(net_notice_t<=0&&messages_shown()){ const ls=launch_status(); if(ls>0) hud_message(ls===2?translate("PRESS {key} TO LAUNCH",{key:pretty(key_of("launch")).toUpperCase()}):translate("RUN UP ENGINE")); }   // transient notices own the centre banner — never draw two messages on top of each other
+	if(net_notice_t<=0&&messages_shown()){ const ls=launch_status(); if(ls>0) hud_message(ls===2?translate("PRESS {key} TO LAUNCH",{key:pretty(key_of("launch"))}):translate("RUN UP ENGINE")); }   // transient notices own the centre banner — never draw two messages on top of each other
 	radio_draw();   // the radio menu (#323), in every view and every overlay
 	if(cfg.view==="weapon") weapon_overlay();
 	if(cfg.view!=="hud" && cfg.view!=="cockpit"){ return; }

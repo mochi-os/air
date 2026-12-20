@@ -211,8 +211,8 @@ describe('the ATC advisory', () => {
     expect(slowed(alphas, 1 / 480, 2)).toBeCloseTo(real, 9)
   })
 
-  it('makes the AUTO ball call in approach mode only, and clears cruise at a spawn', () => {
-    expect(source).toMatch(/\(atc_on&&atc_speed===null\?" "\+translate\("AUTO"\):""\)/)
+  it('makes the auto ball call in approach mode only, and clears cruise at a spawn', () => {
+    expect(source).toMatch(/\(atc_on&&atc_speed===null\?" "\+translate\("auto"\):""\)/)
     expect(source).toMatch(/atc_on=false; atc_flash=-Infinity; atc_speed=null;/)
   })
 

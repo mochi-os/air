@@ -274,7 +274,7 @@ describe('an ejection in a match', () => {
       return { ended, radios };`)(o, steps) as { ended: string[]; radios: string[] }
   }
   it('watches no pass for a jet its pilot has left: no wave-off, no grade', () => {
-    expect(watched({ multiplayer: true, pull: false, low: true })).toEqual({ ended: ['waveoff'], radios: ['PADDLES: WAVE OFF'] })
+    expect(watched({ multiplayer: true, pull: false, low: true })).toEqual({ ended: ['waveoff'], radios: ['Paddles: WAVE OFF'] })
     expect(watched({ multiplayer: true, pull: false, low: false })).toEqual({ ended: ['own'], radios: [] })
     for (const low of [true, false]) expect(watched({ multiplayer: true, pull: true, low }), `low ${low}`).toEqual({ ended: [], radios: [] })
     expect(watched({ multiplayer: false, pull: true, low: true }).ended).toEqual(['waveoff']) // single player's seat ends the life, and nothing flies on

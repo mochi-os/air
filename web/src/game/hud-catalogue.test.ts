@@ -44,20 +44,19 @@ const translated = () => {
 
 // The deck code words, kept English on purpose and documented as such beside
 // the catalogue. This list is the ONLY licensed gap.
-const VERBATIM = ['AUTO', 'BALL', 'CLARA', 'HORNET']
+const VERBATIM = ['auto', 'ball', 'Clara', 'Hornet']
 
 describe('HUD_MESSAGES', () => {
   it("hands the notice line no English of its own but a developer's", () => {
     // A notice given a bare literal is not in translated() at all, so the
     // catalogue check above cannot see it: two AMRAAM refusals, since
     // removed, went out in English that way. The developer test scenarios' lines are
-    // the developer's; head tracking's is unreachable while its start is
-    // parked (start_mission's head_begin).
+    // the developer's.
     const bare = read('./engine.ts')
       .split('\n')
       .filter((line) => !line.includes('TEST_SCENARIOS'))
       .flatMap((line) => [...line.matchAll(/notice\(\s*["'`]([^"'`]*)/g)].map((found) => found[1]))
-    expect(bare).toEqual(['HEAD TRACKING: '])
+    expect(bare).toEqual([])
   })
 
   it('carries every string the engine asks it to translate', () => {

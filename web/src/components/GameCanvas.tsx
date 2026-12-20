@@ -33,7 +33,10 @@ import { SettingsDialog } from './SettingsDialog'
 
 // HUD strings the engine draws on the 2D canvas, declared in a React module so
 // Lingui extracts them; the engine receives a `translate`. Aviation tokens
-// (KCAS, FT, NM, kt, IR, G, M, α, THR, CV) stay untranslated.
+// (KCAS, FT, NM, kt, IR, G, M, α, THR, CV) stay untranslated. Each key is the
+// engine's name for its string, which the message beside it words: in capitals
+// for the legends the jet's lights and panels print (the HUD view's stack, the
+// cautions), in sentence case for the banners, radio calls and grades.
 const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   GUN: msg`GUN`,
   // The frame rate readout's 99th percentile, after its figure; "fps" beside it is a unit
@@ -52,11 +55,11 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   PARK: msg`PARK`,
   PROBE: msg`PROBE`,
   CANOPY: msg`CANOPY`,
-  'CANOPY LOCKED': msg`CANOPY LOCKED`,
-  'SEAT SAFE': msg`SEAT SAFE`,
+  'CANOPY LOCKED': msg`Canopy locked`,
+  'SEAT SAFE': msg`Seat safe`,
   WINGS: msg`WINGS`,
-  'WINGS LOCKED': msg`WINGS LOCKED`,
-  'SPREAD WINGS': msg`SPREAD WINGS`,
+  'WINGS LOCKED': msg`Wings locked`,
+  'SPREAD WINGS': msg`Spread wings`,
   'SPD BK': msg`SPD BK`,
   'FUEL DUMP': msg`FUEL DUMP`,
   'L ENG SECURED': msg`L ENG SECURED`,
@@ -75,16 +78,16 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   LWD: msg`LWD`,
   // A teams match's running score, on the map and in the HUD view: {score}
   // is the side's total
-  'RED {score}': msg({ message: 'RED {score}' }),
-  'BLUE {score}': msg({ message: 'BLUE {score}' }),
-  YOU: msg`YOU`,
-  'WAITING FOR OPPONENT': msg`WAITING FOR OPPONENT`,
-  "FIGHT'S ON": msg`FIGHT'S ON`,
+  'RED {score}': msg({ message: 'Red {score}' }),
+  'BLUE {score}': msg({ message: 'Blue {score}' }),
+  YOU: msg`You`,
+  'WAITING FOR OPPONENT': msg`Waiting for opponent`,
+  "FIGHT'S ON": msg`Fight's on`,
   FUEL: msg`FUEL`,
   'BINGO FUEL': msg`BINGO FUEL`,
   'FUEL LO': msg`FUEL LO`,
   INVULNERABLE: msg`INVULNERABLE`,
-  REARMED: msg`REARMED`,
+  REARMED: msg`Rearmed`,
   FLAMEOUT: msg`FLAMEOUT`,
   'FUEL FIRE': msg`FUEL FIRE`,
   'L ENG FIRE': msg`L ENG FIRE`,
@@ -100,22 +103,22 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   'PROBE UNLK': msg`PROBE UNLK`,
   FCS: msg`FCS`,
   STRUCTURE: msg`STRUCTURE`,
-  LOADING: msg`LOADING`,
-  CRASHED: msg`CRASHED`,
+  LOADING: msg`Loading`,
+  CRASHED: msg`Crashed`,
   // The death banner (#149). One whole sentence per outcome, with the callsign
   // interpolated rather than concatenated, so a translator can put the name
   // where their language needs it. The bare forms are for a multiplayer death
   // nobody is credited with.
-  DESTROYED: msg`DESTROYED`,
-  'DESTROYED BY {callsign}': msg({ message: 'DESTROYED BY {callsign}' }),
-  COLLIDED: msg`COLLIDED`,
-  'COLLIDED WITH {callsign}': msg({ message: 'COLLIDED WITH {callsign}' }),
+  DESTROYED: msg`Destroyed`,
+  'DESTROYED BY {callsign}': msg({ message: 'Destroyed by {callsign}' }),
+  COLLIDED: msg`Collided`,
+  'COLLIDED WITH {callsign}': msg({ message: 'Collided with {callsign}' }),
   // Flown into the pilotless airframe of a jet whose pilot was killed or
   // ejected, which nobody flies and nobody is credited with
-  'COLLIDED WITH A WRECK': msg`COLLIDED WITH A WRECK`,
+  'COLLIDED WITH A WRECK': msg`Collided with a wreck`,
   // Killed by its own rounds or missile, in a match or mission open to
   // air-to-ground: nobody's kill
-  'DESTROYED BY YOUR OWN WEAPON': msg`DESTROYED BY YOUR OWN WEAPON`,
+  'DESTROYED BY YOUR OWN WEAPON': msg`Destroyed by your own weapon`,
   // The same events in the third person, for the comms log: the banner
   // is gone in three seconds and tells only the pilot who died, so the log
   // carries who did what to whom for everyone still flying. Lower case because
@@ -136,121 +139,129 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   }),
   // The launch prompt on the catapult: {key} is the key the player has bound
   // to the launch, as its cap is labelled (ENTER by default)
-  'PRESS {key} TO LAUNCH': msg({ message: 'PRESS {key} TO LAUNCH' }),
+  'PRESS {key} TO LAUNCH': msg({ message: 'Press {key} to launch' }),
   LIGHTS: msg`LIGHTS`,
-  'RUN UP ENGINE': msg`RUN UP ENGINE`,
-  '1 WIRE': msg`1 WIRE`,
-  '2 WIRE': msg`2 WIRE`,
-  '3 WIRE': msg`3 WIRE`,
+  'RUN UP ENGINE': msg`Run up engine`,
+  '1 WIRE': msg`1 wire`,
+  '2 WIRE': msg`2 wire`,
+  '3 WIRE': msg`3 wire`,
   OK: msg({ message: 'OK', context: 'landing grade' }),
-  FAIR: msg`FAIR`,
-  'NO-GRADE': msg`NO-GRADE`,
-  CUT: msg`CUT`,
-  BOLTER: msg`BOLTER`,
-  'WAVE OFF': msg`WAVE OFF`,
-  'DECK POSITION SAVED': msg`DECK POSITION SAVED`,
-  'TACTICAL MAP': msg`TACTICAL MAP`,
-  'NO TARGET': msg`NO TARGET`,
-  'NO WEAPON IN FLIGHT': msg`NO WEAPON IN FLIGHT`,
+  FAIR: msg`Fair`,
+  'NO-GRADE': msg`No grade`,
+  CUT: msg`Cut`,
+  BOLTER: msg`Bolter`,
+  'WAVE OFF': msg`Wave off`,
+  'DECK POSITION SAVED': msg`Deck position saved`,
+  'TACTICAL MAP': msg`Tactical map`,
+  'NO TARGET': msg`No target`,
+  'NO WEAPON IN FLIGHT': msg`No weapon in flight`,
   // The weapon view's caption (#310), after the missile's designation and its
   // time of flight: the round has flown its whole battery, its guidance and
   // fuse dead, and falls on harmless.
-  SPENT: msg({ message: 'SPENT', context: 'missile' }),
+  SPENT: msg({ message: 'Spent', context: 'missile' }),
   // The tactical map's close prompt: {key} is the key the player has bound to
   // the map, as its cap is labelled (M by default)
   '{key} to close': msg({ message: '{key} to close' }),
-  'CONNECTION FAILED': msg`CONNECTION FAILED`,
-  'LOADING FAILED': msg`LOADING FAILED`,
-  'FLIGHT CORE FAILED': msg`FLIGHT CORE FAILED`,
-  'SESSION ENDED': msg`SESSION ENDED`,
-  'MUTUAL KILL': msg`MUTUAL KILL`,
-  KILL: msg`KILL`,
-  EJECTED: msg`EJECTED`,
-  'JETTISON: GEAR': msg`JETTISON: GEAR`,
-  'NO TANKS': msg`NO TANKS`,
-  'EMERG JETT': msg`EMERG JETT`,
-  'MASTER ARM SAFE': msg`MASTER ARM SAFE`,
-  'DISPENSER OFF': msg`DISPENSER OFF`,
-  'PILOT DOWN': msg`PILOT DOWN`,
-  WINS: msg`WINS`,
-  JOINED: msg`JOINED`,
-  LEFT: msg`LEFT`,
+  'CONNECTION FAILED': msg`Connection failed`,
+  'LOADING FAILED': msg`Loading failed`,
+  'FLIGHT CORE FAILED': msg`Flight core failed`,
+  // Head tracking that did not start: the camera declined, the tracker's own
+  // failure, or the browser's message, which stays in the browser's words
+  'Head tracking cancelled': msg`Head tracking cancelled`,
+  'Head tracking failed': msg`Head tracking failed`,
+  'Head tracking failed: {error}': msg({ message: 'Head tracking failed: {error}' }),
+  'SESSION ENDED': msg`Session ended`,
+  'MUTUAL KILL': msg`Mutual kill`,
+  KILL: msg`Kill`,
+  EJECTED: msg`Ejected`,
+  'JETTISON: GEAR': msg`Jettison: gear`,
+  'NO TANKS': msg`No tanks`,
+  'EMERG JETT': msg`Emergency jettison`,
+  'MASTER ARM SAFE': msg`Master arm safe`,
+  'DISPENSER OFF': msg`Dispenser off`,
+  'PILOT DOWN': msg`Pilot down`,
+  WINS: msg`wins`,
+  JOINED: msg`joined`,
+  LEFT: msg`left`,
   // Wingman brevity calls (#139) — the caller's name stays verbatim, the call
   // words localise (unlike the annunciators above, these are radio speech).
-  ENGAGED: msg`ENGAGED`,
-  'BREAK RIGHT': msg`BREAK RIGHT`,
-  'BREAK LEFT': msg`BREAK LEFT`,
-  MISSILE: msg`MISSILE`,
+  ENGAGED: msg`Engaged`,
+  'BREAK RIGHT': msg`Break right`,
+  'BREAK LEFT': msg`Break left`,
+  MISSILE: msg`Missile`,
   // The comms log's team-chat prefix (#84) and its server-wide chat prefix.
-  TEAM: msg`TEAM`,
-  EVERYONE: msg`EVERYONE`,
+  TEAM: msg`Team`,
+  EVERYONE: msg`Everyone`,
   // The flavour radio tier (#146) — log-only calls.
-  TALLY: msg`TALLY`,
-  REJOINING: msg`REJOINING`,
+  TALLY: msg`Tally`,
+  REJOINING: msg`Rejoining`,
   // The controller's picture at a BVR start (#196): AWACS stays verbatim as a
   // callsign does, BRAA as brevity's own acronym; the words and the aspect
   // localise.
   'SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}': msg({
-    message: 'SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}',
+    message: 'Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}',
   }),
-  HOT: msg({ message: 'HOT', context: 'aspect' }),
-  FLANK: msg({ message: 'FLANK', context: 'aspect' }),
-  BEAM: msg({ message: 'BEAM', context: 'aspect' }),
-  DRAG: msg({ message: 'DRAG', context: 'aspect' }),
+  HOT: msg({ message: 'hot', context: 'aspect' }),
+  FLANK: msg({ message: 'flank', context: 'aspect' }),
+  BEAM: msg({ message: 'beam', context: 'aspect' }),
+  DRAG: msg({ message: 'drag', context: 'aspect' }),
   // The radio menu (#323): its title and its one call, which the pilot's own
   // line to AWACS says too.
-  RADIO: msg`RADIO`,
-  'BOGEY DOPE': msg`BOGEY DOPE`,
+  RADIO: msg`Radio`,
+  'BOGEY DOPE': msg`Bogey dope`,
   // The carrier recovery's calls (#205, CV NATOPS and CNATRA P-816): Marshal's
   // answer to the check-in, then Case III's exchange to the ball. Controller
-  // callsigns (MARSHAL, APPROACH, PADDLES) stay verbatim like player callsigns,
-  // as do BRC and CV-1, and MARSHAL as the pilot's check-in addresses him; the
-  // call words localise, same rule as the wingman brevity calls above.
+  // callsigns (Marshal, Approach, Paddles) stay verbatim like player callsigns,
+  // as do BRC and CV-1, and Marshal as the pilot's check-in addresses him; the
+  // call words localise, same rule as the wingman brevity calls above. A call
+  // that follows the addressee's callsign and a comma begins in lower case.
   'MARSHAL, {radial} FOR {range}, ANGELS {angels}, STATE {state}': msg({
-    message: 'MARSHAL, {radial} FOR {range}, ANGELS {angels}, STATE {state}',
+    message: 'Marshal, {radial} for {range}, angels {angels}, state {state}',
   }),
   'CASE I, BRC {brc}, ALTIMETER {altimeter}': msg({
-    message: 'CASE I, BRC {brc}, ALTIMETER {altimeter}',
+    message: 'Case I, BRC {brc}, altimeter {altimeter}',
   }),
   'CASE II, BRC {brc}, ALTIMETER {altimeter}': msg({
-    message: 'CASE II, BRC {brc}, ALTIMETER {altimeter}',
+    message: 'Case II, BRC {brc}, altimeter {altimeter}',
   }),
-  'CASE III RECOVERY, CV-1 APPROACH': msg`CASE III RECOVERY, CV-1 APPROACH`,
+  'CASE III RECOVERY, CV-1 APPROACH': msg`Case III recovery, CV-1 approach`,
   'MARSHAL ON THE {radial}, {range}, ANGELS {angels}': msg({
-    message: 'MARSHAL ON THE {radial}, {range}, ANGELS {angels}',
+    message: 'Marshal on the {radial}, {range}, angels {angels}',
   }),
   'EXPECTED APPROACH TIME {time}': msg({
-    message: 'EXPECTED APPROACH TIME {time}',
+    message: 'Expected approach time {time}',
   }),
   'EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}': msg({
-    message: 'EXPECTED FINAL BEARING {bearing}, EXPECTED APPROACH TIME {time}',
+    message: 'Expected final bearing {bearing}, expected approach time {time}',
   }),
   'APPROACH BUTTON {button}, ALTIMETER {altimeter}': msg({
-    message: 'APPROACH BUTTON {button}, ALTIMETER {altimeter}',
+    message: 'Approach button {button}, altimeter {altimeter}',
   }),
   'COMMENCING, {altimeter}, STATE {state}': msg({
-    message: 'COMMENCING, {altimeter}, STATE {state}',
+    message: 'Commencing, {altimeter}, state {state}',
   }),
-  EARLY: msg`EARLY`,
-  LATE: msg`LATE`,
+  EARLY: msg`early`,
+  LATE: msg`late`,
   'SWITCH APPROACH, BUTTON {button}': msg({
-    message: 'SWITCH APPROACH, BUTTON {button}',
+    message: 'switch approach, button {button}',
   }),
-  'CHECKING IN, STATE {state}': msg({ message: 'CHECKING IN, STATE {state}' }),
-  'FINAL BEARING {bearing}': msg({ message: 'FINAL BEARING {bearing}' }),
-  PLATFORM: msg`PLATFORM`,
-  'SAY NEEDLES': msg`SAY NEEDLES`,
-  'FLY UP': msg`FLY UP`,
-  'FLY DOWN': msg`FLY DOWN`,
-  'FLY LEFT': msg`FLY LEFT`,
-  'FLY RIGHT': msg`FLY RIGHT`,
-  ON: msg({ message: 'ON', context: 'needle' }),
-  'FLY YOUR NEEDLES': msg`FLY YOUR NEEDLES`,
-  '¾ MILE, CALL THE BALL': msg`¾ MILE, CALL THE BALL`,
-  // HORNET / BALL / CLARA / AUTO are deliberately absent, and are the ONLY
+  'CHECKING IN, STATE {state}': msg({ message: 'Checking in, state {state}' }),
+  'FINAL BEARING {bearing}': msg({ message: 'final bearing {bearing}' }),
+  PLATFORM: msg`Platform`,
+  'SAY NEEDLES': msg`say needles`,
+  'FLY UP': msg`Fly up`,
+  'FLY DOWN': msg`Fly down`,
+  'FLY LEFT': msg`fly left`,
+  'FLY RIGHT': msg`fly right`,
+  ON: msg({ message: 'On', context: 'needle' }),
+  // The localiser's needle centred, after the glideslope's in the readback
+  on: msg({ message: 'on', context: 'needle' }),
+  'FLY YOUR NEEDLES': msg`fly your needles`,
+  '¾ MILE, CALL THE BALL': msg`¾ mile, call the ball`,
+  // Hornet / ball / Clara / auto are deliberately absent, and are the ONLY
   // deliberate absences: the type name and the ball-call code words are spoken
   // verbatim on every deck, and it is the surrounding call that localises.
-  // ROGER is never passed to translate(): it is spoken verbatim too.
+  // Roger is never passed to translate(): it is spoken verbatim too.
   // Everything else the HUD passes to translate() belongs in this catalog --
   // cautions and configuration included (#109/#110). A comment here used to
   // claim the annunciators were deliberately absent while all four sat eleven

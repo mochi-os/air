@@ -132,9 +132,9 @@ describe('the comm channel selector knobs', () => {
 
 // A ship's or a field's call is a line in the radio log, heard on comm 1.
 describe('a call on the ship\'s frequencies', () => {
-  const heard = (setup: string, o: Jet = {}) => cockpit<unknown[]>(`${setup} radio("PADDLES: WAVE OFF"); return heard;`, o)
+  const heard = (setup: string, o: Jet = {}) => cockpit<unknown[]>(`${setup} radio("Paddles: WAVE OFF"); return heard;`, o)
   it('is heard on comm 1, in the radio\'s colour', () => {
-    expect(heard('')).toEqual([['PADDLES: WAVE OFF', '#9fd0ff']])
+    expect(heard('')).toEqual([['Paddles: WAVE OFF', '#9fd0ff']])
   })
   it('is not heard with comm 1 off, its volume control at the bottom, whatever comm 2 is doing', () => {
     expect(heard('uhf.one.on=false;')).toEqual([])
@@ -235,21 +235,21 @@ describe("the carrier recovery's calls", () => {
     ]
     expect(flight).toEqual([
       [
-        'MARSHAL: 405, CASE III RECOVERY, CV-1 APPROACH',
-        'MARSHAL: MARSHAL ON THE 176, 21, ANGELS 6',
-        'MARSHAL: EXPECTED FINAL BEARING 356, EXPECTED APPROACH TIME 08',
-        'MARSHAL: APPROACH BUTTON 2, ALTIMETER 29.92',
+        'Marshal: 405, CASE III RECOVERY, CV-1 APPROACH',
+        'Marshal: MARSHAL ON THE 176, 21, ANGELS 6',
+        'Marshal: EXPECTED FINAL BEARING 356, EXPECTED APPROACH TIME 08',
+        'Marshal: APPROACH BUTTON 2, ALTIMETER 29.92',
       ],
       [],
       ['405: COMMENCING, 29.92, STATE 6.0'],
-      ['MARSHAL: 405, ROGER'],
-      ['MARSHAL: 405, SWITCH APPROACH, BUTTON 2', '405: CHECKING IN, STATE 6.0', 'APPROACH: 405, FINAL BEARING 356'],
+      ['Marshal: 405, roger'],
+      ['Marshal: 405, SWITCH APPROACH, BUTTON 2', '405: CHECKING IN, STATE 6.0', 'Approach: 405, FINAL BEARING 356'],
       ['405: PLATFORM'],
       [],
-      ['APPROACH: 405, SAY NEEDLES', '405: FLY UP, FLY LEFT', 'APPROACH: 405, FLY YOUR NEEDLES'],
+      ['Approach: 405, SAY NEEDLES', '405: FLY UP, FLY LEFT', 'Approach: 405, FLY YOUR NEEDLES'],
       [],
       [],
-      ['APPROACH: 405, ¾ MILE, CALL THE BALL', '405: HORNET BALL 6.0', 'PADDLES: ROGER BALL'],
+      ['Approach: 405, ¾ MILE, CALL THE BALL', '405: Hornet ball 6.0', 'Paddles: Roger ball'],
       [],
     ])
     for (const call of flight.flat()) expect(call.length).toBeLessThanOrEqual(80) // the radio log's line
@@ -264,7 +264,7 @@ describe("the carrier recovery's calls", () => {
     r.call('COMMENCING')
     expect(r.calls()).toEqual([]) // called once
     expect(r.step({ nm: 6, feet: 1200, dt: 0.5 })).toEqual([]) // Marshal answers a second after the call, and the penetration's calls wait on him
-    expect(r.step({ nm: 6, feet: 1200, dt: 0.5 })).toEqual(['MARSHAL: 405, ROGER', 'MARSHAL: 405, SWITCH APPROACH, BUTTON 2', '405: CHECKING IN, STATE 6.0', 'APPROACH: 405, FINAL BEARING 356', '405: PLATFORM']) // already down: the penetration's calls follow his roger at once
+    expect(r.step({ nm: 6, feet: 1200, dt: 0.5 })).toEqual(['Marshal: 405, roger', 'Marshal: 405, SWITCH APPROACH, BUTTON 2', '405: CHECKING IN, STATE 6.0', 'Approach: 405, FINAL BEARING 356', '405: PLATFORM']) // already down: the penetration's calls follow his roger at once
   })
 
   // The watches run before the core's step readies the nav suite, so a fresh
@@ -275,7 +275,7 @@ describe("the carrier recovery's calls", () => {
   it('holds Marshal\'s answer to a recovery start a few seconds, the push running from it', () => {
     const wait = Number(/\nconst MARSHAL_START=(\d+(?:\.\d+)?);/.exec(source)?.[1])
     expect(wait).toBeGreaterThanOrEqual(2)
-    const first = { case1: 'MARSHAL: 405, CASE I, BRC', case2: 'MARSHAL: 405, CASE II, BRC', case3: 'MARSHAL: 405, CASE III RECOVERY' }
+    const first = { case1: 'Marshal: 405, CASE I, BRC', case2: 'Marshal: 405, CASE II, BRC', case3: 'Marshal: 405, CASE III RECOVERY' }
     for (const start of ['case1', 'case2', 'case3'] as const) {
       const r = recovery(start, { started: 100 })
       expect(r.step({ nm: 21, feet: 6000, dt: wait - 0.25 }), start).toEqual([]) // the pilot on the stick
@@ -292,7 +292,7 @@ describe("the carrier recovery's calls", () => {
     for (const start of ['case1', 'case2', 'case3'] as const) {
       const r = recovery(start)
       expect(r.step({ nm: 21, feet: 6000, cold: true })).toEqual([])
-      expect(r.step({ nm: 21, feet: 6000 })[0]).toMatch(/^MARSHAL: 405, CASE I/)
+      expect(r.step({ nm: 21, feet: 6000 })[0]).toMatch(/^Marshal: 405, CASE I/)
     }
   })
 
@@ -301,12 +301,12 @@ describe("the carrier recovery's calls", () => {
     r.step({ nm: 21, feet: 6000 })
     expect(r.timer).toEqual({ cd: { seconds: 390 }, shown: 'cd', running: 'cd' })
     expect(r.state().marshal?.push).toBe(101 + 390)
-    expect(recovery('case3', { clock: Date.UTC(2026, 11, 15, 12, 0, 59) }).step({ nm: 21, feet: 6000 })[2]).toBe('MARSHAL: EXPECTED FINAL BEARING 356, EXPECTED APPROACH TIME 07')
-    expect(recovery('case3', { clock: Date.UTC(2026, 11, 15, 12, 58, 44) }).step({ nm: 21, feet: 6000 })[2]).toBe('MARSHAL: EXPECTED FINAL BEARING 356, EXPECTED APPROACH TIME 05') // past the hour
+    expect(recovery('case3', { clock: Date.UTC(2026, 11, 15, 12, 0, 59) }).step({ nm: 21, feet: 6000 })[2]).toBe('Marshal: EXPECTED FINAL BEARING 356, EXPECTED APPROACH TIME 07')
+    expect(recovery('case3', { clock: Date.UTC(2026, 11, 15, 12, 58, 44) }).step({ nm: 21, feet: 6000 })[2]).toBe('Marshal: EXPECTED FINAL BEARING 356, EXPECTED APPROACH TIME 05') // past the hour
     const zone = process.env.TZ
     process.env.TZ = 'Asia/Kathmandu' // a player 5:45 off Zulu hears the same minute
     try {
-      expect(recovery('case3').step({ nm: 21, feet: 6000 })[2]).toBe('MARSHAL: EXPECTED FINAL BEARING 356, EXPECTED APPROACH TIME 08')
+      expect(recovery('case3').step({ nm: 21, feet: 6000 })[2]).toBe('Marshal: EXPECTED FINAL BEARING 356, EXPECTED APPROACH TIME 08')
     } finally {
       if (zone === undefined) delete process.env.TZ
       else process.env.TZ = zone
@@ -318,7 +318,7 @@ describe("the carrier recovery's calls", () => {
     late.step({ nm: 21, feet: 6000 })
     late.step({ nm: 21, feet: 6000, dt: 420 })
     expect(late.call('COMMENCING')).toEqual(['405: COMMENCING, 29.92, STATE 6.0 — LATE 30s'])
-    expect(late.step({ nm: 20.4, feet: 5900 })).toEqual(['MARSHAL: 405, ROGER'])
+    expect(late.step({ nm: 20.4, feet: 5900 })).toEqual(['Marshal: 405, roger'])
     const early = recovery('case3')
     early.step({ nm: 21, feet: 6000 })
     early.step({ nm: 21, feet: 6000, dt: 100 })
@@ -334,7 +334,7 @@ describe("the carrier recovery's calls", () => {
     r.step({ nm: 16, feet: 4900 })
     expect(r.step({ nm: 7, feet: 1200, needles: null })).toEqual([]) // no needles: the ILS off, or the gear up
     expect(r.step({ nm: 3.9, feet: 1000, needles: { az: 0, gs: 0 } })).toEqual([]) // locked inside 4 DME: too late to fly the needles down
-    expect(r.needles({ az: 0.1, gs: -0.1 })).toBe('ON, ON')
+    expect(r.needles({ az: 0.1, gs: -0.1 })).toBe('ON, on') // the glideslope's word begins the line, the localiser's follows a comma
     expect(r.needles({ az: 0.5, gs: 0.5 })).toBe('FLY DOWN, FLY RIGHT') // the bars below and right: fly to them
     expect(r.needles({ az: -0.3, gs: -0.3 })).toBe('FLY UP, FLY LEFT')
   })
@@ -342,28 +342,28 @@ describe("the carrier recovery's calls", () => {
   it('answers a ball in sight, and not a CLARA', () => {
     const r = commenced()
     r.step({ nm: 16, feet: 4900 })
-    expect(r.step({ nm: 0.7, feet: 330, groove: 1300, lens: { lat: 0, along: 1300, dev: -1.5 } })).toEqual(['APPROACH: 405, ¾ MILE, CALL THE BALL', '405: HORNET CLARA 6.0'])
+    expect(r.step({ nm: 0.7, feet: 330, groove: 1300, lens: { lat: 0, along: 1300, dev: -1.5 } })).toEqual(['Approach: 405, ¾ MILE, CALL THE BALL', '405: Hornet Clara 6.0'])
   })
 
   it('gives the Case I and II starts the case, the BRC and the altimeter, then stays silent to the ball', () => {
-    for (const [start, answer] of [['case1', 'MARSHAL: 405, CASE I, BRC 005, ALTIMETER 29.92'], ['case2', 'MARSHAL: 405, CASE II, BRC 005, ALTIMETER 29.92']] as const) {
+    for (const [start, answer] of [['case1', 'Marshal: 405, CASE I, BRC 005, ALTIMETER 29.92'], ['case2', 'Marshal: 405, CASE II, BRC 005, ALTIMETER 29.92']] as const) {
       const r = recovery(start)
       expect(r.step({ nm: 3, feet: 800 })).toEqual([answer])
       expect(r.calls()).toEqual([]) // the Case II start is past the holding: nothing to commence
       expect(r.step({ nm: 0.5, feet: 800 })).toEqual([]) // up the starboard side, clean: no approach, no ball
       expect(r.step({ nm: 1.2, feet: 600 })).toEqual([]) // the downwind and the abeam: zip lip
       expect(r.step({ nm: 0.9, feet: 400, groove: 1500 })).toEqual([]) // in the groove, outside three quarters of a mile
-      expect(r.step({ nm: 0.7, feet: 350, groove: 1300 })).toEqual(['405: HORNET BALL 6.0', 'PADDLES: ROGER BALL'])
+      expect(r.step({ nm: 0.7, feet: 350, groove: 1300 })).toEqual(['405: Hornet ball 6.0', 'Paddles: Roger ball'])
       expect(r.step({ nm: 0.5, feet: 250, groove: 900 })).toEqual([])
     }
   })
 
   it('calls the ball on every pass, a recovery under way or not, once a pass', () => {
     const r = recovery('free', { tod: 'night' })
-    expect(r.step({ nm: 0.7, feet: 330, groove: 1300 })).toEqual(['405: HORNET BALL 6.0', 'PADDLES: ROGER BALL']) // no Approach to prompt it
+    expect(r.step({ nm: 0.7, feet: 330, groove: 1300 })).toEqual(['405: Hornet ball 6.0', 'Paddles: Roger ball']) // no Approach to prompt it
     expect(r.step({ nm: 0.5, feet: 250, groove: 900 })).toEqual([])
     r.step({ nm: 1.5, feet: 600 }) // the bolter, and around again
-    expect(r.step({ nm: 0.7, feet: 330, groove: 1300 })).toEqual(['405: HORNET BALL 6.0', 'PADDLES: ROGER BALL'])
+    expect(r.step({ nm: 0.7, feet: 330, groove: 1300 })).toEqual(['405: Hornet ball 6.0', 'Paddles: Roger ball'])
   })
 
   it("offers the check-in airborne inside the control area, giving the jet's radial, DME, angels and state", () => {
@@ -378,7 +378,7 @@ describe("the carrier recovery's calls", () => {
     expect(r.call('MARSHAL')).toEqual(['405: MARSHAL, 180 FOR 49, ANGELS 20, STATE 6.0'])
     expect(r.calls()).toEqual([]) // checked in: no second check-in
     expect(r.step({ nm: 49, feet: 20000, dt: 0.5 })).toEqual([])
-    expect(r.step({ nm: 49, feet: 20000, dt: 0.5 })).toEqual(['MARSHAL: 405, CASE I, BRC 005, ALTIMETER 29.92']) // a second after the call
+    expect(r.step({ nm: 49, feet: 20000, dt: 0.5 })).toEqual(['Marshal: 405, CASE I, BRC 005, ALTIMETER 29.92']) // a second after the call
     for (const call of r.calls()) expect(call.length).toBeLessThanOrEqual(80)
   })
 
@@ -389,21 +389,21 @@ describe("the carrier recovery's calls", () => {
       r.call('MARSHAL')
       return [r.step({ nm: 30, feet: 12000 }), r.state().marshal?.case, r.calls()]
     }
-    const one = [['MARSHAL: 405, CASE I, BRC 005, ALTIMETER 29.92'], 1, []]
+    const one = [['Marshal: 405, CASE I, BRC 005, ALTIMETER 29.92'], 1, []]
     expect(answer('day', 'none')).toEqual(one)
     expect(answer('day', 'cumulus')).toEqual(one) // fair-weather cumulus: no ceiling
     expect(answer('day', 'high_stratus')).toEqual(one) // a 6,000 ft ceiling is above Case I's 3,000
     expect(answer('day', 'mid_stratus')).toEqual([
-      ['MARSHAL: 405, CASE II, BRC 005, ALTIMETER 29.92', 'MARSHAL: MARSHAL ON THE 176, 21, ANGELS 6', 'MARSHAL: EXPECTED APPROACH TIME 08'],
+      ['Marshal: 405, CASE II, BRC 005, ALTIMETER 29.92', 'Marshal: MARSHAL ON THE 176, 21, ANGELS 6', 'Marshal: EXPECTED APPROACH TIME 08'],
       2,
       ['COMMENCING, 29.92, STATE 6.0 — EARLY 389s'], // answered at 12:01:31 for 12:08
     ])
     const three = [
       [
-        'MARSHAL: 405, CASE III RECOVERY, CV-1 APPROACH',
-        'MARSHAL: MARSHAL ON THE 176, 21, ANGELS 6',
-        'MARSHAL: EXPECTED FINAL BEARING 356, EXPECTED APPROACH TIME 08',
-        'MARSHAL: APPROACH BUTTON 2, ALTIMETER 29.92',
+        'Marshal: 405, CASE III RECOVERY, CV-1 APPROACH',
+        'Marshal: MARSHAL ON THE 176, 21, ANGELS 6',
+        'Marshal: EXPECTED FINAL BEARING 356, EXPECTED APPROACH TIME 08',
+        'Marshal: APPROACH BUTTON 2, ALTIMETER 29.92',
       ],
       3,
       ['COMMENCING, 29.92, STATE 6.0 — EARLY 389s'],
@@ -420,9 +420,9 @@ describe("the carrier recovery's calls", () => {
     r.step({ nm: 21, feet: 6000 })
     r.step({ nm: 21, feet: 6000, dt: 389 })
     expect(r.call('COMMENCING')).toEqual(['405: COMMENCING, 29.92, STATE 6.0'])
-    expect(r.step({ nm: 20, feet: 5500 })).toEqual(['MARSHAL: 405, ROGER'])
+    expect(r.step({ nm: 20, feet: 5500 })).toEqual(['Marshal: 405, roger'])
     expect([r.step({ nm: 10, feet: 1200 }), r.step({ nm: 4, feet: 1200, needles: { az: 0, gs: 0 } })]).toEqual([[], []]) // no penetration calls, no needles
-    expect(r.step({ nm: 0.7, feet: 350, groove: 1300 })).toEqual(['405: HORNET BALL 6.0', 'PADDLES: ROGER BALL'])
+    expect(r.step({ nm: 0.7, feet: 350, groove: 1300 })).toEqual(['405: Hornet ball 6.0', 'Paddles: Roger ball'])
   })
 
   it('ends the recovery at the trap or on leaving the control area, and the jet checks in afresh', () => {

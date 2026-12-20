@@ -736,7 +736,7 @@ export function Multiplayer({
         <div className='space-y-3 rounded-md border p-3'>
           <div className='grid gap-3 sm:grid-cols-2'>
             <div className='space-y-2'>
-              <div className='text-muted-foreground text-xs font-medium uppercase'>
+              <div className='text-muted-foreground text-xs font-medium'>
                 <Trans>Match type</Trans>
               </div>
               <RadioGroup
@@ -766,7 +766,7 @@ export function Multiplayer({
               </RadioGroup>
             </div>
             <div className='space-y-2'>
-              <div className='text-muted-foreground text-xs font-medium uppercase'>
+              <div className='text-muted-foreground text-xs font-medium'>
                 <Trans>Weather</Trans>
               </div>
               <RadioGroup
@@ -826,7 +826,7 @@ export function Multiplayer({
               Every header reuses an msgid the app already ships. */}
           <div className='grid gap-4 sm:grid-cols-2'>
             <div className='space-y-2'>
-              <div className='text-muted-foreground text-xs font-medium uppercase'>
+              <div className='text-muted-foreground text-xs font-medium'>
                 <Trans>Weapons</Trans>
               </div>
               <RadioGroup
@@ -870,7 +870,7 @@ export function Multiplayer({
                 clear of the fight and pointed at it, always. */}
             {mode !== 'furball' && (
               <div className='space-y-2'>
-                <div className='text-muted-foreground text-xs font-medium uppercase'>
+                <div className='text-muted-foreground text-xs font-medium'>
                   <Trans>Start</Trans>
                 </div>
                 {mode === 'joust' ? (
@@ -907,7 +907,7 @@ export function Multiplayer({
             )}
 
             <div className='space-y-2'>
-              <div className='text-muted-foreground text-xs font-medium uppercase'>
+              <div className='text-muted-foreground text-xs font-medium'>
                 <Trans>Cheats</Trans>
               </div>
               <div className='flex items-center gap-2'>
@@ -947,7 +947,7 @@ export function Multiplayer({
             </div>
 
             <div className='space-y-2'>
-              <div className='text-muted-foreground text-xs font-medium uppercase'>
+              <div className='text-muted-foreground text-xs font-medium'>
                 <Trans>Bots</Trans>
               </div>
               {(mode === 'teams'
