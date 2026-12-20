@@ -30,9 +30,11 @@ const { MenuDialog, SplitRow } = await import('./menu-parts')
 const { FeedbackDialog } = await import('./Feedback')
 const { SettingsDialog } = await import('./SettingsDialog')
 const { Multiplayer } = await import('./Multiplayer')
-const { DEFAULT_CONFIG } = await import('../lib/config')
+const { DEFAULT_CONFIG, arm } = await import('../lib/config')
 const countermeasures = await import('../game/countermeasures')
-const { PRESETS } = await import('../game/stores')
+const { FUEL, PRESETS } = await import('../game/stores')
+const { DropdownMenuItem, DropdownMenuTrigger } = await import('@mochi/web')
+const { MoreHorizontal } = await import('lucide-react')
 type MissionConfig = typeof DEFAULT_CONFIG
 
 // A component run as React runs it, under a probe that draws none of it: each
@@ -199,6 +201,48 @@ describe('the start position', () => {
     const air = position({ ...DEFAULT_CONFIG, task: 'free', start: 'runway', end: '24' })
     expect(air.pick(1, 'air').start).toBe('air')
     expect([air.pick(0, 'ship').start, air.pick(0, 'ship').cat]).toEqual(['carrier', 2])
+  })
+})
+
+// The loadout presets, in the editor's ⋯ menu: each puts its fit, its fuel and
+// the fight's own dispenser split in hand, which the start armed keeps.
+describe('the loadout presets', () => {
+  // the create flight dialog's editor for a config: its ⋯ trigger and menu items, and the configs a pick hands the menu
+  function presets(config: MissionConfig) {
+    const flown = menu(config, press(0))
+    const panel = dialog(flown.renders[1]).props.children as Element
+    const armed = elements(probe(panel.type, panel.props)[0]).find((e) => named(e, 'Armed'))!
+    const armament = probe(armed.type, armed.props)[0]
+    const tree = probe(armament.type, armament.props)[0]
+    const trigger = elements(elements(tree).find((e) => e.type === DropdownMenuTrigger)!.props.children)[0]
+    const items = elements(tree).filter((e) => e.type === DropdownMenuItem)
+    return { flown, trigger, items }
+  }
+
+  it('offers gun only, Fox 2 and Fox 3 behind a ghost ⋯ named More options, at the editor’s top end', () => {
+    const { trigger, items } = presets(DEFAULT_CONFIG)
+    expect([trigger.props.variant, trigger.props['aria-label'], trigger.props.children]).toEqual(['ghost', 'More options', undefined])
+    expect(markup(trigger.props.icon)).toBe(markup(createElement(MoreHorizontal, { className: 'size-4' })))
+    expect(String(trigger.props.className).split(' ')).toEqual(expect.arrayContaining(['absolute', 'end-0', 'top-0']))
+    expect(items.map((item) => text(item.props.children))).toEqual(['Gun only', 'Fox 2', 'Fox 3'])
+  })
+
+  it('loads a copy of each preset with its fuel and the fight’s split, which the start keeps', () => {
+    for (const task of ['free', 'joust'] as const) {
+      const config = { ...DEFAULT_CONFIG, task, armed: task === 'free' ? 'free' as const : 'merge' as const, chaff: 23 }
+      const { flown, items } = presets(config)
+      for (const [k, name] of ['gun', 'fox2', 'fox3'].entries()) {
+        ;(items[k].props.onClick as () => void)()
+        const picked = flown.changed.slice(-1)[0]
+        expect(picked, `${task} ${name}`).toEqual({ ...config, stores: PRESETS[name], fuel: FUEL[name], chaff: null })
+        expect(picked.stores, `${task} ${name}`).not.toBe(PRESETS[name]) // a copy: an edit after the pick leaves the preset as it is
+      }
+    }
+    // kept for the start it was picked on: away to the dogfight and back finds it again
+    const { flown, items } = presets({ ...DEFAULT_CONFIG, task: 'free', armed: 'free' })
+    ;(items[2].props.onClick as () => void)()
+    const back = arm(arm(flown.changed.slice(-1)[0], 'merge'), 'free')
+    expect([back.stores, back.fuel, back.chaff]).toEqual([PRESETS.fox3, FUEL.fox3, null])
   })
 })
 
