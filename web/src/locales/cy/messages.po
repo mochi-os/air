@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Graddnodi a mapio echelinau"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Yn ôl"
@@ -2620,6 +2621,11 @@ msgstr "Gêr glanio"
 msgid "Large"
 msgstr "Mawr"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "laser"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "hwyr"
@@ -3819,6 +3825,10 @@ msgstr "Perthnasedd {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Perthnasedd {relevance}, diddordeb {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Ail-lwytho"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "Stopiodd y lawrlwytho"
 msgid "The flight model didn't start: {detail}"
 msgstr "Ni ddechreuodd y model hedfan: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "Methwyd llwytho'r gêm. Ail-lwythwch y dudalen i roi cynnig arall arni."
@@ -4586,7 +4596,7 @@ msgstr "Methwyd llwytho'r gêm. Ail-lwythwch y dudalen i roi cynnig arall arni."
 msgid "The microphone request was not answered"
 msgstr "Ni chafodd y cais meicroffon ei ateb"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Stopiodd y genhadaeth."
 
@@ -4617,6 +4627,10 @@ msgstr "Does dim lle ar y gweinydd byd ar gyfer gêm arall"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Anfonodd y gweinydd byd ateb nad oedd modd ei ddarllen"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Mae'r ap hwn wedi'i ddiweddaru. Ail-lwythwch i gael y fersiwn newydd."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

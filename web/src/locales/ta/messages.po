@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "அச்சு அளவீடு மற்றும் ஒதுக்கீடு"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "பின்"
@@ -2620,6 +2621,11 @@ msgstr "தரையிறங்கு சக்கரம்"
 msgid "Large"
 msgstr "பெரியது"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "லேசர்"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "தாமதம்"
@@ -3819,6 +3825,10 @@ msgstr "தொடர்புடைமை {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "தொடர்புடைமை {relevance}, ஆர்வம் {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "மீண்டும் ஏற்று"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "பதிவிறக்கம் நின்றது"
 msgid "The flight model didn't start: {detail}"
 msgstr "பறப்பு மாதிரி தொடங்கவில்லை: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "விளையாட்டை ஏற்ற முடியவில்லை. மீண்டும் முயல பக்கத்தை மீண்டும் ஏற்றவும்."
@@ -4586,7 +4596,7 @@ msgstr "விளையாட்டை ஏற்ற முடியவில்�
 msgid "The microphone request was not answered"
 msgstr "மைக்ரோஃபோன் கோரிக்கைக்கு பதில் இல்லை"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "பணி நின்றது."
 
@@ -4617,6 +4627,10 @@ msgstr "உலக சேவையகத்தில் மற்றொரு ப
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "உலக சேவையகம் படிக்க முடியாத பதிலை அனுப்பியது"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "இந்தச் செயலி புதுப்பிக்கப்பட்டது. புதிய பதிப்பைப் பெற மீண்டும் ஏற்றவும்."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Kalibraj ak mapaj aks yo"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Retounen"
@@ -2620,6 +2621,11 @@ msgstr "Tren daterisaj"
 msgid "Large"
 msgstr "Gwo"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "lazè"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "anreta"
@@ -3819,6 +3825,10 @@ msgstr "Enpòtans {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Enpòtans {relevance}, enterè {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Rechaje"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "Telechajman an sispann"
 msgid "The flight model didn't start: {detail}"
 msgstr "Modèl vòl la pa t demare: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "Jwèt la pa t ka chaje. Rechaje paj la pou eseye ankò."
@@ -4586,7 +4596,7 @@ msgstr "Jwèt la pa t ka chaje. Rechaje paj la pou eseye ankò."
 msgid "The microphone request was not answered"
 msgstr "Demann mikwofòn nan pa jwenn repons"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Misyon an sispann."
 
@@ -4617,6 +4627,10 @@ msgstr "Sèvè mond lan pa gen plas pou yon lòt match"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Sèvè mond lan voye yon repons yo pa t ka li"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Aplikasyon sa a te mete ajou. Rechaje pou w jwenn nouvo vèsyon an."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

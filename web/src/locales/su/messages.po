@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Kalibrasi jeung pemetaan sumbu"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Tukang"
@@ -2620,6 +2621,11 @@ msgstr "Roda badarat"
 msgid "Large"
 msgstr "Gedé"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "laser"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "telat"
@@ -3819,6 +3825,10 @@ msgstr "Relevansi {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Relevansi {relevance}, minat {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Muat deui"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "Undeuran eureun"
 msgid "The flight model didn't start: {detail}"
 msgstr "Modél hiber teu tiasa dimimitian: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "Kaulinan teu tiasa dimuat. Muat deui kacana pikeun nyobian deui."
@@ -4586,7 +4596,7 @@ msgstr "Kaulinan teu tiasa dimuat. Muat deui kacana pikeun nyobian deui."
 msgid "The microphone request was not answered"
 msgstr "Paménta mikropon teu diwaler"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Misi eureun."
 
@@ -4617,6 +4627,10 @@ msgstr "Server dunya teu boga rohangan pikeun patandingan séjén"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Server dunya ngirim jawaban anu teu bisa dibaca"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Aplikasi ieu parantos diropéa. Muat deui pikeun meunangkeun vérsi énggal."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Achsenkalibrierung und -zuordnung"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Zurück"
@@ -2620,6 +2621,11 @@ msgstr "Fahrwerk"
 msgid "Large"
 msgstr "Groß"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "Laser"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "spät"
@@ -3819,6 +3825,10 @@ msgstr "Relevanz {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Relevanz {relevance}, Interesse {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Neu laden"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "Der Download wurde abgebrochen"
 msgid "The flight model didn't start: {detail}"
 msgstr "Das Flugmodell konnte nicht gestartet werden: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "Das Spiel konnte nicht geladen werden. Laden Sie die Seite neu, um es erneut zu versuchen."
@@ -4586,7 +4596,7 @@ msgstr "Das Spiel konnte nicht geladen werden. Laden Sie die Seite neu, um es er
 msgid "The microphone request was not answered"
 msgstr "Die Mikrofon-Anfrage wurde nicht beantwortet"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Die Mission wurde unterbrochen."
 
@@ -4617,6 +4627,10 @@ msgstr "Der Weltserver hat keinen Platz für ein weiteres Match"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Der Weltserver hat eine Antwort gesendet, die nicht gelesen werden konnte"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Diese App wurde aktualisiert. Laden Sie neu, um die neue Version zu erhalten."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

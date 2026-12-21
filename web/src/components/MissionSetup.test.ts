@@ -9,7 +9,7 @@ import { I18nProvider } from '@lingui/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { Programme } from '../game/countermeasures'
 
-// The main menu (MissionSetup.tsx) and the loadout editor its dialogs open,
+// The main menu (MissionSetup.tsx) and the loadout editor its pages open,
 // rendered on their own: no page (lib/web's theme provider reads the page's
 // root element as it loads), no router round them, no WebGL to probe, no
 // server to call and no flight core built.
@@ -25,8 +25,9 @@ vi.mock('@tanstack/react-router', async (original) => ({
 vi.mock('../lib/graphics', async (original) => ({ ...(await original<object>()), diagnose: () => null }))
 vi.mock('../assets/flight.wasm?url', () => ({ default: 'flight.wasm' }))
 vi.mock('../assets/wasm_exec.js?url', () => ({ default: 'wasm_exec.js' }))
-const { MissionSetup } = await import('./MissionSetup')
-const { MenuDialog, SplitRow } = await import('./menu-parts')
+// AIR_SETUP_MODULE and AIR_PARTS_MODULE run a negative control's copy of either instead.
+const { MissionSetup } = (await import(/* @vite-ignore */ process.env.AIR_SETUP_MODULE ?? './MissionSetup')) as typeof import('./MissionSetup')
+const { MenuPage, SplitRow } = (await import(/* @vite-ignore */ process.env.AIR_PARTS_MODULE ?? './menu-parts')) as typeof import('./menu-parts')
 const { FeedbackDialog } = await import('./Feedback')
 const { SettingsDialog } = await import('./SettingsDialog')
 const { Multiplayer } = await import('./Multiplayer')
@@ -47,7 +48,7 @@ i18n.load('en', {})
 i18n.activate('en')
 type Element = { type: unknown; props: Record<string, unknown> }
 const element = (node: unknown): node is Element => !!node && typeof node === 'object' && 'type' in node && 'props' in node
-// every element of a tree, those its props hold (a dialog's title and footer) included
+// every element of a tree, those its props hold (a page's title and footer) included
 const elements = (node: unknown): Element[] => (Array.isArray(node) ? node.flatMap(elements) : element(node) ? [node, ...Object.values(node.props).flatMap(elements)] : [])
 const markup = (node: unknown) => renderToStaticMarkup(createElement(I18nProvider, { i18n }, node as ReactNode))
 const text = (node: unknown) => markup(node).replace(/<[^>]+>/g, '')
@@ -70,29 +71,39 @@ function probe(component: unknown, props: object, search = '', ...presses: ((tre
   }
   return trees
 }
-// menu flies the menu on a config, pressing as it goes: each render, what the menu asked of the page in order
-// (a config changed, a flight started), and the config each change handed it
-function menu(config: MissionConfig, ...presses: ((tree: Element) => void)[]) {
-  const asked: string[] = [], changed: MissionConfig[] = []
+// routed flies the menu on a config at an address (a task's fly page, or the menu's own for null), pressing as
+// it goes: each render, what the menu asked of the page in order (a config changed, a flight started), the config
+// each change handed it, and where it moved the address (to a task's fly page, back from it), which the route
+// answers by showing that page or none
+function routed(config: MissionConfig, at: MissionConfig['task'] | null, ...presses: ((tree: Element) => void)[]) {
+  const asked: string[] = [], changed: MissionConfig[] = [], moved: string[] = []
   const props = { config, settled: true, onChange: (next: MissionConfig) => { asked.push('change'); changed.push(next) }, tab: 'general', onTabChange: () => {}, onStart: () => asked.push('start'), onJoin: () => {} }
-  return { renders: probe(MissionSetup, props, '', ...presses), asked, changed }
+  function Routed(props: object) {
+    const [page, setPage] = useState(at)
+    const onPage = (task: MissionConfig['task']) => { moved.push(task); setPage(task) }
+    const onBack = () => { moved.push('back'); setPage(null) }
+    return (MissionSetup as (props: object) => Element)({ ...props, page, onPage, onBack })
+  }
+  return { renders: probe(Routed, props, '', ...presses), asked, changed, moved }
 }
+// menu flies the menu from its own address
+const menu = (config: MissionConfig, ...presses: ((tree: Element) => void)[]) => routed(config, null, ...presses)
 // the menu's buttons, two to a row, and what is open over it
 const tiles = (tree: Element) => elements(tree).find((e) => String(e.props.className).split(' ').includes('grid-cols-2'))!.props.children as Element[]
 const opened = (tree: Element) =>
   elements(tree).flatMap((e) =>
-    e.type === MenuDialog && e.props.open ? [text(e.props.title)] : e.type === FeedbackDialog && e.props.open ? ['feedback'] : e.type === SettingsDialog && e.props.open ? ['settings'] : named(e, 'ServerFlow') ? ['server'] : []
+    e.type === MenuPage && e.props.open ? [text(e.props.title)] : e.type === FeedbackDialog && e.props.open ? ['feedback'] : e.type === SettingsDialog && e.props.open ? ['settings'] : named(e, 'ServerFlow') ? ['server'] : []
   )
-const dialog = (tree: Element) => elements(tree).find((e) => e.type === MenuDialog)!
-// the dialog's own Fly, the one button its footer holds (found without drawing it: a press runs as the probe renders)
-const fly = (tree: Element) => elements(dialog(tree).props.footer).find((e) => typeof e.props.onClick === 'function')!
+const page = (tree: Element) => elements(tree).find((e) => e.type === MenuPage)!
+// the page's own Fly, the one button its footer holds (found without drawing it: a press runs as the probe renders)
+const fly = (tree: Element) => elements(page(tree).props.footer).find((e) => typeof e.props.onClick === 'function')!
 const press = (tile: number) => (tree: Element) => (tiles(tree)[tile].props.onOpen as () => void)()
-// the tile of the config's own task, which opens the create flight dialog asking nothing of the page
+// the tile of the config's own task, which opens the fly page asking nothing of the route
 const own = (config: MissionConfig) => press(config.task === 'joust' ? 1 : 0)
 const unset = { ...DEFAULT_CONFIG, sharing: undefined }
 
 describe('the main menu', () => {
-  it('opens with Free flight and Joust against bot side by side, each opening the create flight dialog on its task, which it shows without asking it again', () => {
+  it('opens with Free flight and Joust against bot side by side, each opening the fly page on its task, which it shows without asking it again', () => {
     const [first] = menu(unset).renders
     const shown = tiles(first).slice(0, 2)
     expect(shown.map(text)).toEqual(['Free flight', 'Joust against bot'])
@@ -100,29 +111,84 @@ describe('the main menu', () => {
     expect(opened(first)).toEqual([]) // nothing over the menu as it opens
     for (const task of ['free', 'joust'] as const) {
       const config = { ...DEFAULT_CONFIG, task }
-      // its own tile: the dialog, titled with the task, and nothing saved
+      // its own tile: the fly page, titled with the task, and nothing saved
       const flown = menu(config, own(config))
       expect(flown.renders.map(opened), task).toEqual([[], [task === 'joust' ? 'Joust against bot' : 'Free flight']])
       expect(flown.asked, task).toEqual([])
-      // the other tile: the dialog, and the task saved as the player's
+      // the other tile: the fly page, and the task saved as the player's
       const other = menu(config, press(task === 'joust' ? 0 : 1))
-      expect(other.renders.map((tree) => !!dialog(tree).props.open), task).toEqual([false, true])
+      expect(other.renders.map((tree) => !!page(tree).props.open), task).toEqual([false, true])
       expect(other.changed, task).toEqual([{ ...config, task: task === 'joust' ? 'free' : 'joust' }])
-      // and the dialog holds no task to choose: its first control is the task's own
-      const panel = dialog(flown.renders[1]).props.children as Element
+      // and the page holds no task to choose: its first control is the task's own
+      const panel = page(flown.renders[1]).props.children as Element
       const controls = elements(probe(panel.type, panel.props)[0])
       expect(controls.some((e) => (e.props.options as { value: string }[] | undefined)?.some((o) => o.value === 'joust')), task).toBe(false)
       expect(controls.some((e) => named(e, 'StartPosition')), task).toBe(task === 'free')
     }
   })
 
-  it('never flies from the menu itself: only the create flight dialog starts a flight', () => {
+  it('sets a flight up on a page, not a dialog: the whole screen, a way back, the content scrolling and Fly kept at the foot', () => {
+    const shut = () => {}
+    const props = { open: true, onClose: shut, title: 'Free flight', footer: createElement('button', null, 'Fly'), children: createElement('p', null, 'body') }
+    expect(markup(createElement(MenuPage, props))).toMatch(
+      /^<div class="bg-background fixed inset-0 z-50 flex flex-col"><div class="min-h-0 flex-1 overflow-y-auto">.*<button [^>]*aria-label="Back".*<h2[^>]*>Free flight<\/h2><\/div><p>body<\/p><\/div><\/div><div class="border-border border-t"><div [^>]*><button>Fly<\/button><\/div><\/div><\/div>$/
+    )
+    const [tree] = probe(MenuPage, props)
+    expect(elements(tree).find((e) => e.props['aria-label'] === 'Back')!.props.onClick).toBe(shut) // back to the menu
+    expect(probe(MenuPage, { ...props, open: false })).toEqual([null])
+  })
+
+  it('lays the fly page out with the start and the conditions in its first column and the loadout in its second', () => {
+    const config = { ...DEFAULT_CONFIG, task: 'free' as const }
+    const panel = page(menu(config, own(config)).renders[1]).props.children as Element
+    const controls = elements(probe(panel.type, panel.props)[0])
+    const at = (found: (e: Element) => boolean) => controls.findIndex(found)
+    const loadout = at((e) => named(e, 'Armed'))
+    const start = at((e) => named(e, 'StartPosition'))
+    const conditions = at((e) => (e.props.options as { value: string }[] | undefined)?.some((o) => o.value === config.tod) ?? false)
+    expect([loadout, start, conditions].every((k) => k >= 0)).toBe(true)
+    expect(start).toBeLessThan(conditions)
+    expect(conditions).toBeLessThan(loadout)
+    // the panel's two children are its two columns, the loadout's the second
+    const columns = probe(panel.type, panel.props)[0].props.children as Element[]
+    expect(columns.length).toBe(2)
+    expect(elements(columns[1]).some((e) => named(e, 'Armed'))).toBe(true)
+  })
+
+  it('never flies from the menu itself: only the fly page starts a flight', () => {
     for (const [k, tile] of tiles(menu(unset).renders[0]).entries())
       if (typeof tile.props.onOpen === 'function') expect(menu(unset, press(k)).asked, text(tile)).not.toContain('start')
     const flown = menu(unset, press(0), (tree) => (fly(tree).props.onClick as () => void)())
     expect(text(fly(flown.renders[1]))).toBe('Fly')
     expect(flown.asked).toEqual(['change', 'start'])
-    expect(flown.renders.map(opened)).toEqual([[], ['Free flight'], []]) // and the dialog closes behind it
+    // and the address stays the page's: a step back would reload the shell's frame, and the flight with it
+    expect(flown.moved).toEqual(['free'])
+    expect(flown.renders.map(opened)).toEqual([[], ['Free flight']])
+  })
+
+  it("opens each task's fly page at that task's own address, and shows the address's task whatever was saved last, saving it at Fly", () => {
+    for (const [task, other] of [['free', 'joust'], ['joust', 'free']] as const) {
+      // each tile moves the address to its own task's page
+      expect(menu({ ...DEFAULT_CONFIG, task: other }, press(task === 'joust' ? 1 : 0)).moved, task).toEqual([task])
+      // reached at its address with the other task saved: the page and its panel are the address's
+      const saved = { ...DEFAULT_CONFIG, task: other, sharing: true }
+      const [tree] = routed(saved, task).renders
+      expect(opened(tree), task).toEqual([task === 'joust' ? 'Joust against bot' : 'Free flight'])
+      const panel = page(tree).props.children as Element
+      const controls = elements(probe(panel.type, panel.props)[0])
+      expect(controls.some((e) => named(e, 'StartPosition')), task).toBe(task === 'free')
+      // and Fly saves it as the player's task
+      const flown = routed(saved, task, (tree) => (fly(tree).props.onClick as () => void)())
+      expect(flown.asked, task).toEqual(['change', 'start'])
+      expect(flown.changed, task).toEqual([{ ...saved, task }])
+    }
+  })
+
+  it("leaves the fly page by the page's own way back, which steps the address back to the menu", () => {
+    const left = menu(unset, press(0), (tree) => (page(tree).props.onClose as () => void)())
+    expect(left.moved).toEqual(['free', 'back'])
+    expect(left.renders.map(opened)).toEqual([[], ['Free flight'], []])
+    expect(left.asked).toEqual([])
   })
 
   it('sets the tasks in the first row, Join server and Flight log in the second, Settings and Feedback in the third', () => {
@@ -134,13 +200,13 @@ describe('the main menu', () => {
     expect(markup(shown[3])).toMatch(/^<a href="\/log" [^>]*data-search="\{&quot;developer&quot;:&quot;1&quot;\}"/) // the flight log's page, the address's search kept
   })
 
-  it("asks about flight recordings with a switch left of the dialog's Fly, middle aligned, until it is set, allowed unless turned off, and never with a pop-up", () => {
+  it("asks about flight recordings with a switch left of the fly page's Fly, middle aligned, until it is set, allowed unless turned off, and never with a pop-up", () => {
     // the footer's row: the switch at its start, Fly pushed to its end, their middles level
-    const footer = (config: MissionConfig) => markup(dialog(menu(config).renders[0]).props.footer)
+    const footer = (config: MissionConfig) => markup(page(menu(config).renders[0]).props.footer)
     expect(footer(unset)).toMatch(/^<div class="flex items-center gap-4"><div [^>]*>.*?<button type="button" role="switch" aria-checked="true"[^>]*id="mission-sharing".*?<label [^>]*for="mission-sharing"[^>]*>Allow developers to read your flight recordings to improve the game<\/label><\/div><button [^>]*class="[^"]*\bms-auto\b[^"]*"[^>]*>.*?Fly<\/button><\/div>$/)
     for (const sharing of [true, false]) expect(footer({ ...DEFAULT_CONFIG, sharing }), String(sharing)).not.toContain('mission-sharing') // set: never asked again
-    // judged once a dialog opening, so the switch stays while it is flipped, and shows the flip
-    const asked = elements(dialog(menu(unset).renders[0]).props.footer).find((e) => named(e, 'SharingSwitch'))!
+    // judged once a page opening, so the switch stays while it is flipped, and shows the flip
+    const asked = elements(page(menu(unset).renders[0]).props.footer).find((e) => named(e, 'SharingSwitch'))!
     const flips = [undefined, false, true]
     const trees = probe(function Flipping(props: object) {
       const [step, setStep] = useState(0)
@@ -176,11 +242,11 @@ describe('the main menu', () => {
 // The free flight's Position: the place, Midway Island or the carrier, then the
 // starting point there, in the air over Midway among the island's.
 describe('the start position', () => {
-  // the create flight dialog's two pickers for a config, as [value, options as value, label and icon], and the
+  // the fly page's two pickers for a config, as [value, options as value, label and icon], and the
   // config each pick hands the menu
   function position(config: MissionConfig) {
     const flown = menu(config, own(config))
-    const panel = dialog(flown.renders[1]).props.children as Element
+    const panel = page(flown.renders[1]).props.children as Element
     const start = elements(probe(panel.type, panel.props)[0]).find((e) => named(e, 'StartPosition'))!
     const pickers = elements(probe(start.type, start.props)[0]).filter((e) => named(e, 'Picker'))
     const shown = pickers.map((p) => [p.props.value, (p.props.options as { value: string; label: ReactNode; icon: unknown }[]).map((o) => [o.value, text(o.label), /lucide-([\w-]+)/.exec(markup(createElement(o.icon as string)))?.[1]])])
@@ -222,10 +288,10 @@ describe('the start position', () => {
 // The loadout presets, in the editor's ⋯ menu: each puts its fit, its fuel and
 // the fight's own dispenser split in hand, which the start armed keeps.
 describe('the loadout presets', () => {
-  // the create flight dialog's editor for a config: its ⋯ trigger and menu items, and the configs a pick hands the menu
+  // the fly page's editor for a config: its ⋯ trigger and menu items, and the configs a pick hands the menu
   function presets(config: MissionConfig) {
     const flown = menu(config, own(config))
-    const panel = dialog(flown.renders[1]).props.children as Element
+    const panel = page(flown.renders[1]).props.children as Element
     const armed = elements(probe(panel.type, panel.props)[0]).find((e) => named(e, 'Armed'))!
     const armament = probe(armed.type, armed.props)[0]
     const tree = probe(armament.type, armament.props)[0]
@@ -262,24 +328,24 @@ describe('the loadout presets', () => {
 })
 
 // The dispenser split (#233): one slider across the 60 cartridges, chaff left
-// of the thumb and flares right of it, in the one loadout editor the create
-// flight dialog and the lobby both open, read and written as the config's
+// of the thumb and flares right of it, in the one loadout editor the fly page
+// and the lobby both open, read and written as the config's
 // chaff, which the engine, a join and each start's kept loadout carry (#221,
 // #293). The lobby's half of a join is decided in game/net.ts (lobby_fight and
 // lobby_request), which Multiplayer.test.ts runs.
 describe('the dispenser split', () => {
-  // the create flight dialog's editor for a config: what it is armed for, the editor and its slider, and what
+  // the fly page's editor for a config: what it is armed for, the editor and its slider, and what
   // the menu was asked as it moved
   function editor(config: MissionConfig) {
     const flown = menu(config, own(config))
-    const panel = dialog(flown.renders[1]).props.children as Element
+    const panel = page(flown.renders[1]).props.children as Element
     const armed = elements(probe(panel.type, panel.props)[0]).find((e) => named(e, 'Armed'))!
     const armament = probe(armed.type, armed.props)[0]
     const slider = elements(probe(armament.type, armament.props)[0]).find((e) => e.type === SplitRow)!
     return { flown, armed, armament, slider }
   }
 
-  it('wires the dispenser split from the dialog to the join and each start’s kept loadout', () => {
+  it('wires the dispenser split from the fly page to the join and each start’s kept loadout', () => {
     // the fight each start is armed for: free flight on guns, the dogfight joust on heaters, the BVR joust the radar programme
     const fights: [Partial<MissionConfig>, Programme][] = [
       [{ task: 'free', stores: PRESETS.gun }, countermeasures.programme('guns', false)],

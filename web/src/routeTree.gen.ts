@@ -9,13 +9,15 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as GameRouteImport } from './routes/_game'
 import { Route as LogRouteImport } from './routes/log'
 import { Route as ModelsRouteImport } from './routes/models'
+import { Route as GameIndexRouteImport } from './routes/_game.index'
+import { Route as GameFreeRouteImport } from './routes/_game.free'
+import { Route as GameJoustRouteImport } from './routes/_game.joust'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const GameRoute = GameRouteImport.update({
+  id: '/_game',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LogRoute = LogRouteImport.update({
@@ -28,44 +30,73 @@ const ModelsRoute = ModelsRouteImport.update({
   path: '/models',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GameIndexRoute = GameIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GameRoute,
+} as any)
+const GameFreeRoute = GameFreeRouteImport.update({
+  id: '/free',
+  path: '/free',
+  getParentRoute: () => GameRoute,
+} as any)
+const GameJoustRoute = GameJoustRouteImport.update({
+  id: '/joust',
+  path: '/joust',
+  getParentRoute: () => GameRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof GameIndexRoute
   '/log': typeof LogRoute
   '/models': typeof ModelsRoute
+  '/free': typeof GameFreeRoute
+  '/joust': typeof GameJoustRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
   '/log': typeof LogRoute
   '/models': typeof ModelsRoute
+  '/free': typeof GameFreeRoute
+  '/joust': typeof GameJoustRoute
+  '/': typeof GameIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_game': typeof GameRouteWithChildren
   '/log': typeof LogRoute
   '/models': typeof ModelsRoute
+  '/_game/free': typeof GameFreeRoute
+  '/_game/joust': typeof GameJoustRoute
+  '/_game/': typeof GameIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/log' | '/models'
+  fullPaths: '/' | '/log' | '/models' | '/free' | '/joust'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/log' | '/models'
-  id: '__root__' | '/' | '/log' | '/models'
+  to: '/log' | '/models' | '/free' | '/joust' | '/'
+  id:
+    | '__root__'
+    | '/_game'
+    | '/log'
+    | '/models'
+    | '/_game/free'
+    | '/_game/joust'
+    | '/_game/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  GameRoute: typeof GameRouteWithChildren
   LogRoute: typeof LogRoute
   ModelsRoute: typeof ModelsRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/_game': {
+      id: '/_game'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof GameRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/log': {
@@ -82,11 +113,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ModelsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_game/': {
+      id: '/_game/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof GameIndexRouteImport
+      parentRoute: typeof GameRoute
+    }
+    '/_game/free': {
+      id: '/_game/free'
+      path: '/free'
+      fullPath: '/free'
+      preLoaderRoute: typeof GameFreeRouteImport
+      parentRoute: typeof GameRoute
+    }
+    '/_game/joust': {
+      id: '/_game/joust'
+      path: '/joust'
+      fullPath: '/joust'
+      preLoaderRoute: typeof GameJoustRouteImport
+      parentRoute: typeof GameRoute
+    }
   }
 }
 
+interface GameRouteChildren {
+  GameFreeRoute: typeof GameFreeRoute
+  GameJoustRoute: typeof GameJoustRoute
+  GameIndexRoute: typeof GameIndexRoute
+}
+
+const GameRouteChildren: GameRouteChildren = {
+  GameFreeRoute: GameFreeRoute,
+  GameJoustRoute: GameJoustRoute,
+  GameIndexRoute: GameIndexRoute,
+}
+
+const GameRouteWithChildren = GameRoute._addFileChildren(GameRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  GameRoute: GameRouteWithChildren,
   LogRoute: LogRoute,
   ModelsRoute: ModelsRoute,
 }

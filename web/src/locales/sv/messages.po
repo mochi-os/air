@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Axelkalibrering och mappning"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Tillbaka"
@@ -2620,6 +2621,11 @@ msgstr "Landningsställ"
 msgid "Large"
 msgstr "Stor"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "laser"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "sen"
@@ -3819,6 +3825,10 @@ msgstr "Relevans {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Relevans {relevance}, intresse {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Läs in igen"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "Nedladdningen stoppades"
 msgid "The flight model didn't start: {detail}"
 msgstr "Flygmodellen startade inte: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "Spelet kunde inte läsas in. Ladda om sidan för att försöka igen."
@@ -4586,7 +4596,7 @@ msgstr "Spelet kunde inte läsas in. Ladda om sidan för att försöka igen."
 msgid "The microphone request was not answered"
 msgstr "Mikrofonbegäran besvarades inte"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Uppdraget stoppades."
 
@@ -4617,6 +4627,10 @@ msgstr "Världsservern har inte plats för fler matcher"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Världsservern skickade ett svar som inte gick att läsa"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Den här appen har uppdaterats. Ladda om för att få den nya versionen."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

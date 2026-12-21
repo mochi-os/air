@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Ukulinganisa nokwabela ii-axis"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Buyela"
@@ -2620,6 +2621,11 @@ msgstr "Amavili okuhlala"
 msgid "Large"
 msgstr "Inkulu"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "ileza"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "emva kwexesha"
@@ -3819,6 +3825,10 @@ msgstr "Ukufaneleka {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Ukufaneleka {relevance}, umdla {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Layisha kwakhona"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "Ukukhuphela kumile"
 msgid "The flight model didn't start: {detail}"
 msgstr "Imodeli yokubhabha ayiqalanga: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "Umdlalo awukhange ukwazi ukulayishwa. Layisha kwakhona iphepha ukuze uzame kwakhona."
@@ -4586,7 +4596,7 @@ msgstr "Umdlalo awukhange ukwazi ukulayishwa. Layisha kwakhona iphepha ukuze uza
 msgid "The microphone request was not answered"
 msgstr "Isicelo semayikrofoni asiphendulwanga"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Umsebenzi umile."
 
@@ -4617,6 +4627,10 @@ msgstr "Iseva yehlabathi ayinandawo yomnye umdlalo"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Iseva yehlabathi ithumele impendulo engafundekiyo"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Le app ihlaziyiwe. Layisha kwakhona ukuze ufumane inguqulelo entsha."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "ဝင်ရိုးချိန်ညှိခြင်းနှင့် သတ်မှတ်ခြင်း"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "နောက်သို့"
@@ -2620,6 +2621,11 @@ msgstr "ဆင်းသက်ဂီယာ"
 msgid "Large"
 msgstr "ကြီး"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "လေဆာ"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "နောက်ကျ"
@@ -3819,6 +3825,10 @@ msgstr "သက်ဆိုင်မှု {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "သက်ဆိုင်မှု {relevance}၊ စိတ်ဝင်စားမှု {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "ပြန်တင်မည်"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "ဒေါင်းလုဒ် ရပ်သွားသည်"
 msgid "The flight model didn't start: {detail}"
 msgstr "ပျံသန်းမှုပုံစံ မစတင်ပါ- {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "ဂိမ်းကို ဖွင့်၍မရပါ။ ထပ်စမ်းရန် စာမျက်နှာကို ပြန်ဖွင့်ပါ။"
@@ -4586,7 +4596,7 @@ msgstr "ဂိမ်းကို ဖွင့်၍မရပါ။ ထပ်စ�
 msgid "The microphone request was not answered"
 msgstr "မိုက်ခရိုဖုန်း တောင်းဆိုမှုကို မဖြေကြားခဲ့ပါ"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "တာဝန်စစ်ဆင်ရေး ရပ်သွားသည်။"
 
@@ -4617,6 +4627,10 @@ msgstr "ကမ္ဘာ့ဆာဗာတွင် နောက်ထပ်ပ�
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "ကမ္ဘာ့ဆာဗာက ဖတ်၍မရသော အဖြေကို ပို့ခဲ့သည်"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "ဤအက်ပ်ကို အပ်ဒိတ်လုပ်ထားသည်။ ဗားရှင်းအသစ်ရရန် ပြန်ဖွင့်ပါ။"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

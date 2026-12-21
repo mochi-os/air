@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Cailbhreachadh is mapadh nan aiseal"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Air ais"
@@ -2620,6 +2621,11 @@ msgstr "Uidheam-laighe"
 msgid "Large"
 msgstr "Mòr"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "leusair"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "fadalach"
@@ -3819,6 +3825,10 @@ msgstr "Buntainneas {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Buntainneas {relevance}, ùidh {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Ath-luchdaich"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "Sguir an luchdadh a-nuas"
 msgid "The flight model didn't start: {detail}"
 msgstr "Cha do thòisich am modail-itealaich: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "Cha b' urrainn an geama a luchdadh. Ath-luchdaich an duilleag airson feuchainn a-rithist."
@@ -4586,7 +4596,7 @@ msgstr "Cha b' urrainn an geama a luchdadh. Ath-luchdaich an duilleag airson feu
 msgid "The microphone request was not answered"
 msgstr "Cha deach an t-iarrtas micreofon a fhreagairt"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Sguir am misean."
 
@@ -4617,6 +4627,10 @@ msgstr "Chan eil àite aig frithealaiche an t-saoghail airson maids eile"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Chuir frithealaiche an t-saoghail freagairt nach gabhadh leughadh"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Chaidh an aplacaid seo ùrachadh. Ath-luchdaich airson an tionndadh ùr fhaighinn."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

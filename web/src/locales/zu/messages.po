@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Ukulinganisa nokwaba ama-axis"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Emuva"
@@ -2620,6 +2621,11 @@ msgstr "Amasondo okuhlala"
 msgid "Large"
 msgstr "Okukhulu"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "ileza"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "sekwephuzile"
@@ -3819,6 +3825,10 @@ msgstr "Ukufaneleka {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Ukufaneleka {relevance}, intshisekelo {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Layisha kabusha"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "Ukulanda kumile"
 msgid "The flight model didn't start: {detail}"
 msgstr "Imodeli yokundiza ayiqalanga: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "Umdlalo awukwazanga ukulayishwa. Layisha kabusha ikhasi ukuze uzame futhi."
@@ -4586,7 +4596,7 @@ msgstr "Umdlalo awukwazanga ukulayishwa. Layisha kabusha ikhasi ukuze uzame futh
 msgid "The microphone request was not answered"
 msgstr "Isicelo semakrofoni asiphendulwanga"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Umsebenzi umile."
 
@@ -4617,6 +4627,10 @@ msgstr "Iseva yomhlaba ayinayo indawo yomunye umdlalo"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Iseva yomhlaba ithumele impendulo engafundeki"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Le app ibuyekeziwe. Layisha kabusha ukuze uthole uhlobo olusha."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Ardatzen kalibrazioa eta mapaketa"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Atzera"
@@ -2620,6 +2621,11 @@ msgstr "Lurreratze-trena"
 msgid "Large"
 msgstr "Handia"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "laser"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "berandu"
@@ -3819,6 +3825,10 @@ msgstr "Garrantzia {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Garrantzia {relevance}, interesa {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Birkargatu"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "Deskarga gelditu da"
 msgid "The flight model didn't start: {detail}"
 msgstr "Hegaldi-eredua ez da abiarazi: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "Ezin izan da jokoa kargatu. Berriro saiatzeko, kargatu orria berriro."
@@ -4586,7 +4596,7 @@ msgstr "Ezin izan da jokoa kargatu. Berriro saiatzeko, kargatu orria berriro."
 msgid "The microphone request was not answered"
 msgstr "Mikrofono eskaerak ez du erantzunik jaso"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Misioa gelditu da."
 
@@ -4617,6 +4627,10 @@ msgstr "Mundu-zerbitzariak ez du beste partida baterako lekurik"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Mundu-zerbitzariak irakurri ezin den erantzun bat bidali du"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Aplikazio hau eguneratu egin da. Kargatu berriro bertsio berria lortzeko."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

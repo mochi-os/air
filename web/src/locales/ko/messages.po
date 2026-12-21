@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "축 보정 및 매핑"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "뒤로"
@@ -2620,6 +2621,11 @@ msgstr "착륙 장치"
 msgid "Large"
 msgstr "크게"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "레이저"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "늦음"
@@ -3819,6 +3825,10 @@ msgstr "관련도 {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "관련도 {relevance}, 관심도 {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "다시 불러오기"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "다운로드가 중단되었습니다"
 msgid "The flight model didn't start: {detail}"
 msgstr "비행 모델이 시작되지 않았습니다: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "게임을 불러올 수 없습니다. 다시 시도하려면 페이지를 새로 고치세요."
@@ -4586,7 +4596,7 @@ msgstr "게임을 불러올 수 없습니다. 다시 시도하려면 페이지�
 msgid "The microphone request was not answered"
 msgstr "마이크 요청에 응답이 없었습니다"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "미션이 중단되었습니다."
 
@@ -4617,6 +4627,10 @@ msgstr "월드 서버에 매치를 더 만들 공간이 없습니다"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "월드 서버가 읽을 수 없는 응답을 보냈습니다"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "이 앱이 업데이트되었습니다. 새 버전을 받으려면 새로 고치세요."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

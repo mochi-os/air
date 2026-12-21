@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "軸のキャリブレーションと割り当て"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "戻る"
@@ -2620,6 +2621,11 @@ msgstr "着陸装置"
 msgid "Large"
 msgstr "大"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "レーザー"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "遅い"
@@ -3819,6 +3825,10 @@ msgstr "関連度 {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "関連度 {relevance}、関心度 {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "再読み込み"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "ダウンロードが停止しました"
 msgid "The flight model didn't start: {detail}"
 msgstr "飛行モデルが起動しませんでした: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "ゲームを読み込めませんでした。再試行するにはページを再読み込みしてください。"
@@ -4586,7 +4596,7 @@ msgstr "ゲームを読み込めませんでした。再試行するにはペー
 msgid "The microphone request was not answered"
 msgstr "マイクの要求に応答がありませんでした"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "ミッションが停止しました。"
 
@@ -4617,6 +4627,10 @@ msgstr "ワールドサーバーに新しいマッチを作成する空きがあ
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "ワールドサーバーから読み取れない応答が返されました"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "このアプリは更新されました。新しいバージョンを使うには再読み込みしてください。"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "د محورونو برابرول او ټاکنه"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "شاته"
@@ -2620,6 +2621,11 @@ msgstr "د کوزېدو ټایرونه"
 msgid "Large"
 msgstr "لوی"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "لېزر"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "ناوخته"
@@ -3819,6 +3825,10 @@ msgstr "اړوندتیا {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "اړوندتیا {relevance}، لېوالتیا {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "بیا بار کړئ"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "ډاونلوډ ودرېد"
 msgid "The flight model didn't start: {detail}"
 msgstr "د الوتنې ماډل پیل نه شو: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "لوبه بار نه شوه. د بیا هڅې لپاره پاڼه بیا بار کړئ."
@@ -4586,7 +4596,7 @@ msgstr "لوبه بار نه شوه. د بیا هڅې لپاره پاڼه بیا
 msgid "The microphone request was not answered"
 msgstr "د مایکروفون غوښتنې ته ځواب ورنکړل شو"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "ماموریت ودرېد."
 
@@ -4617,6 +4627,10 @@ msgstr "د نړۍ سرور د بلې سيالۍ لپاره ځای نه لري"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "د نړۍ سرور داسې ځواب واستاوه چې لوستل یې نه شول"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "دا اپلیکیشن تازه شوی دی. د نوې نسخې د ترلاسه کولو لپاره بیا بار کړئ."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

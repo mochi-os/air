@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "אַקס־קאַליברירונג און צוטיילונג"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "צוריק"
@@ -2620,6 +2621,11 @@ msgstr "לאַנדונג-געצייג"
 msgid "Large"
 msgstr "גרויס"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "לאַזער"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "שפּעט"
@@ -3819,6 +3825,10 @@ msgstr "רעלעוואַנץ {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "רעלעוואַנץ {relevance}, אינטערעס {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "לאָד ווידער"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "דאָס אַראָפּלאָדן האָט זיך אָפּגעשטעלט
 msgid "The flight model didn't start: {detail}"
 msgstr "דער פֿלי־מאָדעל האָט זיך נישט אָנגעהויבן: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "די שפּיל האָט זיך נישט געקענט לאָדן. לאָד איבער די זײַט כּדי צו פּרובירן נאָך אַ מאָל."
@@ -4586,7 +4596,7 @@ msgstr "די שפּיל האָט זיך נישט געקענט לאָדן. לאָ
 msgid "The microphone request was not answered"
 msgstr "די מיקראָפֿאָן־בקשה איז נישט געענטפֿערט געוואָרן"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "די מיסיע האָט זיך אָפּגעשטעלט."
 
@@ -4617,6 +4627,10 @@ msgstr "דער וועלט־סערווער האָט נישט קיין אָרט פ
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "דער וועלט־סערווער האָט געשיקט אַן ענטפֿער וואָס מע קען נישט לייענען"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "די אַפּ איז דערהײַנטיקט געוואָרן. לאָד איבער כּדי צו באַקומען די נײַע ווערסיע."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

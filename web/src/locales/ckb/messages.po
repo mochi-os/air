@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "کالیبرەکردن و نەخشەکردنی تەوەرەکان"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "گەڕانەوە"
@@ -2620,6 +2621,11 @@ msgstr "تایەکانی نیشتنەوە"
 msgid "Large"
 msgstr "گەورە"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "لەیزەر"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "درەنگ"
@@ -3819,6 +3825,10 @@ msgstr "پەیوەندیدارێتی {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "پەیوەندیدارێتی {relevance}، ئارەزوو {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "بارکردنەوە"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "داگرتنەکە وەستا"
 msgid "The flight model didn't start: {detail}"
 msgstr "مۆدێلی فڕین دەستی پێنەکرد: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "یارییەکە بار نەکرا. بۆ هەوڵدانەوە پەڕەکە دووبارە بار بکەوە."
@@ -4586,7 +4596,7 @@ msgstr "یارییەکە بار نەکرا. بۆ هەوڵدانەوە پەڕەک
 msgid "The microphone request was not answered"
 msgstr "داواکاری مایکرۆفۆن وەڵام نەدرایەوە"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "ئەرکەکە وەستا."
 
@@ -4617,6 +4627,10 @@ msgstr "ڕاژەکاری جیهان شوێنی بۆ یارییەکی تر نیی
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "ڕاژەکاری جیهان وەڵامێکی نارد کە نەتوانرا بخوێنرێتەوە"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "ئەم ئەپە نوێ کراوەتەوە. بۆ وەرگرتنی وەشانە نوێیەکە دووبارە بار بکەوە."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Калибровка ва таъинкунии меҳварҳо"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Бозгашт"
@@ -2620,6 +2621,11 @@ msgstr "Шасси"
 msgid "Large"
 msgstr "Калон"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "лазер"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "дер"
@@ -3819,6 +3825,10 @@ msgstr "Мувофиқат {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Мувофиқат {relevance}, таваҷҷуҳ {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Аз нав бор кардан"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "Боргирӣ қатъ шуд"
 msgid "The flight model didn't start: {detail}"
 msgstr "Модели парвоз оғоз нашуд: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "Бозӣ бор карда нашуд. Барои аз нав кӯшиш кардан саҳифаро аз нав бор кунед."
@@ -4586,7 +4596,7 @@ msgstr "Бозӣ бор карда нашуд. Барои аз нав кӯшиш
 msgid "The microphone request was not answered"
 msgstr "Ба дархости микрофон ҷавоб дода нашуд"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Миссия қатъ шуд."
 
@@ -4617,6 +4627,10 @@ msgstr "Сервери ҷаҳон барои матчи дигар ҷой над
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Сервери ҷаҳон ҷавобе фиристод, ки хонда нашуд"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Ин барнома навсозӣ шуд. Барои гирифтани версияи нав аз нав бор кунед."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

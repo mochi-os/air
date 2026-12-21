@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Kalibrazzjoni u mmappjar tal-assi"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Lura"
@@ -2620,6 +2621,11 @@ msgstr "Karrell tal-inżul"
 msgid "Large"
 msgstr "Kbir"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "laser"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "tard"
@@ -3819,6 +3825,10 @@ msgstr "Rilevanza {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Rilevanza {relevance}, interess {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Erġa' għabbi"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "It-tniżżil waqaf"
 msgid "The flight model didn't start: {detail}"
 msgstr "Il-mudell tat-titjira ma bediex: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "Il-logħba ma setgħetx titgħabba. Erġa' tella' l-paġna biex tipprova mill-ġdid."
@@ -4586,7 +4596,7 @@ msgstr "Il-logħba ma setgħetx titgħabba. Erġa' tella' l-paġna biex tipprova
 msgid "The microphone request was not answered"
 msgstr "It-talba għall-mikrofonu ma twiġbitx"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Il-missjoni waqfet."
 
@@ -4617,6 +4627,10 @@ msgstr "Is-server tad-dinja m'għandux spazju għal partita oħra"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Is-server tad-dinja bagħat tweġiba li ma setgħetx tinqara"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Din l-app ġiet aġġornata. Erġa' tella' biex tikseb il-verżjoni l-ġdida."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

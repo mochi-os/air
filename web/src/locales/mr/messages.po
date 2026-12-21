@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "अक्ष कॅलिब्रेशन आणि मॅपिंग"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "मागे"
@@ -2620,6 +2621,11 @@ msgstr "लँडिंग गियर"
 msgid "Large"
 msgstr "मोठे"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "लेसर"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "उशिरा"
@@ -3819,6 +3825,10 @@ msgstr "सुसंगतता {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "सुसंगतता {relevance}, स्वारस्य {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "पुन्हा लोड करा"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "डाउनलोड थांबले"
 msgid "The flight model didn't start: {detail}"
 msgstr "उड्डाण मॉडेल सुरू झाले नाही: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "गेम लोड होऊ शकला नाही. पुन्हा प्रयत्न करण्यासाठी पेज पुन्हा लोड करा."
@@ -4586,7 +4596,7 @@ msgstr "गेम लोड होऊ शकला नाही. पुन्ह
 msgid "The microphone request was not answered"
 msgstr "मायक्रोफोन विनंतीला उत्तर मिळाले नाही"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "मिशन थांबले."
 
@@ -4617,6 +4627,10 @@ msgstr "वर्ल्ड सर्व्हरवर आणखी एका �
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "वर्ल्ड सर्व्हरने वाचता न येणारे उत्तर पाठवले"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "हे ॲप अपडेट झाले आहे. नवीन आवृत्ती मिळवण्यासाठी पुन्हा लोड करा."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

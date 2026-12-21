@@ -3,7 +3,9 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { useEffect, useId, useState, type ReactNode } from 'react'
-import { useFormat } from '@mochi/web'
+import { useLingui } from '@lingui/react/macro'
+import { isInShell, useFormat } from '@mochi/web'
+import { Button } from '@mochi/web/components/ui/button'
 import { Input } from '@mochi/web/components/ui/input'
 import { Label } from '@mochi/web/components/ui/label'
 import {
@@ -15,7 +17,7 @@ import {
 import { Slider } from '@mochi/web/components/ui/slider'
 import { Switch } from '@mochi/web/components/ui/switch'
 import { Tabs, TabsList, TabsTrigger } from '@mochi/web/components/ui/tabs'
-import { type LucideIcon } from 'lucide-react'
+import { ArrowLeft, type LucideIcon } from 'lucide-react'
 
 export function SectionLabel({
   id,
@@ -305,6 +307,72 @@ export function MenuDialog({
         {footer && <div className='border-border border-t pt-2'>{footer}</div>}
       </ResponsiveDialogContent>
     </ResponsiveDialog>
+  )
+}
+
+// MenuPage is a menu surface too large for a dialog: the whole screen, its
+// title beside a way back to the menu, its content scrolling between, and its
+// footer (the page's action) kept in view at the foot. Escape leaves it as it
+// leaves a dialog, unless a list or menu open on the page takes it first.
+// Drawn by the menu, whatever address shows it, so its action still runs
+// inside the click that pressed it (fullscreen and audio need one).
+export function MenuPage({
+  open,
+  onClose,
+  title,
+  footer,
+  children,
+}: {
+  open: boolean
+  onClose: () => void
+  title: ReactNode
+  footer?: ReactNode
+  children: ReactNode
+}) {
+  const { t } = useLingui()
+  useEffect(() => {
+    if (!open) return
+    const leave = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented) onClose()
+    }
+    document.addEventListener('keydown', leave)
+    return () => document.removeEventListener('keydown', leave)
+  }, [open, onClose])
+  if (!open) return null
+  return (
+    <div
+      className={[
+        'bg-background fixed inset-0 z-50 flex flex-col',
+        // clear of the shell's menu, painted over the page's top corner
+        isInShell() && 'md:ps-24',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      <div className='min-h-0 flex-1 overflow-y-auto'>
+        <div className='mx-auto w-full max-w-5xl p-6'>
+          <div className='mb-6 flex items-center gap-3'>
+            <Button
+              type='button'
+              variant='ghost'
+              size='icon'
+              aria-label={t`Back`}
+              className='shrink-0'
+              onClick={onClose}
+            >
+              <ArrowLeft className='size-4 shrink-0 rtl:rotate-180' />
+            </Button>
+            <h2 className='text-2xl font-semibold tracking-tight'>{title}</h2>
+          </div>
+          {children}
+        </div>
+      </div>
+      {footer && (
+        <div className='border-border border-t'>
+          <div className='mx-auto w-full max-w-5xl px-6 py-4'>{footer}</div>
+        </div>
+      )}
+    </div>
   )
 }
 

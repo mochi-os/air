@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Калибровка и назначение осей"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Назад"
@@ -2620,6 +2621,11 @@ msgstr "Шасси"
 msgid "Large"
 msgstr "Крупный"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "лазер"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "поздно"
@@ -3819,6 +3825,10 @@ msgstr "Релевантность {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Релевантность {relevance}, интерес {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Перезагрузить"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "Скачивание прервалось"
 msgid "The flight model didn't start: {detail}"
 msgstr "Лётная модель не запустилась: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "Не удалось загрузить игру. Перезагрузите страницу, чтобы попробовать снова."
@@ -4586,7 +4596,7 @@ msgstr "Не удалось загрузить игру. Перезагрузи�
 msgid "The microphone request was not answered"
 msgstr "Запрос микрофона остался без ответа"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Миссия остановилась."
 
@@ -4617,6 +4627,10 @@ msgstr "На сервере мира нет места для ещё одног�
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Сервер мира прислал ответ, который не удалось прочитать"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Это приложение обновлено. Перезагрузите, чтобы получить новую версию."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

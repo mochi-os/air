@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Axis calibration and mapping"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Back"
@@ -2620,6 +2621,11 @@ msgstr "Landing gear"
 msgid "Large"
 msgstr "Large"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "laser"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "late"
@@ -3819,6 +3825,10 @@ msgstr "Relevance {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Relevance {relevance}, interest {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Reload"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "The download stopped"
 msgid "The flight model didn't start: {detail}"
 msgstr "The flight model didn't start: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "The game could not be loaded. Reload the page to try again."
@@ -4586,7 +4596,7 @@ msgstr "The game could not be loaded. Reload the page to try again."
 msgid "The microphone request was not answered"
 msgstr "The microphone request was not answered"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "The mission stopped."
 
@@ -4617,6 +4627,10 @@ msgstr "The world server has no room for another match"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "The world server sent an answer that could not be read"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "This app has been updated. Reload to get the new version."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

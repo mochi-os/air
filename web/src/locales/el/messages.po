@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Βαθμονόμηση και αντιστοίχιση αξόνων"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Πίσω"
@@ -2620,6 +2621,11 @@ msgstr "Σύστημα προσγείωσης"
 msgid "Large"
 msgstr "Μεγάλο"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "λέιζερ"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "αργά"
@@ -3819,6 +3825,10 @@ msgstr "Συνάφεια {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Συνάφεια {relevance}, ενδιαφέρον {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Επαναφόρτωση"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "Η λήψη σταμάτησε"
 msgid "The flight model didn't start: {detail}"
 msgstr "Το μοντέλο πτήσης δεν ξεκίνησε: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "Δεν ήταν δυνατή η φόρτωση του παιχνιδιού. Φορτώστε ξανά τη σελίδα για να δοκιμάσετε ξανά."
@@ -4586,7 +4596,7 @@ msgstr "Δεν ήταν δυνατή η φόρτωση του παιχνιδιο
 msgid "The microphone request was not answered"
 msgstr "Το αίτημα μικροφώνου δεν απαντήθηκε"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Η αποστολή σταμάτησε."
 
@@ -4617,6 +4627,10 @@ msgstr "Ο διακομιστής κόσμου δεν έχει χώρο για �
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Ο διακομιστής κόσμου έστειλε απάντηση που δεν ήταν δυνατό να διαβαστεί"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Αυτή η εφαρμογή ενημερώθηκε. Φορτώστε ξανά για να λάβετε τη νέα έκδοση."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."
