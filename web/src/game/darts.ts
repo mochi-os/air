@@ -22,6 +22,7 @@ export type Dart = {
   seeker: number
   chaff: boolean
   reason: string // why its seeker went loose (#345), one of REASONS, '' while it guides or on any other round
+  stale: boolean // its datalink lost two seconds and more (#346), the HUD's LOST: on his own AIM-120 with a target only
   spent: boolean // its time has run out (#302), on every round: it falls with its seeker dead, and no warning receiver answers it
 }
 
@@ -42,7 +43,8 @@ export const DART_MOST = 6
 // pilot gone; bits 2-3 the seeker's phase and bit 4 a chaff hold, on his own
 // AIM-120s only; bit 5 its time run out; once its seeker is loose, bits 6-7 with
 // bit 4 as the third say why, its REASONS number, #345), number u16, target u8 (0xff for none, and on every round
-// not his own AIM-120) — all little-endian, matching the server's
+// not his own AIM-120; its high bit his round's datalink lost, #346, as the
+// server's slots stop at 127) — all little-endian, matching the server's
 // dart_record.
 export const DART_STRIDE = 29
 
@@ -86,11 +88,12 @@ export function parseDarts(missiles: Uint8Array): Dart[] {
       radar: (who & 0x80) !== 0,
       burning: (flags & 1) !== 0,
       number: view.getUint16(base + 26, true),
-      target: view.getUint8(base + 28) === 0xff ? -1 : view.getUint8(base + 28),
+      target: view.getUint8(base + 28) === 0xff ? -1 : view.getUint8(base + 28) & 0x7f,
       seeker: (flags >> 2) & 3,
       chaff: ((flags >> 2) & 3) !== 3 && (flags & 16) !== 0, // a loose seeker holds no cloud: there bit 4 is the reason's third bit
       reason: ((flags >> 2) & 3) === 3 ? REASONS[(((flags >> 6) & 3) | (((flags >> 4) & 1) << 2)) - 1] ?? '' : '',
       spent: (flags & 32) !== 0,
+      stale: view.getUint8(base + 28) !== 0xff && (view.getUint8(base + 28) & 0x80) !== 0,
     })
   }
   return list
