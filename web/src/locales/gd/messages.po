@@ -103,25 +103,16 @@ msgstr "{0, plural, one {+# neadaichte} two {+# neadaichte} few {+# neadaichte} 
 
 #. placeholder {0}: line.name
 #. placeholder {1}: line.label
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "{0} created “{1}”"
 msgstr "Chruthaich {0} “{1}”"
 
 #. placeholder {0}: formatNumber(moment - LIMIT)
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "{0} ft·lb over asymmetry limit"
 msgstr "{0} ft·lb os cionn crìoch na neo-chothromachd"
 
 #. placeholder {0}: formatNumber(gross - MAXIMUM)
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "{0} lb over maximum weight"
 msgstr "{0} lb thar a' chuideim as motha"
@@ -427,9 +418,6 @@ msgstr "AI"
 msgid "Air-to-ground"
 msgstr "Adhar gu talamh"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Modail itealain <0>“F/A-18C Hornet”</0> le <1>CreadorDeMu</1> (Sketchfab), ceadaichte fo <2>CC BY 4.0</2>. Air atharrachadh: air ath-chomharrachadh agus air ath-sgèileadh, dàta inneach gun chleachdadh air a thoirt air falbh, luchdan taobh a-muigh air an sgaradh gu faidhle fa leth, agus aon mhogal còmhdaich air a sgàthanachadh."
@@ -455,9 +443,6 @@ msgstr "A h-uile modh"
 msgid "All servers"
 msgstr "A h-uile frithealaiche"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Allow developers to read your flight recordings to improve the game"
@@ -560,9 +545,6 @@ msgstr "Dubhan-stad"
 msgid "Ascending"
 msgstr "A' dìreadh"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "asymmetry"
 msgstr "neo-cho-chothromachd"
@@ -637,9 +619,6 @@ msgstr "5 diogan air ais"
 msgid "Back to home"
 msgstr "Air ais dhan dachaigh"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Nàmhaid"
@@ -678,9 +657,6 @@ msgstr "An sleamhnachadh as fheàrr (einnseanan dheth)"
 msgid "Best sustained turn speed"
 msgstr "Astar an tionndaidh sheasmhaich as fheàrr"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Beyond visual range"
 msgstr "Taobh thall raon an t-seallaidh"
@@ -893,9 +869,6 @@ msgstr "Mullach glaiste"
 msgid "Caption"
 msgstr "Caipsean"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
 msgstr "Cùis I (latha)"
@@ -904,9 +877,6 @@ msgstr "Cùis I (latha)"
 msgid "Case I, BRC {brc}, altimeter {altimeter}"
 msgstr "Cùis I, BRC {brc}, tomhas-àirde {altimeter}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Cùis II (aimsir)"
@@ -915,9 +885,6 @@ msgstr "Cùis II (aimsir)"
 msgid "Case II, BRC {brc}, altimeter {altimeter}"
 msgstr "Cùis II, BRC {brc}, tomhas-àirde {altimeter}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Cùis III (oidhche)"
@@ -926,9 +893,6 @@ msgstr "Cùis III (oidhche)"
 msgid "Case III recovery, CV-1 approach"
 msgstr "Cùis III laighe, dlùthachadh CV-1"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
 msgstr "Catapult {number}"
@@ -937,16 +901,10 @@ msgstr "Catapult {number}"
 msgid "Category updated"
 msgstr "Roinn air ùrachadh"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Centreline"
 msgstr "Loidhne mheadhain"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chaff"
@@ -982,9 +940,6 @@ msgstr "Turas atharraichte"
 msgid "Chase view"
 msgstr "Sealladh tòir"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -996,9 +951,6 @@ msgstr "Cabadaich ris a h-uile duine"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cheats"
@@ -1087,16 +1039,10 @@ msgstr "Dùin a' phanail / sguir"
 msgid "Close search"
 msgstr "Dùin an lorg"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Clouds"
 msgstr "Sgòthan"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "Cruth-clò sgàileanan a' chockpit <0>“Hornet Display”</0> le <1>Mørkvitnir</1>, © 2022, fo cheadachas <2>MIT</2>."
@@ -1109,9 +1055,6 @@ msgstr "Sealladh a' chabain"
 msgid "Cockpit view options"
 msgstr "Roghainnean sealladh a' chabain"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Cold and dark"
 msgstr "Dheth gu tur"
@@ -1204,16 +1147,10 @@ msgstr "Rèitich roghainnean seallaidh"
 msgid "Confirm"
 msgstr "Dearbhaich"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Connect"
 msgstr "Ceangail"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Connect to private server"
 msgstr "Ceangail ri frithealaiche prìobhaideach"
@@ -1310,9 +1247,6 @@ msgstr "Cha b' urrainn a' phròifil a shàbhaladh"
 msgid "Could not save the recording"
 msgstr "Cha b’ urrainn dhuinn an clàradh a shàbhaladh"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Cha b’ urrainn dhuinn an teachdaireachd a chur"
@@ -1397,20 +1331,11 @@ msgstr "Cruthaichte"
 msgid "Created {field}"
 msgstr "Chaidh {field} a chruthachadh"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Credits"
 msgstr "Creideasan"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -1449,9 +1374,6 @@ msgstr "Còmhstri dàta"
 msgid "Date"
 msgstr "Ceann-là"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
@@ -1661,9 +1583,6 @@ msgstr "Gun cheangal"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Dismiss"
@@ -1693,9 +1612,6 @@ msgstr "Seallaidh am bàr-thaobh fòn-làimhe."
 msgid "Does not match the required pattern"
 msgstr "Chan eil e a' freagairt ris a' phàtran riatanach"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Dogfight, weapons disabled until the merge"
 msgstr "Sabaid-adhair dhlùth, airm à comas gus an coinneachadh"
@@ -1833,16 +1749,10 @@ msgstr "Leigeil às èiginn (cùm)"
 msgid "empty"
 msgstr "falamh"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty dual pylon"
 msgstr "Pìolon dùbailte falamh"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Pìolon falamh"
@@ -1864,9 +1774,6 @@ msgstr "Thig e gu crìch mus tòisich e"
 msgid "Engaged"
 msgstr "A' toirt ionnsaigh"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
 msgstr "Còmhrag"
@@ -1932,17 +1839,11 @@ msgstr "Àm dlùthachaidh {time}"
 msgid "Expected final bearing {bearing}, expected approach time {time}"
 msgstr "Dùil: cùrsa deireannach {bearing}, àm dlùthachaidh {time}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
 msgstr "Eòlaiche"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
 msgstr "Beòthachadh spreadhaidh <0>“Explosion02HD”</0> le <1>Unity Technologies</1> (sreathan ìomhaighean VFX Unity Labs), air fhoillseachadh fo <2>CC0</2>. Air atharrachadh: air ath-dhùmhlachadh airson an lìn."
@@ -2105,9 +2006,6 @@ msgid "FCS"
 msgstr "FCS"
 
 #: src/components/Feedback.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Feedback"
 msgstr "Beachdan"
@@ -2126,9 +2024,6 @@ msgstr "Faidhlichean"
 msgid "final bearing {bearing}"
 msgstr "cùrsa deireannach {bearing}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Ruighe dheireannach, raon-laighe {end}"
@@ -2158,9 +2053,6 @@ msgctxt "aspect"
 msgid "flank"
 msgstr "claon"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Flares"
 msgstr "Lasraichean"
@@ -2185,9 +2077,6 @@ msgstr "Itealaich"
 msgid "Flight core failed"
 msgstr "Dh'fhàillig an cridhe itealaich"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
 msgstr "Loga itealaich"
@@ -2200,9 +2089,6 @@ msgstr "Itealanan"
 msgid "Flown"
 msgstr "Air itealaich"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "Itealaich"
@@ -2250,12 +2136,6 @@ msgid "Framerate counter"
 msgstr "Cunntair reata fhrèamaichean"
 
 #: src/components/MatchLog.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
@@ -2309,12 +2189,6 @@ msgstr "CONNADH ÌOSAL"
 msgid "Fuel probe"
 msgstr "Probha connaidh"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
@@ -2325,12 +2199,6 @@ msgctxt "sort order"
 msgid "Function"
 msgstr "Gnìomh"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
@@ -2361,9 +2229,6 @@ msgstr "Air ais"
 msgid "Go to forum"
 msgstr "Rach gun fhòram"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb guidance"
 msgid "GPS"
@@ -2387,9 +2252,6 @@ msgctxt "colour"
 msgid "Green"
 msgstr "Uaine"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Gross weight"
 msgstr "Cuideam iomlan"
@@ -2411,9 +2273,6 @@ msgstr "Buidheann: {0}"
 msgid "GUN"
 msgstr "GUNNA"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "Gunnaichean a-mhàin"
@@ -2423,16 +2282,10 @@ msgstr "Gunnaichean a-mhàin"
 msgid "Guns only"
 msgstr "Gunnaichean a-mhàin"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Tha luathachadh grafaigs bathar-chruaidh dheth — thoir sùil air roghainnean a' bhrabhsair no dràibhearan grafaigs."
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
 msgstr "Ceò bho ath-sgrùdadh aerosol <0>MERRA-2</0> aig NASA leis an <1>Global Modeling and Assimilation Office</1> (raon poblach): meadhan gach mìos thar 2015-2024."
@@ -2478,17 +2331,11 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "Àrd"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "slaodadh àrd"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2563,9 +2410,6 @@ msgstr "Ìmpireach"
 msgid "Import"
 msgstr "Ion-phortaich"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "In air"
 msgstr "San adhar"
@@ -2575,9 +2419,6 @@ msgctxt "landing segment"
 msgid "In close"
 msgstr "Faisg air làimh"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "Anns a' groove"
@@ -2624,17 +2465,11 @@ msgstr "Ùidh {weight}"
 msgid "Interests"
 msgstr "Ùidhean"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Intermediate"
 msgstr "Eadar-mheadhanach"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Internal fuel"
 msgstr "Connadh a-staigh"
@@ -2643,9 +2478,6 @@ msgstr "Connadh a-staigh"
 msgid "Invalid date"
 msgstr "Ceann-latha mì-dhligheach"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
@@ -2655,9 +2487,6 @@ msgstr "Do-leònte"
 msgid "INVULNERABLE"
 msgstr "DO-LEÒNTA"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable (human players only)"
@@ -2692,12 +2521,6 @@ msgstr "Leigeil às: uidheam laighe"
 msgid "Join"
 msgstr "Gabh pàirt"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Join server"
@@ -2716,12 +2539,6 @@ msgstr "Còmhrag-aghaidh"
 msgid "Joust — 1v1, first kill wins"
 msgstr "Còmhrag-dithis — 1v1, buannaichidh a' chiad mharbhadh"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
@@ -2794,9 +2611,6 @@ msgstr "Uidheam-laighe"
 msgid "Large"
 msgstr "Mòr"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb guidance"
 msgid "laser"
@@ -2830,20 +2644,11 @@ msgstr "air falbh"
 msgid "Left"
 msgstr "Dh'fhalbh"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
 msgstr "Sgiath chlì"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wingtip"
 msgstr "Bàrr na sgèithe clì"
@@ -3012,9 +2817,6 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Ìosal"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3037,9 +2839,6 @@ msgstr "Ìslich aerial an radair"
 msgid "LWD"
 msgstr "CLÌ"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Magnetic field from the <0>World Magnetic Model 2025</0> of <1>NOAA NCEI</1> and the <2>British Geological Survey</2> (public domain)."
 msgstr "Raon magnaiteach bho <0>World Magnetic Model 2025</0> aig <1>NOAA NCEI</1> agus an <2>British Geological Survey</2> (raon poblach)."
@@ -3090,9 +2889,6 @@ msgstr "Maids"
 msgid "Match type"
 msgstr "Seòrsa maidse"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Geamannan"
@@ -3129,9 +2925,6 @@ msgid "Merge — fight on at the pass"
 msgstr "Coinneachadh — tòisichidh an t-sabaid aig an t-seachnadh"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
 msgstr "Teachdaireachd"
@@ -3156,9 +2949,6 @@ msgstr "Meatraigeach"
 msgid "Microphone permission denied"
 msgstr "Chaidh cead a' mhicreofoin a dhiùltadh"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3169,16 +2959,10 @@ msgstr "Stratus meadhanach"
 msgid "Midair collision"
 msgstr "Bualadh san adhar"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
 msgstr "Mapa Atal Midway — tha dàta <0>Copernicus Sentinel-2</0> atharraichte anns na h-ìomhaighean (2026); geomatras an raon-adhair (raon-laighe, slighean-tagsaidh, aprain) © luchd-cuideachaidh <1>OpenStreetMap</1>, fo cheadachas <2>ODbL</2>; dàta oirthir agus sgeirean bho <3>NOAA NCCOS</3> (raon poblach)."
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
 msgstr "Eilean Midway"
@@ -3191,9 +2975,6 @@ msgstr "Faid as lugha"
 msgid "Missile"
 msgstr "Urchair"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "Modail urchair <0>“AIM-120C AMRAAM”</0> le <1>Pippa</1> (Sketchfab), fo cheadachas <2>CC BY 4.0</2>. Air atharrachadh: ath-sgèilichte, ath-stiùirichte agus meadhanaichte airson suidheachadh."
@@ -3227,9 +3008,6 @@ msgstr "DiLuain"
 msgid "Month"
 msgstr "Mìos"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Moon from the <0>CGI Moon Kit</0> by <1>NASA’s Scientific Visualization Studio</1>, built from the <2>Lunar Reconnaissance Orbiter</2> camera mosaic (public domain); positions from <3>JPL Horizons</3>. Modified: rendered as the near side seen from Midway at the game’s day and night times."
 msgstr "Gealach bhon <0>CGI Moon Kit</0> le <1>NASA Scientific Visualization Studio</1>, air a togail bho mhosaig camara an <2>Lunar Reconnaissance Orbiter</2> (raon poblach); suidheachaidhean bho <3>JPL Horizons</3>. Air atharrachadh: air a riochdachadh mar an taobh faisg mar a chithear e bho Midway aig amannan latha is oidhche a' gheama."
@@ -3240,9 +3018,6 @@ msgid "More actions"
 msgstr "Barrachd ghnìomhan"
 
 #: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Barrachd roghainnean"
@@ -3337,9 +3112,6 @@ msgstr "An ath-mhìos"
 msgid "Next year"
 msgstr "An ath-bhliadhna"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3458,9 +3230,6 @@ msgstr "Gun shealladh"
 msgid "No weapon in flight"
 msgstr "Gun armachd an-àirde"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
@@ -3484,12 +3253,6 @@ msgstr "Chan eil frithealaiche saoghail ann."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -3540,9 +3303,6 @@ msgstr "Cha deach a shuidheachadh"
 msgid "Nothing found"
 msgstr "Cha deach dad a lorg"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Nothing yet — say hello."
 msgstr "Chan eil dad ann fhathast — can halò."
@@ -3552,9 +3312,6 @@ msgstr "Chan eil dad ann fhathast — can halò."
 msgid "Notifications: {0}"
 msgstr "Brathan: {0}"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Novice"
@@ -3693,12 +3450,6 @@ msgstr "BRÈIC PÀIRCIDH"
 msgid "PARK BRK"
 msgstr "BRÈIC PÀIRCIDH AIR"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Parking"
@@ -3747,9 +3498,6 @@ msgstr "Air stad"
 msgid "People"
 msgstr "Daoine"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3819,9 +3567,6 @@ msgstr "Feuch ris a-rithist."
 msgid "Please wait a moment and try again."
 msgstr "Fuirich greiseag is feuch ris a-rithist."
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "flight start"
 msgid "Position"
@@ -3899,12 +3644,6 @@ msgstr "Chaidh an t-iarrtas a shàbhaladh"
 msgid "Properties"
 msgstr "Feartan"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Public servers"
@@ -3971,9 +3710,6 @@ msgstr "Ath-cheangail do chunntasan air an fhrithealaiche seo"
 msgid "Re-register your passkeys on this server"
 msgstr "Ath-chlàraich na pasgairean agad air an fhrithealaiche seo"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "aircraft state"
 msgid "Ready"
@@ -3983,9 +3719,6 @@ msgstr "Deiseil"
 msgid "Rearmed"
 msgstr "Ath-armaichte"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Recent"
 msgstr "O chionn ghoirid"
@@ -4101,9 +3834,6 @@ msgstr "Thoir air falbh"
 msgid "Remove {name}"
 msgstr "Thoir {name} air falbh"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Remove {r}"
 msgstr "Thoir {r} air falbh"
@@ -4153,9 +3883,6 @@ msgstr "Cuir ainm ùr air a' cholbh"
 msgid "Rename this board column"
 msgstr "Cuir ainm ùr air colbh a' bhùird seo"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Rendering by <0>three.js</0> (MIT licence)."
 msgstr "Reandaradh le <0>three.js</0> (ceadachas MIT)."
@@ -4248,20 +3975,11 @@ msgstr "Cùl-ghairm inntrigeadh"
 msgid "Revoke RSS access?"
 msgstr "A bheil thu airson inntrigeadh RSS a chùl-ghairm?"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
 msgstr "Sgiath dheas"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wingtip"
 msgstr "Bàrr na sgèithe deise"
@@ -4300,9 +4018,6 @@ msgstr "Sruth RSS"
 msgid "Run up engine"
 msgstr "Cumhachd iomlan"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
 msgstr "Raon-laighe {end}"
@@ -4329,9 +4044,6 @@ msgstr "Sàbhail"
 msgid "say needles"
 msgstr "gairm na snàthadan"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
 msgstr "Ìre na mara bhon <0>Earth Gravitational Model 2008</0> aig an <1>National Geospatial-Intelligence Agency</1> (obair riaghaltas nan SA), mar a sgaoileas <2>GeographicLib</2> e. Air atharrachadh: air a shamplachadh aig gach ceum slàn."
@@ -4443,9 +4155,6 @@ msgstr "Tagh arm"
 msgid "Selected: <0>{0}</0>"
 msgstr "Air a thaghadh: <0>{0}</0>"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Send"
 msgstr "Cuir"
@@ -4536,9 +4245,6 @@ msgstr "Suidhich tùs is ceann-uidhe"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/GameCanvas.tsx
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -4752,9 +4458,6 @@ msgstr "Fo-sgrìobh"
 msgid "Sunday"
 msgstr "Didòmhnaich"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
@@ -4918,9 +4621,6 @@ msgstr "Chaidh an aplacaid seo ùrachadh. Ath-luchdaich airson an tionndadh ùr 
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."
 msgstr "Chan eil cead aig an aplacaid seo am pasgair agad a chleachdadh. Ceadaich e ann an Roghainnean, fo Ceadan."
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "This browser does not support WebGL 2, so the game cannot run — try a different browser."
 msgstr "Chan eil am brabhsair seo a' cur taic ri WebGL 2, mar sin chan urrainn dhan gheama ruith — feuch brabhsair eile."
@@ -4929,9 +4629,6 @@ msgstr "Chan eil am brabhsair seo a' cur taic ri WebGL 2, mar sin chan urrainn d
 msgid "This lobby is sending your game connection to a different host ({redirectHost}). Only continue if you trust this server."
 msgstr "Tha an lobaidh seo a' cur a' cheangail geama agad gu òstair eadar-dhealaichte ({redirectHost}). Na lean air adhart ach ma tha earbsa agad san fhrithealaiche seo."
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "This machine may be too slow for smooth flight."
 msgstr "Dh'fhaodadh gu bheil an t-inneal seo ro shlaodach airson itealaich rèidh."
@@ -4964,9 +4661,6 @@ msgstr "Astar an tionndaidh sheasmhaich as teinne"
 msgid "Time"
 msgstr "Ùine"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Time of day"
 msgstr "Àm an latha"
@@ -5135,34 +4829,22 @@ msgstr "Neo-aithnichte"
 msgid "Unlimited"
 msgstr "Gun chrìoch"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Connadh-làmhaich gun chrìoch"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Connadh-làmhaich gun chrìoch (a h-uile cluicheadair)"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Connadh gun chrìoch"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Connadh gun chrìoch (a h-uile cluicheadair)"
@@ -5205,9 +4887,6 @@ msgstr "Cleachd am pasgair agad"
 msgid "User"
 msgstr "Cleachdaiche"
 
-#: src/components/MissionSetup.mutantP.tsx
-#: src/components/MissionSetup.mutantQ.tsx
-#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "USS Gerald R. Ford"
 msgstr "USS Gerald R. Ford"
