@@ -28,9 +28,9 @@ export default configuration(
       // Missile designations in the loadout summary, alone or with a
       // count ("AIM-9M", "2× AIM-120C") — military type numbers, printed
       // as the jet prints them, like the Reference dialog's V-speeds — and
-      // after a dot the missile's name ("AIM-9M · Sidewinder"), a proper
-      // noun.
-      '^(?:\\d+× )?AIM-\\d+[A-Z]?(?: · (?:Sidewinder|AMRAAM))?(?: \\+ AIM-\\d+[A-Z]?)?$',
+      // after a dot the missile's name ("AIM-9M · Sidewinder", "AIM-9M +
+      // AIM-120C · Sidewinder + AMRAAM"), a proper noun.
+      '^(?:\\d+× )?AIM-\\d+[A-Z]?(?: \\+ AIM-\\d+[A-Z]?)?(?: · (?:Sidewinder|AMRAAM)(?: \\+ (?:Sidewinder|AMRAAM))?)?$',
       // The stores presets are named for the brevity call they arm
       // ("Fox 2"), and the mission summary appends a brevity acronym
       // after a separator (" · BVR"). Radio brevity, not prose.
