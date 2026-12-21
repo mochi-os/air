@@ -536,6 +536,25 @@ class WeatheringTest(unittest.TestCase):
 				self.assertAlmostEqual(float(t[inside][0]), 1 + normal * step / 2)   # half the step
 				self.assertTrue(np.allclose(t[outside], 1 - normal * step / 2))     # the other half outside
 
+	def test_a_line_turns_alike_whatever_order_its_segments_come_in(self):
+		# a line whose turn its first segment decides: a door's outline with a
+		# seam running on from one corner (met three times, as where the nose
+		# doors' outlines meet) to a free end; the build and check.py hand its
+		# segments over in their own orders, each its own way round, and the
+		# tones must not hang on either
+		square = np.array([[0, 0, 0], [10, 0, 0], [10, 10, 0], [0, 10, 0]], float)
+		given = np.array([[square[i], square[(i + 1) % 4]] for i in range(4)] + [[[10, 10, 0], [16, 14, 0]], [[16, 14, 0], [18, 19, 0]]])
+		p = sheet(0.25, 20.0)
+		up = np.tile([0.0, 0.0, 1.0], (len(p), 1))
+		first = finish.tones(p, up, given, [5] * len(given), 0.012, 24.0)
+		self.assertGreater(float(np.ptp(first)), 1e-4)
+		rng = np.random.default_rng(3)
+		for _ in range(8):
+			segments = given[rng.permutation(len(given))]
+			flip = rng.random(len(segments)) < 0.5
+			segments[flip] = segments[flip][:, ::-1]
+			np.testing.assert_allclose(finish.tones(p, up, segments, [5] * len(given), 0.012, 24.0), first)
+
 	def test_a_line_and_its_mirror_image_draw_unrelated_steps(self):
 		# keys a fixed count apart (a line and its mirror image after every
 		# mirrored line) drew nearly the same step from a multiplicative hash

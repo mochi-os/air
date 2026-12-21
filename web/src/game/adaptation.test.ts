@@ -25,6 +25,12 @@ describe('asked', () => {
       expect(curve(g * m, 1.05)).toBeCloseTo(TARGET, 6)
     }
   })
+  it("reaches the cockpit's darkest daytime shade below its ceiling", () => {
+    // the sun below the canopy rail, only the sky lighting the cockpit, as metered in the game (2026-12-19), at the day's exposure
+    const darkest = 0.00164
+    expect(asked(darkest, 1.05)).toBeLessThan(HIGHEST)
+    expect(curve(asked(darkest, 1.05) * darkest, 1.05)).toBeCloseTo(TARGET, 6)
+  })
   it('holds between its bounds, and at night at 1', () => {
     expect(asked(1e-6, 1.05)).toBe(HIGHEST)
     expect(asked(0, 1.05)).toBe(HIGHEST)

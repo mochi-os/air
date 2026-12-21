@@ -1,13 +1,15 @@
 // The eye's adaptation to the cockpit. A pilot reads the panels in the shade
 // under the canopy while the sky outside is a hundred times brighter, and sees
-// both: the eye adapts to what it looks at, as a camera exposes for the
-// cockpit in a photo of it, where the sky through the canopy burns out. The
+// both: the eye adapts to the cockpit, as a camera exposes for the cockpit
+// in a photo of it, where the sky through the canopy burns out. The
 // screen has no such range, so the cockpit's panels and legends take a gain
 // of their own (model.ts ADAPTATION), the light the eye adds over the time of
 // day's exposure, and the world outside keeps that exposure. The engine
 // meters the cockpit alone in the light it is lit by, before any gain or tone
-// curve (the log-average of its pixels' luminance), and adapt() moves the
-// gain toward what brings it to TARGET as the screen shows it.
+// curve (the log-average of its pixels' luminance), through one wide view of
+// the whole cockpit fixed to the airframe (engine.ts eye_place), so where the
+// head looks never moves it, and adapt() moves the gain toward what brings it
+// to TARGET as the screen shows it.
 //
 // TARGET is the median log-average, in linear luminance from the sRGB, of the
 // cockpit alone in six photos of it, each cropped to the cockpit: c30798309
@@ -15,12 +17,14 @@
 // 0.0211 and c129590 (the glareshield, in flight) 0.0069.
 export const TARGET = 0.024
 // The gain never falls below 1, so the cockpit is never darker than the time
-// of day's exposure shows it, and rises at most 26 times, a guard against a
-// view that is all shadow: the darkest the cockpit's shade gets by day, the
-// sun ahead and the panel under the glareshield, asks 24 (16 views, four
-// headings by four looks, clouds or none, 2026-12-19).
+// of day's exposure shows it, and rises at most 32 times, a guard against a
+// cockpit all in shadow: the darkest it gets by day, the sun below the canopy
+// rail where only the sky lights it, asks 24.5, and the sun ahead in level
+// flight 19.2 (the sun swept round the jet at ten elevations and six
+// bearings, and four headings with clouds or none, 2026-12-19). The rest is
+// margin for the sky's own gradient, which that sweep left where it stands.
 export const LOWEST = 1
-export const HIGHEST = 26
+export const HIGHEST = 32
 // Seconds: the eye opens to a darker view more slowly than it closes to a
 // brighter one.
 export const OPENING = 1.5

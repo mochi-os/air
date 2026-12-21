@@ -149,7 +149,8 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   columns as a polygon; sweeps of each section's turn beyond its own curve hold the windscreen's last 6 in
   and the canopy's first foot (`layout.canopy`). Its shell stands a seal's step proud of the loft over a strip
   of skin left under its rim, so it slides aft up the sill and swings about its aft top clear of the skin
-  (`layout.motion canopy`, `proud()`). The nose carries the probes, fairings, light strips and blade
+  (`layout.motion canopy`, `proud()`), the strip left out from the side frames' forward end to as far aft as
+  their aft end slides, their outer walls closing the slit from inside (`layout.panel canopy sides`). The nose carries the probes, fairings, light strips and blade
   the photos place (`layout.aoa`, `pitot`, `blisters`, `formation`, `blade`; each angle-of-attack probe's plate
   and its seam each an open band, `band()`, the plate's opening under the probe's flange, the seam's inner ring
   0.002 in outside the plate's, past `tidy()`'s weld, so each paints on its own island), the fins their tip pods
@@ -497,7 +498,10 @@ Over the grey and its shading the paint lays (`paint()`, each a factor on the co
   door's name (`given_lines()`, `finish.named()`), through a mixing hash: a multiplicative one drew a line and
   its mirror image, a fixed count of keys apart, nearly the same step. Each joined line's segments are turned
   to run one way along it, a door's outline anticlockwise seen from outside (`finish.oriented()`): its
-  edges came each its own way round, and the door's tone flipped from one edge to the next. Then a
+  edges came each its own way round, and the door's tone flipped from one edge to the next. A line whose turn
+  its first segment decides (a free end, or doors' outlines meeting three at a corner) is walked from its
+  segments laid out by their ends, so the build and check.py turn it alike whatever order its edges came in.
+  Then a
   fine mottle, grime in streaks under the aft fuselage and the exhaust's staining towards the nozzles, each a
   fraction of what the reference photos show.
 
@@ -700,12 +704,20 @@ It builds the cockpit from `layout.panel` (#305):
   springs it back; a `louver`'s slats turn together; a `slider` runs along its slot; a block's `show` hides or shows
   it (a stowed handle); a strip's `swing` makes it a lever lying on the face. Every joint takes the name the rig
   contract gives it (`claude/plans/air-cockpit-inventory.md`, Joints);
+- `registration`: the cockpit photos' solve against the jet's frame, a turn nose up by `pitch` about `pivot`
+  (`Frame`). The modules, faces, HUD, stick, compass, throttles and the glareshield's lips are given in the solve
+  and turned by it; what the exterior places and what is laid between both (the surfaces, the seat, the pedals,
+  `layout.details`, the aft consoles, and each module marked `frame` `jet`) is in the jet's frame already. The
+  solve was held to the jet only by the HUD frame's tops and the arch, both by the HUD, which left a turn about
+  them free; the horizon from the seat, the headbox's top, the rail top's outer edge and the lower cameras fitted
+  to the exterior's sill set it;
 - `units`: a module's parts shared by several (the two DDIs);
 - `faces`: the flat panel round the modules, open where a module stands in it;
 - `surfaces`: the shell (sills, walls, the knee well, the floor), each ruled between two lines;
 - `compass`: the standby compass, a flange and bowl turned and tilted as its facts say, the bowl's back rounded
-  over (`dome`), a plate over its top running `length` forward of the face, its card a flown drum
-  (`compass_card`) turning about the jet's vertical to the heading the engine reads off it (`gauges.compass`);
+  over (`dome`), a plate over its top running on over the bowl (or `length` forward of the face), its card a
+  flown drum (`compass_card`) turning about the jet's vertical to the heading the engine reads off it
+  (`gauges.compass`);
 - `seat`: the ejection seat's thigh pads round their notch, bucket, side plates, back pad and headbox (its
   headrest a cushion, its front edges rounded all round, and a canopy breaker rising at each top front corner), and its handles on joints: the ejection handle's banded loop pulled up, the emergency oxygen ring and its reset, SAFE/ARMED
   and its locking lever, the manual override and its thumb button, the harness handle lifted then moved, the bucket
@@ -723,6 +735,11 @@ It builds the cockpit from `layout.panel` (#305):
   a light seal on its face, each `depth` in deep from the skin; at each foot a deeper web with `holes` lightening
   holes; a lip along the edge; a cable bundle on P-clamps from one foot over the crown, with leads to the fittings
   it feeds; the feet standing on the sill at WL `foot`. The band between wall and lip is the exterior's own skin;
+  and its side frames (`sides`, `sides()`), from the bow frame's feet to the aft frame along each sill: a closed
+  box whose outer wall stands inside the exterior canopy's skin, cast from it at each station, its web `depth` in
+  inboard pierced by lightening holes over a riveted doubler, on a seal along the rail top, carrying what the
+  photos show on it (the video camera, the electronics box and its lamps, the jettison rocket motor, the cable
+  bundle in its grommets). `SightTest` holds that no piece riding the canopy crosses the fixed cockpit with it shut;
 - `arch`: the windscreen's arch inside its aft edge (`bow`, foot to foot): a face hanging `depth` in from the bow
   square to it in the plane the bow leans in, an inner face running straight forward from the face's inner edge to
   the glass line (`glass`, the windscreen a little forward of the bow) and closing up to the glass there, with a

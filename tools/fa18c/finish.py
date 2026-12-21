@@ -595,16 +595,28 @@ def settled(segments, grid=0.01):
 
 def oriented(segments):
 	# A joined line's segments (M, 2, 3) turned to run one way along it, the
-	# first as given and each one after it to follow on from its neighbour; a
+	# first by its ends from its lesser end and each one after it to follow
+	# on from its neighbour; a
 	# closed line (no free end) then runs so its area's largest component is
 	# positive, a rule its frame alone decides, so the build and check.py
 	# turn it alike however its edges came (by the skin's normals round it,
 	# the build counted a well's walls and the doors' insides and turned the
 	# right nose door the other way). A door's outline came as the mesh's
 	# edges, each its own way round, and its tone flipped from one edge to
-	# the next round the door
+	# the next round the door. The segments are first laid out alike however
+	# they came, each from its lesser end and in the order of their ends, so
+	# a line whose turn its first segment decides (one with a free end, or
+	# doors' outlines meeting three at a corner) turns alike in the build and
+	# check.py, which hand its edges over each in its own order
 	segments = np.array(segments, float)
 	ends = [tuple(np.round(e, 6)) for e in segments.reshape(-1, 3)]
+	for i in range(len(segments)):
+		if ends[2 * i] > ends[2 * i + 1]:
+			segments[i] = segments[i][::-1]
+			ends[2 * i], ends[2 * i + 1] = ends[2 * i + 1], ends[2 * i]
+	order = sorted(range(len(segments)), key=lambda i: (ends[2 * i], ends[2 * i + 1]))
+	segments = segments[order] if len(order) else segments
+	ends = [e for i in order for e in (ends[2 * i], ends[2 * i + 1])]
 	touching = {}
 	for i in range(len(segments)):
 		for j in (0, 1):
