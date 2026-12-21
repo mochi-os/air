@@ -79,6 +79,7 @@ import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_s
 import { CREDIT, credit, demise, opponent, recent, report, told } from './fate'
 import { available } from './ground'
 import * as delivery from './delivery'
+import * as jdam from './jdam'
 import * as aiming_lib from './aiming'
 import { geometry_canonical, geometry_hash } from './geometry'
 import { audio_pace, audio_pass, audio_gesture, audio_enable, audio_state, audio_volumes, audio_frame, audio_view, audio_gun, audio_hit, audio_explosion, audio_launch, audio_flare, audio_catapult, audio_trap, audio_touchdown, audio_servo, audio_gear, audio_gearlock, audio_geardoor, audio_eject, audio_caution, audio_voice, audio_voiced, audio_horn, audio_seeker, audio_tacan, audio_pickle, audio_departure, audio_law, audio_remote, audio_remote_drop, audio_reset, audio_listener, audio_rwr, audio_rwr_paint, audio_flyby } from './audio'
@@ -4634,14 +4635,15 @@ function ifei_hold_step(){ const hold=ifei_hold; if(!hold) return;
 function ifei_hold_end(){ const hold=ifei_hold; ifei_hold=null; return !!hold&&hold.steps>0; }   // true when the hold has already stepped, so the release adds none
 const UFC_PAGES={ ap:["ATTH","HSEL","BALT","RALT","CPL"], iff:["","","","",""], tcn:["T/R","RCV","A/A","X","Y"], ils:["CHNL","","","",""], dl:["","","","",""], link:["","","","",""], bcn:["","","","",""], comm:["","","","",""], time:["","ET","CD","ZTOD",""],   // IFF and COMM write their own windows (ufc_face), and D/L, its Link 16 display and BCN have none NATOPS draws - time: the HSI's TIMEUFC loads it (24.1.3.15), with the MC OFP 10A windows (figure 24-9)
 	wypt:["POSN","HDTH","ELEV","GRID","O/S"], offset:["RNG","BRG","ELEV","GRID",""], elevation:["FEET","MTRS","","",""], range:["FEET","MTRS","NM","YARD",""], bearing:["TRUE","","","",""], seq:["GSPD","TGT","TOT","INS","DEL"], ac:["POSN","","WSPD","WDIR","MVAR"], alt:["ALT","","","",""],   // the HSI's DATA sublevels load these (figure 24-9): a waypoint and its offset, a sequence, the aircraft's data, a low altitude warning
+	mission:["POSN","ELEV","","",""],   // a GPS weapon's pre-planned mission's target, brought up by its mission page's TGT UFC (the DCS F/A-18C guide): its position and its elevation
 	bomb:["QTY","MULT","INT","RTCL",""],   // the selected A/G weapon's program (#20), brought up from the stores page's UFC option: the quantity, the multiples and the interval (the DCS F/A-18C guide, figure 161), and in MAN the reticle's depression in mils (#21, ufc_offered)
 	station:["X","Y","POSN","ELEV","MVAR"], cv:["POSN","","CHDG","CVEL",""] };   // a TACAN station's data (figure 24-18), and a manual carrier alignment's (figure 24-3)
 // UFC_ENTRY: the pages whose options take a keypad entry, the option selected first
-const UFC_ENTRY=new Set(["wypt","offset","elevation","range","bearing","seq","ac","alt","station","cv","bomb"]);
+const UFC_ENTRY=new Set(["wypt","offset","elevation","range","bearing","seq","ac","alt","station","cv","bomb","mission"]);
 // UFC_UNITS: the options that take their entry on a units page (figure 24-9 sheet 4): an elevation in feet or
 // metres, an offset's range in feet, metres, nautical miles or yards, its bearing true or magnetic - the
 // units page, and which of the units it sets
-const UFC_UNITS={ "wypt ELEV":["elevation","waypoint"], "offset ELEV":["elevation","offset"], "station ELEV":["elevation","station"], "offset RNG":["range","range"], "offset BRG":["bearing",""] };
+const UFC_UNITS={ "wypt ELEV":["elevation","waypoint"], "offset ELEV":["elevation","offset"], "station ELEV":["elevation","station"], "mission ELEV":["elevation","waypoint"], "offset RNG":["range","range"], "offset BRG":["bearing",""] };
 // The radios the UFC works (24.4.2, 24.5.4): the TACAN on or off, its channel (1-126)
 // and band (X or Y), T/R or RCV, and A/A for air-to-air; the ILS on or off and its
 // channel (1-20). A spawn finds them as the pre-flight left them, on and tuned to the
@@ -4738,6 +4740,7 @@ function data_enter(){ const units=ufc.back!=="", label=units?"":(UFC_PAGES[ufc.
 		const fix=navigate.world(ufc.half,part); ufc.half=null; ufc.last="lon";
 		if(ufc.func==="wypt"){ const w=waypoint_edit(); w.x=fix.x; w.z=fix.z; }
 		else if(ufc.func==="station"){ const st=station_edit(); st.x=fix.x; st.z=fix.z; }
+		else if(ufc.func==="mission") jdam.place(sms_guided,guided_mission(),fix.x,fix.z);   // a GPS weapon's mission's target
 		else navigate.locate(nav,truth,fix);
 		return true; }
 	if(label==="HDTH"){   // the hundredths of a second, added to the latitude or longitude just keyed (24.2.5.1)
@@ -4761,6 +4764,7 @@ function data_enter(){ const units=ufc.back!=="", label=units?"":(UFC_PAGES[ufc.
 	if(entry===""||(!units&&!label)) return false;
 	const done=(()=>{ switch(units?ufc.target:ufc.func+" "+label){
 	case "wypt ELEV": waypoint_edit().elevation=navigate.taken(value,nav.units.waypoint,false); return true;
+	case "mission ELEV": return jdam.raise(sms_guided,guided_mission(),navigate.taken(value,nav.units.waypoint,false));
 	case "offset RNG": case "offset BRG": case "offset ELEV": { const w=waypoint_edit(), o=w.offset||{ range:0, bearing:0, elevation:0 };
 		if(ufc.target==="offset RNG"){ const range=navigate.taken(value,nav.units.range,true); if(range===null) return false; o.range=range; }   // inside 400,000 ft of the aimpoint (24.2.5.1.2)
 		else if(ufc.target==="offset ELEV") o.elevation=navigate.taken(value,nav.units.offset,false);
@@ -4971,6 +4975,7 @@ function sms_label(station,slot,live,alive){
 // SEL at the station releasing next, then RDY or STBY, and the master arm status under it (the DCS F/A-18C guide, the
 // A/G stores page). sms_delivery is what the page sets.
 const sms_delivery=delivery.fresh();
+const sms_guided=jdam.fresh();   // the GPS weapons' formats' state (jdam.ts)
 // sms_ground: whether the stores page shows its A/G format: in A/G master mode, and in NAV with an air-to-ground weapon
 // aboard, where its programs are set before the run (the guide: A/G stores programming from either A/G or NAV).
 // ufc_bomb: whether the UFC's A/G page offers an option: with the gun the A/G weapon, RTCL in MAN alone (#21); else the
@@ -4985,11 +4990,12 @@ function sms_ready(lo){ return release_ready(lo); }
 // does, figure 12-1), no joust hold, a program that can release, and one of the weapon aboard. The release adds only
 // what belongs to the act itself.
 function release_ready(lo){ const program=delivery.current(sms_delivery), kind=sms_delivery.selected;
-	return !!program&&master==="ag"&&(armament.armed(arms,arm_sense())||armament.simulated(arms,arm_sense()))&&mc().two&&!weapons_hold&&delivery.count(lo,kind)>0&&delivery.valid(program,kind); }
+	return !!program&&master==="ag"&&(armament.armed(arms,arm_sense())||armament.simulated(arms,arm_sense()))&&mc().two&&!weapons_hold&&delivery.count(lo,kind)>0&&delivery.valid(program,kind)&&(!jdam.guided(kind)||guided_ready(lo)); }
 // arm_status is the stores page's master arm status: SIM with SIM boxed (#22), ARM with the ARM conditions met, else SAFE.
 function arm_status(){ return arms.sim?"SIM":armament.armed(arms,arm_sense())?"ARM":"SAFE"; }
 function ddi_sms_ground(x,lo,live,alive,spots){
 	const state=sms_delivery; ground_sync(lo);
+	if(jdam.guided(state.selected)&&sms_guided.display){ guided_display(x,lo); return; }   // a GPS weapon's display format over the stores format
 	const kinds=delivery.weapons(lo), program=delivery.current(state), ready=sms_ready(lo), priority=delivery.priority(state,lo);
 	kinds.forEach((kind,i)=>{ const pb=6+i, tx=96+80*i, selected=kind===state.selected;
 		ddi_legend(x,pb,stores_ordnance[kind].mnemonic,true,selected);
@@ -4999,7 +5005,8 @@ function ddi_sms_ground(x,lo,live,alive,spots){
 		else { x.font="20px monospace"; const w=x.measureText(stores_ordnance[kind].mnemonic).width+12; x.strokeStyle="#39e07a"; x.lineWidth=2;
 			x.beginPath(); x.moveTo(tx-w/2,16); x.lineTo(tx+w/2,44); x.moveTo(tx+w/2,16); x.lineTo(tx-w/2,44); x.stroke(); }
 		x.restore(); });
-	if(program){
+	if(program&&jdam.guided(state.selected)) guided_format(x,lo,program,priority,ready);   // a GPS weapon's own options and data
+	else if(program){
 		if(state.option){ const option=delivery.OPTIONS[state.option];
 			option.choices.forEach(([value,legend],i)=>ddi_legend(x,5-i,legend,true,program[state.option]===value)); }
 		else delivery.offered(state).forEach((option,i)=>ddi_legend(x,5-i,delivery.OPTIONS[option].legend,true,false));
@@ -5013,7 +5020,7 @@ function ddi_sms_ground(x,lo,live,alive,spots){
 		ddi_legend(x,20,"PROG",true,false);
 		ddi_legend(x,14,"UFC",true,ufc.func==="bomb");
 		if(delivery.stations(lo,state.selected).length>1) ddi_legend(x,13,"STEP",true,false); }
-	ddi_legend(x,11,"GUN",true,state.gun.boxed);   // the gun (#21): the A/G weapon with nothing else selected, HOT GUN beside one
+	if(!jdam.guided(state.selected)) ddi_legend(x,11,"GUN",true,state.gun.boxed);   // the gun (#21): the A/G weapon with nothing else selected, HOT GUN beside one
 	if(delivery.gunnery(state)==="priority"){ const gun=state.gun;
 		ddi_legend(x,5,"CCIP",true,gun.mode==="ccip"); ddi_legend(x,4,"MAN",true,gun.mode==="manual"); ddi_legend(x,14,"UFC",true,ufc.func==="bomb");
 		x.save(); x.font="14px monospace"; x.textAlign="left"; x.textBaseline="middle";
@@ -5034,7 +5041,7 @@ function ddi_sms_ground(x,lo,live,alive,spots){
 		if(chosen){ const w=x.measureText(mnemonic).width+8; x.strokeStyle="#39e07a"; x.lineWidth=2; x.strokeRect(sx-w/2,sy+20,w,19); }
 		x.font="13px monospace";
 		x.fillText(String(held.filter(e=>e.store===kind).length),sx,sy+52);
-		x.fillText(chosen&&station===priority?"SEL":chosen&&ready?"RDY":"STBY",sx,sy+68); }
+		x.fillText(jdam.guided(kind)?(chosen&&station===priority&&ready?"RDY":"STBY"):chosen&&station===priority?"SEL":chosen&&ready?"RDY":"STBY",sx,sy+68); }   // a GPS weapon's stations in standby, the priority one RDY once it can go (the DCS guide)
 	x.font="26px monospace"; x.fillStyle="#39e07a"; x.fillText(arm_status(),256,446);   // the master arm status, under the wingform, in the page's own green whatever the last station left (a spent tip's dimmed dash)
 	x.restore(); }
 // sms_press works the A/G format's pushbuttons (#20): a weapon option selects or unselects its weapon, taking the UFC's
@@ -5045,6 +5052,7 @@ function ddi_sms_ground(x,lo,live,alive,spots){
 function sms_press(pb){ const lo=ownship.loadout||{}, state=sms_delivery;
 	if(!sms_ground(lo)) return false;
 	ground_sync(lo);
+	if(jdam.guided(state.selected)){ const done=guided_press(pb,lo); if(done!==null) return done; }   // a GPS weapon's own pushbuttons
 	if(pb>=6&&pb<=10){ const kind=delivery.weapons(lo)[pb-6]; if(!kind||!delivery.select(state,lo,kind)) return false;
 		if(ufc.func==="bomb"&&!ufc_bomb_page()) ufc_bomb_close();   // no weapon, no program to enter
 		return true; }
@@ -5059,14 +5067,106 @@ function sms_press(pb){ const lo=ownship.loadout||{}, state=sms_delivery;
 	if(pb===15) return armament.simulate(arms);
 	if(pb===19){ delivery.tone(state); return true; }
 	return false; }
-// ufc_bomb_page: whether the UFC's A/G page has anything to enter: a weapon's program, or the gun as the A/G weapon;
+// ufc_bomb_page: whether the UFC's A/G page has anything to enter: a weapon's program (a GPS weapon has none), or the gun as the A/G weapon;
 // ufc_bomb_close takes it off the UFC
-function ufc_bomb_page(){ return !!delivery.current(sms_delivery)||delivery.gunnery(sms_delivery)==="priority"; }
+function ufc_bomb_page(){ return (!!delivery.current(sms_delivery)&&!jdam.guided(sms_delivery.selected))||delivery.gunnery(sms_delivery)==="priority"; }
 function ufc_bomb_close(){ ufc.func=""; ufc.option=-1; ufc.entry=""; ufc.error=false; ufc_dirty=true; ufc_update(true); }
 // ground_sync unselects a weapon no longer aboard, the last of it released or jettisoned, and takes its program off the
 // UFC with it as the pushbutton's unselect does (#591): run wherever the jet's stores change, not only when the page is
 // drawn, so no entry is made into a gone weapon's program.
 function ground_sync(lo){ if(delivery.sync(sms_delivery,lo)&&ufc.func==="bomb"&&!ufc_bomb_page()) ufc_bomb_close(); }
+// The GPS weapons, the JDAMs (the DCS F/A-18C guide's INS/GPS guided weapons; jdam.ts): sms_guided is what their formats
+// set. The weapon released does not steer yet: it falls as its bomb does, and the range status is worked from that fall.
+// guided_power keeps the weapons' power on the weapon selected, each frame, and takes a mission's entries off the UFC
+// when its page goes. guided_target: a station's target as the suite places it (as aim_target), null with none.
+// guided_ready: a GPS weapon's own conditions for release, the guide's A/G Ready: warm-up complete and a valid target for
+// the priority station. guided_salvo: the stations a press releases. guided_mission: the mission the UFC's entries go
+// to, the priority station's. guided_mode: a station's mode as the formats write it, TOO or its mission.
+function guided_power(){ const kit=sms_guided;
+	if(jdam.power(kit,sms_delivery.selected,sim_time)) ddi_dirty=true;
+	if((ufc.func==="mission"||ufc.back==="mission")&&!(kit.display&&kit.page==="mission"&&jdam.mode(kit,delivery.priority(sms_delivery,ownship.loadout||{}))==="pp")){ ufc.back=""; ufc_bomb_close(); } }
+function guided_target(station){ const t=jdam.target(sms_guided,station,nav.designation); if(!t) return null;
+	const here=navigate.place(nav,nav_sense(0));
+	return { point:{ x:ownship.pos.x+t.x-here.x, y:t.elevation, z:ownship.pos.z+t.z-here.z }, elevation:t.elevation }; }
+function guided_ready(lo){ return jdam.warm(sms_guided,sim_time)&&!!jdam.target(sms_guided,delivery.priority(sms_delivery,lo),nav.designation); }
+function guided_salvo(lo){ return jdam.salvo(sms_guided,delivery.priority(sms_delivery,lo),delivery.stations(lo,sms_delivery.selected)); }
+function guided_mission(){ return jdam.mission(sms_guided,delivery.priority(sms_delivery,ownship.loadout||{})); }
+function guided_mode(station){ return jdam.mode(sms_guided,station)==="too"?"TOO":"PP"+(jdam.mission(sms_guided,station)+1); }
+// guided_cue: the range status for the priority station (jdam.range), from the aiming's solution on its target
+function guided_cue(){ const a=aiming&&aiming.mode==="gps"?aiming.auto:null; return jdam.range(a&&aiming_lib.steered(a)?a.go:null); }
+// guided_rows writes a format's data where a program's is; guided_crossed draws a legend crossed out, a mission not yet valid
+function guided_rows(x,rows){ x.save(); x.font="14px monospace"; x.textAlign="left"; x.textBaseline="middle"; rows.filter(Boolean).forEach((row,i)=>x.fillText(row,96,112+14*i)); x.restore(); }
+function guided_crossed(x,pb,text,current){ ddi_legend(x,pb,text,true,current);
+	x.save(); x.font="20px monospace"; const w=x.measureText(text).width, cx=pb<=10?96+80*(pb-6):502-w/2, cy=pb<=10?30:96+80*(pb-11); x.strokeStyle="#39e07a"; x.lineWidth=2;
+	x.beginPath(); x.moveTo(cx-w/2-2,cy-13); x.lineTo(cx+w/2+2,cy+13); x.moveTo(cx+w/2+2,cy-13); x.lineTo(cx-w/2-2,cy+13); x.stroke(); x.restore(); }
+// guided_format: a GPS weapon's part of the stores format (the guide's GPS weapon SMS format): the priority station's
+// mode on pushbutton 5, PP or TOO; EFUZ on 3, whose choices are OFF, INST and VT1; ERASE JDAM, boxed five seconds
+// (pushbutton 1, ours: the guide's figure only lists it under the fuzing); JDAM DSPLY on 11 and STEP on 13; and its data:
+// the weapon and mode, the fuzing, the priority station and its status, the alignment's quality, TIMING while the
+// warm-up runs, and the range status.
+function guided_format(x,lo,program,priority,ready){ const kit=sms_guided, state=sms_delivery, quality=jdam.quality(kit,sim_time), timing=jdam.timing(kit,sim_time);
+	if(state.option==="electronic") jdam.FUZES.forEach(([value,legend,pb])=>ddi_legend(x,pb,legend,true,program.electronic===value));
+	else { ddi_legend(x,5,jdam.mode(kit,priority)==="too"?"TOO":"PP",true,false); ddi_legend(x,3,"EFUZ",true,false); ddi_legend(x,1,"ERASE JDAM",true,jdam.erasing(kit,sim_time)); }
+	guided_rows(x,[stores_ordnance[state.selected].mnemonic+" "+guided_mode(priority), "EFUZ "+(jdam.FUZES.find(f=>f[0]===program.electronic)||["","OFF"])[1], "STA"+priority+" "+(ready?"RDY":"STBY"),
+		"ALN QUAL "+String(quality.figure).padStart(2,"0")+" "+quality.word, timing?"TIMING "+timing:"", jdam.told(guided_cue())]);
+	ddi_legend(x,11,"JDAM DSPLY",true,false);
+	if(delivery.stations(lo,state.selected).length>1) ddi_legend(x,13,"STEP",true,false); }
+// guided_display: the JDAM display format (the guide's figures 182 to 184): MSN on pushbutton 4 and QTY on 15, the
+// release type, MAN, left of the quantity; the quantity page, each station carrying the weapon on 11 to 14 (stations 2,
+// 3, 7 and 8), boxed when it is in the release, and RTN; and the mission page, in PP the six missions on 6 to 11, the
+// priority station's boxed and one without a position and an elevation crossed out, TGT UFC on 14, and the target's
+// data, which in TOO is the designated target's. JDAM DSPLY and MSN, boxed, close what they opened (ours).
+function guided_display(x,lo){ const kit=sms_guided, state=sms_delivery, kind=state.selected, priority=delivery.priority(state,lo), head=stores_ordnance[kind].mnemonic+" "+guided_mode(priority);
+	if(kit.page==="quantity"){ const carrying=delivery.stations(lo,kind);
+		[[11,2],[12,3],[13,7],[14,8]].forEach(([pb,station])=>{ if(carrying.includes(station)) ddi_legend(x,pb,"STA"+station,true,kit.quantity.includes(station)); });
+		ddi_legend(x,15,"RTN",true,false); guided_rows(x,[head,"QTY "+guided_salvo(lo).length]); return; }
+	if(kit.page==="mission"){ const planned=jdam.mode(kit,priority)==="pp", chosen=jdam.mission(kit,priority), m=planned?kit.missions[chosen]:jdam.target(kit,priority,nav.designation);
+		ddi_legend(x,4,"MSN",true,true);
+		if(planned){ for(let k=0;k<jdam.MISSIONS;k++){ if(jdam.valid(kit.missions[k])) ddi_legend(x,6+k,"PP"+(k+1),true,k===chosen); else guided_crossed(x,6+k,"PP"+(k+1),k===chosen); }
+			ddi_legend(x,14,"TGT UFC",true,ufc.func==="mission"||ufc.back==="mission"); }
+		guided_rows(x,[head,"TGT", m&&m.x!==null?navigate.angle(navigate.coordinates(m).latitude,"NS",nav.decimal,nav.precise):"", m&&m.x!==null?navigate.angle(navigate.coordinates(m).longitude,"EW",nav.decimal,nav.precise):"",
+			m&&m.elevation!==null?"ELEV "+navigate.measure(m.elevation,nav.units.waypoint):""]); return; }
+	ddi_legend(x,11,"JDAM DSPLY",true,true); ddi_legend(x,4,"MSN",true,false); ddi_legend(x,15,"QTY",true,false);
+	guided_rows(x,[head,"STA"+priority+" "+(sms_ready(lo)?"RDY":"STBY"),"MAN QTY "+guided_salvo(lo).length,jdam.told(guided_cue())]); }
+// guided_press works a GPS weapon's pushbuttons on the stores format and its display format; null for one that is the
+// stores format's own (the weapons along the top, STEP, SIM and TONE), which sms_press goes on to.
+function guided_press(pb,lo){ const kit=sms_guided, state=sms_delivery, priority=delivery.priority(state,lo);
+	if(kit.display){
+		if(kit.page==="quantity"){ const station={ 11:2, 12:3, 13:7, 14:8 }[pb];
+			if(pb===15){ kit.page=""; return true; }
+			return !!station&&delivery.stations(lo,state.selected).includes(station)&&jdam.pick(kit,station); }
+		if(kit.page==="mission"){ const planned=jdam.mode(kit,priority)==="pp";
+			if(pb===4){ kit.page=""; return true; }
+			if(planned&&pb>=6&&pb<=11) return jdam.assign(kit,priority,pb-6);
+			if(planned&&pb===14){ ufc.func=ufc.func==="mission"||ufc.back==="mission"?"":"mission"; ufc.option=-1; ufc.entry=""; ufc.letter=""; ufc.error=false; ufc.back=""; ufc.half=null; ufc.after=null; uhf.pulled=""; ufc_dirty=true; ufc_update(true); return true; }
+			return false; }
+		if(pb===11){ kit.display=false; return true; }
+		if(pb===4||pb===15){ kit.page=pb===4?"mission":"quantity"; return true; }
+		return false; }
+	if(pb===11){ kit.display=true; kit.page=""; state.option=""; return true; }
+	if(pb>=1&&pb<=5){
+		if(state.option==="electronic"){ const fuze=jdam.FUZES.find(f=>f[2]===pb); return !!fuze&&delivery.choose(state,fuze[0]); }
+		if(pb===5) return jdam.toggle(kit,priority);
+		if(pb===3) return delivery.open(state,"electronic");
+		if(pb===1){ jdam.erase(kit,sim_time); return true; }
+		return false; }
+	if(pb===14||pb===20) return false;   // no program to enter or to step
+	return null; }
+// guided_solve: the aiming for a GPS weapon (aim_solve): no reticle, but the fall a release now flies onto the level of
+// the priority station's target and AUTO's solution on it, which the range status reads (guided_cue). label: the weapon
+// and its mode as the HUD names them; single: one weapon in the release, when the HUD's heading cue shows.
+function guided_solve(program,kind){ const lo=ownship.loadout||loadout(), station=delivery.priority(sms_delivery,lo), target=station?guided_target(station):null;
+	const solution={ mode:"gps", program, kind, fall:null, level:null, target, auto:null, station, label:stores_ordnance[kind].mnemonic+" "+(jdam.mode(sms_guided,station)==="too"?"TOO":"PP"), single:guided_salvo(lo).length<2 };
+	if(!target) return solution;
+	solution.level={ altitude:target.elevation, source:"" };
+	solution.fall=flight_bomb_predict(kind,station,program.mechanical,program.electronic,program.drag,target.elevation);
+	if(solution.fall) solution.auto=aiming_lib.solve(program,ownship.pos,{ x:ownship.velx||0, y:ownship.vely||0, z:ownship.velz||0 },solution.fall.impact,target.point);
+	return solution; }
+// guided_steer: the GPS weapon's heading cue (the guide's MAN HUD): the bearing to the priority station's target on the
+// heading scale, the target's diamond, while one weapon is in the release; null otherwise
+function guided_steer(){ const a=surfaced()&&aiming&&aiming.mode==="gps"&&aiming.single?aiming:null; if(!a||!a.target||!mc().one) return null;
+	const t=jdam.target(sms_guided,a.station,nav.designation); if(!t) return null;
+	return { bearing:navigate.leg(navigate.place(nav,nav_sense(0)),t).bearing, target:true }; }
 function ddi_sms(x,display){   // SMS (#5): the stores format over the real loadout model (#17) — planform with per-station contents, remaining rounds, and the SMS priority station boxed when the missile is selected; in A/G and in NAV with A/G weapons aboard, the A/G format (#20). Configuration lives in the menus.
 	const colour=display==="center";
 	const lo=ownship.loadout||{};
@@ -5435,7 +5535,7 @@ function release_hold(down){ const pressed=down&&!hotas.release;
 	if(release_consent){ const due=aiming_lib.due(aiming&&aiming.auto,aiming_at), program=delivery.current(sms_delivery);
 		if(due!=null&&sim_time>=due){ release_consent=false; if(sim_time-due<=aiming_lib.LATE&&program) release_train=release_start(program,due); } }
 	while(release_train&&sim_time>=release_train.due){ const train=release_train;
-		const gone=bomb_release(delivery.salvo(sms_delivery,bomb_aboard(),Math.min(train.multiple,train.left)));
+		const gone=bomb_release(jdam.guided(sms_delivery.selected)?guided_salvo(bomb_aboard()):delivery.salvo(sms_delivery,bomb_aboard(),Math.min(train.multiple,train.left)));   // a GPS weapon's press takes the stations its quantity boxes
 		train.left-=gone.length;
 		if(!gone.length||train.left<=0){ release_train=null; break; }
 		train.due+=train.manual?train.interval/1000:train.interval*0.3048/Math.max(1,Math.hypot(ownship.velx||0,ownship.velz||0)); } }   // feet of ground between impacts over the ground speed: bombs released that far apart in time fall the same path that far apart
@@ -5471,6 +5571,7 @@ function aim_solve(){
 		if(gun.mode==="ccip"){ solution.level=aim_level(); solution.shot=aim_shot(solution.level.altitude,aim_caged?aiming_lib.SLANT.caged:undefined); }
 		return solution; }
 	const program=delivery.current(sms_delivery), kind=sms_delivery.selected; if(!program||!stores_ordnance[kind]) return null;
+	if(jdam.guided(kind)) return guided_solve(program,kind);
 	const mode=aim_mode(program), solution={ mode, program, kind, fall:null, level:null, target:null, auto:null };
 	if(mode==="manual") return solution;
 	const station=delivery.priority(sms_delivery,ownship.loadout||loadout()), target=mode==="auto"?aim_target():null;
@@ -9959,7 +10060,7 @@ function read_input(dt){
 	input.yaw=THREE.MathUtils.clamp(hotas.pedals+rudder_trim*RUDDER_TRIM,-1,1);   // the RUD TRIM knob's bias on the pedals (#19)
 	if(pad) scan_zoom(pad,pad_bindings(pad));
 	hotas.trigger=trigger_held()||pad_fire; hotas.paddle=keys.has(key_of("override"));   // the trigger's key held, but not as a chord's: Shift+Space is the weapon release button, and must not fire the gun
-	aim_update(); release_hold(SURFACE&&(release_held()||pad_release));   // the aiming and the weapon release button, for developers (#21, #22)
+	aim_update(); release_hold(SURFACE&&(release_held()||pad_release)); guided_power();   // the aiming and the weapon release button, for developers (#21, #22), and the GPS weapons' power, which follows the weapon selected
 	nws_step();
 	{ const x=(held("tdc.right")?1:0)-(held("tdc.left")?1:0)||pad_tdc.x, y=(held("tdc.up")?1:0)-(held("tdc.down")?1:0)||pad_tdc.y;
 		if(hmd.mode==="fine") helmet.nudge(hmd,x,y,dt); else tdc_slew(x,y,dt); }   // in fine alignment the TDC moves the helmet's crosses (2.21.12.2)
@@ -12578,7 +12679,7 @@ function reset_ownship(){
 	altitude_set.radar=0; altitude_set.baro=["carrier","runway","deck","apron","case1","case2","case3","groove","final"].includes(st)?5000:0; altitude_armed.radar=altitude_armed.baro=false; altitude_called=-Infinity;   // power-up with weight on wheels (NATOPS 2.12.5.2, 2.12.5.3), kept by the recoveries, where Case III's call comes at its 5,000 ft platform; off for the free flight air start, which begins at 5,000 ft and would call on every dip, and for the joust, where the sea is the only floor and the call would hold back the damage voices
 	ufc.func=""; ufc.entry=""; ufc.error=false; ufc.blink=0; ufc_dirty=true; Object.assign(radios,radios_tuned()); emcon_set(false);   // the UFC powers up clear (#15), its radios on and tuned to the ship
 	timer_reset();   // ET at 00:00, CD at 06:00, none on the HUD (24.2.5.7.5, 24.2.5.7.6)
-	Object.assign(sms_delivery,delivery.fresh());   // no A/G weapon selected, its programs as they come (#20)
+	Object.assign(sms_delivery,delivery.fresh()); Object.assign(sms_guided,jdam.fresh());   // no A/G weapon selected, its programs as they come (#20); no GPS weapon powered, no mission entered
 	ifei_state=ifei_reset(ifei_state,new Date().getTimezoneOffset()/60);   // the clock on the host's time, out of any time set (2.12.8.1)
 	nav_reset();   // the navigation suite as the pre-flight leaves it, readied on the first frame (#93)
 	Object.assign(hold,autopilot.fresh()); Object.assign(link,datalink.fresh()); coupled="";   // the autopilot off and ACL unboxed (#100, #101)
@@ -13454,17 +13555,39 @@ function hud_launch_zone(hctx,GR,cx,cy,ppdv,lx){
 		if(z.max>0&&range!=null) nird(hctx,x,y,R,ppdv,z,range,[z.minimum,z.escape,z.max,z.aero]); }
 	const cue=shoot_cue(z), brk=hud_cue==="break";   // brk: the closing breakaway, cued already this frame, which the zone's words must not overwrite
 	if(cue&&!brk) hud_cue=cue;   // the radar cue's own words: steady / flash / break
-	{ let y=cy+3.6*ppdv, shown=0;   // one line per supported round, the first four flying: A-time to the seeker's wake, then T-time
-		for(let i=0;i<missiles.length&&shown<4;i++){ const m=missiles[i]; if(!m.active||m.kind!=="120c") continue;
-			if(shown++===0){ hctx.font="13px 'Hornet Display', monospace"; hctx.textAlign="left"; hctx.fillStyle=GR; }
-			const active=(m.phase??0)>=1, reach=m.rangeToGo??0, speed=Math.hypot(m.vx,m.vy,m.vz)||1;
+	{ let y=cy+3.6*ppdv;   // one line per round of his still guiding, the first four: A-time to the seeker's wake, then T-time
+		const rounds=hud_rounds();
+		if(rounds.length){ hctx.font="13px 'Hornet Display', monospace"; hctx.textAlign="left"; hctx.fillStyle=GR; }
+		for(const r of rounds){ const active=r.phase>=1;
 			// A-time counts the seeker's wake at 18 km to go; from HUSKY on it
 			// is T-time, the time to the merge. Closure is the round's own
 			// speed plus whatever the target is doing about it.
-			const seconds=Math.max(0,(active?reach:Math.max(0,reach-18000))/speed);
+			const seconds=Math.max(0,(active?r.reach:Math.max(0,r.reach-ACTIVATION))/r.speed);
 			const label=(active?"T ":"A ")+Math.round(seconds);
-			hctx.fillText(label+(m.stale>2&&!active?" LOST":m.phase>=2?" PITBULL":active?" HUSKY":""),lx,y); y+=16; } }
+			hctx.fillText(label+(r.stale&&!active?" LOST":r.phase>=2?" PITBULL":active?" HUSKY":""),lx,y); y+=16; } }
 	hctx.restore(); }
+// ACTIVATION is the range to go, m, at which an AIM-120's seeker wakes (round.Activation).
+const ACTIVATION=18000;
+// hud_rounds lists the pilot's own AIM-120s still guiding for the HUD's time
+// cue (#346): phase, range to go, speed and whether its datalink is lost. In
+// single player the pool holds the bandit's rounds too, and they are not his;
+// in a match the server flies his, and they come from his own darts, carried on
+// to now from the set's age, their range to go measured to the jet each names
+// (a seeker's reach ahead with none, as a searching core lays its point). A
+// round gone loose or spent guides at nothing and leaves the list.
+function hud_rounds(){ const list=[];
+	for(let i=0;i<missiles.length&&list.length<4;i++){ const m=missiles[i];
+		if(!m.active||m.enemy||m.kind!=="120c"||(m.phase??0)>=3) continue;
+		list.push({ phase:m.phase??0, reach:m.rangeToGo??0, speed:Math.hypot(m.vx,m.vy,m.vz)||1, stale:m.stale>2 }); }
+	const age=MULTIPLAYER&&net?(performance.now()-(net.dartsAt||0))/1000:Infinity;   // a dart set a second old is stale, as draw_darts hides it
+	if(age<1&&net.darts){ const r=theatre.inward;
+		const ours=net.darts.filter(d=>d.shooter===net.slot&&d.radar&&d.seeker<3&&!d.spent).sort((a,b)=>((a.number-b.number+32768)&65535)-32768);   // launch order, across the u16's wrap
+		for(const d of ours){ if(list.length>=4) break;
+			const p=earth_point(r,{x:d.position[0],y:d.position[1],z:d.position[2]}), v=earth_vector(r,{x:d.velocity[0],y:d.velocity[1],z:d.velocity[2]});
+			const jet=d.target>=0?remotes.get(d.target):null;
+			const reach=jet?Math.hypot(jet.pos.x-p.x-v.x*age,jet.pos.y-p.y-v.y*age,jet.pos.z-p.z-v.z*age):ACTIVATION;
+			list.push({ phase:d.seeker, reach, speed:Math.hypot(v.x,v.y,v.z)||1, stale:d.stale }); } }
+	return list; }
 // ---- DDI view (#99): one display fills the screen, drawn by the same
 // size-agnostic page renderers at screen resolution on its own canvas; the
 // bezel bands become large click targets. The world is not rendered behind it;
@@ -13576,7 +13699,7 @@ function hud_aiming(hctx,GR,bore,fpm,field,ppd,hs){
 			if(hud_priority) hud_pipper(hctx,x,y,hs); } }
 	if(delivery.gunnery(sms_delivery)==="hot"){ const hot=aim_shot(0,aiming_lib.SLANT.hot), at=proj_point(_aim_point.set(hot.point.x,hot.point.y,hot.point.z),_aim_at);   // HOT GUN's cross, fixed at 2,000 ft (the DCS guide)
 		if(at){ const r=6*hs; hctx.beginPath(); hctx.moveTo(at[0]-r,at[1]); hctx.lineTo(at[0]+r,at[1]); hctx.moveTo(at[0],at[1]-r); hctx.lineTo(at[0],at[1]+r); hctx.stroke(); } }
-	if(!a) return;
+	if(!a||a.mode==="gps") return;   // a GPS weapon has no reticle
 	if(a.gun&&a.mode==="ccip"){ const p=a.shot&&a.shot.point, at=p&&proj_point(_aim_point.set(p.x,p.y,p.z),_aim_at);
 		if(at){ hud_reticle(hctx,at[0],at[1],ppd,hs);   // the range bar inside it, clockwise from the top, a turn for 24,000 ft
 			const r=25*0.0573*ppd*0.75, turn=Math.min(a.shot.slant/0.3048,23000)/24000*Math.PI*2;
@@ -13618,13 +13741,14 @@ function hud_aiming(hctx,GR,bore,fpm,field,ppd,hs){
 function hud_bombing(){ const a=aiming; if(!a) return null;
 	if(a.gun) return { first:a.shot&&a.shot.range?"IN RNG":"", second:a.mode==="manual"?"MAN "+(a.reticle||0):"CCIP", dud:0 };   // the gun (figure 189): IN RNG over its mode
 	const left=aiming_fallen?aiming_lib.remaining(aiming_fallen.at,sim_time):null, f=a.mode!=="manual"?a.fall:null;
+	if(a.mode==="gps") return { first:left!=null?left+" TTI":jdam.shown(guided_cue()), second:"MANUAL", dud:0 };   // a GPS weapon (the guide's MAN HUD): the range status, then the time to impact, over the release mode
 	const dud=f&&aiming_lib.dud(f.armed,delivery.valid(a.program,a.kind));
 	if(a.mode==="manual") return { first:"MAN "+(a.program.reticle||0), second:"", dud:0 };
 	if(a.mode==="ccip") return { first:left!=null?left+" "+aiming_fallen.word:"", second:"CCIP", dud:dud?2:0 };
 	const go=a.auto&&aiming_lib.steered(a.auto)?Math.max(0,Math.round(a.auto.go)):null;
 	return { first:"AUTO", second:left!=null?left+" "+aiming_fallen.word:go!=null?go+" REL":"", dud:dud?1:0 }; }
 // aim_breakaway: the breakaway X in A/G (the DCS guide): the velocity vector below the pull-up cue, or the DUD cue showing
-function aim_breakaway(){ const a=aiming, f=a&&a.mode!=="manual"?a.fall:null;
+function aim_breakaway(){ const a=aiming, f=a&&a.mode!=="manual"&&a.mode!=="gps"?a.fall:null;
 	return !!f&&(aiming_lib.pullup(f.clear,f.low).breakaway||aiming_lib.dud(f.armed,delivery.valid(a.program,a.kind))); }
 // hud_reticle: the A/G reticle at x, y (the DCS guide): tick marks round a 50-mil ring, and its pipper. The gun's in
 // CCIP carries the analog range bar inside the ring: the guide's 0 to 23,000 ft, each tick 1,000 ft, would turn the bar
@@ -14414,7 +14538,7 @@ function hud_cluster(hctx,GR,cx,cy,ppdv,glass,screen,pa,boxed,vc,rng,worn=null){
 		if(nav.magnetic){ hctx.moveTo(cx-5,hty+11); hctx.lineTo(cx,hty+4); hctx.lineTo(cx+5,hty+11); }   // a caret with magnetic heading, the T under the current heading with true
 		else { hctx.moveTo(cx-5,hty+5); hctx.lineTo(cx+5,hty+5); hctx.moveTo(cx,hty+5); hctx.lineTo(cx,hty+13); }
 		hctx.stroke(); }
-	const steer=master==="nav"?hud_steer():null;
+	const steer=master==="nav"?hud_steer():guided_steer();
 	if(steer){   // command heading marker (NATOPS item 18, 24.2.9.1): great-circle steering to the TACAN station or the waypoint selected on the HSI, a short heavy bar just under the scale's ticks (figure 2-26) - the target's diamond once one is designated (24.2.10). Corrected for wind drift: it shows the ground track's error, itself within 5° and compressed beyond, at the scale's end from 30°. NAV ONLY (#224): selecting an A/A weapon replaces the navigation picture with weapon symbology, as the real jet does
 		const gz=ownship.gauges||{}, mx=cx+place(navigate.turn(gz.track??gz.heading??0,steer.bearing))*hppx;
 		hctx.strokeStyle=GR; hctx.setLineDash([]); hctx.beginPath();
@@ -14525,6 +14649,7 @@ function hud_cluster(hctx,GR,cx,cy,ppdv,glass,screen,pa,boxed,vc,rng,worn=null){
 		const ly=aa?cy+7.2*ppdv:cy+8.6*ppdv, count=cheat("ammunition")?"\u221e":null;
 		hctx.textAlign="center";
 		if(master==="gun"||(surfaced()&&aiming&&aiming.gun)){ hctx.fillText(translate("GUN"),cx,ly-0.75*ppdv); hctx.fillText(count??String(ownship.rounds),cx,ly); }   // and the A/G gun's (#21, figure 189); green like the rest of the HUD, firing or not; the HUD view's counter at the screen edge carries the firing cue
+		else if(surfaced()&&aiming&&aiming.mode==="gps") hctx.fillText(aiming.label,cx,ly);   // a GPS weapon and its mode (the guide's MAN HUD)
 		else if(master==="9m") hctx.fillText("9M "+(count??ownship.msl),cx,ly);
 		else if(master==="120c"){ hctx.fillText("120C "+(count??Math.max(0,ownship.amraam|0))+(amraam_visual?" VIS":""),cx,ly); }
 		hctx.textAlign="left"; }

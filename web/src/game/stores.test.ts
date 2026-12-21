@@ -916,6 +916,12 @@ describe('the flown loadout is wired to the class', () => {
     expect(strike['1'].stores).toEqual(['9m'])
   })
 
+  it('hangs the JDAMs on the wing pylons for a developer\'s &stores=guided, GBU-38s outboard and GBU-32s inboard', () => {
+    const guided = developer('?developer=1&stores=guided')!
+    expect(['2', '3', '7', '8'].map((station) => guided[station])).toEqual(['gbu38', 'gbu32', 'gbu32', 'gbu38'].map((store) => ({ fixture: 'pylon', stores: [store] })))
+    expect(developer('?stores=guided')).toBeNull()
+  })
+
   it("names a developer's fit only in developer mode, a preset or one of the fits, and nothing else", () => {
     expect(developer('?developer=1&stores=fox3')).toEqual(PRESETS.fox3)
     expect(developer('?developer=%221%22&stores=right')!['7'].stores).toEqual(['tank'])

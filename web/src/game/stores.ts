@@ -241,8 +241,9 @@ export const SHOWCASE: Loadout = normalize({
 
 // FITS are a developer's loadouts beyond the presets (#17): three tanks, a
 // starboard-only tank (the port/starboard sign check), the ten-round AMRAAM
-// twin fit, the ten-heater fit (#27), and four BLU-111s on the wing pylons,
-// flown only where air-to-ground is open (#20).
+// twin fit, the ten-heater fit (#27), four BLU-111s on the wing pylons, and the
+// JDAMs there, GBU-38s outboard and GBU-32s inboard, both flown only where
+// air-to-ground is open (#20).
 const FITS: Record<string, Loadout> = {
   tanks: normalize({
     1: { fixture: 'rail', stores: ['9m'] },
@@ -276,6 +277,14 @@ const FITS: Record<string, Loadout> = {
     3: { fixture: 'pylon', stores: ['blu111'] },
     7: { fixture: 'pylon', stores: ['blu111'] },
     8: { fixture: 'pylon', stores: ['blu111'] },
+    9: { fixture: 'rail', stores: ['9m'] },
+  }),
+  guided: normalize({
+    1: { fixture: 'rail', stores: ['9m'] },
+    2: { fixture: 'pylon', stores: ['gbu38'] },
+    3: { fixture: 'pylon', stores: ['gbu32'] },
+    7: { fixture: 'pylon', stores: ['gbu32'] },
+    8: { fixture: 'pylon', stores: ['gbu38'] },
     9: { fixture: 'rail', stores: ['9m'] },
   }),
 }

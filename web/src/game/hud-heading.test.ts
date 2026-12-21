@@ -66,7 +66,7 @@ describe('the heading scale face', () => {
       return () => {}
     }, set: () => true })
     const radians = heading * Math.PI / 180
-    new Function('hctx', 'screen', 'glass', 'rej', 'aa', 'cx', 'cy', 'ppdv', 'GR', 'ownship', 'carrier_ols', 'master', 'nav', 'hud_steer', `const limited=false, worn=null, hold={ engaged:false, modes:{ attitude:false, select:false, barometric:false, radar:false, coupled:false }, source:"track", caution:-Infinity, flash:-Infinity }, link={ selected:false, five:null, six:null }, autopilot={ cue:()=>false, cautions:()=>[], advisories:()=>[] }, hud_link=()=>"", hud_coupled=()=>""; let coupled=""; ${support} ${section}`)(
+    new Function('hctx', 'screen', 'glass', 'rej', 'aa', 'cx', 'cy', 'ppdv', 'GR', 'ownship', 'carrier_ols', 'master', 'nav', 'hud_steer', `const limited=false, worn=null, hold={ engaged:false, modes:{ attitude:false, select:false, barometric:false, radar:false, coupled:false }, source:"track", caution:-Infinity, flash:-Infinity }, link={ selected:false, five:null, six:null }, autopilot={ cue:()=>false, cautions:()=>[], advisories:()=>[] }, hud_link=()=>"", hud_coupled=()=>"", guided_steer=()=>null; let coupled=""; ${support} ${section}`)(
       hctx, {}, null, 0, false, cx, 360, 16, 'g', { fwd: { x: Math.sin(radians), z: -Math.cos(radians) } }, false, 'nav', { magnetic, variation: 7 * Math.PI / 180 }, () => null)
     return { text, segments, fills }
   }
@@ -121,11 +121,11 @@ describe('the heading marker and bank scale as figure 2-26 draws them', () => {
   const cx = 640, hty = 46, D2R = Math.PI / 180
 
   // the section against a steering stand-in: the bearing steered to, or null with no steering; the jet heads north along the track given
-  const scale = (steer: { bearing: number; target?: boolean } | null, track = 0, master = 'nav') => {
+  const scale = (steer: { bearing: number; target?: boolean } | null, track = 0, master = 'nav', guided: { bearing: number; target: boolean } | null = null) => {
     const start = source.indexOf('\t// ---- heading scale:'), end = source.indexOf('\t// ---- airspeed box', start)
     const c = record()
-    new Function('hctx', 'screen', 'glass', 'rej', 'aa', 'cx', 'cy', 'ppdv', 'GR', 'ownship', 'carrier_ols', 'master', 'hud_steer', 'THREE', 'navigate', 'nav', 'D2R', 'const limited=false, worn=null, link={ selected:false, five:null, six:null }, hold={ modes:{ coupled:false }, source:"track" }; ' + support + source.slice(start, end))(
-      c.hctx, {}, null, 0, false, cx, 360, 16, 'g', { fwd: { x: 0, z: -1 }, pos: { x: 0, z: 0 }, gauges: { heading: 0, track: track * D2R } }, true, master, () => steer, THREE, navigate, { magnetic: false, variation: 0 }, D2R)
+    new Function('hctx', 'screen', 'glass', 'rej', 'aa', 'cx', 'cy', 'ppdv', 'GR', 'ownship', 'carrier_ols', 'master', 'hud_steer', 'THREE', 'navigate', 'nav', 'D2R', 'guided_steer', 'const limited=false, worn=null, link={ selected:false, five:null, six:null }, hold={ modes:{ coupled:false }, source:"track" }; ' + support + source.slice(start, end))(
+      c.hctx, {}, null, 0, false, cx, 360, 16, 'g', { fwd: { x: 0, z: -1 }, pos: { x: 0, z: 0 }, gauges: { heading: 0, track: track * D2R } }, true, master, () => steer, THREE, navigate, { magnetic: false, variation: 0 }, D2R, () => guided)
     return c
   }
 
@@ -159,6 +159,14 @@ describe('the heading marker and bank scale as figure 2-26 draws them', () => {
     expect(scale(null).paths.filter(path => path.width === 3)).toEqual([])
     expect(scale({ bearing: 4 * D2R }).paths.filter(path => path.width === 3).length).toBe(1)
     expect(scale({ bearing: 4 * D2R }, 0, '9m').paths.filter(path => path.width === 3)).toEqual([])
+  })
+
+  it('draws a GPS weapon\'s heading cue in A/G, the diamond on the bearing to its target, and the HSI\'s steering there no more', () => {
+    const mx = cx + 4 * 7
+    const diamond = (c: ReturnType<typeof scale>) => c.paths.some(path => path.points.length === 4 && path.points.every(([, x]) => Math.abs(x - mx) <= 5 + 1e-6) && path.points[0][2] === hty + 2)
+    expect(diamond(scale({ bearing: 20 * D2R }, 0, 'ag', { bearing: 4 * D2R, target: true }))).toBe(true)
+    expect(diamond(scale({ bearing: 4 * D2R, target: true }, 0, 'ag'))).toBe(false) // no GPS weapon's cue: nothing in A/G
+    expect(diamond(scale({ bearing: 4 * D2R, target: true }, 0, 'nav', { bearing: 30 * D2R, target: true }))).toBe(true) // NAV keeps the HSI's steering
   })
 
   const bank = (degrees: number, limited = false) => {

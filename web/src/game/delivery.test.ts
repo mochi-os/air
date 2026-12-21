@@ -268,3 +268,41 @@ describe('the delivery programs', () => {
     expect(delivery.valid({ ...delivery.standard(), mechanical: 'off', electronic: 'proximity' }, 'blu111')).toBe(true)
   })
 })
+
+// A GPS weapon (jdam.ts): released by hand with its tail fuze set
+// electrically, no programs to step and no quantity to enter.
+describe('a GPS weapon\'s program', () => {
+  const GUIDED = normalize({ 2: { fixture: 'pylon', stores: ['gbu38'] }, 3: { fixture: 'pylon', stores: ['blu111'] }, 8: { fixture: 'pylon', stores: ['gbu38'] } })
+  const guided = () => {
+    const state = delivery.fresh()
+    delivery.select(state, GUIDED, 'gbu38')
+    return state
+  }
+
+  it('comes MAN with EFUZ INST and no mechanical fuzing, one a press, and can release', () => {
+    const program = delivery.current(guided())!
+    expect(program).toEqual({ mode: 'manual', mechanical: 'off', electronic: 'instant', drag: 'free', quantity: 1, multiple: 1, interval: 0, reticle: 0 })
+    expect(delivery.valid(program, 'gbu38')).toBe(true)
+    expect(delivery.standard('blu111')).toEqual(delivery.standard()) // a plain bomb's as ever
+  })
+
+  it('offers its electrical fuzing alone, and a plain bomb beside it its own options', () => {
+    const state = guided()
+    expect(delivery.offered(state)).toEqual(['electronic'])
+    expect(delivery.open(state, 'mode')).toBe(false)
+    expect(delivery.open(state, 'electronic')).toBe(true)
+    expect(delivery.choose(state, 'proximity')).toBe(true)
+    expect(delivery.current(state)!.electronic).toBe('proximity')
+    delivery.select(state, GUIDED, 'blu111')
+    expect(delivery.offered(state)).toEqual(['mode', 'mechanical', 'electronic'])
+    expect(delivery.current(state)!.mode).toBe('ccip')
+  })
+
+  it('has no programs to step through and takes no UFC entry', () => {
+    const state = guided()
+    expect(delivery.cycle(state)).toBe(false)
+    expect(state.program.gbu38 ?? 0).toBe(0)
+    expect(['QTY', 'MULT', 'INT', 'RTCL'].map((field) => delivery.enter(state, field, 2))).toEqual([false, false, false, false])
+    expect(delivery.current(state)!.quantity).toBe(1)
+  })
+})
