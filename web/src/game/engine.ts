@@ -6452,7 +6452,7 @@ const muzzle=1050; const gun={};
 const ROUND_LENGTH=2600;
 function round_length(alt){ return ROUND_LENGTH*Math.exp(Math.max(alt,0)/8500); }
 const MAGAZINE=578;   // the M61's load: the ownship's magazine, and the nominal the bandit's expenditure is reported against
-function dispenser_fill(st){ const c=countermeasures.split(cfg.chaff,dispenser_programme()); st.flares=c.flare; st.chaff=c.chaff; }   // the legacy Hornet's two ALE-47 buckets: 60 cartridges, split as the pilot chose in the loadout (#233), the split the server arms his jet with; where none was chosen, in the ratio of the match's default programme (countermeasures.load)
+function dispenser_fill(st){ const c=countermeasures.split(cfg.chaff,dispenser_programme()); st.flares=c.flare; st.chaff=c.chaff; }   // the legacy Hornet's two ALE-47 buckets: 60 cartridges, split as the pilot chose in the loadout (#233), the split the server arms his jet with; where none was chosen, the default load of the match's programme (countermeasures.load)
 // The weapon and defensive panels, the radios and the identification equipment (armament.ts, countermeasures.ts,
 // communication.ts, identification.ts, mids.ts): arms is the master arm panel with the selective jettison controls
 // (#7); suite the dispenser, the jammer and the RWR's control indicator (#10, #9); uhf comm 1 and comm 2, the
@@ -10312,7 +10312,7 @@ function splash_note(at){ if(splashes.length<ENDS) splashes.push(worldward(at));
 function splashes_record(list){ for(const p of splashes.splice(0)) list.push({ id:SPLASH_OBJECT+splash_count++, x:p.x, y:p.y, z:p.z, roll:0, pitch:0, yaw:0, name:"Splash", label:"", colour:"Orange", kind:SPLASH_KIND, data:{ fate:"splash" } }); }
 // bombs_record writes each bomb falling as its own object, under its number, and each done since the last sample once
 // more with its fate (#36): burst, or dud for one whose fuze did not function.
-const BOMB_OBJECT=2097152, BOMB_NAMES={ blu111:"BLU-111", blu110:"BLU-110", blu117:"BLU-117", bsu86:"BLU-111/BSU-86", gbu38:"GBU-38", gbu32:"GBU-32", gbu31:"GBU-31", gbu12:"GBU-12" };   // a bomb's recorded id is its number past this, clear of the darts' sixteen bits
+const BOMB_OBJECT=2097152, BOMB_NAMES={ blu111:"BLU-111", blu110:"BLU-110", blu117:"BLU-117", bsu86:"BLU-111/BSU-86", gbu38:"GBU-38", gbu32:"GBU-32", gbu31:"GBU-31", gbu12:"GBU-12", gbu16:"GBU-16", gbu10:"GBU-10" };   // a bomb's recorded id is its number past this, clear of the darts' sixteen bits
 function bombs_record(list,recorded){ const degrees=(v)=>v*180/Math.PI;
 	const object=(number,b,shooter)=>({ id:BOMB_OBJECT+number, x:b.position.x, y:b.position.y, z:b.position.z, roll:0,
 		pitch:degrees(Math.atan2(b.velocity.y,Math.hypot(b.velocity.x,b.velocity.z)||1)), yaw:(degrees(Math.atan2(b.velocity.x,-b.velocity.z))+360)%360,
