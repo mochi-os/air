@@ -139,6 +139,10 @@ msgstr "{0} は {1} に割り当てられていましたが、いずれも解除
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} は {1} に割り当てられていましたが、解除されました。"
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# 軸} other {# 軸}}"
@@ -256,10 +260,6 @@ msgstr "下位1%"
 msgid "12 hours"
 msgstr "12時間"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "3番ワイヤー"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ マイル、ボールをコール"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "進入管制 チャンネル{button}、高度計{altimeter}"
 msgid "Approach power (ATC)"
 msgstr "進入出力 (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "進入、オンスピード (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "横向き"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "最良上昇 (Vy, 100%推力)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "最良上昇 (Vy, アフターバーナー)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "最良滑空 (エンジン停止)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "最良持続旋回速度"
 
@@ -1213,7 +1209,7 @@ msgstr "クリップボードにコピーしました"
 msgid "Copy"
 msgstr "コピー"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "コーナー速度 (最良瞬間旋回)"
 
@@ -1864,7 +1860,7 @@ msgstr "外部 URL"
 msgid "Extra large"
 msgstr "特大"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C 基準"
 
@@ -3064,6 +3060,10 @@ msgstr "機首下"
 msgid "Network error"
 msgstr "ネットワークエラー"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "超過禁止速度 (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "新規"
@@ -3749,7 +3749,7 @@ msgstr "ログイン画面にリダイレクトしています。"
 msgid "Reduce interest"
 msgstr "関心を下げる"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "基準"
 
@@ -4015,10 +4015,6 @@ msgstr "保存"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "指針を報告せよ"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "海面"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "単一グループ BRAA {bearing}/{range}、高度{altitude}千、{aspec
 msgid "Single line of text only"
 msgstr "1 行のテキストのみ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "単発最良上昇 (Vyse, アフターバーナー)"
 
@@ -4358,9 +4354,9 @@ msgstr "スピードブレーキ"
 msgid "Speed up time"
 msgstr "時間を速める"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "速度はKCASで、軽荷（最小燃料、兵装なし）から重荷（最大総重量）までの範囲です。データはゲーム内で実験的に取得しました。実機との差異はシミュレーターの飛行モデルの誤差を反映しています。"
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "速度はKCASです。データはゲーム内で実験的に取得しました。実機との差異はシミュレーターの飛行モデルの誤差を反映しています。"
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "分割"
 msgid "Spread wings"
 msgstr "主翼展開"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "失速、クリーン (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "失速、着陸形態 (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "スタート"
 msgid "Start the discussion by adding the first comment."
 msgstr "最初のコメントを追加してディスカッションを始めましょう。"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "最急上昇 (Vx, 100%推力)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "最急上昇 (Vx, アフターバーナー)"
 
@@ -4625,7 +4621,7 @@ msgstr "スロットルアップ"
 msgid "Thursday"
 msgstr "木曜日"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "最小持続旋回速度"
 
@@ -4880,7 +4876,7 @@ msgstr "認証"
 msgid "Verify email address"
 msgstr "メールアドレスを認証"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "垂直"
 

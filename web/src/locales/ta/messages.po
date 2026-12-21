@@ -139,6 +139,10 @@ msgstr "{0} {1} இல் இருந்தது, அவை இப்போத
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} {1} இல் இருந்தது, அது இப்போது பிணைக்கப்படவில்லை."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# அச்சு} other {# அச்சுகள்}}"
@@ -256,10 +260,6 @@ msgstr "1% குறைந்த"
 msgid "12 hours"
 msgstr "12 மணிநேரம்"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "கம்பி 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ மைல், பந்தை அறிவி"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "அணுகல் பொத்தான் {button}, உயரமான
 msgid "Approach power (ATC)"
 msgstr "அணுகல் சக்தி (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "அணுகல், சரியான வேகத்தில் (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "பக்கவாட்டில்"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "சிறந்த ஏற்றம் (Vy, 100% உந்துவிசை)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "சிறந்த ஏற்றம் (Vy, ஆஃப்டர்பர்னர்)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "சிறந்த சறுக்கல் (எஞ்சின்கள் அணைந்த)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "சிறந்த நிலையான திருப்ப வேகம்"
 
@@ -1213,7 +1209,7 @@ msgstr "கிளிப்போர்டுக்கு நகலெடுக�
 msgid "Copy"
 msgstr "நகலெடு"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "மூலை வேகம் (சிறந்த உடனடி திருப்பம்)"
 
@@ -1864,7 +1860,7 @@ msgstr "வெளிப்புற URL"
 msgid "Extra large"
 msgstr "மிகப் பெரியது"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C குறிப்பு"
 
@@ -3064,6 +3060,10 @@ msgstr "கீழ்"
 msgid "Network error"
 msgstr "பிணையப் பிழை"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "ஒருபோதும் மீறக்கூடாது (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "புதியது"
@@ -3749,7 +3749,7 @@ msgstr "உள்நுழைவுக்கு redirect ஆகிறது."
 msgid "Reduce interest"
 msgstr "ஆர்வத்தைக் குறைக்கவும்"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "குறிப்பு"
 
@@ -4015,10 +4015,6 @@ msgstr "சேமி"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "முட்களை அறிவி"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "கடல் மட்டம்"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "ஒற்றைக் குழு BRAA {bearing}/{range}, {altitude} �
 msgid "Single line of text only"
 msgstr "ஒரே வரி உரை மட்டும்"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "ஒற்றை எஞ்சின் சிறந்த ஏற்றம் (Vyse, ஆஃப்டர்பர்னர்)"
 
@@ -4358,9 +4354,9 @@ msgstr "வேக தடுப்பி"
 msgid "Speed up time"
 msgstr "நேரத்தை வேகப்படுத்து"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "வேகங்கள் KCAS-இல், இலகுவான (குறைந்தபட்ச எரிபொருள், சரக்கு இல்லை) நிலையிலிருந்து கனமான (அதிகபட்ச மொத்த எடை) வரையிலான வரம்பாக. தரவு விளையாட்டில் சோதனை முறையில் பெறப்பட்டது. உண்மையான விமானத்திலிருந்து ஏதேனும் வேறுபாடுகள் உருவகப்படுத்தியின் பறப்பு மாதிரி பிழைகளைப் பிரதிபலிக்கின்றன."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "வேகங்கள் KCAS-இல். தரவு விளையாட்டில் சோதனை முறையில் பெறப்பட்டது. உண்மையான விமானத்திலிருந்து ஏதேனும் வேறுபாடுகள் உருவகப்படுத்தியின் பறப்பு மாதிரி பிழைகளைப் பிரதிபலிக்கின்றன."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "பிரி"
 msgid "Spread wings"
 msgstr "இறக்கைகளை விரி"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "ஸ்டால், சுத்தமான (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "ஸ்டால், தரையிறங்கும் அமைப்பு (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "தொடங்கு"
 msgid "Start the discussion by adding the first comment."
 msgstr "முதல் கருத்தை சேர்த்து விவாதத்தை தொடங்குங்கள்."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "மிகச் செங்குத்தான ஏற்றம் (Vx, 100% உந்துவிசை)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "மிகச் செங்குத்தான ஏற்றம் (Vx, ஆஃப்டர்பர்னர்)"
 
@@ -4625,7 +4621,7 @@ msgstr "த்ரொட்டில் அதிகரிக்க"
 msgid "Thursday"
 msgstr "வியாழக்கிழமை"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "மிக இறுக்கமான நிலையான திருப்ப வேகம்"
 
@@ -4880,7 +4876,7 @@ msgstr "சரிபார்"
 msgid "Verify email address"
 msgstr "மின்னஞ்சல் முகவரியை சரிபார்"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "செங்குத்து"
 

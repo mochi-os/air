@@ -139,6 +139,10 @@ msgstr "{0} buvo ant {1}, kurie dabar nepriskirti."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} buvo ant {1}, kuris dabar nepriskirtas."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# ašis} few {# ašys} other {# ašių}}"
@@ -256,10 +260,6 @@ msgstr "1 % min."
 msgid "12 hours"
 msgstr "12 valandų"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "trosas 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ mylios, pranešk kamuolį"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "Artėjimas, kanalas {button}, aukštimatis {altimeter}"
 msgid "Approach power (ATC)"
 msgstr "Artėjimo galia (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Artėjimas, tinkamu greičiu (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "šonu"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Geriausias kilimas (Vy, 100% traukos)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Geriausias kilimas (Vy, forsažas)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Geriausias sklendimas (varikliai išjungti)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Geriausias išlaikomo posūkio greitis"
 
@@ -1213,7 +1209,7 @@ msgstr "Nukopijuota į iškarpinę"
 msgid "Copy"
 msgstr "Kopijuoti"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Kampinis greitis (geriausias momentinis posūkis)"
 
@@ -1864,7 +1860,7 @@ msgstr "Išorinis URL"
 msgid "Extra large"
 msgstr "Labai didelis"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C žinynas"
 
@@ -3064,6 +3060,10 @@ msgstr "NŽ"
 msgid "Network error"
 msgstr "Tinklo klaida"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Niekada neviršyti (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "Naujas"
@@ -3749,7 +3749,7 @@ msgstr "Peradresuojama į prisijungimą."
 msgid "Reduce interest"
 msgstr "Sumažinti susidomėjimą"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Žinynas"
 
@@ -4015,10 +4015,6 @@ msgstr "Išsaugoti"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "pranešk rodykles"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Jūros lygis"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "Viena grupė BRAA {bearing}/{range}, {altitude} tūkstančių, {aspect}"
 msgid "Single line of text only"
 msgstr "Tik viena teksto eilutė"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Geriausias kilimas su vienu varikliu (Vyse, forsažas)"
 
@@ -4358,9 +4354,9 @@ msgstr "Oro stabdys"
 msgid "Speed up time"
 msgstr "Pagreitinti laiką"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Greičiai KCAS, kaip diapazonas nuo lengvo (minimalus kuras, be išorinės apkrovos) iki sunkaus (didžiausia bendroji masė). Duomenys gauti eksperimentiškai žaidime. Bet kokie skirtumai nuo tikro orlaivio atspindi simuliatoriaus skrydžio modelio klaidas."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Greičiai KCAS. Duomenys gauti eksperimentiškai žaidime. Bet kokie skirtumai nuo tikro orlaivio atspindi simuliatoriaus skrydžio modelio klaidas."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "Padalyti"
 msgid "Spread wings"
 msgstr "Išskleisti sparnus"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Kritinis greitis, švari konfigūracija (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Kritinis greitis, tūpimo konfigūracija (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "Pradėti"
 msgid "Start the discussion by adding the first comment."
 msgstr "Pradėkite diskusiją pridėdami pirmąjį komentarą."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Stačiausias kilimas (Vx, 100% traukos)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Stačiausias kilimas (Vx, forsažas)"
 
@@ -4625,7 +4621,7 @@ msgstr "Didinti droselį"
 msgid "Thursday"
 msgstr "Ketvirtadienis"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Aštriausio išlaikomo posūkio greitis"
 
@@ -4880,7 +4876,7 @@ msgstr "Patvirtinti"
 msgid "Verify email address"
 msgstr "Patvirtinti el. pašto adresą"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Vertikalus"
 

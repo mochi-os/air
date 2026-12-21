@@ -160,7 +160,7 @@ describe('the main menu', () => {
     expect([undefined, true, false].map(general)).toEqual(['true', 'true', 'false'])
   })
 
-  it('draws each button as a compact card, the icon beside its name, and a rule over Reference and Credits', () => {
+  it('draws each button as a compact card, the icon beside its name, and a rule over Credits alone, the speeds reference being the pause menu\'s', () => {
     const [first] = menu(unset).renders
     for (const tile of tiles(first)) {
       const shown = markup(tile), card = /^<\w+ [^>]*class="([^"]*)"/.exec(shown)![1].split(' ')
@@ -169,7 +169,7 @@ describe('the main menu', () => {
     }
     const rule = elements(first).find((e) => String(e.props.className).split(' ').includes('border-t'))!
     expect(String(rule.props.className).split(' ')).toEqual(expect.arrayContaining(['border-t', 'pt-4', 'justify-center']))
-    expect(text(rule)).toBe('Reference•Credits')
+    expect(text(rule)).toBe('Credits')
   })
 })
 

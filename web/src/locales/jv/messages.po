@@ -139,6 +139,10 @@ msgstr "{0} ana ing {1}, sing saiki kabeh ora kaiket."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} ana ing {1}, sing saiki ora kaiket."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# sumbu} other {# sumbu}}"
@@ -256,10 +260,6 @@ msgstr "1% paling endhek"
 msgid "12 hours"
 msgstr "12 jam"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "kabel 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ mil, laporake bal"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "Pendekatan, kanal {button}, altimeter {altimeter}"
 msgid "Approach power (ATC)"
 msgstr "Daya pendhekatan (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Nyedhak, pas kacepetan (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "nyamping"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Munggah paling apik (Vy, 100% dhorongan)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Munggah paling apik (Vy, afterburner)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Nglayang paling apik (mesin mati)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Kacepetan belok ajeg paling apik"
 
@@ -1213,7 +1209,7 @@ msgstr "Disalin menyang clipboard"
 msgid "Copy"
 msgstr "Salin"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Kacepetan pojok (belok sanalika paling apik)"
 
@@ -1864,7 +1860,7 @@ msgstr "URL Eksternal"
 msgid "Extra large"
 msgstr "Gedhe banget"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "Pathokan F/A-18C"
 
@@ -3064,6 +3060,10 @@ msgstr "IMD"
 msgid "Network error"
 msgstr "Kaluputan jaringan"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Aja nganti diliwati (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "Anyar"
@@ -3749,7 +3749,7 @@ msgstr "Lagi ngarahaké menyang login."
 msgid "Reduce interest"
 msgstr "Kurangi minat"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Pathokan"
 
@@ -4015,10 +4015,6 @@ msgstr "Simpen"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "laporake jarum"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Lumahing segara"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "Klompok siji BRAA {bearing}/{range}, {altitude} ewu, {aspect}"
 msgid "Single line of text only"
 msgstr "Mung sak baris teks"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Munggah paling apik mesin siji (Vyse, afterburner)"
 
@@ -4358,9 +4354,9 @@ msgstr "Rem Udara"
 msgid "Speed up time"
 msgstr "Cepetake wektu"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Kacepetan ing KCAS, minangka rentang saka entheng (bahan bakar minimal, tanpa muatan) nganti abot (bobot maksimal). Data dijupuk kanthi eksperimen ing njero game. Sabarang bedane karo pesawat asli nuduhake kaluputan model mabur simulator."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Kacepetan ing KCAS. Data dijupuk kanthi eksperimen ing njero game. Sabarang bedane karo pesawat asli nuduhake kaluputan model mabur simulator."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "Pisah"
 msgid "Spread wings"
 msgstr "Mbukak swiwi"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Stall, resik (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Stall, tata ndharat (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "Miwiti"
 msgid "Start the discussion by adding the first comment."
 msgstr "Miwiti diskusi kanthi nambah komentar pisanan."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Munggah paling curam (Vx, 100% dhorongan)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Munggah paling curam (Vx, afterburner)"
 
@@ -4625,7 +4621,7 @@ msgstr "Throttle munggah"
 msgid "Thursday"
 msgstr "Kemis"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Kacepetan belok ajeg paling rapet"
 
@@ -4880,7 +4876,7 @@ msgstr "Verifikasi"
 msgid "Verify email address"
 msgstr "Verifikasi alamat email"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Jejeg"
 

@@ -139,6 +139,10 @@ msgstr "{0} bylo na {1}, které jsou nyní nepřiřazené."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} bylo na {1}, které je nyní nepřiřazené."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# osa} few {# osy} other {# os}}"
@@ -256,10 +260,6 @@ msgstr "1% min."
 msgid "12 hours"
 msgstr "12 hodin"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "lano 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ míle, ohlas míč"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "Přiblížení na kanálu {button}, výškoměr {altimeter}"
 msgid "Approach power (ATC)"
 msgstr "Výkon při přiblížení (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Přiblížení, na rychlosti (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "bokem"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Nejlepší stoupání (Vy, 100% tahu)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Nejlepší stoupání (Vy, přídavné spalování)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Nejlepší klouzání (motory vypnuté)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Nejlepší rychlost ustáleného zatáčení"
 
@@ -1213,7 +1209,7 @@ msgstr "Zkopírováno do schránky"
 msgid "Copy"
 msgstr "Kopírovat"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Rohová rychlost (nejlepší okamžité zatáčení)"
 
@@ -1864,7 +1860,7 @@ msgstr "Externí URL"
 msgid "Extra large"
 msgstr "Velmi velké"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "Referenční údaje F/A-18C"
 
@@ -3064,6 +3060,10 @@ msgstr "DOL"
 msgid "Network error"
 msgstr "Chyba sítě"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Nikdy nepřekročit (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "Nové"
@@ -3749,7 +3749,7 @@ msgstr "Přesměrování na přihlášení."
 msgid "Reduce interest"
 msgstr "Snížit zájem"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Reference"
 
@@ -4015,10 +4015,6 @@ msgstr "Uložit"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "ohlas ručičky"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Hladina moře"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "Jedna skupina BRAA {bearing}/{range}, {altitude} tisíc, {aspect}"
 msgid "Single line of text only"
 msgstr "Pouze jeden řádek textu"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Nejlepší stoupání s jedním motorem (Vyse, přídavné spalování)"
 
@@ -4358,9 +4354,9 @@ msgstr "Vzdušná brzda"
 msgid "Speed up time"
 msgstr "Zrychlit čas"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Rychlosti v KCAS, jako rozsah od lehkého (minimum paliva, bez podvěsů) po těžké (maximální hmotnost). Data získána experimentálně ve hře. Jakékoli odchylky od skutečného letadla odrážejí chyby letového modelu simulátoru."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Rychlosti v KCAS. Data získána experimentálně ve hře. Jakékoli odchylky od skutečného letadla odrážejí chyby letového modelu simulátoru."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "Rozdělit"
 msgid "Spread wings"
 msgstr "Rozložit křídla"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Pád, čistá konfigurace (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Pád, přistávací konfigurace (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "Start"
 msgid "Start the discussion by adding the first comment."
 msgstr "Začněte diskusi přidáním prvního komentáře."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Nejstrmější stoupání (Vx, 100% tahu)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Nejstrmější stoupání (Vx, přídavné spalování)"
 
@@ -4625,7 +4621,7 @@ msgstr "Přidat plyn"
 msgid "Thursday"
 msgstr "Čtvrtek"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Rychlost nejtěsnějšího ustáleného zatáčení"
 
@@ -4880,7 +4876,7 @@ msgstr "Ověřit"
 msgid "Verify email address"
 msgstr "Ověřit e-mailovou adresu"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Vertikální"
 

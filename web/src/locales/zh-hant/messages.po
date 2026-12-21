@@ -139,6 +139,10 @@ msgstr "{0} 原本在 {1} 上，它們現已解除繫結。"
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} 原本在 {1} 上，現已解除繫結。"
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# 個軸} other {# 個軸}}"
@@ -256,10 +260,6 @@ msgstr "1% 低幀"
 msgid "12 hours"
 msgstr "12 小時"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "3號攔阻索"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ 浬，報告燈球"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "進場頻道 {button}，高度表 {altimeter}"
 msgid "Approach power (ATC)"
 msgstr "進場功率（ATC）"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "進場，正確速度（Vapp）"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "側向"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "最佳爬升（Vy，100% 推力）"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "最佳爬升（Vy，後燃器）"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "最佳滑翔（發動機熄火）"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "最佳持續轉彎速度"
 
@@ -1213,7 +1209,7 @@ msgstr "已複製到剪貼簿"
 msgid "Copy"
 msgstr "複製"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "角點速度（最佳瞬時轉彎）"
 
@@ -1864,7 +1860,7 @@ msgstr "外部網址"
 msgid "Extra large"
 msgstr "特大"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C 參考"
 
@@ -3064,6 +3060,10 @@ msgstr "低頭"
 msgid "Network error"
 msgstr "網路錯誤"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "不得超越速度（Vne）"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "新增"
@@ -3749,7 +3749,7 @@ msgstr "重新導向至登入。"
 msgid "Reduce interest"
 msgstr "降低興趣"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "參考"
 
@@ -4015,10 +4015,6 @@ msgstr "儲存"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "報告指針"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "海平面"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "單一編隊 BRAA {bearing}/{range}，{altitude}千，{aspect}"
 msgid "Single line of text only"
 msgstr "僅限單行文字"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "單發動機最佳爬升（Vyse，後燃器）"
 
@@ -4358,9 +4354,9 @@ msgstr "減速板"
 msgid "Speed up time"
 msgstr "加快時間"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "速度以 KCAS 表示，為從輕載（最少燃油、無外掛）到重載（最大總重）的範圍。數據於遊戲中透過實驗取得。與真實飛機的任何差異反映模擬器飛行模型的誤差。"
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "速度以 KCAS 表示。數據於遊戲中透過實驗取得。與真實飛機的任何差異反映模擬器飛行模型的誤差。"
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "分割"
 msgid "Spread wings"
 msgstr "展開機翼"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "失速，乾淨構型（Vs1）"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "失速，著陸構型（Vs0）"
 
@@ -4391,11 +4387,11 @@ msgstr "開始"
 msgid "Start the discussion by adding the first comment."
 msgstr "新增第一則留言以開啟討論。"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "最陡爬升（Vx，100% 推力）"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "最陡爬升（Vx，後燃器）"
 
@@ -4625,7 +4621,7 @@ msgstr "加大油門"
 msgid "Thursday"
 msgstr "星期四"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "最緊持續轉彎速度"
 
@@ -4880,7 +4876,7 @@ msgstr "驗證"
 msgid "Verify email address"
 msgstr "驗證電子郵件地址"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "垂直"
 

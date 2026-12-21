@@ -139,6 +139,10 @@ msgstr "{0} kien fuq {1}, li issa mhumiex marbuta."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} kien fuq {1}, li issa mhux marbut."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# assi} two {# assi} few {# assi} many {# assi} other {# assi}}"
@@ -256,10 +260,6 @@ msgstr "1% baxx"
 msgid "12 hours"
 msgstr "12-il siegħa"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "kejbil 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ milja, ħabbar il-ballun"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "Avviċinament, kanal {button}, altimetru {altimeter}"
 msgid "Approach power (ATC)"
 msgstr "Qawwa tal-avviċinament (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Avviċinament, fil-veloċità t-tajba (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "mill-ġenb"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "L-aħjar tlugħ (Vy, 100% spinta)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "L-aħjar tlugħ (Vy, postkombustjoni)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "L-aħjar żliq (bil-magni mitfija)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Veloċità tal-aħjar dawra sostnuta"
 
@@ -1213,7 +1209,7 @@ msgstr "Ikkupjat fil-clipboard"
 msgid "Copy"
 msgstr "Ikkupja"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Veloċità tal-kantuniera (l-aħjar dawra istantanja)"
 
@@ -1864,7 +1860,7 @@ msgstr "URL Estern"
 msgid "Extra large"
 msgstr "Kbir ħafna"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "Referenza tal-F/A-18C"
 
@@ -3064,6 +3060,10 @@ msgstr "ND"
 msgid "Network error"
 msgstr "Żball tan-network"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Qatt ma taqbeż (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "Ġdid"
@@ -3749,7 +3749,7 @@ msgstr "Qed nirredirezzjona għal-login."
 msgid "Reduce interest"
 msgstr "Naqqas l-interess"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Referenza"
 
@@ -4015,10 +4015,6 @@ msgstr "Issejvja"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "irrapporta l-labar"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Livell tal-baħar"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "Grupp wieħed BRAA {bearing}/{range}, {altitude} elf, {aspect}"
 msgid "Single line of text only"
 msgstr "Linja waħda biss ta' test"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "L-aħjar tlugħ b'magna waħda (Vyse, postkombustjoni)"
 
@@ -4358,9 +4354,9 @@ msgstr "Fren tal-veloċità"
 msgid "Speed up time"
 msgstr "Għaġġel il-ħin"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Veloċitajiet f'KCAS, bħala firxa minn ħafif (minimu ta' fjuwil, mingħajr tagħbija esterna) sa tqil (piż gross massimu). Id-data nkisbet b'mod sperimentali fil-logħba. Kwalunkwe differenza mill-ajruplan reali tirrifletti żbalji fil-mudell tat-titjira tas-simulatur."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Veloċitajiet f'KCAS. Id-data nkisbet b'mod sperimentali fil-logħba. Kwalunkwe differenza mill-ajruplan reali tirrifletti żbalji fil-mudell tat-titjira tas-simulatur."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "Aqsam"
 msgid "Spread wings"
 msgstr "Iftaħ il-ġwienaħ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Stall, nadif (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Stall, konfigurazzjoni tal-inżul (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "Ibda"
 msgid "Start the discussion by adding the first comment."
 msgstr "Ibda d-diskussjoni billi żżid l-ewwel kumment."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "L-aktar tlugħ wieqaf (Vx, 100% spinta)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "L-aktar tlugħ wieqaf (Vx, postkombustjoni)"
 
@@ -4625,7 +4621,7 @@ msgstr "Żid it-throttle"
 msgid "Thursday"
 msgstr "Il-Ħamis"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Veloċità tal-aktar dawra sostnuta stretta"
 
@@ -4880,7 +4876,7 @@ msgstr "Ivverifika"
 msgid "Verify email address"
 msgstr "Ivverifika l-indirizz tal-email"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Vertikali"
 

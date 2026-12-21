@@ -139,6 +139,10 @@ msgstr ""
 msgid "{0} was on {1}, which is now unbound."
 msgstr ""
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr ""
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr ""
@@ -256,10 +260,6 @@ msgstr ""
 msgid "12 hours"
 msgstr ""
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr ""
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -276,10 +276,6 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
-msgstr ""
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
 msgstr ""
 
 #: src/components/MatchLog.tsx
@@ -508,7 +504,7 @@ msgstr ""
 msgid "Approach power (ATC)"
 msgstr ""
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr ""
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr ""
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr ""
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr ""
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr ""
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr ""
 
@@ -1213,7 +1209,7 @@ msgstr ""
 msgid "Copy"
 msgstr ""
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr ""
 
@@ -1864,7 +1860,7 @@ msgstr ""
 msgid "Extra large"
 msgstr "Extra gross"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr ""
 
@@ -3064,6 +3060,10 @@ msgstr ""
 msgid "Network error"
 msgstr ""
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr ""
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr ""
@@ -3749,7 +3749,7 @@ msgstr ""
 msgid "Reduce interest"
 msgstr ""
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr ""
 
@@ -4014,10 +4014,6 @@ msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgid "say needles"
-msgstr ""
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
 msgstr ""
 
 #: src/components/MissionSetup.tsx
@@ -4302,7 +4298,7 @@ msgstr ""
 msgid "Single line of text only"
 msgstr ""
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr ""
 
@@ -4358,9 +4354,9 @@ msgstr ""
 msgid "Speed up time"
 msgstr ""
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Geschwindigkeiten in KCAS, als Bereich von leicht (minimaler Kraftstoff, keine Aussenlasten) bis schwer (maximales Gesamtgewicht). Daten experimentell im Spiel ermittelt. Abweichungen vom realen Flugzeug spiegeln Fehler im Flugmodell des Simulators wider."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr ""
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr ""
 msgid "Spread wings"
 msgstr ""
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr ""
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr ""
 
@@ -4391,11 +4387,11 @@ msgstr ""
 msgid "Start the discussion by adding the first comment."
 msgstr ""
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr ""
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr ""
 
@@ -4625,7 +4621,7 @@ msgstr ""
 msgid "Thursday"
 msgstr ""
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr ""
 
@@ -4880,7 +4876,7 @@ msgstr ""
 msgid "Verify email address"
 msgstr ""
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr ""
 

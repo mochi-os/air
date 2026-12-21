@@ -139,6 +139,10 @@ msgstr "{0} нь {1} дээр байсан бөгөөд тэдгээр нь од
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} нь {1} дээр байсан бөгөөд одоо холбогдоогүй."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# тэнхлэг} other {# тэнхлэг}}"
@@ -256,10 +260,6 @@ msgstr "1% доод"
 msgid "12 hours"
 msgstr "12 цаг"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "трос 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ миль, бөмбөгийг мэдэгд"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "Ойртолтын суваг {button}, өндөр хэмжигч {altim
 msgid "Approach power (ATC)"
 msgstr "Ойртолтын чадал (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Ойртолт, зөв хурдтай (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "хөндлөн"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Хамгийн сайн авиралт (Vy, 100% түлхэх хүч)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Хамгийн сайн авиралт (Vy, форсаж)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Хамгийн сайн хөвөлт (хөдөлгүүр унтарсан)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Хамгийн сайн тогтвортой эргэлтийн хурд"
 
@@ -1213,7 +1209,7 @@ msgstr "Хуулбарласан"
 msgid "Copy"
 msgstr "Хуулах"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Булангийн хурд (хамгийн сайн шуурхай эргэлт)"
 
@@ -1864,7 +1860,7 @@ msgstr "Гадаад URL"
 msgid "Extra large"
 msgstr "Маш том"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C лавлагаа"
 
@@ -3064,6 +3060,10 @@ msgstr "ДООШ"
 msgid "Network error"
 msgstr "Сүлжээний алдаа"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Хэзээ ч бүү хэтрүүл (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "Шинэ"
@@ -3749,7 +3749,7 @@ msgstr "Нэвтрэх рүү дахин чиглүүлж байна."
 msgid "Reduce interest"
 msgstr "Сонирхлыг бууруулах"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Лавлагаа"
 
@@ -4015,10 +4015,6 @@ msgstr "Хадгалах"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "зүүнүүдийг мэдэгд"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Далайн түвшин"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "Ганц бүлэг BRAA {bearing}/{range}, {altitude} мянга, {aspe
 msgid "Single line of text only"
 msgstr "Зөвхөн нэг мөр текст"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Нэг хөдөлгүүрт хамгийн сайн авиралт (Vyse, форсаж)"
 
@@ -4358,9 +4354,9 @@ msgstr "Хурдны гальм"
 msgid "Speed up time"
 msgstr "Цагийг хурдасгах"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Хурд нь KCAS-аар, хөнгөнөөс (хамгийн бага түлш, гадна ачаагүй) хүнд (хамгийн их нийт жин) хүртэлх хүрээнд. Өгөгдлийг тоглоом дотор туршилтаар гаргаж авсан. Жинхэнэ нисэх онгоцтой харьцуулахад гарах аливаа зөрүү нь симуляторын нислэгийн загварын алдааг илэрхийлнэ."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Хурд нь KCAS-аар. Өгөгдлийг тоглоом дотор туршилтаар гаргаж авсан. Жинхэнэ нисэх онгоцтой харьцуулахад гарах аливаа зөрүү нь симуляторын нислэгийн загварын алдааг илэрхийлнэ."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "Хуваах"
 msgid "Spread wings"
 msgstr "Жигүүр дэлгэх"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Өргөх хүч алдалт, цэвэр (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Өргөх хүч алдалт, буултын тохиргоо (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "Эхлүүлэх"
 msgid "Start the discussion by adding the first comment."
 msgstr "Эхний сэтгэгдэл нэмж хэлэлцүүлэг эхлүүл."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Хамгийн эгц авиралт (Vx, 100% түлхэх хүч)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Хамгийн эгц авиралт (Vx, форсаж)"
 
@@ -4625,7 +4621,7 @@ msgstr "Хурдатгал нэмэх"
 msgid "Thursday"
 msgstr "Пүрэв гараг"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Хамгийн нарийн тогтвортой эргэлтийн хурд"
 
@@ -4880,7 +4876,7 @@ msgstr "Баталгаажуулах"
 msgid "Verify email address"
 msgstr "Имэйл хаягийг баталгаажуулах"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Босоо"
 

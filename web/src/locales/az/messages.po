@@ -139,6 +139,10 @@ msgstr "{0} {1} üzərində idi, onlar da indi bağlanmayıb."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} {1} üzərində idi, o da indi bağlanmayıb."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# ox} other {# ox}}"
@@ -256,10 +260,6 @@ msgstr "1% aşağı"
 msgid "12 hours"
 msgstr "12 saat"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "tros 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ mil, topu bildir"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "Yaxınlaşma kanalı {button}, hündürlükölçən {altimeter}"
 msgid "Approach power (ATC)"
 msgstr "Yaxınlaşma gücü (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Yaxınlaşma, düzgün sürətdə (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "yandan"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Ən yaxşı qalxma (Vy, 100% itələmə)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Ən yaxşı qalxma (Vy, forsaj)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Ən yaxşı süzülmə (mühərriklər sönmüş)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Ən yaxşı davamlı dönmə sürəti"
 
@@ -1213,7 +1209,7 @@ msgstr "Mübadilə yaddaşına kopyalandı"
 msgid "Copy"
 msgstr "Kopyala"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Künc sürəti (ən yaxşı ani dönmə)"
 
@@ -1864,7 +1860,7 @@ msgstr "Xarici URL"
 msgid "Extra large"
 msgstr "Çox böyük"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C istinadı"
 
@@ -3064,6 +3060,10 @@ msgstr "AŞA"
 msgid "Network error"
 msgstr "Şəbəkə xətası"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Heç vaxt aşılmamalı (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "Yeni"
@@ -3749,7 +3749,7 @@ msgstr "Girişə yönləndirilir."
 msgid "Reduce interest"
 msgstr "Marağı azalt"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "İstinad"
 
@@ -4015,10 +4015,6 @@ msgstr "Saxla"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "əqrəbləri bildir"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Dəniz səviyyəsi"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "Tək qrup BRAA {bearing}/{range}, {altitude} min, {aspect}"
 msgid "Single line of text only"
 msgstr "Yalnız bir sətir mətn"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Tək mühərriklə ən yaxşı qalxma (Vyse, forsaj)"
 
@@ -4358,9 +4354,9 @@ msgstr "Hava freni"
 msgid "Speed up time"
 msgstr "Zamanı sürətləndir"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Sürətlər KCAS ilə, yüngüldən (minimum yanacaq, yüksüz) ağıra (maksimum ümumi çəki) qədər diapazon kimi. Məlumatlar oyun daxilində təcrübi olaraq əldə edilib. Real təyyarədən hər hansı fərq simulyatorun uçuş modeli xətalarını əks etdirir."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Sürətlər KCAS ilə. Məlumatlar oyun daxilində təcrübi olaraq əldə edilib. Real təyyarədən hər hansı fərq simulyatorun uçuş modeli xətalarını əks etdirir."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "Böl"
 msgid "Spread wings"
 msgstr "Qanadları aç"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Qopma, təmiz (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Qopma, eniş konfiqurasiyası (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "Başlat"
 msgid "Start the discussion by adding the first comment."
 msgstr "İlk şərhi əlavə edərək müzakirəyə başlayın."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Ən dik qalxma (Vx, 100% itələmə)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Ən dik qalxma (Vx, forsaj)"
 
@@ -4625,7 +4621,7 @@ msgstr "Gücü artır"
 msgid "Thursday"
 msgstr "Cümə axşamı"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Ən dar davamlı dönmə sürəti"
 
@@ -4880,7 +4876,7 @@ msgstr "Yoxla"
 msgid "Verify email address"
 msgstr "E-poçt ünvanını doğrulayın"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Şaquli"
 

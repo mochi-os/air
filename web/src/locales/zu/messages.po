@@ -139,6 +139,10 @@ msgstr "{0} bekuku-{1}, okumanje aziboshelwe."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} bekuku-{1}, okumanje akuboshelwe."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# i-axis} other {# ama-axis}}"
@@ -256,10 +260,6 @@ msgstr "1% ephansi"
 msgid "12 hours"
 msgstr "Amahora angu-12"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "ucingo 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ yemayela, memezela ibhola"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "Inkinobho yokusondela {button}, isilinganiso sokuphakama {altimeter}"
 msgid "Approach power (ATC)"
 msgstr "Amandla okusondela (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Ukusondela, ngesivinini esifanele (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "ngasohlangothini"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Ukukhuphuka okungcono kakhulu (Vy, 100% umfutho)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Ukukhuphuka okungcono kakhulu (Vy, i-afterburner)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Ukuntweza okungcono kakhulu (izinjini zicimile)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Isivinini esingcono sokujika okuqhubekayo"
 
@@ -1213,7 +1209,7 @@ msgstr "Kukopishelwe ku-clipboard"
 msgid "Copy"
 msgstr "Kopisha"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Isivinini sekhona (ukujika okusheshayo okungcono)"
 
@@ -1864,7 +1860,7 @@ msgstr "I-URL yangaphandle"
 msgid "Extra large"
 msgstr "Okukhulu kakhulu"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "Inkomba ye-F/A-18C"
 
@@ -3064,6 +3060,10 @@ msgstr "ND"
 msgid "Network error"
 msgstr "Iphutha lenethiwekhi"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Ungalokothi weqe (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "Okusha"
@@ -3749,7 +3749,7 @@ msgstr "Iqondisa kabusha ekungeneni."
 msgid "Reduce interest"
 msgstr "Yehlisa intshisekelo"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Inkomba"
 
@@ -4015,10 +4015,6 @@ msgstr "Londoloza"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "bika izinalithi"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Izinga lolwandle"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "Iqembu elilodwa BRAA {bearing}/{range}, {altitude} amawaka, {aspect}"
 msgid "Single line of text only"
 msgstr "Umugqa owodwa wombhalo kuphela"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Ukukhuphuka okungcono ngenjini eyodwa (Vyse, i-afterburner)"
 
@@ -4358,9 +4354,9 @@ msgstr "Ibhuleki yomoya"
 msgid "Speed up time"
 msgstr "Sheshisa isikhathi"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Izivinini zise-KCAS, njengebanga elisuka kokulula (uphethiloli omncane, ayikho impahla yangaphandle) kuya kokusindayo (isisindo esiphelele esiphezulu). Idatha itholwe ngokuhlola kugeyimu. Noma yimuphi umehluko endizeni yangempela ubonisa amaphutha emodeli yokundiza yesimuletha."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Izivinini zise-KCAS. Idatha itholwe ngokuhlola kugeyimu. Noma yimuphi umehluko endizeni yangempela ubonisa amaphutha emodeli yokundiza yesimuletha."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "Hlukanisa"
 msgid "Spread wings"
 msgstr "Nweba amaphiko"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "I-stall, kuhlanzekile (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "I-stall, isimo sokwehla (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "Qala"
 msgid "Start the discussion by adding the first comment."
 msgstr "Qala ingxoxo ngokwengeza amazwana okuqala."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Ukukhuphuka okumthambeke kakhulu (Vx, 100% umfutho)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Ukukhuphuka okumthambeke kakhulu (Vx, i-afterburner)"
 
@@ -4625,7 +4621,7 @@ msgstr "Khuphula i-throttle"
 msgid "Thursday"
 msgstr "ULwesine"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Isivinini sokujika okuqhubekayo okuqinile kakhulu"
 
@@ -4880,7 +4876,7 @@ msgstr "Qinisekisa"
 msgid "Verify email address"
 msgstr "Qinisekisa ikheli le-imeyili"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Okuqonde phezulu"
 

@@ -139,6 +139,10 @@ msgstr "{0} var á {1}, sem eru nú óbundin."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} var á {1}, sem er nú óbundið."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# ás} other {# ásar}}"
@@ -256,10 +260,6 @@ msgstr "1% lægst"
 msgid "12 hours"
 msgstr "12 klukkustundir"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "vír 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ míla, tilkynntu boltann"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "Aðflugsstjórn, rás {button}, hæðarmælir {altimeter}"
 msgid "Approach power (ATC)"
 msgstr "Aðflugsafl (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Aðflug, á réttum hraða (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "þvert"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Besta klifur (Vy, 100% spyrna)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Besta klifur (Vy, eftirbrennari)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Besta svif (hreyflar óvirkir)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Besti hraði viðvarandi beygju"
 
@@ -1213,7 +1209,7 @@ msgstr "Afritað á klippiborðið"
 msgid "Copy"
 msgstr "Afrita"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Hornhraði (besta augnabliksbeygja)"
 
@@ -1864,7 +1860,7 @@ msgstr "Ytri slóð"
 msgid "Extra large"
 msgstr "Mjög stórt"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C viðmið"
 
@@ -3064,6 +3060,10 @@ msgstr "NN"
 msgid "Network error"
 msgstr "Netvilla"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Má aldrei fara yfir (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "Nýtt"
@@ -3749,7 +3749,7 @@ msgstr "Áframsendi á innskráningu."
 msgid "Reduce interest"
 msgstr "Minnka áhuga"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Viðmið"
 
@@ -4015,10 +4015,6 @@ msgstr "Vista"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "tilkynntu nálar"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Sjávarmál"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "Einn hópur BRAA {bearing}/{range}, {altitude} þúsund, {aspect}"
 msgid "Single line of text only"
 msgstr "Aðeins ein lína af texta"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Besta klifur á einum hreyfli (Vyse, eftirbrennari)"
 
@@ -4358,9 +4354,9 @@ msgstr "Loftbremsa"
 msgid "Speed up time"
 msgstr "Hraða tíma"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Hraði í KCAS, sem bil frá léttri (lágmarkseldsneyti, engin vopn) til þungrar (hámarksþyngd). Gögn fengin með tilraunum í leiknum. Frávik frá raunverulegri flugvél endurspegla villur í fluglíkani hermisins."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Hraði í KCAS. Gögn fengin með tilraunum í leiknum. Frávik frá raunverulegri flugvél endurspegla villur í fluglíkani hermisins."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "Skipta"
 msgid "Spread wings"
 msgstr "Breiða út vængi"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Ofris, hrein uppsetning (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Ofris, lendingaruppsetning (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "Byrja"
 msgid "Start the discussion by adding the first comment."
 msgstr "Hefjaðu umræðuna með því að bæta við fyrstu athugasemdinni."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Brattasta klifur (Vx, 100% spyrna)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Brattasta klifur (Vx, eftirbrennari)"
 
@@ -4625,7 +4621,7 @@ msgstr "Auka inngjöf"
 msgid "Thursday"
 msgstr "Fimmtudagur"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Þrengsti hraði viðvarandi beygju"
 
@@ -4880,7 +4876,7 @@ msgstr "Sannprófa"
 msgid "Verify email address"
 msgstr "Sannprófa netfang"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Lóðrétt"
 

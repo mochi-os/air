@@ -11,6 +11,7 @@ import { useFormat } from '@mochi/web'
 import { Button } from '@mochi/web/components/ui/button'
 import { Slider } from '@mochi/web/components/ui/slider'
 import {
+  Compass,
   FastForward,
   LogOut,
   Gauge,
@@ -29,6 +30,7 @@ import { type Join as NetJoin } from '../game/net'
 import { clock } from '../lib/clock'
 import { type MissionConfig } from '../lib/config'
 import { Loading } from './Loading'
+import { referable, ReferenceDialog, type Flown } from './Reference'
 import { SettingsDialog } from './SettingsDialog'
 
 // HUD strings the engine draws on the 2D canvas, declared in a React module so
@@ -298,6 +300,10 @@ export function GameCanvas({
   const [menu, setMenu] = useState(false)
   const [settings, setSettings] = useState(false)
   const [settingsTab, setSettingsTab] = useState('general')
+  // The speeds reference: the jet the menu opened over, which says whether the
+  // menu offers it, and the jet it was opened for, read afresh (a match flies on)
+  const [flown, setFlown] = useState<Flown | null>(null)
+  const [reference, setReference] = useState<Flown | null>(null)
   // Unmount is not the pilot leaving. stop() ends through the engine's own
   // exit_match, which logs the flight and its recording and THEN reports
   // onExit — so the keyed remount behind Fly again had the
@@ -446,6 +452,7 @@ export function GameCanvas({
   // with the mouse.
   useEffect(() => {
     if (menu) menuRef.current?.focus()
+    setFlown(menu ? (handleRef.current?.reference() ?? null) : null)
   }, [menu])
 
   // A dialog is open over the paused mission: keep the keyboard away from the
@@ -458,8 +465,14 @@ export function GameCanvas({
   // straight AT window (engine.ts), which never travels through document —
   // that one needs the window listener, and only for events window itself is
   // the target of.
+  //
+  // The fence comes down only once the key that closed the dialog has finished
+  // its journey: Radix closes it at document-capture, React commits that and
+  // runs this cleanup before the key reaches document-bubble, and the Escape
+  // went on to the engine, which closed the pause menu under the dialog too.
+  const dialog = settings || reference !== null
   useEffect(() => {
-    if (!settings) return
+    if (!dialog) return
     const fence = (e: KeyboardEvent) => e.stopPropagation()
     const padFence = (e: KeyboardEvent) => {
       if (e.target === window) e.stopPropagation()
@@ -469,12 +482,14 @@ export function GameCanvas({
     window.addEventListener('keydown', padFence, { capture: true })
     window.addEventListener('keyup', padFence, { capture: true })
     return () => {
-      document.removeEventListener('keydown', fence)
-      document.removeEventListener('keyup', fence)
-      window.removeEventListener('keydown', padFence, { capture: true })
-      window.removeEventListener('keyup', padFence, { capture: true })
+      window.setTimeout(() => {
+        document.removeEventListener('keydown', fence)
+        document.removeEventListener('keyup', fence)
+        window.removeEventListener('keydown', padFence, { capture: true })
+        window.removeEventListener('keyup', padFence, { capture: true })
+      })
     }
-  }, [settings])
+  }, [dialog])
 
   const send = () => {
     const words = chatRef.current?.value.trim()
@@ -786,6 +801,17 @@ export function GameCanvas({
               <SettingsIcon className='size-4' />
               <Trans>Settings</Trans>
             </Button>
+            {referable(flown) && (
+              <Button
+                type='button'
+                variant='outline'
+                className='h-12 justify-start text-base'
+                onClick={() => setReference(handleRef.current?.reference() ?? flown)}
+              >
+                <Compass className='size-4' />
+                <Trans>Reference</Trans>
+              </Button>
+            )}
             <Button
               type='button'
               variant='outline'
@@ -809,6 +835,15 @@ export function GameCanvas({
             </Button>
           </div>
         </div>
+      )}
+      {referable(reference) && (
+        <ReferenceDialog
+          flown={reference}
+          onClose={() => {
+            setReference(null)
+            requestAnimationFrame(() => menuRef.current?.focus())
+          }}
+        />
       )}
       {settings && (
         <SettingsDialog

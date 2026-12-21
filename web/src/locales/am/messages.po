@@ -139,6 +139,10 @@ msgstr "{0} በ{1} ላይ ነበር፣ እነሱም አሁን አልተሳሰሩ
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} በ{1} ላይ ነበር፣ አሁን አልተሳሰረም።"
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# ዘንግ} other {# ዘንጎች}}"
@@ -256,10 +260,6 @@ msgstr "1% ዝቅተኛ"
 msgid "12 hours"
 msgstr "12 ሰዓት"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "ገመድ 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ ማይል፣ ኳሱን ጥራ"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "አቀራረብ ቻናል {button}፣ ከፍታ መለኪያ {altimeter}
 msgid "Approach power (ATC)"
 msgstr "የአቀራረብ ኃይል (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "አቀራረብ፣ ትክክለኛ ፍጥነት ላይ (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "በጎን"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "የተሻለ መውጣት (Vy፣ 100% ግፊት)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "የተሻለ መውጣት (Vy፣ አፍተርበርነር)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "የተሻለ ማንሸራተት (ሞተሮች ጠፍተው)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "የተሻለ ቀጣይ የመታጠፍ ፍጥነት"
 
@@ -1213,7 +1209,7 @@ msgstr "ወደ ቅንጥብ ሰሌዳ ተቀድቷል"
 msgid "Copy"
 msgstr "ቅዳ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "የማዕዘን ፍጥነት (የተሻለ ፈጣን መታጠፍ)"
 
@@ -1864,7 +1860,7 @@ msgstr "ውጫዊ URL"
 msgid "Extra large"
 msgstr "በጣም ትልቅ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "የF/A-18C ማጣቀሻ"
 
@@ -3064,6 +3060,10 @@ msgstr "ታች"
 msgid "Network error"
 msgstr "የአውታረ መረብ ስህተት"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "ፈጽሞ አይለፍ (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "አዲስ"
@@ -3749,7 +3749,7 @@ msgstr "ወደ መግቢያ በማዘዋወር ላይ።"
 msgid "Reduce interest"
 msgstr "ፍላጎትን ቀንስ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "ማጣቀሻ"
 
@@ -4015,10 +4015,6 @@ msgstr "ያስቀምጡ"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "መርፌዎቹን ንገር"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "የባሕር ጠለል"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "ነጠላ ቡድን BRAA {bearing}/{range}፣ {altitude} ሺህ፣ {aspe
 msgid "Single line of text only"
 msgstr "የአንድ መስመር ጽሁፍ ብቻ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "በአንድ ሞተር የተሻለ መውጣት (Vyse፣ አፍተርበርነር)"
 
@@ -4358,9 +4354,9 @@ msgstr "የአየር ብሬክ"
 msgid "Speed up time"
 msgstr "ጊዜን አፋጥን"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "ፍጥነቶች በ KCAS፣ ከቀላል (ዝቅተኛ ነዳጅ፣ ያለ ውጫዊ ጭነት) እስከ ከባድ (ከፍተኛ አጠቃላይ ክብደት) ባለው ክልል። መረጃው በጨዋታ ውስጥ በሙከራ የተገኘ ነው። ከእውነተኛው አውሮፕላን የሚለዩ ማናቸውም ልዩነቶች የሲሙሌተሩን የበረራ ሞዴል ስህተቶች ያንጸባርቃሉ።"
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "ፍጥነቶች በ KCAS። መረጃው በጨዋታ ውስጥ በሙከራ የተገኘ ነው። ከእውነተኛው አውሮፕላን የሚለዩ ማናቸውም ልዩነቶች የሲሙሌተሩን የበረራ ሞዴል ስህተቶች ያንጸባርቃሉ።"
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "ይከፋፍሉ"
 msgid "Spread wings"
 msgstr "ክንፎችን ዘርጋ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "ስቶል፣ ንጹህ (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "ስቶል፣ የማረፊያ አቀማመጥ (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "ጀምር"
 msgid "Start the discussion by adding the first comment."
 msgstr "የመጀመሪያውን አስተያየት በማከል ውይይቱን ይጀምሩ።"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "እጅግ ዳገታማ መውጣት (Vx፣ 100% ግፊት)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "እጅግ ዳገታማ መውጣት (Vx፣ አፍተርበርነር)"
 
@@ -4625,7 +4621,7 @@ msgstr "ስሮትል ጨምር"
 msgid "Thursday"
 msgstr "ሐሙስ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "እጅግ ጠባብ ቀጣይ የመታጠፍ ፍጥነት"
 
@@ -4880,7 +4876,7 @@ msgstr "ያረጋግጡ"
 msgid "Verify email address"
 msgstr "የኢሜይል አድራሻ ያረጋግጡ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "ቀጥ ያለ"
 

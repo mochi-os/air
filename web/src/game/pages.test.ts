@@ -775,6 +775,18 @@ describe('the landing record', () => {
     expect(source).toMatch(/\n\tlanding\.nz=null; landing\.grounded=true;/)
     expect(new Function(`const gross_pounds=()=>32512.4; ${lift('gross_weight')}\n return gross_weight();`)()).toBe(32510)
   })
+
+  // The jet is weighed in kilograms, as the core flies it; the pages' pounds
+  // are that weight converted, and the speeds reference reads the kilograms.
+  it('weighs the jet in kilograms from its flown state, and gives the pages pounds from it', () => {
+    const weigh = (book: unknown, ownship: Record<string, unknown>) =>
+      new Function('stores_catalog', 'stores_weight', 'ownship', 'loadout', `${lift('gross_mass')}; ${lift('gross_pounds')}\n return [gross_mass(), gross_pounds()];`)(
+        () => book, (stations: unknown, given: unknown) => ({ hardware: stations === 'flown' && given === book ? 300 : -1 }), ownship, () => 'default')
+    expect(weigh({ empty: 10700 }, { loadout: 'flown', fuel: 4000, external: 1000 })).toEqual([16000, 16000 * 2.2046]) // empty, hardware, internal and external fuel
+    expect(weigh({ empty: 10700 }, { loadout: 'flown', fuel: -3 })).toEqual([11000, 11000 * 2.2046]) // no fuel below empty tanks
+    expect(weigh(null, { fuel: 500 })[0]).toBe(11200) // before the catalogue arrives: the empty jet's own weight
+    expect(source).toContain('reference: () => playback ? null : { aircraft: own_aircraft(), mass: gross_mass(), altitude: ownship.altitude ?? ownship.pos.y },') // the speeds reference's jet, none in a replay
+  })
 })
 
 // The FPAS display against NATOPS 2.3.1 and figure 2-7.

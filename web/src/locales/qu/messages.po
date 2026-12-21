@@ -139,6 +139,10 @@ msgstr "{0} karqan {1} patapi, chaykunapas kunanqa mana watasqachu."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} karqan {1} patapi, chaypas kunanqa mana watasqachu."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# eje} other {# ejekuna}}"
@@ -256,10 +260,6 @@ msgstr "1% uray"
 msgid "12 hours"
 msgstr "12 hora"
 
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "2 wire"
@@ -277,10 +277,6 @@ msgstr "cable 3"
 #: src/components/GameCanvas.tsx
 msgid "¾ mile, call the ball"
 msgstr "¾ milla, pelota willay"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
 
 #: src/components/MatchLog.tsx
 msgctxt "landing deviation"
@@ -508,7 +504,7 @@ msgstr "Asuykuy boton {button}, altimetro {altimeter}"
 msgid "Approach power (ATC)"
 msgstr "Asuykuy kallpa (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Asuykuy, allin velocidad (Vapp)"
 
@@ -642,19 +638,19 @@ msgctxt "aspect"
 msgid "beam"
 msgstr "kinraymanta"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Allin wichay (Vy, 100% kallpa)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Allin wichay (Vy, afterburner)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Allin llusk'ay (motorkuna wañusqa)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Allin takyasqa muyuy velocidad"
 
@@ -1213,7 +1209,7 @@ msgstr "Clipboard-man copiasqa"
 msgid "Copy"
 msgstr "Copiay"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Esquina velocidad (allin kunallan muyuy)"
 
@@ -1864,7 +1860,7 @@ msgstr "Hawa URL"
 msgid "Extra large"
 msgstr "Sinchi hatun"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C referencia"
 
@@ -3064,6 +3060,10 @@ msgstr "URA"
 msgid "Network error"
 msgstr "Redpi pantay"
 
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Ama hayk'appas yallinachu (Vne)"
+
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
 msgstr "Musuq"
@@ -3749,7 +3749,7 @@ msgstr "Yaykunaman pusachkan."
 msgid "Reduce interest"
 msgstr "Munayta pisichiy"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Referencia"
 
@@ -4015,10 +4015,6 @@ msgstr "Waqaychay"
 #: src/components/GameCanvas.tsx
 msgid "say needles"
 msgstr "yawrikunata willay"
-
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Mama qucha patan"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4302,7 +4298,7 @@ msgstr "Sapallan huñu BRAA {bearing}/{range}, {altitude} waranqa, {aspect}"
 msgid "Single line of text only"
 msgstr "Huk siqi qillqayllata"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Huk motorwan allin wichay (Vyse, afterburner)"
 
@@ -4358,9 +4354,9 @@ msgstr "Wayra frena"
 msgid "Speed up time"
 msgstr "Pachata utqaychiy"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Velocidadkuna KCAS-pi, pisi llasaymanta (pisi combustible, mana q'ipiyuq) llasaq kama (aswan hatun llasay). Datokunaqa pukllay ukhupi yachaywan tarisqa. Chiqaq avionmanta ima huk niray kaqpas simulador phaway modelon pantasqankunata rikuchin."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Velocidadkuna KCAS-pi. Datokunaqa pukllay ukhupi yachaywan tarisqa. Chiqaq avionmanta ima huk niray kaqpas simulador phaway modelon pantasqankunata rikuchin."
 
 #: src/components/GameCanvas.tsx
 msgctxt "missile"
@@ -4375,11 +4371,11 @@ msgstr "T'aqasqa"
 msgid "Spread wings"
 msgstr "Raprakunata mast'ariy"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Pérdida, ch'uya (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Pérdida, aterrizaje wakichay (Vs0)"
 
@@ -4391,11 +4387,11 @@ msgstr "Qallariy"
 msgid "Start the discussion by adding the first comment."
 msgstr "Ñawpaq comentariota churaspa rimanakuyta qallariy."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Aswan sayaq wichay (Vx, 100% kallpa)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Aswan sayaq wichay (Vx, afterburner)"
 
@@ -4625,7 +4621,7 @@ msgstr "Acelerador yapay"
 msgid "Thursday"
 msgstr "Illapachaw"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Aswan k'iski takyasqa muyuy velocidad"
 
@@ -4880,7 +4876,7 @@ msgstr "Takyachiy"
 msgid "Verify email address"
 msgstr "Email direccionta takyachiy"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Sayaq"
 

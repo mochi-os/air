@@ -1611,10 +1611,12 @@ describe('the flight\'s first frame, readied behind the loading screen', () => {
       draw()
       cold.received = 50; draw()
       cold.total = 200; draw() // a download begun since grows what is to come: the bar holds
+      cold.received = 100; draw() // half of all there is to come, not all of what there was
+      cold.received = 150; draw()
       cold.received = 200; draw()
       Object.assign(warm, { begun: true, made: 4, programs: [1, 2, 3, 4], pictures: 0, images: [] }); draw()
       warm.programs = []; draw()
-    })).toEqual([0, 30, 60, 69, 93])
+    })).toEqual([0, 30, 45, 60, 69, 93])
   })
 
   it('tells the page which download failed first, and fails the load in place of a notice and a timed exit', () => {
