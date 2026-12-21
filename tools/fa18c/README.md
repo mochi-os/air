@@ -740,11 +740,13 @@ It builds the cockpit from `layout.panel` (#305):
   inboard pierced by lightening holes over a riveted doubler, on a seal along the rail top, carrying what the
   photos show on it (the video camera, the electronics box and its lamps, the jettison rocket motor, the cable
   bundle in its grommets). `SightTest` holds that no piece riding the canopy crosses the fixed cockpit with it shut;
-- `arch`: the windscreen's arch inside its aft edge (`bow`, foot to foot): a face hanging `depth` in from the bow
-  square to it in the plane the bow leans in, an inner face running straight forward from the face's inner edge to
-  the glass line (`glass`, the windscreen a little forward of the bow) and closing up to the glass there, with a
-  row of domed bolt heads `along` its run facing into the cockpit, both legs carried down to WL `foot`; the
-  canopy's bow frame lies on its face while the canopy is shut;
+- `arch`: the windscreen's arch inside its aft edge (`bow`, foot to foot): a face hanging from the bow square to it
+  in the plane the bow leans in, `depth` in on the legs and `crown` face depth at the crown (between the two over
+  `crown` face blend), an inner face running forward from the face's inner edge, on the legs to the glass line
+  (`glass`, the windscreen a little forward of the bow) and at the crown `crown` run forward of the bow (between the
+  two over `crown` blend), its forward corner as deep under the glass as the face on the legs and `crown` depth
+  under it at the crown, and closing up to the glass there, with a row of domed bolt heads `along` its run facing into the cockpit, both
+  legs carried down to WL `foot`; the canopy's bow frame lies on its face while the canopy is shut;
 - `glareshield` (its top stopping on the windscreen's base at FS `end` each side, so the corner by the arch's
   foot stays open), `hud` (its posts, its glass, and its video `camera` lying across on its clamp, the camera's
   corners and rims written to the points file (`cockpit.camera`): the engine cuts their outline on the screen out of

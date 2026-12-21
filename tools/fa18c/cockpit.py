@@ -2773,41 +2773,51 @@ def wound(rings, path):
 
 def arch(c, spec):
 	# The windscreen's arch inside the bow (layout.panel arch): its aft face
-	# (`finish`) hanging `depth` in inward from the bow, square to the bow's
-	# line in the plane the bow leans in, its inner face (`flange`) running
-	# forward from the face's inner edge along the glass, to the glass line
-	# (`glass`) as deep under the glass there where the arch's inward runs
-	# level (the legs), and where it points down (the crown) `crown` run
-	# inches forward of the bow along the glass, `crown` depth under it,
-	# between the two over `crown` blend (the inward's downward share), and
-	# closing up to just inside the glass there, each leg carried straight
-	# down to WL `foot` in the rail; and a row of domed bolt heads on the
-	# inner face `along` its run from the face, from foot to foot. The
-	# canopy's bow frame lies on its face while the canopy is shut (bow())
+	# (`finish`) hanging inward from the bow, square to the bow's line in the
+	# plane the bow leans in, `depth` in where the arch's inward runs level
+	# (the legs) and `crown` face depth in where it points straight down (the
+	# crown), between the two over `crown` face blend (the inward's downward
+	# share); its inner face (`flange`) running forward from the face's inner
+	# edge along the glass, on the legs to the glass line (`glass`), at the
+	# crown `crown` run inches forward of the bow along the glass, between
+	# the two over `crown` blend, its forward corner as deep under the glass
+	# as the face on the legs and `crown` depth under it at the crown, rising
+	# toward it with the face's depth, and closing up to just inside the
+	# glass there, each leg carried straight down to WL `foot` in the rail;
+	# and a row of domed bolt heads on the inner face `along` its run from
+	# the face, from foot to foot. The canopy's bow frame lies on its face
+	# while the canopy is shut (bow())
 	bow, glass, ends, lean, inwards = bowline(spec)
 	depth, inset, sunk = spec["depth"] * INCH, spec["inset"] * INCH, 0.06 * INCH
 	crown = spec["crown"]
-	under, reach, (level, down) = crown["depth"] * INCH, crown["run"] * INCH, crown["blend"]
-	if not 2 * inset < under <= depth:
-		raise ValueError(f"the arch's inner face reaches {crown['depth']} in under the glass at the crown: it must lie between twice the inset and the depth")
+	hang, under, reach, (level, down), (top, bottom) = crown["face"]["depth"] * INCH, crown["depth"] * INCH, crown["run"] * INCH, crown["blend"], crown["face"]["blend"]
+	if not 2 * inset < hang:
+		raise ValueError(f"the arch's face hangs {crown['face']['depth']} in from the bow at the crown: it must hang deeper than twice the inset")
+	if not 2 * inset < under <= hang:
+		raise ValueError(f"the arch's inner face reaches {crown['depth']} in under the glass at the crown: it must lie between twice the inset and the face's depth there")
 	if not 0 < crown["run"]:
 		raise ValueError(f"the arch's inner face runs {crown['run']} in forward of the bow at the crown: it must run forward")
+	for name, (start, end) in (("", (level, down)), (" face", (top, bottom))):
+		if not 0 <= start < end <= 1:
+			raise ValueError(f"the arch's crown{name} blend runs from {start} to {end} of the inward's downward share: it must rise within 0 to 1")
 	faces, flanges, row = [], [], []
 	for i, p in enumerate(bow):
 		inward = inwards[i]
-		outer, inner = p + inward * inset, p + inward * depth
+		share = min(max((-inward.z - level) / (down - level), 0.0), 1.0)
+		hung = min(max((-inward.z - top) / (bottom - top), 0.0), 1.0)
+		deep = depth + (hang - depth) * hung
+		outer, inner = p + inward * inset, p + inward * deep
 		faces.append([outer, inner, inner - lean * sunk, outer - lean * sunk])
 		# the inner face's solid starts just forward of the face's slab, so the
 		# two never share a face the exporter would take for a duplicate; seen
 		# from the seat its inner side, running forward, shows past the face's
 		# inner edge
 		back = lean * (sunk + 0.01 * INCH)
-		share = min(max((-inward.z - level) / (down - level), 0.0), 1.0)
 		# where the glass begins: the glass line on the legs, `crown` run
 		# forward of the bow at the crown, along the line between them
 		along = glass[i] - p
 		front = p + along * (1.0 + (reach / along.length - 1.0) * share)
-		ahead = front + inward * (depth + (under - depth) * share)
+		ahead = front + inward * (deep - (hang - under) * hung)
 		flanges.append([outer + inward * (2 * inset) - back, inner - back, ahead, front + inward * (2 * inset)])
 		row.append((inner - back).lerp(ahead, spec["bolts"]["along"]))
 	c.piece("cockpit", loft(wound(faces, bow)), finish=spec["finish"])

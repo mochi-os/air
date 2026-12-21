@@ -305,10 +305,11 @@ LAYOUT = {"modules": {"trial": {"corners": [[208, 140, -3], [208, 140, 3], [212,
 			"cable": {"from": 369.0, "radius": 0.2, "finish": "knob", "grommets": {"pitch": 1.5, "radius": 0.28, "length": 0.3}}}},
 	# a windscreen arch well clear of the rest: its bow in the plane of FS 350
 	# from its feet (WL 200, BL -10 and 10) over its top (WL 210), the glass
-	# line 2 in forward of it, its legs run down to WL 196
+	# line 2 in forward of it, its legs run down to WL 196, its face deeper at
+	# the crown than on the legs over a narrower blend than its inner face's run
 	"arch": {"bow": [[350, 200, -10], [350, 205, -9], [350, 208.5, -6], [350, 210, 0], [350, 208.5, 6], [350, 205, 9], [350, 200, 10]],
 		"glass": [[348, 200, -10], [348, 205, -9], [348, 208.5, -6], [348, 210, 0], [348, 208.5, 6], [348, 205, 9], [348, 200, 10]],
-		"depth": 0.7, "foot": 196, "inset": 0.03, "crown": {"depth": 0.2, "run": 1.0, "blend": [0.3, 0.8]}, "finish": "grey", "flange": "black",
+		"depth": 0.7, "foot": 196, "inset": 0.03, "crown": {"face": {"depth": 1.2, "blend": [0.95, 1.0]}, "depth": 0.2, "run": 1.0, "blend": [0.3, 0.8]}, "finish": "grey", "flange": "black",
 		"bolts": {"pitch": 1.8, "along": 0.75, "diameter": 0.28, "height": 0.08, "finish": "cap"}},
 	"pedals": {"plate": [380, 50, 5.5], "size": [4.5, 6.5], "thickness": 0.6, "lean": 25, "travel": 3, "pivot": [370, 59], "arm": 0.4, "ribs": 5, "reach": 4, "brake": 7},
 	# a glareshield, a face of the panel and a HUD, each well clear of the rest:
@@ -913,22 +914,37 @@ class PanelTest(unittest.TestCase):
 		def colours(found):
 			return {image.getpixel((int(uvs[k][0] * image.width), int(uvs[k][1] * image.height))) for k in found}
 		grey, black, cap = (130, 135, 140), (40, 41, 42), (200, 201, 202)
-		# the face from just inside the bow 0.7 in inward, its aft side on the
-		# bow's plane, 0.06 in thick; the inner face from 0.01 in forward of it
-		# forward along the glass, on the legs (where the inward runs level;
-		# its forward corner meets the foot 0.017 in up) to the glass line 0.7
-		# in inside it, and at the crown (where it points down) 1 in forward
-		# of the bow, halfway to the glass line, 0.2 in inside, closing to
-		# 0.06 in inside the glass; both carried down to WL 196, fixed
-		for point, finish in (((350, 209.97, 0), grey), ((350, 209.3, 0), grey), ((349.94, 209.3, 0), grey), ((349.93, 209.3, 0), black), ((349, 209.8, 0), black),
+		# the face from just inside the bow inward, 0.7 in on the legs (where
+		# the inward runs level) and 1.2 in at the crown (where it points
+		# down), its aft side on the bow's plane, 0.06 in thick; the inner face
+		# from 0.01 in forward of it forward along the glass, on the legs (the
+		# face's inner edge and the inner face's forward corner meet the foot
+		# 0.017 in up) to the glass line 0.7 in inside it, and at the crown 1
+		# in forward of the bow, halfway to the glass line, 0.2 in inside,
+		# closing to 0.06 in inside the glass; both carried down to WL 196,
+		# fixed
+		for point, finish in (((350, 209.97, 0), grey), ((350, 208.8, 0), grey), ((349.94, 208.8, 0), grey), ((349.93, 208.8, 0), black), ((349, 209.8, 0), black),
 				((349, 209.94, 0), black), ((349.93, 209.91, 0), black),
-				((350, 196, -9.97), grey), ((350, 196, 9.97), grey), ((348, 196, -9.94), black), ((348, 196, 9.94), black),
+				((350, 196, -9.97), grey), ((350, 196, 9.97), grey), ((350, 196.017, -9.3), grey), ((350, 196.017, 9.3), grey), ((348, 196, -9.94), black), ((348, 196, 9.94), black),
 				((348, 196.017, -9.3), black), ((348, 196.017, 9.3), black)):
 			found = self.near(positions, seat(*point))
 			self.assertTrue(found, f"the arch at {point}")
 			self.assertIn(finish, colours(found), f"the arch's finish at {point}")
 			self.assertEqual({bone(k) for k in found}, {"fixed"}, f"the arch at {point} fixed")
 		self.assertFalse(self.near(positions, seat(349, 209.3, 0)) or self.near(positions, seat(348, 209.3, 0)), "the inner face as deep under the glass at the crown as on the legs")
+		# at the bow's point at BL -6, where the inward points down too little
+		# for the face's blend but enough for the run's: the face 0.7 in deep
+		# as on the legs, the inner face's forward corner the crown's 1 in
+		# forward of the bow (halfway to the glass line) and as deep as the face
+		bow, glass = (seat(*q) for q in ((350, 208.5, -6), (348, 208.5, -6)))
+		outer = [positions[k] for k in range(len(positions)) if abs(math.dist(positions[k], bow) - 0.03 * INCH) < 1e-5 and abs(positions[k][0] - bow[0]) < 1e-5]
+		self.assertEqual(len({tuple(round(v, 6) for v in q) for q in outer}), 1, "the face's outer edge at BL -6")
+		inward = [(a - b) / (0.03 * INCH) for a, b in zip(outer[0], bow)]
+		for point, finish, what in (([b + u * 0.7 * INCH for b, u in zip(bow, inward)], grey, "the face 0.7 in deep at BL -6"),
+				([b + (g - b) / 2 + u * 0.7 * INCH for b, g, u in zip(bow, glass, inward)], black, "the inner face's forward corner 1 in forward, 0.7 in deep at BL -6")):
+			found = self.near(positions, point)
+			self.assertTrue(found, what)
+			self.assertIn(finish, colours(found), what)
 		self.assertFalse(self.near(positions, seat(348, 209.94, 0)), "the inner face running on to the glass line at the crown")
 		inside = lambda p: 347.5 < 456 - p[0] / INCH < 350.5 and 195 < p[1] / INCH + 105 < 211 and abs(p[2] / INCH) < 11
 		region = [t for t in triangles if all(inside(positions[i]) for i in t)]
@@ -947,7 +963,7 @@ class PanelTest(unittest.TestCase):
 		# inner face three quarters of its run forward from the face (on the
 		# legs FS 349.93 to 348: FS 348.4825; at the crown to 349: FS
 		# 349.2325), facing into the cockpit, so their heads lie across the
-		# jet's length (tilted at the crown with the inner face, rising 0.5 in
+		# jet's length (tilted at the crown with the inner face, rising 1 in
 		# over its 0.93 in), in the bolts' finish, 1.8 in apart along it and
 		# centred between the feet (joined by position: the exporter splits a
 		# vertex where its faces' normals differ)
@@ -2223,10 +2239,19 @@ class RefusedTest(unittest.TestCase):
 		arch["foot"] = arch["glass"][0][1]
 		self.assertIn("the arch's bow line repeats its point [350, 200, -10] (its points 0 and 1", self.refused("foot", "arch", arch))
 
-	def test_an_arch_whose_inner_face_closes_on_the_glass_or_runs_aft_at_the_crown_is_refused(self):
+	def test_an_arch_whose_face_or_inner_face_closes_on_the_glass_or_runs_aft_at_the_crown_is_refused(self):
 		arch = json.loads(json.dumps(LAYOUT["arch"]))
 		arch["crown"]["depth"] = 0.05
 		self.assertIn("the arch's inner face reaches 0.05 in under the glass at the crown", self.refused("under", "arch", arch))
+		arch = json.loads(json.dumps(LAYOUT["arch"]))
+		arch["crown"]["depth"] = 1.3
+		self.assertIn("the arch's inner face reaches 1.3 in under the glass at the crown: it must lie between twice the inset and the face's depth there", self.refused("deeper", "arch", arch))
+		arch = json.loads(json.dumps(LAYOUT["arch"]))
+		arch["crown"]["face"]["depth"] = 0.05
+		self.assertIn("the arch's face hangs 0.05 in from the bow at the crown", self.refused("face", "arch", arch))
+		arch = json.loads(json.dumps(LAYOUT["arch"]))
+		arch["crown"]["face"]["blend"] = [0.9, 0.8]
+		self.assertIn("the arch's crown face blend runs from 0.9 to 0.8 of the inward's downward share", self.refused("blend", "arch", arch))
 		arch = json.loads(json.dumps(LAYOUT["arch"]))
 		arch["crown"]["run"] = 0
 		self.assertIn("the arch's inner face runs 0 in forward of the bow at the crown", self.refused("run", "arch", arch))
