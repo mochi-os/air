@@ -131,6 +131,7 @@ import { CLOUD_ICONS, START_ICONS, TOD_ICONS } from './menu-icons'
 import {
   type Choice,
   MenuDialog,
+  MenuPage,
   Segmented,
   SliderRow,
   SplitRow,
@@ -1465,10 +1466,10 @@ function ServerFlow({
 }
 
 // Whether the developers may read this player's flight recordings: beside the
-// create flight dialog's Fly button and in a match's loadout dialog until the
-// player has set it, and from then on only in the general settings. Unset
-// reads as allowed. Judged once per opening, as each dialog mounts its
-// content afresh, so the switch stays put while it is flipped.
+// fly page's Fly button and in a match's loadout dialog until the player has
+// set it, and from then on only in the general settings. Unset reads as
+// allowed. Judged once per opening, as each page and dialog mounts its content
+// afresh, so the switch stays put while it is flipped.
 function SharingSwitch({
   sharing,
   onChange,
@@ -1516,8 +1517,10 @@ function MissionPanel({
     if (anyCheat) setCheatsOpen(true)
   }, [anyCheat])
 
+  // Where the flight starts and its conditions on the left, the aircraft's
+  // loadout on the right, the wider column.
   return (
-    <div className='space-y-6 sm:grid sm:grid-cols-2 sm:space-y-0 sm:gap-x-6'>
+    <div className='space-y-6 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-x-10 lg:space-y-0'>
       <div className='space-y-4'>
         <section>
           <div className='space-y-3'>
@@ -1720,6 +1723,9 @@ export function MissionSetup({
   onChange,
   tab,
   onTabChange,
+  page,
+  onPage,
+  onBack,
   onStart,
   onJoin,
 }: {
@@ -1728,13 +1734,21 @@ export function MissionSetup({
   onChange: (config: MissionConfig) => void
   tab: string
   onTabChange: (tab: string) => void
+  page: MissionConfig['task'] | null // the fly page showing, for its address's task (/free, /joust)
+  onPage: (task: MissionConfig['task']) => void // go to a task's fly page
+  onBack: () => void // leave it for the menu
   onStart: () => void
   onJoin: (join: Join) => void
 }) {
+  // The fly page's task is its address's: a reload or a bookmark of /joust
+  // shows the joust whatever was saved last, and a change there, or Fly,
+  // saves it.
+  const current =
+    page && config.task !== page ? { ...config, task: page } : config
   const set = <K extends keyof MissionConfig>(
     key: K,
     value: MissionConfig[K]
-  ) => onChange({ ...config, [key]: value })
+  ) => onChange({ ...current, [key]: value })
 
   const cheats = useRef<Record<string, boolean>>({})
   cheats.current = { ...((config.cheats as Record<string, boolean>) ?? {}) }
@@ -1747,11 +1761,11 @@ export function MissionSetup({
   const [dialog, setDialog] = useState<string | null>(
     bookmarked(window.location.search) ? 'server' : null
   )
-  // A task's tile opens the create flight dialog on that task, saved as the
-  // player's task only when it changes.
+  // A task's tile opens that task's fly page, saved as the player's task only
+  // when it changes.
   const begin = (task: MissionConfig['task']) => {
     if (config.task !== task) set('task', task)
-    setDialog('mission')
+    onPage(task)
   }
   const { t } = useLingui()
   const [verdict] = useState(() => diagnose())
@@ -1813,8 +1827,8 @@ export function MissionSetup({
             </div>
           )}
 
-          {/* Every flight starts at its task's tile, through the create flight
-              dialog: the menu never launches one unseen. */}
+          {/* Every flight starts at its task's tile, through the fly page: the
+              menu never launches one unseen. */}
           <div className='grid grid-cols-2 gap-3'>
             <Tile
               icon={Plane}
@@ -1852,18 +1866,16 @@ export function MissionSetup({
         </div>
       </div>
 
-      <MenuDialog
-        open={dialog === 'mission'}
-        onClose={close}
+      <MenuPage
+        open={!!page}
+        onClose={onBack}
         title={
-          config.task === 'joust' ? (
+          page === 'joust' ? (
             <Trans>Joust against bot</Trans>
           ) : (
             <Trans>Free flight</Trans>
           )
         }
-        wide
-        steady
         footer={
           <div className='flex items-center gap-4'>
             <SharingSwitch
@@ -1876,9 +1888,8 @@ export function MissionSetup({
                 // Flying with the switch shown answers it as shown: allowed
                 // unless turned off. Saved, so it shows on the first flight
                 // only.
-                const flown = answered(config)
+                const flown = answered(current)
                 if (flown !== config) onChange(flown)
-                close()
                 onStart()
               }}
             >
@@ -1889,13 +1900,13 @@ export function MissionSetup({
         }
       >
         <MissionPanel
-          config={config}
+          config={current}
           settled={settled}
           set={set}
           setCheat={setCheat}
           onChange={onChange}
         />
-      </MenuDialog>
+      </MenuPage>
 
       <FeedbackDialog open={dialog === 'feedback'} onClose={close} />
 

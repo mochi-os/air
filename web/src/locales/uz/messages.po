@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "O‘qlarni kalibrlash va tayinlash"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Orqaga"
@@ -2620,6 +2621,11 @@ msgstr "Shassi"
 msgid "Large"
 msgstr "Katta"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "lazer"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "kech"
@@ -3819,6 +3825,10 @@ msgstr "Moslik {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Moslik {relevance}, qiziqish {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Qayta yuklash"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "Yuklab olish toʻxtadi"
 msgid "The flight model didn't start: {detail}"
 msgstr "Parvoz modeli ishga tushmadi: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "O'yinni yuklab bo'lmadi. Qayta urinish uchun sahifani qayta yuklang."
@@ -4586,7 +4596,7 @@ msgstr "O'yinni yuklab bo'lmadi. Qayta urinish uchun sahifani qayta yuklang."
 msgid "The microphone request was not answered"
 msgstr "Mikrofon so‘roviga javob berilmadi"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Missiya to'xtadi."
 
@@ -4617,6 +4627,10 @@ msgstr "Dunyo serverida yana bir oʻyin uchun joy yoʻq"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Dunyo serveri oʻqib boʻlmaydigan javob yubordi"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Bu ilova yangilandi. Yangi versiyani olish uchun qayta yuklang."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

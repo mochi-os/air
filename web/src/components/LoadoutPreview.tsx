@@ -101,9 +101,13 @@ function extent(
     const idx = mesh.geometry.index
     const total = idx ? idx.count : pos.count
     const stride = Math.max(1, Math.floor(total / 1500))
+    // The world matrix updated above, read once: localToWorld recomputes it
+    // from every parent on each call, which over the jet's hundreds of meshes
+    // took seconds.
+    const world = mesh.matrixWorld
     for (let k = 0; k < total; k += stride) {
       v.fromBufferAttribute(pos, idx ? idx.getX(k) : k)
-      mesh.localToWorld(v).project(camera)
+      v.applyMatrix4(world).project(camera)
       if (Math.abs(v.x) > widest) widest = Math.abs(v.x)
       if (v.y < low) low = v.y
       if (v.y > high) high = v.y
@@ -132,6 +136,11 @@ const FULLEST = normalize({
   9: { fixture: 'rail', stores: ['9m'] },
 })
 
+// framed keeps where frame put the camera for each panel shape, for the
+// session: it frames the same jet in the same fullest loadout every time, so
+// a later opening takes the camera from here without the passes.
+const framed = new Map<number, { position: THREE.Vector3; target: THREE.Vector3 }>()
+
 // frame zooms the head-on camera so the dressed jet fills the panel: a
 // bounding-box fit seeds the distance, then projected-geometry passes settle
 // zoom and vertical centring (each correction changes what it corrected, so it
@@ -142,6 +151,13 @@ function frame(
   wrap: THREE.Group,
   aspect: number
 ): void {
+  const shape = Math.round(aspect * 100) // to the hundredth: the box's pixels round
+  const kept = framed.get(shape)
+  if (kept) {
+    camera.position.copy(kept.position)
+    camera.lookAt(kept.target)
+    return
+  }
   const box = new THREE.Box3().setFromObject(wrap)
   const centre = box.getCenter(new THREE.Vector3())
   const size = box.getSize(new THREE.Vector3())
@@ -165,6 +181,10 @@ function frame(
     distance *= fill / 0.93
     aim()
   }
+  framed.set(shape, {
+    position: camera.position.clone(),
+    target: new THREE.Vector3(centre.x, level, centre.z),
+  })
 }
 
 export function LoadoutPreview({

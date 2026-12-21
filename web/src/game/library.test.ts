@@ -186,7 +186,7 @@ describe('the wiring', () => {
     readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
   const engine = read('./engine.ts')
   const preview = read('../components/LoadoutPreview.tsx')
-  const index = read('../routes/index.tsx')
+  const index = read('../routes/_game.tsx')
   const preload = read('./preload.ts')
   const loader = read('./model.ts')
 

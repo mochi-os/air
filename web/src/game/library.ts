@@ -76,8 +76,9 @@ export function model(
 }
 
 // WARM is what every match needs, in the order the menu parses it: the jet
-// first, then what hangs on it.
-export const WARM = [fa18c_model_url, fa18c_cockpit_url, aim9m_model_url, amraam_model_url]
+// and what hangs on it first, which the loadout preview draws, then the
+// cockpit, far the largest.
+export const WARM = [fa18c_model_url, aim9m_model_url, amraam_model_url, fa18c_cockpit_url]
 
 // warm parses the listed models in order, each when the browser is idle, on
 // one hidden renderer released once the last is in. Idempotent: the menu

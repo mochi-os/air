@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "ການປັບທຽບ ແລະການກຳນົດແກນ"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "ກັບຄືນ"
@@ -2620,6 +2621,11 @@ msgstr "ລໍ້ລົງຈອດ"
 msgid "Large"
 msgstr "ໃຫຍ່"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "ເລເຊີ"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "ຊ້າ"
@@ -3819,6 +3825,10 @@ msgstr "ຄວາມກ່ຽວຂ້ອງ {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "ຄວາມກ່ຽວຂ້ອງ {relevance}, ຄວາມສົນໃຈ {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "ໂຫຼດໃໝ່"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "ການດາວໂຫຼດຢຸດແລ້ວ"
 msgid "The flight model didn't start: {detail}"
 msgstr "ແບບຈຳລອງການບິນບໍ່ໄດ້ເລີ່ມ: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "ບໍ່ສາມາດໂຫຼດເກມໄດ້. ໂຫຼດໜ້ານີ້ຄືນໃໝ່ເພື່ອລອງອີກຄັ້ງ."
@@ -4586,7 +4596,7 @@ msgstr "ບໍ່ສາມາດໂຫຼດເກມໄດ້. ໂຫຼດໜ�
 msgid "The microphone request was not answered"
 msgstr "ຄຳຮ້ອງຂໍໄມໂຄຣໂຟນບໍ່ໄດ້ຮັບການຕອບ"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "ພາລະກິດຢຸດແລ້ວ."
 
@@ -4617,6 +4627,10 @@ msgstr "ເຊີບເວີໂລກບໍ່ມີບ່ອນສຳລັບ
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "ເຊີບເວີໂລກສົ່ງຄຳຕອບທີ່ອ່ານບໍ່ໄດ້"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "ແອັບນີ້ໄດ້ຮັບການອັບເດດແລ້ວ. ໂຫຼດຄືນໃໝ່ເພື່ອຮັບເວີຊັນໃໝ່."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Hiệu chỉnh và gán trục"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Quay lại"
@@ -2620,6 +2621,11 @@ msgstr "Càng đáp"
 msgid "Large"
 msgstr "Lớn"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "laser"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "muộn"
@@ -3819,6 +3825,10 @@ msgstr "Mức liên quan {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Mức liên quan {relevance}, mức quan tâm {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Tải lại"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "Quá trình tải xuống đã dừng"
 msgid "The flight model didn't start: {detail}"
 msgstr "Mô hình bay không khởi động được: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "Không thể tải trò chơi. Tải lại trang để thử lại."
@@ -4586,7 +4596,7 @@ msgstr "Không thể tải trò chơi. Tải lại trang để thử lại."
 msgid "The microphone request was not answered"
 msgstr "Yêu cầu micrô không được trả lời"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Nhiệm vụ đã dừng."
 
@@ -4617,6 +4627,10 @@ msgstr "Máy chủ thế giới không còn chỗ cho trận đấu khác"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Máy chủ thế giới gửi phản hồi không đọc được"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Ứng dụng này đã được cập nhật. Tải lại để nhận phiên bản mới."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

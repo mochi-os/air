@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "අක්ෂ ක්‍රමාංකනය සහ සිතියම්ගත කිරීම"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "ආපසු"
@@ -2620,6 +2621,11 @@ msgstr "ගොඩබෑම් ගියරය"
 msgid "Large"
 msgstr "විශාල"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "ලේසර්"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "ප්‍රමාද"
@@ -3819,6 +3825,10 @@ msgstr "අදාළත්වය {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "අදාළත්වය {relevance}, උනන්දුව {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "නැවත පූරණය කරන්න"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "බාගත කිරීම නතර විය"
 msgid "The flight model didn't start: {detail}"
 msgstr "පියාසර ආකෘතිය ආරම්භ නොවීය: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "ක්‍රීඩාව පූරණය කළ නොහැකි විය. නැවත උත්සාහ කිරීමට පිටුව නැවත පූරණය කරන්න."
@@ -4586,7 +4596,7 @@ msgstr "ක්‍රීඩාව පූරණය කළ නොහැකි ව�
 msgid "The microphone request was not answered"
 msgstr "මයික්‍රොෆෝන ඉල්ලීමට පිළිතුරු ලැබුණේ නැත"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "මෙහෙයුම නතර විය."
 
@@ -4617,6 +4627,10 @@ msgstr "ලෝක සර්වරයේ තවත් තරගයකට ඉඩ �
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "ලෝක සර්වරය කියවිය නොහැකි පිළිතුරක් එව්වේය"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "මෙම යෙදුම යාවත්කාලීන කර ඇත. නව අනුවාදය ලබා ගැනීමට නැවත පූරණය කරන්න."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

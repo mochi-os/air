@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "অক্ষ ক্যালিব্রেশন ও ম্যাপিং"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "ফিরে যান"
@@ -2620,6 +2621,11 @@ msgstr "ল্যান্ডিং গিয়ার"
 msgid "Large"
 msgstr "বড়"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "লেজার"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "দেরি"
@@ -3819,6 +3825,10 @@ msgstr "প্রাসঙ্গিকতা {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "প্রাসঙ্গিকতা {relevance}, আগ্রহ {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "পুনরায় লোড করুন"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "ডাউনলোড থেমে গেছে"
 msgid "The flight model didn't start: {detail}"
 msgstr "উড়ান মডেল চালু হয়নি: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "গেমটি লোড করা যায়নি। আবার চেষ্টা করতে পৃষ্ঠাটি পুনরায় লোড করুন।"
@@ -4586,7 +4596,7 @@ msgstr "গেমটি লোড করা যায়নি। আবার �
 msgid "The microphone request was not answered"
 msgstr "মাইক্রোফোন অনুরোধের উত্তর দেওয়া হয়নি"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "মিশন থেমে গেছে।"
 
@@ -4617,6 +4627,10 @@ msgstr "ওয়ার্ল্ড সার্ভারে আরেকটি 
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "ওয়ার্ল্ড সার্ভার এমন উত্তর পাঠিয়েছে যা পড়া যায়নি"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "এই অ্যাপটি হালনাগাদ করা হয়েছে। নতুন সংস্করণ পেতে পুনরায় লোড করুন।"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

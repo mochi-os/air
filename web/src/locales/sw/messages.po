@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Urekebishaji na upangaji wa mihimili"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Rudi"
@@ -2620,6 +2621,11 @@ msgstr "Gia ya kutua"
 msgid "Large"
 msgstr "Kubwa"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "leza"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "kuchelewa"
@@ -3819,6 +3825,10 @@ msgstr "Umuhimu {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Umuhimu {relevance}, shauku {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Pakia upya"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "Upakuaji umesimama"
 msgid "The flight model didn't start: {detail}"
 msgstr "Modeli ya urukaji haikuanza: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "Mchezo haukuweza kupakiwa. Pakia upya ukurasa ili kujaribu tena."
@@ -4586,7 +4596,7 @@ msgstr "Mchezo haukuweza kupakiwa. Pakia upya ukurasa ili kujaribu tena."
 msgid "The microphone request was not answered"
 msgstr "Ombi la maikrofoni halikujibiwa"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Misheni ilisimama."
 
@@ -4617,6 +4627,10 @@ msgstr "Seva ya dunia haina nafasi ya mechi nyingine"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Seva ya dunia ilituma jibu lisiloweza kusomwa"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Programu hii imesasishwa. Pakia upya ili kupata toleo jipya."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

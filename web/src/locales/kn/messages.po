@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "ಅಕ್ಷ ಕ್ಯಾಲಿಬ್ರೇಶನ್ ಮತ್ತು ಮ್ಯಾಪಿಂಗ್"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "ಹಿಂದೆ"
@@ -2620,6 +2621,11 @@ msgstr "ಲ್ಯಾಂಡಿಂಗ್ ಗೇರ್"
 msgid "Large"
 msgstr "ದೊಡ್ಡದು"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "ಲೇಸರ್"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "ತಡ"
@@ -3819,6 +3825,10 @@ msgstr "ಪ್ರಸ್ತುತತೆ {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "ಪ್ರಸ್ತುತತೆ {relevance}, ಆಸಕ್ತಿ {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "ಮರುಲೋಡ್ ಮಾಡಿ"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "ಡೌನ್‌ಲೋಡ್ ನಿಂತುಹೋಯಿತು"
 msgid "The flight model didn't start: {detail}"
 msgstr "ಹಾರಾಟ ಮಾದರಿ ಪ್ರಾರಂಭವಾಗಲಿಲ್ಲ: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "ಆಟವನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು ಪುಟವನ್ನು ಮರುಲೋಡ್ ಮಾಡಿ."
@@ -4586,7 +4596,7 @@ msgstr "ಆಟವನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. �
 msgid "The microphone request was not answered"
 msgstr "ಮೈಕ್ರೊಫೋನ್ ವಿನಂತಿಗೆ ಉತ್ತರ ಸಿಗಲಿಲ್ಲ"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "ಮಿಷನ್ ನಿಂತುಹೋಯಿತು."
 
@@ -4617,6 +4627,10 @@ msgstr "ವರ್ಲ್ಡ್ ಸರ್ವರ್‌ನಲ್ಲಿ ಮತ್ತ�
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "ವರ್ಲ್ಡ್ ಸರ್ವರ್ ಓದಲಾಗದ ಉತ್ತರವನ್ನು ಕಳುಹಿಸಿದೆ"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "ಈ ಆ್ಯಪ್ ಅನ್ನು ನವೀಕರಿಸಲಾಗಿದೆ. ಹೊಸ ಆವೃತ್ತಿಯನ್ನು ಪಡೆಯಲು ಮರುಲೋಡ್ ಮಾಡಿ."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Kalibrace a mapování os"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Zpět"
@@ -2620,6 +2621,11 @@ msgstr "Podvozek"
 msgid "Large"
 msgstr "Velké"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "laser"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "pozdě"
@@ -3819,6 +3825,10 @@ msgstr "Relevance {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Relevance {relevance}, zájem {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Načíst znovu"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "Stahování se zastavilo"
 msgid "The flight model didn't start: {detail}"
 msgstr "Letový model se nespustil: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "Hru se nepodařilo načíst. Zkuste to znovu obnovením stránky."
@@ -4586,7 +4596,7 @@ msgstr "Hru se nepodařilo načíst. Zkuste to znovu obnovením stránky."
 msgid "The microphone request was not answered"
 msgstr "Požadavek na mikrofon zůstal bez odpovědi"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Mise se zastavila."
 
@@ -4617,6 +4627,10 @@ msgstr "Server světa nemá místo pro další zápas"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Server světa poslal odpověď, kterou nebylo možné přečíst"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Tato aplikace byla aktualizována. Načtěte ji znovu a získáte novou verzi."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

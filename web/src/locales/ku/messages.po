@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Kalîbrasyon û tayînkirina tewereyan"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Vegere"
@@ -2620,6 +2621,11 @@ msgstr "Tekerên daketinê"
 msgid "Large"
 msgstr "Mezin"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "lazer"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "dereng"
@@ -3819,6 +3825,10 @@ msgstr "Peywendî {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Peywendî {relevance}, eleqe {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Ji nû ve bar bike"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "Daxistin rawestiya"
 msgid "The flight model didn't start: {detail}"
 msgstr "Modela firînê dest pê nekir: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "Lîstik nehat barkirin. Ji bo dîsa biceribînî rûpelê ji nû ve bar bike."
@@ -4586,7 +4596,7 @@ msgstr "Lîstik nehat barkirin. Ji bo dîsa biceribînî rûpelê ji nû ve bar 
 msgid "The microphone request was not answered"
 msgstr "Daxwaza mîkrofonê nehat bersivandin"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Mîsyon rawestiya."
 
@@ -4617,6 +4627,10 @@ msgstr "Li servera cîhanê ji bo maçeke din cih tune"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Servera cîhanê bersivek şand ku nehat xwendin"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Ev sepan hate nûkirin. Ji bo guhertoya nû bistînî ji nû ve bar bike."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

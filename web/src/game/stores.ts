@@ -78,7 +78,8 @@ export function points(fixture: string): number {
 // fin, whose blades open on a retarded release (DRAG RET), 82XT as the DCS
 // F/A-18C names a Mk 82 on a fin of that kind. gbu38, gbu32 and gbu31 are the
 // BLU-111, BLU-110 and BLU-117 with the JDAM kit, J-82, J-83 and J-84 as the
-// DCS F/A-18C names them. Only a match open to
+// DCS F/A-18C names them; gbu12 the BLU-111 with the Paveway II laser kit,
+// 82LG, the guide's code for it. Only a match open to
 // air-to-ground grants them (granted). Mirrors world/games/air/stores.go
 // stores_ground. Its diameter in metres closes the BRU-32's sway braces onto
 // it (hang.ts braced): the flight catalogue's (world/games/air/aircraft/fa18c
@@ -87,11 +88,12 @@ export function points(fixture: string): number {
 // name and pounds are its setup label, the designation and its weight class:
 // `BLU-111 (500 lb)`, with `high drag` after the name of one whose tail can
 // retard it and its guidance after the weight of a guided one, `GBU-38 (500
-// lb, GPS)`.
-export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charge: number; diameter: number; name: string; pounds: number; guidance?: 'gps' }> = {
+// lb, GPS)`, `GBU-12 (500 lb, laser)`.
+export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charge: number; diameter: number; name: string; pounds: number; guidance?: 'gps' | 'laser' }> = {
   blu111: { mnemonic: '82LD', retard: false, charge: 89, diameter: 0.273, name: 'BLU-111', pounds: 500 },
   bsu86: { mnemonic: '82XT', retard: true, charge: 89, diameter: 0.273, name: 'BLU-111', pounds: 500 },
   gbu38: { mnemonic: 'J-82', retard: false, charge: 89, diameter: 0.273, name: 'GBU-38', pounds: 500, guidance: 'gps' },
+  gbu12: { mnemonic: '82LG', retard: false, charge: 89, diameter: 0.273, name: 'GBU-12', pounds: 500, guidance: 'laser' },
   blu110: { mnemonic: '83LD', retard: false, charge: 202, diameter: 0.356, name: 'BLU-110', pounds: 1000 },
   gbu32: { mnemonic: 'J-83', retard: false, charge: 202, diameter: 0.356, name: 'GBU-32', pounds: 1000, guidance: 'gps' },
   blu117: { mnemonic: '84LD', retard: false, charge: 409, diameter: 0.465, name: 'BLU-117', pounds: 2000 },
@@ -533,9 +535,9 @@ export interface Outcome {
 
 // FAMILIES orders a station's choices in the setup by kind, each under its
 // own heading where a station mixes kinds: the empty station first, then the
-// missiles, the fuel tanks and the air-to-ground stores, and last the rarely
+// missiles, the air-to-ground stores and the fuel tanks, and last the rarely
 // wanted empty pylons ('other').
-export const FAMILIES = ['', 'missiles', 'tanks', 'bombs', 'other']
+export const FAMILIES = ['', 'missiles', 'bombs', 'tanks', 'other']
 
 // family is the kind of store an outcome hangs: '' for an empty station,
 // 'other' for an empty pylon or twin launcher.

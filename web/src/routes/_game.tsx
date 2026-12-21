@@ -3,10 +3,17 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import {
+  createFileRoute,
+  useMatch,
+  useNavigate,
+  useRouter,
+} from '@tanstack/react-router'
 import { useLingui } from '@lingui/react/macro'
 import {
+  isInShell,
   LazyBoundary,
+  shellNavigateBack,
   shellSetTitle,
   toast,
   useShellImmersive,
@@ -97,6 +104,26 @@ function Index() {
   const [gameKey, setGameKey] = useState(0)
 
   const [tab, setTab] = useState<SetupTab>('general')
+
+  // The fly page is the menu at its task's own address, /free or /joust, so
+  // all stay this layout's and moving between them never remounts the game.
+  // Its Fly starts the flight inside the click and leaves the address where
+  // it is: a step back would reload the shell's frame, and the flight with it.
+  // So the page is there again when the flight ends.
+  const free = useMatch({ from: '/_game/free', shouldThrow: false })
+  const joust = useMatch({ from: '/_game/joust', shouldThrow: false })
+  const page = joust ? 'joust' : free ? 'free' : null
+  const navigate = useNavigate()
+  const router = useRouter()
+  // Back from the page as the log's Back goes: a step back where the page was
+  // reached from the menu, otherwise the menu in its place.
+  const back = () => {
+    const menu = () =>
+      void navigate({ to: '/', search: (prev) => prev, replace: true })
+    if (!router.history.canGoBack()) menu()
+    else if (isInShell()) shellNavigateBack(menu)
+    else router.history.back()
+  }
 
   const inFlight = started && !menuOpen
 
@@ -194,6 +221,14 @@ function Index() {
           onChange={setConfig}
           tab={tab}
           onTabChange={(t) => setTab(t as SetupTab)}
+          page={page}
+          onPage={(task) =>
+            void navigate({
+              to: task === 'joust' ? '/joust' : '/free',
+              search: (prev) => prev,
+            })
+          }
+          onBack={back}
           onStart={launch}
           onJoin={(info) => {
             setJoin(info)
@@ -207,7 +242,9 @@ function Index() {
   )
 }
 
-export const Route = createFileRoute('/')({
+// The menu and the game, under /, /free and /joust alike (_game.index.tsx,
+// _game.free.tsx and _game.joust.tsx).
+export const Route = createFileRoute('/_game')({
   component: Index,
   // Pass search through UNCHANGED: validateSearch strips anything it does not
   // return, and the engine reads ?developer / ?fly / ?start / ?view straight

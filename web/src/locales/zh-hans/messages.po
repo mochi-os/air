@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "轴校准与映射"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "返回"
@@ -2620,6 +2621,11 @@ msgstr "起落架"
 msgid "Large"
 msgstr "大"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "激光"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "延迟"
@@ -3819,6 +3825,10 @@ msgstr "相关性 {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "相关性 {relevance}，兴趣 {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "重新加载"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "下载已停止"
 msgid "The flight model didn't start: {detail}"
 msgstr "飞行模型未能启动：{detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "无法加载游戏。请重新加载页面以重试。"
@@ -4586,7 +4596,7 @@ msgstr "无法加载游戏。请重新加载页面以重试。"
 msgid "The microphone request was not answered"
 msgstr "麦克风请求未获回应"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "任务已停止。"
 
@@ -4617,6 +4627,10 @@ msgstr "世界服务器无法再容纳更多对局"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "世界服务器发送了无法读取的响应"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "此应用已更新。请重新加载以获取新版本。"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

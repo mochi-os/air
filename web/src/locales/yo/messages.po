@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Ìṣàtúnṣe àti ìpín axis"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Padà"
@@ -2620,6 +2621,11 @@ msgstr "Ẹsẹ̀ ìbalẹ̀"
 msgid "Large"
 msgstr "Tóbi"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "lésà"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "pẹ́"
@@ -3819,6 +3825,10 @@ msgstr "Ìbáramu {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Ìbáramu {relevance}, ìfẹ́ {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Tún ṣí"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "Ìgbàsílẹ̀ dúró"
 msgid "The flight model didn't start: {detail}"
 msgstr "Àwòṣe ìfòfò kò bẹ̀rẹ̀: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "Kò ṣeé gbé eré náà wọlé. Tún ojú ìwé náà gbé wọlé láti gbìyànjú lẹ́ẹ̀kan sí i."
@@ -4586,7 +4596,7 @@ msgstr "Kò ṣeé gbé eré náà wọlé. Tún ojú ìwé náà gbé wọlé l
 msgid "The microphone request was not answered"
 msgstr "A kò dáhùn ìbéèrè gbohùngbohùn náà"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Iṣẹ́ náà dúró."
 
@@ -4617,6 +4627,10 @@ msgstr "Olùpín ayé kò ní àyè fún ìdíje mìíràn"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Olùpín ayé fi ìdáhùn tí a kò lè kà ránṣẹ́"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "A ti ṣe àtúnṣe sí áàpù yìí. Tún un gbé wọlé láti gba ẹ̀yà tuntun."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

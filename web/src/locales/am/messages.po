@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "የዘንግ ማስተካከያ እና ምደባ"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "ተመለስ"
@@ -2620,6 +2621,11 @@ msgstr "ማረፊያ ማርሽ"
 msgid "Large"
 msgstr "ትልቅ"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "ሌዘር"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "ዘግይቷል"
@@ -3819,6 +3825,10 @@ msgstr "አግባብነት {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "አግባብነት {relevance}፣ ፍላጎት {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "እንደገና ጫን"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "ማውረዱ ቆሟል"
 msgid "The flight model didn't start: {detail}"
 msgstr "የበረራ ሞዴሉ አልጀመረም፦ {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "ጨዋታው ሊጫን አልቻለም። እንደገና ለመሞከር ገጹን ዳግም ይጫኑ።"
@@ -4586,7 +4596,7 @@ msgstr "ጨዋታው ሊጫን አልቻለም። እንደገና ለመሞከ�
 msgid "The microphone request was not answered"
 msgstr "የማይክሮፎን ጥያቄው መልስ አላገኘም"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "ተልእኮው ቆሟል። እንደገና ለመሞከር ገጹን ዳግም ይጫኑ።"
 
@@ -4617,6 +4627,10 @@ msgstr "የዓለም አገልጋዩ ለሌላ ግጥሚያ ቦታ የለውም"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "የዓለም አገልጋዩ ሊነበብ የማይችል መልስ ላከ"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "ይህ መተግበሪያ ተዘምኗል። አዲሱን ስሪት ለማግኘት ዳግም ይጫኑ።"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

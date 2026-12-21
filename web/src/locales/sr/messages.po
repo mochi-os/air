@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Калибрација и мапирање оса"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Назад"
@@ -2620,6 +2621,11 @@ msgstr "Стајни трап"
 msgid "Large"
 msgstr "Велико"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "ласер"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "касно"
@@ -3819,6 +3825,10 @@ msgstr "Релевантност {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Релевантност {relevance}, интересовање {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Поново учитај"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "Преузимање је стало"
 msgid "The flight model didn't start: {detail}"
 msgstr "Модел лета се није покренуо: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "Игра није могла да се учита. Поново учитајте страницу да бисте покушали поново."
@@ -4586,7 +4596,7 @@ msgstr "Игра није могла да се учита. Поново учит
 msgid "The microphone request was not answered"
 msgstr "На захтев за микрофон није одговорено"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Мисија је стала."
 
@@ -4617,6 +4627,10 @@ msgstr "Сервер света нема места за још један ме�
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Сервер света је послао одговор који није могао да се прочита"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Ова апликација је ажурирана. Поново учитајте да бисте добили нову верзију."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

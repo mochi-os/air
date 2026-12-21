@@ -792,7 +792,7 @@ describe('the cockpit pointer', () => {
     expect(source.match(/stage\.style\.cursor=/g)).toHaveLength(1)
     expect(source).toMatch(/if\(!warm_step\(\)\)\{ draw_loading\(\); __raf=requestAnimationFrame\(frame\); return; \}\n\t+loading=false; pacing\.reset\(\); pointer\.moved=-Infinity;/)
     expect(source).toMatch(/loading=!assets_ready\(\); loading_t0=performance\.now\(\); pointer\.moved=-Infinity;/)
-    const route = readFileSync(fileURLToPath(new URL('../routes/index.tsx', import.meta.url)), 'utf8')
+    const route = readFileSync(fileURLToPath(new URL('../routes/_game.tsx', import.meta.url)), 'utf8')
     expect(route).toContain("<Loading mode={join ? 'match' : 'flight'} />") // the loading page while the game's code loads
     const page = readFileSync(fileURLToPath(new URL('../components/Loading.tsx', import.meta.url)), 'utf8')
     expect(page).toContain("!moving && !failure && 'cursor-none'") // hides the pointer unless it moves, never over a failure's button

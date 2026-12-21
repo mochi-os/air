@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Kaalibreeshinii fi ramaddii siiqqee"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Duuba"
@@ -2620,6 +2621,11 @@ msgstr "Miilla qubannaa"
 msgid "Large"
 msgstr "Guddaa"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "leezarii"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "ture"
@@ -3819,6 +3825,10 @@ msgstr "Wal-simannaa {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Wal-simannaa {relevance}, fedhii {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Irra deebi'ii fe'i"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "Buufachuun dhaabbate"
 msgid "The flight model didn't start: {detail}"
 msgstr "Moodeelli balali'ii hin jalqabne: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "Taphichi fe'uu hin dandeenye. Irra deebi'anii yaaluuf fuula irra deebi'ii fe'i."
@@ -4586,7 +4596,7 @@ msgstr "Taphichi fe'uu hin dandeenye. Irra deebi'anii yaaluuf fuula irra deebi'i
 msgid "The microphone request was not answered"
 msgstr "Gaaffiin maayikroofoonii deebii hin arganne"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Ergamni dhaabbate."
 
@@ -4617,6 +4627,10 @@ msgstr "Serverii addunyaa irra dorgommii biraaf iddoon hin jiru"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Serveriin addunyaa deebii dubbifamuu hin dandeenye erge"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Appiin kun haaromfameera. Fooyya'iinsa haaraa argachuuf irra deebi'ii fe'i."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

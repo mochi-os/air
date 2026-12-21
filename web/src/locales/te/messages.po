@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "అక్షం క్రమాంకనం మరియు మ్యాపింగ్"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "వెనుకకు"
@@ -2620,6 +2621,11 @@ msgstr "ల్యాండింగ్ గేర్"
 msgid "Large"
 msgstr "పెద్దది"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "లేజర్"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "ఆలస్యం"
@@ -3819,6 +3825,10 @@ msgstr "ఔచిత్యం {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "ఔచిత్యం {relevance}, ఆసక్తి {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "మళ్లీ లోడ్ చేయండి"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "డౌన్‌లోడ్ ఆగిపోయింది"
 msgid "The flight model didn't start: {detail}"
 msgstr "ఫ్లైట్ మోడల్ ప్రారంభం కాలేదు: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "గేమ్‌ను లోడ్ చేయలేకపోయాం. మళ్లీ ప్రయత్నించడానికి పేజీని రీలోడ్ చేయండి."
@@ -4586,7 +4596,7 @@ msgstr "గేమ్‌ను లోడ్ చేయలేకపోయాం. �
 msgid "The microphone request was not answered"
 msgstr "మైక్రోఫోన్ అభ్యర్థనకు స్పందన లేదు"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "మిషన్ ఆగిపోయింది."
 
@@ -4617,6 +4627,10 @@ msgstr "వరల్డ్ సర్వర్‌లో మరో మ్యాచ
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "వరల్డ్ సర్వర్ చదవలేని సమాధానాన్ని పంపింది"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "ఈ యాప్ అప్‌డేట్ అయింది. కొత్త వెర్షన్ పొందడానికి రీలోడ్ చేయండి."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

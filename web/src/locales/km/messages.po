@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "ការក្រិតអ័ក្ស និងការផ្គូផ្គង"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "ត្រឡប់"
@@ -2620,6 +2621,11 @@ msgstr "កង់ចុះចត"
 msgid "Large"
 msgstr "ធំ"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "ឡាស៊ែរ"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "យឺត"
@@ -3819,6 +3825,10 @@ msgstr "ភាពពាក់ព័ន្ធ {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "ភាពពាក់ព័ន្ធ {relevance} ចំណាប់អារម្មណ៍ {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "ផ្ទុកឡើងវិញ"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "ការទាញយកបានឈប់"
 msgid "The flight model didn't start: {detail}"
 msgstr "គំរូការហោះហើរមិនបានចាប់ផ្ដើមទេ៖ {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "មិនអាចផ្ទុកហ្គេមបានទេ។ ផ្ទុកទំព័រឡើងវិញ ដើម្បីព្យាយាមម្ដងទៀត។"
@@ -4586,7 +4596,7 @@ msgstr "មិនអាចផ្ទុកហ្គេមបានទេ។ ផ�
 msgid "The microphone request was not answered"
 msgstr "សំណើមីក្រូហ្វូនមិនត្រូវបានឆ្លើយតបទេ"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "បេសកកម្មបានឈប់។"
 
@@ -4617,6 +4627,10 @@ msgstr "ម៉ាស៊ីនមេពិភពគ្មានកន្លែង
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "ម៉ាស៊ីនមេពិភពបានផ្ញើចម្លើយដែលមិនអាចអានបាន"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "កម្មវិធីនេះត្រូវបានធ្វើបច្ចុប្បន្នភាព។ ផ្ទុកឡើងវិញ ដើម្បីទទួលបានកំណែថ្មី។"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

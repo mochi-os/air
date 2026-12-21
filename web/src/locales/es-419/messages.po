@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Calibración y asignación de ejes"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Atrás"
@@ -2620,6 +2621,11 @@ msgstr "Tren de aterrizaje"
 msgid "Large"
 msgstr "Grande"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "láser"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "tarde"
@@ -3819,6 +3825,10 @@ msgstr "Relevancia {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Relevancia {relevance}, interés {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Recargar"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "La descarga se detuvo"
 msgid "The flight model didn't start: {detail}"
 msgstr "El modelo de vuelo no se inició: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "No se pudo cargar el juego. Recarga la página para volver a intentarlo."
@@ -4586,7 +4596,7 @@ msgstr "No se pudo cargar el juego. Recarga la página para volver a intentarlo.
 msgid "The microphone request was not answered"
 msgstr "La solicitud de micrófono no recibió respuesta"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "La misión se detuvo."
 
@@ -4617,6 +4627,10 @@ msgstr "El servidor de mundo no tiene lugar para otra partida"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "El servidor de mundo envió una respuesta que no se pudo leer"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Esta aplicación se actualizó. Recarga para obtener la nueva versión."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

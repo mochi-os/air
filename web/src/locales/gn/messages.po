@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Calibración ha mapeo eje rehegua"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Ejevy"
@@ -2620,6 +2621,11 @@ msgstr "Ñemboguejy ruéda"
 msgid "Large"
 msgstr "Tuicha"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "láser"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "tarde"
@@ -3819,6 +3825,10 @@ msgstr "Relevancia {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Relevancia {relevance}, interés {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "Emyanyhẽ jey"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "Pe ñemboguejy opyta"
 msgid "The flight model didn't start: {detail}"
 msgstr "Veve modelo noñepyrũi: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "Ndaikatúi oñemyanyhẽ ñembosarái. Emyanyhẽ jey kuatiarogue reha'ã jey hag̃ua."
@@ -4586,7 +4596,7 @@ msgstr "Ndaikatúi oñemyanyhẽ ñembosarái. Emyanyhẽ jey kuatiarogue reha'�
 msgid "The microphone request was not answered"
 msgstr "Micrófono jerure ndojehechái mbohovái"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Pe misión opyta."
 
@@ -4617,6 +4627,10 @@ msgstr "Mohendahavusu arapygua ndorekói tenda ambue partida-pe g̃uarã"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Mohendahavusu arapygua omondo mbohovái ndaikatúiva ojelee"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Ko aplicación oñembopyahúma. Emyanyhẽ jey reguereko hag̃ua versión pyahu."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

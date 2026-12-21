@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "کالیبراسیون و نگاشت محورها"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "بازگشت"
@@ -2620,6 +2621,11 @@ msgstr "ارابهٔ فرود"
 msgid "Large"
 msgstr "بزرگ"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "لیزر"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "دیر"
@@ -3819,6 +3825,10 @@ msgstr "ارتباط {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "ارتباط {relevance}، علاقه {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "بارگذاری دوباره"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "دانلود متوقف شد"
 msgid "The flight model didn't start: {detail}"
 msgstr "مدل پروازی راه‌اندازی نشد: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "بازی بارگیری نشد. برای تلاش دوباره صفحه را دوباره بارگیری کنید."
@@ -4586,7 +4596,7 @@ msgstr "بازی بارگیری نشد. برای تلاش دوباره صفحه 
 msgid "The microphone request was not answered"
 msgstr "درخواست میکروفون پاسخ داده نشد"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "مأموریت متوقف شد."
 
@@ -4617,6 +4627,10 @@ msgstr "سرور دنیا جایی برای مسابقهٔ دیگری ندارد
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "سرور دنیا پاسخی فرستاد که خوانده نشد"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "این برنامه به‌روزرسانی شده است. برای دریافت نسخه جدید دوباره بارگیری کنید."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."

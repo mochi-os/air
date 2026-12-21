@@ -607,6 +607,7 @@ msgid "Axis calibration and mapping"
 msgstr "Pag-calibrate at pag-map ng axis"
 
 #: ../../../lib/web/src/components/place-picker.tsx
+#: src/components/menu-parts.tsx
 #: src/routes/log.tsx
 msgid "Back"
 msgstr "Bumalik"
@@ -2620,6 +2621,11 @@ msgstr "Gulong sa paglapag"
 msgid "Large"
 msgstr "Malaki"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "laser"
+msgstr "laser"
+
 #: src/components/GameCanvas.tsx
 msgid "late"
 msgstr "huli"
@@ -3819,6 +3825,10 @@ msgstr "Kaugnayan {relevance}"
 msgid "Relevance {relevance}, interest {weight}"
 msgstr "Kaugnayan {relevance}, interes {weight}"
 
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "Reload"
+msgstr "I-reload"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Reminder"
@@ -4577,7 +4587,7 @@ msgstr "Huminto ang pag-download"
 msgid "The flight model didn't start: {detail}"
 msgstr "Hindi nagsimula ang modelo ng paglipad: {detail}"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 #: src/routes/log.tsx
 msgid "The game could not be loaded. Reload the page to try again."
 msgstr "Hindi ma-load ang laro. I-reload ang pahina para subukang muli."
@@ -4586,7 +4596,7 @@ msgstr "Hindi ma-load ang laro. I-reload ang pahina para subukang muli."
 msgid "The microphone request was not answered"
 msgstr "Hindi nasagot ang kahilingan sa mikropono"
 
-#: src/routes/index.tsx
+#: src/routes/_game.tsx
 msgid "The mission stopped."
 msgstr "Huminto ang misyon."
 
@@ -4617,6 +4627,10 @@ msgstr "Wala nang puwang sa world server para sa isa pang match"
 #: src/components/Multiplayer.tsx
 msgid "The world server sent an answer that could not be read"
 msgstr "Nagpadala ang world server ng sagot na hindi mabasa"
+
+#: ../../../lib/web/src/lib/part-failure.ts
+msgid "This app has been updated. Reload to get the new version."
+msgstr "Na-update ang app na ito. I-reload para makuha ang bagong bersyon."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."
