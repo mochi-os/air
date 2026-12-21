@@ -378,6 +378,11 @@ msgstr "ක්ෂේත්‍රයක් එක් කරන්න"
 msgid "Add item"
 msgstr "අයිතමයක් එක් කරන්න"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "keyboard"
+msgid "Add key"
+msgstr "යතුරක් එක් කරන්න"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Add link"
 msgstr "සබැඳියක් එක් කරන්න"
@@ -760,10 +765,18 @@ msgid "Browser notifications"
 msgstr "බ්‍රවුසර දැනුම්දීම්"
 
 #: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Button"
+msgstr "බොත්තම"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "බොත්තම {i}"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Button {i} hold"
@@ -816,6 +829,7 @@ msgstr "කැමරාව නොමැත"
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
 msgstr "අවලංගු කරන්න"
@@ -2189,6 +2203,11 @@ msgstr "ඉන්ධන ටැංකිය"
 msgid "Fuel tanks"
 msgstr "ඉන්ධන ටැංකි"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Function"
+msgstr "කාර්යය"
+
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
@@ -2335,6 +2354,11 @@ msgstr "ඉහළ ස්ට්‍රැටස්"
 #: ../../../lib/web/src/components/audit-timeline.tsx
 msgid "History"
 msgstr "ඉතිහාසය"
+
+#: src/components/SettingsDialog.tsx
+msgctxt "button press"
+msgid "Hold"
+msgstr "අල්ලාගෙන සිටීම"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2544,6 +2568,11 @@ msgstr "K/D"
 #: src/components/Feedback.tsx
 msgid "Keep editing"
 msgstr "සංස්කරණය කරගෙන යන්න"
+
+#: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Key"
+msgstr "යතුර"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
@@ -3237,6 +3266,8 @@ msgstr "ලෝක සර්වරයක් නැත."
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
 msgid "None"
 msgstr "කිසිවක් නැත"
 
@@ -3266,6 +3297,7 @@ msgstr "සංසන්දනය නොකළේය: ප්‍රමාණ ස�
 msgid "Not found"
 msgstr "හමු නොවීය"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Not on this device"
@@ -3565,6 +3597,7 @@ msgstr "පළ කිරීම් සහ අදහස්"
 msgid "Press {key} to launch"
 msgstr "පියාසර කිරීමට {key} ඔබන්න"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
 msgstr "යතුරක් ඔබන්න…"

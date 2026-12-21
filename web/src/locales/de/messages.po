@@ -378,6 +378,11 @@ msgstr "Feld hinzufügen"
 msgid "Add item"
 msgstr "Eintrag hinzufügen"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "keyboard"
+msgid "Add key"
+msgstr "Taste hinzufügen"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Add link"
 msgstr "Link hinzufügen"
@@ -760,10 +765,18 @@ msgid "Browser notifications"
 msgstr "Browser-Benachrichtigungen"
 
 #: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Button"
+msgstr "Knopf"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Knopf {i}"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Button {i} hold"
@@ -816,6 +829,7 @@ msgstr "Kamera nicht verfügbar"
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
 msgstr "Abbrechen"
@@ -2189,6 +2203,11 @@ msgstr "Kraftstofftank"
 msgid "Fuel tanks"
 msgstr "Kraftstofftanks"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Function"
+msgstr "Funktion"
+
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
@@ -2335,6 +2354,11 @@ msgstr "Hoher Stratus"
 #: ../../../lib/web/src/components/audit-timeline.tsx
 msgid "History"
 msgstr "Verlauf"
+
+#: src/components/SettingsDialog.tsx
+msgctxt "button press"
+msgid "Hold"
+msgstr "Halten"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2544,6 +2568,11 @@ msgstr "K/D"
 #: src/components/Feedback.tsx
 msgid "Keep editing"
 msgstr "Weiter bearbeiten"
+
+#: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Key"
+msgstr "Taste"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
@@ -3237,6 +3266,8 @@ msgstr "Kein Weltserver."
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
 msgid "None"
 msgstr "Keine"
 
@@ -3266,6 +3297,7 @@ msgstr "Nicht verglichen: über der Größengrenze"
 msgid "Not found"
 msgstr "Nicht gefunden"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Not on this device"
@@ -3565,6 +3597,7 @@ msgstr "Beiträge und Kommentare"
 msgid "Press {key} to launch"
 msgstr "{key} drücken zum Starten"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
 msgstr "Taste drücken…"

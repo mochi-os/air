@@ -378,6 +378,11 @@ msgstr "Талбар нэмэх"
 msgid "Add item"
 msgstr "Зүйл нэмэх"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "keyboard"
+msgid "Add key"
+msgstr "Товчлуур нэмэх"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Add link"
 msgstr "Холбоос нэмэх"
@@ -760,10 +765,18 @@ msgid "Browser notifications"
 msgstr "Хөтчийн мэдэгдэл"
 
 #: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Button"
+msgstr "Товч"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Товч {i}"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Button {i} hold"
@@ -816,6 +829,7 @@ msgstr "Камер ашиглах боломжгүй"
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
 msgstr "Цуцлах"
@@ -2189,6 +2203,11 @@ msgstr "Түлшний сав"
 msgid "Fuel tanks"
 msgstr "Түлшний сав"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Function"
+msgstr "Үйлдэл"
+
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
@@ -2335,6 +2354,11 @@ msgstr "Өндөр давхарга үүл"
 #: ../../../lib/web/src/components/audit-timeline.tsx
 msgid "History"
 msgstr "Түүх"
+
+#: src/components/SettingsDialog.tsx
+msgctxt "button press"
+msgid "Hold"
+msgstr "Дарж барих"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2544,6 +2568,11 @@ msgstr "K/D"
 #: src/components/Feedback.tsx
 msgid "Keep editing"
 msgstr "Засварлахаа үргэлжлүүл"
+
+#: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Key"
+msgstr "Товчлуур"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
@@ -3237,6 +3266,8 @@ msgstr "Ертөнцийн сервер алга."
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
 msgid "None"
 msgstr "Алга"
 
@@ -3266,6 +3297,7 @@ msgstr "Харьцуулаагүй: хэмжээний хязгаараас хэ
 msgid "Not found"
 msgstr "Олдсонгүй"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Not on this device"
@@ -3565,6 +3597,7 @@ msgstr "Нийтлэл болон сэтгэгдэл"
 msgid "Press {key} to launch"
 msgstr "Нисэхийн тулд {key} дар"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
 msgstr "Товчлуур дарна уу…"

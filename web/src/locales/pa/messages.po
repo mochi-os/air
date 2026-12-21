@@ -378,6 +378,11 @@ msgstr "ਖੇਤਰ ਜੋੜੋ"
 msgid "Add item"
 msgstr "ਆਈਟਮ ਜੋੜੋ"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "keyboard"
+msgid "Add key"
+msgstr "ਕੁੰਜੀ ਜੋੜੋ"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Add link"
 msgstr "ਲਿੰਕ ਜੋੜੋ"
@@ -760,10 +765,18 @@ msgid "Browser notifications"
 msgstr "ਬ੍ਰਾਊਜ਼ਰ ਨੋਟੀਫਿਕੇਸ਼ਨਾਂ"
 
 #: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Button"
+msgstr "ਬਟਨ"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "ਬਟਨ {i}"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Button {i} hold"
@@ -816,6 +829,7 @@ msgstr "ਕੈਮਰਾ ਉਪਲਬਧ ਨਹੀਂ"
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Cancel"
 msgstr "ਰੱਦ ਕਰੋ"
@@ -2189,6 +2203,11 @@ msgstr "ਬਾਲਣ ਟੈਂਕ"
 msgid "Fuel tanks"
 msgstr "ਬਾਲਣ ਟੈਂਕ"
 
+#: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Function"
+msgstr "ਕਾਰਜ"
+
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
@@ -2335,6 +2354,11 @@ msgstr "ਉੱਚ ਸਟ੍ਰੇਟਸ"
 #: ../../../lib/web/src/components/audit-timeline.tsx
 msgid "History"
 msgstr "ਇਤਿਹਾਸ"
+
+#: src/components/SettingsDialog.tsx
+msgctxt "button press"
+msgid "Hold"
+msgstr "ਫੜੀ ਰੱਖੋ"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2544,6 +2568,11 @@ msgstr "K/D"
 #: src/components/Feedback.tsx
 msgid "Keep editing"
 msgstr "ਸੰਪਾਦਨ ਜਾਰੀ ਰੱਖੋ"
+
+#: src/components/SettingsDialog.tsx
+msgctxt "sort order"
+msgid "Key"
+msgstr "ਕੁੰਜੀ"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
@@ -3237,6 +3266,8 @@ msgstr "ਕੋਈ ਵਰਲਡ ਸਰਵਰ ਨਹੀਂ।"
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
 msgid "None"
 msgstr "ਕੋਈ ਨਹੀਂ"
 
@@ -3266,6 +3297,7 @@ msgstr "ਤੁਲਨਾ ਨਹੀਂ ਕੀਤੀ ਗਈ: ਆਕਾਰ ਸੀਮ
 msgid "Not found"
 msgstr "ਨਹੀਂ ਮਿਲਿਆ"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Not on this device"
@@ -3565,6 +3597,7 @@ msgstr "ਪੋਸਟਾਂ ਅਤੇ ਟਿੱਪਣੀਆਂ"
 msgid "Press {key} to launch"
 msgstr "ਉਡਾਣ ਲਈ {key} ਦਬਾਓ"
 
+#: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
 msgstr "ਕੋਈ ਕੁੰਜੀ ਦਬਾਓ…"

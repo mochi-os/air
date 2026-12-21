@@ -15,7 +15,13 @@ import { type MessageDescriptor } from '@lingui/core'
 import { msg, plural } from '@lingui/core/macro'
 import { useLingui as useI18n } from '@lingui/react'
 import { Trans, useLingui } from '@lingui/react/macro'
-import { IconButton, shellSaveBlob, toast, useFormat } from '@mochi/web'
+import {
+  IconButton,
+  shellSaveBlob,
+  toast,
+  useFormat,
+  useShellStorage,
+} from '@mochi/web'
 import { Badge } from '@mochi/web/components/ui/badge'
 import { Button } from '@mochi/web/components/ui/button'
 import { Input } from '@mochi/web/components/ui/input'
@@ -23,7 +29,9 @@ import { Label } from '@mochi/web/components/ui/label'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from '@mochi/web/components/ui/select'
@@ -71,7 +79,22 @@ import {
   slot,
 } from '../lib/config'
 import { useIdentityName } from '../lib/config-store'
-import { SliderRow, SwitchRow, MenuDialog, SectionLabel } from './menu-parts'
+import {
+  chords,
+  holding,
+  ORDER_STORAGE,
+  reach,
+  release,
+  used,
+  type Order,
+} from '../lib/order'
+import {
+  MenuDialog,
+  SectionLabel,
+  Segmented,
+  SliderRow,
+  SwitchRow,
+} from './menu-parts'
 
 // A connected pad as the Joystick tab polls it: the live axes and buttons
 // drive the meters and the press-to-bind capture.
@@ -421,12 +444,16 @@ const BUTTONS = new Set([
 ])
 const BUTTON_ROWS = KEY_ROWS.filter((row) => BUTTONS.has(row.id))
 
-function JoystickPanel({
+export function JoystickPanel({
   config,
   set,
+  order,
+  onOrder,
 }: {
   config: MissionConfig
   set: (key: string, value: MissionConfig[string]) => void
+  order: Order
+  onOrder: (order: Order) => void
 }) {
   const { t } = useLingui()
   const { i18n } = useI18n()
@@ -601,11 +628,37 @@ function JoystickPanel({
   const buttonHits = BUTTON_ROWS.filter(
     (row) => offered(row) && shows(row.label, buttons[row.id] ?? '', 'button')
   )
+  // By button: each of the stick's buttons, and any past them a control is
+  // still on, found by its cap or by a control it works
+  const pickable = BUTTON_ROWS.filter(offered)
+  const named = (id: string) =>
+    i18n._(pickable.find((row) => row.id === id)!.label)
+  const buttonIndexes = Array.from(
+    { length: Math.max(buttonCount, reach(buttons)) },
+    (_, index) => index
+  ).filter(
+    (index) =>
+      !hunt ||
+      cap('button', String(index)).toLowerCase().includes(hunt) ||
+      [false, true].some((hold) =>
+        holding(buttons, pickable.map((row) => row.id), index, hold).some(
+          (id) => named(id).toLowerCase().includes(hunt)
+        )
+      )
+  )
+  const buttonsShown =
+    order === 'binding' ? buttonIndexes.length : buttonHits.length
+  const listed: readonly Group[] = order === 'binding' ? [] : GROUP_ORDER
 
   return (
     <div className='space-y-4'>
-      <div className='bg-background sticky top-0 z-10 pb-2'>
+      <div className='bg-background sticky top-0 z-10 flex items-center gap-2 pb-2'>
         <SearchBox query={query} onQuery={setQuery} />
+        <OrderSwitch
+          order={order}
+          onOrder={onOrder}
+          binding={t({ message: 'Button', context: 'sort order' })}
+        />
       </div>
       {/* The device picker stays put while filtering: every mapping below it
           belongs to the selected stick, so hiding it would leave the results
@@ -723,7 +776,7 @@ function JoystickPanel({
             return (
               <div
                 key={id}
-                className='border-border bg-card flex items-center justify-between gap-3 rounded-lg border p-2.5'
+                className='flex items-center justify-between gap-3'
               >
                 <span className='text-foreground w-24 shrink-0 font-medium'>
                   {i18n._(label)}
@@ -836,13 +889,23 @@ function JoystickPanel({
         </div>
       </section>
 
-      <section hidden={buttonHits.length === 0}>
+      <section hidden={buttonsShown === 0}>
         <SectionLabel>
           <Trans>Button mappings</Trans>
         </SectionLabel>
 
+        {order === 'binding' && (
+          <ButtonList
+            buttons={buttons}
+            actions={pickable}
+            indexes={buttonIndexes}
+            count={pad ? buttonCount : null}
+            live={pad?.buttons ?? null}
+            onButtons={(next) => store(axes, next)}
+          />
+        )}
         <div className='space-y-4'>
-          {GROUP_ORDER.map((group) => {
+          {listed.map((group) => {
             const rows = buttonHits.filter((r) => r.group === group)
             if (!rows.length) return null
             return (
@@ -861,11 +924,7 @@ function JoystickPanel({
                     return (
                       <div
                         key={id}
-                        className={`flex items-center justify-between gap-2 rounded-lg border p-2 transition-colors ${
-                          held
-                            ? 'border-primary bg-primary/10 shadow-xs'
-                            : 'border-border bg-card'
-                        }`}
+                        className='flex items-center justify-between gap-2'
                       >
                         <span
                           className={
@@ -950,7 +1009,7 @@ function JoystickPanel({
         </div>
       </section>
 
-      {axisHits.length === 0 && buttonHits.length === 0 && (
+      {axisHits.length === 0 && buttonsShown === 0 && (
         <NoMatch query={query} />
       )}
     </div>
@@ -1055,8 +1114,9 @@ function SearchBox({
     // (ar, ckb, fa, he, ku, ps, sd, ur, yi) and lib/web flips the document
     // direction for them, so a physical `left-2.5` puts the magnifier on top of
     // the Arabic text and the clear button where the magnifier belongs. Same
-    // ps-9 the other apps' search fields use.
-    <div className='relative'>
+    // ps-9 the other apps' search fields use. It takes the row it shares with
+    // the order switch.
+    <div className='relative min-w-0 flex-1'>
       <Search className='text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2' />
       <Input
         value={query}
@@ -1089,12 +1149,16 @@ function NoMatch({ query }: { query: string }) {
   )
 }
 
-function KeysPanel({
+export function KeysPanel({
   config,
   set,
+  order,
+  onOrder,
 }: {
   config: MissionConfig
   set: (key: string, value: MissionConfig[string]) => void
+  order: Order
+  onOrder: (order: Order) => void
 }) {
   const { t } = useLingui()
   const { i18n } = useI18n()
@@ -1124,6 +1188,7 @@ function KeysPanel({
       const chord = (e.shiftKey ? 'Shift+' : '') + e.code
       // the character the key types, for a control bound by character: an AltGr, Alt, Control or Meta chord types none the chord keeps
       const typed =
+        // eslint-disable-next-line lingui/no-unlocalized-strings -- a KeyboardEvent modifier's name, not text
         e.altKey || e.ctrlKey || e.metaKey || e.getModifierState('AltGraph') ? undefined : e.key
       const next = rebind(overrides, arming, chord, typed)
       set('keys', next.keys)
@@ -1152,11 +1217,19 @@ function KeysPanel({
     [...KEY_ROWS, ...BUTTON_ROWS].find((r) => r.id === id)
   )
   const named = lost.every(Boolean) ? (lost as Row[]) : []
+  const listed: readonly Group[] = order === 'binding' ? [] : GROUP_ORDER
 
   return (
     <div className='space-y-4'>
       <div className='bg-background sticky top-0 z-10 space-y-2 pb-2'>
-        <SearchBox query={query} onQuery={setQuery} />
+        <div className='flex items-center gap-2'>
+          <SearchBox query={query} onQuery={setQuery} />
+          <OrderSwitch
+            order={order}
+            onOrder={onOrder}
+            binding={t({ message: 'Key', context: 'sort order' })}
+          />
+        </div>
         {taken && (
           <div className='flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-600'>
             <TriangleAlert className='mt-0.5 size-4 shrink-0' />
@@ -1191,8 +1264,16 @@ function KeysPanel({
           </div>
         )}
       </div>
-      {hits.length === 0 && <NoMatch query={query} />}
-      {GROUP_ORDER.map((group) => {
+      {order === 'binding' ? (
+        <KeyList
+          overrides={overrides}
+          query={query}
+          onKeys={(next) => set('keys', next)}
+        />
+      ) : (
+        hits.length === 0 && <NoMatch query={query} />
+      )}
+      {listed.map((group) => {
         const rows = hits.filter((r) => r.group === group)
         if (!rows.length) return null
         return (
@@ -1204,7 +1285,7 @@ function KeysPanel({
                 {rows.map(({ id, label }) => (
                   <div
                     key={id}
-                    className='border-border bg-card flex items-center justify-between gap-2 rounded-lg border px-3 py-2'
+                    className='flex items-center justify-between gap-2'
                   >
                     <span className='text-foreground font-medium'>
                       {i18n._(label)}
@@ -1253,6 +1334,327 @@ function KeysPanel({
         )
       })}
     </div>
+  )
+}
+
+// OrderSwitch picks the mapping tabs' view: by function, or key by key or
+// button by button (binding names the tab's key or button). One choice for
+// both tabs, kept between visits.
+function OrderSwitch({
+  order,
+  onOrder,
+  binding,
+}: {
+  order: Order
+  onOrder: (order: Order) => void
+  binding: string
+}) {
+  const { t } = useLingui()
+  return (
+    <Segmented<Order>
+      value={order === 'binding' ? 'binding' : 'function'}
+      onChange={onOrder}
+      className='w-auto shrink-0'
+      options={[
+        {
+          value: 'function',
+          label: t({ message: 'Function', context: 'sort order' }),
+        },
+        { value: 'binding', label: binding },
+      ]}
+    />
+  )
+}
+
+// KeyList is the Keys tab by key: each key a control is on, with the control
+// it works alone and with Shift, each chosen from a list. A key stays listed
+// once a choice here moves its controls off it, so the rows do not jump under
+// the pointer, until the tab is next opened. Add key lists any other key the
+// keyboard has, read from a press of it.
+function KeyList({
+  overrides,
+  query,
+  onKeys,
+}: {
+  overrides: Record<string, string>
+  query: string
+  onKeys: (keys: Record<string, string>) => void
+}) {
+  const { i18n } = useI18n()
+  const [kept, setKept] = useState<string[]>([])
+  const [adding, setAdding] = useState(false)
+  // the key Add key last read, a fresh object each press so a key read twice
+  // is brought into view twice
+  const [found, setFound] = useState<{ name: string } | null>(null)
+  const list = useRef<HTMLDivElement>(null)
+  const actions = KEY_ROWS.filter(offered)
+  const current = (id: string) => overrides[id] ?? KEY_DEFAULTS[id]
+  const on = (chord: string) =>
+    actions.filter((row) => current(row.id) === chord).map((row) => row.id)
+  const listed = used([...kept, ...actions.map((row) => current(row.id))])
+  const choose = (chord: string, action: string | null) => {
+    setKept(listed)
+    if (action) {
+      onKeys(rebind(overrides, action, chord).keys)
+      return
+    }
+    const next = { ...overrides }
+    for (const id of on(chord)) next[id] = 'None'
+    onKeys(next)
+  }
+  useEffect(() => {
+    if (!adding) return
+    const capture = (e: KeyboardEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
+      if (e.code === 'Escape') {
+        setAdding(false)
+        return
+      }
+      if (!e.code || /^(Shift|Control|Alt|Meta)/.test(e.code)) return
+      // the key that types a character a control is bound by is that
+      // control's row, as the Set capture binds it (rebind)
+      const plain =
+        // eslint-disable-next-line lingui/no-unlocalized-strings -- a KeyboardEvent modifier's name, not text
+        !(e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || e.getModifierState('AltGraph'))
+      const name = plain && listed.includes(e.key) ? e.key : e.code
+      setKept((before) => [...before, name])
+      setFound({ name })
+      setAdding(false)
+    }
+    window.addEventListener('keydown', capture, { capture: true })
+    return () =>
+      window.removeEventListener('keydown', capture, { capture: true })
+  }, [adding]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!found) return
+    const row = list.current?.querySelector<HTMLElement>(
+      `[data-key="${CSS.escape(found.name)}"]`
+    )
+    row?.scrollIntoView({ block: 'center' })
+    row
+      ?.querySelector<HTMLElement>('[role=combobox]')
+      ?.focus({ preventScroll: true })
+  }, [found])
+  const hunt = query.trim().toLowerCase()
+  const rows = listed.filter(
+    (name) =>
+      !hunt ||
+      name === found?.name || // the key just added, whatever the search
+      chords(name).some(
+        (chord) =>
+          pretty(chord).toLowerCase().includes(hunt) ||
+          on(chord).some((id) =>
+            i18n
+              ._(actions.find((row) => row.id === id)!.label)
+              .toLowerCase()
+              .includes(hunt)
+          )
+      )
+  )
+  return (
+    <div className='space-y-2'>
+      {rows.length === 0 && <NoMatch query={query} />}
+      {/* One grid for every row, each row a subgrid of it, so each column of
+          caps takes the widest cap in it and the lists line up */}
+      <div
+        ref={list}
+        className='grid grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)] gap-x-3 gap-y-2 text-xs'
+      >
+        {rows.map((name) => (
+          <div
+            key={name}
+            data-key={name}
+            className='col-span-4 grid grid-cols-subgrid items-center'
+          >
+            {chords(name).map((chord) => (
+              <Fragment key={chord}>
+                <span>
+                  <Key>{pretty(chord)}</Key>
+                </span>
+                <ControlPicker
+                  label={pretty(chord)}
+                  actions={actions}
+                  chosen={on(chord)}
+                  onChoose={(action) => choose(chord, action)}
+                />
+              </Fragment>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className='flex items-center gap-2 text-xs'>
+        <Button
+          type='button'
+          size='sm'
+          variant='outline'
+          className='h-7 px-2 text-xs'
+          onClick={() => setAdding(!adding)}
+        >
+          {adding ? (
+            <Trans>Cancel</Trans>
+          ) : (
+            <Trans context='keyboard'>Add key</Trans>
+          )}
+        </Button>
+        {adding && (
+          <span className='text-primary animate-pulse font-mono font-semibold'>
+            <Trans>Press a key…</Trans>
+          </span>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// ButtonList is the Joystick tab by button: each of the stick's buttons, and
+// any past them a control is still on, with the controls it works pressed and
+// held. A button's name lights while it is down.
+function ButtonList({
+  buttons,
+  actions,
+  indexes,
+  count,
+  live,
+  onButtons,
+}: {
+  buttons: Record<string, string>
+  actions: Row[]
+  indexes: number[]
+  count: number | null
+  live: boolean[] | null
+  onButtons: (buttons: Record<string, string>) => void
+}) {
+  const { t } = useLingui()
+  // a control worked for as long as its button is down takes no hold (LEVELS)
+  const holds = actions.filter((row) => !LEVELS.has(row.id))
+  return (
+    <div className='grid gap-2 text-xs'>
+      {indexes.map((index) => {
+        // `i`, so the macro reuses the pickers' msgids
+        const i = String(index + 1)
+        const down = !!live?.[index]
+        const pick = (hold: boolean, action: string | null) =>
+          onButtons(
+            action
+              ? assign(buttons, action, hold ? `${index}:hold` : String(index))
+              : release(buttons, index, hold)
+          )
+        return (
+          <div
+            key={index}
+            data-button={index}
+            className='flex items-center gap-3'
+          >
+            <span
+              className={`w-20 shrink-0 ${
+                down ? 'text-primary font-bold' : 'text-foreground font-medium'
+              }`}
+            >
+              {t`Button ${i}`}
+            </span>
+            <ControlPicker
+              label={t`Button ${i}`}
+              actions={actions}
+              chosen={holding(
+                buttons,
+                actions.map((row) => row.id),
+                index,
+                false
+              )}
+              onChoose={(action) => pick(false, action)}
+            />
+            <span className='text-muted-foreground shrink-0'>
+              {t({ message: 'Hold', context: 'button press' })}
+            </span>
+            <ControlPicker
+              label={t`Button ${i} hold`}
+              actions={holds}
+              chosen={holding(
+                buttons,
+                holds.map((row) => row.id),
+                index,
+                true
+              )}
+              onChoose={(action) => pick(true, action)}
+            />
+            {count !== null && index >= count && (
+              <Badge
+                variant='outline'
+                className='border-destructive/50 text-destructive shrink-0 text-[10px]'
+              >
+                <Trans>Not on this device</Trans>
+              </Badge>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+// ControlPicker chooses the control a key or a button works, by function. Its
+// list is drawn only while open: Radix draws a closed Select's items too, to
+// find the chosen one's text, and the Keys tab holds over a hundred of these,
+// so the trigger names the choice itself. Two controls share some keys and
+// buttons by design (SHARED, PARTNERS in lib/config.ts), and both are named.
+function ControlPicker({
+  label,
+  actions,
+  chosen,
+  onChoose,
+}: {
+  label: string
+  actions: Row[]
+  chosen: string[]
+  onChoose: (action: string | null) => void
+}) {
+  const { i18n } = useI18n()
+  const { formatList } = useFormat()
+  const [open, setOpen] = useState(false)
+  const names = chosen.map((id) =>
+    i18n._(actions.find((row) => row.id === id)!.label)
+  )
+  return (
+    <Select
+      open={open}
+      onOpenChange={setOpen}
+      value={chosen[0] ?? 'none'}
+      onValueChange={(value) => onChoose(value === 'none' ? null : value)}
+    >
+      <SelectTrigger
+        size='sm'
+        aria-label={label}
+        className='h-7 w-full min-w-0 flex-1 px-2 text-xs'
+      >
+        <SelectValue>
+          {names.length ? formatList(names) : <Trans>None</Trans>}
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {open && (
+          <>
+            <SelectItem value='none'>
+              <Trans>None</Trans>
+            </SelectItem>
+            {GROUP_ORDER.map((group) => {
+              const rows = actions.filter((row) => row.group === group)
+              if (!rows.length) return null
+              return (
+                <SelectGroup key={group}>
+                  <SelectLabel>{GROUP_TITLES[group]}</SelectLabel>
+                  {rows.map((row) => (
+                    <SelectItem key={row.id} value={row.id}>
+                      {i18n._(row.label)}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              )
+            })}
+          </>
+        )}
+      </SelectContent>
+    </Select>
   )
 }
 
@@ -1497,6 +1899,9 @@ export function SettingsDialog({
   ) => onChange({ ...config, [key]: value })
   const identity = useIdentityName()
   const { t } = useLingui()
+  // The order the Joystick and Keys tabs list controls in, read as the dialog
+  // opens, before either tab can be reached
+  const [order, setOrder] = useShellStorage<Order>(ORDER_STORAGE, 'function')
 
   return (
     // steady: the five tabs differ wildly in height (General is a handful of
@@ -1596,10 +2001,20 @@ export function SettingsDialog({
             <SoundPanel config={config} set={set} />
           </TabsContent>
           <TabsContent value='controls'>
-            <JoystickPanel config={config} set={set} />
+            <JoystickPanel
+              config={config}
+              set={set}
+              order={order}
+              onOrder={setOrder}
+            />
           </TabsContent>
           <TabsContent value='keys'>
-            <KeysPanel config={config} set={set} />
+            <KeysPanel
+              config={config}
+              set={set}
+              order={order}
+              onOrder={setOrder}
+            />
           </TabsContent>
         </div>
       </Tabs>

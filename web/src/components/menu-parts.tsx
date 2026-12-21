@@ -14,6 +14,8 @@ import {
 } from '@mochi/web/components/ui/responsive-dialog'
 import { Slider } from '@mochi/web/components/ui/slider'
 import { Switch } from '@mochi/web/components/ui/switch'
+import { Tabs, TabsList, TabsTrigger } from '@mochi/web/components/ui/tabs'
+import { type LucideIcon } from 'lucide-react'
 
 export function SectionLabel({
   id,
@@ -303,5 +305,48 @@ export function MenuDialog({
         {footer && <div className='border-border border-t pt-2'>{footer}</div>}
       </ResponsiveDialogContent>
     </ResponsiveDialog>
+  )
+}
+
+// An option of the menu's choices: its label, and an icon if it has one
+export interface Choice<T extends string> {
+  value: T
+  label: ReactNode
+  icon?: LucideIcon
+}
+
+// Segmented picks one of a few options, every one in view: full width unless
+// the caller sizes it (className)
+export function Segmented<T extends string>({
+  value,
+  onChange,
+  options,
+  className = 'w-full',
+}: {
+  value: T
+  onChange: (value: T) => void
+  options: Choice<T>[]
+  className?: string
+}) {
+  return (
+    <Tabs
+      variant='segmented'
+      value={value}
+      onValueChange={(v) => onChange(v as T)}
+      className={className}
+    >
+      <TabsList className='flex w-full'>
+        {options.map(({ value: v, label, icon: Icon }) => (
+          <TabsTrigger
+            key={v}
+            value={v}
+            className='data-[state=active]:bg-primary data-[state=active]:text-primary-foreground flex-1 text-xs font-semibold'
+          >
+            {Icon && <Icon className='size-3.5' />}
+            {label}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
   )
 }
