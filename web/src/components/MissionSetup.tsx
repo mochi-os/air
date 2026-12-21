@@ -430,7 +430,7 @@ function Armament({
         return 'AIM-120C · AMRAAM'
       case 'mixed':
       case 'mixedb':
-        return 'AIM-9M + AIM-120C'
+        return 'AIM-9M + AIM-120C · Sidewinder + AMRAAM'
       case 'twin0':
         return <Trans>Empty dual pylon</Trans>
       default: {
