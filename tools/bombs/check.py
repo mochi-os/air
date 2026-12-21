@@ -75,6 +75,14 @@ GUESSES = {
 	"layout.gbu38.fin.where": (3, "the cone's run under the fins from the joint to the tube, which the fins hide in every side view, as a straight line; the fins' 0.3 in thickness and bevels, the tail-on views too far to read an edge; the plate's block under it and its width, which no view sees square"),
 	"layout.gbu38.strakes.where": (2, "the strakes' 1 in height, no view square across one; the windows' sizes and corners, read against the straps and the saddles' length in photos at an angle"),
 	"layout.gbu38.hung.where": (2, "the arming wire's, coaxial cable's and lanyard's paths, the BLU-111's carried over; the umbilical cable's route from the connector to the rack: no photo found sees it on a hung round"),
+	"layout.gbu32.fin.where": (3, "the kit's proportions, the GBU-38's carried over with no square side view of a GBU-32's kit found; the fins' thickness, bevels and clamp plates scaled from the GBU-38's; the connector plate's and holder's places"),
+	"layout.gbu32.strakes.where": (1, "the strakes' 1.2 in height, no view square across one"),
+	"layout.gbu32.finishes.where": (1, "the tail cap's dark bronze, as the GBU-38's"),
+	"layout.gbu32.hung.where": (2, "the arming wire's, coaxial cable's and lanyard's paths, the BLU-110's carried over; the umbilical cable's route from the connector to the rack, as the GBU-38's"),
+	"layout.gbu31.fin.where": (2, "the fins' thickness, bevels and clamp plates scaled from the GBU-38's; the cone under the fins, hidden in every side view, as a straight line"),
+	"layout.gbu31.strakes.where": (1, "the strakes' 1.4 in height, against a plan view's width, no view square across one"),
+	"layout.gbu31.finishes.where": (1, "the tail cap's dark bronze, as the GBU-38's"),
+	"layout.gbu31.hung.where": (2, "the arming wire's, coaxial cable's and lanyard's paths, the BLU-117's carried over; the umbilical cable's route from the connector to the rack, as the GBU-38's"),
 	"layout.gbu38.finishes.where": (1, "the tail cap's dark bronze, read by eye against the kit's grey beside it: the photos that show it are lit by a sky the kit's other faces don't share"),
 }
 
@@ -210,6 +218,11 @@ def measure(bomb, glb, points):
 		centre = (posts[:, 0].min() + posts[:, 0].max()) / 2 if len(posts) else math.nan
 		aft = centres[1] if len(centres) == 2 else math.nan
 		result("connector", "the connector's centre aft of the aft lug", value(facts["connector"]), (aft - centre) / INCH, 0.25)
+	if "kit" in facts:
+		# the tail kit's cited length, from its shroud's forward edge (where the
+		# layout ends the coated case) to its cap's end
+		edge = kind(FACTS["layout"], bomb)["end"]["value"]
+		result("kit", "the tail kit's forward edge to its end", value(facts["kit"]), (point_at(edge) - document["points"]["tail"][0]) / INCH, 0.1)
 	# an open aft end (the fin's bore): a cut half its depth inside the end
 	# meets the bore's wall, the ring of its points nearest the axis (a
 	# closed end leaves only the tube's outer wall there)

@@ -76,8 +76,9 @@ export function points(fixture: string): number {
 // own codes for the BLU-111A/B, BLU-110A/B and BLU-117A/B are not public; the
 // DCS F/A-18C names them so). bsu86 is the BLU-111 on its BSU-86/B retarding
 // fin, whose blades open on a retarded release (DRAG RET), 82XT as the DCS
-// F/A-18C names a Mk 82 on a fin of that kind. gbu38 is the BLU-111 with the
-// JDAM kit, J-82 as the DCS F/A-18C names it. Only a match open to
+// F/A-18C names a Mk 82 on a fin of that kind. gbu38, gbu32 and gbu31 are the
+// BLU-111, BLU-110 and BLU-117 with the JDAM kit, J-82, J-83 and J-84 as the
+// DCS F/A-18C names them. Only a match open to
 // air-to-ground grants them (granted). Mirrors world/games/air/stores.go
 // stores_ground. Its diameter in metres closes the BRU-32's sway braces onto
 // it (hang.ts braced): the flight catalogue's (world/games/air/aircraft/fa18c
@@ -92,7 +93,9 @@ export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charg
   bsu86: { mnemonic: '82XT', retard: true, charge: 89, diameter: 0.273, name: 'BLU-111', pounds: 500 },
   gbu38: { mnemonic: 'J-82', retard: false, charge: 89, diameter: 0.273, name: 'GBU-38', pounds: 500, guidance: 'gps' },
   blu110: { mnemonic: '83LD', retard: false, charge: 202, diameter: 0.356, name: 'BLU-110', pounds: 1000 },
+  gbu32: { mnemonic: 'J-83', retard: false, charge: 202, diameter: 0.356, name: 'GBU-32', pounds: 1000, guidance: 'gps' },
   blu117: { mnemonic: '84LD', retard: false, charge: 409, diameter: 0.465, name: 'BLU-117', pounds: 2000 },
+  gbu31: { mnemonic: 'J-84', retard: false, charge: 409, diameter: 0.465, name: 'GBU-31', pounds: 2000, guidance: 'gps' },
 }
 
 // options lists the store ids one point accepts, always including empty. The
