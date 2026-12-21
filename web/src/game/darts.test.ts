@@ -48,6 +48,7 @@ describe('parseDarts', () => {
         target: -1,
         seeker: 0,
         chaff: false,
+        reason: '',
         spent: false,
       },
       {
@@ -60,6 +61,7 @@ describe('parseDarts', () => {
         target: -1,
         seeker: 0,
         chaff: false,
+        reason: '',
         spent: false,
       },
     ])
@@ -83,6 +85,26 @@ describe('parseDarts', () => {
       [9, 2, false, true],
       [0, 1, true, true],
       [-1, 3, false, false],
+    ])
+  })
+
+  it("reads why his own AIM-120's seeker went loose, from bits 6-7 with bit 4 as the third (#345)", () => {
+    const loose = (cause: number) => 1 | (3 << 2) | ((cause & 3) << 6) | (((cause >> 2) & 1) << 4)
+    const out = parseDarts(concat([0, 1, 2, 3, 4, 5].map((cause, k) => dart([1, 2, 3], [4, 5, 6], 0x80, loose(cause), k))))
+    expect(out.map((d) => [d.reason, d.chaff])).toEqual([
+      ['', false],
+      ['chaff', false],
+      ['stale', false],
+      ['lost', false],
+      ['gimbal', false],
+      ['battery', false],
+    ])
+    // a number past the list names nothing, and the same bits on a round still
+    // guiding are a chaff hold and nothing else
+    const other = parseDarts(concat([dart([1, 2, 3], [4, 5, 6], 0x80, loose(6), 8), dart([1, 2, 3], [4, 5, 6], 0x80, 1 | (1 << 2) | 16 | (1 << 6), 9)]))
+    expect(other.map((d) => [d.reason, d.chaff])).toEqual([
+      ['', false],
+      ['', true],
     ])
   })
 

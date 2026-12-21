@@ -354,6 +354,38 @@ describe('his AMRAAM after he is shot down', () => {
   })
 })
 
+// An AMRAAM records why the core turned it loose (#345), as a heater records
+// why its lock broke, and a pool slot a heater flew before carries none of its
+// reason or rate into the AMRAAM launched in it.
+describe("an AMRAAM's loose reason", () => {
+  const stepped = (reason: string) => {
+    const m: Record<string, unknown> = { target: null, track: null, slot: 0, mesh: { visible: true, position: { set: () => {} } }, why: 'flare', rate: 0.4, smoke_acc: 0 }
+    new Function(
+      'm',
+      'reason',
+      `const crash_t = 0, MULTIPLAYER = false, has_enemy = false, bandit = null, ownship = {}, sim_time = 0;
+       const RADAR = { silent: () => true };
+       const stood = () => ({ x: 0, y: 0, z: 0 }), round_distract = () => false, round_drop = () => {}, post_round = () => {};
+       const round_steer = () => {}, flight_wind = () => ({ x: 0, y: 0, z: 0 }), sunk = () => false, trail_puff = () => true, jammer_loud = () => false;
+       const round_step = () => ({ alive: true, phase: 3, x: 0, y: 3000, z: 0, vx: 300, vy: 0, vz: 0, range: 0, stale: 0, time: 30, life: 70, fused: false, mach: 1, least: 0, struck: { x: 0, y: 0, z: 0 }, burning: false, searching: false, reason });
+       ${lift('ahead')}
+       ${lift('filed')}
+       ${lift('radar_target')}
+       ${lift('step_amraam')}
+       step_amraam(m, 1 / 60);`
+    )(m, reason)
+    return m.why
+  }
+
+  it('takes the reason the core gives, and none while it guides', () => {
+    expect(['chaff', 'stale', 'lost', 'gimbal', 'battery', ''].map(stepped)).toEqual(['chaff', 'stale', 'lost', 'gimbal', 'battery', ''])
+  })
+
+  it('starts each AMRAAM with no reason or rate, ours and the bandit\'s', () => {
+    for (const name of ['launch_amraam', 'launch_bandit_round']) expect(lift(name), name).toContain('m.why=""; m.rate=undefined;')
+  })
+})
+
 // A mutual kill: each jet downed, the second by what the first left flying. A
 // match says so at its end, and a single-player flight's log row records it.
 describe('a mutual kill', () => {
