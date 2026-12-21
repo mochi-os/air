@@ -41,22 +41,56 @@ describe('the flight log labels', () => {
     }
   })
 
+  // Read off the English catalogue, which the build extracts from both
+  // components (CI fails a catalogue left behind them): each message, its
+  // context and the files that show it. One entry both name is one message,
+  // translated once, in the one sense.
   it('names the free-for-all Open, in the sense the lobby gives it', () => {
-    const lobby = /<Trans context='([^']+)'>Open<\/Trans>/.exec(
-      read('./Multiplayer.tsx')
-    )
-    expect(lobby, "the lobby's Open").toBeTruthy()
-    expect(labeller('modeLabel')).toMatch(
-      new RegExp(
-        `furball: t\\(\\{ message: 'Open', context: '${lobby![1]}' \\}\\)`
-      )
-    )
-    expect(source).not.toMatch(/Furball/)
+    const catalogue = read('../locales/en/messages.po')
+      .split(/\n\n+/)
+      .map((entry) => ({
+        files: [...entry.matchAll(/^#: (.+)$/gm)].flatMap((m) => m[1].split(' ')),
+        context: /^msgctxt "(.*)"$/m.exec(entry)?.[1],
+        message: /^msgid "(.*)"$/m.exec(entry)?.[1],
+      }))
+    const shown = (file: string, message: string) =>
+      catalogue.filter((e) => e.message === message && e.files.includes(`src/components/${file}`))
+    const open = shown('MatchLog.tsx', 'Open')
+    expect(open, "the log's Open").toHaveLength(1)
+    expect(open[0].context, 'a sense of its own').toBeTruthy()
+    expect(shown('Multiplayer.tsx', 'Open')).toEqual(open) // the lobby's
+    expect(shown('MatchLog.tsx', 'Furball')).toEqual([])
   })
 
   it('marks a developer-mode flight as it marks a cheated one', () => {
     expect(source).toMatch(
       /\{m\.developer \? \(\s*<span\s+role='img'\s+aria-label=\{t`Developer mode`\}\s+title=\{t`Developer mode`\}/
     )
+  })
+})
+
+// The log shows the LSO's write-up verbatim and explains each of its
+// abbreviations on hover, in the reader's language, at the size the LSO
+// wrote it (lso.ts terms reads it back).
+describe("the LSO's write-up", () => {
+  const label = /const termLabel = \(term: Term\): string => \{[\s\S]*?\n {2}\}\n/.exec(source)?.[0] ?? ''
+  const phrase = (context: string) => `t\\(\\{ message: '[^']+', context: '${context}' \\}\\)`
+
+  it('explains every abbreviation the LSO writes', () => {
+    expect(label, 'termLabel in MatchLog.tsx').not.toBe('')
+    for (const code of ['H', 'LO', 'LUL', 'LUR', 'S', 'SLO', 'F'])
+      expect(label, `${code}, a little, plain and a lot`).toMatch(
+        new RegExp(`\\n\\s*${code}: \\[\\s*${phrase('landing deviation')},\\s*${phrase('landing deviation')},\\s*${phrase('landing deviation')},\\s*\\]`)
+      )
+    for (const code of ['X', 'IM', 'IC', 'AR', 'IW'])
+      expect(label, code).toMatch(new RegExp(`\\n\\s*${code}: ${phrase('landing segment')},`))
+    for (const code of ['OWO', 'WOFD'])
+      expect(label, code).toMatch(new RegExp(`\\n\\s*${code}: ${phrase('landing')},`))
+  })
+
+  it('shows each abbreviation with its explanation as hover text', () => {
+    expect(source).toMatch(/terms\(text\)\.map\(/)
+    expect(source).toMatch(/<abbr\s+key=\{i\}\s+title=\{termLabel\(part\)\}/)
+    expect(source).toContain('{shorthand(m.remarks)}')
   })
 })

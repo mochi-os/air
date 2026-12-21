@@ -54,7 +54,7 @@ export interface Sense {
 // The options on the UFC's A/P page: ATTH, HSEL, BALT, RALT and CPL.
 export type Mode = 'attitude' | 'select' | 'barometric' | 'radar' | 'coupled'
 export const MODES: readonly Mode[] = ['attitude', 'select', 'barometric', 'radar', 'coupled']
-export const LABELS: Record<Mode, string> = { attitude: 'ATTH', select: 'HSEL', barometric: 'BALT', radar: 'RALT', coupled: 'CPLD' }
+const LABELS: Record<Mode, string> = { attitude: 'ATTH', select: 'HSEL', barometric: 'BALT', radar: 'RALT', coupled: 'CPLD' }
 
 export interface Autopilot {
   engaged: boolean // the basic autopilot: heading or roll attitude held, and the pitch attitude
@@ -79,12 +79,12 @@ export interface Autopilot {
 // least 5°, under which the heading is held instead; radar altitude hold
 // reaches 5,000 ft (2.9.2.5); heading select, heading hold and the traffic
 // control couple bank to 30° (24.6.1.2.2).
-export const BANK = 70
-export const PITCH = 45
-export const LEVEL = 5
-export const TURN = 30
+const BANK = 70
+const PITCH = 45
+const LEVEL = 5
+const TURN = 30
 export const CEILING = 5000 * 0.3048
-export const WARNED = 10 // seconds the AUTO PILOT caution stands, and a coupled cue flashes (2.9.1, 24.2.9.3)
+const WARNED = 10 // seconds the AUTO PILOT caution stands, and a coupled cue flashes (2.9.1, 24.2.9.3)
 // The trim switch moves the references: half a degree a second in pitch, two
 // in roll, and the heading with the roll's (2.9.2.1).
 const NOSE = 0.5

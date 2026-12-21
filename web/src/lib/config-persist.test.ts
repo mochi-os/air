@@ -54,6 +54,38 @@ describe('loadOutcome', () => {
 })
 
 describe('PendingConfig', () => {
+  // The loadout in hand goes with the start it is armed for (#293): sent alone,
+  // a station edit from a page armed for free flight could land beside another
+  // page's armed BVR, and the next load would file it under BVR.
+  it('sends the start the loadout in hand is armed for with every edit of its stores, fuel or split', () => {
+    const pending = new PendingConfig({ ...DEFAULT_CONFIG, armed: 'free' })
+    pending.edit({ ...pending.current(), stores: PRESETS.fox2 })
+    expect(Object.keys(pending.partial()).sort()).toEqual(['armed', 'chaff', 'fuel', 'stores'])
+    expect(pending.partial().armed).toBe('free')
+    const quiet = new PendingConfig({ ...DEFAULT_CONFIG, armed: 'free' })
+    quiet.edit({ ...quiet.current(), callsign: 'VIPER' })
+    expect(Object.keys(quiet.partial())).toEqual(['callsign']) // an edit of anything else sends it alone
+    const old = new PendingConfig({ ...DEFAULT_CONFIG, armed: undefined })
+    old.edit({ ...old.current(), fuel: 5000 })
+    expect(Object.keys(old.partial())).toEqual(['fuel']) // a save from before #293 names no start to send
+  })
+
+  // Sent with armed alone, a fuel or split edit left the stores the account
+  // last saved, perhaps another page's for another start, to be filed under
+  // this one.
+  it('sends the whole loadout in hand with an edit of any part of it', () => {
+    for (const edit of [{ fuel: 5000 }, { chaff: 20 }, { stores: PRESETS.fox2 }]) {
+      const pending = new PendingConfig({ ...DEFAULT_CONFIG, armed: 'bvr', chaff: undefined })
+      pending.edit({ ...pending.current(), ...edit })
+      const sent = pending.partial()
+      expect(Object.keys(sent).sort(), JSON.stringify(edit)).toEqual(['armed', 'chaff', 'fuel', 'stores'])
+      expect(sent.stores).toEqual(pending.current().stores)
+      expect(sent.fuel).toBe(pending.current().fuel)
+      expect(sent.chaff, 'a preset split goes as null, which JSON keeps').toBe(edit.chaff ?? null)
+      expect(sent.armed).toBe('bvr')
+    }
+  })
+
   it('reflects the latest edit synchronously — before any render sync (the load-race fix)', () => {
     const a = cfg(1)
     const b = cfg(2)
@@ -110,7 +142,8 @@ describe('stripRetired', () => {
   })
 
   it('names every retired key in one place', () => {
-    expect([...RETIRED]).toEqual(['missiles', 'sens', 'ddi'])
+    expect([...RETIRED]).toEqual(['missiles', 'sens', 'ddi', 'vantage'])
+    expect(stripRetired({ fuel: 6000, vantage: 'target' })).toEqual({ fuel: 6000 }) // the weapon view's camera choice, one place since #315
   })
 })
 
@@ -252,23 +285,25 @@ describe('the answer on sharing', () => {
 // A first-time player has nothing saved: the menu shows DEFAULT_CONFIG, and the
 // first load seeds the account with it. A returning player's saved task stands.
 describe('a first-time player', () => {
-  it('starts in free flight, in the air', () => {
+  it("starts in free flight, on the carrier's catapult 2", () => {
     expect(DEFAULT_CONFIG.task).toBe('free')
-    expect(DEFAULT_CONFIG.start).toBe('air')
+    expect([DEFAULT_CONFIG.start, DEFAULT_CONFIG.cat]).toEqual(['carrier', 2])
     expect(loadOutcome(false, null)).toBe('seed')
     expect(seeded(DEFAULT_CONFIG).task).toBe('free')
-    expect(seeded(DEFAULT_CONFIG).start).toBe('air')
+    expect([seeded(DEFAULT_CONFIG).start, seeded(DEFAULT_CONFIG).cat]).toEqual(['carrier', 2])
   })
 
   it('keeps free flight when an edit lands before the first load', () => {
     expect(merged(null, { callsign: 'x' }).task).toBe('free')
-    expect(merged(null, { callsign: 'x' }).start).toBe('air')
+    expect(merged(null, { callsign: 'x' }).start).toBe('carrier')
   })
 
   it('leaves a returning player on the task and start they saved', () => {
     expect(absorb({ task: 'joust' }).task).toBe('joust')
-    expect(absorb({ start: 'carrier' }).start).toBe('carrier')
+    expect(absorb({ start: 'air' }).start).toBe('air') // the old default, saved before the carrier became it
+    expect(absorb({ start: 'runway' }).start).toBe('runway')
     expect(merged({ task: 'joust' }, { callsign: 'x' }).task).toBe('joust')
+    expect(merged({ start: 'air' }, { callsign: 'x' }).start).toBe('air')
   })
 
   it("matches the engine's own fallback", () => {
@@ -1405,5 +1440,29 @@ describe('the label on a save and its answer', () => {
     await reply(0)
     expect(pending.current().pilot).toBe(minted)
     expect(pending.partial()).toEqual({})
+  })
+})
+
+// Each start's kept loadout (#293) comes back normalized, an entry that is not
+// a loadout left to its preset, and a start the save does not name read as none.
+describe('absorbing the loadout each start keeps', () => {
+  it('keeps each start\u2019s loadout, normalized, and drops what is not one', () => {
+    const saved = {
+      armed: 'bvr',
+      loadouts: {
+        free: { stores: PRESETS.gun, fuel: 4000, chaff: 7 },
+        merge: { stores: { 1: { fixture: 'rail', stores: ['9m'] } }, fuel: Number.NaN, chaff: 'x' },
+        bvr: 'nonsense',
+        other: { stores: PRESETS.fox3, fuel: 1, chaff: null },
+      },
+    } as unknown as Partial<MissionConfig>
+    const config = absorb(saved)
+    expect(config.armed).toBe('bvr')
+    expect(config.loadouts.free).toEqual({ stores: normalize(PRESETS.gun), fuel: 4000, chaff: 7 })
+    expect(config.loadouts.merge?.fuel).toBe(6500) // the dogfight preset's, for a fuel that is not one
+    expect(config.loadouts.merge?.chaff).toBeNull()
+    expect(Object.keys(config.loadouts).sort()).toEqual(['free', 'merge'])
+    expect(absorb({ armed: 'carrier' } as unknown as Partial<MissionConfig>).armed).toBeUndefined()
+    expect(absorb({}).armed).toBeUndefined() // a save from before #293: its loadout is its task's
   })
 })

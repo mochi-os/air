@@ -19,6 +19,47 @@
 
 import { BLAST_REACH } from './audio'
 
+// A burst's size (#44). What a burst throws up and how far it is heard grow
+// with the cube root of its charge, as its blast does: eight times the charge
+// carries the same overpressure twice as far. The burst drawn and heard for a
+// missile's warhead is the size the others are scaled from: the AIM-9M's
+// 9.4 kg, the charge world/games/air/battle/burst.go's lethal radius is for
+// (heater). A burst of no stated charge is that size.
+export const REFERENCE = 9.4 // kg
+
+// magnitude is how many times the reference burst's size a burst of `charge`
+// kilograms is: 1 for none, about 2.1 for a BLU-111's 89 kg.
+export function magnitude(charge?: number): number {
+  return charge !== undefined && Number.isFinite(charge) && charge > 0 ? Math.cbrt(charge / REFERENCE) : 1
+}
+
+// COLUMN is how high a burst on the surface throws its column, metres for each
+// cube root of a kilogram of charge: earth and dust on land, spray at sea. No
+// public source gives a contact burst's column; these are estimates from
+// film of 500 lb bombs bursting on land and at sea, scaled as the blast is: a
+// BLU-111's dust stands about 62 m and its spray about 54 m.
+export const COLUMN = { ground: 14, water: 12 }
+
+// column is that height for a burst of `charge` kilograms, metres.
+export function column(surface: keyof typeof COLUMN, charge?: number): number {
+  return COLUMN[surface] * Math.cbrt(REFERENCE) * magnitude(charge)
+}
+
+// RAISED is how high over the surface a bomb's burst in the air still raises
+// it, metres for each multiple of the reference burst's size: one fuzed for
+// proximity (EFUZ VT) bursts some 4 to 8 m up, and its blast throws the dust
+// or the spray under it outward. No public source gives the height at which
+// a bomb's blast stops lifting dust; 12 m a multiple is ours, 25 m for a
+// BLU-111.
+export const RAISED = 12
+
+// raised is how much of a surface burst's skirt a burst of `charge` kilograms
+// raises from `height` metres over the surface, 0 to 1: all of it on the
+// surface, less with height, none from RAISED up.
+export function raised(height: number, charge?: number): number {
+  return Number.isFinite(height) ? Math.min(1, Math.max(0, 1 - height / (RAISED * magnitude(charge)))) : 0
+}
+
 export interface Blast {
   distance: number // metres from the jet
   death: boolean // the heater burst plus the jet's own fireball, at once

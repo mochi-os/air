@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
 import { declutter_load, overlay_load, overlay_shows, ring } from './views'
+import cockpit from '../assets/fa18c-cockpit.json'
 
 // The recording's View channel (#70): "the view zoomed in with no input" could
 // not be checked against anything, because nothing recorded the view, its zoom
@@ -31,22 +32,27 @@ function line(fragment: string): string {
   return lines[0]
 }
 
-type Rig = { events: string[]; zoom: number; view: string; padlocked: boolean; head: number[]; dist: number; overlay: string; declutter: number }
+type Rig = { events: string[]; zoom: number; view: string; padlocked: boolean; head: number[]; dist: number; overlay: string; declutter: number; watch: unknown; flyby: unknown; rewatch: boolean }
 // rig runs a body in the HUD view at 1x, the HUD view's saved zoom 1.38 and
-// the chase view's 1, with the clock at 12.34 s
+// the chase view's 1, with the clock at 12.34 s and the wall clock (clock, ms)
+// at 0
 function rig(body: string): Rig {
   return new Function('THREE', 'overlay_load', 'declutter_load', `let sim_time=12.34, running=true, map_on=false, padlocked=false, look_home=false, head_az=0, head_el=0, overlay="full", declutter=2, watch=null;
-    let zoom_target=1, view_zoom=1, zoom_save=0, view_events=[], zoom_wheel=0, game_paused=false, dt=1/60;
+    let zoom_target=1, view_zoom=1, zoom_save=0, zoom_pending=null, view_events=[], zoom_wheel=0, game_paused=false, dt=1/60;
     const cfg={ view:"hud", zoom_hud:1.38, zoom_chase:1, ddi:"left" }, HUD_FIELD=60, on_config=null, window={ setTimeout:()=>1 }, clearTimeout=()=>{};
     let ddi_view_last=0, cam_psi=0, cam_az=0, cam_el=0, cam_dist=0, flyby_pos=null, hist_valid=true;
+    let clock=0, crash_t=0, target={}, rewatch=false;
+    let look_deck=false; const performance={ now:()=>clock }, look_target=()=>target, look_landing=()=>null;
     const ownship={ fwd:{x:0,z:1} }, cockpit_hidden=()=>{}, ddi_open=()=>{}, ddi_range=()=>{}, DDI_ORDER=["left","right","center"], ddi_focus=()=>cfg.ddi, ddi_next=(d)=>({ left:"right", right:"center", center:"left" })[d], ddi_state={}, DDI_PAGES={};
     ${line('const looks=')}
     ${line('const zoom_held=')}
     ${line('const CHASE_NEAR=')}
     ${line('let chase_from=')}
-    ${['view_note', 'zoom_floor', 'zoom_recall', 'zoom_persist', 'zoom_to', 'zoom_step', 'chase_zoom', 'latch', 'set_view', 'view_reset', 'views_fresh'].map(lift).join('\n')}
+    ${line('const PEEK=')}
+    ${line('let peek=null;')}
+    ${['view_note', 'view_field', 'zoom_floor', 'zoom_recall', 'zoom_persist', 'zoom_to', 'zoom_step', 'chase_zoom', 'latch', 'set_view', 'view_reset', 'views_fresh', 'peek_press', 'peek_release', 'look_acquire'].map(lift).join('\n')}
     ${body}
-    return { events:view_events, zoom:zoom_target, view:cfg.view, padlocked, head:[head_az, head_el], dist:cam_dist, overlay, declutter };`)(THREE, overlay_load, declutter_load) as Rig
+    return { events:view_events, zoom:zoom_target, view:cfg.view, padlocked, head:[head_az, head_el], dist:cam_dist, overlay, declutter, watch, flyby:flyby_pos, rewatch };`)(THREE, overlay_load, declutter_load) as Rig
 }
 
 describe('the View channel', () => {
@@ -117,7 +123,6 @@ describe('the View channel', () => {
       'set_view("flypast",source)',
       'weapon_press(source)',
       'overlay_press(source)',
-      'vantage_press(source)',
       'set_view(cfg.view==="cockpit"?"hud":"cockpit",source)',
       'view_reset(source)',
       'look_press(source)',
@@ -201,6 +206,75 @@ describe('each match start (#138)', () => {
 
 })
 
+// A glance at the displays (#332): the displays key switches head-down at
+// once; held past PEEK and let go, it returns to the view it came from as that
+// view was; a tap stays head-down. clock is the wall clock, in ms.
+describe('a glance at the displays', () => {
+  const hold = (code = 'Digit3', source = 'key', ms = 500) => `peek_press("${code}","${source}"); clock+=${ms}; peek_release("${code}","${source}");`
+  it('returns from a hold to the HUD view, its look, zoom and overlay as they were', () => {
+    const s = rig(`head_az=0.3; head_el=-0.1; overlay="clean"; zoom_to(2,"key"); view_events.splice(0); ${hold()}`)
+    expect(s).toMatchObject({ view: 'hud', head: [0.3, -0.1], zoom: 2, overlay: 'clean' }) // the zoom made just before it, inside the save's debounce
+    expect(s.events).toEqual(['12.3|view|ddi|key', '12.3|zoom|1.00|view', '12.3|view|hud|key', '12.3|zoom|2.00|view'])
+  })
+  it('stays head-down on a tap, as the key always has', () => {
+    expect(rig(hold('Digit3', 'key', 399)).view).toBe('ddi')
+    expect(rig(hold('Digit3', 'key', 400)).view).toBe('hud')
+  })
+  it('returns to the cockpit view from a hold there, its head where it was', () => {
+    const s = rig(`set_view("cockpit","key"); head_az=0.4; head_el=0.1; ${hold()}`)
+    expect(s).toMatchObject({ view: 'cockpit', head: [0.4, 0.1] })
+  })
+  it('returns nowhere once another view is chosen during the hold', () => {
+    expect(rig(`peek_press("Digit3","key"); set_view("chase","key"); clock+=500; peek_release("Digit3","key");`).view).toBe('chase')
+    expect(rig(`set_view("cockpit","key"); peek_press("Digit3","key"); set_view("hud","key"); clock+=500; peek_release("Digit3","key");`).view).toBe('hud') // 2 pressed while 3 is held
+    expect(rig(`peek_press("Digit3","key"); set_view("ddi","key"); clock+=500; peek_release("Digit3","key");`).view).toBe('ddi') // the display stepped
+  })
+  it('steps the display when pressed head-down, and holds nothing', () => {
+    const s = rig(`set_view("ddi","key"); view_events.splice(0); ${hold()}`)
+    expect(s.view).toBe('ddi')
+    expect(s.events).toEqual(['12.3|display|right|key'])
+  })
+  it('returns only on the release of the key that was pressed', () => {
+    expect(rig(`peek_press("Digit3","key"); clock+=500; peek_release("Digit4","key");`).view).toBe('ddi')
+  })
+  it('works the same from a stick button, which arrives as its key, and records the stick', () => {
+    const s = rig(hold('KeyQ', 'stick'))
+    expect(s.view).toBe('hud')
+    expect(s.events.filter((e) => e.includes('|view|'))).toEqual(['12.3|view|ddi|stick', '12.3|view|hud|stick'])
+  })
+  it('takes the padlock up again, the target still there', () => {
+    const away = `padlocked=true; peek_press("Digit3","key"); latch(false,"auto"); look_home=true; clock+=500;`   // head-down, the frame lets the padlock go
+    const s = rig(`${away} peek_release("Digit3","key");`)
+    expect(s.padlocked).toBe(true)
+    expect(s.events.slice(-1)).toEqual(['12.3|padlock|on|key'])
+    expect(rig(`${away} target=null; peek_release("Digit3","key");`).padlocked).toBe(false)
+    expect(rig(`${away} crash_t=1; peek_release("Digit3","key");`).padlocked).toBe(false)
+  })
+  it('returns the weapon view to its weapon and the flypast to its point', () => {
+    expect(rig(`cfg.view="weapon"; watch={ key:"m0" }; ${hold()}`)).toMatchObject({ view: 'weapon', watch: { key: 'm0' }, rewatch: true }) // taken up as after a seek: the weapon if it still flies, else the foremost
+    expect(rig(`set_view("flypast","key"); flyby_pos={ x:1, y:2, z:3 }; ${hold()}`)).toMatchObject({ view: 'flypast', flyby: { x: 1, y: 2, z: 3 } })
+  })
+  it('is wired to the displays key, its release whatever its source, a replay included, and forgotten out of focus', () => {
+    expect(line('if(ch===key_of("view.displays"))')).toContain('if(ch===key_of("view.displays")) peek_press(k,source);')
+    const start = source.indexOf('addEventListener("keyup",'), end = source.indexOf('addEventListener("pagehide",')
+    expect(start).toBeGreaterThan(0)
+    const listeners = source.slice(start, end)
+    const heard = new Function(`const keys=new Set(["Digit3","Shift+Digit3","Space"]), radio_held=new Set(["KeyQ"]), chord_first=new Set(["Space"]), signal=null, released=[], handlers={};
+      let peek={ code:"Digit3" };
+      const peek_release=(code,source)=>released.push([code,source]), addEventListener=(type,f)=>{ handlers[type]=f; };
+      ${lift('chord_up')}
+      ${listeners}
+      handlers.keyup({ code:"Digit3", isTrusted:false }); const after=[...keys]; handlers.keyup({ code:"Digit3", isTrusted:true });
+      handlers.blur(); return { released, after, peek, left:[...keys, ...radio_held, ...chord_first] };`)() as { released: string[][]; after: string[]; peek: unknown; left: string[] }
+    expect(heard.released).toEqual([['Digit3', 'stick'], ['Digit3', 'key']])
+    expect(heard.after).toEqual(['Space'])
+    expect(heard.left).toEqual([]) // out of focus every key is let go: a trigger pressed with Shift reads as the trigger on its next press
+    expect(heard.peek).toBeNull()
+    expect(listeners).not.toContain('playback') // a replay's release as a flight's: its press is one of the keys a replay answers (watching)
+    expect(source).toMatch(/return \["view\.cockpit","view\.hud","view\.displays",/)
+  })
+})
+
 describe('the chase camera zooming out', () => {
   // The chase view at the shoulder (24 m), its lens at the zoom given.
   const chase = (body: string, lens = 1) => rig(`cfg.view="chase"; cam_dist=24; zoom_target=${lens}; ${body}`)
@@ -240,9 +314,9 @@ describe('the chase camera zooming out', () => {
     expect(s.zoom).toBeCloseTo(1.18 * 1.18, 6)
   })
   it('dollies on the held keys from the airframe out to a whole ship and her wake, as far again in the same time wherever it is', () => {
-    const keys = [line('const ar=dt*0.9, zr='), line('if(held("zoom.out")) cam_dist='), line('if(held("zoom.in")) cam_dist=')].join('\n')
+    const keys = [line('const ar=dt*0.9, zr='), line('if(zooming(-1)) cam_dist='), line('if(zooming(1)) cam_dist=')].join('\n')
     const run = (held: string, seconds: number, from = 24) =>
-      new Function('THREE', `const CHASE_NEAR=14, CHASE_FAR=5000, dt=1/60, held=(a)=>a===${JSON.stringify(held)}, pad_looks={}; let cam_az=0, cam_el=0, cam_dist=${from};
+      new Function('THREE', `const CHASE_NEAR=14, CHASE_FAR=5000, dt=1/60, zooming=(d)=>(d>0?"zoom.in":"zoom.out")===${JSON.stringify(held)}, pad_looks={}; let cam_az=0, cam_el=0, cam_dist=${from};
         for(let i=0;i<Math.round(${seconds}*60);i++){ ${keys}
 }
         return cam_dist;`)(THREE) as number
@@ -265,10 +339,10 @@ describe("the views' options", () => {
     expect(['full', 'edge', 'clean', 'bare'].map((o) => shown('hud', o))).toEqual([true, true, true, false])
     expect(['cockpit', 'chase', 'weapon'].map((v) => shown(v, 'bare'))).toEqual([true, true, true])
   })
-  it('leaves the edge display, the coaching, the radio and the banners as the overlay says', () => {
+  it('leaves the edge display, the radio and the banners as the overlay says', () => {
     const draw = lift('draw_hud')
     expect(draw).toContain('const furnished=!authentic&&overlay_shows(overlay,"edge");')
-    for (const gate of ['if(furnished){ hctx.save(); hctx.setTransform(screen); const tgx=30', 'if(furnished){   // hud-view furniture', 'if(furnished){   // the beacons', 'if(!furnished) hud_stack.left=[];', 'if(furnished){   // stores furniture', 'if(!authentic&&messages_shown()&&(comms.length||', 'net_notice_t<=0 && messages_shown() && ', 'if(net_notice_t<=0&&cfg.hints===false&&messages_shown())'])
+    for (const gate of ['if(furnished){ hctx.save(); hctx.setTransform(screen); const tgx=30', 'if(furnished){   // hud-view furniture', 'if(furnished){   // the beacons', 'if(!furnished) hud_stack.left=[];', 'if(furnished){   // stores furniture', 'if(!authentic&&messages_shown()&&comms.length)', 'net_notice_t<=0 && messages_shown() && ', 'if(net_notice_t<=0&&messages_shown())'])
       expect(draw, gate).toContain(gate)
     expect(draw).toContain('(cfg.view!=="hud"||(boresight<0.44&&overlay_shows(overlay,"symbology")))') // the HUD itself
     expect(source).toContain('if(net_notice_t>0){ net_notice_t-=dt; if(messages_shown()) hud_message(net_notice); }') // the notices, their time running on
@@ -302,5 +376,46 @@ describe("the views' options", () => {
     expect(keep(1, 1)).toEqual([])
     expect(keep(2, 0, true)).toEqual([])
     expect(source).toContain('own_park(); declutter_keep();') // every frame
+  })
+})
+
+// The cockpit view's field: 58° with the eyes PIT_GLANCE below a head resting PIT_REST down. From the eye a flight
+// starts at (the cockpit's points file's design eye, the seat's bucket SEAT_START up its travel) that frames the
+// HUD's glass whole above and both DDIs whole below, their
+// bottom pushbutton rows some 3.5° under the glass too, across a window from 16:10 to 21:9, while the head
+// looks through the glass, where the helmet blanks. Every first-person view zooms out to the same 75°.
+describe("the cockpit view's field", () => {
+  const pit = cockpit.cockpit as { eye: number[]; screens: Record<string, number[][]>; combiner: number[][][] }
+  // the eye a flight starts at: the design eye, raised with the seat's bucket SEAT_START of the way up its travel (seat_rise)
+  const [numerator, denominator = '1'] = (/\nconst SEAT_RATE=[^\n]*?SEAT_START=([\d.]+(?:\/[\d.]+)?);/.exec(source)?.[1] ?? '').split('/')
+  const start = Number(numerator) / Number(denominator)
+  const bucket = cockpit.joints.seat_bucket.keys
+  const eye = [pit.eye[0], pit.eye[1] + start * bucket[bucket.length - 1][1], pit.eye[2]]
+  const angles = ([x, y, z]: number[]) => {
+    const [dx, dy, dz] = [x - eye[0], y - eye[1], z - eye[2]]
+    return [Math.atan2(dz, dx) / D, Math.atan2(dy, Math.hypot(dx, dz)) / D] // azimuth + right, elevation + up
+  }
+  const D = Math.PI / 180
+  const constant = (name: string) => Number(new RegExp(`const ${name}=(-?[\\d.]+)\\*D2R`).exec(source)?.[1])
+  const field = Number(/function view_field\(view=cfg\.view\)\{ return view==="cockpit"\?(\d+):/.exec(source)?.[1])
+
+  it('frames the HUD and both DDIs whole, the head resting on the HUD', () => {
+    const rest = constant('PIT_REST'), glance = constant('PIT_GLANCE')
+    expect(Number.isFinite(start), 'SEAT_START in engine.ts').toBe(true)
+    expect([rest, glance, field]).toEqual([-8, -11, 58])
+    const centre = rest + glance, top = centre + field / 2, bottom = centre - field / 2
+    const glass = pit.combiner.flat().map(angles), displays = ['display_left', 'display_right'].flatMap((d) => pit.screens[d].map(angles))
+    const glassTop = Math.max(...glass.map(([, e]) => e)), glassBottom = Math.min(...glass.map(([, e]) => e))
+    expect(top).toBeGreaterThan(glassTop + 2) // the HUD's glass whole, with sky over it
+    expect(bottom).toBeLessThan(Math.min(...displays.map(([, e]) => e)) - 3.5) // the DDIs' bottom pushbuttons
+    const across = Math.atan(Math.tan((field / 2) * D) * 1.6) / D // half the width of a 16:10 window
+    expect(across).toBeGreaterThan(Math.max(...displays.map(([a]) => Math.abs(a))) + 3.5) // their outer pushbuttons
+    expect(rest).toBeGreaterThan(glassBottom + 3) // the head's line well inside the glass: the helmet blanks at rest
+    expect(rest).toBeLessThan(glassTop - 3)
+  })
+
+  it('zooms out to 75° in every first-person view', () => {
+    const r = rig(`return ['cockpit', 'hud', 'flypast', 'padlock'].map((v)=>Math.round(view_field(v)/zoom_floor(v)*100)/100).concat(zoom_floor('chase'));`) as unknown as number[]
+    expect(r).toEqual([75, 75, 75, 75, 0.5])
   })
 })

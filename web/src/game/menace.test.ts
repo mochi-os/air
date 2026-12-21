@@ -68,10 +68,28 @@ describe('phase', () => {
 })
 
 describe('words', () => {
-  it('declares one eight-word record per round', () => {
-    const out = words([round()], bandit)
-    expect(out).toEqual([1, 2, 3, 4, 5, 6, 0, MENACE_HEATER])
+  it('declares one record per round', () => {
+    const out = words([round({ shot: 1, flew: 2.5 })], bandit)
+    expect(out).toEqual([1, 2, 3, 4, 5, 6, 0, MENACE_HEATER, 1, 2.5])
     expect(out.length).toBe(MENACE_STRIDE)
+  })
+
+  // The brain keys its picture of a round, and its notice of a heater, by the
+  // number (#313): two rounds in the air must never share one, nor a slot's
+  // next launch the number of the round it flew before.
+  it('numbers each round by its pool slot and launch', () => {
+    const pool = [
+      round({ shot: 3, flew: 4 }),
+      round({ active: false, shot: 7 }),
+      round({ shot: 3, flew: 1 }),
+    ]
+    const out = words(pool, bandit)
+    expect(out[8]).toBe(3 * pool.length + 0)
+    expect(out[MENACE_STRIDE + 8]).toBe(3 * pool.length + 2)
+    expect(out[9]).toBe(4)
+    expect(out[MENACE_STRIDE + 9]).toBe(1)
+    const again = words([round({ shot: 4 }), pool[1], pool[2]], bandit)
+    expect(again[8]).not.toBe(out[8])
   })
 
   it('marks the bandit its own shots', () => {
@@ -83,6 +101,18 @@ describe('words', () => {
     expect(
       words([round({ target: { name: 'someone else' } })], bandit)
     ).toEqual([])
+  })
+
+  // A spent round falls with its fuse safe: declared, a heater read as merely
+  // beaten (which only the top tiers let go) and an AMRAAM as a Loose round
+  // with a full battery.
+  it('declares no round whose time has run out', () => {
+    for (const kind of ['9m', '120c']) {
+      expect(words([round({ kind, life: 0, loose: true })], bandit), kind).toEqual([])
+      expect(words([round({ kind, life: -2, enemy: true, target: null })], bandit), kind).toEqual([])
+      expect(words([round({ kind, life: 0.5 })], bandit).length, kind).toBe(MENACE_STRIDE)
+    }
+    expect(words([round({ kind: '120c', life: Infinity, phase: 1 })], bandit)[7], 'an AMRAAM before its first step').toBe(1)
   })
 
   it('caps the declaration rather than growing without bound', () => {

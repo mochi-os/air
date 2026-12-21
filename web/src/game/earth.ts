@@ -122,7 +122,7 @@ function columns(a: Vec, b: Vec, c: Vec): Quat {
 }
 
 // The quaternion algebra, as the core has it (body to frame, Hamilton).
-export function multiply(a: Quat, b: Quat): Quat {
+function multiply(a: Quat, b: Quat): Quat {
   return {
     w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z,
     x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
@@ -265,7 +265,7 @@ export const HOME = new Frame(MIDWAY.latitude * DEGREE, MIDWAY.longitude * DEGRE
 // Rigid is a rigid motion from one frame to another: a point p in the first
 // is rotate(turn, p) + move in the second.
 export interface Rigid { turn: Quat; move: Vec; plain: boolean }
-export const IDENTITY: Rigid = { turn: { x: 0, y: 0, z: 0, w: 1 }, move: vec(0, 0, 0), plain: true }
+const IDENTITY: Rigid = { turn: { x: 0, y: 0, z: 0, w: 1 }, move: vec(0, 0, 0), plain: true }
 
 export function between(from: Frame, to: Frame): Rigid {
   if (from.same(to)) return IDENTITY

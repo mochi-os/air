@@ -18,6 +18,29 @@ import {
   pick,
   WIDTHS,
   BARS,
+  REACH,
+  ranging,
+  Picture,
+  SWATHS,
+  SEA,
+  COLUMNS,
+  ROWS,
+  visible,
+  rising,
+  echo,
+  MODES,
+  GMT,
+  TA,
+  CREEP,
+  GMTT,
+  CLEARANCE,
+  EXPANDS,
+  SAR,
+  PATCH,
+  GIMBAL,
+  type Ground,
+  type Hold,
+  type Reflector,
   type RadarTarget,
 } from './radar'
 
@@ -318,6 +341,102 @@ describe('TWS', () => {
     swept(radar, [], 9)
     expect(radar.tracks.length).toBe(0)
     expect(radar.ls).toBe(null)
+  })
+})
+
+// The antenna's elevation (#327), which the attack format's caret shows: the
+// bar being scanned, the top one first, stepping down a beam at each turn.
+describe('the antenna elevation', () => {
+  const D = Math.PI / 180
+  it('points at the bar it is scanning, a beam apart about the antenna, top bar first', () => {
+    for (const [bars, tilt] of [[2, 0], [1, 10], [3, -20], [0, 30]] as const) {
+      const radar = new Radar()
+      radar.bars = bars
+      radar.elevation = tilt * D
+      swept(radar, [], 0.05) // aims the scan
+      const count = radar.count(), seen: number[] = []
+      for (let k = 0; k < count; k++) {
+        seen.push(radar.beam())
+        const direction = radar.direction
+        while (radar.direction === direction) radar.step(1 / 60, own, [], always) // to the next turn
+      }
+      const want = Array.from({ length: count }, (_, k) => tilt * D + ((count - 1) / 2 - k) * 3.3 * D)
+      seen.forEach((elevation, k) => expect(elevation, `${BARS[bars]} bars at ${tilt}°, bar ${k}`).toBeCloseTo(want[k], 3))
+      expect(radar.beam(), 'round again to the top bar').toBeCloseTo(want[0], 3)
+    }
+  })
+  it('takes the top bar when fewer bars are scanned than the bar it was on', () => {
+    const radar = new Radar()
+    radar.bars = 3
+    radar.bar = 4
+    radar.bars = 1 // two bars
+    expect(radar.beam()).toBeCloseTo(radar.centre.elevation + 1.65 * D, 4)
+  })
+})
+
+// Latent TWS (#325): RWS builds trackfiles from its paints in the background,
+// for the format to show under the cursor, and leaves everything else as RWS:
+// the scan, the ladder, and the trackfiles the L&S, the shots and the picture
+// read.
+describe('latent TWS', () => {
+  it('builds a latent trackfile from each RWS paint, freshened by the next, and no trackfile', () => {
+    const radar = new Radar()
+    radar.bars = 0
+    let paints = 0
+    swept(radar, [beam], 6, () => (paints++, 0))
+    expect(radar.latent.length).toBe(1)
+    const file = radar.latent[0]
+    expect([file.id, file.x, file.y, file.z, file.vx, file.vy, file.vz]).toEqual([7, beam.x, beam.y, beam.z, 250, 0, 0])
+    expect(paints).toBeGreaterThan(1)
+    expect(file.hits).toBe(paints) // one per paint
+    expect(file.at).toBe(Math.max(...radar.bricks.map((b) => b.at))) // its newest paint
+    expect([radar.tracks, radar.ls, radar.stt]).toEqual([[], null, null])
+  })
+  it('ages a latent trackfile as TWS ages its trackfiles', () => {
+    const rws = new Radar()
+    rws.bars = 0
+    const tws = new Radar()
+    tws.mode = 'tws'
+    tws.bars = 0
+    swept(rws, [beam], 4)
+    swept(tws, [beam], 4)
+    const latent = rws.latent[0].at, filed = tws.tracks[0].at
+    for (let i = 0; i < 10 * 60; i++) {
+      rws.step(1 / 60, own, [], always)
+      tws.step(1 / 60, own, [], always)
+      expect(rws.latent.length).toBe(rws.time - latent < 8 ? 1 : 0)
+      expect(tws.tracks.length).toBe(tws.time - filed < 8 ? 1 : 0) // the same eight seconds
+    }
+    expect(rws.latent).toEqual([])
+  })
+  it('scans as RWS does: the full width and bars asked, on the nose, however many latent trackfiles it holds', () => {
+    const off = { ...beam, id: 8, x: 15 * NM * Math.sin(0.5), z: -15 * NM * Math.cos(0.5), vx: 0, vz: 250 }
+    const radar = new Radar()
+    radar.bars = 3
+    swept(radar, [beam, off], radar.frame() + 1)
+    expect(radar.latent.map((t) => t.id).sort()).toEqual([7, 8])
+    expect([radar.half(), radar.count(), radar.frame()]).toEqual([WIDTHS[0], 6, (6 * 2 * WIDTHS[0]) / 1.31])
+    expect(radar.centre).toEqual({ azimuth: 0, elevation: 0 })
+  })
+  it('climbs no ladder on them: an RWS designation locks straight away, and TWS builds none', () => {
+    const radar = new Radar()
+    radar.bars = 0
+    swept(radar, [beam], 6)
+    expect(radar.latent.length).toBe(1)
+    expect(radar.designate(7)).toBe(true)
+    expect([radar.ls, radar.stt]).toEqual([7, 7])
+    const tws = new Radar()
+    tws.mode = 'tws'
+    swept(tws, [beam], 6)
+    expect([tws.tracks.length, tws.latent.length]).toEqual([1, 0])
+  })
+  it('keeps none in the air-to-ground modes', () => {
+    const radar = new Radar()
+    radar.bars = 0
+    swept(radar, [beam], 6)
+    radar.surface = true
+    swept(radar, [beam], 0.1)
+    expect(radar.latent).toEqual([])
   })
 })
 
@@ -638,5 +757,508 @@ describe('boresight', () => {
     // takes no such argument, so a caller cannot reintroduce it here.
     expect(boresight.length).toBe(2)
     expect(boresight('joust', 'merge')).toBe(boresight('joust', 'merge'))
+  })
+})
+
+// Air-to-ground ranging (AGR): the slant range along the line the mission
+// computer points the radar, to where it first meets the ground or the sea.
+describe('air-to-ground ranging', () => {
+  const north = { x: 0, y: 0, z: -1 } // the nose, level and heading north
+  const down = (degrees: number) => ({ x: 0, y: -Math.sin((degrees * Math.PI) / 180), z: -Math.cos((degrees * Math.PI) / 180) }) // a line ahead, that far below the horizon
+  const flat = (_x: number, y: number) => y <= 0 // the sea, or level ground at its height
+
+  it('measures the slant range to the ground along its line, to under a metre', () => {
+    expect(ranging(own, north, down(30), flat)).toBeCloseTo(6000, 0) // 3,000 m up, 30° down
+    expect(Math.abs(ranging(own, north, down(45), flat)! - 3000 * Math.SQRT2)).toBeLessThan(1)
+  })
+
+  it('stops at the first ground the line meets: a ridge short of the point', () => {
+    const ridge = (_x: number, y: number, z: number) => y <= 0 || (z < -2000 && z > -2400 && y <= 2500)
+    const r = ranging(own, north, down(20), ridge)!
+    expect(r).toBeLessThan(3000 / Math.sin((20 * Math.PI) / 180)) // short of where the line meets the plain
+    expect(Math.abs(r * Math.cos((20 * Math.PI) / 180) - 2000)).toBeLessThan(1) // on the ridge's near face
+  })
+
+  it('ranges in a steep dive: the gimbal is measured off the nose, not the horizon', () => {
+    const dive = down(70) // the nose 70° down, and the line along it
+    expect(ranging(own, dive, dive, flat)).toBeCloseTo(3000 / Math.sin((70 * Math.PI) / 180), 0)
+    expect(ranging(own, north, down(80), flat), 'level, 80° below the nose: past the gimbal').toBeNull()
+  })
+
+  it('cannot range behind or into the sky, or past its reach', () => {
+    expect(ranging(own, north, { x: 0, y: -0.6, z: 0.8 }, flat), 'behind the jet').toBeNull()
+    expect(ranging(own, north, down(-10), flat), 'above the horizon').toBeNull()
+    expect(ranging({ ...own, y: 9000 }, north, down(1), flat), 'a grazing line meets the sea past its reach').toBeNull()
+    expect(REACH).toBe(20 * NM)
+    expect(ranging(own, north, down(30), flat, 5000), 'a shorter reach').toBeNull()
+  })
+
+  it('cannot range from under the surface', () => {
+    expect(ranging({ ...own, y: -5 }, north, down(30), flat)).toBeNull()
+  })
+})
+
+// In the air-to-ground modes the set leaves the air: one or the other, as the
+// APG-73 is.
+describe('the air-to-ground modes', () => {
+  it('drop the air picture: no search, no trackfile and no lock, and no ACM condition commanded', () => {
+    const radar = new Radar()
+    radar.designate(7)
+    swept(radar, [beam], 1)
+    expect(radar.stt).toBe(7)
+    radar.auto = true
+    radar.surface = true
+    swept(radar, [beam], 2)
+    expect([radar.stt, radar.ls, radar.tracks, radar.bricks, radar.auto]).toEqual([null, null, [], [], false])
+    expect(radar.emitter(), 'still transmitting, on the ground').toBe(1)
+    radar.surface = false
+    swept(radar, [beam], 4)
+    expect(radar.bricks.length, 'back in A/A it searches again').toBeGreaterThan(0)
+  })
+})
+
+// The ground picture (#24): MAP and SEA, as the DCS F/A-18C guide gives them.
+describe('the ground picture', () => {
+  const high = { x: 0, y: 3000, z: 0, heading: 0 }
+  const flat = (area: 'land' | 'sea'): Ground => ({ area: () => area, height: () => 0 })
+  const land = flat('land')
+  const sea = flat('sea')
+  // hill: flat land with a hill 4 km to 5.2 km ahead of the jet at the origin, its face rising 1 in 2 to a 500 m
+  // top, its back a cliff
+  const hill: Ground = { area: () => 'land', height: (_x, z) => (-z < 4000 ? 0 : -z < 5000 ? (-z - 4000) / 2 : -z < 5200 ? 500 : 0) }
+  const low = { x: 0, y: 1000, z: 0, heading: 0 }
+  const even = () => 0.5 // random() that speckles nothing
+  const column = (p: Picture, c: number) => Array.from(p.cells.slice(c * ROWS, (c + 1) * ROWS))
+  const painted = (p: Picture) => Array.from({ length: COLUMNS }, (_, c) => c).filter((c) => column(p, c).some((v) => v > 0))
+  const building = (z: number, kind: Reflector['kind'] = 'building', x = 0, y = 20): Reflector => ({ id: kind, x, y, z, kind })
+  const mover = (id: string, z: number, vz: number, x = 0, vx = 0): Reflector => ({ id, x, y: 2, z, kind: 'jet', vx, vz })
+  const hold = (kind: Hold['kind'] = 'sea'): Hold => ({ id: 'ship', kind, x: 0, z: 0, vx: 0, vz: 0, at: 0 })
+  const at = (off: number, range: number) => ({ x: range * Math.sin(off), z: -range * Math.cos(off) }) // a point off the nose of a jet at the origin heading 0
+
+  it('sees as far as the four-thirds earth lets it, to a top standing over the sea further', () => {
+    expect(visible(high, 0, 0, -220000, sea)).toBe(true)
+    expect(visible(high, 0, 0, -232000, sea), 'past the 225.8 km horizon at 3000 m').toBe(false)
+    expect(visible(high, 0, 20, -240000, sea), 'a 20 m top, seen 18.4 km further').toBe(true)
+    expect(visible(high, 0, 20, -250000, sea)).toBe(false)
+  })
+
+  it('sees nothing behind higher ground', () => {
+    expect(visible(low, 0, 0, -3000, hill), 'short of the hill').toBe(true)
+    expect(visible(low, 0, 0, -8000, hill), 'behind it').toBe(false)
+    expect(visible(low, 0, 0, -8000, land)).toBe(true)
+    expect(visible(low, 0, 700, -8000, hill), 'a top standing over the line past its crest').toBe(true)
+  })
+
+  it('paints MAP in eight levels: the sea low, land brighter as the beam steepens, a runway dark, buildings, masts, jets and ships bright', () => {
+    expect([echo('sea', 0.05, 'map'), echo('sea', 0.5, 'map')]).toEqual([1, 2])
+    expect([echo('land', 0.05, 'map'), echo('land', 0.2, 'map'), echo('land', 0.5, 'map')]).toEqual([3, 4, 5])
+    expect([echo('smooth', 0.5, 'map'), echo('post', 0.1, 'map'), echo('jet', 0.1, 'map'), echo('building', 0.1, 'map'), echo('ship', 0.1, 'map')]).toEqual([0, 6, 6, 7, 7])
+  })
+
+  it('sees the ground as it stands: a slope facing the jet bright, the ground and a building behind a hill in its shadow', () => {
+    const picture = (ground: Ground) => {
+      const p = new Picture()
+      p.scale = 10
+      p.step(0.1, low, ground, [building(-7000)], even)
+      return column(p, 32)
+    }
+    const c = picture(hill)
+    const f = picture(land)
+    expect(c.slice(14, 17), 'the hill\'s face, 4.2 to 4.8 km out').toEqual([5, 5, 5])
+    expect(f.slice(14, 17), 'flat ground as far out').toEqual([4, 4, 4])
+    expect(c.slice(18, 35).every((v) => v === 0), 'its shadow, to 10.3 km').toBe(true)
+    expect(f.slice(18, 35).every((v) => v > 0)).toBe(true)
+    expect(f[24], 'the building 7 km out').toBe(7)
+    expect(c.slice(36), 'clear of the shadow, as if flat').toEqual(f.slice(36))
+  })
+
+  it('filters the sea out in SEA, leaving the land faint and a ship to its brick', () => {
+    expect([echo('sea', 0.5, 'sea'), echo('smooth', 0.5, 'sea'), echo('land', 0.5, 'sea'), echo('post', 0.5, 'sea'), echo('building', 0.5, 'sea'), echo('ship', 0.5, 'sea')]).toEqual([0, 1, 2, 2, 3, 0])
+  })
+
+  it('paints each column the sweep crosses, and only those, from the ground under it out to the range scale', () => {
+    const p = new Picture()
+    p.scale = 10
+    p.step(0.1, high, land, [], even) // 0 to 0.131 rad: the columns centred 0.016, 0.049, 0.082 and 0.115 rad right of the nose
+    expect(painted(p)).toEqual([32, 33, 34, 35])
+    const c = column(p, 33)
+    expect(c.slice(0, 6), 'under the antenna\'s 60° gimbal, below the jet').toEqual([0, 0, 0, 0, 0, 0])
+    expect(c.slice(6, 28).every((v) => v === 5), 'steeper than 20°').toBe(true)
+    expect(c.slice(28).every((v) => v === 4)).toBe(true)
+    expect(p.sweep).toBeCloseTo(0.131, 6)
+    p.step(0.1, high, land, [], even)
+    expect(painted(p), 'the next step paints on from where the last left off').toEqual([32, 33, 34, 35, 36, 37, 38, 39])
+  })
+
+  it('turns at the sector\'s edge, and brings the antenna inside a narrower sector chosen', () => {
+    const p = new Picture()
+    p.step(1, high, land, [], even)
+    expect([p.sweep, p.direction]).toEqual([SWATHS[0], -1])
+    p.width = 3
+    p.step(0.01, high, land, [], even)
+    expect(p.sweep).toBeCloseTo(SWATHS[3] - 0.0131, 6)
+  })
+
+  it('paints nothing past the radar horizon', () => {
+    const p = new Picture()
+    p.scale = 40
+    p.step(0.1, { ...high, y: 100 }, land, [], even)
+    const c = column(p, 33)
+    expect(c[35]).toBeGreaterThan(0) // 41.1 km out, inside the 41.2 km horizon at 100 m
+    expect(c.slice(36).every((v) => v === 0)).toBe(true)
+  })
+
+  it('speckles MAP\'s returns a level either way, as a real return is, but not SEA\'s', () => {
+    const level = (mode: 'map' | 'sea', n: number) => {
+      const p = new Picture()
+      p.mode = mode
+      p.scale = 10
+      p.step(0.1, high, land, [], () => n)
+      return column(p, 33)[40]
+    }
+    expect([level('map', 0.1), level('map', 0.5), level('map', 0.95)]).toEqual([3, 4, 5])
+    expect([level('sea', 0.1), level('sea', 0.95)]).toEqual([2, 2])
+  })
+
+  it('paints buildings and masts over the ground in the column swept, inside the range scale', () => {
+    const p = new Picture()
+    p.scale = 10
+    p.step(0.1, high, sea, [building(-5000), building(-30000, 'post'), building(-6000, 'post', 3000), building(-500, 'post')], even)
+    expect(p.cells[32 * ROWS + 17], 'the building dead ahead, 5 km out').toBe(7)
+    expect(p.cells[32 * ROWS + 16]).toBe(2)
+    expect(Array.from(p.cells).filter((v) => v === 6), 'the mast past the scale, the one in a column not yet swept, and the one under the antenna\'s gimbal').toEqual([])
+  })
+
+  it('shows a ship as a brick in SEA, one to a ship, and lets it age away', () => {
+    const p = new Picture()
+    p.mode = 'sea'
+    p.scale = 10
+    const ship = building(-5000, 'ship')
+    p.step(0.1, high, sea, [ship], even)
+    expect(p.bricks).toHaveLength(1)
+    expect(p.bricks[0]).toMatchObject({ id: 'ship', x: 0, z: -5000 })
+    expect(p.bricks[0].range).toBeCloseTo(5000, 6)
+    expect(Array.from(p.cells).every((v) => v === 0), 'the sea filtered, and the ship a brick, not a return').toBe(true)
+    for (let t = 0; t < 2; t += 0.1) p.step(0.1, high, sea, [ship], even)
+    expect(p.bricks, 'painted again on the next pass, still one').toHaveLength(1)
+    for (let t = 0; t < 12.1; t += 0.1) p.step(0.1, high, sea, [], even)
+    expect(p.bricks).toEqual([])
+  })
+
+  it('tracks the ship a SEA brick shows, follows her, and loses her past the gimbal, SEA\'s longest scale or the horizon', () => {
+    const tracked = (moved: Reflector, own = high) => {
+      const p = new Picture()
+      p.mode = 'sea'
+      p.scale = 10
+      p.step(0.1, high, sea, [building(-5000, 'ship')], even)
+      expect(p.lock('ship')).toBe(true)
+      p.step(0.1, own, sea, [moved], even)
+      return p.track
+    }
+    expect(tracked(building(-5200, 'ship', 300))).toMatchObject({ id: 'ship', kind: 'sea', x: 300, z: -5200 })
+    expect(tracked(building(-100, 'ship', 5000)), '89° off the nose').toBeNull()
+    expect(tracked(building(-81 * NM, 'ship')), 'past 80 nm').toBeNull()
+    expect(tracked(building(-65000, 'ship'), { ...high, y: 100 }), 'under the horizon').toBeNull()
+    const p = new Picture()
+    expect(p.lock('ship'), 'nothing to lock with no brick').toBe(false)
+    expect(p.track).toBeNull()
+  })
+
+  it('steps its mode MAP, GMT, SEA, TA and round, each inside its own scales, out of any EXP, interleave or track, and forgets the picture when any changes', () => {
+    const p = new Picture()
+    const dirty = () => {
+      p.cells[5] = 3
+      p.bricks = [{ id: 1, azimuth: 0, range: 1, at: 0, x: 0, z: 0 }]
+    }
+    const clean = () => p.cells[5] === 0 && p.bricks.length === 0
+    expect(MODES).toEqual(['map', 'gmt', 'sea', 'ta'])
+    p.scale = 160
+    p.track = hold('ftt')
+    p.expand(1, { x: 0, z: -9000 })
+    dirty()
+    p.cycle()
+    expect([p.mode, p.scale, p.track, p.expanded, p.patch, clean()]).toEqual(['gmt', GMT, null, 0, null, true])
+    expect(p.scales(), 'GMT to 40 nm').toEqual([5, 10, 20, 40])
+    expect(p.interleave()).toBe(true)
+    expect(p.scales(), 'GMT/MAP as well').toEqual([5, 10, 20, 40])
+    p.cycle()
+    expect([p.mode, p.interleaved, p.scale]).toEqual(['sea', false, 40])
+    p.zoom(1)
+    expect(p.scales()).toEqual([5, 10, 20, 40, 80])
+    dirty()
+    p.zoom(1)
+    expect([p.scale, clean()], 'at the top of SEA\'s scales already: unchanged').toEqual([SEA, false])
+    p.interleave()
+    p.zoom(1)
+    expect([p.scale, clean()], 'SEA/MAP maps to 160 nm').toEqual([160, true])
+    p.interleave()
+    expect(p.scale, 'and SEA alone brings it back').toBe(SEA)
+    p.zoom(-1)
+    expect([p.scale, clean()]).toEqual([40, true])
+    p.cycle()
+    expect([p.mode, p.scale, p.scales()]).toEqual(['ta', 10, TA])
+    p.zoom(-1)
+    expect(p.scale).toBe(5)
+    p.cycle()
+    expect([p.mode, p.scale]).toEqual(['map', 5])
+    const widths = [p.width]
+    for (let i = 0; i < 4; i++) {
+      dirty()
+      p.spread()
+      widths.push(p.width)
+      expect(clean()).toBe(true)
+    }
+    expect(widths).toEqual([0, 1, 2, 3, 0])
+    expect(SWATHS.map((w) => Math.round((2 * w * 180) / Math.PI))).toEqual([120, 90, 45, 20])
+  })
+
+  it('tracks nothing on the ground once the set is silent or back in the air', () => {
+    const radar = new Radar()
+    radar.surface = true
+    radar.picture.track = hold()
+    radar.step(0.1, own, [])
+    expect(radar.picture.track, 'mapping, it keeps her').not.toBeNull()
+    radar.sil = true
+    radar.step(0.1, own, [])
+    expect(radar.picture.track).toBeNull()
+    radar.sil = false
+    radar.picture.track = hold('gmtt')
+    radar.surface = false
+    radar.step(0.1, own, [])
+    expect(radar.picture.track).toBeNull()
+  })
+
+  it('shows in GMT only what moves toward or away from it at CREEP or more, a brick carrying its motion, over no ground', () => {
+    const p = new Picture()
+    p.mode = 'gmt'
+    p.scale = 10
+    p.step(0.1, high, land, [mover('closing', -5000, CREEP), mover('creeping', -6000, CREEP - 0.1), mover('crossing', -7000, 0, 0, 30), mover('parked', -8000, 0), building(-9000)], even)
+    expect(p.bricks.map((b) => b.id)).toEqual(['closing'])
+    expect(p.bricks[0]).toMatchObject({ x: 0, z: -5000, vx: 0, vz: CREEP })
+    expect(Array.from(p.cells).every((v) => v === 0), 'GMT alone paints no ground, nor what stands still').toBe(true)
+    const q = new Picture()
+    q.scale = 10
+    q.step(0.1, high, land, [mover('closing', -5000, CREEP)], even)
+    expect([q.bricks, q.cells[32 * ROWS + 17]], 'MAP paints a mover as a jet, not a brick').toEqual([[], 6])
+  })
+
+  it('interleaves MAP\'s ground under GMT\'s or SEA\'s bricks, a ship past 80 nm painted, not a brick', () => {
+    const p = new Picture()
+    expect(p.interleave(), 'not in MAP').toBe(false)
+    p.mode = 'gmt'
+    p.scale = 10
+    expect(p.interleave()).toBe(true)
+    p.step(0.1, high, land, [mover('closing', -5000, 5)], even)
+    expect(p.bricks.map((b) => b.id)).toEqual(['closing'])
+    expect(column(p, 33).slice(6, 28).every((v) => v === 5), 'the ground').toBe(true)
+    expect(p.cells[32 * ROWS + 17], 'the mover its brick, not over the ground').toBe(5)
+    const q = new Picture()
+    q.mode = 'sea'
+    q.interleave()
+    q.scale = 160
+    q.step(0.1, high, sea, [{ ...building(-20000, 'ship'), id: 'near' }, { ...building(-100 * NM, 'ship'), id: 'far' }], even)
+    expect(q.bricks.map((b) => b.id)).toEqual(['near'])
+    expect(q.cells[32 * ROWS + 40], 'the ship 100 nm out').toBe(7)
+    q.mode = 'ta'
+    expect(q.interleave(), 'not in TA').toBe(false)
+  })
+
+  it('paints in TA the terrain rising through the clearance plane under the jet, brightest as high as the jet', () => {
+    expect([rising(0, 1000), rising(1000 - CLEARANCE - 1, 1000), rising(1000 - CLEARANCE, 1000), rising(999, 1000), rising(1000, 1000), rising(1200, 1000)]).toEqual([0, 0, 4, 4, 7, 7])
+    const picture = (y: number) => {
+      const p = new Picture()
+      p.mode = 'ta'
+      p.scale = 10
+      p.step(0.1, { ...low, y }, hill, [building(-3000, 'post', 0, 800)], even)
+      return column(p, 32)
+    }
+    const high700 = picture(700)
+    expect(high700.slice(14, 18), 'the face under 395 m dark, its 500 m top through the plane').toEqual([0, 0, 0, 4])
+    expect(high700[10], 'the 800 m mast over the jet').toBe(7)
+    expect(high700.filter((_, i) => i !== 10 && i !== 17), 'the flat ground, and the ground behind the hill').toEqual(Array(62).fill(0))
+    const high450 = picture(450)
+    expect(high450.slice(14, 18), 'from 450 m: the face from 145 m up through the plane, its top over the jet').toEqual([0, 4, 4, 7])
+  })
+
+  it('tracks a GMT brick\'s mover (GMTT), following it, and loses it past 10 nm, slower than CREEP along the line, or behind higher ground', () => {
+    const tracked = (moved: Reflector, ground: Ground = land) => {
+      const p = new Picture()
+      p.mode = 'gmt'
+      p.scale = 10
+      p.step(0.1, low, land, [mover('m', -3000, -5)], even)
+      expect(p.lock('m')).toBe(true)
+      expect(p.track).toMatchObject({ id: 'm', kind: 'gmtt', x: 0, z: -3000, vx: 0, vz: -5 })
+      p.step(0.1, low, ground, [moved], even)
+      return p.track
+    }
+    expect(tracked(mover('m', -3200, -5, 100, 1))).toMatchObject({ id: 'm', kind: 'gmtt', x: 100, z: -3200, vx: 1, vz: -5 })
+    expect(GMTT).toBe(10 * NM)
+    expect(tracked(mover('m', -9.5 * NM, -5))).not.toBeNull()
+    expect(tracked(mover('m', -10.5 * NM, -5)), 'past 10 nm').toBeNull()
+    expect(tracked(mover('m', -3200, -2)), 'slower than CREEP').toBeNull()
+    expect(tracked(mover('m', -3200, 0, 0, 30)), 'crossing').toBeNull()
+    expect(tracked(mover('m', -7000, -5))).not.toBeNull()
+    expect(tracked(mover('m', -7000, -5), hill), 'behind the hill').toBeNull()
+    expect(tracked(mover('n', -3200, -5)), 'gone').toBeNull()
+    const p = new Picture()
+    p.mode = 'gmt'
+    expect(p.lock('m'), 'nothing to lock with no brick').toBe(false)
+  })
+
+  it('tracks a point on the ground in MAP or SEA (FTT), and loses it past the gimbal or behind higher ground', () => {
+    const tracked = (x: number, z: number, ground: Ground, own = low) => {
+      const p = new Picture()
+      expect(p.fix(x, z)).toBe(true)
+      expect(p.track).toMatchObject({ id: null, kind: 'ftt', x, z, vx: 0, vz: 0 })
+      p.step(0.1, own, ground, [], even)
+      return p.track
+    }
+    expect(tracked(0, -4000, hill)).toMatchObject({ kind: 'ftt', x: 0, z: -4000 })
+    expect(tracked(0, -8000, land)).not.toBeNull()
+    expect(tracked(0, -8000, hill), 'behind the hill').toBeNull()
+    expect(tracked(0, -4000, land, { ...low, heading: 1.3 }), '74° off the nose').toBeNull()
+    const p = new Picture()
+    p.mode = 'sea'
+    expect(p.fix(0, -4000)).toBe(true)
+    for (const mode of ['gmt', 'ta'] as const) {
+      p.mode = mode
+      p.track = null
+      expect(p.fix(0, -4000), mode).toBe(false)
+      expect(p.track).toBeNull()
+    }
+  })
+
+  describe('EXP', () => {
+    const half = (n: number) => (2 * EXPANDS[n].half) / COLUMNS // a column's width
+    const forms = (p: Picture, time: number, own = high, ground: Ground = land, reflectors: Reflector[] = []) => {
+      p.step(time - 0.01, own, ground, reflectors, even)
+      const early = p.formed
+      p.step(0.02, own, ground, reflectors, even)
+      return !early && p.formed
+    }
+
+    it('selects EXP1, EXP2 or EXP3 from MAP: on a target, or waiting to be placed while MAP sweeps on; the one selected again goes back to MAP, and from EXP3 either other starts EXP1 on its patch', () => {
+      const p = new Picture()
+      p.mode = 'gmt'
+      expect(p.expand(1), 'not in GMT').toBe(false)
+      p.mode = 'map'
+      expect(p.expand(4)).toBe(false)
+      expect(p.expand(2)).toBe(true)
+      expect([p.expanded, p.patch]).toEqual([2, null])
+      p.step(0.1, high, land, [], even)
+      expect([painted(p).length > 0, p.window], 'MAP sweeps on under it').toEqual([true, null])
+      expect(p.expand(2)).toBe(true)
+      expect(p.expanded).toBe(0)
+      const target = at(Math.PI / 4, 10 * NM)
+      p.expand(3, target)
+      expect([p.expanded, p.patch]).toEqual([3, target])
+      p.expand(2)
+      expect([p.expanded, p.patch]).toEqual([1, target])
+      expect(p.place(1, 2)).toBe(true)
+      expect(p.patch).toEqual({ x: 1, z: 2 })
+      p.expand(1)
+      expect(p.place(1, 2), 'nothing to place in MAP').toBe(false)
+    })
+
+    it('draws a frame a column at a time over the patch as the frame began, in 3 s at the gimbal\'s edge, longer in proportion nearer the nose up to 8 s, and a third of that FAST', () => {
+      const time = (off: number, fast = false) => {
+        const p = new Picture()
+        p.expand(1, at(off, 10 * NM))
+        p.fast = fast
+        return p
+      }
+      expect(forms(time(GIMBAL - 0.01), 3 * GIMBAL / (GIMBAL - 0.01))).toBe(true)
+      expect(forms(time(Math.PI / 4), (3 * GIMBAL) / (Math.PI / 4))).toBe(true)
+      expect(forms(time(Math.PI / 4, true), GIMBAL / (Math.PI / 4))).toBe(true)
+      expect(forms(time(0.3), 8)).toBe(true)
+      expect(forms(time(0.3, true), 8 / 3)).toBe(true)
+      const p = time(Math.PI / 4)
+      const frame = (3 * GIMBAL) / (Math.PI / 4)
+      p.step(frame / 2, high, land, [], even)
+      expect(painted(p), 'half the frame, half the columns').toEqual(Array.from({ length: 32 }, (_, c) => c))
+      const range = 10 * NM
+      const h = EXPANDS[1].half
+      expect(p.window).toMatchObject({ x: 0, z: 0, half: h })
+      expect(p.window!.bearing).toBeCloseTo(Math.PI / 4, 9)
+      expect([p.window!.near, p.window!.far].map((v) => Math.round(v))).toEqual([Math.round(range * (1 - Math.tan(h))), Math.round(range * (1 + Math.tan(h)))])
+      p.step(frame, { ...high, x: 1000 }, land, [], even) // its time now the jet's angle to the patch from there
+      expect([p.formed, p.window!.x], 'drawn from where the frame began').toEqual([true, 0])
+      p.step(1, { ...high, x: 1000 }, land, [], even)
+      expect(p.window!.x, 'the frame shown, until the next is done').toBe(0)
+      p.step(frame, { ...high, x: 1000 }, land, [], even)
+      expect(p.window!.x, 'the next frame from where it began').toBe(1000)
+    })
+
+    it('steps EXP3 down to EXP2 inside 5.7 nm and either to EXP1 inside 3 nm, and maps nothing past 40 nm, EXP3\'s 30 nm or the gimbal', () => {
+      const level = (n: number, range: number, off = Math.PI / 4) => {
+        const p = new Picture()
+        p.expand(n, at(off, range))
+        p.step(0.1, high, land, [], even)
+        return [p.expanded, p.window !== null]
+      }
+      expect([SAR, PATCH]).toEqual([5.7 * NM, 3 * NM])
+      expect(level(3, 6 * NM)).toEqual([3, true])
+      expect(level(3, 5 * NM)).toEqual([2, true])
+      expect(level(3, 2.5 * NM)).toEqual([1, true])
+      expect(level(2, 5 * NM)).toEqual([2, true])
+      expect(level(2, 2.5 * NM)).toEqual([1, true])
+      expect(level(1, 2.5 * NM)).toEqual([1, true])
+      expect(level(3, 29 * NM)).toEqual([3, true])
+      expect(level(3, 31 * NM)).toEqual([3, false])
+      expect(level(2, 39 * NM)).toEqual([2, true])
+      expect(level(1, 41 * NM)).toEqual([1, false])
+      expect(level(1, 10 * NM, 1.3), '74° off the nose').toEqual([1, false])
+    })
+
+    it('smears a frame across its Doppler cell near the nose, where the spread sharpens little, and not well off it', () => {
+      const columns = (off: number, level = 2) => {
+        const p = new Picture()
+        p.expand(level, at(off, 10 * NM))
+        p.step(8.1, high, sea, [{ id: 'post', ...at(off + half(level) / 4, 10 * NM), y: 20, kind: 'post' }], even)
+        return Array.from({ length: COLUMNS }, (_, c) => c).filter((c) => column(p, c).includes(6))
+      }
+      const run = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i)
+      expect(columns(Math.PI / 4)).toEqual([32])
+      expect(columns(0.04), '2.3° off the nose: the cell 1.1° to 2.6° across 8 columns').toEqual(run(26, 33))
+      expect(columns(0.01), 'against the nose: 0° to 1.1°, the columns right of it').toEqual(run(29, 33))
+      expect(columns(0.05, 1), 'EXP1 3° off the nose: a cell wider than the beam, the beam\'s own 3.3° across 0.7° columns').toEqual(run(30, 33))
+    })
+
+    it('paints a building\'s footprint cell by cell in EXP3, whose cells are finer than it', () => {
+      const target = at(Math.PI / 4, 10 * NM)
+      const middle = at(Math.PI / 4 + half(3) / 4, 10 * NM) // inside a column, not on its edge
+      const square = (side: number) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [middle.x + (a * side) / 2, middle.z + (b * side) / 2])
+      const bright = (outline?: number[][]) => {
+        const p = new Picture()
+        p.expand(3, target)
+        p.step(8.1, high, sea, [{ id: 'b', ...middle, y: 20, kind: 'building', ...(outline ? { outline } : {}) }], even)
+        return Array.from(p.cells).filter((v) => v === 7).length
+      }
+      expect(bright(), 'a point').toBe(1)
+      const cells = bright(square(120))
+      expect(cells, 'a 120 m square in 29 m cells').toBeGreaterThanOrEqual(12)
+      expect(cells).toBeLessThanOrEqual(25)
+    })
+
+    it('draws each frame after the first aside and shows it whole once done, and an EXP selected over its picture waits there, holding it', () => {
+      const target = at(Math.PI / 4, 10 * NM)
+      const frame = (3 * GIMBAL) / (Math.PI / 4)
+      const p = new Picture()
+      p.expand(2, target)
+      expect(forms(p, frame, high, sea)).toBe(true)
+      const first = Array.from(p.cells)
+      const post: Reflector = { id: 'post', ...target, y: 20, kind: 'post' }
+      p.step(frame * 0.75, high, sea, [post], even)
+      expect(Array.from(p.cells), 'three quarters of the next drawn, unseen').toEqual(first)
+      p.step(frame * 0.25 + 0.01, high, sea, [post], even)
+      expect(Array.from(p.cells)).toContain(6)
+      const held = Array.from(p.cells)
+      p.expand(1)
+      expect([p.expanded, p.patch, p.window !== null]).toEqual([1, null, true])
+      p.step(1, high, land, [], even)
+      expect(Array.from(p.cells), 'neither swept over nor cleared').toEqual(held)
+      p.place(target.x, target.z)
+      expect([p.patch, p.window, painted(p)]).toEqual([target, null, []])
+    })
   })
 })

@@ -4,7 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { finish, glass, glaze, glazed, GLASS, once, pane, SHEEN, textures, through, type Source } from './model'
+import { ADAPTATION, cover, COVER, covered, finish, glass, glaze, glazed, GLASS, lined, once, pane, SHEEN, sky, textures, through, transcoder, type Source } from './model'
 
 function material(name: string): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ metalness: 0.5, roughness: 0.4 })
@@ -31,6 +31,89 @@ describe('finish', () => {
     const m = material('glass')
     finish(m)
     expect([m.metalness, m.roughness]).toEqual([0.5, 0.4])
+  })
+
+  it('takes roughness and metalness from a surface map alone where one is worn', () => {
+    // the detailed cockpit's panels: each finish's roughness and metalness
+    // in the map, which three multiplies by the material's own
+    const m = material('cockpit')
+    m.roughnessMap = m.metalnessMap = new THREE.Texture()
+    finish(m)
+    expect([m.metalness, m.roughness]).toEqual([1, 1])
+  })
+})
+
+describe('lined', () => {
+  function paint(lining: unknown, side: THREE.Side = THREE.DoubleSide): THREE.MeshStandardMaterial {
+    const m = material('paint')
+    m.side = side
+    if (lining !== undefined) m.userData.lining = lining
+    return m
+  }
+
+  function compile(m: THREE.MeshStandardMaterial): THREE.WebGLProgramParametersWithUniforms {
+    // the standard material's own source and uniforms, as the renderer hands
+    // them to onBeforeCompile
+    const shader = {
+      uniforms: THREE.UniformsUtils.clone(THREE.ShaderLib.standard.uniforms),
+      vertexShader: THREE.ShaderLib.standard.vertexShader,
+      fragmentShader: THREE.ShaderLib.standard.fragmentShader,
+    } as THREE.WebGLProgramParametersWithUniforms
+    m.onBeforeCompile(shader, undefined as unknown as THREE.WebGLRenderer)
+    return shader
+  }
+
+  it("draws the back faces in the lining's colour with their plain normal", () => {
+    const m = paint([0.03, 0.033, 0.036])
+    expect(lined(m)).toBe(true)
+    const shader = compile(m)
+    expect((shader.uniforms.lining.value as THREE.Vector3).toArray()).toEqual([0.03, 0.033, 0.036])
+    const source = shader.fragmentShader
+    const at = (text: string) => {
+      expect(source.split(text), text).toHaveLength(2)
+      return source.indexOf(text)
+    }
+    // declared once the common chunk is in; the colour set after the map and
+    // vertex colour have made diffuseColor; the normal after the maps have
+    // bent it, and from the unbent normal the begin chunk turns to the eye
+    expect(at('uniform vec3 lining;')).toBeGreaterThan(at('#include <common>'))
+    expect(at('if ( ! gl_FrontFacing ) diffuseColor.rgb = lining;')).toBeGreaterThan(at('#include <color_fragment>'))
+    expect(at('#include <color_fragment>')).toBeGreaterThan(at('#include <map_fragment>'))
+    expect(at('if ( ! gl_FrontFacing ) normal = nonPerturbedNormal;')).toBeGreaterThan(
+      at('#include <normal_fragment_maps>')
+    )
+    expect(at('#include <normal_fragment_maps>')).toBeGreaterThan(at('#include <normal_fragment_begin>'))
+    expect(at('#include <lights_fragment_begin>')).toBeGreaterThan(at('#include <normal_fragment_maps>'))
+    expect(THREE.ShaderChunk.normal_fragment_begin).toMatch(/nonPerturbedNormal = normal;/)
+    expect(THREE.ShaderChunk.normal_fragment_begin.indexOf('normal *= faceDirection')).toBeLessThan(
+      THREE.ShaderChunk.normal_fragment_begin.indexOf('nonPerturbedNormal = normal;')
+    )
+  })
+
+  it('takes each material its own lining', () => {
+    const a = paint([0.1, 0.2, 0.3])
+    const b = paint([0.4, 0.5, 0.6])
+    lined(a)
+    lined(b)
+    expect((compile(a).uniforms.lining.value as THREE.Vector3).toArray()).toEqual([0.1, 0.2, 0.3])
+    expect((compile(b).uniforms.lining.value as THREE.Vector3).toArray()).toEqual([0.4, 0.5, 0.6])
+  })
+
+  it('leaves alone a material drawn one side only or without a sound lining', () => {
+    const cases: [string, THREE.MeshStandardMaterial][] = [
+      ['front side', paint([0.03, 0.033, 0.036], THREE.FrontSide)],
+      ['no lining', paint(undefined)],
+      ['two channels', paint([0.03, 0.033])],
+      ['four channels', paint([0.03, 0.033, 0.036, 1])],
+      ['a string', paint(['0.03', 0.033, 0.036])],
+      ['not finite', paint([0.03, Number.NaN, 0.036])],
+      ['not a list', paint({ r: 0.03, g: 0.033, b: 0.036 })],
+    ]
+    for (const [name, m] of cases) {
+      const before = m.onBeforeCompile
+      expect(lined(m), name).toBe(false)
+      expect(m.onBeforeCompile, name).toBe(before)
+    }
   })
 })
 
@@ -250,6 +333,116 @@ describe('textures', () => {
     expect(captured.glass.base).not.toBe(captured.paint.base)
     expect(Array.from(captured.glass.base!.bytes)).toEqual([5, 6, 7, 8])
   })
+
+  it("captures a material's normal map beside its colour, and none where it names none", () => {
+    // the cockpit's panels carry a bevel normal map (#347): stripped before
+    // the parse like every other texture, it must come back with the colour
+    const parts = shared()
+    ;(parts.json.materials[0] as Record<string, unknown>).normalTexture = { index: 2 }
+    const captured = textures(parts)
+    expect(Array.from(captured.paint.normal!.bytes)).toEqual([5, 6, 7, 8])
+    expect(captured.paint.base).not.toBe(captured.paint.normal)
+    expect(captured.metal.normal).toBeNull()
+  })
+
+  it("captures a material's surface map (metallicRoughness), and none where it names none", () => {
+    const parts = shared()
+    ;(parts.json.materials[0] as { pbrMetallicRoughness: Record<string, unknown> }).pbrMetallicRoughness.metallicRoughnessTexture = { index: 2 }
+    const captured = textures(parts)
+    expect(Array.from(captured.paint.surface!.bytes)).toEqual([5, 6, 7, 8])
+    expect(captured.metal.surface).toBeNull()
+  })
+
+  it("takes the surface map's red as the occlusion only where the occlusion names the same image", () => {
+    const parts = shared()
+    const pbr = (k: number) => (parts.json.materials[k] as { pbrMetallicRoughness: Record<string, unknown> }).pbrMetallicRoughness
+    const own = (k: number) => parts.json.materials[k] as Record<string, unknown>
+    pbr(0).metallicRoughnessTexture = { index: 2 }
+    own(0).occlusionTexture = { index: 2 } // one image: occlusion in red, roughness in green, metalness in blue
+    pbr(1).metallicRoughnessTexture = { index: 2 }
+    own(1).occlusionTexture = { index: 0 } // an occlusion image of its own
+    own(2).occlusionTexture = { index: 2 } // an occlusion without a surface map
+    const captured = textures(parts)
+    expect([captured.paint.occluded, captured.metal.occluded, captured.glass.occluded]).toEqual([true, false, false])
+  })
+})
+
+describe('sky', () => {
+  it("lights by the sky's own map in place of the hemisphere light, its diffuse and reflected light both under the occlusion", () => {
+    const m = new THREE.MeshStandardMaterial()
+    sky(m)
+    const shader = { fragmentShader: '#include <common>\na\n#include <lights_fragment_begin>\nb\n#include <lights_fragment_maps>\nc\n#include <aomap_fragment>\nd\n#include <opaque_fragment>', vertexShader: '', uniforms: {} as Record<string, unknown> }
+    m.onBeforeCompile(shader as unknown as THREE.WebGLProgramParametersWithUniforms, undefined as unknown as THREE.WebGLRenderer)
+    const f = shader.fragmentShader
+    // the eye's gain on all the light it sends, the one uniform every such material shares
+    expect(f).toContain('uniform vec3 adaptation;')
+    expect(f.indexOf('outgoingLight *= adaptation;')).toBeLessThan(f.indexOf('#include <opaque_fragment>'))
+    expect(f.indexOf('outgoingLight *= adaptation;')).toBeGreaterThan(f.indexOf('#include <aomap_fragment>'))
+    expect(shader.uniforms.adaptation).toBe(ADAPTATION)
+    expect(f).not.toContain('#include <lights_fragment_begin>')
+    expect(f).not.toContain('getHemisphereLightIrradiance( hemisphereLights')
+    expect(f).toContain('getAmbientLightIrradiance(')
+    expect(f).toContain('#include <lights_fragment_maps>')
+    expect(f).toContain('#include <aomap_fragment>')
+    expect(THREE.ShaderChunk.lights_fragment_maps).toContain('iblIrradiance += getIBLIrradiance( geometryNormal );')
+    expect(THREE.ShaderChunk.aomap_fragment).toContain('reflectedLight.indirectDiffuse *= ambientOcclusion;')
+    expect(m.customProgramCacheKey()).toBe('sky')
+  })
+
+  // The cockpit's lusterless paints reflect nothing specular: the photos read the black at a twelfth or less of the
+  // caps, its sheen included, where three's sheen alone at their roughness is twice its colour.
+  it('takes the specular off the lusterless finishes alone, after the occlusion and before the light is summed', async () => {
+    const m = new THREE.MeshStandardMaterial()
+    sky(m)
+    const shader = { fragmentShader: '#include <common>\n#include <lights_fragment_begin>\n#include <aomap_fragment>\nd\n#include <opaque_fragment>', vertexShader: '', uniforms: {} as Record<string, unknown> }
+    m.onBeforeCompile(shader as unknown as THREE.WebGLProgramParametersWithUniforms, undefined as unknown as THREE.WebGLRenderer)
+    const f = shader.fragmentShader, occlusion = f.indexOf('#include <aomap_fragment>')
+    for (const line of ['reflectedLight.directSpecular *= lustre;', 'reflectedLight.indirectSpecular *= lustre;']) {
+      expect(f.indexOf(line)).toBeGreaterThan(occlusion)
+      expect(f.indexOf(line)).toBeLessThan(f.indexOf('\nd\n'))
+    }
+    const rule = /float lustre = 1\.0 - smoothstep\( ([\d.]+), ([\d.]+), roughnessFactor \) \* \( 1\.0 - metalnessFactor \);/.exec(f)
+    expect(rule, 'the lustre rule').toBeTruthy()
+    const [low, high] = [Number(rule![1]), Number(rule![2])]
+    const lustre = (rough: number, metal: number) => { const t = Math.min(1, Math.max(0, (rough - low) / (high - low))); return 1 - t * t * (3 - 2 * t) * (1 - metal) }
+    const fs = await import('node:fs')
+    const surface = JSON.parse(fs.readFileSync(new URL('../../../tools/fa18c/facts.json', import.meta.url), 'utf8')).layout.panel.paint.surface
+    const of = (finish: string) => lustre(surface.roughness[finish], surface.metalness[finish] ?? 0)
+    for (const finish of ['black', 'grey', 'cap', 'yellow', 'green', 'brush', 'cushion']) expect(of(finish), finish).toBe(0) // MIL-C-8779E's lusterless paints, and the fabrics
+    for (const finish of ['knob', 'red', 'screw', 'metal', 'screen']) expect(of(finish), finish).toBe(1) // satin, polished and glass: their reflection whole
+    expect(lustre(surface.worn, 0)).toBe(1) // a rubbed edge as smooth as wear makes it
+    expect(lustre(surface.dust, 0)).toBe(0)
+  })
+
+  it("refuses three's chunks once they no longer hold the lines it reads", () => {
+    for (const [chunk, line] of [
+      ['lights_fragment_begin', 'irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );'],
+      ['lights_fragment_maps', 'iblIrradiance += getIBLIrradiance( geometryNormal );'],
+      ['aomap_fragment', 'reflectedLight.indirectDiffuse *= ambientOcclusion;'],
+    ]) {
+      const kept = (THREE.ShaderChunk as Record<string, string>)[chunk]
+      try {
+        ;(THREE.ShaderChunk as Record<string, string>)[chunk] = kept.replace(line, '')
+        expect(() => sky(new THREE.MeshStandardMaterial())).toThrow(/no longer reads/)
+      } finally {
+        ;(THREE.ShaderChunk as Record<string, string>)[chunk] = kept
+      }
+    }
+    const physical = THREE.ShaderLib.physical.fragmentShader
+    for (const broken of [
+      physical.replace('#include <roughnessmap_fragment>', ''),
+      physical.replace('#include <metalnessmap_fragment>', ''),
+      physical.replace('#include <aomap_fragment>', ''),
+      physical.replace('#include <roughnessmap_fragment>', '').replace('#include <aomap_fragment>', '#include <aomap_fragment>\n#include <roughnessmap_fragment>'), // read after the occlusion
+    ]) {
+      try {
+        THREE.ShaderLib.physical.fragmentShader = broken
+        expect(() => sky(new THREE.MeshStandardMaterial())).toThrow(/no longer reads/)
+      } finally {
+        THREE.ShaderLib.physical.fragmentShader = physical
+      }
+    }
+  })
 })
 
 describe('once', () => {
@@ -266,5 +459,58 @@ describe('once', () => {
     expect(seen).toHaveLength(2)
     expect(metal).toBe(paint)
     expect(glass).not.toBe(paint)
+  })
+})
+
+describe('cover', () => {
+  it('is black glass added over the face: its reflection of the sky alone', () => {
+    const env = new THREE.Texture()
+    const m = cover(env)
+    expect(m.color.getHex()).toBe(0x000000)
+    expect(m.metalness).toBe(0)
+    expect(m.roughness).toBe(COVER)
+    expect(m.envMap).toBe(env)
+    expect(m.blending).toBe(THREE.AdditiveBlending)
+    expect(m.transparent).toBe(true)
+    expect(m.depthWrite).toBe(false)
+    expect(m.polygonOffset && m.polygonOffsetFactor < 0 && m.polygonOffsetUnits < 0).toBe(true)
+    expect(m.userData.glass).toBe(true)   // which casts no shadow (engine.ts pit_clear)
+  })
+  it('rides its face, on its layers, its shape, and meets no pick ray', () => {
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial())
+    face.name = 'screen_left'
+    face.layers.set(1)
+    face.layers.enable(3)
+    const glass = covered(face, cover(null))
+    expect(glass.parent).toBe(face)
+    expect(glass.geometry).toBe(face.geometry)
+    expect(glass.layers.mask).toBe(face.layers.mask)
+    expect(glass.name).toBe('screen_left_cover')
+    const ray = new THREE.Raycaster(new THREE.Vector3(0.2, 0.1, 1), new THREE.Vector3(0, 0, -1))   // off the diagonal its two triangles share
+    ray.layers.enableAll()
+    const hits = ray.intersectObject(face, true)
+    expect(hits.map((h) => h.object.name)).toEqual([face.name])
+  })
+})
+
+describe('transcoder', () => {
+  // a renderer offering these compressed texture extensions
+  const renderer = (offered: string[]) =>
+    ({ extensions: { has: (name: string) => offered.includes(name) }, capabilities: { isWebGL2: true } }) as unknown as THREE.WebGLRenderer
+  const config = (offered: string[]) => {
+    const made = transcoder(renderer(offered)), held = (made as unknown as { workerConfig: Record<string, boolean> }).workerConfig
+    made.dispose()
+    return held
+  }
+  const ALL = ['WEBGL_compressed_texture_astc', 'WEBGL_compressed_texture_etc', 'WEBGL_compressed_texture_etc1', 'EXT_texture_compression_bptc', 'WEBGL_compressed_texture_s3tc']
+
+  it('transcodes to BC7 where the GPU takes it, never to ASTC or ETC there', () => {
+    const c = config(ALL)
+    expect([c.bptcSupported, c.astcSupported, c.etc2Supported, c.etc1Supported, c.dxtSupported]).toEqual([true, false, false, false, true])
+  })
+
+  it('leaves ASTC and ETC to a GPU without BC7', () => {
+    const c = config(ALL.filter((name) => name !== 'EXT_texture_compression_bptc'))
+    expect([c.bptcSupported, c.astcSupported, c.etc2Supported]).toEqual([false, true, true])
   })
 })

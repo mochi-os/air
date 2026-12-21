@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "בדקו את חיבור האינטרנט ונסו שוב."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(נערך)"
@@ -134,6 +139,10 @@ msgstr "{0} היה על {1}, שאינם משויכים עוד."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} היה על {1}, שאינו משויך עוד."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# ציר} two {# צירים} other {# צירים}}"
@@ -176,6 +185,14 @@ msgstr "{key} לסגירה"
 #: src/components/GameCanvas.tsx
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} השמיד את {victim}"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> ← <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
 
 #: src/components/Multiplayer.tsx
 msgid "{name}'s match"
@@ -227,49 +244,25 @@ msgid "{victim} crashed"
 msgstr "{victim} התרסק"
 
 #: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> להתרחקות"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> להתקרבות"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> להטיה"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>גרור</0> או <1>{orbit}</1> להקפה"
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} הושמד על ידי הנשק של עצמו"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "1 WIRE"
+msgid "1 wire"
 msgstr "כבל 1"
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
 msgstr "1% נמוך"
 
-#: src/components/GameCanvas.tsx
-msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: כן נסע, מדפים מלאים, וו, on-speed 8.1° AOA עד 6 NM, אזימוט סופי {heading}"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
 msgstr "12 שעות"
 
 #: src/components/GameCanvas.tsx
-msgid "140 knots: rotate to 8° nose up"
-msgstr "140 קשרים: משוך ל-8° אף מעלה"
-
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
-#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "2 WIRE"
+msgid "2 wire"
 msgstr "כבל 2"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -278,24 +271,36 @@ msgstr "24 שעות"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "3 WIRE"
+msgid "3 wire"
 msgstr "כבל 3"
 
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
-
 #: src/components/GameCanvas.tsx
-msgid "7 miles: climb on course"
-msgstr "7 מיילים: טפס בכיוון"
+msgid "¾ mile, call the ball"
+msgstr "¾ מייל, הכרז על הכדור"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "מעט מהיר"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "מעט גבוה"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "מעט נמוך"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "מעט איטי"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "הקלטה כבר מתבצעת."
-
-#: src/components/GameCanvas.tsx
-msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "מול מספרי המסלול, 600': הטיה 27-30°, התחל ירידה ב-200-300 FPM"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
@@ -408,6 +413,11 @@ msgstr "מבער אחורי"
 msgid "AI"
 msgstr "AI"
 
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Air-to-ground"
+msgstr "אוויר-קרקע"
+
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "דגם מטוס <0>“F/A-18C Hornet”</0> מאת <1>CreadorDeMu</1> (Sketchfab), ברישיון <2>CC BY 4.0</2>. שונה: כוון מחדש ושונה קנה המידה, נתוני טקסטורה שאינם בשימוש הוסרו, מטענים חיצוניים הופרדו לקובץ נפרד, ורשת מעטפת אחת הוחלפה בתמונת מראה."
@@ -486,17 +496,17 @@ msgstr "כל מי שמחובר"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "כל מה שרשום להזנה הזו יפסיק לקבל אותה. אפשר להעתיק כתובת חדשה לאחר מכן."
 
+#: src/components/GameCanvas.tsx
+msgid "Approach button {button}, altimeter {altimeter}"
+msgstr "גישה בערוץ {button}, מד גובה {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "כוח גישה (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "גישה, במהירות הנכונה (Vapp)"
-
-#: src/components/GameCanvas.tsx
-msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R, מצערת ימנית ל-IDLE ב-15% N2"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -542,6 +552,16 @@ msgstr "אסימטריה"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "בים"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "מעל הירכתיים"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "בהתחלה"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -596,10 +616,6 @@ msgstr "5 שניות אחורה"
 msgid "Back to home"
 msgstr "חזרה לבית"
 
-#: src/components/GameCanvas.tsx
-msgid "Ball call: answer, fly ball to touchdown"
-msgstr "קריאת כדור: ענה, טוס עם הכדור עד המגע"
-
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "מטוס אויב"
@@ -619,38 +635,22 @@ msgstr "הבאנר עודכן"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "BEAM"
+msgid "beam"
 msgstr "בניצב"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "מתחת ל-250 — כן נחיתה ומדפים"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "מתחת ל-250 קשרים: כן נסע, מדפים מלאים, וו, רד ל-600', האט ל-on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "מתחת ל-250 קשרים: כן נסע, מדפים מלאים; רד ל-600', האט ל-on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 5000': keep FPM less than altitude"
-msgstr "מתחת ל-5000': שמור FPM נמוך מהגובה"
-
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "טיפוס מיטבי (Vy, 100% דחף)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "טיפוס מיטבי (Vy, מבער אחורי)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "דאייה מיטבית (מנועים כבויים)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "מהירות פנייה מתמשכת מיטבית"
 
@@ -705,7 +705,7 @@ msgid "Blue"
 msgstr "כחול"
 
 #: src/components/GameCanvas.tsx
-msgid "BLUE {score}"
+msgid "Blue {score}"
 msgstr "כחול {score}"
 
 #: src/components/Multiplayer.tsx
@@ -722,17 +722,17 @@ msgid "Boarding rate"
 msgstr "שיעור נחיתות על הסיפון"
 
 #: src/components/GameCanvas.tsx
+msgid "Bogey dope"
+msgstr "מיקום האויב"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "BOLTER"
+msgid "Bolter"
 msgstr "בולטר"
 
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "בולטר: מלוא ההספק, מעצורים פנימה, וו למטה, טפס ל-1200', פנה עם הרוח, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "בולטר: מלוא ההספק, מעצורים פנימה, וו למטה, טפס ל-600', פנה עם הרוח, {heading}"
+#: src/components/MissionSetup.tsx
+msgid "Bombs"
+msgstr "פצצות"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -748,24 +748,12 @@ msgid "Bots"
 msgstr "בוטים"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "בלמים"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK LEFT"
+msgid "Break left"
 msgstr "שבור שמאלה"
 
 #: src/components/GameCanvas.tsx
-msgid "BREAK RIGHT"
+msgid "Break right"
 msgstr "שבור ימינה"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "פנה כשמוכן"
-
-#: src/components/GameCanvas.tsx
-msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "ברייק: פנייה מאוזנת, מצערת לסרק, מעצורים החוצה, משוך 1 g לכל 100 קשרים"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -775,6 +763,11 @@ msgstr "התראות דפדפן"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "כפתור {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "כפתור {i} (החזקה)"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -791,10 +784,6 @@ msgstr "נעילה / שחרור"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "שרת יומנים"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "הכרז על הכדור"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -864,7 +853,7 @@ msgid "CANOPY"
 msgstr "כיפה"
 
 #: src/components/GameCanvas.tsx
-msgid "CANOPY LOCKED"
+msgid "Canopy locked"
 msgstr "כיפה נעולה"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
@@ -877,24 +866,24 @@ msgid "Case I (day)"
 msgstr "מקרה I (יום)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: טוס מעל עקבות הספינה, {heading}, 800', 350 קשרים"
+msgid "Case I, BRC {brc}, altimeter {altimeter}"
+msgstr "מקרה I, BRC {brc}, מד גובה {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "מקרה II (מזג אוויר)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: בסופית, {heading}, 1200', כן נסע, מדפים למטה, on-speed 8.1° AOA, 140 קשרים"
+msgid "Case II, BRC {brc}, altimeter {altimeter}"
+msgstr "מקרה II, BRC {brc}, מד גובה {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "מקרה III (לילה)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: המתנה 6000', 250 קשרים, אזימוט סופי {heading}, התחל באפס"
+msgid "Case III recovery, CV-1 approach"
+msgstr "מקרה III נחיתה, גישת CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -943,14 +932,6 @@ msgstr "מופע ששונה"
 msgid "Chase view"
 msgstr "תצוגת מרדף"
 
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "תצוגת מרדף:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "צ'אט"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -970,6 +951,10 @@ msgstr "צ'יטים"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "תיבת סימון"
+
+#: src/components/GameCanvas.tsx
+msgid "Checking in, state {state}"
+msgstr "מתייצב בקשר, דלק {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1021,14 +1006,6 @@ msgstr "בהיר"
 msgid "Clear search"
 msgstr "נקה חיפוש"
 
-#: src/components/GameCanvas.tsx
-msgid "Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles"
-msgstr "פניית התרחקות {side}, ואז מקביל ל-{heading} בגובה 500', 300 קשרים עד 7 מיילים"
-
-#: src/components/GameCanvas.tsx
-msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "טיפוס: כיוון המסלול {heading}, 350 קשרים"
-
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1074,10 +1051,6 @@ msgstr "אפשרויות תצוגת תא הטייס"
 msgid "Cold and dark"
 msgstr "כבוי לגמרי"
 
-#: src/components/GameCanvas.tsx
-msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "התנעה קרה: מתג BATT ל-ON, ואז מתג APU ל-ON"
-
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -1094,15 +1067,15 @@ msgid "Collapse sidebar"
 msgstr "צמצם סרגל צדדי"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED"
+msgid "Collided"
 msgstr "התנגשות"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH {callsign}"
+msgid "Collided with {callsign}"
 msgstr "התנגשות עם {callsign}"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH A WRECK"
+msgid "Collided with a wreck"
 msgstr "התנגשות בשברי מטוס"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
@@ -1127,12 +1100,8 @@ msgid "Command Palette"
 msgstr "לוח פקודות"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "מתחיל גישה"
-
-#: src/components/GameCanvas.tsx
-msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "מתחילים: פנימה {heading}, 250 קשרים, 4000 FPM ירידה עד פלטפורמת 5000'"
+msgid "Commencing, {altimeter}, state {state}"
+msgstr "מתחיל גישה, {altimeter}, דלק {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1191,7 +1160,7 @@ msgid "Connecting…"
 msgstr "מתחבר…"
 
 #: src/components/GameCanvas.tsx
-msgid "CONNECTION FAILED"
+msgid "Connection failed"
 msgstr "החיבור נכשל"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
@@ -1240,7 +1209,7 @@ msgstr "הועתק ללוח"
 msgid "Copy"
 msgstr "העתק"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "מהירות פינה (פנייה מיידית מיטבית)"
 
@@ -1273,6 +1242,14 @@ msgstr "לא ניתן היה לשמור את ההקלטה"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "לא ניתן היה לשלוח את ההודעה"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "לא ניתן להוריד את המטוס: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "לא ניתן להוריד את נושאת המטוסים: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1311,11 +1288,8 @@ msgid "Course set right"
 msgstr "קביעת נתיב ימינה"
 
 #: src/components/GameCanvas.tsx
-msgid "Crashed"
-msgstr "התרסק"
-
 #: src/components/GameCanvas.tsx
-msgid "CRASHED"
+msgid "Crashed"
 msgstr "התרסק"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1330,10 +1304,6 @@ msgstr "צור"
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "יצירה וטיסה"
-
-#: src/components/MissionSetup.tsx
-msgid "Create flight"
-msgstr "צור טיסה"
 
 #: src/components/Multiplayer.tsx
 msgid "Create match"
@@ -1371,7 +1341,7 @@ msgstr "מותאם אישית"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "CUT"
+msgid "Cut"
 msgstr "מסוכן"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
@@ -1408,12 +1378,16 @@ msgid "Deaths"
 msgstr "מיתות"
 
 #: src/components/GameCanvas.tsx
-msgid "DECK POSITION SAVED"
+msgid "Deck position saved"
 msgstr "מיקום הסיפון נשמר"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "דחייה"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "הקטנת טווח המכ\"ם"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -1526,16 +1500,21 @@ msgid "Designator up"
 msgstr "מייעד למעלה"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED"
+msgid "Destroyed"
 msgstr "הושמד"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED BY {callsign}"
+msgid "Destroyed by {callsign}"
 msgstr "הושמד על ידי {callsign}"
 
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "הושמד בשריפה"
+
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "הושמדת על ידי הנשק שלך"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -1574,10 +1553,6 @@ msgstr "מארח משחק אחר"
 msgid "Directory"
 msgstr "מדריך"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "הורד כן נחיתה"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1610,7 +1585,7 @@ msgid "Dispenser"
 msgstr "משגר נגד-אמצעים"
 
 #: src/components/GameCanvas.tsx
-msgid "DISPENSER OFF"
+msgid "Dispenser off"
 msgstr "משגר נגד-אמצעים כבוי"
 
 #: src/components/SettingsDialog.tsx
@@ -1653,16 +1628,8 @@ msgid "Download failed"
 msgstr "ההורדה נכשלה"
 
 #: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "עם הרוח 600 רגל"
-
-#: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "עם הרוח: מאוזן ב-600', הספינה 1NM מהכנף"
-
-#: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "DRAG"
+msgid "drag"
 msgstr "מתרחק"
 
 #: src/components/Multiplayer.tsx
@@ -1691,7 +1658,7 @@ msgid "Dyslexia-friendly"
 msgstr "ידידותי לדיסלקציה"
 
 #: src/components/GameCanvas.tsx
-msgid "EARLY"
+msgid "early"
 msgstr "מוקדם"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1746,11 +1713,8 @@ msgid "Eject"
 msgstr "נטישה"
 
 #: src/components/GameCanvas.tsx
-msgid "Ejected"
-msgstr "נטש"
-
 #: src/components/GameCanvas.tsx
-msgid "EJECTED"
+msgid "Ejected"
 msgstr "נטש"
 
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -1761,13 +1725,13 @@ msgstr "אימייל"
 msgid "Email code"
 msgstr "קוד אימייל"
 
-#: src/components/GameCanvas.tsx
-msgid "EMERG JETT"
-msgstr "השלכת חירום"
-
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "הורדת חירום של כן הנחיתה"
+
+#: src/components/GameCanvas.tsx
+msgid "Emergency jettison"
+msgstr "השלכת חירום"
 
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
@@ -1778,6 +1742,9 @@ msgid "empty"
 msgstr "ריק"
 
 #: src/components/MissionSetup.tsx
+msgid "Empty dual pylon"
+msgstr "פילון כפול ריק"
+
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "פילון ריק"
@@ -1796,7 +1763,7 @@ msgid "Ends before it starts"
 msgstr "מסתיים לפני שהתחיל"
 
 #: src/components/GameCanvas.tsx
-msgid "ENGAGED"
+msgid "Engaged"
 msgstr "אני עליו"
 
 #: src/components/MissionSetup.tsx
@@ -1806,10 +1773,6 @@ msgstr "עימות"
 #: src/components/SettingsDialog.tsx
 msgid "Engine"
 msgstr "מנוע"
-
-#: src/components/GameCanvas.tsx
-msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "מנועים בסרק: בורר INS ל-{mode} ליישור"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
@@ -1824,24 +1787,24 @@ msgid "Every minute"
 msgstr "כל דקה"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Everyone"
 msgstr "כולם"
 
 #: src/components/GameCanvas.tsx
-msgid "EVERYONE"
-msgstr "כולם"
-
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "יציאה מהמשחק"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "צא מהמשימה"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "יציאה מההפעלה"
 
@@ -1859,6 +1822,14 @@ msgstr "הרחבת הכול"
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 msgid "Expand sidebar"
 msgstr "הרחב סרגל צד"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected approach time {time}"
+msgstr "זמן גישה צפוי {time}"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected final bearing {bearing}, expected approach time {time}"
+msgstr "כיוון סופי צפוי {bearing}, זמן גישה צפוי {time}"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -1889,7 +1860,7 @@ msgstr "כתובת URL חיצונית"
 msgid "Extra large"
 msgstr "גדול במיוחד"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "ייחוס F/A-18C"
 
@@ -2014,8 +1985,13 @@ msgstr "העלאת הקובץ המצורף נכשלה"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "FAIR"
+msgid "Fair"
 msgstr "סביר"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "מהיר"
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2027,7 +2003,7 @@ msgid "Feedback"
 msgstr "משוב"
 
 #: src/components/GameCanvas.tsx
-msgid "FIGHT'S ON"
+msgid "Fight's on"
 msgstr "הקרב החל"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -2036,13 +2012,13 @@ msgstr "הקרב החל"
 msgid "Files"
 msgstr "קבצים"
 
+#: src/components/GameCanvas.tsx
+msgid "final bearing {bearing}"
+msgstr "כיוון סופי {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "סופית, מסלול {end}"
-
-#: src/components/GameCanvas.tsx
-msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "סופית: כיוון המסלול {heading}, הספק לשני אדומים, שני לבנים ב-PAPI"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2051,10 +2027,6 @@ msgstr "סיים את העברת החשבון"
 #: src/components/MatchLog.tsx
 msgid "Finished"
 msgstr "הסתיים"
-
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "ירי"
 
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
@@ -2070,16 +2042,8 @@ msgstr "כיבוי מנוע"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "FLANK"
+msgid "flank"
 msgstr "באלכסון"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "מדפים"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "נורי תעתוע"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2102,12 +2066,8 @@ msgid "Flight"
 msgstr "טיסה"
 
 #: src/components/GameCanvas.tsx
-msgid "FLIGHT CORE FAILED"
+msgid "Flight core failed"
 msgstr "ליבת הטיסה נכשלה"
-
-#: src/components/SettingsDialog.tsx
-msgid "Flight hints"
-msgstr "רמזי טיסה"
 
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
@@ -2122,7 +2082,6 @@ msgid "Flown"
 msgstr "טס"
 
 #: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "טוס"
 
@@ -2131,8 +2090,24 @@ msgid "Fly again"
 msgstr "טוס שוב"
 
 #: src/components/GameCanvas.tsx
-msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "עקוב אחרי המחוגים בירידה: 1200' ב-3NM, 800' ב-2NM, 400' ב-1NM"
+msgid "Fly down"
+msgstr "טוס למטה"
+
+#: src/components/GameCanvas.tsx
+msgid "fly left"
+msgstr "טוס שמאלה"
+
+#: src/components/GameCanvas.tsx
+msgid "fly right"
+msgstr "טוס ימינה"
+
+#: src/components/GameCanvas.tsx
+msgid "Fly up"
+msgstr "טוס למעלה"
+
+#: src/components/GameCanvas.tsx
+msgid "fly your needles"
+msgstr "טוס לפי המחוגים"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2153,6 +2128,7 @@ msgid "Framerate counter"
 msgstr "מונה קצב פריימים"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
 msgstr "טיסה חופשית"
@@ -2209,9 +2185,9 @@ msgstr "מוט תדלוק"
 msgid "Fuel tank"
 msgstr "מיכל דלק"
 
-#: src/components/GameCanvas.tsx
-msgid "full afterburner"
-msgstr "מבער אחורי מלא"
+#: src/components/MissionSetup.tsx
+msgid "Fuel tanks"
+msgstr "מיכלי דלק"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2227,24 +2203,12 @@ msgid "Game"
 msgstr "משחק"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "כן נסע"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "כן"
 
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "כללי"
-
-#: src/components/GameCanvas.tsx
-msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "מדרון הגלישה פעיל: התחל ירידה, 800' ב-2NM, 400' ב-1NM, 200' ב-½NM"
-
-#: src/components/GameCanvas.tsx
-msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "הקפה נוספת: מלוא ההספק, מעצורים פנימה, כנפיים מאוזנות, טפס בכיוון {heading} עד 600'"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2254,6 +2218,11 @@ msgstr "חזרה"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "מעבר לפורום"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2303,10 +2272,6 @@ msgstr "תותחים בלבד"
 msgid "Guns only"
 msgstr "תותחים בלבד"
 
-#: src/components/GameCanvas.tsx
-msgid "Hand off stick; press {key} to salute and launch"
-msgstr "הורד יד מהסטיק; לחץ {key} כדי להצדיע ולשגר"
-
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "האצת גרפיקה בחומרה כבויה — בדקו את הגדרות הדפדפן או את מנהלי ההתקן הגרפיים."
@@ -2323,6 +2288,18 @@ msgstr "ראש"
 msgid "Head tracking"
 msgstr "מעקב ראש"
 
+#: src/components/GameCanvas.tsx
+msgid "Head tracking cancelled"
+msgstr "מעקב הראש בוטל"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed"
+msgstr "מעקב הראש נכשל"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed: {error}"
+msgstr "מעקב הראש נכשל: {error}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "קביעת כיוון טיסה שמאלה"
@@ -2338,6 +2315,16 @@ msgstr "קוד הקסדצימלי"
 #: src/components/SettingsDialog.tsx
 msgid "High"
 msgstr "גבוה"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "גבוה"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb tail"
+msgid "high drag"
+msgstr "גרר גבוה"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -2357,10 +2344,6 @@ msgid "Home"
 msgstr "בית"
 
 #: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "וו"
-
-#: src/components/GameCanvas.tsx
 msgid "HOOK"
 msgstr "קרס"
 
@@ -2369,17 +2352,13 @@ msgid "Hook bypass"
 msgstr "עקיפת וו"
 
 #: src/components/GameCanvas.tsx
-msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "מחובר לקטפולטה: העלה ל-{power}, סרוק את ההגאים"
+msgctxt "aspect"
+msgid "hot"
+msgstr "מתקרב"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
 msgstr "חם"
-
-#: src/components/GameCanvas.tsx
-msgctxt "aspect"
-msgid "HOT"
-msgstr "מתקרב"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD altitude source"
@@ -2388,10 +2367,6 @@ msgstr "מקור גובה HUD"
 #: src/components/SettingsDialog.tsx
 msgid "HUD declutter"
 msgstr "פישוט תצוגת HUD"
-
-#: src/components/GameCanvas.tsx
-msgid "HUD needles: hold glideslope and centreline"
-msgstr "מחוגי ה-HUD: החזק מדרון גלישה וקו מרכז"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
@@ -2424,17 +2399,32 @@ msgstr "ייבוא"
 msgid "In air"
 msgstr "באוויר"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "קרוב לאונייה"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "בגרוב"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "באמצע"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "בכבלי העצירה"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "כולל משתמשים אנונימיים"
 
-#: src/components/GameCanvas.tsx
-msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "התחלתית: מעל המסלול, {heading}, 800', 350 קשרים"
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "הגדלת טווח המכ\"ם"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2508,7 +2498,7 @@ msgid "Jettison tanks"
 msgstr "השלכת מכלים"
 
 #: src/components/GameCanvas.tsx
-msgid "JETTISON: GEAR"
+msgid "Jettison: gear"
 msgstr "השלכה: כן נסע"
 
 #: src/components/Multiplayer.tsx
@@ -2522,7 +2512,7 @@ msgid "Join server"
 msgstr "הצטרף לשרת"
 
 #: src/components/GameCanvas.tsx
-msgid "JOINED"
+msgid "joined"
 msgstr "הצטרף"
 
 #: src/components/MatchLog.tsx
@@ -2534,6 +2524,7 @@ msgstr "דו-קרב"
 msgid "Joust — 1v1, first kill wins"
 msgstr "דו-קרב — 1v1, ההריגה הראשונה מנצחת"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
 msgstr "דו-קרב נגד בוט"
@@ -2563,7 +2554,7 @@ msgid "Keys"
 msgstr "מקשים"
 
 #: src/components/GameCanvas.tsx
-msgid "KILL"
+msgid "Kill"
 msgstr "חיסול"
 
 #: src/components/MatchLog.tsx
@@ -2601,16 +2592,12 @@ msgid "Large"
 msgstr "גדול"
 
 #: src/components/GameCanvas.tsx
-msgid "LATE"
+msgid "late"
 msgstr "מאוחר"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
 msgstr "שיגור (קטפולטה)"
-
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "שיגור / נעילה"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
@@ -2626,14 +2613,10 @@ msgstr "עזוב את השרת"
 
 #: src/components/GameCanvas.tsx
 msgid "left"
-msgstr "שמאלה"
+msgstr "עזב"
 
 #: src/components/MatchLog.tsx
 msgid "Left"
-msgstr "עזב"
-
-#: src/components/GameCanvas.tsx
-msgid "LEFT"
 msgstr "עזב"
 
 #: src/components/MissionSetup.tsx
@@ -2653,17 +2636,9 @@ msgstr "אותיות, ספרות, מקפים וקווים תחתונים בלב�
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "אותיות, ספרות, רווחים, מקפים ולוכסנים בלבד"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "ישר ב־1200, גלגלים למטה"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "בהיר"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "אורות"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2676,6 +2651,36 @@ msgstr "אורות"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "בדיקת נורות"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "מעט משמאל לציר"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "מעט מימין לציר"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "משמאל לציר"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "מימין לציר"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "הרחק משמאל לציר"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "הרחק מימין לציר"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2696,9 +2701,13 @@ msgstr "טען שינויים"
 msgid "Load more"
 msgstr "טען עוד"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING"
+#: src/components/Loading.tsx
+msgid "Loading"
 msgstr "טוען"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "טוען {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2708,10 +2717,6 @@ msgstr "טוען מטוס"
 msgid "Loading content…"
 msgstr "טוען תוכן…"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING FAILED"
-msgstr "הטעינה נכשלה"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
 msgstr "טוען פריט"
@@ -2719,6 +2724,10 @@ msgstr "טוען פריט"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item details"
 msgstr "טוען פרטי פריט"
+
+#: src/components/Multiplayer.tsx
+msgid "Loading your account…"
+msgstr "טוען את החשבון שלך…"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 #: src/components/Feedback.tsx
@@ -2778,6 +2787,11 @@ msgstr "מבט למעלה"
 msgid "Low"
 msgstr "נמוך"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "נמוך"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2812,10 +2826,6 @@ msgstr "ניהול קטגוריות"
 msgid "Manual"
 msgstr "ידני"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "מפה"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "מפה"
@@ -2825,12 +2835,20 @@ msgstr "מפה"
 msgid "Mark all as read"
 msgstr "סמן הכול כנקרא"
 
+#: src/components/GameCanvas.tsx
+msgid "Marshal on the {radial}, {range}, angels {angels}"
+msgstr "המתן ברדיאל {radial}, {range} מייל, {angels} אלף"
+
+#: src/components/GameCanvas.tsx
+msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
+msgstr "Marshal, רדיאל {radial} במרחק {range} מייל, {angels} אלף, דלק {state}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
 msgstr "חימוש ראשי"
 
 #: src/components/GameCanvas.tsx
-msgid "MASTER ARM SAFE"
+msgid "Master arm safe"
 msgstr "חימוש ראשי בנצור"
 
 #: src/components/SettingsDialog.tsx
@@ -2870,10 +2888,6 @@ msgstr "בינוני"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "חברים"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "תפריט"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2928,21 +2942,21 @@ msgstr "מפת אטול מידווי — התצלומים מכילים נתונ�
 msgid "Midway Island"
 msgstr "האי מידוויי"
 
-#: src/components/GameCanvas.tsx
-msgid "military power"
-msgstr "הספק צבאי"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Minimum length"
 msgstr "אורך מינימלי"
 
 #: src/components/GameCanvas.tsx
-msgid "MISSILE"
+msgid "Missile"
 msgstr "טיל"
 
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "דגם טיל <0>“AIM-120C AMRAAM”</0> מאת <1>Pippa</1> (Sketchfab), ברישיון <2>CC BY 4.0</2>. שונה: שונה קנה המידה, כוון מחדש ומורכז להצבה."
+
+#: src/components/MissionSetup.tsx
+msgid "Missiles"
+msgstr "טילים"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -2983,6 +2997,7 @@ msgid "More actions"
 msgstr "פעולות נוספות"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "אפשרויות נוספות"
 
@@ -3010,12 +3025,9 @@ msgstr "מעביר אל {0}"
 msgid "Multiplayer needs WebTransport, which this browser does not support yet."
 msgstr "מרובה משתתפים דורש WebTransport, שהדפדפן הזה עדיין לא תומך בו."
 
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "Mutual kill"
-msgstr "חיסול הדדי"
-
-#: src/components/GameCanvas.tsx
-msgid "MUTUAL KILL"
 msgstr "חיסול הדדי"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
@@ -3047,6 +3059,10 @@ msgstr "מטה"
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Network error"
 msgstr "שגיאת רשת"
+
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "לעולם אין לחרוג (Vne)"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
@@ -3122,6 +3138,11 @@ msgstr "עדיין אין טיסות"
 msgid "No games yet"
 msgstr "עדיין אין משחקים"
 
+#: src/components/GameCanvas.tsx
+#: src/components/MatchLog.tsx
+msgid "No grade"
+msgstr "ללא ציון"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "No groups available"
 msgstr "אין קבוצות זמינות"
@@ -3157,11 +3178,11 @@ msgid "No results found"
 msgstr "לא נמצאו תוצאות"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TANKS"
+msgid "No tanks"
 msgstr "אין מכלים"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TARGET"
+msgid "No target"
 msgstr "אין מטרה"
 
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -3185,18 +3206,13 @@ msgid "No views"
 msgstr "אין תצוגות"
 
 #: src/components/GameCanvas.tsx
-msgid "NO WEAPON IN FLIGHT"
+msgid "No weapon in flight"
 msgstr "אין חימוש באוויר"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
 msgstr "אין שרת עולם."
-
-#: src/components/GameCanvas.tsx
-#: src/components/MatchLog.tsx
-msgid "NO-GRADE"
-msgstr "ללא ציון"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3295,10 +3311,6 @@ msgstr "מספר"
 msgid "Ocean detail"
 msgstr "פירוט אוקיינוס"
 
-#: src/components/GameCanvas.tsx
-msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "יציאה מהקטפולטה: הורד יד מהסטיק, תן למטוס להתרומם 12° אף מעלה"
-
 #: src/components/ServerList.tsx
 msgid "offline"
 msgstr "לא מקוון"
@@ -3310,12 +3322,14 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/GameCanvas.tsx
-msgid "On catapult: extend launch bar to hook up"
-msgstr "על הקטפולטה: הורד את מוט השיגור כדי להתחבר"
+msgctxt "needle"
+msgid "on"
+msgstr "במרכז"
 
 #: src/components/GameCanvas.tsx
-msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "על המסלול: חצי מדפים, העלה להספק צבאי, שחרר בלמים"
+msgctxt "needle"
+msgid "On"
+msgstr "במרכז"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -3376,6 +3390,7 @@ msgid "Orange"
 msgstr "כתום"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
+#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "אחר"
 
@@ -3387,6 +3402,11 @@ msgstr "אחר"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "עקיפת מגבלת G"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "ביטול נחיתה ביוזמת הטייס"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -3462,7 +3482,7 @@ msgid "pilot"
 msgstr "טייס"
 
 #: src/components/GameCanvas.tsx
-msgid "PILOT DOWN"
+msgid "Pilot down"
 msgstr "טייס נהרג"
 
 #: src/components/GameCanvas.tsx
@@ -3473,10 +3493,6 @@ msgstr "הטייס נהרג"
 msgctxt "colour"
 msgid "Pink"
 msgstr "ורוד"
-
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "עלרוד"
 
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
@@ -3491,12 +3507,8 @@ msgid "Pitch up"
 msgstr "חרטום למעלה"
 
 #: src/components/GameCanvas.tsx
-msgid "PLATFORM"
+msgid "Platform"
 msgstr "פלטפורמה"
-
-#: src/components/GameCanvas.tsx
-msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "פלטפורמה: 2000 FPM, מאוזן ב-1200'"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3537,14 +3549,6 @@ msgctxt "flight start"
 msgid "Position"
 msgstr "מיקום"
 
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "קצב חיובי: כן נסע למעלה; מדפים אוטומטי בחציית 250 קשרים"
-
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "קצב חיובי: אחוז בסטיק, כן נסע למעלה, מדפים אוטומטי"
-
 #: src/components/Feedback.tsx
 msgid "Post feedback"
 msgstr "פרסם משוב"
@@ -3558,7 +3562,7 @@ msgid "Posts and comments"
 msgstr "פוסטים ותגובות"
 
 #: src/components/GameCanvas.tsx
-msgid "PRESS {key} TO LAUNCH"
+msgid "Press {key} to launch"
 msgstr "לחץ {key} כדי להמריא"
 
 #: src/components/SettingsDialog.tsx
@@ -3626,10 +3630,6 @@ msgid "Push notification"
 msgstr "התראת פוש"
 
 #: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "זמן גישה"
-
-#: src/components/GameCanvas.tsx
 msgid "R ENG"
 msgstr "מנוע ימין"
 
@@ -3646,8 +3646,21 @@ msgid "R GEAR"
 msgstr "כן ימני"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "שורות סריקת מכ\"ם"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "מצב מכ\"ם (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "דממת מכ\"ם"
+
+#: src/components/GameCanvas.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "רדיו"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3679,7 +3692,7 @@ msgid "Ready"
 msgstr "מוכן"
 
 #: src/components/GameCanvas.tsx
-msgid "REARMED"
+msgid "Rearmed"
 msgstr "חומש מחדש"
 
 #: src/components/MissionSetup.tsx
@@ -3720,7 +3733,7 @@ msgid "Red"
 msgstr "אדום"
 
 #: src/components/GameCanvas.tsx
-msgid "RED {score}"
+msgid "Red {score}"
 msgstr "אדום {score}"
 
 #: src/components/Multiplayer.tsx
@@ -3736,7 +3749,7 @@ msgstr "מפנה לדף ההתחברות."
 msgid "Reduce interest"
 msgstr "הפחת עניין"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "ייחוס"
 
@@ -3745,7 +3758,7 @@ msgid "Refresh"
 msgstr "רענן"
 
 #: src/components/GameCanvas.tsx
-msgid "REJOINING"
+msgid "Rejoining"
 msgstr "חוזר למבנה"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
@@ -3760,6 +3773,10 @@ msgstr "יחסי (5 דקות, 3 שעות, 2 ימים)"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
 msgstr "יחסי בתוך 24 שעות, אחרת מוחלט"
+
+#: src/components/SettingsDialog.tsx
+msgid "Release weapon"
+msgstr "שחרור חימוש"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3896,7 +3913,7 @@ msgstr "לפרוש מהמשחק?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "שינוי גודל סרגל הצד"
 
 #: src/components/SettingsDialog.tsx
 msgid "Resolution"
@@ -3934,14 +3951,6 @@ msgstr "שלול גישה"
 msgid "Revoke RSS access?"
 msgstr "לשלול את הגישה ל-RSS?"
 
-#: src/components/GameCanvas.tsx
-msgid "right"
-msgstr "ימינה"
-
-#: src/components/GameCanvas.tsx
-msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "מנוע ימני בסרק: ENG CRANK L, מצערת שמאלית ל-IDLE ב-15% N2"
-
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
@@ -3951,10 +3960,6 @@ msgstr "כנף ימין"
 msgid "Right wingtip"
 msgstr "קצה כנף ימין"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "גלגול"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "גלגול"
@@ -3962,14 +3967,6 @@ msgstr "גלגול"
 #: src/components/SettingsDialog.tsx
 msgid "Roll left"
 msgstr "גלגול שמאלה"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "התייצב עם הרוח: {heading}, 1NM מול הספינה"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "התייצב עם הרוח: {heading}, 800', 1 NM מול המסלול"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3994,7 +3991,7 @@ msgid "RSS feed"
 msgstr "פיד RSS"
 
 #: src/components/GameCanvas.tsx
-msgid "RUN UP ENGINE"
+msgid "Run up engine"
 msgstr "עוצמה מלאה"
 
 #: src/components/MissionSetup.tsx
@@ -4019,9 +4016,9 @@ msgstr "שבת"
 msgid "Save"
 msgstr "שמור"
 
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "גובה פני הים"
+#: src/components/GameCanvas.tsx
+msgid "say needles"
+msgstr "דווח מחוגים"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4073,7 +4070,7 @@ msgid "Searching..."
 msgstr "מחפש..."
 
 #: src/components/GameCanvas.tsx
-msgid "SEAT SAFE"
+msgid "Seat safe"
 msgstr "המושב נצור"
 
 #: src/components/SettingsDialog.tsx
@@ -4100,6 +4097,10 @@ msgstr "בחר משתמש, קבוצה או כלל אחר כדי לתת גישה.
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select access rule"
 msgstr "בחר כלל גישה"
+
+#: src/components/SettingsDialog.tsx
+msgid "Select air-to-ground weapon"
+msgstr "בחירת נשק אוויר-קרקע"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select group"
@@ -4201,7 +4202,7 @@ msgid "Server shut down"
 msgstr "השרת כבה"
 
 #: src/components/GameCanvas.tsx
-msgid "SESSION ENDED"
+msgid "Session ended"
 msgstr "הסשן הסתיים"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
@@ -4226,6 +4227,21 @@ msgstr "קבע מקור ויעד"
 msgid "Settings"
 msgstr "הגדרות"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "שקיעה"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "שקיעה קלה"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "שקיעה חזקה"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "צללים"
@@ -4237,8 +4253,8 @@ msgid "Share"
 msgstr "שתף"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "הספינה מול: הטיה 27-30°, התחל ירידה ב-200-300 FPM"
+msgid "Shot down"
+msgstr "הופל"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4278,7 +4294,7 @@ msgid "Silence gear tone"
 msgstr "השתק צליל כן הנסע"
 
 #: src/components/GameCanvas.tsx
-msgid "SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}"
+msgid "Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}"
 msgstr "קבוצה בודדת BRAA {bearing}/{range}, {altitude} אלף, {aspect}"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
@@ -4286,7 +4302,7 @@ msgstr "קבוצה בודדת BRAA {bearing}/{range}, {altitude} אלף, {aspect
 msgid "Single line of text only"
 msgstr "שורת טקסט בודדת בלבד"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "טיפוס מיטבי במנוע יחיד (Vyse, מבער אחורי)"
 
@@ -4294,6 +4310,11 @@ msgstr "טיפוס מיטבי במנוע יחיד (Vyse, מבער אחורי)"
 msgctxt "colour"
 msgid "Slate"
 msgstr "אפור צפחה"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "איטי"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4307,10 +4328,6 @@ msgstr "הואט ל־{rate}"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
 msgstr "קטן"
-
-#: src/components/GameCanvas.tsx
-msgid "Some bound controls are not on this stick: check Settings, Joystick"
-msgstr "חלק מהפקדים המשויכים אינם קיימים בסטיק הזה: בדוק הגדרות, ג׳ויסטיק"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Sort"
@@ -4332,10 +4349,6 @@ msgstr "מרווח"
 msgid "SPD BK"
 msgstr "בל\"א"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "בלם אוויר"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4345,29 +4358,30 @@ msgstr "בלם אוויר"
 msgid "Speed up time"
 msgstr "האצת זמן"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "מהירויות ב-KCAS, כטווח מקל (דלק מינימלי, ללא מטענים חיצוניים) עד כבד (משקל כולל מרבי). הנתונים הופקו ניסיונית בתוך המשחק. כל הבדל מהמטוס האמיתי משקף שגיאות במודל הטיסה של הסימולטור."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "מהירויות ב-KCAS. הנתונים הופקו ניסיונית בתוך המשחק. כל הבדל מהמטוס האמיתי משקף שגיאות במודל הטיסה של הסימולטור."
+
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "Spent"
+msgstr "מוצה"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "פצל"
 
 #: src/components/GameCanvas.tsx
-msgid "SPREAD WINGS"
+msgid "Spread wings"
 msgstr "פרוס כנפיים"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "הזדקרות, נקי (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "הזדקרות, תצורת נחיתה (Vs0)"
-
-#: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "צד ימין של הספינה: שמור 800'; בצע ברייק אחרי החרטום"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4377,11 +4391,11 @@ msgstr "התחל"
 msgid "Start the discussion by adding the first comment."
 msgstr "התחל את הדיון על ידי הוספת התגובה הראשונה."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "טיפוס תלול ביותר (Vx, 100% דחף)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "טיפוס תלול ביותר (Vx, מבער אחורי)"
 
@@ -4425,6 +4439,10 @@ msgstr "יום ראשון"
 msgid "Superhuman"
 msgstr "על-אנושי"
 
+#: src/components/GameCanvas.tsx
+msgid "switch approach, button {button}"
+msgstr "עבור לגישה, ערוץ {button}"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
 msgstr "עבור לתצוגה 1-9"
@@ -4444,7 +4462,7 @@ msgid "Systems"
 msgstr "מערכות"
 
 #: src/components/GameCanvas.tsx
-msgid "TACTICAL MAP"
+msgid "Tactical map"
 msgstr "מפה טקטית"
 
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -4465,12 +4483,8 @@ msgid "Takeoff and landing"
 msgstr "המראה ונחיתה"
 
 #: src/components/GameCanvas.tsx
-msgid "TALLY"
+msgid "Tally"
 msgstr "רואה את האויב"
-
-#: src/components/MissionSetup.tsx
-msgid "Task"
-msgstr "מטלה"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -4478,12 +4492,9 @@ msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Team"
 msgstr "צוות"
-
-#: src/components/GameCanvas.tsx
-msgid "TEAM"
-msgstr "קבוצה"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -4521,14 +4532,6 @@ msgstr "לא ניתן היה לשלוח. ייתכן שהקבצים גדולים 
 msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "זה היה גדול מדי להעלאה. הסירו או הקטינו קבצים ונסו שוב."
 
-#: src/components/GameCanvas.tsx
-msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "ה-45: 325-375', היכנס לגרוב, {heading}, טוס עם הכדור בעזרת ההספק"
-
-#: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "ה-90: 450', 500 FPM"
-
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
 msgstr "המצלמה כבר בשימוש"
@@ -4536,6 +4539,14 @@ msgstr "המצלמה כבר בשימוש"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "בקשת המצלמה לא נענתה"
+
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "ההורדה נעצרה"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "מודל הטיסה לא הופעל: {detail}"
 
 #: src/routes/index.tsx
 #: src/routes/log.tsx
@@ -4602,10 +4613,6 @@ msgstr "ייתכן שהמחשב הזה איטי מדי לטיסה חלקה."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "פעולה זו תמחק לצמיתות את המשחק ואת הצ'אט שלו. לא ניתן לבטל פעולה זו."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "מצערת"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "מצערת"
@@ -4622,13 +4629,9 @@ msgstr "הגברת מצערת"
 msgid "Thursday"
 msgstr "יום חמישי"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "מהירות פנייה מתמשכת הדוקה ביותר"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "זמן"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4678,16 +4681,13 @@ msgid "Too many requests to the world server"
 msgstr "יותר מדי בקשות לשרת העולם"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "מובילים"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "רמה עליונה"
-
-#: src/components/GameCanvas.tsx
-msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "מגע: מצערת לסרק; בלימה אווירודינמית ב-10° אף מעלה, הורד אף ב-100 קשרים, בלום"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4698,16 +4698,8 @@ msgid "Travelling"
 msgstr "בנסיעה"
 
 #: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "קיזוז"
-
-#: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
 msgstr "קיזוז {pitch} {roll}"
-
-#: src/components/GameCanvas.tsx
-msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "כוון טרים לנורה הענברית ליד ה-HUD (8.1° AOA), הספק לגובה"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4861,10 +4853,6 @@ msgstr "העלה"
 msgid "Upload progress"
 msgstr "התקדמות ההעלאה"
 
-#: src/components/MissionSetup.tsx
-msgid "USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY"
-msgstr "ארה״ב · הוואי · האי מידוויי · הנדרסון פילד · MDY · PMDY"
-
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Use your passkey"
 msgstr "השתמש במפתח הגישה שלך"
@@ -4896,9 +4884,29 @@ msgstr "אמת"
 msgid "Verify email address"
 msgstr "אמת כתובת אימייל"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "אנכי"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "מהיר מאוד"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "גבוה מאוד"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "נמוך מאוד"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "איטי מאוד"
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
@@ -4930,10 +4938,6 @@ msgstr "הצג וערוך פרטי פריט"
 msgid "View controls"
 msgstr "פקדי תצוגה"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "תצוגות"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -4948,17 +4952,13 @@ msgid "Volumes"
 msgstr "עוצמות שמע"
 
 #: src/components/GameCanvas.tsx
-msgid "WAITING FOR OPPONENT"
+msgid "Waiting for opponent"
 msgstr "ממתין ליריב"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "עקוב"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "צפייה בבוט מטיס אותו"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"
@@ -4970,25 +4970,18 @@ msgstr "במעקב בלבד"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "WAVE OFF"
+msgid "Wave off"
 msgstr "בטל נחיתה"
 
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "ווייב-אוף: מלוא ההספק, מעצורים פנימה, כנפיים מאוזנות, טפס ל-1200', {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "ווייב-אוף: מלוא ההספק, מעצורים פנימה, כנפיים מאוזנות, טפס, {heading}"
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "ביטול נחיתה בשל סיפון לא פנוי"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "שלחנו קוד אימות אל <0>{0}</0>. הזן את הקוד למטה כדי לאמת את כתובת הדוא\"ל שלך."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "חימוש"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -4997,10 +4990,6 @@ msgstr "כובע בחירת נשק"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "תצוגת חימוש"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "אפשרויות תצוגת חימוש"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -5042,11 +5031,11 @@ msgid "WINGS"
 msgstr "כנפיים"
 
 #: src/components/GameCanvas.tsx
-msgid "WINGS LOCKED"
+msgid "Wings locked"
 msgstr "כנפיים נעולות"
 
 #: src/components/GameCanvas.tsx
-msgid "WINS"
+msgid "wins"
 msgstr "מנצח"
 
 #: src/components/MatchLog.tsx
@@ -5062,10 +5051,6 @@ msgstr "שרת עולם"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "לא ניתן להגיע לשרת העולם"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "סבסוב"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
@@ -5088,7 +5073,7 @@ msgid "Yes"
 msgstr "כן"
 
 #: src/components/GameCanvas.tsx
-msgid "YOU"
+msgid "You"
 msgstr "אתה"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx

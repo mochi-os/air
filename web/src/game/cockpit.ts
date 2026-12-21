@@ -48,14 +48,14 @@ export interface Lamp {
   lit?: { drive: string; value: number }
 }
 
-export interface Grip {
+interface Grip {
   centre: number[] // in the joint's frame (on's where given), metres
   on?: string // the joint whose frame it rides instead of its own: an outer knob's grip, off its shaft on the ring the knob standing in its middle leaves, rides the knob's mount, so turning the knob does not carry it round behind that knob
   radius: number
   size: string // its ring's size: small, medium or large
 }
 
-export interface Size {
+interface Size {
   radius: number // the ring's radius, metres: it holds the largest grip of its size
   bound: number | null // the largest grip radius of this size; null for the largest
 }
@@ -70,6 +70,7 @@ export interface Legend {
   joint: string
   lamp?: string // a push light's legend: the lamp it lights with, drawn in its group's ink and, lit, in colour
   colour?: string
+  strokes?: number[][][] // a mark painted in place of text (a ring round a control, a pointer's outline): its polylines' points [across, up] in capitals' heights from its middle, drawn in their stroke
 }
 
 export interface Points {
@@ -179,9 +180,10 @@ export const NOTCH = 0.025
 // clockwise into these by the control's sense). A control of two positions
 // flips on either; one of more steps a detent, held at its ends; a smooth knob
 // turns a fifth of its travel. A momentary control is pressed (1) and its
-// caller lets it go.
+// caller lets it go; one whose keys run below 0 (a hat's axis, sprung to 0
+// between its two ways) is pressed to -1 by direction -1.
 export function step(control: Control, value: number, direction: number): number {
-  if (control.momentary) return 1
+  if (control.momentary) return direction < 0 && (control.keys?.[0]?.[0] ?? 0) < 0 ? -1 : 1
   if (control.smooth) return Math.min(1, Math.max(0, value + direction * CLICK))
   const n = control.positions || 2
   if (n === 2) return value >= 0.5 ? 0 : 1
@@ -252,7 +254,7 @@ export interface Fitted {
 // SENSE_MOVE: how far a control's grip must move between its first two
 // positions, metres, to read which way its positions run; a knob's grip
 // stands on its axis and barely moves, and a knob's positions run clockwise.
-export const SENSE_MOVE = 0.001
+const SENSE_MOVE = 0.001
 
 const _from = new THREE.Vector3()
 const _to = new THREE.Vector3()
@@ -294,11 +296,94 @@ function senses(root: THREE.Object3D, posed: Posed[], points: Points): Record<st
 // depth buffer keeps it in front.
 export const LAMP_LIFT = 0.0002
 
+// local makes the skinned meshes under root skin in their own frame, not the
+// world's. three skins in the world: each bone's matrix (its world matrix by
+// its inverse bind matrix) carries the jet's height to the graphics card in
+// single precision, and a vertex comes back to its mesh only after that
+// matrix has placed it, so kilometres up every vertex is rounded to a
+// millimetre or so, each part its own way, frame to frame, and the cockpit
+// shimmers (#1). Here each bone's matrix is taken relative to its mesh first,
+// in double precision (the bind matrix, the mesh's inverse world matrix, the
+// bone's world matrix, its inverse bind matrix), and the meshes are detached,
+// so the card sees only the cockpit's own sizes and the model-view matrix
+// carries the height. Three's own reading of a skinned vertex (picking,
+// bounds) keeps taking the bones' world matrices back by the mesh's inverse
+// world matrix, as for an attached mesh. The meshes sharing a skeleton must
+// hang alike, with one bind matrix; a skeleton whose meshes do not is left
+// skinning in the world, and local answers false.
+export function local(root: THREE.Object3D): boolean {
+  root.updateMatrixWorld(true)
+  const shared = new Map<THREE.Skeleton, THREE.SkinnedMesh[]>()
+  root.traverse((o) => {
+    const mesh = o as THREE.SkinnedMesh
+    if (!mesh.isSkinnedMesh) return
+    shared.set(mesh.skeleton, [...(shared.get(mesh.skeleton) ?? []), mesh])
+  })
+  let alike = true
+  for (const [skeleton, meshes] of shared) {
+    const first = meshes[0]
+    if (meshes.some((m) => !m.matrixWorld.equals(first.matrixWorld) || !m.bindMatrix.equals(first.bindMatrix))) {
+      alike = false
+      continue
+    }
+    const relative = new THREE.Matrix4(),
+      offset = new THREE.Matrix4(),
+      none = new THREE.Matrix4()
+    skeleton.update = function (this: THREE.Skeleton) {
+      relative.copy(first.matrixWorld).invert().premultiply(first.bindMatrix)
+      for (let i = 0; i < this.bones.length; i++)
+        offset
+          .multiplyMatrices(relative, this.bones[i] ? this.bones[i].matrixWorld : none)
+          .multiply(this.boneInverses[i])
+          .toArray(this.boneMatrices!, i * 16)
+      if (this.boneTexture) this.boneTexture.needsUpdate = true
+    }
+    for (const mesh of meshes) {
+      mesh.bindMode = THREE.DetachedBindMode
+      mesh.bindMatrixInverse.copy(mesh.bindMatrix).invert()
+      const seen = new THREE.Matrix4().set(NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN),
+        back = new THREE.Matrix4(),
+        skinned = THREE.SkinnedMesh.prototype
+      // the inverse world matrix stands in for the inverse bind matrix once a
+      // reading (a cast, its bounds), not once a vertex: checked and swapped
+      // for each vertex, the swap cost a cast at the cockpit as much as its
+      // triangles (#22)
+      let held = false
+      const hold = <T>(self: THREE.SkinnedMesh, read: () => T): T => {
+        if (held) return read()
+        if (!seen.equals(self.matrixWorld)) back.copy(seen.copy(self.matrixWorld)).invert()
+        const own = self.bindMatrixInverse
+        self.bindMatrixInverse = back
+        held = true
+        try {
+          return read()
+        } finally {
+          self.bindMatrixInverse = own
+          held = false
+        }
+      }
+      mesh.applyBoneTransform = function (this: THREE.SkinnedMesh, index: number, vector: THREE.Vector3) {
+        return held ? skinned.applyBoneTransform.call(this, index, vector) : hold(this, () => skinned.applyBoneTransform.call(this, index, vector))
+      }
+      mesh.raycast = function (this: THREE.SkinnedMesh, raycaster: THREE.Raycaster, intersects: THREE.Intersection[]) {
+        hold(this, () => skinned.raycast.call(this, raycaster, intersects))
+      }
+      mesh.computeBoundingBox = function (this: THREE.SkinnedMesh) {
+        hold(this, () => skinned.computeBoundingBox.call(this))
+      }
+      mesh.computeBoundingSphere = function (this: THREE.SkinnedMesh) {
+        hold(this, () => skinned.computeBoundingSphere.call(this))
+      }
+    }
+  }
+  return alike
+}
+
 // fit rigs a loaded cockpit's joints, lays its legends beside its skinned
 // panels in ink(group) and its lamps' glows on their lenses in glow(colour),
 // and a push light's legends again in glow(colour), drawn over its ink copy
 // (the glow's material is drawn in front by a polygon offset), unlit, every
-// drive at its rest.
+// drive at its rest, its meshes skinning in their own frame (local).
 export function fit(root: THREE.Object3D, points: Points, ink: (group: string) => THREE.Material, glow?: (colour: string, lamp: string) => THREE.Material): Fitted {
   root.updateMatrixWorld(true)
   const posed = rig(root, points.joints)
@@ -322,6 +407,7 @@ export function fit(root: THREE.Object3D, points: Points, ink: (group: string) =
       f.lit.set(lamp, mesh)
     }
   }
+  local(root)
   settle(f)
   f.sense = senses(root, posed, points)
   return f
@@ -381,6 +467,16 @@ export function point(f: Fitted, camera: THREE.PerspectiveCamera, width: number,
   return pick(rings(f.nodes, f.points, camera, width, height), x, y, (r) => sight(r, eye, f.meshes, undefined, f.around))
 }
 
+// follow is a grip's ring found again where the cockpit's pose has carried it,
+// under a pointer that has not moved: the ring alone, without the sight line
+// point casts at the skinned cockpit, which cast on every pose the flight moves
+// took the frame (#23). Null when the grip has gone behind the camera.
+export function follow(f: Fitted, camera: THREE.PerspectiveCamera, width: number, height: number, grip: string): Ring | null {
+  const one = f.points.cockpit.grips[grip]
+  if (!one) return null
+  return rings(f.nodes, { ...f.points, cockpit: { ...f.points.cockpit, grips: { [grip]: one } } }, camera, width, height)[0] ?? null
+}
+
 function settle(f: Fitted): void {
   pose(f.posed, (drive) => f.values[drive] ?? 0)
   f.root.updateMatrixWorld(true)
@@ -390,11 +486,13 @@ function settle(f: Fitted): void {
 // button: up, forward, right or clockwise) or -1 (left: the other way), turned
 // by the control's sense into a step to its next position or the one before;
 // a momentary control, or one moved into a position it
-// springs back from, is held until release. A guard closed puts the switch it
-// holds at its position. Whether anything moved.
+// springs back from, is held until release; another still held is let go
+// first, so no control is left without the release its press owes it. A guard
+// closed puts the switch it holds at its position. Whether anything moved.
 export function press(f: Fitted, ring: Ring | null, direction: number): boolean {
   const c = ring ? f.points.joints[ring.name] : undefined
   if (!c?.drive || c.flown || !direction) return false
+  if (f.held && f.held !== c.drive) release(f)
   const value = step(c, f.values[c.drive] ?? 0, direction * (f.sense[ring!.name] ?? 1))
   f.values[c.drive] = value
   if (c.momentary || c.springs?.includes(value)) f.held = c.drive

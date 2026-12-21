@@ -196,8 +196,9 @@ describe("the bandit's roar", () => {
       'dropped',
       'joust',
       'credit',
-      `let has_enemy = true, traded = false, crash_t = 0, sim_time = 1
-       const bandit = { group: { visible: true }, pos: { x: 0, y: 0, z: 0 } }
+      `let has_enemy = true, traded = false, crash_t = 0, sim_time = 1, own_kills = 0
+       const bandit = { group: { visible: true }, pos: { x: 0, y: 0, z: 0 } }, CREDIT = 60
+       ${lift('bandit_decide')}
        const audio_remote_drop = (key) => dropped.push(key)
        const joust_pending = () => joust
        const explosion_at = () => {}, flight_debris_lay = () => {}, feed = () => {}, opponent = () => '', notice = () => {}, translate = (s) => s

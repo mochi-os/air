@@ -337,13 +337,15 @@ blender -b --factory-startup --python-use-system-env -P build.py -- OUT.glb OUT.
   and outside `tools/`, which the sandbox keeps read-only. The
   tools that read the game's model (`raycheck.py`, `skyprobe.py`) decode it through `pack.plain()`.
 - **The distant model:** `web/src/assets/ford-far.glb`, from the same build by `python3 -I far.py OUT.glb OUT.json
-  ford-far.glb`. Past `CARRIER_LIMIT` (engine.ts: about 2.9 km, back to the full model at about 2.5 km) the engine
+  ford-far.glb`. Below her far size (`ford.json`'s `stages.far`, 15.5 px as `claude/scripts/air/stagemeasure.py`
+  measured it: about 20.1 km in the HUD view's 60 degrees, back to the full model at about 17.4 km) the engine
   draws it in place of every part of the full model but the deck, its skirt and underside (`CARRIER_KEEP`), in one
   call against some 150. It is the build posed as the game draws it (the whips lowered), each corner coloured by
   its paint as the average of its image over a box 1/512 of its width round its UV, in linear light. A cut-out
   paint keeps its mostly solid triangles (the island's plating round its windows) and loses its mostly open ones
   (the nets). gltfpack simplifies it to a quarter (`RATIO`: 38k triangles) and compresses it (0.35 MB). Its check:
-  one call, vertex colours, no images, its extent within a pixel at the nearest range it is drawn (`PIXEL`, 1.9 m).
+  one call, vertex colours, no images, its extent within a pixel at the nearest range it is drawn (`PIXEL`, 18.7 m).
+  Measure where it stands in again after changing either model, and build the game after.
   Rendered at 2.5 km from four bearings, it differs from the full model as the game draws it by 3.5-6.4 levels of
   255 on average over the ship, and from the build's PNG-textured model by 3-6 (unsimplified 3-5, at a tenth
   5-9). Render such comparisons with the normal maps linear, as the engine reads them: read as sRGB they bend
@@ -436,7 +438,8 @@ figures. With node and gltfpack installed it packs one and decodes it. `test_far
 small models: the deck, a part hanging from it and its skirt left to the full model; a whip lowered as the engine
 sets it, its normal turned with it; a paint's colour its factor times its image in linear light; a cut-out's solid
 half kept and its open half gone; a mirrored part facing out; its check finding images, a second call and a short
-extent but passing a miss under a pixel; and its constants (`KEEP`, the switch, the ship's length) the engine's.
+extent but passing a miss under a pixel; and its constants (`KEEP`, the ship's length) the engine's, and its switch
+the one the engine reads from her ship file.
 `../test_texswap.py` holds the KTX2 encoding to small models: each image classed by the material slot that uses
 it, one serving two classes refused, a file's transfer function read, and with gltfpack installed a colour
 encoded sRGB and a normal map linear.

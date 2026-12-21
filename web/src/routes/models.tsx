@@ -31,7 +31,10 @@ function Models() {
         <ModelViewer
           file={file}
           onFile={(next) =>
-            void navigate({ search: { file: next }, replace: true })
+            void navigate({
+              search: (previous) => ({ ...previous, file: next }),
+              replace: true,
+            })
           }
         />
       </Suspense>
@@ -41,8 +44,15 @@ function Models() {
 
 export const Route = createFileRoute('/models')({
   component: Models,
-  // ?file=ford.glb - the model being viewed; the viewer checks it against its list
-  validateSearch: (search: Record<string, unknown>): { file?: string } => ({
+  // ?file=ford.glb - the model being viewed; the viewer checks it against its
+  // list. The rest of the query passes through unchanged, as the game's own
+  // route passes it: validateSearch strips anything it does not return, and
+  // the viewer reads ?developer straight off location.search for its
+  // air-to-ground entries (game/ground.ts).
+  validateSearch: (
+    search: Record<string, unknown>
+  ): Record<string, unknown> & { file?: string } => ({
+    ...search,
     file: typeof search.file === 'string' ? search.file : undefined,
   }),
 })

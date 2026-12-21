@@ -158,8 +158,10 @@ export interface Panel {
   antenna: 'upper' | 'auto' | 'lower' // ANT SEL COMM 1; the IFF's selector is the identification set's own
   volume: { tacan: number; receiver: number; weapon: number } // the TCN, RWR and WPN volume controls, 0 to 1
 }
+// The TCN control starts at OFF: the station's identity is on the HUD beside its range, and a pilot who wants
+// it in Morse turns the knob up.
 export function panel(channel: number): Panel {
-  return { relay: 'off', guard: 'off', landing: 'ufc', channel, antenna: 'auto', volume: { tacan: 1, receiver: 1, weapon: 1 } }
+  return { relay: 'off', guard: 'off', landing: 'ufc', channel, antenna: 'auto', volume: { tacan: 0, receiver: 1, weapon: 1 } }
 }
 // step moves a three-position switch a position along its throw, stopping at
 // the ends.

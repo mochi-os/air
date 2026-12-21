@@ -9,7 +9,7 @@
 // Dependency-free so it unit-tests without WebGL.
 import { EARTH, metres } from './acmi'
 
-export interface Frame {
+interface Frame {
   time: number // s from the start of the recording
   x: number // world frame metres (earth.ts EARTH); the engine carries them into its own
   y: number
@@ -20,7 +20,7 @@ export interface Frame {
   properties: Record<string, string> // everything the object carries at this sample, the delta-suppressed ones carried forward
 }
 
-export interface Track {
+interface Track {
   id: number
   samples: number[] // the recording's sample indices this object appears in, ascending
   frames: Frame[] // one per entry in samples
@@ -70,7 +70,7 @@ const EVENTS = ['Radio', 'Notice']
 const ENDINGS = ['Fate', 'Killer', 'Intact', 'Eject', 'Wreck']
 // LISTS hold several texts joined by semicolons (acmi.ts list), kept escaped
 // so items can split them.
-const LISTS = ['Coach', 'Radio', 'Notice']
+const LISTS = ['Radio', 'Notice']
 // SENSED is the sensor picture, which the recorder writes whole whenever any
 // part of it changes (acmi.ts): a line carrying any of it carries every part
 // that holds, so a part it leaves out - the lock, the boxed jet - has gone.
@@ -110,7 +110,7 @@ function unescape(value: string): string {
   return value.replace(/\\([\\,;])/g, '$1')
 }
 
-// items reads a list channel (Coach, Radio, Notice) back into its texts.
+// items reads a list channel (Radio, Notice) back into its texts.
 export function items(value: string | undefined): string[] {
   if (!value) return []
   return split(value, ';').map(unescape)

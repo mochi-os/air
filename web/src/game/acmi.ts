@@ -45,6 +45,9 @@ export const WRECK_KIND = 'Misc+Shrapnel'
 // server names the place and not the wreck. A replay made before it skips it,
 // as it skips every type it does not know.
 export const SPLASH_KIND = 'Misc+Explosion'
+// BOMB_KIND is a bomb in its fall (#36), from its release to the sample that
+// writes its fate: burst, or dud for one whose fuze did not function.
+export const BOMB_KIND = 'Weapon+Bomb'
 
 export interface Recorded {
   id: number // stable per object for the whole recording
@@ -94,7 +97,9 @@ interface Round {
   when?: number // exact sim time of the fuse, s (the frame grid is ~9 Hz)
   off?: { ahead: number; above: number; right: number } // target -> burst in the target's body frame
   judged?: number // the miss as the damage core measured it, metres (#85) — disagreement with burst is a client/core position split
-  fate?: string // written once, on the last sample: fuse / energy / life / ocean / lost / battery
+  fate?: string // written once, on the last sample: fuse / energy / life / ocean / lost / battery; a bomb's burst / dud
+  aloft?: boolean // with a bomb's fate: it met a jet it struck in the air, so a replay draws an air burst (#44)
+  crater?: [number, number] // with a bomb's fate: the crater its burst dug, radius and depth in metres, which a replay lays
   killed?: boolean // the fuse's verdict, when it fused
 }
 
@@ -154,7 +159,7 @@ interface Flight {
   wing?: number // wing loss the aero flies: what a performance claim rests on
   leak?: number // fuel loss, kg/s
   cooking?: string // the rounds whose motors burn on the rails, catalog names joined by '+', empty when none
-  fate?: string // how this life ended: pilot / eject / fire / sea / midair / wreck / building / post / island / verdict / probe / battle / surface; a wreck's own, shatter
+  fate?: string // how this life ended: pilot / eject / fire / sea / midair / wreck / building / post / island / verdict / probe / battle / surface / self (its own weapon); a wreck's own, shatter
   intact?: boolean // with the fate: the pilot alone was lost, and the airframe flew on as a wreck, so a replay draws no fireball
   // Who ended it, when anyone is credited: the debrief keeps the mechanism in
   // Fate and gains the attribution here, the way a missile carries Parent.
@@ -224,7 +229,9 @@ interface Flight {
   target?: number // recorded id of the boxed target the HUD was flying against, if any
   // Acquire/undesignate presses that actually changed the lock state (#33
   // debrief): "sim time|acquire or undesignate|effect", effect one of ls / stt
-  // / cone / lost (acquire) or step / break / clear (undesignate). Several
+  // / cone / lost (acquire) or step / break / clear (undesignate), and the
+  // RWS/TWS key leaving ACM, "acm|search" (#330), or with the gun selected
+  // returning to GACQ, "acm|gacq" (#334). Several
   // landing between two samples join with ';', like the bandit's own journal
   // below - the timestamp is what keeps two landings from ever reading alike,
   // so the delta encoding never mistakes a repeat for no change. A press with
@@ -254,7 +261,7 @@ interface Flight {
   // source", kind one of view (cockpit, hud, ddi, chase, flypast, weapon; padlock
   // before #262), display (the DDI view's display), overlay (the HUD view's:
   // full, edge, clean or bare), weapon (the weapon view's weapon), vantage (its
-  // camera: weapon, behind or target), zoom (the view's optical zoom target),
+  // camera before #315: weapon, behind or target), zoom (the view's optical zoom target),
   // reset, padlock (on / off) or map (open / closed); source one of start, key,
   // stick, wheel, axis, mouse, look, view (the zoom a view switch recalls),
   // reset, dev or auto. The first entry of a match is its starting view and
@@ -277,6 +284,18 @@ interface Flight {
   stroke?: number // metres the shot has run, -1 before it fires
   wire?: number // the wire caught, 0 none
   waving?: boolean // the LSO waving the pass off
+  // The landing. approach: the path flown while on an approach, "surface|along|
+  // deviation|right" - carrier (the hook on the lens's 3.5° to its touchdown
+  // point between the target wire and the one before it, what the ball shows
+  // and the LSO grades) or runway (the jet on the PAPI's 3° from its lights),
+  // metres the jet stands short of that aim point, degrees
+  // above (+) or below the path, metres right of the centreline; written every
+  // sample on the approach and cleared once with an empty field off it.
+  // touchdown: each first contact, "sim time|surface|sink|bank|position|right",
+  // event-encoded like Input. autothrottle: the ATC engaged, on change.
+  approach?: { surface: string; along: number; deviation: number; right: number }
+  touchdown?: string
+  autothrottle?: boolean
   lights?: boolean // position, strobe and formation lights
   bar?: boolean // the LAUNCH BAR switch at EXTEND (#127): a replay lowers the bar before the shot from it
   canopy?: number // 0 closed .. 1 open
@@ -284,7 +303,6 @@ interface Flight {
   probe?: number // refuelling probe, 0 stowed .. 1 out
   damage?: number[] // the core's per-element losses, then the three gear struts and the eight jammed channels, 0..1
   eject?: boolean // this life ended in the seat
-  coach?: string[] // the coaching slot's rows as shown, none when it is empty
   radio?: string[] // radio and chat lines raised on this sample, each "#colour text" or text alone
   notice?: string[] // centre banners raised on this sample
 }
@@ -429,7 +447,7 @@ export function conceal(recording: string): string {
 // comma, a semicolon and itself, as TacView escapes a comma, and a line break
 // becomes a space. list joins several texts with semicolons. The replay reads
 // both back (playback.ts items).
-export const text = (v: string) =>
+const text = (v: string) =>
   v
     .replace(/\\/g, '\\\\')
     .replace(/,/g, '\\,')
@@ -530,7 +548,7 @@ export function stamp(fight: {
   mode: string // multiplayer: the welcome's session mode. Single player: cfg.task
   duel: string // single player only: the joust's start shape
   bandit: string // single player only: the bandit's tier - a multiplayer match has none
-  opening?: string // single-player BVR joust only: the start drawn (#46), the player's block|the bandit's (m)|speed (m/s)|flank (deg)|separation (m)
+  opening?: string // single-player BVR joust only: the start drawn (#46), the player's block|the bandit's (m)|the player's speed|the bandit's (m/s, #319)|the player's flank|the bandit's (deg, #319)|separation (m)|the line's bearing from east toward +z (deg, #295)
   weapons: string // 'guns' | 'fox2' | 'open'
   start: string
   clouds: string
@@ -626,7 +644,7 @@ function header(started: Date, title: string, match?: Match): string[] {
 // writer converts samples to ACMI lines one at a time, keeping between them
 // the state its delta suppression needs, so a recording can be written out as
 // it grows (#16) and not rebuilt from its first sample on every save.
-export function writer(): (sample: Sample, out: string[]) => void {
+function writer(): (sample: Sample, out: string[]) => void {
   // Declared properties are written once per object and repeated only when
   // they change — ACMI is a delta format, and repeating them every frame
   // multiplies the file size for no information.
@@ -641,6 +659,7 @@ export function writer(): (sample: Sample, out: string[]) => void {
   const compressed = new Map<number, number>() // last written time compression, per object
   const overridden = new Map<number, boolean>() // last written g-limit override state, per object (#33)
   const grazed = new Map<number, number>() // last written burst miss, per object
+  const approached = new Set<number>() // objects whose last sample was on an approach
   const journalled = new Map<string, string>() // last written decision-journal value, per object and channel
   const countered = new Map<number, number>() // last written flares, per object
   const bloomed = new Map<number, number>() // last written chaff, per object
@@ -768,6 +787,7 @@ export function writer(): (sample: Sample, out: string[]) => void {
           ['Stroke', d.stroke === undefined ? undefined : round(d.stroke, 1)],
           ['Wire', d.wire],
           ['Waving', flag(d.waving)],
+          ['Autothrottle', flag(d.autothrottle)],
           ['Lights', flag(d.lights)],
           ['Canopy', d.canopy === undefined ? undefined : round(d.canopy, 2)],
           ['Fold', d.fold === undefined ? undefined : round(d.fold, 2)],
@@ -791,10 +811,6 @@ export function writer(): (sample: Sample, out: string[]) => void {
           if (held.get(`${o.id}:Eject`) === '1') line += ',Eject=0'
           held.delete(`${o.id}:Eject`)
         } else if (changed('Eject', '1')) line += ',Eject=1'
-        if (d.coach !== undefined) {
-          const value = list(d.coach)
-          if (changed('Coach', value)) line += `,Coach=${value}`
-        }
         if (d.radio && d.radio.length) line += `,Radio=${list(d.radio)}`
         if (d.notice && d.notice.length) line += `,Notice=${list(d.notice)}`
         // Written as it moves and not while it rests, like the configuration.
@@ -841,6 +857,13 @@ export function writer(): (sample: Sample, out: string[]) => void {
           grazed.delete(o.id)
           line += `,Graze=` // the burst is over: an empty field, as the cue channel does it
         }
+        // The approach changes every sample while it lasts, and is cleared
+        // once on leaving it, so a reader never carries the last point on.
+        if (d.approach) {
+          approached.add(o.id)
+          const a = d.approach
+          line += `,Approach=${field(a.surface)}|${Math.round(a.along)}|${round(a.deviation, 2)}|${round(a.right, 1)}`
+        } else if (approached.delete(o.id)) line += `,Approach=`
         for (const [channel, value] of [
           ['Decision', d.decision],
           ['Forecast', d.forecast],
@@ -850,6 +873,7 @@ export function writer(): (sample: Sample, out: string[]) => void {
           ['Break', d.break],
           ['Merge', d.merge],
           ['View', d.view],
+          ['Touchdown', d.touchdown],
         ] as const) {
           if (value === undefined) continue
           const key = `${o.id}:${channel}`
@@ -922,8 +946,11 @@ export function writer(): (sample: Sample, out: string[]) => void {
           guide += `,Reason=${field(r.reason)}`
           if (r.rate !== undefined) guide += `,Rate=${round(r.rate, 3)}`
         }
-        if (r.fate !== undefined)
+        if (r.fate !== undefined) {
           guide += `,Fate=${field(r.fate)},Killed=${r.killed ? 1 : 0}`
+          if (r.aloft) guide += ',Aloft=1'
+          if (r.crater) guide += `,Crater=${round(r.crater[0], 1)}|${round(r.crater[1], 1)}`
+        }
         if (r.burst !== undefined) {
           guide += `,Burst=${round(r.burst, 1)},Closure=${round(r.closure ?? 0, 0)},When=${round(r.when ?? 0, 2)}`
           if (r.off)

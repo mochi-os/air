@@ -12,19 +12,25 @@
 // One fitment-catalog entry, as the flight core publishes it: the
 // world-owned property table (this module deliberately does NOT import the
 // flight module — the core hands its catalog to resolve() at the call site,
-// which keeps this file pure for unit tests).
+// which keeps this file pure for unit tests). An entry is one store on one
+// point, named as entries() names it: the core's mask has a bit per point,
+// and its fitting says which store each point carries.
 export interface Fitment {
   name: string
+  bit: number // the point's bit in the core's masks
+  kind: number // the store's index among the core's stores: the fitting's value
   station: number
   mass: number // kg (dry mass for tanks)
-  area: number // m² flat plate
+  area: number // m² flat plate, as the point carries it
   fuel: number // kg usable capacity; 0 = dry store
   lateral: number // m buttline arm, signed port-negative — asymmetry arithmetic
+  fixture: boolean // fixture hardware: a rail, twin, pylon or ejector, never a store that hangs on one
 }
 
 // One station's configuration. fixture: "" none | "rail" single launcher
 // | "twin" dual adapter | "pylon" wet pylon. stores: one id per point,
-// "" empty | "9m" AIM-9 | "tank" 330 gal external tank.
+// "" empty | "9m" AIM-9 | "120c" AIM-120C | "tank" 330 gal external tank |
+// an air-to-ground store (ORDNANCE).
 export interface Slot {
   fixture: string
   stores: string[]
@@ -37,17 +43,23 @@ export type Loadout = Record<string, Slot>
 // Which fixtures each station accepts. Tips carry the integral LAU-7 and are
 // not removable, so the setup offers no fixture choice there. Cheeks 4/6 take
 // the LAU-116 ejector ('rail' here, with no visual piece); inboard pylons 3/7
-// also take the twin.
+// also take the twin. The outboard stations' pylon alone, with its BRU-32,
+// carries air-to-ground stores only (air).
 const STATIONS: Record<number, { fixtures: string[]; locked?: boolean }> = {
   1: { fixtures: ['rail'], locked: true },
-  2: { fixtures: ['', 'rail', 'twin'] },
+  2: { fixtures: ['', 'rail', 'twin', 'pylon'] },
   3: { fixtures: ['', 'pylon', 'twin'] },
   4: { fixtures: ['', 'rail'] },
   5: { fixtures: ['', 'pylon'] },
   6: { fixtures: ['', 'rail'] },
   7: { fixtures: ['', 'pylon', 'twin'] },
-  8: { fixtures: ['', 'rail', 'twin'] },
+  8: { fixtures: ['', 'rail', 'twin', 'pylon'] },
   9: { fixtures: ['rail'], locked: true },
+}
+
+// fixtures lists the fixtures a station accepts, as normalize allows them.
+export function fixtures(station: number): string[] {
+  return [...(STATIONS[station]?.fixtures ?? [])]
 }
 
 // points is how many store points a fixture exposes.
@@ -56,42 +68,103 @@ export function points(fixture: string): number {
   return fixture ? 1 : 0
 }
 
+// ORDNANCE is the air-to-ground stores, by loadout id: the stores page's
+// mnemonic for each (#20), whether its tail can retard it, and its explosive
+// charge in kilograms, which sizes its burst on screen and in the ear (#44) as
+// it sizes its blast in world/games/air/battle/bomb.go Bombs. 82LD, 83LD and
+// 84LD are the page's names for a low-drag Mk 82, Mk 83 and Mk 84 (the jet's
+// own codes for the BLU-111A/B, BLU-110A/B and BLU-117A/B are not public; the
+// DCS F/A-18C names them so). bsu86 is the BLU-111 on its BSU-86/B retarding
+// fin, whose blades open on a retarded release (DRAG RET), 82XT as the DCS
+// F/A-18C names a Mk 82 on a fin of that kind. gbu38, gbu32 and gbu31 are the
+// BLU-111, BLU-110 and BLU-117 with the JDAM kit, J-82, J-83 and J-84 as the
+// DCS F/A-18C names them. Only a match open to
+// air-to-ground grants them (granted). Mirrors world/games/air/stores.go
+// stores_ground. Its diameter in metres closes the BRU-32's sway braces onto
+// it (hang.ts braced): the flight catalogue's (world/games/air/aircraft/fa18c
+// fa18c.go), a Mk 82's 10.75 in, which NAVEDTRA 14313 fig 1-14 gives to the
+// inch as 11, a Mk 83's 14.0 in, and the BLU-117's coated 18.3 in.
+// name and pounds are its setup label, the designation and its weight class:
+// `BLU-111 (500 lb)`, with `high drag` after the name of one whose tail can
+// retard it and its guidance after the weight of a guided one, `GBU-38 (500
+// lb, GPS)`.
+export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charge: number; diameter: number; name: string; pounds: number; guidance?: 'gps' }> = {
+  blu111: { mnemonic: '82LD', retard: false, charge: 89, diameter: 0.273, name: 'BLU-111', pounds: 500 },
+  bsu86: { mnemonic: '82XT', retard: true, charge: 89, diameter: 0.273, name: 'BLU-111', pounds: 500 },
+  gbu38: { mnemonic: 'J-82', retard: false, charge: 89, diameter: 0.273, name: 'GBU-38', pounds: 500, guidance: 'gps' },
+  blu110: { mnemonic: '83LD', retard: false, charge: 202, diameter: 0.356, name: 'BLU-110', pounds: 1000 },
+  gbu32: { mnemonic: 'J-83', retard: false, charge: 202, diameter: 0.356, name: 'GBU-32', pounds: 1000, guidance: 'gps' },
+  blu117: { mnemonic: '84LD', retard: false, charge: 409, diameter: 0.465, name: 'BLU-117', pounds: 2000 },
+  gbu31: { mnemonic: 'J-84', retard: false, charge: 409, diameter: 0.465, name: 'GBU-31', pounds: 2000, guidance: 'gps' },
+}
+
 // options lists the store ids one point accepts, always including empty. The
 // cheeks are radar-missile positions (AIM-120C only), the centreline never
 // carries a missile, and every rail or twin point is a LAU-127 carrying both
-// families.
+// families. A bomb hangs singly on a wing pylon's BRU-32, stations 2, 3, 7
+// and 8 (the DCS F/A-18C guide's stations for each air-to-ground store).
 export function options(station: number, fixture: string): string[] {
   if (station === 1 || station === 9) return ['', '9m']
   if (station === 4 || station === 6)
     return fixture === 'rail' ? ['', '120c'] : ['']
   if (fixture === 'rail' || fixture === 'twin') return ['', '9m', '120c']
-  if (fixture === 'pylon')
-    return station === 5 ? ['', 'tank'] : ['', 'tank', '9m', '120c']
+  if (fixture === 'pylon') {
+    const bombs = Object.keys(ORDNANCE)
+    if (station === 2 || station === 8) return ['', ...bombs]
+    return station === 5 ? ['', 'tank'] : ['', 'tank', '9m', '120c', ...bombs]
+  }
   return ['']
 }
 
-// entries names the catalog entries a station's slot attaches: the fixture
-// hardware (tips: none — the integral rail lives in the empty weight), then
-// one entry per occupied point. Twin points map outer first ("a"), matching
-// the firing order. A single AIM-9 on a wing pylon adds the empty LAU-7 on
-// its inboard shoulder (the LAU-115C/A carries its side launchers in pairs).
+// entries names the catalog entries a station's slot attaches, each a store
+// on a point: the fixture hardware (tips: none — the integral rail lives in
+// the empty weight), then one entry per occupied point. Twin points map outer
+// first ("a"), matching the firing order. A single AIM-9 on a wing pylon
+// rides the outboard LAU-7 and leaves the empty one on its inboard shoulder
+// (the LAU-115C/A carries its side launchers in pairs). The cheeks' rail is
+// the LAU-116 ejector and the centreline's pylon the SUU-62. Mirrors
+// world/games/air/stores.go stores_entries.
 export function entries(station: number, slot: Slot): string[] {
   const out: string[] = []
-  if (station === 1 || station === 9) {
-    if (slot.stores[0] === '9m') out.push('tip' + station)
+  if (station === 1 || station === 9) return carried(station, slot).map((e) => e.name)
+  if (!slot.fixture) return out
+  if (slot.fixture === 'rail' && (station === 4 || station === 6))
+    out.push('ejector' + station)
+  else if (slot.fixture === 'pylon' && station === 5)
+    out.push('centreline' + station)
+  else out.push(slot.fixture + station)
+  for (const e of carried(station, slot)) out.push(e.name)
+  if (slot.fixture !== 'twin' && single(station, slot)) out.push('shoulder' + station + 'b')
+  return out
+}
+
+// single: a lone AIM-9 on a wing station, which rides the outboard LAU-7
+// with the inboard shoulder left empty
+function single(station: number, slot: Slot): boolean {
+  return slot.stores[0] === '9m' && station !== 4 && station !== 5 && station !== 6
+}
+
+// carried lists the stores a station's slot carries, each with the entry
+// entries() names for it: the store's own id, not a prefix of the entry's
+// name, is what tells one weapon's entries from another's (a store whose id
+// begins another's, or the empty id, would otherwise take both).
+export function carried(station: number, slot: Slot): { name: string; store: string }[] {
+  if (station === 1 || station === 9) return slot.stores[0] === '9m' ? [{ name: '9m' + station, store: '9m' }] : []
+  if (!slot.fixture) return []
+  if (slot.fixture === 'twin') {
+    const out: { name: string; store: string }[] = []
+    if (slot.stores[0]) out.push({ name: slot.stores[0] + station + 'a', store: slot.stores[0] })
+    if (slot.stores[1]) out.push({ name: slot.stores[1] + station + 'b', store: slot.stores[1] })
     return out
   }
-  if (!slot.fixture) return out
-  out.push(slot.fixture + station)
-  if (slot.fixture === 'twin') {
-    if (slot.stores[0]) out.push(slot.stores[0] + station + 'a')
-    if (slot.stores[1]) out.push(slot.stores[1] + station + 'b')
-  } else if (slot.stores[0]) {
-    out.push(slot.stores[0] + station) // any occupied single point: 9m2, 120c4, tank3, 9m7...
-    if (slot.stores[0] === '9m' && station !== 4 && station !== 5 && station !== 6)
-      out.push('shoulder' + station)
-  }
-  return out
+  if (single(station, slot)) return [{ name: '9m' + station + 'a', store: '9m' }]
+  return slot.stores[0] ? [{ name: slot.stores[0] + station, store: slot.stores[0] }] : [] // any other occupied single point: 120c2, 120c4, tank3...
+}
+
+// hardware reports whether an entry is a station's fixture: its rail,
+// twin, pylon, the cheeks' ejector or the centreline's pylon.
+export function hardware(name: string): boolean {
+  return /^(rail|twin|pylon|ejector|centreline)\d$/.test(name)
 }
 
 // normalize coerces arbitrary persisted or wire data into a legal loadout:
@@ -166,6 +239,63 @@ export const SHOWCASE: Loadout = normalize({
   9: { fixture: 'rail', stores: ['9m'] },
 })
 
+// FITS are a developer's loadouts beyond the presets (#17): three tanks, a
+// starboard-only tank (the port/starboard sign check), the ten-round AMRAAM
+// twin fit, the ten-heater fit (#27), and four BLU-111s on the wing pylons,
+// flown only where air-to-ground is open (#20).
+const FITS: Record<string, Loadout> = {
+  tanks: normalize({
+    1: { fixture: 'rail', stores: ['9m'] },
+    3: { fixture: 'pylon', stores: ['tank'] },
+    5: { fixture: 'pylon', stores: ['tank'] },
+    7: { fixture: 'pylon', stores: ['tank'] },
+    9: { fixture: 'rail', stores: ['9m'] },
+  }),
+  right: normalize({ 7: { fixture: 'pylon', stores: ['tank'] } }),
+  spam: normalize({
+    1: { fixture: 'rail', stores: ['9m'] },
+    2: { fixture: 'twin', stores: ['120c', '120c'] },
+    3: { fixture: 'twin', stores: ['120c', '120c'] },
+    4: { fixture: 'rail', stores: ['120c'] },
+    6: { fixture: 'rail', stores: ['120c'] },
+    7: { fixture: 'twin', stores: ['120c', '120c'] },
+    8: { fixture: 'twin', stores: ['120c', '120c'] },
+    9: { fixture: 'rail', stores: ['9m'] },
+  }),
+  heat: normalize({
+    1: { fixture: 'rail', stores: ['9m'] },
+    2: { fixture: 'twin', stores: ['9m', '9m'] },
+    3: { fixture: 'twin', stores: ['9m', '9m'] },
+    7: { fixture: 'twin', stores: ['9m', '9m'] },
+    8: { fixture: 'twin', stores: ['9m', '9m'] },
+    9: { fixture: 'rail', stores: ['9m'] },
+  }),
+  strike: normalize({
+    1: { fixture: 'rail', stores: ['9m'] },
+    2: { fixture: 'pylon', stores: ['blu111'] },
+    3: { fixture: 'pylon', stores: ['blu111'] },
+    7: { fixture: 'pylon', stores: ['blu111'] },
+    8: { fixture: 'pylon', stores: ['blu111'] },
+    9: { fixture: 'rail', stores: ['9m'] },
+  }),
+}
+
+// developer is the loadout a developer names with &stores=<name>, a preset or
+// one of FITS, or null outside developer mode and for any other name. Single
+// player flies it as its own; a match's join asks for it, and the engine flies
+// the join's request, so the jet flown is the one the server grants (#599).
+export function developer(
+  search: string = window.location.search
+): Loadout | null {
+  const query = new URLSearchParams(search)
+  if ((query.get('developer') ?? '').replace(/"/g, '') !== '1') return null
+  const name = query.get('stores') ?? ''
+  const own = (table: Record<string, Loadout>) =>
+    Object.prototype.hasOwnProperty.call(table, name) ? table[name] : null
+  const fit = own(PRESETS) ?? own(FITS)
+  return fit ? normalize(fit) : null
+}
+
 // The internal fuel each preset loads, in pounds (decided 2026-10-12): a
 // round figure just above the most that leaves the fit at the weight the
 // 7.5 g placard is written at, so the run-in to the merge burns it down to
@@ -211,18 +341,6 @@ export function matches(loadout: Loadout): string {
   return ''
 }
 
-// chosen is the preset button the setup highlights, without storing a name:
-// the fit, the fuel and the split all as that button loads them, so a preset
-// whose fuel or split has been moved off it reads as a fill of the player's
-// own. A preset leaves the split to the fight (#221): chaff undefined, the
-// programme's own load where radar rounds fly and all flares where none do
-// (countermeasures.ts split), so a Fox 2 pilot in a BVR joust still carries
-// chaff against the bandit's AMRAAMs.
-export function chosen(loadout: Loadout, fuel: number, chaff?: number | null): string {
-  const name = matches(loadout)
-  return name && FUEL[name] === fuel && chaff == null ? name : ''
-}
-
 // missiles_loaded: the derived predicate that replaced cfg.missiles — it
 // feeds the trigger gate, the bandit doctrine flag, and the joust rule.
 // Any missile arms the fight: heaters and the AMRAAM alike (#27).
@@ -259,18 +377,35 @@ export function heaters(loadout: Loadout): Loadout {
   return out
 }
 
+// air removes the air-to-ground stores, and the outboard pylons that carry
+// nothing else: the clamp for a mission not open to air-to-ground.
+export function air(loadout: Loadout): Loadout {
+  const out = normalize(loadout)
+  for (let station = 1; station <= 9; station++) {
+    const slot = out[String(station)]
+    if (slot.fixture === 'pylon' && (station === 2 || station === 8)) {
+      out[String(station)] = { fixture: '', stores: [] }
+      continue
+    }
+    slot.stores = slot.stores.map((id) => (id in ORDNANCE ? '' : id))
+  }
+  return out
+}
+
 // granted is what the match actually lets this loadout fly, and it MIRRORS the
-// server's stores_grant (world/games/air/stores.go): guns -> strip,
-// fox2 -> heaters, open -> untouched. The persisted choice is never written
-// back; the clamp is spawn-level, so one guns-only match cannot disarm it.
+// server's grant (world/games/air/stores.go): guns -> strip, fox2 -> heaters,
+// open -> untouched, and the air-to-ground stores only where the mission is
+// open to them (ground). The persisted choice is never written back; the clamp
+// is spawn-level, so one guns-only match cannot disarm it.
 //
 // Reading the weapons CLASS rather than the missiles boolean is what makes a
 // Fox 2 match honest here: `missiles` is true for both fox2 and open, so the
 // boolean left the client flying AMRAAMs the server had already stripped.
-export function granted(loadout: Loadout, weapons: string): Loadout {
-  if (weapons === 'guns') return strip(loadout)
-  if (weapons === 'fox2') return heaters(loadout)
-  return loadout
+export function granted(loadout: Loadout, weapons: string, ground: boolean): Loadout {
+  const open = ground ? loadout : air(loadout)
+  if (weapons === 'guns') return strip(open)
+  if (weapons === 'fox2') return heaters(open)
+  return open
 }
 
 // amraams lists the loadout's AIM-120 entries in firing order - cheeks, then
@@ -355,12 +490,12 @@ export function rounds(loadout: Loadout): { station: number; name: string }[] {
       const slot = loadout[String(station)] ?? { fixture: '', stores: [] }
       const names: string[] = []
       if (station === 1 || station === 9) {
-        if (slot.stores[0] === '9m') names.push('tip' + station)
+        if (slot.stores[0] === '9m') names.push('9m' + station)
       } else if (slot.fixture === 'twin') {
         if (slot.stores[0] === '9m') names.push('9m' + station + 'a')
         if (slot.stores[1] === '9m') names.push('9m' + station + 'b')
       } else if (slot.stores[0] === '9m') {
-        names.push('9m' + station) // a single on the wing rail or the inboard LAU-115C
+        names.push('9m' + station + 'a') // a single on the wing rail or the inboard LAU-115C, on its outboard LAU-7
       }
       return { station, names }
     })
@@ -387,7 +522,30 @@ export interface Outcome {
   hidden?: boolean
 }
 
-export function outcomes(station: number): Outcome[] {
+// FAMILIES orders a station's choices in the setup by kind, each under its
+// own heading where a station mixes kinds: the empty station first, then the
+// missiles, the fuel tanks and the air-to-ground stores, and last the rarely
+// wanted empty pylons ('other').
+export const FAMILIES = ['', 'missiles', 'tanks', 'bombs', 'other']
+
+// family is the kind of store an outcome hangs: '' for an empty station,
+// 'other' for an empty pylon or twin launcher.
+export function family(id: string): string {
+  if (id in ORDNANCE) return 'bombs'
+  if (id === 'tank') return 'tanks'
+  if (id === '') return ''
+  if (id === 'pylon' || id === 'twin0') return 'other'
+  return 'missiles'
+}
+
+// bombs are the air-to-ground choices of a wing station's pylon, its BRU-32
+// hanging one (options): hidden but where air-to-ground is open (ground), so
+// a loadout that carries one still reads as its outcome.
+function bombs(ground: boolean): Outcome[] {
+  return Object.keys(ORDNANCE).map((id) => ({ id, slot: { fixture: 'pylon', stores: [id] }, ...(ground ? {} : { hidden: true }) }))
+}
+
+export function outcomes(station: number, ground = false): Outcome[] {
   if (station === 1 || station === 9) {
     return [
       { id: '', slot: { fixture: 'rail', stores: [''] } },
@@ -435,8 +593,8 @@ export function outcomes(station: number): Outcome[] {
       {
         id: 'twin0',
         slot: { fixture: 'twin', stores: ['', ''] },
-        hidden: true,
       },
+      ...bombs(ground),
     ]
   }
   if (station === 4 || station === 6) {
@@ -487,8 +645,8 @@ export function outcomes(station: number): Outcome[] {
       {
         id: 'twin0',
         slot: { fixture: 'twin', stores: ['', ''] },
-        hidden: true,
       },
+      ...bombs(ground),
     ]
   }
   if (station === 5) {
@@ -512,11 +670,12 @@ export function outcome(station: number, slot: Slot): string {
 }
 
 // Catalog access: the caller reads the core's raw catalog (flight_catalog)
-// and resolve() adds the name -> bit index map for mask and weight
+// and resolve() adds the name -> entry index map for mask and weight
 // arithmetic.
 export interface Catalog {
   stores: Fitment[]
-  default: number
+  points: number // the core's point count: a fitting's length
+  default: string[] // the bare jet's entries
   internal: number
   empty: number
   index: Map<string, number>
@@ -524,7 +683,8 @@ export interface Catalog {
 
 export function resolve(raw: {
   stores: Fitment[]
-  default: number
+  points: number
+  default: string[]
   internal: number
   empty: number
 }): Catalog {
@@ -643,6 +803,16 @@ export function adopt(st: Rails, names: string[]): void {
   st.cooking = new Set(names)
 }
 
+// renamed reads a round's entry name from a recording made before the
+// catalogue split, which named a wingtip's round tipN and a single AIM-9 on a
+// wing station 9mN, as today's (9mN, and 9mNa on its outboard LAU-7); any
+// other name is today's already. A replay reads the Cooking channel through it.
+export function renamed(name: string): string {
+  const tip = /^tip([19])$/.exec(name)
+  if (tip) return '9m' + tip[1]
+  return /^9m[2378]$/.test(name) ? name + 'a' : name
+}
+
 // burning lists the rounds burning on a jet's rails that it still carries,
 // forgetting any that have left: fired off, jettisoned or gone with the jet.
 export function burning(st: Rails): string[] {
@@ -668,13 +838,41 @@ export function retain(
   revision++
 }
 
-// masked names the catalog stores a mask carries: bit i the catalog's store i,
-// as a float64 the way the battle core's masks cross.
-export function masked(mask: number, index: Map<string, number>): string[] {
+// masked names the loadout's entries a mask carries: bit i the core's point
+// i, as a float64 the way the battle core's masks cross.
+export function masked(
+  mask: number,
+  loadout: Loadout,
+  book: Catalog
+): string[] {
   const out: string[] = []
   if (mask > 0)
-    for (const [name, bit] of index)
-      if (Math.floor(mask / 2 ** bit) % 2 === 1) out.push(name)
+    for (let station = 1; station <= 9; station++)
+      for (const name of entries(
+        station,
+        loadout[String(station)] ?? { fixture: '', stores: [] }
+      )) {
+        const row = book.index.get(name)
+        if (row !== undefined && Math.floor(mask / 2 ** book.stores[row].bit) % 2 === 1)
+          out.push(name)
+      }
+  return out
+}
+
+// fitting is the core's fitting for a loadout: by point, the store its entry
+// puts there, -1 for none. An entry the catalog has no row for is left off,
+// as mask() leaves it.
+export function fitting(loadout: Loadout, book: Catalog): number[] {
+  const out = new Array<number>(book.points).fill(-1)
+  for (let station = 1; station <= 9; station++)
+    for (const name of entries(
+      station,
+      loadout[String(station)] ?? { fixture: '', stores: [] }
+    )) {
+      const row = book.index.get(name)
+      if (row !== undefined && out[book.stores[row].bit] < 0)
+        out[book.stores[row].bit] = book.stores[row].kind
+    }
   return out
 }
 
@@ -699,8 +897,8 @@ export function mask(
       loadout[String(station)] ?? { fixture: '', stores: [] }
     )) {
       if (spent.has(name)) continue
-      const bit = book.index.get(name)
-      if (bit !== undefined) bits += 2 ** bit // NOT |=: the catalog outgrew 32 bits and JS bitwise is int32; f64 addition is exact here (unique names, bits far below 2^53)
+      const row = book.index.get(name)
+      if (row !== undefined) bits += 2 ** book.stores[row].bit // NOT |=: JS bitwise is int32; f64 addition is exact here (a loadout names each point once, bits far below 2^53)
     }
   }
   return bits

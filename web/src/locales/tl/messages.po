@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Pakitingnan ang iyong koneksyon sa internet at subukang muli."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(in-edit)"
@@ -134,6 +139,10 @@ msgstr "Nasa {1} ang {0}, na pawang hindi na nakatali."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "Nasa {1} ang {0}, na hindi na nakatali."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# axis} other {# axes}}"
@@ -176,6 +185,14 @@ msgstr "{key} para isara"
 #: src/components/GameCanvas.tsx
 msgid "{killer} destroyed {victim}"
 msgstr "Winasak ni {killer} si {victim}"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
 
 #: src/components/Multiplayer.tsx
 msgid "{name}'s match"
@@ -227,50 +244,26 @@ msgid "{victim} crashed"
 msgstr "Bumagsak si {victim}"
 
 #: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> upang umatras"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> upang lumapit"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> upang ikiling"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>I-drag</0> o <1>{orbit}</1> upang umikot"
+msgid "{victim} was destroyed by their own weapon"
+msgstr "Winasak si {victim} ng sarili niyang sandata"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "1 WIRE"
-msgstr "KABLE 1"
+msgid "1 wire"
+msgstr "kable 1"
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
 msgstr "1% pinakamababa"
-
-#: src/components/GameCanvas.tsx
-msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: gear, buong flaps, hook, on-speed 8.1° AOA bago mag-6 NM, huling bearing {heading}"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
 msgstr "12 oras"
 
 #: src/components/GameCanvas.tsx
-msgid "140 knots: rotate to 8° nose up"
-msgstr "140 knots: itaas ang ilong sa 8°"
-
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
-#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "2 WIRE"
-msgstr "KABLE 2"
+msgid "2 wire"
+msgstr "kable 2"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "24 hours"
@@ -278,24 +271,36 @@ msgstr "24 oras"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "3 WIRE"
-msgstr "KABLE 3"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
+msgid "3 wire"
+msgstr "kable 3"
 
 #: src/components/GameCanvas.tsx
-msgid "7 miles: climb on course"
-msgstr "7 milya: umakyat sa kurso"
+msgid "¾ mile, call the ball"
+msgstr "¾ milya, ianunsyo ang bola"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "Medyo mabilis"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "Medyo mataas"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "Medyo mababa"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "Medyo mabagal"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "May kasalukuyan nang pagre-record."
-
-#: src/components/GameCanvas.tsx
-msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "Kaabay ng mga numero, 600': tumagilid 27-30°, simulan ang pagbaba sa 200-300 FPM"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
@@ -408,6 +413,11 @@ msgstr "Afterburner"
 msgid "AI"
 msgstr "AI"
 
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Air-to-ground"
+msgstr "Himpapawid-sa-lupa"
+
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Modelo ng eroplano <0>“F/A-18C Hornet”</0> ni <1>CreadorDeMu</1> (Sketchfab), nilisensyahan sa ilalim ng <2>CC BY 4.0</2>. Binago: binago ang oryentasyon at sukat, inalis ang hindi ginagamit na datos ng texture, inihiwalay ang mga panlabas na kargamento sa hiwalay na file, at isinalamin ang isang shroud mesh."
@@ -486,17 +496,17 @@ msgstr "Sinumang naka-log in"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Titigil sa pagtanggap nito ang lahat ng naka-subscribe sa feed na ito. Maaari kang kumopya ng bagong URL pagkatapos."
 
+#: src/components/GameCanvas.tsx
+msgid "Approach button {button}, altimeter {altimeter}"
+msgstr "Paglapit sa butones {button}, altimetro {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Lakas sa paglapit (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Paglapit, tamang bilis (Vapp)"
-
-#: src/components/GameCanvas.tsx
-msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R, kanang throttle sa IDLE pagdating ng 15% N2"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -542,6 +552,16 @@ msgstr "asimetriya"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Sa dagat"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "Sa ibabaw ng popa"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "Sa simula"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -596,10 +616,6 @@ msgstr "Bumalik nang 5 segundo"
 msgid "Back to home"
 msgstr "Bumalik sa home"
 
-#: src/components/GameCanvas.tsx
-msgid "Ball call: answer, fly ball to touchdown"
-msgstr "Ball call: sumagot, sundan ang ball hanggang dumapo"
-
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Kaaway"
@@ -619,38 +635,22 @@ msgstr "Na-update ang banner"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "BEAM"
-msgstr "PAHALANG"
+msgid "beam"
+msgstr "pahalang"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "BABA SA 250 — GEAR AT FLAPS"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "Mababa sa 250 knots: gear, buong flaps, hook, bumaba sa 600', bagalan hanggang on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "Mababa sa 250 knots: gear, buong flaps; bumaba sa 600', bagalan hanggang on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 5000': keep FPM less than altitude"
-msgstr "Mababa sa 5000': panatilihing mas maliit ang FPM kaysa altitud"
-
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Pinakamahusay na pag-akyat (Vy, 100% lakas)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Pinakamahusay na pag-akyat (Vy, afterburner)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Pinakamahusay na pag-glide (patay ang makina)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Bilis ng pinakamahusay na tuloy-tuloy na pagliko"
 
@@ -705,8 +705,8 @@ msgid "Blue"
 msgstr "Asul"
 
 #: src/components/GameCanvas.tsx
-msgid "BLUE {score}"
-msgstr "ASUL {score}"
+msgid "Blue {score}"
+msgstr "Asul {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Blue bots"
@@ -722,17 +722,17 @@ msgid "Boarding rate"
 msgstr "Antas ng paglapag sa barko"
 
 #: src/components/GameCanvas.tsx
+msgid "Bogey dope"
+msgstr "Posisyon ng kaaway"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "BOLTER"
-msgstr "BOLTER"
+msgid "Bolter"
+msgstr "Bolter"
 
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "Bolter: buong lakas, boards pasok, hook pababa, umakyat sa 1200', lumiko pa-downwind, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "Bolter: buong lakas, boards pasok, hook pababa, umakyat sa 600', lumiko pa-downwind, {heading}"
+#: src/components/MissionSetup.tsx
+msgid "Bombs"
+msgstr "Mga bomba"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -748,24 +748,12 @@ msgid "Bots"
 msgstr "Mga bot"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "preno"
+msgid "Break left"
+msgstr "Kumaliwa na"
 
 #: src/components/GameCanvas.tsx
-msgid "BREAK LEFT"
-msgstr "KUMALIWA NA"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK RIGHT"
-msgstr "KUMANAN NA"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "LUMIKO KAPAG HANDA"
-
-#: src/components/GameCanvas.tsx
-msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "Break: patag na liko, throttle idle, boards palabas, humila ng 1 g kada 100 knots"
+msgid "Break right"
+msgstr "Kumanan na"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -775,6 +763,11 @@ msgstr "Mga notification ng browser"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Button {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Button {i} (pindutin nang matagal)"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -791,10 +784,6 @@ msgstr "I-lock / palayain"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Server ng kalendaryo"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "IANUNSYO ANG BOLA"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -864,8 +853,8 @@ msgid "CANOPY"
 msgstr "KANOPI"
 
 #: src/components/GameCanvas.tsx
-msgid "CANOPY LOCKED"
-msgstr "NAKA-LOCK ANG KANOPI"
+msgid "Canopy locked"
+msgstr "Naka-lock ang kanopi"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
@@ -877,24 +866,24 @@ msgid "Case I (day)"
 msgstr "Kaso I (araw)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: sundan ang bakas ng barko, {heading}, 800', 350 knots"
+msgid "Case I, BRC {brc}, altimeter {altimeter}"
+msgstr "Kaso I, BRC {brc}, altimetro {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Kaso II (panahon)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: sa final, {heading}, 1200', gear, flaps pababa, on-speed 8.1° AOA, 140 knots"
+msgid "Case II, BRC {brc}, altimeter {altimeter}"
+msgstr "Kaso II, BRC {brc}, altimetro {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Kaso III (gabi)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: marshal 6000', 250 knots, huling bearing {heading}, magsimula sa zero"
+msgid "Case III recovery, CV-1 approach"
+msgstr "Paglapag sa kaso III, paglapit na CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -943,14 +932,6 @@ msgstr "Binagong pag-ulit"
 msgid "Chase view"
 msgstr "Tanaw sa paghabol"
 
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Tanaw sa paghabol:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "chat"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -970,6 +951,10 @@ msgstr "Cheats"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Checkbox"
+
+#: src/components/GameCanvas.tsx
+msgid "Checking in, state {state}"
+msgstr "Nag-uulat, gasolina {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1021,14 +1006,6 @@ msgstr "Maaliwalas"
 msgid "Clear search"
 msgstr "Burahin ang paghahanap"
 
-#: src/components/GameCanvas.tsx
-msgid "Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles"
-msgstr "Clearing turn sa {side}, tapos parallel sa {heading} sa 500', 300 knots hanggang 7 milya"
-
-#: src/components/GameCanvas.tsx
-msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "Pag-akyat: heading ng runway {heading}, 350 knots"
-
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1074,10 +1051,6 @@ msgstr "Mga opsyon ng tanaw sa kokpit"
 msgid "Cold and dark"
 msgstr "Ganap na nakapatay"
 
-#: src/components/GameCanvas.tsx
-msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "Malamig na pagsisimula: BATT switch sa ON, saka APU switch sa ON"
-
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -1094,16 +1067,16 @@ msgid "Collapse sidebar"
 msgstr "I-collapse ang sidebar"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED"
-msgstr "BANGGAAN"
+msgid "Collided"
+msgstr "Banggaan"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH {callsign}"
-msgstr "BUMANGGA KAY {callsign}"
+msgid "Collided with {callsign}"
+msgstr "Bumangga kay {callsign}"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH A WRECK"
-msgstr "BUMANGGA SA ISANG WASAK NA EROPLANO"
+msgid "Collided with a wreck"
+msgstr "Bumangga sa isang wasak na eroplano"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1127,12 +1100,8 @@ msgid "Command Palette"
 msgstr "Command palette"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "NAGSISIMULA"
-
-#: src/components/GameCanvas.tsx
-msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "Nagsisimula: papasok {heading}, 250 knots, 4000 FPM pababa hanggang 5000' platform"
+msgid "Commencing, {altimeter}, state {state}"
+msgstr "Nagsisimula, {altimeter}, gasolina {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1191,8 +1160,8 @@ msgid "Connecting…"
 msgstr "Kumokonekta…"
 
 #: src/components/GameCanvas.tsx
-msgid "CONNECTION FAILED"
-msgstr "NABIGO ANG KONEKSYON"
+msgid "Connection failed"
+msgstr "Nabigo ang koneksyon"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1240,7 +1209,7 @@ msgstr "Nakopya sa clipboard"
 msgid "Copy"
 msgstr "Kopyahin"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Bilis sa korner (pinakamahusay na agarang pagliko)"
 
@@ -1273,6 +1242,14 @@ msgstr "Hindi na-save ang recording"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Hindi naipadala ang mensahe"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Hindi ma-download ang eroplano: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Hindi ma-download ang barkong tagadala ng eroplano: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1311,12 +1288,9 @@ msgid "Course set right"
 msgstr "Itakda ang kurso pakanan"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Crashed"
 msgstr "Bumagsak"
-
-#: src/components/GameCanvas.tsx
-msgid "CRASHED"
-msgstr "BUMAGSAK"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1330,10 +1304,6 @@ msgstr "Gumawa"
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Gumawa at lumipad"
-
-#: src/components/MissionSetup.tsx
-msgid "Create flight"
-msgstr "Gumawa ng paglipad"
 
 #: src/components/Multiplayer.tsx
 msgid "Create match"
@@ -1371,8 +1341,8 @@ msgstr "Pasadya"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "CUT"
-msgstr "MAPANGANIB"
+msgid "Cut"
+msgstr "Mapanganib"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -1408,12 +1378,16 @@ msgid "Deaths"
 msgstr "Namatay"
 
 #: src/components/GameCanvas.tsx
-msgid "DECK POSITION SAVED"
-msgstr "NA-SAVE ANG POSISYON SA DECK"
+msgid "Deck position saved"
+msgstr "Na-save ang posisyon sa deck"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Tanggihan"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Bawasan ang abot ng radar"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -1526,16 +1500,21 @@ msgid "Designator up"
 msgstr "Tagatalaga pataas"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED"
-msgstr "WINASAK"
+msgid "Destroyed"
+msgstr "Winasak"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED BY {callsign}"
-msgstr "WINASAK NI {callsign}"
+msgid "Destroyed by {callsign}"
+msgstr "Winasak ni {callsign}"
 
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Winasak ng apoy"
+
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Winasak ng sarili mong sandata"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -1574,10 +1553,6 @@ msgstr "Ibang host ng laro"
 msgid "Directory"
 msgstr "Direktoryo"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "IBABA ANG GEAR"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1610,8 +1585,8 @@ msgid "Dispenser"
 msgstr "Dispenser"
 
 #: src/components/GameCanvas.tsx
-msgid "DISPENSER OFF"
-msgstr "NAKAPATAY ANG DISPENSER"
+msgid "Dispenser off"
+msgstr "Nakapatay ang dispenser"
 
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
@@ -1653,17 +1628,9 @@ msgid "Download failed"
 msgstr "Nabigo ang pag-download"
 
 #: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "KASUNOD NG HANGIN 600 TALAMPAKAN"
-
-#: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Downwind: patag sa 600', barko 1NM mula sa pakpak"
-
-#: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "DRAG"
-msgstr "PALAYO"
+msgid "drag"
+msgstr "palayo"
 
 #: src/components/Multiplayer.tsx
 msgid "Drone"
@@ -1691,8 +1658,8 @@ msgid "Dyslexia-friendly"
 msgstr "Angkop sa dyslexia"
 
 #: src/components/GameCanvas.tsx
-msgid "EARLY"
-msgstr "MAAGA"
+msgid "early"
+msgstr "maaga"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1746,12 +1713,9 @@ msgid "Eject"
 msgstr "Eject"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Ejected"
 msgstr "Nag-eject"
-
-#: src/components/GameCanvas.tsx
-msgid "EJECTED"
-msgstr "NAG-EJECT"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Email"
@@ -1761,13 +1725,13 @@ msgstr "Email"
 msgid "Email code"
 msgstr "Code ng email"
 
-#: src/components/GameCanvas.tsx
-msgid "EMERG JETT"
-msgstr "EMERGENCY NA PAGTATAPON"
-
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Emergency na pagbaba ng gulong sa paglapag"
+
+#: src/components/GameCanvas.tsx
+msgid "Emergency jettison"
+msgstr "Emergency na pagtatapon"
 
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
@@ -1778,6 +1742,9 @@ msgid "empty"
 msgstr "walang laman"
 
 #: src/components/MissionSetup.tsx
+msgid "Empty dual pylon"
+msgstr "Walang lamang dobleng pylon"
+
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Walang lamang pylon"
@@ -1796,8 +1763,8 @@ msgid "Ends before it starts"
 msgstr "Nagtatapos bago magsimula"
 
 #: src/components/GameCanvas.tsx
-msgid "ENGAGED"
-msgstr "UMAATAKE AKO"
+msgid "Engaged"
+msgstr "Umaatake ako"
 
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
@@ -1806,10 +1773,6 @@ msgstr "Sagupaan"
 #: src/components/SettingsDialog.tsx
 msgid "Engine"
 msgstr "Makina"
-
-#: src/components/GameCanvas.tsx
-msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "Mga makina naka-idle: INS knob sa {mode} para mag-align"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
@@ -1824,24 +1787,24 @@ msgid "Every minute"
 msgstr "Bawat minuto"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Everyone"
 msgstr "Lahat"
 
 #: src/components/GameCanvas.tsx
-msgid "EVERYONE"
-msgstr "LAHAT"
-
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Umalis sa match"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Lumabas sa misyon"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Lumabas sa pag-play"
 
@@ -1859,6 +1822,14 @@ msgstr "Palawakin lahat"
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 msgid "Expand sidebar"
 msgstr "I-expand ang sidebar"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected approach time {time}"
+msgstr "Inaasahang oras ng paglapit {time}"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected final bearing {bearing}, expected approach time {time}"
+msgstr "Inaasahang huling kurso {bearing}, inaasahang oras ng paglapit {time}"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -1889,7 +1860,7 @@ msgstr "Panlabas na URL"
 msgid "Extra large"
 msgstr "Sobrang laki"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "Sanggunian ng F/A-18C"
 
@@ -2014,8 +1985,13 @@ msgstr "Nabigong mag-upload ng attachment"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "FAIR"
-msgstr "KATAMTAMAN"
+msgid "Fair"
+msgstr "Katamtaman"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "Mabilis"
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2027,8 +2003,8 @@ msgid "Feedback"
 msgstr "Puna"
 
 #: src/components/GameCanvas.tsx
-msgid "FIGHT'S ON"
-msgstr "LABAN NA"
+msgid "Fight's on"
+msgstr "Laban na"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2036,13 +2012,13 @@ msgstr "LABAN NA"
 msgid "Files"
 msgstr "Mga file"
 
+#: src/components/GameCanvas.tsx
+msgid "final bearing {bearing}"
+msgstr "huling kurso {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Final, runway {end}"
-
-#: src/components/GameCanvas.tsx
-msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "Final: heading ng runway {heading}, lakas para sa dalawang pula, dalawang puti sa PAPI"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2051,10 +2027,6 @@ msgstr "Tapusin ang paglipat ng iyong account"
 #: src/components/MatchLog.tsx
 msgid "Finished"
 msgstr "Natapos"
-
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "magpaputok"
 
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
@@ -2070,16 +2042,8 @@ msgstr "FLAMEOUT"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "FLANK"
-msgstr "PAHILIS"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "flaps"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "flares"
+msgid "flank"
+msgstr "pahilis"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2102,12 +2066,8 @@ msgid "Flight"
 msgstr "Paglipad"
 
 #: src/components/GameCanvas.tsx
-msgid "FLIGHT CORE FAILED"
-msgstr "NABIGO ANG FLIGHT CORE"
-
-#: src/components/SettingsDialog.tsx
-msgid "Flight hints"
-msgstr "Mga hint sa paglipad"
+msgid "Flight core failed"
+msgstr "Nabigo ang flight core"
 
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
@@ -2122,7 +2082,6 @@ msgid "Flown"
 msgstr "Lumipad"
 
 #: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "Lumipad"
 
@@ -2131,8 +2090,24 @@ msgid "Fly again"
 msgstr "Lumipad ulit"
 
 #: src/components/GameCanvas.tsx
-msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "Sundan pababa ang mga karayom: 1200' sa 3NM, 800' sa 2NM, 400' sa 1NM"
+msgid "Fly down"
+msgstr "Pababa"
+
+#: src/components/GameCanvas.tsx
+msgid "fly left"
+msgstr "pakaliwa"
+
+#: src/components/GameCanvas.tsx
+msgid "fly right"
+msgstr "pakanan"
+
+#: src/components/GameCanvas.tsx
+msgid "Fly up"
+msgstr "Pataas"
+
+#: src/components/GameCanvas.tsx
+msgid "fly your needles"
+msgstr "sundan ang mga karayom"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2153,6 +2128,7 @@ msgid "Framerate counter"
 msgstr "Counter ng framerate"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
 msgstr "Malayang paglipad"
@@ -2209,9 +2185,9 @@ msgstr "Probe ng gatong"
 msgid "Fuel tank"
 msgstr "Tangke ng gasolina"
 
-#: src/components/GameCanvas.tsx
-msgid "full afterburner"
-msgstr "buong afterburner"
+#: src/components/MissionSetup.tsx
+msgid "Fuel tanks"
+msgstr "Mga tangke ng gasolina"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2227,24 +2203,12 @@ msgid "Game"
 msgstr "Laro"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "gear"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "GEAR"
 
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Pangkalahatan"
-
-#: src/components/GameCanvas.tsx
-msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "Buhay na ang glideslope: simulan ang pagbaba, 800' sa 2NM, 400' sa 1NM, 200' sa ½NM"
-
-#: src/components/GameCanvas.tsx
-msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "Go around: buong lakas, boards pasok, patag ang mga pakpak, umakyat sa heading {heading} hanggang 600'"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2254,6 +2218,11 @@ msgstr "Bumalik"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Pumunta sa forum"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2303,10 +2272,6 @@ msgstr "Mga kanyon lamang"
 msgid "Guns only"
 msgstr "Mga kanyon lamang"
 
-#: src/components/GameCanvas.tsx
-msgid "Hand off stick; press {key} to salute and launch"
-msgstr "Alisin ang kamay sa stick; pindutin ang {key} para sumaludo at lumipad"
-
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Naka-off ang hardware graphics acceleration — tingnan ang mga setting ng browser o mga graphics driver."
@@ -2323,6 +2288,18 @@ msgstr "Ulo"
 msgid "Head tracking"
 msgstr "Pagsubaybay sa ulo"
 
+#: src/components/GameCanvas.tsx
+msgid "Head tracking cancelled"
+msgstr "Kinansela ang pagsubaybay sa ulo"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed"
+msgstr "Nabigo ang pagsubaybay sa ulo"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed: {error}"
+msgstr "Nabigo ang pagsubaybay sa ulo: {error}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Itakda ang heading pakaliwa"
@@ -2338,6 +2315,16 @@ msgstr "Kodigong hex"
 #: src/components/SettingsDialog.tsx
 msgid "High"
 msgstr "Mataas"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "Mataas"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb tail"
+msgid "high drag"
+msgstr "mataas na resistensiya"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -2357,10 +2344,6 @@ msgid "Home"
 msgstr "Home"
 
 #: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "Kawit"
-
-#: src/components/GameCanvas.tsx
 msgid "HOOK"
 msgstr "KAWIT"
 
@@ -2369,17 +2352,13 @@ msgid "Hook bypass"
 msgstr "Bypass ng kawit"
 
 #: src/components/GameCanvas.tsx
-msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "Nakakabit na sa katapulta: itaas ang lakas hanggang {power}, igalaw ang mga kontrol sa buong saklaw"
+msgctxt "aspect"
+msgid "hot"
+msgstr "pasalubong"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
 msgstr "Sikat"
-
-#: src/components/GameCanvas.tsx
-msgctxt "aspect"
-msgid "HOT"
-msgstr "PASALUBONG"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD altitude source"
@@ -2388,10 +2367,6 @@ msgstr "Pinagmulan ng altitude ng HUD"
 #: src/components/SettingsDialog.tsx
 msgid "HUD declutter"
 msgstr "Pagpapasimple ng HUD"
-
-#: src/components/GameCanvas.tsx
-msgid "HUD needles: hold glideslope and centreline"
-msgstr "Mga karayom sa HUD: panatilihin ang glideslope at gitnang linya"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
@@ -2424,17 +2399,32 @@ msgstr "I-import"
 msgid "In air"
 msgstr "Nasa himpapawid"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "Malapit sa barko"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "Nasa groove"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "Sa gitna"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "Sa mga kable ng pampahinto"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Kasama ang mga anonymous na user"
 
-#: src/components/GameCanvas.tsx
-msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "Initial: sa ibabaw ng runway, {heading}, 800', 350 knots"
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Dagdagan ang abot ng radar"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2508,8 +2498,8 @@ msgid "Jettison tanks"
 msgstr "Itapon ang mga tangke"
 
 #: src/components/GameCanvas.tsx
-msgid "JETTISON: GEAR"
-msgstr "PAGTATAPON: LANDING GEAR"
+msgid "Jettison: gear"
+msgstr "Pagtatapon: landing gear"
 
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2522,8 +2512,8 @@ msgid "Join server"
 msgstr "Sumali sa server"
 
 #: src/components/GameCanvas.tsx
-msgid "JOINED"
-msgstr "SUMALI"
+msgid "joined"
+msgstr "sumali"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -2534,6 +2524,7 @@ msgstr "Tagisan"
 msgid "Joust — 1v1, first kill wins"
 msgstr "Duel — 1v1, ang unang kill ang panalo"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
 msgstr "Duel laban sa bot"
@@ -2563,8 +2554,8 @@ msgid "Keys"
 msgstr "Mga key"
 
 #: src/components/GameCanvas.tsx
-msgid "KILL"
-msgstr "KILL"
+msgid "Kill"
+msgstr "Napabagsak"
 
 #: src/components/MatchLog.tsx
 msgid "Killed"
@@ -2601,16 +2592,12 @@ msgid "Large"
 msgstr "Malaki"
 
 #: src/components/GameCanvas.tsx
-msgid "LATE"
-msgstr "HULI"
+msgid "late"
+msgstr "huli"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
 msgstr "Ilunsad (katapulta)"
-
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "lunsad / target"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
@@ -2626,15 +2613,11 @@ msgstr "Umalis sa server"
 
 #: src/components/GameCanvas.tsx
 msgid "left"
-msgstr "kaliwa"
+msgstr "umalis"
 
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Umalis"
-
-#: src/components/GameCanvas.tsx
-msgid "LEFT"
-msgstr "UMALIS"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2653,17 +2636,9 @@ msgstr "Mga titik, numero, gitling, at underscore lamang"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Mga titik, numero, espasyo, gitling, at slash lamang"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "PANTAY SA 1200, IBABA ANG GULONG"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Maliwanag"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "mga ilaw"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2676,6 +2651,36 @@ msgstr "MGA ILAW"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "Pagsubok ng mga ilaw"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "Medyo pakaliwa sa gitnang linya"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "Medyo pakanan sa gitnang linya"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "Pakaliwa sa gitnang linya"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "Pakanan sa gitnang linya"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "Lubhang pakaliwa sa gitnang linya"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "Lubhang pakanan sa gitnang linya"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2696,9 +2701,13 @@ msgstr "I-load ang diff"
 msgid "Load more"
 msgstr "Mag-load ng higit pa"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING"
-msgstr "NILO-LOAD"
+#: src/components/Loading.tsx
+msgid "Loading"
+msgstr "Nilo-load"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Nilo-load {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2708,10 +2717,6 @@ msgstr "Nilo-load ang eroplano"
 msgid "Loading content…"
 msgstr "Nilo-load ang nilalaman…"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING FAILED"
-msgstr "NABIGO ANG PAG-LOAD"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
 msgstr "Nilo-load ang item"
@@ -2719,6 +2724,10 @@ msgstr "Nilo-load ang item"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item details"
 msgstr "Nilo-load ang detalye ng item"
+
+#: src/components/Multiplayer.tsx
+msgid "Loading your account…"
+msgstr "Nilo-load ang iyong account…"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 #: src/components/Feedback.tsx
@@ -2778,6 +2787,11 @@ msgstr "Tingin pataas"
 msgid "Low"
 msgstr "Mababa"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "Mababa"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2812,10 +2826,6 @@ msgstr "I-manage ang mga category"
 msgid "Manual"
 msgstr "Manwal"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "mapa"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Mapa"
@@ -2825,13 +2835,21 @@ msgstr "Mapa"
 msgid "Mark all as read"
 msgstr "Markahan lahat bilang nabasa"
 
+#: src/components/GameCanvas.tsx
+msgid "Marshal on the {radial}, {range}, angels {angels}"
+msgstr "Maghintay sa radial {radial}, {range}, {angels} libo"
+
+#: src/components/GameCanvas.tsx
+msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
+msgstr "Marshal, radial {radial} sa layong {range} milya, {angels} libo, gasolina {state}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
 msgstr "Pangunahing switch ng armas"
 
 #: src/components/GameCanvas.tsx
-msgid "MASTER ARM SAFE"
-msgstr "LIGTAS ANG PANGUNAHING ARMAS"
+msgid "Master arm safe"
+msgstr "Ligtas ang pangunahing armas"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -2870,10 +2888,6 @@ msgstr "Katamtaman"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Mga Miyembro"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "menu"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2928,21 +2942,21 @@ msgstr "Mapa ng Midway Atoll — naglalaman ang mga imahe ng binagong datos ng <
 msgid "Midway Island"
 msgstr "Isla ng Midway"
 
-#: src/components/GameCanvas.tsx
-msgid "military power"
-msgstr "lakas militar"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Minimum length"
 msgstr "Pinakamababang haba"
 
 #: src/components/GameCanvas.tsx
-msgid "MISSILE"
-msgstr "MISIL"
+msgid "Missile"
+msgstr "Misil"
 
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "Modelo ng missile <0>“AIM-120C AMRAAM”</0> ni <1>Pippa</1> (Sketchfab), lisensyado sa ilalim ng <2>CC BY 4.0</2>. Binago: muling sinukat, muling inayos ang direksyon, at isinentro para sa paglalagay."
+
+#: src/components/MissionSetup.tsx
+msgid "Missiles"
+msgstr "Mga misil"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -2983,6 +2997,7 @@ msgid "More actions"
 msgstr "Higit pang aksyon"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Iba pang opsyon"
 
@@ -3010,13 +3025,10 @@ msgstr "Inililipat sa {0}"
 msgid "Multiplayer needs WebTransport, which this browser does not support yet."
 msgstr "Kailangan ng multiplayer ang WebTransport, na hindi pa sinusuportahan ng browser na ito."
 
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "Mutual kill"
 msgstr "Nagpabagsakan"
-
-#: src/components/GameCanvas.tsx
-msgid "MUTUAL KILL"
-msgstr "NAGPABAGSAKAN"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -3047,6 +3059,10 @@ msgstr "BABA"
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Network error"
 msgstr "Error sa network"
+
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Huwag kailanman lampasan (Vne)"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
@@ -3122,6 +3138,11 @@ msgstr "Wala pang paglipad"
 msgid "No games yet"
 msgstr "Wala pang laro"
 
+#: src/components/GameCanvas.tsx
+#: src/components/MatchLog.tsx
+msgid "No grade"
+msgstr "Walang grado"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "No groups available"
 msgstr "Walang available na grupo"
@@ -3157,12 +3178,12 @@ msgid "No results found"
 msgstr "Walang nahanap na resulta"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TANKS"
-msgstr "WALANG TANGKE"
+msgid "No tanks"
+msgstr "Walang tangke"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TARGET"
-msgstr "WALANG TARGET"
+msgid "No target"
+msgstr "Walang target"
 
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "No time zone found."
@@ -3185,18 +3206,13 @@ msgid "No views"
 msgstr "Walang view"
 
 #: src/components/GameCanvas.tsx
-msgid "NO WEAPON IN FLIGHT"
-msgstr "WALANG SANDATANG LUMILIPAD"
+msgid "No weapon in flight"
+msgstr "Walang sandatang lumilipad"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
 msgstr "Walang world server."
-
-#: src/components/GameCanvas.tsx
-#: src/components/MatchLog.tsx
-msgid "NO-GRADE"
-msgstr "WALANG GRADO"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3295,10 +3311,6 @@ msgstr "Numero"
 msgid "Ocean detail"
 msgstr "Detalye ng karagatan"
 
-#: src/components/GameCanvas.tsx
-msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "Alis sa katapulta: alisin ang kamay sa stick, hayaang umangat ang ilong sa 12°"
-
 #: src/components/ServerList.tsx
 msgid "offline"
 msgstr "offline"
@@ -3310,12 +3322,14 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/GameCanvas.tsx
-msgid "On catapult: extend launch bar to hook up"
-msgstr "Sa katapulta: ibaba ang baras ng paglunsad para kumabit"
+msgctxt "needle"
+msgid "on"
+msgstr "nasa gitna"
 
 #: src/components/GameCanvas.tsx
-msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "Nasa runway: kalahating flaps, itaas sa lakas militar, alisin ang preno"
+msgctxt "needle"
+msgid "On"
+msgstr "Nasa gitna"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -3376,6 +3390,7 @@ msgid "Orange"
 msgstr "Kahel"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
+#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "Iba pa"
 
@@ -3387,6 +3402,11 @@ msgstr "Iba pa"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "Lampasan ang limitasyong G"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "Kusang hindi itinuloy ang paglapag"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -3462,8 +3482,8 @@ msgid "pilot"
 msgstr "piloto"
 
 #: src/components/GameCanvas.tsx
-msgid "PILOT DOWN"
-msgstr "PATAY ANG PILOTO"
+msgid "Pilot down"
+msgstr "Patay ang piloto"
 
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
@@ -3473,10 +3493,6 @@ msgstr "Napatay ang piloto"
 msgctxt "colour"
 msgid "Pink"
 msgstr "Rosas"
-
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "pitch"
 
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
@@ -3491,12 +3507,8 @@ msgid "Pitch up"
 msgstr "Pitch pataas"
 
 #: src/components/GameCanvas.tsx
-msgid "PLATFORM"
-msgstr "PLATAPORMA"
-
-#: src/components/GameCanvas.tsx
-msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "Platform: 2000 FPM, patag sa 1200'"
+msgid "Platform"
+msgstr "Plataporma"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3537,14 +3549,6 @@ msgctxt "flight start"
 msgid "Position"
 msgstr "Posisyon"
 
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "Tumataas na: itaas ang gear; flaps auto paglampas ng 250 knots"
-
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "Tumataas na: hawakan ang stick, itaas ang gear, flaps auto"
-
 #: src/components/Feedback.tsx
 msgid "Post feedback"
 msgstr "I-post ang puna"
@@ -3558,8 +3562,8 @@ msgid "Posts and comments"
 msgstr "Mga post at komento"
 
 #: src/components/GameCanvas.tsx
-msgid "PRESS {key} TO LAUNCH"
-msgstr "PINDUTIN ANG {key} PARA UMANGAT"
+msgid "Press {key} to launch"
+msgstr "Pindutin ang {key} para umangat"
 
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
@@ -3626,10 +3630,6 @@ msgid "Push notification"
 msgstr "Push notification"
 
 #: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ORAS NG PAGLAPIT"
-
-#: src/components/GameCanvas.tsx
 msgid "R ENG"
 msgstr "KANANG MAKINA"
 
@@ -3646,8 +3646,21 @@ msgid "R GEAR"
 msgstr "KANANG GEAR"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Mga bar ng radar"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Mode ng radar (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Tahimik na radar"
+
+#: src/components/GameCanvas.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Radyo"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3679,8 +3692,8 @@ msgid "Ready"
 msgstr "Handa"
 
 #: src/components/GameCanvas.tsx
-msgid "REARMED"
-msgstr "NA-REARM"
+msgid "Rearmed"
+msgstr "Na-rearm"
 
 #: src/components/MissionSetup.tsx
 msgid "Recent"
@@ -3720,8 +3733,8 @@ msgid "Red"
 msgstr "Pula"
 
 #: src/components/GameCanvas.tsx
-msgid "RED {score}"
-msgstr "PULA {score}"
+msgid "Red {score}"
+msgstr "Pula {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Red bots"
@@ -3736,7 +3749,7 @@ msgstr "Nire-redirect sa login."
 msgid "Reduce interest"
 msgstr "Bawasan ang interes"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Sanggunian"
 
@@ -3745,8 +3758,8 @@ msgid "Refresh"
 msgstr "I-refresh"
 
 #: src/components/GameCanvas.tsx
-msgid "REJOINING"
-msgstr "BUMABALIK SA PORMASYON"
+msgid "Rejoining"
+msgstr "Bumabalik sa pormasyon"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -3760,6 +3773,10 @@ msgstr "Relatibo (5m, 3h, 2d)"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
 msgstr "Relatibo sa loob ng 24 na oras, kung hindi ay absolute"
+
+#: src/components/SettingsDialog.tsx
+msgid "Release weapon"
+msgstr "Ibagsak ang sandata"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3896,7 +3913,7 @@ msgstr "Sumuko sa laro?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Baguhin ang laki ng sidebar"
 
 #: src/components/SettingsDialog.tsx
 msgid "Resolution"
@@ -3934,14 +3951,6 @@ msgstr "Bawiin ang access"
 msgid "Revoke RSS access?"
 msgstr "Bawiin ang access sa RSS?"
 
-#: src/components/GameCanvas.tsx
-msgid "right"
-msgstr "kanan"
-
-#: src/components/GameCanvas.tsx
-msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "Kanang makina naka-idle: ENG CRANK L, kaliwang throttle sa IDLE pagdating ng 15% N2"
-
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
@@ -3951,10 +3960,6 @@ msgstr "Kanang pakpak"
 msgid "Right wingtip"
 msgstr "Dulo ng kanang pakpak"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "roll"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Roll"
@@ -3962,14 +3967,6 @@ msgstr "Roll"
 #: src/components/SettingsDialog.tsx
 msgid "Roll left"
 msgstr "Roll sa kaliwa"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Pumatag sa downwind: {heading}, 1NM kaabay ng barko"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "Pumatag sa downwind: {heading}, 800', 1 NM kaabay ng runway"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3994,8 +3991,8 @@ msgid "RSS feed"
 msgstr "Feed ng RSS"
 
 #: src/components/GameCanvas.tsx
-msgid "RUN UP ENGINE"
-msgstr "BUONG LAKAS"
+msgid "Run up engine"
+msgstr "Buong lakas"
 
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
@@ -4019,9 +4016,9 @@ msgstr "Sabado"
 msgid "Save"
 msgstr "I-save"
 
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Antas ng dagat"
+#: src/components/GameCanvas.tsx
+msgid "say needles"
+msgstr "iulat ang mga karayom"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4073,8 +4070,8 @@ msgid "Searching..."
 msgstr "Naghahanap..."
 
 #: src/components/GameCanvas.tsx
-msgid "SEAT SAFE"
-msgstr "LIGTAS ANG UPUAN"
+msgid "Seat safe"
+msgstr "Ligtas ang upuan"
 
 #: src/components/SettingsDialog.tsx
 msgid "Secure left engine"
@@ -4100,6 +4097,10 @@ msgstr "Pumili ng user, group, o iba pang panuntunan para magbigay ng access."
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select access rule"
 msgstr "Pumili ng access rule"
+
+#: src/components/SettingsDialog.tsx
+msgid "Select air-to-ground weapon"
+msgstr "Pumili ng sandatang himpapawid-sa-lupa"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select group"
@@ -4201,8 +4202,8 @@ msgid "Server shut down"
 msgstr "Isinara ang server"
 
 #: src/components/GameCanvas.tsx
-msgid "SESSION ENDED"
-msgstr "TAPOS NA ANG SESSION"
+msgid "Session ended"
+msgstr "Tapos na ang session"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Session expired. Please log in again."
@@ -4226,6 +4227,21 @@ msgstr "Itakda ang origin at destination"
 msgid "Settings"
 msgstr "Mga setting"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "Lumubog"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "Medyo lumubog"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "Lubhang lumubog"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "Mga anino"
@@ -4237,8 +4253,8 @@ msgid "Share"
 msgstr "Ibahagi"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Kaabay na ang barko: tumagilid 27-30°, simulan ang pagbaba sa 200-300 FPM"
+msgid "Shot down"
+msgstr "Pinabagsak"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4278,15 +4294,15 @@ msgid "Silence gear tone"
 msgstr "Patahimikin ang tono ng landing gear"
 
 #: src/components/GameCanvas.tsx
-msgid "SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}"
-msgstr "IISANG GRUPO BRAA {bearing}/{range}, {altitude} LIBO, {aspect}"
+msgid "Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}"
+msgstr "Iisang grupo BRAA {bearing}/{range}, {altitude} libo, {aspect}"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Isang linya ng teksto lamang"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Pinakamahusay na pag-akyat sa isang makina (Vyse, afterburner)"
 
@@ -4294,6 +4310,11 @@ msgstr "Pinakamahusay na pag-akyat sa isang makina (Vyse, afterburner)"
 msgctxt "colour"
 msgid "Slate"
 msgstr "Abuhing slate"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "Mabagal"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4307,10 +4328,6 @@ msgstr "Bumagal sa {rate}"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
 msgstr "Maliit"
-
-#: src/components/GameCanvas.tsx
-msgid "Some bound controls are not on this stick: check Settings, Joystick"
-msgstr "May mga naka-bind na kontrol na wala sa stick na ito: tingnan ang Settings, Joystick"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Sort"
@@ -4332,10 +4349,6 @@ msgstr "Maluwag"
 msgid "SPD BK"
 msgstr "PR HGN"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "preno ng hangin"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4345,29 +4358,30 @@ msgstr "Preno ng hangin"
 msgid "Speed up time"
 msgstr "Pabilisin ang oras"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Mga bilis sa KCAS, bilang saklaw mula magaan (pinakamababang gasolina, walang kargada) hanggang mabigat (pinakamataas na kabuuang timbang). Ang datos ay nakuha nang eksperimental sa loob ng laro. Anumang pagkakaiba sa tunay na eroplano ay bunga ng mga pagkakamali sa modelo ng paglipad ng simulator."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Mga bilis sa KCAS. Ang datos ay nakuha nang eksperimental sa loob ng laro. Anumang pagkakaiba sa tunay na eroplano ay bunga ng mga pagkakamali sa modelo ng paglipad ng simulator."
+
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "Spent"
+msgstr "Ubos na"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Hatiin"
 
 #: src/components/GameCanvas.tsx
-msgid "SPREAD WINGS"
-msgstr "IBUKA ANG MGA PAKPAK"
+msgid "Spread wings"
+msgstr "Ibuka ang mga pakpak"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Stall, malinis (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Stall, ayos sa pag-landing (Vs0)"
-
-#: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Gawing starboard: panatilihin ang 800'; mag-break paglampas sa unahan ng barko"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4377,11 +4391,11 @@ msgstr "Simulan"
 msgid "Start the discussion by adding the first comment."
 msgstr "Simulan ang diskusyon sa pamamagitan ng pagdagdag ng unang komento."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Pinakamatarik na pag-akyat (Vx, 100% lakas)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Pinakamatarik na pag-akyat (Vx, afterburner)"
 
@@ -4425,6 +4439,10 @@ msgstr "Linggo"
 msgid "Superhuman"
 msgstr "Higit sa tao"
 
+#: src/components/GameCanvas.tsx
+msgid "switch approach, button {button}"
+msgstr "lumipat sa paglapit, butones {button}"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
 msgstr "Lumipat sa view 1-9"
@@ -4444,8 +4462,8 @@ msgid "Systems"
 msgstr "Mga sistema"
 
 #: src/components/GameCanvas.tsx
-msgid "TACTICAL MAP"
-msgstr "TAKTIKAL NA MAPA"
+msgid "Tactical map"
+msgstr "Taktikal na mapa"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Tag already exists"
@@ -4465,12 +4483,8 @@ msgid "Takeoff and landing"
 msgstr "Paglipad at paglapag"
 
 #: src/components/GameCanvas.tsx
-msgid "TALLY"
-msgstr "KITA ANG KAAWAY"
-
-#: src/components/MissionSetup.tsx
-msgid "Task"
-msgstr "Gawain"
+msgid "Tally"
+msgstr "Kita ang kaaway"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -4478,12 +4492,9 @@ msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Team"
 msgstr "Team"
-
-#: src/components/GameCanvas.tsx
-msgid "TEAM"
-msgstr "TEAM"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -4521,14 +4532,6 @@ msgstr "Hindi maipadala. Maaaring masyadong malaki ang mga file, o nabigo ang iy
 msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Masyadong malaki para i-upload. Alisin o paliitin ang mga file at subukang muli."
 
-#: src/components/GameCanvas.tsx
-msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "Ang 45: 325-375', pumasok sa groove, {heading}, sundan ang ball gamit ang lakas"
-
-#: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "Ang 90: 450', 500 FPM"
-
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
 msgstr "Ginagamit na ang camera"
@@ -4536,6 +4539,14 @@ msgstr "Ginagamit na ang camera"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Hindi nasagot ang kahilingan sa camera"
+
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Huminto ang pag-download"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Hindi nagsimula ang modelo ng paglipad: {detail}"
 
 #: src/routes/index.tsx
 #: src/routes/log.tsx
@@ -4602,10 +4613,6 @@ msgstr "Maaaring masyadong mabagal ang makinang ito para sa maayos na paglipad."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Permanenteng buburahin nito ang laro at ang chat nito. Hindi na maaaring bawiin ang aksyong ito."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "throttle"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Throttle"
@@ -4622,13 +4629,9 @@ msgstr "Dagdagan ang throttle"
 msgid "Thursday"
 msgstr "Huwebes"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Bilis ng pinakamasikip na tuloy-tuloy na pagliko"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "oras"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4678,16 +4681,13 @@ msgid "Too many requests to the world server"
 msgstr "Masyadong maraming kahilingan sa world server"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Pinakamahusay"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Pinakamataas na antas"
-
-#: src/components/GameCanvas.tsx
-msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "Pagdapo: throttle idle; aerobrake sa 10° ilong pataas, ibaba ang ilong sa 100 knots, magpreno"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4698,16 +4698,8 @@ msgid "Travelling"
 msgstr "Naglalakbay"
 
 #: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "trim"
-
-#: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
-
-#: src/components/GameCanvas.tsx
-msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "Mag-trim hanggang umilaw ang amber sa tabi ng HUD (8.1° AOA), lakas para sa taas"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4861,10 +4853,6 @@ msgstr "Mag-upload"
 msgid "Upload progress"
 msgstr "Progreso ng pag-upload"
 
-#: src/components/MissionSetup.tsx
-msgid "USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY"
-msgstr "Estados Unidos · Hawaii · Isla ng Midway · Henderson Field · MDY · PMDY"
-
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Use your passkey"
 msgstr "Gamitin ang iyong passkey"
@@ -4896,9 +4884,29 @@ msgstr "Beripikahin"
 msgid "Verify email address"
 msgstr "Beripikahin ang email address"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Patayo"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "Napakabilis"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "Napakataas"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "Napakababa"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "Napakabagal"
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
@@ -4930,10 +4938,6 @@ msgstr "Tingnan at i-edit ang mga detalye ng item"
 msgid "View controls"
 msgstr "Mga view control"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "mga tanaw"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -4948,17 +4952,13 @@ msgid "Volumes"
 msgstr "Mga volume"
 
 #: src/components/GameCanvas.tsx
-msgid "WAITING FOR OPPONENT"
-msgstr "NAGHIHINTAY NG KALABAN"
+msgid "Waiting for opponent"
+msgstr "Naghihintay ng kalaban"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Manood"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Panoorin ang bot na lumipad"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"
@@ -4970,25 +4970,18 @@ msgstr "Binabantayan lamang"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "WAVE OFF"
-msgstr "GO AROUND"
+msgid "Wave off"
+msgstr "Huwag lumapag"
 
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "Wave-off: buong lakas, boards pasok, patag ang mga pakpak, umakyat sa 1200', {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "Wave-off: buong lakas, boards pasok, patag ang mga pakpak, umakyat, {heading}"
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "Pinatigil ang paglapag: may harang sa kubyerta"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Nagpadala kami ng verification code sa <0>{0}</0>. Ilagay ang code sa ibaba upang i-verify ang iyong email address."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "sandata"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -4997,10 +4990,6 @@ msgstr "Sombrero ng pagpili ng armas"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Tanaw ng sandata"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Mga opsyon ng tanaw ng sandata"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -5042,12 +5031,12 @@ msgid "WINGS"
 msgstr "MGA PAKPAK"
 
 #: src/components/GameCanvas.tsx
-msgid "WINGS LOCKED"
-msgstr "NAKA-LOCK ANG PAKPAK"
+msgid "Wings locked"
+msgstr "Naka-lock ang pakpak"
 
 #: src/components/GameCanvas.tsx
-msgid "WINS"
-msgstr "PANALO"
+msgid "wins"
+msgstr "panalo"
 
 #: src/components/MatchLog.tsx
 msgctxt "match end"
@@ -5062,10 +5051,6 @@ msgstr "World server"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Hindi maabot ang world server"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "yaw"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
@@ -5088,8 +5073,8 @@ msgid "Yes"
 msgstr "Oo"
 
 #: src/components/GameCanvas.tsx
-msgid "YOU"
-msgstr "IKAW"
+msgid "You"
+msgstr "Ikaw"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

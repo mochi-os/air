@@ -7,6 +7,7 @@ import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { PRESETS, amraams, normalize, rounds } from './stores'
+import { MENACE_STRIDE } from './menace'
 
 // engine.ts cannot be imported (WebGL at module scope): bandit_seed is cut out
 // of its source and run on its own, as blast.test.ts's lift() does.
@@ -20,7 +21,7 @@ function lift(name: string): string {
 }
 
 function seeded(replay: number): () => number {
-  return new Function('demonstration_seed', `${lift('bandit_seed')}\nreturn bandit_seed`)(replay)
+  return new Function('replay_seed', `${lift('bandit_seed')}\nreturn bandit_seed`)(replay)
 }
 
 describe('the single-player bandit is seeded per mission', () => {
@@ -144,15 +145,16 @@ describe.skipIf(!built)("the bandit's state", () => {
   }, 30000)
 
   // The bandit's jammer across the wire (#246): the mirror's bit 8 is the
-  // player's STT on it, which it hears as a spike and its jammer at XMIT
-  // answers; bit 1024 of the step is the jammer radiating, which the client
-  // strobes and starves the player's lock on and lets his AMRAAM home on, and
-  // bit 2048 the knob, for the recording.
-  it('hears the player\'s lock and answers with its jammer beyond visual range, never in a heater match, and only at the intermediate tier', () => {
+  // player's STT on it, which it hears as a spike; bit 1024 of the step is the
+  // jammer radiating, which the client strobes and starves the player's lock
+  // on and lets his AMRAAM home on, and bit 2048 the knob, for the recording.
+  // Every AMRAAM homes on a jammer (world round.go Beckoned), so no tier sets
+  // the knob to XMIT (#337): radiating would only draw his round home.
+  it("never answers the player's lock with its jammer at any tier, in any match, his AMRAAM homing on a jammer (#337)", () => {
     const flight = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
     const SIZE = Number(/export const SIZE = (\d+)/.exec(flight)?.[1])
     const EXTRA = Number(/const EXTRA = (\d+)/.exec(flight)?.[1])
-    const fly = (weapons: string, locked: boolean, round?: number[], level = 'intermediate') => {
+    const fly = (weapons: string, locked: boolean, round: number[] | undefined, level: string) => {
       expect(core.bandit_init(JSON.stringify({ level, seed: 7, sky: 'clear', night: false, missiles: true, weapons }))).toBe('')
       core.bandit_place(JSON.stringify({ position: [20000, 6000, 0], velocity: [-240, 0, 0] }))
       const state = new Float64Array(SIZE + EXTRA)
@@ -165,23 +167,17 @@ describe.skipIf(!built)("the bandit's state", () => {
       let flags = 0
       for (let k = 0; k < 10; k++) {
         core.bandit_mirror(new Uint8Array(mirror.buffer))
-        core.bandit_menace(new Uint8Array(shots.buffer), shots.length / 8)
-        flags = core.bandit_step(new Uint8Array(state.buffer), 0)
+        core.bandit_menace(new Uint8Array(shots.buffer), shots.length / MENACE_STRIDE)
+        flags |= core.bandit_step(new Uint8Array(state.buffer), 0) // on any step
       }
       return { loud: (flags & 1024) !== 0, armed: (flags & 2048) !== 0 }
     }
-    expect(fly('open', true)).toEqual({ loud: true, armed: true })
-    expect(fly('open', false)).toEqual({ loud: false, armed: true }) // at XMIT, but nothing paints it
-    expect(fly('fox2', true)).toEqual({ loud: false, armed: false })
-    // A round of the player's in the air at it, its seeker up: the
-    // intermediate forgets the jammer and keeps radiating for it to home on.
-    const round = [8000, 6000, 0, 900, 0, 0, 0, 2]
-    expect(fly('open', true, round)).toEqual({ loud: true, armed: true })
-    // The other tiers never jam (#256): a radiating jet draws home-on-jam.
-    for (const level of ['novice', 'expert', 'superhuman']) {
-      expect(fly('open', true, undefined, level)).toEqual({ loud: false, armed: false })
-      expect(fly('open', true, round, level)).toEqual({ loud: false, armed: false })
-    }
+    const round = [8000, 6000, 0, 900, 0, 0, 0, 2, 1, 5] // a round of the player's in the air at it, its seeker up
+    for (const level of ['novice', 'intermediate', 'expert', 'superhuman'])
+      for (const weapons of ['open', 'fox2'])
+        for (const locked of [true, false])
+          for (const shot of [undefined, round])
+            expect(fly(weapons, locked, shot, level), `${level}, ${weapons}, locked ${locked}, ${shot ? 'a round at it' : 'nothing in the air'}`).toEqual({ loud: false, armed: false })
   })
 
   // What the bandit's AMRAAM was handed of the player (#266), read back for

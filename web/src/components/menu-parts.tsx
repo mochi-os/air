@@ -25,7 +25,7 @@ export function SectionLabel({
   return (
     <div
       id={id}
-      className='text-muted-foreground mt-4 mb-2 text-xs font-medium tracking-wide uppercase first:mt-0'
+      className='text-muted-foreground mt-4 mb-2 text-xs font-medium first:mt-0'
     >
       {children}
     </div>

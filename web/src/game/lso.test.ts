@@ -6,7 +6,10 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
+  DEVIATIONS,
   ONSPEED,
+  SEGMENTS,
+  WAVEOFFS,
   pass_grade,
   pass_ramp,
   pass_sample,
@@ -16,8 +19,11 @@ import {
   remarks,
   segment_of,
   tally,
+  terms,
   type Pass,
 } from './lso'
+import ford from '../assets/ford.json'
+import { type Contract, layout } from './ship'
 
 // A pass flown from the start to the wire with the given deviations per
 // segment: [glideslope °, lateral m (+ left), alpha °, settle m/s]. A segment
@@ -122,6 +128,58 @@ describe('the write-up', () => {
     expect(remarks(pass)).toBe('(LO) AR')
     pass_ramp(pass, 1.6)
     expect(remarks(pass)).toBe('_H_ AR')
+  })
+
+  // The log explains each abbreviation on hover, so it reads a write-up back
+  // into them: every code the LSO writes, at the size he wrote it, and
+  // nothing between them but spaces and the segments' separators.
+  it('reads back every abbreviation it writes, at the size it was written', () => {
+    const shown = (text: string) =>
+      terms(text)
+        .map((part) =>
+          typeof part === 'string'
+            ? part
+            : part.size === 'little'
+              ? '(' + part.code + ')'
+              : part.size === 'lot'
+                ? '_' + part.code + '_'
+                : part.code
+        )
+        .join('')
+    // a little, plain and a lot of each kind: glideslope degrees, lineup far
+    // out in degrees and in close in metres, alpha off on-speed, settle m/s,
+    // and the hook's height at the round-down in metres
+    const sizes = [
+      { g: 0.5, deg: 1.3, m: 2.5, a: 0.9, s: 1.3, r: 0.5 },
+      { g: 0.8, deg: 2, m: 4, a: 1.3, s: 2, r: 1 },
+      { g: 1.2, deg: 3, m: 6, a: 2, s: 3, r: 2 },
+    ]
+    const seen = new Set<string>()
+    for (const sign of [1, -1])
+      for (const { g, deg, m, a, s, r } of sizes) {
+        const far = (along: number) => sign * Math.tan((deg * Math.PI) / 180) * along
+        const alpha = ONSPEED + sign * a
+        const pass = flown({
+          X: [sign * g, far(1500), alpha],
+          IM: [sign * g, far(900), alpha],
+          IC: [sign * g, sign * m, alpha, s],
+          AR: [0, sign * m, alpha, s],
+        })
+        pass_ramp(pass, sign * r)
+        pass_wire(pass, sign * m)
+        for (const text of [remarks(pass), pass_grade(pass, soft, false, 'own').remarks]) {
+          expect(shown(text)).toBe(text)
+          for (const part of terms(text))
+            if (typeof part === 'string') expect(part, text).toMatch(/^(\s+|·)$/)
+            else seen.add(part.code + ' ' + part.size)
+        }
+      }
+    for (const code of DEVIATIONS)
+      for (const size of ['little', 'plain', 'lot']) expect(seen, `${code} ${size}`).toContain(code + ' ' + size)
+    for (const code of [...SEGMENTS, 'OWO']) expect(seen, code).toContain(code + ' plain')
+    expect(terms(pass_grade(flown({}), soft, false, 'foul').remarks)).toEqual([{ code: 'WOFD', size: 'plain' }])
+    expect(WAVEOFFS).toEqual(['OWO', 'WOFD'])
+    expect(terms('(LO) XYZ IC')).toEqual([{ code: 'LO', size: 'little' }, ' ', 'XYZ', ' ', { code: 'IC', size: 'plain' }]) // a word not the LSO's stays as it is
   })
 })
 
@@ -252,19 +310,19 @@ describe('the waveoff', () => {
 
   it('has PADDLES call it on the radio once, as the call begins', () => {
     expect(call).not.toBe('')
-    const run = (frames: number) => new Function('frames', `const comms=[], ownship={ waving:false, waved:false }, wave=true, deck_closed=false, HINT={ abort:'a', wave:'w' };
-      const sim_time=1, radio=(text)=>comms.push(text), translate=(t)=>t, pass_end=()=>{}, recoach=()=>{}, mission_start=()=>'carrier', hint=()=>{}, ship_groove=()=>90;
+    const run = (frames: number) => new Function('frames', `const comms=[], ownship={ waving:false, waved:false }, wave=true, deck_closed=false;
+      const sim_time=1, radio=(text)=>comms.push(text), translate=(t)=>t, pass_end=()=>{}, mission_start=()=>'carrier';
       for(let i=0;i<frames;i++){ const calling=ownship.waving; ownship.waving=false;   // as the watch steps it: the call cleared, and judged against the last step's
         ${call}
       }
       return comms;`)(frames) as string[]
-    expect(run(1)).toEqual(['PADDLES: WAVE OFF'])
-    expect(run(5)).toEqual(['PADDLES: WAVE OFF'])
+    expect(run(1)).toEqual(['Paddles: WAVE OFF'])
+    expect(run(5)).toEqual(['Paddles: WAVE OFF'])
   })
 
   it('ends the pass as a foul deck when the ship has closed it, and as the pilot\'s wave-off when not', () => {
-    const ended = (closed: boolean) => new Function('closed', `const ended=[], ownship={ waving:false, waved:false }, wave=true, deck_closed=closed, HINT={ abort:'a', wave:'w' };
-      const sim_time=1, radio=()=>{}, translate=(t)=>t, pass_end=(e)=>ended.push(e), recoach=()=>{}, mission_start=()=>'case1', hint=()=>{}, ship_groove=()=>90, calling=false;
+    const ended = (closed: boolean) => new Function('closed', `const ended=[], ownship={ waving:false, waved:false }, wave=true, deck_closed=closed;
+      const sim_time=1, radio=()=>{}, translate=(t)=>t, pass_end=(e)=>ended.push(e), mission_start=()=>'case1', calling=false;
       ${call}
       return ended;`)(closed) as string[]
     expect(ended(true)).toEqual(['foul'])
@@ -365,6 +423,66 @@ describe("the engine's book", () => {
     expect(shown('PERFECT')).toBe('O\u0332K\u0332')
     expect(shown('FAIR')).toBe('FAIR')
   })
+
+  // A ramp strike is the main wheels coming down on the ramp, aft of its
+  // stripe's forward edge, where the Ford's deck rounds down to the stern. A
+  // touchdown on the landing area short of the wires is the LSO's to grade:
+  // the verdict that once ended the pass 27 m into it, at a line laid for an
+  // older ship, destroyed a jet that met the deck 21 m forward of the ramp.
+  it("judges a ramp strike where the main wheels met the Ford's ramp, and lets a touchdown short of the wires live", () => {
+    const mains = line(/\nfunction mains_fore_aft\(\)\{[\s\S]*?\}\)\); \}\n/)
+    const verdict = line(/\nfunction verdict\(out\)\{[\s\S]*?\n\}\n/)
+    const left = /left:\{ attach:\[([^\]]+)\]/.exec(source)?.[1]
+    const right = /right:\{ attach:\[([^\]]+)\]/.exec(source)?.[1]
+    for (const [name, text] of [['mains_fore_aft', mains], ['verdict', verdict], ['the left main', left], ['the right main', right]])
+      expect(text, name).toBeTruthy()
+    const ship = layout(ford as unknown as Contract)
+    const pitch = (5 * Math.PI) / 180 // on speed down the slope
+    const [x, y] = (left as string).split(',').map(Number)
+    const aft = x * Math.cos(pitch) - y * Math.sin(pitch) // the mains' fore-aft from the centre of gravity
+    // lands runs the verdict over a deck touchdown at 860 fpm, wings level,
+    // heading up the ship with the mains at fore-aft `at`; it answers the
+    // crashes it called and the main wheels' fore-aft the LSO is handed
+    const lands = (at: number) =>
+      new Function(
+        'SHIP',
+        'at',
+        `const crashes=[], THREE={ MathUtils:{ clamp:(v,a,b)=>Math.min(b,Math.max(a,v)) } }, STATE={ touch:1, extension:5 };
+        const out=[0, 1, 4.4, 0, 3, 1], c=Math.cos(${pitch}), s=Math.sin(${pitch});
+        const AIRCRAFT_MODELS={ fa18c:{ contacts:{ left:{ attach:[${left}] }, right:{ attach:[${right}] } } } }, own_aircraft=()=>"fa18c";
+        const ownship={ pos:{ x:at-(${aft}), y:20, z:0 }, fwd:{ x:c, y:s, z:0 }, up:{ x:-s, y:c, z:0 }, right:{ x:0, y:0, z:1 }, speed:64, group:{ position:{ copy:()=>{} } } };
+        const carrier_fore_aft=(x,z)=>x, sim_time=0, datum=()=>({}), touch_record=()=>{}, abandoned=()=>false, crash_ownship=(why)=>crashes.push(why);
+        ${mains}${verdict}
+        verdict(out); return { crashes, fa:ownship.touch.fa };`
+      )(ship, at) as { crashes: string[]; fa: number }
+    expect(ship.landing.ramp).toBeCloseTo(-160.709, 3)
+    const flown = lands(-140.3) // the recorded landing: 32 m short of the 1 wire, 21 m forward of the ramp
+    expect(flown.crashes).toEqual([])
+    expect(flown.fa).toBeCloseTo(-140.3, 6) // the LSO's short is the main wheels', as it says
+    expect(lands(ship.landing.ramp + 0.3).crashes).toEqual([]) // just forward of the ramp
+    expect(lands(ship.landing.ramp - 0.3).crashes).toEqual(['verdict']) // on it, the centre of gravity still forward of the line
+    expect(lands(-165).crashes).toEqual(['verdict']) // the stern met from below, at the deck's edge
+  })
+
+  // The write-up is the log's, which explains its shorthand: on the screen
+  // the trap's notice gives the grade and the wire, and PADDLES says nothing
+  // of it over the radio.
+  it('keeps the write-up for the log and the recording, off the radio', () => {
+    const end = line(/\nfunction pass_end\(ending\)\{[\s\S]*?\n\treturn g\.grade; \}\n/)
+    expect(end).not.toBe('')
+    const pass = flown({ IC: [-0.8, 4, ONSPEED + 1.3, 0] })
+    const run = new Function(
+      'pass',
+      'pass_grade',
+      `const radios=[], passes=[], radio=(t)=>radios.push(t), comm=radio, pass_start=()=>pass, pass_wire=()=>{};
+      const ownship={ pass, touch:null, waved:false, wire:2 }, carrier_ols=null, cfg={ tod:"day" }, SHIP={ landing:{ wires:[-107] } };
+      ${end} const grade=pass_end("bolter"); return { grade, radios, passes, remarks:ownship.remarks };`
+    )(pass, pass_grade) as { grade: string; radios: string[]; passes: { remarks: string }[]; remarks: string }
+    expect(run.grade).toBe('BOLTER')
+    expect(run.remarks).toBe('LO LUL SLO IC')
+    expect(run.passes.map((p) => p.remarks)).toEqual(['LO LUL SLO IC'])
+    expect(run.radios).toEqual([])
+  })
 })
 
 // The LSO's wave-off call is made once for each wave-off, at its onset: the
@@ -378,7 +496,7 @@ describe("the LSO's wave-off call", () => {
   const watch = engine.slice(start, engine.indexOf(close, start) + close.length)
   it('is cut out of the engine whole', () => {
     expect(start).toBeGreaterThan(0)
-    expect(watch).toContain('PADDLES')
+    expect(watch).toContain('Paddles')
   })
   it('is made once while the wave-off holds, not every step, and again for a new one', () => {
     const calls: string[] = []
@@ -386,16 +504,17 @@ describe("the LSO's wave-off call", () => {
     const world = new Function(
       'ownship',
       'calls',
-      `const carrier_ols = { ramp: 0 }, GROOVE = { slope: 3.5 }, D2R = Math.PI / 180, HOOK_AFT = 9, deck_closed = false, HINT = { wave: 'wave', abort: 'abort' }
+      `const carrier_ols = { ramp: 0 }, GROOVE = { slope: 3.5 }, D2R = Math.PI / 180, HOOK_AFT = 9, deck_closed = false
        const abandoned = () => false // a pilot in his jet (midair.test.ts has the one who left)
        let sim_time = 0
        const ols_dev = () => ({ along: 900, lat: 0, dist: 900, dev: 0 })
        const pass_start = () => ({}), pass_end = () => {}, pass_sample = () => {}, pass_ramp = () => {}
-       const radio = (line) => calls.push(line), translate = (s) => s, recoach = () => {}, hint = () => {}, mission_start = () => 'case1', ship_groove = () => 0
+       const radio = (line) => calls.push(line), translate = (s) => s, mission_start = () => 'case1'
+       const ball_time = () => {} // the pilot's ball call (communication-cockpit.test.ts)
        return (dt) => { sim_time += dt; ${watch} }`
     )(ownship, calls) as (dt: number) => void
     for (let k = 0; k < 120; k++) world(1 / 60) // two seconds of a wave-off that holds
-    expect(calls).toEqual(['PADDLES: WAVE OFF'])
+    expect(calls).toEqual(['Paddles: WAVE OFF'])
     expect(ownship.wavet).toBeCloseTo(1 / 60, 9) // stamped at the onset: the lights blink from there
     ownship.hook = 1 // hook down: the call ends
     world(1 / 60)

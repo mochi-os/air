@@ -31,6 +31,9 @@ export function demise(
   ejected: boolean
 ): Demise {
   if (ejected) return { text: 'EJECTED' }
+  // Its own rounds or missile, in a match or mission open to air-to-ground:
+  // nobody's kill, and nobody to name.
+  if (fate === 'self') return { text: 'DESTROYED BY YOUR OWN WEAPON' }
   // A pilotless wreck is nobody's: whoever flew it is not the other party. A
   // jet the fight was already killing that rams one is its damager's kill,
   // and the banner names him as any battle death's does.
@@ -79,6 +82,8 @@ export function report(
   victim: string
 ): Line | null {
   if (!victim) return null
+  if (fate === 'self')
+    return { text: '{victim} was destroyed by their own weapon', values: { victim } }
   if (fate === 'wreck') {
     return killer
       ? { text: '{killer} destroyed {victim}', values: { killer, victim } }
@@ -106,23 +111,48 @@ export const CREDIT = 60
 // is the player's kill, where the ownship's is a wrecked landing. And a bandit
 // the pilot damaged inside the credit window that then meets the sea, a
 // building or a mast is his kill, as a match names it; damaged is the seconds
-// since he last hurt it, negative or absent if he never has. The fate itself
+// since he last hurt it, negative or absent if he never has. A bandit downed by
+// its own weapon is nobody's kill, whoever hurt it before. The fate itself
 // stays the mechanism, for the recording.
 export function opponent(
   fate: string | undefined,
   damaged?: number
 ): string | undefined {
   if (fate === 'verdict') return 'battle'
-  if (
-    damaged !== undefined &&
-    damaged >= 0 &&
-    damaged < CREDIT &&
+  if (recent(damaged) && fallen(fate)) return 'battle'
+  return fate
+}
+
+// Whether a jet the other side last hurt this many seconds ago is still that
+// side's kill: inside the minute a match's credit gives, negative or absent
+// for never.
+export function recent(damaged?: number): boolean {
+  return damaged !== undefined && damaged >= 0 && damaged < CREDIT
+}
+
+// A death by falling, not by anyone's weapon or a collision: the sea, the
+// ground, a building or mast, the crash probe, the landing verdict and an
+// ejection. Only these does the credit turn into another's kill; a weapon's
+// own fate names it already.
+function fallen(fate: string | undefined): boolean {
+  return (
     fate !== 'midair' &&
     fate !== 'wreck' &&
+    fate !== 'self' &&
     !(fate && BATTLE.has(fate))
   )
-    return 'battle'
-  return fate
+}
+
+// The ownship's fate as the banner and the comms log tell it. A fall someone
+// is credited with is theirs, as a match's death event says "battle" for one:
+// the pilot the bandit hurt inside the minute who then meets the sea was shot
+// down, not crashed. The fate itself stays the mechanism, for the recording,
+// beside the killer it carries.
+export function told(
+  fate: string | undefined,
+  killer: string
+): string | undefined {
+  return fate && killer && fallen(fate) ? 'battle' : fate
 }
 
 // The name the comms log credits with the single-player bandit's death, for

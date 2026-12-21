@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Patikrinkite interneto ryšį ir bandykite dar kartą."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(redaguota)"
@@ -134,6 +139,10 @@ msgstr "{0} buvo ant {1}, kurie dabar nepriskirti."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} buvo ant {1}, kuris dabar nepriskirtas."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# ašis} few {# ašys} other {# ašių}}"
@@ -176,6 +185,14 @@ msgstr "{key} uždaryti"
 #: src/components/GameCanvas.tsx
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} sunaikino {victim}"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
 
 #: src/components/Multiplayer.tsx
 msgid "{name}'s match"
@@ -227,50 +244,26 @@ msgid "{victim} crashed"
 msgstr "{victim} sudužo"
 
 #: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> atitraukti"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> priartinti"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> pakreipti"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Vilkite</0> arba <1>{orbit}</1> apskriejimui"
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} sunaikintas savo paties ginklu"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "1 WIRE"
-msgstr "TROSAS 1"
+msgid "1 wire"
+msgstr "trosas 1"
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
 msgstr "1 % min."
-
-#: src/components/GameCanvas.tsx
-msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: važiuoklė, pilni užsparniai, kablys, on-speed 8.1° AOA iki 6 NM, galutinis kursas {heading}"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
 msgstr "12 valandų"
 
 #: src/components/GameCanvas.tsx
-msgid "140 knots: rotate to 8° nose up"
-msgstr "140 mazgų: kelk nosį iki 8°"
-
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
-#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "2 WIRE"
-msgstr "TROSAS 2"
+msgid "2 wire"
+msgstr "trosas 2"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "24 hours"
@@ -278,24 +271,36 @@ msgstr "24 valandos"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "3 WIRE"
-msgstr "TROSAS 3"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
+msgid "3 wire"
+msgstr "trosas 3"
 
 #: src/components/GameCanvas.tsx
-msgid "7 miles: climb on course"
-msgstr "7 mylios: kilk kursu"
+msgid "¾ mile, call the ball"
+msgstr "¾ mylios, pranešk kamuolį"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "Šiek tiek greitai"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "Šiek tiek aukštai"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "Šiek tiek žemai"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "Šiek tiek lėtai"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "Įrašymas jau vyksta."
-
-#: src/components/GameCanvas.tsx
-msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "Tako numerių traverse, 600': posvyris 27-30°, pradėk leidimąsi 200-300 FPM"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
@@ -408,6 +413,11 @@ msgstr "Papildomas degiklis"
 msgid "AI"
 msgstr "DI"
 
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Air-to-ground"
+msgstr "Oras-žemė"
+
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Orlaivio modelis <0>“F/A-18C Hornet”</0>, sukūrė <1>CreadorDeMu</1> (Sketchfab), licencijuota pagal <2>CC BY 4.0</2>. Pakeista: pakeista orientacija ir mastelis, pašalinti nenaudojami tekstūrų duomenys, išorinė pakabinamoji įranga atskirta į atskirą failą, vienas gaubto tinklelis atspindėtas veidrodiškai."
@@ -486,17 +496,17 @@ msgstr "Bet kas, kas prisijungęs"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Viskas, kas prenumeruoja šį srautą, nustos jį gauti. Vėliau galėsite nukopijuoti naują URL."
 
+#: src/components/GameCanvas.tsx
+msgid "Approach button {button}, altimeter {altimeter}"
+msgstr "Artėjimas, kanalas {button}, aukštimatis {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Artėjimo galia (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Artėjimas, tinkamu greičiu (Vapp)"
-
-#: src/components/GameCanvas.tsx
-msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R, dešinįjį droselį į IDLE ties 15% N2"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -542,6 +552,16 @@ msgstr "asimetrija"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Jūroje"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "Virš laivagalio"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "Pradžioje"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -596,10 +616,6 @@ msgstr "5 sekundės atgal"
 msgid "Back to home"
 msgstr "Atgal į pradžią"
 
-#: src/components/GameCanvas.tsx
-msgid "Ball call: answer, fly ball to touchdown"
-msgstr "Ball call: atsakyk, vesk ball iki prisilietimo"
-
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Banditas"
@@ -619,38 +635,22 @@ msgstr "Reklamjuostė atnaujinta"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "BEAM"
-msgstr "ŠONU"
+msgid "beam"
+msgstr "šonu"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "ŽEMIAU 250 — VAŽIUOKLĖ IR UŽSPARNIAI"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "Žemiau 250 mazgų: važiuoklė, pilni užsparniai, kablys, leiskis iki 600', sulėtėk iki on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "Žemiau 250 mazgų: važiuoklė, pilni užsparniai; leiskis iki 600', sulėtėk iki on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 5000': keep FPM less than altitude"
-msgstr "Žemiau 5000': laikyk FPM mažesnį už aukštį"
-
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Geriausias kilimas (Vy, 100% traukos)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Geriausias kilimas (Vy, forsažas)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Geriausias sklendimas (varikliai išjungti)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Geriausias išlaikomo posūkio greitis"
 
@@ -705,8 +705,8 @@ msgid "Blue"
 msgstr "Mėlyna"
 
 #: src/components/GameCanvas.tsx
-msgid "BLUE {score}"
-msgstr "MĖLYNI {score}"
+msgid "Blue {score}"
+msgstr "Mėlyni {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Blue bots"
@@ -722,17 +722,17 @@ msgid "Boarding rate"
 msgstr "Nusileidimų laive dalis"
 
 #: src/components/GameCanvas.tsx
+msgid "Bogey dope"
+msgstr "Priešo padėtis"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "BOLTER"
-msgstr "BOLTER"
+msgid "Bolter"
+msgstr "Bolter"
 
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "Bolter: pilna galia, stabdžiai vidun, kablys žemyn, kilk iki 1200', suk į pavėjinį, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "Bolter: pilna galia, stabdžiai vidun, kablys žemyn, kilk iki 600', suk į pavėjinį, {heading}"
+#: src/components/MissionSetup.tsx
+msgid "Bombs"
+msgstr "Bombos"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -748,24 +748,12 @@ msgid "Bots"
 msgstr "Botai"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "stabdžiai"
+msgid "Break left"
+msgstr "Staigiai kairėn"
 
 #: src/components/GameCanvas.tsx
-msgid "BREAK LEFT"
-msgstr "STAIGIAI KAIRĖN"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK RIGHT"
-msgstr "STAIGIAI DEŠINĖN"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "POSŪKIS KAI PASIRUOŠĘS"
-
-#: src/components/GameCanvas.tsx
-msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "Break: horizontalus posūkis, variklis tuščiąja eiga, oro stabdžiai lauk, trauk 1 g kas 100 mazgų"
+msgid "Break right"
+msgstr "Staigiai dešinėn"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -775,6 +763,11 @@ msgstr "Naršyklės pranešimai"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Mygtukas {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Mygtukas {i} (laikyti)"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -791,10 +784,6 @@ msgstr "Užrakinti / atlaisvinti"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Kalendorių serveris"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "PRANEŠK KAMUOLĮ"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -864,8 +853,8 @@ msgid "CANOPY"
 msgstr "KABINOS GAUBTAS"
 
 #: src/components/GameCanvas.tsx
-msgid "CANOPY LOCKED"
-msgstr "GAUBTAS UŽFIKSUOTAS"
+msgid "Canopy locked"
+msgstr "Gaubtas užfiksuotas"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
@@ -877,24 +866,24 @@ msgid "Case I (day)"
 msgstr "Atvejis I (diena)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: skrisk laivo vaga, {heading}, 800', 350 mazgų"
+msgid "Case I, BRC {brc}, altimeter {altimeter}"
+msgstr "Atvejis I, BRC {brc}, aukštimatis {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Atvejis II (oras)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: finale, {heading}, 1200', važiuoklė, užsparniai žemyn, on-speed 8.1° AOA, 140 mazgų"
+msgid "Case II, BRC {brc}, altimeter {altimeter}"
+msgstr "Atvejis II, BRC {brc}, aukštimatis {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Atvejis III (naktis)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: marshal 6000', 250 mazgų, galutinis kursas {heading}, pradėk ties nuliu"
+msgid "Case III recovery, CV-1 approach"
+msgstr "Atvejo III tūpimas, artėjimas CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -943,14 +932,6 @@ msgstr "Pakeistas pasikartojimas"
 msgid "Chase view"
 msgstr "Sekimo vaizdas"
 
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Sekimo vaizdas:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "pokalbis"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -970,6 +951,10 @@ msgstr "Sukčiavimai"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Žymimasis langelis"
+
+#: src/components/GameCanvas.tsx
+msgid "Checking in, state {state}"
+msgstr "Prisijungiu, kuras {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1021,14 +1006,6 @@ msgstr "Giedra"
 msgid "Clear search"
 msgstr "Išvalyti paiešką"
 
-#: src/components/GameCanvas.tsx
-msgid "Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles"
-msgstr "Atitraukimo posūkis {side}, paskui lygiagrečiai {heading} 500' aukštyje, 300 mazgų iki 7 mylių"
-
-#: src/components/GameCanvas.tsx
-msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "Kilimas: tako kursas {heading}, 350 mazgų"
-
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1074,10 +1051,6 @@ msgstr "Kabinos vaizdo parinktys"
 msgid "Cold and dark"
 msgstr "Visiškai išjungtas"
 
-#: src/components/GameCanvas.tsx
-msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "Šaltas paleidimas: BATT jungiklis į ON, tada APU jungiklis į ON"
-
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -1094,16 +1067,16 @@ msgid "Collapse sidebar"
 msgstr "Sutraukti šoninę juostą"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED"
-msgstr "SUSIDŪRIMAS"
+msgid "Collided"
+msgstr "Susidūrimas"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH {callsign}"
-msgstr "SUSIDŪRIMAS SU {callsign}"
+msgid "Collided with {callsign}"
+msgstr "Susidūrimas su {callsign}"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH A WRECK"
-msgstr "SUSIDŪRIMAS SU NUOLAUŽOMIS"
+msgid "Collided with a wreck"
+msgstr "Susidūrimas su nuolaužomis"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1127,12 +1100,8 @@ msgid "Command Palette"
 msgstr "Komandų paletė"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "PRADEDU"
-
-#: src/components/GameCanvas.tsx
-msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "Pradžia: į {heading}, 250 mazgų, 4000 FPM žemyn iki 5000' platform"
+msgid "Commencing, {altimeter}, state {state}"
+msgstr "Pradedu, {altimeter}, kuras {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1191,8 +1160,8 @@ msgid "Connecting…"
 msgstr "Jungiamasi…"
 
 #: src/components/GameCanvas.tsx
-msgid "CONNECTION FAILED"
-msgstr "PRISIJUNGTI NEPAVYKO"
+msgid "Connection failed"
+msgstr "Prisijungti nepavyko"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1240,7 +1209,7 @@ msgstr "Nukopijuota į iškarpinę"
 msgid "Copy"
 msgstr "Kopijuoti"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Kampinis greitis (geriausias momentinis posūkis)"
 
@@ -1273,6 +1242,14 @@ msgstr "Nepavyko išsaugoti įrašo"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Nepavyko išsiųsti žinutės"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Nepavyko atsisiųsti orlaivio: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Nepavyko atsisiųsti lėktuvnešio: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1311,12 +1288,9 @@ msgid "Course set right"
 msgstr "Nustatyti kelio liniją dešinėn"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Crashed"
 msgstr "Sudužo"
-
-#: src/components/GameCanvas.tsx
-msgid "CRASHED"
-msgstr "SUDUŽO"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1330,10 +1304,6 @@ msgstr "Sukurti"
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Sukurti ir skristi"
-
-#: src/components/MissionSetup.tsx
-msgid "Create flight"
-msgstr "Sukurti skrydį"
 
 #: src/components/Multiplayer.tsx
 msgid "Create match"
@@ -1371,8 +1341,8 @@ msgstr "Pasirinktinis"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "CUT"
-msgstr "PAVOJINGA"
+msgid "Cut"
+msgstr "Pavojinga"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -1408,12 +1378,16 @@ msgid "Deaths"
 msgstr "Žūtys"
 
 #: src/components/GameCanvas.tsx
-msgid "DECK POSITION SAVED"
-msgstr "DENIO POZICIJA IŠSAUGOTA"
+msgid "Deck position saved"
+msgstr "Denio pozicija išsaugota"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Atmesti"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Sumažinti radaro nuotolį"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -1526,16 +1500,21 @@ msgid "Designator up"
 msgstr "Žymeklis aukštyn"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED"
-msgstr "SUNAIKINTA"
+msgid "Destroyed"
+msgstr "Sunaikinta"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED BY {callsign}"
-msgstr "SUNAIKINO {callsign}"
+msgid "Destroyed by {callsign}"
+msgstr "Sunaikino {callsign}"
 
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Sudegė"
+
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Sunaikinta tavo paties ginklu"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -1574,10 +1553,6 @@ msgstr "Kitas žaidimo serveris"
 msgid "Directory"
 msgstr "Katalogas"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "IŠLEISK VAŽIUOKLĘ"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1610,8 +1585,8 @@ msgid "Dispenser"
 msgstr "Išmetiklis"
 
 #: src/components/GameCanvas.tsx
-msgid "DISPENSER OFF"
-msgstr "IŠMETIKLIS IŠJUNGTAS"
+msgid "Dispenser off"
+msgstr "Išmetiklis išjungtas"
 
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
@@ -1653,17 +1628,9 @@ msgid "Download failed"
 msgstr "Atsisiųsti nepavyko"
 
 #: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "PAVĖJUI 600 PĖDŲ"
-
-#: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Pavėjinis: horizontaliai 600', laivas 1NM nuo sparno"
-
-#: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "DRAG"
-msgstr "TOLSTA"
+msgid "drag"
+msgstr "tolsta"
 
 #: src/components/Multiplayer.tsx
 msgid "Drone"
@@ -1691,8 +1658,8 @@ msgid "Dyslexia-friendly"
 msgstr "Tinkama disleksijai"
 
 #: src/components/GameCanvas.tsx
-msgid "EARLY"
-msgstr "ANKSTI"
+msgid "early"
+msgstr "anksti"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1746,12 +1713,9 @@ msgid "Eject"
 msgstr "Katapultuotis"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Ejected"
 msgstr "Katapultavosi"
-
-#: src/components/GameCanvas.tsx
-msgid "EJECTED"
-msgstr "KATAPULTAVOSI"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Email"
@@ -1761,13 +1725,13 @@ msgstr "El. paštas"
 msgid "Email code"
 msgstr "El. pašto kodas"
 
-#: src/components/GameCanvas.tsx
-msgid "EMERG JETT"
-msgstr "AVARINIS NUMETIMAS"
-
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Avarinis važiuoklės išleidimas"
+
+#: src/components/GameCanvas.tsx
+msgid "Emergency jettison"
+msgstr "Avarinis numetimas"
 
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
@@ -1778,6 +1742,9 @@ msgid "empty"
 msgstr "tuščia"
 
 #: src/components/MissionSetup.tsx
+msgid "Empty dual pylon"
+msgstr "Tuščias dvigubas pilonas"
+
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Tuščias pilonas"
@@ -1796,8 +1763,8 @@ msgid "Ends before it starts"
 msgstr "Baigiasi anksčiau nei prasideda"
 
 #: src/components/GameCanvas.tsx
-msgid "ENGAGED"
-msgstr "ATAKUOJU"
+msgid "Engaged"
+msgstr "Atakuoju"
 
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
@@ -1806,10 +1773,6 @@ msgstr "Susirėmimas"
 #: src/components/SettingsDialog.tsx
 msgid "Engine"
 msgstr "Variklis"
-
-#: src/components/GameCanvas.tsx
-msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "Varikliai tuščiąja eiga: INS rankenėlę į {mode} derinimui"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
@@ -1824,24 +1787,24 @@ msgid "Every minute"
 msgstr "Kiekviena minutė"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Everyone"
 msgstr "Visi"
 
 #: src/components/GameCanvas.tsx
-msgid "EVERYONE"
-msgstr "VISI"
-
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Palikti mačą"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Išeiti iš misijos"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Išeiti iš atkūrimo"
 
@@ -1859,6 +1822,14 @@ msgstr "Išskleisti visus"
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 msgid "Expand sidebar"
 msgstr "Išskleisti šoninę juostą"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected approach time {time}"
+msgstr "Numatomas artėjimo laikas {time}"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected final bearing {bearing}, expected approach time {time}"
+msgstr "Numatomas galutinis kursas {bearing}, numatomas artėjimo laikas {time}"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -1889,7 +1860,7 @@ msgstr "Išorinis URL"
 msgid "Extra large"
 msgstr "Labai didelis"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C žinynas"
 
@@ -2014,8 +1985,13 @@ msgstr "Nepavyko įkelti priedo"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "FAIR"
-msgstr "PATENKINAMAI"
+msgid "Fair"
+msgstr "Patenkinamai"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "Greitai"
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2027,8 +2003,8 @@ msgid "Feedback"
 msgstr "Atsiliepimas"
 
 #: src/components/GameCanvas.tsx
-msgid "FIGHT'S ON"
-msgstr "KOVA PRASIDEDA"
+msgid "Fight's on"
+msgstr "Kova prasideda"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2036,13 +2012,13 @@ msgstr "KOVA PRASIDEDA"
 msgid "Files"
 msgstr "Failai"
 
+#: src/components/GameCanvas.tsx
+msgid "final bearing {bearing}"
+msgstr "galutinis kursas {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Finalas, kilimo takas {end}"
-
-#: src/components/GameCanvas.tsx
-msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "Finalas: tako kursas {heading}, galia dviem raudonoms, dviem baltoms PAPI"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2051,10 +2027,6 @@ msgstr "Užbaikite paskyros perkėlimą"
 #: src/components/MatchLog.tsx
 msgid "Finished"
 msgstr "Baigta"
-
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "šauti"
 
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
@@ -2070,16 +2042,8 @@ msgstr "UŽGESIMAS"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "FLANK"
-msgstr "ĮSTRIŽAI"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "užsparniai"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "fakelai"
+msgid "flank"
+msgstr "įstrižai"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2102,12 +2066,8 @@ msgid "Flight"
 msgstr "Skrydis"
 
 #: src/components/GameCanvas.tsx
-msgid "FLIGHT CORE FAILED"
-msgstr "SKRYDŽIO BRANDUOLIO KLAIDA"
-
-#: src/components/SettingsDialog.tsx
-msgid "Flight hints"
-msgstr "Skrydžio patarimai"
+msgid "Flight core failed"
+msgstr "Skrydžio branduolio klaida"
 
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
@@ -2122,7 +2082,6 @@ msgid "Flown"
 msgstr "Skrista"
 
 #: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "Skristi"
 
@@ -2131,8 +2090,24 @@ msgid "Fly again"
 msgstr "Skristi dar kartą"
 
 #: src/components/GameCanvas.tsx
-msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "Sek rodykles žemyn: 1200' ties 3NM, 800' ties 2NM, 400' ties 1NM"
+msgid "Fly down"
+msgstr "Žemyn"
+
+#: src/components/GameCanvas.tsx
+msgid "fly left"
+msgstr "kairėn"
+
+#: src/components/GameCanvas.tsx
+msgid "fly right"
+msgstr "dešinėn"
+
+#: src/components/GameCanvas.tsx
+msgid "Fly up"
+msgstr "Aukštyn"
+
+#: src/components/GameCanvas.tsx
+msgid "fly your needles"
+msgstr "sek rodykles"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2153,6 +2128,7 @@ msgid "Framerate counter"
 msgstr "Kadrų dažnio skaitiklis"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
 msgstr "Laisvas skrydis"
@@ -2209,9 +2185,9 @@ msgstr "Degalų zondas"
 msgid "Fuel tank"
 msgstr "Degalų bakas"
 
-#: src/components/GameCanvas.tsx
-msgid "full afterburner"
-msgstr "pilnas forsažas"
+#: src/components/MissionSetup.tsx
+msgid "Fuel tanks"
+msgstr "Degalų bakai"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2227,24 +2203,12 @@ msgid "Game"
 msgstr "Žaidimas"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "Važiuoklė"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "VAŽIUOKLĖ"
 
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Bendra"
-
-#: src/components/GameCanvas.tsx
-msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "Glisada suaktyvėjo: pradėk leidimąsi, 800' ties 2NM, 400' ties 1NM, 200' ties ½NM"
-
-#: src/components/GameCanvas.tsx
-msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "Antras ratas: pilna galia, stabdžiai vidun, sparnai horizontaliai, kilk kursu {heading} iki 600'"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2254,6 +2218,11 @@ msgstr "Atgal"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Eiti į forumą"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2303,10 +2272,6 @@ msgstr "Tik pabūklai"
 msgid "Guns only"
 msgstr "Tik pabūklai"
 
-#: src/components/GameCanvas.tsx
-msgid "Hand off stick; press {key} to salute and launch"
-msgstr "Nuimk ranką nuo vairalazdės; spausk {key}, kad atiduotum pagarbą ir pakiltum"
-
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Aparatinis grafikos spartinimas išjungtas — patikrinkite naršyklės nustatymus arba grafikos tvarkykles."
@@ -2323,6 +2288,18 @@ msgstr "Galva"
 msgid "Head tracking"
 msgstr "Galvos sekimas"
 
+#: src/components/GameCanvas.tsx
+msgid "Head tracking cancelled"
+msgstr "Galvos sekimas atšauktas"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed"
+msgstr "Galvos sekimas nepavyko"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed: {error}"
+msgstr "Galvos sekimas nepavyko: {error}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Nustatyti kursą kairėn"
@@ -2338,6 +2315,16 @@ msgstr "Šešioliktainis kodas"
 #: src/components/SettingsDialog.tsx
 msgid "High"
 msgstr "Aukštas"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "Aukštai"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb tail"
+msgid "high drag"
+msgstr "didelio pasipriešinimo"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -2357,10 +2344,6 @@ msgid "Home"
 msgstr "Pradžia"
 
 #: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "Kablys"
-
-#: src/components/GameCanvas.tsx
 msgid "HOOK"
 msgstr "KABLYS"
 
@@ -2369,17 +2352,13 @@ msgid "Hook bypass"
 msgstr "Kablio apėjimas"
 
 #: src/components/GameCanvas.tsx
-msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "Prikabintas: galia {power}, perrink valdymo eigą"
+msgctxt "aspect"
+msgid "hot"
+msgstr "priešpriešais"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
 msgstr "Karšta"
-
-#: src/components/GameCanvas.tsx
-msgctxt "aspect"
-msgid "HOT"
-msgstr "PRIEŠPRIEŠAIS"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD altitude source"
@@ -2388,10 +2367,6 @@ msgstr "HUD aukščio šaltinis"
 #: src/components/SettingsDialog.tsx
 msgid "HUD declutter"
 msgstr "HUD supaprastinimas"
-
-#: src/components/GameCanvas.tsx
-msgid "HUD needles: hold glideslope and centreline"
-msgstr "HUD rodyklės: laikyk glisadą ir ašinę liniją"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
@@ -2424,17 +2399,32 @@ msgstr "Importuoti"
 msgid "In air"
 msgstr "Ore"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "Arti"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "Groove ruože"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "Viduryje"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "Ties trosais"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Įskaitant anoniminius naudotojus"
 
-#: src/components/GameCanvas.tsx
-msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "Initial: virš tako, {heading}, 800', 350 mazgų"
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Padidinti radaro nuotolį"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2508,8 +2498,8 @@ msgid "Jettison tanks"
 msgstr "Numesti bakus"
 
 #: src/components/GameCanvas.tsx
-msgid "JETTISON: GEAR"
-msgstr "NUMETIMAS: VAŽIUOKLĖ"
+msgid "Jettison: gear"
+msgstr "Numetimas: važiuoklė"
 
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2522,8 +2512,8 @@ msgid "Join server"
 msgstr "Prisijungti prie serverio"
 
 #: src/components/GameCanvas.tsx
-msgid "JOINED"
-msgstr "PRISIJUNGĖ"
+msgid "joined"
+msgstr "prisijungė"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -2534,6 +2524,7 @@ msgstr "Dvikova"
 msgid "Joust — 1v1, first kill wins"
 msgstr "Dvikova — 1v1, laimi pirmas numušimas"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
 msgstr "Dvikova prieš botą"
@@ -2563,8 +2554,8 @@ msgid "Keys"
 msgstr "Klavišai"
 
 #: src/components/GameCanvas.tsx
-msgid "KILL"
-msgstr "NUMUŠIMAS"
+msgid "Kill"
+msgstr "Numušimas"
 
 #: src/components/MatchLog.tsx
 msgid "Killed"
@@ -2601,16 +2592,12 @@ msgid "Large"
 msgstr "Didelis"
 
 #: src/components/GameCanvas.tsx
-msgid "LATE"
-msgstr "VĖLAI"
+msgid "late"
+msgstr "vėlai"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
 msgstr "Paleidimas (katapulta)"
-
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "startas / taikinys"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
@@ -2626,15 +2613,11 @@ msgstr "Palikti serverį"
 
 #: src/components/GameCanvas.tsx
 msgid "left"
-msgstr "kairėn"
+msgstr "išėjo"
 
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Išėjo"
-
-#: src/components/GameCanvas.tsx
-msgid "LEFT"
-msgstr "IŠĖJO"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2653,17 +2636,9 @@ msgstr "Tik raidės, skaičiai, brūkšneliai ir pabraukimai"
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Tik raidės, skaičiai, tarpai, brūkšneliai ir pasvirieji brūkšniai"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "LYGIAI 1200, VAŽIUOKLĖ ŽEMYN"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Šviesi"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "žiburiai"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2676,6 +2651,36 @@ msgstr "ŽIBURIAI"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "Žiburių patikra"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "Šiek tiek kairiau ašies"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "Šiek tiek dešiniau ašies"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "Kairiau ašies"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "Dešiniau ašies"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "Gerokai kairiau ašies"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "Gerokai dešiniau ašies"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2696,9 +2701,13 @@ msgstr "Įkelti skirtumus"
 msgid "Load more"
 msgstr "Įkelti daugiau"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING"
-msgstr "ĮKELIAMA"
+#: src/components/Loading.tsx
+msgid "Loading"
+msgstr "Įkeliama"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Įkeliama {percent} %"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2708,10 +2717,6 @@ msgstr "Įkeliamas orlaivis"
 msgid "Loading content…"
 msgstr "Įkeliamas turinys…"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING FAILED"
-msgstr "ĮKELTI NEPAVYKO"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
 msgstr "Įkeliamas elementas"
@@ -2719,6 +2724,10 @@ msgstr "Įkeliamas elementas"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item details"
 msgstr "Įkeliama elemento informacija"
+
+#: src/components/Multiplayer.tsx
+msgid "Loading your account…"
+msgstr "Įkeliama jūsų paskyra…"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 #: src/components/Feedback.tsx
@@ -2778,6 +2787,11 @@ msgstr "Žiūrėti aukštyn"
 msgid "Low"
 msgstr "Žemas"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "Žemai"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2812,10 +2826,6 @@ msgstr "Tvarkyti kategorijas"
 msgid "Manual"
 msgstr "Rankinis"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "žemėlapis"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Žemėlapis"
@@ -2825,13 +2835,21 @@ msgstr "Žemėlapis"
 msgid "Mark all as read"
 msgstr "Pažymėti visus kaip skaitytus"
 
+#: src/components/GameCanvas.tsx
+msgid "Marshal on the {radial}, {range}, angels {angels}"
+msgstr "Lauk radiale {radial}, {range}, {angels} tūkstančių"
+
+#: src/components/GameCanvas.tsx
+msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
+msgstr "Marshal, radialas {radial}, atstumas {range}, {angels} tūkstančių, kuras {state}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
 msgstr "Pagrindinis ginklų jungiklis"
 
 #: src/components/GameCanvas.tsx
-msgid "MASTER ARM SAFE"
-msgstr "GINKLAI UŽBLOKUOTI"
+msgid "Master arm safe"
+msgstr "Ginklai užblokuoti"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -2870,10 +2888,6 @@ msgstr "Vidutinis"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Nariai"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "meniu"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2928,21 +2942,21 @@ msgstr "Midvėjaus atolo žemėlapis — vaizduose yra modifikuotų <0>Copernicu
 msgid "Midway Island"
 msgstr "Midvėjaus sala"
 
-#: src/components/GameCanvas.tsx
-msgid "military power"
-msgstr "karinė galia"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Minimum length"
 msgstr "Mažiausias ilgis"
 
 #: src/components/GameCanvas.tsx
-msgid "MISSILE"
-msgstr "RAKETA"
+msgid "Missile"
+msgstr "Raketa"
 
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "Raketos modelis <0>“AIM-120C AMRAAM”</0>, autorius <1>Pippa</1> (Sketchfab), licencijuota pagal <2>CC BY 4.0</2>. Pakeista: pakeistas mastelis, perorientuota ir centruota įdėjimui."
+
+#: src/components/MissionSetup.tsx
+msgid "Missiles"
+msgstr "Raketos"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -2983,6 +2997,7 @@ msgid "More actions"
 msgstr "Daugiau veiksmų"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Daugiau parinkčių"
 
@@ -3010,13 +3025,10 @@ msgstr "Perkeliama į {0}"
 msgid "Multiplayer needs WebTransport, which this browser does not support yet."
 msgstr "Kelių žaidėjų režimui reikia WebTransport, kurio ši naršyklė dar nepalaiko."
 
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "Mutual kill"
 msgstr "Abipusis numušimas"
-
-#: src/components/GameCanvas.tsx
-msgid "MUTUAL KILL"
-msgstr "ABIPUSIS NUMUŠIMAS"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -3047,6 +3059,10 @@ msgstr "NŽ"
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Network error"
 msgstr "Tinklo klaida"
+
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Niekada neviršyti (Vne)"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
@@ -3122,6 +3138,11 @@ msgstr "Kol kas nėra skrydžių"
 msgid "No games yet"
 msgstr "Dar nėra games"
 
+#: src/components/GameCanvas.tsx
+#: src/components/MatchLog.tsx
+msgid "No grade"
+msgstr "Be įvertinimo"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "No groups available"
 msgstr "Grupių nėra"
@@ -3157,12 +3178,12 @@ msgid "No results found"
 msgstr "Rezultatų nerasta"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TANKS"
-msgstr "BAKŲ NĖRA"
+msgid "No tanks"
+msgstr "Bakų nėra"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TARGET"
-msgstr "NĖRA TAIKINIO"
+msgid "No target"
+msgstr "Nėra taikinio"
 
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "No time zone found."
@@ -3185,18 +3206,13 @@ msgid "No views"
 msgstr "Peržiūrų nėra"
 
 #: src/components/GameCanvas.tsx
-msgid "NO WEAPON IN FLIGHT"
-msgstr "SKRYDYJE NĖRA GINKLO"
+msgid "No weapon in flight"
+msgstr "Skrydyje nėra ginklo"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
 msgstr "Nėra pasaulio serverio."
-
-#: src/components/GameCanvas.tsx
-#: src/components/MatchLog.tsx
-msgid "NO-GRADE"
-msgstr "BE ĮVERTINIMO"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3295,10 +3311,6 @@ msgstr "Numeris"
 msgid "Ocean detail"
 msgstr "Vandenyno detalumas"
 
-#: src/components/GameCanvas.tsx
-msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "Nuo katapultos: nuimk ranką nuo vairalazdės, leisk lėktuvui pakelti nosį 12°"
-
 #: src/components/ServerList.tsx
 msgid "offline"
 msgstr "neprisijungęs"
@@ -3310,12 +3322,14 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/GameCanvas.tsx
-msgid "On catapult: extend launch bar to hook up"
-msgstr "Ant katapultos: nuleisk paleidimo štangą prisikabinti"
+msgctxt "needle"
+msgid "on"
+msgstr "centre"
 
 #: src/components/GameCanvas.tsx
-msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "Take: pusiniai užsparniai, didink iki karinės galios, stabdžiai atleisti"
+msgctxt "needle"
+msgid "On"
+msgstr "Centre"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -3376,6 +3390,7 @@ msgid "Orange"
 msgstr "Oranžinė"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
+#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "Kita"
 
@@ -3387,6 +3402,11 @@ msgstr "Kita"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "Viršyti G ribą"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "Savo iniciatyva nutrauktas tūpimas"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -3462,8 +3482,8 @@ msgid "pilot"
 msgstr "pilotas"
 
 #: src/components/GameCanvas.tsx
-msgid "PILOT DOWN"
-msgstr "PILOTAS ŽUVO"
+msgid "Pilot down"
+msgstr "Pilotas žuvo"
 
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
@@ -3473,10 +3493,6 @@ msgstr "Pilotas žuvo"
 msgctxt "colour"
 msgid "Pink"
 msgstr "Rožinė"
-
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "tangažas"
 
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
@@ -3491,12 +3507,8 @@ msgid "Pitch up"
 msgstr "Tangažas aukštyn"
 
 #: src/components/GameCanvas.tsx
-msgid "PLATFORM"
-msgstr "PLATFORMA"
-
-#: src/components/GameCanvas.tsx
-msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "Platform: 2000 FPM, horizontaliai 1200'"
+msgid "Platform"
+msgstr "Platforma"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3537,14 +3549,6 @@ msgctxt "flight start"
 msgid "Position"
 msgstr "Pozicija"
 
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "Teigiamas kilimas: važiuoklė aukštyn; užsparniai auto praeinant 250 mazgų"
-
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "Teigiamas kilimas: imk vairalazdę, važiuoklė aukštyn, užsparniai auto"
-
 #: src/components/Feedback.tsx
 msgid "Post feedback"
 msgstr "Skelbti atsiliepimą"
@@ -3558,8 +3562,8 @@ msgid "Posts and comments"
 msgstr "Įrašai ir komentarai"
 
 #: src/components/GameCanvas.tsx
-msgid "PRESS {key} TO LAUNCH"
-msgstr "PASPAUSK {key} PAKILIMUI"
+msgid "Press {key} to launch"
+msgstr "Paspausk {key} pakilimui"
 
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
@@ -3626,10 +3630,6 @@ msgid "Push notification"
 msgstr "Push pranešimas"
 
 #: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ARTĖJIMO LAIKAS"
-
-#: src/components/GameCanvas.tsx
 msgid "R ENG"
 msgstr "D VARIKLIS"
 
@@ -3646,8 +3646,21 @@ msgid "R GEAR"
 msgstr "DEŠ VAŽIUOKLĖ"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Radaro skenavimo juostos"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Radaro režimas (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Radaro tyla"
+
+#: src/components/GameCanvas.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Radijas"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3679,8 +3692,8 @@ msgid "Ready"
 msgstr "Paruoštas"
 
 #: src/components/GameCanvas.tsx
-msgid "REARMED"
-msgstr "PERGINKLUOTAS"
+msgid "Rearmed"
+msgstr "Perginkluotas"
 
 #: src/components/MissionSetup.tsx
 msgid "Recent"
@@ -3720,8 +3733,8 @@ msgid "Red"
 msgstr "Raudona"
 
 #: src/components/GameCanvas.tsx
-msgid "RED {score}"
-msgstr "RAUDONI {score}"
+msgid "Red {score}"
+msgstr "Raudoni {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Red bots"
@@ -3736,7 +3749,7 @@ msgstr "Peradresuojama į prisijungimą."
 msgid "Reduce interest"
 msgstr "Sumažinti susidomėjimą"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Žinynas"
 
@@ -3745,8 +3758,8 @@ msgid "Refresh"
 msgstr "Atnaujinti"
 
 #: src/components/GameCanvas.tsx
-msgid "REJOINING"
-msgstr "GRĮŽTU Į RIKIUOTĘ"
+msgid "Rejoining"
+msgstr "Grįžtu į rikiuotę"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -3760,6 +3773,10 @@ msgstr "Santykinis (5m, 3h, 2d)"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
 msgstr "Santykinis per 24 val., kitaip absoliutus"
+
+#: src/components/SettingsDialog.tsx
+msgid "Release weapon"
+msgstr "Paleisti ginklą"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3896,7 +3913,7 @@ msgstr "Pasiduoti game?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Keisti šoninės juostos dydį"
 
 #: src/components/SettingsDialog.tsx
 msgid "Resolution"
@@ -3934,14 +3951,6 @@ msgstr "Panaikinti prieigą"
 msgid "Revoke RSS access?"
 msgstr "Panaikinti RSS prieigą?"
 
-#: src/components/GameCanvas.tsx
-msgid "right"
-msgstr "dešinėn"
-
-#: src/components/GameCanvas.tsx
-msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "Dešinysis variklis tuščiąja eiga: ENG CRANK L, kairįjį droselį į IDLE ties 15% N2"
-
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
@@ -3951,10 +3960,6 @@ msgstr "Dešinysis sparnas"
 msgid "Right wingtip"
 msgstr "Dešiniojo sparno galas"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "krenas"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Posvyris"
@@ -3962,14 +3967,6 @@ msgstr "Posvyris"
 #: src/components/SettingsDialog.tsx
 msgid "Roll left"
 msgstr "Posvyris kairėn"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Išlygink pavėjiniame: {heading}, 1NM laivo traverse"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "Išlygink pavėjiniame: {heading}, 800', 1 NM tako traverse"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3994,8 +3991,8 @@ msgid "RSS feed"
 msgstr "RSS srautas"
 
 #: src/components/GameCanvas.tsx
-msgid "RUN UP ENGINE"
-msgstr "PILNA GALIA"
+msgid "Run up engine"
+msgstr "Pilna galia"
 
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
@@ -4019,9 +4016,9 @@ msgstr "Šeštadienis"
 msgid "Save"
 msgstr "Išsaugoti"
 
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Jūros lygis"
+#: src/components/GameCanvas.tsx
+msgid "say needles"
+msgstr "pranešk rodykles"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4073,8 +4070,8 @@ msgid "Searching..."
 msgstr "Ieškoma..."
 
 #: src/components/GameCanvas.tsx
-msgid "SEAT SAFE"
-msgstr "SĖDYNĖ APSAUGOTA"
+msgid "Seat safe"
+msgstr "Sėdynė apsaugota"
 
 #: src/components/SettingsDialog.tsx
 msgid "Secure left engine"
@@ -4100,6 +4097,10 @@ msgstr "Pasirinkite vartotoją, grupę ar kitą taisyklę prieigai suteikti."
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select access rule"
 msgstr "Pasirinkite prieigos taisyklę"
+
+#: src/components/SettingsDialog.tsx
+msgid "Select air-to-ground weapon"
+msgstr "Pasirinkti oras-žemė ginklą"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select group"
@@ -4201,8 +4202,8 @@ msgid "Server shut down"
 msgstr "Serveris išjungtas"
 
 #: src/components/GameCanvas.tsx
-msgid "SESSION ENDED"
-msgstr "SESIJA BAIGĖSI"
+msgid "Session ended"
+msgstr "Sesija baigėsi"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Session expired. Please log in again."
@@ -4226,6 +4227,21 @@ msgstr "Nustatyti pradžią ir paskirties vietą"
 msgid "Settings"
 msgstr "Nustatymai"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "Nusėdo"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "Šiek tiek nusėdo"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "Smarkiai nusėdo"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "Šešėliai"
@@ -4237,8 +4253,8 @@ msgid "Share"
 msgstr "Bendrinti"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Laivas traverse: posvyris 27-30°, pradėk leidimąsi 200-300 FPM"
+msgid "Shot down"
+msgstr "Numuštas"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4278,15 +4294,15 @@ msgid "Silence gear tone"
 msgstr "Nutildyti važiuoklės toną"
 
 #: src/components/GameCanvas.tsx
-msgid "SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}"
-msgstr "VIENA GRUPĖ BRAA {bearing}/{range}, {altitude} TŪKSTANČIŲ, {aspect}"
+msgid "Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}"
+msgstr "Viena grupė BRAA {bearing}/{range}, {altitude} tūkstančių, {aspect}"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Tik viena teksto eilutė"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Geriausias kilimas su vienu varikliu (Vyse, forsažas)"
 
@@ -4294,6 +4310,11 @@ msgstr "Geriausias kilimas su vienu varikliu (Vyse, forsažas)"
 msgctxt "colour"
 msgid "Slate"
 msgstr "Skalūno pilka"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "Lėtai"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4307,10 +4328,6 @@ msgstr "Sulėtėjo iki {rate}"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
 msgstr "Mažas"
-
-#: src/components/GameCanvas.tsx
-msgid "Some bound controls are not on this stick: check Settings, Joystick"
-msgstr "Kai kurių priskirtų valdiklių šioje svirtyje nėra: žr. Nustatymai, Vairasvirtė"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Sort"
@@ -4332,10 +4349,6 @@ msgstr "Erdvus"
 msgid "SPD BK"
 msgstr "OR ST"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "oro stabdys"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4345,29 +4358,30 @@ msgstr "Oro stabdys"
 msgid "Speed up time"
 msgstr "Pagreitinti laiką"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Greičiai KCAS, kaip diapazonas nuo lengvo (minimalus kuras, be išorinės apkrovos) iki sunkaus (didžiausia bendroji masė). Duomenys gauti eksperimentiškai žaidime. Bet kokie skirtumai nuo tikro orlaivio atspindi simuliatoriaus skrydžio modelio klaidas."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Greičiai KCAS. Duomenys gauti eksperimentiškai žaidime. Bet kokie skirtumai nuo tikro orlaivio atspindi simuliatoriaus skrydžio modelio klaidas."
+
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "Spent"
+msgstr "Išsekusi"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Padalyti"
 
 #: src/components/GameCanvas.tsx
-msgid "SPREAD WINGS"
-msgstr "IŠSKLEISTI SPARNUS"
+msgid "Spread wings"
+msgstr "Išskleisti sparnus"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Kritinis greitis, švari konfigūracija (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Kritinis greitis, tūpimo konfigūracija (Vs0)"
-
-#: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Dešinysis bortas: laikyk 800'; break praėjus laivo priekį"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4377,11 +4391,11 @@ msgstr "Pradėti"
 msgid "Start the discussion by adding the first comment."
 msgstr "Pradėkite diskusiją pridėdami pirmąjį komentarą."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Stačiausias kilimas (Vx, 100% traukos)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Stačiausias kilimas (Vx, forsažas)"
 
@@ -4425,6 +4439,10 @@ msgstr "Sekmadienis"
 msgid "Superhuman"
 msgstr "Antžmogiškas"
 
+#: src/components/GameCanvas.tsx
+msgid "switch approach, button {button}"
+msgstr "pereik į artėjimą, kanalas {button}"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
 msgstr "Perjungti į rodinį 1-9"
@@ -4444,8 +4462,8 @@ msgid "Systems"
 msgstr "Sistemos"
 
 #: src/components/GameCanvas.tsx
-msgid "TACTICAL MAP"
-msgstr "TAKTINIS ŽEMĖLAPIS"
+msgid "Tactical map"
+msgstr "Taktinis žemėlapis"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Tag already exists"
@@ -4465,12 +4483,8 @@ msgid "Takeoff and landing"
 msgstr "Kilimas ir tūpimas"
 
 #: src/components/GameCanvas.tsx
-msgid "TALLY"
-msgstr "MATAU PRIEŠĄ"
-
-#: src/components/MissionSetup.tsx
-msgid "Task"
-msgstr "Užduotis"
+msgid "Tally"
+msgstr "Matau priešą"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -4478,12 +4492,9 @@ msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Team"
 msgstr "Komanda"
-
-#: src/components/GameCanvas.tsx
-msgid "TEAM"
-msgstr "KOMANDA"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -4521,14 +4532,6 @@ msgstr "Nepavyko išsiųsti. Failai gali būti per dideli arba nutrūko ryšys. 
 msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Per didelis įkelti. Pašalinkite arba sumažinkite failus ir bandykite dar kartą."
 
-#: src/components/GameCanvas.tsx
-msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "45-as: 325-375', suk į groove, {heading}, vesk ball galia"
-
-#: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90-as: 450', 500 FPM"
-
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
 msgstr "Kamera jau naudojama"
@@ -4536,6 +4539,14 @@ msgstr "Kamera jau naudojama"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Į kameros užklausą neatsakyta"
+
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Atsisiuntimas sustojo"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Skrydžio modelis nepasileido: {detail}"
 
 #: src/routes/index.tsx
 #: src/routes/log.tsx
@@ -4602,10 +4613,6 @@ msgstr "Ši mašina gali būti per lėta sklandžiam skrydžiui."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Tai visam laikui ištrins žaidimą ir jo pokalbį. Šio veiksmo negalima anuliuoti."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "droselis"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Droselis"
@@ -4622,13 +4629,9 @@ msgstr "Didinti droselį"
 msgid "Thursday"
 msgstr "Ketvirtadienis"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Aštriausio išlaikomo posūkio greitis"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "laikas"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4678,16 +4681,13 @@ msgid "Too many requests to the world server"
 msgstr "Per daug užklausų pasaulio serveriui"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Geriausia"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Aukščiausias lygis"
-
-#: src/components/GameCanvas.tsx
-msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "Prisilietimas: variklis tuščiąja eiga; aerodinaminis stabdymas 10° nosimi aukštyn, nuleisk nosį prie 100 mazgų, stabdyk"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4698,16 +4698,8 @@ msgid "Travelling"
 msgstr "Keliauja"
 
 #: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "trimeris"
-
-#: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
-
-#: src/components/GameCanvas.tsx
-msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "Trimuok iki geltonos lemputės šalia HUD (8.1° AOA), aukštį valdyk galia"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4861,10 +4853,6 @@ msgstr "Įkelti"
 msgid "Upload progress"
 msgstr "Įkėlimo eiga"
 
-#: src/components/MissionSetup.tsx
-msgid "USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY"
-msgstr "JAV · Havajai · Midvėjaus sala · Henderson Field · MDY · PMDY"
-
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Use your passkey"
 msgstr "Naudokite savo slaptaraktį"
@@ -4896,9 +4884,29 @@ msgstr "Patvirtinti"
 msgid "Verify email address"
 msgstr "Patvirtinti el. pašto adresą"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Vertikalus"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "Labai greitai"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "Labai aukštai"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "Labai žemai"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "Labai lėtai"
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
@@ -4930,10 +4938,6 @@ msgstr "Peržiūrėti ir redaguoti elemento detales"
 msgid "View controls"
 msgstr "Rodinio valdikliai"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "vaizdai"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -4948,17 +4952,13 @@ msgid "Volumes"
 msgstr "Garsumai"
 
 #: src/components/GameCanvas.tsx
-msgid "WAITING FOR OPPONENT"
-msgstr "LAUKIAMA VARŽOVO"
+msgid "Waiting for opponent"
+msgstr "Laukiama varžovo"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Stebėti"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Stebėti, kaip botas skrenda"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"
@@ -4970,25 +4970,18 @@ msgstr "Tik stebima"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "WAVE OFF"
-msgstr "NUTRAUK TŪPIMĄ"
+msgid "Wave off"
+msgstr "Nutrauk tūpimą"
 
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "Wave-off: pilna galia, stabdžiai vidun, sparnai horizontaliai, kilk iki 1200', {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "Wave-off: pilna galia, stabdžiai vidun, sparnai horizontaliai, kilk, {heading}"
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "Tūpimas nutrauktas pagal komandą: denis nebuvo laisvas"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Išsiuntėme patvirtinimo kodą adresu <0>{0}</0>. Įveskite kodą žemiau, kad patvirtintumėte savo el. pašto adresą."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "ginklas"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -4997,10 +4990,6 @@ msgstr "Ginklo pasirinkimo skrybėlė"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Ginklo vaizdas"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Ginklo vaizdo parinktys"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -5042,12 +5031,12 @@ msgid "WINGS"
 msgstr "SPARNAI"
 
 #: src/components/GameCanvas.tsx
-msgid "WINGS LOCKED"
-msgstr "SPARNAI UŽFIKSUOTI"
+msgid "Wings locked"
+msgstr "Sparnai užfiksuoti"
 
 #: src/components/GameCanvas.tsx
-msgid "WINS"
-msgstr "LAIMI"
+msgid "wins"
+msgstr "laimi"
 
 #: src/components/MatchLog.tsx
 msgctxt "match end"
@@ -5062,10 +5051,6 @@ msgstr "Pasaulio serveris"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Pasaulio serveris nepasiekiamas"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "posūkis"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
@@ -5088,8 +5073,8 @@ msgid "Yes"
 msgstr "Taip"
 
 #: src/components/GameCanvas.tsx
-msgid "YOU"
-msgstr "TU"
+msgid "You"
+msgstr "Tu"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

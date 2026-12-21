@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Vui lòng kiểm tra kết nối internet và thử lại."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(đã chỉnh sửa)"
@@ -134,6 +139,10 @@ msgstr "{0} nằm trên {1}, tất cả hiện không được gán."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} nằm trên {1}, hiện không được gán."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# trục} other {# trục}}"
@@ -176,6 +185,14 @@ msgstr "{key} để đóng"
 #: src/components/GameCanvas.tsx
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} đã bắn hạ {victim}"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
 
 #: src/components/Multiplayer.tsx
 msgid "{name}'s match"
@@ -227,50 +244,26 @@ msgid "{victim} crashed"
 msgstr "{victim} đã rơi"
 
 #: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> để lùi lại"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> để lại gần"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> để nghiêng"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Kéo</0> hoặc <1>{orbit}</1> để xoay quanh"
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} bị tiêu diệt bởi vũ khí của chính mình"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "1 WIRE"
-msgstr "CÁP 1"
+msgid "1 wire"
+msgstr "cáp 1"
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
 msgstr "1% thấp"
-
-#: src/components/GameCanvas.tsx
-msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: càng, cánh tà hết cỡ, móc hãm, on-speed 8.1° AOA trước 6 NM, phương vị final {heading}"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
 msgstr "12 giờ"
 
 #: src/components/GameCanvas.tsx
-msgid "140 knots: rotate to 8° nose up"
-msgstr "140 knot: ngóc mũi lên 8°"
-
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
-#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "2 WIRE"
-msgstr "CÁP 2"
+msgid "2 wire"
+msgstr "cáp 2"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "24 hours"
@@ -278,24 +271,36 @@ msgstr "24 giờ"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "3 WIRE"
-msgstr "CÁP 3"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
+msgid "3 wire"
+msgstr "cáp 3"
 
 #: src/components/GameCanvas.tsx
-msgid "7 miles: climb on course"
-msgstr "7 dặm: lấy độ cao theo hướng bay"
+msgid "¾ mile, call the ball"
+msgstr "¾ dặm, báo bóng"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "Hơi nhanh"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "Hơi cao"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "Hơi thấp"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "Hơi chậm"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "Đang có một bản ghi âm được thực hiện."
-
-#: src/components/GameCanvas.tsx
-msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "Ngang số hiệu đường băng, 600': nghiêng 27-30°, bắt đầu hạ ở 200-300 FPM"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
@@ -408,6 +413,11 @@ msgstr "Buồng đốt sau"
 msgid "AI"
 msgstr "AI"
 
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Air-to-ground"
+msgstr "Không đối đất"
+
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Mô hình máy bay <0>“F/A-18C Hornet”</0> của <1>CreadorDeMu</1> (Sketchfab), được cấp phép theo <2>CC BY 4.0</2>. Đã chỉnh sửa: thay đổi hướng và tỉ lệ, loại bỏ dữ liệu texture không sử dụng, tách các thiết bị treo ngoài thành tệp riêng, lật gương một lưới vỏ chụp."
@@ -486,17 +496,17 @@ msgstr "Bất kỳ ai đã đăng nhập"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Mọi thứ đã đăng ký nguồn cấp này sẽ ngừng nhận. Bạn có thể sao chép URL mới sau đó."
 
+#: src/components/GameCanvas.tsx
+msgid "Approach button {button}, altimeter {altimeter}"
+msgstr "Tiếp cận ở nút {button}, khí áp {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Công suất tiếp cận (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Tiếp cận, đúng tốc độ (Vapp)"
-
-#: src/components/GameCanvas.tsx
-msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R, cần ga phải về IDLE ở 15% N2"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -542,6 +552,16 @@ msgstr "bất đối xứng"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Trên biển"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "Trên đuôi tàu"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "Lúc bắt đầu"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -596,10 +616,6 @@ msgstr "Lùi 5 giây"
 msgid "Back to home"
 msgstr "Về trang chủ"
 
-#: src/components/GameCanvas.tsx
-msgid "Ball call: answer, fly ball to touchdown"
-msgstr "Gọi ball: trả lời, bám ball đến khi chạm bánh"
-
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Máy bay địch"
@@ -619,38 +635,22 @@ msgstr "Đã cập nhật banner"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "BEAM"
-msgstr "NGANG"
+msgid "beam"
+msgstr "ngang"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "DƯỚI 250 — CÀNG VÀ CÁNH TÀ"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "Dưới 250 knot: càng, cánh tà hết cỡ, móc hãm, hạ xuống 600', giảm tốc về on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "Dưới 250 knot: càng, cánh tà hết cỡ; hạ xuống 600', giảm tốc về on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 5000': keep FPM less than altitude"
-msgstr "Dưới 5000': giữ FPM nhỏ hơn độ cao"
-
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Lấy độ cao tốt nhất (Vy, 100% lực đẩy)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Lấy độ cao tốt nhất (Vy, buồng đốt tăng lực)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Lượn tốt nhất (tắt động cơ)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Tốc độ vòng lượn duy trì tốt nhất"
 
@@ -705,8 +705,8 @@ msgid "Blue"
 msgstr "Xanh dương"
 
 #: src/components/GameCanvas.tsx
-msgid "BLUE {score}"
-msgstr "XANH {score}"
+msgid "Blue {score}"
+msgstr "Xanh {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Blue bots"
@@ -722,17 +722,17 @@ msgid "Boarding rate"
 msgstr "Tỷ lệ hạ cánh lên tàu"
 
 #: src/components/GameCanvas.tsx
+msgid "Bogey dope"
+msgstr "Vị trí địch"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "BOLTER"
-msgstr "BOLTER"
+msgid "Bolter"
+msgstr "Bolter"
 
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "Bolter: hết ga, thu phanh gió, móc hãm xuống, leo lên 1200', vòng về downwind, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "Bolter: hết ga, thu phanh gió, móc hãm xuống, leo lên 600', vòng về downwind, {heading}"
+#: src/components/MissionSetup.tsx
+msgid "Bombs"
+msgstr "Bom"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -748,24 +748,12 @@ msgid "Bots"
 msgstr "Bot"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "phanh"
+msgid "Break left"
+msgstr "Ngoặt trái gấp"
 
 #: src/components/GameCanvas.tsx
-msgid "BREAK LEFT"
-msgstr "NGOẶT TRÁI GẤP"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK RIGHT"
-msgstr "NGOẶT PHẢI GẤP"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "VÒNG KHI SẴN SÀNG"
-
-#: src/components/GameCanvas.tsx
-msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "Break: vòng giữ độ cao, ga về nhỏ nhất, bung phanh gió, kéo 1 g mỗi 100 knot"
+msgid "Break right"
+msgstr "Ngoặt phải gấp"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -775,6 +763,11 @@ msgstr "Thông báo trình duyệt"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Nút {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Nút {i} (nhấn giữ)"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -791,10 +784,6 @@ msgstr "Khóa / nhả"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Máy chủ lịch"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "BÁO BÓNG"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -864,8 +853,8 @@ msgid "CANOPY"
 msgstr "NẮP BUỒNG LÁI"
 
 #: src/components/GameCanvas.tsx
-msgid "CANOPY LOCKED"
-msgstr "NẮP ĐÃ KHÓA"
+msgid "Canopy locked"
+msgstr "Nắp đã khóa"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
@@ -877,24 +866,24 @@ msgid "Case I (day)"
 msgstr "Trường hợp I (ngày)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: bay dọc vệt nước tàu, {heading}, 800', 350 knot"
+msgid "Case I, BRC {brc}, altimeter {altimeter}"
+msgstr "Trường hợp I, BRC {brc}, khí áp {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Trường hợp II (thời tiết)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: ở final, {heading}, 1200', càng, cánh tà xuống, on-speed 8.1° AOA, 140 knot"
+msgid "Case II, BRC {brc}, altimeter {altimeter}"
+msgstr "Trường hợp II, BRC {brc}, khí áp {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Trường hợp III (đêm)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: marshal 6000', 250 knot, phương vị final {heading}, bắt đầu ở số không"
+msgid "Case III recovery, CV-1 approach"
+msgstr "Hạ cánh trường hợp III, tiếp cận CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -943,14 +932,6 @@ msgstr "Lần lặp đã thay đổi"
 msgid "Chase view"
 msgstr "Góc nhìn bám đuôi"
 
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Góc nhìn bám đuôi:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "chat"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -970,6 +951,10 @@ msgstr "Cheat"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Hộp kiểm"
+
+#: src/components/GameCanvas.tsx
+msgid "Checking in, state {state}"
+msgstr "Báo danh, nhiên liệu {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1021,14 +1006,6 @@ msgstr "Trời quang"
 msgid "Clear search"
 msgstr "Xóa tìm kiếm"
 
-#: src/components/GameCanvas.tsx
-msgid "Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles"
-msgstr "Vòng thoát bên {side}, rồi bay song song {heading} ở 500', 300 knot đến 7 dặm"
-
-#: src/components/GameCanvas.tsx
-msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "Lấy độ cao: hướng đường băng {heading}, 350 knot"
-
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1074,10 +1051,6 @@ msgstr "Tùy chọn góc nhìn buồng lái"
 msgid "Cold and dark"
 msgstr "Tắt hoàn toàn"
 
-#: src/components/GameCanvas.tsx
-msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "Khởi động nguội: công tắc BATT sang ON, rồi công tắc APU sang ON"
-
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -1094,16 +1067,16 @@ msgid "Collapse sidebar"
 msgstr "Thu gọn thanh bên"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED"
-msgstr "VA CHẠM"
+msgid "Collided"
+msgstr "Va chạm"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH {callsign}"
-msgstr "VA CHẠM VỚI {callsign}"
+msgid "Collided with {callsign}"
+msgstr "Va chạm với {callsign}"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH A WRECK"
-msgstr "VA CHẠM VỚI XÁC MÁY BAY"
+msgid "Collided with a wreck"
+msgstr "Va chạm với xác máy bay"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1127,12 +1100,8 @@ msgid "Command Palette"
 msgstr "Bảng lệnh"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "BẮT ĐẦU TIẾP CẬN"
-
-#: src/components/GameCanvas.tsx
-msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "Bắt đầu vào: hướng vào {heading}, 250 knot, 4000 FPM xuống platform 5000'"
+msgid "Commencing, {altimeter}, state {state}"
+msgstr "Bắt đầu tiếp cận, {altimeter}, nhiên liệu {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1191,8 +1160,8 @@ msgid "Connecting…"
 msgstr "Đang kết nối…"
 
 #: src/components/GameCanvas.tsx
-msgid "CONNECTION FAILED"
-msgstr "KẾT NỐI THẤT BẠI"
+msgid "Connection failed"
+msgstr "Kết nối thất bại"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1240,7 +1209,7 @@ msgstr "Đã sao chép vào bộ nhớ tạm"
 msgid "Copy"
 msgstr "Sao chép"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Tốc độ góc (vòng lượn tức thời tốt nhất)"
 
@@ -1273,6 +1242,14 @@ msgstr "Không thể lưu bản ghi"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Không thể gửi tin nhắn"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Không thể tải xuống máy bay: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Không thể tải xuống tàu sân bay: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1311,12 +1288,9 @@ msgid "Course set right"
 msgstr "Đặt đường bay sang phải"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Crashed"
 msgstr "Đã rơi"
-
-#: src/components/GameCanvas.tsx
-msgid "CRASHED"
-msgstr "RƠI"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1330,10 +1304,6 @@ msgstr "Tạo"
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Tạo và bay ngay"
-
-#: src/components/MissionSetup.tsx
-msgid "Create flight"
-msgstr "Tạo chuyến bay"
 
 #: src/components/Multiplayer.tsx
 msgid "Create match"
@@ -1371,8 +1341,8 @@ msgstr "Tùy chỉnh"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "CUT"
-msgstr "NGUY HIỂM"
+msgid "Cut"
+msgstr "Nguy hiểm"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -1408,12 +1378,16 @@ msgid "Deaths"
 msgstr "Tử vong"
 
 #: src/components/GameCanvas.tsx
-msgid "DECK POSITION SAVED"
-msgstr "ĐÃ LƯU VỊ TRÍ TRÊN SÀN"
+msgid "Deck position saved"
+msgstr "Đã lưu vị trí trên sàn"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Từ chối"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Giảm tầm ra-đa"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -1526,16 +1500,21 @@ msgid "Designator up"
 msgstr "Bộ chỉ định lên"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED"
-msgstr "BỊ TIÊU DIỆT"
+msgid "Destroyed"
+msgstr "Bị tiêu diệt"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED BY {callsign}"
-msgstr "BỊ {callsign} BẮN HẠ"
+msgid "Destroyed by {callsign}"
+msgstr "Bị {callsign} bắn hạ"
 
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Bị lửa thiêu rụi"
+
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Bị tiêu diệt bởi vũ khí của chính bạn"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -1574,10 +1553,6 @@ msgstr "Máy chủ trò chơi khác"
 msgid "Directory"
 msgstr "Danh bạ"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "HẠ CÀNG"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1610,8 +1585,8 @@ msgid "Dispenser"
 msgstr "Bộ phóng mồi bẫy"
 
 #: src/components/GameCanvas.tsx
-msgid "DISPENSER OFF"
-msgstr "BỘ PHÓNG MỒI BẪY TẮT"
+msgid "Dispenser off"
+msgstr "Bộ phóng mồi bẫy tắt"
 
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
@@ -1653,17 +1628,9 @@ msgid "Download failed"
 msgstr "Tải xuống thất bại"
 
 #: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "XUÔI GIÓ 600 BỘ"
-
-#: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Downwind: bay bằng ở 600', tàu cách cánh 1NM"
-
-#: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "DRAG"
-msgstr "ĐANG RỜI XA"
+msgid "drag"
+msgstr "đang rời xa"
 
 #: src/components/Multiplayer.tsx
 msgid "Drone"
@@ -1691,8 +1658,8 @@ msgid "Dyslexia-friendly"
 msgstr "Thân thiện với chứng khó đọc"
 
 #: src/components/GameCanvas.tsx
-msgid "EARLY"
-msgstr "SỚM"
+msgid "early"
+msgstr "sớm"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1746,12 +1713,9 @@ msgid "Eject"
 msgstr "Phóng ghế"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Ejected"
 msgstr "Phóng ghế"
-
-#: src/components/GameCanvas.tsx
-msgid "EJECTED"
-msgstr "PHÓNG GHẾ"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Email"
@@ -1761,13 +1725,13 @@ msgstr "Email"
 msgid "Email code"
 msgstr "Mã email"
 
-#: src/components/GameCanvas.tsx
-msgid "EMERG JETT"
-msgstr "VỨT KHẨN CẤP"
-
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Hạ càng đáp khẩn cấp"
+
+#: src/components/GameCanvas.tsx
+msgid "Emergency jettison"
+msgstr "Vứt khẩn cấp"
 
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
@@ -1778,6 +1742,9 @@ msgid "empty"
 msgstr "trống"
 
 #: src/components/MissionSetup.tsx
+msgid "Empty dual pylon"
+msgstr "Giá treo đôi trống"
+
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Giá treo trống"
@@ -1796,8 +1763,8 @@ msgid "Ends before it starts"
 msgstr "Kết thúc trước khi bắt đầu"
 
 #: src/components/GameCanvas.tsx
-msgid "ENGAGED"
-msgstr "VÀO CÔNG KÍCH"
+msgid "Engaged"
+msgstr "Vào công kích"
 
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
@@ -1806,10 +1773,6 @@ msgstr "Giao chiến"
 #: src/components/SettingsDialog.tsx
 msgid "Engine"
 msgstr "Động cơ"
-
-#: src/components/GameCanvas.tsx
-msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "Hai động cơ ở ga nhỏ nhất: núm INS sang {mode} để căn chỉnh"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
@@ -1824,24 +1787,24 @@ msgid "Every minute"
 msgstr "Từng phút"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Everyone"
 msgstr "Tất cả"
 
 #: src/components/GameCanvas.tsx
-msgid "EVERYONE"
-msgstr "TẤT CẢ"
-
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Rời trận đấu"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Thoát nhiệm vụ"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Thoát phát"
 
@@ -1859,6 +1822,14 @@ msgstr "Mở rộng tất cả"
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 msgid "Expand sidebar"
 msgstr "Mở rộng thanh bên"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected approach time {time}"
+msgstr "Giờ tiếp cận dự kiến {time}"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected final bearing {bearing}, expected approach time {time}"
+msgstr "Hướng cuối dự kiến {bearing}, giờ tiếp cận dự kiến {time}"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -1889,7 +1860,7 @@ msgstr "URL bên ngoài"
 msgid "Extra large"
 msgstr "Rất lớn"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "Tham chiếu F/A-18C"
 
@@ -2014,8 +1985,13 @@ msgstr "Không tải tệp đính kèm lên được"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "FAIR"
-msgstr "TRUNG BÌNH"
+msgid "Fair"
+msgstr "Trung bình"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "Nhanh"
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2027,8 +2003,8 @@ msgid "Feedback"
 msgstr "Góp ý"
 
 #: src/components/GameCanvas.tsx
-msgid "FIGHT'S ON"
-msgstr "TRẬN CHIẾN BẮT ĐẦU"
+msgid "Fight's on"
+msgstr "Trận chiến bắt đầu"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2036,13 +2012,13 @@ msgstr "TRẬN CHIẾN BẮT ĐẦU"
 msgid "Files"
 msgstr "Tệp"
 
+#: src/components/GameCanvas.tsx
+msgid "final bearing {bearing}"
+msgstr "hướng cuối {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Final, đường băng {end}"
-
-#: src/components/GameCanvas.tsx
-msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "Final: hướng đường băng {heading}, giữ ga cho hai đỏ, hai trắng trên PAPI"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2051,10 +2027,6 @@ msgstr "Hoàn tất việc chuyển tài khoản của bạn"
 #: src/components/MatchLog.tsx
 msgid "Finished"
 msgstr "Đã kết thúc"
-
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "bắn"
 
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
@@ -2070,16 +2042,8 @@ msgstr "CHẾT MÁY"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "FLANK"
-msgstr "XIÊN"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "cánh tà"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "pháo sáng"
+msgid "flank"
+msgstr "xiên"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2102,12 +2066,8 @@ msgid "Flight"
 msgstr "Chuyến bay"
 
 #: src/components/GameCanvas.tsx
-msgid "FLIGHT CORE FAILED"
-msgstr "LÕI BAY BỊ LỖI"
-
-#: src/components/SettingsDialog.tsx
-msgid "Flight hints"
-msgstr "Gợi ý bay"
+msgid "Flight core failed"
+msgstr "Lõi bay bị lỗi"
 
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
@@ -2122,7 +2082,6 @@ msgid "Flown"
 msgstr "Đã bay"
 
 #: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "Bay"
 
@@ -2131,8 +2090,24 @@ msgid "Fly again"
 msgstr "Bay lại"
 
 #: src/components/GameCanvas.tsx
-msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "Bám kim hạ xuống: 1200' ở 3NM, 800' ở 2NM, 400' ở 1NM"
+msgid "Fly down"
+msgstr "Bay xuống"
+
+#: src/components/GameCanvas.tsx
+msgid "fly left"
+msgstr "bay sang trái"
+
+#: src/components/GameCanvas.tsx
+msgid "fly right"
+msgstr "bay sang phải"
+
+#: src/components/GameCanvas.tsx
+msgid "Fly up"
+msgstr "Bay lên"
+
+#: src/components/GameCanvas.tsx
+msgid "fly your needles"
+msgstr "bay theo kim"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2153,6 +2128,7 @@ msgid "Framerate counter"
 msgstr "Bộ đếm tốc độ khung hình"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
 msgstr "Bay tự do"
@@ -2209,9 +2185,9 @@ msgstr "Cần tiếp nhiên liệu"
 msgid "Fuel tank"
 msgstr "Thùng nhiên liệu"
 
-#: src/components/GameCanvas.tsx
-msgid "full afterburner"
-msgstr "đốt sau tối đa"
+#: src/components/MissionSetup.tsx
+msgid "Fuel tanks"
+msgstr "Thùng nhiên liệu"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2227,24 +2203,12 @@ msgid "Game"
 msgstr "Trò chơi"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "Càng"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "CÀNG"
 
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Chung"
-
-#: src/components/GameCanvas.tsx
-msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "Đường trượt đã hiện: bắt đầu hạ, 800' ở 2NM, 400' ở 1NM, 200' ở ½NM"
-
-#: src/components/GameCanvas.tsx
-msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "Bay vòng lại: hết ga, thu phanh gió, cánh bằng, leo theo hướng {heading} lên 600'"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2254,6 +2218,11 @@ msgstr "Quay lại"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Đến diễn đàn"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2303,10 +2272,6 @@ msgstr "Chỉ pháo"
 msgid "Guns only"
 msgstr "Chỉ pháo"
 
-#: src/components/GameCanvas.tsx
-msgid "Hand off stick; press {key} to salute and launch"
-msgstr "Buông tay khỏi cần lái; bấm {key} để chào và phóng"
-
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Tăng tốc đồ họa phần cứng đang tắt — kiểm tra cài đặt trình duyệt hoặc trình điều khiển đồ họa."
@@ -2323,6 +2288,18 @@ msgstr "Đầu"
 msgid "Head tracking"
 msgstr "Theo dõi đầu"
 
+#: src/components/GameCanvas.tsx
+msgid "Head tracking cancelled"
+msgstr "Đã hủy theo dõi đầu"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed"
+msgstr "Theo dõi đầu thất bại"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed: {error}"
+msgstr "Theo dõi đầu thất bại: {error}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Đặt hướng mũi sang trái"
@@ -2338,6 +2315,16 @@ msgstr "Mã hex"
 #: src/components/SettingsDialog.tsx
 msgid "High"
 msgstr "Cao"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "Cao"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb tail"
+msgid "high drag"
+msgstr "lực cản cao"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -2357,10 +2344,6 @@ msgid "Home"
 msgstr "Trang chủ"
 
 #: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "Móc"
-
-#: src/components/GameCanvas.tsx
 msgid "HOOK"
 msgstr "MÓC"
 
@@ -2369,17 +2352,13 @@ msgid "Hook bypass"
 msgstr "Bỏ qua móc"
 
 #: src/components/GameCanvas.tsx
-msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "Đã móc máy phóng: tăng ga lên {power}, đảo hết hành trình cần lái"
+msgctxt "aspect"
+msgid "hot"
+msgstr "đối đầu"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
 msgstr "Nóng"
-
-#: src/components/GameCanvas.tsx
-msgctxt "aspect"
-msgid "HOT"
-msgstr "ĐỐI ĐẦU"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD altitude source"
@@ -2388,10 +2367,6 @@ msgstr "Nguồn độ cao HUD"
 #: src/components/SettingsDialog.tsx
 msgid "HUD declutter"
 msgstr "Đơn giản hóa HUD"
-
-#: src/components/GameCanvas.tsx
-msgid "HUD needles: hold glideslope and centreline"
-msgstr "Kim HUD: giữ đường trượt và trục tim"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
@@ -2424,17 +2399,32 @@ msgstr "Nhập"
 msgid "In air"
 msgstr "Trên không"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "Ở gần"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "Trên đường bám cuối"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "Ở giữa"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "Ở dây hãm"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Bao gồm người dùng ẩn danh"
 
-#: src/components/GameCanvas.tsx
-msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "Đoạn vào: trên đường băng, {heading}, 800', 350 knot"
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Tăng tầm ra-đa"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2508,8 +2498,8 @@ msgid "Jettison tanks"
 msgstr "Vứt thùng dầu"
 
 #: src/components/GameCanvas.tsx
-msgid "JETTISON: GEAR"
-msgstr "VỨT: CÀNG ĐÁP"
+msgid "Jettison: gear"
+msgstr "Vứt: càng đáp"
 
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2522,8 +2512,8 @@ msgid "Join server"
 msgstr "Tham gia máy chủ"
 
 #: src/components/GameCanvas.tsx
-msgid "JOINED"
-msgstr "ĐÃ THAM GIA"
+msgid "joined"
+msgstr "đã tham gia"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -2534,6 +2524,7 @@ msgstr "Đối đầu"
 msgid "Joust — 1v1, first kill wins"
 msgstr "Đấu tay đôi — 1v1, ai bắn hạ trước sẽ thắng"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
 msgstr "Đấu tay đôi đấu với bot"
@@ -2563,8 +2554,8 @@ msgid "Keys"
 msgstr "Phím"
 
 #: src/components/GameCanvas.tsx
-msgid "KILL"
-msgstr "BẮN HẠ"
+msgid "Kill"
+msgstr "Bắn hạ"
 
 #: src/components/MatchLog.tsx
 msgid "Killed"
@@ -2601,16 +2592,12 @@ msgid "Large"
 msgstr "Lớn"
 
 #: src/components/GameCanvas.tsx
-msgid "LATE"
-msgstr "MUỘN"
+msgid "late"
+msgstr "muộn"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
 msgstr "Phóng (máy phóng)"
-
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "phóng / mục tiêu"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
@@ -2626,15 +2613,11 @@ msgstr "Rời máy chủ"
 
 #: src/components/GameCanvas.tsx
 msgid "left"
-msgstr "trái"
+msgstr "đã rời đi"
 
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Đã rời"
-
-#: src/components/GameCanvas.tsx
-msgid "LEFT"
-msgstr "ĐÃ RỜI ĐI"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2653,17 +2636,9 @@ msgstr "Chỉ chữ cái, chữ số, dấu gạch nối và dấu gạch dướ
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Chỉ chữ cái, chữ số, dấu cách, dấu gạch nối và dấu gạch chéo"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "GIỮ 1200, THẢ CÀNG"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Sáng"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "đèn"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2676,6 +2651,36 @@ msgstr "ĐÈN"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "Kiểm tra đèn"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "Hơi lệch trái"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "Hơi lệch phải"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "Lệch trái"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "Lệch phải"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "Lệch trái nhiều"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "Lệch phải nhiều"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2696,9 +2701,13 @@ msgstr "Tải phần khác biệt"
 msgid "Load more"
 msgstr "Tải thêm"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING"
-msgstr "ĐANG TẢI"
+#: src/components/Loading.tsx
+msgid "Loading"
+msgstr "Đang tải"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Đang tải {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2708,10 +2717,6 @@ msgstr "Đang tải máy bay"
 msgid "Loading content…"
 msgstr "Đang tải nội dung…"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING FAILED"
-msgstr "TẢI THẤT BẠI"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
 msgstr "Đang tải mục"
@@ -2719,6 +2724,10 @@ msgstr "Đang tải mục"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item details"
 msgstr "Đang tải chi tiết mục"
+
+#: src/components/Multiplayer.tsx
+msgid "Loading your account…"
+msgstr "Đang tải tài khoản của bạn…"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 #: src/components/Feedback.tsx
@@ -2778,6 +2787,11 @@ msgstr "Nhìn lên"
 msgid "Low"
 msgstr "Thấp"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "Thấp"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2812,10 +2826,6 @@ msgstr "Quản lý danh mục"
 msgid "Manual"
 msgstr "Thủ công"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "bản đồ"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Bản đồ"
@@ -2825,13 +2835,21 @@ msgstr "Bản đồ"
 msgid "Mark all as read"
 msgstr "Đánh dấu tất cả là đã đọc"
 
+#: src/components/GameCanvas.tsx
+msgid "Marshal on the {radial}, {range}, angels {angels}"
+msgstr "Chờ ở phương vị {radial}, {range}, {angels} nghìn"
+
+#: src/components/GameCanvas.tsx
+msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
+msgstr "Marshal, phương vị {radial} cách {range} hải lý, {angels} nghìn, nhiên liệu {state}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
 msgstr "Công tắc vũ khí chính"
 
 #: src/components/GameCanvas.tsx
-msgid "MASTER ARM SAFE"
-msgstr "VŨ KHÍ CHÍNH AN TOÀN"
+msgid "Master arm safe"
+msgstr "Vũ khí chính an toàn"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -2870,10 +2888,6 @@ msgstr "Trung bình"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Thành viên"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "trình đơn"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2928,21 +2942,21 @@ msgstr "Bản đồ đảo san hô Midway — hình ảnh chứa dữ liệu <0>
 msgid "Midway Island"
 msgstr "Đảo Midway"
 
-#: src/components/GameCanvas.tsx
-msgid "military power"
-msgstr "lực đẩy quân sự"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Minimum length"
 msgstr "Độ dài tối thiểu"
 
 #: src/components/GameCanvas.tsx
-msgid "MISSILE"
-msgstr "TÊN LỬA"
+msgid "Missile"
+msgstr "Tên lửa"
 
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "Mô hình tên lửa <0>“AIM-120C AMRAAM”</0> của <1>Pippa</1> (Sketchfab), được cấp phép theo <2>CC BY 4.0</2>. Đã chỉnh sửa: chia lại tỷ lệ, định hướng lại và căn giữa để lắp đặt."
+
+#: src/components/MissionSetup.tsx
+msgid "Missiles"
+msgstr "Tên lửa"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -2983,6 +2997,7 @@ msgid "More actions"
 msgstr "Hành động khác"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Tùy chọn khác"
 
@@ -3010,13 +3025,10 @@ msgstr "Đang chuyển đến {0}"
 msgid "Multiplayer needs WebTransport, which this browser does not support yet."
 msgstr "Chế độ nhiều người chơi cần WebTransport, trình duyệt này chưa hỗ trợ."
 
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "Mutual kill"
 msgstr "Cùng bắn hạ nhau"
-
-#: src/components/GameCanvas.tsx
-msgid "MUTUAL KILL"
-msgstr "CÙNG BẮN HẠ NHAU"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -3047,6 +3059,10 @@ msgstr "XUỐNG"
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Network error"
 msgstr "Lỗi mạng"
+
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Không bao giờ vượt quá (Vne)"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
@@ -3122,6 +3138,11 @@ msgstr "Chưa có chuyến bay nào"
 msgid "No games yet"
 msgstr "Chưa có trò chơi"
 
+#: src/components/GameCanvas.tsx
+#: src/components/MatchLog.tsx
+msgid "No grade"
+msgstr "Không xếp loại"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "No groups available"
 msgstr "Không có nhóm nào"
@@ -3157,12 +3178,12 @@ msgid "No results found"
 msgstr "Không tìm thấy kết quả"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TANKS"
-msgstr "KHÔNG CÓ THÙNG"
+msgid "No tanks"
+msgstr "Không có thùng"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TARGET"
-msgstr "KHÔNG CÓ MỤC TIÊU"
+msgid "No target"
+msgstr "Không có mục tiêu"
 
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "No time zone found."
@@ -3185,18 +3206,13 @@ msgid "No views"
 msgstr "Không có lượt xem"
 
 #: src/components/GameCanvas.tsx
-msgid "NO WEAPON IN FLIGHT"
-msgstr "KHÔNG CÓ VŨ KHÍ ĐANG BAY"
+msgid "No weapon in flight"
+msgstr "Không có vũ khí đang bay"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
 msgstr "Không có máy chủ thế giới."
-
-#: src/components/GameCanvas.tsx
-#: src/components/MatchLog.tsx
-msgid "NO-GRADE"
-msgstr "KHÔNG XẾP LOẠI"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3295,10 +3311,6 @@ msgstr "Số"
 msgid "Ocean detail"
 msgstr "Chi tiết đại dương"
 
-#: src/components/GameCanvas.tsx
-msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "Rời máy phóng: buông tay khỏi cần lái, để máy bay ngóc mũi 12°"
-
 #: src/components/ServerList.tsx
 msgid "offline"
 msgstr "ngoại tuyến"
@@ -3310,12 +3322,14 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/GameCanvas.tsx
-msgid "On catapult: extend launch bar to hook up"
-msgstr "Trên máy phóng: hạ thanh phóng để móc vào"
+msgctxt "needle"
+msgid "on"
+msgstr "ở giữa"
 
 #: src/components/GameCanvas.tsx
-msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "Trên đường băng: cánh tà nửa, tăng ga lên lực đẩy quân sự, nhả phanh"
+msgctxt "needle"
+msgid "On"
+msgstr "Ở giữa"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -3376,6 +3390,7 @@ msgid "Orange"
 msgstr "Cam"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
+#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "Khác"
 
@@ -3387,6 +3402,11 @@ msgstr "Khác"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "Vượt giới hạn G"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "Tự hủy hạ cánh"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -3462,8 +3482,8 @@ msgid "pilot"
 msgstr "phi công"
 
 #: src/components/GameCanvas.tsx
-msgid "PILOT DOWN"
-msgstr "PHI CÔNG TỬ TRẬN"
+msgid "Pilot down"
+msgstr "Phi công tử trận"
 
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
@@ -3473,10 +3493,6 @@ msgstr "Phi công thiệt mạng"
 msgctxt "colour"
 msgid "Pink"
 msgstr "Hồng"
-
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "chúc ngóc"
 
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
@@ -3491,12 +3507,8 @@ msgid "Pitch up"
 msgstr "Ngóc lên"
 
 #: src/components/GameCanvas.tsx
-msgid "PLATFORM"
-msgstr "BỆ"
-
-#: src/components/GameCanvas.tsx
-msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "Platform: 2000 FPM, bay bằng ở 1200'"
+msgid "Platform"
+msgstr "Bệ"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3537,14 +3549,6 @@ msgctxt "flight start"
 msgid "Position"
 msgstr "Vị trí"
 
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "Đã lên độ cao: thu càng; qua 250 knot cánh tà AUTO"
-
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "Đã lên độ cao: cầm cần lái, thu càng, cánh tà AUTO"
-
 #: src/components/Feedback.tsx
 msgid "Post feedback"
 msgstr "Đăng góp ý"
@@ -3558,8 +3562,8 @@ msgid "Posts and comments"
 msgstr "Bài viết và bình luận"
 
 #: src/components/GameCanvas.tsx
-msgid "PRESS {key} TO LAUNCH"
-msgstr "NHẤN {key} ĐỂ CẤT CÁNH"
+msgid "Press {key} to launch"
+msgstr "Nhấn {key} để cất cánh"
 
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
@@ -3626,10 +3630,6 @@ msgid "Push notification"
 msgstr "Thông báo đẩy"
 
 #: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "GIỜ TIẾP CẬN"
-
-#: src/components/GameCanvas.tsx
 msgid "R ENG"
 msgstr "ĐC PHẢI"
 
@@ -3646,8 +3646,21 @@ msgid "R GEAR"
 msgstr "CÀNG PHẢI"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Dải quét ra-đa"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Chế độ ra-đa (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Ra-đa im lặng"
+
+#: src/components/GameCanvas.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Vô tuyến"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3679,8 +3692,8 @@ msgid "Ready"
 msgstr "Sẵn sàng"
 
 #: src/components/GameCanvas.tsx
-msgid "REARMED"
-msgstr "ĐÃ NẠP LẠI VŨ KHÍ"
+msgid "Rearmed"
+msgstr "Đã nạp lại vũ khí"
 
 #: src/components/MissionSetup.tsx
 msgid "Recent"
@@ -3720,8 +3733,8 @@ msgid "Red"
 msgstr "Đỏ"
 
 #: src/components/GameCanvas.tsx
-msgid "RED {score}"
-msgstr "ĐỎ {score}"
+msgid "Red {score}"
+msgstr "Đỏ {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Red bots"
@@ -3736,7 +3749,7 @@ msgstr "Đang chuyển hướng đến đăng nhập."
 msgid "Reduce interest"
 msgstr "Giảm sự quan tâm"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Tham chiếu"
 
@@ -3745,8 +3758,8 @@ msgid "Refresh"
 msgstr "Làm mới"
 
 #: src/components/GameCanvas.tsx
-msgid "REJOINING"
-msgstr "ĐANG VỀ ĐỘI HÌNH"
+msgid "Rejoining"
+msgstr "Đang về đội hình"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -3760,6 +3773,10 @@ msgstr "Tương đối (5m, 3h, 2d)"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
 msgstr "Tương đối trong vòng 24 giờ, ngoài ra dùng tuyệt đối"
+
+#: src/components/SettingsDialog.tsx
+msgid "Release weapon"
+msgstr "Thả vũ khí"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3896,7 +3913,7 @@ msgstr "Đầu hàng trận đấu?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Đổi kích thước thanh bên"
 
 #: src/components/SettingsDialog.tsx
 msgid "Resolution"
@@ -3934,14 +3951,6 @@ msgstr "Thu hồi quyền truy cập"
 msgid "Revoke RSS access?"
 msgstr "Thu hồi quyền truy cập RSS?"
 
-#: src/components/GameCanvas.tsx
-msgid "right"
-msgstr "phải"
-
-#: src/components/GameCanvas.tsx
-msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "Động cơ phải ở ga nhỏ nhất: ENG CRANK L, cần ga trái về IDLE ở 15% N2"
-
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
@@ -3951,10 +3960,6 @@ msgstr "Cánh phải"
 msgid "Right wingtip"
 msgstr "Đầu cánh phải"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "lăn"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Lăn"
@@ -3962,14 +3967,6 @@ msgstr "Lăn"
 #: src/components/SettingsDialog.tsx
 msgid "Roll left"
 msgstr "Lăn trái"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Cân bằng vào downwind: {heading}, ngang tàu 1NM"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "Cân bằng vào downwind: {heading}, 800', ngang đường băng 1 NM"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3994,8 +3991,8 @@ msgid "RSS feed"
 msgstr "Feed RSS"
 
 #: src/components/GameCanvas.tsx
-msgid "RUN UP ENGINE"
-msgstr "HẾT CÔNG SUẤT"
+msgid "Run up engine"
+msgstr "Hết công suất"
 
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
@@ -4019,9 +4016,9 @@ msgstr "Thứ bảy"
 msgid "Save"
 msgstr "Lưu"
 
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Mực nước biển"
+#: src/components/GameCanvas.tsx
+msgid "say needles"
+msgstr "báo kim"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4073,8 +4070,8 @@ msgid "Searching..."
 msgstr "Đang tìm kiếm..."
 
 #: src/components/GameCanvas.tsx
-msgid "SEAT SAFE"
-msgstr "GHẾ ĐÃ KHÓA AN TOÀN"
+msgid "Seat safe"
+msgstr "Ghế đã khóa an toàn"
 
 #: src/components/SettingsDialog.tsx
 msgid "Secure left engine"
@@ -4100,6 +4097,10 @@ msgstr "Chọn một người dùng, nhóm hoặc quy tắc khác để cấp qu
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select access rule"
 msgstr "Chọn quy tắc truy cập"
+
+#: src/components/SettingsDialog.tsx
+msgid "Select air-to-ground weapon"
+msgstr "Chọn vũ khí không đối đất"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select group"
@@ -4201,8 +4202,8 @@ msgid "Server shut down"
 msgstr "Máy chủ đã tắt"
 
 #: src/components/GameCanvas.tsx
-msgid "SESSION ENDED"
-msgstr "PHIÊN ĐÃ KẾT THÚC"
+msgid "Session ended"
+msgstr "Phiên đã kết thúc"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Session expired. Please log in again."
@@ -4226,6 +4227,21 @@ msgstr "Đặt điểm xuất phát và điểm đến"
 msgid "Settings"
 msgstr "Cài đặt"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "Bị tụt"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "Hơi bị tụt"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "Bị tụt nhiều"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "Bóng đổ"
@@ -4237,8 +4253,8 @@ msgid "Share"
 msgstr "Chia sẻ"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Tàu ngang mạn: nghiêng 27-30°, bắt đầu hạ ở 200-300 FPM"
+msgid "Shot down"
+msgstr "Bị bắn hạ"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4278,15 +4294,15 @@ msgid "Silence gear tone"
 msgstr "Tắt âm báo càng đáp"
 
 #: src/components/GameCanvas.tsx
-msgid "SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}"
-msgstr "MỘT NHÓM BRAA {bearing}/{range}, {altitude} NGHÌN, {aspect}"
+msgid "Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}"
+msgstr "Một nhóm BRAA {bearing}/{range}, {altitude} nghìn, {aspect}"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Chỉ một dòng văn bản"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Lấy độ cao tốt nhất một động cơ (Vyse, buồng đốt tăng lực)"
 
@@ -4294,6 +4310,11 @@ msgstr "Lấy độ cao tốt nhất một động cơ (Vyse, buồng đốt tă
 msgctxt "colour"
 msgid "Slate"
 msgstr "Xám đá phiến"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "Chậm"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4307,10 +4328,6 @@ msgstr "Chậm lại còn {rate}"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
 msgstr "Nhỏ"
-
-#: src/components/GameCanvas.tsx
-msgid "Some bound controls are not on this stick: check Settings, Joystick"
-msgstr "Một số điều khiển đã gán không có trên cần này: xem Cài đặt, Cần điều khiển"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Sort"
@@ -4332,10 +4349,6 @@ msgstr "Rộng rãi"
 msgid "SPD BK"
 msgstr "PH.TĐ"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "phanh tốc độ"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4345,29 +4358,30 @@ msgstr "Phanh tốc độ"
 msgid "Speed up time"
 msgstr "Tăng tốc thời gian"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Tốc độ theo KCAS, dưới dạng khoảng từ nhẹ (nhiên liệu tối thiểu, không mang tải ngoài) đến nặng (trọng lượng tối đa). Dữ liệu thu được bằng thực nghiệm trong trò chơi. Mọi khác biệt so với máy bay thật phản ánh sai số của mô hình bay của trình mô phỏng."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Tốc độ theo KCAS. Dữ liệu thu được bằng thực nghiệm trong trò chơi. Mọi khác biệt so với máy bay thật phản ánh sai số của mô hình bay của trình mô phỏng."
+
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "Spent"
+msgstr "Cạn kiệt"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Chia"
 
 #: src/components/GameCanvas.tsx
-msgid "SPREAD WINGS"
-msgstr "MỞ CÁNH"
+msgid "Spread wings"
+msgstr "Mở cánh"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Thất tốc, cấu hình sạch (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Thất tốc, cấu hình hạ cánh (Vs0)"
-
-#: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Mạn phải: giữ 800'; break khi qua mũi tàu"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4377,11 +4391,11 @@ msgstr "Bắt đầu"
 msgid "Start the discussion by adding the first comment."
 msgstr "Bắt đầu thảo luận bằng cách thêm bình luận đầu tiên."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Lấy độ cao dốc nhất (Vx, 100% lực đẩy)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Lấy độ cao dốc nhất (Vx, buồng đốt tăng lực)"
 
@@ -4425,6 +4439,10 @@ msgstr "Chủ nhật"
 msgid "Superhuman"
 msgstr "Siêu phàm"
 
+#: src/components/GameCanvas.tsx
+msgid "switch approach, button {button}"
+msgstr "chuyển sang tiếp cận, nút {button}"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
 msgstr "Chuyển sang chế độ xem 1-9"
@@ -4444,8 +4462,8 @@ msgid "Systems"
 msgstr "Hệ thống"
 
 #: src/components/GameCanvas.tsx
-msgid "TACTICAL MAP"
-msgstr "BẢN ĐỒ CHIẾN THUẬT"
+msgid "Tactical map"
+msgstr "Bản đồ chiến thuật"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Tag already exists"
@@ -4465,12 +4483,8 @@ msgid "Takeoff and landing"
 msgstr "Cất cánh và hạ cánh"
 
 #: src/components/GameCanvas.tsx
-msgid "TALLY"
-msgstr "ĐÃ THẤY ĐỊCH"
-
-#: src/components/MissionSetup.tsx
-msgid "Task"
-msgstr "Nhiệm vụ"
+msgid "Tally"
+msgstr "Đã thấy địch"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -4478,12 +4492,9 @@ msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Team"
 msgstr "Đội"
-
-#: src/components/GameCanvas.tsx
-msgid "TEAM"
-msgstr "ĐỘI"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -4521,14 +4532,6 @@ msgstr "Không thể gửi. Tệp có thể quá lớn, hoặc kết nối của
 msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Quá lớn để tải lên. Hãy xóa hoặc thu nhỏ tệp rồi thử lại."
 
-#: src/components/GameCanvas.tsx
-msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "45: 325-375', vào đường bám cuối, {heading}, dùng ga bám ball"
-
-#: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90: 450', 500 FPM"
-
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
 msgstr "Máy ảnh đang được sử dụng"
@@ -4536,6 +4539,14 @@ msgstr "Máy ảnh đang được sử dụng"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Yêu cầu máy ảnh không được trả lời"
+
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Quá trình tải xuống đã dừng"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Mô hình bay không khởi động được: {detail}"
 
 #: src/routes/index.tsx
 #: src/routes/log.tsx
@@ -4602,10 +4613,6 @@ msgstr "Máy này có thể quá chậm để bay mượt mà."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Thao tác này sẽ xóa vĩnh viễn trận đấu và cuộc trò chuyện của nó. Không thể hoàn tác thao tác này."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "ga"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Ga"
@@ -4622,13 +4629,9 @@ msgstr "Tăng ga"
 msgid "Thursday"
 msgstr "Thứ năm"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Tốc độ vòng lượn duy trì gắt nhất"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "thời gian"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4678,16 +4681,13 @@ msgid "Too many requests to the world server"
 msgstr "Quá nhiều yêu cầu tới máy chủ thế giới"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Hàng đầu"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Cấp cao nhất"
-
-#: src/components/GameCanvas.tsx
-msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "Chạm bánh: ga về nhỏ nhất; ngóc mũi 10° hãm khí động, hạ mũi ở 100 knot, phanh"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4698,16 +4698,8 @@ msgid "Travelling"
 msgstr "Đang di chuyển"
 
 #: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "trim"
-
-#: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
 msgstr "TRIM {pitch} {roll}"
-
-#: src/components/GameCanvas.tsx
-msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "Trim cho đèn hổ phách bên HUD sáng (8.1° AOA), dùng ga giữ độ cao"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4861,10 +4853,6 @@ msgstr "Tải lên"
 msgid "Upload progress"
 msgstr "Tiến trình tải lên"
 
-#: src/components/MissionSetup.tsx
-msgid "USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY"
-msgstr "Hoa Kỳ · Hawaii · Đảo Midway · Henderson Field · MDY · PMDY"
-
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Use your passkey"
 msgstr "Dùng mã khóa của bạn"
@@ -4896,9 +4884,29 @@ msgstr "Xác minh"
 msgid "Verify email address"
 msgstr "Xác minh địa chỉ email"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Thẳng đứng"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "Rất nhanh"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "Rất cao"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "Rất thấp"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "Rất chậm"
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
@@ -4930,10 +4938,6 @@ msgstr "Xem và chỉnh sửa chi tiết mục"
 msgid "View controls"
 msgstr "Điều khiển xem"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "góc nhìn"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -4948,17 +4952,13 @@ msgid "Volumes"
 msgstr "Âm lượng"
 
 #: src/components/GameCanvas.tsx
-msgid "WAITING FOR OPPONENT"
-msgstr "ĐANG CHỜ ĐỐI THỦ"
+msgid "Waiting for opponent"
+msgstr "Đang chờ đối thủ"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Theo dõi"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Xem bot bay"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"
@@ -4970,25 +4970,18 @@ msgstr "Chỉ đã theo dõi"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "WAVE OFF"
-msgstr "BAY VÒNG LẠI"
+msgid "Wave off"
+msgstr "Bay vòng lại"
 
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "Wave-off: hết ga, thu phanh gió, cánh bằng, leo lên 1200', {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "Wave-off: hết ga, thu phanh gió, cánh bằng, leo, {heading}"
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "Được lệnh hủy hạ cánh: boong chưa trống"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Chúng tôi đã gửi mã xác minh đến <0>{0}</0>. Nhập mã bên dưới để xác minh địa chỉ email của bạn."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "vũ khí"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -4997,10 +4990,6 @@ msgstr "Nút mũ chọn vũ khí"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Góc nhìn vũ khí"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Tùy chọn góc nhìn vũ khí"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -5042,12 +5031,12 @@ msgid "WINGS"
 msgstr "CÁNH"
 
 #: src/components/GameCanvas.tsx
-msgid "WINGS LOCKED"
-msgstr "CÁNH ĐÃ KHÓA"
+msgid "Wings locked"
+msgstr "Cánh đã khóa"
 
 #: src/components/GameCanvas.tsx
-msgid "WINS"
-msgstr "THẮNG"
+msgid "wins"
+msgstr "thắng"
 
 #: src/components/MatchLog.tsx
 msgctxt "match end"
@@ -5062,10 +5051,6 @@ msgstr "Máy chủ thế giới"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Không thể kết nối máy chủ thế giới"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "đảo lái"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
@@ -5088,8 +5073,8 @@ msgid "Yes"
 msgstr "Có"
 
 #: src/components/GameCanvas.tsx
-msgid "YOU"
-msgstr "BẠN"
+msgid "You"
+msgstr "Bạn"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

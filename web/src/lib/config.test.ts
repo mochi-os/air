@@ -8,11 +8,26 @@ import { describe, expect, it } from 'vitest'
 import { KEY_DEFAULTS } from '../game/keys'
 import { FUEL, PRESETS, matches, normalize } from '../game/stores'
 import {
+  type MissionConfig,
   DEFAULT_CONFIG,
+  FRESH,
   SHARED,
+  answered,
+  arm,
+  fight_of,
+  rearm,
+  start_of,
   TAB_FIELDS,
+  CHATTER,
+  HOLD,
+  LEVELS,
+  PHANTOM,
+  assign,
   bindings,
+  caught,
+  detector,
   deviceDefaults,
+  slot,
   profileBindings,
   profileFor,
   reaches,
@@ -79,10 +94,10 @@ describe('seedStart', () => {
   })
 })
 
-// The config's shipped-key invariants (#116). `hints` was read at five sites in
-// the engine and shipped as a Settings switch while being absent from both the
-// MissionConfig interface and DEFAULT_CONFIG. Nothing caught it: the interface
-// carries a catch-all index signature, and engine.ts opens with @ts-nocheck.
+// The config's shipped-key invariants (#116): a key read by the engine and
+// shipped as a Settings switch was once absent from both the MissionConfig
+// interface and DEFAULT_CONFIG, and nothing caught it: the interface carries a
+// catch-all index signature, and engine.ts opens with @ts-nocheck.
 describe('DEFAULT_CONFIG', () => {
   it('no longer carries the Distance LOD switch (#3): distance stages and spotting dots are the same for every player', () => {
     expect(DEFAULT_CONFIG).not.toHaveProperty('lod')
@@ -94,18 +109,9 @@ describe('DEFAULT_CONFIG', () => {
     expect(DEFAULT_CONFIG.end).toBe('06')
   })
 
-  it('declares hints, defaulted ON', () => {
-    // A COMPILE-TIME assertion, and it needs to be: MissionConfig carries a
-    // catch-all index signature, so DEFAULT_CONFIG type-checks whether or not
-    // `hints` is declared, and vitest strips types rather than checking them.
-    // This binding only compiles if the interface narrows hints to boolean --
-    // `tsc -b`, which the build runs, is what enforces it.
-    const declared: boolean = DEFAULT_CONFIG.hints
-    expect(declared).toBe(true)
-
-    // Every consumer tests `cfg.hints !== false`, so ON is what the undeclared
-    // key already meant; the declaration must not quietly change it.
-    expect(DEFAULT_CONFIG.hints).toBe(true)
+  it('no longer carries the flight hints switch: the game coaches nothing', () => {
+    expect(DEFAULT_CONFIG).not.toHaveProperty('hints')
+    expect(TAB_FIELDS.general).not.toContain('hints')
   })
 
   it('holds no undefined value', () => {
@@ -141,8 +147,8 @@ describe('DEFAULT_CONFIG', () => {
 // button map was discarded (#120).
 describe('profileBindings', () => {
   // The standard gamepad, NOT the generic joystick: the generic profile carries
-  // a single default binding, so a partial-map assertion against it is vacuous -
-  // it passes whether or not the merge happens.
+  // the fewest default bindings, so a partial-map assertion against it is
+  // nearly vacuous.
   const defaults = deviceDefaults('pad', 'standard')
 
   it('refuses null maps that pass a typeof test', () => {
@@ -197,6 +203,12 @@ describe('profileBindings', () => {
     expect(
       profileBindings({ air: 'joystick', axes, buttons }, defaults)
     ).toEqual({ axes, buttons })
+  })
+
+  it('brings back the holds a profile exported (#322)', () => {
+    const buttons = { ...defaults.buttons, acquire: '11:hold', 'radar.mode': '3,4:hold' }
+    const exported = JSON.parse(JSON.stringify({ air: 'joystick', version: 1, axes: defaults.axes, buttons }))
+    expect(profileBindings(exported, defaults)?.buttons).toEqual(buttons)
   })
 
   // A hand-written profile says "pitch": 1. Imported unchecked, the number
@@ -357,6 +369,13 @@ describe('reaches', () => {
     expect(reaches('-5+', 7)).toBe(true)
     expect(reaches('-5+', 6)).toBe(false)
   })
+  it("reads a button's hold as that button (#322)", () => {
+    expect(reaches('15:hold', 16)).toBe(true)
+    expect(reaches('15:hold', 15)).toBe(false)
+    expect(reaches('3,16:hold', 16)).toBe(false)
+    expect(unreachable({ axes: {}, buttons: { acquire: '11:hold', fire: '7' } }, 4, 11)).toBe('acquire')
+  })
+
   it('still treats a plain index as a single axis', () => {
     expect(reaches('5', 6)).toBe(true) // ...which "5+" would refuse
   })
@@ -395,7 +414,13 @@ describe('bindings', () => {
       'utf8'
     )
     expect(settings).toMatch(/\.\.\.bindings\(saved\?\.axes\)/)
-    expect(settings).toMatch(/= bindings\(saved\?\.buttons\)/)
+    expect(settings).toMatch(/= bindings\(saved\?\.buttons, true\)/)
+  })
+
+  it("keeps a button's hold in a button map, and nowhere else (#322)", () => {
+    expect(bindings({ acquire: '15:hold', look: '15', both: '3,15:hold', spaced: ' 16 :hold' }, true)).toEqual({ acquire: '15:hold', look: '15', both: '3,15:hold', spaced: '16:hold' })
+    expect(bindings({ acquire: '15:hold', a: '-5', b: '5+', c: '15:held', d: ':hold' }, true)).toEqual({ acquire: '15:hold' }) // a button has no sense and no wheel half
+    expect(bindings({ pitch: '1:hold' })).toEqual({}) // an axis has no hold
   })
 
   it('drops what is not a binding', () => {
@@ -416,6 +441,98 @@ describe('bindings', () => {
   })
 })
 
+// A stick button's click and its hold (#322): "15" names the press, or the
+// click once a hold is bound to the button, and "15:hold" the hold.
+describe("a stick button's click and hold", () => {
+  it('reads a binding part as its button and whether it is the hold, none for an empty part', () => {
+    expect(slot('15')).toEqual({ index: 15, hold: false })
+    expect(slot(' 15:hold ')).toEqual({ index: 15, hold: true })
+    expect(slot('').index).toBeNaN() // never button 0
+    expect(slot(':hold').index).toBeNaN()
+  })
+
+  it('binds a click and a hold of one button to two controls, each taking its own slot from the rest', () => {
+    const base = { 'look.target': '15', gear: '7' }
+    expect(assign(base, 'acquire', '15:hold')).toEqual({ 'look.target': '15', gear: '7', acquire: '15:hold' })
+    expect(assign({ ...base, acquire: '15:hold' }, 'hook', '15')).toEqual({ 'look.target': '', gear: '7', acquire: '15:hold', hook: '15' })
+    expect(assign({ ...base, acquire: '15:hold' }, 'hook', '15:hold')).toEqual({ 'look.target': '15', gear: '7', acquire: '', hook: '15:hold' })
+    expect(assign({ chaff: '2,7', gear: '7' }, 'hook', '7')).toEqual({ chaff: '2', gear: '', hook: '7' }) // one button out of a list
+  })
+
+  it('takes a button a hold is bound to from the levels on it, and a level the holds on its button', () => {
+    expect(assign({ fire: '17', 'brake.wheel': '17' }, 'acquire', '17:hold')).toEqual({ fire: '', 'brake.wheel': '', acquire: '17:hold' })
+    expect(assign({ acquire: '17:hold', 'look.target': '17' }, 'fire', '17')).toEqual({ acquire: '', 'look.target': '', fire: '17' })
+    expect(assign({ acquire: '17:hold' }, 'fire', '17:hold')).toEqual({ acquire: '', fire: '17' }) // a level takes the press
+  })
+
+  it('leaves a control its partner on the button they share', () => {
+    expect(assign({ 'brake.wheel': '17' }, 'fire', '17')).toEqual({ 'brake.wheel': '17', fire: '17' })
+    expect(assign({ 'trim.down': '12', gear: '12' }, 'antenna.down', '12')).toEqual({ 'trim.down': '12', gear: '', 'antenna.down': '12' })
+    expect(assign({ 'antenna.up': '13' }, 'trim.up', '13')).toEqual({ 'antenna.up': '13', 'trim.up': '13' })
+  })
+
+  it('unbinds a control without touching the rest', () => {
+    expect(assign({ fire: '17', acquire: '15:hold' }, 'acquire', '')).toEqual({ fire: '17', acquire: '' })
+  })
+
+  it("is the Joystick tab's binding, and its Detect's: a press held past the hold time binds the hold, where the control takes one", () => {
+    expect(caught('acquire', 15, HOLD - 1)).toBe('15')
+    expect(caught('acquire', 15, HOLD)).toBe('15:hold')
+    expect(caught('fire', 17, 2000)).toBe('17') // a level takes no hold
+    for (const level of ['fire', 'release', 'brake.wheel', 'trim.up', 'look.up', 'zoom.in']) expect(LEVELS.has(level), level).toBe(true)
+    for (const press of ['acquire', 'radar.undesignate', 'look.target', 'radar.mode', 'radar.bars']) expect(LEVELS.has(press), press).toBe(false)
+    const settings = readFileSync(fileURLToPath(new URL('../components/SettingsDialog.tsx', import.meta.url)), 'utf8')
+    expect(settings).toContain('store(axes, assign(buttons, action, value))')
+    expect(settings).toContain('const read = detector(name, baseline.buttons)') // Detect reads the live stick through detector, whose own test is below
+    expect(settings).toMatch(/bind\.current = setButton\n[\s\S]*if \(found === undefined\) return\n\s*clearInterval\(timer\)\n\s*bind\.current\(name, found\)/) // and binds through the latest render's setter, not the one it began with
+    expect(settings).toContain('(p) => p?.id === padId && p.connected && p.axes.length >= 2') // off the stick the tab lists
+    expect(settings).toMatch(/\{!LEVELS\.has\(id\) && \(\n\s*<SelectItem value=\{`\$\{option\}:hold`\}>\n\s*<Trans>Button \{i\} hold<\/Trans>/) // a level's picker offers no hold
+  })
+
+  it("parts Detect's click from its hold at HOLD to the read, not at the 120 ms poll: a release just inside it is the click, a hold just past it the hold", () => {
+    // Read every 8 ms as the Joystick tab does, from a press at 3 ms.
+    const run = (action: string, up: number, baseline: boolean[] = [false, false, false]) => {
+      const read = detector(action, baseline)
+      for (let now = 0; now < 2000; now += 8) {
+        const found = read(now, [false, now >= 3 && now < up, false])
+        if (found !== undefined) return { found, now }
+      }
+      return undefined
+    }
+    const next = (t: number) => Math.ceil(t / 8) * 8 // the first read at or after t
+    expect(run('acquire', 3 + HOLD - 10)).toEqual({ found: '1', now: next(3 + HOLD - 10) }) // let go 10 ms short: the click, seen on the next read
+    expect(run('acquire', 3 + HOLD + 20)?.found).toBe('1:hold') // still down 20 ms past it: the hold
+    expect(run('acquire', 3 + HOLD + 20)!.now).toBe(next(next(3) + HOLD)) // and called on the first read HOLD after the read that saw the press
+    expect(run('fire', 3 + HOLD + 20)).toEqual({ found: '1', now: 8 }) // a level binds on the press
+    expect(run('acquire', 3 + HOLD + 20, [false, true, false])).toBeUndefined() // a button down when Detect began is not the one pressed
+  })
+
+  it("reads through the thumbwheel's bounce at every phase of its 8 ms poll: a hold that chatters on the press is the hold, and a button down when Detect began counts once let go past its phantom (#318)", () => {
+    const run = (down: (t: number) => boolean, phase: number, baseline = [false, false, false]) => {
+      const read = detector('acquire', baseline)
+      for (let now = phase; now < 2000; now += 8) {
+        const found = read(now, [false, down(now), false])
+        if (found !== undefined) return found
+      }
+      return undefined
+    }
+    // As recorded: the press chattering on 0-2, off 2-4, on 4-6, off 6-10 ms, then held, and let go.
+    const pressed = (until: number) => (t: number) => (t >= 0 && t < 2) || (t >= 4 && t < 6) || (t >= 10 && t < until)
+    for (let phase = -7; phase <= 0; phase++) {
+      expect(run(pressed(10 + HOLD + 100), phase), `held, read from ${phase} ms`).toBe('1:hold')
+      expect(run(pressed(186), phase), `clicked, read from ${phase} ms`).toBe('1')
+      expect(run((t) => t >= 0 && t < 12, phase), `tapped for 12 ms, read from ${phase} ms`).toBe('1') // let go inside CHATTER, and still up past it: a click
+    }
+    expect(CHATTER).toBeGreaterThan(10) // past the 10 ms the press chatters for
+    // Down when Detect began, let go at 50 with its phantom from 52 to 74, and pressed again at 300: that press is the one.
+    const again = (t: number) => t < 50 || (t >= 52 && t < 74) || t >= 300
+    for (let phase = -7; phase <= 0; phase++) expect(run(again, phase, [false, true, false]), `read from ${phase} ms`).toBe('1:hold')
+    const bounced = (t: number) => t < 50 || t >= 52 // let go for 2 ms: its release's bounce, never a press
+    for (let phase = -7; phase <= 0; phase++) expect(run(bounced, phase, [false, true, false]), `read from ${phase} ms`).toBeUndefined()
+    expect(PHANTOM).toBeGreaterThan(24) // past the 24 ms the phantom ends by
+  })
+})
+
 // The default keys put two controls on Enter and two on Space on purpose
 // (keys.test.ts pins which). A rebind took the chord from every other control
 // holding it, so putting Acquire target back on Enter after moving it away
@@ -426,13 +543,21 @@ describe('bindings', () => {
 // renamed control no longer is, and the new defaults could land on a chord the
 // player already used, so one key fired two controls.
 describe('settle', () => {
-  it("carries the padlock view's key to the weapon view, its None too, and drops the retired controls", () => {
+  it("carries the padlock view's key to the weapon view and drops the retired controls", () => {
     expect(settle({ 'view.padlock': 'KeyP' })).toMatchObject({ 'view.weapon': 'KeyP' })
     const freed = settle({ 'view.chase': 'Digit6', 'view.padlock': 'None' })
     expect(freed['view.weapon']).toBe('None') // 6 went to the chase view, and stays its alone
+    expect(settle({ 'view.padlock': 'None' })).toEqual({}) // a cleared padlock key is not the weapon view's: it keeps 6
     expect('view.padlock' in freed).toBe(false)
     expect('repeater' in settle({ repeater: 'KeyR' })).toBe(false)
     expect(settle({ 'view.padlock': 'KeyP', 'view.weapon': 'KeyK' })['view.weapon']).toBe('KeyK') // a binding of its own wins
+  })
+  // rebind wrote None on the control whose default the repeater took; with the
+  // repeater's key dropped, nothing holds that default any more.
+  it("gives a control back the default key a retired control had taken from it", () => {
+    expect(settle({ repeater: 'KeyK', altitude: 'None' })).toEqual({})
+    expect(settle({ repeater: 'KeyK', altitude: 'None', gear: 'KeyK' })).toEqual({ altitude: 'None', gear: 'KeyK' }) // another holds it now
+    expect(settle({ altitude: 'None' })).toEqual({ altitude: 'None' }) // a key the player cleared himself stays cleared
   })
   it('leaves a newer default unbound where the player holds its chord for another control', () => {
     const kept = settle({ dump: 'Shift+Digit1' })
@@ -440,12 +565,20 @@ describe('settle', () => {
     expect(kept.dump).toBe('Shift+Digit1')
     expect(settle({ dump: 'Shift+Digit1' })['option.hud']).toBeUndefined() // the other new defaults stay
   })
+  it('leaves the range keys unbound on a zoom the player saved on − or =, and the zoom on a Shift chord he holds (#329)', () => {
+    expect(settle({})).toEqual({}) // a player who never rebound the zoom takes −/= for the range and Shift for the zoom
+    expect(settle({ 'zoom.in': 'Equal', 'zoom.out': 'Minus' })).toEqual({ 'zoom.in': 'Equal', 'zoom.out': 'Minus', 'range.up': 'None', 'range.down': 'None' })
+    expect(settle({ 'zoom.out': 'Equal' })).toEqual({ 'zoom.out': 'Equal', 'range.down': 'None' }) // − stays the range's, Shift+= the zoom's
+    expect(settle({ 'view.reset': 'Shift+Equal', dump: 'Shift+Minus' })).toEqual({ 'view.reset': 'Shift+Equal', dump: 'Shift+Minus', 'zoom.in': 'None', 'zoom.out': 'None' })
+    expect(settle({ 'look.up': 'Shift+ArrowUp', gear: 'KeyI' })).toEqual({ 'look.up': 'Shift+ArrowUp', gear: 'KeyI', 'tdc.up': 'None', 'radar.bars': 'None' }) // the cursor keys and the bars (#324, #318)
+  })
   it('is laid on every config the engine takes, a visitor\'s cache included, as well as on a load', () => {
     const engine = readFileSync(fileURLToPath(new URL('../game/engine.ts', import.meta.url)), 'utf8')
     const sanitize = engine.slice(engine.indexOf('function sanitize_cfg(){'), engine.indexOf('\nlet dev_cursor'))
-    expect(engine).toContain("import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_succeed } from '../lib/config'") // earth.ts has a settle of its own
+    expect(engine).toContain("import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_succeed, slot as pad_slot, HOLD as PAD_HOLD, LEVELS as PAD_LEVELS, CHATTER as PAD_CHATTER, PHANTOM as PAD_PHANTOM } from '../lib/config'") // earth.ts has a settle of its own
     expect(sanitize).toContain('\n\tif(cfg.keys&&typeof cfg.keys==="object") cfg.keys=keys_settle(cfg.keys);')
     expect(sanitize).toContain('\n\tif(cfg.sticks&&typeof cfg.sticks==="object") cfg.sticks=sticks_succeed(cfg.sticks); }')
+    expect(sanitize).toContain('\n\tdelete cfg.vantage;') // the weapon view's camera choice, retired with its key (#315)
   })
   it("counts a key only of a control's own name, never one an object inherits", () => {
     expect(settle({ constructor: 'Shift+Digit1' } as Record<string, string>)['option.cockpit']).toBeUndefined()
@@ -455,6 +588,17 @@ describe('settle', () => {
     expect(settle({ pause: 'Space' })).toEqual({ pause: 'Space' })
     expect(settle({ gear: 'KeyH', hook: 'None' })).toEqual({ gear: 'KeyH', hook: 'None' })
     expect(settle({})).toEqual({})
+  })
+  // The weapon view's camera key (#315) retired with no successor: a layout
+  // saved with it loads with no binding of it, and the key it held goes back
+  // to a control rebind took it from.
+  it("drops the weapon view's camera key, and gives back a default it had taken", () => {
+    expect(settle({ 'option.weapon': 'KeyK' })).toEqual({})
+    expect(settle({ 'option.weapon': 'None', 'view.chase': 'Shift+Digit6' })).toEqual({ 'view.chase': 'Shift+Digit6' })
+    expect(settle({ 'option.weapon': 'KeyK', altitude: 'None' })).toEqual({}) // K is the altitude switch's again
+    expect(settle({ 'option.weapon': 'KeyK', altitude: 'None', gear: 'KeyK' })).toEqual({ altitude: 'None', gear: 'KeyK' })
+    expect(succeed({ pad: { axes: {}, buttons: { 'option.weapon': '4', fire: '0' } } }).pad.buttons).toEqual({ fire: '0' })
+    expect(profileBindings({ air: 'joystick', axes: {}, buttons: { 'option.weapon': 5, fire: 0 } }, { axes: {}, buttons: {} })?.buttons).toEqual({ fire: '0' })
   })
   it('carries a stick button on the display repeater to the HUD view, which steps its overlay', () => {
     const stick = { axes: { pitch: '1' }, buttons: { repeater: '4', fire: '0' } }
@@ -501,6 +645,15 @@ describe('rebind', () => {
     expect(moved.taken).toEqual(['hook'])
   })
 
+  it('takes the radio from the key that types its character, and from no other', () => {
+    const uk = rebind({}, 'chat', 'IntlBackslash', '\\') // the key left of Z on a UK board types \
+    expect([uk.keys.radio, uk.taken]).toEqual(['None', ['radio']])
+    expect(rebind({}, 'chat', 'Backslash', '#').taken).toEqual([]) // the # in the Backslash place leaves it
+    expect(rebind({}, 'chat', 'Shift+IntlBackslash', '|').taken).toEqual([])
+    expect(rebind({}, 'chat', 'Minus').taken).toEqual(['range.up']) // an AltGr chord the tab passes no character for
+    expect(rebind({}, 'chat', 'NumpadEnter', 'Enter').taken).toEqual([]) // a key's name is no character binding: acquire keeps Enter
+  })
+
   it('names every control it unbinds, both of a pair included', () => {
     const moved = rebind({}, 'hook', 'Space')
     expect(moved.keys.fire).toBe('None')
@@ -515,8 +668,10 @@ describe('rebind', () => {
       ),
       'utf8'
     )
-    expect(settings).toMatch(/= rebind\(overrides, arming, chord\)/)
-    expect(settings).toMatch(/\{ from: next\.taken, chord \}/)
+    expect(settings).toMatch(/= rebind\(overrides, arming, chord, typed\)/)
+    expect(settings).toMatch(/const typed =\n\s+e\.altKey \|\| e\.ctrlKey \|\| e\.metaKey \|\| e\.getModifierState\('AltGraph'\) \? undefined : e\.key\n/)
+    expect(settings).toMatch(/const told = next\.taken\.filter\(/) // all it took that the tab offers (keys.test.ts)
+    expect(settings).toMatch(/\{ from: told, chord \}/)
     expect(settings).toMatch(/formatList\(named\.map\(/)
   })
 
@@ -524,5 +679,72 @@ describe('rebind', () => {
     expect(rebind({ gear: 'KeyQ' }, 'gear', 'KeyG').keys).not.toHaveProperty(
       'gear'
     )
+  })
+})
+
+// Each start remembers the loadout it was last armed with (#293): a change of
+// start puts that start's in hand and keeps the one in hand for the start it
+// was armed for; a start never armed takes its preset.
+describe('the loadout each start keeps', () => {
+  it('starts a new player in free flight on the gun-only preset, with the dogfight on Fox 2 and BVR on Fox 3 to come', () => {
+    expect([DEFAULT_CONFIG.task, DEFAULT_CONFIG.armed, matches(DEFAULT_CONFIG.stores), DEFAULT_CONFIG.fuel]).toEqual(['free', 'free', 'gun', FUEL.gun])
+    expect(FRESH).toEqual({ free: 'gun', merge: 'fox2', bvr: 'fox3' })
+  })
+  it('names the start single player and a match arm for', () => {
+    expect([start_of({ task: 'free', duel: 'bvr' }), start_of({ task: 'joust', duel: 'merge' }), start_of({ task: 'joust', duel: 'bvr' })]).toEqual(['free', 'merge', 'bvr'])
+    expect(fight_of({ mode: 'joust', parameters: { start: 'bvr' } })).toBe('bvr')
+    expect([fight_of({ mode: 'joust', parameters: {} }), fight_of({ mode: 'furball', parameters: { start: 'bvr' } })]).toEqual(['merge', 'merge']) // a BVR joust's, any other the dogfight's
+    expect([fight_of({ mode: 'teams', parameters: { spaced: true } }), fight_of({ mode: 'teams', parameters: { spaced: false } })]).toEqual(['bvr', 'merge']) // anchored teams start beyond visual range, as the engine's joust_duel has it
+  })
+  it('puts a start\u2019s own loadout in hand and keeps the one it held, the presets for starts never armed', () => {
+    const mine = { 1: { fixture: 'rail', stores: ['9m'] } } as MissionConfig['stores']
+    const free = { ...DEFAULT_CONFIG, stores: mine, fuel: 4000, chaff: 7 }
+    const dogfight = arm(free, 'merge')
+    expect([dogfight.armed, matches(dogfight.stores), dogfight.fuel, dogfight.chaff]).toEqual(['merge', 'fox2', FUEL.fox2, null])
+    expect(dogfight.loadouts.free).toEqual({ stores: mine, fuel: 4000, chaff: 7 })
+    const bvr = arm({ ...dogfight, fuel: 5000 }, 'bvr')
+    expect([matches(bvr.stores), bvr.fuel]).toEqual(['fox3', FUEL.fox3])
+    expect(bvr.loadouts.merge?.fuel).toBe(5000) // the dogfight keeps what was set while it was in hand
+    const back = arm(bvr, 'free')
+    expect([back.stores, back.fuel, back.chaff]).toEqual([mine, 4000, 7])
+    expect(back.stores).not.toBe(bvr.loadouts.free?.stores) // a copy: an edit in hand leaves the kept one alone
+    expect(arm(back, 'free')).toBe(back) // armed for it already: nothing to do
+    expect(PRESETS.fox3).toEqual(structuredClone(PRESETS.fox3)) // the presets themselves untouched
+  })
+  it('arms a save from before #293 for its own task, keeping its loadout in hand', () => {
+    const legacy = { ...DEFAULT_CONFIG, task: 'joust' as const, duel: 'bvr' as const, stores: structuredClone(PRESETS.fox2), fuel: 7000, armed: undefined }
+    const same = arm(legacy, 'bvr')
+    expect([same.armed, matches(same.stores), same.fuel]).toEqual(['bvr', 'fox2', 7000])
+    const free = arm(legacy, 'free')
+    expect(free.loadouts.bvr).toEqual({ stores: PRESETS.fox2, fuel: 7000, chaff: null })
+  })
+  // A change of start puts its loadout in hand, once config/load has answered:
+  // an arm before it is an edit the load lays over the saved kept loadouts.
+  it('arms an editor’s start only once the config has loaded, and only when another start is in hand', () => {
+    const free = { ...DEFAULT_CONFIG, fuel: 4000 }
+    expect(rearm(free, false, 'merge')).toBeNull() // the cache or the defaults: nothing is written
+    const dogfight = rearm(free, true, 'merge')
+    expect(dogfight).toEqual(arm(free, 'merge'))
+    expect([dogfight?.armed, dogfight?.loadouts.free?.fuel]).toEqual(['merge', 4000])
+    expect(rearm(dogfight!, true, 'merge')).toBeNull() // in hand already: no edit, so the editor's effect settles
+    expect(rearm(free, true, 'free')).toBeNull()
+    const legacy = { ...DEFAULT_CONFIG, task: 'joust' as const, duel: 'bvr' as const, armed: undefined }
+    expect(rearm(legacy, false, 'bvr')).toBeNull()
+    expect(rearm(legacy, true, 'bvr')).toEqual({ ...legacy, armed: 'bvr' }) // a save from before #293 is marked for its own task once
+  })
+})
+
+// The recordings question (sharing) is asked beside each Fly until the player
+// has answered it: flying with it shown answers it as shown.
+describe('the recordings question', () => {
+  it('is answered as allowed by flying, and an answer already given stands', () => {
+    const unasked = { ...DEFAULT_CONFIG, sharing: undefined }
+    expect(answered(unasked)).toEqual({ ...unasked, sharing: true })
+    expect(unasked.sharing).toBeUndefined() // a new config, not an edit in place
+    const refused = { ...DEFAULT_CONFIG, sharing: false }
+    expect(answered(refused)).toBe(refused) // flying never turns a no into a yes
+    const allowed = { ...DEFAULT_CONFIG, sharing: true }
+    expect(answered(allowed)).toBe(allowed)
+    expect(answered(DEFAULT_CONFIG).sharing).toBe(true) // a new player's config holds no answer
   })
 })

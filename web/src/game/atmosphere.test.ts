@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -600,6 +601,26 @@ describe("the sea's reflection", () => {
     }
   })
 
+  it("bakes the sky the cockpit and the mirrors reflect as its own light, the dome's display undone through the curve", () => {
+    const bake = /fragmentShader:sky_mat\.fragmentShader\.replace\("([^"]+)","([^"]+)"\)/.exec(engine)
+    expect(bake).not.toBeNull()
+    const [, from, to] = bake!
+    // the dome's own shader writes what the bake replaces, once, and carries unshown()
+    const dome = engine.slice(engine.indexOf('const sky_mat = new THREE.ShaderMaterial('), engine.indexOf('const sky = new THREE.Mesh('))
+    expect(dome.split(from).length - 1).toBe(1)
+    expect(dome).toContain('`+SKY_SHOWN+`')
+    expect(to).toBe('gl_FragColor=vec4(unshown(col*u_blackout,u_exposure),1.0);')
+    // undoing the sRGB alone leaves the curve's saturation in the light: a dim
+    // clear sky (CIE D150 in linear sRGB) taken back that way comes out bluer
+    // than any daylight, through the curve as it went in
+    const sky = [0.073, 0.1, 0.167]
+    const srgb = (c: number) => (c < 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+    const display = shown(sky, 1.05), wrong = display.map(srgb), right = unshown(display, 1.05)
+    expect(wrong[0] / wrong[1]).toBeLessThan(0.66)
+    expect(wrong[2] / wrong[1]).toBeGreaterThan(1.85)
+    for (let i = 0; i < 3; i++) expect(right[i] / sky[i]).toBeCloseTo(1, 3)
+  })
+
   it('adds the sky to the water in linear light, not as displayed colours', () => {
     expect(engine).toMatch(
       /vec3 ray=reflect\(-V,N\), water=unshown\(body,u_exposure\), sky=unshown\(refl\*mix\(shade,1\.0,0\.25\),u_exposure\);/
@@ -724,13 +745,22 @@ describe("the sun's glint", () => {
     expect(engine).not.toMatch(/u_glint|glint\/\(1\.0\+0\.22\*glint\)/)
   })
 
+  // the ripples' texture as the engine bakes it
+  const detail = () => {
+    const THREE = { DataTexture: function (this: { image: { data: Uint8Array } }, data: Uint8Array) { this.image = { data } }, RGBAFormat: 0, RepeatWrapping: 0, LinearFilter: 0, LinearMipmapLinearFilter: 0 }
+    return (new Function('THREE', 'renderer', `${lift('build_water_detail')}\nreturn build_water_detail();`)(
+      THREE, { capabilities: { getMaxAnisotropy: () => 2 } }) as { image: { data: Uint8Array } }).image.data
+  }
+
+  it('bakes the ripples from their tables as a cosine or sine per wave per texel made them', () => {
+    // the digest of the texture made with Math.cos and Math.sin of each wave's phase at each texel
+    expect(createHash('sha256').update(detail()).digest('hex')).toBe('2988de75654a6ea6e9371350810ac65165e643169e787199f6c13c7e35b98576')
+  })
+
   it('scatters it into glitter without changing how much light there is', () => {
     // The ripples' variance is the baked texture's own, through the octave weights the slope uses.
     const baked = (() => {
-      const THREE = { DataTexture: function (this: { image: { data: Uint8Array } }, data: Uint8Array) { this.image = { data } }, RGBAFormat: 0, RepeatWrapping: 0, LinearFilter: 0, LinearMipmapLinearFilter: 0 }
-      const texture = new Function('THREE', 'renderer', `${lift('build_water_detail')}\nreturn build_water_detail();`)(
-        THREE, { capabilities: { getMaxAnisotropy: () => 2 } }) as { image: { data: Uint8Array } }
-      const data = texture.image.data, n = data.length / 4
+      const data = detail(), n = data.length / 4
       let sum = 0, square = 0
       for (let i = 0; i < n; i++)
         for (const k of [0, 1]) { const v = (data[i * 4 + k] / 255 - 0.5) * 2; sum += v; square += v * v }
@@ -761,8 +791,8 @@ describe("the sun's glint", () => {
         expect(Math.abs(sum / (n * n) - 1)).toBeLessThan(0.03)
       }
     }
-    // The bake alone is 3.4 s on an idle machine (512x512 texels of 204
-    // waves), so under a loaded full suite vitest's 5 s default is no margin.
+    // The glitter's sums take seconds, so under a loaded full suite vitest's
+    // 5 s default is no margin.
   }, 30000)
 })
 
@@ -867,7 +897,7 @@ describe("the sun's glare", () => {
   it('adds it in linear light, as the change it makes, over everything drawn', () => {
     expect(pass).toMatch(/vec3 col=frame\+shown\(base\+veil,u_exposure\)-shown\(base,u_exposure\);/)
     expect(pass).toMatch(/vec3 base=unshown\(frame,u_exposure\);/)
-    expect(engine).toMatch(/renderer\.render\(scene,cockpit_cam\); renderer\.autoClear=true;\n(?:\t\t[^\n]*\n)*\t\}\n\tglare_render\(\);\n\}/)   // every frame, last: after the cockpit pass and its own bookkeeping (the detailed cockpit's cost and its sun put back, #302)
+    expect(engine).toMatch(/renderer\.render\(scene,cockpit_cam\); renderer\.autoClear=true;\n(?:\t\t[^\n]*\n)*\t\}\n\tif\(!glare_off\) glare_render\(\);\n\}/)   // every frame, last: after the cockpit pass and its own bookkeeping (the detailed cockpit's cost and its sun put back, #302)
   })
 })
 

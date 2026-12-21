@@ -113,12 +113,12 @@ describe('an ejection in a match', () => {
     for (const [name, text] of [['the handle', chord], ['the eject case', seat], ['the kill case', block], ['the send', send], ['the respawn case', respawn]]) expect(text, name).not.toBe('')
     return new Function('steps', `let crash_t=0, ejected=false, canopy_gone=false, eject_flag=false, seat_armed=true, net_waiting=false, own_deaths=0, own_kills=0, end=null;
       let flare_flag=false, solo_flag=false, chaff_flag=false, missile_flag=false, fox3_flag=false, fox3_visual=false, extinguish_flag=false, onspeed_owed=false, reset_owed=false;
-      let own_killer="", own_wreck=0, cranked=false;
-      const ch="E", dev_parked=false, MULTIPLAYER=true, net={ slot:0, names:new Map([[0,'Alpha'],[1,'Bravo']]) };
+      let own_killer="", own_wreck=0, cranked=false, seat_lift=0, seat_aim=0;
+      const SEAT_START=1/3, ch="E", dev_parked=false, MULTIPLAYER=true, net={ slot:0, names:new Map([[0,'Alpha'],[1,'Bravo']]) };
       const key_of=()=>"E", lost=()=>crash_t>0, notice=()=>{}, translate=(t)=>t, audio_eject=()=>{};
       const remotes=new Map(), fallen=new Map(), explosion_at=()=>{}, feed=()=>{}, wreck_look=()=>({});
       const ownship={ group:{ visible:true }, msl:2 }, hmd={}, helmet={ fresh:()=>({}) };
-      const views_fresh=()=>{}, apply_own_state=()=>{}, arrival=(s)=>s, flight_push=()=>{}, latch=()=>{}, rearm_order=()=>{}, dispenser_fill=()=>{}, update_rails=()=>{}, systems_fresh=()=>{}, remote_magazine=()=>0;
+      const views_fresh=()=>{}, apply_own_state=()=>{}, arrival=(s)=>s, flight_push=()=>{}, latch=()=>{}, MAGAZINE=578, magazine=()=>6, stores_amraams=()=>[], loadout=()=>({}), regrant=()=>{}, remote_racks=()=>{}, rearm_order=()=>{}, dispenser_fill=()=>{}, update_rails=()=>{}, systems_fresh=()=>{}, remote_magazine=()=>0;
       const crash_ownship=(why,killer,intact=false,wreck=0)=>{ if(lost()) return; crash_t=3; end={ why, killer, intact, wreck }; };
       ${chord}
       const before=end, carried=[];
@@ -204,7 +204,7 @@ describe('an ejection in a match', () => {
       const THREE={ MathUtils:{ clamp:(v,a,b)=>Math.min(b,Math.max(a,v)) } }, STATE={ contact:0, touch:1, extension:5 };
       const out=[o.contact?0:-1, 1, 0, 0, 3, 1];   // the probe's contact; a touchdown, its sink, bank and kind (3, the deck); the gear down
       const ownship={ fwd:{ y:0 }, pos:{ x:0, z:0 }, speed:70, group:{ position:{ copy:()=>{} } } }, sim_time=0, datum=()=>({});
-      const flight_clear=()=>{}, carrier_fore_aft=()=>o.ramp?-140:0, crash_ownship=(why)=>crashes.push(why);
+      const flight_clear=()=>{}, mains_fore_aft=()=>o.ramp?-163:0, SHIP={ landing:{ ramp:-160.7 } }, crash_ownship=(why)=>crashes.push(why), touch_record=()=>{};
       ${abandoned}${verdict}
       const frame=()=>{ ${probe}
         if(out[STATE.touch]>0.5) verdict(out); };
@@ -236,7 +236,7 @@ describe('an ejection in a match', () => {
   function landed(o: { multiplayer: boolean; ejected: boolean; wire: boolean }) {
     for (const [name, text] of [['abandoned', abandoned], ['the trap', trap], ['the bolter', bolter]]) expect(text, name).not.toBe('')
     return new Function('o', `const MULTIPLAYER=o.multiplayer, ejected=o.ejected, ended=[], notices=[];
-      const pass_end=(why)=>ended.push(why), notice=(n)=>notices.push(n), translate=(t)=>t, grade_text=()=>"OK", recoach=()=>{}, hint=()=>{}, HINT={}, mission_start=()=>"case1", ship_downwind=()=>0;
+      const pass_end=(why)=>ended.push(why), notice=(n)=>notices.push(n), translate=(t)=>t, grade_text=()=>"OK", mission_start=()=>"case1";
       const ownship={ grounded:false, trapped:false, hookTarget:1, touch:{ deck:true, t:0 }, speed:70 }, sim_time=1, wire=o.wire?2:-1;
       let prev_wire=-1, prev_wow=true;
       ${abandoned}${trap}${bolter}
@@ -262,11 +262,11 @@ describe('an ejection in a match', () => {
     for (const [name, text] of [['abandoned', abandoned], ['the LSO watch', watch]]) expect(text, name).not.toBe('')
     const steps = [{ along: 900, dev: 0 }, { along: 600, dev: 0 }, { along: 400, dev: o.low ? -1 : 0 }, { along: -100, dev: o.low ? -1 : 0 }]
     return new Function('o', 'steps', `const MULTIPLAYER=o.multiplayer, ended=[], radios=[]; let ejected=false, sim_time=0, step=null;
-      const carrier_ols={ ramp:-20 }, deck_closed=false, HOOK_AFT=-5, GROOVE={ slope:3.5 }, D2R=Math.PI/180, HINT={};
+      const carrier_ols={ ramp:-20 }, deck_closed=false, HOOK_AFT=-5, GROOVE={ slope:3.5 }, D2R=Math.PI/180;
       const ownship={ trapped:false, hook:1, gear:0, speed:70, aoa:8, vely:-3, pos:{}, waving:false, groove:false, ended:false, grounded:false, pass:null, closing:null };
       const ols_dev=()=>({ along:step.along, dist:Math.abs(step.along), lat:0, dev:step.dev });
       const pass_start=()=>({}), pass_sample=()=>{}, pass_ramp=()=>{}, pass_end=(why)=>{ ended.push(why); ownship.ended=true; };
-      const radio=(r)=>radios.push(r), translate=(t)=>t, recoach=()=>{}, hint=()=>{}, mission_start=()=>"case1", ship_groove=()=>0;
+      const radio=(r)=>radios.push(r), translate=(t)=>t, mission_start=()=>"case1", ball_time=()=>{};
       ${abandoned}
       steps.forEach((s,k)=>{ step=s; sim_time=k; if(k===2&&o.pull) ejected=true;
         ${watch}
@@ -274,7 +274,7 @@ describe('an ejection in a match', () => {
       return { ended, radios };`)(o, steps) as { ended: string[]; radios: string[] }
   }
   it('watches no pass for a jet its pilot has left: no wave-off, no grade', () => {
-    expect(watched({ multiplayer: true, pull: false, low: true })).toEqual({ ended: ['waveoff'], radios: ['PADDLES: WAVE OFF'] })
+    expect(watched({ multiplayer: true, pull: false, low: true })).toEqual({ ended: ['waveoff'], radios: ['Paddles: WAVE OFF'] })
     expect(watched({ multiplayer: true, pull: false, low: false })).toEqual({ ended: ['own'], radios: [] })
     for (const low of [true, false]) expect(watched({ multiplayer: true, pull: true, low }), `low ${low}`).toEqual({ ended: [], radios: [] })
     expect(watched({ multiplayer: false, pull: true, low: true }).ended).toEqual(['waveoff']) // single player's seat ends the life, and nothing flies on

@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Проверете ја вашата интернет-врска и обидете се повторно."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(изменето)"
@@ -134,6 +139,10 @@ msgstr "{0} беше на {1}, кои сега не се доделени."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} беше на {1}, што сега не е доделено."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# оска} other {# оски}}"
@@ -176,6 +185,14 @@ msgstr "{key} за затворање"
 #: src/components/GameCanvas.tsx
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} го уништи {victim}"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
 
 #: src/components/Multiplayer.tsx
 msgid "{name}'s match"
@@ -227,50 +244,26 @@ msgid "{victim} crashed"
 msgstr "{victim} се сруши"
 
 #: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> за оддалечување"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> за приближување"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> за навалување"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Влечете</0> или <1>{orbit}</1> за орбитирање"
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} беше уништен со сопственото оружје"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "1 WIRE"
-msgstr "САЈЛА 1"
+msgid "1 wire"
+msgstr "сајла 1"
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
 msgstr "1% мин."
-
-#: src/components/GameCanvas.tsx
-msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: стаен трап, полни закрилца, кука, on-speed 8.1° AOA до 6 NM, финален правец {heading}"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
 msgstr "12 часа"
 
 #: src/components/GameCanvas.tsx
-msgid "140 knots: rotate to 8° nose up"
-msgstr "140 јазли: подигни го носот на 8°"
-
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
-#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "2 WIRE"
-msgstr "САЈЛА 2"
+msgid "2 wire"
+msgstr "сајла 2"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "24 hours"
@@ -278,24 +271,36 @@ msgstr "24 часа"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "3 WIRE"
-msgstr "САЈЛА 3"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
+msgid "3 wire"
+msgstr "сајла 3"
 
 #: src/components/GameCanvas.tsx
-msgid "7 miles: climb on course"
-msgstr "7 милји: качувај се по курсот"
+msgid "¾ mile, call the ball"
+msgstr "¾ милја, јави ја топката"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "Малку брзо"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "Малку високо"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "Малку ниско"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "Малку бавно"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "Веќе е во тек снимање."
-
-#: src/components/GameCanvas.tsx
-msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "Странично од бројките, 600': наклон 27-30°, почни спуштање со 200-300 FPM"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
@@ -408,6 +413,11 @@ msgstr "Форсаж"
 msgid "AI"
 msgstr "AI"
 
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Air-to-ground"
+msgstr "Воздух-земја"
+
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Модел на авион <0>“F/A-18C Hornet”</0> од <1>CreadorDeMu</1> (Sketchfab), лиценциран под <2>CC BY 4.0</2>. Изменето: променети се ориентацијата и размерот, отстранети се неискористените податоци за текстури, надворешниот подвесен товар е издвоен во посебна датотека, една мрежа од обвивката е огледално пресликана."
@@ -486,17 +496,17 @@ msgstr "Секој што е најавен"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Сè што е претплатено на овој канал ќе престане да го прима. Потоа можете да копирате нов URL."
 
+#: src/components/GameCanvas.tsx
+msgid "Approach button {button}, altimeter {altimeter}"
+msgstr "Приод, канал {button}, висиномер {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Приодна моќност (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Приоѓање, на брзина (Vapp)"
-
-#: src/components/GameCanvas.tsx
-msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R, десен гас на IDLE при 15% N2"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -542,6 +552,16 @@ msgstr "асиметрија"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "На море"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "Над крмата"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "На почетокот"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -596,10 +616,6 @@ msgstr "5 секунди назад"
 msgid "Back to home"
 msgstr "Назад на почетна"
 
-#: src/components/GameCanvas.tsx
-msgid "Ball call: answer, fly ball to touchdown"
-msgstr "Повик за топката: одговори, лета по топката до допирот"
-
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Бандит"
@@ -619,38 +635,22 @@ msgstr "Банерот е ажуриран"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "BEAM"
-msgstr "БОЧНО"
+msgid "beam"
+msgstr "бочно"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "ПОД 250 — СТАП И ЗАКРИЛЦА"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "Под 250 јазли: стаен трап, полни закрилца, кука, спушти се на 600', намали до on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "Под 250 јазли: стаен трап, полни закрилца; спушти се на 600', намали до on-speed"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 5000': keep FPM less than altitude"
-msgstr "Под 5000': држи FPM помалку од висината"
-
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Најдобро качување (Vy, 100% потисок)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Најдобро качување (Vy, форсаж)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Најдобро едрење (изгаснати мотори)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Најдобра брзина на одржан заврт"
 
@@ -705,8 +705,8 @@ msgid "Blue"
 msgstr "Сина"
 
 #: src/components/GameCanvas.tsx
-msgid "BLUE {score}"
-msgstr "СИНИ {score}"
+msgid "Blue {score}"
+msgstr "Сини {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Blue bots"
@@ -722,17 +722,17 @@ msgid "Boarding rate"
 msgstr "Стапка на слетување на брод"
 
 #: src/components/GameCanvas.tsx
+msgid "Bogey dope"
+msgstr "Позиција на непријателот"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "BOLTER"
-msgstr "БОЛТЕР"
+msgid "Bolter"
+msgstr "Болтер"
 
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "Болтер: полн гас, сопирачки внатре, кука долу, качи се на 1200', сврти низветер, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "Болтер: полн гас, сопирачки внатре, кука долу, качи се на 600', сврти низветер, {heading}"
+#: src/components/MissionSetup.tsx
+msgid "Bombs"
+msgstr "Бомби"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -748,24 +748,12 @@ msgid "Bots"
 msgstr "Ботови"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "кочници"
+msgid "Break left"
+msgstr "Остро лево"
 
 #: src/components/GameCanvas.tsx
-msgid "BREAK LEFT"
-msgstr "ОСТРО ЛЕВО"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK RIGHT"
-msgstr "ОСТРО ДЕСНО"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "СВРТИ КОГА СИ ПОДГОТВЕН"
-
-#: src/components/GameCanvas.tsx
-msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "Свртување: рамен свртеж, гас на минимум, сопирачки надвор, повлечи 1 g на секои 100 јазли"
+msgid "Break right"
+msgstr "Остро десно"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -775,6 +763,11 @@ msgstr "Известувања во прелистувач"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Копче {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Копче {i} (држи)"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -791,10 +784,6 @@ msgstr "Заклучи / ослободи"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Сервер за календари"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ЈАВИ ЈА ТОПКАТА"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -864,8 +853,8 @@ msgid "CANOPY"
 msgstr "ФЕНЕР"
 
 #: src/components/GameCanvas.tsx
-msgid "CANOPY LOCKED"
-msgstr "ФЕНЕР ЗАКЛУЧЕН"
+msgid "Canopy locked"
+msgstr "Фенер заклучен"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
@@ -877,24 +866,24 @@ msgid "Case I (day)"
 msgstr "Случај I (ден)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: лета по браздата, {heading}, 800', 350 јазли"
+msgid "Case I, BRC {brc}, altimeter {altimeter}"
+msgstr "Случај I, BRC {brc}, висиномер {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Случај II (време)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: на финале, {heading}, 1200', трап, закрилца долу, on-speed 8.1° AOA, 140 јазли"
+msgid "Case II, BRC {brc}, altimeter {altimeter}"
+msgstr "Случај II, BRC {brc}, висиномер {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Случај III (ноќ)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: чекање 6000', 250 јазли, финален правец {heading}, започни на нула"
+msgid "Case III recovery, CV-1 approach"
+msgstr "Слетување случај III, приод CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -943,14 +932,6 @@ msgstr "Изменето повторување"
 msgid "Chase view"
 msgstr "Поглед во потера"
 
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Поглед во потера:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "чет"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -970,6 +951,10 @@ msgstr "Читови"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Поле за избор"
+
+#: src/components/GameCanvas.tsx
+msgid "Checking in, state {state}"
+msgstr "Се јавувам, гориво {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1021,14 +1006,6 @@ msgstr "Ведро"
 msgid "Clear search"
 msgstr "Исчисти пребарување"
 
-#: src/components/GameCanvas.tsx
-msgid "Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles"
-msgstr "Свртеж за расчистување {side}, потоа паралелно {heading} на 500', 300 јазли до 7 милји"
-
-#: src/components/GameCanvas.tsx
-msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "Качување: правец на пистата {heading}, 350 јазли"
-
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1074,10 +1051,6 @@ msgstr "Опции за погледот од кабината"
 msgid "Cold and dark"
 msgstr "Целосно исклучен"
 
-#: src/components/GameCanvas.tsx
-msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "Ладно палење: прекинувач BATT на ON, потоа прекинувач APU на ON"
-
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -1094,16 +1067,16 @@ msgid "Collapse sidebar"
 msgstr "Собери странична лента"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED"
-msgstr "СУДИР"
+msgid "Collided"
+msgstr "Судир"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH {callsign}"
-msgstr "СУДИР СО {callsign}"
+msgid "Collided with {callsign}"
+msgstr "Судир со {callsign}"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH A WRECK"
-msgstr "СУДИР СО ОЛУПИНА ОД АВИОН"
+msgid "Collided with a wreck"
+msgstr "Судир со олупина од авион"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1127,12 +1100,8 @@ msgid "Command Palette"
 msgstr "Палета со команди"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "ЗАПОЧНУВАМ"
-
-#: src/components/GameCanvas.tsx
-msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "Започнување: приод {heading}, 250 јазли, 4000 FPM надолу до платформата на 5000'"
+msgid "Commencing, {altimeter}, state {state}"
+msgstr "Започнувам, {altimeter}, гориво {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1191,8 +1160,8 @@ msgid "Connecting…"
 msgstr "Поврзување…"
 
 #: src/components/GameCanvas.tsx
-msgid "CONNECTION FAILED"
-msgstr "ВРСКАТА НЕ УСПЕА"
+msgid "Connection failed"
+msgstr "Врската не успеа"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1240,7 +1209,7 @@ msgstr "Копирано во клипборд"
 msgid "Copy"
 msgstr "Копирај"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Аголна брзина (најдобар моментален заврт)"
 
@@ -1273,6 +1242,14 @@ msgstr "Снимката не можеше да се зачува"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Пораката не можеше да се испрати"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Не може да се преземе авионот: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Не може да се преземе носачот на авиони: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1311,12 +1288,9 @@ msgid "Course set right"
 msgstr "Постави линија на патот надесно"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Crashed"
 msgstr "Се урна"
-
-#: src/components/GameCanvas.tsx
-msgid "CRASHED"
-msgstr "УРНАТ"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1330,10 +1304,6 @@ msgstr "Создај"
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Создај и летај"
-
-#: src/components/MissionSetup.tsx
-msgid "Create flight"
-msgstr "Создај лет"
 
 #: src/components/Multiplayer.tsx
 msgid "Create match"
@@ -1371,8 +1341,8 @@ msgstr "Прилагодено"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "CUT"
-msgstr "ОПАСНО"
+msgid "Cut"
+msgstr "Опасно"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -1408,12 +1378,16 @@ msgid "Deaths"
 msgstr "Смрти"
 
 #: src/components/GameCanvas.tsx
-msgid "DECK POSITION SAVED"
-msgstr "ПОЗИЦИЈА НА ПАЛУБА ЗАЧУВАНА"
+msgid "Deck position saved"
+msgstr "Позиција на палуба зачувана"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Одбиј"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Намали го радарскиот домет"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -1526,16 +1500,21 @@ msgid "Designator up"
 msgstr "Означувач нагоре"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED"
-msgstr "УНИШТЕН"
+msgid "Destroyed"
+msgstr "Уништен"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED BY {callsign}"
-msgstr "УНИШТЕН ОД {callsign}"
+msgid "Destroyed by {callsign}"
+msgstr "Уништен од {callsign}"
 
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Уништен од пожар"
+
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Уништен со сопствено оружје"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -1574,10 +1553,6 @@ msgstr "Друг сервер за игра"
 msgid "Directory"
 msgstr "Именик"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "СПУШТИ СТАП"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1610,8 +1585,8 @@ msgid "Dispenser"
 msgstr "Исфрлувач"
 
 #: src/components/GameCanvas.tsx
-msgid "DISPENSER OFF"
-msgstr "ИСФРЛУВАЧОТ Е ИСКЛУЧЕН"
+msgid "Dispenser off"
+msgstr "Исфрлувачот е исклучен"
 
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
@@ -1653,17 +1628,9 @@ msgid "Download failed"
 msgstr "Преземањето не успеа"
 
 #: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "НИЗ ВЕТЕР 600 СТАПКИ"
-
-#: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Низветер: рамно на 600', бродот 1NM од крилото"
-
-#: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "DRAG"
-msgstr "СЕ ОДДАЛЕЧУВА"
+msgid "drag"
+msgstr "се оддалечува"
 
 #: src/components/Multiplayer.tsx
 msgid "Drone"
@@ -1691,8 +1658,8 @@ msgid "Dyslexia-friendly"
 msgstr "Прилагодено за дислексија"
 
 #: src/components/GameCanvas.tsx
-msgid "EARLY"
-msgstr "РАНО"
+msgid "early"
+msgstr "рано"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1746,12 +1713,9 @@ msgid "Eject"
 msgstr "Катапултирај се"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Ejected"
 msgstr "Катапултиран"
-
-#: src/components/GameCanvas.tsx
-msgid "EJECTED"
-msgstr "КАТАПУЛТИРАН"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Email"
@@ -1761,13 +1725,13 @@ msgstr "Е-пошта"
 msgid "Email code"
 msgstr "Код за е-пошта"
 
-#: src/components/GameCanvas.tsx
-msgid "EMERG JETT"
-msgstr "ИТНО ОТФРЛАЊЕ"
-
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Итно спуштање на стајната опрема"
+
+#: src/components/GameCanvas.tsx
+msgid "Emergency jettison"
+msgstr "Итно отфрлање"
 
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
@@ -1778,6 +1742,9 @@ msgid "empty"
 msgstr "празна"
 
 #: src/components/MissionSetup.tsx
+msgid "Empty dual pylon"
+msgstr "Празен двоен пилон"
+
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Празен пилон"
@@ -1796,8 +1763,8 @@ msgid "Ends before it starts"
 msgstr "Завршува пред да започне"
 
 #: src/components/GameCanvas.tsx
-msgid "ENGAGED"
-msgstr "НАПАЃАМ"
+msgid "Engaged"
+msgstr "Напаѓам"
 
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
@@ -1806,10 +1773,6 @@ msgstr "Борба"
 #: src/components/SettingsDialog.tsx
 msgid "Engine"
 msgstr "Мотор"
-
-#: src/components/GameCanvas.tsx
-msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "Моторите на минимум: копчето INS на {mode} за порамнување"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
@@ -1824,24 +1787,24 @@ msgid "Every minute"
 msgstr "Секоја минута"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Everyone"
 msgstr "Сите"
 
 #: src/components/GameCanvas.tsx
-msgid "EVERYONE"
-msgstr "СИТЕ"
-
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Напушти го натпреварот"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Излези од мисијата"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Излези од репродукцијата"
 
@@ -1859,6 +1822,14 @@ msgstr "Прошири сè"
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 msgid "Expand sidebar"
 msgstr "Прошири странична лента"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected approach time {time}"
+msgstr "Очекувано време на приод {time}"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected final bearing {bearing}, expected approach time {time}"
+msgstr "Очекуван завршен курс {bearing}, очекувано време на приод {time}"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -1889,7 +1860,7 @@ msgstr "Надворешен URL"
 msgid "Extra large"
 msgstr "Премногу големо"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "Референца за F/A-18C"
 
@@ -2014,8 +1985,13 @@ msgstr "Неуспешно прикачување на прилог"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "FAIR"
-msgstr "ЗАДОВОЛИТЕЛНО"
+msgid "Fair"
+msgstr "Задоволително"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "Брзо"
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2027,8 +2003,8 @@ msgid "Feedback"
 msgstr "Повратни информации"
 
 #: src/components/GameCanvas.tsx
-msgid "FIGHT'S ON"
-msgstr "БОРБАТА ПОЧНУВА"
+msgid "Fight's on"
+msgstr "Борбата почнува"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2036,13 +2012,13 @@ msgstr "БОРБАТА ПОЧНУВА"
 msgid "Files"
 msgstr "Датотеки"
 
+#: src/components/GameCanvas.tsx
+msgid "final bearing {bearing}"
+msgstr "завршен курс {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Финале, писта {end}"
-
-#: src/components/GameCanvas.tsx
-msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "Финале: правец на пистата {heading}, гас за две црвени, две бели на PAPI"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2051,10 +2027,6 @@ msgstr "Завршете го преместувањето на профилот
 #: src/components/MatchLog.tsx
 msgid "Finished"
 msgstr "Завршена"
-
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "пукај"
 
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
@@ -2070,16 +2042,8 @@ msgstr "ГАСНЕЊЕ"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "FLANK"
-msgstr "КОСО"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "закрилца"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "термички мамки"
+msgid "flank"
+msgstr "косо"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2102,12 +2066,8 @@ msgid "Flight"
 msgstr "Лет"
 
 #: src/components/GameCanvas.tsx
-msgid "FLIGHT CORE FAILED"
-msgstr "ОТКАЖА ЛЕТНОТО ЈАДРО"
-
-#: src/components/SettingsDialog.tsx
-msgid "Flight hints"
-msgstr "Совети за лет"
+msgid "Flight core failed"
+msgstr "Откажа летното јадро"
 
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
@@ -2122,7 +2082,6 @@ msgid "Flown"
 msgstr "Одлетано"
 
 #: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "Лет"
 
@@ -2131,8 +2090,24 @@ msgid "Fly again"
 msgstr "Летај повторно"
 
 #: src/components/GameCanvas.tsx
-msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "Следи ги стрелките надолу: 1200' на 3NM, 800' на 2NM, 400' на 1NM"
+msgid "Fly down"
+msgstr "Надолу"
+
+#: src/components/GameCanvas.tsx
+msgid "fly left"
+msgstr "лево"
+
+#: src/components/GameCanvas.tsx
+msgid "fly right"
+msgstr "десно"
+
+#: src/components/GameCanvas.tsx
+msgid "Fly up"
+msgstr "Нагоре"
+
+#: src/components/GameCanvas.tsx
+msgid "fly your needles"
+msgstr "следи ги иглите"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2153,6 +2128,7 @@ msgid "Framerate counter"
 msgstr "Бројач на слики во секунда"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
 msgstr "Слободно летање"
@@ -2209,9 +2185,9 @@ msgstr "Сонда за гориво"
 msgid "Fuel tank"
 msgstr "Резервоар за гориво"
 
-#: src/components/GameCanvas.tsx
-msgid "full afterburner"
-msgstr "полн форсаж"
+#: src/components/MissionSetup.tsx
+msgid "Fuel tanks"
+msgstr "Резервоари за гориво"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2227,24 +2203,12 @@ msgid "Game"
 msgstr "Игра"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "Трап"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "ТРАП"
 
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Општо"
-
-#: src/components/GameCanvas.tsx
-msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "Глисадата е активна: почни спуштање, 800' на 2NM, 400' на 1NM, 200' на ½NM"
-
-#: src/components/GameCanvas.tsx
-msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "Повторен круг: полн гас, сопирачки внатре, крилја рамно, качи се по правец {heading} до 600'"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2254,6 +2218,11 @@ msgstr "Назад"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Оди на форумот"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2303,10 +2272,6 @@ msgstr "Само топови"
 msgid "Guns only"
 msgstr "Само топови"
 
-#: src/components/GameCanvas.tsx
-msgid "Hand off stick; press {key} to salute and launch"
-msgstr "Тргни ја раката од палката; притисни {key} за поздрав и лансирање"
-
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Хардверското графичко забрзување е исклучено — проверете ги поставките на прелистувачот или графичките драјвери."
@@ -2323,6 +2288,18 @@ msgstr "Глава"
 msgid "Head tracking"
 msgstr "Следење на главата"
 
+#: src/components/GameCanvas.tsx
+msgid "Head tracking cancelled"
+msgstr "Следењето на главата е откажано"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed"
+msgstr "Следењето на главата не успеа"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed: {error}"
+msgstr "Следењето на главата не успеа: {error}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Постави курс налево"
@@ -2338,6 +2315,16 @@ msgstr "Хексадецимален код"
 #: src/components/SettingsDialog.tsx
 msgid "High"
 msgstr "Високо"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "Високо"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb tail"
+msgid "high drag"
+msgstr "со висок отпор"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -2357,10 +2344,6 @@ msgid "Home"
 msgstr "Почетна"
 
 #: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "Кука"
-
-#: src/components/GameCanvas.tsx
 msgid "HOOK"
 msgstr "КУКА"
 
@@ -2369,17 +2352,13 @@ msgid "Hook bypass"
 msgstr "Заобиколување на куката"
 
 #: src/components/GameCanvas.tsx
-msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "Закачен: гас до {power}, помести ги командите по целиот од"
+msgctxt "aspect"
+msgid "hot"
+msgstr "челно"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
 msgstr "Жешко"
-
-#: src/components/GameCanvas.tsx
-msgctxt "aspect"
-msgid "HOT"
-msgstr "ЧЕЛНО"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD altitude source"
@@ -2388,10 +2367,6 @@ msgstr "Извор на висина за HUD"
 #: src/components/SettingsDialog.tsx
 msgid "HUD declutter"
 msgstr "Поедноставување на HUD"
-
-#: src/components/GameCanvas.tsx
-msgid "HUD needles: hold glideslope and centreline"
-msgstr "Стрелки на HUD: држи ја глисадата и оската на пистата"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
@@ -2424,17 +2399,32 @@ msgstr "Увези"
 msgid "In air"
 msgstr "Во воздух"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "Блиску до бродот"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "Во финалното приоѓање"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "Во средината"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "На кочните сајли"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Вклучувајќи анонимни корисници"
 
-#: src/components/GameCanvas.tsx
-msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "Почетна делница: над пистата, {heading}, 800', 350 јазли"
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Зголеми го радарскиот домет"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2508,8 +2498,8 @@ msgid "Jettison tanks"
 msgstr "Отфрли ги резервоарите"
 
 #: src/components/GameCanvas.tsx
-msgid "JETTISON: GEAR"
-msgstr "ОТФРЛАЊЕ: СТОЈНИ ТРАП"
+msgid "Jettison: gear"
+msgstr "Отфрлање: стојни трап"
 
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2522,8 +2512,8 @@ msgid "Join server"
 msgstr "Приклучи се на сервер"
 
 #: src/components/GameCanvas.tsx
-msgid "JOINED"
-msgstr "СЕ ПРИДРУЖИ"
+msgid "joined"
+msgstr "се придружи"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -2534,6 +2524,7 @@ msgstr "Двобој"
 msgid "Joust — 1v1, first kill wins"
 msgstr "Двобој — 1v1, победува првото соборување"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
 msgstr "Двобој против бот"
@@ -2563,8 +2554,8 @@ msgid "Keys"
 msgstr "Копчиња"
 
 #: src/components/GameCanvas.tsx
-msgid "KILL"
-msgstr "УБИСТВО"
+msgid "Kill"
+msgstr "Убиство"
 
 #: src/components/MatchLog.tsx
 msgid "Killed"
@@ -2601,16 +2592,12 @@ msgid "Large"
 msgstr "Големо"
 
 #: src/components/GameCanvas.tsx
-msgid "LATE"
-msgstr "ДОЦНА"
+msgid "late"
+msgstr "доцна"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
 msgstr "Лансирање (катапулт)"
-
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "старт / цел"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
@@ -2626,15 +2613,11 @@ msgstr "Напушти сервер"
 
 #: src/components/GameCanvas.tsx
 msgid "left"
-msgstr "лево"
+msgstr "излезе"
 
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Излезе"
-
-#: src/components/GameCanvas.tsx
-msgid "LEFT"
-msgstr "ИЗЛЕЗЕ"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2653,17 +2636,9 @@ msgstr "Само букви, бројки, цртички и долни црти
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Само букви, бројки, празни места, цртички и коси црти"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "РАМНО НА 1200, СТОЈНИОТ ТРАП ДОЛУ"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Светло"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "светла"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2676,6 +2651,36 @@ msgstr "СВЕТЛА"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "Тест на светлата"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "Малку лево од оската"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "Малку десно од оската"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "Лево од оската"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "Десно од оската"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "Далеку лево од оската"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "Далеку десно од оската"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2696,9 +2701,13 @@ msgstr "Вчитај разлики"
 msgid "Load more"
 msgstr "Вчитај повеќе"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING"
-msgstr "СЕ ВЧИТУВА"
+#: src/components/Loading.tsx
+msgid "Loading"
+msgstr "Се вчитува"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Се вчитува {percent} %"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2708,10 +2717,6 @@ msgstr "Вчитување на авионот"
 msgid "Loading content…"
 msgstr "Се вчитува содржината…"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING FAILED"
-msgstr "ВЧИТУВАЊЕТО НЕ УСПЕА"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
 msgstr "Се вчитува ставка"
@@ -2719,6 +2724,10 @@ msgstr "Се вчитува ставка"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item details"
 msgstr "Се вчитуваат детали за ставката"
+
+#: src/components/Multiplayer.tsx
+msgid "Loading your account…"
+msgstr "Се вчитува вашиот профил…"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 #: src/components/Feedback.tsx
@@ -2778,6 +2787,11 @@ msgstr "Поглед нагоре"
 msgid "Low"
 msgstr "Ниско"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "Ниско"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2812,10 +2826,6 @@ msgstr "Управувај со категориите"
 msgid "Manual"
 msgstr "Рачно"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "мапа"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Мапа"
@@ -2825,13 +2835,21 @@ msgstr "Мапа"
 msgid "Mark all as read"
 msgstr "Означи сè како прочитано"
 
+#: src/components/GameCanvas.tsx
+msgid "Marshal on the {radial}, {range}, angels {angels}"
+msgstr "Чекај на радијал {radial}, {range}, {angels} илјади"
+
+#: src/components/GameCanvas.tsx
+msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
+msgstr "Marshal, радијал {radial}, растојание {range}, {angels} илјади, гориво {state}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
 msgstr "Главен прекинувач за оружје"
 
 #: src/components/GameCanvas.tsx
-msgid "MASTER ARM SAFE"
-msgstr "ОРУЖЈЕТО Е ОСИГУРАНО"
+msgid "Master arm safe"
+msgstr "Оружјето е осигурано"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -2870,10 +2888,6 @@ msgstr "Средно"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Членови"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "мени"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2928,21 +2942,21 @@ msgstr "Карта на атолот Мидвеј — сликите содрж�
 msgid "Midway Island"
 msgstr "Остров Мидвеј"
 
-#: src/components/GameCanvas.tsx
-msgid "military power"
-msgstr "воен режим"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Minimum length"
 msgstr "Минимална должина"
 
 #: src/components/GameCanvas.tsx
-msgid "MISSILE"
-msgstr "РАКЕТА"
+msgid "Missile"
+msgstr "Ракета"
 
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "Модел на ракета <0>“AIM-120C AMRAAM”</0> од <1>Pippa</1> (Sketchfab), лиценцирано под <2>CC BY 4.0</2>. Изменето: ново мерило, преориентирано и центрирано за поставување."
+
+#: src/components/MissionSetup.tsx
+msgid "Missiles"
+msgstr "Ракети"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -2983,6 +2997,7 @@ msgid "More actions"
 msgstr "Повеќе дејства"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Повеќе опции"
 
@@ -3010,13 +3025,10 @@ msgstr "Преместување на {0}"
 msgid "Multiplayer needs WebTransport, which this browser does not support yet."
 msgstr "Мултиплејерот бара WebTransport, кој овој прелистувач сè уште не го поддржува."
 
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "Mutual kill"
 msgstr "Взаемно соборување"
-
-#: src/components/GameCanvas.tsx
-msgid "MUTUAL KILL"
-msgstr "ВЗАЕМНО СОБОРУВАЊЕ"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -3047,6 +3059,10 @@ msgstr "НД"
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Network error"
 msgstr "Грешка во мрежата"
+
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Никогаш не пречекорувај (Vne)"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
@@ -3122,6 +3138,11 @@ msgstr "Сè уште нема летови"
 msgid "No games yet"
 msgstr "Сè уште нема игри"
 
+#: src/components/GameCanvas.tsx
+#: src/components/MatchLog.tsx
+msgid "No grade"
+msgstr "Без оценка"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "No groups available"
 msgstr "Нема достапни групи"
@@ -3157,12 +3178,12 @@ msgid "No results found"
 msgstr "Не се пронајдени резултати"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TANKS"
-msgstr "НЕМА РЕЗЕРВОАРИ"
+msgid "No tanks"
+msgstr "Нема резервоари"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TARGET"
-msgstr "НЕМА ЦЕЛ"
+msgid "No target"
+msgstr "Нема цел"
 
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "No time zone found."
@@ -3185,18 +3206,13 @@ msgid "No views"
 msgstr "Нема прегледи"
 
 #: src/components/GameCanvas.tsx
-msgid "NO WEAPON IN FLIGHT"
-msgstr "НЕМА ОРУЖЈЕ ВО ЛЕТ"
+msgid "No weapon in flight"
+msgstr "Нема оружје во лет"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
 msgstr "Нема сервер за свет."
-
-#: src/components/GameCanvas.tsx
-#: src/components/MatchLog.tsx
-msgid "NO-GRADE"
-msgstr "БЕЗ ОЦЕНКА"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3295,10 +3311,6 @@ msgstr "Број"
 msgid "Ocean detail"
 msgstr "Детали на океанот"
 
-#: src/components/GameCanvas.tsx
-msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "Од катапултот: тргни ја раката од палката, остави го авионот да ротира 12° нос нагоре"
-
 #: src/components/ServerList.tsx
 msgid "offline"
 msgstr "офлајн"
@@ -3310,12 +3322,14 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/GameCanvas.tsx
-msgid "On catapult: extend launch bar to hook up"
-msgstr "На катапултот: спушти ја стартната шипка за закачување"
+msgctxt "needle"
+msgid "on"
+msgstr "центрирано"
 
 #: src/components/GameCanvas.tsx
-msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "На пистата: закрилца на половина, гас до воен режим, сопирачки отпуштени"
+msgctxt "needle"
+msgid "On"
+msgstr "Центрирано"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -3376,6 +3390,7 @@ msgid "Orange"
 msgstr "Портокалова"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
+#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "Друго"
 
@@ -3387,6 +3402,11 @@ msgstr "Друго"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "Премостување на G-лимит"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "Слетување прекинато од пилотот"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -3462,8 +3482,8 @@ msgid "pilot"
 msgstr "пилот"
 
 #: src/components/GameCanvas.tsx
-msgid "PILOT DOWN"
-msgstr "ПИЛОТ ЗАГИНАТ"
+msgid "Pilot down"
+msgstr "Пилот загинат"
 
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
@@ -3473,10 +3493,6 @@ msgstr "Пилотот е убиен"
 msgctxt "colour"
 msgid "Pink"
 msgstr "Розова"
-
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "пропињање"
 
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
@@ -3491,12 +3507,8 @@ msgid "Pitch up"
 msgstr "Пропињање нагоре"
 
 #: src/components/GameCanvas.tsx
-msgid "PLATFORM"
-msgstr "ПЛАТФОРМА"
-
-#: src/components/GameCanvas.tsx
-msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "Платформа: 2000 FPM, рамно на 1200'"
+msgid "Platform"
+msgstr "Платформа"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3537,14 +3549,6 @@ msgctxt "flight start"
 msgid "Position"
 msgstr "Позиција"
 
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "Позитивно качување: трап горе; закрилца на авто при 250 јазли"
-
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "Позитивно качување: земи ја палката, трап горе, закрилца на авто"
-
 #: src/components/Feedback.tsx
 msgid "Post feedback"
 msgstr "Објави повратни информации"
@@ -3558,8 +3562,8 @@ msgid "Posts and comments"
 msgstr "Објави и коментари"
 
 #: src/components/GameCanvas.tsx
-msgid "PRESS {key} TO LAUNCH"
-msgstr "ПРИТИСНИ {key} ЗА ПОЛЕТУВАЊЕ"
+msgid "Press {key} to launch"
+msgstr "Притисни {key} за полетување"
 
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
@@ -3626,10 +3630,6 @@ msgid "Push notification"
 msgstr "Пуш известување"
 
 #: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ВРЕМЕ НА ПРИОД"
-
-#: src/components/GameCanvas.tsx
 msgid "R ENG"
 msgstr "Д МОТОР"
 
@@ -3646,8 +3646,21 @@ msgid "R GEAR"
 msgstr "ДЕСЕН ТРАП"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Радарски линии за скенирање"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Режим на радарот (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Радарска тишина"
+
+#: src/components/GameCanvas.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Радио"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3679,8 +3692,8 @@ msgid "Ready"
 msgstr "Подготвен"
 
 #: src/components/GameCanvas.tsx
-msgid "REARMED"
-msgstr "ПРЕВООРУЖЕН"
+msgid "Rearmed"
+msgstr "Превооружен"
 
 #: src/components/MissionSetup.tsx
 msgid "Recent"
@@ -3720,8 +3733,8 @@ msgid "Red"
 msgstr "Црвена"
 
 #: src/components/GameCanvas.tsx
-msgid "RED {score}"
-msgstr "ЦРВЕНИ {score}"
+msgid "Red {score}"
+msgstr "Црвени {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Red bots"
@@ -3736,7 +3749,7 @@ msgstr "Пренасочување кон најава."
 msgid "Reduce interest"
 msgstr "Намали интерес"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Референца"
 
@@ -3745,8 +3758,8 @@ msgid "Refresh"
 msgstr "Освежи"
 
 #: src/components/GameCanvas.tsx
-msgid "REJOINING"
-msgstr "СЕ ВРАЌАМ ВО ФОРМАЦИЈА"
+msgid "Rejoining"
+msgstr "Се враќам во формација"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -3760,6 +3773,10 @@ msgstr "Релативно (5m, 3h, 2d)"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
 msgstr "Релативно во рок од 24 часа, инаку апсолутно"
+
+#: src/components/SettingsDialog.tsx
+msgid "Release weapon"
+msgstr "Ослободи оружје"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3896,7 +3913,7 @@ msgstr "Да ја предадете играта?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Промени ја големината на страничната лента"
 
 #: src/components/SettingsDialog.tsx
 msgid "Resolution"
@@ -3934,14 +3951,6 @@ msgstr "Отповикај пристап"
 msgid "Revoke RSS access?"
 msgstr "Да се отповика пристапот до RSS?"
 
-#: src/components/GameCanvas.tsx
-msgid "right"
-msgstr "десно"
-
-#: src/components/GameCanvas.tsx
-msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "Десниот мотор на минимум: ENG CRANK L, лев гас на IDLE при 15% N2"
-
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
@@ -3951,10 +3960,6 @@ msgstr "Десно крило"
 msgid "Right wingtip"
 msgstr "Врв на десното крило"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "валање"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Ваљање"
@@ -3962,14 +3967,6 @@ msgstr "Ваљање"
 #: src/components/SettingsDialog.tsx
 msgid "Roll left"
 msgstr "Ваљање налево"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Израмни низветер: {heading}, 1NM странично од бродот"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "Израмни низветер: {heading}, 800', 1 NM странично од пистата"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3994,8 +3991,8 @@ msgid "RSS feed"
 msgstr "RSS канал"
 
 #: src/components/GameCanvas.tsx
-msgid "RUN UP ENGINE"
-msgstr "ПОЛНА МОЌ"
+msgid "Run up engine"
+msgstr "Полна моќ"
 
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
@@ -4019,9 +4016,9 @@ msgstr "Сабота"
 msgid "Save"
 msgstr "Зачувај"
 
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Морско ниво"
+#: src/components/GameCanvas.tsx
+msgid "say needles"
+msgstr "јави ги иглите"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4073,8 +4070,8 @@ msgid "Searching..."
 msgstr "Пребарување..."
 
 #: src/components/GameCanvas.tsx
-msgid "SEAT SAFE"
-msgstr "СЕДИШТЕТО Е ОБЕЗБЕДЕНО"
+msgid "Seat safe"
+msgstr "Седиштето е обезбедено"
 
 #: src/components/SettingsDialog.tsx
 msgid "Secure left engine"
@@ -4100,6 +4097,10 @@ msgstr "Изберете корисник, група или друго прав
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select access rule"
 msgstr "Изберете правило за пристап"
+
+#: src/components/SettingsDialog.tsx
+msgid "Select air-to-ground weapon"
+msgstr "Избери оружје воздух-земја"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select group"
@@ -4201,8 +4202,8 @@ msgid "Server shut down"
 msgstr "Серверот е исклучен"
 
 #: src/components/GameCanvas.tsx
-msgid "SESSION ENDED"
-msgstr "СЕСИЈАТА ЗАВРШИ"
+msgid "Session ended"
+msgstr "Сесијата заврши"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Session expired. Please log in again."
@@ -4226,6 +4227,21 @@ msgstr "Постави потекло и одредиште"
 msgid "Settings"
 msgstr "Поставки"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "Пропаѓање"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "Благо пропаѓање"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "Силно пропаѓање"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "Сенки"
@@ -4237,8 +4253,8 @@ msgid "Share"
 msgstr "Сподели"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Бродот странично: наклон 27-30°, почни спуштање со 200-300 FPM"
+msgid "Shot down"
+msgstr "Соборен"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4278,15 +4294,15 @@ msgid "Silence gear tone"
 msgstr "Исклучи тон на стојниот трап"
 
 #: src/components/GameCanvas.tsx
-msgid "SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}"
-msgstr "ЕДНА ГРУПА BRAA {bearing}/{range}, {altitude} ИЛЈАДИ, {aspect}"
+msgid "Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}"
+msgstr "Една група BRAA {bearing}/{range}, {altitude} илјади, {aspect}"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Само една линија на текст"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Најдобро качување со еден мотор (Vyse, форсаж)"
 
@@ -4294,6 +4310,11 @@ msgstr "Најдобро качување со еден мотор (Vyse, фор
 msgctxt "colour"
 msgid "Slate"
 msgstr "Шкрилесто сива"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "Бавно"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4307,10 +4328,6 @@ msgstr "Забавено на {rate}"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
 msgstr "Мало"
-
-#: src/components/GameCanvas.tsx
-msgid "Some bound controls are not on this stick: check Settings, Joystick"
-msgstr "Некои доделени контроли ги нема на оваа рачка: видете Поставки, Џојстик"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Sort"
@@ -4332,10 +4349,6 @@ msgstr "Простран"
 msgid "SPD BK"
 msgstr "В.КОЧ"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "воздушна кочница"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4345,29 +4358,30 @@ msgstr "Воздушна кочница"
 msgid "Speed up time"
 msgstr "Забрзај го времето"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Брзини во KCAS, како опсег од лесен (минимум гориво, без надворешен товар) до тежок (максимална тежина). Податоците се добиени експериментално во играта. Какви било разлики од вистинскиот авион ги одразуваат грешките во моделот на летот на симулаторот."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Брзини во KCAS. Податоците се добиени експериментално во играта. Какви било разлики од вистинскиот авион ги одразуваат грешките во моделот на летот на симулаторот."
+
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "Spent"
+msgstr "Исцрпена"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Раздели"
 
 #: src/components/GameCanvas.tsx
-msgid "SPREAD WINGS"
-msgstr "РАШИРИ КРИЛЈА"
+msgid "Spread wings"
+msgstr "Рашири крилја"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Превлекување, чиста конфигурација (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Превлекување, конфигурација за слетување (Vs0)"
-
-#: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Десен бок: држи 800'; свртување по прамецот"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4377,11 +4391,11 @@ msgstr "Започни"
 msgid "Start the discussion by adding the first comment."
 msgstr "Започнете ја дискусијата со додавање на првиот коментар."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Најстрмо качување (Vx, 100% потисок)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Најстрмо качување (Vx, форсаж)"
 
@@ -4425,6 +4439,10 @@ msgstr "Недела"
 msgid "Superhuman"
 msgstr "Натчовечки"
 
+#: src/components/GameCanvas.tsx
+msgid "switch approach, button {button}"
+msgstr "премини на приод, канал {button}"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
 msgstr "Префрли на приказ 1-9"
@@ -4444,8 +4462,8 @@ msgid "Systems"
 msgstr "Системи"
 
 #: src/components/GameCanvas.tsx
-msgid "TACTICAL MAP"
-msgstr "ТАКТИЧКА МАПА"
+msgid "Tactical map"
+msgstr "Тактичка мапа"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Tag already exists"
@@ -4465,12 +4483,8 @@ msgid "Takeoff and landing"
 msgstr "Полетување и слетување"
 
 #: src/components/GameCanvas.tsx
-msgid "TALLY"
-msgstr "НЕПРИЈАТЕЛ НА ВИДИК"
-
-#: src/components/MissionSetup.tsx
-msgid "Task"
-msgstr "Задача"
+msgid "Tally"
+msgstr "Непријател на видик"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -4478,12 +4492,9 @@ msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Team"
 msgstr "Тим"
-
-#: src/components/GameCanvas.tsx
-msgid "TEAM"
-msgstr "ТИМ"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -4521,14 +4532,6 @@ msgstr "Не можеше да се испрати. Датотеките мож�
 msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Премногу големо за прикачување. Отстранете или намалете датотеки и обидете се повторно."
 
-#: src/components/GameCanvas.tsx
-msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "45-ката: 325-375', влези во финалното приоѓање, {heading}, лета по топката со гас"
-
-#: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90-ката: 450', 500 FPM"
-
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
 msgstr "Камерата веќе се користи"
@@ -4536,6 +4539,14 @@ msgstr "Камерата веќе се користи"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Барањето за камера не доби одговор"
+
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Преземањето запре"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Моделот на летот не се стартува: {detail}"
 
 #: src/routes/index.tsx
 #: src/routes/log.tsx
@@ -4602,10 +4613,6 @@ msgstr "Оваа машина можеби е премногу бавна за �
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Ова трајно ќе ја избрише играта и нејзиниот разговор. Ова дејство не може да се врати."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "гас"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Гас"
@@ -4622,13 +4629,9 @@ msgstr "Зголеми гас"
 msgid "Thursday"
 msgstr "Четврток"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Брзина на најтесен одржан заврт"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "време"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4678,16 +4681,13 @@ msgid "Too many requests to the world server"
 msgstr "Премногу барања до серверот за свет"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Најдобри"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Највисоко ниво"
-
-#: src/components/GameCanvas.tsx
-msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "Допир: гас на минимум; аеродинамично сопирање со 10° нос нагоре, спушти го носот на 100 јазли, сопри"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4698,16 +4698,8 @@ msgid "Travelling"
 msgstr "Патување"
 
 #: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "тример"
-
-#: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
 msgstr "ТРИМ {pitch} {roll}"
-
-#: src/components/GameCanvas.tsx
-msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "Трим за жолтото светло до HUD (8.1° AOA), гас за висина"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4861,10 +4853,6 @@ msgstr "Прикачи"
 msgid "Upload progress"
 msgstr "Напредок на прикачувањето"
 
-#: src/components/MissionSetup.tsx
-msgid "USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY"
-msgstr "САД · Хаваи · Остров Мидвеј · Хендерсон Филд · MDY · PMDY"
-
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Use your passkey"
 msgstr "Користете го вашиот клуч за пристап"
@@ -4896,9 +4884,29 @@ msgstr "Потврди"
 msgid "Verify email address"
 msgstr "Потврди ја адресата на е-пошта"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Вертикален"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "Многу брзо"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "Многу високо"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "Многу ниско"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "Многу бавно"
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
@@ -4930,10 +4938,6 @@ msgstr "Прикажи и уредувај ги деталите за ставк
 msgid "View controls"
 msgstr "Прикажи контроли"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "погледи"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -4948,17 +4952,13 @@ msgid "Volumes"
 msgstr "Јачини на звук"
 
 #: src/components/GameCanvas.tsx
-msgid "WAITING FOR OPPONENT"
-msgstr "СЕ ЧЕКА ПРОТИВНИК"
+msgid "Waiting for opponent"
+msgstr "Се чека противник"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Следи"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Гледај како бот лета"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"
@@ -4970,25 +4970,18 @@ msgstr "Само следено"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "WAVE OFF"
-msgstr "ОТКАЖИ СЛЕТУВАЊЕ"
+msgid "Wave off"
+msgstr "Откажи слетување"
 
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "Откажување на слетувањето: полн гас, сопирачки внатре, крилја рамно, качи се на 1200', {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "Откажување на слетувањето: полн гас, сопирачки внатре, крилја рамно, качи се, {heading}"
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "Прекинато поради зафатена палуба"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Испративме код за потврда на <0>{0}</0>. Внесете го кодот подолу за да ја потврдите вашата адреса на е-пошта."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "оружје"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -4997,10 +4990,6 @@ msgstr "Капа за избор на оружје"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Поглед од оружјето"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Опции за погледот од оружјето"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -5042,12 +5031,12 @@ msgid "WINGS"
 msgstr "КРИЛЈА"
 
 #: src/components/GameCanvas.tsx
-msgid "WINGS LOCKED"
-msgstr "КРИЛЈА ЗАКЛУЧЕНИ"
+msgid "Wings locked"
+msgstr "Крилја заклучени"
 
 #: src/components/GameCanvas.tsx
-msgid "WINS"
-msgstr "ПОБЕДУВА"
+msgid "wins"
+msgstr "победува"
 
 #: src/components/MatchLog.tsx
 msgctxt "match end"
@@ -5062,10 +5051,6 @@ msgstr "Сервер за свет"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Серверот за свет не е достапен"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "скршнување"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
@@ -5088,8 +5073,8 @@ msgid "Yes"
 msgstr "Да"
 
 #: src/components/GameCanvas.tsx
-msgid "YOU"
-msgstr "ТИ"
+msgid "You"
+msgstr "Ти"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

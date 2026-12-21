@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(ಸಂಪಾದಿಸಲಾಗಿದೆ)"
@@ -134,6 +139,10 @@ msgstr "{0} {1} ಮೇಲಿತ್ತು, ಅವುಗಳನ್ನು ಈಗ ಜ
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} {1} ಮೇಲಿತ್ತು, ಅದು ಈಗ ಜೋಡಿಸಲಾಗಿಲ್ಲ."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# ಅಕ್ಷ} other {# ಅಕ್ಷಗಳು}}"
@@ -176,6 +185,14 @@ msgstr "ಮುಚ್ಚಲು {key}"
 #: src/components/GameCanvas.tsx
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} {victim} ಅನ್ನು ನಾಶಪಡಿಸಿದರು"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
 
 #: src/components/Multiplayer.tsx
 msgid "{name}'s match"
@@ -227,49 +244,25 @@ msgid "{victim} crashed"
 msgstr "{victim} ಪತನಗೊಂಡರು"
 
 #: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> ಹಿಂದೆ ಸರಿಯಲು"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> ಹತ್ತಿರ ಬರಲು"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> ವಾಲಿಸಲು"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>ಎಳೆಯಿರಿ</0> ಅಥವಾ <1>{orbit}</1> ಸುತ್ತಲು"
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} ತಮ್ಮದೇ ಆಯುಧದಿಂದ ನಾಶವಾದರು"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "1 WIRE"
+msgid "1 wire"
 msgstr "ತಂತಿ 1"
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
 msgstr "1% ಕಡಿಮೆ"
 
-#: src/components/GameCanvas.tsx
-msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: ಗೇರ್, ಪೂರ್ಣ ಫ್ಲಾಪ್, ಕೊಕ್ಕೆ, 6 NM ಒಳಗೆ on-speed 8.1° AOA, ಅಂತಿಮ ದಿಕ್ಕು {heading}"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
 msgstr "12 ಗಂಟೆಗಳು"
 
 #: src/components/GameCanvas.tsx
-msgid "140 knots: rotate to 8° nose up"
-msgstr "140 ನಾಟ್: ಮೂತಿಯನ್ನು 8° ಮೇಲಕ್ಕೆ ಎತ್ತು"
-
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
-#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "2 WIRE"
+msgid "2 wire"
 msgstr "ತಂತಿ 2"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -278,24 +271,36 @@ msgstr "24 ಗಂಟೆಗಳು"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "3 WIRE"
+msgid "3 wire"
 msgstr "ತಂತಿ 3"
 
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
-
 #: src/components/GameCanvas.tsx
-msgid "7 miles: climb on course"
-msgstr "7 ಮೈಲಿ: ದಿಕ್ಕಿನಲ್ಲೇ ಏರು"
+msgid "¾ mile, call the ball"
+msgstr "¾ ಮೈಲಿ, ಬಾಲ್ ಘೋಷಿಸಿ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "ಸ್ವಲ್ಪ ವೇಗ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "ಸ್ವಲ್ಪ ಎತ್ತರ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "ಸ್ವಲ್ಪ ತಗ್ಗು"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "ಸ್ವಲ್ಪ ನಿಧಾನ"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "ರೆಕಾರ್ಡಿಂಗ್ ಈಗಾಗಲೇ ನಡೆಯುತ್ತಿದೆ."
-
-#: src/components/GameCanvas.tsx
-msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "ರನ್‌ವೇ ಸಂಖ್ಯೆಗಳ ಪಕ್ಕದಲ್ಲಿ, 600': ಬ್ಯಾಂಕ್ 27-30°, 200-300 FPM ನಲ್ಲಿ ಇಳಿಯಲು ಆರಂಭಿಸು"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
@@ -408,6 +413,11 @@ msgstr "ಆಫ್ಟರ್‌ಬರ್ನರ್"
 msgid "AI"
 msgstr "AI"
 
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Air-to-ground"
+msgstr "ಗಾಳಿಯಿಂದ ನೆಲಕ್ಕೆ"
+
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "ವಿಮಾನ ಮಾದರಿ <0>“F/A-18C Hornet”</0>, ರಚಿಸಿದವರು <1>CreadorDeMu</1> (Sketchfab), <2>CC BY 4.0</2> ಅಡಿಯಲ್ಲಿ ಪರವಾನಗಿ ಪಡೆದಿದೆ. ಮಾರ್ಪಡಿಸಲಾಗಿದೆ: ದಿಕ್ಕನ್ನು ಬದಲಾಯಿಸಿ ಗಾತ್ರವನ್ನು ಮರುಹೊಂದಿಸಲಾಗಿದೆ, ಬಳಕೆಯಾಗದ ಟೆಕ್ಸ್ಚರ್ ಡೇಟಾವನ್ನು ತೆಗೆದುಹಾಕಲಾಗಿದೆ, ಬಾಹ್ಯ ಹೊರೆಗಳನ್ನು ಪ್ರತ್ಯೇಕ ಫೈಲ್‌ಗೆ ಬೇರ್ಪಡಿಸಲಾಗಿದೆ, ಒಂದು ಶ್ರೌಡ್ ಮೆಶ್ ಅನ್ನು ಕನ್ನಡಿಯಂತೆ ಪ್ರತಿಬಿಂಬಿಸಲಾಗಿದೆ."
@@ -486,17 +496,17 @@ msgstr "ಲಾಗಿನ್ ಆಗಿರುವ ಯಾರಾದರೂ"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "ಈ ಫೀಡ್‌ಗೆ ಚಂದಾದಾರರಾದ ಎಲ್ಲವೂ ಅದನ್ನು ಸ್ವೀಕರಿಸುವುದನ್ನು ನಿಲ್ಲಿಸುತ್ತದೆ. ನಂತರ ನೀವು ಹೊಸ URL ಅನ್ನು ನಕಲಿಸಬಹುದು."
 
+#: src/components/GameCanvas.tsx
+msgid "Approach button {button}, altimeter {altimeter}"
+msgstr "ಸಮೀಪನ ಚಾನೆಲ್ {button}, ಎತ್ತರಮಾಪಕ {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "ಸಮೀಪನ ಶಕ್ತಿ (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "ಸಮೀಪನ, ಸರಿಯಾದ ವೇಗದಲ್ಲಿ (Vapp)"
-
-#: src/components/GameCanvas.tsx
-msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R, 15% N2 ನಲ್ಲಿ ಬಲ ಥ್ರಾಟಲ್ IDLE ಗೆ"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -542,6 +552,16 @@ msgstr "ಅಸಮಮಿತಿ"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "ಸಮುದ್ರದಲ್ಲಿ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "ಹಡಗಿನ ಹಿಂತುದಿಯ ಮೇಲೆ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "ಆರಂಭದಲ್ಲಿ"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -596,10 +616,6 @@ msgstr "5 ಸೆಕೆಂಡ್ ಹಿಂದೆ"
 msgid "Back to home"
 msgstr "ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ"
 
-#: src/components/GameCanvas.tsx
-msgid "Ball call: answer, fly ball to touchdown"
-msgstr "ಬಾಲ್ ಕಾಲ್: ಉತ್ತರಿಸು, ಸ್ಪರ್ಶದವರೆಗೆ ಬಾಲ್ ಅನ್ನು ಹಿಂಬಾಲಿಸು"
-
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "ಶತ್ರು ವಿಮಾನ"
@@ -619,38 +635,22 @@ msgstr "ಬ್ಯಾನರ್ ನವೀಕರಿಸಲಾಗಿದೆ"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "BEAM"
+msgid "beam"
 msgstr "ಪಕ್ಕದಿಂದ"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "250 ಕ್ಕಿಂತ ಕಡಿಮೆ — ಗೇರ್ ಮತ್ತು ಫ್ಲಾಪ್"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "250 ನಾಟ್ ಕೆಳಗೆ: ಗೇರ್, ಪೂರ್ಣ ಫ್ಲಾಪ್, ಕೊಕ್ಕೆ, 600' ಗೆ ಇಳಿ, on-speed ಗೆ ನಿಧಾನಿಸು"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "250 ನಾಟ್ ಕೆಳಗೆ: ಗೇರ್, ಪೂರ್ಣ ಫ್ಲಾಪ್; 600' ಗೆ ಇಳಿ, on-speed ಗೆ ನಿಧಾನಿಸು"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 5000': keep FPM less than altitude"
-msgstr "5000' ಕೆಳಗೆ: FPM ಅನ್ನು ಎತ್ತರಕ್ಕಿಂತ ಕಡಿಮೆ ಇಡು"
-
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "ಅತ್ಯುತ್ತಮ ಏರಿಕೆ (Vy, 100% ನೂಕುಬಲ)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "ಅತ್ಯುತ್ತಮ ಏರಿಕೆ (Vy, ಆಫ್ಟರ್‌ಬರ್ನರ್)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "ಅತ್ಯುತ್ತಮ ಜಾರುವಿಕೆ (ಎಂಜಿನ್‌ಗಳು ಸ್ಥಗಿತ)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "ಅತ್ಯುತ್ತಮ ನಿರಂತರ ತಿರುವು ವೇಗ"
 
@@ -705,7 +705,7 @@ msgid "Blue"
 msgstr "ನೀಲಿ"
 
 #: src/components/GameCanvas.tsx
-msgid "BLUE {score}"
+msgid "Blue {score}"
 msgstr "ನೀಲಿ {score}"
 
 #: src/components/Multiplayer.tsx
@@ -722,17 +722,17 @@ msgid "Boarding rate"
 msgstr "ಹಡಗಿನ ಮೇಲೆ ಇಳಿಯುವ ಪ್ರಮಾಣ"
 
 #: src/components/GameCanvas.tsx
+msgid "Bogey dope"
+msgstr "ಶತ್ರು ಸ್ಥಾನ"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "BOLTER"
+msgid "Bolter"
 msgstr "ಬೋಲ್ಟರ್"
 
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "ಬೋಲ್ಟರ್: ಪೂರ್ಣ ಶಕ್ತಿ, ಏರ್‌ಬ್ರೇಕ್ ಒಳಗೆ, ಕೊಕ್ಕೆ ಕೆಳಗೆ, 1200' ಗೆ ಏರು, ಡೌನ್‌ವಿಂಡ್‌ಗೆ ತಿರುಗು, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "ಬೋಲ್ಟರ್: ಪೂರ್ಣ ಶಕ್ತಿ, ಏರ್‌ಬ್ರೇಕ್ ಒಳಗೆ, ಕೊಕ್ಕೆ ಕೆಳಗೆ, 600' ಗೆ ಏರು, ಡೌನ್‌ವಿಂಡ್‌ಗೆ ತಿರುಗು, {heading}"
+#: src/components/MissionSetup.tsx
+msgid "Bombs"
+msgstr "ಬಾಂಬ್‌ಗಳು"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -748,24 +748,12 @@ msgid "Bots"
 msgstr "ಬಾಟ್‌ಗಳು"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "ಬ್ರೇಕ್"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK LEFT"
+msgid "Break left"
 msgstr "ಎಡಕ್ಕೆ ತಿರುಗು"
 
 #: src/components/GameCanvas.tsx
-msgid "BREAK RIGHT"
+msgid "Break right"
 msgstr "ಬಲಕ್ಕೆ ತಿರುಗು"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "ಸಿದ್ಧವಾದಾಗ ತಿರುಗಿ"
-
-#: src/components/GameCanvas.tsx
-msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "ಬ್ರೇಕ್: ಸಮತಟ್ಟು ತಿರುವು, ಥ್ರಾಟಲ್ ಐಡಲ್, ಏರ್‌ಬ್ರೇಕ್ ಹೊರಗೆ, ಪ್ರತಿ 100 ನಾಟ್‌ಗೆ 1 g ಎಳೆ"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -775,6 +763,11 @@ msgstr "ಬ್ರೌಸರ್ ಅಧಿಸೂಚನೆಗಳು"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "ಬಟನ್ {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "ಬಟನ್ {i} (ಹಿಡಿದಿಡಿ)"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -791,10 +784,6 @@ msgstr "ಲಾಕ್ / ಬಿಡುಗಡೆ"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "ಕ್ಯಾಲೆಂಡರ್ ಸರ್ವರ್"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ಬಾಲ್ ಘೋಷಿಸಿ"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -864,7 +853,7 @@ msgid "CANOPY"
 msgstr "ಮೇಲ್ಕವಚ"
 
 #: src/components/GameCanvas.tsx
-msgid "CANOPY LOCKED"
+msgid "Canopy locked"
 msgstr "ಮೇಲ್ಕವಚ ಲಾಕ್"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
@@ -877,24 +866,24 @@ msgid "Case I (day)"
 msgstr "ಪ್ರಕರಣ I (ಹಗಲು)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: ಹಡಗಿನ ಜಾಡಿನ ಮೇಲೆ ಹಾರು, {heading}, 800', 350 ನಾಟ್"
+msgid "Case I, BRC {brc}, altimeter {altimeter}"
+msgstr "ಪ್ರಕರಣ I, BRC {brc}, ಎತ್ತರಮಾಪಕ {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "ಪ್ರಕರಣ II (ಹವಾಮಾನ)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: ಅಂತಿಮ ಹಂತದಲ್ಲಿ, {heading}, 1200', ಗೇರ್, ಫ್ಲಾಪ್ ಕೆಳಗೆ, on-speed 8.1° AOA, 140 ನಾಟ್"
+msgid "Case II, BRC {brc}, altimeter {altimeter}"
+msgstr "ಪ್ರಕರಣ II, BRC {brc}, ಎತ್ತರಮಾಪಕ {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "ಪ್ರಕರಣ III (ರಾತ್ರಿ)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: ಮಾರ್ಷಲ್ 6000', 250 ನಾಟ್, ಅಂತಿಮ ದಿಕ್ಕು {heading}, ಶೂನ್ಯದಲ್ಲಿ ಆರಂಭಿಸು"
+msgid "Case III recovery, CV-1 approach"
+msgstr "ಪ್ರಕರಣ III ಇಳಿಯುವಿಕೆ, CV-1 ಸಮೀಪನ"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -943,14 +932,6 @@ msgstr "ಬದಲಾದ ಪುನರಾವರ್ತನೆ"
 msgid "Chase view"
 msgstr "ಬೆನ್ನಟ್ಟು ನೋಟ"
 
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "ಬೆನ್ನಟ್ಟು ನೋಟ:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "ಚಾಟ್"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -970,6 +951,10 @@ msgstr "ಚೀಟ್‌ಗಳು"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "ಚೆಕ್‌ಬಾಕ್ಸ್"
+
+#: src/components/GameCanvas.tsx
+msgid "Checking in, state {state}"
+msgstr "ಸಂಪರ್ಕದಲ್ಲಿದ್ದೇನೆ, ಇಂಧನ {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1021,14 +1006,6 @@ msgstr "ನಿರ್ಮಲ"
 msgid "Clear search"
 msgstr "ಹುಡುಕಾಟ ತೆರವುಗೊಳಿಸಿ"
 
-#: src/components/GameCanvas.tsx
-msgid "Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles"
-msgstr "ತೆರವು ತಿರುವು {side}, ನಂತರ 500' ನಲ್ಲಿ {heading} ಗೆ ಸಮಾನಾಂತರ, 7 ಮೈಲಿವರೆಗೆ 300 ನಾಟ್"
-
-#: src/components/GameCanvas.tsx
-msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "ಏರಿಕೆ: ರನ್‌ವೇ ದಿಕ್ಕು {heading}, 350 ನಾಟ್"
-
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1074,10 +1051,6 @@ msgstr "ಕಾಕ್‌ಪಿಟ್ ನೋಟದ ಆಯ್ಕೆಗಳು"
 msgid "Cold and dark"
 msgstr "ಸಂಪೂರ್ಣ ಸ್ಥಗಿತ"
 
-#: src/components/GameCanvas.tsx
-msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "ಕೋಲ್ಡ್ ಸ್ಟಾರ್ಟ್: BATT ಸ್ವಿಚ್ ON, ನಂತರ APU ಸ್ವಿಚ್ ON"
-
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -1094,15 +1067,15 @@ msgid "Collapse sidebar"
 msgstr "ಸೈಡ್‌ಬಾರ್ ಮಡಚಿ"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED"
+msgid "Collided"
 msgstr "ಡಿಕ್ಕಿ"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH {callsign}"
+msgid "Collided with {callsign}"
 msgstr "{callsign} ಜೊತೆ ಡಿಕ್ಕಿ"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH A WRECK"
+msgid "Collided with a wreck"
 msgstr "ಅವಶೇಷಗಳ ಜೊತೆ ಡಿಕ್ಕಿ"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
@@ -1127,12 +1100,8 @@ msgid "Command Palette"
 msgstr "ಆಜ್ಞಾ ಪ್ಯಾಲೆಟ್"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "ಪ್ರಾರಂಭಿಸುತ್ತಿದ್ದೇನೆ"
-
-#: src/components/GameCanvas.tsx
-msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "ಆರಂಭ: {heading} ಕಡೆಗೆ, 250 ನಾಟ್, 5000' ಪ್ಲಾಟ್‌ಫಾರ್ಮ್‌ವರೆಗೆ 4000 FPM ಇಳಿಕೆ"
+msgid "Commencing, {altimeter}, state {state}"
+msgstr "ಪ್ರಾರಂಭಿಸುತ್ತಿದ್ದೇನೆ, {altimeter}, ಇಂಧನ {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1191,7 +1160,7 @@ msgid "Connecting…"
 msgstr "ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ…"
 
 #: src/components/GameCanvas.tsx
-msgid "CONNECTION FAILED"
+msgid "Connection failed"
 msgstr "ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
@@ -1240,7 +1209,7 @@ msgstr "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಲಾ�
 msgid "Copy"
 msgstr "ನಕಲಿಸಿ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "ಕಾರ್ನರ್ ವೇಗ (ಅತ್ಯುತ್ತಮ ತತ್‌ಕ್ಷಣ ತಿರುವು)"
 
@@ -1273,6 +1242,14 @@ msgstr "ರೆಕಾರ್ಡಿಂಗ್ ಉಳಿಸಲು ಸಾಧ್ಯವ�
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "ಸಂದೇಶವನ್ನು ಕಳುಹಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "ವಿಮಾನವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "ವಿಮಾನವಾಹಕ ನೌಕೆಯನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1311,11 +1288,8 @@ msgid "Course set right"
 msgstr "ಕೋರ್ಸ್ ಸೆಟ್ ಬಲಕ್ಕೆ"
 
 #: src/components/GameCanvas.tsx
-msgid "Crashed"
-msgstr "ಪತನಗೊಂಡಿತು"
-
 #: src/components/GameCanvas.tsx
-msgid "CRASHED"
+msgid "Crashed"
 msgstr "ಪತನಗೊಂಡಿತು"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1330,10 +1304,6 @@ msgstr "ರಚಿಸಿ"
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "ರಚಿಸಿ ಮತ್ತು ಹಾರಿ"
-
-#: src/components/MissionSetup.tsx
-msgid "Create flight"
-msgstr "ಹಾರಾಟ ರಚಿಸಿ"
 
 #: src/components/Multiplayer.tsx
 msgid "Create match"
@@ -1371,7 +1341,7 @@ msgstr "ಕಸ್ಟಮ್"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "CUT"
+msgid "Cut"
 msgstr "ಅಪಾಯಕಾರಿ"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
@@ -1408,12 +1378,16 @@ msgid "Deaths"
 msgstr "ಸಾವುಗಳು"
 
 #: src/components/GameCanvas.tsx
-msgid "DECK POSITION SAVED"
+msgid "Deck position saved"
 msgstr "ಡೆಕ್ ಸ್ಥಾನ ಉಳಿಸಲಾಗಿದೆ"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "ತಿರಸ್ಕರಿಸಿ"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "ರೇಡಾರ್ ವ್ಯಾಪ್ತಿ ಕಡಿಮೆ ಮಾಡಿ"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -1526,16 +1500,21 @@ msgid "Designator up"
 msgstr "ಡೆಸಿಗ್ನೇಟರ್ ಮೇಲೆ"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED"
+msgid "Destroyed"
 msgstr "ನಾಶ"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED BY {callsign}"
+msgid "Destroyed by {callsign}"
 msgstr "{callsign} ನಾಶಪಡಿಸಿದರು"
 
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "ಬೆಂಕಿಯಿಂದ ನಾಶವಾಯಿತು"
+
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "ನಿಮ್ಮದೇ ಆಯುಧದಿಂದ ನಾಶ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -1574,10 +1553,6 @@ msgstr "ಬೇರೆ ಆಟದ ಸರ್ವರ್"
 msgid "Directory"
 msgstr "ಡೈರೆಕ್ಟರಿ"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "ಗೇರ್ ಇಳಿಸಿ"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1610,7 +1585,7 @@ msgid "Dispenser"
 msgstr "ಡಿಸ್ಪೆನ್ಸರ್"
 
 #: src/components/GameCanvas.tsx
-msgid "DISPENSER OFF"
+msgid "Dispenser off"
 msgstr "ಡಿಸ್ಪೆನ್ಸರ್ ಆಫ್"
 
 #: src/components/SettingsDialog.tsx
@@ -1653,16 +1628,8 @@ msgid "Download failed"
 msgstr "ಡೌನ್‌ಲೋಡ್ ವಿಫಲವಾಗಿದೆ"
 
 #: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "ಡೌನ್‌ವಿಂಡ್ 600 ಅಡಿ"
-
-#: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "ಡೌನ್‌ವಿಂಡ್: 600' ನಲ್ಲಿ ಸಮತಟ್ಟು, ಹಡಗು ರೆಕ್ಕೆಯಿಂದ 1NM"
-
-#: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "DRAG"
+msgid "drag"
 msgstr "ದೂರ ಸರಿಯುತ್ತಿದೆ"
 
 #: src/components/Multiplayer.tsx
@@ -1691,7 +1658,7 @@ msgid "Dyslexia-friendly"
 msgstr "ಡಿಸ್ಲೆಕ್ಸಿಯಾ-ಸ್ನೇಹಿ"
 
 #: src/components/GameCanvas.tsx
-msgid "EARLY"
+msgid "early"
 msgstr "ಬೇಗ"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1746,11 +1713,8 @@ msgid "Eject"
 msgstr "ಇಜೆಕ್ಟ್"
 
 #: src/components/GameCanvas.tsx
-msgid "Ejected"
-msgstr "ಇಜೆಕ್ಟ್ ಆದರು"
-
 #: src/components/GameCanvas.tsx
-msgid "EJECTED"
+msgid "Ejected"
 msgstr "ಇಜೆಕ್ಟ್ ಆದರು"
 
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -1761,13 +1725,13 @@ msgstr "ಇಮೇಲ್"
 msgid "Email code"
 msgstr "ಇಮೇಲ್ ಕೋಡ್"
 
-#: src/components/GameCanvas.tsx
-msgid "EMERG JETT"
-msgstr "ತುರ್ತು ಎಸೆತ"
-
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "ಲ್ಯಾಂಡಿಂಗ್ ಗೇರ್‌ನ ತುರ್ತು ವಿಸ್ತರಣೆ"
+
+#: src/components/GameCanvas.tsx
+msgid "Emergency jettison"
+msgstr "ತುರ್ತು ಎಸೆತ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
@@ -1778,6 +1742,9 @@ msgid "empty"
 msgstr "ಖಾಲಿ"
 
 #: src/components/MissionSetup.tsx
+msgid "Empty dual pylon"
+msgstr "ಖಾಲಿ ಜೋಡಿ ಪೈಲಾನ್"
+
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "ಖಾಲಿ ಪೈಲಾನ್"
@@ -1796,7 +1763,7 @@ msgid "Ends before it starts"
 msgstr "ಆರಂಭವಾಗುವ ಮೊದಲೇ ಕೊನೆಗೊಳ್ಳುತ್ತದೆ"
 
 #: src/components/GameCanvas.tsx
-msgid "ENGAGED"
+msgid "Engaged"
 msgstr "ದಾಳಿ ಮಾಡುತ್ತಿದ್ದೇನೆ"
 
 #: src/components/MissionSetup.tsx
@@ -1806,10 +1773,6 @@ msgstr "ಕದನ"
 #: src/components/SettingsDialog.tsx
 msgid "Engine"
 msgstr "ಎಂಜಿನ್"
-
-#: src/components/GameCanvas.tsx
-msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "ಎಂಜಿನ್‌ಗಳು ಐಡಲ್‌ನಲ್ಲಿ: ಹೊಂದಾಣಿಕೆಗಾಗಿ INS ನಾಬ್ {mode} ಗೆ"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
@@ -1824,24 +1787,24 @@ msgid "Every minute"
 msgstr "ಪ್ರತಿ ನಿಮಿಷ"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Everyone"
 msgstr "ಎಲ್ಲರೂ"
 
 #: src/components/GameCanvas.tsx
-msgid "EVERYONE"
-msgstr "ಎಲ್ಲರೂ"
-
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "ಪಂದ್ಯದಿಂದ ನಿರ್ಗಮಿಸಿ"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "ಕಾರ್ಯಾಚರಣೆಯಿಂದ ನಿರ್ಗಮಿಸಿ"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "ಪ್ಲೇಬ್ಯಾಕ್‌ನಿಂದ ನಿರ್ಗಮಿಸಿ"
 
@@ -1859,6 +1822,14 @@ msgstr "ಎಲ್ಲವನ್ನೂ ವಿಸ್ತರಿಸಿ"
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 msgid "Expand sidebar"
 msgstr "ಸೈಡ್‌ಬಾರ್ ವಿಸ್ತರಿಸಿ"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected approach time {time}"
+msgstr "ನಿರೀಕ್ಷಿತ ಸಮೀಪಿಸುವ ಸಮಯ {time}"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected final bearing {bearing}, expected approach time {time}"
+msgstr "ನಿರೀಕ್ಷಿತ ಅಂತಿಮ ದಿಕ್ಕು {bearing}, ನಿರೀಕ್ಷಿತ ಸಮೀಪಿಸುವ ಸಮಯ {time}"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -1889,7 +1860,7 @@ msgstr "ಬಾಹ್ಯ URL"
 msgid "Extra large"
 msgstr "ಹೆಚ್ಚುವರಿ ದೊಡ್ಡದು"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "F/A-18C ಉಲ್ಲೇಖ"
 
@@ -2014,8 +1985,13 @@ msgstr "ಲಗತ್ತು ಅಪ್‌ಲೋಡ್ ಮಾಡಲು ವಿಫಲ
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "FAIR"
+msgid "Fair"
 msgstr "ಸಾಧಾರಣ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "ವೇಗ"
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2027,7 +2003,7 @@ msgid "Feedback"
 msgstr "ಪ್ರತಿಕ್ರಿಯೆ"
 
 #: src/components/GameCanvas.tsx
-msgid "FIGHT'S ON"
+msgid "Fight's on"
 msgstr "ಕಾದಾಟ ಆರಂಭ"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -2036,13 +2012,13 @@ msgstr "ಕಾದಾಟ ಆರಂಭ"
 msgid "Files"
 msgstr "ಫೈಲ್‌ಗಳು"
 
+#: src/components/GameCanvas.tsx
+msgid "final bearing {bearing}"
+msgstr "ಅಂತಿಮ ದಿಕ್ಕು {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "ಅಂತಿಮ ಹಂತ, ರನ್‌ವೇ {end}"
-
-#: src/components/GameCanvas.tsx
-msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "ಅಂತಿಮ ಹಂತ: ರನ್‌ವೇ ದಿಕ್ಕು {heading}, PAPI ನಲ್ಲಿ ಎರಡು ಕೆಂಪು, ಎರಡು ಬಿಳಿ ಬರುವಂತೆ ಶಕ್ತಿ"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2051,10 +2027,6 @@ msgstr "ನಿಮ್ಮ ಖಾತೆಯ ವರ್ಗಾವಣೆ ಮುಗಿಸ
 #: src/components/MatchLog.tsx
 msgid "Finished"
 msgstr "ಮುಗಿದಿದೆ"
-
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "ಫೈರ್"
 
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
@@ -2070,16 +2042,8 @@ msgstr "ಫ್ಲೇಮ್ಔಟ್"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "FLANK"
+msgid "flank"
 msgstr "ಓರೆಯಾಗಿ"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "ಫ್ಲ್ಯಾಪ್"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "ಜ್ವಾಲೆಗಳು"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2102,12 +2066,8 @@ msgid "Flight"
 msgstr "ಹಾರಾಟ"
 
 #: src/components/GameCanvas.tsx
-msgid "FLIGHT CORE FAILED"
+msgid "Flight core failed"
 msgstr "ಫ್ಲೈಟ್ ಕೋರ್ ವಿಫಲ"
-
-#: src/components/SettingsDialog.tsx
-msgid "Flight hints"
-msgstr "ಹಾರಾಟ ಸುಳಿವುಗಳು"
 
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
@@ -2122,7 +2082,6 @@ msgid "Flown"
 msgstr "ಹಾರಿದೆ"
 
 #: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "ಹಾರಾಟ"
 
@@ -2131,8 +2090,24 @@ msgid "Fly again"
 msgstr "ಮತ್ತೆ ಹಾರಿ"
 
 #: src/components/GameCanvas.tsx
-msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "ಸೂಜಿಗಳನ್ನು ಅನುಸರಿಸಿ ಇಳಿ: 3NMನಲ್ಲಿ 1200', 2NMನಲ್ಲಿ 800', 1NMನಲ್ಲಿ 400'"
+msgid "Fly down"
+msgstr "ಕೆಳಗೆ ಹಾರು"
+
+#: src/components/GameCanvas.tsx
+msgid "fly left"
+msgstr "ಎಡಕ್ಕೆ ಹಾರು"
+
+#: src/components/GameCanvas.tsx
+msgid "fly right"
+msgstr "ಬಲಕ್ಕೆ ಹಾರು"
+
+#: src/components/GameCanvas.tsx
+msgid "Fly up"
+msgstr "ಮೇಲೆ ಹಾರು"
+
+#: src/components/GameCanvas.tsx
+msgid "fly your needles"
+msgstr "ಸೂಜಿಗಳನ್ನು ಅನುಸರಿಸಿ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2153,6 +2128,7 @@ msgid "Framerate counter"
 msgstr "ಫ್ರೇಮ್‌ರೇಟ್ ಕೌಂಟರ್"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
 msgstr "ಮುಕ್ತ ಹಾರಾಟ"
@@ -2209,9 +2185,9 @@ msgstr "ಇಂಧನ ಪ್ರೋಬ್"
 msgid "Fuel tank"
 msgstr "ಇಂಧನ ಟ್ಯಾಂಕ್"
 
-#: src/components/GameCanvas.tsx
-msgid "full afterburner"
-msgstr "ಪೂರ್ಣ ಆಫ್ಟರ್‌ಬರ್ನರ್"
+#: src/components/MissionSetup.tsx
+msgid "Fuel tanks"
+msgstr "ಇಂಧನ ಟ್ಯಾಂಕ್‌ಗಳು"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2227,24 +2203,12 @@ msgid "Game"
 msgstr "ಆಟ"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "ಗೇರ್"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "ಗಿಯರ್"
 
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "ಸಾಮಾನ್ಯ"
-
-#: src/components/GameCanvas.tsx
-msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "ಇಳಿಜಾರು ಪಥ ಸಕ್ರಿಯ: ಇಳಿಯಲು ಆರಂಭಿಸು, 2NMನಲ್ಲಿ 800', 1NMನಲ್ಲಿ 400', ½NMನಲ್ಲಿ 200'"
-
-#: src/components/GameCanvas.tsx
-msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "ಮತ್ತೆ ಸುತ್ತು: ಪೂರ್ಣ ಶಕ್ತಿ, ಏರ್‌ಬ್ರೇಕ್ ಒಳಗೆ, ರೆಕ್ಕೆ ಸಮತಟ್ಟು, ದಿಕ್ಕು {heading} ನಲ್ಲಿ 600' ಗೆ ಏರು"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2254,6 +2218,11 @@ msgstr "ಹಿಂತಿರುಗಿ"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "ವೇದಿಕೆಗೆ ಹೋಗಿ"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2303,10 +2272,6 @@ msgstr "ಫಿರಂಗಿಗಳು ಮಾತ್ರ"
 msgid "Guns only"
 msgstr "ಫಿರಂಗಿಗಳು ಮಾತ್ರ"
 
-#: src/components/GameCanvas.tsx
-msgid "Hand off stick; press {key} to salute and launch"
-msgstr "ಸ್ಟಿಕ್‌ನಿಂದ ಕೈ ತೆಗೆ; ಸೆಲ್ಯೂಟ್ ಮಾಡಿ ಉಡಾಯಿಸಲು {key} ಒತ್ತು"
-
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "ಹಾರ್ಡ್‌ವೇರ್ ಗ್ರಾಫಿಕ್ಸ್ ವೇಗವರ್ಧನೆ ಆಫ್ ಆಗಿದೆ — ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಅಥವಾ ಗ್ರಾಫಿಕ್ಸ್ ಡ್ರೈವರ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿ."
@@ -2323,6 +2288,18 @@ msgstr "ತಲೆ"
 msgid "Head tracking"
 msgstr "ಹೆಡ್ ಟ್ರ್ಯಾಕಿಂಗ್"
 
+#: src/components/GameCanvas.tsx
+msgid "Head tracking cancelled"
+msgstr "ಹೆಡ್ ಟ್ರ್ಯಾಕಿಂಗ್ ರದ್ದಾಗಿದೆ"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed"
+msgstr "ಹೆಡ್ ಟ್ರ್ಯಾಕಿಂಗ್ ವಿಫಲವಾಗಿದೆ"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed: {error}"
+msgstr "ಹೆಡ್ ಟ್ರ್ಯಾಕಿಂಗ್ ವಿಫಲವಾಗಿದೆ: {error}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "ಹೆಡಿಂಗ್ ಸೆಟ್ ಎಡಕ್ಕೆ"
@@ -2338,6 +2315,16 @@ msgstr "ಹೆಕ್ಸ್ ಕೋಡ್"
 #: src/components/SettingsDialog.tsx
 msgid "High"
 msgstr "ಹೆಚ್ಚು"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "ಎತ್ತರ"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb tail"
+msgid "high drag"
+msgstr "ಹೆಚ್ಚಿನ ಎಳೆತ"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -2357,10 +2344,6 @@ msgid "Home"
 msgstr "ಮುಖಪುಟ"
 
 #: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "ಕೊಕ್ಕೆ"
-
-#: src/components/GameCanvas.tsx
 msgid "HOOK"
 msgstr "ಕೊಕ್ಕೆ"
 
@@ -2369,17 +2352,13 @@ msgid "Hook bypass"
 msgstr "ಕೊಕ್ಕೆ ಬೈಪಾಸ್"
 
 #: src/components/GameCanvas.tsx
-msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "ಸಿಕ್ಕಿಸಲಾಗಿದೆ: ಶಕ್ತಿ {power} ಗೆ ಏರಿಸು, ನಿಯಂತ್ರಣಗಳನ್ನು ಪೂರ್ಣ ಚಲಿಸು"
+msgctxt "aspect"
+msgid "hot"
+msgstr "ಎದುರಿನಿಂದ"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
 msgstr "ಹಾಟ್"
-
-#: src/components/GameCanvas.tsx
-msgctxt "aspect"
-msgid "HOT"
-msgstr "ಎದುರಿನಿಂದ"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD altitude source"
@@ -2388,10 +2367,6 @@ msgstr "HUD ಎತ್ತರದ ಮೂಲ"
 #: src/components/SettingsDialog.tsx
 msgid "HUD declutter"
 msgstr "HUD ಸರಳೀಕರಣ"
-
-#: src/components/GameCanvas.tsx
-msgid "HUD needles: hold glideslope and centreline"
-msgstr "HUD ಸೂಜಿಗಳು: ಇಳಿಜಾರು ಪಥ ಮತ್ತು ಕೇಂದ್ರರೇಖೆ ಹಿಡಿದಿಡು"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
@@ -2424,17 +2399,32 @@ msgstr "ಆಮದು"
 msgid "In air"
 msgstr "ಗಾಳಿಯಲ್ಲಿ"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "ಹಡಗಿನ ಬಳಿ"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "ಗ್ರೂವ್‌ನಲ್ಲಿ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "ಮಧ್ಯದಲ್ಲಿ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "ತಡೆ ತಂತಿಗಳಲ್ಲಿ"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "ಅನಾಮಧೇಯ ಬಳಕೆದಾರರು ಸೇರಿದಂತೆ"
 
-#: src/components/GameCanvas.tsx
-msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "ಇನಿಶಿಯಲ್: ರನ್‌ವೇ ಮೇಲೆ, {heading}, 800', 350 ನಾಟ್"
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "ರೇಡಾರ್ ವ್ಯಾಪ್ತಿ ಹೆಚ್ಚಿಸಿ"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2508,7 +2498,7 @@ msgid "Jettison tanks"
 msgstr "ಟ್ಯಾಂಕ್‌ಗಳನ್ನು ಎಸೆಯಿರಿ"
 
 #: src/components/GameCanvas.tsx
-msgid "JETTISON: GEAR"
+msgid "Jettison: gear"
 msgstr "ಎಸೆತ: ಲ್ಯಾಂಡಿಂಗ್ ಗೇರ್"
 
 #: src/components/Multiplayer.tsx
@@ -2522,7 +2512,7 @@ msgid "Join server"
 msgstr "ಸರ್ವರ್‌ಗೆ ಸೇರಿ"
 
 #: src/components/GameCanvas.tsx
-msgid "JOINED"
+msgid "joined"
 msgstr "ಸೇರಿದರು"
 
 #: src/components/MatchLog.tsx
@@ -2534,6 +2524,7 @@ msgstr "ದ್ವಂದ್ವ"
 msgid "Joust — 1v1, first kill wins"
 msgstr "ದ್ವಂದ್ವಯುದ್ಧ — 1v1, ಮೊದಲ ಕಿಲ್‌ಗೆ ಗೆಲುವು"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
 msgstr "ದ್ವಂದ್ವಯುದ್ಧ ಬಾಟ್ ವಿರುದ್ಧ"
@@ -2563,7 +2554,7 @@ msgid "Keys"
 msgstr "ಕೀಲಿಗಳು"
 
 #: src/components/GameCanvas.tsx
-msgid "KILL"
+msgid "Kill"
 msgstr "ಕಿಲ್"
 
 #: src/components/MatchLog.tsx
@@ -2601,16 +2592,12 @@ msgid "Large"
 msgstr "ದೊಡ್ಡದು"
 
 #: src/components/GameCanvas.tsx
-msgid "LATE"
+msgid "late"
 msgstr "ತಡ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
 msgstr "ಉಡಾವಣೆ (ಕ್ಯಾಟಪಲ್ಟ್)"
-
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "ಉಡಾವಣೆ / ಗುರಿ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
@@ -2626,15 +2613,11 @@ msgstr "ಸರ್ವರ್ ಬಿಡಿ"
 
 #: src/components/GameCanvas.tsx
 msgid "left"
-msgstr "ಎಡ"
+msgstr "ನಿರ್ಗಮಿಸಿದರು"
 
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "ತೊರೆದರು"
-
-#: src/components/GameCanvas.tsx
-msgid "LEFT"
-msgstr "ನಿರ್ಗಮಿಸಿದರು"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2653,17 +2636,9 @@ msgstr "ಅಕ್ಷರಗಳು, ಸಂಖ್ಯೆಗಳು, ಹೈಫನ್�
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "ಅಕ್ಷರಗಳು, ಸಂಖ್ಯೆಗಳು, ಸ್ಥಳಗಳು, ಹೈಫನ್‌ಗಳು ಮತ್ತು ಸ್ಲ್ಯಾಷ್‌ಗಳು ಮಾತ್ರ"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "1200ರಲ್ಲಿ ಸಮ, ಚಕ್ರ ಕೆಳಗೆ"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "ಲೈಟ್"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "ದೀಪಗಳು"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2676,6 +2651,36 @@ msgstr "ದೀಪಗಳು"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "ದೀಪ ಪರೀಕ್ಷೆ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "ಮಧ್ಯರೇಖೆಯಿಂದ ಸ್ವಲ್ಪ ಎಡಕ್ಕೆ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "ಮಧ್ಯರೇಖೆಯಿಂದ ಸ್ವಲ್ಪ ಬಲಕ್ಕೆ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "ಮಧ್ಯರೇಖೆಯಿಂದ ಎಡಕ್ಕೆ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "ಮಧ್ಯರೇಖೆಯಿಂದ ಬಲಕ್ಕೆ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "ಮಧ್ಯರೇಖೆಯಿಂದ ತುಂಬಾ ಎಡಕ್ಕೆ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "ಮಧ್ಯರೇಖೆಯಿಂದ ತುಂಬಾ ಬಲಕ್ಕೆ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2696,9 +2701,13 @@ msgstr "ವ್ಯತ್ಯಾಸಗಳನ್ನು ಲೋಡ್ ಮಾಡಿ"
 msgid "Load more"
 msgstr "ಇನ್ನಷ್ಟು ಲೋಡ್ ಮಾಡಿ"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING"
+#: src/components/Loading.tsx
+msgid "Loading"
 msgstr "ಲೋಡ್ ಆಗುತ್ತಿದೆ"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "ಲೋಡ್ ಆಗುತ್ತಿದೆ {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2708,10 +2717,6 @@ msgstr "ವಿಮಾನ ಲೋಡ್ ಆಗುತ್ತಿದೆ"
 msgid "Loading content…"
 msgstr "ವಿಷಯ ಲೋಡ್ ಆಗುತ್ತಿದೆ…"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING FAILED"
-msgstr "ಲೋಡ್ ವಿಫಲವಾಗಿದೆ"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
 msgstr "ಐಟಂ ಲೋಡ್ ಆಗುತ್ತಿದೆ"
@@ -2719,6 +2724,10 @@ msgstr "ಐಟಂ ಲೋಡ್ ಆಗುತ್ತಿದೆ"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item details"
 msgstr "ಐಟಂ ವಿವರಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ"
+
+#: src/components/Multiplayer.tsx
+msgid "Loading your account…"
+msgstr "ನಿಮ್ಮ ಖಾತೆ ಲೋಡ್ ಆಗುತ್ತಿದೆ…"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 #: src/components/Feedback.tsx
@@ -2778,6 +2787,11 @@ msgstr "ಮೇಲೆ ನೋಡಿ"
 msgid "Low"
 msgstr "ಕಡಿಮೆ"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "ತಗ್ಗು"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2812,10 +2826,6 @@ msgstr "ವರ್ಗಗಳನ್ನು ನಿರ್ವಹಿಸಿ"
 msgid "Manual"
 msgstr "ಮ್ಯಾನುಯಲ್"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "ನಕ್ಷೆ"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "ನಕ್ಷೆ"
@@ -2825,12 +2835,20 @@ msgstr "ನಕ್ಷೆ"
 msgid "Mark all as read"
 msgstr "ಎಲ್ಲವನ್ನೂ ಓದಲಾಗಿದೆ ಎಂದು ಮಾರ್ಕ್ ಮಾಡಿ"
 
+#: src/components/GameCanvas.tsx
+msgid "Marshal on the {radial}, {range}, angels {angels}"
+msgstr "ಕಾಯಿರಿ, ರೇಡಿಯಲ್ {radial}, {range}, {angels} ಸಾವಿರ"
+
+#: src/components/GameCanvas.tsx
+msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
+msgstr "Marshal, ರೇಡಿಯಲ್ {radial}, {range} ಮೈಲಿ ದೂರದಲ್ಲಿ, {angels} ಸಾವಿರ, ಇಂಧನ {state}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
 msgstr "ಮಾಸ್ಟರ್ ಆರ್ಮ್"
 
 #: src/components/GameCanvas.tsx
-msgid "MASTER ARM SAFE"
+msgid "Master arm safe"
 msgstr "ಮಾಸ್ಟರ್ ಆರ್ಮ್ ಸೇಫ್"
 
 #: src/components/SettingsDialog.tsx
@@ -2870,10 +2888,6 @@ msgstr "ಮಧ್ಯಮ"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "ಸದಸ್ಯರು"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "ಮೆನು"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2928,21 +2942,21 @@ msgstr "ಮಿಡ್‌ವೇ ಅಟಾಲ್ ನಕ್ಷೆ — ಚಿತ್�
 msgid "Midway Island"
 msgstr "ಮಿಡ್‌ವೇ ದ್ವೀಪ"
 
-#: src/components/GameCanvas.tsx
-msgid "military power"
-msgstr "ಮಿಲಿಟರಿ ಶಕ್ತಿ"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Minimum length"
 msgstr "ಕನಿಷ್ಠ ಉದ್ದ"
 
 #: src/components/GameCanvas.tsx
-msgid "MISSILE"
+msgid "Missile"
 msgstr "ಕ್ಷಿಪಣಿ"
 
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "ಕ್ಷಿಪಣಿ ಮಾದರಿ <0>“AIM-120C AMRAAM”</0>, <1>Pippa</1> ಅವರಿಂದ (Sketchfab), <2>CC BY 4.0</2> ಅಡಿಯಲ್ಲಿ ಪರವಾನಗಿ ಪಡೆದಿದೆ. ಮಾರ್ಪಡಿಸಲಾಗಿದೆ: ಮರುಗಾತ್ರ, ಮರುನಿರ್ದೇಶನ ಮತ್ತು ಅಳವಡಿಕೆಗಾಗಿ ಕೇಂದ್ರೀಕರಣ."
+
+#: src/components/MissionSetup.tsx
+msgid "Missiles"
+msgstr "ಕ್ಷಿಪಣಿಗಳು"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -2983,6 +2997,7 @@ msgid "More actions"
 msgstr "ಹೆಚ್ಚಿನ ಕ್ರಿಯೆಗಳು"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "ಹೆಚ್ಚಿನ ಆಯ್ಕೆಗಳು"
 
@@ -3010,12 +3025,9 @@ msgstr "{0} ಗೆ ಸರಿಸಲಾಗುತ್ತಿದೆ"
 msgid "Multiplayer needs WebTransport, which this browser does not support yet."
 msgstr "ಮಲ್ಟಿಪ್ಲೇಯರ್‌ಗೆ WebTransport ಅಗತ್ಯವಿದೆ, ಇದನ್ನು ಈ ಬ್ರೌಸರ್ ಇನ್ನೂ ಬೆಂಬಲಿಸುವುದಿಲ್ಲ."
 
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "Mutual kill"
-msgstr "ಪರಸ್ಪರ ಕಿಲ್"
-
-#: src/components/GameCanvas.tsx
-msgid "MUTUAL KILL"
 msgstr "ಪರಸ್ಪರ ಕಿಲ್"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
@@ -3047,6 +3059,10 @@ msgstr "ಕೆಳಗೆ"
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Network error"
 msgstr "ನೆಟ್‌ವರ್ಕ್ ದೋಷ"
+
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "ಎಂದಿಗೂ ಮೀರಬಾರದು (Vne)"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
@@ -3122,6 +3138,11 @@ msgstr "ಇನ್ನೂ ಯಾವುದೇ ಹಾರಾಟಗಳಿಲ್ಲ"
 msgid "No games yet"
 msgstr "ಇನ್ನೂ ಯಾವುದೇ ಆಟಗಳಿಲ್ಲ"
 
+#: src/components/GameCanvas.tsx
+#: src/components/MatchLog.tsx
+msgid "No grade"
+msgstr "ಗ್ರೇಡ್ ಇಲ್ಲ"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "No groups available"
 msgstr "ಯಾವುದೇ ಗ್ರೂಪ್‌ಗಳು ಲಭ್ಯವಿಲ್ಲ"
@@ -3157,11 +3178,11 @@ msgid "No results found"
 msgstr "ಯಾವುದೇ ಫಲಿತಾಂಶ ಕಂಡುಬಂದಿಲ್ಲ"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TANKS"
+msgid "No tanks"
 msgstr "ಟ್ಯಾಂಕ್ ಇಲ್ಲ"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TARGET"
+msgid "No target"
 msgstr "ಗುರಿ ಇಲ್ಲ"
 
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -3185,18 +3206,13 @@ msgid "No views"
 msgstr "ಯಾವುದೇ ವೀಕ್ಷಣೆಗಳಿಲ್ಲ"
 
 #: src/components/GameCanvas.tsx
-msgid "NO WEAPON IN FLIGHT"
+msgid "No weapon in flight"
 msgstr "ಹಾರಾಟದಲ್ಲಿ ಯಾವುದೇ ಆಯುಧ ಇಲ್ಲ"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
 msgstr "ವರ್ಲ್ಡ್ ಸರ್ವರ್ ಇಲ್ಲ."
-
-#: src/components/GameCanvas.tsx
-#: src/components/MatchLog.tsx
-msgid "NO-GRADE"
-msgstr "ಗ್ರೇಡ್ ಇಲ್ಲ"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3295,10 +3311,6 @@ msgstr "ಸಂಖ್ಯೆ"
 msgid "Ocean detail"
 msgstr "ಸಾಗರ ವಿವರ"
 
-#: src/components/GameCanvas.tsx
-msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "ಕ್ಯಾಟಪುಲ್ಟ್‌ನಿಂದ ಹೊರಗೆ: ಸ್ಟಿಕ್‌ನಿಂದ ಕೈ ತೆಗೆ, ಜೆಟ್ ಮೂತಿಯನ್ನು 12° ಎತ್ತಲಿ"
-
 #: src/components/ServerList.tsx
 msgid "offline"
 msgstr "ಆಫ್‌ಲೈನ್"
@@ -3310,12 +3322,14 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/GameCanvas.tsx
-msgid "On catapult: extend launch bar to hook up"
-msgstr "ಕ್ಯಾಟಪಲ್ಟ್ ಮೇಲೆ: ಸಿಕ್ಕಿಸಲು ಉಡಾವಣಾ ಬಾರ್ ಇಳಿಸು"
+msgctxt "needle"
+msgid "on"
+msgstr "ಮಧ್ಯದಲ್ಲಿ"
 
 #: src/components/GameCanvas.tsx
-msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "ರನ್‌ವೇ ಮೇಲೆ: ಅರ್ಧ ಫ್ಲಾಪ್, ಮಿಲಿಟರಿ ಶಕ್ತಿಗೆ ಏರಿಸು, ಬ್ರೇಕ್ ಬಿಡು"
+msgctxt "needle"
+msgid "On"
+msgstr "ಮಧ್ಯದಲ್ಲಿ"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -3376,6 +3390,7 @@ msgid "Orange"
 msgstr "ಕಿತ್ತಳೆ"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
+#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "ಇತರ"
 
@@ -3387,6 +3402,11 @@ msgstr "ಇತರ"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "G ಮಿತಿ ಮೀರುವಿಕೆ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "ಸ್ವಂತ ನಿರ್ಧಾರದಿಂದ ಇಳಿಯುವಿಕೆ ರದ್ದು"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -3462,7 +3482,7 @@ msgid "pilot"
 msgstr "ಪೈಲಟ್"
 
 #: src/components/GameCanvas.tsx
-msgid "PILOT DOWN"
+msgid "Pilot down"
 msgstr "ಪೈಲಟ್ ಸಾವು"
 
 #: src/components/GameCanvas.tsx
@@ -3473,10 +3493,6 @@ msgstr "ಪೈಲಟ್ ಮೃತಪಟ್ಟರು"
 msgctxt "colour"
 msgid "Pink"
 msgstr "ಗುಲಾಬಿ"
-
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "ಮೇಲೆ-ಕೆಳಗೆ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
@@ -3491,12 +3507,8 @@ msgid "Pitch up"
 msgstr "ಪಿಚ್ ಮೇಲೆ"
 
 #: src/components/GameCanvas.tsx
-msgid "PLATFORM"
+msgid "Platform"
 msgstr "ವೇದಿಕೆ"
-
-#: src/components/GameCanvas.tsx
-msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್: 2000 FPM, 1200' ನಲ್ಲಿ ಸಮತಟ್ಟು"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3537,14 +3549,6 @@ msgctxt "flight start"
 msgid "Position"
 msgstr "ಸ್ಥಾನ"
 
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "ಧನಾತ್ಮಕ ಏರಿಕೆ: ಗೇರ್ ಮೇಲಕ್ಕೆ; 250 ನಾಟ್ ದಾಟುವಾಗ ಫ್ಲಾಪ್ ಆಟೋ"
-
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "ಧನಾತ್ಮಕ ಏರಿಕೆ: ಸ್ಟಿಕ್ ಹಿಡಿ, ಗೇರ್ ಮೇಲಕ್ಕೆ, ಫ್ಲಾಪ್ ಆಟೋ"
-
 #: src/components/Feedback.tsx
 msgid "Post feedback"
 msgstr "ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಪೋಸ್ಟ್ ಮಾಡಿ"
@@ -3558,7 +3562,7 @@ msgid "Posts and comments"
 msgstr "ಪೋಸ್ಟ್‌ಗಳು ಮತ್ತು ಕಾಮೆಂಟ್‌ಗಳು"
 
 #: src/components/GameCanvas.tsx
-msgid "PRESS {key} TO LAUNCH"
+msgid "Press {key} to launch"
 msgstr "ಹಾರಲು {key} ಒತ್ತಿ"
 
 #: src/components/SettingsDialog.tsx
@@ -3626,10 +3630,6 @@ msgid "Push notification"
 msgstr "ಪುಶ್ ಅಧಿಸೂಚನೆ"
 
 #: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ಸಮೀಪಿಸುವ ಸಮಯ"
-
-#: src/components/GameCanvas.tsx
 msgid "R ENG"
 msgstr "ಬಲ ಎಂಜಿನ್"
 
@@ -3646,8 +3646,21 @@ msgid "R GEAR"
 msgstr "ಬಲ ಚಕ್ರ"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "ರೇಡಾರ್ ಸ್ಕ್ಯಾನ್ ಪಟ್ಟಿಗಳು"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "ರೇಡಾರ್ ಮೋಡ್ (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "ರೇಡಾರ್ ಮೌನ"
+
+#: src/components/GameCanvas.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "ರೇಡಿಯೋ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3679,7 +3692,7 @@ msgid "Ready"
 msgstr "ಸಿದ್ಧ"
 
 #: src/components/GameCanvas.tsx
-msgid "REARMED"
+msgid "Rearmed"
 msgstr "ಮರು ಶಸ್ತ್ರಸಜ್ಜಿತ"
 
 #: src/components/MissionSetup.tsx
@@ -3720,7 +3733,7 @@ msgid "Red"
 msgstr "ಕೆಂಪು"
 
 #: src/components/GameCanvas.tsx
-msgid "RED {score}"
+msgid "Red {score}"
 msgstr "ಕೆಂಪು {score}"
 
 #: src/components/Multiplayer.tsx
@@ -3736,7 +3749,7 @@ msgstr "ಲಾಗಿನ್‌ಗೆ ರಿಡೈರೆಕ್ಟ್ ಮಾಡಲ�
 msgid "Reduce interest"
 msgstr "ಆಸಕ್ತಿ ಕಡಿಮೆಗೊಳಿಸಿ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "ಉಲ್ಲೇಖ"
 
@@ -3745,7 +3758,7 @@ msgid "Refresh"
 msgstr "ರಿಫ್ರೆಶ್ ಮಾಡಿ"
 
 #: src/components/GameCanvas.tsx
-msgid "REJOINING"
+msgid "Rejoining"
 msgstr "ಮರಳಿ ಸೇರುತ್ತಿದ್ದೇನೆ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
@@ -3760,6 +3773,10 @@ msgstr "ಸಾಪೇಕ್ಷ (5m, 3h, 2d)"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
 msgstr "24 ಗಂಟೆಗಳ ಒಳಗೆ ಸಾಪೇಕ್ಷ, ಇಲ್ಲದಿದ್ದರೆ ಸಂಪೂರ್ಣ"
+
+#: src/components/SettingsDialog.tsx
+msgid "Release weapon"
+msgstr "ಆಯುಧ ಬಿಡುಗಡೆ"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3896,7 +3913,7 @@ msgstr "ಆಟಕ್ಕೆ ರಾಜೀನಾಮೆ ನೀಡಬೇಕೆ?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "ಸೈಡ್‌ಬಾರ್ ಗಾತ್ರ ಬದಲಾಯಿಸಿ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Resolution"
@@ -3934,14 +3951,6 @@ msgstr "ಪ್ರವೇಶವನ್ನು ಹಿಂಪಡೆಯಿರಿ"
 msgid "Revoke RSS access?"
 msgstr "RSS ಪ್ರವೇಶವನ್ನು ಹಿಂಪಡೆಯುವುದೇ?"
 
-#: src/components/GameCanvas.tsx
-msgid "right"
-msgstr "ಬಲ"
-
-#: src/components/GameCanvas.tsx
-msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "ಬಲ ಎಂಜಿನ್ ಐಡಲ್‌ನಲ್ಲಿ: ENG CRANK L, 15% N2 ನಲ್ಲಿ ಎಡ ಥ್ರಾಟಲ್ IDLE ಗೆ"
-
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
@@ -3951,10 +3960,6 @@ msgstr "ಬಲ ರೆಕ್ಕೆ"
 msgid "Right wingtip"
 msgstr "ಬಲ ರೆಕ್ಕೆಯ ತುದಿ"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "ಓರೆ"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "ರೋಲ್"
@@ -3962,14 +3967,6 @@ msgstr "ರೋಲ್"
 #: src/components/SettingsDialog.tsx
 msgid "Roll left"
 msgstr "ರೋಲ್ ಎಡಕ್ಕೆ"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "ಡೌನ್‌ವಿಂಡ್‌ನಲ್ಲಿ ನೇರವಾಗು: {heading}, ಹಡಗಿನ ಪಕ್ಕದಲ್ಲಿ 1NM"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "ಡೌನ್‌ವಿಂಡ್‌ನಲ್ಲಿ ನೇರವಾಗು: {heading}, 800', ರನ್‌ವೇ ಪಕ್ಕದಲ್ಲಿ 1 NM"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3994,7 +3991,7 @@ msgid "RSS feed"
 msgstr "RSS ಫೀಡ್"
 
 #: src/components/GameCanvas.tsx
-msgid "RUN UP ENGINE"
+msgid "Run up engine"
 msgstr "ಪೂರ್ಣ ಶಕ್ತಿ"
 
 #: src/components/MissionSetup.tsx
@@ -4019,9 +4016,9 @@ msgstr "ಶನಿವಾರ"
 msgid "Save"
 msgstr "ಉಳಿಸಿ"
 
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "ಸಮುದ್ರ ಮಟ್ಟ"
+#: src/components/GameCanvas.tsx
+msgid "say needles"
+msgstr "ಸೂಜಿಗಳನ್ನು ತಿಳಿಸಿ"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4073,7 +4070,7 @@ msgid "Searching..."
 msgstr "ಹುಡುಕಲಾಗುತ್ತಿದೆ..."
 
 #: src/components/GameCanvas.tsx
-msgid "SEAT SAFE"
+msgid "Seat safe"
 msgstr "ಆಸನ ಸುರಕ್ಷಿತ"
 
 #: src/components/SettingsDialog.tsx
@@ -4100,6 +4097,10 @@ msgstr "ಪ್ರವೇಶ ನೀಡಲು ಬಳಕೆದಾರ, ಗುಂಪ�
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select access rule"
 msgstr "ಪ್ರವೇಶ ನಿಯಮವನ್ನು ಆಯ್ಕೆಮಾಡಿ"
+
+#: src/components/SettingsDialog.tsx
+msgid "Select air-to-ground weapon"
+msgstr "ಗಾಳಿಯಿಂದ ನೆಲಕ್ಕೆ ಆಯುಧ ಆಯ್ಕೆ"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select group"
@@ -4201,7 +4202,7 @@ msgid "Server shut down"
 msgstr "ಸರ್ವರ್ ಸ್ಥಗಿತಗೊಂಡಿತು"
 
 #: src/components/GameCanvas.tsx
-msgid "SESSION ENDED"
+msgid "Session ended"
 msgstr "ಸೆಷನ್ ಮುಗಿದಿದೆ"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
@@ -4226,6 +4227,21 @@ msgstr "ಮೂಲ ಮತ್ತು ಗಮ್ಯಸ್ಥಾನವನ್ನು ಹ
 msgid "Settings"
 msgstr "ಸೆಟ್ಟಿಂಗ್‌ಗಳು"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "ಕೆಳಗೆ ಕುಸಿಯಿತು"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "ಸ್ವಲ್ಪ ಕೆಳಗೆ ಕುಸಿಯಿತು"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "ತುಂಬಾ ಕೆಳಗೆ ಕುಸಿಯಿತು"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "ನೆರಳುಗಳು"
@@ -4237,8 +4253,8 @@ msgid "Share"
 msgstr "ಹಂಚಿಕೊಳ್ಳಿ"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "ಹಡಗು ಪಕ್ಕದಲ್ಲಿ: ಬ್ಯಾಂಕ್ 27-30°, 200-300 FPM ನಲ್ಲಿ ಇಳಿಯಲು ಆರಂಭಿಸು"
+msgid "Shot down"
+msgstr "ಹೊಡೆದುರುಳಿಸಲಾಯಿತು"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4278,7 +4294,7 @@ msgid "Silence gear tone"
 msgstr "ಲ್ಯಾಂಡಿಂಗ್ ಗೇರ್ ಟೋನ್ ನಿಶ್ಶಬ್ದಗೊಳಿಸಿ"
 
 #: src/components/GameCanvas.tsx
-msgid "SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}"
+msgid "Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}"
 msgstr "ಏಕ ಗುಂಪು BRAA {bearing}/{range}, {altitude} ಸಾವಿರ, {aspect}"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
@@ -4286,7 +4302,7 @@ msgstr "ಏಕ ಗುಂಪು BRAA {bearing}/{range}, {altitude} ಸಾವಿ�
 msgid "Single line of text only"
 msgstr "ಒಂದೇ ಸಾಲಿನ ಪಠ್ಯ ಮಾತ್ರ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "ಏಕ-ಎಂಜಿನ್ ಅತ್ಯುತ್ತಮ ಏರಿಕೆ (Vyse, ಆಫ್ಟರ್‌ಬರ್ನರ್)"
 
@@ -4294,6 +4310,11 @@ msgstr "ಏಕ-ಎಂಜಿನ್ ಅತ್ಯುತ್ತಮ ಏರಿಕೆ (V
 msgctxt "colour"
 msgid "Slate"
 msgstr "ಸ್ಲೇಟ್"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "ನಿಧಾನ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4307,10 +4328,6 @@ msgstr "{rate} ಗೆ ನಿಧಾನವಾಗಿದೆ"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
 msgstr "ಸಣ್ಣ"
-
-#: src/components/GameCanvas.tsx
-msgid "Some bound controls are not on this stick: check Settings, Joystick"
-msgstr "ಕೆಲವು ಬಂಧಿತ ನಿಯಂತ್ರಣಗಳು ಈ ಸ್ಟಿಕ್‌ನಲ್ಲಿ ಇಲ್ಲ: ಸೆಟ್ಟಿಂಗ್‌ಗಳು, ಜಾಯ್‌ಸ್ಟಿಕ್ ನೋಡಿ"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Sort"
@@ -4332,10 +4349,6 @@ msgstr "ವಿಶಾಲ"
 msgid "SPD BK"
 msgstr "ವೇ.ಬ್ರ"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "ವೇಗ ಬ್ರೇಕ್"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4345,29 +4358,30 @@ msgstr "ವೇಗ ಬ್ರೇಕ್"
 msgid "Speed up time"
 msgstr "ಸಮಯ ವೇಗಗೊಳಿಸಿ"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "KCAS ನಲ್ಲಿ ವೇಗಗಳು, ಹಗುರ (ಕನಿಷ್ಠ ಇಂಧನ, ಯಾವುದೇ ಬಾಹ್ಯ ಭಾರವಿಲ್ಲ) ದಿಂದ ಭಾರ (ಗರಿಷ್ಠ ಒಟ್ಟು ತೂಕ) ವರೆಗಿನ ಶ್ರೇಣಿಯಾಗಿ. ಡೇಟಾವನ್ನು ಆಟದಲ್ಲಿ ಪ್ರಾಯೋಗಿಕವಾಗಿ ಪಡೆಯಲಾಗಿದೆ. ನಿಜವಾದ ವಿಮಾನದಿಂದ ಯಾವುದೇ ವ್ಯತ್ಯಾಸಗಳು ಸಿಮ್ಯುಲೇಟರ್‌ನ ಹಾರಾಟ ಮಾದರಿಯ ದೋಷಗಳನ್ನು ಪ್ರತಿಬಿಂಬಿಸುತ್ತವೆ."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "KCAS ನಲ್ಲಿ ವೇಗಗಳು. ಡೇಟಾವನ್ನು ಆಟದಲ್ಲಿ ಪ್ರಾಯೋಗಿಕವಾಗಿ ಪಡೆಯಲಾಗಿದೆ. ನಿಜವಾದ ವಿಮಾನದಿಂದ ಯಾವುದೇ ವ್ಯತ್ಯಾಸಗಳು ಸಿಮ್ಯುಲೇಟರ್‌ನ ಹಾರಾಟ ಮಾದರಿಯ ದೋಷಗಳನ್ನು ಪ್ರತಿಬಿಂಬಿಸುತ್ತವೆ."
+
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "Spent"
+msgstr "ಮುಗಿದಿದೆ"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "ವಿಭಜಿಸಿ"
 
 #: src/components/GameCanvas.tsx
-msgid "SPREAD WINGS"
+msgid "Spread wings"
 msgstr "ರೆಕ್ಕೆ ಹರಡಿ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "ಸ್ಟಾಲ್, ಸ್ವಚ್ಛ ವಿನ್ಯಾಸ (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "ಸ್ಟಾಲ್, ಲ್ಯಾಂಡಿಂಗ್ ವಿನ್ಯಾಸ (Vs0)"
-
-#: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "ಬಲ ಬದಿ: 800' ಇಡು; ಹಡಗಿನ ಮೂತಿ ದಾಟಿದ ಮೇಲೆ ಬ್ರೇಕ್"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4377,11 +4391,11 @@ msgstr "ಪ್ರಾರಂಭಿಸಿ"
 msgid "Start the discussion by adding the first comment."
 msgstr "ಮೊದಲ ಕಾಮೆಂಟ್ ಸೇರಿಸುವ ಮೂಲಕ ಚರ್ಚೆಯನ್ನು ಪ್ರಾರಂಭಿಸಿ."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "ಅತ್ಯಂತ ಕಡಿದಾದ ಏರಿಕೆ (Vx, 100% ನೂಕುಬಲ)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "ಅತ್ಯಂತ ಕಡಿದಾದ ಏರಿಕೆ (Vx, ಆಫ್ಟರ್‌ಬರ್ನರ್)"
 
@@ -4425,6 +4439,10 @@ msgstr "ಭಾನುವಾರ"
 msgid "Superhuman"
 msgstr "ಅತಿಮಾನವ"
 
+#: src/components/GameCanvas.tsx
+msgid "switch approach, button {button}"
+msgstr "ಸಮೀಪನಕ್ಕೆ ಬದಲಿಸಿ, ಚಾನೆಲ್ {button}"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
 msgstr "ವೀಕ್ಷಣೆ 1-9 ಗೆ ಬದಲಾಯಿಸಿ"
@@ -4444,7 +4462,7 @@ msgid "Systems"
 msgstr "ವ್ಯವಸ್ಥೆಗಳು"
 
 #: src/components/GameCanvas.tsx
-msgid "TACTICAL MAP"
+msgid "Tactical map"
 msgstr "ಯುದ್ಧತಂತ್ರ ನಕ್ಷೆ"
 
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -4465,12 +4483,8 @@ msgid "Takeoff and landing"
 msgstr "ಟೇಕ್‌ಆಫ್ ಮತ್ತು ಲ್ಯಾಂಡಿಂಗ್"
 
 #: src/components/GameCanvas.tsx
-msgid "TALLY"
+msgid "Tally"
 msgstr "ಶತ್ರು ಗೋಚರ"
-
-#: src/components/MissionSetup.tsx
-msgid "Task"
-msgstr "ಕಾರ್ಯ"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -4478,11 +4492,8 @@ msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
-msgid "Team"
-msgstr "ತಂಡ"
-
 #: src/components/GameCanvas.tsx
-msgid "TEAM"
+msgid "Team"
 msgstr "ತಂಡ"
 
 #: src/components/MatchLog.tsx
@@ -4521,14 +4532,6 @@ msgstr "ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಫೈಲ್‌ಗಳು ತ
 msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "ಅಪ್‌ಲೋಡ್ ಮಾಡಲು ತುಂಬಾ ದೊಡ್ಡದಾಗಿತ್ತು. ಫೈಲ್‌ಗಳನ್ನು ತೆಗೆದುಹಾಕಿ ಅಥವಾ ಚಿಕ್ಕದಾಗಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
 
-#: src/components/GameCanvas.tsx
-msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "45 ಸ್ಥಾನ: 325-375', ಗ್ರೂವ್‌ಗೆ ತಿರುಗು, {heading}, ಶಕ್ತಿಯಿಂದ ಬಾಲ್ ಹಿಂಬಾಲಿಸು"
-
-#: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90 ಸ್ಥಾನ: 450', 500 FPM"
-
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
 msgstr "ಕ್ಯಾಮೆರಾ ಈಗಾಗಲೇ ಬಳಕೆಯಲ್ಲಿದೆ"
@@ -4536,6 +4539,14 @@ msgstr "ಕ್ಯಾಮೆರಾ ಈಗಾಗಲೇ ಬಳಕೆಯಲ್ಲಿ�
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "ಕ್ಯಾಮೆರಾ ವಿನಂತಿಗೆ ಉತ್ತರ ಸಿಗಲಿಲ್ಲ"
+
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "ಡೌನ್‌ಲೋಡ್ ನಿಂತುಹೋಯಿತು"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "ಹಾರಾಟ ಮಾದರಿ ಪ್ರಾರಂಭವಾಗಲಿಲ್ಲ: {detail}"
 
 #: src/routes/index.tsx
 #: src/routes/log.tsx
@@ -4602,10 +4613,6 @@ msgstr "ನಯವಾದ ಹಾರಾಟಕ್ಕೆ ಈ ಯಂತ್ರ ತು�
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "ಇದು ಆಟ ಮತ್ತು ಅದರ ಚಾಟ್ ಅನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸುತ್ತದೆ. ಈ ಕ್ರಿಯೆಯನ್ನು ರದ್ದುಗೊಳಿಸಲಾಗುವುದಿಲ್ಲ."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "ವೇಗ"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "ಥ್ರೊಟಲ್"
@@ -4622,13 +4629,9 @@ msgstr "ಥ್ರೊಟಲ್ ಹೆಚ್ಚಿಸಿ"
 msgid "Thursday"
 msgstr "ಗುರುವಾರ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "ಅತ್ಯಂತ ಬಿಗಿಯಾದ ನಿರಂತರ ತಿರುವು ವೇಗ"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "ಸಮಯ"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4678,16 +4681,13 @@ msgid "Too many requests to the world server"
 msgstr "ವರ್ಲ್ಡ್ ಸರ್ವರ್‌ಗೆ ತುಂಬಾ ಹೆಚ್ಚು ವಿನಂತಿಗಳು"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "ಅಗ್ರ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "ಅಗ್ರ ಮಟ್ಟ"
-
-#: src/components/GameCanvas.tsx
-msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "ಸ್ಪರ್ಶ: ಥ್ರಾಟಲ್ ಐಡಲ್; ಮೂತಿ 10° ಮೇಲಕ್ಕೆ ಇಟ್ಟು ಗಾಳಿ ತಡೆ, 100 ನಾಟ್‌ನಲ್ಲಿ ಮೂತಿ ಇಳಿಸು, ಬ್ರೇಕ್"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4698,16 +4698,8 @@ msgid "Travelling"
 msgstr "ಪ್ರಯಾಣ ಮಾಡಲಾಗುತ್ತಿದೆ"
 
 #: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "ಟ್ರಿಮ್"
-
-#: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
 msgstr "ಟ್ರಿಮ್ {pitch} {roll}"
-
-#: src/components/GameCanvas.tsx
-msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "HUD ಪಕ್ಕದ ಹಳದಿ ದೀಪಕ್ಕೆ ಟ್ರಿಮ್ ಮಾಡು (8.1° AOA), ಎತ್ತರಕ್ಕೆ ಶಕ್ತಿ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4861,10 +4853,6 @@ msgstr "ಅಪ್‌ಲೋಡ್ ಮಾಡಿ"
 msgid "Upload progress"
 msgstr "ಅಪ್‌ಲೋಡ್ ಪ್ರಗತಿ"
 
-#: src/components/MissionSetup.tsx
-msgid "USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY"
-msgstr "ಅಮೆರಿಕ · ಹವಾಯಿ · ಮಿಡ್‌ವೇ ದ್ವೀಪ · ಹೆಂಡರ್ಸನ್ ಫೀಲ್ಡ್ · MDY · PMDY"
-
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Use your passkey"
 msgstr "ನಿಮ್ಮ ಪಾಸ್‌ಕೀ ಬಳಸಿ"
@@ -4896,9 +4884,29 @@ msgstr "ಪರಿಶೀಲಿಸಿ"
 msgid "Verify email address"
 msgstr "ಇಮೇಲ್ ವಿಳಾಸವನ್ನು ಪರಿಶೀಲಿಸಿ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "ಲಂಬ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "ತುಂಬಾ ವೇಗ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "ತುಂಬಾ ಎತ್ತರ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "ತುಂಬಾ ತಗ್ಗು"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "ತುಂಬಾ ನಿಧಾನ"
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
@@ -4930,10 +4938,6 @@ msgstr "ಐಟಂ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಿ ಮತ
 msgid "View controls"
 msgstr "ನಿಯಂತ್ರಣಗಳನ್ನು ವೀಕ್ಷಿಸಿ"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "ನೋಟಗಳು"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -4948,17 +4952,13 @@ msgid "Volumes"
 msgstr "ವಾಲ್ಯೂಮ್‌ಗಳು"
 
 #: src/components/GameCanvas.tsx
-msgid "WAITING FOR OPPONENT"
+msgid "Waiting for opponent"
 msgstr "ಎದುರಾಳಿಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "ವೀಕ್ಷಿಸಿ"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "ಬಾಟ್ ಹಾರಿಸುವುದನ್ನು ವೀಕ್ಷಿಸಿ"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"
@@ -4970,25 +4970,18 @@ msgstr "ವೀಕ್ಷಿಸಿದ ಮಾತ್ರ"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "WAVE OFF"
+msgid "Wave off"
 msgstr "ಗೋ ಅರೌಂಡ್"
 
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "ವೇವ್-ಆಫ್: ಪೂರ್ಣ ಶಕ್ತಿ, ಏರ್‌ಬ್ರೇಕ್ ಒಳಗೆ, ರೆಕ್ಕೆ ಸಮತಟ್ಟು, 1200' ಗೆ ಏರು, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "ವೇವ್-ಆಫ್: ಪೂರ್ಣ ಶಕ್ತಿ, ಏರ್‌ಬ್ರೇಕ್ ಒಳಗೆ, ರೆಕ್ಕೆ ಸಮತಟ್ಟು, ಏರು, {heading}"
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "ಡೆಕ್ ಖಾಲಿ ಇಲ್ಲದ ಕಾರಣ ಇಳಿಯುವಿಕೆ ರದ್ದತಿಗೆ ಆದೇಶ"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "ನಾವು <0>{0}</0> ಗೆ ಪರಿಶೀಲನಾ ಕೋಡ್ ಕಳುಹಿಸಿದ್ದೇವೆ. ನಿಮ್ಮ ಇಮೇಲ್ ವಿಳಾಸವನ್ನು ಪರಿಶೀಲಿಸಲು ಕೆಳಗೆ ಕೋಡ್ ನಮೂದಿಸಿ."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "ಆಯುಧ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -4997,10 +4990,6 @@ msgstr "ಶಸ್ತ್ರ ಆಯ್ಕೆ ಹ್ಯಾಟ್"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "ಆಯುಧ ನೋಟ"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "ಆಯುಧ ನೋಟದ ಆಯ್ಕೆಗಳು"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -5042,11 +5031,11 @@ msgid "WINGS"
 msgstr "ರೆಕ್ಕೆಗಳು"
 
 #: src/components/GameCanvas.tsx
-msgid "WINGS LOCKED"
+msgid "Wings locked"
 msgstr "ರೆಕ್ಕೆ ಲಾಕ್"
 
 #: src/components/GameCanvas.tsx
-msgid "WINS"
+msgid "wins"
 msgstr "ಗೆದ್ದರು"
 
 #: src/components/MatchLog.tsx
@@ -5062,10 +5051,6 @@ msgstr "ವರ್ಲ್ಡ್ ಸರ್ವರ್"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "ವರ್ಲ್ಡ್ ಸರ್ವರ್ ತಲುಪಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "ತಿರುವು"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
@@ -5088,7 +5073,7 @@ msgid "Yes"
 msgstr "ಹೌದು"
 
 #: src/components/GameCanvas.tsx
-msgid "YOU"
+msgid "You"
 msgstr "ನೀವು"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx

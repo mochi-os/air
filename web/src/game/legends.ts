@@ -56,6 +56,15 @@ export function strokes(text: string): number[][] {
   return out
 }
 
+// segments are a mark's polylines ([[x, y], ...] each, in capitals' heights
+// about its middle) cut into their segments, [[x0, y0, x1, y1], ...]: a ring
+// painted round a control, a pointer's outline, drawn as a legend's strokes
+export function segments(lines: number[][][]): number[][] {
+  const out: number[][] = []
+  for (const line of lines) for (let i = 0; i + 1 < line.length; i++) out.push([line[i][0], line[i][1], line[i + 1][0], line[i + 1][1]])
+  return out
+}
+
 // LIFT: how far a legend stands off its panel, metres, so the depth buffer
 // keeps it in front at the cockpit's ranges.
 export const LIFT = 0.0002
@@ -80,7 +89,7 @@ export function lay(
     normal.crossVectors(right, up).normalize()
     base.copy(origin(legend.joint)).add(a.fromArray(legend.at)).addScaledVector(normal, LIFT)
     const h = legend.height, half = (STROKE * h) / 2, index = bone(legend.joint)
-    for (const [x0, y0, x1, y1] of strokes(legend.text)) {
+    for (const [x0, y0, x1, y1] of legend.strokes ? segments(legend.strokes) : strokes(legend.text)) {
       a.copy(base).addScaledVector(right, x0 * h).addScaledVector(up, y0 * h)
       b.copy(base).addScaledVector(right, x1 * h).addScaledVector(up, y1 * h)
       along.subVectors(b, a).normalize().multiplyScalar(half)

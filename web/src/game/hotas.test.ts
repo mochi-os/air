@@ -8,6 +8,8 @@ import * as THREE from 'three'
 import ts from 'typescript'
 import { fit, fly, press as work, release, step, type Fitted, type Points } from './cockpit'
 import * as countermeasures from './countermeasures'
+import { CHATTER, HOLD, LEVELS, PHANTOM, deviceDefaults, slot } from '../lib/config'
+import { KEY_DEFAULTS } from './keys'
 import { describe, expect, it } from 'vitest'
 
 // The hands and feet on the controls (G2): the stick's trigger and paddle, the
@@ -34,7 +36,7 @@ const constant = (name: string) => new RegExp(`\\nconst ${name}=[^\\n]*\\n`).exe
 const points = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c-cockpit.json', import.meta.url)), 'utf8')) as Points & { cockpit: Points['cockpit'] & { mirrors?: { joint: string }[] } }
 const loose: unknown = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPrimitive ? () => 0 : loose), apply: () => loose })
 const flown = /\n\t\{ const g=ownship\.gauges, v=pit_values; if\(g\)\{[\s\S]*?\n\t\tif\(pit_fly\(pit_new\.fitted,pit_new_wire\(pit_new\.fitted,v\)\)\) pit_new\.pose\+\+; \} \}/.exec(source)?.[0] ?? ''
-const hands = () => new Function(`${constant('hotas')} return hotas;`)() as { pedals: number; trigger: boolean; paddle: boolean; dispense: { way: number; at: number }; atc: number; tdc: { x: number; y: number; at: number; slewed: number } }
+const hands = () => new Function(`${constant('hotas')} return hotas;`)() as { pedals: number; trigger: boolean; paddle: boolean; release: boolean; dispense: { way: number; at: number }; atc: number; tdc: { x: number; y: number; at: number; slewed: number } }
 let stripped: string | undefined
 function cockpit(scope: Record<string, unknown>) {
   const root = new THREE.Group(), nodes = new Map<string, THREE.Object3D>()
@@ -89,11 +91,51 @@ describe('the stick and the pedals', () => {
     expect(pose()).toBe(2)
   })
 
+  it('presses the weapon release button in while it is held (#22)', () => {
+    const held = hands()
+    expect(slid(cockpit({ hotas: held }).frame(), 'stick_release')).toBeCloseTo(0, 9)
+    held.release = true
+    const f = cockpit({ hotas: held }).frame()
+    expect(f.values['cockpit.stick_release']).toBe(1)
+    expect(slid(f, 'stick_release')).toBeCloseTo(-0.001524, 9) // 0.06 in (1.5 mm) into the grip
+  })
+
   it('squeezes the ownship\'s trigger while it is held, and no other jet\'s', () => {
     const held = hands(); held.trigger = true
     expect(turned(cockpit({ hotas: held }).frame(), 'stick_trigger')).toBeCloseTo(4 * Math.PI / 180, 6) // to its first detent
     expect(turned(cockpit({}).frame(), 'stick_trigger')).toBeCloseTo(0, 9)
-    expect(source).toMatch(/\n\tif\(g\.userData\.player\)\{ layer_own_group\(g\); mirror_jet_attach\(g,kind\); void pit_new_attach\(g\); \}/) // the detailed cockpit is the player's jet's alone
+    expect(source).toMatch(/\n\tif\(g\.userData\.player\)\{ layer_own_group\(g\); pit_new_attach\(g\); \}/) // the detailed cockpit is the player's jet's alone
+  })
+
+  // The cockpit's stick stands where the hand holds the stick (#23): the command it gives the flight is shaped by a
+  // deadzone and an expo, and drawn so the stick trailed the hand out of the middle, a tenth of the travel showing a
+  // fortieth. Where the keys or the autopilot fly an axis, it stands at what flies it.
+  it('draws the stick where the hand holds it, and where the keys or the autopilot fly it, at their command', () => {
+    const reader = /\nfunction read_input\(dt\)\{[\s\S]*?\n\}\n/.exec(source)?.[0] ?? ''
+    const axes = /\n\t\tconst ax=name=>\{[^\n]*\n[^\n]*\n\t\tpp=ax\("pitch"\);[^\n]*\n\t\tpr=ax\("roll"\);\n\t\tpy=ax\("yaw"\);\n\t\tconst hand=name=>\{[^\n]*\n\t\thp=hand\("pitch"\); hr=hand\("roll"\);\n/.exec(reader)?.[0] ?? ''
+    const chosen = /\n\tinput\.pitch=Math\.abs\(pp\)[^\n]*\n\tinput\.roll=[^\n]*\n\t\{ const s=hotas\.stick;[^\n]*\n[^\n]*\n[^\n]*\}\n/.exec(reader)?.[0] ?? ''
+    expect(axes, 'the pad axes').not.toBe('')
+    expect(chosen, 'the command and the stick chosen').not.toBe('')
+    expect(source).toMatch(/\n\tlast_controls=controls; stick_show\(controls\);/) // stood each frame from what was flown
+    expect(lift('reset_ownship')).toMatch(/\n\thotas\.stick\.shown\.pitch=0; hotas\.stick\.shown\.roll=0;/) // and centred at each spawn, not where the last life left it
+    expect(source).toMatch(/stickPitch:hotas\.stick\.shown\.pitch, stickRoll:hotas\.stick\.shown\.roll,/) // the cockpit's stick drawn from it
+    expect(source).toMatch(/hotas\.paddle=last_controls\.override; hotas\.stick\.shown\.pitch=last_controls\.pitch; hotas\.stick\.shown\.roll=last_controls\.roll;/) // a replay's, from the recording
+    const shape = /\nfunction pad_axis\(pad,i\)\{[\s\S]*?\n\}\n/.exec(source)?.[0] ?? ''
+    expect(shape, 'pad_axis').not.toBe('')
+    const run = new Function('THREE', 'o', `${constant('hotas')} ${shape} ${lift('stick_show')}
+      const input={ pitch:0, roll:0 }, key_axes={ pitch:o.keys[0], roll:o.keys[1] }, pad={ axes:o.axes }, bind={ axes:{ pitch:"1", roll:"-0", yaw:"" } };
+      let pp=0, pr=0, py=0, hp=0, hr=0;
+      ${axes} ${chosen}
+      const controls={ pitch:o.flown?.[0]??THREE.MathUtils.clamp(input.pitch,-1,1), roll:o.flown?.[1]??THREE.MathUtils.clamp(input.roll,-1,1) };
+      stick_show(controls); return { flown:[controls.pitch, controls.roll], shown:[hotas.stick.shown.pitch, hotas.stick.shown.roll] };`)
+    const fly = (o: { axes: number[]; keys?: number[]; flown?: number[] }) => run(THREE, { keys: [0, 0], ...o }) as { flown: number[]; shown: number[] }
+    const tenth = fly({ axes: [0.3, 0.1] }) // a tenth back, three tenths right (the roll axis reversed: "-0")
+    expect(tenth.flown[0]).toBeCloseTo(Math.pow(0.05 / 0.95, 1.25), 6) // the flight's: shaped, a fortieth
+    expect(tenth.shown).toEqual([0.1, -0.3]) // the cockpit's: where the hand holds it
+    expect(fly({ axes: [0, 0.03] }).shown).toEqual([0.03, -0]) // inside the deadzone too, the command nothing
+    expect(fly({ axes: [0, 1.2] }).shown[0]).toBe(1) // a pad reading past its stops: at the stop the flight is held to
+    expect(fly({ axes: [0, 0.1], keys: [0.4, 0] }).shown).toEqual([0.4, -0]) // the keys over the stick: theirs
+    expect(fly({ axes: [0.3, 0.1], flown: [0.2, -0.5] }).shown).toEqual([0.2, -0.5]) // the autopilot's or a scripted pilot's command, flown in place of the hand's
   })
 
   // The pedals slide fore and aft on their adjuster, 3 in either way at full
@@ -107,10 +149,15 @@ describe('the stick and the pedals', () => {
     expect(travel(0.5)).toEqual([-1.5, 1.5])
   })
 
-  it('reads the pedals before the rudder trim, the trigger and the paddle from their keys, every frame', () => {
+  it('reads the pedals before the rudder trim, the trigger, the paddle and the weapon release button from their keys, every frame', () => {
     expect(source).toMatch(/\n\thotas\.pedals=Math\.abs\(py\)>Math\.abs\(key_axes\.yaw\)\?py:key_axes\.yaw;\n\tinput\.yaw=THREE\.MathUtils\.clamp\(hotas\.pedals\+rudder_trim\*RUDDER_TRIM,-1,1\);/)
-    expect(source).toMatch(/\n\thotas\.trigger=keys\.has\(key_of\("fire"\)\)\|\|pad_fire; hotas\.paddle=keys\.has\(key_of\("override"\)\);\n\tnws_step\(\);/)
+    expect(source).toMatch(/\n\thotas\.trigger=trigger_held\(\)\|\|pad_fire; hotas\.paddle=keys\.has\(key_of\("override"\)\);[^\n]*\n\taim_update\(\); release_hold\(SURFACE&&\(release_held\(\)\|\|pad_release\)\);[^\n]*\n\tnws_step\(\);/) // the trigger never as a chord's bare key: Shift+Space is the release button (#22), for developers, after the aiming that times AUTO's release (#21); keys.test.ts reads both (#318)
     expect(source).toMatch(/input\.yaw=last_controls\.yaw; hotas\.pedals=input\.yaw; hotas\.paddle=last_controls\.override;/) // a replay's, from the recording
+  })
+
+  it('reads a stick button on the weapon release as a level, never replaying Shift+Space, which would hold Space and pull the trigger (#22)', () => {
+    expect(source).toMatch(/\n\t\t\tif\(action==="release"\)\{ if\(down\) pad_release=true; continue; \}[^\n]*\n\t\t\tif\(action==="fire"\)\{/)
+    expect(source.match(/ pad_fire=false; pad_release=false; /g)?.length).toBe(2) // cleared each frame with the other levels, and with no stick
   })
 })
 
@@ -138,7 +185,9 @@ describe('the grips\' switches', () => {
     const f = grips({ paddle: true }), grip = new THREE.Vector3().fromArray(points.cockpit.grips.stick_paddle.centre)
     expect(at(f, 'stick_paddle')).toBe(1)
     expect(turned(f, 'stick_paddle')).toBeCloseTo(10 * Math.PI / 180, 6)
-    expect(grip.clone().applyQuaternion(f.nodes.get('stick_paddle')!.quaternion).sub(grip).x).toBeCloseTo(-0.0026, 4) // its lever 2.6 mm aft
+    const moved = grip.clone().applyQuaternion(f.nodes.get('stick_paddle')!.quaternion).sub(grip)
+    expect(moved.length()).toBeCloseTo(0.0024, 4) // its lever 2.4 mm
+    expect(moved.x).toBeLessThan(-0.9 * moved.length()) // aft, the grip's turn about its own axis carrying a little of it to the side
   })
 
   it('rock the TDC with the slew and sink it in when pressed', () => {
@@ -151,7 +200,7 @@ describe('the grips\' switches', () => {
     }
     const left = grips({ tdc: [1, -1], slewed: 9.5 }) // the slew let go half a second ago: tdc_slew is not called again to zero it
     expect([at(left, 'throttle_designator_lateral'), at(left, 'throttle_designator_longitudinal')]).toEqual([0, 0])
-    const slew = new Function('hotas', `let glance=10; const hsi_slew=()=>{}, tdc_grid=()=>false, grid_slew=()=>{}, tdc_radar=()=>false; ${/\nfunction tdc_slew\(x,y,dt\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''} tdc_slew(0.5,0,0.02); const a=hotas.tdc.slewed; glance=11; tdc_slew(0,0,0.02); return [a, hotas.tdc.slewed];`)
+    const slew = new Function('hotas', `let glance=10; const hsi_slew=()=>{}, tdc_grid=()=>false, grid_slew=()=>{}, tdc_radar=()=>false, hud_priority=false; ${/\nfunction tdc_slew\(x,y,dt\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''} tdc_slew(0.5,0,0.02); const a=hotas.tdc.slewed; glance=11; tdc_slew(0,0,0.02); return [a, hotas.tdc.slewed];`)
     expect(slew(hands())).toEqual([10, 10]) // marked while it moves, not when it stops
   })
 
@@ -172,7 +221,7 @@ describe('the grips\' switches', () => {
     expect(under(['throttle_speedbrake', 'throttle_dispense', 'throttle_designator_longitudinal'])).toEqual(['throttle_right', 'throttle_right', 'throttle_right'])
     expect(under(['throttle_designator_lateral', 'throttle_designator_press'])).toEqual(['throttle_designator_longitudinal', 'throttle_designator_lateral'])
     expect(under(['throttle_automatic', 'stick_paddle', 'stick_trigger'])).toEqual(['throttle_left', 'stick_roll', 'stick_roll'])
-    expect(source).toMatch(/\n\tif\(g\.userData\.player\)\{ layer_own_group\(g\); mirror_jet_attach\(g,kind\); void pit_new_attach\(g\); \}/)
+    expect(source).toMatch(/\n\tif\(g\.userData\.player\)\{ layer_own_group\(g\); pit_new_attach\(g\); \}/)
   })
 
   it('press the ATC button with the ATC key, and the TDC with its own', () => {
@@ -226,7 +275,7 @@ describe('the dispense switch', () => {
     expect(source).toMatch(/if\(sequence>0\)\{ flare_flag=false; solo_flag=false; chaff_flag=false;/)
   })
   it('puts out the rest of a programme as it falls due, every frame', () => {
-    expect(source).toMatch(/\n\tif\(demonstration\) demonstration_drive\(dt\);[^\n]*\n\trelease\(countermeasures\.due\(suite,sim_time,\(ownship\.squish\?\?0\)>=0\.1\)\);/)
+    expect(source).toMatch(/\n\tautopilot_frame\(dt\);[^\n]*\n\trelease\(countermeasures\.due\(suite,sim_time,\(ownship\.squish\?\?0\)>=0\.1\)\);/)
   })
   it('runs the match\'s programme: by its weapons rule and start in a match, by the bandit\'s weapons alone', () => {
     const chosen = (body: string) => new Function('countermeasures', `const calls=[]; const C={ programme:(rule,apart)=>{ calls.push([rule,apart]); return null; } };
@@ -436,13 +485,14 @@ describe('the seat and the canopy\'s emergency controls', () => {
   it('gives a match respawn its seat and canopy back', () => {
     const respawn = /\n\tcase "respawn":[\s\S]*?\n\t\tbreak;\n/.exec(source)?.[0] ?? ''
     expect(respawn).not.toBe('')
-    const after = new Function(`let seat_armed=false, canopy_gone=true, cranked=true, net_waiting=false, own_killer="x", ejected=true, eject_flag=true, crash_t=4;
+    const after = new Function(`let seat_armed=false, canopy_gone=true, cranked=true, net_waiting=false, own_killer="x", ejected=true, eject_flag=true, crash_t=4, seat_lift=-1, seat_aim=1;
+      const SEAT_START=0.25;
       const fallen=new Map(), remotes=new Map(), net={ slot:3 }, ownship={ group:{ visible:false }, msl:2 }, hmd={}, helmet={ fresh:()=>({}) };
-      const views_fresh=()=>{}, apply_own_state=()=>{}, arrival=s=>s, flight_push=()=>{}, latch=()=>{}, rearm_order=()=>{}, update_rails=()=>{}, systems_fresh=()=>{}, remote_magazine=()=>0, filled=[], dispenser_fill=(st)=>filled.push(st===ownship);
+      const views_fresh=()=>{}, apply_own_state=()=>{}, arrival=s=>s, flight_push=()=>{}, latch=()=>{}, MAGAZINE=578, magazine=()=>6, stores_amraams=()=>[], loadout=()=>({}), regrant=()=>{}, remote_racks=()=>{}, rearm_order=()=>{}, update_rails=()=>{}, systems_fresh=()=>{}, remote_magazine=()=>0, filled=[], dispenser_fill=(st)=>filled.push(st===ownship);
       const e={ kind:"respawn", slot:3, state:{} }, slot=3;
       switch(e.kind){ ${respawn} }
-      return { seat_armed, canopy_gone, cranked, ejected, eject_flag, visible:ownship.group.visible, filled };`)()
-    expect(after).toEqual({ seat_armed: true, canopy_gone: false, cranked: false, ejected: false, eject_flag: false, visible: true, filled: [true] }) // the dispenser refilled, as the server rearms the jet
+      return { seat_armed, canopy_gone, cranked, ejected, eject_flag, visible:ownship.group.visible, filled, seat:[seat_lift, seat_aim] };`)()
+    expect(after).toEqual({ seat_armed: true, canopy_gone: false, cranked: false, ejected: false, eject_flag: false, visible: true, filled: [true], seat: [0.25, 0.25] }) // the dispenser refilled, as the server rearms the jet
   })
 
   it('hides the canopy once it has gone, leaving its slide, and puts it back for a fresh jet', () => {
@@ -494,5 +544,189 @@ describe("the stick's bindings", () => {
       const d=pad_bindings(other);
       return { same:a===b, once, saved, roll:c.axes.roll, pitch:c.axes.pitch, fire:c.buttons.fire, other:made, apart:d!==c };`)() as Record<string, unknown>
     expect(r).toEqual({ same: true, once: 1, saved: 2, roll: 'a3', pitch: 'a1', fire: 'b0', other: 3, apart: true })
+  })
+})
+
+// The stick's buttons (#322, #318): pad_frame and pad_press lifted, the actions they work recorded as "ms action
+// down|up", over recorded edge sequences, each sample a time in ms and the buttons down then: a frame, or with
+// true after them a read of the engine's poll between frames (pad_sample).
+type Sample = [number, number[]] | [number, number[], true]
+interface Worked { worked: string[]; fired: number[]; levels: { at: number; fire: boolean; release: boolean; looks: Record<string, boolean> }[] }
+// The radio menu (#323) is stubbed: the radio action's press opens or shuts it, a send shuts it, and both are recorded.
+let harness: ((...args: unknown[]) => Worked) | undefined // compiled once: lifting reads the whole engine source
+function buttons(bindings: Record<string, string>, samples: Sample[], master = 'nav', changes: Record<number, string> = {}): Worked {
+  harness ??= new Function('pad_slot', 'PAD_HOLD', 'PAD_LEVELS', 'PAD_CHATTER', 'PAD_PHANTOM', 'bindings', 'samples', 'changes', 'start', `let master=start, pad_fire=false, pad_release=false, now=0, radio_open=false; const pad_buttons={}, pad_looks={}, worked=[], fired=[], levels=[];
+    const trigger_missile=()=>fired.push(now), pad_act=(action,down)=>{ worked.push(now+" "+action+" "+(down?"down":"up")); if(action==="radio"&&down) radio_open=!radio_open; };
+    const radio_shown=()=>radio_open, radio_move=(step)=>worked.push(now+" move "+step), radio_send=()=>{ worked.push(now+" send"); radio_open=false; };
+    ${[lift('PAD_POLL'), lift('pad_switches'), lift('pad_framed'), lift('pad_state'), lift('pad_sample'), lift('pad_frame'), lift('pad_holding'), lift('pad_layout'), lift('pad_trims'), lift('pad_slots'), lift('pad_press')].join('\n')}
+    const bind={ buttons:bindings };
+    for(const [at,down,poll] of samples){ const pad={ buttons:Array.from({ length:24 },(_,i)=>({ pressed:down.includes(i) })) };
+      if(poll){ pad_sample(pad,at); continue; }
+      now=at; if(changes[at]) master=changes[at]; pad_fire=false; pad_release=false; for(const k in pad_looks) pad_looks[k]=false;
+      pad_frame(pad,at); pad_press(pad,bind,at); levels.push({ at, fire:pad_fire, release:pad_release, looks:{ ...pad_looks } }); }
+    return { worked, fired, levels };`) as (...args: unknown[]) => Worked
+  return harness(slot, HOLD, LEVELS, CHATTER, PHANTOM, bindings, samples, changes, master)
+}
+const VELOCITYONE = 'Turtle Beach VelocityOne Flightstick (Vendor: 10f5 Product: 7055)'
+const POLL = Number(/\bPAD_POLL=(\d+)/.exec(source)?.[1]) // ms between the engine's reads of the stick between frames
+
+describe("the stick's buttons: a press, a click or a hold (#322), debounced (#318)", () => {
+  it('works out which button clicks and holds what once per binding and stick, not every frame', () => {
+    const slots = new Function('pad_slot', 'PAD_LEVELS', `${[lift('pad_layout'), lift('pad_trims'), lift('pad_slots')].join('\n')} return pad_slots;`)(slot, LEVELS) as (buttons: Record<string, string>, count: number) => { clicks: Record<string, string[]>; holds: Record<string, string[]>; wheels: Record<string, boolean> }
+    const bound = { 'trim.up': '11', 'antenna.up': '11', acquire: '15:hold', 'look.target': '15' }
+    const first = slots(bound, 24)
+    expect([first.clicks, first.holds, first.wheels]).toEqual([{ 11: ['trim.up', 'antenna.up'], 15: ['look.target'] }, { 15: ['acquire'] }, { 11: true, 15: false }])
+    expect(slots(bound, 24)).toBe(first) // the next frame's
+    expect(slots({ ...bound }, 24)).not.toBe(first) // a binding changed in the settings
+    expect(slots(bound, 12).clicks).toEqual({ 11: ['trim.up', 'antenna.up'] }) // another stick, with fewer buttons
+  })
+
+  it('works a button no hold is bound to on its press, with no wait, as it always has', () => {
+    expect(buttons({ gear: '7' }, [[0, [7]], [16, [7]], [100, []]]).worked).toEqual(['0 gear down', '100 gear up'])
+  })
+
+  it('works the click of a button a hold is bound to on a release inside the threshold, down and up together', () => {
+    expect(HOLD).toBeGreaterThanOrEqual(400)
+    expect(HOLD).toBeLessThanOrEqual(500)
+    expect(buttons({ 'look.target': '15', acquire: '15:hold' }, [[0, [15]], [16, [15]], [200, [15]], [216, []]]).worked).toEqual(['216 look.target down', '216 look.target up'])
+  })
+
+  it('works its hold the moment the threshold passes, not at the release, and nothing more at the release', () => {
+    const { worked } = buttons({ 'look.target': '15', acquire: '15:hold' }, [[0, [15]], [400, [15]], [450, [15]], [900, [15]], [916, []], [1000, []]])
+    expect(worked).toEqual(['450 acquire down', '916 acquire up'])
+  })
+
+  it('reads a level as it stands, never as a hold', () => {
+    const r = buttons({ fire: '17:hold', 'brake.wheel': '17' }, [[0, [17]], [16, [17]], [500, [17]], [516, []]])
+    expect(r.fired).toEqual([0]) // the trigger's press, at once
+    expect(r.levels.map((level) => level.fire)).toEqual([true, true, true, false])
+    expect(r.worked).toEqual(['0 brake.wheel down', '516 brake.wheel up'])
+  })
+
+  it('never reads an unbound action as button 0', () => {
+    expect(buttons({ 'look.target': '', gear: '7' }, [[0, [0]], [100, []]]).worked).toEqual([])
+  })
+
+  it("ignores the thumbwheel click's bounce: chatter on the press, and a phantom press 2 ms after the release", () => {
+    // Measured: 3 of 5 slow clicks sent a phantom second press 4-22 ms long, 2 ms after the release, and the press chattered 2 ms.
+    const bounce: Sample[] = [[0, [14]], [2, []], [4, [14]], [190, []], [192, [14]], [202, []], [260, []]]
+    expect(buttons({ 'radar.bars': '14' }, bounce).worked).toEqual(['0 radar.bars down', '190 radar.bars up'])
+    expect(buttons({ 'radar.bars': '14', lights: '14:hold' }, bounce).worked).toEqual(['190 radar.bars down', '190 radar.bars up']) // one click, never a second
+    expect(buttons({ 'radar.bars': '14' }, [...bounce, [300, [14]], [400, []]]).worked).toEqual(['0 radar.bars down', '190 radar.bars up', '300 radar.bars down', '400 radar.bars up']) // a press past the bounce counts
+    // As recorded (stickwatch2): the press chattering for 10 ms, and the longest phantom, 22 ms from 2 ms after letting go.
+    const recorded: Sample[] = [[0, [14]], [2, []], [4, [14]], [6, []], [10, [14]], [186, []], [188, [14]], [210, []], [260, []]]
+    expect(buttons({ 'radar.bars': '14' }, recorded).worked).toEqual(['0 radar.bars down', '186 radar.bars up'])
+  })
+
+  it('counts every notch of a fast roll of the wheel, its pulses shorter than the bounce once was (#335)', () => {
+    // 25 ms pulses 45 ms apart: past the press's chatter and the release's phantom, each a notch of its own.
+    const roll: Sample[] = [[0, [12]], [25, []], [70, [12]], [95, []], [140, [12]], [165, []], [300, []]]
+    expect(buttons({ 'trim.down': '12' }, roll).worked).toEqual(['0 trim.down down', '25 trim.down up', '70 trim.down down', '95 trim.down up', '140 trim.down down', '165 trim.down up'])
+  })
+
+  it('counts every notch of a fast roll and one click through the bounce, the stick polled between frames of any rate, uneven by 2 ms (#335)', () => {
+    // The stick as the engine reads it: the browser's copy refreshed every 4 ms (Chrome) or at each change (Firefox),
+    // the engine's poll every PAD_POLL and up to 1.5 ms late, and frames at 30-144 Hz each up to 2 ms early or late.
+    let seed = 7
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+    const read = (down: (t: number) => boolean, frame: number, browser: number, end: number): Sample[] => {
+      const offset = random() * browser
+      const seen = (t: number) => down((browser ? Math.floor((t - offset) / browser) * browser + offset : t) - 100) // from 100 ms in: a press before the first frame is forgotten
+      const samples: Sample[] = []
+      for (let t = random() * frame; t < end; t += frame + (random() * 2 - 1) * 2) samples.push([t, seen(t) ? [12] : []])
+      for (let t = random() * POLL; t < end; t += POLL + random() * 1.5) samples.push([t, seen(t) ? [12] : [], true])
+      return samples.sort((a, b) => a[0] - b[0])
+    }
+    const notches = (samples: Sample[]) => buttons({ 'trim.down': '12' }, samples).worked.filter((w) => w.endsWith('down')).length
+    const rates = [30, 60, 75, 144]
+    for (const [on, off] of [[25, 45], [30, 30], [25, 25], [20, 30]])
+      for (const rate of rates)
+        for (const browser of [0, 4])
+          for (let trial = 0; trial < 6; trial++) {
+            const pulses = 20, period = on + off
+            const got = notches(read((t) => t >= 0 && t < pulses * period && t % period < on, 1000 / rate, browser, pulses * period + 1000)) // a second after it, for a frame rate slower than the notches to read them all
+            expect(got, `${on}/${off} ms at ${rate} Hz, the browser's copy every ${browser} ms, trial ${trial}`).toBe(pulses)
+          }
+    // The recorded click: the press chattering for 10 ms, a 22 ms phantom 2 ms after letting go. One click at any rate.
+    const click = (t: number) => (t >= 0 && t < 2) || (t >= 4 && t < 6) || (t >= 10 && t < 186) || (t >= 188 && t < 210)
+    for (const rate of rates) for (const browser of [0, 4]) for (let trial = 0; trial < 6; trial++) expect(notches(read(click, 1000 / rate, browser, 400)), `${rate} Hz, the browser's copy every ${browser} ms, trial ${trial}`).toBe(1)
+   })
+
+  it('reads a notch pressed and let go between two frames, and none pressed while no frame read the stick (#335)', () => {
+    // Pressed at 20 and let go at 40, between the frames at 16 and 50: the poll saw it, and the frame at 50 reads it down.
+    const between: Sample[] = [[0, []], [16, []], [20, [12], true], [24, [12], true], [40, [], true], [44, [], true], [50, []], [66, []], [100, []]]
+    expect(buttons({ 'trim.down': '12' }, between).worked).toEqual(['50 trim.down down', '66 trim.down up'])
+    // Two notches between two frames 100 ms apart: each read down in turn, an up frame between them.
+    const two: Sample[] = [[0, []], [10, [12], true], [30, [], true], [60, [12], true], [80, [], true], [100, []], [116, []], [133, []], [150, []]]
+    expect(buttons({ 'trim.down': '12' }, two).worked).toEqual(['100 trim.down down', '116 trim.down up', '133 trim.down down', '150 trim.down up'])
+    // A notch the poll saw in a replay, with no frame reading the stick for a second: forgotten, not stepped later.
+    const idle: Sample[] = [[0, []], [400, [12], true], [430, [], true], [1000, []], [1016, []]]
+    expect(buttons({ 'trim.down': '12' }, idle).worked).toEqual([])
+  })
+
+  it('works pitch trim on the thumbwheel in NAV and the antenna under an air-to-air master, a held trim let go as the master changes (#318)', () => {
+    const wheel = deviceDefaults(VELOCITYONE).buttons
+    const notches: Sample[] = [[0, [12]], [60, []], [200, [13]], [260, []]]
+    const trims = ['0 trim.down down', '60 trim.down up', '200 trim.up down', '260 trim.up up']
+    expect(buttons(wheel, notches, 'nav').worked).toEqual(trims)
+    expect(buttons(wheel, notches, 'ag').worked).toEqual(trims)
+    for (const master of ['gun', '9m', '120c'])
+      expect(buttons(wheel, notches, master).worked, master).toEqual(['0 antenna.down down', '60 antenna.down up', '200 antenna.up down', '260 antenna.up up'])
+    expect(buttons(wheel, [[0, [12]], [100, [12]], [200, []]], 'nav', { 100: 'gun' }).worked).toEqual(['0 trim.down down', '100 trim.down up', '100 antenna.down down', '200 antenna.down up'])
+  })
+
+  it("looks at the target on a click of the VelocityOne's 16 and acquires on its hold; steps RWS/TWS on 17's click and undesignates on its hold; steps the bars on 15's press (#318)", () => {
+    const stick = deviceDefaults(VELOCITYONE).buttons
+    expect(buttons(stick, [[0, [15, 16]], [200, []]], 'gun').worked).toEqual(['200 look.target down', '200 look.target up', '200 radar.mode down', '200 radar.mode up'])
+    expect(buttons(stick, [[0, [15, 16]], [460, [15, 16]], [700, []]], 'gun').worked).toEqual(['460 acquire down', '460 radar.undesignate down', '700 acquire up', '700 radar.undesignate up'])
+    expect(buttons(stick, [[0, [14]], [100, []]], 'gun').worked).toEqual(['100 radar.bars down', '100 radar.bars up']) // a click now, its hold the radio menu's (#323)
+    expect(buttons(stick, [[0, [0, 1, 2, 3]], [100, []]]).worked).toEqual(['0 override down', '0 atc down', '0 chaff down', '0 flares down', '100 override up', '100 atc up', '100 chaff up', '100 flares up']) // labels 1-4 (#328)
+  })
+
+  it("opens the radio menu on a hold of the VelocityOne's 15, moves its selection on the wheel, forward down, and sends on 15's click (#323)", () => {
+    const stick = deviceDefaults(VELOCITYONE).buttons
+    expect(stick.radio).toBe('14:hold')
+    const open: Sample[] = [[0, [14]], [460, [14]], [600, []]]
+    expect(buttons(stick, [...open, [700, [12]], [760, []], [800, [13]], [860, []], [900, [14]], [1000, []]], 'gun').worked).toEqual(['460 radio down', '600 radio up', '700 move 1', '800 move -1', '1000 send']) // neither the antenna nor the bars while it is open
+    expect(buttons(stick, [...open, [700, [14]], [800, []], [900, [14]], [1000, []], [1100, [12]], [1160, []]], 'nav').worked).toEqual(['460 radio down', '600 radio up', '800 send', '1000 radar.bars down', '1000 radar.bars up', '1100 trim.down down', '1160 trim.down up']) // sent, it is shut: the click and the wheel are theirs again
+    expect(buttons(stick, [[0, [12]], [100, [12, 14]], [560, [12, 14]], [580, [12]], [700, [12]], [760, []], [900, [12]], [960, []]], 'nav').worked).toEqual(['0 trim.down down', '560 radio down', '580 trim.down up', '580 radio up', '900 move 1']) // a trim held as it opens comes up, and moves nothing until the next notch
+    expect(buttons(stick, [...open, [700, [14]], [1150, [14]], [1300, []]], 'gun').worked).toEqual(['460 radio down', '600 radio up', '1150 radio down', '1300 radio up']) // a second hold shuts it
+  })
+
+  it('turns the head on a look button only while the radio menu is shut (#335)', () => {
+    const samples: Sample[] = [[0, [5]], [100, []], [200, [6]], [300, []], [400, [5]], [500, []], [600, [6]], [700, []], [800, [5]]]
+    const { levels } = buttons({ 'look.left': '5', radio: '6' }, samples)
+    expect(levels.map((level) => !!level.looks.left)).toEqual([true, false, false, false, false, false, false, false, true])
+  })
+
+  it("looks at the target on a click of the standard gamepad's right stick and acquires on its hold; undesignates on back (#333)", () => {
+    const pad = deviceDefaults('Xbox Wireless Controller', 'standard').buttons
+    expect(buttons(pad, [[0, [11]], [150, []]], 'gun').worked).toEqual(['150 look.target down', '150 look.target up'])
+    expect(buttons(pad, [[0, [11]], [460, [11]], [600, []]], 'gun').worked).toEqual(['460 acquire down', '600 acquire up'])
+    expect(buttons(pad, [[0, [8]], [100, []]], 'gun').worked).toEqual(['0 radar.undesignate down', '100 radar.undesignate up'])
+  })
+
+  it('steps the zoom once a notch on a button, its bounce ignored as every button\'s (scan_zoom)', () => {
+    const zoomed = new Function('pad_slot', 'PAD_CHATTER', 'PAD_PHANTOM', 'samples', `let now=0; const performance={ now:()=>now }, pad_buttons={}, steps=[]; const zoom_step=(d)=>steps.push(now+" "+d);
+      ${[lift('PAD_POLL'), lift('pad_switches'), lift('pad_framed'), lift('pad_state'), lift('pad_sample'), lift('pad_frame'), lift('scan_zoom')].join('\n')}
+      for(const [at,down] of samples){ now=at; const pad={ buttons:Array.from({ length:24 },(_,i)=>({ pressed:down.includes(i) })) }; pad_frame(pad,at); scan_zoom(pad,{ buttons:{ 'zoom.in':'12', 'zoom.out':'13' } }); }
+      return steps;`)(slot, CHATTER, PHANTOM, [[0, [12]], [30, []], [32, [12]], [42, []], [150, [13]], [152, []], [154, [13]], [180, []], [300, [12]], [330, []]]) as string[]
+    expect(zoomed).toEqual(['0 1', '150 -1', '300 1'])
+  })
+
+  it("replays a carried action's current key, and works the keyless ones on the press (pad_act)", () => {
+    const r = new Function('KEYS', `const cfg={ view:"hud", keys:{ acquire:"KeyQ" } }, sent=[], acted=[];
+      ${lift('key_of')}
+      const target={ dispatchEvent:(e)=>sent.push(e.type+" "+(e.shiftKey?"Shift+":"")+e.code) }, window=target, document=target, stage=target;
+      class KeyboardEvent { constructor(type,o){ this.type=type; Object.assign(this,o); } }
+      const set_view=(v,s)=>acted.push(v+" "+s), pit_press=(n)=>acted.push(n), trim_reset=()=>acted.push("trim");
+      ${lift('pad_act')}
+      pad_act("radar.mode",true); pad_act("radar.mode",false); pad_act("acquire",true); pad_act("view",true); pad_act("view",false);
+      return { sent:[...new Set(sent)], acted };`)(KEY_DEFAULTS) as { sent: string[]; acted: string[] }
+    expect(r.sent).toEqual(['keydown Shift+KeyV', 'keyup Shift+KeyV', 'keydown KeyQ']) // the RWS/TWS key, and acquire as the player rebound it
+    expect(r.acted).toEqual(['cockpit stick'])
+    expect(source).toMatch(/\n\t\t\{ const now=performance\.now\(\); pad_frame\(pad,now\); pad_press\(pad,bind,now\); pad_read=true; \}/) // every frame read_input sees the stick
+    expect(source).toMatch(/\n\tif\(map_on&&running&&!pad_read\)\{ const pad=read_gamepad\(\); if\(pad\)\{ pad_frame\(pad,performance\.now\(\)\); scan_zoom\([^\n]*\n\tpad_read=false;\n/) // and the map's wheel, only where read_input has not read the stick this frame: read twice, a fast roll's two notches would be read as one
+    expect(source).toMatch(/setInterval\(\(\)=>\{ if\(!running\) return; const pad=read_gamepad\(\); if\(pad\) pad_sample\(pad,performance\.now\(\)\); \},PAD_POLL\); on_stop\(\(\)=>clearInterval\(poll\)\)/) // and the poll between frames, for the engine's life
   })
 })

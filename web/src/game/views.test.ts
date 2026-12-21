@@ -2,25 +2,31 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { existsSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import aim9m from '../assets/aim9m.json'
+import aim120c from '../assets/aim120c.json'
 import {
   BACK,
+  ENDURANCE,
   BEHIND,
-  BEYOND,
   HOLD,
   RISE,
+  anchored,
+  countdown,
   declutter_load,
+  spent,
   follow,
+  foremost,
   newer,
-  oldest,
   overlay_kept,
   overlay_load,
   overlay_next,
   overlay_shows,
+  retake,
   ring,
-  vantage_load,
-  vantage_next,
-  vantage_place,
+  vantage,
   watch_on,
   type Flying,
   type Overlay,
@@ -86,26 +92,43 @@ function round(key: string, age: number, aim: { x: number; y: number; z: number 
   return { key, age, position: at(0), velocity: at(300), aim }
 }
 
-describe("the weapon view's camera", () => {
-  it('steps from the weapon to behind it to its target, and round', () => {
-    expect([vantage_next('weapon'), vantage_next('behind'), vantage_next('target')]).toEqual(['behind', 'target', 'weapon'])
-  })
-  it('reads the saved camera, the weapon for anything else', () => {
-    expect([vantage_load({ vantage: 'target' }), vantage_load({ vantage: 'nose' }), vantage_load({})]).toEqual(['target', 'weapon', 'weapon'])
-  })
-})
-
 describe('which weapon the view rides', () => {
   const list = [round('m2', 1.5), round('m0', 6), round('d7', 3)]
-  it('enters on the one flying longest', () => {
-    expect(oldest(list)?.key).toBe('m0')
-    expect(oldest([])).toBeUndefined()
+  it('enters on the one flying longest when the cockpit knows nothing against any', () => {
+    expect(foremost(list)?.key).toBe('m0')
+    expect(foremost([])).toBeUndefined()
   })
   it('steps to the next newer, the newest going round to the oldest, and to the oldest from one not flying', () => {
     expect(newer(list, 'm0')?.key).toBe('d7')
     expect(newer(list, 'd7')?.key).toBe('m2')
     expect(newer(list, 'm2')?.key).toBe('m0')
     expect(newer(list, 'gone')?.key).toBe('m0')
+  })
+  // #312: the oldest outright may be a round that missed and flies on to the
+  // end of its battery; the view enters on the oldest the cockpit still
+  // expects to arrive, by the fire control's forecast and the time of flight.
+  const amraam = (key: string, age: number, impact: number | null): Flying => ({ ...round(key, age), name: 'AIM-120C', forecast: impact === null ? null : { active: 0, impact } })
+  const heater = (key: string, age: number): Flying => ({ ...round(key, age), name: 'AIM-9M' })
+  it('enters on the oldest still expected to arrive, past an AIM-120 forecast to miss or past its forecast arrival (#312)', () => {
+    expect(foremost([amraam('m0', 40, -1), amraam('m1', 30, 0), amraam('m2', 12, 18), amraam('m3', 6, 25)])?.key).toBe('m2')
+    expect(foremost([amraam('m0', 40, -1), heater('m1', 3)])?.key).toBe('m1') // a 9M tells the cockpit nothing against it
+    expect(foremost([amraam('m0', 40, 0), amraam('m1', 8, null)])?.key).toBe('m1') // nor does a round fired with no trackfile
+  })
+  it('falls back on the oldest forecast to miss, and on the oldest spent only when nothing else flies (#312)', () => {
+    expect(foremost([heater('m0', 21), amraam('m1', 15, 0), amraam('m2', 18, -1)])?.key).toBe('m2') // below even an older spent 9M
+    expect(foremost([heater('m0', 21), heater('m1', 25)])?.key).toBe('m1')
+    expect(foremost([heater('m0', 21), heater('m1', 4)])?.key).toBe('m1') // the spent one falls on harmless
+  })
+  it('steps in launch order still, and from one not flying to the foremost (#312)', () => {
+    const fired = [amraam('m0', 40, -1), amraam('m1', 10, 20)]
+    expect(newer(fired, 'gone')?.key).toBe('m1')
+    expect(newer(fired, 'm1')?.key).toBe('m0') // the forecast miss is a step away, not out of reach
+  })
+  it('takes up the foremost once the hold is over, and after a seek (#312)', () => {
+    const fired = [amraam('m1', 40, -1), amraam('m2', 10, 20)]
+    const gone = follow(watch_on(round('m0', 50), 'hud'), fired, 10)!
+    expect(follow(gone, fired, 10 + HOLD)?.key).toBe('m2')
+    expect(retake(watch_on(round('m0', 50), 'hud'), fired)?.key).toBe('m2')
   })
 })
 
@@ -132,27 +155,152 @@ describe('following the weapon', () => {
   })
 })
 
+// The weapon view's one camera (#315): behind the weapon and above its line,
+// looking at what it goes for, the weapon in the foreground some 6 degrees
+// below the centre and its flame clear of that centre.
+const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+type P = { x: number; y: number; z: number }
+// angle is the angle at from between a and b
+function angle(from: P, a: P, b: P): number {
+  const u = [a.x - from.x, a.y - from.y, a.z - from.z],
+    v = [b.x - from.x, b.y - from.y, b.z - from.z]
+  return Math.acos(Math.min(1, (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / (Math.hypot(...u) * Math.hypot(...v))))
+}
 describe("the weapon view's camera place", () => {
+  const D = Math.PI / 180
   const w = watch_on({ key: 'm0', age: 2, position: at(0, 1000, 0), velocity: at(0, 0, 300), aim: at(1000, 1000, 0) }, 'hud')
-  it('on the weapon, just ahead of its nose, looks at what it guides on', () => {
-    expect(vantage_place('weapon', w)).toEqual({ eye: at(2, 1000, 0), look: at(1000, 1000, 0) })
+  it('stands behind the weapon and above its line, looking at what it guides on, the zoom held on the weapon', () => {
+    expect(vantage(w)).toEqual({ eye: at(-BEHIND, 1000 + RISE, 0), look: at(1000, 1000, 0), anchor: at(0, 1000, 0) })
   })
-  it('behind it, above the line, with it in the foreground', () => {
-    expect(vantage_place('behind', w)).toEqual({ eye: at(-BEHIND, 1000 + RISE, 0), look: at(1000, 1000, 0) })
+  it('looks along its flight path with nothing to guide on', () => {
+    expect(vantage({ ...w, aim: null })).toEqual({ eye: at(0, 1000 + RISE, -BEHIND), look: at(0, 1000, 1000), anchor: at(0, 1000, 0) })
   })
-  it('beyond its target, looking back at it', () => {
-    expect(vantage_place('target', w)).toEqual({ eye: at(1000 + BEYOND, 1000 + 2 * RISE, 0), look: at(0, 1000, 0) })
+  it('frames the weapon some 6 degrees below the centre, whatever the range to what it goes for', () => {
+    for (const range of [300, 1000, 10000, 40000]) {
+      const place = vantage({ ...w, aim: at(range, 1000, 0) })
+      const below = angle(place.eye, place.look, place.anchor) / D
+      expect(below, `${range} m`).toBeGreaterThan(5)
+      expect(below, `${range} m`).toBeLessThan(6)
+      expect(place.anchor.y, 'below the line of sight').toBeLessThan(place.eye.y + ((place.look.y - place.eye.y) * (place.anchor.x - place.eye.x)) / (place.look.x - place.eye.x))
+    }
   })
-  it('along its flight path with nothing to guide on, the view from the target falling back to behind', () => {
-    const loose = { ...w, aim: null }
-    expect(vantage_place('weapon', loose)).toEqual({ eye: at(0, 1000, 2), look: at(0, 1000, 1000) })
-    expect(vantage_place('target', loose)).toEqual(vantage_place('behind', loose))
+  // The flame (#205) is a glow drawn as a square sprite centred on the nozzle
+  // and turned to the eye: from behind, its top edge must stay below the
+  // centre, or it covers what the weapon goes for.
+  const flame = Number(/flame=new THREE\.Sprite\(motor_glow\); flame\.scale\.set\(([\d.]+),/.exec(engine)?.[1])
+  it("keeps either round's flame off the centre of the look", () => {
+    expect(flame).toBeGreaterThan(0)
+    for (const [name, exit] of [['AIM-9M', aim9m.points.exit[0]], ['AIM-120C', aim120c.points.exit[0]]] as const)
+      for (const range of [300, 1000, 10000]) {
+        const place = vantage({ ...w, aim: at(range, 1000, 0) })
+        const nozzle = at(exit, 1000, 0) // the weapon flies along +x toward what it goes for
+        const reach = Math.hypot(nozzle.x - place.eye.x, nozzle.y - place.eye.y, nozzle.z - place.eye.z)
+        const clear = (angle(place.eye, place.look, nozzle) - Math.atan(flame / 2 / reach)) / D
+        expect(clear, `${name} at ${range} m`).toBeGreaterThan(1)
+      }
   })
-  it('stands back from where a weapon went, the burst in front of it', () => {
-    const held = vantage_place('weapon', { ...w, ended: 3 })
-    expect(held.eye.x).toBeCloseTo(2 - BACK)
+  it('stands back from where a weapon went, the burst in front of it and the zoom held on it', () => {
+    const held = vantage({ ...w, ended: 3 })
+    expect(held.eye.x).toBeCloseTo(-BEHIND - BACK, 1)
     expect(held.look).toEqual(at(1000, 1000, 0))
-    const beyond = vantage_place('target', { ...w, ended: 3 })
-    expect(beyond.eye.x).toBeGreaterThan(1000 + BEYOND) // pulled away from the burst, not into it
+    expect(held.anchor).toEqual(at(0, 1000, 0))
+  })
+})
+
+// The zoom from behind the weapon (#308): the field narrows about the weapon,
+// not about the point it goes for, so the weapon keeps its place on the screen
+// and grows there. The engine divides the view's 45 degrees by the zoom.
+describe("the weapon view's zoom from behind", () => {
+  const D = Math.PI / 180
+  const w = watch_on({ key: 'm0', age: 2, position: at(0, 1000, 0), velocity: at(300, 0, 0), aim: at(1000, 1000, 0) }, 'hud')
+  const place = vantage(w)
+  const off = angle(place.eye, place.look, place.anchor) // the weapon below the line of sight at 1x, about atan(RISE / BEHIND)
+  // screen is where a point at angle a off the line of sight sits, as a share
+  // of the half-height, at zoom z
+  const screen = (a: number, z: number) => Math.tan(a) / Math.tan((22.5 / z) * D)
+  it('holds the weapon where it sits at 1x, inside the frame, at every zoom', () => {
+    expect(off).toBeCloseTo(Math.atan(RISE / BEHIND), 2)
+    for (const z of [0.6, 1.5, 2, 3, 4]) {
+      const magnification = Math.tan(22.5 * D) / Math.tan((22.5 / z) * D)
+      const look = anchored(place.eye, place.look, place.anchor, magnification)
+      const a = angle(place.eye, look, place.anchor)
+      expect(screen(a, z), `zoom ${z}`).toBeCloseTo(screen(off, 1), 6)
+      expect(screen(a, z)).toBeLessThan(1)
+      expect(look.z, 'in the plane of the eye, the look and the weapon').toBeCloseTo(0, 9)
+      expect(look.y, 'turned toward the weapon below when zooming in, away when out').toSatisfy((y: number) => (z > 1 ? y < place.look.y : y > place.look.y))
+    }
+  })
+  it('leaves the look alone at 1x, and keeps its distance', () => {
+    expect(anchored(place.eye, place.look, place.anchor, 1)).toBe(place.look)
+    const look = anchored(place.eye, place.look, place.anchor, 4)
+    expect(Math.hypot(look.x - place.eye.x, look.y - place.eye.y, look.z - place.eye.z)).toBeCloseTo(
+      Math.hypot(place.look.x - place.eye.x, place.look.y - place.eye.y, place.look.z - place.eye.z), 6)
+  })
+  it('without the zoom held on it the weapon would leave the frame: at 4x, the zoom\'s limit, it is on the edge', () => {
+    expect(screen(off, 4)).toBeGreaterThan(0.98)
+  })
+})
+
+// The endgame (#315): the camera stays behind the weapon to the burst, the
+// weapon in frame below what it goes for, and frames the burst from there
+// pulled back, where it moved onto the weapon's nose in the last seconds.
+describe("the weapon view's endgame", () => {
+  it('stays behind the weapon in the last seconds before it arrives', () => {
+    const out = (seconds: number) => at(300 * seconds) // aim this many seconds ahead of a round closing at 300 m/s
+    let w = watch_on(round('m0', 1), 'hud')
+    for (const [k, seconds] of [3.3, 2.7, 1, 0.2].entries()) {
+      w = follow(w, [{ ...round('m0', 1.1 + k / 10), aim: out(seconds) }], 1 + k / 10)!
+      const place = vantage(w)
+      expect(place.eye, `${seconds} s off`).toEqual(at(-BEHIND, RISE, 0))
+      expect(place.anchor).toEqual(at(0))
+    }
+  })
+  it('frames the burst from behind where it went, pulled back', () => {
+    const near = { ...round('m0', 1), aim: at(600) }
+    const w = follow(watch_on(near, 'hud'), [{ ...near, age: 1.1 }], 1)!
+    const gone = follow(w, [], 2)!
+    expect(gone).toMatchObject({ ended: 2 })
+    expect(vantage(gone).eye.x).toBeCloseTo(-BEHIND - BACK, 1)
+  })
+})
+
+// The weapon view's countdown (#309): the Hornet's own post-launch cue, the
+// seconds to active and then to go, from the fire control's forecast.
+describe("the weapon view's countdown", () => {
+  it('counts to active, then to go, and says nothing once the round should have arrived', () => {
+    expect(countdown({ active: 12.2, impact: 40 })).toBe('13 ACT')
+    expect(countdown({ active: 0, impact: 33.1 })).toBe('34 TTG') // already inside its seeker's range
+    expect(countdown({ active: -1, impact: 20 })).toBe('20 TTG')
+    expect(countdown({ active: 0, impact: 0 })).toBe('')
+    expect(countdown({ active: 3, impact: -1 })).toBe('3 ACT')
+    expect(countdown({ active: -1, impact: -1 })).toBe('') // it never arrives
+    expect(countdown(null)).toBe('')
+    expect(countdown(undefined)).toBe('')
+  })
+})
+
+// A round that has flown its whole endurance is spent (#310): its battery or
+// life gone, it falls harmless, and the pilot knows it from the clock alone.
+describe('a spent round', () => {
+  it('is one that has flown its whole battery or life, by its time of flight', () => {
+    expect(spent({ name: 'AIM-120C', age: 99.9 })).toBe(false)
+    expect(spent({ name: 'AIM-120C', age: 100 })).toBe(true)
+    expect(spent({ name: 'AIM-9M', age: 19.9 })).toBe(false)
+    expect(spent({ name: 'AIM-9M', age: 20 })).toBe(true)
+    expect(spent({ name: 'GBU-12', age: 500 }), 'a store with no known endurance').toBe(false)
+    expect(spent({ age: 500 })).toBe(false)
+  })
+
+  const round = fileURLToPath(new URL('../../../../../world/games/air/round/round.go', import.meta.url))
+  it.skipIf(!existsSync(round))("knows the AIM-120's battery as round.go flies it", () => {
+    const battery = /\n\tBattery\s*=\s*([\d.]+)/.exec(readFileSync(round, 'utf8'))
+    expect(battery, 'Battery in round.go').not.toBeNull()
+    expect(ENDURANCE['AIM-120C']).toBe(Number(battery![1]))
+  })
+
+  it("knows the AIM-9M's life as launch_missile gives it", () => {
+    const life = /m\.life=([\d.]+); m\.kind="9m";/.exec(engine)
+    expect(life, 'the 9M life in launch_missile').not.toBeNull()
+    expect(ENDURANCE['AIM-9M']).toBe(Number(life![1]))
   })
 })

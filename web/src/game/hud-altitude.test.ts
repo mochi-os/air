@@ -132,7 +132,7 @@ describe('the climb airspeed prompt', () => {
   const start = source.indexOf('\t// ---- airspeed box (left)'), end = source.indexOf('\t// ---- altitude box (right)', start)
   const box = source.slice(start, end)
   const draw = (o: { climb?: boolean; master?: string; declutter?: number; prompt?: string } = {}) => new Function(`const GR='g', cx=640, ppdv=16, wly=344, master=${JSON.stringify(o.master ?? 'nav')}, rej=${o.declutter ?? 0}, limited=false, keep=(symbol,level)=>rej<level;
-    const ownship={ cas:100, speed:100, gauges:{} }, nav={}, navigate={ required:()=>null, place:()=>null }, nav_sense=()=>({});
+    const ownship={ cas:100, speed:100, gauges:{} }, nav={}, navigate={ required:()=>null, place:()=>null }, nav_sense=()=>({}), aiming=null;
     const fpas={ climb:${o.climb ?? true} }, fpas_climb=()=>(${o.prompt ?? '{ speed:260, rate:80, calibrated:150 }'});
     const text=[];
     const hctx=new Proxy({}, { get:(t,k)=>k==='fillText'?(s,x,y)=>text.push([String(s),x,y]):()=>{}, set:()=>true });
@@ -155,7 +155,7 @@ describe('the reject switch keeps the airspeed and altitude', () => {
   const boxes = source.slice(start, end)
   const reading = /\nfunction altitude_reading\(\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''
   const draw = (declutter: number) => new Function('rej', `const limited=false, keep=(symbol,level)=>rej<level, GR='g', cx=640, ppdv=16, wly=344, alt_radar=false, sim_time=10, glance=10, RADAR={ sil:false }, baro_error=()=>0, radalt_inhibited=()=>RADAR.sil, master='gun';   // an A/A master: the groundspeed cue under the airspeed box is NAV's (navigation-cockpit.test.ts)
-    const ownship={ cas:100, speed:100, pos:{ x:0, y:1000, z:0 } }, ground_height=()=>0, fpas={ climb:false }; ${reading}
+    const ownship={ cas:100, speed:100, pos:{ x:0, y:1000, z:0 } }, ground_height=()=>0, fpas={ climb:false }, aiming=null; ${reading}
     let baro_armed=false, baro_shown=8, baro_flash=false, baro_set=2992, baro_last=2992;   // the setting changed 2 s ago (baro_update's latch): the readout shows steadily
     const text=[], rects=[];
     const hctx=new Proxy({}, { get:(t,k)=>k==='fillText'?(s)=>text.push(String(s)):k==='strokeRect'?(x,y,w,h)=>rects.push([x,y,w,h]):k==='measureText'?(s)=>({ width:7*String(s).length }):()=>{}, set:()=>true });

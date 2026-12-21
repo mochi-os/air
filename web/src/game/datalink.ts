@@ -39,7 +39,7 @@ export interface Picture {
 
 // The label 5 message (24.6.1): what the controller commands, and the group 1
 // discrete it sends with it. Feet, knots, feet a minute, degrees true.
-export type Discrete = '' | 'LND CHK' | 'ACL RDY' | 'CMD CNT' | 'W/O'
+type Discrete = '' | 'LND CHK' | 'ACL RDY' | 'CMD CNT' | 'W/O'
 export interface Five {
   altitude: number
   airspeed: number
@@ -58,7 +58,7 @@ export interface Six {
 }
 // What can be underlined on the Link 4 display: the item that last changed
 // (figure 24-23's note).
-export type Item = 'airspeed' | 'altitude' | 'descent' | 'discrete' | 'mode' | 'notice'
+type Item = 'airspeed' | 'altitude' | 'descent' | 'discrete' | 'mode' | 'notice'
 
 export interface Link {
   selected: boolean // ACL boxed on the HSI

@@ -3,6 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import {
+  Fragment,
   useEffect,
   useId,
   useRef,
@@ -47,6 +48,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react'
+import { available } from '../game/ground'
 import { KEY_DEFAULTS, pretty } from '../game/keys'
 import {
   DEFAULT_CONFIG,
@@ -56,13 +58,17 @@ import {
   graphicsPreset,
   type MissionConfig,
   type StickBindings,
+  assign,
   bindings,
+  detector,
   deviceDefaults,
+  LEVELS,
   profileBindings,
   profileFor,
   PAIRS,
   reaches,
   rebind,
+  slot,
 } from '../lib/config'
 import { useIdentityName } from '../lib/config-store'
 import { SliderRow, SwitchRow, MenuDialog, SectionLabel } from './menu-parts'
@@ -138,7 +144,10 @@ const GROUP_TITLES: Record<Group, ReactNode> = {
   view: <Trans>View</Trans>,
   game: <Trans>Game</Trans>,
 }
-type Row = { id: string; label: MessageDescriptor; group: Group }
+// ground: an air-to-ground control, offered only where air-to-ground is
+// (game/ground.ts).
+type Row = { id: string; label: MessageDescriptor; group: Group; ground?: boolean }
+const offered = (row: Row) => !row.ground || available()
 
 const AXIS_ROWS: { id: string; label: MessageDescriptor }[] = [
   { id: 'pitch', label: msg`Pitch` },
@@ -226,7 +235,14 @@ const KEY_ROWS: Row[] = [
   { id: 'canopy', label: msg`Canopy`, group: 'landing' },
   { id: 'arm', label: msg`Master arm`, group: 'weapons' },
   { id: 'select', label: msg`Select weapon`, group: 'weapons' },
+  {
+    id: 'select.ground',
+    label: msg`Select air-to-ground weapon`,
+    group: 'weapons',
+    ground: true,
+  },
   { id: 'fire', label: msg`Fire weapon`, group: 'weapons' },
+  { id: 'release', label: msg`Release weapon`, group: 'weapons', ground: true },
   { id: 'uncage', label: msg`Cage / uncage`, group: 'weapons' },
   { id: 'flares', label: msg`Countermeasures`, group: 'weapons' },
   { id: 'chaff', label: msg`Chaff`, group: 'weapons' },
@@ -242,6 +258,8 @@ const KEY_ROWS: Row[] = [
   { id: 'radar.silent', label: msg`Radar silent`, group: 'sensors' },
   { id: 'tdc.designate', label: msg`Designate`, group: 'sensors' },
   { id: 'radar.undesignate', label: msg`Undesignate target`, group: 'sensors' },
+  { id: 'radar.mode', label: msg`Radar mode (RWS/TWS)`, group: 'sensors' },
+  { id: 'radar.bars', label: msg`Radar bars`, group: 'sensors' },
   {
     id: 'sensor.forward',
     label: msg`Sensor control forward`,
@@ -256,6 +274,8 @@ const KEY_ROWS: Row[] = [
   { id: 'tdc.right', label: msg`Designator right`, group: 'sensors' },
   { id: 'antenna.up', label: msg`Raise radar antenna`, group: 'sensors' },
   { id: 'antenna.down', label: msg`Lower radar antenna`, group: 'sensors' },
+  { id: 'range.up', label: msg`Increase radar range`, group: 'sensors' },
+  { id: 'range.down', label: msg`Decrease radar range`, group: 'sensors' },
   { id: 'altitude', label: msg`HUD altitude source`, group: 'instruments' },
   { id: 'reject', label: msg`HUD declutter`, group: 'instruments' },
   { id: 'baro.up', label: msg`Raise altimeter setting`, group: 'instruments' },
@@ -297,9 +317,9 @@ const KEY_ROWS: Row[] = [
   { id: 'view.chase', label: msg`Chase view`, group: 'view' },
   { id: 'view.flypast', label: msg`Flypast view`, group: 'view' },
   { id: 'view.weapon', label: msg`Weapon view`, group: 'view' },
-  { id: 'option.weapon', label: msg`Weapon view options`, group: 'view' },
   { id: 'view', label: msg`Cycle view`, group: 'view' },
   { id: 'view.reset', label: msg`Reset view`, group: 'view' },
+  { id: 'map', label: msg`Map`, group: 'view' },
   { id: 'look.up', label: msg`Look up`, group: 'view' },
   { id: 'look.down', label: msg`Look down`, group: 'view' },
   { id: 'look.left', label: msg`Look left`, group: 'view' },
@@ -307,13 +327,13 @@ const KEY_ROWS: Row[] = [
   { id: 'zoom.in', label: msg`Zoom in`, group: 'view' },
   { id: 'zoom.out', label: msg`Zoom out`, group: 'view' },
   { id: 'look.target', label: msg`Look at target`, group: 'view' },
-  { id: 'map', label: msg`Map`, group: 'view' },
   { id: 'time.faster', label: msg`Speed up time`, group: 'game' },
   { id: 'time.slower', label: msg`Slow down time`, group: 'game' },
   { id: 'pause', label: msg`Pause replay`, group: 'game' },
   { id: 'menu', label: msg`Menu`, group: 'game' },
   { id: 'chat', label: msg`Chat`, group: 'game' },
   { id: 'shout', label: msg`Chat to everyone`, group: 'game' },
+  { id: 'radio', label: msg`Radio`, group: 'game' },
 ]
 
 // The controls a stick button can work: the rest are on the keyboard alone.
@@ -343,7 +363,9 @@ const BUTTONS = new Set([
   'fold',
   'arm',
   'select',
+  'select.ground',
   'fire',
+  'release',
   'uncage',
   'flares',
   'chaff',
@@ -354,6 +376,8 @@ const BUTTONS = new Set([
   'acquire',
   'tdc.designate',
   'radar.undesignate',
+  'radar.mode',
+  'radar.bars',
   'sensor.forward',
   'sensor.aft',
   'sensor.left',
@@ -364,6 +388,8 @@ const BUTTONS = new Set([
   'tdc.right',
   'antenna.up',
   'antenna.down',
+  'range.up',
+  'range.down',
   'radar.silent',
   'index.up',
   'index.down',
@@ -379,6 +405,8 @@ const BUTTONS = new Set([
   'view.reset',
   'view.hud', // in the HUD view it steps the overlay, the display repeater's work
   'option.hud',
+  'view.displays', // held, a glance at the displays until let go (#332, #335)
+  'option.displays',
   'look.up',
   'look.down',
   'look.left',
@@ -387,6 +415,7 @@ const BUTTONS = new Set([
   'zoom.in',
   'zoom.out',
   'menu',
+  'radio',
   'time.faster',
   'time.slower',
 ])
@@ -417,7 +446,7 @@ function JoystickPanel({
   // number (an imported profile's, before import checked them) threw on every
   // render of the tab.
   const axes = { ...defaults.axes, ...bindings(saved?.axes) }
-  const pressed = bindings(saved?.buttons)
+  const pressed = bindings(saved?.buttons, true)
   const buttons = Object.keys(pressed).length ? pressed : defaults.buttons
   const axisCount = pad ? pad.axes.length : 10
   const buttonCount = pad ? pad.buttons.length : 24
@@ -448,12 +477,12 @@ function JoystickPanel({
     store(next, buttons)
   }
   const setButton = (action: string, value: string) => {
-    const next = { ...buttons, [action]: value }
-    if (value !== '')
-      for (const other of Object.keys(next))
-        if (other !== action && next[other] === value) next[other] = ''
-    store(axes, next)
+    store(axes, assign(buttons, action, value))
   }
+  // Detect's poll binds through the setter of the latest render, so a change
+  // made elsewhere while it waits (another row, an axis, an import) stands.
+  const bind = useRef(setButton)
+  bind.current = setButton
 
   const fileRef = useRef<HTMLInputElement>(null)
   const exportProfile = async () => {
@@ -510,17 +539,35 @@ function JoystickPanel({
           return
         }
       }
-    } else {
-      for (let i = 0; i < pad.buttons.length; i++) {
-        if (pad.buttons[i] && !baseline.buttons[i]) {
-          setButton(name, String(i))
-          setDetecting(null)
-          setBaseline(null)
-          return
-        }
-      }
     }
   }, [detecting, pad, baseline]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A button is read off the live stick every few ms rather than the 120 ms
+  // poll, so its click and its hold (#322) part at HOLD as the engine parts
+  // them. Keyed on the stick, not its state, so the press is timed once.
+  const padId = pad?.id
+  useEffect(() => {
+    if (!detecting || !baseline || padId === undefined) return
+    const [kind, name] = detecting.split(':')
+    if (kind !== 'button') return
+    const read = detector(name, baseline.buttons)
+    const timer = setInterval(() => {
+      const live = Array.from(navigator.getGamepads?.() ?? []).find(
+        (p) => p?.id === padId && p.connected && p.axes.length >= 2
+      ) // the stick the tab lists, as useGamepads picks them
+      if (!live) return
+      const found = read(
+        performance.now(),
+        live.buttons.map((b) => b.pressed)
+      )
+      if (found === undefined) return
+      clearInterval(timer)
+      bind.current(name, found)
+      setDetecting(null)
+      setBaseline(null)
+    }, 8)
+    return () => clearInterval(timer)
+  }, [detecting, baseline, padId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const axisOptions = Array.from({ length: axisCount }, (_, i) => String(i))
   const buttonOptions = Array.from({ length: buttonCount }, (_, i) => String(i))
@@ -532,8 +579,13 @@ function JoystickPanel({
   // matches its key caps the same way. The variable HAS to be `i` for the macro
   // to reuse the msgid the pickers already ship.
   const cap = (kind: 'axis' | 'button', mapped: string) => {
+    if (kind === 'button') {
+      const { index, hold } = slot(mapped)
+      const i = String(index + 1)
+      return hold ? t`Button ${i} hold` : t`Button ${i}`
+    }
     const i = String(Number(mapped.replace('-', '')) + 1)
-    return kind === 'axis' ? t`Axis ${i}` : t`Button ${i}`
+    return t`Axis ${i}`
   }
   const shows = (
     label: MessageDescriptor,
@@ -546,8 +598,8 @@ function JoystickPanel({
   const axisHits = AXIS_ROWS.filter((row) =>
     shows(row.label, axes[row.id] ?? '', 'axis')
   )
-  const buttonHits = BUTTON_ROWS.filter((row) =>
-    shows(row.label, buttons[row.id] ?? '', 'button')
+  const buttonHits = BUTTON_ROWS.filter(
+    (row) => offered(row) && shows(row.label, buttons[row.id] ?? '', 'button')
   )
 
   return (
@@ -795,14 +847,17 @@ function JoystickPanel({
             if (!rows.length) return null
             return (
               <div key={group} className='space-y-1.5'>
-                <div className='text-muted-foreground text-xs font-semibold tracking-wider uppercase'>
+                <div className='text-muted-foreground text-xs font-semibold'>
                   {GROUP_TITLES[group]}
                 </div>
                 <div className='grid gap-2 text-xs sm:grid-cols-2'>
                   {rows.map(({ id, label }) => {
                     const value = buttons[id] ?? ''
                     const held =
-                      pad && value !== '' && pad.buttons[Number(value)]
+                      pad &&
+                      value
+                        .split(',')
+                        .some((part) => pad.buttons[slot(part).index])
                     return (
                       <div
                         key={id}
@@ -841,9 +896,16 @@ function JoystickPanel({
                               {buttonOptions.map((option) => {
                                 const i = String(Number(option) + 1)
                                 return (
-                                  <SelectItem key={option} value={option}>
-                                    <Trans>Button {i}</Trans>
-                                  </SelectItem>
+                                  <Fragment key={option}>
+                                    <SelectItem value={option}>
+                                      <Trans>Button {i}</Trans>
+                                    </SelectItem>
+                                    {!LEVELS.has(id) && (
+                                      <SelectItem value={`${option}:hold`}>
+                                        <Trans>Button {i} hold</Trans>
+                                      </SelectItem>
+                                    )}
+                                  </Fragment>
                                 )
                               })}
                             </SelectContent>
@@ -1060,9 +1122,16 @@ function KeysPanel({
       }
       if (/^(Shift|Control|Alt|Meta)/.test(e.code)) return
       const chord = (e.shiftKey ? 'Shift+' : '') + e.code
-      const next = rebind(overrides, arming, chord)
+      // the character the key types, for a control bound by character: an AltGr, Alt, Control or Meta chord types none the chord keeps
+      const typed =
+        e.altKey || e.ctrlKey || e.metaKey || e.getModifierState('AltGraph') ? undefined : e.key
+      const next = rebind(overrides, arming, chord, typed)
       set('keys', next.keys)
-      setTaken(next.taken.length ? { from: next.taken, chord } : null)
+      // a control this page does not offer is not named as having lost its key
+      const told = next.taken.filter(
+        (id) => !KEY_ROWS.some((row) => row.id === id && !offered(row))
+      )
+      setTaken(told.length ? { from: told, chord } : null)
       setArming(null)
     }
     window.addEventListener('keydown', capture, { capture: true })
@@ -1075,7 +1144,7 @@ function KeysPanel({
     !hunt ||
     i18n._(row.label).toLowerCase().includes(hunt) ||
     pretty(current(row.id)).toLowerCase().includes(hunt) // a player looking for what sits on a key searches the CAP, not the action's name
-  const hits = KEY_ROWS.filter(found)
+  const hits = KEY_ROWS.filter((row) => offered(row) && found(row))
   // BUTTON_ROWS too, and a fallback below for the handful of actions the engine
   // knows that neither tab lists: naming nothing is how this went silent in the
   // first place.
@@ -1375,19 +1444,6 @@ function GeneralPanel({
         />
       </div>
 
-      {/* Coaching through the comms area as you fly — the carrier recovery
-          procedures first (#70). On by default: the players who need it most
-          never find a buried toggle, and it only speaks on approach. */}
-      <div>
-        <SwitchRow
-          id='hints'
-          tight
-          label={<Trans>Flight hints</Trans>}
-          checked={config.hints !== false}
-          onChange={(v) => set('hints', v)}
-        />
-      </div>
-
       <div>
         <SwitchRow
           id='record'
@@ -1467,8 +1523,8 @@ export function SettingsDialog({
                 // no default to reset TO, and assigning undefined is worse than
                 // doing nothing: JSON.stringify drops the key, config/save
                 // upserts only what arrives, and the stored row silently keeps
-                // its old value while the switch shows the opposite (#116 —
-                // `hints` shipped that way). Leave it alone instead.
+                // its old value while the switch shows the opposite (#116).
+                // Leave it alone instead.
                 if (DEFAULT_CONFIG[field] === undefined) continue
                 next[field] = DEFAULT_CONFIG[field]
               }

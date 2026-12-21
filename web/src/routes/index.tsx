@@ -11,6 +11,7 @@ import {
   toast,
   useShellImmersive,
 } from '@mochi/web'
+import { Loading } from '../components/Loading'
 import { MissionSetup } from '../components/MissionSetup'
 import { audio_gesture } from '../game/audio'
 import { warm } from '../game/library'
@@ -151,7 +152,11 @@ function Index() {
           }}
         >
           <Suspense
-            fallback={<div className='fixed inset-0 z-20 bg-[#0a1412]' />}
+            fallback={
+              // the loading page while the game's code downloads, its bar
+              // empty until the engine reports
+              <Loading mode={join ? 'match' : 'flight'} />
+            }
           >
             <GameCanvas
               key={gameKey}
@@ -168,9 +173,8 @@ function Index() {
               }}
               onConfigChange={setConfig}
               onConfig={(partial) => {
-                // Engine-side setting changes (per-view zoom, the HUD view's
-                // repeater) merge into the same persisted config the menu owns —
-                // one store, one save path.
+                // Engine-side setting changes merge into the same persisted
+                // config the menu owns — one store, one save path.
                 setConfig({ ...config, ...partial })
               }}
               onAgain={() => {

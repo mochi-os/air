@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { BUDGET, DEPTH, queue, type Queued } from './batch'
+import { AXES, BUDGET, CONTROLS, DEPTH, SWITCHES, controls, datagram, queue, room, type Queued } from './batch'
 import { cbor_encode } from './cbor'
 import type { InputSample } from './net'
 
@@ -14,53 +14,53 @@ import type { InputSample } from './net'
 const sample = (over: Partial<InputSample> = {}): InputSample => ({
   pitch: -0.123456789, roll: 0.123456789, yaw: 0.0123456789, throttle: 0.87654321, speedbrake: 0.25, reheat: 0.5, brake: false, bypass: false, emergency: false, mechanical: false, spin: false, uncooled: false,
   wing: 0, centre: 0, steering: 0, trim: 0, lean: 0, reset: false, flap: 0, unlocked: false, gear: false, hook: false, probe: false, eject: false, override: false, retract: false, dump: false, port: false, starboard: false, fire: false, flare: false, chaff: false, missile: false, radar: false, jammer: false,
-  solo: false, extinguish: false, onspeed: false, reverted: false, held: 0, visual: false, track: -1, status: { reply: true, challenge: true, link: true, antenna: 'both', tracks: [], deaf: false }, seeker: null, steps: 1, ...over,
+  solo: false, extinguish: false, onspeed: false, reverted: false, held: 0, visual: false, track: -1, status: { reply: true, challenge: true, link: true, antenna: 'both', tracks: [], deaf: false }, seeker: null, watched: -1, release: undefined, steps: 1, ...over,
 })
-const filled = (samples: InputSample[]) => { const batch: Queued[] = []; samples.forEach((s, k) => queue(batch, s, 100 + k)); return batch }
+const filled = (samples: InputSample[], from = 100) => { const batch: Queued[] = []; samples.forEach((s, k) => queue(batch, s, from + k)); return batch }
+// read unpacks a queued sample's controls as the world server's unpack does.
+const read = (entry: Queued) => {
+  const bytes = entry.controls as Uint8Array
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const out: Record<string, number | boolean> = {}
+  AXES.forEach((name, k) => (out[name] = view.getFloat64(k * 8, true)))
+  const at = AXES.length * 8
+  out.wing = view.getInt8(at)
+  out.centre = view.getInt8(at + 1)
+  out.steering = view.getInt8(at + 2)
+  out.flap = view.getUint8(at + 3)
+  out.track = view.getInt8(at + 4)
+  const bits = view.getUint32(at + 5, true)
+  SWITCHES.forEach((name, k) => (out[name] = (bits & (1 << k)) !== 0))
+  return out
+}
 
 describe('the input batch', () => {
   it('carries the newest three samples, each with its sequence number', () => {
     const batch = filled([sample({ throttle: 0.1 }), sample({ throttle: 0.2 }), sample({ throttle: 0.3 }), sample({ throttle: 0.4 })])
     expect(DEPTH).toBe(3)
-    expect(batch.map((s) => [s.sequence, s.throttle])).toEqual([[101, 0.2], [102, 0.3], [103, 0.4]])
+    expect(batch.map((s) => [s.sequence, read(s).throttle])).toEqual([[101, 0.2], [102, 0.3], [103, 0.4]])
   })
-  it('carries every control of a sample', () => {
-    const [sent] = filled([sample()])
-    for (const key of ['pitch', 'roll', 'yaw', 'throttle', 'speedbrake', 'reheat', 'brake', 'gear', 'hook', 'fire', 'flare', 'chaff', 'missile', 'radar', 'jammer', 'port', 'starboard', 'steps']) expect(sent, key).toHaveProperty(key)
-  })
-  it('leaves solo, extinguish and visual out unless they are set', () => {
+  it('packs every control into one record of CONTROLS bytes, the axes exactly as the prediction flew them (#294)', () => {
     const [plain] = filled([sample()])
-    expect('solo' in plain || 'extinguish' in plain || 'visual' in plain).toBe(false)
-    expect(filled([sample({ radar: true, visual: true })])[0]).toMatchObject({ radar: true, visual: true }) // the AIM-120's VISUAL edge (#155)
-    expect('track' in plain).toBe(false) // no TWS shot: nothing named, the bytes not spent (#270)
-    expect(filled([sample({ radar: true, track: 3 })])[0]).toMatchObject({ radar: true, track: 3 }) // a TWS shot names the L&S's slot
-    const [set] = filled([sample({ solo: true, extinguish: true })])
-    expect([set.solo, set.extinguish]).toEqual([true, true])
-    expect(filled([sample({ solo: true })])[0]).not.toHaveProperty('extinguish')
+    expect(Object.keys(plain).sort()).toEqual(['controls', 'sequence', 'status', 'steps', 'watched']) // no named control rides the datagram
+    expect((plain.controls as Uint8Array).length).toBe(CONTROLS)
+    expect(CONTROLS).toBe(81)
+    const s = sample()
+    for (const name of AXES) expect(read(plain)[name], name).toBe(s[name]) // -0.123456789 stays -0.123456789: the server applies what the core flew
+    for (const name of SWITCHES) {
+      const [set] = filled([sample({ [name]: true })])
+      const got = read(set)
+      expect(got[name], name).toBe(true)
+      expect(SWITCHES.filter((other) => got[other]), name).toEqual([name]) // its own bit, and no other
+    }
+    expect(read(filled([sample({ wing: -1, centre: 1, steering: 1, flap: 2, track: 99 })])[0])).toMatchObject({ wing: -1, centre: 1, steering: 1, flap: 2, track: 99 })
+    expect(read(plain).track).toBe(-1) // no TWS shot names a slot
+    expect(read(filled([sample({ track: 200, flap: 7, wing: 3, pitch: Number.NaN })])[0])).toMatchObject({ track: -1, flap: 2, wing: 1, pitch: 0 }) // past the byte's range, or not a number: none, the end stop, zero
   })
-  it('leaves the wing fold handle out unless it is out of LOCK, which it is only on deck (NATOPS 2.11)', () => {
-    expect('unlocked' in filled([sample()])[0]).toBe(false) // THE POINT: a datagram in flight spends nothing on it
-    expect(filled([sample({ unlocked: true })])[0]).toMatchObject({ unlocked: true })
-  })
-  it('leaves the launch bar out unless it is retracted, which the engine says only on the wheels (#127)', () => {
-    expect('retract' in filled([sample()])[0]).toBe(false)
-    expect(filled([sample({ retract: true })])[0].retract).toBe(true)
-  })
-  it('leaves the spin recovery switch and IR COOL out unless RCVY or OFF is selected (#141)', () => {
-    const [plain] = filled([sample()])
-    expect('spin' in plain || 'uncooled' in plain).toBe(false)
-    const [set] = filled([sample({ spin: true, uncooled: true })])
-    expect([set.spin, set.uncooled]).toEqual([true, true])
-  })
-  it('leaves the trim reset, the reversion and the held fuel out unless there is one', () => {
-    const [plain] = filled([sample()])
-    expect('onspeed' in plain || 'reverted' in plain || 'held' in plain).toBe(false)
-    const [set] = filled([sample({ onspeed: true, reverted: true, held: 263 })])
-    expect([set.onspeed, set.reverted, set.held]).toEqual([true, true, 263])
-    const [one] = filled([sample({ reverted: true })])
-    expect(['onspeed' in one, one.reverted, 'held' in one]).toEqual([false, true, false])
-    expect(filled([sample({ onspeed: true })])[0]).not.toHaveProperty('reverted')
-    expect(filled([sample({ held: 1 })])[0].held).toBe(1)
+  it('packs a sample byte for byte as the world server reads it (air_test.go TestUnpack holds the same record)', () => {
+    const golden = sample({ pitch: -0.25, roll: 0.5, yaw: 0.125, throttle: 0.75, speedbrake: 1, reheat: 0.5, trim: 1, lean: -1, held: 263.5, wing: -1, centre: 1, steering: 1, flap: 2, track: 7, brake: true, fire: true, radar: true, visual: true, extinguish: true })
+    const hex = [...controls(golden)].map((b) => b.toString(16).padStart(2, '0')).join('')
+    expect(hex).toBe('000000000000d0bf000000000000e03f000000000000c03f000000000000e83f000000000000f03f000000000000e03f000000000000f03f000000000000f0bf0000000000787040ff0101020701008809')
   })
   it('carries the status packed, on the newest sample alone', () => {
     const tracking = { reply: true, challenge: false, link: true, antenna: 'upper' as const, tracks: [4, 9], deaf: false }
@@ -84,17 +84,50 @@ describe('the input batch', () => {
     expect(batch.map((s) => s.seeker)).toEqual([undefined, undefined, [-17999, 8999]])
     expect('seeker' in filled([sample()])[0]).toBe(false)
   })
-  it('stays inside a datagram with sixteen tracks, every level set and every edge on its sample', () => {
-    // The levels - the dispenser at BYPASS, mission computer 1 lost, both wings' fuel held - ride every
-    // sample; an edge is one sample's, and the datagram carries that sample once.
+  it('carries the round the weapon view rides on the newest sample alone, as -1 while it rides none (#285)', () => {
+    const batch = filled([sample({ watched: 7 }), sample({ watched: 7 }), sample({ watched: 65535 })])
+    expect(batch.map((s) => s.watched)).toEqual([undefined, undefined, 65535])
+    // The server keeps the last round it was told through samples without one,
+    // so riding none has to be said, or the round left would be kept.
+    expect(filled([sample(), sample()]).map((s) => s.watched)).toEqual([undefined, -1])
+    expect(filled([sample({ watched: 0 })])[0].watched).toBe(0) // the round numbered 0 after the count wraps is a round
+  })
+  it('carries a bomb release on every copy of its sample, and none on a sample without one (#36)', () => {
+    const release = { stations: [2, 8], mechanical: 'off', electronic: 'delay1' }
+    const batch = filled([sample(), sample({ release }), sample()])
+    expect(batch.map((s) => s.release)).toEqual([undefined, release, undefined]) // the server takes it once, with its own sample, from whichever copy reaches it
+    expect('release' in batch[0]).toBe(false)
+    expect(filled([sample({ release }), sample(), sample()]).map((s) => s.release)).toEqual([release, undefined, undefined]) // still on the oldest copy, two samples on
+  })
+  it('carries all three samples of the busiest datagram well inside the 1,024 bytes Chrome reports (#294)', () => {
+    // Every switch set, sixteen tracks, the helmet's line at its widest, the weapon
+    // view riding a round and sequences past 65,535, which CBOR writes in five bytes:
+    // 1,106-1,115 bytes with named fields, so Chrome's report shed a sample.
     const tracks = Array.from({ length: 16 }, (_, k) => 40 + k)
-    const level = sample({ solo: true, reverted: true, held: 526, trim: 1, lean: -1, status: { reply: true, challenge: true, link: true, antenna: 'lower', tracks, deaf: true } })
-    const edge = { ...level, extinguish: true, onspeed: true, radar: true, visual: true, seeker: [-17999, -8999] as [number, number] } // the newest, with the helmet's line at its widest and a VISUAL shot
-    const size = cbor_encode({ kind: 'input', inputs: filled([level, level, edge]) }).length
-    expect(BUDGET).toBe(1100)
-    expect(size).toBeLessThanOrEqual(BUDGET)
-    expect(size).toBeGreaterThan(BUDGET - 60) // which is most of the room: a field added to every sample has to be paid for
-    expect(size - cbor_encode({ kind: 'input', inputs: filled([sample(), sample(), sample()]) }).length).toBeLessThan(155) // what the worst costs over a quiet one: the helmet's line is 14 bytes of it, the VISUAL flag 8
+    const all = Object.fromEntries(SWITCHES.map((name) => [name, true]))
+    const release = { stations: [2, 3, 4, 5, 6, 7, 8], mechanical: 'both', electronic: 'delay2' } // every bomb station at once (#36)
+    const busy = sample({ ...all, held: 526, trim: 1, lean: -1, track: 99, status: { reply: true, challenge: true, link: true, antenna: 'lower', tracks, deaf: true }, seeker: [-17999, -8999], watched: 65535, release })
+    const batch = filled([busy, busy, busy], 2 ** 31)
+    const size = cbor_encode({ kind: 'input', inputs: batch }).length
+    expect(BUDGET).toBe(1024)
+    expect(datagram(batch, BUDGET)).toEqual(cbor_encode({ kind: 'input', inputs: batch })) // whole: nothing shed
+    expect(size).toBeLessThanOrEqual(610) // measured 609 with a release of every bomb station on each sample (#36), 429 without: a sample's names were three quarters of it
+  })
+  it('sheds the oldest samples of a datagram past its limit, down to the newest alone (#289)', () => {
+    const batch = filled([sample(), sample(), sample()])
+    const whole = cbor_encode({ kind: 'input', inputs: batch })
+    const sent = datagram(batch, whole.length - 1)
+    expect(sent).toEqual(cbor_encode({ kind: 'input', inputs: batch.slice(1) })) // the oldest goes first, the newest stays
+    expect(datagram(batch, 10)).toEqual(cbor_encode({ kind: 'input', inputs: batch.slice(2) })) // the newest goes even alone past the limit: the transport refuses it, not the sender
+    expect(datagram(batch, whole.length)).toEqual(whole)
+  })
+  it('holds a datagram to what the transport reports, or the budget where it reports nothing usable', () => {
+    expect(room(1228)).toBe(1228) // Firefox once ready, which it enforces
+    expect(room(1024)).toBe(1024) // Chrome's report: a hard limit by the spec, though it sends more
+    expect(room(Number.POSITIVE_INFINITY)).toBe(BUDGET)
+    expect(room(undefined)).toBe(BUDGET)
+    expect(room(0)).toBe(BUDGET)
+    expect(room(Number.NaN)).toBe(BUDGET)
   })
   it('measures the sample the engine sends: the same fields, no more and no fewer', () => {
     const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
@@ -105,6 +138,6 @@ describe('the input batch', () => {
   })
   it('is what the session sends', () => {
     const net = readFileSync(fileURLToPath(new URL('./net.ts', import.meta.url)), 'utf8')
-    expect(net).toMatch(/\n {4}queue\(this\.batch, sample, this\.sequence\)\n {4}this\.send\(this\.datagrams, cbor_encode\(\{ kind: 'input', inputs: this\.batch \}\)\)/)
+    expect(net).toMatch(/\n {4}queue\(this\.batch, sample, this\.sequence\)\n {4}this\.send\(this\.datagrams, datagram\(this\.batch, room\(this\.transport\.datagrams\.maxDatagramSize\)\)\)/)
   })
 })

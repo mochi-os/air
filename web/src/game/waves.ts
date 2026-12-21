@@ -22,7 +22,7 @@
 import * as THREE from 'three'
 import { amplitudes, CASCADES, SIZE, type Wind } from './spectrum'
 
-export const CHOPPY = 1.25
+const CHOPPY = 1.25
 // REPEAT is the seconds after which the FFT sea repeats exactly: each wave's
 // frequency is rounded to whole cycles in it (the dispersion's repeat time), so
 // its clock wraps there without a seam and its phases stay small enough for a
@@ -71,7 +71,7 @@ void main(){
 	float s=r==0?1.0:-1.0;
 	o_first=a0+s*ta; o_second=b0+s*tb; }`
 
-export const FINISH = `${COMMON}
+const FINISH = `${COMMON}
 uniform sampler2D u_first, u_second; uniform int u_cascade;
 layout(location=0) out vec4 o_displacement; layout(location=1) out vec4 o_derivative;
 void main(){

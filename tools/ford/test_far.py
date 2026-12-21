@@ -124,8 +124,10 @@ class CheckTest(unittest.TestCase):
 		gltf, binary = pack.read(far.model(self.parts))
 		gltf["meshes"][0]["primitives"].append(dict(gltf["meshes"][0]["primitives"][0]))
 		self.assertIn("it draws in 2 calls, not 1", far.check(self.parts, pack.write(gltf, binary)))
-		short = dict(self.parts, positions=self.parts["positions"] * np.array([1, 1, 0.5]))
-		self.assertTrue(any(p.startswith("its extent in z") for p in far.check(self.parts, far.model(short))))
+		# drawn at half its depth, laid deep enough that the half it loses is several of the pixels the check allows
+		deep = dict(self.parts, positions=self.parts["positions"] * np.array([1, 1, 8 * far.PIXEL]))
+		short = dict(deep, positions=deep["positions"] * np.array([1, 1, 0.5]))
+		self.assertTrue(any(p.startswith("its extent in z") for p in far.check(deep, far.model(short))))
 
 	def test_a_miss_under_a_pixel_at_its_nearest_passes(self):
 		for by, found in ((0.9 * far.PIXEL, False), (1.1 * far.PIXEL, True)):
@@ -137,10 +139,12 @@ class EngineTest(unittest.TestCase):
 	def test_its_constants_are_the_engine_s(self):
 		keep = re.search(r"CARRIER_KEEP=/(.+?)/[,;]", ENGINE).group(1)
 		self.assertEqual(far.KEEP.pattern, keep)
-		self.assertEqual(far.LIMIT, float(re.search(r"CARRIER_LIMIT=([\d.]+)", ENGINE).group(1)))
 		self.assertEqual(far.MARGIN, float(re.search(r"STAGE_MARGIN=([\d.]+)", ENGINE).group(1)))
 		self.assertEqual(far.LENGTH, float(re.search(r"ford:\{ url:ford_model_url, length:([\d.]+)", ENGINE).group(1)))
-		self.assertRegex(ENGINE, r"\n\t\tfar:ford_far_url,\n")
+		# the far size the engine swaps her at, from the same shipped file
+		self.assertRegex(ENGINE, r"\n\t\tfar:ford_far_url, stages:ford_ship\.stages,\n")
+		self.assertRegex(ENGINE, r"import ford_ship from '\.\./assets/ford\.json'")
+		self.assertEqual(far.LIMIT, json.loads((far.HERE.parent.parent / "web/src/assets/ford.json").read_text())["stages"]["far"])
 
 
 TOOLS = shutil.which("node") and Path("~/bin/bwrap-build").expanduser().exists() and pack.GLTFPACK.exists()

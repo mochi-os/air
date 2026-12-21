@@ -34,7 +34,7 @@ const D = Math.PI / 180
 // The eye at the origin looking down -z, the jet's nose there too; look turns the eye, azimuth + right.
 const world = `const D2R=Math.PI/180, HW=1000, HH=800, GR='g', AM='a';
   const devicePixelRatio=1;
-  let sim_time=0, glance=0, beat=0.1, presenting=true, ddi_dirty=false, master='nav', designator='right', canopy_gone=false, law_active=false, head_az=0, head_el=0;
+  let surfaced=()=>false, sim_time=0, glance=0, beat=0.1, presenting=true, ddi_dirty=false, master='nav', designator='right', canopy_gone=false, law_active=false, head_az=0, head_el=0, view_zoom=1, gaze=0;   // no glance unless a test asks for one
   const cfg={ view:'cockpit', tod:'day' }, keys=new Set(), key_of=(a)=>a==='uncage'?'KeyU':a==='sensor.forward'?'Forward':'None';
   let buses={ ac:true }, computers={ one:true, two:true }; const mc=()=>computers;
   const knobs={ hmd:1 }, knob_level=(k)=>knobs[k]??1;
@@ -48,8 +48,8 @@ const world = `const D2R=Math.PI/180, HW=1000, HH=800, GR='g', AM='a';
   let MULTIPLAYER=false, has_enemy=true, ir_cool="norm"; const remotes=new Map();
   const bandit={ group:{ visible:true }, pos:new THREE.Vector3(0,0,-2000), fwd:new THREE.Vector3(0,0,-1), reheat:0 };
   const at=(az,el,d)=>new THREE.Vector3(Math.sin(az*D2R)*Math.cos(el*D2R),Math.sin(el*D2R),-Math.cos(az*D2R)*Math.cos(el*D2R)).multiplyScalar(d);`
-const defs = [line('hmd'), line('hmd_was'), line('castle'), line('_hmd_q'), line('_hmd_e'), line('_p'), line('seeker_track'), line('amraam_visual'), line('VISUAL'), line('_seek_to'), line('jets_every'), line('_hmd_box'), line('_hmd_toward')].join('')
-const functions = ['helmet_frame', 'hmd_cross', 'hmd_line', 'hmd_at', 'hmd_blanked', 'hmd_seeker', 'hmd_fit', 'hmd_shift', 'hmd_toward', 'hud_fit', 'hud_scale', 'hmd_mark', 'hmd_locator', 'alignment_cross', 'hmd_alignment', 'hmd_pattern', 'draw_hmd', 'ddi_hmd', 'hmd_press', 'ddi_legend', 'proj_dir', 'pip',
+const defs = [line('hmd'), line('hmd_was'), line('castle'), line('_hmd_q'), line('_hmd_e'), line('_p'), line('seeker_track'), line('amraam_visual'), line('VISUAL'), line('_seek_to'), line('jets_every'), line('_hmd_box'), line('_hmd_toward'), line('PIT_GLANCE'), line('_head_q'), line('_hmd_centre')].join('')
+const functions = ['pit_glance', 'head_q', 'hmd_centre', 'helmet_frame', 'hmd_cross', 'hmd_line', 'hmd_at', 'hmd_blanked', 'hmd_seeker', 'hmd_fit', 'hmd_shift', 'hmd_toward', 'hud_fit', 'hud_scale', 'hmd_mark', 'hmd_locator', 'alignment_cross', 'hmd_alignment', 'hmd_pattern', 'draw_hmd', 'ddi_hmd', 'hmd_press', 'ddi_legend', 'proj_dir', 'pip',
   'uncooled', 'seeker_reach', 'seeker_toward', 'jets_refresh', 'jets_all', 'jets_other', 'seeker_sees', 'seeker_aboard', 'seeker_look', 'seeker_uncage', 'amraam_field', 'hud_tape', 'designation_line'].map(lift).join('\n')
 function pit<T>(body: string): T {
   return new Function('THREE', 'helmet', 'avionics', 'navigate', `${world} ${defs} ${functions}
@@ -116,6 +116,27 @@ describe('where the helmet believes it looks and draws', () => {
     expect(pit(`const g=${glass}, r=[hmd_blanked(g)]; hmd.blank=false; r.push(hmd_blanked(g)); hmd.blank=true; hmd.mode='coarse'; r.push(hmd_blanked(g)); hmd.mode='';
       r.push(hmd_blanked({ corners:[[0,0],[100,0],[100,100],[0,100]] })); cfg.view='hud'; head_az=0.2; r.push(hmd_blanked(null)); head_az=0.5; r.push(hmd_blanked(null)); return r;`))
       .toEqual([true, false, false, false, true, false])
+  })
+  // In the cockpit view the eyes glance PIT_GLANCE below the head, and the helmet rides the head: its line of
+  // sight, the boresight it aligns against, where it draws and what it blanks through the glass are the head's,
+  // 11° above the middle at 1x; at PIT_FOCUS and under the padlock (gaze) the eyes are back on the head's line.
+  it("rides the head above the cockpit view's glance, the eyes back on its line zoomed in or padlocked", () => {
+    const s = pit(`gaze=1; look(0,-19); const r=[];
+      const el=()=>Math.round(Math.asin(hmd_line().y)/D2R*100)/100, centre=()=>hmd_centre().map((v)=>Math.round(v));
+      r.push(el(), centre(), deg(hmd_cross().elevation+helmet.RAISED));
+      r.push(hmd_blanked({ corners:[[400,200],[600,200],[600,330],[400,330]] }), hmd_blanked({ corners:[[400,350],[600,350],[600,450],[400,450]] }));
+      view_zoom=1.25; r.push(el()); view_zoom=1.5; r.push(el(), centre()); view_zoom=1; gaze=0; r.push(el()); gaze=1; cfg.view='hud'; r.push(el(), centre()); return r;`)
+    expect(s).toEqual([
+      -8, [500, 265], 8, // the head 8° down over eyes at 19°: its centre 11° above the middle of a 60°, 800-pixel field, the nose 8° over it
+      true, false, // blanked by the glass around the head's point, not by glass around the eyes' alone
+      -13.5, -19, [500, 400], -19, // half the glance at 1.25x, none at 1.5x; none while padlocked
+      -19, [500, 400], // the HUD view's camera is the head
+    ])
+    // its alignment error turns about the head, not the eyes: rolled 90°, the head's own line stays put
+    const turned = pit<number[][]>(`gaze=1; look(0,-19); hmd.error={ azimuth:0, elevation:0, roll:90*D2R };
+      const sight=hmd_at(at(0,-8,1)).map((v)=>Math.round(v)); hmd.error={ azimuth:0, elevation:0, roll:0 };
+      return [sight, hmd_toward(at(20,-19,1)).map((v)=>Math.round(v*10)/10)];`)
+    expect(turned).toEqual([[500, 265], [0.9, 0.5]]) // and a point 20° right, level with the eyes, lies right and below the head's centre
   })
   it('carries the AIM-9\'s symbol while it works and its mission computer gives it the line of sight (2.21.15), blanked through the HUD or not', () => {
     expect(pit(`const r=[hmd_seeker()]; computers={ one:false, two:true }; r.push(hmd_seeker()); computers={ one:true, two:false }; r.push(hmd_seeker());
@@ -221,6 +242,9 @@ describe('the helmet display', () => {
     expect(d.arcs.filter(([, , r]) => r < 2)).toEqual([])
     expect(show(`hmd.priority=true;`).arcs.some(([x, y, r]) => x === 500 && y === 400 && r < 2)).toBe(true) // the dot, not the field's edge
   })
+  it("draws on the head's line of sight, above the cockpit view's glance", () => {
+    expect(show(`gaze=1; look(0,-19); hmd.priority=true;`).arcs.filter(([, , r]) => r < 2).map(([x, y]) => [Math.round(x), Math.round(y)])).toEqual([[500, 265]])
+  })
   it('shows a mission computer\'s backup set: MC2\'s keeps the L&S, MC1\'s does not', () => {
     const boxed = 'const boxed={ pos:at(3,0,2000) };'
     expect(show(`${boxed} computers={ one:false, two:true };`, 'draw_hmd(null,false,boxed,0,null,null)').cluster.map((w) => w.limited)).toEqual([true])
@@ -303,6 +327,8 @@ describe('the helmet display', () => {
     const both = show(`${point} const boxed={ pos:at(-50,0,2000) };`, 'draw_hmd(null,false,boxed,0,null,null)')
     expect([both.text.includes('50'), both.text.includes('30'), both.rects.length]).toEqual([true, false, 1])
     expect(show(`${point} master='9m';`).text).not.toContain('30') // a NAV designation: no diamond in the A/A masters
+    expect(show(`${point} master='ag'; surfaced=()=>true;`).text, 'in A/G with the air-to-ground sensors open (the DCS guide)').toContain('30')
+    expect(show(`${point} master='ag';`).text, 'and without them none, as before').not.toContain('30')
   })
   it('flashes ENTERING IBIT while its test runs, then shows its test patterns, and nothing else', () => {
     const testing = show(`bit.tests.hmd=10; glance=0;`)
@@ -560,6 +586,29 @@ describe('a symbol limited to the HUD\'s field', () => {
       /\n\t\t\tconst word=hud_inside\(at\[0\],room\?above:at\[1\]\+seeker\+16\*hs,hctx\.measureText\("SHOOT"\)\.width,16\*hs,field\);[^\n]*\n\t\t\thctx\.fillText\("SHOOT",word\[0\],word\[1\]\);/])
       expect(source).toMatch(word) // the AMRAAM's SHOOT and the 9M's both go through it
   })
+  // The HUD video camera stands between the eye and the glass's lower middle (#26): the symbology behind it is hidden
+  // and beside it is not, so the clip is the glass's outline less the camera's outline as the eye sees it, the hull of
+  // its points (the points file's cockpit.camera) on the screen.
+  it('cuts the HUD camera\'s outline on the screen out of the glass\'s clip', () => {
+    const rect = `${line('screen_order')} ${lift('screen_turn')} ${lift('screen_hull')} ${line('_glass')} ${lift('proj_point')} ${lift('body_offset')} ${lift('glass_rect')}
+      const presented=(st)=>st.pos, world_up=new THREE.Vector3(0,1,0);
+      ownship.group.userData.eye=new THREE.Vector3(); ownship.group.userData.outline=[[-0.2,-0.2,1],[0.2,-0.2,1],[0.2,0.2,1],[-0.2,0.2,1]];
+      const box=(near,far)=>{ const out=[]; for(const x of [near,far]) for(const y of [-0.08,-0.05]) for(const z of [-0.03,0.03]) out.push(new THREE.Vector3(x,y,z)); return out; };
+      const seen=(x,corners)=>corners.map(([z,y])=>[...proj_point(body_offset(ownship,x,y,z))]);
+      const sorted=(list)=>list.map(p=>[...p]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);`
+    const [hole, outline] = pit<number[][][]>(`${rect} ownship.group.userData.camera=box(0.4,0.5);
+      return [sorted(glass_rect().hole),sorted([...seen(0.4,[[-0.03,-0.08],[0.03,-0.08],[0.03,-0.05],[-0.03,-0.05]]),...seen(0.5,[[-0.03,-0.05],[0.03,-0.05]])])];`)
+    expect(hole.length).toBe(6) // below the eye: the near face's corners and the far face's top two, its lower two inside them
+    hole.forEach((p, k) => { expect(p[0]).toBeCloseTo(outline[k][0], 6); expect(p[1]).toBeCloseTo(outline[k][1], 6) })
+    expect(pit(`${rect} ownship.group.userData.camera=box(-0.1,0.5); const a=glass_rect().hole.length; ownship.group.userData.camera=[]; return [a,glass_rect().hole.length];`)).toEqual([0, 0]) // behind the eye in part, or none
+    expect(pit(`${line('screen_order')} ${lift('screen_turn')} ${lift('screen_hull')}
+      return [screen_hull([[0,0],[1,1],[2,0],[1,-1],[1,0],[2,2],[0,2]].sort(screen_order),[]),screen_hull([[0,0],[1,1],[2,2]],[]),screen_hull([[0,0],[1,1]],[])];`))
+      .toEqual([[[0, 0], [1, -1], [2, 0], [2, 2], [0, 2]], [], []]) // inner and edge points left out; a line or two points no hull
+    const clip = pit<string[]>(`const log=[], hctx=new Proxy({},{ get:(o,k)=>(...a)=>{ log.push(String(k)+'('+a.join(',')+')'); } }), GLASS_DEBUG=false; ${lift('glass_clip')}
+      glass_clip({ corners:[[0,0],[10,0],[10,10]], hole:[[2,2],[4,2],[3,4]] }); log.push('|'); glass_clip({ corners:[[0,0],[10,0],[10,10]], hole:[] }); return log;`)
+    expect(clip.join(' ')).toBe('beginPath() moveTo(0,0) lineTo(10,0) lineTo(10,10) closePath() clip() beginPath() rect(0,0,1000,800) moveTo(2,2) lineTo(4,2) lineTo(3,4) closePath() clip(evenodd) | beginPath() moveTo(0,0) lineTo(10,0) lineTo(10,10) closePath() clip()')
+    expect(lift('pit_hud')).toContain('g.userData.camera=(P.camera||[]).map(p=>new THREE.Vector3(p[0],p[1],p[2]));') // the points file's camera, read with the glass
+  })
   it('is where the HUD draws the 9M\'s circle and box, flashing while limited, SHOOT kept on the glass, and the locator line then', () => {
     const hud = lift('draw_hud')
     expect(hud).toContain('const spot=look?hud_edge(look,bore,field,seeker,_hud_seeker_edge):(_hud_resting.at=bore,_hud_resting), at=spot.at;')
@@ -651,7 +700,7 @@ describe('the wiring', () => {
   it('gives the cage/uncage switch to an alignment, and the TDC to a fine one', () => {
     expect(source).toContain('if(ch===key_of("uncage")){ if(hmd.mode){ helmet.toggle(hmd); ddi_dirty=true; }')
     expect(source).toContain('if(hmd.mode==="fine") helmet.nudge(hmd,x,y,dt); else tdc_slew(x,y,dt);')
-    expect(source).toContain('else if(master==="9m") seeker_uncage(); }')
+    expect(source).toContain('else if(master==="9m") seeker_uncage(); else if(surfaced()') // then the A/G gun's (aiming.test.ts)
   })
   it('runs each avionics frame, reads OFF and BIT-start NOT RDY, and has its IBIT and STOP on the BIT display', () => {
     expect(lift('avionics_frame')).toContain('\n\thelmet_frame(dt);\n')

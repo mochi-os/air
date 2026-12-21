@@ -24,7 +24,7 @@
 # Blender run).
 #
 # usage: systemd-run --user --scope --slice=probe.slice -p MemoryMax=6G -p MemorySwapMax=0 python3 -I test_build.py
-import ast, json, math, os, re, struct, subprocess, tempfile, unittest
+import ast, json, math, os, re, signal, struct, subprocess, tempfile, unittest
 import numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -88,6 +88,48 @@ class FairedTest(unittest.TestCase):
 	def test_no_slack_leaves_the_knots_as_given(self):
 		knots = [(0.0, 1.0), (5.0, 3.0), (12.0, 2.0)]
 		self.assertEqual(self.faired(knots, [0.0, 0.0, 0.0]), knots)
+
+
+class PressedTest(unittest.TestCase):
+	# A BRU-32's sway brace pad slid down its screw onto a round store (build.py
+	# pressed()): it meets the store's skin and goes no further, without
+	# Blender: python3 -I test_build.py PressedTest
+	@classmethod
+	def setUpClass(cls):
+		tree = ast.parse((HERE / "build.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "pressed"]
+		space = {"math": math}
+		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), space)
+		cls.pressed = staticmethod(space["pressed"])
+
+	def test_a_level_pad_meets_the_skin_at_its_inner_corner(self):
+		# the store's skin is highest under the pad's corner nearest its axis
+		r, top = 5.5, 8.33
+		slide = self.pressed([(1.7, 7.0), (3.51, 7.0)], r, top)
+		self.assertAlmostEqual(slide, top + r - math.sqrt(r * r - 1.7 * 1.7) - 7.0, places=9)
+
+	def test_a_slanted_pad_touches_without_entering(self):
+		# every point of the pad's edge, slid, is on or above the skin, and one
+		# is on it
+		r, top, edge = 5.5, 8.33, [(1.7, 7.08), (3.51, 7.51)]
+		slide = self.pressed(edge, r, top)
+		gaps = []
+		for k in range(201):
+			x = 1.7 + (3.51 - 1.7) * k / 200
+			d = 7.08 + (7.51 - 7.08) * k / 200 + slide
+			gaps.append(top + r - math.sqrt(r * r - x * x) - d)
+		self.assertGreaterEqual(min(gaps), -1e-9)
+		self.assertAlmostEqual(min(gaps), 0.0, places=6)
+
+	def test_a_wider_store_closes_the_pad_less(self):
+		edge = [(1.7, 7.08), (3.51, 7.51)]
+		slides = [self.pressed(edge, d / 2, 8.33) for d in range(9, 31)]
+		self.assertTrue(all(b <= a for a, b in zip(slides, slides[1:])))
+		self.assertGreater(slides[0], slides[-1])
+
+	def test_a_pad_beyond_the_store_or_already_on_it_stays(self):
+		self.assertEqual(self.pressed([(6.0, 7.0), (7.0, 7.0)], 5.5, 8.33), 0.0)
+		self.assertEqual(self.pressed([(1.0, 9.0), (2.0, 9.0)], 5.5, 8.33), 0.0)
 
 
 class ThinnedTest(unittest.TestCase):
@@ -413,16 +455,14 @@ class DuctTest(unittest.TestCase):
 
 
 class ShadeTest(unittest.TestCase):
-	# The occlusion bake's noise smoothed within each island (build.py
+	# The occlusion bake's noise smoothed within each island (finish.py
 	# soften()), without Blender: python3 -I test_build.py ShadeTest
 	@classmethod
 	def setUpClass(cls):
-		tree = ast.parse((HERE / "build.py").read_text())
-		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "soften"]
-		import numpy
-		space = {"np": numpy, "math": math}
-		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), space)
-		cls.soften = staticmethod(space["soften"])
+		import sys
+		sys.path.insert(0, str(HERE))
+		import finish
+		cls.soften = staticmethod(finish.soften)
 
 	def atlas(self, step=0.012):
 		# two islands side by side on the atlas, 20 texels each, each a flat
@@ -493,16 +533,14 @@ class ShadeTest(unittest.TestCase):
 
 
 class TexelTest(unittest.TestCase):
-	# Each texel's size on the jet (build.py texel_size()), without Blender:
+	# Each texel's size on the jet (finish.py texel_size()), without Blender:
 	# python3 -I test_build.py TexelTest
 	@classmethod
 	def setUpClass(cls):
-		tree = ast.parse((HERE / "build.py").read_text())
-		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "texel_size"]
-		import numpy
-		space = {"np": numpy, "math": math}
-		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), space)
-		cls.texel_size = staticmethod(space["texel_size"])
+		import sys
+		sys.path.insert(0, str(HERE))
+		import finish
+		cls.texel_size = staticmethod(finish.texel_size)
 
 	def test_a_margin_repeating_its_edge_takes_the_usual_step(self):
 		# an island 20 texels square a texel's step apart, its last three
@@ -1308,7 +1346,9 @@ print("result " + json.dumps({"moved": moved, "corner": at((0, 4)), "edge": at((
 
 class KeyTest(unittest.TestCase):
 	# Each case a draft build writing its keys (build.py --keys): a changed
-	# facts file, or a copy of build.py beside it with its code changed
+	# facts file, or a copy of build.py beside it with its code changed, or
+	# one importing a copy of cockpit.py with its code changed (the third
+	# entry, the edit to cockpit.py)
 	CASES = {
 		"base": (None, None),
 		"colour": (lambda l: l["paint"].update(upper=[90, 93, 104]), None),
@@ -1316,7 +1356,7 @@ class KeyTest(unittest.TestCase):
 		"tanks": (lambda l: l["stores"]["tank"]["profile"][7].__setitem__(1, 14.6), None),
 		"pitot": (lambda l: l["pitot"].update(tube=0.9), None),
 		"near": (lambda l: l["antennas"]["ventral"][2].__setitem__(1, 75.3), None),   # the blade under the nose, within the centreline tank's reach
-		"bakes": (None, ("	shade = texels(occlusion)[..., 0]\n", "	shade = texels(occlusion)[..., 0]   # changed\n")),
+		"bakes": (None, ("	nozzle = kind == 1\n", "	nozzle = kind == 1   # changed\n")),
 		"opened": (None, ('OPENED = {"gear.doors": 1.0, "gear.nose": 1.0, "gear.main": 1.0, "speedbrake": 1.0, "probe": 1.0}', 'OPENED = {"gear.doors": 1.0, "gear.nose": 1.0, "gear.main": 0.9, "speedbrake": 1.0, "probe": 1.0}')),
 		"finish": (lambda l: l["paint"]["gear"].update(white=[150, 150, 152]), None),
 		"glass": (lambda l: l["glass"].update(glass=[1.0, 0.9, 0.8]), None),
@@ -1327,16 +1367,37 @@ class KeyTest(unittest.TestCase):
 		"strip": (None, ("STRIP = 0.03   #", "STRIP = 0.04   #")),
 		"density": (None, ("STENCIL_DENSITY = 4.6   #", "STENCIL_DENSITY = 3.0   #")),
 		"open_reach": (None, ("OPEN_REACH = 24.0   #", "OPEN_REACH = 25.0   #")),
+		"bake_margin": (None, ("\nMARGIN = 6   #", "\nMARGIN = 7   #")),
+		"pilot": (lambda l: l["pilot"]["gear"]["mask"].update(radius=1.9), None),   # under the canopy, out of the stores' reach
 		"margin": (None, ("STENCIL_MARGIN = 1.5    #", "STENCIL_MARGIN = 2.0    #")),
 		"nozzles": (None, ("			NOZZLE_PARTS.append(petal)\n", "			NOZZLE_PARTS.append(petal) if k else None\n")),
 		"baking": (None, ("		mesh.transform(o.matrix_world)\n", "		mesh.transform(o.matrix_world)   # changed\n")),
+		"headrest": (lambda l: l["panel"]["seat"]["headbox"]["headrest"].update(finish="cushion"), None),   # its faces the same, their finish another
+		"visor": (None, ("		finishes += [finish] * len(fs)\n", '		finishes += [("cushion" if finish == "visor" else finish)] * len(fs)\n')),   # a finish none of its neighbours wears, so its seams and faces stay as they were
+		"texels": (None, None, ("	out = np.empty(len(image.pixels), np.float32)\n", "	out = np.empty(len(image.pixels), np.float32)   # changed\n")),   # cockpit.py's, which the banded bakes read through
 	}
+
+	made = set()   # the copies written beside build.py and not yet removed
 
 	@classmethod
 	def setUpClass(cls):
 		cls.folder = tempfile.TemporaryDirectory()
-		with ThreadPoolExecutor(3) as pool:
-			cls.keys = dict(zip(cls.CASES, pool.map(cls.keyed, cls.CASES)))
+		previous = signal.signal(signal.SIGTERM, cls.ended)
+		try:
+			with ThreadPoolExecutor(3) as pool:
+				cls.keys = dict(zip(cls.CASES, pool.map(cls.keyed, cls.CASES)))
+		finally:
+			signal.signal(signal.SIGTERM, previous)
+
+	@classmethod
+	def ended(cls, number, frame):
+		# a run stopped by its time limit (timeout's SIGTERM) runs no finally,
+		# and the builds' threads are still waiting on Blender: remove the
+		# copies here, then end as the signal would have
+		for path in list(cls.made):
+			path.unlink(missing_ok=True)
+		signal.signal(number, signal.SIG_DFL)
+		os.kill(os.getpid(), number)
 
 	@classmethod
 	def tearDownClass(cls):
@@ -1344,34 +1405,56 @@ class KeyTest(unittest.TestCase):
 
 	@classmethod
 	def keyed(cls, name):
-		change, edit = cls.CASES[name]
+		change, edit, *inner = cls.CASES[name]
 		where = Path(cls.folder.name) / name
 		where.mkdir()
 		script = HERE / "build.py"
-		if edit:
+		made = []
+		if edit or inner:
 			# beside the original, so it finds the facts, the references and the shared modules as it does
-			old, new = edit
 			source = script.read_text()
-			if source.count(old) != 1:
-				raise RuntimeError(f"{name}: the line to change is not in build.py once")
+			if edit:
+				old, new = edit
+				if source.count(old) != 1:
+					raise RuntimeError(f"{name}: the line to change is not in build.py once")
+				source = source.replace(old, new)
+			if inner:
+				# a changed cockpit.py beside it under a name of its own, imported in its place
+				old, new = inner[0]
+				detailed = (HERE / "cockpit.py").read_text()
+				if detailed.count(old) != 1:
+					raise RuntimeError(f"{name}: the line to change is not in cockpit.py once")
+				module = f"keys_{os.getpid()}_{name}"
+				line = "import cockpit as detailed"
+				if source.count(line) != 1:
+					raise RuntimeError(f"{name}: build.py does not import cockpit.py once")
+				source = source.replace(line, f"import {module} as detailed")
+				made.append((HERE / f"{module}.py", detailed.replace(old, new)))
 			script = HERE / f".keys-{os.getpid()}-{name}.py"
-			script.write_text(source.replace(old, new))
+			made.append((script, source))
 		options = ["--facts", str(where / "facts.json")] if change else []
 		if change:
 			(where / "facts.json").write_text(json.dumps(changed(change)))
 		try:
+			# every check passed before the copies are written, and each goes however the build ends
+			for path, text in made:
+				cls.made.add(path)
+				path.write_text(text)
+			# no bytecode cached for the changed cockpit.py
 			run = subprocess.run(["blender", "-b", "--factory-startup", "--python-use-system-env", "--python-exit-code", "1", "-P", str(script), "--",
-				str(where / "fa18c.glb"), str(where / "fa18c.json"), "--draft", "--keys", str(where / "keys.json"), *options], capture_output=True, text=True)
+				str(where / "fa18c.glb"), str(where / "fa18c.json"), "--draft", "--keys", str(where / "keys.json"), *options], capture_output=True, text=True,
+				env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
 		finally:
-			if edit:
-				script.unlink()
+			for path, _ in made:
+				path.unlink(missing_ok=True)
+				cls.made.discard(path)
 		if run.returncode or "Traceback" in run.stdout + run.stderr:
 			raise RuntimeError(run.stdout[-3000:] + run.stderr[-3000:])
 		return json.loads((where / "keys.json").read_text())
 
-	def moved(self, name):
+	def moved(self, name, groups=("paint", "stores")):
 		# which keys the case changes from the base's
-		return {group: self.keys[name][group] != self.keys["base"][group] for group in ("paint", "stores")}
+		return {group: self.keys[name][group] != self.keys["base"][group] for group in groups}
 
 	def test_the_paints_colours_bake_nowhere(self):
 		self.assertEqual(self.moved("colour"), {"paint": False, "stores": False})
@@ -1391,6 +1474,14 @@ class KeyTest(unittest.TestCase):
 
 	def test_the_open_parts_reach_counts_in_the_jets_key_alone(self):
 		self.assertEqual(self.moved("open_reach"), {"paint": True, "stores": False})
+
+	def test_the_bakes_margin_counts_in_the_jets_key_alone(self):
+		self.assertEqual(self.moved("bake_margin"), {"paint": True, "stores": False})
+
+	def test_the_pilot_under_the_canopy_bakes_the_jet_alone(self):
+		# the bake's rays meet the simple cockpit and the pilot through the
+		# canopy: the walls round the opening shade by what stands in it
+		self.assertEqual(self.moved("pilot"), {"paint": True, "stores": False})
 
 	def test_the_tanks_bake_the_stores_alone(self):
 		self.assertEqual(self.moved("tanks"), {"paint": False, "stores": True})
@@ -1431,6 +1522,50 @@ class KeyTest(unittest.TestCase):
 	def test_the_joined_copy_both_bake_on_counts_in_both_keys(self):
 		self.assertEqual(self.moved("baking"), {"paint": True, "stores": True})
 
+	def test_a_seat_parts_finish_bakes_the_simple_cockpit_alone(self):
+		# the simple cockpit's bakes hold each texel's finish: a part given
+		# another, its faces the same, bakes again
+		self.assertEqual(self.moved("headrest", ("paint", "stores", "pilot", "simple")), {"paint": False, "stores": False, "pilot": False, "simple": True})
+
+	def test_the_pilots_finishes_bake_the_pilot_alone(self):
+		self.assertEqual(self.moved("visor", ("paint", "stores", "pilot", "simple")), {"paint": False, "stores": False, "pilot": True, "simple": False})
+
+	def test_the_cockpits_reading_of_a_band_counts_in_the_jets_and_the_simple_cockpits_keys(self):
+		# both bake their bands through cockpit.py's banded(), which reads each band with its texels(); the
+		# stores and the pilot bake whole images, read with build.py's own
+		self.assertEqual(self.moved("texels", ("paint", "stores", "pilot", "simple")), {"paint": True, "stores": False, "pilot": False, "simple": True})
+
+
+class EndedTest(unittest.TestCase):
+	# KeyTest stopped by its time limit while a build runs: its copy of
+	# build.py goes, and the run ends as the signal ends it
+	CHILD = """
+import sys, time
+sys.path.insert(0, sys.argv[1])
+import test_build
+test_build.KeyTest.CASES = {"bakes": test_build.KeyTest.CASES["bakes"]}
+def run(*arguments, **options):
+	print("running", flush=True)
+	time.sleep(60)
+test_build.subprocess.run = run
+test_build.KeyTest.setUpClass()
+"""
+
+	def test_a_stopped_run_removes_its_copies(self):
+		child = subprocess.Popen(["python3", "-I", "-c", self.CHILD, str(HERE)], stdout=subprocess.PIPE, text=True)
+		copy = HERE / f".keys-{child.pid}-bakes.py"
+		try:
+			self.assertEqual(child.stdout.readline().strip(), "running")
+			self.assertTrue(copy.exists())
+			child.send_signal(signal.SIGTERM)
+			self.assertEqual(child.wait(timeout=30), -signal.SIGTERM)
+			self.assertFalse(copy.exists())
+		finally:
+			child.kill()
+			child.wait()
+			child.stdout.close()
+			copy.unlink(missing_ok=True)
+
 
 class CacheTest(unittest.TestCase):
 	@classmethod
@@ -1458,26 +1593,26 @@ class CacheTest(unittest.TestCase):
 
 	def test_cached_atlases(self):
 		first, baked = self.build("first")
-		self.assertEqual(baked, {"paint": True, "stores": True})
+		self.assertEqual(baked, {"paint": True, "stores": True, "pilot": True, "simple": True})
 		# the wing rests unbent: its flex morph weighted 0 (Blender 5 weights a new shape key 1)
 		flexed = {m["name"]: m["weights"] for m in gltf(first)["meshes"] if "weights" in m}
 		self.assertIn("wing_outer_left", flexed)
 		self.assertEqual({name: w for name, w in flexed.items() if any(w)}, {})
-		# again: both from the cache, the same model
+		# again: every group from the cache, the same model
 		again, baked = self.build("again")
-		self.assertEqual(baked, {"paint": False, "stores": False})
+		self.assertEqual(baked, {"paint": False, "stores": False, "pilot": False, "simple": False})
 		self.assertEqual(again, first)
 		# the upper grey lighter: the paint alone
 		painted = json.loads(json.dumps(FACTS))
 		painted["layout"]["paint"]["upper"] = [90, 93, 104]
 		model, baked = self.build("painted", painted)
-		self.assertEqual(baked, {"paint": False, "stores": False})
+		self.assertEqual(baked, {"paint": False, "stores": False, "pilot": False, "simple": False})
 		self.assertNotEqual(model, first)
 		# the wing tanks a tenth of an inch fatter: the stores alone
 		tanks = json.loads(json.dumps(FACTS))
 		tanks["layout"]["stores"]["tank"]["profile"][7][1] += 0.1
 		model, baked = self.build("tanks", tanks)
-		self.assertEqual(baked, {"paint": False, "stores": True})
+		self.assertEqual(baked, {"paint": False, "stores": True, "pilot": False, "simple": False})
 		self.assertNotEqual(model, first)
 
 

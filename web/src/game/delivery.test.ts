@@ -1,0 +1,270 @@
+// Copyright © 2026 Mochisoft OÜ
+// SPDX-License-Identifier: AGPL-3.0-only
+// This file is part of Mochi, licensed under the GNU AGPL v3 with the
+// Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { describe, expect, it } from 'vitest'
+import * as delivery from './delivery'
+import { jettison, normalize } from './stores'
+
+// Air-to-ground stores management (#20): the weapons aboard, the one selected,
+// its five delivery programs, and the order its stations release in.
+const STRIKE = normalize({
+  1: { fixture: 'rail', stores: ['9m'] },
+  2: { fixture: 'pylon', stores: ['blu111'] },
+  3: { fixture: 'pylon', stores: ['blu111'] },
+  7: { fixture: 'pylon', stores: ['blu111'] },
+  8: { fixture: 'pylon', stores: ['blu111'] },
+  9: { fixture: 'rail', stores: ['9m'] },
+})
+const selected = () => {
+  const state = delivery.fresh()
+  delivery.select(state, STRIKE, 'blu111')
+  return state
+}
+
+describe('the weapons aboard', () => {
+  it('lists each air-to-ground store once, and no missile or tank', () => {
+    expect(delivery.weapons(STRIKE)).toEqual(['blu111'])
+    expect(delivery.weapons(normalize({ 1: { fixture: 'rail', stores: ['9m'] }, 5: { fixture: 'pylon', stores: ['tank'] } }))).toEqual([])
+  })
+
+  it('counts them', () => {
+    expect(delivery.count(STRIKE, 'blu111')).toBe(4)
+    expect(delivery.count(jettison(STRIKE, 3, 'stores'), 'blu111')).toBe(3)
+  })
+})
+
+describe('the release order', () => {
+  it('runs outboard pair first, each pair port first', () => {
+    expect(delivery.order(STRIKE, 'blu111')).toEqual([
+      { station: 2, name: 'blu1112' },
+      { station: 8, name: 'blu1118' },
+      { station: 3, name: 'blu1113' },
+      { station: 7, name: 'blu1117' },
+    ])
+    expect(delivery.stations(STRIKE, 'blu111')).toEqual([2, 8, 3, 7])
+  })
+
+  it('releases from the order\'s first station, nothing with no weapon selected', () => {
+    expect(delivery.priority(delivery.fresh(), STRIKE)).toBe(0)
+    expect(delivery.priority(selected(), STRIKE)).toBe(2)
+  })
+
+  it('steps round the stations carrying the weapon', () => {
+    const state = selected()
+    const seen = [1, 2, 3, 4].map(() => (delivery.step(state, STRIKE), delivery.priority(state, STRIKE)))
+    expect(seen).toEqual([8, 3, 7, 2])
+    const none = delivery.fresh()
+    expect(delivery.step(none, STRIKE)).toBe(false) // nothing selected: no station to step to, and the press is not taken
+    expect(none.station).toBe(0)
+  })
+
+  it('tells a weapon\'s entries by the store each carries, not by a prefix of their names', () => {
+    expect(delivery.order(STRIKE, '')).toEqual([])
+    expect(delivery.order(STRIKE, 'blu')).toEqual([]) // a store id that begins another's takes none of its entries
+    expect(delivery.count(STRIKE, 'blu1112')).toBe(0)
+  })
+
+  it('offers no step with the weapon on one station', () => {
+    const one = normalize({ 3: { fixture: 'pylon', stores: ['blu111'] } })
+    const state = delivery.fresh()
+    delivery.select(state, one, 'blu111')
+    expect(delivery.step(state, one)).toBe(false)
+  })
+
+  it('falls back to the order\'s first station once the one stepped to is empty', () => {
+    const state = selected()
+    delivery.step(state, STRIKE)
+    expect(delivery.priority(state, jettison(STRIKE, 8, 'stores'))).toBe(2)
+  })
+
+  // A release takes MULT stations at once (#22), from the one releasing next
+  it('lets the next stations in the order go together, from the one releasing next and round', () => {
+    const state = selected()
+    expect(delivery.salvo(state, STRIKE, 1)).toEqual([2])
+    expect(delivery.salvo(state, STRIKE, 2)).toEqual([2, 8]) // a pair, port and starboard
+    delivery.step(state, STRIKE)
+    delivery.step(state, STRIKE)
+    expect(delivery.salvo(state, STRIKE, 3)).toEqual([3, 7, 2]) // from the station a STEP chose, round the order
+    expect(delivery.salvo(state, STRIKE, 6)).toEqual([3, 7, 2, 8]) // each station once
+    expect(delivery.salvo(state, jettison(jettison(STRIKE, 2, 'stores'), 3, 'stores'), 2)).toEqual([8, 7]) // the stepped-to station gone, from the order's first left
+    expect(delivery.salvo(delivery.fresh(), STRIKE, 2)).toEqual([]) // nothing selected
+  })
+})
+
+describe('the release tone option', () => {
+  it('starts unboxed and cycles TONE1, TONE2 and unboxed', () => {
+    const state = delivery.fresh()
+    expect(state.tone).toBe('')
+    expect([1, 2, 3, 4].map(() => (delivery.tone(state), state.tone))).toEqual(['one', 'two', '', 'one'])
+  })
+})
+
+describe('the weapon selected', () => {
+  it('is selected by its option and unselected by it again', () => {
+    const state = delivery.fresh()
+    expect(delivery.select(state, STRIKE, 'blu111')).toBe(true)
+    expect(state.selected).toBe('blu111')
+    expect(delivery.select(state, STRIKE, 'blu111')).toBe(true)
+    expect(state.selected).toBe('')
+  })
+
+  it('must be aboard', () => {
+    const state = delivery.fresh()
+    expect(delivery.select(state, STRIKE, 'tank')).toBe(false)
+    expect(delivery.select(state, normalize({}), 'blu111')).toBe(false)
+    expect(state.selected).toBe('')
+  })
+
+  it('closes an option\'s choices and forgets a step when it changes', () => {
+    const state = selected()
+    delivery.step(state, STRIKE)
+    delivery.open(state, 'mode')
+    delivery.select(state, STRIKE, 'blu111')
+    expect(state).toMatchObject({ option: '', station: 0 })
+  })
+
+  it('goes with the last of the weapon', () => {
+    const state = selected()
+    let lo = STRIKE
+    for (const station of [2, 3, 7]) lo = jettison(lo, station, 'stores')
+    expect(delivery.sync(state, lo)).toBe(false)
+    expect(state.selected).toBe('blu111')
+    expect(delivery.sync(state, jettison(lo, 8, 'stores'))).toBe(true) // it says so, for the UFC's program page to go too (#591)
+    expect(state.selected).toBe('')
+    expect(delivery.sync(state, jettison(lo, 8, 'stores'))).toBe(false)
+  })
+})
+
+describe('the delivery programs', () => {
+  it('come fresh as CCIP, nose and instant fuzing, free fall, one bomb at 100 ft', () => {
+    expect(delivery.current(selected())).toEqual({ mode: 'ccip', mechanical: 'nose', electronic: 'instant', drag: 'free', quantity: 1, multiple: 1, interval: 100, reticle: 0 })
+    expect(delivery.current(delivery.fresh())).toBeNull()
+  })
+
+  it('are five a weapon, each kept as it was set', () => {
+    const state = selected()
+    delivery.enter(state, 'QTY', 4)
+    expect(delivery.cycle(state)).toBe(true)
+    expect(delivery.current(state)!.quantity).toBe(1)
+    for (let k = 0; k < 4; k++) delivery.cycle(state)
+    expect(state.program.blu111).toBe(0)
+    expect(delivery.current(state)!.quantity).toBe(4)
+  })
+
+  it('offer DRAG only for a weapon whose tail can retard it', () => {
+    expect(delivery.offered(selected())).toEqual(['mode', 'mechanical', 'electronic'])
+    expect(delivery.offered(delivery.fresh())).toEqual([])
+  })
+
+  it('set an option to one of its choices, which closes them', () => {
+    const state = selected()
+    expect(delivery.open(state, 'mechanical')).toBe(true)
+    expect(state.option).toBe('mechanical')
+    expect(delivery.choose(state, 'both')).toBe(true)
+    expect(delivery.current(state)!.mechanical).toBe('both')
+    expect(state.option).toBe('')
+  })
+
+  it('refuse a choice the option has not, and an option the weapon has not', () => {
+    const state = selected()
+    delivery.open(state, 'mode')
+    expect(delivery.choose(state, 'nose')).toBe(false)
+    expect(delivery.current(state)!.mode).toBe('ccip')
+    expect(delivery.open(selected(), 'drag')).toBe(false)
+    expect(delivery.choose(selected(), 'manual')).toBe(false) // no option open
+  })
+
+  it('take the UFC\'s quantity, multiples and interval within their ranges', () => {
+    const state = selected()
+    expect(delivery.enter(state, 'QTY', 30)).toBe(true)
+    expect(delivery.enter(state, 'MULT', 2)).toBe(true)
+    expect(delivery.enter(state, 'INT', 9999)).toBe(true)
+    expect(delivery.current(state)).toMatchObject({ quantity: 30, multiple: 2, interval: 9999 })
+    for (const [field, value] of [['QTY', 0], ['QTY', 31], ['MULT', 0], ['INT', 10000], ['QTY', 2.5], ['RTCL', 5]] as const)
+      expect(delivery.enter(state, field, value), `${field} ${value}`).toBe(false)
+    expect(delivery.current(state)).toMatchObject({ quantity: 30, multiple: 2, interval: 9999 })
+    expect(delivery.enter(delivery.fresh(), 'QTY', 2)).toBe(false)
+  })
+
+  it('take the manual reticle\'s depression in MAN alone, 0 to 270 mils (#21)', () => {
+    const state = selected()
+    expect(delivery.enter(state, 'RTCL', 148)).toBe(false) // CCIP: RTCL is not offered
+    delivery.current(state)!.mode = 'manual'
+    expect(delivery.enter(state, 'RTCL', 148)).toBe(true)
+    expect(delivery.enter(state, 'RTCL', 270)).toBe(true)
+    for (const value of [271, -1, 12.5]) expect(delivery.enter(state, 'RTCL', value), String(value)).toBe(false)
+    expect(delivery.current(state)!.reticle).toBe(270)
+    expect(delivery.enter(state, 'RTCL', 0)).toBe(true)
+    expect(delivery.current(state)!.reticle).toBe(0)
+  })
+
+  // The gun on the A/G format (#21, the DCS guide): GUN boxed makes it the A/G weapon with nothing else selected,
+  // and HOT GUN beside a weapon; its own CCIP and MAN, and its MAN reticle entered on the UFC.
+  it('make the gun the A/G weapon with GUN boxed and nothing selected, and HOT GUN beside a weapon selected', () => {
+    const state = delivery.fresh()
+    expect(state.gun).toEqual({ boxed: false, mode: 'ccip', reticle: 0 })
+    expect(delivery.gunnery(state)).toBe('')
+    state.option = 'mode'
+    expect(delivery.gun(state)).toBe(true)
+    expect([delivery.gunnery(state), state.option]).toEqual(['priority', ''])
+    delivery.select(state, STRIKE, 'blu111')
+    expect(delivery.gunnery(state)).toBe('hot')
+    delivery.select(state, STRIKE, 'blu111')
+    expect(delivery.gunnery(state)).toBe('priority')
+    delivery.gun(state)
+    expect(delivery.gunnery(state)).toBe('')
+  })
+
+  it('set the gun\'s CCIP or MAN only while it is the A/G weapon', () => {
+    const state = delivery.fresh()
+    expect(delivery.aim(state, 'manual')).toBe(false)
+    delivery.gun(state)
+    expect(delivery.aim(state, 'manual')).toBe(true)
+    expect(delivery.aim(state, 'auto')).toBe(false) // the gun has no AUTO
+    expect(state.gun.mode).toBe('manual')
+    expect(delivery.aim(state, 'ccip')).toBe(true)
+    delivery.select(state, STRIKE, 'blu111')
+    expect(delivery.aim(state, 'manual')).toBe(false) // HOT GUN: the weapon's options
+    expect(state.gun.mode).toBe('ccip')
+  })
+
+  it('take the gun\'s RTCL in MAN alone, as the A/G weapon, leaving the weapon\'s program', () => {
+    const state = delivery.fresh()
+    delivery.gun(state)
+    expect(delivery.enter(state, 'RTCL', 30)).toBe(false) // CCIP
+    delivery.aim(state, 'manual')
+    expect(delivery.enter(state, 'RTCL', 30)).toBe(true)
+    for (const [field, value] of [['RTCL', 271], ['RTCL', -1], ['RTCL', 2.5], ['QTY', 2]] as const) expect(delivery.enter(state, field, value), `${field} ${value}`).toBe(false)
+    expect(state.gun.reticle).toBe(30)
+    delivery.select(state, STRIKE, 'blu111')
+    delivery.current(state)!.mode = 'manual'
+    expect(delivery.enter(state, 'RTCL', 148)).toBe(true) // HOT GUN: into the weapon's program
+    expect([state.gun.reticle, delivery.current(state)!.reticle]).toEqual([30, 148])
+  })
+
+  it('cannot release with no fuzing, more multiples than bombs, or a retarded drag the tail cannot give', () => {
+    const fresh = delivery.standard()
+    expect(delivery.valid(fresh, 'blu111')).toBe(true)
+    expect(delivery.valid({ ...fresh, mechanical: 'off', electronic: 'off' }, 'blu111')).toBe(false)
+    expect(delivery.valid({ ...fresh, mechanical: 'off' }, 'blu111')).toBe(true)
+    expect(delivery.valid({ ...fresh, quantity: 2, multiple: 3 }, 'blu111')).toBe(false)
+    expect(delivery.valid({ ...fresh, drag: 'retarded' }, 'blu111')).toBe(false)
+  })
+
+  it('write each value as the page does', () => {
+    expect(delivery.legend('mechanical', 'both')).toBe('NT')
+    expect(delivery.legend('mode', 'manual')).toBe('MAN')
+    expect(delivery.legend('electronic', 'delay2')).toBe('DLY2')
+    expect(delivery.legend('electronic', 'proximity')).toBe('VT')
+  })
+
+  it('offer EFUZ its choices in the guide\'s order, VT for the proximity sensor among them', () => {
+    expect(delivery.OPTIONS.electronic.choices).toEqual([['off', 'OFF'], ['proximity', 'VT'], ['instant', 'INST'], ['delay1', 'DLY1'], ['delay2', 'DLY2']])
+    const state = selected()
+    delivery.open(state, 'electronic')
+    expect(delivery.choose(state, 'proximity')).toBe(true)
+    expect(delivery.current(state)!.electronic).toBe('proximity')
+    expect(delivery.valid({ ...delivery.standard(), mechanical: 'off', electronic: 'proximity' }, 'blu111')).toBe(true)
+  })
+})

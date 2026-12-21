@@ -95,7 +95,7 @@ describe('the volume controls', () => {
   it('turn a fifth of their throw a click, between off and full', () => {
     expect(presses('volume.receiver', [-1, -1, -1, -1, -1, -1, 1], 'uhf.panel.volume.receiver')).toEqual([1, 0.8, 0.6, 0.4, 0.2, 0, 0, 0.2])
     expect(presses('volume.weapon', [1, -1], 'uhf.panel.volume.weapon')).toEqual([1, 1, 0.8])
-    expect(presses('volume.tacan', [-1], 'uhf.panel.volume.tacan')).toEqual([1, 0.8])
+    expect(presses('volume.tacan', [-1, 1, 1], 'uhf.panel.volume.tacan')).toEqual([0, 0, 0.2, 0.4]) // from OFF, where a flight starts it
   })
   it('turn a radio off at the bottom of its volume control, and on again off it', () => {
     expect(cockpit('const r=[]; for(const d of [-1,-1,-1,-1,-1,1]){ pit_press("comm.one.volume",d); r.push([uhf.one.volume,uhf.one.on]); } return [r,uhf.two.on,ufc_dirty];'))
@@ -108,7 +108,7 @@ describe('the volume controls', () => {
     expect(audio).toMatch(/state === 0 \? 0 : \(lock \? 0\.09 : 0\.13\) \* \(0\.7 \+ 0\.5 \* heat\) \* level,/)
   })
   it('sound the ship\'s TACAN identity at the TCN control\'s level, keyed in Morse, while the set receives her on ac power', () => {
-    expect(source).toMatch(/\n\taudio_tacan\(!dead&&buses\.ac&&fed\(4,"a"\)&&!!tacan\(\)&&communication\.sounding\(SHIP\.ident,sim_time\),uhf\.panel\.volume\.tacan\);/)
+    expect(source).toMatch(/\n\taudio_tacan\(!dead&&buses\.ac&&fed\(4,"a"\)&&!!tacan\(\)&&communication\.sounding\(SHIP\.ident,glance\),uhf\.panel\.volume\.tacan\);/)
     const audio = readFileSync(fileURLToPath(new URL('./audio.ts', import.meta.url)), 'utf8')
     expect(audio).toMatch(/osc\.frequency\.value = 1350\n[\s\S]{0,200}ident = \{ osc, gain \}/)
     expect(audio).toMatch(/ident\.gain\.gain\.setTargetAtTime\(keyed \? 0\.05 \* level : 0, now\(\), 0\.004\)/)
@@ -132,9 +132,9 @@ describe('the comm channel selector knobs', () => {
 
 // A ship's or a field's call is a line in the radio log, heard on comm 1.
 describe('a call on the ship\'s frequencies', () => {
-  const heard = (setup: string, o: Jet = {}) => cockpit<unknown[]>(`${setup} radio("PADDLES: WAVE OFF"); return heard;`, o)
+  const heard = (setup: string, o: Jet = {}) => cockpit<unknown[]>(`${setup} radio("Paddles: WAVE OFF"); return heard;`, o)
   it('is heard on comm 1, in the radio\'s colour', () => {
-    expect(heard('')).toEqual([['PADDLES: WAVE OFF', '#9fd0ff']])
+    expect(heard('')).toEqual([['Paddles: WAVE OFF', '#9fd0ff']])
   })
   it('is not heard with comm 1 off, its volume control at the bottom, whatever comm 2 is doing', () => {
     expect(heard('uhf.one.on=false;')).toEqual([])
@@ -152,9 +152,301 @@ describe('a call on the ship\'s frequencies', () => {
     expect(heard('', { up: -1 })).toHaveLength(1); expect(heard('uhf.panel.antenna="auto";')).toHaveLength(1)
   })
   it('is how every call from the ship and the field goes out, and chat is not', () => {
-    expect(source.match(/\bradio\((?!text,secs\))/g)?.length).toBe(13) // tower, approach, marshal and paddles, the pilot's own calls to them, and the controller's picture at a BVR start
+    expect(source.match(/\bradio\((?!text,secs\))/g)?.length).toBe(22) // tower, approach, marshal and paddles (his calls, not his write-up, which is the log's), the pilot's own calls to them, the controller's picture at a BVR start, and the radio menu's calls dope and its answer (#323)
     expect(source.match(/"#9fd0ff"/g)?.length).toBe(1) // the radio's colour, used nowhere but inside radio: no call is left on the ungated path
     expect(source).toMatch(/function feed\(fate,killer,victim\)\{ const line=report\(fate,killer,victim\); if\(line\) comm\(translate\(line\.text,line\.values\),"#ffd27f"\); \}/)
+  })
+})
+
+// The carrier recovery's calls (CV NATOPS 5.1.2, 5.2.5, 5.4.2; CNATRA P-816 204): the
+// pilot's check-in from the radio menu and Marshal's answer for the case the conditions
+// give, or the answer a recovery start gives a few seconds in; Case III's exchange
+// from the stack to the ball, with COMMENCING the pilot's own call; and the ball on
+// every pass. The engine's functions fly against a stub ship on BRC 005, whose angled
+// deck's final bearing, 9 degrees left, wraps through north to 356, with the jet due
+// south of it, on the 180, near the marshal radial's 176.
+describe("the carrier recovery's calls", () => {
+  interface Step { nm: number; feet?: number; dt?: number; cold?: boolean; needles?: { az: number; gs: number } | null; groove?: number; lens?: { lat: number; along: number; dev: number }; trapped?: boolean; grounded?: boolean }
+  interface Recovery {
+    step: (o: Step) => string[]
+    calls: () => string[]
+    call: (start: string) => string[]
+    timer: { cd: { seconds: number }; shown: string; running: string }
+    state: () => { marshal: { push: number; case: number; holding: boolean } | null }
+    needles: (n: { az: number; gs: number }) => string
+  }
+  const spawn = (start: string) => new RegExp(`st==="${start}"\\)\\{[\\s\\S]*?\\n\\t\\t(marshal=marshal_fresh\\([^\\n]*?\\));`).exec(source)?.[1] ?? ''
+  // ball: the LSO watch's line that has the ball called in the groove, run on its own against the pass's along
+  const ball = /\n\t\t\t(if\(ownship\.groove[^\n]*?ball_time\(\); \})/.exec(source)?.[1] ?? ''
+  const clouds = /\n(const CLOUDS=\{[\s\S]*?\n\};)/.exec(source)?.[1] ?? ''
+  const recovery = (start: 'case1' | 'case2' | 'case3' | 'free', o: { clock?: number; tod?: string; clouds?: string; started?: number } = {}): Recovery => {
+    if (start !== 'free' && !spawn(start)) throw new Error(`the ${start} spawn's recovery state not found in engine.ts`)
+    if (!ball || !clouds) throw new Error('the ball call or the cloud presets not found in engine.ts')
+    // the clock reads clock at sim time 100, one second before the first step; a recovery start is flown from
+    // MARSHAL_START before that step ends, so the step hears Marshal's answer, unless started gives its sim time
+    return new Function('clock', 'conditions', `let marshal=null, sim_time=100, frame={}, nav_cold=false;
+    const running=true, DEV_MODE=false, cfg={ callsign:"405", ...conditions }, heard=[], radio=(text)=>heard.push(text);
+    const translate=(text,values)=>values?text.replace(/\\{(\\w+)\\}/g,(m,k)=>String(values[k])):text;
+    const yaw=85*Math.PI/180, CARRIER={ x:0, z:0 }, CARRIER_C=Math.cos(yaw), CARRIER_S=Math.sin(yaw);
+    const SHIP={ landing:{ line:[[-100,0],[0,-15.838]] } }, nav={}, navigate={ shown:(n,a)=>a };
+    const ownship={ pos:{ x:0, y:0, z:0 }, fuel:2722, external:0, groove:false, balled:false, trapped:false, grounded:false }, atc_on=false, atc_speed=null;
+    const on_ground=()=>ownship.grounded;
+    const timer={ cd:{ seconds:0 }, shown:"", running:"" }, timer_run=(k,on)=>{ if(on) timer.running=k; };
+    const mission_clock=()=>new Date(clock+(sim_time-100)*1000);
+    const approach_deviation=()=>frame.needles??null;
+    const carrier_ols={}, ols_dev=()=>frame.lens??{ lat:0, along:1200, dev:0 };
+    ${clouds}
+    ${line('MARSHAL_PUSH')} ${line('MARSHAL_START')} ${line('MARSHAL_FIX')} ${line('PRESETS')} ${line('ALTIMETER')} ${line('CHECKIN')} ${line('RADIO_DELAY')}
+    ${['compass', 'ship_course', 'carrier_world', 'own_call', 'own_height', 'fuel_call', 'said_bearing', 'landing_line', 'final_bearing', 'marshal_radial', 'recovery_case', 'marshal_fresh', 'recovery_calls', 'marshal_answer', 'marshal_watch', 'needles_read', 'ball_time', 'ball_call'].map(lift).join('\n')}
+    ${start === 'free' ? '' : `sim_time=${o.started ?? '101-MARSHAL_START'}; ${spawn(start)}; sim_time=100;`}
+    const fly=(o)=>{ frame=o; nav_cold=!!o.cold; ownship.trapped=!!o.trapped; ownship.grounded=!!o.grounded; ownship.altitude=(o.feet??1200)*0.3048; ownship.pos={ x:0, y:ownship.altitude-600, z:o.nm*1852 }; };   // the frame's y off the height over the sea, as away from the frame's anchor
+    return { timer, needles:needles_read, state:()=>({ marshal }),
+      calls:()=>recovery_calls().map(c=>c.said),
+      call:(start)=>{ const c=recovery_calls().find(c=>c.said.startsWith(start)); if(!c) throw new Error('no call '+start); radio(own_call()+": "+c.said); c.heard(); return heard.splice(0); },
+      step:(o)=>{ fly(o); sim_time+=o.dt??1; marshal_watch();
+        if(o.groove!=null){ ownship.groove=true; const s={ along:o.groove }; ${ball} } else { ownship.groove=false; ownship.balled=false; }
+        return heard.splice(0); } };`)(o.clock ?? Date.UTC(2026, 11, 15, 12, 1, 29), { tod: o.tod ?? 'day', clouds: o.clouds ?? 'none' }) as Recovery
+  }
+  // holding: a Case III start answered, the push reached in the racetrack, and COMMENCING called
+  const commenced = () => {
+    const r = recovery('case3')
+    r.step({ nm: 21, feet: 6000 })
+    r.step({ nm: 21, feet: 6000, dt: 389 })
+    r.call('COMMENCING')
+    r.step({ nm: 20.4, feet: 5900 })
+    return r
+  }
+
+  it('flies Case III from the stack to the ball as Marshal, Approach and the pilot call it', () => {
+    const r = recovery('case3')
+    const flight = [
+      r.step({ nm: 21, feet: 6000 }),
+      r.step({ nm: 21, feet: 6000, dt: 389 }), // the racetrack, to the push
+      r.call('COMMENCING'),
+      r.step({ nm: 20.4, feet: 5900 }),
+      r.step({ nm: 18, feet: 5400 }),
+      r.step({ nm: 16, feet: 4900 }),
+      r.step({ nm: 9, feet: 1200, needles: { az: -0.5, gs: -0.4 } }), // needles alive outside 8 DME: Approach waits for the ACLS
+      r.step({ nm: 6, feet: 1200, needles: { az: -0.5, gs: -0.4 } }),
+      r.step({ nm: 5, feet: 1100, needles: { az: 0, gs: 0 } }),
+      r.step({ nm: 0.8, feet: 350, groove: 1500 }),
+      r.step({ nm: 0.7, feet: 330, groove: 1300 }),
+      r.step({ nm: 0.5, feet: 250, groove: 900 }),
+    ]
+    expect(flight).toEqual([
+      [
+        'Marshal: 405, CASE III RECOVERY, CV-1 APPROACH',
+        'Marshal: MARSHAL ON THE 176, 21, ANGELS 6',
+        'Marshal: EXPECTED FINAL BEARING 356, EXPECTED APPROACH TIME 08',
+        'Marshal: APPROACH BUTTON 2, ALTIMETER 29.92',
+      ],
+      [],
+      ['405: COMMENCING, 29.92, STATE 6.0'],
+      ['Marshal: 405, roger'],
+      ['Marshal: 405, SWITCH APPROACH, BUTTON 2', '405: CHECKING IN, STATE 6.0', 'Approach: 405, FINAL BEARING 356'],
+      ['405: PLATFORM'],
+      [],
+      ['Approach: 405, SAY NEEDLES', '405: FLY UP, FLY LEFT', 'Approach: 405, FLY YOUR NEEDLES'],
+      [],
+      [],
+      ['Approach: 405, ¾ MILE, CALL THE BALL', '405: Hornet ball 6.0', 'Paddles: Roger ball'],
+      [],
+    ])
+    for (const call of flight.flat()) expect(call.length).toBeLessThanOrEqual(80) // the radio log's line
+  })
+
+  it('leaves COMMENCING to the pilot: a descent from the stack without it is not one Marshal hears', () => {
+    const r = recovery('case3')
+    expect(r.calls()).toEqual([]) // nothing to call before Marshal has answered
+    r.step({ nm: 21, feet: 6000 })
+    expect(r.calls()).toEqual(['COMMENCING, 29.92, STATE 6.0 — EARLY 390s'])
+    expect([r.step({ nm: 18, feet: 5400 }), r.step({ nm: 16, feet: 4900 }), r.step({ nm: 6, feet: 1200, needles: { az: 0, gs: 0 } })]).toEqual([[], [], []])
+    r.call('COMMENCING')
+    expect(r.calls()).toEqual([]) // called once
+    expect(r.step({ nm: 6, feet: 1200, dt: 0.5 })).toEqual([]) // Marshal answers a second after the call, and the penetration's calls wait on him
+    expect(r.step({ nm: 6, feet: 1200, dt: 0.5 })).toEqual(['Marshal: 405, roger', 'Marshal: 405, SWITCH APPROACH, BUTTON 2', '405: CHECKING IN, STATE 6.0', 'Approach: 405, FINAL BEARING 356', '405: PLATFORM']) // already down: the penetration's calls follow his roger at once
+  })
+
+  // The watches run before the core's step readies the nav suite, so a fresh
+  // flight's first frame has no variation yet, and its bearings would read true
+  // against the magnetic BRC and the displays.
+  // The pilot spends a recovery start's first seconds on the stick: Marshal answers MARSHAL_START into it, and the
+  // push and its timer run from his answer.
+  it('holds Marshal\'s answer to a recovery start a few seconds, the push running from it', () => {
+    const wait = Number(/\nconst MARSHAL_START=(\d+(?:\.\d+)?);/.exec(source)?.[1])
+    expect(wait).toBeGreaterThanOrEqual(2)
+    const first = { case1: 'Marshal: 405, CASE I, BRC', case2: 'Marshal: 405, CASE II, BRC', case3: 'Marshal: 405, CASE III RECOVERY' }
+    for (const start of ['case1', 'case2', 'case3'] as const) {
+      const r = recovery(start, { started: 100 })
+      expect(r.step({ nm: 21, feet: 6000, dt: wait - 0.25 }), start).toEqual([]) // the pilot on the stick
+      expect([r.state().marshal?.push ?? null, r.timer.running], start).toEqual([null, ''])
+      expect(r.step({ nm: 21, feet: 6000, dt: 0.25 })[0], start).toMatch(new RegExp(`^${first[start]}`))
+    }
+    const r = recovery('case3', { started: 100 })
+    r.step({ nm: 21, feet: 6000, dt: wait })
+    expect(r.state().marshal?.push).toBe(100 + wait + r.timer.cd.seconds) // from the answer, on a whole minute (12:01:29 and the wait, then 12:08)
+    expect(r.timer.cd.seconds).toBe(Math.round(360 + (60 - ((29 + wait) % 60)) % 60))
+  })
+
+  it('answers once the nav suite is ready, whose variation turns the bearings', () => {
+    for (const start of ['case1', 'case2', 'case3'] as const) {
+      const r = recovery(start)
+      expect(r.step({ nm: 21, feet: 6000, cold: true })).toEqual([])
+      expect(r.step({ nm: 21, feet: 6000 })[0]).toMatch(/^Marshal: 405, CASE I/)
+    }
+  })
+
+  it('pushes on a whole minute of Zulu time, at least six minutes out, and runs it on the CD timer', () => {
+    const r = recovery('case3')
+    r.step({ nm: 21, feet: 6000 })
+    expect(r.timer).toEqual({ cd: { seconds: 390 }, shown: 'cd', running: 'cd' })
+    expect(r.state().marshal?.push).toBe(101 + 390)
+    expect(recovery('case3', { clock: Date.UTC(2026, 11, 15, 12, 0, 59) }).step({ nm: 21, feet: 6000 })[2]).toBe('Marshal: EXPECTED FINAL BEARING 356, EXPECTED APPROACH TIME 07')
+    expect(recovery('case3', { clock: Date.UTC(2026, 11, 15, 12, 58, 44) }).step({ nm: 21, feet: 6000 })[2]).toBe('Marshal: EXPECTED FINAL BEARING 356, EXPECTED APPROACH TIME 05') // past the hour
+    const zone = process.env.TZ
+    process.env.TZ = 'Asia/Kathmandu' // a player 5:45 off Zulu hears the same minute
+    try {
+      expect(recovery('case3').step({ nm: 21, feet: 6000 })[2]).toBe('Marshal: EXPECTED FINAL BEARING 356, EXPECTED APPROACH TIME 08')
+    } finally {
+      if (zone === undefined) delete process.env.TZ
+      else process.env.TZ = zone
+    }
+  })
+
+  it('hears a commencement more than ten seconds off the push as early or late', () => {
+    const late = recovery('case3')
+    late.step({ nm: 21, feet: 6000 })
+    late.step({ nm: 21, feet: 6000, dt: 420 })
+    expect(late.call('COMMENCING')).toEqual(['405: COMMENCING, 29.92, STATE 6.0 — LATE 30s'])
+    expect(late.step({ nm: 20.4, feet: 5900 })).toEqual(['Marshal: 405, roger'])
+    const early = recovery('case3')
+    early.step({ nm: 21, feet: 6000 })
+    early.step({ nm: 21, feet: 6000, dt: 100 })
+    expect(early.call('COMMENCING')).toEqual(['405: COMMENCING, 29.92, STATE 6.0 — EARLY 290s'])
+    const onTime = recovery('case3')
+    onTime.step({ nm: 21, feet: 6000 })
+    onTime.step({ nm: 21, feet: 6000, dt: 380 })
+    expect(onTime.call('COMMENCING')).toEqual(['405: COMMENCING, 29.92, STATE 6.0']) // ten seconds early is on time
+  })
+
+  it('asks for the needles only at the ACLS lock between 8 and 4 DME', () => {
+    const r = commenced()
+    r.step({ nm: 16, feet: 4900 })
+    expect(r.step({ nm: 7, feet: 1200, needles: null })).toEqual([]) // no needles: the ILS off, or the gear up
+    expect(r.step({ nm: 3.9, feet: 1000, needles: { az: 0, gs: 0 } })).toEqual([]) // locked inside 4 DME: too late to fly the needles down
+    expect(r.needles({ az: 0.1, gs: -0.1 })).toBe('ON, on') // the glideslope's word begins the line, the localiser's follows a comma
+    expect(r.needles({ az: 0.5, gs: 0.5 })).toBe('FLY DOWN, FLY RIGHT') // the bars below and right: fly to them
+    expect(r.needles({ az: -0.3, gs: -0.3 })).toBe('FLY UP, FLY LEFT')
+  })
+
+  it('answers a ball in sight, and not a CLARA', () => {
+    const r = commenced()
+    r.step({ nm: 16, feet: 4900 })
+    expect(r.step({ nm: 0.7, feet: 330, groove: 1300, lens: { lat: 0, along: 1300, dev: -1.5 } })).toEqual(['Approach: 405, ¾ MILE, CALL THE BALL', '405: Hornet Clara 6.0'])
+  })
+
+  it('gives the Case I and II starts the case, the BRC and the altimeter, then stays silent to the ball', () => {
+    for (const [start, answer] of [['case1', 'Marshal: 405, CASE I, BRC 005, ALTIMETER 29.92'], ['case2', 'Marshal: 405, CASE II, BRC 005, ALTIMETER 29.92']] as const) {
+      const r = recovery(start)
+      expect(r.step({ nm: 3, feet: 800 })).toEqual([answer])
+      expect(r.calls()).toEqual([]) // the Case II start is past the holding: nothing to commence
+      expect(r.step({ nm: 0.5, feet: 800 })).toEqual([]) // up the starboard side, clean: no approach, no ball
+      expect(r.step({ nm: 1.2, feet: 600 })).toEqual([]) // the downwind and the abeam: zip lip
+      expect(r.step({ nm: 0.9, feet: 400, groove: 1500 })).toEqual([]) // in the groove, outside three quarters of a mile
+      expect(r.step({ nm: 0.7, feet: 350, groove: 1300 })).toEqual(['405: Hornet ball 6.0', 'Paddles: Roger ball'])
+      expect(r.step({ nm: 0.5, feet: 250, groove: 900 })).toEqual([])
+    }
+  })
+
+  it('calls the ball on every pass, a recovery under way or not, once a pass', () => {
+    const r = recovery('free', { tod: 'night' })
+    expect(r.step({ nm: 0.7, feet: 330, groove: 1300 })).toEqual(['405: Hornet ball 6.0', 'Paddles: Roger ball']) // no Approach to prompt it
+    expect(r.step({ nm: 0.5, feet: 250, groove: 900 })).toEqual([])
+    r.step({ nm: 1.5, feet: 600 }) // the bolter, and around again
+    expect(r.step({ nm: 0.7, feet: 330, groove: 1300 })).toEqual(['405: Hornet ball 6.0', 'Paddles: Roger ball'])
+  })
+
+  it("offers the check-in airborne inside the control area, giving the jet's radial, DME, angels and state", () => {
+    const r = recovery('free')
+    r.step({ nm: 30, feet: 12000 })
+    expect(r.calls()).toEqual(['MARSHAL, 180 FOR 30, ANGELS 12, STATE 6.0'])
+    r.step({ nm: 50.5, feet: 12000 })
+    expect(r.calls()).toEqual([]) // outside the carrier control area
+    r.step({ nm: 0, feet: 60, grounded: true })
+    expect(r.calls()).toEqual([]) // on the deck
+    r.step({ nm: 49, feet: 20000 })
+    expect(r.call('MARSHAL')).toEqual(['405: MARSHAL, 180 FOR 49, ANGELS 20, STATE 6.0'])
+    expect(r.calls()).toEqual([]) // checked in: no second check-in
+    expect(r.step({ nm: 49, feet: 20000, dt: 0.5 })).toEqual([])
+    expect(r.step({ nm: 49, feet: 20000, dt: 0.5 })).toEqual(['Marshal: 405, CASE I, BRC 005, ALTIMETER 29.92']) // a second after the call
+    for (const call of r.calls()) expect(call.length).toBeLessThanOrEqual(80)
+  })
+
+  it('answers the check-in with the case the conditions give, and the holding fix in Cases II and III', () => {
+    const answer = (tod: string, clouds: string) => {
+      const r = recovery('free', { tod, clouds })
+      r.step({ nm: 30, feet: 12000 })
+      r.call('MARSHAL')
+      return [r.step({ nm: 30, feet: 12000 }), r.state().marshal?.case, r.calls()]
+    }
+    const one = [['Marshal: 405, CASE I, BRC 005, ALTIMETER 29.92'], 1, []]
+    expect(answer('day', 'none')).toEqual(one)
+    expect(answer('day', 'cumulus')).toEqual(one) // fair-weather cumulus: no ceiling
+    expect(answer('day', 'high_stratus')).toEqual(one) // a 6,000 ft ceiling is above Case I's 3,000
+    expect(answer('day', 'mid_stratus')).toEqual([
+      ['Marshal: 405, CASE II, BRC 005, ALTIMETER 29.92', 'Marshal: MARSHAL ON THE 176, 21, ANGELS 6', 'Marshal: EXPECTED APPROACH TIME 08'],
+      2,
+      ['COMMENCING, 29.92, STATE 6.0 — EARLY 389s'], // answered at 12:01:31 for 12:08
+    ])
+    const three = [
+      [
+        'Marshal: 405, CASE III RECOVERY, CV-1 APPROACH',
+        'Marshal: MARSHAL ON THE 176, 21, ANGELS 6',
+        'Marshal: EXPECTED FINAL BEARING 356, EXPECTED APPROACH TIME 08',
+        'Marshal: APPROACH BUTTON 2, ALTIMETER 29.92',
+      ],
+      3,
+      ['COMMENCING, 29.92, STATE 6.0 — EARLY 389s'],
+    ]
+    expect(answer('day', 'low_stratus')).toEqual(three) // a 300 ft ceiling
+    expect(answer('night', 'none')).toEqual(three)
+    expect(answer('night', 'cumulus')).toEqual(three)
+  })
+
+  it('flies Case II from the fix zip lip after the roger, to the ball', () => {
+    const r = recovery('free', { clouds: 'mid_stratus' })
+    r.step({ nm: 21, feet: 6000 })
+    r.call('MARSHAL')
+    r.step({ nm: 21, feet: 6000 })
+    r.step({ nm: 21, feet: 6000, dt: 389 })
+    expect(r.call('COMMENCING')).toEqual(['405: COMMENCING, 29.92, STATE 6.0'])
+    expect(r.step({ nm: 20, feet: 5500 })).toEqual(['Marshal: 405, roger'])
+    expect([r.step({ nm: 10, feet: 1200 }), r.step({ nm: 4, feet: 1200, needles: { az: 0, gs: 0 } })]).toEqual([[], []]) // no penetration calls, no needles
+    expect(r.step({ nm: 0.7, feet: 350, groove: 1300 })).toEqual(['405: Hornet ball 6.0', 'Paddles: Roger ball'])
+  })
+
+  it('ends the recovery at the trap or on leaving the control area, and the jet checks in afresh', () => {
+    const trap = recovery('case1')
+    trap.step({ nm: 3, feet: 800 })
+    trap.step({ nm: 0, feet: 60, trapped: true })
+    expect([trap.state().marshal, trap.calls()]).toEqual([null, []]) // the hook can take a wire before the wheels are down
+    trap.step({ nm: 10, feet: 3000 }) // shot off the catapult again
+    expect(trap.calls()).toEqual(['MARSHAL, 180 FOR 10, ANGELS 3, STATE 6.0'])
+    const away = recovery('case3')
+    away.step({ nm: 21, feet: 6000 })
+    away.step({ nm: 50.5, feet: 6000 })
+    expect([away.state().marshal, away.calls()]).toEqual([null, []])
+    away.step({ nm: 40, feet: 6000 })
+    expect(away.calls()).toEqual(['MARSHAL, 180 FOR 40, ANGELS 6, STATE 6.0'])
+  })
+
+  it('is wired into the LSO watch, every spawn and the world step', () => {
+    expect(source).toMatch(/\n\t\t\tif\(!ownship\.groove && lineup<5 && ownship\.speed<105\) ownship\.groove=true;\n\t\t\tif\(ownship\.groove && !ownship\.balled && s\.along<0\.75\*1852\)\{ ownship\.balled=true; ball_time\(\); \}/) // armed in the groove
+    expect(source).toMatch(/\n\t\t\township\.pass=pass_start\(\); ownship\.waved=false; ownship\.groove=false; ownship\.balled=false;/) // a fresh pass
+    expect(lift('reset_ownship')).toMatch(/ownship\.groove=false; ownship\.balled=false;/)
+    expect(lift('reset_ownship')).toMatch(/\n\tmarshal=null;/)
+    expect(source).toMatch(/function step_world\(dt\)\{[^\n]*\n\t[^\n]*marshal_watch\(\); picture_watch\(\);/)
+    expect(source).toMatch(/st==="groove"\)\{(?:(?!st===")[\s\S])*?\n\t\t\} {3}\/\/ configured and in the groove, past Marshal/) // the groove start begins no recovery
   })
 })
 
@@ -274,27 +566,33 @@ describe('the video record mode selector', () => {
 // played on through a crash.
 describe('the headset\'s tones, stepped with the jet', () => {
   interface Step { crash?: number; master?: string; lockon?: boolean; tacan?: boolean; yaw?: number; alpha?: number; grounded?: boolean; view?: string; gear?: number; looking?: boolean; arm?: boolean }
-  interface Heard { seeker: unknown[]; tacan: unknown[]; departure: unknown[]; boxed: boolean }
-  const step = (o: Step = {}) => new Function('o', `const heard={}; const audio_seeker=(...a)=>{ heard.seeker=a; }, audio_tacan=(...a)=>{ heard.tacan=a; }, audio_departure=(...a)=>{ heard.departure=a; };
-    let crash_t=o.crash??0, master=o.master??"9m", seeker_now=null, hud_boxed=null, departure_drive=[0,0], growl_force=null, sim_time=10;
+  interface Heard { seeker: unknown[]; tacan: unknown[]; departure: unknown[]; pickle: unknown[]; boxed: boolean; keyed: number }
+  const step = (o: Step = {}) => new Function('o', `const heard={}; const audio_seeker=(...a)=>{ heard.seeker=a; }, audio_tacan=(...a)=>{ heard.tacan=a; }, audio_departure=(...a)=>{ heard.departure=a; }, audio_pickle=(...a)=>{ heard.pickle=a; }, release_tone=()=>0.7;
+    let crash_t=o.crash??0, master=o.master??"9m", seeker_now=null, hud_boxed=null, departure_drive=[0,0], growl_force=null, sim_time=10, glance=3;
     const cfg={ view:o.view??"chase" }, STATE={ omega:0, alpha:3 }, last_out=[0,(o.yaw??0)/57.2958,0,(o.alpha??0)/57.2958], ownship={ gear:o.gear??1, grounded:!!o.grounded };
     const target={ name:"bandit" }, hud_target=()=>target, hud_landing=()=>(ownship.gear??1)<0.02, seeker_look=()=>o.looking===false?{ line:null, quarry:null, lockon:false, drinking:0 }:{ line:{ x:0, y:0, z:-1 }, quarry:o.lockon?target:null, lockon:!!o.lockon, drinking:o.lockon?0.5:0 };
-    const fed=()=>true, buses={ ac:true }, arms={ arm:o.arm??true }, tacan=()=>!!o.tacan, communication={ sounding:()=>true }, SHIP={ ident:"CVN" }, uhf={ panel:{ volume:{ weapon:0.8, tacan:0.6 } } };
+    const fed=()=>true, buses={ ac:true }, arms={ arm:o.arm??true }, tacan=()=>!!o.tacan, communication={ sounding:(ident,clock)=>{ heard.keyed=clock; return true; } }, SHIP={ ident:"CVN" }, uhf={ panel:{ volume:{ weapon:0.8, tacan:0.6 } } };
     ${lift('tones_update')} tones_update(); return { ...heard, boxed:hud_boxed===target };`)(o) as Heard
+  const toned = (o: Step = {}) => { const { keyed: _, ...rest } = step(o); return rest }
   const loud = { lockon: true, tacan: true, yaw: 50, alpha: 40 }
 
-  it('sound the lock tone, the TACAN ident and the departure tone whatever the view, and box the target for the recorder', () => {
+  it('sound the lock tone, the TACAN ident, the departure tone and the release tone whatever the view, and box the target for the recorder', () => {
     for (const view of ['chase', 'ddi', 'flypast', 'weapon', 'hud']) {
-      expect(step({ ...loud, view })).toEqual({ seeker: [2, 0.5, 0.8], tacan: [true, 0.6], departure: [0.5, true], boxed: true })
+      expect(toned({ ...loud, view })).toEqual({ seeker: [2, 0.5, 0.8], tacan: [true, 0.6], departure: [0.5, true], pickle: [0.7], boxed: true })
     }
     expect(step({ ...loud, lockon: false }).seeker).toEqual([1, 0, 0.8]) // the search growl
   })
 
-  it('silence all three at a crash', () => {
+  it('key the TACAN ident on the wall clock, not the world\'s, so time compression cannot step over its letters', () => {
+    expect(step(loud).keyed).toBe(3) // glance, where the world's clock reads 10
+  })
+
+  it('silence all four at a crash', () => {
     const heard = step({ ...loud, crash: 1 })
     expect(heard.seeker[0]).toBe(0)
     expect(heard.tacan[0]).toBe(false)
     expect(heard.departure).toEqual([0, false])
+    expect(heard.pickle).toEqual([0])
   })
 
   it('give the growl to a seeker that looks, and none to one that returns nothing: out of 9M, under the landing symbology, or with no round aboard', () => {
@@ -314,7 +612,7 @@ describe('the headset\'s tones, stepped with the jet', () => {
     expect(fly).toMatch(/\n\t\tcautions_update\(dt\);[^\n]*\n\t\ttones_update\(\); baro_update\(\);/)
     expect(fly).toMatch(/if\(crash_t>0\|\|mission_done\)\{\n\t\ttones_update\(\);/)
     const hud = lift('draw_hud')
-    for (const call of ['audio_seeker(', 'audio_tacan(', 'audio_departure(', 'hud_boxed=', 'seeker_look(', 'departure_drive=']) expect(hud).not.toContain(call)
+    for (const call of ['audio_seeker(', 'audio_tacan(', 'audio_departure(', 'audio_pickle(', 'hud_boxed=', 'seeker_look(', 'departure_drive=']) expect(hud).not.toContain(call)
   })
 })
 

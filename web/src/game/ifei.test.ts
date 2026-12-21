@@ -276,7 +276,7 @@ describe('the engine wiring', () => {
     expect(source).toMatch(/\n\tconst now=mission_clock\(\);/) // the cockpit clock and ZTOD run with the sim, under time compression too
     expect(source).toMatch(/function ifei_view\(\)\{ ifei_state=ifei_settle\(ifei_state,performance\.now\(\)\/1000,mission_clock\(\)\);/)
     expect(source).toMatch(/const next=ifei_press\(ifei_view\(\),button,performance\.now\(\)\/1000,hold\|\|0,mission_clock\(\)\);/)
-    expect(source).toMatch(/\n\ttimer_reset\(\);[^\n]*\n\tifei_state=ifei_reset\(ifei_state,new Date\(\)\.getTimezoneOffset\(\)\/60\);/)
+    expect(source).toMatch(/\n\ttimer_reset\(\);[^\n]*\n\tObject\.assign\(sms_delivery,delivery\.fresh\(\)\);[^\n]*\n\tifei_state=ifei_reset\(ifei_state,new Date\(\)\.getTimezoneOffset\(\)\/60\);/)
     expect(source).toMatch(/let ifei_state=ifei_fresh\(fuel_state\.bingo,new Date\(\)\.getTimezoneOffset\(\)\/60\)/)
   })
 

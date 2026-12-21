@@ -1,0 +1,52 @@
+// Copyright © 2026 Mochisoft OÜ
+// SPDX-License-Identifier: AGPL-3.0-only
+// This file is part of Mochi, licensed under the GNU AGPL v3 with the
+// Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { describe, expect, it } from 'vitest'
+import { reading, SPEEDS } from './speeds'
+
+const fa18c = SPEEDS.fa18c
+const row = (id: string) => fa18c.rows.find((r) => r.id === id)!.cells
+const middle = (30 + 4572) / 2 // halfway between sea level and 15,000 ft
+
+describe('the speeds reference', () => {
+  it('carries the F/A-18C survey: its two weights in kg, its three altitudes in m, and three cells a row', () => {
+    expect(fa18c.weights).toEqual([11200, 15600])
+    expect(fa18c.altitudes).toEqual([30, 4572, 9144])
+    expect(fa18c.rows.map((r) => r.id)).toEqual(['vx-mil', 'vx-ab', 'vy-mil', 'vy-ab', 'vyse', 'glide', 'corner', 'sustained', 'tightest', 'vs1', 'vs0', 'vapp', 'vne'])
+    for (const r of fa18c.rows) expect(r.cells, r.id).toHaveLength(3)
+  })
+
+  it('reads the never-exceed speed the same at any weight, by altitude alone', () => {
+    expect(reading(fa18c, row('vne'), 11200, 30)).toEqual({ figure: 739, light: 739, heavy: 739 })
+    expect(reading(fa18c, row('vne'), 21770, 30)).toEqual({ figure: 739, light: 739, heavy: 739 })
+    expect(reading(fa18c, row('vne'), 13400, middle)).toEqual({ figure: 758, light: 758, heavy: 758 })
+    expect(reading(fa18c, row('vne'), 13400, 9144)).toEqual({ figure: 804, light: 804, heavy: 804 })
+  })
+
+  it("reads the jet's weight between the light and heavy speeds", () => {
+    expect(reading(fa18c, row('vy-mil'), 11200, 30)).toEqual({ figure: 562, light: 562, heavy: 576 })
+    expect(reading(fa18c, row('vy-mil'), 15600, 30)).toEqual({ figure: 576, light: 562, heavy: 576 })
+    expect(reading(fa18c, row('vy-mil'), 13400, 30)).toEqual({ figure: 569, light: 562, heavy: 576 })
+    expect(reading(fa18c, row('vy-ab'), 13400, 30)).toEqual({ figure: 565, light: 600, heavy: 530 }) // the heavier jet's speed the lower
+  })
+
+  it('reads the end a jet is past, in weight or altitude', () => {
+    expect(reading(fa18c, row('vy-mil'), 9000, 30)).toMatchObject({ figure: 562 })
+    expect(reading(fa18c, row('vy-mil'), 21770, 30)).toMatchObject({ figure: 576 }) // until the survey flies the heaviest jet
+    expect(reading(fa18c, row('vy-mil'), 11200, -40)).toEqual({ figure: 562, light: 562, heavy: 576 })
+    expect(reading(fa18c, row('vy-mil'), 11200, 12000)).toEqual({ figure: 342, light: 342, heavy: 348 })
+  })
+
+  it('interpolates both speeds between the survey altitudes', () => {
+    expect(reading(fa18c, row('vy-mil'), 13400, middle)).toEqual({ figure: 493, light: 504, heavy: 482 })
+    expect(reading(fa18c, row('vs1'), 11200, (4572 + 9144) / 2)).toEqual({ figure: 160, light: 160, heavy: 189 })
+  })
+
+  it('gives a cell it cannot interpolate to the nearer survey altitude', () => {
+    expect(reading(fa18c, row('vx-ab'), 11200, 1000)).toBe('vertical')
+    expect(reading(fa18c, row('vx-ab'), 11200, 3500)).toEqual({ figure: 229, light: 229, heavy: 219 })
+    expect(reading(fa18c, row('vapp'), 11200, 6000)).toEqual({ figure: 126, light: 126, heavy: 147 })
+    expect(reading(fa18c, row('vapp'), 11200, 8000)).toBeNull()
+  })
+})

@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "እባክዎ የበይነመረብ ግንኙነትዎን አረጋግጠው እንደገና ይሞክሩ።"
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}፣ {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(ተሻሽሏል)"
@@ -134,6 +139,10 @@ msgstr "{0} በ{1} ላይ ነበር፣ እነሱም አሁን አልተሳሰሩ
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} በ{1} ላይ ነበር፣ አሁን አልተሳሰረም።"
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# ዘንግ} other {# ዘንጎች}}"
@@ -176,6 +185,14 @@ msgstr "ለመዝጋት {key}"
 #: src/components/GameCanvas.tsx
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} {victim}ን አወደመ"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
 
 #: src/components/Multiplayer.tsx
 msgid "{name}'s match"
@@ -227,49 +244,25 @@ msgid "{victim} crashed"
 msgstr "{victim} ተከሰከሰ"
 
 #: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> ወደ ኋላ ለመመለስ"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> ለመቅረብ"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> ለማዘንበል"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>ጎትት</0> ወይም <1>{orbit}</1> ለመዞር"
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} በራሱ መሣሪያ ወድሟል"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "1 WIRE"
+msgid "1 wire"
 msgstr "ገመድ 1"
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
 msgstr "1% ዝቅተኛ"
 
-#: src/components/GameCanvas.tsx
-msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: ማረፊያ ጎማ፣ ሙሉ ፍላፕ፣ መንጠቆ፣ በ6 NM ድረስ 8.1° AOA የማረፊያ ፍጥነት፣ የመጨረሻ አቅጣጫ {heading}"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
 msgstr "12 ሰዓት"
 
 #: src/components/GameCanvas.tsx
-msgid "140 knots: rotate to 8° nose up"
-msgstr "140 ኖት: አፍንጫውን 8° ወደ ላይ አንሳ"
-
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
-#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "2 WIRE"
+msgid "2 wire"
 msgstr "ገመድ 2"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -278,24 +271,36 @@ msgstr "24 ሰዓት"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "3 WIRE"
+msgid "3 wire"
 msgstr "ገመድ 3"
 
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
-
 #: src/components/GameCanvas.tsx
-msgid "7 miles: climb on course"
-msgstr "7 ማይል: በአቅጣጫው ላይ ውጣ"
+msgid "¾ mile, call the ball"
+msgstr "¾ ማይል፣ ኳሱን ጥራ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "ትንሽ ፈጣን"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "ትንሽ ከፍ ያለ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "ትንሽ ዝቅ ያለ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "ትንሽ ቀርፋፋ"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "ቀረጻ አስቀድሞ በሂደት ላይ ነው።"
-
-#: src/components/GameCanvas.tsx
-msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "ከማኮብኮቢያ ቁጥሮች ጎን፣ 600': 27-30° አዘንብል፣ በ200-300 FPM መውረድ ጀምር"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
@@ -408,6 +413,11 @@ msgstr "አፍተርበርነር"
 msgid "AI"
 msgstr "AI"
 
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Air-to-ground"
+msgstr "ከአየር ወደ ምድር"
+
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "የአውሮፕላን ሞዴል <0>“F/A-18C Hornet”</0> በ<1>CreadorDeMu</1> (Sketchfab)፣ በ<2>CC BY 4.0</2> ፈቃድ ስር። ተስተካክሏል፦ አቅጣጫው ተቀይሯል እና መጠኑ ተስተካክሏል፣ ጥቅም ላይ ያልዋለ የቴክስቸር ውሂብ ተወግዷል፣ የውጭ ጭነቶች ወደ ተለየ ፋይል ተነጥለዋል፣ አንድ የሽፋን ሜሽ በመስታወት ተገልብጧል።"
@@ -486,17 +496,17 @@ msgstr "የገባ ማንኛውም ሰው"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "በዚህ ፊድ የተመዘገበ ማንኛውም ነገር መቀበሉን ያቆማል። ከዚያ በኋላ አዲስ URL መቅዳት ይችላሉ።"
 
+#: src/components/GameCanvas.tsx
+msgid "Approach button {button}, altimeter {altimeter}"
+msgstr "አቀራረብ ቻናል {button}፣ ከፍታ መለኪያ {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "የአቀራረብ ኃይል (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "አቀራረብ፣ ትክክለኛ ፍጥነት ላይ (Vapp)"
-
-#: src/components/GameCanvas.tsx
-msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R፣ በ15% N2 የቀኝ ስሮትል ወደ IDLE"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -542,6 +552,16 @@ msgstr "አለመመጣጠን"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "በባሕር ላይ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "በመርከቡ የኋላ ጠርዝ ላይ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "በመጀመሪያ"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -596,10 +616,6 @@ msgstr "5 ሰከንድ ወደኋላ"
 msgid "Back to home"
 msgstr "ወደ መነሻ ተመለስ"
 
-#: src/components/GameCanvas.tsx
-msgid "Ball call: answer, fly ball to touchdown"
-msgstr "የኳስ ጥሪ: መልስ ስጥ፣ ጎማ እስኪነካ ድረስ ኳሱን አብር"
-
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "ጠላት"
@@ -619,38 +635,22 @@ msgstr "ባነር ተዘምኗል"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "BEAM"
+msgid "beam"
 msgstr "በጎን"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "ከ250 በታች — ማረፊያና ፍላፕ"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "ከ250 ኖት በታች: ማረፊያ ጎማ፣ ሙሉ ፍላፕ፣ መንጠቆ፣ ወደ 600' ውረድ፣ ወደ ማረፊያ ፍጥነት ቀንስ"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "ከ250 ኖት በታች: ማረፊያ ጎማ፣ ሙሉ ፍላፕ; ወደ 600' ውረድ፣ ወደ ማረፊያ ፍጥነት ቀንስ"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 5000': keep FPM less than altitude"
-msgstr "ከ5000' በታች: FPM ከከፍታው ያነሰ አድርግ"
-
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "የተሻለ መውጣት (Vy፣ 100% ግፊት)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "የተሻለ መውጣት (Vy፣ አፍተርበርነር)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "የተሻለ ማንሸራተት (ሞተሮች ጠፍተው)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "የተሻለ ቀጣይ የመታጠፍ ፍጥነት"
 
@@ -705,7 +705,7 @@ msgid "Blue"
 msgstr "ሰማያዊ"
 
 #: src/components/GameCanvas.tsx
-msgid "BLUE {score}"
+msgid "Blue {score}"
 msgstr "ሰማያዊ {score}"
 
 #: src/components/Multiplayer.tsx
@@ -722,17 +722,17 @@ msgid "Boarding rate"
 msgstr "በመርከብ ላይ የማረፍ መጠን"
 
 #: src/components/GameCanvas.tsx
+msgid "Bogey dope"
+msgstr "የጠላት አቀማመጥ"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "BOLTER"
+msgid "Bolter"
 msgstr "ቦልተር"
 
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "ቦልተር: ሙሉ ኃይል፣ የአየር ብሬክ አስገባ፣ መንጠቆ አውርድ፣ ወደ 1200' ውጣ፣ ወደ ዳውንዊንድ ዙር፣ {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "ቦልተር: ሙሉ ኃይል፣ የአየር ብሬክ አስገባ፣ መንጠቆ አውርድ፣ ወደ 600' ውጣ፣ ወደ ዳውንዊንድ ዙር፣ {heading}"
+#: src/components/MissionSetup.tsx
+msgid "Bombs"
+msgstr "ቦምቦች"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -748,24 +748,12 @@ msgid "Bots"
 msgstr "ቦቶች"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "ፍሬን"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK LEFT"
+msgid "Break left"
 msgstr "ወደ ግራ ታጠፍ"
 
 #: src/components/GameCanvas.tsx
-msgid "BREAK RIGHT"
+msgid "Break right"
 msgstr "ወደ ቀኝ ታጠፍ"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "ዝግጁ ሲሆኑ ይሰብሩ"
-
-#: src/components/GameCanvas.tsx
-msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "ብሬክ: ቀጥ ያለ ዙር፣ ጋዝ ዝቅተኛ፣ የአየር ብሬክ አውጣ፣ በየ100 ኖት 1 g ሳብ"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -775,6 +763,11 @@ msgstr "የአሳሽ ማሳወቂያዎች"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "አዝራር {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "አዝራር {i} ተይዞ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -791,10 +784,6 @@ msgstr "ቆልፍ / ልቀቅ"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "የቀን መቁጠሪያ አገልጋይ"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ኳሱን ጥራ"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -864,7 +853,7 @@ msgid "CANOPY"
 msgstr "ሽፋን"
 
 #: src/components/GameCanvas.tsx
-msgid "CANOPY LOCKED"
+msgid "Canopy locked"
 msgstr "ሽፋን ተቆልፏል"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
@@ -877,24 +866,24 @@ msgid "Case I (day)"
 msgstr "ሁኔታ I (ቀን)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: በመርከቧ ኩልኩል ላይ ብረር፣ {heading}፣ 800'፣ 350 ኖት"
+msgid "Case I, BRC {brc}, altimeter {altimeter}"
+msgstr "ሁኔታ I፣ BRC {brc}፣ ከፍታ መለኪያ {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "ሁኔታ II (አየር ሁኔታ)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: በመጨረሻው መስመር፣ {heading}፣ 1200'፣ ማረፊያ ጎማ፣ ፍላፕ አውርድ፣ 8.1° AOA የማረፊያ ፍጥነት፣ 140 ኖት"
+msgid "Case II, BRC {brc}, altimeter {altimeter}"
+msgstr "ሁኔታ II፣ BRC {brc}፣ ከፍታ መለኪያ {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "ሁኔታ III (ሌሊት)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: በ6000' ጠብቅ፣ 250 ኖት፣ የመጨረሻ አቅጣጫ {heading}፣ በዜሮ ጀምር"
+msgid "Case III recovery, CV-1 approach"
+msgstr "ሁኔታ III ማረፊያ፣ CV-1 አቀራረብ"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -943,14 +932,6 @@ msgstr "የተቀየረ ድግግሞሽ"
 msgid "Chase view"
 msgstr "የክትትል እይታ"
 
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "የክትትል እይታ:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "ቻት"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -970,6 +951,10 @@ msgstr "ቺቶች"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "ቼክቦክስ"
+
+#: src/components/GameCanvas.tsx
+msgid "Checking in, state {state}"
+msgstr "ገብቻለሁ፣ ነዳጅ {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1021,14 +1006,6 @@ msgstr "ጥርት ያለ"
 msgid "Clear search"
 msgstr "ፍለጋ አጽዳ"
 
-#: src/components/GameCanvas.tsx
-msgid "Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles"
-msgstr "የማጽዳት ዙር {side}፣ ከዚያ በ500' ላይ ከ{heading} ጋር ትይዩ፣ 300 ኖት እስከ 7 ማይል"
-
-#: src/components/GameCanvas.tsx
-msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "መውጣት: የማኮብኮቢያ አቅጣጫ {heading}፣ 350 ኖት"
-
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1074,10 +1051,6 @@ msgstr "የኮክፒት እይታ አማራጮች"
 msgid "Cold and dark"
 msgstr "ሙሉ በሙሉ የጠፋ"
 
-#: src/components/GameCanvas.tsx
-msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "ከቀዝቃዛ ማስነሳት: የBATT ማብሪያ ወደ ON፣ ከዚያ የAPU ማብሪያ ወደ ON"
-
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -1094,15 +1067,15 @@ msgid "Collapse sidebar"
 msgstr "የጎን አሞሌ አጥፋ"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED"
+msgid "Collided"
 msgstr "ተጋጭቷል"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH {callsign}"
+msgid "Collided with {callsign}"
 msgstr "ከ{callsign} ጋር ተጋጭቷል"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH A WRECK"
+msgid "Collided with a wreck"
 msgstr "ከፍርስራሽ ጋር ተጋጭቷል"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
@@ -1127,12 +1100,8 @@ msgid "Command Palette"
 msgstr "የትዕዛዝ ፓሌት"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "መጀመር"
-
-#: src/components/GameCanvas.tsx
-msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "መጀመር: ወደ ውስጥ {heading}፣ 250 ኖት፣ በ4000 FPM ወደ 5000' መድረክ ውረድ"
+msgid "Commencing, {altimeter}, state {state}"
+msgstr "መጀመር፣ {altimeter}፣ ነዳጅ {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1191,7 +1160,7 @@ msgid "Connecting…"
 msgstr "በመገናኘት ላይ…"
 
 #: src/components/GameCanvas.tsx
-msgid "CONNECTION FAILED"
+msgid "Connection failed"
 msgstr "ግንኙነት አልተሳካም"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
@@ -1240,7 +1209,7 @@ msgstr "ወደ ቅንጥብ ሰሌዳ ተቀድቷል"
 msgid "Copy"
 msgstr "ቅዳ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "የማዕዘን ፍጥነት (የተሻለ ፈጣን መታጠፍ)"
 
@@ -1273,6 +1242,14 @@ msgstr "ቀረጻውን ማስቀመጥ አልተቻለም"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "መልእክቱን መላክ አልተቻለም"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "አውሮፕላኑን ማውረድ አልተቻለም፦ {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "የአውሮፕላን ተሸካሚ መርከቡን ማውረድ አልተቻለም፦ {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1311,12 +1288,9 @@ msgid "Course set right"
 msgstr "የጉዞ መስመር ማስተካከያ ወደ ቀኝ"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Crashed"
 msgstr "ተከሰከሰ"
-
-#: src/components/GameCanvas.tsx
-msgid "CRASHED"
-msgstr "ተከስክሷል"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1330,10 +1304,6 @@ msgstr "ፍጠር"
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "ፍጠር እና ብረር"
-
-#: src/components/MissionSetup.tsx
-msgid "Create flight"
-msgstr "በረራ ፍጠር"
 
 #: src/components/Multiplayer.tsx
 msgid "Create match"
@@ -1371,7 +1341,7 @@ msgstr "ብጁ"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "CUT"
+msgid "Cut"
 msgstr "አደገኛ"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
@@ -1408,12 +1378,16 @@ msgid "Deaths"
 msgstr "ሞቶች"
 
 #: src/components/GameCanvas.tsx
-msgid "DECK POSITION SAVED"
+msgid "Deck position saved"
 msgstr "የመርከብ ቦታ ተቀምጧል"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "አትቀበል"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "የራዳር ክልል ቀንስ"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -1526,16 +1500,21 @@ msgid "Designator up"
 msgstr "መምረጫ ወደ ላይ"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED"
+msgid "Destroyed"
 msgstr "ወድሟል"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED BY {callsign}"
+msgid "Destroyed by {callsign}"
 msgstr "በ{callsign} ወድሟል"
 
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "በእሳት ወድሟል"
+
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "በራስህ መሣሪያ ወድሟል"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -1574,10 +1553,6 @@ msgstr "የተለየ የጨዋታ አስተናጋጅ"
 msgid "Directory"
 msgstr "ማውጫ"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "ማረፊያ አውርድ"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1610,7 +1585,7 @@ msgid "Dispenser"
 msgstr "ማሰራጫ"
 
 #: src/components/GameCanvas.tsx
-msgid "DISPENSER OFF"
+msgid "Dispenser off"
 msgstr "ማሰራጫ ጠፍቷል"
 
 #: src/components/SettingsDialog.tsx
@@ -1653,16 +1628,8 @@ msgid "Download failed"
 msgstr "ማውረድ አልተሳካም"
 
 #: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "ወደታች 600 ጫማ"
-
-#: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "ዳውንዊንድ: በ600' ቀጥ በል፣ መርከቧ ከክንፍ 1NM ርቃ"
-
-#: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "DRAG"
+msgid "drag"
 msgstr "እየራቀ"
 
 #: src/components/Multiplayer.tsx
@@ -1691,7 +1658,7 @@ msgid "Dyslexia-friendly"
 msgstr "ለዲስሌክሲያ ምቹ"
 
 #: src/components/GameCanvas.tsx
-msgid "EARLY"
+msgid "early"
 msgstr "ቀደም"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1746,11 +1713,8 @@ msgid "Eject"
 msgstr "ኢጀክት"
 
 #: src/components/GameCanvas.tsx
-msgid "Ejected"
-msgstr "ተስፈንጥሯል"
-
 #: src/components/GameCanvas.tsx
-msgid "EJECTED"
+msgid "Ejected"
 msgstr "ተስፈንጥሯል"
 
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -1761,13 +1725,13 @@ msgstr "ኢሜይል"
 msgid "Email code"
 msgstr "የኢሜይል ኮድ"
 
-#: src/components/GameCanvas.tsx
-msgid "EMERG JETT"
-msgstr "የአደጋ መጣል"
-
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "የማረፊያ ማርሽ የአደጋ ጊዜ ማውረድ"
+
+#: src/components/GameCanvas.tsx
+msgid "Emergency jettison"
+msgstr "የአደጋ መጣል"
 
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
@@ -1778,6 +1742,9 @@ msgid "empty"
 msgstr "ባዶ"
 
 #: src/components/MissionSetup.tsx
+msgid "Empty dual pylon"
+msgstr "ባዶ ድርብ ፓይሎን"
+
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "ባዶ ፓይሎን"
@@ -1796,7 +1763,7 @@ msgid "Ends before it starts"
 msgstr "ከመጀመሩ በፊት ያበቃል"
 
 #: src/components/GameCanvas.tsx
-msgid "ENGAGED"
+msgid "Engaged"
 msgstr "እያጠቃሁ ነው"
 
 #: src/components/MissionSetup.tsx
@@ -1806,10 +1773,6 @@ msgstr "ውጊያ"
 #: src/components/SettingsDialog.tsx
 msgid "Engine"
 msgstr "ሞተር"
-
-#: src/components/GameCanvas.tsx
-msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "ሞተሮቹ በዝቅተኛ ጋዝ: ለማስተካከል የINS ቁልፍን ወደ {mode} አዙር"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
@@ -1824,24 +1787,24 @@ msgid "Every minute"
 msgstr "በየደቂቃው"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Everyone"
 msgstr "ሁሉም"
 
 #: src/components/GameCanvas.tsx
-msgid "EVERYONE"
-msgstr "ሁሉም"
-
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "ከግጥሚያው ውጣ"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "ተልዕኮ ውጣ"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "ከማጫወት ውጣ"
 
@@ -1859,6 +1822,14 @@ msgstr "ሁሉንም ዘርጋ"
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 msgid "Expand sidebar"
 msgstr "ጎንደርን ዘርጋ"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected approach time {time}"
+msgstr "የሚጠበቅ የመቅረብ ሰዓት {time}"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected final bearing {bearing}, expected approach time {time}"
+msgstr "የሚጠበቅ የመጨረሻ አቅጣጫ {bearing}፣ የሚጠበቅ የመቅረብ ሰዓት {time}"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -1889,7 +1860,7 @@ msgstr "ውጫዊ URL"
 msgid "Extra large"
 msgstr "በጣም ትልቅ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "የF/A-18C ማጣቀሻ"
 
@@ -2014,8 +1985,13 @@ msgstr "አባሪ መስቀል አልተሳካም"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "FAIR"
+msgid "Fair"
 msgstr "መካከለኛ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "ፈጣን"
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2027,7 +2003,7 @@ msgid "Feedback"
 msgstr "አስተያየት"
 
 #: src/components/GameCanvas.tsx
-msgid "FIGHT'S ON"
+msgid "Fight's on"
 msgstr "ውጊያው ተጀመረ"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -2036,13 +2012,13 @@ msgstr "ውጊያው ተጀመረ"
 msgid "Files"
 msgstr "ፋይሎች"
 
+#: src/components/GameCanvas.tsx
+msgid "final bearing {bearing}"
+msgstr "የመጨረሻ አቅጣጫ {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "የመጨረሻ መስመር፣ ማኮብኮቢያ {end}"
-
-#: src/components/GameCanvas.tsx
-msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "የመጨረሻ: የማኮብኮቢያ አቅጣጫ {heading}፣ በPAPI ሁለት ቀይ፣ ሁለት ነጭ እንዲሆን ኃይል ስጥ"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2051,10 +2027,6 @@ msgstr "የመለያ ዝውውርን አጠናቅ"
 #: src/components/MatchLog.tsx
 msgid "Finished"
 msgstr "ተጠናቋል"
-
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "ተኩስ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
@@ -2070,16 +2042,8 @@ msgstr "ሞተር ጠፍቷል"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "FLANK"
+msgid "flank"
 msgstr "በሰያፍ"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "ፍላፕስ"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "ችቦዎች"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2102,12 +2066,8 @@ msgid "Flight"
 msgstr "በረራ"
 
 #: src/components/GameCanvas.tsx
-msgid "FLIGHT CORE FAILED"
+msgid "Flight core failed"
 msgstr "የበረራ ኮር አልተሳካም"
-
-#: src/components/SettingsDialog.tsx
-msgid "Flight hints"
-msgstr "የበረራ ፍንጮች"
 
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
@@ -2122,7 +2082,6 @@ msgid "Flown"
 msgstr "በርሯል"
 
 #: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "በር"
 
@@ -2131,8 +2090,24 @@ msgid "Fly again"
 msgstr "እንደገና ብረር"
 
 #: src/components/GameCanvas.tsx
-msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "መርፌዎቹን ወደታች ተከተል: በ3NM 1200'፣ በ2NM 800'፣ በ1NM 400'"
+msgid "Fly down"
+msgstr "ወደ ታች በር"
+
+#: src/components/GameCanvas.tsx
+msgid "fly left"
+msgstr "ወደ ግራ በር"
+
+#: src/components/GameCanvas.tsx
+msgid "fly right"
+msgstr "ወደ ቀኝ በር"
+
+#: src/components/GameCanvas.tsx
+msgid "Fly up"
+msgstr "ወደ ላይ በር"
+
+#: src/components/GameCanvas.tsx
+msgid "fly your needles"
+msgstr "መርፌዎቹን ተከተል"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2153,6 +2128,7 @@ msgid "Framerate counter"
 msgstr "የፍሬም ፍጥነት ቆጣሪ"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
 msgstr "ነፃ በረራ"
@@ -2209,9 +2185,9 @@ msgstr "የነዳጅ መስጫ ዘንግ"
 msgid "Fuel tank"
 msgstr "የነዳጅ ታንክ"
 
-#: src/components/GameCanvas.tsx
-msgid "full afterburner"
-msgstr "ሙሉ አፍተርበርነር"
+#: src/components/MissionSetup.tsx
+msgid "Fuel tanks"
+msgstr "የነዳጅ ታንኮች"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2227,24 +2203,12 @@ msgid "Game"
 msgstr "ጨዋታ"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "ማረፊያ ጎማ"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "ጎማ"
 
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "አጠቃላይ"
-
-#: src/components/GameCanvas.tsx
-msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "የማረፊያ ቁልቁለት ነቃ: መውረድ ጀምር፣ በ2NM 800'፣ በ1NM 400'፣ በ½NM 200'"
-
-#: src/components/GameCanvas.tsx
-msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "እንደገና ዙር: ሙሉ ኃይል፣ የአየር ብሬክ አስገባ፣ ክንፎች ቀጥ፣ በ{heading} ወደ 600' ውጣ"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2254,6 +2218,11 @@ msgstr "ተመለስ"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "ወደ መድረክ ሂድ"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2303,10 +2272,6 @@ msgstr "መድፎች ብቻ"
 msgid "Guns only"
 msgstr "መድፎች ብቻ"
 
-#: src/components/GameCanvas.tsx
-msgid "Hand off stick; press {key} to salute and launch"
-msgstr "እጅህን ከመቆጣጠሪያው አንሳ; ሰላምታ ሰጥተህ ለመነሳት {key} ተጫን"
-
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "የሃርድዌር ግራፊክስ ማፍጠን ጠፍቷል — የአሳሽ ቅንብሮችን ወይም የግራፊክስ አሽከርካሪዎችን ይመልከቱ።"
@@ -2323,6 +2288,18 @@ msgstr "ራስ"
 msgid "Head tracking"
 msgstr "የራስ ክትትል"
 
+#: src/components/GameCanvas.tsx
+msgid "Head tracking cancelled"
+msgstr "የራስ ክትትል ተሰርዟል"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed"
+msgstr "የራስ ክትትል አልተሳካም"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed: {error}"
+msgstr "የራስ ክትትል አልተሳካም፦ {error}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "አቅጣጫ ማስተካከያ ወደ ግራ"
@@ -2338,6 +2315,16 @@ msgstr "ሄክስ ኮድ"
 #: src/components/SettingsDialog.tsx
 msgid "High"
 msgstr "ከፍተኛ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "ከፍ ያለ"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb tail"
+msgid "high drag"
+msgstr "ከፍተኛ መጎተት"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -2357,10 +2344,6 @@ msgid "Home"
 msgstr "መነሻ"
 
 #: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "መንጠቆ"
-
-#: src/components/GameCanvas.tsx
 msgid "HOOK"
 msgstr "ሰቃ"
 
@@ -2369,17 +2352,13 @@ msgid "Hook bypass"
 msgstr "የመንጠቆ ማለፊያ"
 
 #: src/components/GameCanvas.tsx
-msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "ተያይዟል: እስከ {power} አሳድግ፣ መቆጣጠሪያዎቹን በሙሉ አንቀሳቅስ"
+msgctxt "aspect"
+msgid "hot"
+msgstr "እየቀረበ"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
 msgstr "ሞቅ ያለ"
-
-#: src/components/GameCanvas.tsx
-msgctxt "aspect"
-msgid "HOT"
-msgstr "እየቀረበ"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD altitude source"
@@ -2388,10 +2367,6 @@ msgstr "የHUD ከፍታ ምንጭ"
 #: src/components/SettingsDialog.tsx
 msgid "HUD declutter"
 msgstr "የHUD ማሳያ ማቅለል"
-
-#: src/components/GameCanvas.tsx
-msgid "HUD needles: hold glideslope and centreline"
-msgstr "የHUD መርፌዎች: የማረፊያ ቁልቁለትና የመሃል መስመር ያዝ"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
@@ -2424,17 +2399,32 @@ msgstr "አስገባ"
 msgid "In air"
 msgstr "በአየር ላይ"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "በቅርብ"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "በግሩቭ ውስጥ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "በመሃል"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "በገመዶቹ ላይ"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "ማንነታቸው ያልታወቁ ተጠቃሚዎችን ጨምሮ"
 
-#: src/components/GameCanvas.tsx
-msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "መነሻ እግር: በማኮብኮቢያው ላይ፣ {heading}፣ 800'፣ 350 ኖት"
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "የራዳር ክልል ጨምር"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2508,7 +2498,7 @@ msgid "Jettison tanks"
 msgstr "ታንኮችን ጣል"
 
 #: src/components/GameCanvas.tsx
-msgid "JETTISON: GEAR"
+msgid "Jettison: gear"
 msgstr "መጣል፡ ማረፊያ እግር"
 
 #: src/components/Multiplayer.tsx
@@ -2522,7 +2512,7 @@ msgid "Join server"
 msgstr "ወደ አገልጋይ ተቀላቀል"
 
 #: src/components/GameCanvas.tsx
-msgid "JOINED"
+msgid "joined"
 msgstr "ተቀላቅሏል"
 
 #: src/components/MatchLog.tsx
@@ -2534,6 +2524,7 @@ msgstr "ፍልሚያ"
 msgid "Joust — 1v1, first kill wins"
 msgstr "ፍልሚያ — 1v1፣ መጀመሪያ የገደለ ያሸንፋል"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
 msgstr "ፍልሚያ ከቦት ጋር"
@@ -2563,7 +2554,7 @@ msgid "Keys"
 msgstr "ቁልፎች"
 
 #: src/components/GameCanvas.tsx
-msgid "KILL"
+msgid "Kill"
 msgstr "ግድያ"
 
 #: src/components/MatchLog.tsx
@@ -2601,16 +2592,12 @@ msgid "Large"
 msgstr "ትልቅ"
 
 #: src/components/GameCanvas.tsx
-msgid "LATE"
+msgid "late"
 msgstr "ዘግይቷል"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
 msgstr "ማስወንጨፍ (ወንጭፍ)"
-
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "ማምጠቅ / ዒላማ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
@@ -2626,15 +2613,11 @@ msgstr "አገልጋይ ውጣ"
 
 #: src/components/GameCanvas.tsx
 msgid "left"
-msgstr "ግራ"
+msgstr "ወጥቷል"
 
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "ወጣ"
-
-#: src/components/GameCanvas.tsx
-msgid "LEFT"
-msgstr "ወጥቷል"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2653,17 +2636,9 @@ msgstr "ፊደላት፣ ቁጥሮች፣ ሰረዞች እና የስር መስመ�
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "ፊደላት፣ ቁጥሮች፣ ክፍተቶች፣ ሰረዞች እና ሰያፍ መስመሮች ብቻ"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "በ1200 ቀጥ በል፣ መንኮራኩር አውርድ"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "ብርሃን"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "መብራቶች"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2676,6 +2651,36 @@ msgstr "መብራቶች"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "የመብራቶች ሙከራ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "አሰላለፍ ትንሽ ወደ ግራ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "አሰላለፍ ትንሽ ወደ ቀኝ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "አሰላለፍ ወደ ግራ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "አሰላለፍ ወደ ቀኝ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "አሰላለፍ በጣም ወደ ግራ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "አሰላለፍ በጣም ወደ ቀኝ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2696,9 +2701,13 @@ msgstr "ለውጦችን ጫን"
 msgid "Load more"
 msgstr "ተጨማሪ ጫን"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING"
+#: src/components/Loading.tsx
+msgid "Loading"
 msgstr "በመጫን ላይ"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "በመጫን ላይ {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2708,10 +2717,6 @@ msgstr "አውሮፕላን በመጫን ላይ"
 msgid "Loading content…"
 msgstr "ይዘት በመጫን ላይ…"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING FAILED"
-msgstr "መጫን አልተሳካም"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
 msgstr "ንጥል በመጫን ላይ"
@@ -2719,6 +2724,10 @@ msgstr "ንጥል በመጫን ላይ"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item details"
 msgstr "የንጥል ዝርዝሮች በመጫን ላይ"
+
+#: src/components/Multiplayer.tsx
+msgid "Loading your account…"
+msgstr "መለያዎ በመጫን ላይ…"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 #: src/components/Feedback.tsx
@@ -2778,6 +2787,11 @@ msgstr "ወደ ላይ ተመልከት"
 msgid "Low"
 msgstr "ዝቅተኛ"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "ዝቅ ያለ"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2812,10 +2826,6 @@ msgstr "ምድቦችን ያስተዳድሩ"
 msgid "Manual"
 msgstr "በእጅ"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "ካርታ"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "ካርታ"
@@ -2825,12 +2835,20 @@ msgstr "ካርታ"
 msgid "Mark all as read"
 msgstr "ሁሉንም እንደተነበበ ምልክት አድርግ"
 
+#: src/components/GameCanvas.tsx
+msgid "Marshal on the {radial}, {range}, angels {angels}"
+msgstr "በራዲያል {radial} ጠብቅ፣ {range} ማይል፣ {angels} ሺህ"
+
+#: src/components/GameCanvas.tsx
+msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
+msgstr "Marshal፣ ራዲያል {radial} በ{range} ማይል ርቀት፣ {angels} ሺህ፣ ነዳጅ {state}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
 msgstr "ዋና ማስታጠቂያ"
 
 #: src/components/GameCanvas.tsx
-msgid "MASTER ARM SAFE"
+msgid "Master arm safe"
 msgstr "ዋና ማስታጠቂያ ደህንነት ላይ"
 
 #: src/components/SettingsDialog.tsx
@@ -2870,10 +2888,6 @@ msgstr "መካከለኛ"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "አባላት"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "ምናሌ"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2928,21 +2942,21 @@ msgstr "የሚድዌይ አቶል ካርታ — ምስሎቹ የተስተካከ�
 msgid "Midway Island"
 msgstr "ሚድዌይ ደሴት"
 
-#: src/components/GameCanvas.tsx
-msgid "military power"
-msgstr "ወታደራዊ ኃይል"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Minimum length"
 msgstr "ዝቅተኛ ርዝመት"
 
 #: src/components/GameCanvas.tsx
-msgid "MISSILE"
+msgid "Missile"
 msgstr "ሚሳኤል"
 
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "የሚሳይል ሞዴል <0>“AIM-120C AMRAAM”</0> በ<1>Pippa</1> (Sketchfab)፣ በ<2>CC BY 4.0</2> ፍቃድ ስር። ተስተካክሏል፦ መጠን ተቀይሯል፣ አቅጣጫ ተስተካክሏል እና ለመግጠም መሃል ላይ ተቀምጧል።"
+
+#: src/components/MissionSetup.tsx
+msgid "Missiles"
+msgstr "ሚሳኤሎች"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -2983,6 +2997,7 @@ msgid "More actions"
 msgstr "ተጨማሪ እርምጃዎች"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "ተጨማሪ አማራጮች"
 
@@ -3010,12 +3025,9 @@ msgstr "ወደ {0} በማንቀሳቀስ ላይ"
 msgid "Multiplayer needs WebTransport, which this browser does not support yet."
 msgstr "ባለብዙ ተጫዋች WebTransport ያስፈልገዋል፣ ይህ አሳሽ ግን እስካሁን አይደግፈውም።"
 
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "Mutual kill"
-msgstr "የጋራ ግድያ"
-
-#: src/components/GameCanvas.tsx
-msgid "MUTUAL KILL"
 msgstr "የጋራ ግድያ"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
@@ -3047,6 +3059,10 @@ msgstr "ታች"
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Network error"
 msgstr "የአውታረ መረብ ስህተት"
+
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "ፈጽሞ አይለፍ (Vne)"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
@@ -3122,6 +3138,11 @@ msgstr "እስካሁን በረራዎች የሉም"
 msgid "No games yet"
 msgstr "እስካሁን ጨዋታዎች የሉም"
 
+#: src/components/GameCanvas.tsx
+#: src/components/MatchLog.tsx
+msgid "No grade"
+msgstr "ደረጃ የለም"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "No groups available"
 msgstr "ምንም ቡድኖች የሉም"
@@ -3157,11 +3178,11 @@ msgid "No results found"
 msgstr "ምንም ውጤት አልተገኘም"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TANKS"
+msgid "No tanks"
 msgstr "ታንክ የለም"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TARGET"
+msgid "No target"
 msgstr "ዒላማ የለም"
 
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -3185,18 +3206,13 @@ msgid "No views"
 msgstr "ምንም እይታዎች የሉም"
 
 #: src/components/GameCanvas.tsx
-msgid "NO WEAPON IN FLIGHT"
+msgid "No weapon in flight"
 msgstr "በበረራ ላይ ያለ መሣሪያ የለም"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
 msgstr "የዓለም አገልጋይ የለም።"
-
-#: src/components/GameCanvas.tsx
-#: src/components/MatchLog.tsx
-msgid "NO-GRADE"
-msgstr "ደረጃ የለም"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3295,10 +3311,6 @@ msgstr "ቁጥር"
 msgid "Ocean detail"
 msgstr "የውቅያኖስ ዝርዝር"
 
-#: src/components/GameCanvas.tsx
-msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "ከካታፑልቱ ወጣ: እጅህን ከመቆጣጠሪያው አንሳ፣ አውሮፕላኑ 12° አፍንጫውን ወደ ላይ ያንሳ"
-
 #: src/components/ServerList.tsx
 msgid "offline"
 msgstr "ከመስመር ውጭ"
@@ -3310,12 +3322,14 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/GameCanvas.tsx
-msgid "On catapult: extend launch bar to hook up"
-msgstr "በወንጭፉ ላይ: ለመያያዝ የማስወንጨፊያ ዘንጉን ዘርጋ"
+msgctxt "needle"
+msgid "on"
+msgstr "መሃል ላይ"
 
 #: src/components/GameCanvas.tsx
-msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "በማኮብኮቢያ ላይ: ግማሽ ፍላፕ፣ እስከ ወታደራዊ ኃይል አሳድግ፣ ብሬክ ልቀቅ"
+msgctxt "needle"
+msgid "On"
+msgstr "መሃል ላይ"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -3376,6 +3390,7 @@ msgid "Orange"
 msgstr "ብርቱካናማ"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
+#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "ሌላ"
 
@@ -3387,6 +3402,11 @@ msgstr "ሌላ"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "የG ገደብ መሻር"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "በራስ ውሳኔ የተቋረጠ ማረፊያ"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -3462,7 +3482,7 @@ msgid "pilot"
 msgstr "አብራሪ"
 
 #: src/components/GameCanvas.tsx
-msgid "PILOT DOWN"
+msgid "Pilot down"
 msgstr "አብራሪ ተገደለ"
 
 #: src/components/GameCanvas.tsx
@@ -3473,10 +3493,6 @@ msgstr "አብራሪው ተገደለ"
 msgctxt "colour"
 msgid "Pink"
 msgstr "ሮዝ"
-
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "ወደ ላይ/ታች"
 
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
@@ -3491,12 +3507,8 @@ msgid "Pitch up"
 msgstr "ፒች ወደ ላይ"
 
 #: src/components/GameCanvas.tsx
-msgid "PLATFORM"
+msgid "Platform"
 msgstr "መድረክ"
-
-#: src/components/GameCanvas.tsx
-msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "መድረክ: 2000 FPM፣ በ1200' ቀጥ በል"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3537,14 +3549,6 @@ msgctxt "flight start"
 msgid "Position"
 msgstr "ቦታ"
 
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "አዎንታዊ የመውጣት ፍጥነት: ማረፊያ ጎማ አንሳ; 250 ኖት ሲያልፍ ፍላፕ ራስ-ሰር"
-
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "አዎንታዊ የመውጣት ፍጥነት: መቆጣጠሪያውን ያዝ፣ ማረፊያ ጎማ አንሳ፣ ፍላፕ ራስ-ሰር"
-
 #: src/components/Feedback.tsx
 msgid "Post feedback"
 msgstr "አስተያየት ይለጥፉ"
@@ -3558,7 +3562,7 @@ msgid "Posts and comments"
 msgstr "ልጥፎች እና አስተያየቶች"
 
 #: src/components/GameCanvas.tsx
-msgid "PRESS {key} TO LAUNCH"
+msgid "Press {key} to launch"
 msgstr "ለመነሳት {key} ይጫኑ"
 
 #: src/components/SettingsDialog.tsx
@@ -3626,10 +3630,6 @@ msgid "Push notification"
 msgstr "የግፋ ማሳወቂያ"
 
 #: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "የመቅረብ ሰዓት"
-
-#: src/components/GameCanvas.tsx
 msgid "R ENG"
 msgstr "ቀኝ ሞተር"
 
@@ -3646,8 +3646,21 @@ msgid "R GEAR"
 msgstr "ቀኝ ጎማ"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "የራዳር ቅኝት መስመሮች"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "የራዳር ሁነታ (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "የራዳር ዝምታ"
+
+#: src/components/GameCanvas.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "ሬዲዮ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3679,7 +3692,7 @@ msgid "Ready"
 msgstr "ዝግጁ"
 
 #: src/components/GameCanvas.tsx
-msgid "REARMED"
+msgid "Rearmed"
 msgstr "እንደገና ታጥቋል"
 
 #: src/components/MissionSetup.tsx
@@ -3720,7 +3733,7 @@ msgid "Red"
 msgstr "ቀይ"
 
 #: src/components/GameCanvas.tsx
-msgid "RED {score}"
+msgid "Red {score}"
 msgstr "ቀይ {score}"
 
 #: src/components/Multiplayer.tsx
@@ -3736,7 +3749,7 @@ msgstr "ወደ መግቢያ በማዘዋወር ላይ።"
 msgid "Reduce interest"
 msgstr "ፍላጎትን ቀንስ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "ማጣቀሻ"
 
@@ -3745,7 +3758,7 @@ msgid "Refresh"
 msgstr "አድስ"
 
 #: src/components/GameCanvas.tsx
-msgid "REJOINING"
+msgid "Rejoining"
 msgstr "ወደ አሰላለፍ እመለሳለሁ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
@@ -3760,6 +3773,10 @@ msgstr "አንፃራዊ (5m, 3h, 2d)"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
 msgstr "በ24 ሰዓታት ውስጥ አንፃራዊ፣ ካልሆነ ፍጹም"
+
+#: src/components/SettingsDialog.tsx
+msgid "Release weapon"
+msgstr "የጦር መሣሪያ ልቀቅ"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3896,7 +3913,7 @@ msgstr "ጨዋታ ይለቀቅ?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "የጎን አሞሌን መጠን ቀይር"
 
 #: src/components/SettingsDialog.tsx
 msgid "Resolution"
@@ -3934,14 +3951,6 @@ msgstr "መዳረሻን ሻር"
 msgid "Revoke RSS access?"
 msgstr "የRSS መዳረሻ ይሻር?"
 
-#: src/components/GameCanvas.tsx
-msgid "right"
-msgstr "ቀኝ"
-
-#: src/components/GameCanvas.tsx
-msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "የቀኝ ሞተር በዝቅተኛ ጋዝ: ENG CRANK L፣ በ15% N2 የግራ ስሮትል ወደ IDLE"
-
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
@@ -3951,10 +3960,6 @@ msgstr "የቀኝ ክንፍ"
 msgid "Right wingtip"
 msgstr "የቀኝ ክንፍ ጫፍ"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "ማንከባለል"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "ሮል"
@@ -3962,14 +3967,6 @@ msgstr "ሮል"
 #: src/components/SettingsDialog.tsx
 msgid "Roll left"
 msgstr "ሮል ወደ ግራ"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "ወደ ዳውንዊንድ ቀጥ በል: {heading}፣ ከመርከቧ ጎን 1NM"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "ወደ ዳውንዊንድ ቀጥ በል: {heading}፣ 800'፣ ከማኮብኮቢያው ጎን 1 NM"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3994,7 +3991,7 @@ msgid "RSS feed"
 msgstr "RSS ፊድ"
 
 #: src/components/GameCanvas.tsx
-msgid "RUN UP ENGINE"
+msgid "Run up engine"
 msgstr "ሙሉ ኃይል"
 
 #: src/components/MissionSetup.tsx
@@ -4019,9 +4016,9 @@ msgstr "ቅዳሜ"
 msgid "Save"
 msgstr "ያስቀምጡ"
 
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "የባሕር ጠለል"
+#: src/components/GameCanvas.tsx
+msgid "say needles"
+msgstr "መርፌዎቹን ንገር"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4073,7 +4070,7 @@ msgid "Searching..."
 msgstr "በመፈለግ ላይ..."
 
 #: src/components/GameCanvas.tsx
-msgid "SEAT SAFE"
+msgid "Seat safe"
 msgstr "መቀመጫው ደህንነቱ የተጠበቀ ነው"
 
 #: src/components/SettingsDialog.tsx
@@ -4100,6 +4097,10 @@ msgstr "መዳረሻ ለመስጠት ተጠቃሚ፣ ቡድን ወይም ሌላ 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select access rule"
 msgstr "የመዳረሻ ደንብ ይምረጡ"
+
+#: src/components/SettingsDialog.tsx
+msgid "Select air-to-ground weapon"
+msgstr "ከአየር ወደ ምድር መሣሪያ መምረጥ"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select group"
@@ -4201,7 +4202,7 @@ msgid "Server shut down"
 msgstr "አገልጋዩ ጠፍቷል"
 
 #: src/components/GameCanvas.tsx
-msgid "SESSION ENDED"
+msgid "Session ended"
 msgstr "ክፍለ ጊዜው አብቅቷል"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
@@ -4226,6 +4227,21 @@ msgstr "መነሻ እና መድረሻ ያዘጋጁ"
 msgid "Settings"
 msgstr "ቅንብሮች"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "ሰመጠ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "ትንሽ ሰመጠ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "በጣም ሰመጠ"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "ጥላዎች"
@@ -4237,8 +4253,8 @@ msgid "Share"
 msgstr "አጋራ"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "መርከቧ ጎን ለጎን: 27-30° አዘንብል፣ በ200-300 FPM መውረድ ጀምር"
+msgid "Shot down"
+msgstr "ተመትቶ ወደቀ"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4278,7 +4294,7 @@ msgid "Silence gear tone"
 msgstr "የማረፊያ መሣሪያ ድምፅ አጥፋ"
 
 #: src/components/GameCanvas.tsx
-msgid "SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}"
+msgid "Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}"
 msgstr "ነጠላ ቡድን BRAA {bearing}/{range}፣ {altitude} ሺህ፣ {aspect}"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
@@ -4286,7 +4302,7 @@ msgstr "ነጠላ ቡድን BRAA {bearing}/{range}፣ {altitude} ሺህ፣ {aspe
 msgid "Single line of text only"
 msgstr "የአንድ መስመር ጽሁፍ ብቻ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "በአንድ ሞተር የተሻለ መውጣት (Vyse፣ አፍተርበርነር)"
 
@@ -4294,6 +4310,11 @@ msgstr "በአንድ ሞተር የተሻለ መውጣት (Vyse፣ አፍተር�
 msgctxt "colour"
 msgid "Slate"
 msgstr "ሰሌዳ ግራጫ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "ቀርፋፋ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4307,10 +4328,6 @@ msgstr "ወደ {rate} ቀንሷል"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
 msgstr "ትንሽ"
-
-#: src/components/GameCanvas.tsx
-msgid "Some bound controls are not on this stick: check Settings, Joystick"
-msgstr "አንዳንድ የተመደቡ መቆጣጠሪያዎች በዚህ ዘንግ ላይ የሉም፦ ቅንብሮች፣ ጆይስቲክ ይመልከቱ"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Sort"
@@ -4332,10 +4349,6 @@ msgstr "ሰፊ"
 msgid "SPD BK"
 msgstr "አ.ብ"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "የአየር ብሬክ"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4345,29 +4358,30 @@ msgstr "የአየር ብሬክ"
 msgid "Speed up time"
 msgstr "ጊዜን አፋጥን"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "ፍጥነቶች በ KCAS፣ ከቀላል (ዝቅተኛ ነዳጅ፣ ያለ ውጫዊ ጭነት) እስከ ከባድ (ከፍተኛ አጠቃላይ ክብደት) ባለው ክልል። መረጃው በጨዋታ ውስጥ በሙከራ የተገኘ ነው። ከእውነተኛው አውሮፕላን የሚለዩ ማናቸውም ልዩነቶች የሲሙሌተሩን የበረራ ሞዴል ስህተቶች ያንጸባርቃሉ።"
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "ፍጥነቶች በ KCAS። መረጃው በጨዋታ ውስጥ በሙከራ የተገኘ ነው። ከእውነተኛው አውሮፕላን የሚለዩ ማናቸውም ልዩነቶች የሲሙሌተሩን የበረራ ሞዴል ስህተቶች ያንጸባርቃሉ።"
+
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "Spent"
+msgstr "ያለቀ"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "ይከፋፍሉ"
 
 #: src/components/GameCanvas.tsx
-msgid "SPREAD WINGS"
+msgid "Spread wings"
 msgstr "ክንፎችን ዘርጋ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "ስቶል፣ ንጹህ (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "ስቶል፣ የማረፊያ አቀማመጥ (Vs0)"
-
-#: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "የመርከቧ ቀኝ ጎን: 800' ያዝ; የመርከቧን አፍንጫ ካለፍክ በኋላ ብሬክ ጀምር"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4377,11 +4391,11 @@ msgstr "ጀምር"
 msgid "Start the discussion by adding the first comment."
 msgstr "የመጀመሪያውን አስተያየት በማከል ውይይቱን ይጀምሩ።"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "እጅግ ዳገታማ መውጣት (Vx፣ 100% ግፊት)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "እጅግ ዳገታማ መውጣት (Vx፣ አፍተርበርነር)"
 
@@ -4425,6 +4439,10 @@ msgstr "እሁድ"
 msgid "Superhuman"
 msgstr "ከሰው በላይ"
 
+#: src/components/GameCanvas.tsx
+msgid "switch approach, button {button}"
+msgstr "ወደ አቀራረብ ቀይር፣ ቻናል {button}"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
 msgstr "ወደ ዕይታ 1-9 ቀይር"
@@ -4444,7 +4462,7 @@ msgid "Systems"
 msgstr "ሥርዓቶች"
 
 #: src/components/GameCanvas.tsx
-msgid "TACTICAL MAP"
+msgid "Tactical map"
 msgstr "ስልታዊ ካርታ"
 
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -4465,12 +4483,8 @@ msgid "Takeoff and landing"
 msgstr "መነሳት እና ማረፍ"
 
 #: src/components/GameCanvas.tsx
-msgid "TALLY"
+msgid "Tally"
 msgstr "ጠላት አየሁ"
-
-#: src/components/MissionSetup.tsx
-msgid "Task"
-msgstr "ተግባር"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -4478,11 +4492,8 @@ msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
-msgid "Team"
-msgstr "ቡድን"
-
 #: src/components/GameCanvas.tsx
-msgid "TEAM"
+msgid "Team"
 msgstr "ቡድን"
 
 #: src/components/MatchLog.tsx
@@ -4521,14 +4532,6 @@ msgstr "መላክ አልተቻለም። ፋይሎቹ በጣም ትልቅ ሊሆ�
 msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "ለመስቀል በጣም ትልቅ ነበር። ፋይሎችን ያስወግዱ ወይም ያሳንሱ እና እንደገና ይሞክሩ።"
 
-#: src/components/GameCanvas.tsx
-msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "45ው: 325-375'፣ ወደ ግሩቭ ተንከባለል፣ {heading}፣ ኳሱን በኃይል አብር"
-
-#: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "90ው: 450'፣ 500 FPM"
-
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
 msgstr "ካሜራው አስቀድሞ በጥቅም ላይ ነው"
@@ -4536,6 +4539,14 @@ msgstr "ካሜራው አስቀድሞ በጥቅም ላይ ነው"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "የካሜራ ጥያቄው መልስ አላገኘም"
+
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "ማውረዱ ቆሟል"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "የበረራ ሞዴሉ አልጀመረም፦ {detail}"
 
 #: src/routes/index.tsx
 #: src/routes/log.tsx
@@ -4602,10 +4613,6 @@ msgstr "ይህ ማሽን ለስላሳ በረራ በጣም ቀርፋፋ ሊሆን
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "ይህ ጨዋታውን እና ውይይቱን በቋሚነት ይሰርዛል። ይህ ወደኋላ ሊመለስ አይችልም።"
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "ፍጥነት"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "ስሮትል"
@@ -4622,13 +4629,9 @@ msgstr "ስሮትል ጨምር"
 msgid "Thursday"
 msgstr "ሐሙስ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "እጅግ ጠባብ ቀጣይ የመታጠፍ ፍጥነት"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "ጊዜ"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4678,16 +4681,13 @@ msgid "Too many requests to the world server"
 msgstr "ወደ ዓለም አገልጋዩ በጣም ብዙ ጥያቄዎች"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "ምርጥ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "ላይኛው ደረጃ"
-
-#: src/components/GameCanvas.tsx
-msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "ጎማ መንካት: ጋዝ ዝቅተኛ; በ10° አፍንጫ ወደ ላይ በአየር ግጭት ቀንስ፣ በ100 ኖት አፍንጫውን አውርድ፣ ብሬክ አድርግ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4698,16 +4698,8 @@ msgid "Travelling"
 msgstr "በጉዞ ላይ"
 
 #: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "ትሪም"
-
-#: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
 msgstr "ትሪም {pitch} {roll}"
-
-#: src/components/GameCanvas.tsx
-msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "ከHUD አጠገብ ያለው ብርቱካናማ መብራት እንዲበራ ትሪም አድርግ (8.1° AOA)፣ ለከፍታ ኃይል ተጠቀም"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4861,10 +4853,6 @@ msgstr "ይስቀሉ"
 msgid "Upload progress"
 msgstr "የመስቀል ሂደት"
 
-#: src/components/MissionSetup.tsx
-msgid "USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY"
-msgstr "አሜሪካ · ሃዋይ · ሚድዌይ ደሴት · ሄንደርሰን ፊልድ · MDY · PMDY"
-
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Use your passkey"
 msgstr "ፓስኪዎን ይጠቀሙ"
@@ -4896,9 +4884,29 @@ msgstr "ያረጋግጡ"
 msgid "Verify email address"
 msgstr "የኢሜይል አድራሻ ያረጋግጡ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "ቀጥ ያለ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "በጣም ፈጣን"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "በጣም ከፍ ያለ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "በጣም ዝቅ ያለ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "በጣም ቀርፋፋ"
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
@@ -4930,10 +4938,6 @@ msgstr "የእቃ ዝርዝሮችን ይመልከቱ እና ያርትዑ"
 msgid "View controls"
 msgstr "የእይታ መቆጣጠሪያዎች"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "እይታዎች"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -4948,17 +4952,13 @@ msgid "Volumes"
 msgstr "የድምፅ መጠኖች"
 
 #: src/components/GameCanvas.tsx
-msgid "WAITING FOR OPPONENT"
+msgid "Waiting for opponent"
 msgstr "ተቃዋሚ በመጠበቅ ላይ"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "ተከታተል"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "ቦት ሲበር ይመልከቱ"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"
@@ -4970,25 +4970,18 @@ msgstr "የተመለከቱ ብቻ"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "WAVE OFF"
+msgid "Wave off"
 msgstr "ጎ አራውንድ"
 
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "ዌቭ-ኦፍ: ሙሉ ኃይል፣ የአየር ብሬክ አስገባ፣ ክንፎች ቀጥ፣ ወደ 1200' ውጣ፣ {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "ዌቭ-ኦፍ: ሙሉ ኃይል፣ የአየር ብሬክ አስገባ፣ ክንፎች ቀጥ፣ ውጣ፣ {heading}"
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "ወለሉ ክፍት ስላልነበረ ማረፊያው እንዲቋረጥ ታዘዘ"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "የማረጋገጫ ኮድ ወደ <0>{0}</0> ልከናል። የኢሜይል አድራሻዎን ለማረጋገጥ ኮዱን ከታች ያስገቡ።"
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "መሣሪያ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -4997,10 +4990,6 @@ msgstr "የመሣሪያ ምርጫ ኮፍያ"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "የመሣሪያ እይታ"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "የመሣሪያ እይታ አማራጮች"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -5042,11 +5031,11 @@ msgid "WINGS"
 msgstr "ክንፎች"
 
 #: src/components/GameCanvas.tsx
-msgid "WINGS LOCKED"
+msgid "Wings locked"
 msgstr "ክንፎች ተቆልፈዋል"
 
 #: src/components/GameCanvas.tsx
-msgid "WINS"
+msgid "wins"
 msgstr "አሸንፏል"
 
 #: src/components/MatchLog.tsx
@@ -5062,10 +5051,6 @@ msgstr "የዓለም አገልጋይ"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "የዓለም አገልጋይ ሊደረስበት አልተቻለም"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "ማወዛወዝ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
@@ -5088,7 +5073,7 @@ msgid "Yes"
 msgstr "አዎ"
 
 #: src/components/GameCanvas.tsx
-msgid "YOU"
+msgid "You"
 msgstr "አንተ"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx

@@ -160,8 +160,9 @@ describe('the viewer', () => {
 })
 
 // The F/A-18C's drives that move nothing of their own: the loadout shows and
-// hides the stores (the viewer's Stores button), so the cycle leaves them alone.
-const STILL = new Set(['stores'])
+// hides the stores (the viewer's Stores button), and the BRU-32s' braces close
+// on the store it hangs, so the cycle leaves them alone.
+const STILL = new Set(['stores', 'braces.2', 'braces.3', 'braces.7', 'braces.8'])
 
 describe('the F/A-18C', () => {
   const joints = (fa18c_points as unknown as { joints: Record<string, { drive?: string; keys?: number[][] }> }).joints

@@ -18,6 +18,11 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Лутфан пайвасти интернети худро санҷед ва аз нав кӯшиш кунед."
 
+#: src/components/MissionSetup.tsx
+msgctxt "bomb label"
+msgid "({weight}, {guidance})"
+msgstr "({weight}, {guidance})"
+
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(таҳриршуда)"
@@ -134,6 +139,10 @@ msgstr "{0} дар {1} буд, ки ҳоло пайваст нестанд."
 msgid "{0} was on {1}, which is now unbound."
 msgstr "{0} дар {1} буд, ки ҳоло пайваст нест."
 
+#: src/components/Reference.tsx
+msgid "{altitude} AMSL"
+msgstr "{altitude} AMSL"
+
 #: src/components/SettingsDialog.tsx
 msgid "{axisCount, plural, one {# axis} other {# axes}}"
 msgstr "{axisCount, plural, one {# меҳвар} other {# меҳварҳо}}"
@@ -176,6 +185,14 @@ msgstr "{key} барои пӯшидан"
 #: src/components/GameCanvas.tsx
 msgid "{killer} destroyed {victim}"
 msgstr "{killer} {victim}-ро нобуд кард"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
 
 #: src/components/Multiplayer.tsx
 msgid "{name}'s match"
@@ -227,50 +244,26 @@ msgid "{victim} crashed"
 msgstr "{victim} суқут кард"
 
 #: src/components/GameCanvas.tsx
-msgid "<0>{back}</0> to pull back"
-msgstr "<0>{back}</0> барои ақиб рафтан"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{closer}</0> to move closer"
-msgstr "<0>{closer}</0> барои наздик шудан"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>{tilt}</0> to tilt"
-msgstr "<0>{tilt}</0> барои хам кардан"
-
-#: src/components/GameCanvas.tsx
-msgid "<0>Drag</0> or <1>{orbit}</1> to orbit"
-msgstr "<0>Кашед</0> ё <1>{orbit}</1> барои давр задан"
+msgid "{victim} was destroyed by their own weapon"
+msgstr "{victim} бо силоҳи худ нобуд шуд"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "1 WIRE"
-msgstr "ТРОС 1"
+msgid "1 wire"
+msgstr "трос 1"
 
 #: src/components/GameCanvas.tsx
 msgid "1% low"
 msgstr "1% ҳадди ақал"
-
-#: src/components/GameCanvas.tsx
-msgid "10NM: gear, full flaps, hook, on-speed 8.1° AOA by 6 NM, final bearing {heading}"
-msgstr "10NM: шассӣ, закрилкаҳо пурра, чангак, то 6 NM суръати наздикшавӣ 8.1° AOA, самти ниҳоӣ {heading}"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "12 hours"
 msgstr "12 соат"
 
 #: src/components/GameCanvas.tsx
-msgid "140 knots: rotate to 8° nose up"
-msgstr "140 гиреҳ: биниро ба 8° боло бардор"
-
-#: src/components/MissionSetup.tsx
-msgid "15,000 AMSL"
-msgstr "15,000 AMSL"
-
-#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "2 WIRE"
-msgstr "ТРОС 2"
+msgid "2 wire"
+msgstr "трос 2"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "24 hours"
@@ -278,24 +271,36 @@ msgstr "24 соат"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "3 WIRE"
-msgstr "ТРОС 3"
-
-#: src/components/MissionSetup.tsx
-msgid "30,000 AMSL"
-msgstr "30,000 AMSL"
+msgid "3 wire"
+msgstr "трос 3"
 
 #: src/components/GameCanvas.tsx
-msgid "7 miles: climb on course"
-msgstr "7 мил: дар самт боло рав"
+msgid "¾ mile, call the ball"
+msgstr "¾ мил, тӯбро эълон кун"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little fast"
+msgstr "Каме тез"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little high"
+msgstr "Каме баланд"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little low"
+msgstr "Каме паст"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "A little slow"
+msgstr "Каме суст"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "A recording is already in progress."
 msgstr "Сабт аллакай идома дорад."
-
-#: src/components/GameCanvas.tsx
-msgid "Abeam numbers, 600': bank 27-30°, start down at 200-300 FPM"
-msgstr "Дар баробари рақамҳои хатти парвоз, 600': каҷии 27-30°, фуруд омаданро бо 200-300 FPM оғоз кун"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
@@ -408,6 +413,11 @@ msgstr "Форсаж"
 msgid "AI"
 msgstr "AI"
 
+#: src/components/Multiplayer.tsx
+#: src/components/Multiplayer.tsx
+msgid "Air-to-ground"
+msgstr "Ҳаво-замин"
+
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Модели ҳавопаймо <0>“F/A-18C Hornet”</0> аз ҷониби <1>CreadorDeMu</1> (Sketchfab), таҳти иҷозатномаи <2>CC BY 4.0</2>. Тағйир дода шуд: самт ва андоза иваз карда шуданд, маълумоти текстураи истифоданашуда нест карда шуд, овезаҳои беруна ба файли алоҳида ҷудо карда шуданд, як меши ғилоф бо нусхаи оинавӣ иваз карда шуд."
@@ -486,17 +496,17 @@ msgstr "Ҳар касе ки ворид шудааст"
 msgid "Anything subscribed to this feed will stop receiving it. You can copy a new URL afterwards."
 msgstr "Ҳама чизе, ки ба ин ҷараён обуна шудааст, гирифтани онро қатъ мекунад. Пас аз он шумо метавонед URL-и навро нусха бардоред."
 
+#: src/components/GameCanvas.tsx
+msgid "Approach button {button}, altimeter {altimeter}"
+msgstr "Тугмаи наздикшавӣ {button}, баландисанҷ {altimeter}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Approach power (ATC)"
 msgstr "Қувваи наздикшавӣ (ATC)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Approach, on-speed (Vapp)"
 msgstr "Наздикшавӣ, дар суръати дуруст (Vapp)"
-
-#: src/components/GameCanvas.tsx
-msgid "APU READY: ENG CRANK R, right throttle to IDLE at 15% N2"
-msgstr "APU READY: ENG CRANK R, дар 15% N2 гази рост ба IDLE"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -542,6 +552,16 @@ msgstr "асимметрия"
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Дар баҳр"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the ramp"
+msgstr "Болои қисми ақиби киштӣ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "At the start"
+msgstr "Дар оғоз"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Attach comment files"
@@ -596,10 +616,6 @@ msgstr "5 сония ба қафо"
 msgid "Back to home"
 msgstr "Бозгашт ба саҳифаи асосӣ"
 
-#: src/components/GameCanvas.tsx
-msgid "Ball call: answer, fly ball to touchdown"
-msgstr "Даъвати тӯб: ҷавоб деҳ, то расидан тӯбро пеш бар"
-
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Ҳавопаймои душман"
@@ -619,38 +635,22 @@ msgstr "Баннер навсозӣ шуд"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "BEAM"
-msgstr "АЗ ПАҲЛӮ"
+msgid "beam"
+msgstr "аз паҳлӯ"
 
-#: src/components/GameCanvas.tsx
-msgid "BELOW 250 — GEAR AND FLAPS"
-msgstr "ПОЁНТАР АЗ 250 — ШАССИ ВА БОЛҲО"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps, hook, descend to 600', slow to on-speed"
-msgstr "Поёнтар аз 250 гиреҳ: шассӣ, закрилкаҳо пурра, чангак, то 600' фуруд ой, то суръати наздикшавӣ суст кун"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 250 knots: gear, full flaps; descend to 600', slow to on-speed"
-msgstr "Поёнтар аз 250 гиреҳ: шассӣ, закрилкаҳо пурра; то 600' фуруд ой, то суръати наздикшавӣ суст кун"
-
-#: src/components/GameCanvas.tsx
-msgid "Below 5000': keep FPM less than altitude"
-msgstr "Поёнтар аз 5000': FPM-ро аз баландӣ камтар нигоҳ дор"
-
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
 msgstr "Беҳтарин авҷгирӣ (Vy, 100% рониш)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best climb (Vy, afterburner)"
 msgstr "Беҳтарин авҷгирӣ (Vy, форсаж)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best glide (engines out)"
 msgstr "Беҳтарин лағжиш (муҳаррикҳо хомӯш)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Best sustained turn speed"
 msgstr "Суръати беҳтарин гардиши устувор"
 
@@ -705,8 +705,8 @@ msgid "Blue"
 msgstr "Кабуд"
 
 #: src/components/GameCanvas.tsx
-msgid "BLUE {score}"
-msgstr "КАБУД {score}"
+msgid "Blue {score}"
+msgstr "Кабуд {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Blue bots"
@@ -722,17 +722,17 @@ msgid "Boarding rate"
 msgstr "Ҳиссаи фурудҳо ба киштӣ"
 
 #: src/components/GameCanvas.tsx
+msgid "Bogey dope"
+msgstr "Мавқеи душман"
+
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "BOLTER"
-msgstr "БОЛТЕР"
+msgid "Bolter"
+msgstr "Болтер"
 
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 1200', turn downwind, {heading}"
-msgstr "Болтер: қуввати пурра, тормозҳои ҳавоӣ дарун, чангак поён, то 1200' боло рав, ба даунвинд гард, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Bolter: full power, boards in, hook down, climb to 600', turn downwind, {heading}"
-msgstr "Болтер: қуввати пурра, тормозҳои ҳавоӣ дарун, чангак поён, то 600' боло рав, ба даунвинд гард, {heading}"
+#: src/components/MissionSetup.tsx
+msgid "Bombs"
+msgstr "Бомбаҳо"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -748,24 +748,12 @@ msgid "Bots"
 msgstr "Ботҳо"
 
 #: src/components/GameCanvas.tsx
-msgid "brakes"
-msgstr "тормозҳо"
+msgid "Break left"
+msgstr "Тез ба чап"
 
 #: src/components/GameCanvas.tsx
-msgid "BREAK LEFT"
-msgstr "ТЕЗ БА ЧАП"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK RIGHT"
-msgstr "ТЕЗ БА РОСТ"
-
-#: src/components/GameCanvas.tsx
-msgid "BREAK WHEN READY"
-msgstr "ҲАНГОМИ ОМОДА ГАРДИШ"
-
-#: src/components/GameCanvas.tsx
-msgid "Break: level turn, throttle idle, boards out, pull 1 g per 100 knots"
-msgstr "Брейк: гардиши уфуқӣ, газ ба ҳадди ақал, тормозҳои ҳавоӣ берун, дар ҳар 100 гиреҳ 1 g каш"
+msgid "Break right"
+msgstr "Тез ба рост"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
@@ -775,6 +763,11 @@ msgstr "Огоҳиномаҳои браузер"
 #: src/components/SettingsDialog.tsx
 msgid "Button {i}"
 msgstr "Тугмаи {i}"
+
+#: src/components/SettingsDialog.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Button {i} hold"
+msgstr "Тугмаи {i}, нигоҳ доштан"
 
 #: src/components/SettingsDialog.tsx
 msgid "Button mappings"
@@ -791,10 +784,6 @@ msgstr "Қулф кардан / озод кардан"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Calendar server"
 msgstr "Сервери тақвим"
-
-#: src/components/GameCanvas.tsx
-msgid "CALL THE BALL"
-msgstr "ТӮБРО ЭЪЛОН КУН"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -864,8 +853,8 @@ msgid "CANOPY"
 msgstr "ФОНУС"
 
 #: src/components/GameCanvas.tsx
-msgid "CANOPY LOCKED"
-msgstr "ФОНУС ҚУЛФ"
+msgid "Canopy locked"
+msgstr "Фонус қулф"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
@@ -877,24 +866,24 @@ msgid "Case I (day)"
 msgstr "Ҳолат I (рӯз)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case I: fly up wake, {heading}, 800', 350 knots"
-msgstr "Case I: аз болои изи киштӣ парвоз кун, {heading}, 800', 350 гиреҳ"
+msgid "Case I, BRC {brc}, altimeter {altimeter}"
+msgstr "Ҳолат I, BRC {brc}, баландисанҷ {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Ҳолат II (обу ҳаво)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case II: on final, {heading}, 1200', gear, flaps down, on-speed 8.1° AOA, 140 knots"
-msgstr "Case II: дар хатти ниҳоӣ, {heading}, 1200', шассӣ, закрилкаҳо поён, суръати наздикшавӣ 8.1° AOA, 140 гиреҳ"
+msgid "Case II, BRC {brc}, altimeter {altimeter}"
+msgstr "Ҳолат II, BRC {brc}, баландисанҷ {altimeter}"
 
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Ҳолат III (шаб)"
 
 #: src/components/GameCanvas.tsx
-msgid "Case III: marshal 6000', 250 knots, final bearing {heading}, commence at zero"
-msgstr "Case III: интизорӣ 6000', 250 гиреҳ, самти ниҳоӣ {heading}, дар сифр оғоз кун"
+msgid "Case III recovery, CV-1 approach"
+msgstr "Фуруд дар ҳолати III, наздикшавии CV-1"
 
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
@@ -943,14 +932,6 @@ msgstr "Такрори тағйирёфта"
 msgid "Chase view"
 msgstr "Намои таъқиб"
 
-#: src/components/GameCanvas.tsx
-msgid "Chase view:"
-msgstr "Намои таъқиб:"
-
-#: src/components/GameCanvas.tsx
-msgid "chat"
-msgstr "чат"
-
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -970,6 +951,10 @@ msgstr "Читҳо"
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
 msgstr "Парчаминтихоб"
+
+#: src/components/GameCanvas.tsx
+msgid "Checking in, state {state}"
+msgstr "Дар алоқа, сӯзишворӣ {state}"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checklist"
@@ -1021,14 +1006,6 @@ msgstr "Осмони соф"
 msgid "Clear search"
 msgstr "Тоза кардани ҷустуҷӯ"
 
-#: src/components/GameCanvas.tsx
-msgid "Clearing turn {side}, then parallel {heading} at 500', 300 knots to 7 miles"
-msgstr "Гардиши озодкунӣ {side}, сипас параллел ба {heading} дар 500', 300 гиреҳ то 7 мил"
-
-#: src/components/GameCanvas.tsx
-msgid "Climb out: runway heading {heading}, 350 knots"
-msgstr "Боло рафтан: самти хатти парвоз {heading}, 350 гиреҳ"
-
 #: ../../../lib/web/src/components/ui/dialog.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
@@ -1074,10 +1051,6 @@ msgstr "Имконоти намои кабина"
 msgid "Cold and dark"
 msgstr "Пурра хомӯш"
 
-#: src/components/GameCanvas.tsx
-msgid "Cold start: BATT switch ON, then APU switch ON"
-msgstr "Оғози сард: калиди BATT ба ON, сипас калиди APU ба ON"
-
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/comment-tree-layout.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -1094,16 +1067,16 @@ msgid "Collapse sidebar"
 msgstr "Ҷамъ кардани панели канорӣ"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED"
-msgstr "БАРХӮРД"
+msgid "Collided"
+msgstr "Бархӯрд"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH {callsign}"
-msgstr "БАРХӮРД БО {callsign}"
+msgid "Collided with {callsign}"
+msgstr "Бархӯрд бо {callsign}"
 
 #: src/components/GameCanvas.tsx
-msgid "COLLIDED WITH A WRECK"
-msgstr "БАРХӮРД БО ПОРАҲО"
+msgid "Collided with a wreck"
+msgstr "Бархӯрд бо пораҳо"
 
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
@@ -1127,12 +1100,8 @@ msgid "Command Palette"
 msgstr "Палитраи фармонҳо"
 
 #: src/components/GameCanvas.tsx
-msgid "COMMENCING"
-msgstr "САР МЕКУНАМ"
-
-#: src/components/GameCanvas.tsx
-msgid "Commencing: inbound {heading}, 250 knots, 4000 FPM down to 5000' platform"
-msgstr "Оғоз: воридшавӣ {heading}, 250 гиреҳ, 4000 FPM то платформаи 5000' фуруд ой"
+msgid "Commencing, {altimeter}, state {state}"
+msgstr "Сар мекунам, {altimeter}, сӯзишворӣ {state}"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Comment actions"
@@ -1191,8 +1160,8 @@ msgid "Connecting…"
 msgstr "Пайвастшавӣ…"
 
 #: src/components/GameCanvas.tsx
-msgid "CONNECTION FAILED"
-msgstr "ПАЙВАСТШАВӢ НОКОМ ШУД"
+msgid "Connection failed"
+msgstr "Пайвастшавӣ ноком шуд"
 
 #: ../../../lib/web/src/lib/handle-server-error.ts
 msgid "Content not found."
@@ -1240,7 +1209,7 @@ msgstr "Ба буфер нусхабардорӣ шуд"
 msgid "Copy"
 msgstr "Нусхабардорӣ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Corner speed (best instant turn)"
 msgstr "Суръати кунҷӣ (беҳтарин гардиши фаврӣ)"
 
@@ -1273,6 +1242,14 @@ msgstr "Сабт захира карда нашуд"
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Паём фиристода нашуд"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the aircraft: {detail}"
+msgstr "Ҳавопайморо боргирӣ кардан нашуд: {detail}"
+
+#: src/components/Loading.tsx
+msgid "Couldn't download the carrier: {detail}"
+msgstr "Ҳавопаймобарро боргирӣ кардан нашуд: {detail}"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1311,12 +1288,9 @@ msgid "Course set right"
 msgstr "Танзими хати роҳ ба рост"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Crashed"
 msgstr "Суқут кард"
-
-#: src/components/GameCanvas.tsx
-msgid "CRASHED"
-msgstr "СУҚУТ КАРД"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -1330,10 +1304,6 @@ msgstr "Эҷод кардан"
 #: src/components/Multiplayer.tsx
 msgid "Create and fly"
 msgstr "Эҷод кунед ва парвоз кунед"
-
-#: src/components/MissionSetup.tsx
-msgid "Create flight"
-msgstr "Эҷоди парвоз"
 
 #: src/components/Multiplayer.tsx
 msgid "Create match"
@@ -1371,8 +1341,8 @@ msgstr "Танзимшаванда"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "CUT"
-msgstr "ХАТАРНОК"
+msgid "Cut"
+msgstr "Хатарнок"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -1408,12 +1378,16 @@ msgid "Deaths"
 msgstr "Маргҳо"
 
 #: src/components/GameCanvas.tsx
-msgid "DECK POSITION SAVED"
-msgstr "МАВҚЕИ ПАЛУБА ЗАХИРА ШУД"
+msgid "Deck position saved"
+msgstr "Мавқеи палуба захира шуд"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Decline"
 msgstr "Рад кардан"
+
+#: src/components/SettingsDialog.tsx
+msgid "Decrease radar range"
+msgstr "Кам кардани масофаи радар"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Default"
@@ -1526,16 +1500,21 @@ msgid "Designator up"
 msgstr "Таъинкунанда боло"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED"
-msgstr "НОБУД ШУД"
+msgid "Destroyed"
+msgstr "Нобуд шуд"
 
 #: src/components/GameCanvas.tsx
-msgid "DESTROYED BY {callsign}"
-msgstr "{callsign} НОБУД КАРД"
+msgid "Destroyed by {callsign}"
+msgstr "{callsign} нобуд кард"
 
 #: src/components/GameCanvas.tsx
 msgid "Destroyed by fire"
 msgstr "Дар оташ нобуд шуд"
+
+#: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
+msgid "Destroyed by your own weapon"
+msgstr "Бо силоҳи худат нобуд шудӣ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Detail"
@@ -1574,10 +1553,6 @@ msgstr "Мизбони дигари бозӣ"
 msgid "Directory"
 msgstr "Феҳрист"
 
-#: src/components/GameCanvas.tsx
-msgid "DIRTY UP"
-msgstr "ШАССИРО ФАРОРАД"
-
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: src/components/Feedback.tsx
 msgid "Discard"
@@ -1610,8 +1585,8 @@ msgid "Dispenser"
 msgstr "Партобкунак"
 
 #: src/components/GameCanvas.tsx
-msgid "DISPENSER OFF"
-msgstr "ПАРТОБКУНАК ХОМӮШ"
+msgid "Dispenser off"
+msgstr "Партобкунак хомӯш"
 
 #: src/components/SettingsDialog.tsx
 msgid "Display view"
@@ -1653,17 +1628,9 @@ msgid "Download failed"
 msgstr "Боргирӣ ноком шуд"
 
 #: src/components/GameCanvas.tsx
-msgid "DOWNWIND 600 FEET"
-msgstr "БО БОД 600 ФУТ"
-
-#: src/components/GameCanvas.tsx
-msgid "Downwind: level at 600', ship 1NM off wing"
-msgstr "Даунвинд: дар 600' уфуқӣ, киштӣ 1NM аз бол"
-
-#: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "DRAG"
-msgstr "ДУР МЕШАВАД"
+msgid "drag"
+msgstr "дур мешавад"
 
 #: src/components/Multiplayer.tsx
 msgid "Drone"
@@ -1691,8 +1658,8 @@ msgid "Dyslexia-friendly"
 msgstr "Барои дислексия мувофиқ"
 
 #: src/components/GameCanvas.tsx
-msgid "EARLY"
-msgstr "БАРВАҚТ"
+msgid "early"
+msgstr "барвақт"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
@@ -1746,12 +1713,9 @@ msgid "Eject"
 msgstr "Катапулта"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Ejected"
 msgstr "Катапулта шуд"
-
-#: src/components/GameCanvas.tsx
-msgid "EJECTED"
-msgstr "КАТАПУЛТА ШУД"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Email"
@@ -1761,13 +1725,13 @@ msgstr "Имейл"
 msgid "Email code"
 msgstr "Рамзи email"
 
-#: src/components/GameCanvas.tsx
-msgid "EMERG JETT"
-msgstr "ПАРТОФТАНИ ИЗТИРОРӢ"
-
 #: src/components/SettingsDialog.tsx
 msgid "Emergency gear extension"
 msgstr "Баровардани изтирории шасси"
+
+#: src/components/GameCanvas.tsx
+msgid "Emergency jettison"
+msgstr "Партофтани изтирорӣ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Emergency jettison (hold)"
@@ -1778,6 +1742,9 @@ msgid "empty"
 msgstr "холӣ"
 
 #: src/components/MissionSetup.tsx
+msgid "Empty dual pylon"
+msgstr "Пилони дугонаи холӣ"
+
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Пилони холӣ"
@@ -1796,8 +1763,8 @@ msgid "Ends before it starts"
 msgstr "Пеш аз оғоз ба анҷом мерасад"
 
 #: src/components/GameCanvas.tsx
-msgid "ENGAGED"
-msgstr "ҲУҶУМ МЕКУНАМ"
+msgid "Engaged"
+msgstr "Ҳуҷум мекунам"
 
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
@@ -1806,10 +1773,6 @@ msgstr "Задухӯрд"
 #: src/components/SettingsDialog.tsx
 msgid "Engine"
 msgstr "Муҳаррик"
-
-#: src/components/GameCanvas.tsx
-msgid "Engines at idle: INS knob to {mode} to align"
-msgstr "Муҳаррикҳо дар ҳадди ақал: тугмаи INS ба {mode} барои танзим"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
@@ -1824,24 +1787,24 @@ msgid "Every minute"
 msgstr "Ҳар дақиқа"
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Everyone"
 msgstr "Ҳама"
 
 #: src/components/GameCanvas.tsx
-msgid "EVERYONE"
-msgstr "ҲАМА"
-
-#: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit match"
 msgstr "Баромадан аз бозӣ"
 
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit mission"
 msgstr "Баромадан аз супориш"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/Loading.tsx
 msgid "Exit play"
 msgstr "Баромадан аз пахш"
 
@@ -1859,6 +1822,14 @@ msgstr "Ҳамаро васеъ кардан"
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 msgid "Expand sidebar"
 msgstr "Васеъ кардани панели канорӣ"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected approach time {time}"
+msgstr "Вақти наздикшавии интизорӣ {time}"
+
+#: src/components/GameCanvas.tsx
+msgid "Expected final bearing {bearing}, expected approach time {time}"
+msgstr "Самти ниҳоии интизорӣ {bearing}, вақти наздикшавии интизорӣ {time}"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -1889,7 +1860,7 @@ msgstr "URL-и берунӣ"
 msgid "Extra large"
 msgstr "Хеле калон"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "F/A-18C reference"
 msgstr "Истиноди F/A-18C"
 
@@ -2014,8 +1985,13 @@ msgstr "Боркунии замима ба анҷом нарасид"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "FAIR"
-msgstr "МИЁНА"
+msgid "Fair"
+msgstr "Миёна"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Fast"
+msgstr "Тез"
 
 #: src/components/GameCanvas.tsx
 msgid "FCS"
@@ -2027,8 +2003,8 @@ msgid "Feedback"
 msgstr "Фикру мулоҳиза"
 
 #: src/components/GameCanvas.tsx
-msgid "FIGHT'S ON"
-msgstr "ҶАНГ ОҒОЗ ШУД"
+msgid "Fight's on"
+msgstr "Ҷанг оғоз шуд"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2036,13 +2012,13 @@ msgstr "ҶАНГ ОҒОЗ ШУД"
 msgid "Files"
 msgstr "Файлҳо"
 
+#: src/components/GameCanvas.tsx
+msgid "final bearing {bearing}"
+msgstr "самти ниҳоӣ {bearing}"
+
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Ниҳоӣ, хати парвоз {end}"
-
-#: src/components/GameCanvas.tsx
-msgid "Final: runway heading {heading}, power for two red, two white on PAPI"
-msgstr "Ниҳоӣ: самти хатти парвоз {heading}, қувва барои ду сурх, ду сафед дар PAPI"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 msgid "Finish moving your account"
@@ -2051,10 +2027,6 @@ msgstr "Интиқоли ҳисобро анҷом диҳед"
 #: src/components/MatchLog.tsx
 msgid "Finished"
 msgstr "Тамом шуд"
-
-#: src/components/GameCanvas.tsx
-msgid "fire"
-msgstr "оташ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Fire weapon"
@@ -2070,16 +2042,8 @@ msgstr "АЛАНГА ХОМӮШ"
 
 #: src/components/GameCanvas.tsx
 msgctxt "aspect"
-msgid "FLANK"
-msgstr "ХАМИДА"
-
-#: src/components/GameCanvas.tsx
-msgid "flaps"
-msgstr "флапҳо"
-
-#: src/components/GameCanvas.tsx
-msgid "flares"
-msgstr "машъалҳо"
+msgid "flank"
+msgstr "хамида"
 
 #: src/components/MissionSetup.tsx
 msgid "Flares"
@@ -2102,12 +2066,8 @@ msgid "Flight"
 msgstr "Парвоз"
 
 #: src/components/GameCanvas.tsx
-msgid "FLIGHT CORE FAILED"
-msgstr "ЯДРОИ ПАРВОЗ АЗ КОР МОНД"
-
-#: src/components/SettingsDialog.tsx
-msgid "Flight hints"
-msgstr "Маслиҳатҳои парвоз"
+msgid "Flight core failed"
+msgstr "Ядрои парвоз аз кор монд"
 
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
@@ -2122,7 +2082,6 @@ msgid "Flown"
 msgstr "Парвоз шуд"
 
 #: src/components/MissionSetup.tsx
-#: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "Парвоз"
 
@@ -2131,8 +2090,24 @@ msgid "Fly again"
 msgstr "Боз парвоз кунед"
 
 #: src/components/GameCanvas.tsx
-msgid "Fly needles down: 1200' at 3NM, 800' at 2NM, 400' at 1NM"
-msgstr "Аз рӯи ақрабакҳо фуруд ой: 1200' дар 3NM, 800' дар 2NM, 400' дар 1NM"
+msgid "Fly down"
+msgstr "Поён"
+
+#: src/components/GameCanvas.tsx
+msgid "fly left"
+msgstr "чап"
+
+#: src/components/GameCanvas.tsx
+msgid "fly right"
+msgstr "рост"
+
+#: src/components/GameCanvas.tsx
+msgid "Fly up"
+msgstr "Боло"
+
+#: src/components/GameCanvas.tsx
+msgid "fly your needles"
+msgstr "аз рӯи ақрабакҳо парвоз кун"
 
 #: src/components/SettingsDialog.tsx
 msgid "Flypast view"
@@ -2153,6 +2128,7 @@ msgid "Framerate counter"
 msgstr "Ҳисобкунаки суръати кадрҳо"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
 msgstr "Парвози озод"
@@ -2209,9 +2185,9 @@ msgstr "Зонди сӯзишворӣ"
 msgid "Fuel tank"
 msgstr "Боки сӯзишворӣ"
 
-#: src/components/GameCanvas.tsx
-msgid "full afterburner"
-msgstr "форсажи пурра"
+#: src/components/MissionSetup.tsx
+msgid "Fuel tanks"
+msgstr "Бокҳои сӯзишворӣ"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2227,24 +2203,12 @@ msgid "Game"
 msgstr "Бозӣ"
 
 #: src/components/GameCanvas.tsx
-msgid "gear"
-msgstr "шасси"
-
-#: src/components/GameCanvas.tsx
 msgid "GEAR"
 msgstr "ШАССИ"
 
 #: src/components/SettingsDialog.tsx
 msgid "General"
 msgstr "Умумӣ"
-
-#: src/components/GameCanvas.tsx
-msgid "Glideslope alive: start down, 800' at 2NM, 400' at 1NM, 200' at ½NM"
-msgstr "Глиссада фаъол шуд: фуруд омаданро оғоз кун, 800' дар 2NM, 400' дар 1NM, 200' дар ½NM"
-
-#: src/components/GameCanvas.tsx
-msgid "Go around: full power, boards in, wings level, climb on {heading} to 600'"
-msgstr "Даври дуюм: қуввати пурра, тормозҳои ҳавоӣ дарун, болҳо уфуқӣ, дар самти {heading} то 600' боло рав"
 
 #: ../../../lib/web/src/features/errors/access-denied-error.tsx
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
@@ -2254,6 +2218,11 @@ msgstr "Бозгашт"
 #: src/components/Feedback.tsx
 msgid "Go to forum"
 msgstr "Ба форум гузаред"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb guidance"
+msgid "GPS"
+msgstr "GPS"
 
 #: src/components/MatchLog.tsx
 msgctxt "carrier landings"
@@ -2303,10 +2272,6 @@ msgstr "Танҳо тӯпҳо"
 msgid "Guns only"
 msgstr "Танҳо тӯпҳо"
 
-#: src/components/GameCanvas.tsx
-msgid "Hand off stick; press {key} to salute and launch"
-msgstr "Дастро аз даста бигир; барои салом ва партоб {key}-ро пахш кун"
-
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Суръатбахшии графикии сахтафзорӣ хомӯш аст — танзимоти браузер ё драйверҳои графикиро санҷед."
@@ -2323,6 +2288,18 @@ msgstr "Сар"
 msgid "Head tracking"
 msgstr "Пайгирии сар"
 
+#: src/components/GameCanvas.tsx
+msgid "Head tracking cancelled"
+msgstr "Пайгирии сар бекор карда шуд"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed"
+msgstr "Пайгирии сар ноком шуд"
+
+#: src/components/GameCanvas.tsx
+msgid "Head tracking failed: {error}"
+msgstr "Пайгирии сар ноком шуд: {error}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Heading set left"
 msgstr "Танзими самт ба чап"
@@ -2338,6 +2315,16 @@ msgstr "Рамзи шонздаҳӣ"
 #: src/components/SettingsDialog.tsx
 msgid "High"
 msgstr "Баланд"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "High"
+msgstr "Баланд"
+
+#: src/components/MissionSetup.tsx
+msgctxt "bomb tail"
+msgid "high drag"
+msgstr "муқовимати баланд"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
@@ -2357,10 +2344,6 @@ msgid "Home"
 msgstr "Хона"
 
 #: src/components/GameCanvas.tsx
-msgid "hook"
-msgstr "Қалмоқ"
-
-#: src/components/GameCanvas.tsx
 msgid "HOOK"
 msgstr "ЧАНГАК"
 
@@ -2369,17 +2352,13 @@ msgid "Hook bypass"
 msgstr "Гузариши чангак"
 
 #: src/components/GameCanvas.tsx
-msgid "Hooked up: run up to {power}, wipe out controls"
-msgstr "Васлшуда: то {power} баланд кун, ҳамаи идораҳоро пурра гардон"
+msgctxt "aspect"
+msgid "hot"
+msgstr "рӯ ба рӯ"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
 msgid "Hot"
 msgstr "Доғ"
-
-#: src/components/GameCanvas.tsx
-msgctxt "aspect"
-msgid "HOT"
-msgstr "РӮ БА РӮ"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD altitude source"
@@ -2388,10 +2367,6 @@ msgstr "Манбаи баландии HUD"
 #: src/components/SettingsDialog.tsx
 msgid "HUD declutter"
 msgstr "Соддакунии HUD"
-
-#: src/components/GameCanvas.tsx
-msgid "HUD needles: hold glideslope and centreline"
-msgstr "Ақрабакҳои HUD: глиссада ва хатти марказиро нигоҳ дор"
 
 #: src/components/SettingsDialog.tsx
 msgid "HUD view"
@@ -2424,17 +2399,32 @@ msgstr "Воридот"
 msgid "In air"
 msgstr "Дар ҳаво"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In close"
+msgstr "Наздики киштӣ"
+
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "Дар грув"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the middle"
+msgstr "Дар мобайн"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing segment"
+msgid "In the wires"
+msgstr "Дар симҳои боздоранда"
 
 #: ../../../lib/web/src/features/access/types.ts
 msgid "Including anonymous users"
 msgstr "Аз ҷумла корбарони номаълум"
 
-#: src/components/GameCanvas.tsx
-msgid "Initial: over runway, {heading}, 800', 350 knots"
-msgstr "Ибтидоӣ: аз болои хатти парвоз, {heading}, 800', 350 гиреҳ"
+#: src/components/SettingsDialog.tsx
+msgid "Increase radar range"
+msgstr "Зиёд кардани масофаи радар"
 
 #: ../../../lib/web/src/components/faceless-avatar.tsx
 msgid "Initials avatar"
@@ -2508,8 +2498,8 @@ msgid "Jettison tanks"
 msgstr "Бакҳоро партофтан"
 
 #: src/components/GameCanvas.tsx
-msgid "JETTISON: GEAR"
-msgstr "ПАРТОФТАН: ШАССИ"
+msgid "Jettison: gear"
+msgstr "Партофтан: шасси"
 
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2522,8 +2512,8 @@ msgid "Join server"
 msgstr "Ҳамроҳ шудан ба сервер"
 
 #: src/components/GameCanvas.tsx
-msgid "JOINED"
-msgstr "ҲАМРОҲ ШУД"
+msgid "joined"
+msgstr "ҳамроҳ шуд"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -2534,6 +2524,7 @@ msgstr "Дуэл"
 msgid "Joust — 1v1, first kill wins"
 msgstr "Дуэл — 1v1, кӣ аввал ҳарифро занад, ғолиб мешавад"
 
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
 msgstr "Дуэл зидди бот"
@@ -2563,8 +2554,8 @@ msgid "Keys"
 msgstr "Тугмаҳо"
 
 #: src/components/GameCanvas.tsx
-msgid "KILL"
-msgstr "КУШТОР"
+msgid "Kill"
+msgstr "Куштор"
 
 #: src/components/MatchLog.tsx
 msgid "Killed"
@@ -2601,16 +2592,12 @@ msgid "Large"
 msgstr "Калон"
 
 #: src/components/GameCanvas.tsx
-msgid "LATE"
-msgstr "ДЕР"
+msgid "late"
+msgstr "дер"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch (catapult)"
 msgstr "Партоб (катапулт)"
-
-#: src/components/GameCanvas.tsx
-msgid "launch / target"
-msgstr "партоб / ҳадаф"
 
 #: src/components/SettingsDialog.tsx
 msgid "Launch bar"
@@ -2626,15 +2613,11 @@ msgstr "Тарк кардани сервер"
 
 #: src/components/GameCanvas.tsx
 msgid "left"
-msgstr "чап"
+msgstr "баромад"
 
 #: src/components/MatchLog.tsx
 msgid "Left"
 msgstr "Баромад"
-
-#: src/components/GameCanvas.tsx
-msgid "LEFT"
-msgstr "БАРОМАД"
 
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
@@ -2653,17 +2636,9 @@ msgstr "Танҳо ҳарфҳо, рақамҳо, дефисҳо ва зерха�
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Танҳо ҳарфҳо, рақамҳо, фосилаҳо, дефисҳо ва хатҳои каҷ"
 
-#: src/components/GameCanvas.tsx
-msgid "LEVEL AT 1200, DIRTY UP"
-msgstr "ДАР 1200 ҲАМВОР, ЧАРХҲО ПОЁН"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Равшан"
-
-#: src/components/GameCanvas.tsx
-msgid "lights"
-msgstr "чароғҳо"
 
 #: src/components/SettingsDialog.tsx
 msgid "Lights"
@@ -2676,6 +2651,36 @@ msgstr "ЧАРОҒҲО"
 #: src/components/SettingsDialog.tsx
 msgid "Lights test"
 msgstr "Санҷиши чароғҳо"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little left"
+msgstr "Каме чаптар аз меҳвар"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up a little right"
+msgstr "Каме росттар аз меҳвар"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up left"
+msgstr "Чаптар аз меҳвар"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up right"
+msgstr "Росттар аз меҳвар"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well left"
+msgstr "Хеле чаптар аз меҳвар"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Lined up well right"
+msgstr "Хеле росттар аз меҳвар"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -2696,9 +2701,13 @@ msgstr "Бор кардани фарқҳо"
 msgid "Load more"
 msgstr "Бештар бор кунед"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING"
-msgstr "БОР КАРДА МЕШАВАД"
+#: src/components/Loading.tsx
+msgid "Loading"
+msgstr "Бор карда мешавад"
+
+#: src/components/Loading.tsx
+msgid "Loading {percent}%"
+msgstr "Бор карда мешавад {percent}%"
 
 #: src/components/LoadoutPreview.tsx
 msgid "Loading aircraft"
@@ -2708,10 +2717,6 @@ msgstr "Ҳавопаймо бор мешавад"
 msgid "Loading content…"
 msgstr "Боркунии муҳтаво…"
 
-#: src/components/GameCanvas.tsx
-msgid "LOADING FAILED"
-msgstr "БОРКУНӢ НОКОМ ШУД"
-
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item"
 msgstr "Ашё бор карда мешавад"
@@ -2719,6 +2724,10 @@ msgstr "Ашё бор карда мешавад"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Loading item details"
 msgstr "Тафсилоти ашё бор карда мешаванд"
+
+#: src/components/Multiplayer.tsx
+msgid "Loading your account…"
+msgstr "Боркунии ҳисоби шумо…"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 #: src/components/Feedback.tsx
@@ -2778,6 +2787,11 @@ msgstr "Нигоҳ ба боло"
 msgid "Low"
 msgstr "Паст"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Low"
+msgstr "Паст"
+
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2812,10 +2826,6 @@ msgstr "Идоракунии категорияҳо"
 msgid "Manual"
 msgstr "Дастӣ"
 
-#: src/components/GameCanvas.tsx
-msgid "map"
-msgstr "харита"
-
 #: src/components/SettingsDialog.tsx
 msgid "Map"
 msgstr "Харита"
@@ -2825,13 +2835,21 @@ msgstr "Харита"
 msgid "Mark all as read"
 msgstr "Аломатгузорӣ ҳамчун хондашуда"
 
+#: src/components/GameCanvas.tsx
+msgid "Marshal on the {radial}, {range}, angels {angels}"
+msgstr "Дар радиали {radial} интизор шав, {range}, {angels} ҳазор"
+
+#: src/components/GameCanvas.tsx
+msgid "Marshal, {radial} for {range}, angels {angels}, state {state}"
+msgstr "Marshal, радиали {radial} дар масофаи {range} мил, {angels} ҳазор, сӯзишворӣ {state}"
+
 #: src/components/SettingsDialog.tsx
 msgid "Master arm"
 msgstr "Калиди асосии силоҳ"
 
 #: src/components/GameCanvas.tsx
-msgid "MASTER ARM SAFE"
-msgstr "СИЛОҲ ДАР ҲОЛАТИ БЕХАТАР"
+msgid "Master arm safe"
+msgstr "Силоҳ дар ҳолати бехатар"
 
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -2870,10 +2888,6 @@ msgstr "Миёна"
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Members"
 msgstr "Аъзоҳо"
-
-#: src/components/GameCanvas.tsx
-msgid "menu"
-msgstr "меню"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
@@ -2928,21 +2942,21 @@ msgstr "Харитаи Атолли Мидвей — тасвирҳо дорои
 msgid "Midway Island"
 msgstr "Ҷазираи Мидвей"
 
-#: src/components/GameCanvas.tsx
-msgid "military power"
-msgstr "қуввати ҳарбӣ"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Minimum length"
 msgstr "Дарозии камтарин"
 
 #: src/components/GameCanvas.tsx
-msgid "MISSILE"
-msgstr "МУШАК"
+msgid "Missile"
+msgstr "Мушак"
 
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "Модели мушак <0>“AIM-120C AMRAAM”</0> аз <1>Pippa</1> (Sketchfab), таҳти иҷозатномаи <2>CC BY 4.0</2>. Тағйир дода шуд: миқёс, самт иваз ва барои насб марказонида шуд."
+
+#: src/components/MissionSetup.tsx
+msgid "Missiles"
+msgstr "Мушакҳо"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -2983,6 +2997,7 @@ msgid "More actions"
 msgstr "Амалҳои бештар"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Имконоти бештар"
 
@@ -3010,13 +3025,10 @@ msgstr "Ба {0} интиқол дода мешавад"
 msgid "Multiplayer needs WebTransport, which this browser does not support yet."
 msgstr "Реҷаи бисёрнафара WebTransport-ро талаб мекунад, ки ин браузер онро ҳоло дастгирӣ намекунад."
 
+#: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
 msgid "Mutual kill"
 msgstr "Куштори мутақобила"
-
-#: src/components/GameCanvas.tsx
-msgid "MUTUAL KILL"
-msgstr "КУШТОРИ МУТАҚОБИЛА"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
@@ -3047,6 +3059,10 @@ msgstr "БП"
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Network error"
 msgstr "Хатогии шабака"
+
+#: src/components/Reference.tsx
+msgid "Never exceed (Vne)"
+msgstr "Ҳеҷ гоҳ зиёд накунед (Vne)"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "New"
@@ -3122,6 +3138,11 @@ msgstr "Ҳанӯз парвоз нест"
 msgid "No games yet"
 msgstr "То ҳол ягон бозӣ нест"
 
+#: src/components/GameCanvas.tsx
+#: src/components/MatchLog.tsx
+msgid "No grade"
+msgstr "Бе баҳо"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "No groups available"
 msgstr "Ягон гурӯҳ дастрас нест"
@@ -3157,12 +3178,12 @@ msgid "No results found"
 msgstr "Натиҷае ёфт нашуд"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TANKS"
-msgstr "БАК НЕСТ"
+msgid "No tanks"
+msgstr "Бак нест"
 
 #: src/components/GameCanvas.tsx
-msgid "NO TARGET"
-msgstr "ҲАДАФ НЕСТ"
+msgid "No target"
+msgstr "Ҳадаф нест"
 
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "No time zone found."
@@ -3185,18 +3206,13 @@ msgid "No views"
 msgstr "Ягон намоиш нест"
 
 #: src/components/GameCanvas.tsx
-msgid "NO WEAPON IN FLIGHT"
-msgstr "ДАР ПАРВОЗ СИЛОҲ НЕСТ"
+msgid "No weapon in flight"
+msgstr "Дар парвоз силоҳ нест"
 
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
 msgstr "Сервери ҷаҳон нест."
-
-#: src/components/GameCanvas.tsx
-#: src/components/MatchLog.tsx
-msgid "NO-GRADE"
-msgstr "БЕ БАҲО"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
@@ -3295,10 +3311,6 @@ msgstr "Рақам"
 msgid "Ocean detail"
 msgstr "Тафсилоти уқёнус"
 
-#: src/components/GameCanvas.tsx
-msgid "Off the cat: hand off stick, let jet rotate 12° nose up"
-msgstr "Аз катапулта: дастро аз даста бигир, бигзор ҳавопаймо биниро 12° боло барад"
-
 #: src/components/ServerList.tsx
 msgid "offline"
 msgstr "офлайн"
@@ -3310,12 +3322,14 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/GameCanvas.tsx
-msgid "On catapult: extend launch bar to hook up"
-msgstr "Дар катапулт: барои васл шудан штангаи партобро фуроред"
+msgctxt "needle"
+msgid "on"
+msgstr "дар марказ"
 
 #: src/components/GameCanvas.tsx
-msgid "On runway: half flaps, run up to military power, brakes off"
-msgstr "Дар хатти парвоз: закрилкаҳо нисфӣ, то қуввати ҳарбӣ баланд кун, тормозҳо кушода"
+msgctxt "needle"
+msgid "On"
+msgstr "Дар марказ"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
@@ -3376,6 +3390,7 @@ msgid "Orange"
 msgstr "Норинҷӣ"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
+#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "Дигар"
 
@@ -3387,6 +3402,11 @@ msgstr "Дигар"
 #: src/components/SettingsDialog.tsx
 msgid "Override G limit"
 msgstr "Аз ҳадди G гузаштан"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Own wave-off"
+msgstr "Қатъи фуруд бо ташаббуси худ"
 
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
@@ -3462,8 +3482,8 @@ msgid "pilot"
 msgstr "халабон"
 
 #: src/components/GameCanvas.tsx
-msgid "PILOT DOWN"
-msgstr "ХАЛАБОН ҲАЛОК ШУД"
+msgid "Pilot down"
+msgstr "Халабон ҳалок шуд"
 
 #: src/components/GameCanvas.tsx
 msgid "Pilot killed"
@@ -3473,10 +3493,6 @@ msgstr "Халабон кушта шуд"
 msgctxt "colour"
 msgid "Pink"
 msgstr "Гулобӣ"
-
-#: src/components/GameCanvas.tsx
-msgid "pitch"
-msgstr "тангаж"
 
 #: src/components/SettingsDialog.tsx
 msgid "Pitch"
@@ -3491,12 +3507,8 @@ msgid "Pitch up"
 msgstr "Фароз ба боло"
 
 #: src/components/GameCanvas.tsx
-msgid "PLATFORM"
-msgstr "ПЛАТФОРМА"
-
-#: src/components/GameCanvas.tsx
-msgid "Platform: 2000 FPM, level at 1200'"
-msgstr "Платформа: 2000 FPM, дар 1200' уфуқӣ"
+msgid "Platform"
+msgstr "Платформа"
 
 #: src/components/GameCanvas.tsx
 #: src/components/GameCanvas.tsx
@@ -3537,14 +3549,6 @@ msgctxt "flight start"
 msgid "Position"
 msgstr "Мавқеъ"
 
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: gear up; flaps auto passing 250 knots"
-msgstr "Боло рафтани мусбат: шассӣ боло; ҳангоми гузаштан аз 250 гиреҳ закрилкаҳо авто"
-
-#: src/components/GameCanvas.tsx
-msgid "Positive rate: take stick, gear up, flaps auto"
-msgstr "Боло рафтани мусбат: дастаро бигир, шассӣ боло, закрилкаҳо авто"
-
 #: src/components/Feedback.tsx
 msgid "Post feedback"
 msgstr "Фикру мулоҳизаро интишор кардан"
@@ -3558,8 +3562,8 @@ msgid "Posts and comments"
 msgstr "Постҳо ва шарҳҳо"
 
 #: src/components/GameCanvas.tsx
-msgid "PRESS {key} TO LAUNCH"
-msgstr "БАРОИ ПАРВОЗ {key} ПАХШ КУНЕД"
+msgid "Press {key} to launch"
+msgstr "Барои парвоз {key} пахш кунед"
 
 #: src/components/SettingsDialog.tsx
 msgid "Press a key…"
@@ -3626,10 +3630,6 @@ msgid "Push notification"
 msgstr "Огоҳиномаи пуш"
 
 #: src/components/GameCanvas.tsx
-msgid "PUSH TIME"
-msgstr "ВАҚТИ НАЗДИКШАВӢ"
-
-#: src/components/GameCanvas.tsx
 msgid "R ENG"
 msgstr "МУҲАР РОСТ"
 
@@ -3646,8 +3646,21 @@ msgid "R GEAR"
 msgstr "ШАССИ РОСТ"
 
 #: src/components/SettingsDialog.tsx
+msgid "Radar bars"
+msgstr "Сатрҳои радар"
+
+#: src/components/SettingsDialog.tsx
+msgid "Radar mode (RWS/TWS)"
+msgstr "Реҷаи радар (RWS/TWS)"
+
+#: src/components/SettingsDialog.tsx
 msgid "Radar silent"
 msgstr "Хомӯшии радар"
+
+#: src/components/GameCanvas.tsx
+#: src/components/SettingsDialog.tsx
+msgid "Radio"
+msgstr "Радио"
 
 #: src/components/SettingsDialog.tsx
 msgid "Raise altimeter setting"
@@ -3679,8 +3692,8 @@ msgid "Ready"
 msgstr "Омода"
 
 #: src/components/GameCanvas.tsx
-msgid "REARMED"
-msgstr "АЗ НАВ МУСАЛЛАҲ ШУД"
+msgid "Rearmed"
+msgstr "Аз нав мусаллаҳ шуд"
 
 #: src/components/MissionSetup.tsx
 msgid "Recent"
@@ -3720,8 +3733,8 @@ msgid "Red"
 msgstr "Сурх"
 
 #: src/components/GameCanvas.tsx
-msgid "RED {score}"
-msgstr "СУРХ {score}"
+msgid "Red {score}"
+msgstr "Сурх {score}"
 
 #: src/components/Multiplayer.tsx
 msgid "Red bots"
@@ -3736,7 +3749,7 @@ msgstr "Тағйир ба воридшавӣ."
 msgid "Reduce interest"
 msgstr "Кам кардани шавқу ҳавас"
 
-#: src/components/MissionSetup.tsx
+#: src/components/GameCanvas.tsx
 msgid "Reference"
 msgstr "Истинод"
 
@@ -3745,8 +3758,8 @@ msgid "Refresh"
 msgstr "Нав кардан"
 
 #: src/components/GameCanvas.tsx
-msgid "REJOINING"
-msgstr "БА САФ БАРМЕГАРДАМ"
+msgid "Rejoining"
+msgstr "Ба саф бармегардам"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -3760,6 +3773,10 @@ msgstr "Нисбӣ (5д, 3с, 2р)"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
 msgstr "Нисбӣ дар 24 соат, дар акси ҳол мутлақ"
+
+#: src/components/SettingsDialog.tsx
+msgid "Release weapon"
+msgstr "Партоби силоҳ"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3896,7 +3913,7 @@ msgstr "Аз бозӣ таслим шудан?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Тағйир додани андозаи панели паҳлӯ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Resolution"
@@ -3934,14 +3951,6 @@ msgstr "Дастрасиро бозхонд кунед"
 msgid "Revoke RSS access?"
 msgstr "Дастрасии RSS бозхонд карда шавад?"
 
-#: src/components/GameCanvas.tsx
-msgid "right"
-msgstr "рост"
-
-#: src/components/GameCanvas.tsx
-msgid "Right engine at idle: ENG CRANK L, left throttle to IDLE at 15% N2"
-msgstr "Муҳаррики рост дар ҳадди ақал: ENG CRANK L, дар 15% N2 гази чап ба IDLE"
-
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
@@ -3951,10 +3960,6 @@ msgstr "Боли рост"
 msgid "Right wingtip"
 msgstr "Нӯги боли рост"
 
-#: src/components/GameCanvas.tsx
-msgid "roll"
-msgstr "крен"
-
 #: src/components/SettingsDialog.tsx
 msgid "Roll"
 msgstr "Ғалт"
@@ -3962,14 +3967,6 @@ msgstr "Ғалт"
 #: src/components/SettingsDialog.tsx
 msgid "Roll left"
 msgstr "Ғалт ба чап"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 1NM abeam ship"
-msgstr "Дар даунвинд рост шав: {heading}, 1NM дар баробари киштӣ"
-
-#: src/components/GameCanvas.tsx
-msgid "Roll out downwind: {heading}, 800', 1 NM abeam runway"
-msgstr "Дар даунвинд рост шав: {heading}, 800', 1 NM дар баробари хатти парвоз"
 
 #: src/components/SettingsDialog.tsx
 msgid "Roll right"
@@ -3994,8 +3991,8 @@ msgid "RSS feed"
 msgstr "Фиди RSS"
 
 #: src/components/GameCanvas.tsx
-msgid "RUN UP ENGINE"
-msgstr "ҚУВВАИ ПУРРА"
+msgid "Run up engine"
+msgstr "Қувваи пурра"
 
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
@@ -4019,9 +4016,9 @@ msgstr "Шанбе"
 msgid "Save"
 msgstr "Захира"
 
-#: src/components/MissionSetup.tsx
-msgid "Sea level"
-msgstr "Сатҳи баҳр"
+#: src/components/GameCanvas.tsx
+msgid "say needles"
+msgstr "ақрабакҳоро эълон кун"
 
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
@@ -4073,8 +4070,8 @@ msgid "Searching..."
 msgstr "Ҷустуҷӯ карда мешавад..."
 
 #: src/components/GameCanvas.tsx
-msgid "SEAT SAFE"
-msgstr "КУРСӢ ҲИФЗ ШУДААСТ"
+msgid "Seat safe"
+msgstr "Курсӣ ҳифз шудааст"
 
 #: src/components/SettingsDialog.tsx
 msgid "Secure left engine"
@@ -4100,6 +4097,10 @@ msgstr "Як корбар, гурӯҳ, ё қоидаи дигарро барои
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select access rule"
 msgstr "Интихоби қоидаи дастрасӣ"
+
+#: src/components/SettingsDialog.tsx
+msgid "Select air-to-ground weapon"
+msgstr "Интихоби силоҳи ҳаво-замин"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Select group"
@@ -4201,8 +4202,8 @@ msgid "Server shut down"
 msgstr "Сервер хомӯш шуд"
 
 #: src/components/GameCanvas.tsx
-msgid "SESSION ENDED"
-msgstr "СЕССИЯ АНҶОМ ЁФТ"
+msgid "Session ended"
+msgstr "Сессия анҷом ёфт"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "Session expired. Please log in again."
@@ -4226,6 +4227,21 @@ msgstr "Сарчашма ва таъиноти манзилро таъин ку�
 msgid "Settings"
 msgstr "Танзимот"
 
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled"
+msgstr "Фурӯравӣ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a little"
+msgstr "Фурӯравии андак"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Settled a lot"
+msgstr "Фурӯравии зиёд"
+
 #: src/components/SettingsDialog.tsx
 msgid "Shadows"
 msgstr "Сояҳо"
@@ -4237,8 +4253,8 @@ msgid "Share"
 msgstr "Мубодила"
 
 #: src/components/GameCanvas.tsx
-msgid "Ship abeam: bank 27-30°, start down at 200-300 FPM"
-msgstr "Киштӣ дар баробар: каҷии 27-30°, фуруд омаданро бо 200-300 FPM оғоз кун"
+msgid "Shot down"
+msgstr "Сарнагун шуд"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Show classes"
@@ -4278,15 +4294,15 @@ msgid "Silence gear tone"
 msgstr "Хомӯш кардани сигнали шасси"
 
 #: src/components/GameCanvas.tsx
-msgid "SINGLE GROUP BRAA {bearing}/{range}, {altitude} THOUSAND, {aspect}"
-msgstr "ГУРӮҲИ ЯККА BRAA {bearing}/{range}, {altitude} ҲАЗОР, {aspect}"
+msgid "Single group BRAA {bearing}/{range}, {altitude} thousand, {aspect}"
+msgstr "Гурӯҳи якка BRAA {bearing}/{range}, {altitude} ҳазор, {aspect}"
 
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Танҳо як сатри матн"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Беҳтарин авҷгирӣ бо як муҳаррик (Vyse, форсаж)"
 
@@ -4294,6 +4310,11 @@ msgstr "Беҳтарин авҷгирӣ бо як муҳаррик (Vyse, фор
 msgctxt "colour"
 msgid "Slate"
 msgstr "Хокистарии шиферӣ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Slow"
+msgstr "Суст"
 
 #: src/components/SettingsDialog.tsx
 msgid "Slow down time"
@@ -4307,10 +4328,6 @@ msgstr "То {rate} суст шуд"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
 msgstr "Хурд"
-
-#: src/components/GameCanvas.tsx
-msgid "Some bound controls are not on this stick: check Settings, Joystick"
-msgstr "Баъзе идоракунандаҳои таъиншуда дар ин дастак нестанд: Танзимот, Ҷойстикро бинед"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Sort"
@@ -4332,10 +4349,6 @@ msgstr "Васеъ"
 msgid "SPD BK"
 msgstr "ТОР.ҲВ"
 
-#: src/components/GameCanvas.tsx
-msgid "speed brake"
-msgstr "тормози ҳавоӣ"
-
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Speed brake"
@@ -4345,29 +4358,30 @@ msgstr "Тормози ҳавоӣ"
 msgid "Speed up time"
 msgstr "Вақтро тезонидан"
 
-#: src/components/MissionSetup.tsx
-msgid "Speeds in KCAS, as a range from light (minimum fuel, no stores) to heavy (maximum gross). Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
-msgstr "Суръатҳо бо KCAS, ҳамчун маҳдуда аз сабук (сӯзишвории ҳадди ақал, бе бори берунӣ) то вазнин (вазни умумии ҳадди аксар). Маълумот дар дохили бозӣ ба таври таҷрибавӣ ба даст оварда шудааст. Ҳама гуна фарқият аз ҳавопаймои воқеӣ хатогиҳои модели парвози симуляторро инъикос мекунад."
+#: src/components/Reference.tsx
+msgid "Speeds in KCAS. Data derived experimentally in-game. Any differences from the real aircraft reflect simulator flight model errors."
+msgstr "Суръатҳо бо KCAS. Маълумот дар дохили бозӣ ба таври таҷрибавӣ ба даст оварда шудааст. Ҳама гуна фарқият аз ҳавопаймои воқеӣ хатогиҳои модели парвози симуляторро инъикос мекунад."
+
+#: src/components/GameCanvas.tsx
+msgctxt "missile"
+msgid "Spent"
+msgstr "Тамомшуда"
 
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "Split"
 msgstr "Тақсим"
 
 #: src/components/GameCanvas.tsx
-msgid "SPREAD WINGS"
-msgstr "БОЛҲОРО КУШОДАН"
+msgid "Spread wings"
+msgstr "Болҳоро кушодан"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, clean (Vs1)"
 msgstr "Вомондагӣ, тоза (Vs1)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Stall, landing config (Vs0)"
 msgstr "Вомондагӣ, ҳолати нишаст (Vs0)"
-
-#: src/components/GameCanvas.tsx
-msgid "Starboard side: hold 800'; break past bow"
-msgstr "Тарафи рости киштӣ: 800' нигоҳ дор; пас аз гузаштани пеши киштӣ брейк кун"
 
 #: src/components/Multiplayer.tsx
 msgid "Start"
@@ -4377,11 +4391,11 @@ msgstr "Оғоз"
 msgid "Start the discussion by adding the first comment."
 msgstr "Сӯҳбатро бо илова кардани шарҳи аввал оғоз кунед."
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, 100% thrust)"
 msgstr "Тундтарин авҷгирӣ (Vx, 100% рониш)"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Steepest climb (Vx, afterburner)"
 msgstr "Тундтарин авҷгирӣ (Vx, форсаж)"
 
@@ -4425,6 +4439,10 @@ msgstr "Якшанбе"
 msgid "Superhuman"
 msgstr "Фавқулбашар"
 
+#: src/components/GameCanvas.tsx
+msgid "switch approach, button {button}"
+msgstr "ба наздикшавӣ гузар, тугма {button}"
+
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Switch to view 1-9"
 msgstr "Гузариш ба назари 1-9"
@@ -4444,8 +4462,8 @@ msgid "Systems"
 msgstr "Системаҳо"
 
 #: src/components/GameCanvas.tsx
-msgid "TACTICAL MAP"
-msgstr "ХАРИТАИ ТАКТИКӢ"
+msgid "Tactical map"
+msgstr "Харитаи тактикӣ"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Tag already exists"
@@ -4465,12 +4483,8 @@ msgid "Takeoff and landing"
 msgstr "Парвоз ва фуруд"
 
 #: src/components/GameCanvas.tsx
-msgid "TALLY"
-msgstr "ДУШМАНРО МЕБИНАМ"
-
-#: src/components/MissionSetup.tsx
-msgid "Task"
-msgstr "Вазифа"
+msgid "Tally"
+msgstr "Душманро мебинам"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -4478,12 +4492,9 @@ msgid "Teal"
 msgstr ""
 
 #: src/components/GameCanvas.tsx
+#: src/components/GameCanvas.tsx
 msgid "Team"
 msgstr "Даста"
-
-#: src/components/GameCanvas.tsx
-msgid "TEAM"
-msgstr "ДАСТА"
 
 #: src/components/MatchLog.tsx
 #: src/components/Multiplayer.tsx
@@ -4521,14 +4532,6 @@ msgstr "Фиристодан имконнопазир буд. Шояд файл�
 msgid "That was too large to upload. Remove or shrink files and try again."
 msgstr "Барои боркунӣ хеле калон буд. Файлҳоро тоза кунед ё хурд кунед ва аз нав кӯшиш кунед."
 
-#: src/components/GameCanvas.tsx
-msgid "The 45: 325-375', roll into groove, {heading}, fly ball with power"
-msgstr "Нуқтаи 45: 325-375', ба грув гард, {heading}, бо қувва тӯбро пеш бар"
-
-#: src/components/GameCanvas.tsx
-msgid "The 90: 450', 500 FPM"
-msgstr "Нуқтаи 90: 450', 500 FPM"
-
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera is already in use"
 msgstr "Камера аллакай истифода мешавад"
@@ -4536,6 +4539,14 @@ msgstr "Камера аллакай истифода мешавад"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Ба дархости камера ҷавоб дода нашуд"
+
+#: src/components/Loading.tsx
+msgid "The download stopped"
+msgstr "Боргирӣ қатъ шуд"
+
+#: src/components/Loading.tsx
+msgid "The flight model didn't start: {detail}"
+msgstr "Модели парвоз оғоз нашуд: {detail}"
 
 #: src/routes/index.tsx
 #: src/routes/log.tsx
@@ -4602,10 +4613,6 @@ msgstr "Ин мошин шояд барои парвози ҳамвор хеле
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Ин бозӣ ва чати онро якумра нест мекунад. Ин амалро баргардонидан мумкин нест."
 
-#: src/components/GameCanvas.tsx
-msgid "throttle"
-msgstr "газ"
-
 #: src/components/SettingsDialog.tsx
 msgid "Throttle"
 msgstr "Газ"
@@ -4622,13 +4629,9 @@ msgstr "Зиёд кардани газ"
 msgid "Thursday"
 msgstr "Панҷшанбе"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Tightest sustained turn speed"
 msgstr "Суръати тангтарин гардиши устувор"
-
-#: src/components/GameCanvas.tsx
-msgid "time"
-msgstr "вақт"
 
 #: src/components/MatchLog.tsx
 msgid "Time"
@@ -4678,16 +4681,13 @@ msgid "Too many requests to the world server"
 msgstr "Дархостҳои аз ҳад зиёд ба сервери ҷаҳон"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Беҳтарин"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Top level"
 msgstr "Сатҳи болоӣ"
-
-#: src/components/GameCanvas.tsx
-msgid "Touchdown: throttle idle; aerobrake at 10° nose up, lower nose at 100 knots, brake"
-msgstr "Расидан: газ ба ҳадди ақал; бо бинии 10° боло тормози ҳавоӣ, дар 100 гиреҳ биниро поён ор, тормоз деҳ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Tracers"
@@ -4698,16 +4698,8 @@ msgid "Travelling"
 msgstr "Сафар"
 
 #: src/components/GameCanvas.tsx
-msgid "trim"
-msgstr "тример"
-
-#: src/components/GameCanvas.tsx
 msgid "TRIM {pitch} {roll}"
 msgstr "ТРИМ {pitch} {roll}"
-
-#: src/components/GameCanvas.tsx
-msgid "Trim for amber light beside HUD (8.1° AOA), power for height"
-msgstr "Барои чароғи каҳрабоии паҳлӯи HUD трим кун (8.1° AOA), қувва барои баландӣ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Trim hat"
@@ -4861,10 +4853,6 @@ msgstr "Бор кардан"
 msgid "Upload progress"
 msgstr "Рафти боркунӣ"
 
-#: src/components/MissionSetup.tsx
-msgid "USA · Hawaii · Midway Island · Henderson Field · MDY · PMDY"
-msgstr "ИМА · Ҳавайӣ · Ҷазираи Мидвей · Ҳендерсон Филд · MDY · PMDY"
-
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Use your passkey"
 msgstr "Калиди дастрасии худро истифода баред"
@@ -4896,9 +4884,29 @@ msgstr "Тасдиқ кардан"
 msgid "Verify email address"
 msgstr "Тасдиқи суроғаи почтаи электронӣ"
 
-#: src/components/MissionSetup.tsx
+#: src/components/Reference.tsx
 msgid "Vertical"
 msgstr "Амудӣ"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very fast"
+msgstr "Хеле тез"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very high"
+msgstr "Хеле баланд"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very low"
+msgstr "Хеле паст"
+
+#: src/components/MatchLog.tsx
+msgctxt "landing deviation"
+msgid "Very slow"
+msgstr "Хеле суст"
 
 #: src/components/MatchLog.tsx
 msgid "Victory"
@@ -4930,10 +4938,6 @@ msgstr "Тафсилоти ҷузъро дидан ва таҳрир карда�
 msgid "View controls"
 msgstr "Назоратҳои намоиш"
 
-#: src/components/GameCanvas.tsx
-msgid "views"
-msgstr "намудҳо"
-
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
 msgid "Violet"
@@ -4948,17 +4952,13 @@ msgid "Volumes"
 msgstr "Сатҳҳои садо"
 
 #: src/components/GameCanvas.tsx
-msgid "WAITING FOR OPPONENT"
-msgstr "ИНТИЗОРИ ҲАРИФ"
+msgid "Waiting for opponent"
+msgstr "Интизори ҳариф"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Watch"
 msgstr "Назорат"
-
-#: src/components/MissionSetup.tsx
-msgid "Watch a bot fly it"
-msgstr "Тамошои парвози бот"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Watched"
@@ -4970,25 +4970,18 @@ msgstr "Танҳо назоратшуда"
 
 #: src/components/GameCanvas.tsx
 #: src/components/MatchLog.tsx
-msgid "WAVE OFF"
-msgstr "ФУРУДРО БЕКОР КУН"
+msgid "Wave off"
+msgstr "Фурудро бекор кун"
 
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb to 1200', {heading}"
-msgstr "Вейв-оф: қуввати пурра, тормозҳои ҳавоӣ дарун, болҳо уфуқӣ, то 1200' боло рав, {heading}"
-
-#: src/components/GameCanvas.tsx
-msgid "Wave-off: full power, boards in, wings level, climb, {heading}"
-msgstr "Вейв-оф: қуввати пурра, тормозҳои ҳавоӣ дарун, болҳо уфуқӣ, боло рав, {heading}"
+#: src/components/MatchLog.tsx
+msgctxt "landing"
+msgid "Waved off for a foul deck"
+msgstr "Фуруд бо фармон қатъ шуд: саҳни киштӣ холӣ нест"
 
 #. placeholder {0}: account.identifier
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "We sent a verification code to <0>{0}</0>. Enter the code below to verify your email address."
 msgstr "Мо рамзи тасдиқро ба <0>{0}</0> фиристодем. Барои тасдиқи суроғаи почтаи электронии худ рамзро дар поён ворид кунед."
-
-#: src/components/GameCanvas.tsx
-msgid "weapon"
-msgstr "силоҳ"
 
 #: src/components/SettingsDialog.tsx
 msgid "Weapon select hat"
@@ -4997,10 +4990,6 @@ msgstr "Кулоҳи интихоби силоҳ"
 #: src/components/SettingsDialog.tsx
 msgid "Weapon view"
 msgstr "Намои силоҳ"
-
-#: src/components/SettingsDialog.tsx
-msgid "Weapon view options"
-msgstr "Имконоти намои силоҳ"
 
 #: src/components/Multiplayer.tsx
 #: src/components/SettingsDialog.tsx
@@ -5042,12 +5031,12 @@ msgid "WINGS"
 msgstr "БОЛҲО"
 
 #: src/components/GameCanvas.tsx
-msgid "WINGS LOCKED"
-msgstr "БОЛҲО ҚУЛФ"
+msgid "Wings locked"
+msgstr "Болҳо қулф"
 
 #: src/components/GameCanvas.tsx
-msgid "WINS"
-msgstr "ҒОЛИБ"
+msgid "wins"
+msgstr "ғолиб"
 
 #: src/components/MatchLog.tsx
 msgctxt "match end"
@@ -5062,10 +5051,6 @@ msgstr "Сервери ҷаҳон"
 #: src/components/Multiplayer.tsx
 msgid "World server not reachable"
 msgstr "Сервери ҷаҳон дастнорас аст"
-
-#: src/components/GameCanvas.tsx
-msgid "yaw"
-msgstr "инҳироф"
 
 #: src/components/SettingsDialog.tsx
 msgid "Yaw"
@@ -5088,8 +5073,8 @@ msgid "Yes"
 msgstr "Бале"
 
 #: src/components/GameCanvas.tsx
-msgid "YOU"
-msgstr "ШУМО"
+msgid "You"
+msgstr "Шумо"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."
