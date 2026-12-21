@@ -2072,6 +2072,320 @@
 				"source": "layout",
 				"where": "(station, inches right, inches up off the axis) along each run: the Mk 3 arming wire (cited 0.032 in) from the rack beside the aft lug down to the case, aft along it and round its left side to the wing group's pop-out pin beside the latch release at 9 o'clock (navedtra14313ch13 fig 13-17, the MAU-166 swivel loop cut off as its preferred attachment); the Mk 122's coaxial cable and lanyard as the BLU-111's. The wire's path round the case is guessed."
 			}
+		},
+		"gbu16": {
+			"base": "blu110",
+			"about": "The BLU-110A/B with the Paveway II kit as the Navy's rounds of 2022 carry it: the GBU-12's guidance group (the same MAU-169/209), its forward fairing over the case's nose, the larger canards of the Mk 83's kit, and the MXU-667 wing group, its four wings folded in its arms' slots, opening on release; all of the kit grey",
+			"seeker": {
+				"value": {
+					"tip": -41.6,
+					"dome": {
+						"length": 1.6,
+						"radius": 1.45
+					},
+					"head": [[-40.0, 1.45], [-36.6, 1.45], [-35.6, 2.25], [-32.5, 2.25], [-32.15, 1.0], [-31.5, 1.0]],
+					"ring": {
+						"front": -34.6,
+						"back": -32.5,
+						"outer": 3.07,
+						"inner": 2.95
+					},
+					"struts": {
+						"rolls": [45, 135, 225, 315],
+						"front": -34.3,
+						"back": -32.8,
+						"thickness": 0.15,
+						"low": 2.2,
+						"high": 3.0
+					},
+					"cone": [[-31.5, 1.85], [-26.9, 4.0]],
+					"radius": 4.0,
+					"seams": [-20.0, -11.6],
+					"end": -0.6,
+					"fairing": {
+						"back": 7.15,
+						"seat": 6.65
+					},
+					"canards": {
+						"rolls": [45, 135, 225, 315],
+						"outline": [[-13.3, 3.85], [-9.4, 11.0], [1.3, 11.0], [1.3, 3.85]],
+						"thickness": 0.35,
+						"bevel": 0.5,
+						"edge": 0.06,
+						"boss": {
+							"station": -10.1,
+							"radius": 0.7,
+							"height": 0.12
+						}
+					},
+					"decals": {
+						"fairing": {
+							"front": 1.6,
+							"back": 4.7,
+							"rolls": [264.6, 275.4]
+						},
+						"canards": {
+							"front": -3.5,
+							"back": 0.5,
+							"low": 8.6,
+							"high": 9.6,
+							"side": -1
+						}
+					}
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "(station, radius off the axis) on the BLU-110's stations. The fairing's aft edge where the BLU-110's profile is 8.0 in across, 7.15, as the GBU-12's fairing meets its case (layout.gbu12.seeker.where); the fairing the cited 7.75 in (idguideafghanistan1 p61, the canards' trailing edges to the bomb's nose) and the guidance group the cited sections ahead of it, its dome's tip at -41.6: the GBU-12's head, grooves and struts moved with it. commons8168014 (a GBU-16 square side on, 20.6 px to the inch across the group's 8.0 in): the head as the GBU-12's within its reading; the canards' root chord 14.6 in, its tip chord 10.7 in, the upper canard's tip 7.77 in over the axis in the view, 11.0 in out at 45 deg, their trailing edges 1.9 in aft of the group's end; the orange decals on the fairing 2.2 to 5.3 in aft of the group's end and on a canard near its trailing edge. The decals' place on the canards and their size are guessed, as the GBU-12's",
+				"uncertainty": 0.4
+			},
+			"fin": {
+				"about": "The MXU-667 wing group: the MXU-650's (layout.gbu12.fin) at the MXU-667's cited sizes",
+				"value": {
+					"tube": [[71.3, 6.17], [74.0, 6.17], [77.0, 5.33], [101.24, 5.33]],
+					"bore": {
+						"radius": 4.22,
+						"depth": 4.33
+					},
+					"arms": {
+						"rolls": [45, 135, 225, 315],
+						"root": 5.0,
+						"reach": 13.0,
+						"thickness": 1.4,
+						"front": [[73.84, 5.0], [71.24, 13.0]],
+						"back": 101.24
+					},
+					"slot": {
+						"front": 77.23,
+						"inner": 8.67,
+						"width": 0.58
+					},
+					"wing": {
+						"back": 103.24,
+						"inner": 8.74,
+						"outer": 12.93,
+						"thickness": 0.43,
+						"corner": 0.43,
+						"pivot": {
+							"station": 79.4,
+							"radius": 10.83,
+							"boss": 0.65,
+							"height": 0.09
+						}
+					},
+					"latch": {
+						"roll": 270,
+						"front": 73.5,
+						"back": 76.4,
+						"width": 1.44,
+						"low": 6.1,
+						"high": 7.1
+					}
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "(station, radius off the axis). The MXU-650's measured proportions, each across scaled by the folded spans' ratio, 26.0 to 18.0, guessed: dvids7331323 (a pair of 2022 rounds' tails from astern) reads the tube's aft end 0.42 of the span across and its bore 0.33, as the MXU-650's 0.41 and 0.32. Its length the cited 32.0 in from the arms' foremost to the folded wings' tips, 103.24, which the cited 12.07 ft sets from the dome's tip; the wings' overhang past the arms' end, 2.0 in, and the arms' 1.4 in thickness, as the GBU-12's at this size, guessed. The collar over the BLU-110's end, r 6.04 at 71.5 (layout.blu110.profile). The latch release at 9 o'clock (navedtra14313ch13 p13-16).",
+				"uncertainty": 0.5
+			},
+			"finishes": {
+				"value": {
+					"paint": [201, 191, 166],
+					"fin": [159, 161, 178],
+					"sensor": [214, 203, 185],
+					"collar": [28, 24, 18],
+					"metal": [140, 128, 108],
+					"brass": [197, 164, 123],
+					"red": [190, 35, 40],
+					"cable": [205, 200, 190],
+					"sheen": {
+						"metallic": 0.6,
+						"roughness": 0.45
+					},
+					"kit": [159, 161, 178],
+					"dome": [214, 150, 40],
+					"decal": [190, 35, 40]
+				},
+				"source": "photo match",
+				"where": "sRGB. as the GBU-12's: the 2022 rounds' kits grey throughout (dvids7331323, 7331328, 7313844)"
+			},
+			"hung": {
+				"value": [
+					{
+						"diameter": 0.032,
+						"finish": "metal",
+						"path": [[53.3, 0.6, 9.15], [54.0, 0.6, 7.65], [55.3, 0.55, 6.96], [62.0, -1.6, 6.6], [68.0, -4.8, 4.5], [71.8, -6.3, 1.6], [72.8, -6.45, 0.6]]
+					},
+					{
+						"diameter": 0.3,
+						"finish": "cable",
+						"path": [[42.1, 0.0, 8.45], [41.92, 0.1, 8.7], [41.42, 0.2, 8.95], [40.82, 0.25, 9.15]]
+					},
+					{
+						"diameter": 0.08,
+						"finish": "metal",
+						"path": [[41.82, 0.55, 8.15], [41.62, 0.6, 8.55], [41.32, 0.6, 9.15]]
+					}
+				],
+				"unit": "in",
+				"source": "layout",
+				"where": "(station, inches right, inches up off the axis) along each run: the Mk 3 arming wire from the rack beside the aft lug down to the case, aft along it and round its left side to the wing group's pop-out pin beside the latch release at 9 o'clock, as the GBU-12's; the Mk 122's coaxial cable and lanyard as the BLU-110's. The wire's path round the case is guessed."
+			}
+		},
+		"gbu10": {
+			"base": "blu117",
+			"about": "The BLU-117A/B with the Paveway II kit, as the Air Force's rounds show it, no Navy round after 2005 having been found: the GBU-12's guidance group, its forward adapter over the case's nose, the larger canards of the Mk 84's kit, and the MXU-651 wing group, its four wings folded in its arms' slots, opening on release; all of the kit grey, as the Navy's other kits now are",
+			"seeker": {
+				"value": {
+					"tip": -44.65,
+					"dome": {
+						"length": 1.6,
+						"radius": 1.45
+					},
+					"head": [[-43.05, 1.45], [-39.65, 1.45], [-38.65, 2.25], [-35.55, 2.25], [-35.2, 1.0], [-34.55, 1.0]],
+					"ring": {
+						"front": -37.65,
+						"back": -35.55,
+						"outer": 3.07,
+						"inner": 2.95
+					},
+					"struts": {
+						"rolls": [45, 135, 225, 315],
+						"front": -37.35,
+						"back": -35.85,
+						"thickness": 0.15,
+						"low": 2.2,
+						"high": 3.0
+					},
+					"cone": [[-34.55, 1.85], [-29.95, 4.0]],
+					"radius": 4.0,
+					"seams": [-23.05, -14.65],
+					"end": -3.65,
+					"fairing": {
+						"back": 4.95,
+						"seat": 4.45
+					},
+					"canards": {
+						"rolls": [45, 135, 225, 315],
+						"outline": [[-18.55, 3.85], [-14.05, 12.5], [-1.75, 12.5], [-1.75, 3.85]],
+						"thickness": 0.35,
+						"bevel": 0.5,
+						"edge": 0.06,
+						"boss": {
+							"station": -15.35,
+							"radius": 0.7,
+							"height": 0.12
+						}
+					},
+					"decals": {
+						"fairing": {
+							"front": -1.45,
+							"back": 1.65,
+							"rolls": [264.6, 275.4]
+						},
+						"canards": {
+							"front": -5.75,
+							"back": -1.75,
+							"low": 10.0,
+							"high": 11.0,
+							"side": -1
+						}
+					}
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "(station, radius off the axis) on the BLU-117's stations. The adapter's aft edge where the BLU-117's profile is 8.0 in across, 4.95, as the GBU-12's fairing meets its case; the adapter 8.6 in long (dvids1148443, 34.6 px to the inch by its 30 in lugs, its front 8.6 in across) and the guidance group the cited sections ahead of it, its dome's tip at -44.65: the GBU-12's head, grooves and struts moved with it. The canards larger than the GBU-16's, 16.8 in at the root, 12.3 at the tip, their tips 12.5 in out, their trailing edges 1.9 in aft of the group's end as the GBU-16's, guessed within their shipping box's 19 by 16 in (nsn1325010613117); the decals as the GBU-16's, guessed",
+				"uncertainty": 0.6
+			},
+			"fin": {
+				"about": "The MXU-651 wing group: the MXU-650's (layout.gbu12.fin) at the MXU-651's cited and measured sizes",
+				"value": {
+					"tube": [[96.6, 8.35], [99.6, 8.35], [103.0, 5.74], [127.15, 5.74]],
+					"bore": {
+						"radius": 4.54,
+						"depth": 4.67
+					},
+					"arms": {
+						"rolls": [45, 135, 225, 315],
+						"root": 5.5,
+						"reach": 14.0,
+						"thickness": 1.5,
+						"front": [[96.15, 5.5], [93.35, 14.0]],
+						"back": 127.15
+					},
+					"slot": {
+						"front": 99.81,
+						"inner": 9.33,
+						"width": 0.62
+					},
+					"wing": {
+						"back": 128.15,
+						"inner": 9.41,
+						"outer": 13.92,
+						"thickness": 0.47,
+						"corner": 0.47,
+						"pivot": {
+							"station": 102.14,
+							"radius": 11.67,
+							"boss": 0.7,
+							"height": 0.09
+						}
+					},
+					"latch": {
+						"roll": 270,
+						"front": 97.2,
+						"back": 99.4,
+						"width": 1.5,
+						"low": 8.25,
+						"high": 9.3
+					}
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "(station, radius off the axis). The MXU-650's measured proportions, each across scaled by the folded spans' ratio, 28.0 to 18.0, guessed. Its length 34.8 in (facts.wings) from the arms' foremost, 3.45 in ahead of the case's end (dvids1148443 reads about 3), to the folded wings' tips at 128.15, which the cited 14.40 ft sets from the dome's tip; the wings 1.0 in past the arms' end, the arms 1.5 in thick, guessed (dvids1148443 sees the tips about flush). The collar over the BLU-117's end, r 8.21 at 96.8 (layout.blu117.profile). The latch release at 9 o'clock, as dvids1148443, 6227559, flickr8064907640 and the Air Force's drawing all show it on the round's left: navedtra14313ch13 p13-17 has the MXU-651's at 12 o'clock in line with the lugs, which no photo bears out.",
+				"uncertainty": 0.6
+			},
+			"finishes": {
+				"value": {
+					"paint": [201, 191, 166],
+					"fin": [159, 161, 178],
+					"sensor": [214, 203, 185],
+					"collar": [28, 24, 18],
+					"metal": [140, 128, 108],
+					"brass": [197, 164, 123],
+					"red": [190, 35, 40],
+					"cable": [205, 200, 190],
+					"sheen": {
+						"metallic": 0.6,
+						"roughness": 0.45
+					},
+					"kit": [159, 161, 178],
+					"dome": [214, 150, 40],
+					"decal": [190, 35, 40]
+				},
+				"source": "photo match",
+				"where": "sRGB. as the GBU-12's: grey throughout, as the Navy's kits are now and the Air Force's 2014 and 2022 MXU-651s (dvids1148443, 7313633)"
+			},
+			"hung": {
+				"value": [
+					{
+						"diameter": 0.032,
+						"finish": "metal",
+						"path": [[73.54, 0.6, 11.15], [74.24, 0.6, 9.65], [75.54, 0.55, 9.08], [84.0, -2.4, 8.7], [92.0, -6.6, 5.9], [96.4, -8.3, 2.2], [97.0, -8.5, 0.8]]
+					},
+					{
+						"diameter": 0.3,
+						"finish": "cable",
+						"path": [[49.84, 0.0, 10.52], [49.66, 0.1, 10.77], [49.16, 0.2, 11.02], [48.56, 0.25, 11.22]]
+					},
+					{
+						"diameter": 0.08,
+						"finish": "metal",
+						"path": [[49.56, 0.55, 10.22], [49.36, 0.6, 10.62], [49.06, 0.6, 11.22]]
+					}
+				],
+				"unit": "in",
+				"source": "layout",
+				"where": "(station, inches right, inches up off the axis) along each run: the Mk 3 arming wire from the rack beside the aft lug down to the case, aft along it and round its left side to the wing group's pop-out pin beside the latch release at 9 o'clock, as the GBU-12's; the Mk 122's coaxial cable and lanyard as the BLU-117's. The wire's path round the case is guessed."
+			}
 		}
 	},
 	"bsu86": {
@@ -2267,6 +2581,126 @@
 			"source": "nsn1325012590556",
 			"where": "MXU-650A/B: 'O/A DIMEN 30.0 IN X 18.0 IN DIA', the arms' foremost to the folded wings' tips",
 			"also": "commons4264077 30.1 in"
+		}
+	},
+	"gbu16": {
+		"base": "blu110",
+		"sensor": null,
+		"length": {
+			"value": 144.84,
+			"unit": "in",
+			"source": "idguideafghanistan1",
+			"where": "p61 (Bomb - 9), GBU-16/B to B/B drawing: '12.07 FT (3.68 M)', the seeker's dome to the folded wings' tips",
+			"also": "designation-systems-paveway2 3.68 m (12 ft 1 in); idguide-iraq-2004 p22 the same drawing",
+			"uncertainty": 0.6
+		},
+		"weight": {
+			"value": 1092.0,
+			"unit": "lb",
+			"source": "designation-systems-paveway2",
+			"where": "Specifications, the GBU-16 column: 495 kg (1092 lb)",
+			"also": "globalsecurity-paragon's dual-mode EGBU-16 1110 lb"
+		},
+		"gravity": {
+			"value": 5.3,
+			"unit": "in",
+			"source": "layout",
+			"where": "aft of the forward lug, guessed: no source found gives the GBU-16's; the kit's nose takes the GBU-12's 1.67 in forward of its lugs' midpoint (weaponsfile2003 p5-9, 5.33 in) and the GBU-10's 1.88 in (p5-2, 13.12 in on 30 in lugs), so the BLU-110's midway 7.0 less 1.7"
+		},
+		"span": {
+			"value": 26.0,
+			"unit": "in",
+			"source": "nsn1325010489811",
+			"where": "MXU-667/B: '26.0 IN WING FOLDED,63.6 IN WING EXTENDED IN DIA', the folded wing group across its arms",
+			"also": "idguideafghanistan1 p61 '26.00 IN (660 MM)'"
+		},
+		"unfolded": {
+			"value": 63.6,
+			"unit": "in",
+			"source": "nsn1325010489811",
+			"where": "MXU-667/B: '63.6 IN WING EXTENDED'",
+			"also": "idguideafghanistan1 p61 '63.63 IN (1.61 M)'"
+		},
+		"guidance": {
+			"length": {
+				"value": 41.0,
+				"unit": "in",
+				"source": "nsn1325012596002",
+				"where": "the guidance group's sections end to end: the detector's 'OVERALL LENGTH 21.600 INCHES NOMINAL', the computer's 8.4 in (nsn1325012585464) and the control section's '11.000 INCHES NOMINAL' (nsn1325013524581)",
+				"also": "idguideafghanistan1 p61 (the GBU-16 drawing) '41.54 IN (1.06 M)' from the seeker's tip to the group's end; the MAU-169F/B's end items 'GP BOMBS MK84, MK83, MK82' (nsn1325012585463): the GBU-12's group"
+			},
+			"diameter": {
+				"value": 8.0,
+				"unit": "in",
+				"source": "nsn1325004773758",
+				"where": "MAU-169/B: 'OVERALL DIAMETER 8.000 INCHES NOMINAL', each section's the same"
+			}
+		},
+		"wings": {
+			"value": 32.0,
+			"unit": "in",
+			"source": "nsn1325014429857",
+			"where": "MXU-667A/B (NAVAIR design 1393AS173): '32.0 IN. LONG X 26.0 IN. IN DIA', the arms' foremost to the folded wings' tips",
+			"also": "the MXU-667/B's 29.0 in (nsn1325010489811); idguideafghanistan1 p61's drawing 34.64 in, roughly to scale"
+		}
+	},
+	"gbu10": {
+		"base": "blu117",
+		"sensor": null,
+		"length": {
+			"value": 172.8,
+			"unit": "in",
+			"source": "idguideafghanistan1",
+			"where": "p73 (Bomb - 21), GBU-10C/B, D/B and E/B drawing: '14.40 FT (4.38 M)', the seeker's dome to the folded wings' tips",
+			"also": "dvids1148443 (an inert Mk 84 with its MXU-651 and adapter, level side on, 34.6 px to the inch by its 30 in lugs) with the guidance group's cited sections, about 173 in; weaponsfile2003 p5-2 169.90 in; the Air Force Armament Museum's placard (hmdb221054) 172 in, the Air Force's drawing 14 ft 9 in",
+			"uncertainty": 1.5
+		},
+		"weight": {
+			"value": 2110.25,
+			"unit": "lb",
+			"source": "weaponsfile2003",
+			"where": "p5-2, GBU-10C/B to E/B: 'Weight (full) 2,110.25 lbs +/- 5%'",
+			"also": "fas-gbu10 and the museum's placard 2,562 lb, which the kit's parts do not sum to"
+		},
+		"gravity": {
+			"value": 13.12,
+			"unit": "in",
+			"source": "weaponsfile2003",
+			"where": "p5-2, GBU-10C/B to E/B: 'cg (x) 13.12 in. +/- 0.50 in.', aft of the forward lug as the file states it for 30 in lug stores (p4-23, the Mk 84 with the BSU-50: 'aft of forward lug')"
+		},
+		"span": {
+			"value": 28.0,
+			"unit": "in",
+			"source": "idguideafghanistan1",
+			"where": "p73: '28.00 IN (711 MM)', the folded wing group across its arms"
+		},
+		"unfolded": {
+			"value": 63.44,
+			"unit": "in",
+			"source": "idguideafghanistan1",
+			"where": "p73: '63.44 IN (1.61 M)' FIN DEPLOYED",
+			"also": "designation-systems-paveway2 1.68 m and the museum's placard 66 in"
+		},
+		"guidance": {
+			"length": {
+				"value": 41.0,
+				"unit": "in",
+				"source": "nsn1325012596002",
+				"where": "the guidance group's sections end to end: the detector's 'OVERALL LENGTH 21.600 INCHES NOMINAL', the computer's 8.4 in (nsn1325012585464) and the control section's '11.000 INCHES NOMINAL' (nsn1325013524581)",
+				"also": "the MAU-169F/B's end items 'GP BOMBS MK84, MK83, MK82' (nsn1325012585463) and the MXU-651A/B's 'ARE USED W/THE MAU-169, WCU-10 & MAU-209 COMPUTER GROUPS': the GBU-12's group"
+			},
+			"diameter": {
+				"value": 8.0,
+				"unit": "in",
+				"source": "nsn1325004773758",
+				"where": "MAU-169/B: 'OVERALL DIAMETER 8.000 INCHES NOMINAL', each section's the same"
+			}
+		},
+		"wings": {
+			"value": 34.8,
+			"unit": "in",
+			"source": "photo match",
+			"where": "dvids1148443 (34.6 px to the inch by its 30 in lugs): the MXU-651's arms' foremost to their aft end, the folded wings' tips with them; no source found gives the MXU-651's length"
 		}
 	}
 }

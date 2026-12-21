@@ -88,6 +88,13 @@ GUESSES = {
 	"layout.gbu12.fin.where": (1, "the wing group's tube taper between its collar and its aft section, the slot's depth and width, the wings' pivot radius and their tip corner: the arms hide the tube in every side view, and no photo looks into an empty slot or at a pivot square on"),
 	"layout.gbu12.finishes.where": (2, "the kit's grey as FED-STD-595 36375, the jets' own, where the catalogue says only gray and the photos' light fails the yellow-band control; the dome's amber read by eye off sunlit photos of its gold-tinted glass"),
 	"layout.gbu12.hung.where": (1, "the arming wire's path round the case's left side to the pop-out pin, which no photo of a hung round follows"),
+	"layout.gbu16.seeker.where": (1, "the canards' decals' place and size, as the GBU-12's: the GBU-16's photos show them only at an angle"),
+	"layout.gbu16.fin.where": (2, "the MXU-667 at the MXU-650's measured proportions scaled by the folded spans' ratio, the one astern photo agreeing within 0.01; and the wings' overhang and the arms' thickness: no photo sees either square"),
+	"layout.gbu16.hung.where": (1, "the arming wire's path round the case's left side to the pop-out pin, as the GBU-12's"),
+	"gbu16.gravity.where": (1, "the centre of gravity, the BLU-110's midway less the 1.7 in forward the GBU-12's and GBU-10's kits put theirs: no source found gives the GBU-16's"),
+	"layout.gbu10.seeker.where": (2, "the canards' size, within their cited shipping box, and their decals, as the GBU-16's: no photo of a GBU-10's canard square on was found"),
+	"layout.gbu10.fin.where": (2, "the MXU-651 at the MXU-650's measured proportions scaled by the folded spans' ratio; and the wings' overhang and the arms' thickness: no photo sees either square"),
+	"layout.gbu10.hung.where": (1, "the arming wire's path round the case's left side to the pop-out pin, as the GBU-12's"),
 }
 
 EXEMPT = {
