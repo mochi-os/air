@@ -16,6 +16,7 @@ import wasm_exec_url from '../assets/wasm_exec.js?url'
 import { asset } from './preload'
 import { journal_parse, type Journal } from './journal'
 import { MENACE_MOST, MENACE_STRIDE } from './menace'
+import { REASONS } from './darts'
 import { reading as carrier_reading } from './wake'
 import type { Fitment } from './stores'
 
@@ -979,7 +980,7 @@ export function battle_progress(
 
 const round_input = new Float64Array(17)
 const round_input_bytes = new Uint8Array(round_input.buffer)
-const round_output = new Float64Array(20)
+const round_output = new Float64Array(21)
 const round_output_bytes = new Uint8Array(round_output.buffer)
 
 export interface Aimed {
@@ -1006,6 +1007,7 @@ export interface RoundState {
   struck: { x: number; y: number; z: number } // where the target stood as the warhead fired: the burst is read against him there
   burning: boolean // the motor still burns: the flame drawn at its nozzle
   searching: boolean // a VISUAL shot still hunting, its seeker yet to take anything (#307)
+  reason: string // why it went loose (#345), one of REASONS, '' while it guides
 }
 
 export function round_launch(
@@ -1091,6 +1093,7 @@ export function round_step(
     struck: { x: o[15], y: o[16], z: o[17] },
     burning: o[18] > 0.5,
     searching: o[19] > 0.5,
+    reason: REASONS[o[20] - 1] ?? '',
   }
 }
 

@@ -151,6 +151,20 @@ describe('a call the core failed', () => {
   })
 })
 
+// Why a round went loose (#345): the core's word 20, round.Reasons numbered
+// from 1, and 0 while it guides.
+describe('a round gone loose', () => {
+  it("reads why from the core's word 20", () => {
+    const words = (cause: number) => [1, 3, ...Array<number>(18).fill(0), cause]
+    fill.round_step = words(4)
+    expect(round_step(0, 0.02, null, null)).toMatchObject({ phase: 3, reason: 'gimbal' })
+    fill.round_step = words(5)
+    expect(round_step(0, 0.02, null, null)?.reason).toBe('battery')
+    fill.round_step = words(0)
+    expect(round_step(0, 0.02, null, null)?.reason).toBe('')
+  })
+})
+
 // A BVR joust's start (#46), off the core's output words: a core writes eight
 // (each end's block, the first end's speed and flank, the separation, the
 // line's bearing, the second end's speed and flank), one built before #319 six

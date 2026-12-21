@@ -152,6 +152,7 @@ export interface GameHandle {
   scope: () => string                           // what the chat key opens: "team" in a teams match, else "match"
   key: (action: string) => string               // an action's key chord as configured, so the open prompt can tell the chat keys apart
   escape: () => boolean                         // fullscreen has ended: true when its Escape closed the radio menu, so the host opens no game menu (#335)
+  reference: () => { aircraft: string; mass: number; altitude: number } | null   // the flown jet for the speeds reference: its type, its gross mass, kg, and its height above the sea, m; null in a replay
   speed: (knots?: number) => number | null      // developer code's carrier speed, developer mode only: hold single player's ship to a speed on her straight runs; her speed into the wind, knots, or null where it is not offered (outside developer mode, a match, a replay)
 }
 
@@ -5138,9 +5139,10 @@ function rwr_symbol(x,c,px,py,size){ const u=size/18, live=RWR.live(c);   // onl
 	else if(c.locked&&live){ x.lineWidth=2*u; x.beginPath(); x.arc(px,py,13*u,0,Math.PI*2); x.stroke(); }
 	x.globalAlpha=1; }
 function rwr_flash(){ return (glance*3)%2<1; }   // the RWR's flashing (#241), its symbols and the AI light together: lit a third of a second, dark a third
-function gross_pounds(){ const gz=ownship.gauges||{}; const book=stores_catalog();   // empty jet + loadout hardware + internal + external, lb — the honest live gross (#8, #51)
+function gross_mass(){ const book=stores_catalog();   // empty jet + loadout hardware + internal + external fuel, kg — the honest live gross (#8, #51)
 	const hardware=book?stores_weight(ownship.loadout||loadout(),book).hardware:0;   // pylons, rails, rounds, dry tanks — the flown loadout's hardware (#17)
-	return ((book?book.empty:10700)+hardware)*2.2046+(gz.fuelRaw||0)+(gz.externalRaw||0); }
+	return (book?book.empty:10700)+hardware+Math.max(0,ownship.fuel||0)+Math.max(0,ownship.external||0); }
+function gross_pounds(){ return gross_mass()*2.2046; }   // as the jet's own pages and its FCS schedule read it
 function gross_weight(){ return Math.round(gross_pounds()/10)*10; }   // to the ten, for the judgements that read it
 // landing: the most recent landing's peak vertical g, for the CHKLST's MAX NZ ("maximum
 // vertical acceleration experienced during the most recent landing", figure 7-1), taken
@@ -7077,7 +7079,7 @@ function launch_amraam(st,target,track){ const m=missiles.find(x=>!x.active); if
 	m.active=true; m.mesh.visible=true; m.px=sp.x;m.py=sp.y;m.pz=sp.z;
 	launch_puff(sp.x,sp.y,sp.z);
 	m.vx=velocity.x; m.vy=velocity.y; m.vz=velocity.z;
-	m.kind="120c"; dress_round(m.mesh,m.kind); m.target=target; m.track=track??null; m.enemy=false; m.smoke_acc=0; m.flew=0; m.mask=-1; m.killed=false; m.phase=0; m.stale=0; m.mach=0; m.took=0; m.fate=undefined; m.fated=0; m.burst=undefined; m.closure=undefined; m.off=undefined; m.judged=undefined; m.spot=undefined; m.neared=undefined; m.heard=false; m.shot=(m.shot||0)+1; m.launcher=st; m.supported=undefined; m.motor=true; m.life=Infinity;   // life: its core's battery, read back from its first step (lethal); a 9M's spent life left in the pool slot would end it at once
+	m.kind="120c"; dress_round(m.mesh,m.kind); m.target=target; m.track=track??null; m.enemy=false; m.smoke_acc=0; m.flew=0; m.mask=-1; m.killed=false; m.phase=0; m.stale=0; m.mach=0; m.took=0; m.fate=undefined; m.fated=0; m.burst=undefined; m.closure=undefined; m.off=undefined; m.judged=undefined; m.spot=undefined; m.neared=undefined; m.heard=false; m.shot=(m.shot||0)+1; m.launcher=st; m.supported=undefined; m.motor=true; m.life=Infinity; m.why=""; m.rate=undefined;   // life: its core's battery, read back from its first step (lethal); a 9M's spent life left in the pool slot would end it at once
 	m.slot=missiles.indexOf(m);
 	const file=filed(track)??sighted(target,track), estimate=file?{ position:file.position, velocity:file.velocity }:null;   // the round is handed what the radar holds of him, not where he is
 	m.hunting=!target&&!estimate;   // a VISUAL shot after nothing (#307): it hunts the circle about its boresight until its seeker takes a jet
@@ -7102,7 +7104,7 @@ function launch_bandit_round(aim,hunting=false){ const m=missiles.find(x=>!x.act
 	m.active=true; m.mesh.visible=true; m.px=sp.x;m.py=sp.y;m.pz=sp.z;
 	launch_puff(sp.x,sp.y,sp.z);
 	{ const a=airflow(bandit); m.vx=a.wind.x+bandit.fwd.x*(a.speed+30); m.vy=a.wind.y+bandit.fwd.y*(a.speed+30); m.vz=a.wind.z+bandit.fwd.z*(a.speed+30); }   // its rail, at its airspeed in the air it flies
-	m.kind="120c"; dress_round(m.mesh,m.kind); m.target=null; m.track=null; m.enemy=true; m.smoke_acc=0; m.flew=0; m.mask=-1; m.killed=false; m.phase=0; m.stale=0; m.mach=0; m.took=0; m.fate=undefined; m.fated=0; m.burst=undefined; m.closure=undefined; m.off=undefined; m.judged=undefined; m.spot=undefined; m.neared=undefined; m.heard=false; m.shot=(m.shot||0)+1; m.launcher=bandit; m.supported=undefined; m.motor=true; m.life=Infinity;
+	m.kind="120c"; dress_round(m.mesh,m.kind); m.target=null; m.track=null; m.enemy=true; m.smoke_acc=0; m.flew=0; m.mask=-1; m.killed=false; m.phase=0; m.stale=0; m.mach=0; m.took=0; m.fate=undefined; m.fated=0; m.burst=undefined; m.closure=undefined; m.off=undefined; m.judged=undefined; m.spot=undefined; m.neared=undefined; m.heard=false; m.shot=(m.shot||0)+1; m.launcher=bandit; m.supported=undefined; m.motor=true; m.life=Infinity; m.why=""; m.rate=undefined;
 	m.slot=missiles.indexOf(m);
 	round_launch(m.slot,{x:m.px,y:m.py,z:m.pz},{x:m.vx,y:m.vy,z:m.vz},aim??null,!!aim,!aim&&hunting);   // handed what the brain's radar handed the round (bandit_step's aim): its STT's look at us, a lock on memory's last echo carried on, or its search track when our jammer denies the lock (#266); with none, its seeker is live off the rail, and a VISUAL shot after nothing hunts only the circle about its boresight, as the server's round does (#307)
 	bandit.amraam=Math.max(0,(bandit.amraam??0)-1); bandit.launched=(bandit.launched??0)+1; update_rails(bandit,bandit.msl??bandit_remaining());   // its cheek round leaves the drawn jet and the hulk's rack, port first as the player's do
@@ -7163,6 +7165,7 @@ function step_amraam(m,dt,behind=0){
 	m.phase=state.phase; m.stale=state.stale; m.flew=state.time; m.mach=state.mach; m.rangeToGo=state.range; m.least=state.least>0?state.least:undefined; m.life=state.life;   // the core's least is 0 until its seeker first sees him (round.go): no distance, so neither the recording nor the log writes one (#305)
 	m.mesh.position.set(m.px,m.py,m.pz);
 	m.motor=state.burning;   // its flame while the motor burns (#205), lit with its stage once the camera has moved (rounds_frame)
+	m.why=state.reason;   // why the core turned it loose (#345), which the recording names as a heater's broken lock is: empty while it guides
 	round_steer(m,flight_wind(m.px,m.py,m.pz));
 	if(state.fused&&truth){   // the warhead speaks through battle, exactly like the 9M's
 		m.active=false; m.mesh.visible=false; round_drop(m.slot);
@@ -10140,7 +10143,7 @@ function recording_sample(){
 			name:heater?"AIM-9M":"AIM-120C", label:heater?"9M":"120C", colour:shooter===2?"Red":"Blue", kind:"Weapon+Missile",
 			round:{ shooter, target:m.enemy?1:(m.target?recorded(m.target):undefined), seeker,
 				...((m.least??1e9)<1e8?{least:m.least}:{}),
-				...(m.why?{reason:m.why,...(m.rate!==undefined?{rate:m.rate}:{})}:{}),   // WHY the lock went (gimbal / rate / flare / cold) and the sight-line rate the seeker measured on the step that broke it: 'loose' alone could not tell a beaten seeker from a defeated one
+				...(m.why?{reason:m.why,...(m.rate!==undefined?{rate:m.rate}:{})}:{}),   // WHY the lock went (a heater's gimbal / rate / flare / cold / energy, an AMRAAM's REASONS, #345) and the sight-line rate the seeker measured on the step that broke it: 'loose' alone could not tell a beaten seeker from a defeated one
 				...(m.supported!==undefined?{support:m.supported}:{}),   // (#33 debrief): the shooter's radar still holding this round's trackfile THIS step - AMRAAM only, heaters have no midcourse phase to lose
 				...(m.motor!==undefined?{motor:m.motor}:{}),   // the motor still burning this step (#205): a replay lights the flame from it
 				...(grace?{fate:m.fate||"lost",killed:!!m.killed,...(m.burst!==undefined?{burst:m.burst,closure:m.closure,when:m.fated,judged:m.judged,...(m.off?{off:m.off}:{})}:{})}:{}) } }); }
@@ -10197,13 +10200,13 @@ function darts_record(list,shooter){ const age=(performance.now()-(net.dartsAt||
 		const p=earth_point(r,{ x:d.position[0], y:d.position[1], z:d.position[2] }), v=earth_vector(r,{ x:d.velocity[0], y:d.velocity[1], z:d.velocity[2] });
 		const yaw=(degrees(Math.atan2(v.x,-v.z))+360)%360, pitch=degrees(Math.atan2(v.y,Math.hypot(v.x,v.z)||1));
 		list.push({ id:DART_OBJECT+d.number, x:p.x+v.x*age, y:p.y+v.y*age, z:p.z+v.z*age, roll:0, pitch, yaw,
-			name:"AIM-120C", label:"120C", colour:"Blue", kind:"Weapon+Missile", round:{ shooter, motor:!!d.burning, seeker:DART_SEEKERS[d.seeker]??"midcourse",   // a round on chaff is active, as the server's Distract makes it
+			name:"AIM-120C", label:"120C", colour:"Blue", kind:"Weapon+Missile", round:{ shooter, motor:!!d.burning, seeker:DART_SEEKERS[d.seeker]??"midcourse", ...(d.reason?{ reason:d.reason }:{}),   // a round on chaff is active, as the server's Distract makes it; a loose one says why (#345)
 				...(d.target>=0&&remotes.has(d.target)?{ target:10+d.target }:{}) } }); } }   // what it goes for, under the id the jet is recorded by (#298): a replay's weapon view looks at and marks it
 function splash_note(at){ if(splashes.length<ENDS) splashes.push(worldward(at)); }
 function splashes_record(list){ for(const p of splashes.splice(0)) list.push({ id:SPLASH_OBJECT+splash_count++, x:p.x, y:p.y, z:p.z, roll:0, pitch:0, yaw:0, name:"Splash", label:"", colour:"Orange", kind:SPLASH_KIND, data:{ fate:"splash" } }); }
 // bombs_record writes each bomb falling as its own object, under its number, and each done since the last sample once
 // more with its fate (#36): burst, or dud for one whose fuze did not function.
-const BOMB_OBJECT=2097152, BOMB_NAMES={ blu111:"BLU-111", blu110:"BLU-110", blu117:"BLU-117", bsu86:"BLU-111/BSU-86", gbu38:"GBU-38" };   // a bomb's recorded id is its number past this, clear of the darts' sixteen bits
+const BOMB_OBJECT=2097152, BOMB_NAMES={ blu111:"BLU-111", blu110:"BLU-110", blu117:"BLU-117", bsu86:"BLU-111/BSU-86", gbu38:"GBU-38", gbu32:"GBU-32", gbu31:"GBU-31" };   // a bomb's recorded id is its number past this, clear of the darts' sixteen bits
 function bombs_record(list,recorded){ const degrees=(v)=>v*180/Math.PI;
 	const object=(number,b,shooter)=>({ id:BOMB_OBJECT+number, x:b.position.x, y:b.position.y, z:b.position.z, roll:0,
 		pitch:degrees(Math.atan2(b.velocity.y,Math.hypot(b.velocity.x,b.velocity.z)||1)), yaw:(degrees(Math.atan2(b.velocity.x,-b.velocity.z))+360)%360,
@@ -16034,6 +16037,7 @@ void flight_load();   // the wasm flight core loads alongside the GLBs; assets_r
     scope: chat_scope,
     key: key_of,
     escape: radio_escape,
+    reference: () => playback ? null : { aircraft: own_aircraft(), mass: gross_mass(), altitude: ownship.altitude ?? ownship.pos.y },
     speed: (knots) => { if (!DEV_MODE || MULTIPLAYER || playback) return null; const now = flight_speed(knots ? knots * 0.514444 : undefined); return now === null ? null : now / 0.514444 },
   }
 }

@@ -2060,6 +2060,7 @@ describe("a match's own AIM-120s", () => {
     expect(rounds([own({ seeker: 2, target: 5 })], [5])).toEqual([{ shooter: 1, motor: true, seeker: 'pitbull', target: 15 }])
     expect(rounds([own({ seeker: 3, target: 5 })], [])).toEqual([{ shooter: 1, motor: true, seeker: 'loose' }]) // a jet the client has not drawn
     expect(rounds([own({ seeker: 1, chaff: true, target: -1 })], [5])).toEqual([{ shooter: 1, motor: true, seeker: 'active' }]) // on chaff, active to the channel
+    expect(rounds([own({ seeker: 3, reason: 'gimbal', target: -1 })], [])).toEqual([{ shooter: 1, motor: true, seeker: 'loose', reason: 'gimbal' }]) // gone loose, and why (#345)
   })
   it('are left out once the dart set is a second old', () => {
     expect(recorded([dart(7, 3)], 1500)).toEqual([])
