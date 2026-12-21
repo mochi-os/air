@@ -579,7 +579,7 @@ describe('amraam (#27)', () => {
   })
   it('the inboards carry heaters too: singles on the LAU-115C, pairs on its twin rails', () => {
     expect(options(3, 'twin')).toEqual(['', '9m', '120c'])
-    expect(options(7, 'pylon')).toEqual(['', 'tank', '9m', '120c', 'blu111', 'bsu86', 'gbu38', 'blu110', 'blu117'])
+    expect(options(7, 'pylon')).toEqual(['', 'tank', '9m', '120c', 'blu111', 'bsu86', 'gbu38', 'blu110', 'gbu32', 'blu117', 'gbu31'])
     const lo = normalize({
       3: { fixture: 'twin', stores: ['9m', '120c'] },
       7: { fixture: 'pylon', stores: ['9m'] },
@@ -691,7 +691,7 @@ describe('amraam (#27)', () => {
     expect(outcomes(3).find((o) => o.id === 'mixedb')?.hidden).toBe(true)
   })
   it('the inboard pylons trade fuel for magazine; the centreline never carries one', () => {
-    expect(options(3, 'pylon')).toEqual(['', 'tank', '9m', '120c', 'blu111', 'bsu86', 'gbu38', 'blu110', 'blu117'])
+    expect(options(3, 'pylon')).toEqual(['', 'tank', '9m', '120c', 'blu111', 'bsu86', 'gbu38', 'blu110', 'gbu32', 'blu117', 'gbu31'])
     expect(options(5, 'pylon')).toEqual(['', 'tank'])
     expect(entries(7, { fixture: 'pylon', stores: ['120c'] })).toEqual([
       'pylon7',
@@ -786,9 +786,9 @@ describe('air-to-ground stores', () => {
   })
 
   it('gives the outboard pylon nothing but air-to-ground stores', () => {
-    expect(options(2, 'pylon')).toEqual(['', 'blu111', 'bsu86', 'gbu38', 'blu110', 'blu117'])
-    expect(options(8, 'pylon')).toEqual(['', 'blu111', 'bsu86', 'gbu38', 'blu110', 'blu117'])
-    expect(options(3, 'pylon')).toEqual(['', 'tank', '9m', '120c', 'blu111', 'bsu86', 'gbu38', 'blu110', 'blu117'])
+    expect(options(2, 'pylon')).toEqual(['', 'blu111', 'bsu86', 'gbu38', 'blu110', 'gbu32', 'blu117', 'gbu31'])
+    expect(options(8, 'pylon')).toEqual(['', 'blu111', 'bsu86', 'gbu38', 'blu110', 'gbu32', 'blu117', 'gbu31'])
+    expect(options(3, 'pylon')).toEqual(['', 'tank', '9m', '120c', 'blu111', 'bsu86', 'gbu38', 'blu110', 'gbu32', 'blu117', 'gbu31'])
   })
 
   it('keeps a bomb through normalize, and drops what an outboard pylon cannot carry', () => {
@@ -832,6 +832,11 @@ describe('air-to-ground stores', () => {
 
   it('names the GBU-38 J-82 on the stores page and GBU-38 (500 lb, GPS) in the setup, the BLU-111 guided by GPS', () => {
     expect(ORDNANCE.gbu38).toEqual({ ...ORDNANCE.blu111, mnemonic: 'J-82', name: 'GBU-38', guidance: 'gps' })
+  })
+
+  it('names the GBU-32 J-83 and the GBU-31 J-84, the BLU-110 and BLU-117 guided by GPS', () => {
+    expect(ORDNANCE.gbu32).toEqual({ ...ORDNANCE.blu110, mnemonic: 'J-83', name: 'GBU-32', guidance: 'gps' })
+    expect(ORDNANCE.gbu31).toEqual({ ...ORDNANCE.blu117, mnemonic: 'J-84', name: 'GBU-31', guidance: 'gps' })
   })
   // The braces close on the bomb the flight model flies: one size for it in
   // the game (world/games/air/aircraft/fa18c/fa18c.go, its Radius).

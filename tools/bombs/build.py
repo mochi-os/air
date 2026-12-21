@@ -27,7 +27,7 @@
 # the tests' probes; --bakes FILE keeps the bakes for a look at the paint
 # without Blender.
 #
-# usage: blender -b --factory-startup --python-exit-code 1 -P build.py -- BOMB OUT.glb OUT.json [--draft] [--cache DIR] [--facts FILE] [--whole] [--bakes FILE]   (BOMB: blu111, bsu86, gbu38, blu110 or blu117)
+# usage: blender -b --factory-startup --python-exit-code 1 -P build.py -- BOMB OUT.glb OUT.json [--draft] [--cache DIR] [--facts FILE] [--whole] [--bakes FILE]   (BOMB: blu111, bsu86, gbu38, blu110, gbu32, blu117 or gbu31)
 import json, math, sys, tempfile
 from pathlib import Path
 
@@ -846,21 +846,25 @@ def guided():
 	# The JDAM tail kit: its shroud and cone on the measured profile with the
 	# screws round its forward edge and its joint, the tube's dark cap, the
 	# four fins with their clamp plates, and on top the umbilical connector's
-	# plate on a block, the connector and its cap's holder
+	# plate (on a block where it reaches over the kit), the connector and its
+	# cap's holder, the harness's cover along the case to the kit, and its
+	# label; each part but the shroud, cap, joint and fins as the layout has it
 	spec = LAYOUT["fin"]["tail"]
 	radius = monotone(spec["profile"])
 	pieces = [revolved([(s, radius(s)) for s in stations(spec["profile"], [spec["joint"]["station"]])]) + ("fin",)]
 	cap = spec["cap"]
 	dome = [(cap["tube"] + (cap["back"] - cap["tube"]) * math.sin(math.radians(a)), cap["radius"] * math.cos(math.radians(a))) for a in range(0, 91, 15)]
 	pieces.append(revolved([(cap["front"], cap["radius"])] + dome) + ("cap",))
-	for ring, aft in ((spec["edge"], 0.0), (spec["joint"], spec["joint"]["aft"])):
+	for ring, aft in ([(spec["edge"], 0.0)] if "edge" in spec else []) + [(spec["joint"], spec["joint"]["aft"])]:
 		s = ring["station"] + aft
 		for k in range(ring["screws"]):
 			roll = ring["roll"] + 360 * k / ring["screws"]
 			pieces.append(peg(point(s, radius(s) - 0.05, roll), outward(roll), ring["radius"], ring["height"] + 0.05) + ("metal",))
-	fins, clamp = spec["fins"], spec["clamps"]
+	fins, clamp = spec["fins"], spec.get("clamps")
 	for roll in fins["rolls"]:
 		pieces.append(bevelled(fins["outline"], roll, fins["thickness"], fins["bevel"], fins["edge"]) + ("fin",))
+		if not clamp:
+			continue
 		low = radius(clamp["station"]) - 0.05
 		for side in (1, -1):
 			normal = turning(roll) * side
@@ -874,14 +878,22 @@ def guided():
 	p = spec["plate"]
 	outline = [at(s, a, p["bottom"], 0) for s, a in rounded(p["front"], p["back"], -p["width"] / 2, p["width"] / 2, p["corner"])]
 	pieces.append(plate(outline, None, outward(0), p["thickness"]) + ("fin",))
-	top = radius(p["front"] + 1.0)
-	block = [at(s, a, top - 0.3, 0) for s, a in rounded(spec["profile"][0][0] + 0.3, p["back"] - 0.5, -p["width"] / 2 + 0.4, p["width"] / 2 - 0.4, 0.3)]
-	pieces.append(plate(block, None, outward(0), p["bottom"] - top + 0.3) + ("fin",))
-	for part in (spec["connector"], spec["holder"]):
+	if p["back"] - 0.5 > spec["profile"][0][0] + 0.3:
+		top = radius(p["front"] + 1.0)
+		block = [at(s, a, top - 0.3, 0) for s, a in rounded(spec["profile"][0][0] + 0.3, p["back"] - 0.5, -p["width"] / 2 + 0.4, p["width"] / 2 - 0.4, 0.3)]
+		pieces.append(plate(block, None, outward(0), p["bottom"] - top + 0.3) + ("fin",))
+	for part in [spec["connector"]] + ([spec["holder"]] if "holder" in spec else []):
 		base = p["bottom"] + p["thickness"] - 0.02
 		pieces.append(peg(at(part["station"], 0, base, 0), outward(0), part["radius"], part["top"] - base, 20) + ("brass",))
-	label = spec["label"]
-	pieces.append(shell(label["front"], label["back"], -0.01, label["thickness"] + 0.01, [], 0.5, 3.0, radius, label["rolls"]) + ("label",))
+	cover = spec.get("cover")
+	if cover:
+		# a raised strip along the case's top, `width` inches across where it
+		# starts, `height` deep
+		half = math.degrees(cover["width"] / 2 / RADIUS_AT(cover["front"]))
+		pieces.append(shell(cover["front"], cover["back"], -0.02, cover["height"] + 0.02, [], 0.5, 2.0, None, (-half, half)) + ("fin",))
+	label = spec.get("label")
+	if label:
+		pieces.append(shell(label["front"], label["back"], -0.01, label["thickness"] + 0.01, [], 0.5, 3.0, radius, label["rolls"]) + ("label",))
 	return pieces
 
 
@@ -955,19 +967,30 @@ def shell(front, back, lift, thickness, windows, step=0.2, turn=2.0, skin=None, 
 
 
 def strakes():
-	# The strake kit on the nose: its two saddles as one windowed sheet, the
-	# strakes standing out along their middles, the straps round them and
-	# their latches
+	# A guided kit's strakes on their saddles: the saddles as one windowed
+	# sheet (round the nose, or round the case's middle with the lugs through
+	# it), the strakes standing out along it, rising from their fronts to full
+	# height and, given an "end", falling again to their backs; and any straps
+	# round the saddles with their latches
 	spec = LAYOUT["strakes"]
 	top = lambda s: RADIUS_AT(s) + spec["lift"] + spec["thickness"]
 	pieces = [shell(spec["front"], spec["back"], spec["lift"], spec["thickness"], spec["windows"]) + ("fin",)]
 	k = spec["strakes"]
 	for roll in k["rolls"]:
-		ramp = [k["front"] + (k["full"] - k["front"]) * t / 4 for t in range(5)]
-		outer = [(s, top(s) + k["height"] * (s - k["front"]) / (k["full"] - k["front"])) for s in ramp] + [(s, top(s) + k["height"]) for s in stations([[k["full"], 0], [k["back"], 0]], step=1.0)[1:]]
+		end = k.get("end", k["back"])
+
+		def height(s):
+			if s <= k["full"]:
+				return k["height"] * (s - k["front"]) / (k["full"] - k["front"])
+			if s > end:
+				return k["height"] * (k["back"] - s) / (k["back"] - end)
+			return k["height"]
+		along = [k["front"] + (k["full"] - k["front"]) * t / 4 for t in range(5)] + stations([[k["full"], 0], [end, 0]], step=1.0)[1:]
+		along += [end + (k["back"] - end) * t / 4 for t in range(1, 5)] if end < k["back"] else []
+		outer = [(s, top(s) + height(s)) for s in along]
 		inner = [(s, top(s) - 0.03) for s, _ in reversed(outer)]
 		pieces.append(slab(outer + inner, k["thickness"], roll) + ("fin",))
-	straps, latch = spec["straps"], spec["latches"]
+	straps, latch = spec.get("straps", {"stations": []}), spec.get("latches", {"rolls": []})
 	for s in straps["stations"]:
 		a, b = s - straps["width"] / 2, s + straps["width"] / 2
 		r = max(top(a), top(b))

@@ -4,8 +4,9 @@ Our own general-purpose bombs for Air (claude/plans/air-ground.md), built as Ble
 photo measurements, each its own file with its own points file. So far the BLU-111A/B with the BSU-33 conical fin,
 the BLU-110A/B with the Mk 83's and the BLU-117A/B with the Mk 84's (its tube open aft, `fin.bore`), each with a
 DSU-33 proximity sensor in its nose and the Mk 122 arming safety switch; `bsu86`, the BLU-111A/B on its BSU-86A/B
-retarding fin, whose blades open on its `open` drive; and `gbu38`, the BLU-111A/B with the JDAM kit (a KMU-572 tail
-kit and a strake kit round its nose). The F/A-18C's BRU-32 racks are part of `fa18c.glb`
+retarding fin, whose blades open on its `open` drive; `gbu38`, the BLU-111A/B with the JDAM kit (a KMU-572 tail
+kit and a strake kit round its nose); and `gbu32` and `gbu31`, the BLU-110A/B and BLU-117A/B with theirs (KMU-559/B
+and KMU-556/B tail kits, the strakes on a saddle round the case's middle). The F/A-18C's BRU-32 racks are part of `fa18c.glb`
 (../fa18c), not these.
 
 ## Files
@@ -47,7 +48,9 @@ kit and a strake kit round its nose). The F/A-18C's BRU-32 racks are part of `fa
   forward edge and the joint, the tube's dark `cap`, four bevelled fins with clamp plates, the umbilical connector's
   plate, block, connector and cap holder, and its label, all on the `fin` node; the layout's `end` cuts the case
   short at the shroud's edge, and its `strakes` add the strake kit to the body (`strakes()`): the saddles as one sheet
-  laid off the nose's skin with windows cut through it (`shell()`), the strakes, the straps and their latches. Then the faces no view can see go
+  laid off the skin with windows cut through it (`shell()`: round the nose, or round the middle with the lugs through
+  cut-outs and the bottom left open), the strakes, the straps and their latches. A kit whose connector stands on the
+  case ahead of it carries the harness's `cover` along the top to it. Then the faces no view can see go
   (`../hidden.py`): the lugs' and switch's feet in the case, the sensor's neck and body in its well, the blades' roots in the
   cone.
 - `paint.py`: the paint over the atlas's bakes, plain numpy and Pillow: the yellow bands round the nose and on its
@@ -59,7 +62,7 @@ kit and a strake kit round its nose). The F/A-18C's BRU-32 racks are part of `fa
 ## Build
 
     blender -b --factory-startup --python-exit-code 1 -P build.py -- BOMB OUT.glb OUT.json [--draft] [--cache DIR] [--bakes BAKES.npz] [--facts FILE] [--whole]
-    python3 -I check.py BOMB OUT.glb OUT.json      (BOMB: blu111, bsu86, gbu38, blu110 or blu117)
+    python3 -I check.py BOMB OUT.glb OUT.json      (BOMB: blu111, bsu86, gbu38, blu110, gbu32, blu117 or gbu31)
 
 The build paints an atlas (`layout.atlas` texels a side): every part's UVs unique, the case's and cone's skins
 unrolled in pieces, Cycles' bakes of ambient occlusion, normals, each material's colour, each texel's place and

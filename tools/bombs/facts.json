@@ -1598,6 +1598,323 @@
 				"source": "layout",
 				"where": "(station, inches right, inches up off the axis) along each run: the Mk 3 arming wire (cited 0.032 in) from the rack beside the aft lug down to the case and aft along it into the fin's skirt; the Mk 122's coaxial cable from its switching unit's top up to the rack, and its lanyard beside it (navedtra14313ch1 fig 1-10, ch13 p13-6). Their paths are guessed: no photo found sees a round hung with them in place close enough; and the MIL-STD-1760 umbilical cable from the kit's connector up to the rack (the GBU-38's), its route guessed: no photo found sees it on a hung round"
 			}
+		},
+		"gbu32": {
+			"base": "blu110",
+			"about": "The GBU-32(V)2/B: the BLU-110A/B with the JDAM kit, a KMU-559/B tail kit (its FLIS record: 'GBU-32(V)1/B; GBU-32(V)2/B') in place of the conical fin and a strake assembly ('STRAKE ASSY MK 83', dvids6990279) on a saddle round its middle. It keeps the BLU-110A/B's case, lugs, switch, sensor, bands and stencils",
+			"end": {
+				"value": 71.5,
+				"unit": "in",
+				"source": "photo match",
+				"where": "the coated case's visible end, the BLU-110's own (its profile's last knot): the tail kit's forward edge, where the cited lengths put it (navy-jdam-factfile's 119.5 in less the DSU-33's 5.03 and the KMU-559/B's 42.93 puts it at 71.54)"
+			},
+			"fin": {
+				"about": "The KMU-559/B tail kit: a riveted shroud tapering to a joint, a cone under the fins, a tube and a dark cap; four fins in an X to the lugs with clamp plates; the umbilical connector's plate on top over the kit's forward edge",
+				"value": {
+					"tail": {
+						"profile": [[71.5, 5.95], [90.55, 4.51], [109.74, 2.87], [112.66, 2.87]],
+						"cap": {
+							"front": 112.66,
+							"radius": 2.8,
+							"tube": 113.75,
+							"back": 114.43
+						},
+						"joint": {
+							"station": 90.55,
+							"screws": 16,
+							"roll": 11.25,
+							"aft": 0.5,
+							"radius": 0.2,
+							"height": 0.1
+						},
+						"edge": {
+							"station": 72.3,
+							"screws": 12,
+							"roll": 15,
+							"radius": 0.18,
+							"height": 0.08
+						},
+						"fins": {
+							"rolls": [45, 135, 225, 315],
+							"outline": [[92.88, 4.16], [99.28, 9.81], [108.68, 9.81], [108.68, 2.81]],
+							"thickness": 0.36,
+							"bevel": 0.6,
+							"edge": 0.07
+						},
+						"clamps": {
+							"station": 101.55,
+							"length": 1.5,
+							"height": 1.15,
+							"thickness": 0.14,
+							"bolts": 0.13
+						},
+						"plate": {
+							"front": 67.8,
+							"back": 73.0,
+							"width": 3.2,
+							"bottom": 6.3,
+							"thickness": 0.1,
+							"corner": 0.45
+						},
+						"connector": {
+							"station": 69.6,
+							"radius": 0.62,
+							"top": 6.65
+						},
+						"holder": {
+							"station": 68.3,
+							"radius": 0.55,
+							"top": 6.6
+						}
+					}
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "(station, radius off the axis). The kit's proportions are the GBU-38's measured kit's (its fin.where) carried over, guessed: no square side view of a GBU-32's kit was found (dvids2358800, the sharpest, sees it from above at an angle, and shows the same form: a riveted shroud tapering a little to a joint some 45 per cent aft, then a cone under the fins). Its stations scaled to the KMU-559/B's cited 42.93 in from the BLU-110's case end and its radii to the bare case's 5.95 in there; the fins' tips at the cited half span, 9.81 in; their thickness, bevels and the clamp plates scaled with the kit from the GBU-38's, guessed. The connector at the cited 17.00 in aft of the aft lug (69.6), on a plate over the kit's forward edge as the GBU-38's (dvids2358803 sees the plate at the joint), its top 1.9 in under the lugs' line; the plate's and the holder's places are guessed",
+				"uncertainty": 0.4
+			},
+			"strakes": {
+				"about": "The strake assembly: a saddle over the case's upper half round the lugs, side panels with two windows each, a strake along each side where the top sheet meets the panel, and two clamp straps",
+				"value": {
+					"front": 34.1,
+					"back": 65.6,
+					"lift": 0.25,
+					"thickness": 0.08,
+					"windows": [[52.0, 59.2, 88, 104, 0.5], [42.3, 47.6, 88, 104, 0.5], [33.0, 66.7, 140, 180, 0.3], [37.4, 39.8, -9, 9, 0.4], [51.4, 53.8, -9, 9, 0.4], [41.3, 42.9, -8, 8, 0.4]],
+					"strakes": {
+						"rolls": [73, 287],
+						"front": 34.4,
+						"full": 35.4,
+						"end": 64.8,
+						"back": 65.4,
+						"height": 1.2,
+						"thickness": 0.1
+					},
+					"straps": {
+						"stations": [39.9, 61.9],
+						"width": 0.75,
+						"thickness": 0.05
+					},
+					"latches": {
+						"rolls": [100, 260],
+						"length": 0.9,
+						"width": 0.5,
+						"height": 0.45,
+						"bolt": 0.13
+					}
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "dvids6990279 (square side view, level, a Mk 83 round): at the case's cited 14 in across, 18.7 px to the inch in its 1,400 px copy, the saddle's side panel 590 px long, its aft edge 110 px (5.9 in) forward of the kit's ring, which puts it from 34.1 to 65.6; its two windows 52.0 to 59.2 and 42.3 to 47.6, from the axis down to 2.9 in under it (rolls 88 to 104); the strake the flange along the panel's top, 2.1 in over the axis (roll 73); the panel's lower edge 5.4 in under it (roll 140), the case bare below; its two latches 3.7 and 25.7 in forward of its aft edge; commons57819715 and dvids5021780 (a Navy round hung on an F/A-18F) show the same saddle. The lugs and the charging well stand through cut-outs in its top. The strakes' height is guessed, no view square across one",
+				"uncertainty": 0.4
+			},
+			"finishes": {
+				"value": {
+					"paint": [201, 191, 166],
+					"fin": [154, 154, 137],
+					"sensor": [214, 203, 185],
+					"collar": [28, 24, 18],
+					"metal": [140, 128, 108],
+					"brass": [197, 164, 123],
+					"red": [190, 35, 40],
+					"cable": [205, 200, 190],
+					"sheen": {
+						"metallic": 0.6,
+						"roughness": 0.45
+					},
+					"cap": [100, 94, 86],
+					"strap": [150, 150, 148],
+					"label": [227, 218, 210]
+				},
+				"source": "photo match",
+				"where": "the BLU-111's (its own measurements, same coating and fittings): sRGB. paint (the coating) and fin (the BSU-33's cone and blades): dvids2900903, both rounds, each patch's linear red and green scaled so the bands' yellow reads FED-STD-595 33538, its blue by the same cast; the coating 194-208, 184-197, 164-167, the fin's cone 173, 174, 161 and blades 157, 162, 153. sensor and collar: the DSU-33's radome and its black collar on the two rounds of dvids954027, fitted to coated Navy rounds under an overcast (references/research/sensor-2026-12-18/colour.py): patches facing up to the camera, the photo's Adobe RGB converted to sRGB; the radomes 224, 214, 196 and 204, 192, 174, their mean; the collar 28, 24, 18. They stand as the photo renders them: scaled by the band's yellow, as the paint is, they fail the control (the same round's coating so scaled reads a quarter under the paint in green, its bands a paler yellow than the standard's), so the photo's exposure sets their lightness. metal, brass, red: dvids9744453, the lugs, the switching unit and the well's ring as shares of the coating beside them; the lugs' plate (MS3314B: cadmium or zinc-nickel) reads bronze. cable: the coax's jacket, light grey, dvids9744453. sheen: the missiles' bare metal, kept. fin, cap, strap and label: the GBU-38's kit's (its finishes.where), the same maker's kits; the cap's dark bronze guessed as the GBU-38's"
+			},
+			"hung": {
+				"value": [
+					{
+						"diameter": 0.032,
+						"finish": "metal",
+						"path": [[53.3, 0.6, 9.15], [54.0, 0.6, 7.65], [55.3, 0.55, 6.96], [66.0, 0.45, 6.5], [71.6, 0.4, 6.2]]
+					},
+					{
+						"diameter": 0.3,
+						"finish": "cable",
+						"path": [[42.1, 0.0, 8.45], [41.92, 0.1, 8.7], [41.42, 0.2, 8.95], [40.82, 0.25, 9.15]]
+					},
+					{
+						"diameter": 0.08,
+						"finish": "metal",
+						"path": [[41.82, 0.55, 8.15], [41.62, 0.6, 8.55], [41.32, 0.6, 9.15]]
+					},
+					{
+						"diameter": 0.55,
+						"finish": "collar",
+						"path": [[69.6, 0.0, 6.65], [69.39999999999999, 0.0, 7.25], [68.8, 0.0, 8.05], [67.6, 0.0, 8.8]]
+					}
+				],
+				"unit": "in",
+				"source": "layout",
+				"where": "(station, inches right, inches up off the axis) along each run, the BLU-111's paths carried to this case's lugs and radius: the Mk 3 arming wire from the rack beside the aft lug down to the case and aft along it into the fin's skirt; the Mk 122's coaxial cable from its switching unit's top up to the rack, and its lanyard beside it. Their paths are guessed: no photo found sees a round hung with them in place; and the MIL-STD-1760 umbilical cable from the kit's connector up to the rack, its route guessed as the GBU-38's: no photo found sees it on a hung round"
+			}
+		},
+		"gbu31": {
+			"base": "blu117",
+			"about": "The GBU-31(V)2/B: the BLU-117A/B with the JDAM kit, a KMU-556/B tail kit ('KIT CONSISTS OF TAIL ASSY; UPPER R&L AEROSURFACE ASSY'S; WIRE HARNESS COVER', its FLIS record) and the strakes on a saddle round its middle. It keeps the BLU-117A/B's case, lugs, switch, sensor, bands and stencils",
+			"end": {
+				"value": 96.7,
+				"unit": "in",
+				"source": "photo match",
+				"where": "the tail kit's forward edge, where the cited lengths put it (navy-jdam-factfile's 152.7 in less the DSU-33's 5.03 and the KMU-556/B's 51.04 puts it at 96.63), a tenth short of the case's own end"
+			},
+			"fin": {
+				"about": "The KMU-556/B tail kit: a long cone tapering from the case's end to a joint, then narrowing under the fins to a small dark cap; four fins in an X to the lugs with clamp plates; the umbilical connector's plate on top at the saddle's aft edge and the wire harness's cover running aft from it to the kit",
+				"value": {
+					"tail": {
+						"profile": [[96.7, 8.13], [128.24, 3.75], [145.49, 1.75]],
+						"cap": {
+							"front": 145.49,
+							"radius": 1.65,
+							"tube": 146.07,
+							"back": 147.74
+						},
+						"joint": {
+							"station": 128.24,
+							"screws": 12,
+							"roll": 15,
+							"aft": 0.5,
+							"radius": 0.2,
+							"height": 0.1
+						},
+						"edge": {
+							"station": 97.6,
+							"screws": 16,
+							"roll": 11.25,
+							"radius": 0.2,
+							"height": 0.1
+						},
+						"fins": {
+							"rolls": [45, 135, 225, 315],
+							"outline": [[129.0, 3.52], [137.6, 12.66], [146.0, 12.66], [146.0, 1.68]],
+							"thickness": 0.42,
+							"bevel": 0.7,
+							"edge": 0.08
+						},
+						"clamps": {
+							"station": 138.4,
+							"length": 1.6,
+							"height": 1.2,
+							"thickness": 0.15,
+							"bolts": 0.14
+						},
+						"plate": {
+							"front": 80.4,
+							"back": 83.4,
+							"width": 3.4,
+							"bottom": 8.85,
+							"thickness": 0.1,
+							"corner": 0.45
+						},
+						"connector": {
+							"station": 81.84,
+							"radius": 0.62,
+							"top": 9.25
+						},
+						"cover": {
+							"front": 83.2,
+							"back": 97.2,
+							"width": 1.8,
+							"height": 0.35
+						}
+					}
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "(station, radius off the axis). dvids9092806 (a kit off the bomb, side on, its axis 4 deg off level): its forward rim 720 px across (the bare case's 16.26 in there), 52.1 in to its end at that scale against the cited 51.04, so its stations scaled by 0.98: the joint 32.2 in aft of the rim, 332 px across (3.75 in radius), the cone running on to a tube 140 px across (1.75) at the end; the fins' trailing edge 0.7 in short of the end, their tips' leading corners 40.9 in aft and the leading edge's root 32.3 aft, just behind the joint, the tips at the cited half span (12.66). The connector at the cited 9.00 in aft of the aft lug (81.84), at the saddle's aft edge as dvids9542848 shows it (six Navy GBU-31s from above, 2026), with the harness cover running aft from it along the top to the kit (the same photo), its width against the lugs there. The fins' thickness and bevels and the clamp plates are guessed, scaled from the GBU-38's; the cone under the fins, hidden in every side view, is guessed straight",
+				"uncertainty": 0.4
+			},
+			"strakes": {
+				"about": "The strakes' saddle: over the case's upper half round the lugs, side panels with two windows each, a strake along each side, two clamp straps",
+				"value": {
+					"front": 30.7,
+					"back": 81.7,
+					"lift": 0.3,
+					"thickness": 0.09,
+					"windows": [[56.0, 72.6, 64, 101, 0.7], [36.9, 48.2, 64, 101, 0.7], [29.7, 82.7, 138, 180, 0.3], [41.5, 44.2, -8, 8, 0.4], [71.5, 74.2, -8, 8, 0.4], [48.9, 50.8, -7, 7, 0.4]],
+					"strakes": {
+						"rolls": [55, 305],
+						"front": 31.0,
+						"full": 32.2,
+						"end": 80.9,
+						"back": 81.4,
+						"height": 1.4,
+						"thickness": 0.12
+					},
+					"straps": {
+						"stations": [33.4, 76.5],
+						"width": 0.8,
+						"thickness": 0.05
+					},
+					"latches": {
+						"rolls": [100, 260],
+						"length": 1.0,
+						"width": 0.55,
+						"height": 0.5,
+						"bolt": 0.14
+					}
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "commons28079307 (a square side view of a GBU-31(V)1/B on a loader, 2,100 px): the case 200 px across (18 in), 11.5 px to the inch along it, the kit's forward ring at 160 px and the saddle from 340 to 930 px: its aft edge 15.0 in forward of the kit (81.7) and 51 in long; its windows 9.1 to 25.7 and 33.5 to 44.8 in forward of its aft edge, from 4.0 in over the axis to 1.8 under (rolls 64 to 101); the strake along the panel's top, 5.4 in over the axis (roll 55); the panel's lower edge 6.75 in under it (roll 138); its latches 5.2 and 48.3 in forward of its aft edge; dvids9542848 (six Navy GBU-31s from above) shows the same saddle, the strakes standing out at the case's widest and a band of bare case between the saddle and the kit. The lugs and the charging well stand through cut-outs in its top. The strakes' height is guessed against the plan view's 1.4 in, no view square across one",
+				"uncertainty": 0.5
+			},
+			"finishes": {
+				"value": {
+					"paint": [201, 191, 166],
+					"fin": [154, 154, 137],
+					"sensor": [214, 203, 185],
+					"collar": [28, 24, 18],
+					"metal": [140, 128, 108],
+					"brass": [197, 164, 123],
+					"red": [190, 35, 40],
+					"cable": [205, 200, 190],
+					"sheen": {
+						"metallic": 0.6,
+						"roughness": 0.45
+					},
+					"cap": [100, 94, 86],
+					"strap": [150, 150, 148],
+					"label": [227, 218, 210]
+				},
+				"source": "photo match",
+				"where": "the BLU-111's (its own measurements, same coating and fittings): sRGB. paint (the coating) and fin (the BSU-33's cone and blades): dvids2900903, both rounds, each patch's linear red and green scaled so the bands' yellow reads FED-STD-595 33538, its blue by the same cast; the coating 194-208, 184-197, 164-167, the fin's cone 173, 174, 161 and blades 157, 162, 153. sensor and collar: the DSU-33's radome and its black collar on the two rounds of dvids954027, fitted to coated Navy rounds under an overcast (references/research/sensor-2026-12-18/colour.py): patches facing up to the camera, the photo's Adobe RGB converted to sRGB; the radomes 224, 214, 196 and 204, 192, 174, their mean; the collar 28, 24, 18. They stand as the photo renders them: scaled by the band's yellow, as the paint is, they fail the control (the same round's coating so scaled reads a quarter under the paint in green, its bands a paler yellow than the standard's), so the photo's exposure sets their lightness. metal, brass, red: dvids9744453, the lugs, the switching unit and the well's ring as shares of the coating beside them; the lugs' plate (MS3314B: cadmium or zinc-nickel) reads bronze. cable: the coax's jacket, light grey, dvids9744453. sheen: the missiles' bare metal, kept. fin, cap, strap and label: the GBU-38's kit's (its finishes.where), the same maker's kits; the cap's dark bronze guessed as the GBU-38's"
+			},
+			"hung": {
+				"value": [
+					{
+						"diameter": 0.032,
+						"finish": "metal",
+						"path": [[73.54, 0.6, 11.15], [74.24, 0.6, 9.65], [75.54, 0.55, 9.08], [88.0, 0.45, 8.72], [96.9, 0.4, 8.4]]
+					},
+					{
+						"diameter": 0.3,
+						"finish": "cable",
+						"path": [[49.84, 0.0, 10.52], [49.66, 0.1, 10.77], [49.16, 0.2, 11.02], [48.56, 0.25, 11.22]]
+					},
+					{
+						"diameter": 0.08,
+						"finish": "metal",
+						"path": [[49.56, 0.55, 10.22], [49.36, 0.6, 10.62], [49.06, 0.6, 11.22]]
+					},
+					{
+						"diameter": 0.55,
+						"finish": "collar",
+						"path": [[81.84, 0.0, 9.25], [81.64, 0.0, 9.85], [81.04, 0.0, 10.65], [79.84, 0.0, 11.2]]
+					}
+				],
+				"unit": "in",
+				"source": "layout",
+				"where": "(station, inches right, inches up off the axis) along each run, the BLU-111's paths carried to this case's lugs and radius: the Mk 3 arming wire from the rack beside the aft lug down to the case and aft along it into the fin's skirt; the Mk 122's coaxial cable from its switching unit's top up to the rack, and its lanyard beside it. Their paths are guessed: no photo found sees a round hung with them in place (dvids9744455 sees the switch's lead on four rounds in a magazine); and the MIL-STD-1760 umbilical cable from the kit's connector up to the rack, its route guessed as the GBU-38's: no photo found sees it on a hung round"
+			}
 		}
 	},
 	"bsu86": {
@@ -1660,6 +1977,78 @@
 			"unit": "in",
 			"source": "milstd8591",
 			"where": "figure 5, 14 in lug stores: the MIL-STD-1760 primary connector's centre 17.00 +-.25 in aft of the aft lug, its top 1.9 to 2.4 in under the lugs' line; JDAM is a 1760 store (fas-mil-std-1760)"
+		}
+	},
+	"gbu32": {
+		"base": "blu110",
+		"length": {
+			"value": 119.5,
+			"unit": "in",
+			"source": "navy-jdam-factfile",
+			"where": "General Characteristics: 'GBU-32 (v) 2/B: 119.5 inches (303.5 centimeters)'",
+			"also": "af-jdam-factsheet the same for the (V)1/B; read from the DSU-33's tip as the GBU-38's",
+			"uncertainty": 0.5
+		},
+		"weight": {
+			"value": 1013.0,
+			"unit": "lb",
+			"source": "navy-jdam-factfile",
+			"where": "General Characteristics: 'GBU-32 (v) 2/B: 1,013 pounds (460.5 kilograms)'"
+		},
+		"span": {
+			"value": 19.62,
+			"unit": "in",
+			"source": "flis-kmu559b",
+			"where": "KMU-559/B special features: 'TAIL ASSY LENGTH 42.93 IN;DIA 19.62 IN;WEIGHT 93.2LBS', its fins' span",
+			"also": "navy-jdam-factfile 'Wingspan ... GBU-32: 19.6 ins.'"
+		},
+		"kit": {
+			"value": 42.93,
+			"unit": "in",
+			"source": "flis-kmu559b",
+			"where": "KMU-559/B special features: 'TAIL ASSY LENGTH 42.93 IN', its forward edge to its end"
+		},
+		"connector": {
+			"value": 17.0,
+			"unit": "in",
+			"source": "milstd8591",
+			"where": "figure 5, 14 in lug stores: the MIL-STD-1760 primary connector's centre 17.00 +-.25 in aft of the aft lug, its top 1.9 to 2.4 in under the lugs' line"
+		}
+	},
+	"gbu31": {
+		"base": "blu117",
+		"length": {
+			"value": 152.7,
+			"unit": "in",
+			"source": "navy-jdam-factfile",
+			"where": "General Characteristics: 'GBU-31 (v) 2/B: 152.7 inches (387.9 centimeters)'",
+			"also": "af-jdam-factsheet the same for the (V)1/B; read from the DSU-33's tip as the GBU-38's",
+			"uncertainty": 0.5
+		},
+		"weight": {
+			"value": 2036.0,
+			"unit": "lb",
+			"source": "navy-jdam-factfile",
+			"where": "General Characteristics: 'GBU-31 (v) 2/B: 2,036 pounds (925.4 kilograms)'"
+		},
+		"span": {
+			"value": 25.32,
+			"unit": "in",
+			"source": "flis-kmu556b",
+			"where": "KMU-556/B: 'OVERALL DIAMETER 25.320 INCHES NOMINAL', its fins' span",
+			"also": "navy-jdam-factfile 'Wingspan: GBU-31: 25 inches'"
+		},
+		"kit": {
+			"value": 51.04,
+			"unit": "in",
+			"source": "flis-kmu556b",
+			"where": "KMU-556/B: 'OVERALL LENGTH 51.040 INCHES NOMINAL', its forward edge to its end"
+		},
+		"connector": {
+			"value": 9.0,
+			"unit": "in",
+			"source": "milstd8591",
+			"where": "figure 7, 30 in lug stores: the MIL-STD-1760 primary connector's centre 9.00 +-.25 in aft of the aft lug"
 		}
 	}
 }
