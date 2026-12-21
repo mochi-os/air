@@ -18,11 +18,6 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "कृपया तुमचे इंटरनेट कनेक्शन तपासा आणि पुन्हा प्रयत्न करा."
 
-#: src/components/MissionSetup.tsx
-msgctxt "bomb label"
-msgid "({weight}, {guidance})"
-msgstr "({weight}, {guidance})"
-
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(संपादित)"
@@ -108,19 +103,28 @@ msgstr "{0, plural, one {+# अंतर्भूत} other {+# अंतर्�
 
 #. placeholder {0}: line.name
 #. placeholder {1}: line.label
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "{0} created “{1}”"
 msgstr "{0} ने “{1}” तयार केले"
 
-#. placeholder {0}: formatNumber(moment - CATAPULT)
+#. placeholder {0}: formatNumber(moment - LIMIT)
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over the catapult asymmetry limit"
-msgstr "कॅटापल्ट असमतोल मर्यादेपेक्षा {0} ft·lb जास्त"
+msgid "{0} ft·lb over asymmetry limit"
+msgstr "असमतोल मर्यादेपेक्षा {0} ft·lb जास्त"
 
-#. placeholder {0}: formatNumber(gross - LAUNCH)
+#. placeholder {0}: formatNumber(gross - MAXIMUM)
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum launch weight"
-msgstr "{0} lb कमाल प्रक्षेपण वजनापेक्षा जास्त"
+msgid "{0} lb over maximum weight"
+msgstr "{0} lb कमाल वजनापेक्षा जास्त"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -423,6 +427,9 @@ msgstr "AI"
 msgid "Air-to-ground"
 msgstr "हवेतून जमिनीवर"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "विमान मॉडेल <0>“F/A-18C Hornet”</0>, निर्माते <1>CreadorDeMu</1> (Sketchfab), <2>CC BY 4.0</2> अंतर्गत परवानाकृत. सुधारित: दिशा बदलली आणि आकार पुनर्निर्धारित केला, न वापरलेला टेक्सचर डेटा काढून टाकला, बाह्य जोडसामग्री वेगळ्या फाइलमध्ये विभक्त केली, एक श्राउड मेश आरशाप्रमाणे प्रतिबिंबित केला."
@@ -448,6 +455,9 @@ msgstr "सर्व मोड"
 msgid "All servers"
 msgstr "सर्व सर्व्हर"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Allow developers to read your flight recordings to improve the game"
@@ -550,6 +560,9 @@ msgstr "अवरोधक हूक"
 msgid "Ascending"
 msgstr "चढत्या क्रमाने"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "asymmetry"
 msgstr "असमतोल"
@@ -569,10 +582,12 @@ msgid "At the start"
 msgstr "सुरुवातीला"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Attach comment files"
 msgstr "टिप्पणी फाइल्स संलग्न करा"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Attach reply files"
 msgstr "उत्तर फाइल्स संलग्न करा"
 
@@ -622,6 +637,9 @@ msgstr "5 सेकंद मागे"
 msgid "Back to home"
 msgstr "मुख्यपृष्ठावर परत जा"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "शत्रू विमान"
@@ -660,6 +678,9 @@ msgstr "सर्वोत्तम ग्लाइड (इंजिने ब�
 msgid "Best sustained turn speed"
 msgstr "सर्वोत्तम सातत्यपूर्ण वळण वेग"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Beyond visual range"
 msgstr "दृष्टीच्या पल्ल्यापलीकडे"
@@ -735,10 +756,6 @@ msgstr "शत्रूचे स्थान"
 #: src/components/MatchLog.tsx
 msgid "Bolter"
 msgstr "बोल्टर"
-
-#: src/components/MissionSetup.tsx
-msgid "Bombs"
-msgstr "बॉम्ब"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -876,6 +893,9 @@ msgstr "कॅनोपी लॉक"
 msgid "Caption"
 msgstr "कॅप्शन"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
 msgstr "केस I (दिवस)"
@@ -884,6 +904,9 @@ msgstr "केस I (दिवस)"
 msgid "Case I, BRC {brc}, altimeter {altimeter}"
 msgstr "केस I, BRC {brc}, उंचीमापक {altimeter}"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "केस II (हवामान)"
@@ -892,6 +915,9 @@ msgstr "केस II (हवामान)"
 msgid "Case II, BRC {brc}, altimeter {altimeter}"
 msgstr "केस II, BRC {brc}, उंचीमापक {altimeter}"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "केस III (रात्र)"
@@ -900,6 +926,9 @@ msgstr "केस III (रात्र)"
 msgid "Case III recovery, CV-1 approach"
 msgstr "केस III अवतरण, CV-1 अप्रोच"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
 msgstr "कॅटापल्ट {number}"
@@ -908,10 +937,16 @@ msgstr "कॅटापल्ट {number}"
 msgid "Category updated"
 msgstr "श्रेणी अद्ययावत केली"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Centreline"
 msgstr "मध्य रेषा"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chaff"
@@ -947,6 +982,9 @@ msgstr "बदललेली पुनरावृत्ती"
 msgid "Chase view"
 msgstr "पाठलाग दृश्य"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -958,6 +996,9 @@ msgstr "सर्वांशी चॅट"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cheats"
@@ -1046,10 +1087,16 @@ msgstr "पॅनेल बंद करा / रद्द करा"
 msgid "Close search"
 msgstr "शोध बंद करा"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Clouds"
 msgstr "ढग"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "कॉकपिट डिस्प्ले फॉन्ट <0>“Hornet Display”</0>, <1>Mørkvitnir</1> यांनी, © 2022, <2>MIT</2> अंतर्गत परवानाकृत."
@@ -1062,6 +1109,9 @@ msgstr "कॉकपिट दृश्य"
 msgid "Cockpit view options"
 msgstr "कॉकपिट दृश्याचे पर्याय"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Cold and dark"
 msgstr "पूर्ण बंद"
@@ -1154,10 +1204,16 @@ msgstr "दृश्य सेटिंग्ज कॉन्फिगर कर
 msgid "Confirm"
 msgstr "पुष्टी करा"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Connect"
 msgstr "कनेक्ट करा"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Connect to private server"
 msgstr "खाजगी सर्व्हरशी कनेक्ट करा"
@@ -1254,6 +1310,9 @@ msgstr "प्रोफाइल जतन करता आले नाही"
 msgid "Could not save the recording"
 msgstr "रेकॉर्डिंग जतन करता आले नाही"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "संदेश पाठवता आला नाही"
@@ -1338,11 +1397,20 @@ msgstr "तयार केले"
 msgid "Created {field}"
 msgstr "{field} तयार केले"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Credits"
 msgstr "श्रेय"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -1381,6 +1449,9 @@ msgstr "डेटा विरोध"
 msgid "Date"
 msgstr "तारीख"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
@@ -1590,6 +1661,9 @@ msgstr "डिस्कनेक्ट केले"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Dismiss"
@@ -1619,6 +1693,9 @@ msgstr "मोबाइल साइडबार दाखवते."
 msgid "Does not match the required pattern"
 msgstr "आवश्यक नमुन्याशी जुळत नाही"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Dogfight, weapons disabled until the merge"
 msgstr "डॉगफाइट, मर्जपर्यंत शस्त्रे निष्क्रिय"
@@ -1756,10 +1833,16 @@ msgstr "आपत्कालीन टाकणे (धरून ठेवा)"
 msgid "empty"
 msgstr "रिकामे"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty dual pylon"
 msgstr "रिकामा दुहेरी पायलॉन"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "रिकामा पायलॉन"
@@ -1781,6 +1864,9 @@ msgstr "सुरू होण्यापूर्वीच संपतो"
 msgid "Engaged"
 msgstr "हल्ला सुरू"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
 msgstr "लढाई"
@@ -1846,11 +1932,17 @@ msgstr "अपेक्षित अप्रोच वेळ {time}"
 msgid "Expected final bearing {bearing}, expected approach time {time}"
 msgstr "अपेक्षित अंतिम दिशा {bearing}, अपेक्षित अप्रोच वेळ {time}"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
 msgstr "तज्ज्ञ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
 msgstr "स्फोट अ‍ॅनिमेशन <0>“Explosion02HD”</0>, <1>Unity Technologies</1> निर्मित (Unity Labs VFX प्रतिमा क्रम), <2>CC0</2> अंतर्गत प्रकाशित. सुधारित: वेबसाठी पुन्हा संकुचित."
@@ -2013,6 +2105,9 @@ msgid "FCS"
 msgstr "FCS"
 
 #: src/components/Feedback.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Feedback"
 msgstr "अभिप्राय"
@@ -2031,6 +2126,9 @@ msgstr "फायली"
 msgid "final bearing {bearing}"
 msgstr "अंतिम दिशा {bearing}"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "फायनल, धावपट्टी {end}"
@@ -2060,6 +2158,9 @@ msgctxt "aspect"
 msgid "flank"
 msgstr "तिरपे"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Flares"
 msgstr "फ्लेअर्स"
@@ -2084,6 +2185,9 @@ msgstr "उड्डाण"
 msgid "Flight core failed"
 msgstr "फ्लाइट कोर अयशस्वी"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
 msgstr "उड्डाण नोंदवही"
@@ -2096,6 +2200,9 @@ msgstr "उड्डाणे"
 msgid "Flown"
 msgstr "उड्डाण केले"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "उड्डाण"
@@ -2143,6 +2250,12 @@ msgid "Framerate counter"
 msgstr "फ्रेमरेट काउंटर"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
@@ -2196,19 +2309,28 @@ msgstr "इंधन कमी"
 msgid "Fuel probe"
 msgstr "इंधन प्रोब"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "इंधन टाकी"
-
-#: src/components/MissionSetup.tsx
-msgid "Fuel tanks"
-msgstr "इंधन टाक्या"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
 msgid "Function"
 msgstr "कार्य"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
@@ -2239,6 +2361,9 @@ msgstr "मागे जा"
 msgid "Go to forum"
 msgstr "फोरमवर जा"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb guidance"
 msgid "GPS"
@@ -2262,6 +2387,9 @@ msgctxt "colour"
 msgid "Green"
 msgstr "हिरवा"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Gross weight"
 msgstr "एकूण वजन"
@@ -2283,6 +2411,9 @@ msgstr "गट: {0}"
 msgid "GUN"
 msgstr "तोफ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "फक्त तोफा"
@@ -2292,10 +2423,16 @@ msgstr "फक्त तोफा"
 msgid "Guns only"
 msgstr "फक्त तोफा"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "हार्डवेअर ग्राफिक्स प्रवेग बंद आहे — ब्राउझर सेटिंग्ज किंवा ग्राफिक्स ड्रायव्हर तपासा."
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
 msgstr "धुके NASA च्या <0>MERRA-2</0> एरोसोल पुनर्विश्लेषणातून, <1>Global Modeling and Assimilation Office</1> द्वारे तयार (सार्वजनिक डोमेन): 2015-2024 मधील प्रत्येक महिन्याची सरासरी."
@@ -2341,11 +2478,17 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "उंच"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "उच्च कर्षण"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2420,6 +2563,9 @@ msgstr "इम्पीरियल"
 msgid "Import"
 msgstr "आयात"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "In air"
 msgstr "हवेत"
@@ -2429,6 +2575,9 @@ msgctxt "landing segment"
 msgid "In close"
 msgstr "जहाजाजवळ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "ग्रूव्हमध्ये"
@@ -2475,11 +2624,17 @@ msgstr "स्वारस्य {weight}"
 msgid "Interests"
 msgstr "इंटरेस्ट्स"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Intermediate"
 msgstr "मध्यम"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Internal fuel"
 msgstr "अंतर्गत इंधन"
@@ -2488,6 +2643,9 @@ msgstr "अंतर्गत इंधन"
 msgid "Invalid date"
 msgstr "अवैध तारीख"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
@@ -2497,6 +2655,9 @@ msgstr "अभेद्य"
 msgid "INVULNERABLE"
 msgstr "अभेद्य"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable (human players only)"
@@ -2531,6 +2692,12 @@ msgstr "टाकणे: लँडिंग गिअर"
 msgid "Join"
 msgstr "सामील व्हा"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Join server"
@@ -2549,6 +2716,12 @@ msgstr "द्वंद्व"
 msgid "Joust — 1v1, first kill wins"
 msgstr "द्वंद्वयुद्ध — 1v1, आधी पाडणारा जिंकतो"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
@@ -2621,6 +2794,9 @@ msgstr "लँडिंग गियर"
 msgid "Large"
 msgstr "मोठे"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb guidance"
 msgid "laser"
@@ -2654,11 +2830,20 @@ msgstr "बाहेर पडले"
 msgid "Left"
 msgstr "सोडले"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
 msgstr "डावा पंख"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wingtip"
 msgstr "डाव्या पंखाचे टोक"
@@ -2827,6 +3012,9 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "खाली"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2849,6 +3037,9 @@ msgstr "रडार अँटेना खाली करा"
 msgid "LWD"
 msgstr "डावा"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Magnetic field from the <0>World Magnetic Model 2025</0> of <1>NOAA NCEI</1> and the <2>British Geological Survey</2> (public domain)."
 msgstr "चुंबकीय क्षेत्र <1>NOAA NCEI</1> आणि <2>British Geological Survey</2> यांच्या <0>World Magnetic Model 2025</0> मधून (सार्वजनिक डोमेन)."
@@ -2899,6 +3090,9 @@ msgstr "सामना"
 msgid "Match type"
 msgstr "सामन्याचा प्रकार"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "सामने"
@@ -2935,6 +3129,9 @@ msgid "Merge — fight on at the pass"
 msgstr "मर्ज — समोरासमोर जाताच लढाई सुरू"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
 msgstr "मेसेज"
@@ -2959,6 +3156,9 @@ msgstr "मेट्रिक"
 msgid "Microphone permission denied"
 msgstr "मायक्रोफोन परवानगी नाकारली"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2969,10 +3169,16 @@ msgstr "मध्यम स्ट्रॅटस"
 msgid "Midair collision"
 msgstr "हवेत टक्कर"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
 msgstr "मिडवे प्रवाळद्वीप नकाशा — प्रतिमांमध्ये सुधारित <0>Copernicus Sentinel-2</0> डेटा समाविष्ट आहे (2026); विमानतळाची भूमिती (धावपट्टी, टॅक्सीवे, ॲप्रन) © <1>OpenStreetMap</1> योगदानकर्ते, <2>ODbL</2> अंतर्गत परवानाकृत; किनारपट्टी आणि प्रवाळ डेटा <3>NOAA NCCOS</3> कडून (सार्वजनिक डोमेन)."
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
 msgstr "मिडवे बेट"
@@ -2985,13 +3191,12 @@ msgstr "किमान लांबी"
 msgid "Missile"
 msgstr "क्षेपणास्त्र"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "क्षेपणास्त्र मॉडेल <0>“AIM-120C AMRAAM”</0>, <1>Pippa</1> यांनी (Sketchfab), <2>CC BY 4.0</2> अंतर्गत परवानाकृत. सुधारित: पुनःप्रमाणित, पुनर्निर्देशित आणि बसवण्यासाठी केंद्रित."
-
-#: src/components/MissionSetup.tsx
-msgid "Missiles"
-msgstr "क्षेपणास्त्रे"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3022,6 +3227,9 @@ msgstr "सोमवार"
 msgid "Month"
 msgstr "महिना"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Moon from the <0>CGI Moon Kit</0> by <1>NASA’s Scientific Visualization Studio</1>, built from the <2>Lunar Reconnaissance Orbiter</2> camera mosaic (public domain); positions from <3>JPL Horizons</3>. Modified: rendered as the near side seen from Midway at the game’s day and night times."
 msgstr "चंद्र <1>NASA Scientific Visualization Studio</1> यांच्या <0>CGI Moon Kit</0> मधून, <2>Lunar Reconnaissance Orbiter</2> कॅमेरा मोझॅकपासून तयार केलेला (सार्वजनिक डोमेन); स्थाने <3>JPL Horizons</3> कडून. सुधारित: खेळाच्या दिवसा आणि रात्रीच्या वेळी मिडवेवरून दिसणारी जवळची बाजू म्हणून रेंडर केलेला."
@@ -3032,6 +3240,9 @@ msgid "More actions"
 msgstr "अधिक क्रिया"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "अधिक पर्याय"
@@ -3126,6 +3337,9 @@ msgstr "पुढील महिना"
 msgid "Next year"
 msgstr "पुढील वर्ष"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3244,6 +3458,9 @@ msgstr "दृश्ये नाहीत"
 msgid "No weapon in flight"
 msgstr "उड्डाणात कोणतेही शस्त्र नाही"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
@@ -3267,6 +3484,12 @@ msgstr "वर्ल्ड सर्व्हर नाही."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -3317,6 +3540,9 @@ msgstr "सेट केलेले नाही"
 msgid "Nothing found"
 msgstr "काहीही सापडले नाही"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Nothing yet — say hello."
 msgstr "अजून काही नाही — हॅलो म्हणा."
@@ -3326,6 +3552,9 @@ msgstr "अजून काही नाही — हॅलो म्हणा.
 msgid "Notifications: {0}"
 msgstr "सूचना: {0}"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Novice"
@@ -3428,7 +3657,6 @@ msgid "Orange"
 msgstr "नारंगी"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
-#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "इतर"
 
@@ -3465,6 +3693,12 @@ msgstr "पार्किंग ब्रेक"
 msgid "PARK BRK"
 msgstr "पार्किंग ब्रेक लावलेला"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Parking"
@@ -3513,6 +3747,9 @@ msgstr "विरामित"
 msgid "People"
 msgstr "लोक"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3582,6 +3819,9 @@ msgstr "कृपया पुन्हा प्रयत्न करा."
 msgid "Please wait a moment and try again."
 msgstr "कृपया थोडा वेळ थांबा आणि पुन्हा प्रयत्न करा."
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "flight start"
 msgid "Position"
@@ -3659,6 +3899,12 @@ msgstr "प्रॉम्प्ट जतन केला"
 msgid "Properties"
 msgstr "गुणधर्म"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Public servers"
@@ -3725,6 +3971,9 @@ msgstr "या सर्व्हरवर तुमची खाती पु�
 msgid "Re-register your passkeys on this server"
 msgstr "या सर्व्हरवर तुमच्या पासकी पुन्हा नोंदवा"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "aircraft state"
 msgid "Ready"
@@ -3734,6 +3983,9 @@ msgstr "तयार"
 msgid "Rearmed"
 msgstr "पुन्हा शस्त्रसज्ज"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Recent"
 msgstr "अलीकडील"
@@ -3849,6 +4101,9 @@ msgstr "काढा"
 msgid "Remove {name}"
 msgstr "{name} काढा"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Remove {r}"
 msgstr "{r} काढा"
@@ -3898,6 +4153,9 @@ msgstr "कॉलमचे नाव बदला"
 msgid "Rename this board column"
 msgstr "या बोर्ड कॉलमचे नाव बदला"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Rendering by <0>three.js</0> (MIT licence)."
 msgstr "रेंडरिंग <0>three.js</0> द्वारे (MIT परवाना)."
@@ -3990,11 +4248,20 @@ msgstr "प्रवेश मागे घ्या"
 msgid "Revoke RSS access?"
 msgstr "RSS प्रवेश मागे घ्यायचा?"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
 msgstr "उजवा पंख"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wingtip"
 msgstr "उजव्या पंखाचे टोक"
@@ -4033,6 +4300,9 @@ msgstr "RSS फीड"
 msgid "Run up engine"
 msgstr "पूर्ण शक्ती"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
 msgstr "धावपट्टी {end}"
@@ -4059,6 +4329,9 @@ msgstr "जतन करा"
 msgid "say needles"
 msgstr "सुया सांगा"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
 msgstr "समुद्रसपाटी <1>National Geospatial-Intelligence Agency</1> यांच्या <0>Earth Gravitational Model 2008</0> मधून (अमेरिकी सरकारची कृती), <2>GeographicLib</2> वितरित करते त्या स्वरूपात. सुधारित: प्रत्येक पूर्ण अंशावर नमुने घेतलेले."
@@ -4170,6 +4443,9 @@ msgstr "शस्त्र निवडा"
 msgid "Selected: <0>{0}</0>"
 msgstr "निवडलेले: <0>{0}</0>"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Send"
 msgstr "पाठवा"
@@ -4260,6 +4536,9 @@ msgstr "मूळ आणि गंतव्य सेट करा"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -4473,6 +4752,9 @@ msgstr "सबस्क्राइब करा"
 msgid "Sunday"
 msgstr "रविवार"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
@@ -4636,6 +4918,9 @@ msgstr "हे ॲप अपडेट झाले आहे. नवीन आ�
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."
 msgstr "या ॲपला तुमची पासकी वापरण्याची परवानगी नाही. सेटिंग्जमध्ये, परवानग्या अंतर्गत त्याला परवानगी द्या."
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "This browser does not support WebGL 2, so the game cannot run — try a different browser."
 msgstr "हा ब्राउझर WebGL 2 ला समर्थन देत नाही, त्यामुळे खेळ चालू शकत नाही — दुसरा ब्राउझर वापरून पहा."
@@ -4644,6 +4929,9 @@ msgstr "हा ब्राउझर WebGL 2 ला समर्थन देत
 msgid "This lobby is sending your game connection to a different host ({redirectHost}). Only continue if you trust this server."
 msgstr "ही लॉबी तुमचे गेम कनेक्शन वेगळ्या सर्व्हरवर ({redirectHost}) पुनर्निर्देशित करत आहे. तुमचा या सर्व्हरवर विश्वास असेल तरच पुढे सुरू ठेवा."
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "This machine may be too slow for smooth flight."
 msgstr "गुळगुळीत उड्डाणासाठी हे मशीन खूप हळू असू शकते."
@@ -4676,6 +4964,9 @@ msgstr "सर्वात घट्ट सातत्यपूर्ण वळ
 msgid "Time"
 msgstr "वेळ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Time of day"
 msgstr "दिवसाची वेळ"
@@ -4844,22 +5135,34 @@ msgstr "अज्ञात"
 msgid "Unlimited"
 msgstr "अमर्यादित"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "अमर्यादित दारूगोळा"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "अमर्यादित दारूगोळा (सर्व खेळाडू)"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "अमर्यादित इंधन"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "अमर्यादित इंधन (सर्व खेळाडू)"
@@ -4902,6 +5205,9 @@ msgstr "तुमची पासकी वापरा"
 msgid "User"
 msgstr "वापरकर्ता"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "USS Gerald R. Ford"
 msgstr "यूएसएस जेराल्ड आर. फोर्ड"

@@ -18,11 +18,6 @@ msgstr ""
 msgid "Please check your internet connection and try again."
 msgstr "Lütfen internet bağlantınızı kontrol edip tekrar deneyin."
 
-#: src/components/MissionSetup.tsx
-msgctxt "bomb label"
-msgid "({weight}, {guidance})"
-msgstr "({weight}, {guidance})"
-
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
 msgstr "(düzenlendi)"
@@ -108,19 +103,28 @@ msgstr "{0, plural, one {+# iç içe} other {+# iç içe}}"
 
 #. placeholder {0}: line.name
 #. placeholder {1}: line.label
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "{0} created “{1}”"
 msgstr "{0}, “{1}” oluşturdu"
 
-#. placeholder {0}: formatNumber(moment - CATAPULT)
+#. placeholder {0}: formatNumber(moment - LIMIT)
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
-msgid "{0} ft·lb over the catapult asymmetry limit"
-msgstr "Katapult asimetri sınırının {0} ft·lb üzerinde"
+msgid "{0} ft·lb over asymmetry limit"
+msgstr "Asimetri sınırının {0} ft·lb üzerinde"
 
-#. placeholder {0}: formatNumber(gross - LAUNCH)
+#. placeholder {0}: formatNumber(gross - MAXIMUM)
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
-msgid "{0} lb over maximum launch weight"
-msgstr "{0} lb azami fırlatma ağırlığının üzerinde"
+msgid "{0} lb over maximum weight"
+msgstr "{0} lb azami ağırlığın üzerinde"
 
 #. placeholder {0}: pretty(taken.chord)
 #: src/components/SettingsDialog.tsx
@@ -423,6 +427,9 @@ msgstr "AI"
 msgid "Air-to-ground"
 msgstr "Havadan karaya"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Aircraft model <0>“F/A-18C Hornet”</0> by <1>CreadorDeMu</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: reoriented and rescaled, unused texture payload removed, external stores split into a separate file, one shroud mesh mirrored."
 msgstr "Uçak modeli <0>“F/A-18C Hornet”</0>, <1>CreadorDeMu</1> (Sketchfab) tarafından, <2>CC BY 4.0</2> lisansı altında. Değiştirildi: yeniden yönlendirildi ve yeniden ölçeklendirildi, kullanılmayan doku verileri kaldırıldı, dış yükler ayrı bir dosyaya ayrıldı, bir muhafaza mesh'i aynalandı."
@@ -448,6 +455,9 @@ msgstr "Tüm modlar"
 msgid "All servers"
 msgstr "Tüm sunucular"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Allow developers to read your flight recordings to improve the game"
@@ -550,6 +560,9 @@ msgstr "Tutucu kanca"
 msgid "Ascending"
 msgstr "Artan"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "asymmetry"
 msgstr "asimetri"
@@ -569,10 +582,12 @@ msgid "At the start"
 msgstr "Başlangıçta"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Attach comment files"
 msgstr "Yorum dosyalarını ekle"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Attach reply files"
 msgstr "Yanıt dosyalarını ekle"
 
@@ -622,6 +637,9 @@ msgstr "5 saniye geri"
 msgid "Back to home"
 msgstr "Ana sayfaya dön"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Bandit"
 msgstr "Düşman uçağı"
@@ -660,6 +678,9 @@ msgstr "En iyi süzülüş (motorlar kapalı)"
 msgid "Best sustained turn speed"
 msgstr "En iyi sürekli dönüş hızı"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Beyond visual range"
 msgstr "Görüş menzili ötesi"
@@ -735,10 +756,6 @@ msgstr "Düşman konumu"
 #: src/components/MatchLog.tsx
 msgid "Bolter"
 msgstr "Bolter"
-
-#: src/components/MissionSetup.tsx
-msgid "Bombs"
-msgstr "Bombalar"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -876,6 +893,9 @@ msgstr "Kanopi kilitli"
 msgid "Caption"
 msgstr "Resim yazısı"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case I (day)"
 msgstr "Durum I (gündüz)"
@@ -884,6 +904,9 @@ msgstr "Durum I (gündüz)"
 msgid "Case I, BRC {brc}, altimeter {altimeter}"
 msgstr "Durum I, BRC {brc}, altimetre {altimeter}"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case II (weather)"
 msgstr "Durum II (hava)"
@@ -892,6 +915,9 @@ msgstr "Durum II (hava)"
 msgid "Case II, BRC {brc}, altimeter {altimeter}"
 msgstr "Durum II, BRC {brc}, altimetre {altimeter}"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Case III (night)"
 msgstr "Durum III (gece)"
@@ -900,6 +926,9 @@ msgstr "Durum III (gece)"
 msgid "Case III recovery, CV-1 approach"
 msgstr "Durum III inişi, CV-1 yaklaşması"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Catapult {number}"
 msgstr "Katapult {number}"
@@ -908,10 +937,16 @@ msgstr "Katapult {number}"
 msgid "Category updated"
 msgstr "Kategori güncellendi"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Centreline"
 msgstr "Merkez hattı"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chaff"
@@ -947,6 +982,9 @@ msgstr "Değiştirilmiş yineleme"
 msgid "Chase view"
 msgstr "Takip görünümü"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Chat"
@@ -958,6 +996,9 @@ msgstr "Herkesle sohbet"
 
 #: src/components/MatchLog.tsx
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Cheats"
@@ -1046,10 +1087,16 @@ msgstr "Paneli kapat / iptal et"
 msgid "Close search"
 msgstr "Aramayı kapat"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Clouds"
 msgstr "Bulutlar"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Cockpit display font <0>“Hornet Display”</0> by <1>Mørkvitnir</1>, © 2022, licensed under <2>MIT</2>."
 msgstr "Kokpit ekranı yazı tipi <0>“Hornet Display”</0>, <1>Mørkvitnir</1> tarafından, © 2022, <2>MIT</2> lisansı altında lisanslanmıştır."
@@ -1062,6 +1109,9 @@ msgstr "Kokpit görünümü"
 msgid "Cockpit view options"
 msgstr "Kokpit görünümü seçenekleri"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Cold and dark"
 msgstr "Tamamen kapalı"
@@ -1154,10 +1204,16 @@ msgstr "Görünüm ayarlarını yapılandır"
 msgid "Confirm"
 msgstr "Onayla"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Connect"
 msgstr "Bağlan"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Connect to private server"
 msgstr "Özel sunucuya bağlan"
@@ -1254,6 +1310,9 @@ msgstr "Profil kaydedilemedi"
 msgid "Could not save the recording"
 msgstr "Uçuş kaydı kaydedilemedi"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Could not send the message"
 msgstr "Mesaj gönderilemedi"
@@ -1338,11 +1397,20 @@ msgstr "Oluşturuldu"
 msgid "Created {field}"
 msgstr "{field} oluşturuldu"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Credits"
 msgstr "Künye"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -1381,6 +1449,9 @@ msgstr "Veri çakışması"
 msgid "Date"
 msgstr "Tarih"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgctxt "daytime"
@@ -1590,6 +1661,9 @@ msgstr "Bağlantı kesildi"
 
 #: ../../../lib/web/src/components/restore-banner.tsx
 #: ../../../lib/web/src/components/restore-banner.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 msgid "Dismiss"
@@ -1619,6 +1693,9 @@ msgstr "Mobil kenar çubuğunu görüntüler."
 msgid "Does not match the required pattern"
 msgstr "Gerekli kalıpla eşleşmiyor"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Dogfight, weapons disabled until the merge"
 msgstr "It dalaşı, silahlar kavuşmaya kadar devre dışı"
@@ -1756,10 +1833,16 @@ msgstr "Acil atma (basılı tut)"
 msgid "empty"
 msgstr "boş"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty dual pylon"
 msgstr "Boş çift pilon"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Empty pylon"
 msgstr "Boş pilon"
@@ -1781,6 +1864,9 @@ msgstr "Başlamadan önce bitiyor"
 msgid "Engaged"
 msgstr "Angaje oldum"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Engagement"
 msgstr "Angajman"
@@ -1846,11 +1932,17 @@ msgstr "Beklenen yaklaşma saati {time}"
 msgid "Expected final bearing {bearing}, expected approach time {time}"
 msgstr "Beklenen son rota {bearing}, beklenen yaklaşma saati {time}"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Expert"
 msgstr "Uzman"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Explosion animation <0>“Explosion02HD”</0> by <1>Unity Technologies</1> (Unity Labs VFX image sequences), released under <2>CC0</2>. Modified: recompressed for the web."
 msgstr "Patlama animasyonu <0>“Explosion02HD”</0>, <1>Unity Technologies</1> tarafından (Unity Labs VFX görüntü dizileri), <2>CC0</2> altında yayımlandı. Değiştirildi: web için yeniden sıkıştırıldı."
@@ -2013,6 +2105,9 @@ msgid "FCS"
 msgstr "FCS"
 
 #: src/components/Feedback.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Feedback"
 msgstr "Geri bildirim"
@@ -2031,6 +2126,9 @@ msgstr "Dosyalar"
 msgid "final bearing {bearing}"
 msgstr "son rota {bearing}"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Final, runway {end}"
 msgstr "Final, pist {end}"
@@ -2060,6 +2158,9 @@ msgctxt "aspect"
 msgid "flank"
 msgstr "çapraz"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Flares"
 msgstr "Flare"
@@ -2084,6 +2185,9 @@ msgstr "Uçuş"
 msgid "Flight core failed"
 msgstr "Uçuş çekirdeği arızalandı"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Flight log"
 msgstr "Uçuş günlüğü"
@@ -2096,6 +2200,9 @@ msgstr "Uçuşlar"
 msgid "Flown"
 msgstr "Uçuldu"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fly"
 msgstr "Uç"
@@ -2143,6 +2250,12 @@ msgid "Framerate counter"
 msgstr "Kare hızı sayacı"
 
 #: src/components/MatchLog.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Free flight"
@@ -2196,19 +2309,28 @@ msgstr "YAKIT AZ"
 msgid "Fuel probe"
 msgstr "Yakıt iğnesi"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuel tank"
 msgstr "Yakıt tankı"
-
-#: src/components/MissionSetup.tsx
-msgid "Fuel tanks"
-msgstr "Yakıt tankları"
 
 #: src/components/SettingsDialog.tsx
 msgctxt "sort order"
 msgid "Function"
 msgstr "İşlev"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Fuselage"
@@ -2239,6 +2361,9 @@ msgstr "Geri"
 msgid "Go to forum"
 msgstr "Foruma git"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb guidance"
 msgid "GPS"
@@ -2262,6 +2387,9 @@ msgctxt "colour"
 msgid "Green"
 msgstr "Yeşil"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Gross weight"
 msgstr "Toplam ağırlık"
@@ -2283,6 +2411,9 @@ msgstr "Grup: {0}"
 msgid "GUN"
 msgstr "TOP"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Gun only"
 msgstr "Yalnızca toplar"
@@ -2292,10 +2423,16 @@ msgstr "Yalnızca toplar"
 msgid "Guns only"
 msgstr "Yalnızca toplar"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Hardware graphics acceleration is off — check browser settings or graphics drivers."
 msgstr "Donanımsal grafik hızlandırma kapalı — tarayıcı ayarlarını veya grafik sürücülerini kontrol edin."
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Haze from NASA’s <0>MERRA-2</0> aerosol reanalysis by the <1>Global Modeling and Assimilation Office</1> (public domain): each month’s mean over 2015-2024."
 msgstr "Pus, NASA'nın <0>MERRA-2</0> aerosol yeniden analizinden; hazırlayan <1>Global Modeling and Assimilation Office</1> (kamu malı): 2015-2024 boyunca her ayın ortalaması."
@@ -2341,11 +2478,17 @@ msgctxt "landing deviation"
 msgid "High"
 msgstr "Yüksek"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb tail"
 msgid "high drag"
 msgstr "yüksek sürüklemeli"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2420,6 +2563,9 @@ msgstr "İngiliz birim sistemi"
 msgid "Import"
 msgstr "İçe aktar"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "In air"
 msgstr "Havada"
@@ -2429,6 +2575,9 @@ msgctxt "landing segment"
 msgid "In close"
 msgstr "Gemiye yakın"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "In the groove"
 msgstr "Groove'da"
@@ -2475,11 +2624,17 @@ msgstr "İlgi {weight}"
 msgid "Interests"
 msgstr "İlgi alanları"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Intermediate"
 msgstr "Orta"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Internal fuel"
 msgstr "Dahili yakıt"
@@ -2488,6 +2643,9 @@ msgstr "Dahili yakıt"
 msgid "Invalid date"
 msgstr "Geçersiz tarih"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable"
@@ -2497,6 +2655,9 @@ msgstr "Yaralanmaz"
 msgid "INVULNERABLE"
 msgstr "ÖLÜMSÜZ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Invulnerable (human players only)"
@@ -2531,6 +2692,12 @@ msgstr "Atma: iniş takımı"
 msgid "Join"
 msgstr "Katıl"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Join server"
@@ -2549,6 +2716,12 @@ msgstr "Düello"
 msgid "Joust — 1v1, first kill wins"
 msgstr "Düello — 1v1, ilk düşüren kazanır"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Joust against bot"
@@ -2621,6 +2794,9 @@ msgstr "İniş takımı"
 msgid "Large"
 msgstr "Büyük"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "bomb guidance"
 msgid "laser"
@@ -2654,11 +2830,20 @@ msgstr "ayrıldı"
 msgid "Left"
 msgstr "Ayrıldı"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wing"
 msgstr "Sol kanat"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Left wingtip"
 msgstr "Sol kanat ucu"
@@ -2827,6 +3012,9 @@ msgctxt "landing deviation"
 msgid "Low"
 msgstr "Alçak"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2849,6 +3037,9 @@ msgstr "Radar antenini indir"
 msgid "LWD"
 msgstr "SOL"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Magnetic field from the <0>World Magnetic Model 2025</0> of <1>NOAA NCEI</1> and the <2>British Geological Survey</2> (public domain)."
 msgstr "Manyetik alan, <1>NOAA NCEI</1> ve <2>British Geological Survey</2> tarafından hazırlanan <0>World Magnetic Model 2025</0> modelinden alınmıştır (kamu malı)."
@@ -2899,6 +3090,9 @@ msgstr "Maç"
 msgid "Match type"
 msgstr "Maç türü"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Matches"
 msgstr "Maçlar"
@@ -2935,6 +3129,9 @@ msgid "Merge — fight on at the pass"
 msgstr "Kavuşma — çatışma geçişte başlar"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Message"
 msgstr "Mesaj"
@@ -2959,6 +3156,9 @@ msgstr "Metrik"
 msgid "Microphone permission denied"
 msgstr "Mikrofon izni reddedildi"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -2969,10 +3169,16 @@ msgstr "Orta stratus"
 msgid "Midair collision"
 msgstr "Havada çarpışma"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Midway Atoll map — imagery contains modified <0>Copernicus Sentinel-2</0> data (2026); airfield geometry (runway, taxiways, aprons) © <1>OpenStreetMap</1> contributors, licensed under <2>ODbL</2>; coastline and reef data from <3>NOAA NCCOS</3> (public domain)."
 msgstr "Midway Adaları haritası — görüntüler değiştirilmiş <0>Copernicus Sentinel-2</0> verileri içerir (2026); havaalanı geometrisi (pist, taksi yolları, apronlar) © <1>OpenStreetMap</1> katkıda bulunanlar, <2>ODbL</2> lisansı altında; kıyı şeridi ve resif verileri <3>NOAA NCCOS</3> kaynaklıdır (kamu malı)."
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Midway Island"
 msgstr "Midway Adası"
@@ -2985,13 +3191,12 @@ msgstr "Asgari uzunluk"
 msgid "Missile"
 msgstr "Füze"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Missile model <0>“AIM-120C AMRAAM”</0> by <1>Pippa</1> (Sketchfab), licensed under <2>CC BY 4.0</2>. Modified: rescaled, reoriented, and centred for placement."
 msgstr "Füze modeli <0>“AIM-120C AMRAAM”</0>, <1>Pippa</1> tarafından (Sketchfab), <2>CC BY 4.0</2> lisansı altında lisanslanmıştır. Değiştirildi: yeniden ölçeklendi, yeniden yönlendirildi ve yerleştirme için ortalandı."
-
-#: src/components/MissionSetup.tsx
-msgid "Missiles"
-msgstr "Füzeler"
 
 #: src/components/GameCanvas.tsx
 msgid "Mission over"
@@ -3022,6 +3227,9 @@ msgstr "Pazartesi"
 msgid "Month"
 msgstr "Ay"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Moon from the <0>CGI Moon Kit</0> by <1>NASA’s Scientific Visualization Studio</1>, built from the <2>Lunar Reconnaissance Orbiter</2> camera mosaic (public domain); positions from <3>JPL Horizons</3>. Modified: rendered as the near side seen from Midway at the game’s day and night times."
 msgstr "Ay, <1>NASA Scientific Visualization Studio</1> tarafından hazırlanan <0>CGI Moon Kit</0> setinden alınmıştır ve <2>Lunar Reconnaissance Orbiter</2> kamerasının mozaiğinden oluşturulmuştur (kamu malı); konumlar <3>JPL Horizons</3> kaynaklıdır. Değiştirildi: oyunun gündüz ve gece saatlerinde Midway'den görülen yakın yüz olarak işlenmiştir."
@@ -3032,6 +3240,9 @@ msgid "More actions"
 msgstr "Daha fazla eylem"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "More options"
 msgstr "Diğer seçenekler"
@@ -3126,6 +3337,9 @@ msgstr "Sonraki ay"
 msgid "Next year"
 msgstr "Sonraki yıl"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3244,6 +3458,9 @@ msgstr "Görüntüleme yok"
 msgid "No weapon in flight"
 msgstr "Uçuşta silah yok"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "No world server."
@@ -3267,6 +3484,12 @@ msgstr "Dünya sunucusu yok."
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/lib/preference-utils.ts
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
@@ -3317,6 +3540,9 @@ msgstr "Ayarlanmamış"
 msgid "Nothing found"
 msgstr "Bir şey bulunamadı"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Nothing yet — say hello."
 msgstr "Henüz bir şey yok — merhaba de!"
@@ -3326,6 +3552,9 @@ msgstr "Henüz bir şey yok — merhaba de!"
 msgid "Notifications: {0}"
 msgstr "Bildirimler: {0}"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Novice"
@@ -3428,7 +3657,6 @@ msgid "Orange"
 msgstr "Turuncu"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
-#: src/components/MissionSetup.tsx
 msgid "Other"
 msgstr "Diğer"
 
@@ -3465,6 +3693,12 @@ msgstr "PARK FRENİ"
 msgid "PARK BRK"
 msgstr "PARK FRENİ ÇEKİLİ"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Parking"
@@ -3513,6 +3747,9 @@ msgstr "Duraklatıldı"
 msgid "People"
 msgstr "Kişiler"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
@@ -3582,6 +3819,9 @@ msgstr "Lütfen tekrar deneyin."
 msgid "Please wait a moment and try again."
 msgstr "Lütfen biraz bekleyip tekrar deneyin."
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "flight start"
 msgid "Position"
@@ -3659,6 +3899,12 @@ msgstr "İstem kaydedildi"
 msgid "Properties"
 msgstr "Özellikler"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Public servers"
@@ -3725,6 +3971,9 @@ msgstr "Hesaplarınızı bu sunucuda yeniden bağlayın"
 msgid "Re-register your passkeys on this server"
 msgstr "Bu sunucuda geçiş anahtarlarınızı yeniden kaydedin"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgctxt "aircraft state"
 msgid "Ready"
@@ -3734,6 +3983,9 @@ msgstr "Hazır"
 msgid "Rearmed"
 msgstr "Yeniden silahlandırıldı"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Recent"
 msgstr "Son"
@@ -3849,6 +4101,9 @@ msgstr "Kaldır"
 msgid "Remove {name}"
 msgstr "{name} kaldır"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Remove {r}"
 msgstr "{r} kaldır"
@@ -3898,6 +4153,9 @@ msgstr "Sütunu yeniden adlandır"
 msgid "Rename this board column"
 msgstr "Bu pano sütununu yeniden adlandır"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Rendering by <0>three.js</0> (MIT licence)."
 msgstr "Render, <0>three.js</0> ile yapılır (MIT lisansı)."
@@ -3990,11 +4248,20 @@ msgstr "Erişimi kaldır"
 msgid "Revoke RSS access?"
 msgstr "RSS erişimi geçersiz kılınsın mı?"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wing"
 msgstr "Sağ kanat"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Right wingtip"
 msgstr "Sağ kanat ucu"
@@ -4033,6 +4300,9 @@ msgstr "RSS akışı"
 msgid "Run up engine"
 msgstr "Tam güç"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Runway {end}"
 msgstr "Pist {end}"
@@ -4059,6 +4329,9 @@ msgstr "Kaydet"
 msgid "say needles"
 msgstr "ibreleri bildir"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Sea level from the <0>Earth Gravitational Model 2008</0> of the <1>National Geospatial-Intelligence Agency</1> (a US government work), as <2>GeographicLib</2> distributes it. Modified: sampled at every whole degree."
 msgstr "Deniz seviyesi, <1>National Geospatial-Intelligence Agency</1> tarafından hazırlanan <0>Earth Gravitational Model 2008</0> modelinin (bir ABD hükümeti eseri) <2>GeographicLib</2> tarafından dağıtılan sürümünden alınmıştır. Değiştirildi: her tam derecede örneklenmiştir."
@@ -4170,6 +4443,9 @@ msgstr "Silah seç"
 msgid "Selected: <0>{0}</0>"
 msgstr "Seçili: <0>{0}</0>"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Send"
 msgstr "Gönder"
@@ -4260,6 +4536,9 @@ msgstr "Başlangıç ve hedef belirle"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/GameCanvas.tsx
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/SettingsDialog.tsx
 #: src/components/SettingsDialog.tsx
@@ -4473,6 +4752,9 @@ msgstr "Abone ol"
 msgid "Sunday"
 msgstr "Pazar"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 msgid "Superhuman"
@@ -4636,6 +4918,9 @@ msgstr "Bu uygulama güncellendi. Yeni sürümü almak için yeniden yükleyin."
 msgid "This app is not allowed to use your passkey. Allow it in Settings, under Permissions."
 msgstr "Bu uygulamanın geçiş anahtarınızı kullanmasına izin verilmiyor. Ayarlar'da, İzinler altında izin verin."
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "This browser does not support WebGL 2, so the game cannot run — try a different browser."
 msgstr "Bu tarayıcı WebGL 2 desteklemiyor, bu yüzden oyun çalışamaz — başka bir tarayıcı deneyin."
@@ -4644,6 +4929,9 @@ msgstr "Bu tarayıcı WebGL 2 desteklemiyor, bu yüzden oyun çalışamaz — ba
 msgid "This lobby is sending your game connection to a different host ({redirectHost}). Only continue if you trust this server."
 msgstr "Bu lobi oyun bağlantınızı farklı bir ana makineye ({redirectHost}) yönlendiriyor. Yalnızca bu sunucuya güveniyorsanız devam edin."
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "This machine may be too slow for smooth flight."
 msgstr "Bu makine akıcı uçuş için fazla yavaş olabilir."
@@ -4676,6 +4964,9 @@ msgstr "En dar sürekli dönüş hızı"
 msgid "Time"
 msgstr "Süre"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Time of day"
 msgstr "Günün saati"
@@ -4844,22 +5135,34 @@ msgstr "Bilinmiyor"
 msgid "Unlimited"
 msgstr "Sınırsız"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited ammunition"
 msgstr "Sınırsız mühimmat"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Unlimited ammunition (all players)"
 msgstr "Sınırsız mühimmat (tüm oyuncular)"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 #: src/components/Multiplayer.tsx
 #: src/components/Multiplayer.tsx
 msgid "Unlimited fuel"
 msgstr "Sınırsız yakıt"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "Unlimited fuel (all players)"
 msgstr "Sınırsız yakıt (tüm oyuncular)"
@@ -4902,6 +5205,9 @@ msgstr "Geçiş anahtarınızı kullanın"
 msgid "User"
 msgstr "Kullanıcı"
 
+#: src/components/MissionSetup.mutantP.tsx
+#: src/components/MissionSetup.mutantQ.tsx
+#: src/components/MissionSetup.mutantR.tsx
 #: src/components/MissionSetup.tsx
 msgid "USS Gerald R. Ford"
 msgstr "USS Gerald R. Ford"

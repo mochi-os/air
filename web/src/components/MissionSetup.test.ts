@@ -25,13 +25,14 @@ vi.mock('@tanstack/react-router', async (original) => ({
 vi.mock('../lib/graphics', async (original) => ({ ...(await original<object>()), diagnose: () => null }))
 vi.mock('../assets/flight.wasm?url', () => ({ default: 'flight.wasm' }))
 vi.mock('../assets/wasm_exec.js?url', () => ({ default: 'wasm_exec.js' }))
-// AIR_SETUP_MODULE and AIR_PARTS_MODULE run a negative control's copy of either instead.
-const { MissionSetup } = (await import(/* @vite-ignore */ process.env.AIR_SETUP_MODULE ?? './MissionSetup')) as typeof import('./MissionSetup')
+// AIR_SETUP_MODULE, AIR_PARTS_MODULE and AIR_CONFIG_MODULE run a negative control's copy of one instead.
+const { MissionSetup, Weight } = (await import(/* @vite-ignore */ process.env.AIR_SETUP_MODULE ?? './MissionSetup')) as typeof import('./MissionSetup')
 const { MenuPage, SplitRow } = (await import(/* @vite-ignore */ process.env.AIR_PARTS_MODULE ?? './menu-parts')) as typeof import('./menu-parts')
 const { FeedbackDialog } = await import('./Feedback')
 const { SettingsDialog } = await import('./SettingsDialog')
 const { Multiplayer } = await import('./Multiplayer')
 const { DEFAULT_CONFIG, arm } = await import('../lib/config')
+const { launch_of } = (await import(/* @vite-ignore */ process.env.AIR_CONFIG_MODULE ?? '../lib/config')) as typeof import('../lib/config')
 const countermeasures = await import('../game/countermeasures')
 const { FUEL, PRESETS } = await import('../game/stores')
 const { DropdownMenuItem, DropdownMenuTrigger } = await import('@mochi/web')
@@ -76,8 +77,12 @@ function probe(component: unknown, props: object, search = '', ...presses: ((tre
 // each change handed it, and where it moved the address (to a task's fly page, back from it), which the route
 // answers by showing that page or none
 function routed(config: MissionConfig, at: MissionConfig['task'] | null, ...presses: ((tree: Element) => void)[]) {
+  return loading(true, config, at, ...presses)
+}
+// loading is routed with config/load answered (settled) or not yet
+function loading(settled: boolean, config: MissionConfig, at: MissionConfig['task'] | null, ...presses: ((tree: Element) => void)[]) {
   const asked: string[] = [], changed: MissionConfig[] = [], moved: string[] = []
-  const props = { config, settled: true, onChange: (next: MissionConfig) => { asked.push('change'); changed.push(next) }, tab: 'general', onTabChange: () => {}, onStart: () => asked.push('start'), onJoin: () => {} }
+  const props = { config, settled, onChange: (next: MissionConfig) => { asked.push('change'); changed.push(next) }, tab: 'general', onTabChange: () => {}, onStart: () => asked.push('start'), onJoin: () => {} }
   function Routed(props: object) {
     const [page, setPage] = useState(at)
     const onPage = (task: MissionConfig['task']) => { moved.push(task); setPage(task) }
@@ -224,6 +229,35 @@ describe('the main menu', () => {
       return /<button type="button" role="switch" aria-checked="(\w+)"[^>]*id="sharing"/.exec(markup(panel))?.[1]
     }
     expect([undefined, true, false].map(general)).toEqual(['true', 'true', 'false'])
+  })
+
+  it('asks about flight recordings only once the saved config has loaded, and Fly before then answers nothing', () => {
+    // a page opened before config/load answers reads the defaults' unset; the load brings what the player saved
+    const asked = elements(page(menu(unset).renders[0]).props.footer).find((e) => named(e, 'SharingSwitch'))!
+    const shown = (saved: boolean | undefined) => {
+      const steps = [{ sharing: undefined, settled: false }, { sharing: saved, settled: true }, { sharing: saved, settled: true }]
+      const trees = probe(function Loading(props: object) {
+        const [step, setStep] = useState(0)
+        if (step + 1 < steps.length) setStep(step + 1) // the load answers before the next render
+        return (asked.type as (props: object) => Element)({ ...props, ...steps[step] })
+      }, asked.props)
+      return markup(trees[trees.length - 1]).includes('mission-sharing') // once the load has answered
+    }
+    expect([undefined, true, false].map(shown)).toEqual([true, false, false])
+    // Fly pressed before the load saves no answer: no switch showed
+    const early = loading(false, unset, 'free', (tree) => (fly(tree).props.onClick as () => void)())
+    expect(early.asked).toEqual(['start'])
+    expect(opened(early.renders[0])).toEqual(['Free flight'])
+    expect(markup(page(early.renders[0]).props.footer)).not.toContain('mission-sharing')
+    // and a match's Fly the same
+    const join = (settled: boolean) => {
+      const run = loading(settled, unset, null, press(2))
+      const server = elements(run.renders[1]).find((e) => named(e, 'ServerFlow'))!
+      const lobby = elements(probe(server.type, server.props, '?server=w.example')[0]).find((e) => e.type === Multiplayer)!
+      ;(lobby.props.onFly as () => void)()
+      return run.changed.map((c) => c.sharing)
+    }
+    expect([join(false), join(true)]).toEqual([[], [true]])
   })
 
   it('draws each button as a compact card, the icon beside its name, and a rule over Credits alone, the speeds reference being the pause menu\'s', () => {
@@ -394,5 +428,43 @@ describe('the dispenser split', () => {
     expect(shown).toMatch(/role="slider" aria-valuemin="0" aria-valuemax="60"/)
     const range = /data-slot="slider-range"[^>]*style="left:([\d.]+)%;right:([\d.]+)%"/.exec(shown)!
     expect([Number(range[1]), 100 - Number(range[2])].map((v) => +v.toFixed(6))).toEqual([0, +((23 / 60) * 100).toFixed(6)]) // the track filled from its start to the thumb
+  })
+})
+
+describe('the gross weight line', () => {
+  // weight shows the line for a loadout: its text, and the lines it takes (each a block of its own)
+  const weight = (gross: number, moment: number, launch: 'catapult' | 'runway' | 'air') => {
+    const line = createElement(Weight, { gross, moment, launch })
+    return { text: text(line), lines: markup(line).match(/<div/g)!.length }
+  }
+
+  it("ends its own line with how far the jet is over NATOPS's 51,900 lb maximum, however it leaves", () => {
+    for (const launch of ['catapult', 'runway', 'air'] as const) {
+      expect(weight(52760, 0, launch), launch).toEqual({ text: 'Gross weight 52,760 lb860 lb over maximum weight', lines: 1 })
+      expect(weight(51900, 0, launch), launch).toEqual({ text: 'Gross weight 51,900 lb', lines: 1 })
+    }
+    expect(weight(52760, 1230, 'runway')).toEqual({ text: 'Gross weight 52,760 lb (asymmetry 1,230 ft·lb)860 lb over maximum weight', lines: 1 })
+  })
+
+  it("ends the same line with how far the asymmetry is past NATOPS's limit for how the jet leaves", () => {
+    // a catapult launch: 6,000 ft·lb up to a 36,000 lb weight board, 22,000 ft·lb above it
+    expect(weight(36000, 6010, 'catapult')).toEqual({ text: 'Gross weight 36,000 lb (asymmetry 6,010 ft·lb)10 ft·lb over asymmetry limit', lines: 1 })
+    expect(weight(36000, 6000, 'catapult').text).toBe('Gross weight 36,000 lb (asymmetry 6,000 ft·lb)')
+    expect(weight(36010, 22000, 'catapult').text).toBe('Gross weight 36,010 lb (asymmetry 22,000 ft·lb)')
+    expect(weight(48860, 22100, 'catapult').text).toBe('Gross weight 48,860 lb (asymmetry 22,100 ft·lb)100 ft·lb over asymmetry limit')
+    // a field takeoff: 22,000 ft·lb at any weight
+    expect(weight(30000, 22000, 'runway').text).toBe('Gross weight 30,000 lb (asymmetry 22,000 ft·lb)')
+    expect(weight(30000, 22100, 'runway').text).toBe('Gross weight 30,000 lb (asymmetry 22,100 ft·lb)100 ft·lb over asymmetry limit')
+    // in flight: 26,000 ft·lb
+    expect(weight(30000, 26000, 'air').text).toBe('Gross weight 30,000 lb (asymmetry 26,000 ft·lb)')
+    expect(weight(30000, 26100, 'air').text).toBe('Gross weight 30,000 lb (asymmetry 26,100 ft·lb)100 ft·lb over asymmetry limit')
+    // both past their limits: the weight's first, all on the one line
+    expect(weight(52760, 26100, 'air')).toEqual({ text: 'Gross weight 52,760 lb (asymmetry 26,100 ft·lb)860 lb over maximum weight100 ft·lb over asymmetry limit', lines: 1 })
+  })
+
+  it('judges a carrier or deck start as a catapult launch, a runway or apron start as a field takeoff, and every other start and every joust in flight', () => {
+    const starts: MissionConfig['start'][] = ['carrier', 'deck', 'runway', 'apron', 'air', 'final', 'groove', 'case1', 'case2', 'case3', 'landing']
+    expect(starts.map((start) => launch_of({ ...DEFAULT_CONFIG, task: 'free', start }))).toEqual(['catapult', 'catapult', 'runway', 'runway', 'air', 'air', 'air', 'air', 'air', 'air', 'air'])
+    expect(starts.map((start) => launch_of({ ...DEFAULT_CONFIG, task: 'joust', start })).every((launch) => launch === 'air')).toBe(true)
   })
 })
