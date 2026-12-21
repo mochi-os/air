@@ -265,7 +265,7 @@ function repeat(o: Repeat = {}): Shown {
   return new Function('THREE', 'ownship', 'navigate', `const mc=()=>({ one:true, two:true }), fed=()=>true, fpas={ climb:false }; const hold={ engaged:false, modes:{ attitude:false, select:false, barometric:false, radar:false, coupled:false }, source:"track", caution:-Infinity, flash:-Infinity }, link={ selected:false, five:null, six:null }, autopilot={ cue:()=>false, cautions:()=>[], advisories:()=>[] }, hud_link=()=>"", hud_coupled=()=>""; let coupled=""; const D2R=Math.PI/180, HH=900, reference=${JSON.stringify(o.reference ?? 'auto')}, world_up=new THREE.Vector3(0,1,0), master=${JSON.stringify(o.master ?? 'nav')}, caged=false, declutter=${o.declutter ?? 0};
     const law_active=false, hud_cue="", sim_time=0, glance=0, carrier_ols=false, CARRIER={ x:0, z:0 }, SHIP={ ident:"NIM" }, atc_on=${!!o.atc}, atc_flash=-99, steering=-1, lever_wait=false, amraam_visual=false, peak_g=1, last_out=null, STATE={ mach:0 };
     let baro_armed=false, baro_shown=-99, baro_flash=false, baro_set=2992, baro_last=2992;
-    const baro_error=()=>0, altitude_reading=()=>(${o.reading ?? '{ feet:9843, radar:false, fallback:false }'}), approach_deviation=()=>null, hud_target=()=>null, wrap_distance=()=>0, wrap_axis=(v)=>v;
+    const baro_error=()=>0, altitude_reading=()=>(${o.reading ?? '{ feet:9843, radar:false, fallback:false }'}), approach_deviation=()=>null, hud_target=()=>null, guided_steer=()=>null, wrap_distance=()=>0, wrap_axis=(v)=>v;
     const cheat=()=>false, on_ground=()=>!!ownship.grounded, translate=(s)=>s, timer_text=()=>"", tacan=()=>({ slant:0 }), hud_launch_zone=()=>{}, surfaced=()=>${!!o.surface}, agr=null, hud_priority=false, aiming=${o.aiming ?? (o.gun ? '{ gun:true }' : 'null')}, hud_bombing=()=>(${o.bombing ?? 'null'}), aim_breakaway=()=>false;
     ${navdefs} ${o.nav ?? ''}
     ${scratch} ${names.map((n) => lift(n)).join(' ')}
@@ -383,7 +383,8 @@ describe('the HUD format on a DDI', () => {
       const launch_zone=()=>({ aero:60000, max:40000, escape:20000, minimum:2000, range:30000, lead:${lead} }); let hud_cue="", hud_shoot=false;
       const arcs=[], tips=[], text=[]; let first=null;
       const hctx=new Proxy({}, { get:(o,k)=>k==='arc'?(ax,ay,r,a0,a1)=>arcs.push([ax,ay,r,a0,a1]):k==='moveTo'?(px,py)=>{ first=[px,py]; }:k==='lineTo'?()=>{ if(first){ tips.push(first); first=null; } }:k==='fillText'?(t)=>text.push(String(t)):()=>{}, set:()=>true });
-      ${lift('nird_clock')} ${lift('nird')} ${lift('hud_launch_zone')} hud_launch_zone(hctx,GR,0,0,20,0); return { arcs, tips, text };`)(THREE) as { arcs: number[][]; tips: number[][]; text: string[] }
+      const MULTIPLAYER=false, net=null; ${/\nconst ACTIVATION=[^\n]*\n/.exec(source)?.[0] ?? ''}
+      ${lift('nird_clock')} ${lift('nird')} ${lift('hud_rounds')} ${lift('hud_launch_zone')} hud_launch_zone(hctx,GR,0,0,20,0); return { arcs, tips, text };`)(THREE) as { arcs: number[][]; tips: number[][]; text: string[] }
   const right = '{ x:1000*Math.cos(2*D2R), y:0, z:1000*Math.sin(2*D2R) }' // 2° right of the nose
 
   it('lists the first four AMRAAMs in flight, A-time to the seeker\'s wake and T-time after it, and nothing else', () => {

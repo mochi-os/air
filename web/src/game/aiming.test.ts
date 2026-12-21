@@ -8,6 +8,7 @@ import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import * as aiming from './aiming'
 import * as delivery from './delivery'
+import * as jdam from './jdam'
 import * as pipper from './pipper'
 import * as stores from './stores'
 
@@ -146,7 +147,7 @@ function lift(name: string): string {
 }
 const declarations = source.slice(source.indexOf('\nconst AIM_EVERY='), source.indexOf('\nfunction aim_mode('))
 const NAMES = ['aim_mode', 'aim_update', 'aim_solve', 'aim_target', 'aim_level', 'aim_ranging', 'aim_shot', 'aim_released', 'aim_reticle_line', 'hud_ground', 'hud_designate', 'hud_slew',
-  'hud_aiming', 'hud_reticle', 'hud_pipper', 'hud_bombing', 'aim_breakaway', 'agr_line', 'designation_line', 'proj_point', 'proj_dir', 'hud_room', 'hud_edge']
+  'hud_aiming', 'hud_reticle', 'hud_pipper', 'hud_bombing', 'aim_breakaway', 'agr_line', 'designation_line', 'proj_point', 'proj_dir', 'hud_room', 'hud_edge', 'guided_solve', 'guided_target', 'guided_salvo', 'guided_cue']
 const STRIKE = { 2: { fixture: 'pylon', stores: ['blu111'] }, 3: { fixture: 'pylon', stores: ['blu111'] }, 7: { fixture: 'pylon', stores: ['blu111'] }, 8: { fixture: 'pylon', stores: ['blu111'] } }
 // The HUD: 800 px square, a 40° view, its field a square 600 px across round the centre.
 const harness = `const HW=800, HH=800, FOV=40, ppd=HH/FOV, FIELD=[{ a:[100,100], nx:1, ny:0 },{ a:[700,100], nx:-1, ny:0 },{ a:[100,100], nx:0, ny:1 },{ a:[100,700], nx:0, ny:-1 }];
@@ -159,7 +160,7 @@ const harness = `const HW=800, HH=800, FOV=40, ppd=HH/FOV, FIELD=[{ a:[100,100],
   const loadout=()=>ownship.loadout, surfaced=()=>SURFACE&&master==="ag";
   const nav={ designation:null, auto:false }, error={ x:0, z:0 };
   const navigate={ place:()=>({ x:ownship.pos.x+error.x, z:ownship.pos.z+error.z }) }, nav_sense=()=>({});
-  const sms_delivery=delivery.fresh(), stores_ordnance=stores.ORDNANCE;
+  const sms_delivery=delivery.fresh(), sms_guided=jdam.fresh(), stores_ordnance=stores.ORDNANCE;
   const theatre={ frame:{ altitude:(p)=>p.y } }, baro_error=()=>baro;
   const RADAR={ surface:true, silent:()=>silent }, radar_own=()=>null, sunk=()=>false, ground_height=()=>0;
   const radar_range=(own,fwd,line)=>line.y<0?ownship.pos.y/-line.y:null;   // flat ground at sea level
@@ -172,9 +173,10 @@ const harness = `const HW=800, HH=800, FOV=40, ppd=HH/FOV, FIELD=[{ a:[100,100],
   const toward=(d)=>{ look(); return proj_dir(new THREE.Vector3(d.x,d.y,d.z).normalize(),[0,0]); };
   const draw=()=>{ look(); ops.length=0; const bore=proj_dir(ownship.fwd,[0,0]), fpm=proj_dir(new THREE.Vector3(ownship.velx,ownship.vely,ownship.velz).normalize(),[0,0]);
     hud_aiming(hctx,"g",bore,fpm,FIELD,ppd,1); return { ops:ops.slice(), bore, fpm, framed:aim_framed }; };
-  const select=()=>delivery.select(sms_delivery,ownship.loadout,"blu111");`
+  const select=()=>delivery.select(sms_delivery,ownship.loadout,"blu111");
+  const guide=()=>{ ownship.loadout=stores.normalize({ 2:{ fixture:"pylon", stores:["gbu38"] }, 8:{ fixture:"pylon", stores:["gbu38"] } }); delivery.select(sms_delivery,ownship.loadout,"gbu38"); jdam.power(sms_guided,"gbu38",0); };`
 function run<T>(body: string): T {
-  return new Function('THREE', 'delivery', 'aiming_lib', 'stores', 'STRIKE', `${harness} ${declarations} ${NAMES.map(lift).join('\n')} ${body}`)(THREE, delivery, aiming, stores, STRIKE) as T
+  return new Function('THREE', 'delivery', 'aiming_lib', 'stores', 'STRIKE', 'jdam', `${harness} ${declarations} ${NAMES.map(lift).join('\n')} ${body}`)(THREE, delivery, aiming, stores, STRIKE, jdam) as T
 }
 const FALL = '{ impact:{ x:0, y:0, z:4000 }, time:12, armed:true, clear:500, low:false }'
 type Op = [string, ...number[]]
@@ -306,6 +308,33 @@ describe('the TDC at the HUD', () => {
   })
 })
 
+describe('the solution for a GPS weapon', () => {
+  const TOO = 'guide(); jdam.toggle(sms_guided,2); nav.designation={ x:0, z:6000, elevation:50, stage:"tgt" }'
+  it('asks the core for the priority station\'s fall onto its target\'s level and solves the time to the point it lands there', () => {
+    const r = run<{ a: { mode: string; label: string; single: boolean; station: number; level: unknown; target: { point: aiming.Point; elevation: number }; auto: aiming.Solution }; predicted: unknown[][] }>(
+      `${TOO}; fall=${FALL}; aim_update(); return { a:aiming, predicted };`)
+    expect([r.a.mode, r.a.label, r.a.single, r.a.station]).toEqual(['gps', 'J-82 TOO', true, 2])
+    expect(r.predicted).toEqual([['gbu38', 2, 'off', 'instant', 'free', 50]])
+    expect(r.a.level).toEqual({ altitude: 50, source: '' })
+    near(r.a.target.point, { x: 0, y: 50, z: 6000 })
+    expect(r.a.auto.go).toBeCloseTo(10, 9) // 2,000 m short of the target at 200 m/s
+  })
+  it('lays a TOO target on the position the INS keeps, as AUTO does', () => {
+    const r = run<{ target: { point: aiming.Point } }>(`${TOO}; error.x=300; error.z=-200; fall=${FALL}; aim_update(); return aiming;`)
+    near(r.target.point, { x: -300, y: 50, z: 6200 })
+  })
+  it('takes a PP station to its own mission, whatever is designated, and names the mode PP', () => {
+    const r = run<{ label: string; target: { point: aiming.Point; elevation: number } | null }[]>(`guide(); nav.designation={ x:0, z:6000, elevation:50, stage:"tgt" }; fall=${FALL};
+      aim_update(); const none=aiming; jdam.place(sms_guided,0,100,9000); jdam.raise(sms_guided,0,20); aiming_at=-1e9; aim_update(); return [none, aiming];`)
+    expect([r[0].label, r[0].target]).toEqual(['J-82 PP', null])
+    near(r[1].target!.point, { x: 100, y: 20, z: 9000 })
+  })
+  it('asks the core nothing with no target, and is not single with a second station in the quantity', () => {
+    const r = run<{ a: { fall: unknown; auto: unknown; single: boolean }; predicted: unknown[][] }>(`guide(); jdam.pick(sms_guided,8); fall=${FALL}; aim_update(); return { a:aiming, predicted };`)
+    expect([r.a.fall, r.a.auto, r.a.single, r.predicted]).toEqual([null, null, false, []])
+  })
+})
+
 describe('the HUD\'s A/G text and breakaway', () => {
   const block = (setup: string) => run<{ first: string; second: string; dud: number } | null>(`${setup}; return hud_bombing();`)
   it('writes CCIP, with the time of fall counted down over it after a release, and DUD beside it while the bomb would not function', () => {
@@ -321,6 +350,16 @@ describe('the HUD\'s A/G text and breakaway', () => {
     expect(block(`select(); fall=${FALL}; aim_update(); aim_released(); nav.designation={ x:0, z:6000, elevation:0, stage:"tgt", sensor:"ccip" }; aiming_at=-1e9; aim_update()`)).toEqual({ first: 'AUTO', second: '12 TOF', dud: 0 }) // the countdown named as the release was
     expect(block(`${designated}; aiming.auto.command=2`)).toEqual({ first: 'AUTO', second: '', dud: 0 })
     expect(block(`select(); fall={ ...${FALL}, armed:false }; nav.designation={ x:0, z:6000, elevation:0, stage:"tgt", sensor:"ccip" }; aim_update()`)!.dud).toBe(1)
+  })
+  it('writes a GPS weapon\'s range status over MANUAL: TMR in minutes and seconds, IN ZONE at the point, then the time to impact', () => {
+    const TOO = 'guide(); jdam.toggle(sms_guided,2); nav.designation={ x:0, z:6000, elevation:0, stage:"tgt" }'
+    expect(block(`${TOO}; fall=${FALL}; aim_update()`)).toEqual({ first: '0:10 TMR', second: 'MANUAL', dud: 0 }) // 10 s to the point, less half the zone
+    expect(block(`${TOO}; fall={ ...${FALL}, impact:{ x:0, y:0, z:5950 } }; aim_update()`)).toEqual({ first: 'IN ZONE', second: 'MANUAL', dud: 0 })
+    expect(block(`${TOO}; fall={ ...${FALL}, impact:{ x:0, y:0, z:6200 } }; aim_update()`)).toEqual({ first: '', second: 'MANUAL', dud: 0 }) // past it
+    expect(block(`${TOO}; fall=${FALL}; aim_update(); aiming.auto.command=2`)).toEqual({ first: '', second: 'MANUAL', dud: 0 }) // the target behind
+    expect(block(`${TOO}; fall=${FALL}; aim_update(); aim_released(); sim_time+=0.5`)).toEqual({ first: '12 TTI', second: 'MANUAL', dud: 0 })
+    expect(block(`guide(); fall=${FALL}; aim_update()`)).toEqual({ first: '', second: 'MANUAL', dud: 0 }) // no target
+    expect(block(`${TOO}; fall={ ...${FALL}, armed:false }; aim_update()`)!.dud).toBe(0)
   })
   it('writes MAN with the reticle\'s mils', () => {
     expect(block('select(); delivery.current(sms_delivery).mode="manual"; delivery.enter(sms_delivery,"RTCL",148); aim_update()')).toEqual({ first: 'MAN 148', second: '', dud: 0 })
@@ -340,6 +379,11 @@ describe('the HUD\'s A/G text and breakaway', () => {
     expect(breakaway(`select(); fall={ ...${FALL}, armed:false }`)).toBe(true)
     expect(breakaway(`select(); fall={ ...${FALL}, clear:-10 }; delivery.current(sms_delivery).mode="manual"`)).toBe(false)
     expect(breakaway('delivery.gun(sms_delivery)')).toBe(false)
+    expect(breakaway(`guide(); jdam.toggle(sms_guided,2); nav.designation={ x:0, z:6000, elevation:0, stage:"tgt" }; fall={ ...${FALL}, clear:-10, armed:false }`)).toBe(false) // nor for a GPS weapon
+  })
+  it('draws a GPS weapon no reticle, cross or pull-up cue', () => {
+    const r = run<Drawn>(`guide(); jdam.place(sms_guided,0,0,6000); jdam.raise(sms_guided,0,0); fall={ ...${FALL}, clear:-10 }; aim_update(); return draw();`)
+    expect(r.ops).toEqual([['dash']]) // the line dash reset alone
   })
 })
 

@@ -12,6 +12,7 @@ import * as identification from './identification'
 import * as mids from './mids'
 import * as stores from './stores'
 import * as delivery from './delivery'
+import * as jdam from './jdam'
 import * as THREE from 'three'
 import ts from 'typescript'
 import { fit, fly, press as work, release, step, type Fitted, type Points } from './cockpit'
@@ -40,7 +41,7 @@ function line(name: string): string {
 const press = /\nfunction pit_press\(action,direction\)\{ const d=[\s\S]*?\n\t\} \}\n/.exec(source)?.[0] ?? ''
 // the panels' state and how a spawn leaves it, as the engine declares them
 const panels = /\nconst CODES=[\s\S]*?\nfunction arm_sense\(\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
-const modules = { armament, countermeasures, communication, identification, mids, stores, delivery }
+const modules = { armament, countermeasures, communication, identification, mids, stores, delivery, jdam }
 interface Jet { grounded?: boolean; handle?: number; gear?: number; rounds?: number; missiles?: number; amraams?: number; master?: string; pushed?: boolean[] }
 // cockpit runs a body against the panels in a jet flying clean with the gear up, armed as an air start leaves it
 function cockpit<T>(body: string, o: Jet = {}): T {
@@ -316,18 +317,21 @@ describe('the STORES page', () => {
 describe('the STORES page in A/G', () => {
   const STRIKE = { 1: { fixture: 'rail', stores: ['9m'] }, 2: { fixture: 'pylon', stores: ['blu111'] }, 3: { fixture: 'pylon', stores: ['blu111'] },
     7: { fixture: 'pylon', stores: ['blu111'] }, 8: { fixture: 'pylon', stores: ['blu111'] }, 9: { fixture: 'rail', stores: ['9m'] } }
-  interface Drawn { text: [string, number, number][]; inks: [string, string][]; boxes: number[][]; lines: number[][]; state: delivery.Delivery; ufc: string; pressed: boolean[] }
+  interface Drawn { text: [string, number, number][]; inks: [string, string][]; boxes: number[][]; lines: number[][]; state: delivery.Delivery; kit: jdam.Kit; ufc: string; pressed: boolean[]; probe: unknown }
   type Page = Jet & { surface?: boolean; loadout?: unknown; presses?: number[]; arm?: boolean; setup?: string; hold?: boolean; computer?: boolean }
   const page = (o: Page = {}) => cockpit<Drawn>(`arms.arm=o.arm??true; ownship.failures=[]; ownship.loadout=stores.normalize(o.loadout); const hud_sms=0;
     const weapons_hold=!!o.hold, mc=()=>({ one:true, two:o.computer??true });
     const SURFACE=o.surface??true, stores_rounds=stores.rounds, stores_amraams=stores.amraams, stores_entries=stores.entries, stores_hardware=stores.hardware, stores_ordnance=stores.ORDNANCE, stores_carried=stores.carried, sequence=stores.sequence, departed=stores.departed;
-    const text=[], inks=[], boxes=[], lines=[], ufc={ func:"", entry:"", error:false, option:-1, letter:"", back:"", half:null, after:null }, ufc_update=()=>{}, sms_delivery=delivery.fresh();
+    const text=[], inks=[], boxes=[], lines=[], ufc={ func:"", entry:"", error:false, option:-1, letter:"", back:"", half:null, after:null }, ufc_update=()=>{}, sms_delivery=delivery.fresh(), sms_guided=jdam.fresh();
+    let aiming=null, probe=null; const aiming_lib={ steered:()=>true }, nav={ designation:null, decimal:false, precise:false, units:{ waypoint:"feet" } };
+    const navigate={ coordinates:(p)=>({ latitude:p.x, longitude:p.z }), angle:(v,letters)=>letters[0]+v, measure:(m)=>Math.round(m/0.3048)+" FT" };
     const x={ fillText:(s,px,py)=>{ text.push([String(s),px,py]); inks.push([String(s),x.fillStyle]); }, strokeRect:(...r)=>boxes.push(r), moveTo:(...p)=>lines.push(p), lineTo:(...p)=>lines.push(p), measureText:(s)=>({ width:String(s).length*10 }),
       save(){}, restore(){}, beginPath(){}, closePath(){}, stroke(){}, fill(){} };
     ${lift('sms_label')} ${lift('sms_ground')} ${lift('sms_ready')} ${lift('release_ready')} ${lift('arm_status')} ${lift('ddi_sms_ground')} ${lift('sms_press')} ${lift('ufc_bomb_page')} ${lift('ufc_bomb_close')} ${lift('ground_sync')} ${lift('ddi_legend')} ${lift('ddi_sms')}
+    ${['guided_ready', 'guided_salvo', 'guided_mode', 'guided_cue', 'guided_rows', 'guided_crossed', 'guided_format', 'guided_display', 'guided_press', 'guided_power'].map(lift).join(' ')}
     ${o.setup ?? ''}
     const pressed=(o.presses||[]).map(pb=>sms_press(pb));
-    ddi_sms(x,"left"); return { text, inks, boxes, lines, state:sms_delivery, ufc:ufc.func, pressed };`, { master: 'ag', loadout: STRIKE, ...o })
+    ddi_sms(x,"left"); return { text, inks, boxes, lines, state:sms_delivery, kit:sms_guided, ufc:ufc.func, pressed, probe };`, { master: 'ag', loadout: STRIKE, ...o })
   const at = (d: Drawn, px: number, py: number) => d.text.filter((t) => t[1] === px && t[2] === py).map((t) => t[0])
   const has = (d: Drawn, s: string) => d.text.some((t) => t[0] === s)
   it('shows the A/G format in A/G master mode: the weapon on the top row, each bomb at its station, ARM under the wingform', () => {
@@ -512,6 +516,109 @@ describe('the STORES page in A/G', () => {
   })
   it('starts each flight with no weapon selected and the programs as they come', () => {
     expect(source).toMatch(/\n\ttimer_reset\(\);[^\n]*\n\tObject\.assign\(sms_delivery,delivery\.fresh\(\)\);/)
+  })
+
+  // A GPS weapon (jdam.ts; the DCS guide's GPS weapon SMS format and JDAM display format): a GBU-38 on stations 2 and
+  // 8 beside a plain bomb on 3, selected and powered at the clock's zero.
+  const GUIDED = { 2: { fixture: 'pylon', stores: ['gbu38'] }, 3: { fixture: 'pylon', stores: ['blu111'] }, 8: { fixture: 'pylon', stores: ['gbu38'] } }
+  const guided = (o: Page = {}) => page({ loadout: GUIDED, ...o, setup: `delivery.select(sms_delivery,ownship.loadout,"gbu38"); jdam.power(sms_guided,"gbu38",0); ${o.setup ?? ''}` })
+  const rows = (d: Drawn) => d.text.filter((t) => t[1] === 96 && t[2] >= 112 && t[2] <= 200).map((t) => t[0])
+  const boxed = (d: Drawn, left: number, y: number) => d.boxes.some((b) => b[0] === left && b[1] === y - 14)
+  const TARGET = 'sim_time=200; jdam.toggle(sms_guided,2); nav.designation={ x:10, z:20, elevation:30.48, stage:"tgt" };'
+  it('shows a GPS weapon its own format: its mode, EFUZ and ERASE JDAM down the left, JDAM DSPLY and STEP on the right, its alignment and TIMING, every station in standby', () => {
+    const d = guided()
+    expect([at(d, 96, 30), at(d, 176, 30)]).toEqual([['J-82'], ['82LD']])
+    expect([at(d, 10, 96), at(d, 10, 256), at(d, 10, 416), at(d, 502, 96), at(d, 502, 256)]).toEqual([['PP'], ['EFUZ'], ['ERASE JDAM'], ['JDAM DSPLY'], ['STEP']])
+    expect(['GUN', 'PROG', 'UFC', 'MODE', 'MFUZ', 'DRAG', 'RDY', 'SEL'].filter((s) => has(d, s))).toEqual([])
+    expect(rows(d)).toEqual(['J-82 PP1', 'EFUZ INST', 'STA2 STBY', 'ALN QUAL 10 UNST', 'TIMING 10:00'])
+    expect([at(d, 112, 386), at(d, 400, 386), at(d, 160, 396)]).toEqual([['STBY'], ['STBY'], ['STBY']]) // stations 2 and 8, and the plain bomb on 3
+    expect(at(d, 256, 446)).toEqual(['ARM'])
+  })
+  it('reads RDY at the priority station and under the weapon once the warm-up is complete and the station has a target, TIMING gone', () => {
+    const d = guided({ setup: TARGET })
+    expect(rows(d)).toEqual(['J-82 TOO', 'EFUZ INST', 'STA2 RDY', 'ALN QUAL 01 GOOD'])
+    expect([at(d, 96, 60), at(d, 112, 386), at(d, 400, 386)]).toEqual([['RDY'], ['RDY'], ['STBY']])
+    expect(rows(guided({ setup: TARGET.replace('200', '149') }))[2]).toBe('STA2 STBY') // still warming up
+    expect(rows(guided({ setup: 'sim_time=200;' }))[2]).toBe('STA2 STBY') // PP1 not entered
+    expect(rows(guided({ setup: TARGET, arm: false }))[2]).toBe('STA2 STBY') // SAFE
+  })
+  it('writes the range status the aiming worked out under the data', () => {
+    expect(rows(guided({ setup: `${TARGET} aiming={ mode:"gps", auto:{ go:30, command:0 } };` })).pop()).toBe('30 TMR')
+    expect(rows(guided({ setup: `${TARGET} aiming={ mode:"gps", auto:{ go:0.2, command:0 } };` })).pop()).toBe('IN ZONE')
+  })
+  it('changes the priority station between PP and TOO on pushbutton 5, and no other station', () => {
+    const d = guided({ presses: [5] })
+    expect([d.pressed, at(d, 10, 96), d.kit.modes]).toEqual([[true], ['TOO'], { 2: 'too' }])
+    expect(rows(d)[0]).toBe('J-82 TOO')
+    expect(guided({ presses: [5, 5] }).kit.modes).toEqual({ 2: 'pp' })
+  })
+  it('turns EFUZ into OFF, INST and VT1 on pushbuttons 5, 3 and 2, the current one boxed, and a choice sets it', () => {
+    const open = guided({ presses: [3] })
+    expect([at(open, 10, 96), at(open, 10, 256), at(open, 10, 336), at(open, 10, 416)]).toEqual([['OFF'], ['INST'], ['VT1'], []])
+    expect([boxed(open, 4, 96), boxed(open, 4, 256), boxed(open, 4, 336)]).toEqual([false, true, false])
+    const chosen = guided({ presses: [3, 2] })
+    expect([chosen.pressed, delivery.current(chosen.state)!.electronic, rows(chosen)[1], at(chosen, 10, 256)]).toEqual([[true, true], 'proximity', 'EFUZ VT1', ['EFUZ']])
+    expect(guided({ presses: [3, 4] }).pressed).toEqual([true, false]) // no choice on pushbutton 4
+  })
+  it('erases every mission with ERASE JDAM, boxed five seconds, and has no program to step or to enter', () => {
+    const d = guided({ setup: 'jdam.place(sms_guided,0,1,2); jdam.raise(sms_guided,0,3); sim_time=50;', presses: [1] })
+    expect([d.pressed, d.kit.missions.some((m) => jdam.valid(m)), d.kit.erased, boxed(d, 4, 416)]).toEqual([[true], false, 50, true])
+    expect(guided({ presses: [20, 14, 4] }).pressed).toEqual([false, false, false])
+    expect(guided({ presses: [14] }).ufc).toBe('')
+  })
+  it('steps the priority station with STEP, selects the plain bomb beside it, and unselects itself', () => {
+    expect(guided({ presses: [13] }).state.station).toBe(8)
+    expect(guided({ presses: [7] }).state.selected).toBe('blu111')
+    expect(guided({ presses: [6] }).state.selected).toBe('')
+  })
+  it('brings up the JDAM display format on pushbutton 11: MSN, QTY, the release type left of the quantity, and back again', () => {
+    const d = guided({ presses: [11] })
+    expect([d.kit.display, at(d, 502, 96), boxed(d, 502 - 100 - 6, 96), at(d, 10, 176), at(d, 502, 416)]).toEqual([true, ['JDAM DSPLY'], true, ['MSN'], ['QTY']])
+    expect(rows(d)).toEqual(['J-82 PP1', 'STA2 STBY', 'MAN QTY 1'])
+    expect(['J-82', '82LD', 'ARM', 'STEP', 'EFUZ'].filter((s) => at(d, 96, 30).includes(s) || at(d, 256, 446).includes(s) || at(d, 502, 256).includes(s) || at(d, 10, 256).includes(s))).toEqual([]) // none of the stores format
+    expect(guided({ presses: [11, 6] }).pressed).toEqual([true, false]) // no weapon options on it
+    expect(guided({ presses: [11, 11] }).kit.display).toBe(false)
+    expect(rows(guided({ setup: TARGET, presses: [11] }))[1]).toBe('STA2 RDY')
+  })
+  it('boxes the stations carrying the weapon for the quantity on pushbuttons 11 to 14, RTN back', () => {
+    const d = guided({ presses: [11, 15] })
+    expect([d.kit.page, at(d, 502, 96), at(d, 502, 176), at(d, 502, 256), at(d, 502, 336), at(d, 502, 416)]).toEqual(['quantity', ['STA2'], [], [], ['STA8'], ['RTN']])
+    expect(rows(d)).toEqual(['J-82 PP1', 'QTY 1'])
+    const two = guided({ presses: [11, 15, 14, 11] })
+    expect([two.pressed, two.kit.quantity, rows(two)[1], boxed(two, 502 - 40 - 6, 96), boxed(two, 502 - 40 - 6, 336)]).toEqual([[true, true, true, true], [8, 2], 'QTY 2', true, true])
+    expect(guided({ presses: [11, 15, 12] }).pressed[2]).toBe(false) // station 3 carries a plain bomb
+    const back = guided({ presses: [11, 15, 14, 15] })
+    expect([back.kit.page, rows(back)[2]]).toEqual(['', 'MAN QTY 2'])
+  })
+  it('shows the six missions on the mission page, one not entered crossed out and the priority station\'s boxed, and assigns one pressed', () => {
+    const d = guided({ presses: [11, 4] })
+    expect([d.kit.page, at(d, 10, 176), boxed(d, 4, 176)]).toEqual(['mission', ['MSN'], true])
+    expect([96, 176, 256, 336, 416].map((px) => at(d, px, 30)[0]).concat(at(d, 502, 96))).toEqual(['PP1', 'PP2', 'PP3', 'PP4', 'PP5', 'PP6'])
+    const plain = guided({ presses: [11] }).lines.length // the lines the page draws with no legend crossed out
+    expect(d.lines.length - plain).toBe(6 * 4) // each crossed out
+    expect([boxed(d, 96 - 15 - 6, 30), at(d, 502, 336), rows(d)]).toEqual([true, ['TGT UFC'], ['J-82 PP1', 'TGT']])
+    const entered = guided({ setup: 'jdam.place(sms_guided,1,10,20); jdam.raise(sms_guided,1,30.48);', presses: [11, 4, 7] })
+    expect([entered.pressed[2], entered.kit.assigned, entered.lines.length - plain, boxed(entered, 176 - 15 - 6, 30)]).toEqual([true, { 2: 1 }, 5 * 4, true])
+    expect(rows(entered)).toEqual(['J-82 PP2', 'TGT', 'N10', 'E20', 'ELEV 100 FT'])
+    expect(guided({ presses: [11, 4, 4] }).kit.page).toBe('')
+  })
+  it('brings the mission\'s target up on the UFC with TGT UFC, boxed, and takes it off again', () => {
+    const d = guided({ presses: [11, 4, 14] })
+    expect([d.ufc, boxed(d, 502 - 70 - 6, 336)]).toEqual(['mission', true])
+    expect(guided({ presses: [11, 4, 14, 14] }).ufc).toBe('')
+  })
+  it('keeps the GPS weapons\' power on the weapon selected, frame by frame, and takes a mission\'s entries off the UFC when its page goes', () => {
+    const d = page({ loadout: GUIDED, setup: `sim_time=40; sms_press(6); guided_power(); const on=[sms_guided.powered,sms_guided.since]; sim_time=70; guided_power(); const kept=sms_guided.since;
+      sms_press(11); sms_press(4); sms_press(14); guided_power(); const up=ufc.func; sms_press(4); guided_power(); const off=ufc.func;
+      sms_press(11); sms_press(7); guided_power(); probe=[on, kept, up, off, sms_guided.powered, sms_delivery.selected];` })
+    expect(d.probe).toEqual([['gbu38', 40], 40, 'mission', '', '', 'blu111'])
+  })
+  it('shows a TOO station the designated target\'s data, with no missions to choose or enter', () => {
+    const d = guided({ setup: TARGET, presses: [11, 4] })
+    expect(rows(d)).toEqual(['J-82 TOO', 'TGT', 'N10', 'E20', 'ELEV 100 FT'])
+    expect([at(d, 96, 30), at(d, 502, 336), d.lines.length - guided({ presses: [11] }).lines.length]).toEqual([[], [], 0])
+    expect(guided({ setup: TARGET, presses: [11, 4, 6, 14] }).pressed.slice(2)).toEqual([false, false])
+    expect(rows(guided({ setup: 'jdam.toggle(sms_guided,2);', presses: [11, 4] }))).toEqual(['J-82 TOO', 'TGT']) // nothing designated
   })
 })
 

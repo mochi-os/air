@@ -625,6 +625,77 @@ describe("the pilot's own darts", () => {
   })
 })
 
+// #346: the HUD's AMRAAM time cue lists the pilot's own rounds still guiding:
+// single player's from the pool, which holds the bandit's too, and a match's
+// from his own darts, where the server flies them and the pool holds none.
+describe("the HUD's AMRAAM time cue", () => {
+  type Round = Record<string, unknown>
+  type Listed = { phase: number; reach: number; speed: number; stale: boolean }
+  const ACTIVATION = /\nconst ACTIVATION=[^\n]*\n/.exec(engine)?.[0] ?? ''
+  const rounds = (missiles: Round[], darts: Round[] = [], jets: Record<number, Round> = {}, age = 0): Listed[] =>
+    new Function(
+      'missiles',
+      'darts',
+      'jets',
+      'age',
+      `const remotes=new Map(Object.entries(jets).map(([slot,jet])=>[Number(slot),jet])), performance={ now:()=>age*1000 }
+       const MULTIPLAYER=darts.length>0, net=MULTIPLAYER?{ slot:3, darts, dartsAt:0 }:null
+       const theatre={ inward:null }, earth_point=(r,p)=>p, earth_vector=(r,v)=>v
+       ${ACTIVATION}${lift('hud_rounds')} return hud_rounds()`
+    )(missiles, darts, jets, age) as Listed[]
+  const amraam = (extra: Round = {}): Round => ({ active: true, enemy: false, kind: '120c', phase: 0, rangeToGo: 30000, stale: 0, vx: 1000, vy: 0, vz: 0, ...extra })
+  const dart = (extra: Round = {}): Round => ({ shooter: 3, radar: true, number: 1, seeker: 0, target: 7, stale: false, spent: false, position: [0, 3000, 0], velocity: [1000, 0, 0], ...extra })
+
+  it("lists the pilot's own rounds in single player, never the bandit's", () => {
+    const listed = rounds([amraam({ enemy: true, rangeToGo: 9000 }), amraam(), amraam({ kind: '9m' }), amraam({ active: false }), amraam({ phase: 1, rangeToGo: 12000, stale: 2.5 })])
+    expect(listed).toEqual([
+      { phase: 0, reach: 30000, speed: 1000, stale: false },
+      { phase: 1, reach: 12000, speed: 1000, stale: true },
+    ])
+  })
+  it('leaves out a round gone loose, and keeps the first four', () => {
+    expect(rounds([amraam({ phase: 3 })])).toEqual([])
+    expect(rounds([1, 2, 3, 4, 5].map((k) => amraam({ rangeToGo: k * 1000 }))).map((r) => r.reach)).toEqual([1000, 2000, 3000, 4000])
+  })
+  it("lists a match's own AMRAAMs from their darts, in launch order, to the jet each names", () => {
+    const listed = rounds(
+      [],
+      [
+        dart({ number: 2, target: -1 }),
+        dart({ number: 65535, seeker: 1, stale: true }),
+        dart({ shooter: 4 }),
+        dart({ radar: false }),
+        dart({ seeker: 3 }),
+        dart({ spent: true }),
+      ],
+      { 7: { pos: { x: 30000, y: 3000, z: 0 } } }
+    )
+    expect(listed).toEqual([
+      { phase: 1, reach: 30000, speed: 1000, stale: true },
+      { phase: 0, reach: 18000, speed: 1000, stale: false }, // naming nobody: a seeker's reach ahead, as a searching core lays its point
+    ])
+  })
+  it('carries a dart on to now, and drops a dart set a second old', () => {
+    expect(rounds([], [dart()], { 7: { pos: { x: 30000, y: 3000, z: 0 } } }, 0.5)[0].reach).toBeCloseTo(29500)
+    expect(rounds([], [dart()], { 7: { pos: { x: 30000, y: 3000, z: 0 } } }, 1.5)).toEqual([])
+  })
+  it('draws one line a round from the list: A-time to the wake, T-time from HUSKY, and LOST in midcourse', () => {
+    const block = /\n\t\{ let y=cy\+3\.6\*ppdv;[\s\S]*?y\+=16; \} \}/.exec(engine)?.[0] ?? ''
+    expect(block).toContain('hud_rounds()')
+    const text = new Function(
+      'listed',
+      `const text=[], hctx={ font:'', textAlign:'', fillStyle:'', fillText(t){ text.push(t); } }, GR='g', cy=0, ppdv=20, lx=0, hud_rounds=()=>listed
+       ${ACTIVATION}${block} return text`
+    )([
+      { phase: 0, reach: 30000, speed: 1000, stale: false },
+      { phase: 0, reach: 30000, speed: 1000, stale: true },
+      { phase: 1, reach: 9000, speed: 1000, stale: true },
+      { phase: 2, reach: 3000, speed: 1000, stale: false },
+    ]) as string[]
+    expect(text).toEqual(['A 12', 'A 12 LOST', 'T 9 HUSKY', 'T 3 PITBULL'])
+  })
+})
+
 describe('the sea', () => {
   // ended runs check_collisions with the jet at a height over open water
   const ended = (height: number, multiplayer: boolean) => {

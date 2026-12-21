@@ -8,6 +8,7 @@ import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
 import * as aiming from './aiming'
 import * as delivery from './delivery'
+import * as jdam from './jdam'
 import * as stores from './stores'
 
 // The bombs a jet releases (#36): the release, a bomb's flight and its end as
@@ -23,7 +24,7 @@ function lift(name: string): string {
   return end ? rest.slice(0, end.index + 1) : rest
 }
 const NAMES = ['bomb_release', 'release_ready', 'bomb_asking', 'bomb_aboard', 'bomb_away', 'release_start', 'release_hold', 'release_tone', 'aim_mode', 'aim_released', 'bomb_piece', 'bomb_add', 'bombs_update', 'bomb_open', 'bomb_end', 'bomb_copied', 'bomb_burst', 'bomb_number', 'bomb_store', 'bomb_wet', 'bomb_kind', 'bombs_clear', 'bombs_record', 'playback_bomb', 'crater_read',
-  'assign_loadout', 'stores_shed', 'ground_sync', 'ufc_bomb_page', 'ufc_bomb_close']
+  'assign_loadout', 'stores_shed', 'ground_sync', 'ufc_bomb_page', 'ufc_bomb_close', 'guided_ready', 'guided_salvo']
 // CRASHED is fly_player's frame while the pilot is down or the mission done (#597)
 const CRASHED = /\n\tif\(crash_t>0\|\|mission_done\)\{\n[\s\S]*?\n\t\treturn; \}\n/.exec(source)?.[0] ?? 'throw new Error("the crashed frame is not in engine.ts")'
 
@@ -60,6 +61,8 @@ interface World {
   uhf: Record<string, { on: boolean; volume: number }>
   power: { essential: boolean }
   sms_delivery: delivery.Delivery
+  kit: jdam.Kit
+  nav: { designation: (jdam.Target & { stage: string }) | null }
   bombs_update(dt: number): void
   bomb_copied(e: Record<string, unknown>, slot: number): void
   bomb_burst(e: Record<string, unknown>, slot: number): void
@@ -115,6 +118,7 @@ function world(setting: Setting = {}): World {
     'delivery',
     'aiming_lib',
     'stores',
+    'jdam',
     `let running=true, flight_active=setting.flying??true, crash_t=setting.crashed?1:0, weapons_hold=!!setting.hold, sim_time=0, bomb_numbers=0, bomb_owed=null, release_train=null;
      const playback_gone=new Set();
      let MULTIPLAYER=!!setting.multiplayer, ground_rule=setting.rule??true, master=setting.master??'ag';
@@ -128,9 +132,9 @@ function world(setting: Setting = {}): World {
      let aiming=setting.aiming??null, aiming_at=0, aiming_fallen=null, release_consent=false; const nav={ designation:setting.designation??null };
      const arms={ arm:!setting.sim }, armament={ armed:()=>!setting.sim&&(setting.armed??true), simulated:()=>!!setting.sim }, arm_sense=()=>0, mc=()=>({ two:setting.computer??true }), hotas={ release:false };
      const uhf={ one:{ on:true, volume:0.6 }, two:{ on:true, volume:0.8 } }, buses={ essential:true }, fed=()=>buses.essential;
-     const sms_delivery=delivery.fresh(); sms_delivery.selected=setting.selected??'blu111';
+     const sms_delivery=delivery.fresh(), sms_guided=jdam.fresh(); sms_delivery.selected=setting.selected??'blu111';
      { const program=delivery.current(sms_delivery); if(program) Object.assign(program,{ mechanical:'off', electronic:'delay1' },setting.program||{}); }
-     const stores_ordnance={ blu111:{ mnemonic:'82LD', charge:89 } }, stores_normalize=(lo)=>JSON.parse(JSON.stringify(lo)), loadout=()=>({});
+     const stores_ordnance={ blu111:{ mnemonic:'82LD', charge:89 }, gbu38:{ mnemonic:'J-82', charge:89 } }, stores_normalize=(lo)=>JSON.parse(JSON.stringify(lo)), loadout=()=>({});
      const drops=[], copies=[], explosions=[], pieces=[], posed=[];
      const hang_pose=(...a)=>posed.push(a), round_kinds={ blu111:'blu111' }, MISSILE_POINTS={ blu111:{ points:{ length:2 } } };
      const flight_bomb_drop=(...a)=>{ drops.push(a); return !setting.refuse; }, flight_bomb_copy=(...a)=>{ copies.push(a); return a[5]==='blu111'; };
@@ -144,9 +148,9 @@ function world(setting: Setting = {}): World {
      ${NAMES.map(lift).join('\n')}
      let mission_done=false; const tones_update=()=>{}, recording_sample=()=>{}, fireball=()=>{}, falling_update=()=>{};
      const crashed=(dt)=>{ ${CRASHED} };
-     return { crashed, bomb_release, release_hold, release_tone, bombs_clear, hotas, arms, uhf, power:buses, sms_delivery, bombs_update, bomb_copied, bomb_burst, bombs_record, playback_bomb, bombs, bomb_ends, craters, posed, ownship, ufc, drops, copies, explosions, pieces,
+     return { crashed, bomb_release, release_hold, release_tone, bombs_clear, hotas, arms, uhf, power:buses, sms_delivery, kit:sms_guided, nav, bombs_update, bomb_copied, bomb_burst, bombs_record, playback_bomb, bombs, bomb_ends, craters, posed, ownship, ufc, drops, copies, explosions, pieces,
        owed:()=>bomb_owed, fallen:()=>aiming_fallen, set:(name,value)=>{ if(name==='sim_time') sim_time=value; if(name==='aiming') aiming=value; if(name==='aiming_at') aiming_at=value; if(name==='master') master=value; if(name==='crash_t') crash_t=value; }, tell:(list)=>{ told=list; } };`
-  )(THREE, setting, setting.loadout ?? strike(), delivery, aiming, stores) as World
+  )(THREE, setting, setting.loadout ?? strike(), delivery, aiming, stores, jdam) as World
 }
 const at = (x: number, y: number, z: number) => ({ x, y, z })
 
@@ -837,5 +841,64 @@ describe('flight_bomb_fall', () => {
       delete g.Go
       delete g.air_flight
     }
+  })
+})
+
+// A GPS weapon (jdam.ts): its release waits for the warm-up and a target for the
+// priority station, and one press takes the stations its quantity boxes.
+describe("a GPS weapon's release", () => {
+  const guided = () => ({
+    '2': { fixture: 'pylon', stores: ['gbu38'] },
+    '3': { fixture: 'pylon', stores: ['gbu38'] },
+    '7': { fixture: 'pylon', stores: ['gbu38'] },
+    '8': { fixture: 'pylon', stores: ['gbu38'] },
+  })
+  const target = { x: 0, z: 0, elevation: 0, stage: 'tgt' }
+  const jet = () => {
+    const w = world({ loadout: guided(), selected: 'gbu38' })
+    jdam.power(w.kit, 'gbu38', 0)
+    return w
+  }
+
+  it('lets nothing go until the warm-up is complete', () => {
+    const w = jet()
+    jdam.toggle(w.kit, 2) // the priority station to TOO
+    w.nav.designation = target
+    w.set('sim_time', jdam.WARMUP - 1)
+    expect(w.bomb_release([2])).toEqual([])
+    w.set('sim_time', jdam.WARMUP)
+    expect(w.bomb_release([2])).toEqual([2])
+    expect(w.drops).toEqual([['gbu38', 2, 1, 'off', 'delay1', 'free']])
+  })
+
+  it('lets nothing go without a target for the priority station: no designation in TOO, no mission entered in PP', () => {
+    const w = jet()
+    w.set('sim_time', 200)
+    expect(w.bomb_release([2])).toEqual([]) // PP1 not entered
+    jdam.place(w.kit, 0, 5, 5)
+    expect(w.bomb_release([2])).toEqual([]) // no elevation yet
+    jdam.raise(w.kit, 0, 10)
+    expect(w.bomb_release([2])).toEqual([2])
+    jdam.toggle(w.kit, 8) // the next station to TOO, nothing designated
+    expect(w.bomb_release([8])).toEqual([])
+    w.nav.designation = target
+    expect(w.bomb_release([8])).toEqual([8])
+  })
+
+  it('takes the priority station and then the stations boxed for the quantity at one press, and a plain bomb its program as ever', () => {
+    const w = jet()
+    jdam.toggle(w.kit, 2)
+    w.nav.designation = target
+    jdam.pick(w.kit, 3)
+    jdam.pick(w.kit, 8)
+    w.set('sim_time', 200)
+    w.release_hold(true)
+    expect(w.drops.map((d) => d[1])).toEqual([2, 8, 3]) // the priority station first, the rest in the release order
+    w.release_hold(false)
+    w.release_hold(true)
+    expect(w.drops.length).toBe(3) // station 7 is next, in PP with no mission: nothing goes
+    const plain = world({ program: { quantity: 2, multiple: 2 } })
+    plain.release_hold(true)
+    expect(plain.drops.map((d) => d[1])).toEqual([2, 8]) // a plain bomb's train, by its program
   })
 })

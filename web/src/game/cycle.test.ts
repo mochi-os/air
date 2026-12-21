@@ -148,13 +148,14 @@ describe('engine', () => {
   })
 })
 
-// The model viewer offers the Motion button for the F/A-18C alone (user,
-// 2026-11-13): nothing drives the missiles' or the Ford's parts there
+// The model viewer offers the Motion button for the F/A-18C (user,
+// 2026-11-13), and for a bomb whose tail opens (the BSU-86's): nothing drives
+// the missiles' or the Ford's parts there
 describe('the viewer', () => {
-  it('offers motion for fa18c.glb alone', () => {
+  it('offers motion for fa18c.glb and a bomb whose tail opens, and cycles the jet alone', () => {
     const viewer = readFileSync(fileURLToPath(new URL('../components/ModelViewer.tsx', import.meta.url)), 'utf8')
     expect(viewer).toContain("file: 'fa18c.glb',")
-    expect(viewer).toContain('{chosen === MOTION.file && loaded && (')
+    expect(viewer).toContain('{(chosen === MOTION.file || opening(chosen)) && loaded && (')
     expect(viewer).toContain("if (!current || !loaded || !moving || chosen !== MOTION.file) return")
   })
 })

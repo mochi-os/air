@@ -69,8 +69,12 @@ export const RETICLE = 270 // the most the manual reticle is depressed, mils (th
 
 // standard is a fresh program: CCIP, the general purpose bombs' fuzing (MFUZ
 // NOSE and EFUZ INST, the guide's settings for the Mk 80 series), free fall,
-// one bomb at 100 ft, the manual reticle undepressed.
-export function standard(): Program {
+// one bomb at 100 ft, the manual reticle undepressed. A GPS weapon's (jdam.ts)
+// is released by hand, MAN the one release type the guide's simulator has,
+// its tail fuze set electrically, INST (the guide's EFUZ for the JDAM), one a
+// press: its stations and targets are its own format's.
+export function standard(kind = ''): Program {
+  if (ORDNANCE[kind]?.guidance) return { mode: 'manual', mechanical: 'off', electronic: 'instant', drag: 'free', quantity: 1, multiple: 1, interval: 0, reticle: 0 }
   return { mode: 'ccip', mechanical: 'nose', electronic: 'instant', drag: 'free', quantity: 1, multiple: 1, interval: 100, reticle: 0 }
 }
 
@@ -203,21 +207,24 @@ export function sync(state: Delivery, loadout: Loadout): boolean {
 // it is asked for; null with nothing selected.
 export function current(state: Delivery): Program | null {
   if (!state.selected) return null
-  const list = (state.programs[state.selected] ??= Array.from({ length: PROGRAMS }, standard))
+  const list = (state.programs[state.selected] ??= Array.from({ length: PROGRAMS }, () => standard(state.selected)))
   return list[state.program[state.selected] ?? 0]
 }
 
-// cycle selects the selected weapon's next program, 1 to 5 and round again.
+// cycle selects the selected weapon's next program, 1 to 5 and round again. A
+// GPS weapon has none to step through.
 export function cycle(state: Delivery): boolean {
-  if (!state.selected) return false
+  if (!state.selected || ORDNANCE[state.selected]?.guidance) return false
   state.program[state.selected] = ((state.program[state.selected] ?? 0) + 1) % PROGRAMS
   return true
 }
 
 // offered lists the program options the selected weapon has: DRAG only for a
-// weapon whose tail can retard it.
+// weapon whose tail can retard it, and for a GPS weapon its electrical fuzing
+// alone.
 export function offered(state: Delivery): string[] {
   if (!state.selected) return []
+  if (ORDNANCE[state.selected]?.guidance) return ['electronic']
   return Object.keys(OPTIONS).filter((o) => o !== 'drag' || ORDNANCE[state.selected]?.retard)
 }
 
@@ -250,7 +257,7 @@ export function enter(state: Delivery, field: string, value: number): boolean {
     return true
   }
   const program = current(state)
-  if (!program) return false
+  if (!program || ORDNANCE[state.selected]?.guidance) return false // a GPS weapon's quantity is the stations its format boxes
   if (field === 'QTY' && value >= 1 && value <= QUANTITY) program.quantity = value
   else if (field === 'MULT' && value >= 1 && value <= QUANTITY) program.multiple = value
   else if (field === 'INT' && value >= 0 && value <= INTERVAL) program.interval = value

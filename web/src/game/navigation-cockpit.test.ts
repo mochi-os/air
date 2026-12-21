@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
 import * as navigate from './navigation'
+import * as jdam from './jdam'
 import * as communication from './communication'
 import * as identification from './identification'
 import * as mids from './mids'
@@ -59,12 +60,12 @@ const functions = ['magnetic_place', 'magnetic_variation', 'magnetic_frame', 'bu
   'hud_steer', 'mumi_press', 'undesignate_press'].map(lift).join('\n')
 // cockpit runs a body against the engine's navigation glue, booted as a spawn in the air is unless raw
 function cockpit<T>(body: string, raw = false): T {
-  return new Function('navigate', 'THREE', 'communication', 'identification', 'mids', 'helmet', 'earth', 'magnetic', `${world} ${defs} ${functions}
+  return new Function('navigate', 'THREE', 'communication', 'identification', 'mids', 'helmet', 'earth', 'magnetic', 'jdam', `${world} ${defs} ${functions}
     const hmd=helmet.fresh(false,{ azimuth:0, elevation:0, roll:0 },0);   // the helmet off: the TDC is the displays' (helmet-cockpit.test.ts gives it to the HMD)
     let hud_priority=false;   // nor the HUD's, which only A/G gives it (#21)
     map_name="MIDWAY ATOLL"; const point=(x,z,more)=>({ x, z, elevation:0, name:"", offset:null, ...more }), keys=(...b)=>{ for(const k of b) ufc_press(k); };
     ${raw ? '' : 'nav_reset(); nav_frame(0.1);'}
-    ${body}`)(navigate, THREE, communication, identification, mids, helmet, earth, magnetic) as T
+    ${body}`)(navigate, THREE, communication, identification, mids, helmet, earth, magnetic, jdam) as T
 }
 
 describe('what the jet tells the suite', () => {
@@ -352,6 +353,12 @@ describe('the UFC\'s data entry', () => {
       keys("4","1","7","7","0","0","0","0","ent"); const w=nav.waypoints[3], c=navigate.coordinates(w); keys("opt2","1","5","0","0","ent");
       return [lettered, Math.round(half*1000)/1000, Math.round(c.latitude*1000)/1000, Math.round(c.longitude*1000)/1000, Math.round(w.elevation*100)/100, ufc.error, ufc.half, ddi_dirty];`)
     expect(s).toEqual([['N', '283000'], 28.5, 28.5, -177, 457.2, false, null, true])
+  })
+  it('takes a GPS weapon\'s mission target as a waypoint\'s is entered: its position, then its elevation in the unit selected, into the priority station\'s mission', () => {
+    const s = cockpit<unknown[]>(`const sms_guided=jdam.fresh(), guided_mission=()=>2; ufc.func="mission"; keys("opt0","2","2","8","3","0","0","0","ent"); const half=jdam.valid(sms_guided.missions[2]);
+      keys("4","1","7","7","0","0","0","0","ent"); const m=sms_guided.missions[2], placed=[m.x!==null, m.elevation], c=navigate.coordinates(m); keys("opt1"); const units=[ufc.func, ufc.back, ufc.target]; keys("1","5","0","0","ent");
+      return [half, placed, Math.round(c.latitude*1000)/1000, Math.round(c.longitude*1000)/1000, units, Math.round(m.elevation*100)/100, jdam.valid(m), sms_guided.missions.filter(jdam.valid).length, ufc.error];`)
+    expect(s).toEqual([false, [true, null], 28.5, -177, ['elevation', 'mission', 'mission ELEV'], 457.2, true, 1, false])
   })
   it('starts the next position at its latitude again once the longitude is in', () => {
     expect(entry('p(12); p(5); keys("opt0","2","2","8","0","0","0","0","ent","4","1","7","7","0","0","0","0","ent","2"); return [ufc.half, ufc.letter];')).toEqual([null, 'N'])
