@@ -2067,8 +2067,22 @@ def canopy(stations, rings):
 			vertices.append(vertices[i] - normals[i] * (2 * LAYOUT["motion"]["canopy"]["value"]["seal"] * INCH))
 			sunk[i] = len(vertices) - 1
 		return sunk[i]
+	# Between the canopy's side frames' ends (layout.panel canopy sides,
+	# cockpit.py sides()) their outer walls close that slit from inside and
+	# their boxes stand where that skin would, through their feet and seals:
+	# none from the frames' forward end to as far aft as their aft end
+	# slides with the canopy (layout.motion canopy slide), a face starting
+	# inside that reach left out whole
+	sides = LAYOUT["panel"]["canopy"].get("sides")
+	reach = None if sides is None else (sides["from"], sides["to"] + LAYOUT["motion"]["canopy"]["value"]["slide"])
+
+	def framed(face):
+		if reach is None:
+			return False
+		first = min(456 - vertices[i].x / INCH for i in face)
+		return reach[0] <= first < reach[1]
 	for face, _ in list(groups["canopy"]):
-		if any(min((vertices[i] - e).length for e in edge) < RIM * INCH for i in face):
+		if not framed(face) and any(min((vertices[i] - e).length for e in edge) < RIM * INCH for i in face):
 			groups["body"].append((tuple(under(i) for i in face), "paint"))
 
 	def mesh(entries):

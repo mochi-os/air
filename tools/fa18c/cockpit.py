@@ -70,6 +70,30 @@ def at(station, waterline, buttline):
 	return Vector(((ORIGIN["station"] - station) * INCH, -buttline * INCH, (waterline - ORIGIN["waterline"]) * INCH))
 
 
+class Frame:
+	# The frame a layout's points are given in, against the jet's stations:
+	# the cockpit photos' solve (layout.panel registration), each point and
+	# direction it gives turned nose up by its pitch (degrees) about its pivot
+	# (FS, WL, BL inches) into the jet's; with no registration, the jet's own
+	def __init__(self, spec=None):
+		self.pivot = at(*spec["pivot"]) if spec else Vector()
+		self.turn = Matrix.Rotation(math.radians(spec["pitch"]) if spec else 0.0, 3, -PORT)   # positive carrying forward toward up
+		self.forward, self.up = self.turn @ FORWARD, self.turn @ UP
+
+	def at(self, station, waterline, buttline):
+		return self.pivot + self.turn @ (at(station, waterline, buttline) - self.pivot)
+
+	def direction(self, fore, up, starboard):
+		return self.turn @ direction(fore, up, starboard)
+
+
+def placed(module, solved):
+	# a module's corners as built: in the solve's frame, or in the jet's where
+	# the module says so (`frame`: "jet"), laid against the jet's own walls
+	# and consoles rather than read off the photos
+	return [(Frame() if module.get("frame") == "jet" else solved).at(*p) for p in module["corners"]]
+
+
 def exported(vector):
 	# A point or direction in the engine's frame
 	return [round(vector.x, 5), round(vector.z, 5), round(-vector.y, 5)]
@@ -600,7 +624,7 @@ def guard(c, name, face, at, width, length, proud, opening, drive, hinge="top", 
 		for u, v, w, h in ((at[0], at[1] + sense * bars / 2, width, bars), (at[0], at[1] + sense * (length - bars / 2), width, bars),
 				(at[0] - (width - bars) / 2, middle, bars, length), (at[0] + (width - bars) / 2, middle, bars, length)):
 			c.piece("cockpit", slab(face.at(u, v), face.across, -face.down, face.normal, w * INCH, h * INCH, proud * INCH), name, finish)
-		c.grip(name, face.at(at[0] + (width - bars) / 4, at[1] + sense * (length - bars / 2), proud), min(width, length) / 2 * INCH)   # on its free end's bar, off its middle, where the switch's bat stands up through the open frame
+		c.grip(name, face.at(at[0] + (width - bars) / 2, at[1] + sense * (length - bars / 2), proud), min(width, length) / 2 * INCH)   # on its free end's corner over a side bar, as far as the frame goes from the switch's bat standing up through it
 		return
 	c.piece("cockpit", slab(face.at(at[0], at[1] + sense * length / 2), face.across, -face.down, face.normal, width * INCH, length * INCH, proud * INCH), name, finish)
 	if bands:
@@ -1461,12 +1485,17 @@ def panel(c, layout):
 	# (across, down) inches on the face and sized from the square-on photo
 	# laid flat through those corners. A module naming a unit (the two DDIs
 	# are one) takes that unit's size, window and parts, each part's joint
-	# named for the module (display_left + button_6)
+	# named for the module (display_left + button_6). The modules, the
+	# backings, the HUD, the stick, the compass, the throttles and the
+	# glareshield's lips are where the cockpit photos' solve puts them, in its
+	# frame (solved), but for the modules laid against the jet's own walls and
+	# consoles (placed()); the rest is in the jet's own
 	units = layout.get("units", {})
+	solved = Frame(layout.get("registration"))
 	for name, module in sorted(layout["modules"].items()):
 		unit = units.get(module.get("unit"), {})
 		spec = {**unit, **module}
-		face = Face([at(*p) for p in module["corners"]])
+		face = Face(placed(module, solved))
 		if "window" in spec:
 			framed(c, face, spec["window"], spec.get("depth", 0.25), spec.get("recess", 0.2), spec.get("bezel"), spec.get("cut", 0.0))
 		elif "panels" in spec:
@@ -1638,23 +1667,23 @@ def panel(c, layout):
 			right = face.across * math.cos(t) - face.down * math.sin(t)
 			c.legend(text, face.at(*centre, out + 0.01), face.normal, height * INCH, module.get("group", "panel"), right=right)
 	if "glareshield" in layout:
-		meets = {side: Face([at(*p) for p in layout["modules"][name]["corners"]]) for side, name in layout["glareshield"]["meets"].items()}
-		hood(c, layout["glareshield"], meets)
+		meets = {side: Face(placed(layout["modules"][name], solved)) for side, name in layout["glareshield"]["meets"].items()}
+		hood(c, layout["glareshield"], meets, solved)
 	for name, spec in sorted(layout.get("faces", {}).items()):
-		backing(c, spec, layout["modules"], layout.get("units", {}))
+		backing(c, spec, layout["modules"], layout.get("units", {}), solved)
 	eye = at(FACTS["layout"]["eye"]["station"], FACTS["layout"]["eye"]["waterline"], 0)
 	for name, spec in sorted(layout.get("surfaces", {}).items()):
 		if name == "note":
 			continue
 		# a surface given as rows is ruled between each row and the next
 		for a, b in zip(spec["rows"], spec["rows"][1:]) if "rows" in spec else [(spec["a"], spec["b"])]:
-			ruled(c, {**spec, "a": a, "b": b}, eye)
+			ruled(c, {**spec, "a": a, "b": b}, eye, name)
 	if "hud" in layout:
-		hud(c, layout["hud"])
+		hud(c, layout["hud"], solved)
 	if "stick" in layout:
-		stick(c, layout["stick"])
+		stick(c, layout["stick"], solved)
 	if "compass" in layout:
-		compass(c, layout["compass"])
+		compass(c, layout["compass"], solved)
 	if "seat" in layout:
 		seat(c, layout["seat"])
 	if "pedals" in layout:
@@ -1665,8 +1694,10 @@ def panel(c, layout):
 		arch(c, layout["arch"])
 		if "frame" in layout.get("canopy", {}):
 			bow(c, layout["canopy"]["frame"], layout["arch"])   # on the canopy's joints, along the arch's bow
+	if "sides" in layout.get("canopy", {}):
+		sides(c, layout["canopy"]["sides"])   # on the canopy's joints, along its sills
 	if "throttles" in layout:
-		throttles(c, layout["throttles"], layout["modules"])
+		throttles(c, layout["throttles"], layout["modules"], solved)
 	if layout is FACTS["layout"]["panel"] and "details" in FACTS["layout"]:
 		import details   # the small fittings on what is built (details.py), on the jet's own layout alone
 		details.laid(c, FACTS["layout"]["details"], sys.modules[__name__])
@@ -1742,12 +1773,13 @@ def grid(c, rows, finish, outward):
 	c.piece("cockpit", (vertices, faces), finish=finish)
 
 
-def hood(c, spec, meets):
+def hood(c, spec, meets, solved):
 	# The glareshield: the padded hood over the upper panel (lusterless black,
 	# MIL-C-8779E 3.5.1.6). Its aft edge is the lip traced in the cockpit
-	# photos, each side from its inboard end beside the HUD to its foot on the
-	# sill; its top runs forward and down from the lip to the windscreen's base
-	# (the exterior's glass edge), column by column at the same share of each
+	# photos (in their solve's frame, solved), each side from its inboard end
+	# beside the HUD to its foot on the sill; its top runs forward and down
+	# from the lip to the windscreen's base (the exterior's glass edge, in the
+	# jet's frame), column by column at the same share of each
 	# line's length; the lip rolls under by its thickness, the traced edge its
 	# middle, and its underside runs from the roll's foot square back to the
 	# face of the module under that side's lip (meets: a Face for each side,
@@ -1757,7 +1789,7 @@ def hood(c, spec, meets):
 	# arch's feet, gather at that point, so the hood's outboard edge runs from
 	# the lip's tip to it and leaves the corner by the arch's foot open
 	n = spec.get("samples", 64)
-	aft = resample([at(*p) for p in reversed(spec["lips"]["left"])] + [at(*p) for p in spec["lips"]["right"]], n)
+	aft = resample([solved.at(*p) for p in reversed(spec["lips"]["left"])] + [solved.at(*p) for p in spec["lips"]["right"]], n)
 	base = resample([at(*p) for p in spec["base"]], n)
 	end = spec.get("end")
 	if end is not None:
@@ -1885,23 +1917,25 @@ def holed_plate(points, holes, depth, toward):
 	return vertices, faces
 
 
-def backing(c, spec, modules, units=None):
+def backing(c, spec, modules, units=None, solved=None):
 	# A flat face of the panel behind and round its modules (layout.panel
-	# faces): an outline of points (FS, WL, BL) on one plane, filled, depth
+	# faces): an outline of points (FS, WL, BL, in the cockpit photos' solve's
+	# frame, solved, as its modules' corners are) on one plane, filled, depth
 	# behind it, its front toward the pilot; open where the modules it names
 	# (holes) stand in it, so their windows show their glass. A module with a
 	# bezel (its unit's) stands in a hole of the bezel's outline grown by its
 	# `gap`, a floor at the face's depth closing the gap round it
+	solved = solved or Frame()
 	depth = spec.get("depth", 0.25)
-	outline = [at(*p) for p in spec["outline"]]
+	outline = [solved.at(*p) for p in spec["outline"]]
 	holes = []
 	for name in spec.get("holes", []):
 		module = modules[name]
 		bezel = {**(units or {}).get(module.get("unit"), {}), **module}.get("bezel")
 		if not bezel:
-			holes.append([at(*p) for p in module["corners"]])
+			holes.append(placed(module, solved))
 			continue
-		face = Face([at(*p) for p in module["corners"]])
+		face = Face(placed(module, solved))
 		grown = chamfered(face.width, face.height, bezel["chamfer"], bezel["gap"])
 		holes.append([face.at(u, v) for u, v in grown])
 		# the floor a ring under the gap alone: whole, it stood in the window's well in front of the screen
@@ -1926,14 +1960,22 @@ def resampled(points, n):
 	return out
 
 
-def ruled(c, spec, eye):
+def ruled(c, spec, eye, name=""):
 	# A surface of the cockpit's shell (layout.panel surfaces: its walls, the
 	# consoles' tops and faces, the floor) ruled between two measured lines
 	# (a and b, points FS, WL BL in, each run the same way), samples steps
 	# along each, turned to face the eye and given thickness away from it
-	# so it closes
-	n = spec.get("samples", 9)
-	rows = [resampled([at(*p) for p in spec[side]], n) for side in ("a", "b")]
+	# so it closes. Without samples the two lines' points pair as given (as
+	# many on each, at matching stations): resampled each along its own
+	# length, a line with a kink the other lacks skews the rulings across it
+	if "samples" in spec:
+		n = spec["samples"]
+		rows = [resampled([at(*p) for p in spec[side]], n) for side in ("a", "b")]
+	else:
+		rows = [[at(*p) for p in spec[side]] for side in ("a", "b")]
+		n = len(rows[0])
+		if len(rows[1]) != n:
+			raise ValueError(f"layout.panel surfaces {name}: its lines pair point by point, but a has {n} points and b {len(rows[1])}")
 	front = [p for i in range(n) for p in (rows[0][i], rows[1][i])]
 	back = [p + (p - eye).normalized() * (spec.get("thickness", 0.1) * INCH) for p in front]
 	quads = [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n - 1)]
@@ -1961,32 +2003,33 @@ def bar(a, b, width, depth, across):
 	return prism(corners, a, axis, (b - a).length)
 
 
-def hud(c, spec):
-	# The HUD's frame and combiner (layout.panel hud): each post an open frame
-	# of bars (legs from the HUD's body up to the top, and the top bar), a
-	# plate its width across the jet, and the glass plates between the posts,
-	# each on its corners
+def hud(c, spec, solved=None):
+	# The HUD's frame and combiner (layout.panel hud, in the cockpit photos'
+	# solve's frame, solved): each post an open frame of bars (legs from the
+	# HUD's body up to the top, and the top bar), a plate its width across the
+	# jet, and the glass plates between the posts, each on its corners
+	solved = solved or Frame()
 	for side in ("left", "right"):
 		post = spec["posts"][side]
 		for a, b in post["legs"]:
-			c.piece("cockpit", bar(at(*a), at(*b), post["width"] * INCH, post["depth"] * INCH, PORT), finish="black")
+			c.piece("cockpit", bar(solved.at(*a), solved.at(*b), post["width"] * INCH, post["depth"] * INCH, PORT), finish="black")
 	for name, plate in sorted(spec["glass"].items()):
-		c.piece("glass", flat_plate([at(*p) for p in plate["corners"]], plate["thickness"] * INCH, -FORWARD))
-		c.combiner.append([exported(at(*p)) for p in plate["corners"]])
+		c.piece("glass", flat_plate([solved.at(*p) for p in plate["corners"]], plate["thickness"] * INCH, -solved.forward))
+		c.combiner.append([exported(solved.at(*p)) for p in plate["corners"]])
 	if "camera" in spec:
 		# the HUD video camera on the box above the UFC: its barrel lying
 		# across the jet from one end's middle to the other's, the clamp
 		# round its middle (its two corners, FS, WL and BL), and the
-		# thumbscrew standing on the clamp's aft face
+		# thumbscrew standing on the clamp's aft face, square to the solve's axes
 		camera = spec["camera"]
-		a, b = (at(*p) for p in camera["barrel"])
+		a, b = (solved.at(*p) for p in camera["barrel"])
 		finish = camera.get("finish", "black")
 		low, high = camera["clamp"]
-		aft = at(high[0], (low[1] + high[1]) / 2, (low[2] + high[2]) / 2)
+		aft = solved.at(high[0], (low[1] + high[1]) / 2, (low[2] + high[2]) / 2)
 		screw = camera["screw"]
 		for shape, ink in ((cylinder(a, (b - a).normalized(), camera["radius"] * INCH, (b - a).length, 20), finish),
-				(slab(aft, -PORT, UP, FORWARD, (high[2] - low[2]) * INCH, (high[1] - low[1]) * INCH, (high[0] - low[0]) * INCH), finish),
-				(disc(at(high[0], *screw["at"]), -PORT, UP, -FORWARD, screw["radius"] * INCH, screw["proud"] * INCH, 16), screw.get("finish", "screw"))):
+				(slab(aft, -PORT, solved.up, solved.forward, (high[2] - low[2]) * INCH, (high[1] - low[1]) * INCH, (high[0] - low[0]) * INCH), finish),
+				(disc(solved.at(high[0], *screw["at"]), -PORT, solved.up, -solved.forward, screw["radius"] * INCH, screw["proud"] * INCH, 16), screw.get("finish", "screw"))):
 			c.overlooked.add(c.piece("cockpit", shape, finish=ink))
 			c.camera += [exported(v) for v in shape[0]]
 		c.camera = sorted(set(map(tuple, c.camera)))
@@ -2068,21 +2111,23 @@ def swept(path, radius, sides=8):
 	return loft(rings)
 
 
-def compass(c, spec):
-	# The standby magnetic compass (layout.panel.compass): a square flange
-	# whose aft face, its round window's centre at `window` (FS, WL, BL), is
-	# turned `turn` degrees inboard of straight aft and tilted `tilt` degrees
-	# up; the round bowl behind it; a plate over its top running on outboard
+def compass(c, spec, solved=None):
+	# The standby magnetic compass (layout.panel.compass, in the cockpit
+	# photos' solve's frame, solved): a square flange whose aft face, its
+	# round window's centre at `window` (FS, WL, BL), is turned `turn` degrees
+	# inboard of the solve's straight aft and tilted `tilt` degrees up from
+	# it; the round bowl behind it; a plate over its top running on outboard
 	# as the bracket to the windscreen arch, a web under that; inside, the
 	# card, a drum turning about the jet's vertical, its headings printed
 	# round its band and decreasing to the right, seen through the window
 	# behind a lubber line. The card is flown: its drive is the heading the
 	# compass reads (degrees), set by the engine, with no grip
-	window = at(*spec["window"])
+	solved = solved or Frame()
+	window = solved.at(*spec["window"])
 	turn, tilt = math.radians(spec["turn"]), math.radians(spec["tilt"])
 	inboard = PORT if spec["window"][2] > 0 else -PORT
-	normal = (AFT * math.cos(turn) + inboard * math.sin(turn)) * math.cos(tilt) + UP * math.sin(tilt)
-	right = UP.cross(normal).normalized()   # the pilot's right on the face
+	normal = solved.turn @ ((AFT * math.cos(turn) + inboard * math.sin(turn)) * math.cos(tilt) + UP * math.sin(tilt))
+	right = solved.up.cross(normal).normalized()   # the pilot's right on the face
 	up = normal.cross(right)
 	width, height = spec["face"]
 	flange, opening, finish = spec["flange"], spec["opening"], spec.get("finish", "black")
@@ -2146,12 +2191,13 @@ def contour(frame, section, sides=24):
 	return ring, normal, front
 
 
-def stick(c, spec):
-	# The control stick at rest: the shaft from its floor fitting (base) up to
+def stick(c, spec, solved=None):
+	# The control stick at rest (layout.panel stick, in the cockpit photos'
+	# solve's frame, solved): the shaft from its floor fitting (base) up to
 	# the collar (neck), the collar ring, and the grip standing on the
 	# collar's top (spec "grip"): its frame's up leaning forward and to
-	# starboard of the jet's vertical by "lean" (degrees) from its "foot", its
-	# ahead level, then turned about its up by lean's optional third value
+	# starboard of the solve's vertical by "lean" (degrees) from its "foot", its
+	# ahead level in the solve, then turned about its up by lean's optional third value
 	# (degrees, its starboard side forward), and two solids lofted through sections (contour()): the
 	# column, square to its spine, and the head, parallel to its face, the
 	# top section the face's level, with a rim standing round the face,
@@ -2159,7 +2205,8 @@ def stick(c, spec):
 	# the back, the face recessed inside it; its switches each where a line
 	# from a point inside the grip ("at", the grip's frame) leaves it, facing
 	# ahead, aft, port, starboard or out of the face
-	base, neck, top = at(*spec["base"]), at(*spec["neck"]), at(*spec["top"])
+	solved = solved or Frame()
+	base, neck, top = solved.at(*spec["base"]), solved.at(*spec["neck"]), solved.at(*spec["top"])
 	shaft = neck - base
 	# where it moves (spec "pivot": its depth below the floor fitting along the
 	# shaft's line, and the grip's travel each way at the crown, inches): a
@@ -2192,7 +2239,8 @@ def stick(c, spec):
 	starboard = ahead.cross(up)   # Blender's y is port
 	if turn:   # turned about its axis, positive bringing its starboard side forward
 		ahead, starboard = ahead * math.cos(turn[0]) - starboard * math.sin(turn[0]), starboard * math.cos(turn[0]) + ahead * math.sin(turn[0])
-	axes = (at(*g["foot"]), up, ahead, starboard)
+	up, ahead, starboard = (solved.turn @ v for v in (up, ahead, starboard))
+	axes = (solved.at(*g["foot"]), up, ahead, starboard)
 	column = loft([contour(axes, row)[0] for row in g["column"]])
 	rings = [contour(axes, row) for row in g["head"]]
 	head = [ring for ring, _, _ in rings]
@@ -2316,8 +2364,13 @@ def seat(c, spec):
 			points.reverse()
 			rounds = rounds[-2::-1] + rounds[-1:]   # each edge's rounding follows it: edge k ran from point k to k + 1
 		c.piece("cockpit", padded(points, a - up * (t * INCH), up, t, rounds), bucket_bone, finish=k.get("finish", "cushion"))
+	# the bucket: from its bottom up to the cushion's underside, its top sloping with the cushion
 	bucket = spec["bucket"]
-	c.piece("cockpit", box_between(at(bucket["front"], bucket["bottom"], -bucket["half"]), at(bucket["back"], min(front[1], back[1]) - t, bucket["half"])), bucket_bone, finish=bucket.get("finish", "grey"))
+	under = lambda f: front[1] + (back[1] - front[1]) * (f - front[0]) / (back[0] - front[0]) - t
+	pts = [at(bucket["front"], bucket["bottom"], 0), at(bucket["back"], bucket["bottom"], 0), at(bucket["back"], under(bucket["back"]), 0), at(bucket["front"], under(bucket["front"]), 0)]
+	if sum(p.cross(q).dot(-PORT) for p, q in zip(pts, pts[1:] + pts[:1])) < 0:
+		pts.reverse()
+	c.piece("cockpit", prism(pts, Vector((0, bucket["half"] * INCH, 0)), -PORT, 2 * bucket["half"] * INCH), bucket_bone, finish=bucket.get("finish", "grey"))
 	plates = spec["plates"]
 	for side in (-1, 1):
 		f0, f1 = plates["front"], plates["back"]
@@ -2914,6 +2967,151 @@ def bow(c, spec, arch):
 			c.piece("cockpit", swept([start, end], radius * 0.5, 8), "canopy_gone", cable["finish"])
 
 
+def sides(c, spec):
+	# The canopy's side frames (layout.panel canopy sides), riding the canopy
+	# (canopy_gone) along each sill from the bow frame's foot (FS `from`) to
+	# its aft frame (`to`): a closed box inside the skin, its outer wall
+	# through `outer` ([foot, top] at stations, [FS, WL, BL] on the right, the
+	# left mirrored), its web `depth` in inboard of it, each wall `thickness`
+	# thick; the web pierced by oval lightening holes (`holes`: `count` from FS
+	# `first`, `pitch` apart, `size` along and high, their middles `below` the
+	# web's top edge, a second row `lower` below the first between its
+	# stations); a doubler along the web's foot under them (`doubler`) with
+	# rows of domed rivets; the seal along the box's foot; and what it carries
+	# (`camera` on its top, `box` on its web with lamps on the side `lamps`
+	# names, the jettison `rocket` low on its web, the `cable` bundle along its
+	# top in grommets aft of the box), all of them `finish` but where named
+	outer, finish = spec["outer"], spec.get("finish", "black")
+	depth, thick = spec["depth"] * INCH, spec["thickness"] * INCH
+	holes, doubler, seal = spec["holes"], spec["doubler"], spec["seal"]
+	start, end = spec["from"], spec["to"]
+	if not outer[0][0][0] <= start < end <= outer[-1][0][0]:
+		raise ValueError(f"the canopy's side frames run FS {start}-{end}, outside their outer wall's stations {outer[0][0][0]}-{outer[-1][0][0]}")
+	pitch, first, count = holes["pitch"], holes["first"], holes["count"]
+	edges = sorted({start, end} | {first + (k - 0.5) * pitch for k in range(count + 1) if start < first + (k - 0.5) * pitch < end})
+
+	def lower(fs):
+		# whether a hole's station has a second hole under it
+		return "lower" in holes and holes["lower"]["from"] <= fs <= holes["lower"]["to"]
+	for side in (1, -1):
+		inward = PORT * side   # level, toward the centreline
+
+		def wall(fs, k):
+			# the outer wall's foot (k 0) or top (k 1) at a station, carried on past its ends
+			j = max([i for i in range(len(outer) - 1) if outer[i][0][0] <= fs] or [0])
+			a, b = outer[j][k], outer[j + 1][k]
+			u = (fs - a[0]) / (b[0] - a[0])
+			return at(fs, a[1] + (b[1] - a[1]) * u, side * (a[2] + (b[2] - a[2]) * u))
+
+		def web(fs, rise):
+			# the web's face `rise` in up it from its foot at a station, its up and its along there
+			foot, top = wall(fs, 0) + inward * depth, wall(fs, 1) + inward * depth
+			up = (top - foot).normalized()
+			along = (wall(fs + 0.5, 0) - wall(fs - 0.5, 0)).normalized()
+			return foot + up * (rise * INCH), up, along, (top - foot).length / INCH
+
+		def face(up, along):
+			# the web's normal, into the cockpit
+			n = along.cross(up).normalized()
+			return n if n.dot(inward) > 0 else -n
+		# the outer wall, the top and the foot, each a strip lofted along the stations
+		feet, tops = [wall(s, 0) for s in edges], [wall(s, 1) for s in edges]
+		path = feet
+		strips = (
+			[[f, t, t + inward * thick, f + inward * thick] for f, t in zip(feet, tops)],
+			[[t, t + inward * depth, t + inward * depth - UP * thick, t - UP * thick] for t in tops],
+			[[f, f + inward * depth, f + inward * depth + UP * thick, f + UP * thick] for f in feet])
+		for rings in strips:
+			c.piece("cockpit", loft(wound(rings, path)), "canopy_gone", finish)
+		# the seal under the foot, an oval tube `across` either side and `height` either side of its middle
+		a, h, out = seal["across"] * INCH, seal["height"] * INCH, seal["in"] * INCH
+		rings = [[f + inward * out - UP * h + inward * (a * math.cos(2 * math.pi * k / 12)) + UP * (h * math.sin(2 * math.pi * k / 12)) for k in range(12)] for f in feet]
+		c.piece("cockpit", loft(wound(rings, path)), "canopy_gone", seal.get("finish", finish))
+		# the web: a holed plate between each pair of stations
+		hole = holes["size"]
+		rivets = doubler["rivets"]
+		for s0, s1 in zip(edges, edges[1:]):
+			corners = [web(s0, 0)[0], web(s1, 0)[0], web(s1, web(s1, 0)[3])[0], web(s0, web(s0, 0)[3])[0]]
+			middles = []
+			for k in range(count):
+				fs = first + k * pitch
+				if s0 <= fs < s1:
+					_, up, along, height = web(fs, 0)
+					middles.append((fs, height - holes["below"]))
+					if lower(fs):
+						middles.append((fs, height - holes["lower"]["below"]))
+			loops = []
+			for fs, rise in middles:
+				centre, up, along, _ = web(fs, rise)
+				loops.append([centre + along * (hole[0] / 2 * INCH * math.cos(2 * math.pi * k / 16)) + up * (hole[1] / 2 * INCH * math.sin(2 * math.pi * k / 16)) for k in range(16)])
+			_, up, along, _ = web((s0 + s1) / 2, 0)
+			n = face(up, along)
+			c.piece("cockpit", holed_plate(corners, loops, thick, n) if loops else flat_plate(corners, thick, n), "canopy_gone", finish)
+			# the doubler along its foot, held under the panel's lowest hole
+			high = min([doubler["height"]] + [rise - hole[1] / 2 - doubler["clear"] for _, rise in middles])
+			proud = doubler["proud"] * INCH
+			plate = [web(s, r)[0] + n * proud for s, r in ((s0, doubler["foot"]), (s1, doubler["foot"]), (s1, high), (s0, high))]
+			c.piece("cockpit", flat_plate(plate, proud, n), "canopy_gone", finish)
+			# its rivets, `rows` rows evenly up it, `pitch` apart along the frame from its start
+			k = math.ceil((s0 - start - rivets["pitch"] / 2) / rivets["pitch"] - 1e-9)
+			while start + rivets["pitch"] / 2 + k * rivets["pitch"] < s1:
+				fs = start + rivets["pitch"] / 2 + k * rivets["pitch"]
+				for row in range(rivets["rows"]):
+					rise = doubler["foot"] + (high - doubler["foot"]) * (row + 1) / (rivets["rows"] + 1)
+					centre, up, along, _ = web(fs, rise)
+					c.piece("cockpit", spheroid(centre + n * proud, n, rivets["diameter"] / 2 * INCH, 2 * rivets["height"] * INCH / math.cos(math.pi / 4), 8, 4), "canopy_gone", finish)
+				k += 1
+		camera = spec.get("camera")
+		if camera:
+			# the video camera standing on the box's top, its lens looking forward
+			length, width, height = camera["size"]
+			top = wall(camera["at"], 1) + inward * (camera["in"] * INCH)
+			c.piece("cockpit", slab(top, FORWARD, inward, UP, length * INCH, width * INCH, height * INCH), "canopy_gone", finish)
+			lens = top + UP * (height / 2 * INCH) + FORWARD * (length / 2 * INCH)
+			c.piece("cockpit", disc(lens, *frame(FORWARD)[:2], FORWARD, camera["lens"] * INCH, 0.1 * INCH, 16), "canopy_gone", camera.get("glass", "screen"))
+		unit = spec.get("box")
+		if unit:
+			# the electronics box on the web's face, from the box's foot up
+			middle = (unit["from"] + unit["to"]) / 2
+			foot, up, along, _ = web(middle, unit["foot"])
+			n = face(up, along)
+			length = (web(unit["to"], 0)[0] - web(unit["from"], 0)[0]).length
+			c.piece("cockpit", slab(foot + up * (unit["height"] / 2 * INCH), along, up, n, length, unit["height"] * INCH, unit["depth"] * INCH), "canopy_gone", finish)
+			for offset, rise, colour in unit.get("lamps", {}).get("right" if side > 0 else "left", []):
+				# each lamp `offset` in aft of the box's forward end and `rise` up from its foot, on its face
+				centre = foot + along * ((offset - length / INCH / 2) * INCH) + up * (rise * INCH) + n * (unit["depth"] * INCH)
+				c.piece("cockpit", disc(centre, along, up, n, unit["lamp"] * INCH, 0.06 * INCH, 12), "canopy_gone", colour)
+		rocket = spec.get("rocket")
+		if rocket:
+			# the jettison rocket motor, its axis `up` the web from its foot and standing `stand` off its face
+			radius = rocket["radius"] * INCH
+			ends = []
+			for fs in (rocket["from"], rocket["to"]):
+				point, up, along, _ = web(fs, rocket["up"])
+				ends.append(point + face(up, along) * (radius + rocket["stand"] * INCH))
+			axis = ends[1] - ends[0]
+			c.piece("cockpit", cylinder(ends[0], axis, radius, axis.length, 20), "canopy_gone", rocket["finish"])
+			band = rocket.get("band")
+			if band:
+				u0 = (band["from"] - rocket["from"]) / (rocket["to"] - rocket["from"])
+				u1 = (band["to"] - rocket["from"]) / (rocket["to"] - rocket["from"])
+				c.piece("cockpit", cylinder(ends[0] + axis * u0, axis, radius + 0.02 * INCH, axis.length * (u1 - u0), 20), "canopy_gone", band.get("finish", finish))
+		cable = spec.get("cable")
+		if cable:
+			# the bundle along the top from its start to the frame's end, in grommets `pitch` apart
+			radius = cable["radius"] * INCH
+			stations = [cable["from"] + (end - cable["from"]) * k / 16 for k in range(17)]
+			route = [wall(s, 1) + inward * (depth / 2) + UP * (radius + 0.02 * INCH) for s in stations]
+			c.piece("cockpit", swept(route, radius, 10), "canopy_gone", cable["finish"])
+			grommet = cable["grommets"]
+			s = cable["from"] + grommet["pitch"] / 2
+			while s < end - grommet["length"]:
+				centre = wall(s, 1) + inward * (depth / 2) + UP * (radius + 0.02 * INCH)
+				along = (wall(s + 0.5, 1) - wall(s - 0.5, 1)).normalized()
+				c.piece("cockpit", cylinder(centre - along * (grommet["length"] / 2 * INCH), along, grommet["radius"] * INCH, grommet["length"] * INCH, 12), "canopy_gone", finish)
+				s += grommet["pitch"]
+
+
 def box_between(a, b):
 	# a block between two opposite corners (the jet's axes)
 	lo = Vector((min(a.x, b.x), min(a.y, b.y), min(a.z, b.z)))
@@ -3050,9 +3248,10 @@ def swing(pivot, lever, axis, face, slot, distance):
 	return (low + high) / 2
 
 
-def throttles(c, spec, modules):
-	# Each throttle grip at rest: a cast body from its outlines (hull) in its
-	# own frame, its origin on its base (FS, WL, BL inches), x along its
+def throttles(c, spec, modules, solved=None):
+	# Each throttle grip at rest (in the cockpit photos' solve's frame, solved,
+	# as the console faces their levers run in): a cast body from its outlines
+	# (hull) in its own frame, its origin on its base (FS, WL, BL inches), x along its
 	# length and z up it (each as FS, WL and BL increments), y across, to
 	# starboard when x is forward; its stem a round post from the base down
 	# to the lever (at [x, y], radius and length, inches); its parts
@@ -3072,11 +3271,12 @@ def throttles(c, spec, modules):
 	# depth below the face through the slot to turn (z in the grip's frame),
 	# across under the grip to the bracket's place ([x, y] in the grip's
 	# frame), and up there into the grip to reach (z)
+	solved = solved or Frame()
 	for name, grip in sorted(spec.items()):
 		if not isinstance(grip, dict):   # the entry's note and source
 			continue
-		origin = at(*grip["origin"])
-		x, z = direction(*grip["x"]), direction(*grip["z"])
+		origin = solved.at(*grip["origin"])
+		x, z = solved.direction(*grip["x"]), solved.direction(*grip["z"])
 		x = (x - z * x.dot(z)).normalized()
 		y = x.cross(z)
 		foot = origin + x * (grip["stem"]["at"][0] * INCH) + y * (grip["stem"]["at"][1] * INCH) if grip.get("stem") else origin
@@ -3084,7 +3284,7 @@ def throttles(c, spec, modules):
 		lever = grip.get("lever")
 		if lever:
 			bone = f"throttle_{name}"
-			face = Face([at(*p) for p in modules[lever["face"]]["corners"]])
+			face = Face(placed(modules[lever["face"]], solved))
 			(a0, d0), (a1, d1) = lever["slot"]
 			start = face.at(a0, d0)
 			line = (face.at(a1, d1) - start).normalized()
@@ -3097,7 +3297,7 @@ def throttles(c, spec, modules):
 			sense = 1 if last > first else -1
 			forward = line * sense   # from the first stop toward the last
 			crossing = start + line * (rest * INCH)
-			pivot = crossing - z * ((crossing.z - (lever["waterline"] - ORIGIN["waterline"]) * INCH) / z.z)
+			pivot = crossing - z * ((crossing.z - (lever["waterline"] - ORIGIN["waterline"]) * INCH) / z.z)   # on the jet's waterline (the floor's)
 			axis = z.cross(forward).normalized()
 			keys = [[value, round(swing(pivot, z, axis, face, forward, (u - rest) * sense), 5) + 0.0] for value, u in sorted(places.items())]   # + 0.0: no -0.0 at rest
 			c.joint(bone, pivot, "rotate", axis, f"cockpit.{bone}", keys, flown=True)
@@ -3474,8 +3674,8 @@ def figure(c, spec):
 	add(swept(route, hose["radius"] * INCH, 10), "webbing")
 	# the arms: shoulder to elbow to the grip, the elbows bent out and down
 	shoulder_half = body["biacromialbreadth"] / 2 - 1.0
-	stick_spec = panel["stick"]
-	stick_grip = at(*stick_spec["neck"]).lerp(at(*stick_spec["top"]), 0.42)
+	stick_spec, solved = panel["stick"], Frame(panel.get("registration"))   # the stick in the cockpit photos' solve's frame
+	stick_grip = solved.at(*stick_spec["neck"]).lerp(solved.at(*stick_spec["top"]), 0.42)
 	throttle = rested(c, ("throttle_left", "throttle_right"))
 	tops = sorted(throttle, key=lambda q: -q.z)[: max(1, len(throttle) // 8)]
 	throttle_grip = sum(tops, Vector()) / len(tops)
