@@ -66,11 +66,12 @@ export interface Release {
 export interface Programme {
   flare: Release
   chaff: Release
+  bundles: number // the chaff bundles of the 60 cartridges a fight on this programme loads where the pilot chose none (load)
 }
 export const PROGRAMMES: Record<'heat' | 'mixed' | 'radar', Programme> = {
-  heat: { flare: { count: 4, interval: 1 }, chaff: { count: 0, interval: 0 } }, // heat missiles alone: chaff draws none
-  mixed: { flare: { count: 3, interval: 1 }, chaff: { count: 2, interval: 2 } }, // heat and radar missiles both
-  radar: { flare: { count: 2, interval: 1 }, chaff: { count: 3, interval: 2 } }, // the radar round first
+  heat: { flare: { count: 4, interval: 1 }, chaff: { count: 0, interval: 0 }, bundles: 0 }, // heat missiles alone: chaff draws none
+  mixed: { flare: { count: 3, interval: 1 }, chaff: { count: 2, interval: 2 }, bundles: 24 }, // heat and radar missiles both
+  radar: { flare: { count: 2, interval: 1 }, chaff: { count: 3, interval: 2 }, bundles: 45 }, // the radar round first
 }
 // programme: a match's default, by what can be fired at the jet - the weapons
 // rule (guns, fox2 or open) and whether the fight opens beyond visual range.
@@ -87,14 +88,16 @@ export function bingo(p: Programme): { chaff: number; flare: number } {
 }
 // CARTRIDGES: the legacy Hornet's two ALE-47 buckets hold 60 between them.
 export const CARTRIDGES = 60
-// load: the flares and chaff a jet carries, the cartridges split in the ratio
-// its default programme releases them, so the two run dry on the same press.
-// The radar programme loads 24 flares and 36 chaff, the mixed programme 36 and
-// 24, and the heat programme all 60 as flares, since chaff decoys only a radar
-// round. The world server arms every jet of a match with the same split.
+// load: the flares and chaff a jet carries where the pilot chose no split, its
+// default programme's bundles of chaff and the rest of the cartridges flares.
+// The mixed programme loads 36 flares and 24 chaff, the ratio it releases them
+// in, so the two run dry on the same press. The radar programme, a fight that
+// opens beyond visual range, loads 15 flares and 45 chaff, more chaff than its
+// ratio's 36: the radar round is the long fight's threat. The heat programme
+// loads all 60 as flares, since chaff decoys only a radar round. The world
+// server arms every jet of a match with the same split.
 export function load(p: Programme): { flare: number; chaff: number } {
-  const flare = Math.round((CARTRIDGES * p.flare.count) / (p.flare.count + p.chaff.count))
-  return { flare, chaff: CARTRIDGES - flare }
+  return { flare: CARTRIDGES - p.bundles, chaff: p.bundles }
 }
 // split: the load the pilot chose for the flight (#233) - that many chaff
 // bundles of the 60 cartridges, the rest flares - or, where none was chosen,

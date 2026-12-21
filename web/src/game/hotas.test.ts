@@ -287,21 +287,21 @@ describe('the dispense switch', () => {
     expect(chosen('const MULTIPLAYER=false, cfg={ task:"joust", duel:"merge" }, missiles_on=()=>true;')).toEqual(['fox2', false])
     expect(chosen('const MULTIPLAYER=false, cfg={ task:"free" }, missiles_on=()=>false;')).toEqual(['guns', false])
   })
-  it('loads the dispenser in the match\'s programme ratio, the split the server arms the jet with, at every fill', () => {
+  it('loads the dispenser with the match\'s default load, the split the server arms the jet with, at every fill', () => {
     const filled = (body: string) => new Function('countermeasures', `const st={ flares:-1, chaff:-1 }; ${body}
       ${lift('dispenser_programme')}
       ${lift('dispenser_fill')}
       dispenser_fill(st); return st;`)(countermeasures)
-    expect(filled('const MULTIPLAYER=true, weapons_rule="open", net={ welcome:{ parameters:{ start:"bvr" }, spawn:{ mode:"joust" } } }, cfg={};')).toEqual({ flares: 24, chaff: 36 })
+    expect(filled('const MULTIPLAYER=true, weapons_rule="open", net={ welcome:{ parameters:{ start:"bvr" }, spawn:{ mode:"joust" } } }, cfg={};')).toEqual({ flares: 15, chaff: 45 })
     expect(filled('const MULTIPLAYER=true, weapons_rule="open", net={ welcome:{ parameters:{} } }, cfg={};')).toEqual({ flares: 36, chaff: 24 })
     expect(filled('const MULTIPLAYER=true, weapons_rule="fox2", net={ welcome:{ parameters:{} } }, cfg={};')).toEqual({ flares: 60, chaff: 0 })
-    expect(filled('const MULTIPLAYER=false, cfg={ task:"joust", duel:"bvr" }, missiles_on=()=>true;')).toEqual({ flares: 24, chaff: 36 })
+    expect(filled('const MULTIPLAYER=false, cfg={ task:"joust", duel:"bvr" }, missiles_on=()=>true;')).toEqual({ flares: 15, chaff: 45 })
     expect(filled('const MULTIPLAYER=false, cfg={ task:"joust", duel:"merge" }, missiles_on=()=>true;')).toEqual({ flares: 60, chaff: 0 })
     // The pilot's own split, chosen in the loadout (#233), is the load in single
     // player and in a match alike - the split the server arms his jet with.
     expect(filled('const MULTIPLAYER=true, weapons_rule="open", net={ welcome:{ parameters:{ start:"bvr" }, spawn:{ mode:"joust" } } }, cfg={ chaff:50 };')).toEqual({ flares: 10, chaff: 50 })
     expect(filled('const MULTIPLAYER=false, cfg={ task:"joust", duel:"merge", chaff:36 }, missiles_on=()=>true;')).toEqual({ flares: 60, chaff: 0 }) // nothing radar-guided flies: flares alone, whatever was set (#221)
-    expect(filled('const MULTIPLAYER=false, cfg={ task:"joust", duel:"bvr", chaff:null }, missiles_on=()=>true;')).toEqual({ flares: 24, chaff: 36 }) // a preset's null: the fight's own
+    expect(filled('const MULTIPLAYER=false, cfg={ task:"joust", duel:"bvr", chaff:null }, missiles_on=()=>true;')).toEqual({ flares: 15, chaff: 45 }) // a preset's null: the fight's own
     expect(filled('const MULTIPLAYER=false, cfg={ task:"joust", duel:"bvr", chaff:0 }, missiles_on=()=>true;')).toEqual({ flares: 60, chaff: 0 })
     expect(lift('reset_ownship')).toMatch(/dispenser_fill\(ownship\);/) // every single-player start and respawn
     expect(source.match(/ownship\.amraam=stores_amraams\(ownship\.loadout\|\|loadout\(\)\)\.length; dispenser_fill\(ownship\);/g)).toHaveLength(2) // the deck crew's and the strip's service

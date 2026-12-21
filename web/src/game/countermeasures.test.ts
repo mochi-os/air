@@ -56,15 +56,12 @@ describe('the programmes', () => {
     expect(C.bingo(mixed)).toEqual({ flare: 6, chaff: 4 })
     expect(C.bingo(radar)).toEqual({ flare: 4, chaff: 6 })
   })
-  it('loads the 60 cartridges in the ratio the programme releases them, so flares and chaff run dry on the same press', () => {
-    expect(C.load(radar)).toEqual({ flare: 24, chaff: 36 })
+  it('loads the 60 cartridges: the mixed programme in the ratio it releases them, so flares and chaff run dry on the same press, and a BVR fight 45 chaff', () => {
+    expect(C.load(radar)).toEqual({ flare: 15, chaff: 45 })
     expect(C.load(mixed)).toEqual({ flare: 36, chaff: 24 })
     expect(C.load(heat)).toEqual({ flare: 60, chaff: 0 })
-    for (const p of [heat, mixed, radar]) {
-      const c = C.load(p)
-      expect(c.flare + c.chaff).toBe(C.CARTRIDGES)
-      if (p.chaff.count) expect(c.flare / p.flare.count).toBe(c.chaff / p.chaff.count)
-    }
+    for (const p of [heat, mixed, radar]) expect(C.load(p).flare + C.load(p).chaff).toBe(C.CARTRIDGES)
+    expect(C.load(mixed).flare / mixed.flare.count).toBe(C.load(mixed).chaff / mixed.chaff.count)
   })
   it("loads the pilot's chosen split, whole cartridges inside the dispenser, and the programme's ratio where none was chosen (#233)", () => {
     expect(C.split(50, radar)).toEqual({ flare: 10, chaff: 50 })
@@ -76,7 +73,7 @@ describe('the programmes', () => {
     expect(C.split(undefined, radar)).toEqual(C.load(radar))
     expect(C.split(Number.NaN, mixed)).toEqual(C.load(mixed))
     // The fight's own split, which a preset leaves the dispenser to (#221).
-    expect(C.split(undefined, C.programme('open', true)).chaff).toBe(36)
+    expect(C.split(undefined, C.programme('open', true)).chaff).toBe(45)
     expect(C.split(undefined, C.programme('open', false)).chaff).toBe(24)
     expect(C.split(undefined, C.programme('fox2', true)).chaff).toBe(0)
     expect(C.split(undefined, C.programme('guns', false)).chaff).toBe(0)
